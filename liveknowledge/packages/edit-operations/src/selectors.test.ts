@@ -44,6 +44,12 @@ const sticky = (id: string, label: string, x = 600, y = 0): Element => ({
 });
 
 describe('selector rows', () => {
+  it('reads a label broken over lines as one line', () => {
+    const state = stateOf(withElements(sticky('two-lines', 'Order\nis  shipped')));
+    expect(ids('"order is shipped"', state)).toEqual(['two-lines']);
+    expect(ids('label~"is shipped"', state)).toEqual(['two-lines']);
+  });
+
   it('a ref, any unique prefix or the id', () => {
     expect(ids('n3')).toEqual(['n3']);
     const tab = withElements(sticky('7f3a2c91-0000-4000-8000-000000000001', 'Idea'));

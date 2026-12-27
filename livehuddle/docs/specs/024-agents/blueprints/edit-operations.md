@@ -181,8 +181,8 @@ word     := ref | label          (one element)
 | Term                | Matches                                                                                                                                                  |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ref`               | `resolveRef(word, refs)`: the element whose id equals it, else the one id it is a prefix of; several: ambiguous                                          |
-| `"Label"`           | Elements whose `label`, trimmed, equals it trimmed, compared after `toLowerCase()` (EO11)                                                                |
-| `label~text`        | Elements whose `label` contains the text, compared after `toLowerCase()`                                                                                 |
+| `"Label"`           | Elements whose `label`, trimmed, equals it trimmed, a run of white space as one space, after `toLowerCase()` (EO11)                                      |
+| `label~text`        | Elements whose `label` contains the text, compared the same way                                                                                          |
 | `type:<v>`          | `kindWordOf(el) === v` or `el.type === v`, so `type:square` and `type:shape` both match a square                                                         |
 | `shape:<v>`         | Shapes whose `shape === v`                                                                                                                               |
 | `from:<word>`       | Stored arrows whose `from` is pinned to that element                                                                                                     |
