@@ -73,6 +73,14 @@ describe('the words read as a card', () => {
     });
   });
 
+  it('takes four digits that are no year near now for words, so the date before them is prose', () => {
+    expect(read('Launch 4 Sept 9999')).toEqual({
+      title: 'Launch 4 Sept 9999',
+      mention: null,
+      due: null,
+    });
+  });
+
   it('leaves a date in ordinary prose alone: in the title, and no Due', () => {
     for (const prose of [
       'Every return today starts with a check of the stock',

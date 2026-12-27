@@ -131,6 +131,11 @@ describe('LinkSheetDialog', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Budget' }));
     fireEvent.click(await screen.findByRole('button', { name: /sheet0001 two/ }));
+    // Pressing the sheet already open keeps the pick.
+    fireEvent.click(screen.getByRole('button', { name: /^Costs/ }));
+    expect(screen.getByRole('button', { name: /sheet0001 two/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Sales/ }));
     expect(await screen.findByRole('columnheader', { name: 'sheet0002 one' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Link' }));
