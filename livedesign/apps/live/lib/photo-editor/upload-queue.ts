@@ -11,6 +11,8 @@ import {
   PHOTO_BATCH_BYTES,
 } from '@livedesign/photo-engine';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { setFilesOnTheWay } from '../offline/tab-files';
+import { offlinePutBlobs } from './offline-blobs';
 import { adoptBlobs, blobsHeld, uploadBlobs, type PhotoBlobScope } from './blob-client';
 
 type UploadState = 'idle' | 'uploading' | 'failed';
@@ -140,6 +142,10 @@ export class PhotoUploadQueue {
     return this.tabs.get(tabId)?.pending.get(id);
   }
 
+  pendingEntries(tabId: string): PhotoBlobEntry[] {
+    return [...(this.tabs.get(tabId)?.pending.values() ?? [])];
+  }
+
   stateOf(tabId: string): UploadState {
     return this.tabs.get(tabId)?.state ?? 'idle';
   }
@@ -230,3 +236,11 @@ export class PhotoUploadQueue {
 
 /** The editor's one queue. */
 export const photoUploads = new PhotoUploadQueue();
+
+// Asked as an Offline design's page goes (../offline/tab-files): what waits is sent to this browser's store at once,
+// past the queue's own turn, which a closing page never gets.
+setFilesOnTheWay((tabId) => {
+  if (!photoUploads.pending(tabId)) return false;
+  void offlinePutBlobs(photoUploads.pendingEntries(tabId)).catch(() => {});
+  return true;
+});

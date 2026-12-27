@@ -29,7 +29,9 @@ import {
   resetOfflineIds,
 } from './offline-ids';
 import { offlineDesignStats } from './offline-stats';
+import { tabFiles } from './tab-files';
 import { noteThisBrowser } from './this-browser';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import {
   applyMeta as applyMetaShared,
   createOfflineStore,
@@ -210,6 +212,14 @@ const store = createOfflineStore<
   migrateTab: (tab) => migrateStoredTab(tab),
   trashedError: (id) => new DesignTrashedError(id),
   missingError: (id) => new OfflineDesignMissingError(id),
+  // The last edits as the page goes (offline-mode.md), in localStorage under the store's own name.
+  unsaved: {
+    store: APP_ITEMS.livedesign.offlineStore.db,
+    upsertTab,
+    removeTab,
+    applyMeta,
+  },
+  files: tabFiles,
 });
 
 export const serializeOfflineWrite = store.serializeOfflineWrite;
@@ -276,7 +286,7 @@ export async function offlineSaveDesignMeta(
   patch: { name?: string; tabs?: { id: string; folder?: string; folderColor?: string | null }[] },
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => applyMeta(rec, patch, now));
+  await store.saveMeta(id, patch, now);
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
@@ -286,10 +296,13 @@ export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise
   // copy behind a 1-tab offline ghost (the local analog of the server's
   // old create-on-first-write bug). Records are only ever created by
   // offlineCreateDesign / offlinePutRecord.
-  await writeLive(id, (rec) => upsertTab(rec, tab, now));
+  await store.saveTab(id, tab, now);
 }
 
 export const offlineDeleteTab = store.deleteTab;
+
+// What is unsaved as the page goes (offline-mode.md "The last edits as the page goes"): kept at once, then written.
+export const offlineFlushDesign = store.flush;
 
 export const offlineDeleteDesign = store.deleteItem;
 

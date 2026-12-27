@@ -13,7 +13,7 @@ import {
 vi.mock('../offline/offline-store', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../offline/offline-store')>()),
   isOfflineIdSync: vi.fn(() => false),
-  offlineSaveDocumentMeta: vi.fn(async () => {}),
+  offlineFlushDocument: vi.fn(),
 }));
 
 // docs/specs/012-collaboration/speaker-note-cards.md "Saving": the deck's save as the page goes is synchronous, kept
@@ -169,9 +169,9 @@ describe('saveDocumentMetaOnUnload', () => {
     vi.mocked(offlineStore.isOfflineIdSync).mockReturnValueOnce(true);
     saveDocumentMetaOnUnload('owner-1', { id: 'd1', presentation: null }, null);
     expect(calls).toHaveLength(0);
-    expect(offlineStore.offlineSaveDocumentMeta).toHaveBeenCalledWith(
+    expect(offlineStore.offlineFlushDocument).toHaveBeenCalledWith(
       'd1',
-      { presentation: null },
+      { meta: { presentation: null } },
       expect.any(Number),
     );
   });

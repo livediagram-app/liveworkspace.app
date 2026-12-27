@@ -75,11 +75,16 @@ export type TabCallsConfig<Tab extends TabBase, NoGrant> = {
     loadTab: (id: string, tabId: string) => Promise<Tab | null>;
     saveTab: (id: string, tab: Tab, now: number) => Promise<void>;
     deleteTab: (id: string, tabId: string, now: number) => Promise<void>;
-    saveMeta: (
+    // What is unsaved as the page goes, kept before it can (offline/unsaved-edits).
+    flush: (
       id: string,
-      patch: { name: string; tabs: MetaTabEntry[] },
+      change: {
+        tabs: Tab[];
+        deletedIds: string[];
+        meta?: { name: string; tabs: MetaTabEntry[] };
+      },
       now: number,
-    ) => Promise<void>;
+    ) => void;
     // This browser counts an offline item's opens, since the server never sees it.
     recordOpen: (id: string, now: number) => Promise<unknown>;
   };
@@ -410,19 +415,20 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     changesetSeen?: ReadonlyMap<string, number>;
     saveChanges?: ReadonlyMap<string, string>;
   }): void {
-    // Offline Mode: a best-effort flush to IndexedDB. These writes may not finish; the debounced autosave covers
-    // all but the final edit window. The rename / tab order too, like the cloud branch below.
+    // Offline Mode: kept in this browser before the page can go, then written (offline/unsaved-edits). The rename and
+    // tab order too, like the cloud branch below.
     if (offline.isOfflineIdSync(args.itemId)) {
-      const now = Date.now();
-      for (const t of args.changedTabs) void offline.saveTab(args.itemId, t, now);
-      for (const tabId of args.deletedIds) void offline.deleteTab(args.itemId, tabId, now);
-      if (args.orderChanged || args.nameChanged) {
-        void offline.saveMeta(
-          args.itemId,
-          { name: args.name, tabs: metaTabEntries(args.tabs, config.metaTabFields) },
-          now,
-        );
-      }
+      offline.flush(
+        args.itemId,
+        {
+          tabs: args.changedTabs,
+          deletedIds: args.deletedIds,
+          ...(args.orderChanged || args.nameChanged
+            ? { meta: { name: args.name, tabs: metaTabEntries(args.tabs, config.metaTabFields) } }
+            : {}),
+        },
+        Date.now(),
+      );
       return;
     }
     // Null when nothing can be sent (a signed-in session whose token lapsed): the drafts below are still kept, so the
