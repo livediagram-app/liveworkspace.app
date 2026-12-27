@@ -258,6 +258,17 @@ describe('shapes and paint', () => {
     expect(dom.drawn.filter((s) => s.startsWith('data:image/svg+xml')).length).toBe(11);
   });
 
+  it('draws nothing of a hidden shape, as a sketched face hides its ink under its words', async () => {
+    const pdf = await write(
+      svg(`<rect visibility="hidden" width="11" height="12" fill="#ff0000"/>
+      <g visibility="hidden"><path d="M1 2 L3 4" stroke="#00ff00"/><rect visibility="visible" width="13" height="14" fill="#0000ff"/></g>`),
+    );
+    const d = drawing(pdf);
+    expect(d).not.toContain('1 0 0 rg');
+    expect(d).not.toContain('0 1 0 RG');
+    expect(d).toContain('0 0 1 rg');
+  });
+
   it('clips by clip paths, nested viewports and knockout masks, and pictures soft masks', async () => {
     const pdf = await write(
       svg(`<defs>
@@ -331,10 +342,24 @@ describe('pictures', () => {
     );
     const imgs = images(pdf);
     expect(imgs.filter((i) => i.dict.includes('/DCTDecode'))).toHaveLength(1);
-    expect(imgs.length).toBe(4);
+    // The cropped PNG is kept at a size of its own, bigger than the same one fitted.
+    expect(imgs.length).toBe(5);
     const d = drawing(pdf);
     expect(d.match(/\/X0 Do/g)).toHaveLength(2);
     expect(d).toContain('re W n');
+  });
+
+  it('keeps a cropped or stretched picture sharp: its pixels cover the box, not fit in it', async () => {
+    // 4 x 2 px shown in a 1 px square, kept at three device pixels per px.
+    const at = async (par: string) => {
+      const pdf = await write(
+        svg(`<image href="data:image/png;base64,AAAA" width="1" height="1"${par}/>`),
+      );
+      return images(pdf)[0]!.dict;
+    };
+    expect(await at('')).toContain('/Width 3 /Height 2');
+    expect(await at(' preserveAspectRatio="xMidYMid slice"')).toContain('/Width 4 /Height 2');
+    expect(await at(' preserveAspectRatio="none"')).toContain('/Width 4 /Height 2');
   });
 
   it('turns a JPEG as its Exif Orientation says, which a PDF reader does not read', async () => {
