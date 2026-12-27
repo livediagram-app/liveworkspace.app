@@ -149,7 +149,6 @@ describe('the Image category', () => {
 
   it('keeps the blur when the picture is replaced, in the preview and the pick', async () => {
     const { onBackground, onPreview } = show({
-      kind: 'wireframe',
       fill: { ...picture, blur: 0.4 },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Replace Image' }));
