@@ -22,6 +22,7 @@ import {
   span,
   type MomentAct,
   type MomentCtx,
+  ringMaterial,
 } from './moment-fx-kit';
 
 /** A wall board's face, out from its wall, in its frame (models/outdoor-boards.ts: the board 4 deep). */
@@ -36,7 +37,7 @@ const podium: MomentAct = {
   bits: (c) => {
     const mic = c.p(8, (c.f.foot.y0 + c.f.foot.y1) / 2 - 4);
     for (let i = 0; i < 3; i++) {
-      const rm = glowMaterial(0xffffff);
+      const rm = ringMaterial(0xffffff);
       const ring = new THREE.Mesh(RING_GEO, rm);
       // Standing up, facing the room: the ring's plane across the front.
       ring.rotation.x = Math.PI / 2;

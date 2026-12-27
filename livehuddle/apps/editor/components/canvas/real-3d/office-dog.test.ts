@@ -99,7 +99,17 @@ describe('OfficeDogs', () => {
     const heart = document.createElement('span');
     heart.setAttribute('data-pet-heart', '');
     dog.append(heart);
-    for (let i = 90; i < 180; i++) dogs.update(i * 16, 0.016, bedOf);
+    dogs.update(90 * 16, 0.016, bedOf);
+    const shown: THREE.Material[] = [];
+    root.traverseVisible((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
+      if (m?.color?.getHex() === 0xf43f5e) shown.push(m);
+    });
+    // See-through before it is ever drawn, so its program honours the fade that follows.
+    expect(shown).toHaveLength(1);
+    expect(shown[0]!.opacity).toBe(1);
+    expect(shown[0]!.transparent).toBe(true);
+    for (let i = 91; i < 180; i++) dogs.update(i * 16, 0.016, bedOf);
     expect(root.position.z).toBeCloseTo(0, 3);
     dogs.dispose();
     expect(scene.children).toHaveLength(0);

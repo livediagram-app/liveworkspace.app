@@ -23,6 +23,7 @@ import {
   span,
   type MomentAct,
   type MomentCtx,
+  ringMaterial,
 } from './moment-fx-kit';
 
 const COUNTER_Z = KIND_HEIGHT['kitchen-counter']!;
@@ -198,7 +199,7 @@ function drips(c: MomentCtx, at: { x: number; y: number }, top: number, bottom: 
       },
       `drop-${i}`,
     );
-    const rm = glowMaterial(0xffffff);
+    const rm = ringMaterial(0xffffff);
     const ring = new THREE.Mesh(RING_GEO, rm);
     c.add(ring, rm, (t, o) => {
       const u = span(t, a + 0.18, a + 0.45);
@@ -292,7 +293,7 @@ const toilet: MomentAct = {
   bits: (c) => {
     const at = c.p(0, 23);
     for (let i = 0; i < 2; i++) {
-      const rm = glowMaterial(0x7dd3fc);
+      const rm = ringMaterial(0x7dd3fc);
       const ring = new THREE.Mesh(RING_GEO, rm);
       c.add(ring, rm, (t, o) => {
         const u = span(t, 0.1 + i * 0.12, 0.8);

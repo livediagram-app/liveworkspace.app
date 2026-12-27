@@ -528,7 +528,7 @@ function flagProp(): THREE.Object3D {
   pole.position.set(0, 0, -3.5);
   const cloth = new THREE.Mesh(
     new THREE.PlaneGeometry(5, 3.4, 6, 1),
-    new THREE.MeshLambertMaterial({ color: 0xf43f5e, side: THREE.DoubleSide }),
+    ownNormals(new THREE.MeshLambertMaterial({ color: 0xf43f5e, side: THREE.DoubleSide })),
   );
   cloth.rotation.x = Math.PI / 2;
   cloth.position.set(-2.6, 0, -7.6);
