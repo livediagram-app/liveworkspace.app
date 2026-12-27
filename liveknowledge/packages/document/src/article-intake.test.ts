@@ -164,4 +164,21 @@ describe('a zone held to the text area', () => {
     const s2 = sized.articles.f.blocks[0]!;
     expect(s2.type === 'zone' && s2.height).toBe(900);
   });
+
+  it("reads a zone's elements once for a resize, however many it holds", () => {
+    let reads = 0;
+    const count = 200;
+    const shapes = Array.from({ length: count }, (_, i) =>
+      Object.defineProperty({ ...tall(10, 10), id: `s${i}` }, 'x', {
+        enumerable: true,
+        get: () => {
+          reads += 1;
+          return p1.x + 100;
+        },
+      }),
+    ) as Element[];
+    withZoneSize(zoneTab('drawing', 240, shapes), 'f', 'z', { height: 400 }, 640);
+    expect(reads).toBeGreaterThan(0);
+    expect(reads).toBeLessThan(count * 10);
+  });
 });
