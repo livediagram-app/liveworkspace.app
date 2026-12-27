@@ -5,6 +5,8 @@ import { UNDER_COVERAGE_ENV } from './cpu-time.js';
 // The monorepo root: this file sits at packages/vitest-config/index.js.
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
+const UNDER_COVERAGE = process.argv.includes('--coverage');
+
 /**
  * Shared Vitest defaults for every workspace. Workspaces extend this
  * via `defineProject` so coverage, reporters, and conventions stay
@@ -31,7 +33,10 @@ export const baseConfig = defineConfig({
     ...(process.env.CI ? {} : { maxWorkers: '25%' }),
     // A coverage run tells its workers so, and speed tests widen their CPU budgets for the instrumentation
     // (cpu-time.js cpuBudgetMs; docs/specs/003-system-architecture/testing.md).
-    env: process.argv.includes('--coverage') ? { [UNDER_COVERAGE_ENV]: '1' } : {},
+    env: UNDER_COVERAGE ? { [UNDER_COVERAGE_ENV]: '1' } : {},
+    // Vitest gives a test 5 s on the clock. Under coverage a heavy test can take most of that on a busy CI runner
+    // and passes or fails by the runner it lands on, so it has 30 (docs/ci.md "Speed budgets").
+    ...(UNDER_COVERAGE ? { testTimeout: 30_000 } : {}),
     coverage: {
       provider: 'v8',
       // lcov names each file from the repo root (`livediagram/apps/editor/lib/x.ts`, not `lib/x.ts`), so Codecov
