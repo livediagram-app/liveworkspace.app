@@ -117,18 +117,21 @@ export function usePeopleStore(accounts: ExplorerAccounts | null): PeopleStore {
 /** A person's Google picture, asked for on first sight with their name (the same batched request); re-renders when it
  *  arrives. Null with none, or for no one. */
 export function usePersonPicture(store: PeopleStore, id: string | null | undefined): string | null {
-  useSyncExternalStore(store.subscribe, store.version, store.version);
+  const read = () => (id ? (store.picture(id) ?? null) : null);
+  // The picture is what the subscription returns: read beside it, the React Compiler keeps the first answer.
+  const picture = useSyncExternalStore(store.subscribe, read, read);
   useEffect(() => {
     if (id) store.want([id]);
   }, [store, id]);
-  return id ? (store.picture(id) ?? null) : null;
+  return picture;
 }
 
 /** A person's name, asked for on first sight; re-renders when it arrives. */
 export function usePersonName(store: PeopleStore, id: string | null): string | null | undefined {
-  useSyncExternalStore(store.subscribe, store.version, store.version);
+  const read = () => (id ? store.name(id) : undefined);
+  const name = useSyncExternalStore(store.subscribe, read, read);
   useEffect(() => {
     if (id) store.want([id]);
   }, [store, id]);
-  return id ? store.name(id) : undefined;
+  return name;
 }
