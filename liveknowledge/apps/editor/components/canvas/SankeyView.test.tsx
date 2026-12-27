@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createShape, type ShapeElement } from '@liveknowledge/document';
 import { SankeyView } from './SankeyView';
 
@@ -39,6 +40,13 @@ describe('SankeyView', () => {
       render(<SankeyView element={empty} textColor="#000" editable={false} />).container
         .textContent,
     ).toBe('No flows yet');
+  });
+
+  it('outlines the empty state in the text colour, however it is written', () => {
+    const html = renderToStaticMarkup(
+      <SankeyView element={el({ sankeyFlows: [] })} textColor="navy" editable />,
+    );
+    expect(html).toContain('border-color:color-mix(in srgb, navy 33%, transparent)');
   });
 
   it('runs a current along the bands only for the Flow animation', () => {
