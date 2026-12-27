@@ -66,7 +66,7 @@ describe('useEditorImages', () => {
   });
 
   it('lands a long thin picture with a height', () => {
-    const commit = vi.fn();
+    const commit = vi.fn((_map: (els: Element[]) => Element[]) => {});
     mount(true, 'user_1', false, commit).result.current.addImageFromGallery({
       id: 'strip',
       width: 2000,

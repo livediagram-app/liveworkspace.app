@@ -65,11 +65,11 @@ function withLinks<E extends object>(el: E, change: (link: LinkLike) => LinkLike
       row.forEach((cell: { link?: LinkLike } | null, c) => {
         const next = cell?.link ? change(cell.link) : undefined;
         if (!next || next === cell!.link) return;
-        nextRow ??= [...row];
+        nextRow ??= [...(row as unknown[])];
         nextRow[c] = { ...cell, link: next };
       });
       if (!nextRow) return;
-      nextCells ??= [...cellStyles];
+      nextCells ??= [...(cellStyles as unknown[])];
       nextCells[r] = nextRow;
     });
   }

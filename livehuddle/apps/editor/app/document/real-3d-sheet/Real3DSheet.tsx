@@ -73,7 +73,7 @@ function elementOf(spec: string, facing: string): Element {
     ...(variant ? { variant } : {}),
   };
   // Turned as the editor turns it, so its box is the turned drawing's, not its front's on end.
-  return turnPiece(front as never, facing as never) as unknown as Element;
+  return turnPiece(front as never, facing as never);
 }
 
 export function Real3DSheet() {

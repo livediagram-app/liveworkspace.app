@@ -25,7 +25,7 @@ import {
   avatarBox,
 } from '../walk';
 import { useStoreSlice } from '@liveworkspace/workbench/hooks/ui/useStoreSlice';
-import { flatFigure } from '../flat-figure';
+import { asIs, flatFigure } from '../flat-figure';
 import { propsEqualByField } from './props-equal';
 import { avatarStatusHeadroomPx } from './avatar-status-effects';
 import { chipNeedsMeasure, chipWidthKey, reportChipWidth } from '../chip-widths';
@@ -137,8 +137,7 @@ function AvatarWalkerView({
   const chipMove = chipShift ? `translateX(${chipShift}px)` : undefined;
   const chipInRow = chipShift !== undefined;
   const chip = useChipMeasure(name, status ? avatarStatusLabel(status) : null);
-  const flat = useStoreSlice(flatFigure, Boolean);
-  const Sprite = flat ? flatFigure.get()?.Sprite : undefined;
+  const flat = useStoreSlice(flatFigure, asIs);
   const scale = avatarScale(config.size);
   const box = avatarBox(scale);
   // A status worn over the head (a party hat, a "?", a thought bubble) lifts the chip clear of it.
@@ -301,8 +300,8 @@ function AvatarWalkerView({
           className="absolute inset-0"
           style={{ transformOrigin: standOrigin }}
         >
-          {Sprite ? (
-            <Sprite
+          {flat ? (
+            <flat.Sprite
               facing={facing}
               config={config}
               walking={walking}

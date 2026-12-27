@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { layOutPages, type Element, type Tab } from '@livedesign/design';
+import { layOutPages, type Element } from '@livedesign/design';
 import { combinableSelection, useCombineShapes } from './useCombineShapes';
 
 // docs/specs/007-editor/logo-pages.md "Combine": offered for two or more combinable, unlocked
@@ -49,7 +49,7 @@ describe('combinableSelection', () => {
     let now: Element[] = elements;
     const { result } = renderHook(() =>
       useCombineShapes({
-        activeTab: { id: 't', name: 'T', elements } as Tab,
+        activeTab: { id: 't', name: 'T', elements },
         pages,
         currentSelectionIds: () => new Set(['a', 'b']),
         commit: (map) => {

@@ -37,8 +37,8 @@ function shiftRef(
     const single = ref.r2 === undefined && ref.c2 === undefined;
     // A whole row or column, or an open end across the band, is not only the cells that move.
     if (ref[a1] === undefined || !inBand(ref[x1]) || !(single || inBand(ref[x2]))) return ref;
-    const p = along.get(ref[a1]!);
-    const q = ref[a2] === undefined ? undefined : along.get(ref[a2]!);
+    const p = along.get(ref[a1]);
+    const q = ref[a2] === undefined ? undefined : along.get(ref[a2]);
     if (p === undefined || (ref[a2] !== undefined && q === undefined)) return ref;
     const ids = down ? grid.rowIds : grid.colIds;
     // A typed range may run upwards (A5:A1): its first line is the lesser either way.

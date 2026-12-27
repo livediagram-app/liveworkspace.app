@@ -73,7 +73,7 @@ function cloth(pack: GamePack, part: string): string {
 describe('every outfit has whole legs', () => {
   for (const { id: gender } of AVATAR_GENDERS)
     it.each(AVATAR_CLOTHING.map((c) => c.id))(`${gender}: %s`, (clothing) => {
-      const look = gameLook({ gender, clothing, shirt: '#22c55e' } as never);
+      const look = gameLook({ gender, clothing, shirt: '#22c55e' });
       expect(gaps(new GameFigure(packs.get(gamePackOf(gender))!, look))).toEqual([]);
     });
 
@@ -83,7 +83,7 @@ describe('every outfit has whole legs', () => {
     (gender) => {
       const pack = gamePackOf(gender);
       for (const { id: clothing } of AVATAR_CLOTHING) {
-        const look = gameLook({ gender, clothing, shirt: '#22c55e' } as never);
+        const look = gameLook({ gender, clothing, shirt: '#22c55e' });
         const legs = look.tints.filter((t) => t.part === look.parts[2]).map((t) => t.material);
         if (legs.length > 0) expect(legs, clothing).toContain(cloth(pack, look.parts[2]));
       }

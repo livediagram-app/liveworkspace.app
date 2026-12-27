@@ -39,7 +39,8 @@ afterEach(() => {
 const held = (root: Object3D) => {
   const out: Mesh[] = [];
   root.traverse((o) => {
-    if (o instanceof Mesh && (o.material as MeshLambertMaterial).isMeshLambertMaterial) out.push(o);
+    const mesh = o instanceof Mesh ? (o as Mesh) : null;
+    if (mesh && (mesh.material as MeshLambertMaterial).isMeshLambertMaterial) out.push(mesh);
   });
   return out;
 };
@@ -47,7 +48,7 @@ const held = (root: Object3D) => {
 describe('a drink in hand', () => {
   it('becomes the game character’s own once it is dressed, the stand-in’s mug freed', () => {
     const rig = new CharacterRig(new MeshLambertMaterial());
-    rig.wear('k', {} as never, {} as never);
+    rig.wear('k', {} as never, {});
     rig.hold('cup', 'soda');
     const mug = held(rig.root).find((m) => m.geometry.type === 'CylinderGeometry')!;
     const freed = vi.fn();

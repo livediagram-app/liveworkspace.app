@@ -1,5 +1,6 @@
 'use client';
 
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useCommitOnLeave } from '@liveworkspace/workbench/hooks/ui/useCommitOnLeave';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clampIntoRange, Portal } from '@livediagram/ui';
@@ -86,11 +87,14 @@ export function NotePopover({
     runs: noteRuns(initial, initialRuns),
   });
   // Saves the note when it was changed, never the words it opened with over someone else's newer ones.
-  const [opened] = useState(() => JSON.stringify(valueRef.current));
+  const [opened] = useState(() =>
+    JSON.stringify({ plain: initial, runs: noteRuns(initial, initialRuns) }),
+  );
   const save = () => {
     if (JSON.stringify(valueRef.current) === opened) return;
     onCommit(valueRef.current.plain, valueRef.current.runs);
   };
+  const saveRef = useLatest(save);
   // The page going, or a move to another tab, presses nothing outside: save the note before the unload flush reads it.
   useCommitOnLeave(!readOnly, save);
   // Only drives the Delete-note button's disabled state; the editor itself
@@ -131,13 +135,13 @@ export function NotePopover({
     const handler = (e: MouseEvent) => {
       if (!ref.current) return;
       if (e.target instanceof Node && !ref.current.contains(e.target)) {
-        if (!readOnly) save();
+        if (!readOnly) saveRef.current();
         onClose();
       }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [onCommit, onClose, readOnly]);
+  }, [saveRef, onClose, readOnly]);
 
   if (!pos) return null;
 

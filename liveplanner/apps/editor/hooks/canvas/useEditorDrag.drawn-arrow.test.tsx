@@ -25,7 +25,7 @@ const source = { ...createShape('square', 0, 0), id: 'src', width: 100, height: 
 function harness() {
   let history: History = {
     past: [],
-    present: [{ id: 't', name: 'Tab', elements: [source] } as Tab],
+    present: [{ id: 't', name: 'Tab', elements: [source] }],
     future: [],
   };
   const on = (m: (els: Element[]) => Element[]) => (tabs: Tab[]) =>

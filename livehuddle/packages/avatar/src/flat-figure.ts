@@ -4,7 +4,12 @@
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import type { AvatarSprite } from './components/avatar-sprite';
 
-export const flatFigure = createStateStore<{ readonly Sprite: typeof AvatarSprite } | null>(null);
+type FlatFigure = { readonly Sprite: typeof AvatarSprite } | null;
+
+export const flatFigure = createStateStore<FlatFigure>(null);
+
+/** The whole of it, for a reader's useStoreSlice. */
+export const asIs = (figure: FlatFigure) => figure;
 
 /** Draws every character flat from now on, once the sprite has loaded. */
 export async function drawFiguresFlat(): Promise<void> {

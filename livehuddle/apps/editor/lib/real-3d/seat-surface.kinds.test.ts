@@ -46,7 +46,7 @@ describe('seatSurface on the real seats', () => {
       for (const facing of ['n', 'e', 's', 'w'] as const) {
         const el = turnPiece({ ...createShape(kind as never, 200, 200), id: 'p' } as never, facing);
         const mesh = piecesMesh([el]);
-        for (const seat of seatPoints(el as never)) {
+        for (const seat of seatPoints(el)) {
           const yaw = YAW[seat.facing] ?? 0;
           const found = seatSurface(mesh, mesh.bounds, () => kind, seat, yaw, 1.9, 70);
           expect(found?.height, facing).toBeGreaterThan(15);
@@ -59,7 +59,7 @@ describe('seatSurface on the real seats', () => {
   it('keeps a Podium between its speaker and the room, whichever way it faces', () => {
     for (const facing of ['n', 'e', 's', 'w'] as const) {
       const el = turnPiece({ ...createShape('podium', 200, 200), id: 'p' } as never, facing);
-      const at = canvasToFrame(pieceFrame(el as never), seatPoints(el as never)[0]!);
+      const at = canvasToFrame(pieceFrame(el), seatPoints(el)[0]!);
       expect(Math.abs(at.x), facing).toBeLessThan(5);
       expect(at.y, facing).toBeLessThan(0);
       expect(at.y, facing).toBeGreaterThan(-30);
@@ -68,8 +68,8 @@ describe('seatSurface on the real seats', () => {
   it('keeps a Phone Booth round its sitter, whichever way it faces', () => {
     for (const facing of ['n', 'e', 's', 'w'] as const) {
       const el = turnPiece({ ...createShape('phone-booth', 200, 200), id: 'p' } as never, facing);
-      const frame = pieceFrame(el as never);
-      const at = canvasToFrame(frame, seatPoints(el as never)[0]!);
+      const frame = pieceFrame(el);
+      const at = canvasToFrame(frame, seatPoints(el)[0]!);
       expect(Math.abs(at.x), facing).toBeLessThan(5);
       // In the front half of its floor, which is the front of its frame.
       expect(at.y, facing).toBeGreaterThan(25);

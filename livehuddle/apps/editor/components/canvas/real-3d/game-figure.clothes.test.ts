@@ -161,7 +161,7 @@ describe('every Clothes option in 3D', () => {
     it(`${gender}: leaves none of a hairstyle in the pack's own colour`, () => {
       const notHair = ['Skin', 'Skin_Darker', 'Eye', 'Earrings', 'Black'];
       for (const hair of gameHairStyles(pack)) {
-        const g = gameLook({ gender, hair, shirt: SHIRT } as never);
+        const g = gameLook({ gender, hair, shirt: SHIRT });
         const own = (parts.get(g.parts[0]) ?? []).filter((m) => !notHair.includes(m));
         const done = [
           ...g.tints.filter((t) => t.part === g.parts[0]).map((t) => t.material),
