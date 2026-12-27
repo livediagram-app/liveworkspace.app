@@ -102,6 +102,29 @@ const textFollows =
     return { ...l, text: { ...l.text, at } };
   };
 
+/** `now` with the fields a rework changed from `was` taken from `next`: one changed again since (the layer dragged,
+ *  its effects set) is left as it is. */
+function carried<T extends object>(now: T, was: T, next: T): T {
+  const out = { ...now };
+  for (const k of new Set([...Object.keys(was), ...Object.keys(next)]) as Set<keyof T>) {
+    if (next[k] === was[k] || JSON.stringify(now[k]) !== JSON.stringify(was[k])) continue;
+    if (next[k] === undefined) delete out[k];
+    else out[k] = next[k];
+  }
+  return out;
+}
+
+/** The layer as it is now, moved as a rework moved it. */
+function reworked(now: PhotoLayer, was: PhotoLayer, next: PhotoLayer): PhotoLayer {
+  // Rasterized or replaced since: its own place, not the old kind's.
+  if (now.layerKind !== was.layerKind) return now;
+  const out = carried(now, was, next);
+  // A text's words and its place are changed apart.
+  return now.layerKind === 'text' && was.layerKind === 'text' && next.layerKind === 'text'
+    ? { ...now, ...out, text: carried(now.text, was.text, next.text) }
+    : out;
+}
+
 /** Reworks every pixel layer's and mask's whole picture with `map` (photo px in, photo px out) and
  *  every other layer's place with `move`, then commits it all with the photo's new size. */
 function rework(
@@ -164,24 +187,25 @@ function rework(
   finish?.(offsets);
   // Each layer's new place worked out once, from the photo as it is now: the commit applies it again
   // when its tiles land, and a text layer's move is relative, so the stack edit must hold if applied
-  // twice.
+  // twice. It carries only what the rework changed, so a setting changed while the tiles encode stays.
   const placed = new Map(
     s.photo.layers.map((l) => {
       const moved = move(l);
       const at = offsets.get(l.id);
-      if (moved.layerKind === 'pixel' && at) {
-        const { offset: _o, ...rest } = moved;
-        void _o;
-        return [l.id, at.x || at.y ? { ...rest, offset: at } : rest];
-      }
-      return [l.id, moved];
+      if (moved.layerKind !== 'pixel' || !at) return [l.id, { was: l, now: moved }];
+      const { offset: _o, ...rest } = moved;
+      void _o;
+      return [l.id, { was: l, now: at.x || at.y ? { ...rest, offset: at } : rest }];
     }),
   );
   const stack = (photo: Photo): Photo => ({
     ...photo,
     width: size.width,
     height: size.height,
-    layers: photo.layers.map((l) => placed.get(l.id) ?? l),
+    layers: photo.layers.map((l) => {
+      const p = placed.get(l.id);
+      return p ? reworked(l, p.was, p.now) : l;
+    }),
   });
   // Shown at once, so an edit made before the tiles land (a second turn) starts from the new size.
   s.preview(stack(s.photo));

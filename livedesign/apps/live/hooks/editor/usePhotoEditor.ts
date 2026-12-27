@@ -204,7 +204,7 @@ export function usePhotoEditor<V extends PagesModeView>({
               new Blob([entry.bytes as Uint8Array<ArrayBuffer>], { type: entry.type }),
             );
             photoUploads.enqueue(tabId, [entry]);
-            s.commitStack({ ...s.photo, preview: entry.id }, 'Preview', { undoable: false });
+            s.commitPreview(entry.id);
           })();
         }, PHOTO_PREVIEW_DELAY_MS);
       },

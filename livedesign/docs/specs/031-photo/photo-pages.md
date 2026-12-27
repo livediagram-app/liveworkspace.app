@@ -422,6 +422,9 @@ a Participant or a Viewer.
   unfinished transform, a commit not yet sent) shows at once wherever this person has not touched it; on the tiles
   this person's unfinished change touches, theirs waits, and this person's commit, the later, wins them. If this
   person cancels instead (Escape), the other person's change shows there.
+- What someone else changes on another layer (or another setting of this one) while this person drags a layer, moves
+  a slider or points at a blend mode is kept by the edit that ends it, and so is a setting this person changes while a
+  turn, a crop or a resize is still being saved.
 
 ## Exports and other views
 

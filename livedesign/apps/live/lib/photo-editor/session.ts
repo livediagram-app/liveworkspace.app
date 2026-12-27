@@ -59,6 +59,12 @@ export class PhotoSession {
   readonly pageId: string;
   private readonly deps: SessionDeps;
   photo: Photo;
+  // The photo a gesture is drawn over: what a commit landing mid-gesture is made on, so it never carries half a drag.
+  private base: Photo;
+  // The change a gesture shows before its end commits it, drawn again over whatever lands meanwhile.
+  private gesture: ((p: Photo) => Photo) | null = null;
+  // The stack changes of pixel commits still encoding, oldest first: shown already, each in the photo once it lands.
+  private pending: ((p: Photo) => Photo)[] = [];
   private readonly rasters = new Map<string, TiledRaster>();
   // Each loaded raster's tile map as it was loaded, to tell what a new photo changed.
   private readonly loadedMaps = new Map<string, LayerPixels>();
@@ -101,6 +107,7 @@ export class PhotoSession {
     this.tabId = deps.tabId;
     this.pageId = deps.pageId;
     this.photo = photo;
+    this.base = photo;
     this.active = topPixelLayer(photo)?.id ?? photo.layers.at(-1)?.id ?? null;
     this.sync(photo);
     debugLog('[photo] session-open', { pageId: this.pageId, layers: photo.layers.length });
@@ -178,12 +185,19 @@ export class PhotoSession {
 
   /** The tab's photo now (a peer's change, an undo, our own commit coming back): loads what changed. */
   setPhoto(next: Photo): void {
-    if (next === this.photo) return;
-    this.photo = next;
-    this.keepToLayers(next);
-    // What sync changed it has named, tile by tile.
-    this.sync(next);
+    if (next === this.base) return;
+    this.land(next);
+    // What sync changed it has named, tile by tile. A layer still being committed keeps its pixels too.
+    this.sync(this.photo);
     this.changed([]);
+  }
+
+  /** The photo as it now stands, with the commits still encoding and what a gesture is showing over it. */
+  private land(next: Photo): void {
+    this.base = next;
+    const shown = this.pending.reduce((p, stack) => stack(p), next);
+    this.photo = this.gesture ? this.gesture(shown) : shown;
+    this.keepToLayers(this.photo);
   }
 
   /** The active and chosen layers kept to the photo's: none active, or the active one gone (a photo just
@@ -373,10 +387,17 @@ export class PhotoSession {
    *  once so the next edit builds on it; a pixel commit still encoding patches its tiles into it. */
   commitStack(next: Photo, label: string, opts?: { undoable?: boolean }): void {
     const photo = { ...next, rev: (next.rev ?? this.photo.rev ?? 0) + 1 };
-    this.photo = photo;
-    this.keepToLayers(photo);
-    this.sync(photo);
+    this.gesture = null;
+    this.land(photo);
+    this.sync(this.photo);
     this.deps.commit(photo, label, opts);
+    this.changed([]);
+  }
+
+  /** The photo's preview named, no undo step: written under a gesture still under way, not with it. */
+  commitPreview(preview: string): void {
+    this.land({ ...this.base, preview, rev: (this.base.rev ?? 0) + 1 });
+    this.deps.commit(this.base, 'Preview', { undoable: false });
     this.changed([]);
   }
 
@@ -400,10 +421,19 @@ export class PhotoSession {
     this.changed([]);
   }
 
-  /** The photo shown mid-gesture (a drag of a layer), not yet an edit: the gesture's end commits. */
+  /** A change shown before its own commit lands (a layer whose tiles are still encoding): the next edit builds on it. */
   preview(next: Photo): void {
+    this.gesture = null;
     this.photo = next;
     this.keepToLayers(next);
+    this.changed([]);
+  }
+
+  /** What a gesture shows (a layer dragged, a slider), not yet an edit: `edit` sets values rather than adding to them,
+   *  so it holds over a peer's change or a stroke's commit landing mid-gesture. Its end commits; null shows it no more. */
+  showing(edit: ((p: Photo) => Photo) | null): void {
+    this.gesture = edit;
+    this.land(this.base);
     this.changed([]);
   }
 
@@ -466,8 +496,13 @@ export class PhotoSession {
       });
       return { key, layerId, target, tiles, dropSource: dropSource === true };
     });
+    if (stack) this.pending.push(stack);
+    const settle = () => {
+      if (stack) this.pending = this.pending.filter((p) => p !== stack);
+    };
     // Whatever becomes of the commit, its tiles are no longer unfinished.
     const finish = () => {
+      settle();
       for (const w of work)
         for (const { key: k } of w.tiles) {
           this.committing.get(w.key)?.delete(k);
@@ -492,7 +527,8 @@ export class PhotoSession {
       );
       // No await from here: the tiles land on the photo as it is now, stack edits made meanwhile kept.
       // The stack change comes first, so a commit can add the layer its pixels are for.
-      let photo = stack ? stack(this.photo) : this.photo;
+      settle();
+      let photo = stack ? stack(this.base) : this.base;
       work.forEach((w, i) => {
         const pixels = pixelsOf(photo, w.layerId, w.target);
         if (!photo.layers.some((l) => l.id === w.layerId)) return;
@@ -521,8 +557,7 @@ export class PhotoSession {
       });
       photo = { ...photo, rev: (photo.rev ?? 0) + 1 };
       if (entries.length) this.deps.enqueue(this.tabId, entries);
-      this.photo = photo;
-      this.keepToLayers(photo);
+      this.land(photo);
       for (const l of photo.layers) {
         if (l.layerKind === 'pixel' && !this.loadedMaps.has(l.id))
           this.loadedMaps.set(l.id, l.pixels);
