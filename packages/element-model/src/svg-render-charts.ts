@@ -257,7 +257,17 @@ export function svgBarChart(
   const { data, colorAt, area, legend } = chartFrame(el, palette, ground);
   const horizontal = chartTypeOf(el) === 'bar';
   const tickPx = chartTickPx(el);
-  const barM = barMarks(area, data, horizontal, el.x, el.y, el.chartAxis === true, tickPx);
+  const px = chartValuePx(el);
+  const barM = barMarks(
+    area,
+    data,
+    horizontal,
+    el.x,
+    el.y,
+    el.chartAxis === true,
+    tickPx,
+    el.chartValues ? px : 0,
+  );
   const { baseline: b, bars } = barM;
   const font = ` font-family="${xmlEscape(fontFamily ?? EXPORT_DEFAULT_FONT)}"`;
   // Show Axis: a faint gridline at each tick and its label, under a column chart's left side or a bar chart's bottom.
@@ -279,7 +289,6 @@ export function svgBarChart(
   const rects = bars
     .map((bar, i) => `<path d="${bar.d}" fill="${xmlEscape(colorAt(i, data[i]!))}"/>`)
     .join('');
-  const px = chartValuePx(el);
   const values = el.chartValues
     ? svgValueLabels(
         barValueLabels(barM, data, horizontal, px),

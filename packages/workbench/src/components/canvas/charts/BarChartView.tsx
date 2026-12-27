@@ -35,9 +35,18 @@ export function BarChartView({
   const { hover, markProps } = useChartHover<number>();
   const horizontal = chartTypeOf(element) === 'bar';
   const tickPx = chartTickPx(element);
-  const marks = barMarks(area, data, horizontal, 0, 0, element.chartAxis === true, tickPx);
-  const { baseline, bars, origin } = marks;
   const valuePx = chartValuePx(element);
+  const marks = barMarks(
+    area,
+    data,
+    horizontal,
+    0,
+    0,
+    element.chartAxis === true,
+    tickPx,
+    element.chartValues ? valuePx : 0,
+  );
+  const { baseline, bars, origin } = marks;
   const group = anim(`${origin.x}px ${origin.y}px`);
 
   return (
