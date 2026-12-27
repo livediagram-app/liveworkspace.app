@@ -1,6 +1,6 @@
 // The sidebar's views over REST (docs/specs/030-knowledgebase/sidebar-views.md "The api"), under /api/documents/<id>/
 // and answered inside the document's room:
-//   GET  activity?before=&limit=   Recent: the activity log, newest first (every role, the whole knowledgebase)
+//   GET  activity?before=&beforeId=&limit=   Recent: the activity log, newest first (every role, the whole knowledgebase)
 // For You's `GET for-you` went with it (Work Tracker 1893).
 // The dispatcher (knowledge-routes.ts) has already refused a link confined to one page.
 import type { ActivityEntry, ActivityResponse } from '@liveknowledge/api-schema';
@@ -49,6 +49,7 @@ async function handleActivity(route: KnowledgeRoute): Promise<Response> {
   const before = params.get('before');
   const { rows, more } = await readActivity(ctx.env, {
     before: before === null ? undefined : Number(before),
+    beforeId: Number(params.get('beforeId') ?? 0),
     limit: activityLimitOf(params.get('limit')),
   });
   const people = await peopleOf(route, rows);

@@ -143,20 +143,26 @@ export function activityLimitOf(raw: string | null): number {
   return Math.min(ACTIVITY_PAGE_MAX, Math.max(1, Math.floor(n)));
 }
 
-/** The log, newest first: `limit` rows from before `before` (ms, exclusive), and whether older ones exist. Rows of a
- *  kind this build does not know are left out. */
+/** The log, newest first: `limit` rows from before `before` (ms, exclusive; with `beforeId`, that moment's rows under
+ *  that one too, since a page deleted with its subpages notes them all at one moment), and whether older ones exist.
+ *  Rows of a kind this build does not know are left out. */
 export async function readActivity(
   env: DocumentEnv,
-  { before, limit, now = Date.now() }: { before?: number | undefined; limit: number; now?: number },
+  {
+    before,
+    beforeId = 0,
+    limit,
+    now = Date.now(),
+  }: { before?: number | undefined; beforeId?: number; limit: number; now?: number },
 ): Promise<{ rows: ActivityRow[]; more: boolean }> {
   const since = now - ACTIVITY_KEPT_DAYS * DAY_MS;
   const until = before !== undefined && Number.isFinite(before) ? before : Number.MAX_SAFE_INTEGER;
   const { results } = await knowledgeDb(env)
     .prepare(
       `SELECT id, tab, tab_name, kind, actor_id, actor_name, agent, count, at FROM page_activity
-         WHERE at >= ? AND at < ? ORDER BY at DESC, id DESC LIMIT ?`,
+         WHERE at >= ?1 AND at <= ?2 AND (at < ?2 OR id < ?3) ORDER BY at DESC, id DESC LIMIT ?4`,
     )
-    .bind(since, until, limit + 1)
+    .bind(since, until, Number.isFinite(beforeId) ? beforeId : 0, limit + 1)
     .all<StoredRow>();
   const stored = results ?? [];
   const rows: ActivityRow[] = [];

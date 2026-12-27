@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ActivityEntry } from '@liveknowledge/api-schema';
 import { automaticPresenceColour } from '@liveworkspace/settings/presence';
+import { apiActivity } from '@/lib/api/knowledge';
 import { RecentView } from './RecentView';
 
 // docs/specs/030-knowledgebase/sidebar-views.md "Recent": each row's disc and name are the page header's (Work Tracker
@@ -68,5 +69,15 @@ describe('Recent rows (Work Tracker 1900)', () => {
     expect(disc(mine).style.getPropertyValue('--identity')).toBe(
       automaticPresenceColour('Ada Lovelace').value,
     );
+  });
+});
+
+describe('Show More', () => {
+  it('asks for the rows under the last one, by its time and id, as many share one moment', async () => {
+    entries.list = [row('1', { name: 'Ada Lovelace', agent: false })];
+    vi.mocked(apiActivity).mockResolvedValueOnce({ entries: entries.list, more: true });
+    render(<RecentView now={NOW} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Show More' }));
+    expect(vi.mocked(apiActivity).mock.lastCall?.[2]).toEqual({ before: entries.list[0] });
   });
 });

@@ -80,7 +80,7 @@ function useActivityFeed() {
     if (!documentId || !last || loadingMore) return;
     setLoadingMore(true);
     track('UI', 'Used', 'RecentShowMore');
-    apiActivity({ ownerId, shareCode }, documentId, { before: last.at })
+    apiActivity({ ownerId, shareCode }, documentId, { before: last })
       .then((body) =>
         setFeed((held) => ({
           ...held,

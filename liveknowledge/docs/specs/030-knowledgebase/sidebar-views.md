@@ -102,8 +102,9 @@ Recent reads the knowledgebase's own log, kept in its Durable Object (`page_acti
 
 ## The api
 
-- `GET /api/documents/:id/activity?before=<at>&limit=<n>` (every role, the whole knowledgebase only): the log's rows,
-  newest first, `limit` at most 100 (default 40), with `more` when older ones exist. Each row: `tab`, `title`, `kind`,
+- `GET /api/documents/:id/activity?before=<at>&beforeId=<id>&limit=<n>` (every role, the whole knowledgebase only): the log's rows,
+  newest first, from under the row `before` and `beforeId` name (a page deleted with its subpages notes them all at one
+  moment, so the time alone skips rows), `limit` at most 100 (default 40), with `more` when older ones exist. Each row: `tab`, `title`, `kind`,
   `count`, `at`, `actor` (`{ name, agent, owner?, color? }`: the name the change was made under; for an agent, `owner`
   is the name of the person it acted for; `color` is the person's colour preference, an agent's its owner's, where
   they set one), `mine` (the caller's own) and `trashed`. No person's id is sent. The names and colours come from one
