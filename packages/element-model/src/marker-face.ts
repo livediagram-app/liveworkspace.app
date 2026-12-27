@@ -3,6 +3,7 @@
 // live face) and the export (svgMarkerFace, reading the face's markup) both describe a part and call
 // markerFacePartSvg, so the two draw the same parts the same way.
 import { MARKER_LINE_PX } from './finish';
+import { parseCssColourAlpha } from '@liveworkspace/model-core/css-colour';
 import { isPillRect } from '@liveworkspace/model-core/face-finish';
 import {
   MARKER_INK_OPACITY,
@@ -115,19 +116,13 @@ export const MARKER_FACE_FRAME_INK_SHIFT = 0.45;
 
 type Rgba = { r: number; g: number; b: number; a: number };
 
-// `#rgb`, `#rrggbb`, `rgb()` and `rgba()` (comma or space separated), or null for anything else.
+// Any colour an agent writes (hex short or long, with or without alpha, or a CSS name: light-and-dark.md "Colours an
+// agent writes"), and the `rgb()` and `rgba()` a live face's computed style reads as (comma or space separated), or null
+// for anything else.
 function parseColour(c: string): Rgba | null {
+  const written = parseCssColourAlpha(c);
+  if (written) return { r: written.r, g: written.g, b: written.b, a: written.a / 255 };
   const v = c.trim().toLowerCase();
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v);
-  if (hex) {
-    const h = hex[1]!.length === 3 ? [...hex[1]!].map((d) => d + d).join('') : hex[1]!;
-    return {
-      r: parseInt(h.slice(0, 2), 16),
-      g: parseInt(h.slice(2, 4), 16),
-      b: parseInt(h.slice(4, 6), 16),
-      a: 1,
-    };
-  }
   const fn = /^rgba?\(([^)]+)\)$/.exec(v);
   if (!fn) return null;
   const n = fn[1]!
@@ -193,8 +188,8 @@ function fillChroma(fill: string | null): number {
 /** The colour a hand-drawn body's line and shading are drawn in (Sketch's pencil, Marker's felt-tip): its line colour,
  *  unless that is too close to its fill to read (HAND_DRAWN_INK_MIN_CONTRAST), then a stronger shade of it. */
 export function handDrawnInk(stroke: string, fill: string | null): string {
-  // No line of its own (a sticky's paper): a deeper shade of its fill.
-  if (!isInkColour(stroke) && fill && isInkColour(fill)) return markerFrameInk(fill, fill);
+  // No line of its own (a sticky's paper): a deeper shade of its fill, or nothing where there is no fill either.
+  if (!isInkColour(stroke)) return isInkColour(fill) ? markerFrameInk(fill, fill) : stroke;
   const s = parseColour(stroke);
   if (!s) return stroke;
   const f = (fill && parseColour(fill)) || null;
@@ -215,6 +210,7 @@ export function isInkColour(c: string | null | undefined): c is string {
   if (!c) return false;
   const v = c.trim().toLowerCase();
   if (v === 'none' || v === 'transparent' || v.startsWith('url(')) return false;
+  if (parseCssColourAlpha(v)?.a === 0) return false;
   return !/^rgba\(.*,\s*0(\.0+)?\s*\)$/.test(v) && !/\/\s*0%?\s*\)$/.test(v);
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MARKER_FACE_MAX_PARTS,
   facePartRole,
+  handDrawnInk,
   isInkColour,
   markerFacePart,
   markerFaceSeed,
@@ -33,6 +34,8 @@ describe('isInkColour', () => {
       'url(#g)',
       'rgba(0, 0, 0, 0)',
       'rgb(0 0 0 / 0)',
+      '#fff0',
+      '#ffffff00',
     ])
       expect(isInkColour(none)).toBe(false);
   });
@@ -54,6 +57,24 @@ describe('markerFrameInk', () => {
 
   it('draws a colour it cannot read as it is', () => {
     expect(markerFrameInk('oklch(0.7 0.1 200)', '#fff')).toBe('oklch(0.7 0.1 200)');
+  });
+});
+
+// Agents write `#fff`, `navy` and `#0ea5e980` (docs/specs/011-theme/light-and-dark.md "Colours an agent writes").
+describe('handDrawnInk', () => {
+  it('reads a named or see-through colour like the same colour in full', () => {
+    // No line of its own: a deeper shade of the fill, never the fill's own colour on itself.
+    expect(handDrawnInk('none', 'gold')).toBe(handDrawnInk('none', '#ffd700'));
+    expect(handDrawnInk('none', 'gold')).not.toBe('gold');
+    // A pale line on white is drawn in a stronger shade.
+    expect(handDrawnInk('whitesmoke', 'white')).toBe(handDrawnInk('#f5f5f5', '#ffffff'));
+    expect(handDrawnInk('#0000001a', '#fff')).toBe(handDrawnInk('rgba(0, 0, 0, 0.102)', '#ffffff'));
+    expect(handDrawnInk('navy', 'white')).toBe('navy');
+  });
+
+  it('draws nothing for a clear line with no fill', () => {
+    for (const clear of ['#ffffff00', 'rgba(0, 0, 0, 0)', 'transparent'])
+      expect(handDrawnInk(clear, null)).toBe(clear);
   });
 });
 
