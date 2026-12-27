@@ -89,6 +89,8 @@ function fakeBucket(partBytes: number): FakeBucket {
       if (!upload || upload.key !== key) throw new Error('no such upload');
       return {
         async uploadPart(partNumber: number, value: Uint8Array): Promise<UploadedPart> {
+          // R2 answers a completed upload's id as no upload at all.
+          if (upload.done) throw new Error('no such upload');
           if (bucket.failUploads > 0) {
             bucket.failUploads -= 1;
             throw new Error('r2 down');
@@ -97,6 +99,7 @@ function fakeBucket(partBytes: number): FakeBucket {
           return { partNumber, etag: `e${partNumber}-${value.length}` };
         },
         async complete(parts: UploadedPart[]) {
+          if (upload.done) throw new Error('no such upload');
           const bodies = parts.map((p) => {
             const body = upload.parts.get(p.partNumber);
             if (!body || p.etag !== `e${p.partNumber}-${body.length}`)
@@ -119,6 +122,10 @@ function fakeBucket(partBytes: number): FakeBucket {
           upload.aborted = true;
         },
       };
+    },
+    async head(key) {
+      const object = bucket.objects.get(key);
+      return object ? { size: object.length } : null;
     },
     async delete(key) {
       bucket.deleted.push(key);
@@ -154,6 +161,8 @@ type FakeSources = Sources & {
   readyCalls: ExportReadyCall[];
   readyFails: number;
   listFails: number;
+  // Whose images were asked for.
+  imageOwners: string[];
   scopes: { scope: ExportScope; requestedBy: string }[];
   // The apps the service has no origin or key for.
   unreachable: Set<App>;
@@ -177,6 +186,7 @@ function fakeSources(): FakeSources {
     readyCalls: [],
     readyFails: 0,
     listFails: 0,
+    imageOwners: [],
     scopes: [],
     unreachable: new Set(),
     reachable: (app) => !s.unreachable.has(app),
@@ -197,8 +207,9 @@ function fakeSources(): FakeSources {
       const next = from + s.pageSize < s.items.length ? String(from + s.pageSize) : null;
       return { items: page, nextCursor: next };
     },
-    async listImages() {
+    async listImages(owner) {
       s.calls += 1;
+      s.imageOwners.push(owner);
       return s.images.map(({ bytes: _b, ...image }) => image);
     },
     async imageBytes(id) {
