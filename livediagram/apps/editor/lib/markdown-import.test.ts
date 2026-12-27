@@ -450,3 +450,55 @@ describe('markdown import node cap', () => {
     expect(ratio).toBeLessThan(RATIO_CEILING);
   });
 });
+
+// What real notes hold (docs/specs/020-import-export/markdown-import.md "What it parses"): each once lost words or
+// moved items out of their list.
+describe('parseMarkdown on real notes', () => {
+  const tree = (md: string) => {
+    const show = (n: { label: string; children: unknown[] }): unknown =>
+      n.children.length ? [n.label, ...n.children.map((c) => show(c as typeof n))] : n.label;
+    return parseMarkdown(md).roots.map(show);
+  };
+
+  it('keeps a wrapped item whole and its children under it', () => {
+    expect(
+      tree('# T\n- one that\n  runs on\n  - child\n\n    more about child\n- two\n\nprose'),
+    ).toEqual([['T', ['one that runs on', ['child', 'more about child']], 'two', 'prose']]);
+    expect(tree('- a\n  ```\n  code\n  ```\n  after')).toEqual([['a', 'after']]);
+    expect(tree('10. ten\n  runs on')).toEqual(['ten runs on']);
+  });
+
+  it('skips front matter and comments, and keeps a first section between rules', () => {
+    expect(tree('---\ntags:\n  - x\naliases: [y]\n---\n# T\n<!-- one\ntwo -->\n- a')).toEqual([
+      ['T', 'a'],
+    ]);
+    expect(tree('---\nJust prose here\n---\n- a')).toEqual(['Just prose here', 'a']);
+  });
+
+  it('reads a heading underlined with =', () => {
+    expect(tree('Title\n=====\n- a')).toEqual([['Title', 'a']]);
+  });
+
+  it('gives a dropped item’s further line to nobody', () => {
+    const md = `${'- x\n'.repeat(MAX_MARKDOWN_IMPORT_NODES)}- dropped\n  its line`;
+    const parsed = parseMarkdown(md);
+    expect(parsed.leftOut).toBe(2);
+    expect(parsed.roots.at(-1)!.label).toBe('x');
+  });
+});
+
+describe('cleanInline on code, escapes and angle brackets', () => {
+  it.each([
+    ['`__init__` and `*args`', '__init__ and *args'],
+    ['`Map<K, V>`', 'Map<K, V>'],
+    ['if x < 5 and y > 3', 'if x < 5 and y > 3'],
+    [
+      'see <https://example.com/a> or <me@example.com>',
+      'see https://example.com/a or me@example.com',
+    ],
+    ['2 \\* 3 \\* 4 \\_x\\_', '2 * 3 * 4 _x_'],
+    ['[[Page]] and [[Page#h|Shown]] ![[pic.png]]', 'Page and Shown pic.png'],
+    ['a &amp; b &lt;c&gt;', 'a & b <c>'],
+    ['<b>bold</b><br/>', 'bold'],
+  ])('%s', (input, out) => expect(cleanInline(input)).toBe(out));
+});

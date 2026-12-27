@@ -59,21 +59,44 @@ type MarkdownTable = { headers: string[]; rows: string[][] };
 // `leftOut`: the headings, list items, prose lines and tables past MAX_MARKDOWN_IMPORT_NODES.
 type ParsedMarkdown = { roots: MarkdownNode[]; tables: MarkdownTable[]; leftOut: number };
 
+// Text the passes below must leave alone (a code span's, an escaped character's), kept aside under a private-use
+// character and its number until they have run.
+const HELD = '\uE000';
+const HELD_RE = /\uE000(\d+)\uE000/g;
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  nbsp: ' ',
+  '#39': "'",
+};
+
 // Strip inline Markdown / HTML so a node label reads as plain text.
-// Order matters: images before links (both use `[]()`), emphasis after
-// code so a backtick span isn't mangled by the asterisk passes.
+// Order matters: code spans and escapes are held aside first, so `` `__init__` `` and `` `List<T>` `` keep every
+// character; images go before links (both use `[]()`).
 export function cleanInline(input: string): string {
-  let s = input;
+  const held: string[] = [];
+  const hold = (text: string) => `${HELD}${held.push(text) - 1}${HELD}`;
+  let s = input.replaceAll(HELD, '');
+  s = s.replace(/`([^`]+)`/g, (_, code: string) => hold(code)); // inline code
+  s = s.replace(/\\([!-/:-@[-`{-~])/g, (_, ch: string) => hold(ch)); // an escaped mark
+  s = s.replace(
+    /!?\[\[([^\][|]*)(?:\|([^\][]*))?\]\]/g,
+    (_, page: string, alias?: string) => alias || page,
+  ); // [[wiki link]]
   // Each class leaves out its own opener too, so a failed match stops at the next one: a line of a
   // thousand `[` or `<` is linear, where the open classes rescanned to the line's end from each.
   s = s.replace(/!\[([^\][]*)\]\([^()]*\)/g, '$1'); // image → alt
   s = s.replace(/\[([^\][]+)\]\([^()]*\)/g, '$1'); // link → text
-  s = s.replace(/`([^`]+)`/g, '$1'); // inline code
   s = stripEmphasis(s, /(\*\*|__)(.*?)\1/g); // bold
   s = stripEmphasis(s, /(\*|_)(.*?)\1/g); // italic
   s = s.replace(/~~(.*?)~~/g, '$1'); // strikethrough
 
-  // Raw HTML tags. Repeated until the string stops changing, because one pass
+  // An address in angle brackets is its own text.
+  s = s.replace(/<((?:https?:\/\/|mailto:)[^\s<>]+|[^\s<>@]+@[^\s<>@]+)>/gi, '$1');
+  // Raw HTML tags: `<` and a letter, `/` or `!`, so `x < 5 and y > 3` is prose.
+  // Repeated until the string stops changing, because one pass
   // is not a fixpoint: the scanner resumes after each match, so removing an
   // inner tag can splice the text either side of it into a fresh tag that is
   // never re-examined, and an unterminated `<script` survives untouched.
@@ -85,10 +108,12 @@ export function cleanInline(input: string): string {
   // where they are rendered (xmlEscape in the SVG renderer, React on the
   // canvas); nothing downstream interpolates a label as raw markup.
   for (let pass = 0; pass < 5; pass += 1) {
-    const next = s.replace(/<[^<>]*>/g, '');
+    const next = s.replace(/<[a-z/!][^<>]*>/gi, '');
     if (next === s) break;
     s = next;
   }
+  s = s.replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, name: string) => HTML_ENTITIES[name]!);
+  s = s.replace(HELD_RE, (_, at: string) => held[Number(at)]!);
   return s.replace(/\s+/g, ' ').trim();
 }
 
@@ -156,14 +181,30 @@ function splitTableRow(line: string): string[] {
   return pipeCells(line).map((c) => cleanInline(c.trim()));
 }
 
+// A note's front matter (Obsidian's properties, a site's `title:`), a `---` block opening the file: its settings, never
+// its outline. Only when every line of it reads as YAML, so a file that opens with a rule keeps its first section.
+function withoutFrontMatter(text: string): string {
+  const block = /^---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(text);
+  if (!block) return text;
+  const lines = block[1]!.split('\n');
+  const yaml = lines.every((l) => /^\s*$|^[^\s:-][^:]*:(?:\s|$)|^\s+\S|^- |^#/.test(l));
+  return yaml && lines.some((l) => /^[^\s:#-][^:]*:/.test(l)) ? text.slice(block[0].length) : text;
+}
+
 export function parseMarkdown(markdown: string): ParsedMarkdown {
-  const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
+  const lines = withoutFrontMatter(markdown.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')).split(
+    '\n',
+  );
   const root: MarkdownNode = { label: '', children: [] };
   // Nearest-ancestor stacks. Headings nest by `#` count; list items nest
   // by indentation. A new heading resets the list context (a list can't
   // span a heading boundary); so does a prose line.
   const headingStack: { level: number; node: MarkdownNode }[] = [];
-  let listStack: { indent: number; node: MarkdownNode }[] = [];
+  // `column` is where an item's own text starts: a line set in to it belongs to the item.
+  let listStack: { indent: number; column: number; node: MarkdownNode }[] = [];
+  // Whether a blank line came since the last item's text, so a set-in line starts a paragraph of its own.
+  let gap = false;
+  let inComment = false;
   const tables: MarkdownTable[] = [];
   let inFence = false;
   let fenceMarker = '';
@@ -196,11 +237,21 @@ export function parseMarkdown(markdown: string): ParsedMarkdown {
     }
     if (fence) {
       inFence = true;
+      gap = true;
       fenceMarker = fence[1]!;
       continue;
     }
 
-    if (trimmed === '') continue; // blank — keep list context (loose lists)
+    // An HTML comment, over as many lines as it takes.
+    if (inComment || (trimmed.startsWith('<!--') && !trimmed.includes('-->'))) {
+      inComment = !trimmed.includes('-->');
+      continue;
+    }
+
+    if (trimmed === '') {
+      gap = true; // blank: the list context is kept (loose lists)
+      continue;
+    }
 
     // Horizontal rule (---, ***, ___). Skip.
     if (/^([-*_])(\s*\1){2,}$/.test(trimmed)) continue;
@@ -247,11 +298,16 @@ export function parseMarkdown(markdown: string): ParsedMarkdown {
     }
 
     // List item (-, *, +, 1., 1)). Indentation sets nesting depth.
-    const list = line.match(/^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/);
+    const list = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
     if (list) {
       const indent = list[1]!.length;
-      const label = cleanInline(list[2]!.replace(/^\[[ xX]\]\s+/, '')); // strip task checkbox
-      if (!label || !hasRoom()) continue;
+      gap = false;
+      const label = cleanInline(list[3]!.replace(/^\[[ xX]\]\s+/, '')); // strip task checkbox
+      if (!label || !hasRoom()) {
+        // An item not kept takes no further lines, and nor does the one above it.
+        gap = true;
+        continue;
+      }
       while (listStack.length > 0 && listStack[listStack.length - 1]!.indent >= indent) {
         listStack.pop();
       }
@@ -262,13 +318,37 @@ export function parseMarkdown(markdown: string): ParsedMarkdown {
         listStack.length > 0 ? listStack[listStack.length - 1]!.node : currentHeading();
       const node: MarkdownNode = { label, children: [] };
       parent.children.push(node);
-      listStack.push({ indent, node });
+      listStack.push({ indent, column: indent + list[2]!.length + 1, node });
+      continue;
+    }
+
+    const label = cleanInline(trimmed.replace(/^>\s?/, ''));
+    // Text set in under a list item is the item's: its next line, or past a blank line a paragraph beneath it.
+    const indent = line.length - line.trimStart().length;
+    const owner = listStack.findLast((l) => indent >= l.column || (!gap && indent > l.indent));
+    if (owner) {
+      if (!label) continue;
+      if (!gap && owner === listStack[listStack.length - 1]) {
+        owner.node.label = `${owner.node.label} ${label}`;
+        continue;
+      }
+      if (hasRoom()) owner.node.children.push({ label, children: [] });
+      continue;
+    }
+
+    // A heading underlined with `=`, Markdown's older form of `#`.
+    if (/^=+$/.test(lines[i + 1]?.trim() ?? '')) {
+      i += 1;
+      if (!label || !hasRoom()) continue;
+      const node: MarkdownNode = { label, children: [] };
+      root.children.push(node);
+      headingStack.splice(0, headingStack.length, { level: 1, node });
+      listStack = [];
       continue;
     }
 
     // Anything else: a prose line. Attach under the current heading so
     // content isn't dropped, and end the current list.
-    const label = cleanInline(trimmed.replace(/^>\s?/, ''));
     if (!label || !hasRoom()) continue;
     currentHeading().children.push({ label, children: [] });
     listStack = [];
