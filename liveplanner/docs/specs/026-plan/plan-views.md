@@ -223,7 +223,8 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   diamond drags its one date the same way. The bar's body, between its ends, drags the whole bar: both dates
   move by the same days, so its length stays. While dragging, the bar or diamond follows the pointer and a label
   above it names the day (**12 Mar**), or a moved bar's two days (**6 Oct → 25 Oct**); letting go applies it as one change, undone in one step, and a
-  drag that ends on the day it began changes nothing. A press without a drag still opens the card.
+  drag that ends on the day it began changes nothing. A press that travels no more than 3 px is no drag: it opens the
+  card and moves no date, whatever a pixel is worth on the scale.
   **Moving the cards that follow**: when a drag (or a draw) leaves cards that follow the moved one clashing, a toast
   offers to move them: "4 cards that follow #3 Design now start before it is due." with **Move 4 Cards** and **Leave
   Them**. Nothing moves until it is pressed. Move shifts each clashing card later by just enough to start the day
@@ -301,7 +302,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   Launch to position 3 of 8").
 - With **swimlanes** on, a row moves only within its lane: dragging past the lane's first or last row stops
   there, and the lanes keep their own order.
-- The order belongs to the chart (`planView.rowOrder`, a list of card ids, at most 2000): the cards it names come
+- The order belongs to the chart (`planView.rowOrder`, a list of card ids, at most 5,000): the cards it names come
   first, in its order; cards it does not name (newly made, or newly accepted) follow in date order. A card that
   leaves the chart (deleted, archived, its type no longer accepted) is ignored, and dropped from the list on the
   next reorder. A card shown in several lanes (swimlanes by a Person field holding several) is named once, so the

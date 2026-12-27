@@ -138,4 +138,38 @@ describe('reordering Gantt rows', () => {
       rowOrder: ['item-betaa', 'item-alpha', 'item-gamma'],
     });
   });
+
+  it('gives a card in two lanes a row in each, reordered in the lane it was taken in', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const kim = { id: 'kim', name: 'Kim', color: '#16a34a' };
+    const reviewers = { id: 'f-reviewers', kind: 'person', label: 'Reviewers', multiple: true };
+    const types = ITEM_TYPES.map((t) =>
+      t.id === 'project'
+        ? { ...t, fields: [...t.fields, reviewers.id], custom: [...(t.custom ?? []), reviewers] }
+        : t,
+    );
+    const by = (i: Item, who: unknown[]): Item => ({
+      ...i,
+      fields: { ...i.fields, [reviewers.id]: who } as Item['fields'],
+    });
+    const items = [by(A, [SAM]), by(B, [kim]), by(C, [SAM, kim])];
+    const plan = chart({ swimlaneBy: 'field', swimlaneField: reviewers.id }, {
+      items: new Map(items.map((i) => [i.id, i])),
+      types,
+    } as Partial<PlanContextValue>);
+    const rows = [...document.querySelectorAll('[data-gantt-row="item-gamma"]')];
+    expect(rows).toHaveLength(2);
+    // Two rows of one card under one React key are dropped or doubled as the chart changes.
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(/same key/);
+    errors.mockRestore();
+    // The first lane holds Beta or Alpha beside it; each lane's own neighbour names its place.
+    const taken = rows.map((r) => r.querySelector('[data-gantt-row-grip]') as HTMLElement);
+    fireEvent.pointerDown(taken[1]!, { button: 0, clientY: 200 });
+    fireEvent.pointerMove(window, { clientY: 160 });
+    fireEvent.pointerUp(window, { clientY: 160 });
+    const order = vi.mocked(plan.updateView).mock.calls[0]![1].rowOrder!;
+    const second = names()[names().lastIndexOf('P-3 Gamma') - 1];
+    const neighbour = second === 'P-1 Alpha' ? 'item-alpha' : 'item-betaa';
+    expect(order.indexOf('item-gamma')).toBe(order.indexOf(neighbour) - 1);
+  });
 });

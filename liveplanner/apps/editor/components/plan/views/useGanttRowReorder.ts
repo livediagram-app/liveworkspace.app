@@ -10,6 +10,8 @@ import { followWindowDrag } from '@/lib/window-drag';
 
 type GanttRowDrag = {
   itemId: string;
+  // The lane whose row was taken: a card in several lanes has a row in each, and only that one lifts.
+  inLane: string;
   // The vertical travel so far, in chart px (unscaled).
   dy: number;
   // The row's place in its lane when the drag began, and where it would land now.
@@ -36,7 +38,7 @@ export function useGanttRowReorder({
   useEffect(() => () => stop.current?.(), []);
 
   const begin =
-    (itemId: string, laneIds: readonly string[], row: HTMLElement | null) =>
+    (itemId: string, laneIds: readonly string[], row: HTMLElement | null, inLane = '') =>
     (e: React.PointerEvent) => {
       if (e.button !== 0) return;
       // The grip's press is the drag's alone: the canvas never moves the element, no date drag starts.
@@ -50,7 +52,7 @@ export function useGanttRowReorder({
       const shown = row?.getBoundingClientRect().height;
       const scale = shown && shown > 0 ? shown / rowH : 1;
       const rowIdsAtStart = [...rowIds];
-      let last: GanttRowDrag = { itemId, dy: 0, from, to: from, laneIds };
+      let last: GanttRowDrag = { itemId, inLane, dy: 0, from, to: from, laneIds };
       setDrag(last);
       const onMove = (ev: PointerEvent) => {
         const dy = (ev.clientY - startY) / scale;

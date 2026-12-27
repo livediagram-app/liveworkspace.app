@@ -165,8 +165,8 @@ export function GanttView({
   const { preview } = drag;
   // Reordering rows: every row's id as shown, and each row's lane (its rows' ids, in order).
   const rowIds = lanes.flatMap((l) => l.rows.map((r) => r.item.id));
-  const laneOf = (id: string) =>
-    lanes.find((l) => l.rows.some((r) => r.item.id === id))?.rows.map((r) => r.item.id) ?? [];
+  const laneOf = (key: string) =>
+    lanes.find((l) => (l.lane?.key ?? '') === key)?.rows.map((r) => r.item.id) ?? [];
   const reorder = useGanttRowReorder({
     rowIds,
     rowH: ROW_H,
@@ -176,24 +176,26 @@ export function GanttView({
     },
   });
   const lifted = reorder.drag;
-  const topOf = (id: string) => {
-    const at = layout.entries.find((e) => e.kind === 'row' && e.row.item.id === id);
+  const topOf = (id: string, inLane: string) => {
+    const at = layout.entries.find(
+      (e) => e.kind === 'row' && e.inLane === inLane && e.row.item.id === id,
+    );
     return at ? at.top : null;
   };
   // Where the dragged row would drop: a line above the lane's row at its target place (below it, moving down).
   const dropLine = (() => {
     if (!lifted || lifted.to === lifted.from) return null;
-    const top = topOf(lifted.laneIds[lifted.to]!);
+    const top = topOf(lifted.laneIds[lifted.to]!, lifted.inLane);
     if (top === null) return null;
     return AXIS_H + top + (lifted.to > lifted.from ? ROW_H : 0) - 1;
   })();
-  const rowReorder = (row: GanttRow) =>
+  const rowReorder = (row: GanttRow, inLane: string) =>
     editable
       ? {
           onGripDown: (el: HTMLElement | null) =>
-            reorder.begin(row.item.id, laneOf(row.item.id), el),
+            reorder.begin(row.item.id, laneOf(inLane), el, inLane),
           onMove: (by: -1 | 1) => {
-            const lane = laneOf(row.item.id);
+            const lane = laneOf(inLane);
             const to = reorder.move(row.item.id, lane, by);
             if (to !== null)
               plan?.announce(
@@ -202,7 +204,8 @@ export function GanttView({
           },
         }
       : undefined;
-  const liftOf = (id: string) => (lifted?.itemId === id ? lifted.dy : undefined);
+  const liftOf = (id: string, inLane: string) =>
+    lifted?.itemId === id && lifted.inLane === inLane ? lifted.dy : undefined;
   // The plan's Blocked By lookup (one per items change), for the arrows; a chart without the plan builds its own.
   const blocking = useMemo(
     () => (plan ? null : blockingIndexOf(items.values(), types, donePhase(phases))),
@@ -244,7 +247,7 @@ export function GanttView({
               />
             ) : (
               <GanttNameRow
-                key={e.row.item.id}
+                key={`row:${e.inLane}:${e.row.item.id}`}
                 row={e.row}
                 status={rowStatus(e.row, phases, plan?.statusNames)}
                 narrow={namesPx < GANTT_PILL_MIN_COLUMN_PX}
@@ -252,8 +255,8 @@ export function GanttView({
                 palette={palette}
                 top={AXIS_H + e.top}
                 height={ROW_H}
-                reorder={rowReorder(e.row)}
-                lift={liftOf(e.row.item.id)}
+                reorder={rowReorder(e.row, e.inLane)}
+                lift={liftOf(e.row.item.id, e.inLane)}
               />
             ),
           )}
@@ -317,10 +320,10 @@ export function GanttView({
             const row: GanttRow = e.row;
             const dragged = preview?.itemId === row.item.id;
             const shown = dragged ? { ...row, from: preview.from, to: preview.to } : row;
-            const lift = liftOf(row.item.id);
+            const lift = liftOf(row.item.id, e.inLane);
             return (
               <div
-                key={row.item.id}
+                key={`row:${e.inLane}:${row.item.id}`}
                 className={`group absolute inset-x-0 cursor-pointer ${lift !== undefined ? 'z-20' : ''}`}
                 style={{
                   top: AXIS_H + e.top,
