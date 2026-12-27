@@ -22,7 +22,7 @@ export function useEditorUndoState({
 }) {
   const { canHistoryUndo, canHistoryRedo, undoHistory, redoHistory, tickTabs, tabs } = designSlice;
   const { viewport, requestFit } = viewportSlice;
-  const { activeId, setSelectedId, setEditingId, setFormatSourceId } = selectionSlice;
+  const { activeId, setSelectedId, setEditingId } = selectionSlice;
   const { activeTabLocked, editsBlocked } = pagesSlice;
   // An import's undo puts the view back where it was before the import, and its redo frames it again
   // (docs/specs/008-canvas/canvas-and-palette.md "Undoing an import brings its view back").
@@ -38,7 +38,7 @@ export function useEditorUndoState({
     undoHistory,
     redoHistory,
     beforeStep: importUndoView.beforeStep,
-    set: { setSelectedId, setEditingId, setFormatSourceId },
+    set: { setSelectedId, setEditingId },
   });
   const { tick, undo, redo, canUndo, canRedo } = editorHistory;
 
