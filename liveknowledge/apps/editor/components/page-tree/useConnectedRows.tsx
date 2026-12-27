@@ -65,14 +65,18 @@ export function useConnectedRows(): {
     store?.setGrant(() => chrome.get().connectedTabs.grant());
   }, [store, chrome]);
 
-  // A writer's rows follow their files' names, as the index answers them.
+  // A writer's rows follow their files' names, as the index answers them: once an answer, since a colleague whose
+  // newer answer has renamed the row since is right, and this one would only put the old name back.
   useEffect(() => {
     if (!store || !canEdit) return;
+    const followed = new Map<string, ConnectedRowState>();
     const follow = () => {
       for (const tab of chrome.get().tabs) {
         const connection = connectionOf(tab);
         if (!connection) continue;
         const state = store.stateOf(connection.id);
+        if (followed.get(connection.id) === state) continue;
+        followed.set(connection.id, state);
         if (state.kind === 'ready' && state.name && state.name !== tab.name)
           chrome.get().renameTab(tab.id, state.name);
       }
