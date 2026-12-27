@@ -42,6 +42,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 const LockIcon = lucideGlyph(lucideLock, 16);
 const UnlockIcon = lucideGlyph(lucideLockOpen, 16);
 import type { HelpArticleKey } from '@/lib/help-articles';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 const WIDTH = 304;
 const GAP = 6;
@@ -354,7 +355,8 @@ function PageActions({
   const noun = card ? 'card' : page.flow ? 'article' : page.kind === 'slide' ? 'slide' : 'page';
   // A too-long card offers Split Onto a New Card (docs/specs/007-editor/flashcards.md "Never flows").
   const overflow = useCardOverflow(card ? page.flow : undefined);
-  const split = card && overflow && !locked ? edit.cardSplitState(page.id) : 'fits';
+  const split =
+    card && overflow && !locked ? readAt(overflow, () => edit.cardSplitState(page.id)) : 'fits';
   return (
     // Under an empty body (a page with no size or turn to choose) the name field's hairline already
     // parts it from the name, so it draws none of its own: never two lines in a row.
