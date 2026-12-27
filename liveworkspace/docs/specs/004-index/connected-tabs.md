@@ -52,7 +52,7 @@ start screen. Its Connect an Existing File is the **Connect list**: the person's
 One tap on an item connects it (as does making a new file in the wizard). The host gains a connected tab at the end of
 its tab bar, loose, and it becomes the open tab at once, showing its page ready to open the file (below). Opened from
 the start screen, the empty tab the start screen was on gives way to it (one change, so undo brings that tab back),
-unless it is the item's only tab, so a tab added only to connect a file leaves no blank tab behind. Closing the wizard
+unless it is the item's only tab or someone else began to fill it meanwhile, so a tab added only to connect a file leaves no blank tab behind. Closing the wizard
 leaves the start screen as it was. An item the host is already connected to is marked
 Connected; a tap on it goes to that tab rather than making a second. When both ways was asked and the other file
 could not be reached, a toast says so ("<name> could not be reached, so it has no tab back here."); the host's tab

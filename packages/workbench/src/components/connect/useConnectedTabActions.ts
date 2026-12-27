@@ -80,12 +80,16 @@ export function useConnectedTabActions<T extends TabLike>(deps: ConnectedTabActi
 
   // The Connect list's add: a new tab `tabId` at the end of the bar holding the connection, saved before it shows.
   // `replacing`: the empty tab the start screen was on, which the connected tab takes the place of (one commit, so
-  // undo brings it back), so a tab added only to connect a file leaves no blank tab behind.
+  // undo brings it back), so a tab added only to connect a file leaves no blank tab behind. A tab someone else began
+  // to fill while the connection was made is no longer that empty tab, and stays.
   const addConnectedTab = async (made: ConnectionMade, tabId: string, replacing?: string) => {
     const tab = withConnection({ ...createTab(made.name), id: tabId }, made.connection);
+    const blank = JSON.stringify(tabs.find((t) => t.id === replacing));
     await saveTab(tab);
     commitTabs((ts) => [
-      ...(replacing && ts.length > 1 ? ts.filter((t) => t.id !== replacing) : ts),
+      ...(replacing && ts.length > 1
+        ? ts.filter((t) => t.id !== replacing || JSON.stringify(t) !== blank)
+        : ts),
       tab,
     ]);
     markTabLoaded(tabId);
