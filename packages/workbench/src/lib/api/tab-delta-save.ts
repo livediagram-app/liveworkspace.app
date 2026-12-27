@@ -201,6 +201,8 @@ export function createTabDeltaSaves<E extends El>(deps: {
     tabId: string;
     url: string;
     tab: { elements: E[] };
+    // Made over this copy instead of the one held: what a save still out is about to store.
+    over?: { rev: number; elements: E[] };
   }): {
     url: string;
     body: string;
@@ -210,7 +212,7 @@ export function createTabDeltaSaves<E extends El>(deps: {
     settle: (res: Response) => Promise<'saved' | 'refused' | 'failed'>;
   } | null {
     const { itemId, tabId } = args;
-    const sentOver = base(itemId, tabId);
+    const sentOver = args.over ? { tabId, ...args.over } : base(itemId, tabId);
     const plan = planTabDeltaSync({ base: sentOver, tab: args.tab, diff: deps.diff });
     if (!plan) return null;
     return {

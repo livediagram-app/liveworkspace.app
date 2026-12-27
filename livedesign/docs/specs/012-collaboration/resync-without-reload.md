@@ -93,6 +93,9 @@ Three details it has to get right:
   save baseline: what they had edited and not saved yet was gone, and never saved.
 - **A refused autosave reads one tab this way too**
   ([A save over a newer copy](../006-design/delta-saves.md#a-save-over-a-newer-copy)).
+- **A save from here that nobody answered is this editor's own work.** Its connection dropped after it was stored: the
+  copy read holds it, the save baseline does not, and it must not read as someone else's change
+  ([A save nobody answered](../006-design/delta-saves.md#a-save-nobody-answered)).
 - **A copy older than this editor's own save is not applied.** A save from here
   can land between a tab's fetch and the apply. The baseline then already holds
   the edit, so the fetched pre-save copy looks unedited: it would replace the

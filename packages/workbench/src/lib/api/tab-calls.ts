@@ -2,11 +2,17 @@
 // another item, and delete (each product's docs/specs/006-*/per-tab-storage.md). Every editor's lib/api/tabs.ts binds
 // this once with its api core, its item path (`documents`, `designs`, `projects`), its offline store and the few
 // places its copy had drifted, and keeps only its own extra calls.
-import { TAB_BASE_REV_HEADER, TAB_STALE_BASE } from '@liveworkspace/api-schema/tab-delta';
+import {
+  TAB_BASE_REV_HEADER,
+  TAB_STALE_BASE,
+  elementsDigestSync,
+} from '@liveworkspace/api-schema/tab-delta';
 import { dedupeInFlight } from '../dedupe';
+import { elementsWithOwnSaves } from '../own-unanswered-saves';
 import { createTabDeltaSaves, type TabDeltaConfig } from './tab-delta-save';
 import { createTabDrafts, type TabDraftEvent, type TabDraftStore } from './tab-drafts';
 import { TabStaleError } from './tab-stale';
+import { createUnansweredSaves } from './tab-unanswered';
 
 type ApiHeaders = (
   ownerId: string,
@@ -151,8 +157,14 @@ export function createUnloadHeaders(deps: {
 }
 
 /** A tab as the editor shows it and the revision stored; `hold`, for a load asked not to, makes it the copy the next
- *  save is made over. */
-export type LoadedTab<Tab> = { tab: Tab; rev: number; hold?: () => void };
+ *  save is made over. `unanswered` is this editor's own saves of the tab that the copy may hold and the save baseline
+ *  does not (baseWithOwnSaves); absent when there are none. */
+export type LoadedTab<Tab> = {
+  tab: Tab;
+  rev: number;
+  hold?: () => void;
+  unanswered?: readonly Tab[];
+};
 
 // Whether a guarded whole save was refused for a newer stored copy.
 async function isStaleRefusal(res: Response): Promise<boolean> {
@@ -196,6 +208,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         saveTimeoutSignal: (body) => core.saveTimeoutSignal(body),
       })
     : null;
+  // The saves sent from here whose answer never came (delta-saves.md "A save nobody answered").
+  const unanswered = createUnansweredSaves<Tab, DeltaElement>();
   // The unload flush's drafts, only beside delta saves: a draft is stamped with its base copy's revision.
   const drafts = deltas && config.drafts ? createTabDrafts<Tab>(config.drafts) : null;
 
@@ -236,6 +250,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     const hold = () => {
       if (deltas && typeof rev === 'number' && Array.isArray(stored)) {
         deltas.hold(itemId, tabId, rev, stored as DeltaElement[]);
+        unanswered.moved(itemId, tabId, rev);
       }
     };
     if (opts.hold !== false) hold();
@@ -262,11 +277,13 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         normalizeTab,
       );
     }
+    const own = opts.hold === false ? unanswered.of(itemId, tabId).map((save) => save.tab) : [];
     // An api older than tab revisions answers none: nothing held, so every changeset is news.
     return {
       tab: shown,
       rev: typeof rev === 'number' ? rev : 0,
       ...(opts.hold === false ? { hold } : {}),
+      ...(own.length > 0 ? { unanswered: own } : {}),
     };
   }
   const loadTabDeduped = dedupeInFlight<
@@ -334,41 +351,43 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       drafts?.saveLanded(ownerId, itemId, tab.id, startedAt);
       return rev;
     };
-    if (deltas) {
-      // A delta when one is held and worth sending; null (no base, too large, or refused) saves whole below.
-      const sent = await deltas.send({
-        itemId,
-        tabId: tab.id,
-        url,
-        tab: wire as { elements: DeltaElement[] },
+    const wireElements = (wire as { elements: DeltaElement[] }).elements;
+    const over = deltas?.revOf(itemId, tab.id) ?? null;
+    const send = async (): Promise<number | null> => {
+      if (deltas) {
+        // A delta when one is held and worth sending; null (no base, too large, or refused) saves whole below.
+        const sent = await deltas.send({
+          itemId,
+          tabId: tab.id,
+          url,
+          tab: wire as { elements: DeltaElement[] },
+          headers,
+          refuseStale: opts.refuseStale,
+        });
+        if (sent) return sent.rev;
+      }
+      const body = JSON.stringify(wire);
+      const res = await core.apiFetch(url, {
+        method: 'PUT',
         headers,
-        refuseStale: opts.refuseStale,
+        body,
+        // A hung save would hold every later save of this tab behind it (saveTimeoutMs).
+        signal: core.saveTimeoutSignal(body),
       });
-      if (sent) return landed(sent.rev);
-    }
-    const body = JSON.stringify(wire);
-    const res = await core.apiFetch(url, {
-      method: 'PUT',
-      headers,
-      body,
-      // A hung save would hold every later save of this tab behind it (saveTimeoutMs).
-      signal: core.saveTimeoutSignal(body),
-    });
-    if (baseRev !== null && (await isStaleRefusal(res))) throw new TabStaleError(tab.id);
-    await core.expectOkVoid(res, 'save tab');
-    const echo = await savedEchoOf(res);
-    if (echo.rev !== null) deltas?.noteRev(itemId, tab.id, echo.rev);
-    // The echo is what the api stored, merges and all: the next delta's base copy.
-    if (deltas && echo.rev !== null && echo.elements) {
-      deltas.holdEcho(
-        itemId,
-        tab.id,
-        echo.rev,
-        echo.elements as DeltaElement[],
-        (wire as { elements: DeltaElement[] }).elements,
-      );
-    }
-    return landed(echo.rev);
+      if (baseRev !== null && (await isStaleRefusal(res))) throw new TabStaleError(tab.id);
+      await core.expectOkVoid(res, 'save tab');
+      const echo = await savedEchoOf(res);
+      if (echo.rev !== null) deltas?.noteRev(itemId, tab.id, echo.rev);
+      // The echo is what the api stored, merges and all: the next delta's base copy.
+      if (deltas && echo.rev !== null && echo.elements) {
+        deltas.holdEcho(itemId, tab.id, echo.rev, echo.elements as DeltaElement[], wireElements);
+      }
+      return echo.rev;
+    };
+    const rev = await unanswered.track(itemId, tab.id, { over, tab, elements: wireElements }, send);
+    // The copy held here is what this save stored, and any save before it that nobody answered is in it.
+    unanswered.moved(itemId, tab.id, rev ?? Infinity);
+    return landed(rev);
   }
 
   // The last-ditch unload flush of pending tab/meta writes, so a fast edit then reload doesn't lose changes. A
@@ -438,7 +457,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       const bodyOf = () => (wholeBody ??= JSON.stringify(wire));
       // A delta where one is held and fits the keepalive budget, so a large tab's last edits outlive the page
       // (delta-saves.md "Unload"). Refused, the whole tab follows if the page is still here to send it.
-      const delta = deltas?.planUnload({
+      const planned = deltas?.planUnload({
         itemId: args.itemId,
         tabId: t.id,
         url,
@@ -448,18 +467,28 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       // the next load (delta-saves.md "Drafts of unsaved changes"). Written before anything is sent.
       const baseRev = drafts ? deltas?.base(args.itemId, t.id)?.rev : undefined;
       if (drafts && baseRev !== undefined) {
+        // What this editor's own saves over that copy sent: the api may hold one of them by the next load.
+        const own = unanswered
+          .of(args.itemId, t.id)
+          .filter((s) => s.over === baseRev && JSON.stringify(core.tabForWire(s.tab)) !== bodyOf())
+          .map((s) => elementsDigestSync(s.elements));
         drafts.write(args.ownerId, args.itemId, t.id, {
           baseRev,
           tab: bodyOf(),
-          changed: delta?.changed ?? null,
-          removed: delta?.removed ?? null,
+          changed: planned?.changed ?? null,
+          removed: planned?.removed ?? null,
+          ...(own.length > 0 ? { own } : {}),
         });
       }
       if (!base) continue;
       const startedAt = drafts?.saveStarted() ?? 0;
       const landed = () => drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
       const heldBase = deltas?.base(args.itemId, t.id) ?? null;
-      const knownRev = heldBase?.rev ?? null;
+      // A save still out lands first, or not at all: this one is made over the copy it stores, one revision on, or it
+      // would be refused for the save it follows. It holds that save's edits too, so in either order nothing is lost.
+      const out = unanswered.inFlight(args.itemId, t.id);
+      const follows = out !== null && heldBase !== null && out.over === heldBase.rev;
+      const knownRev = heldBase ? heldBase.rev + (follows ? 1 : 0) : null;
       const put = (body: string, over: number | null, keepalive: boolean) =>
         core.apiFetch(
           url,
@@ -479,8 +508,15 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         if (!read.ok) return;
         const stored = ((await read.json()) as { tab?: { rev?: unknown; elements?: unknown } }).tab;
         if (typeof stored?.rev !== 'number' || !Array.isArray(stored.elements)) return;
+        const sent = unanswered.of(args.itemId, t.id).map((s) => s.elements);
         const elements = deltas?.onto(
-          heldBase,
+          heldBase && {
+            elements: elementsWithOwnSaves(
+              heldBase.elements,
+              sent,
+              stored.elements as DeltaElement[],
+            ),
+          },
           (wire as { elements: DeltaElement[] }).elements,
           stored.elements as DeltaElement[],
         );
@@ -488,15 +524,29 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         const res = await put(JSON.stringify({ ...(wire as object), elements }), stored.rev, false);
         if (res.ok) landed();
       };
-      const whole = () => {
-        const body = bodyOf();
-        void put(body, knownRev, keepaliveFor(body))
+      const whole = (keepalive = keepaliveFor(bodyOf())) => {
+        void put(bodyOf(), knownRev, keepalive)
           .then(async (res) => {
             if (res.ok) landed();
             else if (knownRev !== null && (await isStaleRefusal(res))) await ontoStored();
           })
           .catch(() => {});
       };
+      // Behind a save still out, whole where it fits, which is stored whichever of the two lands first; a delta only
+      // proves out over that save's copy.
+      if (follows && keepaliveFor(bodyOf())) {
+        whole(true);
+        continue;
+      }
+      const delta = follows
+        ? deltas?.planUnload({
+            itemId: args.itemId,
+            tabId: t.id,
+            url,
+            tab: wire as { elements: DeltaElement[] },
+            over: { rev: out.over! + 1, elements: out.elements },
+          })
+        : planned;
       if (delta && keepaliveFor(delta.body)) {
         void core
           .apiFetch(
@@ -656,7 +706,9 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
   ): Promise<boolean> {
     if (!deltas || offline.isOfflineIdSync(itemId)) return false;
     const wire = core.tabForWire(tab) as { elements: DeltaElement[] };
-    return deltas.adopt(itemId, tab.id, rev, digest, wire.elements);
+    const adopted = await deltas.adopt(itemId, tab.id, rev, digest, wire.elements);
+    if (adopted) unanswered.moved(itemId, tab.id, rev);
+    return adopted;
   }
 
   // Drafts a load put back, for the editor to put on screen (takeDraftReplay), and every draft put back or dropped

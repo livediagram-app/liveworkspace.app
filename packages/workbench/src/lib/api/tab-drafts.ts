@@ -3,6 +3,7 @@
 // based on, and the next load of that tab decides what to do with it. A draft never overwrites newer work: it is put
 // back on screen only while the api still holds its revision. The product binds the storage (`TabDraftStore`); every
 // call into it is guarded, so an editor without browser storage keeps no drafts and works as before.
+import { elementsDigestSync } from '@liveworkspace/api-schema/tab-delta';
 import { debugLog } from '../debug-log';
 
 /** The longest tab JSON a draft holds, about six times a 2,000-element tab. Safe range: 1,000,000 to 8,000,000. */
@@ -20,6 +21,9 @@ export type TabDraftRecord = {
   // The elements the flush's delta added or updated, and removed, over the base copy; null when it planned none.
   changed: string[] | null;
   removed: string[] | null;
+  // The digests of the elements this editor's own unanswered saves sent over the same base copy: one of them may be
+  // what the api holds at the next revision. Absent when there were none.
+  own?: string[];
 };
 
 /** Where drafts live, bound by the product. Any call may throw or reject; the drafts swallow it. `write` and `remove`
@@ -80,6 +84,7 @@ function parseDraft(
     tab: t as DraftTab,
     changed,
     removed,
+    ...(isIdList(r.own) ? { own: r.own } : {}),
   };
 }
 
@@ -101,13 +106,25 @@ function landedIn(
   });
 }
 
-/** The verdict on `draft` over the tab as stored: put back while the api holds its revision; otherwise landed when
- *  the stored elements are the draft's (or hold every change it made); otherwise overtaken. */
+// Whether what is stored is a save this editor itself had out as the draft was made, and nothing since.
+function isOwnSave(
+  draft: Pick<TabDraftRecord, 'baseRev' | 'own'>,
+  stored: { rev: number; elements: readonly unknown[] },
+): boolean {
+  if (stored.rev !== draft.baseRev + 1 || !draft.own?.length) return false;
+  return draft.own.includes(elementsDigestSync(stored.elements));
+}
+
+/** The verdict on `draft` over the tab as stored: put back while the api holds its revision, or this editor's own save
+ *  over it; otherwise landed when the stored elements are the draft's (or hold every change it made); otherwise
+ *  overtaken. */
 export function judgeTabDraft<T>(
   draft: Omit<TabDraftRecord, 'tab'> & { tab: DraftTab },
   stored: { rev: number; elements: readonly unknown[] },
 ): TabDraftVerdict<T> {
-  if (stored.rev === draft.baseRev) return { kind: 'replay', tab: draft.tab as T };
+  if (stored.rev === draft.baseRev || isOwnSave(draft, stored)) {
+    return { kind: 'replay', tab: draft.tab as T };
+  }
   if (JSON.stringify(draft.tab.elements) === JSON.stringify(stored.elements)) {
     return { kind: 'saved' };
   }

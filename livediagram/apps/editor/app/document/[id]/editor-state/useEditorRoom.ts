@@ -164,6 +164,7 @@ export function useEditorRoom({
     savedRevOf: fromPersistence.tabRevisions.savedRevOf,
     catchUpRef: fromPersistence.tabRevisions.catchUpRef,
     remoteOpJournalRef,
+    roomRef,
     setDocumentName,
     lastSavedNameRef,
     receiveStoredDeck: (presentation) => receiveStoredDeckRef.current?.(presentation),

@@ -94,6 +94,26 @@ made over, and one made over an older copy than the stored one is never written:
 - **The unload flush** names its copy too. Refused where the page lives on, it reads the stored tab, puts what changed
   here since its base copy onto it, and saves that. Where the page is gone, the draft tells of it on the next load.
 
+## A save nobody answered
+
+A save can be stored and its answer lost: the connection dropped, or the request timed out. The next save is then
+refused as made over an older copy, though the newer copy is this editor's own. What that save changed is not in the
+save baseline, so it read as someone else's work: a shape it added and that was changed again since went back to how
+it was saved, one deleted or undone since came back, and nobody in the room heard of it.
+
+- **The save is remembered** (`createUnansweredSaves`, up to four a tab) until it is answered, or the copy held here is
+  newer than the one it was made over.
+- **When the tab is read again**, whatever is stored exactly as such a save sent it counts as saved from here
+  (`baseWithOwnSaves`), so the edits here go back on top as they would have had the answer come.
+- **The room is told**: the save's element ops follow its answer, so they never went. A `tab-saved` with `refetch: true`
+  ([A save asking for a refetch](#a-save-asking-for-a-refetch)) has each peer read the tab again.
+- **The page closing behind a save still out.** The unload flush would be refused for the save it follows. It goes over
+  the copy that save is about to store, one revision on: whole where that fits the keepalive budget, which is stored
+  whichever of the two arrives first, and otherwise as a delta over the elements that save sent. Someone else's save
+  landing between the two in that same moment is written over by the whole one, as every save once was.
+- **The draft** names those saves too, by the digest of the elements each sent. Where the api holds exactly one of them,
+  one revision on, nobody else has saved the tab and the draft is put back.
+
 ## A save asking for a refetch
 
 The room drops a frame over `ROOM_FRAME_MAX_CHARS` (256 K characters) unread, so an op larger than that (a whole-tab op
@@ -115,7 +135,8 @@ browser's IndexedDB, in a database of its own (`livehuddle-drafts`), before anyt
 that lands removes it. On the next load of that tab for the same person:
 
 - the stored tab already holds the draft's change: the draft is removed, nothing is said;
-- the api still holds the draft's revision: the draft goes on screen as an unsaved edit over the stored tab, so the
+- the api still holds the draft's revision, or this editor's own save over it ([A save nobody
+  answered](#a-save-nobody-answered)): the draft goes on screen as an unsaved edit over the stored tab, so the
   autosave saves it, and a toast says "Restored your last unsaved edit to “Tab name”." A tab already edited since its
   load keeps those edits, and the draft is removed;
 - somebody saved the tab since: the draft is removed and a warning toast says "Couldn't apply your last unsaved edit to
