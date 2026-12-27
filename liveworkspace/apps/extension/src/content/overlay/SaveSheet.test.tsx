@@ -204,6 +204,18 @@ describe('SaveSheet', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('answers a quick Enter in the list by the words typed', async () => {
+    setup();
+    await screen.findByText('Q1 Launch Plan › To do');
+    fireEvent.click(placeButton());
+    const find = screen.getByRole('combobox', { name: 'Find a card' });
+    await screen.findByRole('option', { name: /Doing/ });
+    fireEvent.change(find, { target: { value: 'doing' } });
+    fireEvent.keyDown(find, { key: 'Enter' });
+    expect(screen.getByRole('combobox', { name: 'Find a card' })).toBeTruthy();
+    expect(await screen.findByText('Q1 Launch Plan › Doing')).toBeTruthy();
+  });
+
   it('says why a save failed and lets the person try again', async () => {
     rpc.send.mockRejectedValueOnce(new RpcError('failed', 'boom'));
     const { onSaved } = setup();

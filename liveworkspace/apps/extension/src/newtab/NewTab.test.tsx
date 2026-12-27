@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, type Mock } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { readSettings, writeSettings } from '../shared/settings';
 import type { ItemView } from '../shared/types';
 import { resetChrome } from '../test/setup';
-import { choicesFor } from './AskBox';
+import { AskBox, choicesFor } from './AskBox';
 import { NewTab } from './NewTab';
 import { addressOf, dayLine, firstName, greetName, greeting, HINT_KEY } from './words';
 
@@ -236,6 +236,23 @@ describe('the new tab', () => {
     expect(mock(chrome.storage.session.set)).toHaveBeenCalledWith({
       pendingAsk: expect.objectContaining({ question: 'checkout', windowId: 5 }),
     });
+  });
+
+  it('answers a quick Enter by the words typed, never by the rows of the words before', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { assign });
+    let rows: ItemView[] = [item];
+    render(<AskBox team={null} />);
+    mock(chrome.runtime.sendMessage).mockImplementation(async () => ({ ok: true, value: rows }));
+    const box = screen.getByRole('combobox', { name: 'Search or ask' });
+    fireEvent.change(box, { target: { value: 'checkout' } });
+    expect(await screen.findByText('Checkout Flow', {}, { timeout: 2000 })).toBeTruthy();
+    rows = [{ ...item, id: 'other', title: 'Checkout Plan', url: 'https://x.test/plan' }];
+    fireEvent.change(box, { target: { value: 'checkout plan' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(assign).not.toHaveBeenCalled();
+    await waitFor(() => expect(assign).toHaveBeenCalledExactlyOnceWith('https://x.test/plan'));
+    vi.unstubAllGlobals();
   });
 
   it('says when the Inbox didn’t load, never that it is clear', async () => {

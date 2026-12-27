@@ -487,6 +487,20 @@ describe('SidePanel', () => {
     expect(screen.queryByText(/Nothing matches/)).toBeNull();
   });
 
+  it('answers a quick Enter by the words typed, not by the rows before', async () => {
+    rpc.search.mockResolvedValueOnce([item('n1', { title: 'Launch Notes' })]);
+    rpc.search.mockResolvedValue([item('n2', { title: 'Launch Plan' })]);
+    render(<SidePanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin an Item' }));
+    const box = screen.getByRole('combobox', { name: 'Pin an item' });
+    fireEvent.change(box, { target: { value: 'launch' } });
+    expect(await screen.findByText('Launch Notes')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'launch plan' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await waitFor(() => expect(rpc.pin).toHaveBeenCalledWith({ id: 'n2', on: true }));
+    expect(rpc.pin).toHaveBeenCalledTimes(1);
+  });
+
   it('pins an item found through the plus', async () => {
     rpc.search.mockResolvedValue([item('n1', { app: 'livedocuments', title: 'Launch Notes' })]);
     render(<SidePanel />);

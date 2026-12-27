@@ -5,7 +5,7 @@ import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { ASK_PENDING_KEY, type PendingAsk } from '../background/ask';
 import type { ItemView } from '../shared/types';
 import { WorkspaceIcon } from '../ui/AppIcon';
-import { useDebounced, useLoad } from '../ui/hooks';
+import { useDebounced, useEnterWhenFound, useLoad } from '../ui/hooks';
 import { ArrowIcon, SearchIcon, SparklesIcon } from '../ui/icons';
 import { ItemRow } from '../ui/ItemCard';
 import { rpc } from '../ui/rpc';
@@ -69,6 +69,10 @@ export function AskBox({ team }: { team: string | null }) {
     () => choicesFor(text, results.data ?? [], asking),
     [text, results.data, asking],
   );
+  const enter = useEnterWhenFound({ words: text, settled: q, loading: results.loading }, () => {
+    const first = choices.find((c) => c.kind === 'item');
+    if (first) pick(first, text);
+  });
   useEffect(() => input.current?.focus(), []);
   const toggle = () => {
     setAsking((a) => !a);
@@ -79,6 +83,7 @@ export function AskBox({ team }: { team: string | null }) {
 
   const onKey = (e: React.KeyboardEvent) => {
     if (isComposingKey(e)) return;
+    enter.drop();
     if (e.key === 'Tab' && !e.shiftKey) {
       // Tab always switches, typed or not, as the chip says; Shift+Tab still leaves the box.
       e.preventDefault();
@@ -91,7 +96,9 @@ export function AskBox({ team }: { team: string | null }) {
       setSelected((s) => Math.max(s - 1, 0));
     } else if (e.key === 'Enter' && choices[selected]) {
       e.preventDefault();
-      pick(choices[selected], text);
+      // An item still shown from the words before waits for these words' own; an address, the web and AI take them now.
+      if (choices[selected].kind === 'item' && enter.waiting) enter.ask(null);
+      else pick(choices[selected], text);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       setSelected(0);

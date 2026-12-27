@@ -11,7 +11,7 @@ import { readSettings, writeSettings } from '../../shared/settings';
 import type { Appearance } from '../../shared/types';
 import { AppIcon } from '../../ui/AppIcon';
 import { Button } from '../../ui/Button';
-import { useDebounced, useLoad } from '../../ui/hooks';
+import { useDebounced, useEnterWhenFound, useLoad } from '../../ui/hooks';
 import { rpc } from '../../ui/rpc';
 import { Failed } from '../../ui/SignedOut';
 import { ChevronDownIcon, LinkIcon, QuoteIcon, SearchIcon, SparklesIcon } from './icons';
@@ -420,11 +420,18 @@ function PlaceList({
   const [pick, setPick] = useState({ q, active: 0 });
   const active = pick.q === q ? pick.active : 0;
   const setActive = (next: (a: number) => number) => setPick({ q, active: next(active) });
+  const enter = useEnterWhenFound(
+    { words: query.trim(), settled: q, loading: found.loading },
+    () => {
+      if (list[0]) onPick(list[0]);
+    },
+  );
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
 
   const onKeyDown = (e: KeyboardEvent) => {
     const intent = intentOf(e.nativeEvent);
+    if (intent) enter.drop();
     if (intent === 'close') {
       // Escape closes the list, not the whole sheet.
       e.preventDefault();
@@ -433,7 +440,8 @@ function PlaceList({
     } else if (intent === 'insert') {
       e.preventDefault();
       const pick = list[active];
-      if (pick) onPick(pick);
+      if (enter.waiting) enter.ask(null);
+      else if (pick) onPick(pick);
     } else if (intent && intent !== 'open') {
       e.preventDefault();
       setActive((a) => moveIndex(a, intent, list.length));
