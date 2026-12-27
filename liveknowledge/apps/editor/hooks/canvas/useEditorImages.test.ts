@@ -11,7 +11,12 @@ vi.mock('@/lib/api-client', () => ({ apiListImages, apiFetchImageDataUrl: vi.fn(
 
 const { useEditorImages } = await import('./useEditorImages');
 
-function mount(galleryHidden?: boolean, ownerId = 'user_1', editsBlocked = false) {
+function mount(
+  galleryHidden?: boolean,
+  ownerId = 'user_1',
+  editsBlocked = false,
+  commit = vi.fn(),
+) {
   return renderHook(
     ({ owner }: { owner: string }) =>
       useEditorImages({
@@ -21,7 +26,7 @@ function mount(galleryHidden?: boolean, ownerId = 'user_1', editsBlocked = false
         galleryHidden,
         getViewportCenter: () => ({ x: 0, y: 0 }),
         elements: () => [],
-        commit: vi.fn(),
+        commit,
         setSelectedId: vi.fn(),
         documentId: 'doc-1',
         ownerId: owner,
@@ -58,6 +63,17 @@ describe('useEditorImages', () => {
   it('offers the picker only while edits can land', () => {
     expect(mount().result.current.imageContext?.onOpenPicker).toBeTypeOf('function');
     expect(mount(false, 'user_1', true).result.current.imageContext?.onOpenPicker).toBeUndefined();
+  });
+
+  it('lands a long thin picture with a height', () => {
+    const commit = vi.fn();
+    mount(true, 'user_1', false, commit).result.current.addImageFromGallery({
+      id: 'strip',
+      width: 2000,
+      height: 2,
+      originalName: 'rule.png',
+    });
+    expect(commit.mock.calls[0]![0]([])[0]).toMatchObject({ width: 240, height: 1 });
   });
 });
 

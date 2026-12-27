@@ -18,6 +18,12 @@ const transfer = (files: File[], items?: unknown[]) =>
   ({ files, items }) as unknown as DataTransfer;
 
 describe('placedImage', () => {
+  it('lands a long thin picture with a height, and a tall one with a width', () => {
+    const at = { x: 0, y: 0 };
+    expect(placedImage({ id: 'a', width: 2000, height: 2 }, at)).toMatchObject({ height: 1 });
+    expect(placedImage({ id: 'a', width: 2, height: 2000 }, at)).toMatchObject({ width: 1 });
+  });
+
   it('keeps a square picture square at the cap, centred, with no alt when the file had no name', () => {
     const el = placedImage({ id: 'a', width: 50, height: 50 }, { x: 0, y: 0 });
     expect(el).toMatchObject({
