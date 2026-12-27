@@ -251,7 +251,7 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   categories and the series it draws, or why it cannot: "That is not a range."). A pie, doughnut, column or bar draws the first series
   alone, so its preview shows that column and says the rest are left out ("A column chart draws the first series.");
   a line, area or scatter shows every series it draws (Work Tracker 1212). **Link** writes the read onto the chart (its
-  slices, or its categories and series, keeping colours by position) with the source, as one undo step. The dialog
+  slices, or its categories and series, keeping colours and the right axis by position) with the source, as one undo step. The dialog
   notes that the values are saved in the design, so people who can't open the plan still see them.
 - **The source** (`chartSheetSource`, `@liveworkspace/element-model/chart-sheet-source`) names the plan, the sheet and
   the range by stable row and column ids (so rows inserted inside it are read, and moves are followed), with the

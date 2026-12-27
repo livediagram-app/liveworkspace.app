@@ -178,6 +178,24 @@ describe('chartFieldsFromTable', () => {
     });
   });
 
+  it('keeps the series drawn on the right axis there, which each read took back to the left', () => {
+    const two = {
+      categories: ['Q1', 'Q2'],
+      series: [
+        { name: 'Signups', values: [9000, 9500] },
+        { name: 'Paid', values: [12, 15] },
+      ],
+    };
+    const lineSeries = [
+      { name: 'Signups', values: [1, 1] },
+      { name: 'Paid', values: [1, 1], axis: 'right' as const },
+    ];
+    expect(chartFieldsFromTable({ shape: 'line-chart', lineSeries }, two)).toEqual({
+      lineCategories: ['Q1', 'Q2'],
+      lineSeries: [two.series[0], { ...two.series[1], axis: 'right' }],
+    });
+  });
+
   it('gives a scatter chart its numbered first column as x', () => {
     const numbered = {
       categories: ['1', '2'],
