@@ -1,13 +1,14 @@
 // The clipboard (docs/specs/029-sheets/sheet.md "Clipboard"): a copied range as the sheet's own cells, as
 // tab-separated text and as an HTML table, and pasted HTML or text read back into rows. Pasted HTML is scanned as
 // text, never put in a DOM; only a few inline styles are read.
+import { parseClipboardTableText } from '@liveworkspace/model-core/table-clipboard';
 import { formatRange, type GridRange } from './address';
 import { displayValue } from './number-format';
 import { isError, scalarOf, type Scalar } from './formula/values';
 import { cellKey, type Cell, type CellFormat, type CellInput } from './sheet';
 import { NONE_LEFT_OUT, shownRows, type LeftOut } from './shown-rows';
 import { parseCsv, type ParsedCsv } from './csv';
-import { SHEET_ROWS_MAX } from './limits';
+import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
 import { renderFormula } from './formula/stored';
 import type { Workbook } from './engine/workbook';
 
@@ -422,7 +423,15 @@ export function readPastedText(text: string): string[][] {
 export function parsePastedText(text: string): ParsedCsv {
   const trimmed = text.replace(/\r?\n$/, '');
   if (trimmed === '') return { rows: [['']], truncated: false };
-  if (trimmed.includes('\t')) return parseCsv(trimmed, '\t');
+  if (trimmed.includes('\t')) {
+    // The reader every product's table pastes with: a cell that only starts with a quoted word ("Yes" they said) keeps
+    // its quotes, where a .tsv file's would open a quoted field.
+    const grid = parseClipboardTableText(trimmed);
+    return {
+      rows: grid.slice(0, SHEET_ROWS_MAX).map((r) => r.slice(0, SHEET_COLS_MAX)),
+      truncated: grid.length > SHEET_ROWS_MAX || grid.some((r) => r.length > SHEET_COLS_MAX),
+    };
+  }
   const csv = parseCsv(trimmed, ',');
   // Two LINES, not two records: one quoted record running over lines ("Line one\nline two",B) is CSV too.
   if (

@@ -367,6 +367,10 @@ describe('copy and paste', () => {
     expect(readPastedText('Thanks, Sam')).toEqual([['Thanks, Sam']]);
     expect(readPastedText('Thanks, Sam\n')).toEqual([['Thanks, Sam']]);
     expect(readPastedText('a\tb, c')).toEqual([['a', 'b, c']]);
+    expect(readPastedText('"Yes" they said\tb\nc\t"d')).toEqual([
+      ['"Yes" they said', 'b'],
+      ['c', '"d'],
+    ]);
   });
   // Two lines, not two records: one quoted record running over lines is still CSV, its quotes taken off.
   it('reads one quoted record over two lines as its cells', () => {

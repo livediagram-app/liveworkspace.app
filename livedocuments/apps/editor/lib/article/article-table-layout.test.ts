@@ -282,6 +282,11 @@ describe('tab-separated text', () => {
       ['a', 'b'],
       ['two\nlines', 'say "hi"'],
     ]);
+    // A cell that only starts with a quoted word keeps its quotes, and never swallows the cells after it.
+    expect(tsvGrid('"Yes" they said\tb\nc\t"d')).toEqual([
+      ['"Yes" they said', 'b'],
+      ['c', '"d'],
+    ]);
     expect(tsvGrid('one line\tonly')).toBeNull();
     expect(tsvGrid('no tabs\nat all')).toBeNull();
     expect(tsvGrid('a\tb\nc')).toBeNull();
