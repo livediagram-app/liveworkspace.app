@@ -1,5 +1,6 @@
 // The Inbox in the popup (extension.md "Toolbar popup"): the newest rows, Reply in place on a thread, Mark All Read.
 import { useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { InboxRowView } from '../shared/types';
 import { AppIcon } from '../ui/AppIcon';
 import { Avatar } from '../ui/Avatar';
@@ -181,7 +182,9 @@ export function InboxRow({
             autoFocus
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), onReply())}
+            onKeyDown={(e) =>
+              e.key === 'Escape' && !isComposingKey(e) && (e.stopPropagation(), onReply())
+            }
             aria-label={`Reply to ${row.who}`}
             placeholder={`Reply to ${row.who.split(' ')[0]}`}
             className="h-8 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:focus:border-slate-200"

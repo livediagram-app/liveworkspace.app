@@ -243,7 +243,7 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   for the row whose menu the key opened (`keyMenu`, cleared by any press). A row being renamed or out
   of scope opens none. A second right-click elsewhere closes the menu on its press (the menu's outside press) and
   opens the other row's. On a touch screen, a press held `LONG_PRESS_MS` (500) without moving more than
-  `LONG_PRESS_SLOP_PX` (8) opens the menu at the finger; the click that follows the release is swallowed, so the page
+  `LONG_PRESS_SLOP_PX` (8), or a second finger landing (a pinch), opens the menu at the finger; the click that follows the release is swallowed, so the page
   does not open, and a drag starting (a move past the slop, `dragstart`, `pointercancel`) cancels the hold, so the drag
   wins. A press on a row's own button is the button's. The sidebar's `aside` keeps swallowing the browser's menu on
   its empty space, as before.

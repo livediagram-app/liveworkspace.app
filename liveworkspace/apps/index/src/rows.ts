@@ -58,7 +58,10 @@ export async function getItemRow(env: Env, id: string): Promise<ItemRow | null> 
 }
 
 // Owner or joined team member: edit everything, no link needed.
-export function directAccess(row: ItemRow, person: Person | null): Access | null {
+export function directAccess(
+  row: Pick<ItemRow, 'owner_id' | 'team_id'>,
+  person: Person | null,
+): Access | null {
   if (!person) return null;
   // A team's item is the team's (one-explorer-contracts.md "Items": `teamId` set, owned by a team): its maker reaches it
   // as a member like any other, so once they leave or are removed it no longer answers to them as its owner.

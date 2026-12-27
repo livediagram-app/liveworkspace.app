@@ -3,6 +3,7 @@
 // which always goes. Save sends it and hands the result back for the toast.
 import { Switch } from '../../options/Switch';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { AskContext } from '../../background/ask';
 import type { Place, PlaceKind, SendPayload, SendResult } from '../../shared/places';
 import { RpcError } from '../../shared/rpc';
@@ -85,6 +86,8 @@ export function SaveSheet({
   const settings = useLoad(() => readSettings(), []);
   const places = useLoad(() => rpc.places({ kind }), [kind]);
   const signedOut = places.error?.code === 'signed_out';
+  // The last kind's places are still held when this kind's can't be read: never offered under it.
+  const offered = (places.data ?? []).filter((p) => p.kind === kind);
 
   // The kind's starting place: the one last used for it, else the first on offer.
   const ready = !places.loading && settings.data !== undefined;
@@ -92,7 +95,7 @@ export function SaveSheet({
     chosen?.kind === kind
       ? chosen
       : ready
-        ? startingPlace(rememberedPlace(kind, settings.data?.lastPlaces ?? {}), places.data ?? [])
+        ? startingPlace(rememberedPlace(kind, settings.data?.lastPlaces ?? {}), offered)
         : null;
 
   const save = async () => {
@@ -133,6 +136,8 @@ export function SaveSheet({
   }, [layout]);
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // An input method's Escape drops a word in the note, never the sheet and what is typed in it.
+    if (isComposingKey(e)) return;
     if (layout === 'modal') {
       if (
         trapTab(
@@ -199,7 +204,7 @@ export function SaveSheet({
           kind={kind}
           place={place}
           loading={!ready && !place}
-          empty={ready && !places.data?.length && !place}
+          empty={ready && !offered.length && !place}
           up={tray}
           onPick={setChosen}
         />

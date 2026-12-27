@@ -10,10 +10,10 @@ import { validateCommunityPostInput, type CommunityOwnPost } from '../post';
 import type { CommunityAppPost } from '../service';
 import type { CommunityAppClient, CommunityAppEnv } from './client';
 import {
-  deleteCommunityPost,
   readCommunityPost,
   saveCommunityPost,
   updateCommunityPost,
+  withdrawCommunityPost,
   type CommunityDocumentMeta,
   type CommunityIndex,
   type CommunityPostDb,
@@ -91,8 +91,8 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
     console.warn(`[community] rejected ${code}`);
     return r.json({ error: code }, { status: res.status >= 500 ? 502 : res.status });
   };
-  // The community link's index share link, removed. Best effort: a link left behind opens nothing as a post (the
-  // document no longer keeps it), and its owner can remove it in the Share dialog.
+  // The link of a post the service refused, removed again. Best effort: nobody was ever given it, and its owner can
+  // remove it in the Share dialog.
   const revokeLink = async (code: string): Promise<void> => {
     try {
       await index.revokeShareLink(code);
@@ -117,8 +117,20 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
     if (hidden) return reject(r.conflict('post_hidden'), 'post_hidden');
     const res = await service.removePost(env, id, doc.ownerId);
     if (!res.ok && res.status !== 404) return passThrough(res);
-    await revokeLink(existing.shareCode);
-    await deleteCommunityPost(db);
+    // The row goes only once the index has let the link go, as in every other way a post leaves (./post.ts): the
+    // room's own check tries a link that would not go again. A post the document has no row for is kept first, so it
+    // has one to be withdrawn.
+    let kept = await readCommunityPost(db);
+    if (kept?.shareCode !== existing.shareCode) {
+      const { shareCode, id: postId, title, anonymous } = existing;
+      await saveCommunityPost(
+        db,
+        { shareCode, authorId: doc.ownerId, postId, title, anonymous },
+        now(),
+      );
+      kept = (await readCommunityPost(db))!;
+    }
+    await withdrawCommunityPost(db, index, kept, now());
     console.info('[community] removed', { postId: existing.id });
     return r.noContent();
   }
@@ -134,6 +146,9 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   // A share password and a post exclude each other.
   const sharing = await index.listShareLinks(id);
   if (sharing.passwordSet) return reject(r.conflict('share_password_set'), 'share_password_set');
+  // So do a post and the links' sign-in rule: behind it the index opens a public link to nobody.
+  if (sharing.signIn?.requireAccount)
+    return reject(r.conflict('share_sign_in_set'), 'share_sign_in_set');
   if (hidden) return reject(r.conflict('post_hidden'), 'post_hidden');
   const author = await req.author(owner);
 
@@ -169,8 +184,11 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
   // cap is the service's: it counts the posts.
   if (!(await req.hasSomethingToShow()))
     return reject(r.conflict('empty_document'), 'empty_document');
-  // One post per document: a post already kept here (a previous owner's) gives way to this one.
+  // One post per document: a post already kept here (a previous owner's, or one removed whose link would not go) gives
+  // way to this one, its link first: once its row is replaced nothing would close that link, or remember to remove it.
   const previous = await readCommunityPost(db);
+  if (previous && (await withdrawCommunityPost(db, index, previous, now())))
+    return r.json({ error: 'index_unavailable' }, { status: 503 });
   // The community link is made at the index first (its code is the post's), and removed again when the service
   // refuses the post, so a refusal leaves nothing behind. A public link: should the document later take a share
   // password, it closes (404) rather than ask visitors for one.
@@ -200,7 +218,6 @@ export async function answerCommunityOwner(req: CommunityOwnerRequest): Promise<
     { shareCode, authorId: owner, postId: post.id, title: post.title, anonymous: post.anonymous },
     now(),
   );
-  if (previous && previous.shareCode !== shareCode) await revokeLink(previous.shareCode);
   console.info('[community] published', { postId: post.id, category: parsed.value.category });
   return r.json({ post: ownPost(post) }, { status: 201 });
 }

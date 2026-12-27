@@ -29,18 +29,18 @@ liveplanner room: an `items` op touching a card with sentFrom ── 1.5 s ─�
 
 ## Wire (`@liveworkspace/index-client`, src/plan-sends.ts)
 
-| Shape                | Fields                                                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `PlanSendKind`       | `'element' \| 'text' \| 'thread' \| 'action'`                                                                           |
-| `PlanSendPlace`      | `app`, `itemId`, `kind`, `tabId`, `elementId`, `part` (each `string \| null`), `label` (a tab's or page's name), `text` |
-| `PlanSendCardInput`  | `title`, `assignee?` (a plan person's name), `due?` (`YYYY-MM-DD`), `checklist?` (row texts), `places` (1 to 50)        |
-| `PlanSendAsk`        | `board` (an element id), `column` (a column's name), `cards` (1 to 20), `again?`                                        |
-| `PlanSend`           | `id`, `ref`, `kind`, `plan: {id, title}`, `card: {id, title, column, done}`, `link` (the card), `at`                    |
-| `PlanSendsRead`      | `{sends: PlanSend[]}`, newest first, only those whose plan the reader can open                                          |
-| `PlanCardChange`     | `id`, `title`, `column`, `done`, `gone` (in the Trash or deleted)                                                       |
-| `PlanSendDoorCall`   | `person`, `board`, `column`, `cards: {title, description, assignee?, due?, checklist?, sentFrom}[]`                     |
-| `PlanSendDoorAnswer` | `{ok: true, cards: {id, title, column, done}[]}` or `{ok: false, code, reason}`                                         |
-| `SentFrom`           | `app`, `itemId`, `title`, `kind`, `label`, `text`, `link`: the card's `sentFrom` field                                  |
+| Shape                | Fields                                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PlanSendKind`       | `'element' \| 'text' \| 'thread' \| 'action'`                                                                                                                         |
+| `PlanSendPlace`      | `app`, `itemId`, `kind`, `tabId`, `elementId`, `part` (each `string \| null`), `label` (a tab's or page's name), `text`                                               |
+| `PlanSendCardInput`  | `title`, `assignee?` (a plan person's name), `due?` (`YYYY-MM-DD`), `checklist?` (row texts), `places` (1 to 50)                                                      |
+| `PlanSendAsk`        | `board` (an element id), `column` (a column's name), `cards` (1 to 20), `again?`                                                                                      |
+| `PlanSend`           | `id`, `ref`, `kind`, `plan: {id, title}`, `card: {id, title, column, done}`, `link` (the card), `at`                                                                  |
+| `PlanSendsRead`      | `{sends: PlanSend[]}`, newest first, only those whose plan the reader can open                                                                                        |
+| `PlanCardChange`     | `id`, `title`, `column`, `done`, `gone` (in the Trash or deleted)                                                                                                     |
+| `PlanSendDoorCall`   | `person`, `board`, `column`, `cards: {title, description, assignee?, due?, checklist?, sentFrom}[]`, `known?` (this source's card ids on record; absent with `again`) |
+| `PlanSendDoorAnswer` | `{ok: true, cards: {id, title, column, done}[]}` or `{ok: false, code, reason}`                                                                                       |
+| `SentFrom`           | `app`, `itemId`, `title`, `kind`, `label`, `text`, `link`: the card's `sentFrom` field                                                                                |
 
 - `planSendRef(place)` is `kind:tab:element:part`, each empty when null. `textPart(words)` is the first 12 hex
   characters of a 32-bit FNV-1a of the words, lower-cased and spaces folded.
@@ -92,7 +92,7 @@ APP_CALL_TIMEOUT_MS, {X-Index-Grant})`. A 403 or 404 is `no_access`; a refusal a
   `SOURCE_SIGNAL_CONCURRENCY` at a time, at most `PLAN_SEND_SOURCES_SIGNAL_MAX`.
 - **The agents' record**: `POST /app/items/:id/plan-sends`, liveplanner's key, `{person, cards: [{id, title, column,
 done, sentFrom}]}`: each source checked as the person (`view`); recorded only where they can read it.
-- **New Plan**: `POST /plan-sends/plans {name}`: an account in person, the limiter, then liveplanner's template door
+- **New Plan**: `POST /plan-sends/plans {name, attempt?}` (one plan an attempt, [send-to.md](send-to.md)): an account in person, the limiter, then liveplanner's template door
   (`kanban`, `folderId` null) as a kit part is made; answers `{item}`.
 
 ## The door (`@liveworkspace/index-app`, src/plan-send-door.ts)

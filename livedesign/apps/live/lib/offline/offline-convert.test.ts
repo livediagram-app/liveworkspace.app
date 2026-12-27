@@ -273,6 +273,39 @@ describe('saveOfflineToCloud (offline -> cloud)', () => {
 });
 
 describe('takeCloudOffline (cloud -> offline)', () => {
+  // docs/specs/006-design/offline-mode.md "Take offline": the server's copy is deleted, so it must hold nothing the copy here does not.
+  it('makes the copy again when something was saved while it was made', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const load = vi.mocked(apiClient.apiLoadDesign);
+    for (const savedAt of [1, 2, 2, 2])
+      load.mockResolvedValueOnce({
+        id: 'd1',
+        name: `Saved ${savedAt}`,
+        tabs: [{ id: 't1' }],
+        savedAt,
+      } as never);
+    await takeCloudOffline('d1', 'owner');
+    expect(calls).toEqual(['offlinePutRecord', 'apiDelete']);
+    expect(vi.mocked(store.offlinePutRecord).mock.calls[0]![0]).toMatchObject({ name: 'Saved 2' });
+    warn.mockRestore();
+  });
+
+  it('refuses while the design keeps saving, deleting nothing', async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const taken = expect(takeCloudOffline('d1', 'owner', null, () => true)).rejects.toThrow(
+        'Try again in a moment',
+      );
+      await vi.advanceTimersByTimeAsync(5_000);
+      await taken;
+      expect(calls).toEqual([]);
+    } finally {
+      warn.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the personal folder on the offline record, not an old deck', async () => {
     vi.mocked(apiClient.apiLoadDesign).mockResolvedValueOnce({
       id: 'd1',

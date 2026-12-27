@@ -21,6 +21,9 @@ import {
   WHITE,
 } from './outdoor-kit';
 
+/** How high a Hand Dryer hangs (model height), over its nozzle: where its warm puffs come from. */
+export const HAND_DRYER_Z = 36;
+
 export const WALL_BOARD_MODELS: ModelTable = {
   'notice-board': (m, { f }) => {
     // A cork board in a wooden frame with a brass plate on top, a few pinned notes.
@@ -205,7 +208,7 @@ export const WALL_BOARD_MODELS: ModelTable = {
   'hand-dryer': (m, { f, t }) => {
     // A box on the wall at hand height: a grille on its face, a green light, the nozzle underneath.
     const y = wallY(f.D);
-    const z0 = 36;
+    const z0 = HAND_DRYER_Z;
     const z1 = z0 + KIND_HEIGHT['hand-dryer']!;
     m.b(-13, y, z0, 13, y + 11, z1, t.face, { top: t.top, front: t.top });
     for (let k = 0; k < 3; k++)

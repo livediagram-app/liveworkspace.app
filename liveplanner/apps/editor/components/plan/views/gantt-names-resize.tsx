@@ -50,7 +50,8 @@ export function GanttNamesResizer({
       next = ganttNamesWidth(width + (ev.clientX - startX) * scale, layoutPx);
       onPreview(next);
     };
-    stop.current = followWindowDrag(onMove, (commit) => {
+    stop.current?.();
+    stop.current = followWindowDrag(e, onMove, (commit) => {
       stop.current = null;
       setActive(false);
       onPreview(null);

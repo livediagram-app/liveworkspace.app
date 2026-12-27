@@ -38,6 +38,14 @@ describe('a setting still resting as the panel closes', () => {
     unmount();
     expect(commits.map((c) => c.label)).toEqual(['Opacity']);
   });
+
+  it('is committed as the page goes', () => {
+    const { view, commits } = photoView();
+    renderHook(() => useRestingCommit(view)((p) => p, 'Opacity'));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(commits.map((c) => c.label)).toEqual(['Opacity']);
+    window.dispatchEvent(new Event('pageshow'));
+  });
 });
 
 // docs/specs/031-photo/photo-tools.md "Accessibility": a plain list of rows holding buttons, never a listbox of

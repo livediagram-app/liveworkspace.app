@@ -190,7 +190,8 @@ caller named one.
 - **`add_board`** (MCP; the CLI's `board add`) puts a Plan board on a tab: a preset (`kanban` by default; `todo`,
   `sprint`, `bug-triage`, `retro`, `roadmap`, `weekly`, `archive`, `all-cards`, `blank`) or columns by name, with an
   optional title, the card types it takes (by name) and its `layout` (`columns`, the default, or `rows`:
-  [Board layouts](board-layouts.md#agents)).
+  [Board layouts](board-layouts.md#agents)). The `todo`, `all-cards` and `archive` presets are made in Rows, as Start
+  Planning makes them, unless the call names `layout: "columns"` ([The Rows presets](board-layouts.md#the-set-up)).
 - The tab ([Plan tabs](plan-tabs.md#only-in-plan)): the tab named, else the first tab holding a board, else the first
   tab, read with the board it is placed beside.
 - It is placed as the palette places one: a column named like a status the project's boards already use takes

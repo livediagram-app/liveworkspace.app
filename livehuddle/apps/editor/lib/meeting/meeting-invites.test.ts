@@ -50,6 +50,16 @@ describe('sending invites', () => {
     expect(sendInvites([], send)).toBeNull();
   });
 
+  it('stops waiting once an invite lapses, counted again from a second one', () => {
+    sendInvites(['sam', 'alex'], vi.fn());
+    vi.advanceTimersByTime(MEETING_INVITE_TTL_MS - 1);
+    sendInvites(['alex'], vi.fn());
+    vi.advanceTimersByTime(1);
+    expect([...awaitingAnswers()]).toEqual(['alex']);
+    vi.advanceTimersByTime(MEETING_INVITE_TTL_MS);
+    expect(awaitingAnswers().size).toBe(0);
+  });
+
   it('stops waiting on someone who answers, and on everyone on leaving', () => {
     const told = vi.fn();
     onMeetingAnswer(told);

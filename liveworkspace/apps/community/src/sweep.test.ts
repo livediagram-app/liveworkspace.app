@@ -120,6 +120,36 @@ describe('the sweep', () => {
     ]);
   });
 
+  it.each(['gone', 'away', 'closed'])(
+    'leaves a post published again while the app was asked, or given a new link, when the old one is %s',
+    async (state) => {
+      const old = await publish('d1');
+      await publish('d2');
+      answer = async (posts) => {
+        db.sql.prepare('DELETE FROM posts WHERE id = ?').run(old);
+        await createPost(
+          db.env,
+          LD,
+          'd1',
+          { ...publishing('user_author', 'd1'), shareCode: 'CODEagain' },
+          2000,
+        );
+        db.sql.prepare("UPDATE posts SET share_code = 'CODEnew' WHERE document = 'd2'").run();
+        return states(['d1', state], ['d2', state])(posts);
+      };
+      await sweepApp(db.env, LD, NOW);
+      expect(
+        db.sql
+          .prepare('SELECT share_code, document_state FROM posts ORDER BY document')
+          .all()
+          .map((r) => ({ ...r })),
+      ).toEqual([
+        { share_code: 'CODEagain', document_state: 'public' },
+        { share_code: 'CODEnew', document_state: 'public' },
+      ]);
+    },
+  );
+
   it('removes a listed post the migration left away (no room ever told the service)', async () => {
     await publish('d1');
     db.sql.prepare("UPDATE posts SET document_state = 'away'").run();

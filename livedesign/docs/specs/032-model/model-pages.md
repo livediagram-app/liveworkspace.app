@@ -364,7 +364,7 @@ sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
   characters, the model following as they are typed (a moment after each pause), the whole run one step to undo,
-  closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
+  closed on Enter or leaving the field (picking another part or hiding the page draws what is still waiting, and a closing page asks first until the words are on the model); the letters drawn in once the font is in are part of that step, never one of
   their own. New words or a new font resize the text part alone, never the rest of its group (a Name Tag's plate and
   ring hole keep their size). Enter and a double-click on the part focus the field
   with its words selected.
@@ -420,8 +420,8 @@ sets each):
     under a finish, and a hollow box or tube keeps its inside smooth. Several parts selected share one list, the
     first's, with "The parts differ: a change sets this list on all of them." when they do not match; each part takes
     the finishes it can, and a finish a part cannot take leaves it out. A big part's Waffle spaces its studs wider (at
-    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, a round part's grooves are spaced wider where
-    they would be too fine for its mesh to show (1 mm rings on a cylinder over about 130 mm tall), and a side finish stacked with another keeps
+    most about 1,200) a round part's Waffle or Dimpled grid is held to about 40,000 points, a round part's grooves, studs
+    and dimples are spaced wider where they would be too fine for its mesh to show (1 mm rings on a cylinder over about 130 mm tall), and a side finish stacked with another keeps
     at most 60 grooves along its run, spaced wider past that, so it builds in a moment.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth

@@ -222,6 +222,7 @@ summary }`.
    Each of `warnings` prints to stderr.
 6. When the write landed with `rebasedOver` 0, read the plain tab and `recordCopy` it (CLI24); a rebased write keeps
    the older copy, so a later write over someone else's change conflicts rather than passes.
+   A read that fails here is a warning, never the write's failure: the change is made, and said to be.
 
 ### Credentials
 
@@ -662,7 +663,8 @@ url.dll,FileProtocolHandler <url>` on Windows; the URL is one argument and never
 - `loginWithDevice`: `POST /oauth/device_authorization`; stderr: `Open <verification_uri> and enter <user code>.`, never a link with the code in it; polls `/oauth/token` every `interval` seconds (`DEVICE_POLL_INTERVAL_S` when it is not a number, clamped to 1 to 60
   s), honouring `slow_down` (never past 60 s), until the code's
   `expires_in` (`DEVICE_CODE_TTL_S` when absent) has passed: a poll that would land after it is not sent, and the
-  login ends with the expired-code error, as for `expired_token`.
+  login ends with the expired-code error, as for `expired_token`. A poll that gets no answer, or a 5xx, is sent again
+  at the next interval; the third in a row ends the wait.
 - `loginWithToken`: stdin must not be a terminal (exit 2 otherwise); reads to end, trims, `isApiTokenFormat`, else
   exit 1.
 - All three end in `GET {apiBase}/tokens/current` with the new token, then `store.put(profile, credential)`, then

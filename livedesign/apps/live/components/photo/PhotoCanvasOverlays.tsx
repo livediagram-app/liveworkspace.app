@@ -6,6 +6,8 @@
 // brush's ring and the text being typed sit over the sheet. A press on any photo page takes it into
 // focus. Mounted in the canvas's transformed layer, so it pans and zooms with the page.
 import { useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useSingleFingerPress } from '@liveworkspace/workbench/hooks/ui/useSingleFingerPress';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 import type { LaidOutPage } from '@livedesign/design';
 import { hexToBytes } from '@livedesign/photo-engine';
 import { takeNeutral, useNeutralPicking } from '@/lib/photo-editor/neutral-pick';
@@ -126,6 +128,9 @@ export function PhotoCanvasOverlays({
   const layerRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  // Where the drag in hand last was, for one a second finger ends.
+  const lastAt = useRef<PhotoPoint | null>(null);
+  const oneFinger = useSingleFingerPress(picking ? 'picking' : handler);
 
   // A press on any photo page takes it into focus; a press on the chrome floating over one (the tools, a panel's
   // layer eye) is the chrome's, never the page's under it (photo-pages.md "Focus").
@@ -232,18 +237,14 @@ export function PhotoCanvasOverlays({
     ring.style.top = `${(e.clientY - r.top) / scale}px`;
   };
 
-  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+  // `lifted`: a finger's tap, whose release has already come.
+  const pressed = (e: ReactPointerEvent<HTMLDivElement>, lifted = false) => {
     if (picking && ctx) {
-      e.stopPropagation();
-      e.preventDefault();
       const hex = pickColour(ctx, point(e), 5, true);
       takeNeutral(hex ? hexToBytes(hex) : null);
       return;
     }
     if (!handler) return;
-    e.stopPropagation();
-    e.preventDefault();
     // Each use of a tool, once (photo-pages.md "Telemetry").
     if (tool)
       track(
@@ -251,15 +252,35 @@ export function PhotoCanvasOverlays({
         'Used',
         `Photo${tool.replace(/(^|-)(\w)/g, (_m, _d, c: string) => c.toUpperCase())}`,
       );
-    if (handler.down(point(e))) {
-      dragging.current = true;
-      photoPress.set(true);
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
+    const at = point(e);
+    if (!handler.down(at)) return;
+    if (lifted) return handler.up?.(at);
+    dragging.current = true;
+    lastAt.current = at;
+    photoPress.set(true);
+    layerRef.current!.setPointerCapture(e.pointerId);
+  };
+  // A second finger is a pinch: a stroke or drag in hand is put back as it was before the press, but a crop's or a
+  // transform's box, which waits to be applied, stays where the drag had it (photo-tools.md "Shared gestures").
+  const pinched = () => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    photoPress.set(false);
+    if ((transform || tool === 'crop') && lastAt.current) handler?.up?.(lastAt.current);
+    else handler?.cancel?.();
+  };
+  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || (!(picking && ctx) && !handler)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (isSecondFinger(e)) pinched();
+    if (!oneFinger(e, (lifted) => pressed(e, lifted))) pressed(e);
   };
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (isSecondFinger(e)) return;
     showRing(e);
     const at = point(e);
+    lastAt.current = at;
     photoPointer.set({ x: at.x, y: at.y });
     if (!dragging.current) {
       handler?.hover?.(at);
@@ -272,7 +293,7 @@ export function PhotoCanvasOverlays({
     else handler.move(point(e));
   };
   const onUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
+    if (!dragging.current || isSecondFinger(e)) return;
     dragging.current = false;
     photoPress.set(false);
     handler?.up?.(point(e));
@@ -297,7 +318,8 @@ export function PhotoCanvasOverlays({
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={() => {
+        onPointerCancel={(e) => {
+          if (isSecondFinger(e)) return;
           dragging.current = false;
           photoPress.set(false);
           handler?.cancel?.();

@@ -320,6 +320,19 @@ describe('the Suggestion Box', () => {
     expect(track).toHaveBeenCalledWith('Element', 'Changed', 'Suggestion-box');
   });
 
+  it('keeps what is typed while a note is on its way', async () => {
+    let land = () => {};
+    api.apiDropSuggestion.mockReturnValue(new Promise<void>((resolve) => (land = resolve)));
+    render(<SuggestionBoxPanel element={box()} size="popover" />);
+    const field = screen.getByLabelText('Suggestion');
+    fireEvent.change(field, { target: { value: 'More plants' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Drop It In' }));
+    fireEvent.change(field, { target: { value: 'A quieter fan' } });
+    land();
+    await screen.findByText('Dropped in. Only Editors read these, and never who wrote them.');
+    expect(field).toHaveProperty('value', 'A quieter fan');
+  });
+
   it.each([
     ['box_full', 'The box is full. An Editor can empty it.'],
     ['other', "Couldn't drop it. Try again."],
@@ -357,6 +370,57 @@ describe('the Suggestion Box', () => {
     expect(screen.queryByText('This box is closed.')).toBeNull();
     expect(screen.getByLabelText('Suggestion')).toBeTruthy();
     await screen.findByText('No notes yet');
+  });
+
+  it('puts back only the note that could not be removed, in its place', async () => {
+    state.ctx = editor('edit');
+    const note = (id: string) => ({ id, text: `Note ${id}`, day: '2026-11-05' });
+    api.apiListSuggestions.mockResolvedValueOnce(['a', 'b', 'c', 'd'].map(note));
+    render(<SuggestionBoxPanel element={box()} size="popover" />);
+    const list = await screen.findByRole('region', { name: 'Notes in the box' });
+    const shown = () =>
+      within(list)
+        .queryAllByText(/^Note /)
+        .map((n) => n.textContent);
+    const press = (at: number) =>
+      fireEvent.click(within(list).getAllByRole('button', { name: 'Remove' })[at]!);
+    const fails: (() => void)[] = [];
+    const lands: (() => void)[] = [];
+    api.apiRemoveSuggestion.mockImplementation(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          lands.push(resolve);
+          fails.push(() => reject(new Error('offline')));
+        }),
+    );
+    // b, then a, are on their way out; b fails once a has gone.
+    press(1);
+    press(0);
+    await act(async () => lands[1]!());
+    await act(async () => fails[0]!());
+    expect(shown()).toEqual(['Note b', 'Note c', 'Note d']);
+    // c fails after the box was read again with a newer note in it: nothing older comes back over it.
+    press(1);
+    api.apiListSuggestions.mockResolvedValueOnce(['e', 'b', 'c', 'd'].map(note));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the notes' }));
+    await within(list).findByText('Note e');
+    await act(async () => fails[2]!());
+    expect(shown()).toEqual(['Note e', 'Note b', 'Note c', 'Note d']);
+    // d goes though a read on the way still had it.
+    press(3);
+    api.apiListSuggestions.mockResolvedValueOnce(['e', 'b', 'c', 'd'].map(note));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the notes' }));
+    await within(list).findByText('Note d');
+    await act(async () => lands[3]!());
+    expect(shown()).toEqual(['Note e', 'Note b', 'Note c']);
+    // The newest fails once one newer still is there: back under it, over the older.
+    press(0);
+    api.apiListSuggestions.mockResolvedValueOnce(['f', 'b', 'c'].map(note));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the notes' }));
+    await within(list).findByText('Note f');
+    await act(async () => fails[4]!());
+    expect(shown()).toEqual(['Note f', 'Note e', 'Note b', 'Note c']);
+    api.apiRemoveSuggestion.mockReset();
   });
 
   it('lets an Editor read, refresh and remove notes, putting one back when a remove fails', async () => {

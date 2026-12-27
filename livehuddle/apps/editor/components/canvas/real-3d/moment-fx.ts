@@ -21,6 +21,7 @@ import { VENUE_ACTS } from './moment-acts-venue';
 import { INTERACTIVE_ACTS } from './moment-acts-interactive';
 import { GATHERING_ACTS } from './moment-acts-gathering';
 import {
+  fadeTo,
   framePoint,
   frameScratch,
   type BitAt,
@@ -219,7 +220,7 @@ export class MomentFx {
       if (p.pivot && p.move) p.move(t, p.pivot);
       for (const q of p.particles) {
         const o = q.at(t, q.obj);
-        q.mat.opacity = o;
+        fadeTo(q.mat, o);
         q.obj.visible = o > 0.01;
       }
     }

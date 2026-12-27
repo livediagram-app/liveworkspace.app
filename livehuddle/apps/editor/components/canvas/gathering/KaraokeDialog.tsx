@@ -12,6 +12,7 @@ import {
   KARAOKE_SONGS,
   KARAOKE_TITLE_MAX,
   karaokeLines,
+  roomNow,
   type ShapeElement,
 } from '@livehuddle/document';
 import { Button } from '@liveworkspace/ui';
@@ -54,7 +55,7 @@ export default function KaraokeDialog({
       : KARAOKE_SONGS.find((s) => s.title === choice)!;
     editor.applyElementDelta(element.id, {
       kind: 'piece-play',
-      act: { do: 'karaoke-sing', song, startedAt: Date.now(), by: key },
+      act: { do: 'karaoke-sing', song, startedAt: roomNow(), by: key },
     });
     track('Canvas', 'Used', 'Karaoke');
     onClose();

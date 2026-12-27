@@ -133,6 +133,8 @@ export const EDIT = String.raw`
       stage.focus();
     }
     box.addEventListener('keydown', function (e) {
+      // An input method's own Enter and Escape pick or drop a word, never the name.
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter') { e.preventDefault(); commitName(true); }
       else if (e.key === 'Escape') { e.preventDefault(); commitName(false); }
     });

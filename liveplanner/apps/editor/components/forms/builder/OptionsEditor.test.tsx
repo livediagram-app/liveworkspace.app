@@ -35,7 +35,7 @@ const grip = (name: string) =>
   screen.getByRole('button', { name: new RegExp(`^${name}: Drag to Reorder`) });
 const pointer = (type: string, clientY: number) =>
   act(() => {
-    window.dispatchEvent(new MouseEvent(type, { clientY, bubbles: true }));
+    window.dispatchEvent(new PointerEvent(type, { clientY, bubbles: true }));
   });
 
 describe('OptionsEditor grips', () => {
@@ -77,6 +77,25 @@ describe('OptionsEditor grips', () => {
     pointer('pointercancel', 100);
     window.removeEventListener('keydown', outer);
     expect(onOptions).not.toHaveBeenCalled();
+  });
+
+  it('follows the finger that took the grip, not a second one', () => {
+    const { onOptions } = setup();
+    const finger = (type: string, clientY: number, pointerId: number) =>
+      act(() => {
+        const e = new PointerEvent(type, { clientY, bubbles: true });
+        Object.defineProperty(e, 'pointerId', { value: pointerId });
+        window.dispatchEvent(e);
+      });
+    const press = new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true });
+    Object.defineProperty(press, 'pointerId', { value: 1 });
+    act(() => void grip('S').dispatchEvent(press));
+    finger('pointermove', 65, 1);
+    finger('pointermove', 100, 2);
+    finger('pointerup', 100, 2);
+    expect(onOptions).not.toHaveBeenCalled();
+    finger('pointerup', 65, 1);
+    expect(onOptions).toHaveBeenCalledWith(['M', 'S', 'L']);
   });
 
   it('ignores a press that is not the main button', () => {
@@ -132,6 +151,20 @@ describe('OptionsEditor, a name typed and a key pressed straight after', () => {
     return <OptionsEditor question={{ ...Q, options }} onOptions={setOptions} onOther={() => {}} />;
   }
   const box = (n: number) => screen.getByRole('textbox', { name: `Option ${n}` });
+
+  it('puts back a repeated or emptied name as the field is left', () => {
+    render(<Held />);
+    for (const typed of ['option 1', '']) {
+      fireEvent.focus(box(2));
+      fireEvent.change(box(2), { target: { value: typed } });
+      fireEvent.blur(box(2));
+      expect(box(2)).toHaveProperty('value', 'Option 2');
+    }
+    fireEvent.change(box(2), { target: { value: 'Phone' } });
+    fireEvent.blur(box(2));
+    expect(box(2)).toHaveProperty('value', 'Phone');
+    expect(now).toEqual(['Option 1', 'Phone']);
+  });
 
   it('keeps the name when Enter adds the next option before the typing has been saved', () => {
     render(<Held />);

@@ -28,6 +28,8 @@ export type Session =
     };
 
 type Deps = {
+  /** Told whose each answer is, null for nobody's, before anyone acts on it (kept.ts). */
+  keepFor?: (sub: string | null) => Promise<void>;
   fetch: typeof fetch;
   now: () => number;
   store: {
@@ -62,6 +64,8 @@ export function createAuth(deps: Partial<Deps> = {}) {
   const now = deps.now ?? Date.now;
   const store = deps.store ?? sessionStore;
   let held: Held | null | undefined;
+  // Whose the last token was; a forgotten one is still theirs until liveworkspace.app says otherwise.
+  let account: string | null = null;
   let pending: Promise<Held | null> | null = null;
   const listeners = new Set<(signedIn: boolean) => void>();
 
@@ -112,14 +116,19 @@ export function createAuth(deps: Partial<Deps> = {}) {
   }
 
   async function current(force = false): Promise<Held | null> {
-    if (held === undefined) held = await store.get();
+    if (held === undefined) {
+      held = await store.get();
+      account = held?.sub ?? null;
+    }
     if (!force && held && now() < held.expiresAt - RENEW_BEFORE_MS) return held;
     pending ??= ask()
       .then(async (next) => {
-        const was = Boolean(held);
+        const was = account;
+        account = next?.sub ?? null;
         held = next;
         await store.set(next);
-        if (was !== Boolean(next)) for (const listen of listeners) listen(Boolean(next));
+        await deps.keepFor?.(account);
+        if (was !== account) for (const listen of listeners) listen(Boolean(next));
         return next;
       })
       .finally(() => {

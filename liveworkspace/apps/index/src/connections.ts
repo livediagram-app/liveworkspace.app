@@ -21,7 +21,7 @@ import {
   type TabConnection,
 } from '@liveworkspace/index-client';
 import { previewItemPath, previewSharePath } from '@liveworkspace/media';
-import { accessTo, loadItem } from './access';
+import { accessTo, loadItem, ownAccess } from './access';
 import { callAppForJson } from './app-calls';
 import type { Caller, Person } from './auth';
 import { generateShareCode, isPartId } from './codec';
@@ -47,7 +47,7 @@ import {
 } from './http';
 import { tellApp } from './notices';
 import { verifyOwnGrant, type OwnGrant } from './own-grants';
-import { directAccess, getItemRow, type ItemRow } from './rows';
+import { getItemRow, type ItemRow } from './rows';
 import { guessVisitorOf } from './share-guesses';
 import { eventStatements } from './events';
 
@@ -444,7 +444,7 @@ async function openAnswer(env: Env, person: Person | null, row: OpenRow): Promis
   // The target is there, so its title and owner are too.
   const base = { app, itemId: row.target_item_id, name: row.target_title! };
   // Its owner, or a joined member of its team, goes to it directly.
-  const direct = directAccess({ owner_id: row.owner_id!, team_id: row.team_id } as ItemRow, person);
+  const direct = await ownAccess(env, { owner_id: row.owner_id!, team_id: row.team_id }, person);
   if (direct) {
     const open: ConnectionOpen = {
       ...base,

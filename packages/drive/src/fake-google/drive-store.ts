@@ -181,6 +181,21 @@ export class DriveStore {
     file.trashed = trashed;
     file.explicitlyTrashed = trashed;
     this.touch(file);
+    this.cascade(file, trashed);
+  }
+
+  // Binned with no change entry of its own yet (`report` writes it).
+  setTrashedUnreported(file: FakeFile): void {
+    file.trashed = true;
+    file.explicitlyTrashed = true;
+    this.cascade(file, true);
+  }
+
+  report(file: FakeFile): void {
+    this.record(file.id);
+  }
+
+  private cascade(file: FakeFile, trashed: boolean): void {
     if (file.mimeType !== FOLDER_MIME) return;
     for (const child of this.descendants(file.id)) {
       if (child.explicitlyTrashed) continue;

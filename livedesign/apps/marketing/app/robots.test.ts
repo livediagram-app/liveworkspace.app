@@ -6,11 +6,13 @@ describe('robots.txt', () => {
     expect(robots().sitemap).toEqual([
       'https://www.livedesign.app/sitemap.xml',
       'https://www.livedesign.app/help/sitemap.xml',
+      'https://www.livedesign.app/community/sitemap.xml',
     ]);
   });
 
-  it('keeps the editor and the api out of the crawl', () => {
+  it('keeps the editor and the api out of the crawl, never the Community', () => {
     const rules = robots().rules as { disallow: string[] };
     expect(rules.disallow).toContain('/api/');
+    expect(rules.disallow.some((path) => path.startsWith('/community'))).toBe(false);
   });
 });

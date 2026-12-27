@@ -45,10 +45,11 @@ export const MEMBERS_CACHE_MAX = 500;
 
 /** The sweep keeps this many months of spend counters, the current one included. */
 export const SPEND_MONTHS_KEPT = 13;
-/** A subscribed team's seats are set from its joined members again after this long. */
-export const SEATS_CHECK_EVERY_MS = DAY_MS;
-/** The sweep checks no more teams' seats than this in one run. */
-export const SEATS_CHECKS_PER_SWEEP = 20;
+/** A subscribed team's seats are set from its joined members again after this long: under the hourly cron's own hour,
+ *  so a run a moment early never waits for the next one, and seats follow members within the hour. */
+export const SEATS_CHECK_EVERY_MS = 30 * MINUTE_MS;
+/** The sweep checks no more teams' seats than this in one run: asked of accounts 50 teams a call. */
+export const SEATS_CHECKS_PER_SWEEP = 200;
 
 /** How often the sweep asks accounts which owners are gone (its own cron's hour): what turns its pages. */
 export const GONE_CHECK_EVERY_MS = 60 * MINUTE_MS;

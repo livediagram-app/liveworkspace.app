@@ -66,7 +66,7 @@ the chips' code is in, their part of the row keeps its height, so nothing moves 
   says by which, though the header's search box is only a launcher and stays empty. It sits after the dimensions so
   removing it moves none of them.
 - A chip opens a listbox of its values under it. Choosing a value toggles it and leaves the listbox open; Escape, Tab,
-  a click outside or the chip again closes it, focus returning to the chip.
+  a click outside or the chip again closes it, focus returning to the chip (unless what was clicked took it).
 - Under the row, every reported issue reads as one line, its word named (the messages of the
   [Token grammar](#token-grammar)).
 - Below `sm` (a phone, or a window under 640 px) the chips take a line of their own under the controls (a titled

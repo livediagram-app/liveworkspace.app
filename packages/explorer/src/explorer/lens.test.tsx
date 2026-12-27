@@ -294,6 +294,24 @@ describe('the toolbar row', () => {
     expect(await screen.findByRole('button', { name: 'Edited: Last 7 days' })).toBeTruthy();
     expect(shape()).toEqual(before);
     fireEvent.mouseDown(document.body);
+    // Closed by a press on nothing, or on the chip itself: the chip has the keyboard, never the page's body.
+    const chip = screen.getByRole('button', { name: 'Edited: Last 7 days' });
+    await waitFor(() => expect(document.activeElement).toBe(chip));
+    fireEvent.click(chip);
+    const again = await screen.findByRole('listbox', { name: 'Edited' });
+    await waitFor(() => expect(document.activeElement).toBe(again));
+    fireEvent.mouseDown(chip);
+    fireEvent.click(chip);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(chip);
+    // Pressed on something that takes the keyboard, it stays there.
+    fireEvent.click(chip);
+    await screen.findByRole('listbox', { name: 'Edited' });
+    const clear = screen.getByRole('button', { name: 'Clear' });
+    fireEvent.mouseDown(clear);
+    clear.focus();
+    await new Promise((done) => requestAnimationFrame(done));
+    expect(document.activeElement).toBe(clear);
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(await screen.findByRole('button', { name: 'Edited, any' })).toBeTruthy();
     expect(shape()).toEqual(before);

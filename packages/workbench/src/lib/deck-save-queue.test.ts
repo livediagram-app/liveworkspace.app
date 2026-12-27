@@ -4,7 +4,13 @@ import { ApiError } from './api/api-error';
 import { SessionTokenUnavailableError } from './api/core';
 import { noteTokenAnswer, resetTokenAnswerForTests } from './api/token-answer-note';
 import { deckSaveQueue } from './deck-save-queue';
-import { isDeckSaveWaiting, isSaveFailing, isSignInLapsed, noteDeckSave } from './save-health';
+import {
+  forgetDeckRefusal,
+  isDeckSaveWaiting,
+  isSaveFailing,
+  isSignInLapsed,
+  noteDeckSave,
+} from './save-health';
 
 // livedocuments' speaker-note-cards.md "Saving" and livediagram's presentation-mode.md "Persistence": a deck save that
 // failed for the connection or a lapsed sign-in is kept, and goes again on its own.
@@ -77,12 +83,14 @@ describe('deckSaveQueue', () => {
     expect(base.current).toBe('Peer');
   });
 
-  it('does not send a refused deck again', async () => {
+  // load-recovery.md "A refused save stays on screen".
+  it('does not send a refused deck again, and holds it unsaved until a later one lands', async () => {
     const { failed, send, queue } = queueOn(null);
     send.mockRejectedValueOnce(new ApiError('save', 413, 'payload_too_large'));
     queue.save('D1', send);
     await settle();
-    expect(isDeckSaveWaiting()).toBe(false);
+    expect(isDeckSaveWaiting()).toBe(true);
+    expect(isSaveFailing()).toBe(false);
     // Nor one refused only on its second try, which is said as well.
     send.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     send.mockRejectedValueOnce(new ApiError('save', 403, 'forbidden'));
@@ -90,7 +98,17 @@ describe('deckSaveQueue', () => {
     await vi.advanceTimersByTimeAsync(120_000);
     expect(send).toHaveBeenCalledTimes(3);
     expect(failed).toHaveBeenCalledTimes(3);
+    expect(isDeckSaveWaiting()).toBe(true);
+    queue.save('D3', send);
+    await settle();
     expect(isDeckSaveWaiting()).toBe(false);
+    // Another document opened: the refusal was of the last one's deck.
+    noteDeckSave('tooLarge');
+    forgetDeckRefusal();
+    expect(isDeckSaveWaiting()).toBe(false);
+    noteDeckSave('failing');
+    forgetDeckRefusal();
+    expect(isDeckSaveWaiting()).toBe(true);
   });
 
   it('sends what is owed as the page goes, and still owes the newest deck should the page live on', async () => {

@@ -5,6 +5,7 @@ import { templatePreviewGroup12 } from './template-preview-12';
 import { templatePreviewGroup15 } from './template-preview-15';
 import { templatePreviewGroup16 } from './template-preview-16';
 import { templatePreviewGroup24 } from './template-preview-24';
+import { templatePreviewGroup25 } from './template-preview-25';
 
 // Static SVG preview tiles, one branch per TemplateKind, rendered by the
 // editor's template picker and the marketing site's template gallery
@@ -22,6 +23,7 @@ export function TemplatePreview({ kind }: { kind: TemplateKind }): ReactElement 
     templatePreviewGroup12(kind) ??
     templatePreviewGroup15(kind) ??
     templatePreviewGroup16(kind) ??
-    templatePreviewGroup24(kind)
+    templatePreviewGroup24(kind) ??
+    templatePreviewGroup25(kind)
   );
 }

@@ -122,17 +122,32 @@ describe('Failed', () => {
 });
 
 describe('hooks', () => {
-  it('paints the held session, asks afresh on opening and again on focus, signed out on failure', async () => {
+  it('paints the held session, asks afresh on opening and again on focus, and is signed out only by an answer', async () => {
     rpc.session
       .mockResolvedValueOnce({ signedIn: true })
       .mockResolvedValueOnce({ signedIn: true })
-      .mockRejectedValueOnce(new Error('x'));
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ signedIn: false });
     const { result } = renderHook(() => useSession());
     await waitFor(() => expect(result.current.session).toEqual({ signedIn: true }));
     expect(rpc.session).toHaveBeenNthCalledWith(1, {});
+    localStorage.setItem('lw-cache:list', '["kept"]');
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(rpc.session).toHaveBeenCalledTimes(3));
+    await act(async () => undefined);
+    expect(rpc.session).toHaveBeenCalledWith({ fresh: true });
+    // Offline is not signed out: the person stays, and so do the kept lists.
+    expect(result.current.session).toEqual({ signedIn: true });
+    expect(localStorage.getItem('lw-cache:list')).toBe('["kept"]');
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(result.current.session).toEqual({ signedIn: false }));
-    expect(rpc.session).toHaveBeenCalledWith({ fresh: true });
+    expect(localStorage.getItem('lw-cache:list')).toBeNull();
+  });
+
+  it('offers Sign In when nothing answers who is signed in', async () => {
+    rpc.session.mockRejectedValueOnce(new Error('x')).mockRejectedValueOnce(new Error('x'));
+    const { result } = renderHook(() => useSession());
+    await waitFor(() => expect(result.current.session).toEqual({ signedIn: false }));
   });
 
   it('shows the kept answer at once, replaces it with the new one, and drops kept answers on sign-out', async () => {

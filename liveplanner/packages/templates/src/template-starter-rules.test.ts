@@ -95,6 +95,33 @@ describe('templateStarterRules', () => {
     expect(packed!.steps).toEqual([{ kind: 'move', status: 'tr-packed' }]);
   });
 
+  it('gives the lists rules that fit them: what is due to Today, a ticked-through checklist done, Done On stamped', () => {
+    const reminders = templateStarterRules('reminders', 'UTC');
+    expect(reminders.map((r) => [r.body.name, r.on])).toEqual([
+      ['Move to Today When Due', true],
+      ['Done When the Checklist Is Complete', true],
+    ]);
+    const [today, ticked] = reminders.map((r) => r.body);
+    expect(today!.trigger).toEqual({ kind: 'scheduled', every: 'day', at: '06:00' });
+    expect(today!.conditions).toEqual([
+      { kind: 'column', not: true, statuses: ['rm-today', 'rm-done'] },
+      { kind: 'field', field: 'due', op: 'on_or_before', value: { today: 0 } },
+    ]);
+    expect(today!.steps).toEqual([{ kind: 'move', status: 'rm-today' }]);
+    expect(ticked!.steps).toEqual([{ kind: 'move', status: 'rm-done' }]);
+    // A recipe's ingredients all ticked puts it in the basket, the first of the list's two done columns.
+    expect(templateStarterRules('shopping-list', 'UTC').map((r) => r.body.steps)).toEqual([
+      [{ kind: 'move', status: 'sh-basket' }],
+    ]);
+    const bucket = templateStarterRules('bucket-list', 'UTC');
+    expect(bucket.map((r) => r.body.name)).toEqual([
+      'Stamp the Finish Date',
+      'Done When the Checklist Is Complete',
+    ]);
+    expect(bucket[0]!.body.trigger).toEqual({ kind: 'card_moved', to: ['bk-done'] });
+    expect(bucket[0]!.body.steps[0]).toMatchObject({ kind: 'set_field', field: 'f-completed-on' });
+  });
+
   it('leaves the checklist rule as the gallery builds it where the plan has no To Pack and Packed', () => {
     const body = { name: 'x' } as unknown as AutomationRuleBody;
     expect(PACKED.narrow!(body, { statuses: [] } as never)).toBe(body);

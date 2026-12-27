@@ -8,7 +8,7 @@
 // grant is fetched again a minute before it lapses so a save never waits on it. Each app makes one set with
 // createItemGrants, naming its index client, the window global its boot script leaves an early grant on, and the
 // api path segment its items live under (`/api/<segment>/<id>`).
-import { IndexError, type IndexClient } from '../client';
+import { isIndexRefusal, type IndexClient } from '../client';
 import { ITEM_GRANT_HEADER, SHARE_CODE_HEADER, SHARE_PASSWORD_HEADER } from '../constants';
 import type { GrantResponse } from '../types';
 
@@ -116,6 +116,12 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
     return early.p;
   };
 
+  const forgetRefusal = (key: string) => {
+    refusals.delete(key);
+    refusalLinks.delete(key);
+    refusalDomains.delete(key);
+  };
+
   const fetchGrant = async (itemId: string, share: ItemShare, key: string) => {
     const seq = ++requests;
     const early = takeEarlyGrant(itemId, share);
@@ -131,23 +137,27 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
         .client()
         .grant(itemId, share ? { code: share.code, password: share.password ?? null } : null);
       if (remember(key, { grant, until: grant.expiresAt - GRANT_RENEW_BEFORE_MS, seq })) {
-        refusals.delete(key);
-        refusalLinks.delete(key);
-        refusalDomains.delete(key);
+        forgetRefusal(key);
       }
       return grant;
     } catch (err) {
-      if (
-        err instanceof IndexError &&
-        remember(key, { grant: null, until: Date.now() + GRANT_REFUSAL_MEMORY_MS, seq })
-      ) {
+      if (!isIndexRefusal(err)) {
+        // The index was not reached, or could not answer: nothing is remembered, so the next request asks again, and
+        // an older refusal no longer says why there is no grant. A grant still held stays until it lapses.
+        const kept = held.get(key);
+        if ((kept?.seq ?? 0) < seq) {
+          forgetRefusal(key);
+          if (kept && !kept.grant) held.delete(key);
+        }
+        return null;
+      }
+      if (remember(key, { grant: null, until: Date.now() + GRANT_REFUSAL_MEMORY_MS, seq })) {
         refusals.set(key, err.code);
         if (err.link) refusalLinks.set(key, err.link);
         else refusalLinks.delete(key);
         if (err.domains) refusalDomains.set(key, err.domains);
         else refusalDomains.delete(key);
       }
-      // A network failure is not remembered: the next request asks again.
       return null;
     }
   };
@@ -207,7 +217,7 @@ export function createItemGrants(opts: ItemGrantOptions): ItemGrants {
       return refusals.get(key) === REOPEN_REFUSAL ? (refusalLinks.get(key) ?? null) : null;
     },
     // Keep the open item's grant fresh, for as long as it stays open. Answers the stop. One timer per item, however
-    // many keep it fresh: it runs until the last of them stops. A renewal the network failed is tried again after
+    // many keep it fresh: it runs until the last of them stops. A renewal the network or the index failed is tried again after
     // GRANT_RETRY_MS; a refusal ends the renewals (the item can't be opened on this grant any more).
     keepFresh: (itemId, share = null) => {
       const key = keyOf(itemId, share);

@@ -14,11 +14,12 @@ import {
   type HistoryPage,
   type ItemEvent,
 } from '@liveworkspace/index-client';
+import { ownAccess } from './access';
 import type { Person } from './auth';
 import { decodeCursor, encodeCursor } from './codec';
 import type { RouteContext } from './context';
 import { badRequest, json, notFound } from './http';
-import { directAccess, getItemRow, toItem } from './rows';
+import { getItemRow, toItem } from './rows';
 
 type HistorySpec = {
   itemId: string;
@@ -87,7 +88,7 @@ export async function itemHistory(ctx: RouteContext, id: string): Promise<Respon
   const cursor = decodeCursor(url.searchParams.get('cursor'));
   if (cursor === null) return badRequest('invalid_cursor');
   const row = person ? await getItemRow(env, id) : null;
-  const access = row ? directAccess(row, person) : null;
+  const access = row ? await ownAccess(env, row, person) : null;
   if (!row || !person || !access) return notFound();
   const { sql, args } = buildHistoryQuery({
     itemId: id,

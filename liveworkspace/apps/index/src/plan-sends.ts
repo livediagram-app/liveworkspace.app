@@ -25,6 +25,7 @@ import {
   PLAN_SEND_TITLE_MAX,
   PLAN_SENDS_PER_SOURCE_MAX,
   readAgentSentFrom,
+  readAttempt,
   readPlanCardChanges,
   readPlanSendAsk,
   textPart,
@@ -41,6 +42,7 @@ import { APP_ITEMS } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callApp, callAppForJson, eachLimited } from './app-calls';
+import { makeOnce } from './attempts';
 import type { Caller, Person } from './auth';
 import { isId } from './codec';
 import { APP_CALL_TIMEOUT_MS, KIT_CREATE_TIMEOUT_MS } from './config';
@@ -141,6 +143,7 @@ export type SendInsertRow = {
   at: number;
 };
 
+/** One row a card and place: the same card given back to a second send is on record already. */
 export async function insertSendRows(env: Env, rows: SendInsertRow[]): Promise<void> {
   if (rows.length === 0) return;
   await env.INDEX_DB.prepare(
@@ -149,7 +152,10 @@ export async function insertSendRows(env: Env, rows: SendInsertRow[]): Promise<v
             json_extract(value, '$.kind'), json_extract(value, '$.plan_id'), json_extract(value, '$.card_id'),
             json_extract(value, '$.card_title'), json_extract(value, '$.column_name'),
             0, 0, json_extract(value, '$.at'), json_extract(value, '$.at')
-     FROM json_each(?)`,
+     FROM json_each(?)
+     WHERE NOT EXISTS (SELECT 1 FROM plan_sends s WHERE s.plan_id = json_extract(value, '$.plan_id')
+       AND s.card_id = json_extract(value, '$.card_id') AND s.ref = json_extract(value, '$.ref')
+       AND s.source_id = json_extract(value, '$.source_id'))`,
   )
     .bind(JSON.stringify(rows))
     .run();
@@ -204,6 +210,20 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
       );
   }
 
+  // The cards on record from this source here, so the door knows one whose answer never came back (a timeout after it
+  // was written) from one the person has been shown: sending again then gives that card, not a second.
+  const known = ask.again
+    ? undefined
+    : (
+        (
+          await env.INDEX_DB.prepare(
+            'SELECT DISTINCT card_id FROM plan_sends WHERE source_id = ? AND plan_id = ?',
+          )
+            .bind(sourceId, planId)
+            .all<{ card_id: string }>()
+        ).results ?? []
+      ).map((r) => r.card_id);
+
   // A call's Space: each card also links back to the item the call was about (item-calls.md "After the call").
   const callLine = await callLineOf(env, source.row);
 
@@ -255,6 +275,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
         sentFrom,
       };
     }),
+    ...(known ? { known } : {}),
   };
   const res = await callAppForJson(
     env,
@@ -333,6 +354,8 @@ async function readSends(ctx: RouteContext, sourceId: string): Promise<Response>
         await plan.body?.cancel();
         return;
       }
+      // A link to one tab of it shows none: which tab the card is on is not kept, so it may be one they can't open.
+      if (plan.access.tabId !== null) return;
       if (plan.row.trashed_at === null && plan.row.archived_at === null)
         open.set(planId, plan.row.title);
     }),
@@ -361,14 +384,23 @@ export async function handleNewPlanForSend(ctx: PersonContext): Promise<Response
   if (limited) return limited;
   const body = await readObject(request);
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
-  if (!name || name.length > NAME_MAX) return badRequest();
-  const res = await callAppForJson(
+  const attempt = readAttempt(body?.attempt);
+  if (!name || name.length > NAME_MAX || attempt === null) return badRequest();
+  const { answer: res } = await makeOnce(
     env,
+    person,
     PLAN_APP,
-    '/items/from-template',
-    // An empty Kanban board: the Board tab alone, no example cards (kits.md "The apps' door").
-    { owner: person.id, folderId: null, name, template: 'kanban', bare: true },
-    KIT_CREATE_TIMEOUT_MS,
+    ['plan-send', name],
+    attempt,
+    (named) =>
+      callAppForJson(
+        env,
+        PLAN_APP,
+        '/items/from-template',
+        // An empty Kanban board: the Board tab alone, no example cards (kits.md "The apps' door").
+        { owner: person.id, folderId: null, name, template: 'kanban', bare: true, ...named },
+        KIT_CREATE_TIMEOUT_MS,
+      ),
   );
   const id = res.ok ? res.body.id : undefined;
   const row = isId(id) ? await getItemRow(env, id) : null;

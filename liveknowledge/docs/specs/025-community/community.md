@@ -131,7 +131,7 @@ Shares, its telemetry and its help centre, as liveworkspace's
 - **Search engines**: the router's Community step (`routeCommunity` from `@liveworkspace/community-site/router`)
   makes the gallery's head liveknowledge's (`Community | liveknowledge`, canonical `https://www.liveknowledge.app/community`), gives each
   post's page its own title, description, canonical and JSON-LD, answers a missing post 404, and serves
-  `/community/sitemap.xml` from the service.
+  `/community/sitemap.xml` from the service, listed in the origin's `robots.txt`.
 - **Addresses** have no trailing slash: `/community/` and `/community/post/?id=` answer one redirect that stays on
   liveknowledge.
 

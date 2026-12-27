@@ -12,6 +12,7 @@
 // The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the document's tables
 // and the rows only it keeps.
 
+import { anonymiseRules } from '@liveworkspace/automations/room';
 import { ANONYMISED_NAME, ANONYMISED_PERSON, isAnySql } from '@liveworkspace/index-app';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
@@ -41,7 +42,7 @@ export function anonymiseDocument(
     // Their tab Attendance visits (docs/specs/012-collaboration/tab-attendance.md "Closing an account"), as the team
     // audit log: the visit stays, so a meeting's head count stays true, with no key, no name and no picture of them.
     // Their visits as a guest before they signed in go too.
-    writes: async ({ ids }) => {
+    ...anonymiseRules(env, db, async ({ ids }) => {
       const keys = [
         ...new Set([
           ...(await Promise.all(ids.map((id) => collabKeyFor(id)))),
@@ -56,6 +57,6 @@ export function anonymiseDocument(
           )
           .bind(ANONYMISED_PERSON, ANONYMISED_NAME, JSON.stringify(keys)),
       ];
-    },
+    }),
   });
 }

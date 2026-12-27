@@ -55,7 +55,7 @@ large in the middle at its own aspect, and a toolbar along its top.
 - **Eraser**: drag across strokes and labels to erase them, each as a whole. You erase only what you may (below);
   what you may not is left.
 - **Text**: a press on the board opens a small field there; **Enter** places the label (up to 60 characters),
-  **Escape** drops it.
+  **Escape** drops it. A press elsewhere on the board places what you typed where you started it.
 - **Undo** takes back your own last mark on this board drawn since the view opened (`Ctrl Z` or `⌘ Z` too). It
   never takes back anyone else's mark.
 - **Clear** (Editors only) empties the board for everyone, asked first ("Clear the whiteboard?"); it can't be undone.
@@ -77,7 +77,8 @@ large in the middle at its own aspect, and a toolbar along its top.
   degrees the curve breaks, so a drawn box stays a box and an arrow keeps its point, rather than rounding into a blob.
 - **A label** is its words, its ink and where it starts.
 - **A board holds** up to 400 marks and up to 8,000 stroke points in all. A full board says **The Board Is Full:
-  Erase Something or Ask an Editor to Clear It** and draws nothing more until there is room.
+  Erase Something or Ask an Editor to Clear It** and draws nothing more until there is room; a stroke
+  too long for what room is left says the same.
 - **Who drew what**: each mark carries its drawer's signing key (the adder key a Notice Board note carries), never a
   name.
 - **Copies**: a copied board (Duplicate, or copy and paste) starts blank. A duplicated tab or a copied Space keeps

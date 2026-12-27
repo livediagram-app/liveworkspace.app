@@ -8,7 +8,8 @@
 import { useState } from 'react';
 import { formatPrice, TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
 import { billingErrorMessage, TermsConsent, useBilling } from '@liveworkspace/subscription-ui';
-import { Button, Switch } from '@liveworkspace/ui';
+import { Button, Switch, usePageRestore } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { MUTED, SKELETON } from '../ui/classes';
 import { ProFor } from './TeamsTab';
 import { OrgList, OrgRow, Tile } from './org-list';
@@ -16,15 +17,33 @@ import { OrgList, OrgRow, Tile } from './org-list';
 export function BillingTab({
   organisationId,
   billing,
+  failed = false,
+  onRetry = () => {},
   onCoverage,
 }: {
   organisationId: string;
   billing: OrganisationBilling | null;
+  /** It could not be read (`billing` is null), and the way to read it again. */
+  failed?: boolean;
+  onRetry?: () => void;
   onCoverage: (change: { all: boolean } | { team: string; on: boolean }) => Promise<void>;
 }) {
   const host = useBilling();
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Back from the checkout or the portal brings the page as it was left: the button is let go (busy-buttons.md).
+  usePageRestore(() => setOpening(false));
+  if (!billing && failed)
+    return (
+      <Callout
+        tone="error"
+        size="md"
+        role="alert"
+        action={{ label: 'Try Again', onSelect: onRetry }}
+      >
+        Couldn’t load its billing.
+      </Callout>
+    );
   if (!billing)
     return (
       <div className="flex flex-col gap-3" aria-busy>

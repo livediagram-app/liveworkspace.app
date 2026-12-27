@@ -234,6 +234,8 @@ optional, up to 2,000 characters), each with its count near its end. **Send Idea
 - The idea becomes a card of the roadmap's idea type, in its Ideas column, at the column's end: its title, and its
   details as the description. Its maker is the roadmap (its title, with "roadmap" after it unless the title ends so; never a visitor), so the team sees
   where it came from, and nothing about the visitor is kept on it.
+- **Sent again**: the same words from the same browser are one idea, so an idea whose answer was lost on the way back
+  can be sent again and is on the board once.
 - **Refused**: "Please give your idea a title." (a title under 3 characters), "Too many ideas from you just now. Try
   again in a while." (this browser's or this network's limit), "This roadmap has had a lot of ideas this hour. Try
   again later." (the roadmap's), "This roadmap isn't taking ideas right now." (Suggest an Idea turned off or set to a

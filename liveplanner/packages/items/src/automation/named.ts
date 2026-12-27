@@ -56,13 +56,13 @@ function fieldNamer(names: RuleNames): Namer {
   };
 }
 
-// A person (or a board): an id kept; else the one person whose name it is, as list_rules lists them (case and spacing aside); a
-// name nobody has, or two people share, kept as written, so the rule needs attention rather than name the wrong one.
-function personNamer(people: RuleNames['people']): Namer {
+// A person, a board or a tab: an id kept; else the one whose name it is, as list_rules lists them (case and spacing
+// aside); a name nobody has, or two share, kept as written, so the rule needs attention rather than name the wrong one.
+function oneNamer(all: readonly { id: string; name: string }[]): Namer {
   return (ref) => {
-    if (people.some((p) => p.id === ref)) return ref;
+    if (all.some((p) => p.id === ref)) return ref;
     const key = statusKey(ref);
-    const found = people.filter((p) => statusKey(p.name) === key);
+    const found = all.filter((p) => statusKey(p.name) === key);
     return found.length === 1 ? found[0]!.id : ref;
   };
 }
@@ -102,14 +102,10 @@ function namersOf(names: RuleNames): Namers {
       (t) => t.label,
     ),
     field: fieldNamer(names),
-    person: personNamer(names.people),
-    tab: namer(
-      names.tabs,
-      (t) => t.id,
-      (t) => t.name,
-    ),
+    person: oneNamer(names.people),
+    tab: oneNamer(names.tabs),
     // A board by its title as a person by name: one board alone holding it, else kept as written.
-    board: personNamer(names.boards ?? []),
+    board: oneNamer(names.boards ?? []),
   };
 }
 

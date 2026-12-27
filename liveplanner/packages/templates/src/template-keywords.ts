@@ -219,6 +219,38 @@ const OWN_KEYWORDS: Readonly<Record<TemplateKind, readonly string[]>> = {
     'flights',
     'honeymoon',
   ],
+  reminders: [
+    'reminders',
+    'to-do list',
+    'todo',
+    'to do',
+    'checklist',
+    'errands',
+    'due dates',
+    'recurring',
+    'repeat',
+    'tick off',
+  ],
+  'shopping-list': [
+    'shopping',
+    'groceries',
+    'grocery list',
+    'supermarket',
+    'food shop',
+    'household',
+    'aisle',
+    'basket',
+  ],
+  'bucket-list': [
+    'bucket list',
+    'life goals',
+    'dreams',
+    'experiences',
+    'wishlist',
+    'adventures',
+    'someday',
+    'things to do',
+  ],
 };
 
 // The templates made with a sheet template, by kind (their start's sheet): the spreadsheet templates and the three

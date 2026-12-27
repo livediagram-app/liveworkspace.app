@@ -123,7 +123,9 @@ existing row (no backfill: a Space made before it is left alone); the partial in
   Space is made through `callAppForJson(livehuddle, '/items/from-template', …, KIT_CREATE_TIMEOUT_MS)`, checked to be
   the person's and livehuddle's (`getItemRow`), linked (`share_links`, level `participate`, never expiring), marked
   (`callApp(livehuddle, POST, /items/:space/call, {callId})`, a failure logged: the call works, its count never moves),
-  and inserted with `made = 1`. A failure to make the Space is 503 `call_unavailable`.
+  and inserted with `made = 1`. A failure to make the Space is 503 `call_unavailable`. `attempt?` in the body
+  ([send-to.md](send-to.md) "One item an attempt") names the Space, so a start pressed again finds it; two tries at once
+  share it, and the one that comes second takes back only its own link.
   With `space` in the body (`readItemCallAsk`, malformed 400), and no live call: the Space is `loadItem(edit,
 {manage: true})` as the person with no share code, livehuddle's, not trashed or archived; anything else answers the
   default path with `fallback: 'unavailable'`. Its newest row live → the default path with `fallback: 'busy'`. Else
@@ -149,7 +151,8 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.
 - `GET /items/:space/call`: the Space's newest row first (one indexed read; none answers `{call: null}`), then
   `loadItem(view)` on the Space with the caller. A row `endedForGood` (below) is let go there and then and answers
-  `{call: null}`. `chosen` is the row's `chosen = 1`. `summaryDefault` only for the host: the knowledgebase connected to the
+  `{call: null}`. `chosen` is the row's `chosen = 1`. `summary` only for a reader who can open its whole
+  knowledgebase (`openable`, as the item's read). `summaryDefault` only for the host: the knowledgebase connected to the
   item (`connections` either way, the target's app liveknowledge, not trashed), else the newest liveknowledge item in
   the item's team the host can edit.
 - `GET /items/:space/call/people`: an account at `participate` or above on the Space (as invite) who reaches the
@@ -252,7 +255,8 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
 - The room (`document-room/room-item-call.ts`): after `noteAttendance` on a hello, a tab-focus and a close, when the
   room holds a call id, counts the distinct presence keys of its sockets and their names, and arms one
   `setTimeout(ITEM_CALL_SETTLE_MS)`; when it fires, pushes `{people, names}` if it differs from the last pushed. A
-  push that fails is dropped (the next change carries the count again).
+  push that fails is told again by the room's alarm until it is taken, though the room was evicted meanwhile, and a
+  count above none is checked every quarter of an hour (an empty Space has no next change to carry it).
 - The editor: [Calls from other apps](../../../../livehuddle/docs/specs/012-collaboration/blueprints/calls-from-items.md).
 
 ## Every editor

@@ -293,8 +293,9 @@ Where each is set, so a setting lives with what it changes, never in one central
   Defaults: Retro, Note and Idea (an action is tracked on a board of its own); Sprint, Task and Action; Bug Triage, Task; Roadmap, Project; Kanban and
   Week, Task, Action and Note; To-Do List, Action; Blank and All Cards, every type.
 - **The To-Do List board** (preset `todo`, after Kanban in the lists): two columns, **To Do** and **Done** (the done
-  column), for Action cards only, Detailed cards showing who has each action and when it is due (its checklist
-  progress in the card's footer), and the Completion and Due Soon widgets.
+  column), for Action cards only, opening in Rows with tick circles ([The Rows presets](board-layouts.md#the-set-up));
+  in Columns, Detailed cards showing who has each action and when it is due (its checklist progress in the card's
+  footer). The Completion and Due Soon widgets.
 - **Setup Board**: a board with no columns (the Blank board starts so, and starts taller than a set-up board: 880 px
   against 640, blueprint DEFAULTS D5) is **not set up yet**.
   - **On the canvas** it shows, in place of its columns, a calm **placeholder**, centred: a board glyph, the board's
@@ -533,7 +534,8 @@ id), so a field added to a type (a Project's **Customer**) can set the rows stra
   archived, whatever its status, in its one column, a **swimlane per status**. A status row is named by the
   column that has it on a board of the project (the open tab's boards first, then each other tab's, in board
   and column order), else by the status itself; every status
-  a board names has a row, empty or not. Cards with no status sit under "No status".
+  a board names has a row, empty or not. Cards with no status sit under "No status". It opens in Rows, a section per
+  status as its swimlanes are ([The Rows presets](board-layouts.md#the-set-up)).
 - With no cards and no statuses yet it shows a single "No status" row, never a nameless one; with every row shut,
   the spare height goes to an empty row after them.
 - Dragging a card to another row gives it that row's status; Add Card in a row adds a card with that status. Its

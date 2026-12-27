@@ -18,6 +18,15 @@ import type { DocumentRoom } from './document-room';
 
 const KEY = 'item-call';
 
+// When the count is looked at again without a join or a leave, on the room's alarm and in its storage, so it happens
+// though the room was evicted or restarted meanwhile: the last person's leaving has no next change to carry the count,
+// and an item left at "1 in Call" is a call that never ends. A push the index did not take goes again soon, each wait
+// twice the last up to ITEM_CALL_RETRY_MAX_MS, until it is taken. A count above none is checked every
+// ITEM_CALL_CHECK_MS, for a restart that dropped everyone without a word.
+const DUE_KEY = 'item-call-due';
+export const ITEM_CALL_RETRY_MAX_MS = 60 * 60 * 1000;
+export const ITEM_CALL_CHECK_MS = 15 * 60 * 1000;
+
 type CallState = {
   // The call's id, once read: null for a Space that is no call.
   callId: string | null;
@@ -25,6 +34,9 @@ type CallState = {
   timer: ReturnType<typeof setTimeout> | null;
   // The count and names last told, so a settle that changed nothing tells nobody.
   told: string | null;
+  // When the alarm looks again, as stored, and the pushes failed in a row.
+  due: number | null;
+  failed: number;
 };
 
 const states = new WeakMap<DocumentRoom, CallState>();
@@ -32,10 +44,55 @@ const states = new WeakMap<DocumentRoom, CallState>();
 function stateOf(room: DocumentRoom): CallState {
   let state = states.get(room);
   if (!state) {
-    state = { callId: null, read: false, timer: null, told: null };
+    state = { callId: null, read: false, timer: null, told: null, due: null, failed: 0 };
     states.set(room, state);
   }
   return state;
+}
+
+function setDue(room: DocumentRoom, state: CallState, due: number | null): void {
+  if (state.due === due) return;
+  state.due = due;
+  if (due === null) void room.state.storage.delete(DUE_KEY);
+  else void room.state.storage.put(DUE_KEY, due);
+  room.armAlarm();
+}
+
+/** When the room's alarm is due for the count, or null. */
+export const itemCallDue = (room: DocumentRoom): number | null => states.get(room)?.due ?? null;
+
+/**
+ * After a wake, before the room arms its alarm: the call's id, and when the count is due. A call with nothing due was
+ * last told nobody is here, or was left by a room that kept no due time: it is told once more, so a count left wrong
+ * comes right at the room's next wake (its daily upkeep, at the latest).
+ */
+export async function restoreItemCall(room: DocumentRoom): Promise<void> {
+  const callId = (await room.state.storage.get<string>(KEY)) ?? null;
+  const state = stateOf(room);
+  // A mark that came while this read was out stands.
+  if (!state.read) {
+    state.callId = callId;
+    state.read = true;
+  }
+  if (!state.callId || state.due !== null) return;
+  const due = await room.state.storage.get<number>(DUE_KEY);
+  if (state.due === null) state.due = due ?? Date.now() + ITEM_CALL_SETTLE_MS;
+}
+
+/** The room's alarm: tell the index who is here when that is due. Safe to call early. */
+export async function itemCallAlarm(room: DocumentRoom, now: number): Promise<void> {
+  const state = states.get(room);
+  if (!state || state.due === null || state.due > now) return;
+  await tell(room, state);
+  // Still what it was: there is nobody to tell (no call here, or no index), so nothing is due.
+  if (state.due !== null && state.due <= now) setDue(room, state, null);
+}
+
+/** The room was purged, its storage with it: nothing is due and nothing is remembered. */
+export function forgetItemCall(room: DocumentRoom): void {
+  const state = states.get(room);
+  if (state?.timer) clearTimeout(state.timer);
+  states.delete(room);
 }
 
 // Every open session reads the Space's call again: a new one shows its item, an ended one shows nothing.
@@ -54,6 +111,8 @@ async function dropMark(room: DocumentRoom, state: CallState): Promise<void> {
   state.callId = null;
   state.read = true;
   state.told = null;
+  state.failed = 0;
+  setDue(room, state, null);
   await room.state.storage.delete(KEY);
 }
 
@@ -104,12 +163,14 @@ async function tell(room: DocumentRoom, state: CallState): Promise<void> {
   if (!state.callId || !documentId || !room.roomEnv) return;
   const now = peopleHere(room);
   const said = JSON.stringify(now);
-  if (said === state.told) return;
+  if (said === state.told) return checkLater(room, state, now.people);
   const client = indexAppClient(room.roomEnv);
   if (!client) return;
   try {
     await client.callPeople(documentId, now);
     state.told = said;
+    state.failed = 0;
+    checkLater(room, state, now.people);
   } catch (err) {
     // No call here (it ended, or the index never held one): the mark goes, and the sessions read the call again.
     if (err instanceof IndexError && err.status === 404) {
@@ -118,9 +179,22 @@ async function tell(room: DocumentRoom, state: CallState): Promise<void> {
       console.info('[room] call mark dropped');
       return;
     }
-    // The next join or leave tells it again.
     console.warn('[room] call people not told', { error: String(err) });
+    // Told again by the alarm, and by the next join or leave if that is sooner.
+    state.told = null;
+    state.failed += 1;
+    const wait = Math.min(ITEM_CALL_SETTLE_MS * 2 ** state.failed, ITEM_CALL_RETRY_MAX_MS);
+    setDue(room, state, Date.now() + wait);
   }
+}
+
+// The index has the count: with someone here it is checked again later, with nobody it is done.
+function checkLater(room: DocumentRoom, state: CallState, people: number): void {
+  if (people === 0) return setDue(room, state, null);
+  const now = Date.now();
+  const at = now + ITEM_CALL_CHECK_MS;
+  // One write a check, however many come and go between two: a check already ahead stands.
+  if (state.due === null || state.due <= now) setDue(room, state, at);
 }
 
 /** Someone joined or left: tell the index once it settles. Cheap on a Space that is no call: one storage read ever. */
@@ -132,10 +206,4 @@ export function noteItemCall(room: DocumentRoom): void {
     state.timer = null;
     void tell(room, state);
   }, ITEM_CALL_SETTLE_MS);
-}
-
-export function clearItemCallForTests(room: DocumentRoom): void {
-  const state = states.get(room);
-  if (state?.timer) clearTimeout(state.timer);
-  states.delete(room);
 }

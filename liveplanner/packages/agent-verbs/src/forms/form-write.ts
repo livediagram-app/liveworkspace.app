@@ -17,6 +17,7 @@ import {
 } from '@liveplanner/forms';
 import { ITEM_TYPE_CATALOGUE_VERSION } from '@liveplanner/items';
 import { changeBoard } from '../plan/change-board';
+import { apiRefusalOf } from '../plan/api-refusal';
 import { isCardTypesStale, itemTypesPath } from '../plan/plan-state';
 import { columnLetters, sheetFromJson, type Sheet } from '@liveplanner/sheets';
 import { changeSheet } from '../sheets/change-sheet';
@@ -141,8 +142,11 @@ export function headerChanges(
   return { changes, added };
 }
 
+const failureWords = (err: unknown): string => apiRefusalOf(err)?.message ?? 'the api failed.';
+
 // The responses tabs a draft makes, after what the project holds (made already when a new project carried them),
-// each new sheet given its headers; then the boards that now take the form's card type.
+// each new sheet given its headers; then the boards that now take the form's card type. The form itself has landed by
+// now, so a failure here is a line of the answer, never the call's: sent again, add_form would make a second form.
 export async function writeAround(
   api: ApiClient,
   d: FormDraft,
@@ -153,22 +157,29 @@ export async function writeAround(
 ): Promise<string[]> {
   const made: string[] = [];
   for (const tab of d.newTabs) {
-    if (!tabsMade)
-      await postChangeset(
-        api,
-        d.world.projectId,
-        tab.id,
-        {
-          replace: {
-            elements: tab.elements,
-            kind: tab.kind === 'sheet' ? 'sheet' : 'board',
-            name: tab.name,
-            ...(tab.theme ? { theme: tab.theme } : {}),
+    const refused = tabsMade
+      ? null
+      : await postChangeset(
+          api,
+          d.world.projectId,
+          tab.id,
+          {
+            replace: {
+              elements: tab.elements,
+              kind: tab.kind === 'sheet' ? 'sheet' : 'board',
+              name: tab.name,
+              ...(tab.theme ? { theme: tab.theme } : {}),
+            },
+            summary: `Add ${tab.name}`,
           },
-          summary: `Add ${tab.name}`,
-        },
-        client,
+          client,
+        ).then(() => null, failureWords);
+    if (refused !== null) {
+      made.push(
+        `${tab.kind === 'sheet' ? 'Sheet' : 'Board'} tab "${tab.name}" could not be made: ${refused} The form's responses have nowhere to go until change_form gives it one`,
       );
+      continue;
+    }
     made.push(`${tab.kind === 'sheet' ? 'Sheet' : 'Board'} tab "${tab.name}" (${tab.id})`);
     const sheet = d.sheets.find((s) => s.tabId === tab.id);
     // The headers are a head start: the first response writes any it finds missing, so a miss here is said, not fatal.
@@ -194,7 +205,7 @@ export async function writeAround(
       // A board is changed only when it confines its types, so it names them.
       { board: board.elementId, types: board.types! },
       client,
-    );
+    ).catch((err: unknown) => ({ ok: false as const, message: failureWords(err) }));
     made.push(
       changed.ok
         ? `"${board.tabName}" now takes the form's card type`

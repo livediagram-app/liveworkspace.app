@@ -111,6 +111,8 @@ work. A rule does it every time, at once, and says that it did.
   (`automations_need_editor`), so a token never picks an outgoing action's webhook that its account could not.
   A **workbench session** and a **share-link visitor** with no account are always refused. Card writes by a token
   trigger rules like anyone's.
+- Every answer names who made or last changed a rule, and whose version a save replaced, as their cards do: never by
+  account id.
 
 ## A rule
 
@@ -290,8 +292,9 @@ plan.
 - **Limits.** At most **60 calls a minute** per rule (verified calls; the 61st and on are **429**
   `webhook_rate_limited` with `Retry-After` in seconds until the minute ends). Every run counts toward the plan's
   1,000 a day; with the day's budget spent a call is **429** `automation_budget_spent`, `Retry-After` until UTC
-  midnight. The queue's cap holds as for other triggers: a burst past it drops the newest and logs one Skipped line,
-  and `queued` says how many went in. Calls from one network are also bound by the api's write limit, before the
+  midnight. A call the plan's queue (500 waiting) has no room for is refused whole: **429** `automation_queue_full` with
+  `Retry-After: 60`, one Skipped line logged as for any trigger turned away. No card of it ran and a signed one's
+  signature is not taken, so it may be sent again as it is. Calls from one network are also bound by the api's write limit, before the
   call's body is read or the plan is asked anything.
 - **No person behind it.** Its runs are by **Automation** (the card's History and comments as for any rule), the
   Audit Trail's first line reads "Webhook received: 2 cards" ("1 card", "no card"), and `{{person}}` (Who Did It)
@@ -1375,6 +1378,7 @@ allowing. On a phone the header keeps its desktop look (100px, the mark, the tit
   | Done When Feedback Is Resolved      | When the last comment thread on a card in Review is resolved, move it to Done.              | Status         |
   | Flag Cards Due Soon                 | Three days before a card is due, flag it and ask in a comment if it is sorted.              | Due Dates      |
   | Done When the Checklist Is Complete | When the last item on a card's checklist is ticked, move it to Done.                        | Status         |
+  | Move to Today When Due              | Each morning at 6:00, move cards due today or before into Today.                            | Due Dates      |
   | Review When a Pull Request Opens    | When a linked pull request opens, move its card to Review.                                  | GitHub         |
   | Done When the Pull Request Merges   | When a linked pull request merges, move its card to Done and set Completed On to today.     | GitHub         |
   | Flag Failing Checks                 | When a linked pull request's checks fail, flag its card and say so in a comment.            | GitHub         |
@@ -1531,7 +1535,10 @@ place and the focus with it).
   must be text of 1 to 2000 characters"), and the builder, which marks that part, says the rest as a sentence ("Must
   be text of 1 to 2000 characters."). A rule another Editor deleted since the builder opened is never saved back:
   the save is refused ("This rule was deleted elsewhere."), and a save never turns on a rule another Editor turned
-  off meanwhile (its On / Off stays as last set). Two Editors saving one rule: the later save stands whole. Text a
+  off meanwhile (its On / Off stays as last set). Two Editors saving one rule: the later save stands whole, and the
+  rule says whose version it was saved over
+  ([Two Editors saving one rule](../../../../liveworkspace/docs/specs/018-automations/automations.md#two-editors-saving-one-rule)). A
+  change made while a save is on its way (a new rule's first save too) stays in the builder, unsaved. Text a
   step must hold is refused as "1 to N characters", text that may be
   empty as "up to N characters". A pick left empty says what to pick, by the part's name ("Pick a field.", "Pick a
   column.", "Pick a card type."), never a bare "Must name one."
@@ -1714,10 +1721,15 @@ part at fault, the words, and the command to run next).
 - A copy made through a share link, of one tab, or of a Community post takes no rules: the rules are an Editor's of the
   whole plan to see.
 - A rule naming a card type, column, field or person the copy lacks needs attention there (above).
+- A **step in another app** acts only for someone who saved the rule in that plan. A copy's rule last saved by the
+  person who made the copy keeps them as its author; any other, and every rule from a file, has none, so its first
+  such step pauses it with **Take Over Rule**. Who made and last changed it still reads as it did.
 - **Deleting** a plan deletes its rules, queue and Audit Trail with it.
 - A **closed account** leaves the plan's rules as it leaves its cards: a rule it made or last edited reads **Made by**
   or **Edited by** Deleted account, an Audit Trail run its change started names Deleted account where it named them,
-  and its triggers still queued or held by a Wait run as Deleted account's.
+  and its triggers still queued or held by a Wait run as Deleted account's. A rule it last edited has no author left,
+  so its first step in another app pauses it with **Take Over Rule**
+  ([When an account closes](../../../../liveworkspace/docs/specs/018-automations/automations.md#when-an-account-closes)).
 
 ## Steps in other apps
 

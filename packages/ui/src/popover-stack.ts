@@ -10,6 +10,7 @@
 // control fell to the page body, then to the editor behind the modal. Focus outside it (a field driving its list)
 // is left alone.
 import { useEffect, useRef, type RefObject } from 'react';
+import { isComposingKey } from './composing-key';
 import { keyInToastStack } from './toast/toast-keys';
 import { tabbables } from './useFocusTrap';
 
@@ -24,6 +25,8 @@ function onKeyDown(e: KeyboardEvent): void {
   const top = layers.at(-1);
   // A key in a toast is the toast's (toast-keys.ts): Escape there closes the toast, never the popover.
   if (!top || keyInToastStack(e)) return;
+  // An input method's keys pick or drop a word in the popover's field (composing-key.ts): its Escape closes nothing.
+  if (isComposingKey(e)) return;
   top.onKey(e);
   if (e.key !== 'Tab' || e.defaultPrevented) return;
   // Decided once the key has been through the page (the window's own bubble, after every handler under it), so a

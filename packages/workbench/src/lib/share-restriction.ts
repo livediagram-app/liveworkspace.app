@@ -33,6 +33,17 @@ export function shareGateOf(
   return restricted ? { passwordRequired: true, invalid: false, restricted } : null;
 }
 
+/** The share gate for a grant the index did not give (`refusal`: why, or null when it was never reached or could not
+ *  answer). Throws for the latter: the link may be good, so the editor shows its load error with Try again, never Link
+ *  Not Valid. */
+export function shareGateOfGrant(
+  refusal: string | null,
+  domains: string[] | null,
+): ReturnType<typeof shareGateOf> {
+  if (refusal === null) throw new Error('share link: the index gave no answer');
+  return shareGateOf(refusal, domains);
+}
+
 /** An editor's share gate while it shows: the password prompt (`invalid` after a wrong one, `changed` when the
  *  remembered one was refused) or, with `restricted`, the restricted page. */
 export type ShareGate = { invalid: boolean; changed?: boolean; restricted?: ShareRestriction };

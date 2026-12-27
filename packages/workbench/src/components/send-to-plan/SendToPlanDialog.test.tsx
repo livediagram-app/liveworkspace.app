@@ -321,7 +321,9 @@ describe('SendToPlanDialog', () => {
     ).toBeNull();
     fireEvent.keyDown(screen.getByLabelText("New plan's name"), { key: 'a' });
     fireEvent.keyDown(screen.getByLabelText("New plan's name"), { key: 'Enter' });
-    await waitFor(() => expect(c.newPlanForSend).toHaveBeenCalledWith('Plans from Retro'));
+    await waitFor(() =>
+      expect(c.newPlanForSend).toHaveBeenCalledWith('Plans from Retro', expect.any(String)),
+    );
     // Making a plan never sends the card: the name's row is not a form inside the dialog's form.
     expect(c.sendToPlan).not.toHaveBeenCalled();
     // The name's row closes once asked, so a second press never makes a second plan.
@@ -341,6 +343,26 @@ describe('SendToPlanDialog', () => {
     fireEvent.change(screen.getByLabelText("New plan's name"), { target: { value: 'Q4' } });
     fireEvent.click(screen.getByRole('button', { name: 'Make' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/Couldn't make the plan/);
+  });
+
+  it('names one attempt until a new plan is made, then another', async () => {
+    const newPlanForSend = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('timeout'))
+      .mockResolvedValue({ item: plan('N', 'Q4') });
+    open(client({ newPlanForSend }));
+    const press = async (times: number) => {
+      fireEvent.click(await screen.findByRole('button', { name: 'New Plan' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Make' }));
+      await waitFor(() => expect(newPlanForSend).toHaveBeenCalledTimes(times));
+      await act(async () => {});
+    };
+    await press(1);
+    await press(2);
+    await press(3);
+    const [first, again, next] = newPlanForSend.mock.calls.map((c) => c[1] as string);
+    expect(again).toBe(first);
+    expect(next).not.toBe(first);
   });
 
   it('locks a plan the person can only view, and says when a plan refuses or has no board', async () => {

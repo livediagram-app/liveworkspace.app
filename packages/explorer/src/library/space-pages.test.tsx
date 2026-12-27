@@ -226,6 +226,10 @@ describe("a space's Shape Libraries and Walkthroughs", () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(await screen.findByText('Logo')).toBeTruthy();
     expect(library.rename).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }), 'Logo');
+    // The field gone, the keyboard is on the item it renamed.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename Logo' })),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Delete Item a' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(screen.queryByText('Item a')).toBeNull());

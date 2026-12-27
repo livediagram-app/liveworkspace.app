@@ -34,6 +34,7 @@ import {
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { approvalCandidates, checkNameable } from './approval-people';
+import { makeOnce } from './attempts';
 import { callApp, callAppForJson } from './app-calls';
 import type { Person } from './auth';
 import { takeTargetedStep } from './automation-steps';
@@ -62,6 +63,7 @@ import {
   itemLink,
   liveCallOf,
   newestCallOfSpace,
+  openable,
   readMeetings,
   tellItemCalls,
   type CallRow,
@@ -145,12 +147,20 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
           name: cutText(item.row.title || 'Untitled', SCREEN_NAME_MAX),
         },
       };
-  const res = await callAppForJson(
+  const { answer: res } = await makeOnce(
     env,
+    person,
     ITEM_CALL_APP,
-    '/items/from-template',
-    { owner: person.id, folderId: null, name, ...made },
-    KIT_CREATE_TIMEOUT_MS,
+    ['item-call', item.row.id, ask.meeting === true],
+    ask.attempt,
+    (named) =>
+      callAppForJson(
+        env,
+        ITEM_CALL_APP,
+        '/items/from-template',
+        { owner: person.id, folderId: null, name, ...made, ...named },
+        KIT_CREATE_TIMEOUT_MS,
+      ),
   );
   const spaceId = res.ok ? res.body.id : undefined;
   const space = isId(spaceId) ? await getItemRow(env, spaceId) : null;
@@ -175,6 +185,14 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
     ).bind(id, itemId, space.id, person.id, code, now, now, itemId, now - ITEM_CALL_START_GRACE_MS),
   ]);
   if (!wrote(inserted)) {
+    // Another try of this press got there first with this very Space: it stays, less the link made here.
+    const held = await env.INDEX_DB.prepare('SELECT 1 FROM item_calls WHERE space_id = ? LIMIT 1')
+      .bind(space.id)
+      .first();
+    if (held) {
+      await env.INDEX_DB.prepare('DELETE FROM share_links WHERE code = ?').bind(code).run();
+      return joinStarted(ctx, itemId);
+    }
     // The Space made for this press holds nothing and nobody has its link: it goes, and they join the other's call.
     await purgeRows(env, [space]);
     touchItem(ctx.drive, space, space.id);
@@ -356,6 +374,9 @@ async function readSpaceCall(ctx: RouteContext, spaceId: string): Promise<Respon
   const person = ctx.caller.person;
   const host = !!person && person.kind === 'account' && person.id === call.host_id;
   const read = callOf(env, call, now);
+  // The summary's page is named only to a reader who can open its knowledgebase, as the item's Meetings name it.
+  const summaryIn = call.summary_item_id;
+  const opens = !!summaryIn && (await openable(env, person, [summaryIn])).has(summaryIn);
   const answer: SpaceCall = {
     id: call.id,
     item: { app: item.app, id: item.id, title: item.title, link: itemLink(env, item) },
@@ -365,7 +386,7 @@ async function readSpaceCall(ctx: RouteContext, spaceId: string): Promise<Respon
     startedAt: call.started_at,
     names: read.names,
     summary:
-      call.summary_link && call.summary_title
+      opens && call.summary_link && call.summary_title
         ? { title: call.summary_title, link: call.summary_link }
         : null,
     summaryDefault: host && person ? await defaultKnowledgebase(env, item, person) : null,

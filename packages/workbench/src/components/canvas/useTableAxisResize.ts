@@ -92,16 +92,20 @@ export function useTableAxisResize({
     const ref = isCol ? dragRef : dragRowRef;
     const setResize = isCol ? setResizeWidths : setResizeHeights;
     const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
       const delta = ((isCol ? ev.clientX : ev.clientY) - startPos) / scale;
       const next = [...base];
       next[index] = Math.max(minPx, Math.round(startSizeElem + delta));
       ref.current = next;
       setResize(next);
     };
-    const onUp = () => {
+    // The release keeps the size; a cancelled pointer puts it back. Another finger's lift is neither.
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      if (ref.current) {
+      window.removeEventListener('pointercancel', onUp);
+      if (ref.current && ev.type !== 'pointercancel') {
         if (isCol) onCommitTable(element.id, { colWidths: ref.current });
         else onCommitTable(element.id, { rowHeights: ref.current });
       }
@@ -110,6 +114,7 @@ export function useTableAxisResize({
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   return {

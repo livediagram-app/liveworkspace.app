@@ -3,6 +3,7 @@
 // engine) and a cloud project to the api. A session on a tab-scoped link names its tab on every call. Types only
 // from the engine, so this module costs the main bundle nothing.
 
+import { outliving } from '@liveworkspace/workbench/lib/page-leave';
 import type {
   SheetCreateRequest,
   SheetResponse,
@@ -12,7 +13,7 @@ import type {
 } from '@liveplanner/api-schema';
 import type { SheetJson, SheetPerson } from '@liveplanner/sheets';
 import { isOfflineId } from '../offline/offline-store';
-import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkVoid } from './core';
+import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkVoid, saveTimeoutSignal } from './core';
 
 export type SheetsScope = {
   ownerId: string;
@@ -94,10 +95,13 @@ export async function createSheet(
 ): Promise<SheetJson> {
   if (await isOfflineId(scope.projectId))
     return (await offline()).offlineCreateSheet(scope.projectId, create, by);
+  const body = JSON.stringify(create);
   const res = await apiFetch(sheetsUrl(scope), {
     method: 'POST',
     headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-    body: JSON.stringify(create),
+    body,
+    signal: saveTimeoutSignal(body),
+    ...outliving(body),
   });
   return (
     await expectOk<SheetResponse>(
@@ -116,10 +120,15 @@ export async function writeSheet(
 ): Promise<SheetWriteResponse> {
   if (await isOfflineId(scope.projectId))
     return (await offline()).offlineWriteSheet(scope.projectId, sheetId, request, by);
+  const body = JSON.stringify(request);
   const res = await apiFetch(sheetsUrl(scope, `/${encodeURIComponent(sheetId)}/writes`), {
     method: 'POST',
     headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-    body: JSON.stringify(request),
+    body,
+    // Left hanging on a stalled connection it would hold every later write of its sheet, with nothing said: given
+    // up, it waits in the queue and the banner counts it (offline-changes.md "What waits").
+    signal: saveTimeoutSignal(body),
+    ...outliving(body),
   });
   return expectOk<SheetWriteResponse>(res, 'sheet write');
 }
@@ -137,6 +146,7 @@ export async function deleteSheet(
   const res = await apiFetch(sheetsUrl(scope, `/${encodeURIComponent(sheetId)}`, query), {
     method: 'DELETE',
     headers: await apiHeaders(scope.ownerId, { share: scope.shareCode }),
+    signal: saveTimeoutSignal(''),
   });
   return expectOkVoid(res, 'sheet delete');
 }

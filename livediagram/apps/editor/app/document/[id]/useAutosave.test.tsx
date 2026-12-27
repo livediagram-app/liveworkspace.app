@@ -265,6 +265,28 @@ describe('useAutosave with a tab too big to save', () => {
     });
     expect(apiSaveTab).toHaveBeenCalledTimes(2);
   });
+
+  it('still sends again another tab’s save that failed beside it', async () => {
+    const { ApiError } = await import('@/lib/api-client');
+    const TooLarge = ApiError as unknown as new (action: string, status: number) => Error;
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new TooLarge('save tab', 413)));
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+    const { useSubject } = setup();
+    renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [tab('mine'), { ...tab('other'), id: 't2' }] },
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    const first = apiSaveTab.mock.calls.length;
+    await act(async () => {
+      vi.advanceTimersByTime(5_000);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(apiSaveTab.mock.calls.length).toBeGreaterThan(first);
+  });
 });
 
 // docs/specs/016-platform/new-version-prompt.md: "Reload" waits until nothing edited is unsaved.

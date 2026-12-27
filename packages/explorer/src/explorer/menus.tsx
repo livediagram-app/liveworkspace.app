@@ -7,6 +7,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
+import { copyName } from '@liveworkspace/model-core/names';
 import type { ShownItem } from '../data/overlay';
 import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
 import {
@@ -149,7 +150,7 @@ export function ItemMenu({
       <MenuActionRow
         label="Duplicate"
         icon={<DuplicateIcon />}
-        onClick={run(() => void actions.duplicate(item, `${title} (copy)`))}
+        onClick={run(() => void actions.duplicate(item, copyName(title)))}
       />
       {manage ? (
         <MenuActionRow

@@ -168,14 +168,14 @@ export function useWayfinding(input: WayfindingInput): Wayfinding {
     arriveOn(walking ? avatar.standingOnId : null);
   }, [walking, avatar.standingOnId]);
 
-  // The climb's fallback timer, cleared when the travel runs and when the canvas goes.
+  // The climb's fallback timer, cleared when the travel runs, when anything else travels first (another flight, a
+  // ride, a tab picked: stairs.md "Taking them") and when the canvas goes.
   const climbTimerRef = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (climbTimerRef.current !== null) window.clearTimeout(climbTimerRef.current);
-    },
-    [],
-  );
+  const endClimb = () => {
+    if (climbTimerRef.current !== null) window.clearTimeout(climbTimerRef.current);
+    climbTimerRef.current = null;
+  };
+  useEffect(() => endClimb, [activeTabId]);
 
   // A jump (the Directory's Go, a ride, a climb's travel), the one the actions share.
   const goTo: WayfindingActions['go'] = ({ tabId, point, ignoreId, then }) => {
@@ -187,6 +187,7 @@ export function useWayfinding(input: WayfindingInput): Wayfinding {
       onTravelToTab,
     } = latest.current;
     pendingWalkRef.current = null;
+    endClimb();
     // Travel keeps Avatar mode (avatar-mode.md "Changing tab"): the character is placed at the destination in
     // the same update as the switch, so the new tab never draws it anywhere else.
     if (on) {
@@ -223,8 +224,6 @@ export function useWayfinding(input: WayfindingInput): Wayfinding {
         const { landing } = flight;
         // Walking with motion, the character lands on the top step and walks off; else it stands at the foot.
         const travel = () => {
-          if (climbTimerRef.current !== null) window.clearTimeout(climbTimerRef.current);
-          climbTimerRef.current = null;
           goTo(
             moving && landing.top
               ? {
@@ -251,13 +250,13 @@ export function useWayfinding(input: WayfindingInput): Wayfinding {
         }
         // The walk up: the Stairs climbed are ignored, so reaching them never reopens their panel.
         ignoreRef.current = from.id;
-        let done = false;
+        endClimb();
+        // The climb is the one whose timer runs: arriving after it travelled, or was given up, changes nothing.
         const once = () => {
-          if (done) return;
-          done = true;
-          travel();
+          if (climbTimerRef.current === timer) travel();
         };
-        climbTimerRef.current = window.setTimeout(once, CLIMB_MAX_MS);
+        const timer = window.setTimeout(once, CLIMB_MAX_MS);
+        climbTimerRef.current = timer;
         walk.walkTo(stairsTopPoint(from), once);
       },
       loadFloors: () => latest.current.loadFloors?.(),

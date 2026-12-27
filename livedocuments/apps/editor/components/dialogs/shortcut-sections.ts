@@ -62,6 +62,8 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['T'], label: 'Text' },
       { keys: ['N'], label: 'Note (sticky)' },
       { keys: ['A'], label: 'Arrow' },
+      // Shift+A over a selected shape: plain A types into its label (canvas-and-palette.md "`⇧A` is the Arrow's").
+      { keys: ['⇧', 'A'], label: 'Arrow From the Selected Shape' },
       { keys: ['9'], label: 'Image' },
       { keys: ['1', '–', '0'], label: 'Number row also picks tools / shapes' },
     ],

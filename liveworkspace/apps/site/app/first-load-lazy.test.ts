@@ -87,6 +87,23 @@ describe('the header on every page’s first load', () => {
   });
 });
 
+describe('what a visitor never needs', () => {
+  it('the cookie choice fetches the settings store only for someone signed in', () => {
+    // The store brought the account API, the catalogues' loaders and every error's words, about 2.9 KiB on `/`.
+    const src = read('components/SiteConsentNotice.tsx');
+    expect(staticImports(src)).not.toContain('@/lib/app-settings');
+    expect(src).toContain("import('@/lib/app-settings')");
+  });
+
+  it('a glyph’s ink is measured without the path library, on every page that draws one', () => {
+    // svg-path-bbox and the svgpath under it were about 3.7 KiB of every such page's first load.
+    const icons = '../../../packages/icons';
+    expect(read(`${icons}/src/ink.ts`)).not.toContain('svg-path-bbox');
+    const { dependencies } = JSON.parse(read(`${icons}/package.json`)) as { dependencies?: object };
+    expect(dependencies ?? {}).not.toHaveProperty('svg-path-bbox');
+  });
+});
+
 describe('Pro in the Explorer’s first load', () => {
   it('the upload ceiling reads Largest Image alone, not the whole limits table', () => {
     // The gallery's upload check is on the Explorer's first load: importing TIER_LIMITS there put the table (about

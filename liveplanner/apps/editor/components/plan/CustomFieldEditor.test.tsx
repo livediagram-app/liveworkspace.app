@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CustomFieldDef } from '@liveplanner/items';
+import type { CustomFieldDef, ItemFieldValue } from '@liveplanner/items';
 import { CustomFieldEditor } from './CustomFieldEditor';
 import { CustomFieldForm } from './ItemTypeFieldForms';
 import { CustomFieldPreview } from './CustomFieldKindParts';
@@ -41,6 +41,24 @@ describe('CustomFieldEditor', () => {
     fireEvent.blur(input);
     expect(onSave).not.toHaveBeenCalled();
     expect(input.value).toBe('12');
+  });
+
+  // docs/specs/026-plan/item-types.md "Required fields": the host refuses the clear and says why; the value is back.
+  it.each<[string, CustomFieldDef, ItemFieldValue, string]>([
+    ['number', COUNT, 12, '12'],
+    ['email', CONTACT, 'a@example.com', 'a@example.com'],
+    ['phone', { id: 'f-p', label: 'Phone', kind: 'phone' }, '01234 567890', '01234 567890'],
+    ['link', { id: 'f-l', label: 'Link', kind: 'link' }, 'https://a.test/', 'https://a.test/'],
+  ])('shows a %s’s value again when clearing it is refused', async (_kind, field, value, shown) => {
+    const onSave = vi.fn(async () => false);
+    const { container } = render(
+      <CustomFieldEditor id="v" field={field} value={value} disabled={false} onSave={onSave} />,
+    );
+    const box = () => container.querySelector('input')!;
+    box().value = '';
+    await act(async () => void fireEvent.blur(box()));
+    expect(onSave).toHaveBeenCalledWith(undefined);
+    expect(box().value).toBe(shown);
   });
 
   // Its label is not a <label for> (a press on the words must not tick it), so the box carries the name itself.

@@ -9,8 +9,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BALLOON_MESSAGE_MAX,
+  isAheadOfRoom,
   karaokeAt,
   piecePlayOf,
+  roomNow,
   type Element,
   type KaraokeSong,
   type ShapeElement,
@@ -28,6 +30,7 @@ import {
   lyricsScreen,
 } from '@/lib/gathering/gathering-logic';
 import { micHolder, setMicHolders } from '@/lib/gathering/mic-holders';
+import { useRoomClockOffset } from '@/lib/gathering/use-room-clock';
 import { useWaitUntil } from '@/lib/gathering/use-wait-until';
 import { PieceBubblePortal } from '../PieceBubbleLayer';
 
@@ -83,10 +86,11 @@ export const GatheringLayer = memo(function GatheringLayer({
     if (!active || balloons.length === 0) return;
     const feet: Point[] = peers.map((p) => p.avatar);
     if (sx !== null && sy !== null) feet.push({ x: sx, y: sy });
-    const now = Date.now();
+    const now = roomNow();
     const bunches = balloons.map((b) => {
       const play = piecePlayOf(b, 'balloons');
-      return { ...b, lastBurst: play.piece === 'balloons' && play.seq > 0 ? play.at : -Infinity };
+      const burst = play.piece === 'balloons' && play.seq > 0 && !isAheadOfRoom(play.at, now);
+      return { ...b, lastBurst: burst ? play.at : -Infinity };
     });
     // The first screen of an Editor or a Participant that sees the crowd sends the burst (spec "Gathering").
     for (const id of crowdBursts(bunches, feet, crowded.current, now))
@@ -119,11 +123,14 @@ export const GatheringLayer = memo(function GatheringLayer({
   const played = useRef(new Map<string, number>());
   useEffect(() => {
     const now = Date.now();
+    const wasAhead = (was: number, mark: number, kind: string) =>
+      kind === 'garden-bed' && mark < was && isAheadOfRoom(was, roomNow());
     const play = (id: string, mark: number, kind: 'balloons' | 'garden-bed') => {
       const was = played.current.get(id);
       played.current.set(id, mark);
-      if (was !== undefined && mark > was && !prefersReducedMotion())
-        playMoment(id, 1, MOMENT_MS[kind], now);
+      // A watering after one a wrong clock stamped far ahead has the earlier time of the two.
+      const rose = was !== undefined && mark > 0 && (mark > was || wasAhead(was, mark, kind));
+      if (rose && !prefersReducedMotion()) playMoment(id, 1, MOMENT_MS[kind], now);
     };
     for (const [id, seq] of seqs) play(id, seq, 'balloons');
     for (const g of gardens) {
@@ -144,7 +151,7 @@ export const GatheringLayer = memo(function GatheringLayer({
       if (counted * MINUTE < GARDEN_FLUSH_MS) return;
       const minutes = counted;
       counted = 0;
-      const at = Date.now();
+      const at = roomNow();
       for (const id of gardenIds.split(' '))
         sendPieceDelta(id, { do: 'garden-visit', id: newId(), minutes, at });
     }, MINUTE);
@@ -239,7 +246,10 @@ function SongLyrics({
   startedAt: number;
 }) {
   const now = useNow(true, 500);
-  const at = karaokeAt(song.lines, now - startedAt);
+  // Where the song is by the room's clock, so every screen shows the same line whatever its own clock says.
+  const offset = useRoomClockOffset();
+  const heard = now + offset;
+  const at = isAheadOfRoom(startedAt, heard) ? null : karaokeAt(song.lines, heard - startedAt);
   if (!at) return null;
   return (
     <PieceBubblePortal box={box}>

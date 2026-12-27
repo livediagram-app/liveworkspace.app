@@ -109,6 +109,9 @@ export type PlanSendDoorCall = {
     checklist?: string[];
     sentFrom: SentFrom;
   }[];
+  /** This source's cards in the plan the index has on record: a live card from the same place that is not among them
+   *  is one whose answer it never got, given back rather than made twice. Absent when a second card is asked for. */
+  known?: string[];
 };
 
 export type PlanSendRefusal = 'target_gone' | 'invalid' | 'full' | 'failed';
@@ -270,6 +273,9 @@ export function readAgentSentFrom(v: unknown): AgentSentFrom | null {
   };
 }
 
+const isIdList = (v: unknown, max: number): v is string[] =>
+  Array.isArray(v) && v.length <= max && v.every((x) => id(x));
+
 /** The door's call, or null. */
 export function readPlanSendDoorCall(raw: unknown): PlanSendDoorCall | null {
   if (!isRecord(raw) || !id(raw.person) || !id(raw.board) || !text(raw.column, PLAN_SEND_NAME_MAX))
@@ -298,7 +304,14 @@ export function readPlanSendDoorCall(raw: unknown): PlanSendDoorCall | null {
       sentFrom,
     });
   }
-  return { person: raw.person, board: raw.board, column: raw.column, cards };
+  if (raw.known !== undefined && !isIdList(raw.known, PLAN_SENDS_PER_SOURCE_MAX)) return null;
+  return {
+    person: raw.person,
+    board: raw.board,
+    column: raw.column,
+    cards,
+    ...(raw.known ? { known: raw.known as string[] } : {}),
+  };
 }
 
 /** The card's description: every word sent, then the line back to where it came from. */

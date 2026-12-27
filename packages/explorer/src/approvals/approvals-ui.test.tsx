@@ -281,12 +281,20 @@ describe('the banner (a Viewer’s one write)', () => {
     await screen.findByText(/asked you to approve this/);
     expect(screen.getByText('Overdue')).toBeTruthy();
     expect(screen.getByText('Check the dates')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const approve = screen.getByRole('button', { name: 'Approve' });
+    approve.focus();
+    fireEvent.click(approve);
     await screen.findByText('You approved this. Waiting on 1 more.');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Change Decision' }));
     expect(client.decideApproval).toHaveBeenCalledWith('i1', { decision: 'approve' }, null);
-    // Change Decision brings the buttons back; Keep My Answer goes back.
-    fireEvent.click(screen.getByRole('button', { name: 'Change Decision' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Keep My Answer' }));
+    // Change Decision brings the buttons back; Keep My Answer goes back. The keyboard goes with them.
+    const change = screen.getByRole('button', { name: 'Change Decision' });
+    change.focus();
+    fireEvent.click(change);
+    const keep = screen.getByRole('button', { name: 'Keep My Answer' });
+    expect(document.activeElement).toBe(keep);
+    fireEvent.click(keep);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Change Decision' }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByText(/You approved this/)).toBeNull();
   });
@@ -300,8 +308,13 @@ describe('the banner (a Viewer’s one write)', () => {
     const field = screen.getByPlaceholderText('What needs to change?');
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+    // Left by Escape or Cancel, the keyboard is back on the button that opened it.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Request Changes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Request Changes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    cancel.focus();
+    fireEvent.click(cancel);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Request Changes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Request Changes' }));
     fireEvent.change(screen.getByPlaceholderText('What needs to change?'), {
       target: { value: ' Fix Q3 ' },
@@ -520,6 +533,54 @@ describe('the Approval tab', () => {
     fireEvent.click(confirm[confirm.length - 1]!);
     await screen.findByRole('button', { name: 'Request Approval' });
     expect(client.cancelApproval).toHaveBeenCalledWith('i1', null);
+  });
+
+  it('keeps the keyboard in the tab as one set of controls takes another’s place', async () => {
+    const client = fakeClient(approvalOf());
+    wrap(doorOf(client, { viewerId: 'user_a', canRequest: true }), <ApprovalPanel />);
+    const press = async (name: string) => {
+      const button = await screen.findByRole('button', { name });
+      button.focus();
+      await act(async () => void fireEvent.click(button));
+    };
+    const at = () => document.activeElement?.textContent;
+    await press('Cancel Request');
+    expect(at()).toBe('Keep It');
+    await press('Keep It');
+    expect(at()).toBe('Cancel Request');
+    await press('New Request');
+    expect(at()).toBe('Approvers');
+    await press('Back');
+    expect(at()).toBe('Approvers');
+    // Refused, it is back on the button; taken, on the form that stands there now.
+    client.cancelApproval.mockRejectedValueOnce(new Error('x'));
+    await press('Cancel Request');
+    await press('Cancel Request');
+    await screen.findByText('Couldn’t cancel the request. Try again.');
+    expect(at()).toBe('Cancel Request');
+    await press('Cancel Request');
+    await press('Cancel Request');
+    await screen.findByRole('button', { name: 'Request Approval' });
+    expect(at()).toBe('Approvers');
+  });
+
+  it('takes the keyboard for no change that came by itself', async () => {
+    let ctx: ReturnType<typeof useApprovalDoor> = null;
+    const Probe = () => {
+      ctx = useApprovalDoor();
+      return null;
+    };
+    wrap(
+      doorOf(fakeClient(approvalOf()), { viewerId: 'user_a', canRequest: true }),
+      <>
+        <ApprovalPanel />
+        <Probe />
+      </>,
+    );
+    await screen.findByRole('button', { name: 'Cancel Request' });
+    act(() => ctx!.setApproval(null));
+    await screen.findByRole('button', { name: 'Request Approval' });
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('says a failed cancel, a failed read, and loads with placeholders', async () => {

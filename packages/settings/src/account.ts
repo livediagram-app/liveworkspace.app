@@ -40,7 +40,7 @@ export const NOTIFICATION_ROWS: AccountToggle[] = [
   on(
     'notifyComments',
     'Someone Comments on My Work',
-    'Someone leaves a comment on a diagram, plan, document, design or space you own.',
+    'Someone leaves a comment on a diagram, plan, document, design or knowledgebase you own.',
     'email comment reply feedback',
   ),
   on(
@@ -88,7 +88,7 @@ export const PUSH_ROWS: AccountToggle[] = [
   on(
     'pushComments',
     'Someone Comments on My Work',
-    'Someone leaves a comment on a diagram, plan, document, design or space you own.',
+    'Someone leaves a comment on a diagram, plan, document, design or knowledgebase you own.',
     'phone push mobile comment feedback',
   ),
   on(

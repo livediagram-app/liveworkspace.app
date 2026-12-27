@@ -229,7 +229,7 @@ error logged.
 |                                         | and an action; else on)                                        | `automation_value_unknown`,         |
 |                                         |                                                                | 409 `automation_name_taken`,        |
 |                                         |                                                                | 409 `automation_rules_full`         |
-| `PUT    /automations/:ruleId`           | `AutomationRuleBody` → `{ rule }` (the rule read again after   | as POST, 404 `automation_not_found` |
+| `PUT    /automations/:ruleId?base=`     | `AutomationRuleBody` → `{ rule }` (the rule read again after   | as POST, 404 `automation_not_found` |
 |                                         | the body's reads: deleted meanwhile → 404, its on / off kept)  |                                     |
 | `POST   /automations/:ruleId/toggle`    | `{ enabled }` → `{ rule }` (on clears `paused`, `failures`)    | 404                                 |
 | `POST   /automations/:ruleId/duplicate` | → `{ rule }` ("<name> copy", off)                              | 404, 409 full                       |
@@ -1190,6 +1190,16 @@ Threads and Wait (spec "Actions", "Wait").
   scene and a new `DoneOnChecklist` scene.
 - Trip Planner's starters: `Starter.narrow` (`template-starter-rules.ts`) fits `done-on-checklist` to To Pack and
   Packed.
+
+## Reminders' template (Work Tracker 2015)
+
+- `move-to-today` (Due Dates), "Move to Today When Due": `scheduled` every day at 06:00; a Column condition not in
+  Today or the done columns (Today: the first status named like "Today", matched as a whole word; left out of the
+  condition when absent), a Field condition `due` `on_or_before` `{ today: 0 }`; Move to Today (else a column pick at
+  `steps.0`). Its id sits after `done-on-checklist`, before the GitHub ones, in `AUTOMATION_TEMPLATE_IDS`; its tile
+  reuses the Give It a Due Date scene.
+- Reminders' starters: `move-to-today` and `done-on-checklist`, both on, no narrowing (the plan's one board holds
+  Today and Done).
 
 ## GitHub templates (Work Tracker 806)
 

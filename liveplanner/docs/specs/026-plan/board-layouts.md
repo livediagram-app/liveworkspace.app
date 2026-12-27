@@ -27,9 +27,14 @@ a per-person layout switch in the board's header are not built.
 
 ## The set-up
 
-- **Layout** (`layout`): `rows`, or absent for Columns. Every board saved before layouts existed, every board a
-  template, the palette, Setup Board or an agent makes without naming one, and any board whose stored layout this
-  editor does not know (`"agenda"`, a typo), reads as **Columns**. A layout is a choice of drawing only: changing it
+- **Layout** (`layout`): `rows`, or absent for Columns. Every board saved before layouts existed, every board the
+  palette, Setup Board or an agent makes without naming one (but the three Rows presets below), and any board whose
+  stored layout this editor does not know (`"agenda"`, a typo), reads as **Columns**. A template names its boards'
+  layouts ([Templates](#templates)).
+- **The Rows presets**: the **To-Do List**, **All Cards** and **Archive** boards are lists people scan or tick off, so
+  their presets name Rows: Start Planning, the palette and `add_board` all make them in Rows (an agent naming
+  `layout: "columns"` makes them in Columns). All Cards' sections are by Status, as its swimlanes are; the To-Do
+  List's and the Archive's by column. Changing a preset never changes a board already made from it. A layout is a choice of drawing only: changing it
   never changes a card, its column or its fields, and never another part of the set-up, so changing back restores the
   board exactly as it was.
 - **Rows' own settings** (`rows`), kept while the board shows Columns, so a board switched back to Rows finds them as
@@ -223,3 +228,52 @@ a per-person layout switch in the board's header are not built.
   The CLI's `board layout` takes them (`--layout`, `--sections`, `--row-fields` (or `none`), `--ticks on|off`, `--tick-column`).
   Each answers with the board's layout, and `change_board` with Rows' settings as they now are.
 - Templates can name a board's layout and Rows' settings in their set-ups, as they name its swimlanes.
+
+## Templates
+
+Every Plan template's board names its layout, chosen by one rule (the owner, Work Tracker 2015: "review existing
+templates to use the right layout choice for each"): **Rows** where people scan, tick off or compare cards;
+**Columns** where cards flow through stages, or where WIP limits, voting or a row per person carry the meaning. A
+board in Rows keeps its swimlanes for Columns, and its sections carry what its swimlanes did (a section per
+workstream where the swimlanes were a row per workstream). Every Rows board people tick off has a done column, so its
+tick circles work. Only new plans are affected: a plan already made keeps its boards' layouts.
+
+| Template          | Board (tab)             | Sections             | Row fields                                                      | Ticks to      | Sorted by |
+| ----------------- | ----------------------- | -------------------- | --------------------------------------------------------------- | ------------- | --------- |
+| Reminders         | Reminders               | Column               | Priority, List, Repeats, Due Date                               | Done          | Due Date  |
+| Shopping List     | List                    | Aisle                | Quantity, Shop, Status, Assignee                                | In the Basket |           |
+| Bucket List       | Bucket List             | Group                | Status, Date, Assignee                                          | Been and Done |           |
+| Project Planner   | Backlog                 | Parent (initiative)  | Priority, Number, Type, Status, Estimate, Assignee              | (no done)     |           |
+| Sprint Board      | Backlog                 | Column               | Priority, Number, Type, Estimate, Assignee, Labels              | (no done)     |           |
+| Team Retro        | Actions                 | Column               | Number, Assignee, Due Date                                      | Done          | Due Date  |
+| Team Retro        | Archive (Past Retros)   | Column               | Number, Type, Assignee, Labels                                  | (Archive)     |           |
+| Meeting Agenda    | Actions                 | Column               | Number, Assignee, Due Date                                      | Done          | Due Date  |
+| Meeting Agenda    | Archive (Past Meetings) | Column               | Number, Type, Assignee, Labels                                  | (Archive)     |           |
+| Weekly Planner    | Inbox                   | Column               | Type, Assignee, Due Date, Labels                                | (no done)     |           |
+| Product Launch    | Checklist               | Parent (workstream)  | Priority, Number, Status, Assignee, Due Date                    | Done          |           |
+| Product Launch    | Launch Day (Go / No-Go) | Column               | Priority, Number, Assignee                                      | Go            |           |
+| Event Planner     | Tasks                   | Parent (workstream)  | Priority, Status, Assignee, Due Date, Labels                    | Done          |           |
+| Client Onboarding | Tasks                   | Parent (client)      | Priority, Status, Whose Move, Assignee, Due Date                | Done          |           |
+| Hiring Pipeline   | Onboarding              | New Starter          | Number, Status, Assignee, Due Date                              | Done          | Due Date  |
+| Personal Goals    | Milestones              | Goal                 | Status, Due Date                                                | Done          | Due Date  |
+| OKRs              | Key Results             | Objective            | Number, Status, Current, Target, Confidence, Assignee, Due Date | Done          |           |
+| Trip Planner      | Bookings                | Column               | Kind, Cost, Assignee, Due Date                                  | Paid          | Due Date  |
+| Trip Planner      | Packing                 | Assignee (who packs) | Bag, Status                                                     | Packed        |           |
+| Study Planner     | Revision                | Column               | Course, Due Date, Labels                                        | Confident     |           |
+| Help Desk         | Knowledge Base          | Column               | Assignee, Last Reviewed, Labels                                 | Published     |           |
+
+- **Columns stay** on every other board: Kanban, both Sprint boards, Daily Standup, Bug Tracker's Triage and Fixing,
+  Feedback Board, Content Calendar, Editorial Pipeline, Sales CRM's Deals, Hiring Pipeline's Roles and Pipeline, Help
+  Desk's Tickets, Weekly Planner's This Week, Study Planner's Assignments, Trip Planner's Itinerary, the dated boards
+  under a Gantt (Roadmap, Roles, Objectives, Timeline, Goals, Clients), and the Retro and Agenda boards people vote
+  on. Sheet, form and dashboard templates have no board.
+- **What the review found** (each board checked against its real columns, swimlanes, WIP limits and done column):
+  - Product Launch's **Launch Day** had no done column, so its ticks could not work: **Go** is now its done column,
+    after **No-Go** (Not Checked, No-Go, Go), so ticking a check is calling it Go and No-Go is never counted done.
+  - Team Retro's and Meeting Agenda's **Actions** laid a row per person; in Rows each row shows its assignee's disc
+    instead, the sections by column (To Do, Doing, Done), as an action list is ticked off.
+  - Help Desk's **Knowledge Base** has four stages, but its work is a library people scan for what is written and
+    when it was last reviewed, so it is Rows.
+- The template pictures draw each template's first tab in the layout it opens in: Reminders, Shopping List and
+  Bucket List as rows under their section heads, every other template as its columns. Start Planning's To-Do List,
+  All Cards and Archive tiles draw their rows.

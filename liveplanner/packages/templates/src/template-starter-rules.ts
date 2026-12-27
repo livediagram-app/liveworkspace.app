@@ -67,6 +67,10 @@ export const PACKED: Starter = {
   },
 };
 const FORM: Starter = { id: 'form-responses', on: false };
+// A list's checklist ticked through is the card done: a recipe's ingredients all in, a big idea's steps all taken.
+const CHECKLIST: Starter = { id: 'done-on-checklist', on: true };
+// Reminders: what is due comes to Today each morning, a repeating one's copy among them.
+const TODAY: Starter = { id: 'move-to-today', on: true };
 
 // Which rules each template starts with, from the Templates gallery: the ones its work needs, on when they only move,
 // set, flag, assign or comment and need nothing picked; off when they need people picked first.
@@ -91,6 +95,9 @@ export const TEMPLATE_STARTER_RULES: Readonly<Record<StarterRuleKind, readonly S
   'client-onboarding': [START, BLOCKED, CLOSE],
   'editorial-pipeline': [START, DUE, BLOCKED],
   'trip-planner': [DUE_SOON, PACKED],
+  reminders: [TODAY, CHECKLIST],
+  'shopping-list': [CHECKLIST],
+  'bucket-list': [STAMP, CHECKLIST],
 };
 
 // The steps a starter rule may take: a move, a field, a label, a flag, an assignee, a comment. Never an email, a

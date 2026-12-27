@@ -175,6 +175,9 @@ describe('the device page', () => {
     expect(await lookup(countryOnly)).toMatchObject({ startedIn: { country: 'NZ' } });
     const cityOnly = await startFrom({ city: 'x'.repeat(200) });
     expect(await lookup(cityOnly)).toMatchObject({ startedIn: { city: 'x'.repeat(80) } });
+    // A cut never leaves half a character.
+    const pair = await startFrom({ city: `${'x'.repeat(79)}\u{1F600}` });
+    expect(await lookup(pair)).toMatchObject({ startedIn: { city: 'x'.repeat(79) } });
     expect(await lookup(await startFrom({ colo: 'DUB' }))).toMatchObject({ startedIn: null });
     expect(await lookup(await startFrom(null))).toMatchObject({ startedIn: null });
   });

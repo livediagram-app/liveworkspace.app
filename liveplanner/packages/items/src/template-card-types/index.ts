@@ -10,11 +10,13 @@ import type { ItemTypeDef } from '../item-types';
 import { BUSINESS_TYPES } from './business';
 import { DELIVERY_TYPES } from './delivery';
 import { withComments } from './kit';
+import { LIST_TYPES } from './lists';
 import { PERSONAL_TYPES } from './personal';
 
 export const TEMPLATE_CARD_TYPES: readonly ItemTypeDef[] = withComments([
   ...DELIVERY_TYPES,
   ...PERSONAL_TYPES,
+  ...LIST_TYPES,
   ...BUSINESS_TYPES,
 ]);
 

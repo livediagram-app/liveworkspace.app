@@ -11,6 +11,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import type { Hit } from './sheet-geometry';
 import type { SheetPan } from './useSheetPan';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 // How far round the drawn grip a finger takes it: a finger's 44px target (touch-targets.md).
 export const TOUCH_GRIP_HIT_PX = 22;
@@ -53,9 +54,10 @@ export function useSheetTouch(deps: SheetTouchDeps) {
     };
     let moved = false;
     const onMove = (ev: PointerEvent) => {
-      if (!moved && moving?.(ev)) moved = true;
+      if (!isSecondFinger(ev) && !moved && moving?.(ev)) moved = true;
     };
-    const done = () => {
+    const done = (ev: PointerEvent) => {
+      if (isSecondFinger(ev)) return;
       window.removeEventListener('touchmove', stop);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', done);

@@ -487,6 +487,11 @@ confirmation:
 - **Confirmation** warns clearly: _"This removes it from your account and every
   other device. It will exist only in this browser, with no backup."_ When the
   document has shared tabs, the shared-tab notice follows (see below).
+- **Nothing saved meanwhile is left behind.** The download takes seconds and the document stays editable, here and on
+  other devices, so once it is made the document's save time is read again: if anything was saved since the download
+  began, or this browser is still saving, the download is made again. After three that each went stale the move stops
+  with "Still saving this knowledgebase. Try again in a moment." and the server copy stays (`steadyCopy` in
+  `../packages/workbench/src/lib/offline/steady-copy.ts`).
 - On confirm: download the document's tabs + meta into IndexedDB, register it in
   the local index, then **delete the server record** (via a raw delete so the
   now-offline id isn't re-routed to the local store) and any share links. The

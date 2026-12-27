@@ -95,6 +95,7 @@ describe('the templates', () => {
       'Summarise Form Requests',
       'Flag Cards Due Soon',
       'Done When the Checklist Is Complete',
+      'Move to Today When Due',
       'Review When a Pull Request Opens',
       'Done When the Pull Request Merges',
       'Flag Failing Checks',
@@ -248,7 +249,8 @@ describe('the templates', () => {
           .replace('"rotate":[]', '"rotate":["p1","p2"]')
           .replace('"webhook":""', '"webhook":"w1"')
           .replace('"item":"","title":""', '"item":"k1","title":"Handbook"')
-          .replace('"op":"contains","value":""', '"op":"contains","value":"launch"'),
+          .replace('"op":"contains","value":""', '"op":"contains","value":"launch"')
+          .replace('"kind":"move","status":""', '"kind":"move","status":"todo"'),
       ) as AutomationRuleBody;
     for (const t of AUTOMATION_TEMPLATES) {
       const got = readRuleBody(fill(t.build(FULL).body));
@@ -295,6 +297,32 @@ describe('the GitHub templates', () => {
     expect(body.steps).toEqual([{ kind: 'move', status: 'done' }]);
     expect(picks).toEqual([]);
     expect(build('done-on-checklist', BARE).picks).toEqual([{ path: 'steps.0', pick: 'column' }]);
+  });
+
+  it('Move to Today When Due moves cards due by today into Today each morning, else leaves Today to pick', () => {
+    const plan: AutomationTemplatePlan = {
+      ...FULL,
+      statuses: [{ status: 'rm-today', name: 'Today' }, ...FULL.statuses],
+      phases: phases([...FULL.phases, ['rm-today', 'doing']]),
+    };
+    const { body, picks } = build('move-to-today', plan);
+    expect(body.trigger).toEqual({ kind: 'scheduled', every: 'day', at: '06:00' });
+    expect(body.conditions).toEqual([
+      { kind: 'column', not: true, statuses: ['rm-today', 'done', 'shipped'] },
+      { kind: 'field', field: 'due', op: 'on_or_before', value: { today: 0 } },
+    ]);
+    expect(body.steps).toEqual([{ kind: 'move', status: 'rm-today' }]);
+    expect(picks).toEqual([]);
+    // "Today" as a whole word only: "Todays" is not it.
+    const named = (name: string) =>
+      build('move-to-today', { ...BARE, statuses: [{ status: 'x', name }] }).picks;
+    expect(named('Due Today')).toEqual([]);
+    expect(named('Todays')).toEqual([{ path: 'steps.0', pick: 'column' }]);
+    const bare = build('move-to-today', BARE);
+    expect(bare.body.conditions).toEqual([
+      { kind: 'field', field: 'due', op: 'on_or_before', value: { today: 0 } },
+    ]);
+    expect(bare.picks).toEqual([{ path: 'steps.0', pick: 'column' }]);
   });
 
   it('Review When a Pull Request Opens moves to the column named like Review, else leaves it to pick', () => {

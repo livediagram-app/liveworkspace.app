@@ -110,8 +110,9 @@ export async function newestCallOfSpace(env: Env, spaceId: string): Promise<Call
     .first<CallRow>();
 }
 
-// The items among `ids` the reader can open themselves (no share code of the item's carries over), with their titles.
-async function openable(
+// The items among `ids` the reader can open whole themselves (no share code of the item's carries over, and a link to
+// one tab of it is not enough: the summary's page may be another), with their titles.
+export async function openable(
   env: Env,
   person: Person | null,
   ids: readonly string[],
@@ -125,6 +126,7 @@ async function openable(
         await loaded.body?.cancel();
         return;
       }
+      if (loaded.access.tabId !== null) return;
       if (loaded.row.trashed_at === null && loaded.row.archived_at === null)
         open.set(id, loaded.row.title);
     }),

@@ -8,7 +8,12 @@ import { DONE_FROM_FIELD, itemTitle } from './item';
 import { TRASHED_FROM_FIELD, TRASH_STATUS, isTrashed } from './board-model';
 import { builtInFieldName, typeFieldLabel } from './built-in-field-labels';
 import { linkTypesOf, type CustomFieldDef, type ItemTypeDef } from './item-types';
-import { customFieldOf, typeAllowsStatus, typeIn } from './type-catalogue';
+import {
+  CUSTOM_CHOICE_OPTIONS_MAX,
+  customFieldOf,
+  typeAllowsStatus,
+  typeIn,
+} from './type-catalogue';
 import { richFieldOf } from './rich-text-field';
 import { REPEAT_FIELD } from './repeat';
 import { holdsSeveral, storedCardIds } from './several-values';
@@ -219,8 +224,9 @@ export function bothValues(
     for (let entry of list) {
       if (kind === 'cards' && entry === selfId) continue;
       const key = entryKey(kind, entry);
-      if (seen.has(key)) continue;
-      seen.add(key);
+      // Two rows of one checklist may say the same: each card's own all stay, only a row on both is held once.
+      if (seen.has(key) && !(kind === 'checklist' && side === 'keep')) continue;
+      if (kind !== 'checklist' || side === 'keep') seen.add(key);
       if (
         side === 'from' &&
         kind === 'attachments' &&
@@ -290,7 +296,8 @@ export function mergePlanOf(
       row.fromOff = `${keepType.label} cards can't be in that state`;
     if (what.list) {
       const n = bothValues(what.kind, kv, fv, keep.id).length;
-      const max = listMax(what.kind);
+      // A Multichoice holds as many as it has options, more than a card's labels.
+      const max = keepDef?.kind === 'multichoice' ? CUSTOM_CHOICE_OPTIONS_MAX : listMax(what.kind);
       if (n > max)
         row.bothOff = `Together they hold ${n} ${NOUN[what.kind] ?? 'values'}; a card holds ${max}`;
     }

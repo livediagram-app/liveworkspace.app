@@ -228,6 +228,13 @@ describe('moving through it', () => {
     expect(patches.at(-1)).toEqual({ status: 'later', step: 'you', skipped: [], done: [] });
     expect(events.at(-1)).toBe('Left You');
     expect(assign).toHaveBeenCalledWith('/explorer');
+    const later = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Finish Later' });
+    expect(later().disabled).toBe(true);
+    // Back, out of the browser's cache: the flow can be left, or carried on with, again.
+    const back = new Event('pageshow');
+    Object.defineProperty(back, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(back));
+    expect(later().disabled).toBe(false);
   });
 
   it('Skip to My Work on the welcome counts as Finish Later', async () => {

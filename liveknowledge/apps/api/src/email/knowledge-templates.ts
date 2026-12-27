@@ -226,7 +226,7 @@ export function pageRejectedEmail(
   const reason = 'You’re receiving this because you own this page.';
   return {
     kind: 'PageRejected',
-    subject: subjectText(`${title} Was Rejected in ${name}`),
+    subject: `${subjectText(title)} Was Rejected in ${subjectText(name)}`,
     html: shell(env, {
       heading: 'A Page Was Rejected',
       preheader: `${xmlEscape(who)} rejected ${xmlEscape(title)}.`,

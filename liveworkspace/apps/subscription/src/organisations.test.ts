@@ -75,9 +75,12 @@ function accounts(): Pick<Env, 'ACCOUNTS' | 'ACCOUNTS_CLIENT_ID' | 'ACCOUNTS_CLI
           const { userId } = JSON.parse(String(init?.body)) as { userId: string };
           const teams = Object.values(model).flatMap((org) =>
             org.admins.includes(userId)
-              ? org.teams
-                  .filter((t) => !t.people.includes(userId))
-                  .map((t) => ({ id: t.id, name: t.name, role: 'admin', via: 'organisation' }))
+              ? org.teams.map((t) => ({
+                  id: t.id,
+                  name: t.name,
+                  role: 'admin',
+                  ...(t.people.includes(userId) ? {} : { via: 'organisation' }),
+                }))
               : [],
           );
           return Response.json({ teams });
@@ -317,6 +320,14 @@ describe("an organisation's billing", () => {
     expect((await row(`o:${ORG}`))?.seats).toBe(5);
   });
 
+  it('keeps its seats in step at each hourly run, one that starts a moment early too', async () => {
+    await subscribeOrganisation();
+    const before = (await row(`o:${ORG}`))!.seats;
+    model[ORG]!.teams[0]!.people.push('user_gil');
+    await sweepSubscriptions(db.env, NOW + 60 * 60 * 1000 - 5000);
+    expect((await row(`o:${ORG}`))!.seats).toBe(before + 1);
+  });
+
   it('says which team pays itself however many teams the organisation has', async () => {
     model[ORG]!.teams = Array.from({ length: 120 }, (_, at) => ({
       id: `team_${String(at).padStart(3, '0')}`,
@@ -362,6 +373,17 @@ describe("an organisation's billing", () => {
     expect(
       (await as('user_ada', '/organisation/merge', { from: ORG, into: 'org_acme' })).body.error,
     ).toBe('both_subscribed');
+  });
+
+  it('finishes a move Stripe already heard of, one subscription named on both', async () => {
+    model.org_acme = { name: 'Acme', admins: ['user_ada'], teams: [] };
+    const stripe = { tier: 'team', provider: 'stripe', provider_ref: 'sub_1' } as const;
+    await subscribe(db.env, `o:${ORG}` as OwnerScope, NOW, stripe);
+    await subscribe(db.env, 'o:org_acme' as OwnerScope, NOW, stripe);
+    const merge = await as('user_ada', '/organisation/merge', { from: ORG, into: 'org_acme' });
+    expect(merge.status).toBe(200);
+    expect(await row(`o:${ORG}`)).toBeNull();
+    expect(await row('o:org_acme')).toMatchObject({ provider_ref: 'sub_1', state: 'active' });
   });
 
   it('moves the billing of the one that pays into the other', async () => {
@@ -418,6 +440,45 @@ describe("a team its organisation's admin entered (Work Tracker 1540)", () => {
     expect(ada.status).toBe(200);
     const bea = await as('user_bea', '/checkout', { owner: 't:team_support', returnTo: BACK });
     expect(bea.status).toBe(403);
+  });
+
+  it("lets the organisation's admin run the billing of a team they are only a member of", async () => {
+    model[ORG]!.teams.push({ id: 'team_ops', name: 'Ops', people: ['user_dee', 'user_ada'] });
+    const checkout = async (who: string, role: string) => {
+      const res = await call(
+        db.env,
+        '/checkout',
+        fromPage(await token(who, [{ id: 'team_ops', name: 'Ops', role }]), {
+          owner: 't:team_ops',
+          returnTo: BACK,
+        }),
+      );
+      return res.status;
+    };
+    // Ada's token says admin of it, as accounts has it for the organisation's admin.
+    expect(await checkout('user_ada', 'admin')).toBe(200);
+    // An old token of someone who is only a member now, and runs no organisation.
+    model[ORG]!.teams.at(-1)!.people.push('user_cy');
+    expect(await checkout('user_cy', 'admin')).toBe(403);
+    accountsDown = true;
+    expect(await checkout('user_ada', 'admin')).toBe(503);
+  });
+
+  it("keeps the organisation's admin's Dismiss of an entered team's ending, and nobody else's", async () => {
+    await subscribe(db.env, 't:team_support' as OwnerScope, NOW - 40 * 24 * 60 * 60 * 1000, {
+      tier: 'team',
+      state: 'ended',
+      ended_at: NOW - 1000,
+    });
+    const seen = async () => (await row('t:team_support'))?.ended_seen;
+    const dismiss = (who: string) => as(who, '/ended/dismiss', { owner: 't:team_support' });
+    expect((await dismiss('user_bea')).status).toBe(200);
+    expect(await seen()).toBe(0);
+    accountsDown = true;
+    expect((await dismiss('user_ada')).status).toBe(503);
+    accountsDown = false;
+    expect((await dismiss('user_ada')).status).toBe(200);
+    expect(await seen()).toBe(1);
   });
 
   it('is refused to be tried again while accounts cannot say', async () => {

@@ -103,6 +103,7 @@ export const AUTOMATION_TEMPLATE_IDS = [
   'summarise-requests',
   'flag-due-soon',
   'done-on-checklist',
+  'move-to-today',
   'review-on-open',
   'done-on-merge',
   'flag-failing-checks',
@@ -175,6 +176,10 @@ export function finishDateField(plan: AutomationTemplatePlan): string | undefine
       if (f.kind === 'date' && t.fields.includes(f.id) && FINISH_NAME.test(f.label)) return f.id;
   return undefined;
 }
+
+// The plan's Today column: the first named like Today (Today, Due Today, Today's), matched as a whole word.
+export const todayStatus = (plan: AutomationTemplatePlan) =>
+  plan.statuses.find((s) => nameHas(s.name, ['today']))?.status;
 
 // The plan's Review column: one named like Review (Review, In Review, Code Review), wherever the boards put it.
 export const reviewStatus = (plan: AutomationTemplatePlan) =>

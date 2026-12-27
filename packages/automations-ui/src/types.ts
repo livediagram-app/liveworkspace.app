@@ -35,6 +35,8 @@ export type ListedRule<
   enabled: boolean;
   paused?: { reason: string; at: number; webhook?: string; gone?: Gone };
   edited: { by: { name: string }; at: number; ai?: true };
+  // The version this one was saved over unseen: whose, and when it was saved.
+  replaced?: { by: { name: string }; at: number; ai?: true };
   stats: AutomationRuleStats;
   attention: readonly Need[];
   hook?: AutomationHookInfo;

@@ -125,7 +125,8 @@ export function CommentsHereCard({ itemId }: { itemId: string | null }) {
 /** The item's live call, as `GET /items/:id/calls` answers it: undefined while it is asked, null for none (or a read
  *  that failed, which says nothing is known). */
 function useLiveCall(itemId: string | null): ItemCall | null | undefined {
-  const { client } = useExplorer();
+  // Asked again, quietly, when the person comes back to the page, as the widgets beside it are.
+  const { client, returns } = useExplorer();
   const [had, setHad] = useState<{ id: string | null; call: ItemCall | null } | null>(null);
   useEffect(() => {
     if (!itemId) return;
@@ -137,7 +138,7 @@ function useLiveCall(itemId: string | null): ItemCall | null | undefined {
       },
     );
     return () => ctl.abort();
-  }, [client, itemId]);
+  }, [client, itemId, returns]);
   if (!itemId) return null;
   return had?.id === itemId ? had.call : undefined;
 }

@@ -530,7 +530,14 @@ describe('copies', () => {
       method: 'POST',
       url: `https://liveplanner.app/api/internal/items/${item.id}/copy-to/${copy.id}`,
       // The row's title too, so the copy opens with the name the Explorer lists (#671).
-      body: { tabId: null, by: 'user_a', code: null, ip: null, title: 'Roadmap (copy)' },
+      body: {
+        tabId: null,
+        by: 'user_a',
+        code: null,
+        level: 'edit',
+        ip: null,
+        title: 'Roadmap (copy)',
+      },
     });
     // A copy of a long name is cut so the whole fits the cap and still says (copy).
     h.db.sql.prepare('UPDATE items SET title = ? WHERE id = ?').run('q'.repeat(300), item.id);

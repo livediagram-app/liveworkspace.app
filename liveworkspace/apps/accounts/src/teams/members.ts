@@ -395,13 +395,14 @@ export async function removeMember(
          ${KEEPS_AN_ADMIN}`,
       )
       .bind(teamId, now, memberId, target.status),
+    // Whether or not one was read above: they may have saved it since.
+    db
+      .prepare(
+        `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ? AND set_by = ? AND ${gone.sql}`,
+      )
+      .bind(teamId, target.userId, ...gone.args),
     ...(theirKey
       ? [
-          db
-            .prepare(
-              `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ? AND set_by = ? AND ${gone.sql}`,
-            )
-            .bind(teamId, target.userId, ...gone.args),
           teamAiKeyEvent(
             db,
             {

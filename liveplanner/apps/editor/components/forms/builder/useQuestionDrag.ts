@@ -39,12 +39,15 @@ export function useQuestionDrag(
   const [mark, setMark] = useState<DropMark | null>(null);
   const markRef = useRef<DropMark | null>(null);
   const idRef = useRef<string | null>(null);
+  // The pointer that took hold of the grip.
+  const pointerRef = useRef<number | null>(null);
 
   const end = useCallback(
     (commit: boolean) => {
       const id = idRef.current;
       const m = markRef.current;
       idRef.current = null;
+      pointerRef.current = null;
       markRef.current = null;
       setDragging(null);
       setMark(null);
@@ -56,6 +59,7 @@ export function useQuestionDrag(
   useEffect(() => {
     if (!dragging) return;
     const move = (e: globalThis.PointerEvent) => {
+      if (e.pointerId !== pointerRef.current) return;
       const root = rootRef.current;
       if (!root) return;
       const y = e.clientY - root.getBoundingClientRect().top;
@@ -86,27 +90,36 @@ export function useQuestionDrag(
       markRef.current = next;
       setMark(next);
     };
-    const up = () => end(true);
-    const cancel = () => end(false);
+    // Another finger's lift is not this drag's.
+    const up = (e: globalThis.PointerEvent) => {
+      if (e.pointerId === pointerRef.current) end(true);
+    };
+    const cancel = (e: globalThis.PointerEvent) => {
+      if (e.pointerId === pointerRef.current) end(false);
+    };
+    // Caught before the question's own Escape, which would close the question under the drag.
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') end(false);
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      end(false);
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
-    window.addEventListener('keydown', key);
+    window.addEventListener('keydown', key, true);
     return () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
-      window.removeEventListener('keydown', key);
+      window.removeEventListener('keydown', key, true);
     };
   }, [dragging, end, rootRef, scrollRef]);
 
   const grab = useCallback((e: PointerEvent, id: string) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || pointerRef.current !== null) return;
     e.preventDefault();
     e.stopPropagation();
+    pointerRef.current = e.pointerId;
     idRef.current = id;
     setDragging(id);
   }, []);

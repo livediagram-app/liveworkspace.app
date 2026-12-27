@@ -3,9 +3,12 @@
 // Fountain, a fire's flare and sparks, steam or a cold puff, a lamp's flicker and a car's lamps.
 
 import * as THREE from 'three';
-import { RISE } from '@/lib/real-3d/models/kit';
+import { KIND_HEIGHT, RISE } from '@/lib/real-3d/models/kit';
 import { LAMP_SHADE_Z } from '@/lib/real-3d/models/lamps';
+import { HAND_DRYER_Z } from '@/lib/real-3d/models/outdoor-boards';
+import { wallY } from '@/lib/real-3d/models/outdoor-kit';
 import { pondWaterHeight } from '@/lib/real-3d/models/pond';
+import { fountainWaterZ, parkedCarLamps } from '@/lib/real-3d/models/rounded';
 import {
   BALL_GEO,
   COIN_GEO,
@@ -23,18 +26,28 @@ import {
   type MomentCtx,
 } from './moment-fx-kit';
 
+/** Where the piece itself stands: the middle of its footprint, not of its box. */
+const stand = (c: MomentCtx) =>
+  c.p((c.f.foot.x0 + c.f.foot.x1) / 2, (c.f.foot.y0 + c.f.foot.y1) / 2);
+
 function leaves(c: MomentCtx) {
-  const { kind, cx, cy, away } = c;
-  const n = kind === 'tree' ? 5 : 1;
+  const { kind, away } = c;
+  const tree = kind === 'tree';
+  const { x: cx, y: cy } = stand(c);
+  const n = tree ? 5 : 1;
   for (let i = 0; i < n; i++) {
     const mat = litMaterial(i === 2 ? 0xe2b33c : i % 2 ? 0x428c46 : 0x63ad5c);
     const leaf = new THREE.Mesh(LEAF_GEO, mat);
-    leaf.scale.setScalar(kind === 'tree' ? 2.6 : 2);
+    leaf.scale.setScalar(tree ? 2.6 : 2);
     leaf.castShadow = true;
-    const r0 = (kind === 'tree' ? 56 : 14) * (0.9 + rand(i + 1) * 0.15);
+    const r0 = (tree ? 58 : 14) * (0.9 + rand(i + 1) * 0.15);
     // From the side of the crown facing you, so they fall in sight.
     const a0 = Math.atan2(-away.y, -away.x) + (rand(i + 7) - 0.5) * 2.2;
-    const z0 = kind === 'tree' ? 95 + rand(i + 3) * 35 : 34;
+    const z0 = (tree ? 70 + rand(i + 3) * 35 : 34) * RISE;
+    // A tree's drift out from its crown as they fall, so it never hides them; a plant's lands past its pot.
+    const drift = tree
+      ? { x: Math.cos(a0) * 14, y: Math.sin(a0) * 14 }
+      : { x: away.x * 26, y: away.y * 26 };
     const delay = i * 0.08;
     c.add(
       leaf,
@@ -42,8 +55,8 @@ function leaves(c: MomentCtx) {
       (t, o) => {
         const u = Math.max(0, (t - delay) / (1 - delay));
         o.position.set(
-          cx + Math.cos(a0) * r0 + away.x * u * 26 + Math.sin(u * 9 + i) * 5,
-          cy + Math.sin(a0) * r0 * 0.6 + away.y * u * 26,
+          cx + Math.cos(a0) * r0 + drift.x * u + Math.sin(u * 9 + i) * 5,
+          cy + Math.sin(a0) * r0 * (tree ? 0.85 : 0.6) + drift.y * u,
           Math.max(0.5, z0 * (1 - u)),
         );
         o.rotation.set(u * 7 + i, u * 5, u * 9);
@@ -55,7 +68,8 @@ function leaves(c: MomentCtx) {
 }
 
 function butterflies(c: MomentCtx) {
-  const { cx, cy, away } = c;
+  const { away } = c;
+  const { x: cx, y: cy } = stand(c);
   for (let i = 0; i < 2; i++) {
     const mat = litMaterial(i === 0 ? 0xf472b6 : 0xfde047);
     const fly = new THREE.Group();
@@ -76,7 +90,7 @@ function butterflies(c: MomentCtx) {
         o.position.set(
           cx + away.x * u * 70 + Math.sin(u * 12) * 8,
           cy + away.y * u * 70 + Math.cos(u * 10) * 6,
-          24 + u * 70 + Math.sin(u * 20) * 4,
+          24 * RISE + u * 70 + Math.sin(u * 20) * 4,
         );
         return u === 0 ? 0 : u < 0.75 ? 1 : (1 - u) / 0.25;
       },
@@ -87,8 +101,19 @@ function butterflies(c: MomentCtx) {
 
 /** A pebble (into the Pond) or a coin (into the Fountain) arcing in from your side, and two rings. */
 function tossIn(c: MomentCtx) {
-  const { kind, cx, cy, away, feet, box } = c;
+  const { kind, away, feet, box } = c;
   const coin = kind === 'fountain';
+  let { cx, cy } = c;
+  if (coin) {
+    // Into the basin on your side, clear of the pedestal in its middle.
+    const mid = stand(c);
+    const dx = (feet?.x ?? mid.x - away.x) - mid.x;
+    const dy = (feet?.y ?? mid.y - away.y) - mid.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const out = ((c.f.foot.x1 - c.f.foot.x0) / 2) * 0.52;
+    cx = mid.x + (dx / d) * out;
+    cy = mid.y + (dy / d) * out * 0.8;
+  }
   const mat = coin ? litMaterial(0xe0b13e) : litMaterial(0x9ca3af);
   const thing = new THREE.Mesh(coin ? COIN_GEO : BALL_GEO, mat);
   if (!coin) thing.scale.set(3.6, 3, 2.4);
@@ -96,7 +121,7 @@ function tossIn(c: MomentCtx) {
   const sx = feet ? feet.x : cx - away.x * 40;
   const sy = feet ? feet.y : cy - away.y * 40;
   // The Pond's water lies below the floor (models/pond.ts).
-  const water = coin ? 9 : pondWaterHeight(box.width, box.height);
+  const water = coin ? fountainWaterZ(c.f) * RISE : pondWaterHeight(box.width, box.height);
   c.add(
     thing,
     mat,
@@ -118,7 +143,7 @@ function tossIn(c: MomentCtx) {
     c.add(ring, rm, (t, o) => {
       const u = (t - 0.5 - i * 0.14) / 0.42;
       if (u <= 0) return 0;
-      const r = 3 + u * (coin ? 22 : 30);
+      const r = 3 + u * (coin ? 12 : 30);
       o.position.set(cx, cy, water + 0.3);
       o.scale.set(r, r, 1);
       return Math.max(0, 0.95 * (1 - u));
@@ -129,8 +154,10 @@ function tossIn(c: MomentCtx) {
 /** Stoked: the flames flare up and settle, and sparks rise. */
 function stoked(c: MomentCtx) {
   const campfire = c.kind === 'campfire';
-  const baseZ = campfire ? 8 : 18;
-  const front = c.p(0, campfire ? 0 : c.f.D / 2 - 10);
+  const baseZ = (campfire ? 8 : 13) * RISE;
+  // A campfire's flames stand in its ring, the flare at their front; a fireplace's at the mouth of its firebox (models/outdoor.ts).
+  const deep = campfire ? (c.f.foot.y0 + c.f.foot.y1) / 2 + 5 : c.f.foot.y1 - 3;
+  const front = c.p(0, deep);
   const fm = glowMaterial(0xfb923c);
   const flare = new THREE.Mesh(BALL_GEO, fm);
   c.add(
@@ -149,21 +176,35 @@ function stoked(c: MomentCtx) {
     const spark = new THREE.Mesh(BALL_GEO, mat);
     spark.scale.setScalar(1.4);
     const dx = (rand(i + 11) - 0.5) * 14;
-    const dy = (rand(i + 5) - 0.5) * 8;
+    // Out of the fireplace's mouth, or anywhere over a campfire.
+    const dy = (rand(i + 5) - (campfire ? 0.5 : -0.5)) * 8;
     const delay = rand(i + 2) * 0.35;
     c.add(spark, mat, (t, o) => {
       const u = (t - delay) / 0.6;
       if (u <= 0 || u >= 1) return 0;
-      o.position.set(front.x + dx + Math.sin(u * 8 + i) * 3, front.y + dy, baseZ + u * 46);
+      const at = c.q(dx + Math.sin(u * 8 + i) * 3, deep + dy);
+      o.position.set(at.x, at.y, baseZ + u * 46);
       return 1 - u;
     });
   }
 }
 
-/** Puffs of steam or cold air: soft white balls rising (or a fridge's sinking) and spreading. */
+/**
+ * Where a piece's puffs come from in its frame (model heights) and how far they go: up off a Kettle's spout where it
+ * stands on its counter, down the front of a Fridge from its door, and down out of a Hand Dryer's nozzle.
+ */
+function puffsFrom(c: MomentCtx): { x: number; y: number; z: number; rise: number; out: number } {
+  const { foot, D } = c.f;
+  if (c.kind === 'fridge') return { x: 0, y: foot.y1 + 3, z: c.H * 0.6, rise: -34, out: 10 };
+  if (c.kind === 'hand-dryer')
+    return { x: 0, y: wallY(D) + 7, z: HAND_DRYER_Z - 5, rise: -24, out: 4 };
+  return { x: 0, y: 0, z: KIND_HEIGHT['kitchen-counter']! + c.H + 3, rise: 22, out: 0 };
+}
+
+/** Puffs of steam or air: soft white balls rising (a Fridge's and a Hand Dryer's sinking) and spreading. */
 function puffs(c: MomentCtx) {
-  const { kind, cx, cy, H } = c;
-  const top = kind === 'hand-dryer' ? 40 : H + 4;
+  const { kind } = c;
+  const from = puffsFrom(c);
   for (let i = 0; i < 3; i++) {
     const mat = glowMaterial(kind === 'fridge' ? 0xdbeafe : 0xffffff);
     const puff = new THREE.Mesh(BALL_GEO, mat);
@@ -174,7 +215,8 @@ function puffs(c: MomentCtx) {
       (t, o) => {
         const u = (t - delay) / 0.55;
         if (u <= 0 || u >= 1) return 0;
-        o.position.set(cx + Math.sin(u * 5 + i) * 3, cy, top + u * (kind === 'fridge' ? -10 : 22));
+        const at = c.q(from.x + Math.sin(u * 5 + i) * 3, from.y + from.out * u);
+        o.position.set(at.x, at.y, from.z * RISE + from.rise * u);
         o.scale.setScalar(1.5 + u * 4);
         return 0.6 * (1 - u);
       },
@@ -211,24 +253,19 @@ function flicker(c: MomentCtx) {
 
 /** Unlocked: the car nearest you flashes its lamps twice. */
 function headlamps(c: MomentCtx) {
-  const { f, feet } = c;
-  const xs = [44, 196].map((k) => f.foot.x0 + (f.foot.x1 - f.foot.x0) * (k / 240));
-  const cars = xs.map((x) => c.p(x, 0));
-  const pick = feet
-    ? Math.hypot(cars[0]!.x - feet.x, cars[0]!.y - feet.y) <=
-      Math.hypot(cars[1]!.x - feet.x, cars[1]!.y - feet.y)
-      ? 0
-      : 1
-    : 0;
-  const carX = xs[pick]!;
-  const w = Math.min((f.foot.x1 - f.foot.x0) * (60 / 240), (f.foot.y1 - f.foot.y0) * 0.66 * 0.56);
-  const noseY = f.foot.y0 + (f.foot.y1 - f.foot.y0) * (118 / 128);
-  for (const s of [-1, 1]) {
-    const p = c.p(carX + s * (w / 2 - 7), noseY);
+  const { feet } = c;
+  const cars = parkedCarLamps(c.f);
+  const far = (x: number) => {
+    const at = c.p(x, 0);
+    return feet ? Math.hypot(at.x - feet.x, at.y - feet.y) : 0;
+  };
+  const pick = far(cars[0]!.x) <= far(cars[1]!.x) ? cars[0]! : cars[1]!;
+  for (const [x, y, z] of pick.lamps) {
+    const p = c.p(x, y);
     const mat = glowMaterial(0xfff7cc);
     const lamp = new THREE.Mesh(BALL_GEO, mat);
     c.add(lamp, mat, (t, o) => {
-      o.position.set(p.x, p.y, 9);
+      o.position.set(p.x, p.y, z * RISE);
       const on = (t > 0.05 && t < 0.22) || (t > 0.34 && t < 0.51);
       o.scale.setScalar(on ? 5 : 0.01);
       return on ? 0.85 : 0;

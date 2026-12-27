@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { IndexClient } from '@liveworkspace/index-client';
-import { importItemAs, type ImportSteps } from './import-item';
+import { IndexError, type IndexClient } from '@liveworkspace/index-client';
+import { attemptFirstTabId, importItemAs, isAttemptId, type ImportSteps } from './import-item';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -16,6 +16,7 @@ const steps = (over: Partial<ImportSteps<string>> = {}): ImportSteps<string> => 
   read: (file) => ({ ok: true, content: `content of ${file}` }),
   title: (name) => name.toUpperCase(),
   write: vi.fn(async () => {}),
+  tabIds: async () => [],
   ...over,
 });
 
@@ -72,5 +73,76 @@ describe('importItemAs', () => {
     const s = steps();
     await expect(importItemAs(client, 'livedesign', INPUT, s)).rejects.toThrow();
     expect(s.write).not.toHaveBeenCalled();
+  });
+});
+
+describe('importItemAs under an attempt’s id (send-to.md "Trying again")', () => {
+  const NEW_ID = '0d5f1f0e-7c1b-8a55-9b1e-1a2b3c4d5e6f';
+  const ask = { ...INPUT, newId: NEW_ID };
+  const notEmpty = async () => {
+    throw new Error('Error: document_not_empty');
+  };
+  const there = (over: Record<string, unknown> = {}) => {
+    const made = index();
+    made.createItem.mockRejectedValue(new IndexError(409, 'item_exists'));
+    const getItem = vi.fn(async () => ({
+      item: { ownerId: 'user_ada', app: 'livedesign', trashedAt: null, archivedAt: null, ...over },
+    }));
+    return { ...made, client: { ...made.client, getItem } as unknown as IndexClient };
+  };
+
+  it('makes it with tab ids that follow from it', async () => {
+    const { client, createItem } = index();
+    const minted: string[] = [];
+    const s = steps({
+      read: (_file, newTabId) => {
+        minted.push(newTabId(), newTabId());
+        return { ok: true, content: 'c' };
+      },
+    });
+    expect(await importItemAs(client, 'livedesign', ask, s)).toEqual({ status: 'ok', id: NEW_ID });
+    expect(createItem).toHaveBeenCalledWith(expect.objectContaining({ id: NEW_ID }));
+    expect(minted[0]).toBe(attemptFirstTabId(NEW_ID));
+    expect(new Set([...minted, NEW_ID]).size).toBe(3);
+    expect(minted.every(isAttemptId)).toBe(true);
+  });
+
+  it('fills one an earlier try left empty', async () => {
+    const { client } = there();
+    const s = steps();
+    expect(await importItemAs(client, 'livedesign', ask, s)).toEqual({ status: 'ok', id: NEW_ID });
+    expect(s.write).toHaveBeenCalledOnce();
+  });
+
+  it('answers one that landed whole as it is, and one begun anew as moved on', async () => {
+    const { client, deleteItem } = there();
+    const holding = (tabs: string[]) => steps({ write: notEmpty, tabIds: async () => tabs });
+    expect(
+      await importItemAs(client, 'livedesign', ask, holding(['mine', attemptFirstTabId(NEW_ID)])),
+    ).toEqual({ status: 'ok', id: NEW_ID, resumed: true });
+    expect(await importItemAs(client, 'livedesign', ask, holding(['mine']))).toEqual({
+      status: 'moved_on',
+    });
+    expect(deleteItem).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['someone else’s', { ownerId: 'user_ben' }],
+    ['another app’s', { app: 'liveplanner' }],
+    ['one in the Trash', { trashedAt: 5 }],
+    ['an archived one', { archivedAt: 5 }],
+  ])('never writes to %s', async (_what, over) => {
+    const { client } = there(over);
+    const s = steps();
+    await expect(importItemAs(client, 'livedesign', ask, s)).rejects.toThrow();
+    expect(s.write).not.toHaveBeenCalled();
+  });
+
+  it('leaves it in place when the write fails, for the next try to fill', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { client, deleteItem } = index();
+    const s = steps({ write: () => Promise.reject(new Error('room down')) });
+    await expect(importItemAs(client, 'livedesign', ask, s)).rejects.toThrow('room down');
+    expect(deleteItem).not.toHaveBeenCalled();
   });
 });

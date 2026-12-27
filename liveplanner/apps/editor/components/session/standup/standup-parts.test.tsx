@@ -79,13 +79,21 @@ describe('BlockersSummary', () => {
 describe('the comment strip', () => {
   it('draws nothing for someone who may not comment when it keeps no count', () => {
     const { container } = render(
-      <FeedbackStrip cardRef="WI-1" canAdd={false} words={COMMENT_WORDS} onAdd={vi.fn()} />,
+      <FeedbackStrip
+        draftKey="c1"
+        cardRef="WI-1"
+        canAdd={false}
+        words={COMMENT_WORDS}
+        onAdd={vi.fn()}
+      />,
     );
     expect(container.innerHTML).toBe('');
   });
 
   it('speaks in its own words with no count', () => {
-    render(<FeedbackStrip cardRef="WI-1" canAdd words={COMMENT_WORDS} onAdd={vi.fn()} />);
+    render(
+      <FeedbackStrip draftKey="c1" cardRef="WI-1" canAdd words={COMMENT_WORDS} onAdd={vi.fn()} />,
+    );
     expect(screen.getByPlaceholderText('Add a note to WI-1')).toBeTruthy();
     expect(screen.getByText('Add Comment')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();

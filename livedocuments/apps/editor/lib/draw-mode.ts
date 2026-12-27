@@ -125,6 +125,10 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
         ? `${press} to drop or drag to draw ${EMBED_PROVIDER_LABEL[intent.provider ?? 'website']}`
         : `${press} to drop or drag to draw ${EMBED_PROVIDER_LABEL[intent.provider ?? 'website']} (stays 16:9)`;
     case 'arrow':
+      // Armed from a selected shape (click-to-connect, canvas-and-palette.md "Adding an arrow"): the tray says so,
+      // in place of a pill of its own that overlapped it.
+      if (intent.connectFrom)
+        return `${press} a shape to connect the ${intent.ends === 'none' ? 'line' : 'arrow'}, or drag to draw one`;
       // The Line is the arrow without its heads, and its tile says Line (docs/specs/008-canvas/canvas-and-palette.md).
       return intent.ends === 'none'
         ? `${press} to drop or drag to draw a line`

@@ -343,8 +343,9 @@ describe('copies, exports and deletes', () => {
     expect(rule).toMatchObject({
       name: 'Done stamp',
       enabled: false,
-      made: { ...held.made, by: { ...held.made.by, id: '' } },
+      made: { at: held.made.at, by: { ...held.made.by, id: '' }, account: '' },
     });
+    expect(String(file.body)).not.toContain('"account"');
     expect(rule!.id).not.toBe(held.id);
     const c = await emptyRoom('C');
     await c.room.importCopy('C', read.content.copy);

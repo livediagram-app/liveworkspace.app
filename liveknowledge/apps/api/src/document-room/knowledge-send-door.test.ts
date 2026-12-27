@@ -107,6 +107,33 @@ describe('Send to Knowledge Base at the knowledgebase', () => {
     expect(await pageText(w, id)).toEqual(['Checkout']);
   });
 
+  it('gives back the section of a send whose answer was lost, never writing it twice', async () => {
+    const w = await started();
+    const pages = () => w.rows('SELECT id FROM tabs').length;
+    const send = (call: KnowledgeSendDoorCall) => w.room.knowledgeSend(DOC, call, grant());
+    const words = { markdown: 'The **cart** sends:\n\n- the order\n- the total', known: [] };
+    await send(write({ page: 't1' }, words));
+    expect(await send(write({ page: 't1' }, words))).toMatchObject({
+      ok: true,
+      page: { id: 't1', title: 'Deploys' },
+    });
+    expect(await pageText(w, 't1')).toEqual(['Checkout']);
+    // One the index has on record is not a lost one, and changed words are another section.
+    await send(write({ page: 't1' }, { ...words, known: ['t1'] }));
+    expect(await pageText(w, 't1')).toEqual(['Checkout', 'Checkout']);
+    await send(write({ page: 't1' }, { ...words, markdown: 'Other words.' }));
+    expect(await pageText(w, 't1')).toEqual(['Checkout', 'Checkout', 'Checkout']);
+
+    const fresh = write({ newPage: { title: 'Payments', parent: 't1' } }, words);
+    const first = await send(fresh);
+    const before = pages();
+    expect(await send(fresh)).toEqual(first);
+    expect(pages()).toBe(before);
+    // The same words for a page elsewhere in the tree are a page of their own.
+    await send(write({ newPage: { title: 'Payments', parent: null } }, words));
+    expect(pages()).toBe(before + 1);
+  });
+
   it('answers no access for a grant that may not write, and page gone for a page or parent gone', async () => {
     const w = await started();
     expect(await w.room.knowledgeSend(DOC, write({ page: 't1' }), grant('view'))).toMatchObject({

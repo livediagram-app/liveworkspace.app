@@ -14,6 +14,7 @@ import { Button } from '@liveplanner/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { newPlanSheetId, type ShapeElement } from '@liveplanner/project';
 import { BLANK_SHEET_START } from '@liveplanner/sheets';
+import { useCommitOnLeave } from '@liveworkspace/workbench/hooks/ui/useCommitOnLeave';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { usePlan } from '@/components/plan/PlanContext';
 import {
@@ -305,6 +306,9 @@ function SheetParts({
   const actions = useSheetActions();
   const input = useFormulaInput(actions);
   const c = useSheetController();
+  // A cell being typed in fires no blur as the page goes: saved then, as Enter would save it. One that can't be (a
+  // formula it can't read) is left.
+  useCommitOnLeave(!!c.editing, () => void actions.commitEdit('none'));
   useCardTableSync(c, setCardPush);
   // A Sheet filling the view (its tab, or maximised) takes the focus when nothing else holds it, so typing goes into
   // its active cell at once: an Empty Sheet is "a blank grid, ready to type into" (docs/specs/029-sheets/sheet.md "Keyboard").

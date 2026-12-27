@@ -82,17 +82,19 @@ workbench frame.
 
 - **Only what changed.** A save sends the keys whose value differs from what the server last confirmed (its answer on
   load, then each save that landed), each whole, and `null` for a key it holds that the change dropped. Before the
-  server's copy is known this page load, the whole object goes and nothing is deleted.
+  server has answered this page load (a change made first, or a read that failed), it is measured against the last copy
+  agreed for that owner, so a setting another device changed meanwhile is not put back. With no copy agreed either, the
+  whole object goes and nothing is deleted.
 - **One at a time, the latest wins.** A change made while a save is in flight waits, replacing any change already
   waiting. An editor may also hold each change for a short pause (`debounceMs`) so a dragged slider is one request; a
-  page going away (hidden, or `pagehide`) sends what waits at once.
+  page going away (hidden, or `pagehide`) sends what waits at once, as a request that outlives it (`keepalive`).
 - **A save that did not land keeps this device's copy.** The unsaved mark is set the moment a change is queued and
   cleared only when a save is confirmed with nothing more waiting, so the next load lets this device's changes win and
   sends them again.
 
 ## Fitting
 
-The api refuses a body over 4,096 characters of `{"prefs":...}`. Before a copy is kept or sent it is trimmed: the app's
+A whole copy is held to 4,096 characters of `{"prefs":...}`, well inside what the api takes. Before a copy is kept or sent it is trimmed: the app's
 dead keys go first, whole, in the order it lists them, then, where the app names one, the least recently used entries of
 a growable map of `[count, lastUsed]` pairs (livediagram's and livehuddle's shape picks). Every other key is a choice
 the person made once and stays whole. A trim logs `[preferences] trimmed to fit dropped=<n> length=<n>`.

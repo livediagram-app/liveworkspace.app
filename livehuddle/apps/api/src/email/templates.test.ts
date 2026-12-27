@@ -16,7 +16,7 @@ describe('email templates', () => {
   // to the wordmark and closes on the branded footer, all from the one shell.
   it.each([
     ['milestone', () => milestoneEmail(env, 10)],
-    ['document joined', () => documentJoinedEmail(env, 'Plan', 'Ann')],
+    ['document joined', () => documentJoinedEmail(env, { id: 'a b', name: 'Plan' }, 'Ann')],
     ['account deleted', () => accountDeletedEmail(env)],
   ])('%s carries the logo beside the wordmark', (_label, build) => {
     const { html } = build();
@@ -34,28 +34,28 @@ describe('email templates', () => {
   it('account-deleted confirms the deletion', () =>
     expect(accountDeletedEmail(env).subject).toMatch(/deleted/i));
 
-  it('document-joined names the document + joiner and CTAs to the explorer', () => {
-    const e = documentJoinedEmail(env, 'Roadmap', 'Anna');
+  it('document-joined names the document + joiner and opens the item itself', () => {
+    const e = documentJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.subject).toMatch(/Anna/);
     expect(e.html).toContain('Roadmap');
     expect(e.html).toContain('Anna');
-    expect(e.html).toContain('https://app.test/explorer');
+    expect(e.html).toContain('href="https://app.test/document/a%20b"');
   });
 
   it('document-joined says join notifications are on by default, not that the owner turned them on', () => {
-    const e = documentJoinedEmail(env, 'Roadmap', 'Anna');
+    const e = documentJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.html).not.toContain('you turned on');
     expect(e.html).toContain('on by default');
   });
 
-  it('document-joined falls back to "Someone" / "your document" when unknown', () => {
-    const e = documentJoinedEmail(env, '', null);
+  it('document-joined falls back to "Someone" / "your space" when unknown', () => {
+    const e = documentJoinedEmail(env, { id: 'a b', name: '' }, null);
     expect(e.subject).toMatch(/Someone/);
-    expect(e.html).toContain('your document');
+    expect(e.html).toContain('your space');
   });
 
   it('document-joined escapes a malicious document name', () => {
-    const e = documentJoinedEmail(env, '<img src=x onerror=1>', null);
+    const e = documentJoinedEmail(env, { id: 'a b', name: '<img src=x onerror=1>' }, null);
     expect(e.html).not.toContain('<img src=x');
     expect(e.html).toContain('&lt;img');
   });
@@ -76,7 +76,7 @@ describe('mentionedEmail (livediagram/docs/specs/012-collaboration/comment-menti
   it('opens the document', () => {
     const doc = mentionedEmail(env, 'Sam', 'Roadmap', 'd1', 'hi');
     expect(doc.html).toContain('/document/d1');
-    expect(doc.html).toContain('Open the document');
+    expect(doc.html).toContain('Open the space');
   });
 
   it('falls back to "A teammate" without an author name', () => {

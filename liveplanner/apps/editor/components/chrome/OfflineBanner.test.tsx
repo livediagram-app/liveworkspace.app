@@ -7,7 +7,12 @@ import {
   noteTokenMissing,
   resetTokenAnswerForTests,
 } from '@liveworkspace/workbench/lib/api/token-answer-note';
-import { noteSaveFailing } from '@liveworkspace/workbench/lib/save-health';
+import {
+  noteSaveFailing,
+  noteDeckSave,
+  noteSaveForbidden,
+  noteTabTooLarge,
+} from '@liveworkspace/workbench/lib/save-health';
 import { forgetPlanQueues, planQueue } from '@/lib/offline-queue/plan-queue';
 import { OfflineBanner, waitingCopy } from './OfflineBanner';
 
@@ -152,5 +157,39 @@ describe('OfflineBanner', () => {
     );
     act(() => planQueue('p', 'o').remove(['i1']));
     expect(screen.getByRole('status').textContent).toContain('1 change waits in this browser.');
+  });
+});
+
+// load-recovery.md "A refused save stays on screen".
+describe('OfflineBanner with a refused save', () => {
+  afterEach(() => {
+    act(() => {
+      noteTabTooLarge(false);
+      noteSaveForbidden(false);
+      noteDeckSave(null);
+    });
+  });
+
+  it('stays up for a tab too big to save until a save lands', () => {
+    render(<OfflineBanner readOnly={false} />);
+    act(() => noteTabTooLarge(true));
+    expect(screen.getByRole('status').textContent).toBe(
+      'This tab is too big to save, so your latest changes aren’t saved. Move some of it to another tab.',
+    );
+    act(() => noteTabTooLarge(false));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('says so to someone who may no longer edit, and for a deck the server refused', () => {
+    render(<OfflineBanner readOnly />);
+    act(() => noteSaveForbidden(true));
+    expect(screen.getByRole('status').textContent).toContain('You can no longer edit this');
+    act(() => {
+      noteSaveForbidden(false);
+      noteDeckSave('tooLarge');
+    });
+    expect(screen.getByRole('status').textContent).toContain('Your slides are too big to save');
+    act(() => noteDeckSave('refused'));
+    expect(screen.getByRole('status').textContent).toContain('Couldn’t save your slides');
   });
 });

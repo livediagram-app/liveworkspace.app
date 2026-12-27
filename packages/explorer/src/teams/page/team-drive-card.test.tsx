@@ -302,6 +302,33 @@ describe('the card’s states', () => {
     expect(screen.queryByRole('textbox', { name: 'New folder name' })).toBeNull();
   });
 
+  it('keeps the new name, and goes on reading a copy, when a read asked before the rename answers late', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const copying = { ...CONNECTED, progress: { done: 3, total: 12 }, syncing: true };
+    const client = teamClient(ok(copying));
+    let late!: (answer: DriveResult<DriveTeamConnectionAnswer>) => void;
+    client.teamConnection.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+    client.renameTeamFolder.mockResolvedValue(ok({ ...copying, rootFolderName: 'Design Team' }));
+    card(client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rename Folder' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'New folder name' }), {
+      target: { value: 'Design Team' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_100);
+    });
+    expect(client.teamConnection).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('link', { name: /Design Team/ })).toBeTruthy();
+    await act(async () => late(ok(copying)));
+    expect(screen.getByRole('link', { name: /Design Team/ })).toBeTruthy();
+    client.teamConnection.mockResolvedValue(ok({ ...CONNECTED, rootFolderName: 'Design Team' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_100);
+    });
+    expect(await screen.findByText('Last synced 2 min ago')).toBeTruthy();
+  });
+
   it('disconnects after asking, whoever connected it', async () => {
     const client = teamClient(ok(CONNECTED));
     const el = card(client);

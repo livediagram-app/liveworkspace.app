@@ -69,6 +69,7 @@ packages/automations/
                             roleOfLevel, asTabWriter, silently, keptSnapshots, queueAgentChanged, SOMEONE, AGENT_NAME
     standing.ts             ItemStandingKeeper: archived or trashed at the index, kept in storage, newest word wins
     collab-watch.ts         CollabWatch, watchRules, tabElements, COLLAB_SEEN_SCHEMA_STEP: the outbox's collab diff
+    anonymise.ts            anonymiseRules, ruleAnonymiseWrites, CLOSED_PERSON
     rules-file.ts           hostRulesForFile, copiedRulesOf, landedRuleStatements, CopiedRules
     doors.ts                incomingItemHook, itemEmailOptOut: the room's halves of the two doors
     worker-doors.ts         serveItemHook, serveItemOptOut: the Worker's halves, before identity
@@ -250,7 +251,9 @@ app never knew reads as its kind.
 `collabEvents(before, after, { tab, at })` over two `CollabSummary`s (`threads`: `elementId`, `resolved`,
 `commentCount`, `latestText`, `latestAuthorId`, `latestAuthorName`, `latestAuthorColor?`; `actions`: `elementId`,
 `actionId`, `name`, `status`, `assigneeId`, `assigneeName?`): `comment_added` (the text's opening 500 characters and
-its author), `thread_resolved`, `threads_resolved`, `action_assigned`, `action_done`. A comment by Automation makes no
+its author; its id holds the thread's count and a hash of both, so one written after another was deleted is heard and
+one an undo brings back is not heard twice; a thread that gained several makes one each, read from `about.comments`,
+at most `COLLAB_COMMENTS_MAX` (20) a thread and, of a thread never seen, those within `COLLAB_FRESH_MS` (an hour)), `thread_resolved`, `threads_resolved`, `action_assigned`, `action_done`. A comment by Automation makes no
 event.
 
 ### AI (ai.ts)
@@ -304,6 +307,10 @@ with no rule on pays one probe of an empty table per tab write and nothing else.
   queue has room;
 - any of the three stamps `automation_edits` and pushes back each matching `automation_quiet` rule's row in
   `automation_settles` (`due_at = now + quiet_ms`).
+
+Edits are stamped only while a rule that is on hears them, so a rule write that leaves none hearing empties
+`automation_edits`: Not Edited For then reads the outline's `editedAt` (the item's last save) until an edit is stamped
+again, never a stamp older than edits nobody heard. Archiving an item leaves the stamps as they are.
 
 `automation_writer` is how a write says who makes it. `markItemWriter(sql, { who?, own?, silent? })` opens a window
 (60 seconds at most, so a crash never leaves it open); the triggers merge `who` (`by`, `role`, `rule`, `chain`) into
@@ -414,7 +421,7 @@ changes nothing and says "Would …".
 | ------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `GET /`                   | rules with stats, needs, hook info; `runsToday`, `runsPerDay` (the fixed 1,000) |                                                                                   |
 | `POST /`                  | a new rule, on once it has a step                                               | 409 `automation_rules_full`, `automation_name_taken`                              |
-| `PUT /:ruleId`            | the rule as written now                                                         | 409 `automation_name_taken`                                                       |
+| `PUT /:ruleId?base=`      | the rule as written now; `replaced`, the stamp of a version newer than `base`   | 409 `automation_name_taken`                                                       |
 | `DELETE /:ruleId`         | 204                                                                             |                                                                                   |
 | `POST /:ruleId/toggle`    | on or off; Resume clears a pause                                                | 400 a rule with no step, or something left to pick                                |
 |                           |                                                                                 | 409 `automation_rules_full`: Off to On while the owner holds more than their tier |
@@ -485,6 +492,10 @@ actions, values })` in the app's model package, which the editor and the api sha
    identity; `itemAutomationOperations` in the OpenAPI manifest, the wire roots in its generator.
 7. **Files and copies.** `hostRulesForFile(env)` in the export, `copiedRulesOf(env, tabIds)` on a copy its own
    people make, `landedRuleStatements(db, KINDS, rules, now)` in the import's batch.
+   A closed account: the app's `document-anonymise.ts` spreads `anonymiseRules(env, db, itsOwnWrites?)` into
+   `anonymiseRoom` (`room/app/anonymise.ts`), which rewrites `automation_rules`, `automation_queue`,
+   `automation_waiting`, `automation_runs` and `automation_collab_seen` in the room's one batch, inside `silently`.
+   The author it leaves is `ANONYMISED_PERSON`, which `item/run.ts` passes on as no author.
 8. **AI and telemetry.** The `[ai]` binding in every environment of `wrangler.toml`; the `Ran` action under the
    app's Automations category.
 9. **Tests.** `testing/room-world.ts` for the room on node:sqlite, `testing/worker.ts` + `testing/workerd.ts` for a

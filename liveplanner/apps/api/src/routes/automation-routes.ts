@@ -43,6 +43,7 @@ import type {
   AutomationsListResponse,
 } from '@liveplanner/api-schema';
 import { ruleSnapshotIds, snapshotsFull } from '@liveworkspace/automations/item';
+import { replacedVersion } from '@liveworkspace/automations/room';
 import { listSnapshots } from '@liveworkspace/snapshots/server';
 import { getProject } from '../db';
 import { readItem } from '../db/items';
@@ -184,6 +185,9 @@ async function withSnapshots(
   }
 }
 
+// A stamp as an answer says it: the account it acts as stays in the plan's room (spec "Who may do what").
+const told = <S extends { account?: string }>({ account: _account, ...stamp }: S) => stamp;
+
 function listed(
   hook: PlanAutomations,
   plan: AutomationPlan,
@@ -200,6 +204,9 @@ function listed(
   const attention = ruleNeedItems(rule, plan.outline, undefined, github);
   return {
     ...rule,
+    made: told(rule.made),
+    edited: told(rule.edited),
+    ...(rule.replaced ? { replaced: told(rule.replaced) } : {}),
     ...(info ? { hook: info } : {}),
     stats: {
       lastRunAt: s?.lastRunAt ?? null,
@@ -364,11 +371,13 @@ async function save(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Prom
     g.hook.store.list().filter((r) => r.id !== held.id),
   );
   if (snapped) return snapped;
+  const { replaced: _replaced, ...rest } = held;
   const rule: AutomationRule = {
-    ...held,
+    ...rest,
     ...body,
     enabled: held.enabled && ruleHasAction(body),
     edited: stampOf(g),
+    ...replacedVersion(held, ctx.url),
   };
   g.hook.store.update(rule);
   return answerRule(ctx, g, rule);
@@ -410,7 +419,7 @@ async function duplicate(ctx: PlanRouteContext, g: Gated, held: AutomationRule):
   // A copy names the same snapshots, so it keeps no more; a token still may not make a rule that reverts.
   const snapped = snapshotRefusal(g, held, rules);
   if (snapped) return snapped;
-  const { paused: _paused, ...rest } = held;
+  const { paused: _paused, replaced: _replaced, ...rest } = held;
   const stamp = stampOf(g);
   const rule: AutomationRule = {
     ...rest,

@@ -18,6 +18,7 @@ import { markPenSeen, penSeen } from '@/lib/pen-seen';
 import { whiteboardPointerRoute } from '@/lib/whiteboard-tool';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { isPanThrough, panThroughTap } from '@liveworkspace/workbench/hooks/canvas/pan-through';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 type PanAndMarquee = ReturnType<typeof useCanvasPanAndMarquee>;
 
@@ -243,6 +244,11 @@ export function useCanvasSurfaceGestures({
       e.preventDefault();
       e.stopPropagation();
       if (e.button === 0) spotlight.grow();
+      return;
+    }
+    // A second finger is a pinch, never a press of the tool in hand (an erase, a node, a new draw).
+    if (isSecondFinger(e) && (pendingDraw || canvasTool === 'eraser')) {
+      e.stopPropagation();
       return;
     }
     // Eraser tool (docs/specs/008-canvas/canvas-and-palette.md): a primary-button press deletes whatever

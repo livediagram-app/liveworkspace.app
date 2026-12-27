@@ -97,6 +97,37 @@ describe('the Directory list', () => {
     expect(screen.getByText('No Rooms Yet')).toBeTruthy();
   });
 
+  it('fetches the floors nobody has opened yet, and never calls one of them empty', () => {
+    vi.useFakeTimers();
+    try {
+      const w = makeWayfinding();
+      const lobby = { id: 'a', name: 'Lobby', elements: [] };
+      w.store.set({
+        tabs: [lobby, { id: 'b', name: 'Roof', elements: [], loaded: false }],
+        activeTabId: 'a',
+      });
+      render(<DirectoryList wayfinding={w} onDone={vi.fn()} />);
+      expect(w.actions.loadFloors).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText('No Rooms Yet')).toBeNull();
+      const roof = () => within(screen.getByRole('region', { name: 'Roof' }));
+      expect(roof().getByRole('status').textContent).toBe('Loading this floor');
+      // A failed fetch says so, rather than loading for ever or claiming the floor has no rooms.
+      act(() => void vi.advanceTimersByTime(FLOOR_WAIT_MS));
+      expect(roof().getByText("Couldn't load this floor")).toBeTruthy();
+      act(() => w.store.set({ tabs: [lobby, tabs[1]!] }));
+      expect(roof().getByText('Room 1')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('fetches nothing when every floor is here', () => {
+    const w = makeWayfinding();
+    w.store.set({ tabs, activeTabId: 'a' });
+    render(<DirectoryList wayfinding={w} onDone={vi.fn()} />);
+    expect(w.actions.loadFloors).not.toHaveBeenCalled();
+  });
+
   it('follows presence changes', () => {
     const w = makeWayfinding();
     w.store.set({ tabs, activeTabId: 'a' });

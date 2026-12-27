@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import { createPortal } from 'react-dom';
 import { PencilIcon } from '@liveplanner/ui';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import type { TextRun } from '@liveplanner/project';
 import { NoteRichTextEditor } from '@/components/notes/NoteRichTextEditor';
 import { NoteRichText } from '@liveworkspace/workbench/components/notes/NoteRichText';
@@ -79,6 +80,8 @@ export function RichTextField({
   }, [write]);
   // The panel closing (or the item changing) writes what was typed.
   useEffect(() => save, [save]);
+  // So does the page going, or being hidden.
+  useSaveOnLeave(save);
 
   // The heading line's end, when the host gives one (field-heading-slot.tsx).
   const slot = useFieldHeadingSlot();

@@ -1,11 +1,10 @@
 // Ink geometry of a glyph (docs/specs/004-interface-design/iconography.md, "Ink insets"): the union bounding box of
 // its drawn primitives and the blank margin it leaves per side, stroke included. Pure and synchronous, so a
 // renderer can emit the insets during render (static export, no layout shift) and a test can reuse them.
-import { svgPathBbox } from 'svg-path-bbox';
-
+import { pathBounds as readPathBounds, type Bounds } from './path-bounds';
 import type { IconPrim } from './types';
 
-export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
+export type { Bounds };
 type InkInsets = { l: number; r: number; t: number; b: number };
 
 const pathCache = new Map<string, Bounds>();
@@ -13,8 +12,7 @@ const pathCache = new Map<string, Bounds>();
 export function pathBounds(d: string): Bounds {
   let b = pathCache.get(d);
   if (!b) {
-    const [minX, minY, maxX, maxY] = svgPathBbox(d);
-    b = { minX, minY, maxX, maxY };
+    b = readPathBounds(d);
     pathCache.set(d, b);
   }
   return b;

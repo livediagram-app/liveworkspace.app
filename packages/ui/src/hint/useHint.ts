@@ -121,6 +121,8 @@ type Machine = {
   dismissed: boolean;
   suppressClick: boolean;
   pressStart: { x: number; y: number } | null;
+  // Takes off the press's own window listener.
+  offPress: (() => void) | null;
 } & Record<TimerName, Timer>;
 
 const newMachine = (): Machine => ({
@@ -133,6 +135,7 @@ const newMachine = (): Machine => ({
   dismissed: false,
   suppressClick: false,
   pressStart: null,
+  offPress: null,
   openTimer: null,
   closeTimer: null,
   pressTimer: null,
@@ -145,6 +148,13 @@ function clearTimers(m: Machine, ...names: TimerName[]) {
     if (timer !== null) clearTimeout(timer);
     m[name] = null;
   }
+}
+
+// A finger's hold over: its timer and its listener with it.
+function dropPress(m: Machine) {
+  clearTimers(m, 'pressTimer');
+  m.offPress?.();
+  m.offPress = null;
 }
 
 // Keyboard focus shows the ring; programmatic and mouse focus do not. An
@@ -234,7 +244,7 @@ export function useHint(
 
   const endPress = useCallback(() => {
     const m = machine.current;
-    clearTimers(m, 'pressTimer');
+    dropPress(m);
     m.pressStart = null;
     if (m.source !== 'touch') return;
     clearTimers(m, 'lingerTimer');
@@ -289,15 +299,23 @@ export function useHint(
         close();
         return;
       }
+      // A second finger is a pinch: it holds nothing itself, and the first finger's hold went as it landed (below).
+      if (e.isPrimary === false) return;
       m.suppressClick = false;
-      clearTimers(m, 'pressTimer');
+      dropPress(m);
       // I7: a tooltip never shows on touch; a long press is for a hover card's explanation.
       if (kind === 'tooltip') return;
       const target = anchor();
       if (!target || (!pressWithText && hasVisibleText(target))) return;
       m.pressStart = { x: e.clientX, y: e.clientY };
+      const { pointerId } = e;
+      const onOther = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) dropPress(m);
+      };
+      window.addEventListener('pointerdown', onOther, true);
+      m.offPress = () => window.removeEventListener('pointerdown', onOther, true);
       m.pressTimer = setTimeout(() => {
-        m.pressTimer = null;
+        dropPress(m);
         m.suppressClick = true;
         show('touch');
       }, HINT_LONG_PRESS_MS);
@@ -306,7 +324,7 @@ export function useHint(
       const m = machine.current;
       if (e.pointerType !== 'touch' || m.pressTimer === null || !m.pressStart) return;
       const moved = Math.hypot(e.clientX - m.pressStart.x, e.clientY - m.pressStart.y);
-      if (moved > HINT_LONG_PRESS_SLOP_PX) clearTimers(m, 'pressTimer');
+      if (moved > HINT_LONG_PRESS_SLOP_PX) dropPress(m);
     },
     onPointerUpCapture: (e) => {
       if (e.pointerType === 'touch') endPress();
@@ -404,7 +422,8 @@ export function useHint(
   useEffect(() => {
     const m = machine.current;
     return () => {
-      clearTimers(m, 'openTimer', 'closeTimer', 'pressTimer', 'lingerTimer');
+      clearTimers(m, 'openTimer', 'closeTimer', 'lingerTimer');
+      dropPress(m);
       if (m.open) releaseHint(token, kind, Date.now());
       m.open = false;
     };

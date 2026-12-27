@@ -8,6 +8,7 @@
 // the same menu opens from the Pages sheet's head, its button 44 px tall. A name typed at the open menu renames
 // (typed-rename.ts).
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   MenuActionRow,
   MenuGroupSeparator,
@@ -79,7 +80,7 @@ export function KnowledgebaseMenu({
   // A name typed at the open menu (typed-rename.ts): its letters spell rows until one spells none, which starts Rename
   // with all of them. Also on the button, for keys typed before the menu has taken focus.
   const onTyping = (e: KeyboardEvent<HTMLElement>) => {
-    if (!renames || e.nativeEvent.isComposing) return;
+    if (!renames || isComposingKey(e)) return;
     const step = typedNameKey(
       typed.current,
       { key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, at: e.timeStamp },

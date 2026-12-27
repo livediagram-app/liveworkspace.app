@@ -1,6 +1,6 @@
 // The room's side of a post through its document's lifecycle (liveworkspace/docs/specs/007-community/community.md
-// "What lives where", "Keeping in step"): the Trash and another owner remove it at the service and the room withdraws
-// it, closing its link; archiving and deleting for good make it gone; restoring never brings it back; a closed
+// "What lives where", "Keeping in step"): the Trash, archiving and another owner remove it at the service and the room
+// withdraws it, closing its link; deleting for good makes it gone; one hidden after reports stays hidden throughout; restoring never brings it back; a closed
 // document keeps it; a withdrawn row opens nothing and goes once the index has let its link go.
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
@@ -220,11 +220,9 @@ describe('a post through its document’s lifecycle', () => {
     expect(asked).toEqual(['user_a', 'user_b']);
   });
 
-  it('archived (every link dropped), deleted for good, or its account closed: gone', async () => {
+  it('deleted for good, or its account closed: gone', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     for (const [item, links, meta] of [
-      [{ trashedAt: null, ownerId: 'user_a', teamId: null }, [], META],
-      ['missing', ['CODE2345'], META],
       [{ trashedAt: null, ownerId: 'deleted', teamId: 't' }, ['CODE2345'], META],
       [{ trashedAt: null, ownerId: 'user_a', teamId: null }, ['CODE2345'], null],
     ] as const) {
@@ -236,6 +234,84 @@ describe('a post through its document’s lifecycle', () => {
       expect(syncs).toEqual([{ documents: [], gone: ['d1'] }]);
       expect(await readCommunityPost(db)).toBeNull();
     }
+  });
+
+  // Archived drops every link, and the index answers someone else's item to its old author as missing while the room
+  // still names them its owner: either way the document is still here, and so is what the reports decided.
+  it.each([
+    ['archived, or its link removed', { trashedAt: null, ownerId: 'user_a', teamId: null }, []],
+    ['someone else’s before the room hears it', 'missing', ['CODE2345']],
+  ] as const)('%s: a listed post goes, and a hidden one stays hidden', async (_, item, links) => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const away = [{ documents: [{ document: 'd1', state: 'away' }], gone: [] }];
+    const listedDb = roomDb();
+    await published(listedDb);
+    const listedOne = fakeService();
+    const idx = fakeIndex(item as Item | 'missing', [...links]);
+    expect(await check(listedDb, idx.index, listedOne.service)).toBeNull();
+    expect(listedOne.syncs).toEqual(away);
+    expect(await readCommunityPost(listedDb)).toBeNull();
+
+    const hiddenDb = roomDb();
+    await published(hiddenDb);
+    const hidden = fakeService({ state: 'hidden' });
+    const kept = await check(hiddenDb, idx.index, hidden.service);
+    expect(hidden.syncs).toEqual(away);
+    expect(kept).toMatchObject({ sentState: 'away', hiddenAt: 10_000 });
+    expect(openCommunityCode({}, kept, META)).toBeNull();
+  });
+
+  it('published again while the index was asked: the answer about the old post touches nothing', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const again = { shareCode: 'CODE9999', authorId: 'user_a', title: 'Again', anonymous: false };
+    const db = roomDb();
+    await published(db);
+    const idx = fakeIndex({ trashedAt: null, ownerId: 'user_a', teamId: null }, []);
+    const links = idx.index.listShareLinks;
+    idx.index.listShareLinks = async (id) => {
+      const answer = await links(id);
+      await saveCommunityPost(db, { ...again, postId: 'p2' }, 9_000);
+      return answer;
+    };
+    const { service, syncs } = fakeService();
+    expect(await check(db, idx.index, service)).toMatchObject({ postId: 'p2' });
+    expect(syncs).toEqual([]);
+
+    // Nor does a withdrawal whose link was let go after another post took its place.
+    const old = (await readCommunityPost(db))!;
+    idx.index.revokeShareLink = async () => {
+      await saveCommunityPost(db, { ...again, shareCode: 'CODE8888', postId: 'p3' }, 9_500);
+    };
+    await withdrawCommunityPost(db, idx.index, old, 10_000);
+    expect(await readCommunityPost(db)).toMatchObject({ postId: 'p3', sentState: 'public' });
+  });
+
+  it('its account closed while a team keeps the document: its link goes before its row', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const db = roomDb();
+    await published(db);
+    const meta: CommunityDocumentMeta = { ownerId: 'deleted', teamId: 't' };
+    const idx = fakeIndex({ trashedAt: null, ownerId: 'deleted', teamId: 't' });
+    const { service } = fakeService();
+    idx.failRevoke(503);
+    expect(await check(db, idx.index, service, meta)).toMatchObject({ sentState: 'withdrawn' });
+    expect(openCommunityCode({}, await readCommunityPost(db), meta)).toBeNull();
+    idx.failRevoke(null);
+    expect(await check(db, idx.index, service, meta, 20_000)).toBeNull();
+    expect(idx.revoked).toEqual(['CODE2345']);
+  });
+
+  it('closed while its links ask people to sign in', async () => {
+    const db = roomDb();
+    await published(db);
+    const { index } = fakeIndex({ trashedAt: null, ownerId: 'user_a', teamId: null });
+    const shared = await index.listShareLinks('d1');
+    index.listShareLinks = async () => ({ ...shared, signIn: { requireAccount: true } });
+    const { service } = fakeService();
+    expect(await check(db, index, service)).toMatchObject({ sentState: 'closed' });
+    index.listShareLinks = async () => ({ ...shared, signIn: { requireAccount: false } });
+    expect(await check(db, index, service, META, 20_000)).toMatchObject({ sentState: 'public' });
   });
 
   it('closed (a team or a share password): kept, and listed again once it opens', async () => {

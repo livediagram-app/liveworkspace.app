@@ -53,6 +53,13 @@ export const tabStyle = defineVerb({
       : [...project.tabs]
           .filter((t) => !(t as { outOfScope?: boolean }).outOfScope && !t.connection)
           .sort((a, b) => a.orderIndex - b.orderIndex);
+    if (tabs.length === 0)
+      throw new VerbRefusal({
+        status: 404,
+        code: 'not_found',
+        message: 'This plan has no tab you can reach.',
+        hint: `liveplanner tab ls ${JSON.stringify(input.project)}`,
+      });
     const done: { tabId: string; name: string; rev: number | null }[] = [];
     const lines: string[] = [];
     for (const tab of tabs) {

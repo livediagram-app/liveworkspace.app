@@ -197,7 +197,7 @@ export function usePlanItemWrites(
       else if (op.op === 'stop') track('Plan', 'Ended', 'Timer');
       else if (op.op === 'add') track('Plan', 'Added', 'TimeEntry');
       touch([itemId]);
-      return write({ kind: 'time', id: itemId, field, op });
+      return write({ kind: 'time', id: itemId, field, op, at: Date.now() });
     },
     [write, touch],
   );

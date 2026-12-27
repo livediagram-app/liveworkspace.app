@@ -13,8 +13,20 @@ import {
   type DriveRowKind,
   type MirrorSnapshot,
 } from '@liveworkspace/drive';
+import { DriveApiError } from '@liveworkspace/drive/server';
 import type { Picture, PersonIndex } from '../index-api';
 import type { Runtime } from './context';
+
+/** Whether Drive still has a mirror's folder live: gone for good and in the bin both say no. Any other failure throws,
+ *  so a pass that can't tell does nothing and is tried again. */
+export async function folderLive(rt: Runtime, folderId: string): Promise<boolean> {
+  try {
+    return !(await rt.drive.getFile(folderId)).trashed;
+  } catch (err) {
+    if (err instanceof DriveApiError && err.isNotFound) return false;
+    throw err;
+  }
+}
 
 export class PassState {
   readonly rt: Runtime;
@@ -22,6 +34,7 @@ export class PassState {
   snapshot: MirrorSnapshot;
   // Rows recorded or dropped this pass: progress that stands even when the pass stops short.
   writes = 0;
+  private root: Promise<boolean> | null = null;
 
   constructor(rt: Runtime, index: PersonIndex, snapshot: MirrorSnapshot) {
     this.rt = rt;
@@ -38,6 +51,11 @@ export class PassState {
     const picture = await this.index.picture({ full: true });
     this.snapshot = snapshotOf(this.rt, this.snapshot.rootFolderId, picture);
     return picture;
+  }
+
+  /** Whether the root folder is live now, read from Drive once a pass, the first time something hangs on it. */
+  rootLive(): Promise<boolean> {
+    return (this.root ??= folderLive(this.rt, this.snapshot.rootFolderId));
   }
 
   record(row: DriveRow): void {

@@ -228,9 +228,15 @@ export function useSlideDeck({
   // the page (apiSaveDocumentMeta's `unload`).
   useEffect(() => {
     const leave = () => sendPending(true);
+    // Hidden (a phone may never run the page again): saved as any other change is, so a failure is tried again.
+    const hide = () => {
+      if (document.visibilityState === 'hidden') sendPending(false);
+    };
     window.addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', hide);
     return () => {
       window.removeEventListener('pagehide', leave);
+      document.removeEventListener('visibilitychange', hide);
       leave();
     };
   }, [sendPending]);

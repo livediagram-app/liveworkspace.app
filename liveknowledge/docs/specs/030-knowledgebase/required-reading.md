@@ -75,7 +75,8 @@ Status: **built, not yet verified on a deployed Worker** ([blueprint](blueprints
   has no address. A deployment that sends no email shows no Remind.
 - The button says what happened in a toast: "Reminded 5 people.", "Everyone not yet read was reminded this week.",
   "Nobody is left to remind.", "The day's emails for this knowledgebase are used up. Try tomorrow."; and under it,
-  "Last reminded 2 days ago" once one went.
+  "Last reminded 2 days ago" once one went. While the people can't be looked up (the accounts service is away) the
+  press fails, "The reminders could not be sent. Try again.", and nobody counts as reminded.
 
 ## Share roles
 

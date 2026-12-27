@@ -39,6 +39,17 @@ export async function sendEmail(env: Env, email: Email): Promise<void> {
   await send(env.EMAIL, { from: `liveworkspace <${env.EMAIL_FROM}>`, ...email });
 }
 
+/** One email to each of several people, each on its own: a send that fails cuts off none of the others (work after the
+ *  answer ends with the promise it was given), and once all have settled it throws, saying how many failed. */
+export async function sendToEach<T>(to: readonly T[], one: (person: T) => Promise<void>) {
+  const results = await Promise.allSettled(to.map(one));
+  const failed = results.filter((r) => r.status === 'rejected');
+  if (failed.length > 0)
+    throw new Error(
+      `${failed.length} of ${to.length} emails not sent: ${String(failed[0]!.reason)}`,
+    );
+}
+
 // A code alone in a tinted panel, large and spaced, so it reads at a glance and copies cleanly: the sign-in code's and
 // the deletion code's.
 function codePanel(code: string, brand: EmailBrand): string {
@@ -297,12 +308,10 @@ export async function sendInviteResponseEmails(
     response.accepted,
     response.teamId,
   );
-  await Promise.all(
-    recipients.map(async (r) => {
-      await sendEmail(env, { to: r.email, ...email });
-      if (response.app) reportServerEvent(env, 'Email', 'Sent', 'InviteResponse', response.app);
-    }),
-  );
+  await sendToEach(recipients, async (r) => {
+    await sendEmail(env, { to: r.email, ...email });
+    if (response.app) reportServerEvent(env, 'Email', 'Sent', 'InviteResponse', response.app);
+  });
 }
 
 // A token's expiry day as its owner reads it, in their own zone: the token lapses at an instant, and in New York one

@@ -132,6 +132,7 @@ describe('ViewAsDiagramDialog', () => {
     expect(c.viewPlanAsDiagram).toHaveBeenCalledWith('P', {
       board: 'Sprint',
       name: 'Sprint diagram',
+      attempt: expect.any(String),
     });
     expect(opened).toHaveBeenCalledWith('https://ld/d/D#t=t', '_blank', 'noopener,noreferrer');
     expect(track).toHaveBeenCalledWith('UI', 'Created', 'ViewAsDiagram');
@@ -150,6 +151,7 @@ describe('ViewAsDiagramDialog', () => {
         board: 'Sprint',
         name: 'Mine',
         filtered: true,
+        attempt: expect.any(String),
       }),
     );
     cleanup();
@@ -235,6 +237,16 @@ describe('ViewAsDiagramDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Make Diagram' }));
     expect(await screen.findByText(words)).toBeTruthy();
     expect(track).toHaveBeenCalledWith('UI', 'Refused', 'ViewAsDiagram');
+  });
+
+  it('is the same attempt when tried again', async () => {
+    const viewPlanAsDiagram = vi.fn().mockRejectedValue(new Error('timeout'));
+    open(client({ viewPlanAsDiagram }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make Diagram' }));
+    await screen.findByText(/couldn't be reached just now/);
+    fireEvent.click(screen.getByRole('button', { name: 'Make Diagram' }));
+    await waitFor(() => expect(viewPlanAsDiagram).toHaveBeenCalledTimes(2));
+    expect(viewPlanAsDiagram.mock.calls[1]).toEqual(viewPlanAsDiagram.mock.calls[0]);
   });
 });
 

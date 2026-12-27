@@ -58,6 +58,8 @@ export type KeptRule = {
   body: RuleBody;
   picks: readonly AutomationTemplatePickAt[];
   part: RulePart | null;
+  // When the version it was changed from was saved; absent for a rule not saved yet.
+  base?: number | undefined;
 };
 
 export type AutomationsScreen = {

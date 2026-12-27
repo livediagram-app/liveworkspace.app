@@ -4,6 +4,7 @@
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   OPTIONS_MAX,
+  OPTION_MAX,
   PROMPT_MAX,
   QUESTIONS_MAX,
   RATING_SCALE_DEFAULT,
@@ -362,7 +363,7 @@ export function pastedOptions(
 ): string[] | null {
   const lines = text
     .split(/\r?\n/)
-    .map((l) => l.trim())
+    .map((l) => cutText(l.trim(), OPTION_MAX).trim())
     .filter(Boolean);
   if (lines.length < 2) return null;
   const out = [...options];

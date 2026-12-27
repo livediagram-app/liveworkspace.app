@@ -114,7 +114,12 @@ export const OUTDOOR_MODELS: ModelTable = {
     m.b(ow, y0, 4, hw, y1, 54, brick);
     m.b(-ow, y0, oz, ow, y1, 54, brick);
     m.b(-ow, y0, 4, ow, y0 + 8, oz, brick);
-    m.b(-ow, y0 + 8, 4, ow, y1 - 2, oz, 0x292524, { bare: true });
+    // The firebox: its back, floor and sides dark, open at the front so the fire in it shows.
+    const soot = 0x292524;
+    m.b(-ow, y0 + 8, 4, ow, y0 + 9, oz, soot, { bare: true });
+    m.b(-ow, y0 + 9, 4, ow, y1 - 2, 4.4, soot, { bare: true });
+    m.b(-ow, y0 + 9, 4.4, -ow + 0.4, y1 - 2, oz, soot, { bare: true });
+    m.b(ow - 0.4, y0 + 9, 4.4, ow, y1 - 2, oz, soot, { bare: true });
     // The arch's shoulders.
     m.b(-ow, y1 - 4, oz - 5, -ow + 5, y1, oz, brick, { bare: true });
     m.b(ow - 5, y1 - 4, oz - 5, ow, y1, oz, brick, { bare: true });

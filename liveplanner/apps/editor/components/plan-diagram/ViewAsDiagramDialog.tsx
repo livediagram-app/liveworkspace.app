@@ -16,6 +16,7 @@ import {
 } from '@liveplanner/items';
 import {
   IndexError,
+  newAttempt,
   PLAN_VIEW_CARDS_MAX,
   type ConnectionMade,
   type PlanViewAnswer,
@@ -125,6 +126,8 @@ export function ViewAsDiagramDialog({
   const empty = graph.nodes.length === 0;
   const ready = !empty && name.trim() !== '' && !drawing;
 
+  // One diagram however often making it is tried again (attempt.ts).
+  const [attempt] = useState(newAttempt);
   const make = async () => {
     if (!ready) return;
     setDrawing(true);
@@ -135,7 +138,9 @@ export function ViewAsDiagramDialog({
         board: boardId,
         name: name.trim(),
         ...(filtered && hasFilter ? { filtered: true } : {}),
+        attempt: attempt.id(),
       });
+      attempt.done();
     } catch (err) {
       track('UI', 'Refused', 'ViewAsDiagram');
       setDrawing(false);

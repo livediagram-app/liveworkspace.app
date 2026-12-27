@@ -14,6 +14,7 @@ import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { THREAD_COMMENT_TEXT_MAX } from '@liveplanner/project';
 import { secondary } from '../session-bar-styles';
+import { keepStripDraft, stripDraft } from '../strip-drafts';
 
 const StripIcon = lucideGlyph(lucideMessageSquareText, 15);
 const CloseIcon = lucideGlyph(lucideX, 15);
@@ -46,6 +47,7 @@ export function FeedbackStrip({
   canAdd,
   onAdd,
   words = FEEDBACK_WORDS,
+  draftKey,
 }: {
   // The card's number as people see it ("WI-47"), for the box's name.
   cardRef: string;
@@ -53,21 +55,31 @@ export function FeedbackStrip({
   count?: number;
   words?: StripWords;
   canAdd: boolean;
+  // The card's own id, which its unsent words are kept under (strip-drafts.ts).
+  draftKey: string;
   // Saves the text; whether it was kept (the box empties only then).
   onAdd: (text: string) => Promise<boolean>;
 }) {
-  const [text, setText] = useState('');
+  const [text, setShown] = useState(() => stripDraft(draftKey));
+  const setText = (next: string) => {
+    setShown(next);
+    keepStripDraft(draftKey, next);
+  };
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   useAutoHeight(box, text, { px: BOX_MAX_PX });
   const countWords = count ? `${count} so far` : 'None yet';
   const add = async (): Promise<boolean> => {
     if (!text.trim() || busy) return false;
+    const sent = text;
     setBusy(true);
-    const kept = await onAdd(text);
+    const kept = await onAdd(sent);
     setBusy(false);
-    if (kept) setText('');
-    return kept;
+    if (!kept) return false;
+    // Only what was sent goes: words typed since stay.
+    const now = stripDraft(draftKey);
+    setText(now.startsWith(sent) ? now.slice(sent.length).trimStart() : now);
+    return true;
   };
   const sideways = useIsLandscapePhone();
   const [open, setOpen] = useState(false);

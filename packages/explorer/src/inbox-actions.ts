@@ -115,27 +115,30 @@ export function createInboxActions({ api, openAction }: InboxActionsOptions): In
     return call && items ? { call, base: `${items}/${enc(t.itemId)}` } : null;
   };
 
-  const listOf = (t: InboxTarget, signal?: AbortSignal): Promise<ListedThread[]> => {
+  // Shared by the pane and the verbs, so no one asker's leaving cancels it: Resolve pressed while the pane still reads
+  // the thread is done even once the person has moved to another row.
+  const listOf = (t: InboxTarget): Promise<ListedThread[]> => {
     const c = caller(t);
     if (!c) return Promise.reject(new Error('inbox action: not here'));
     const key = `${t.app}:${t.itemId}`;
     const held = lists.get(key);
     if (held && Date.now() - held.at < LIST_TTL_MS) return held.read;
     const read = c
-      .call(`${c.base}/comments?status=all`, { method: 'GET', signal })
+      .call(`${c.base}/comments?status=all`, { method: 'GET' })
       .then(ok)
       .then((r) => r.json() as Promise<{ threads?: ListedThread[] }>)
       .then((b) => (Array.isArray(b.threads) ? b.threads : []));
     lists.set(key, { at: Date.now(), read });
     if (lists.size > LIST_MAX) lists.delete(lists.keys().next().value as string);
-    read.catch(() => lists.delete(key));
+    read.catch(() => {
+      if (lists.get(key)?.read === read) lists.delete(key);
+    });
     return read;
   };
 
-  const threadOf = async (t: InboxTarget, signal?: AbortSignal) =>
-    (await listOf(t, signal)).find(
-      (x) => x.tabId === t.tabId && listedThreadKey(x) === t.elementId,
-    ) ?? null;
+  const threadOf = async (t: InboxTarget) =>
+    (await listOf(t)).find((x) => x.tabId === t.tabId && listedThreadKey(x) === t.elementId) ??
+    null;
 
   const isOpenHere = (t: InboxTarget) =>
     !!openAction && t.itemId === openAction.itemId && t.tabId === openAction.tabId;
@@ -254,7 +257,7 @@ export function createInboxActions({ api, openAction }: InboxActionsOptions): In
         return thread ? thread.comments.map(commentOf) : null;
       }
       if (t.kind !== 'Thread') return null;
-      const thread = await threadOf(t, signal);
+      const thread = await threadOf(t);
       return thread ? thread.comments.map(commentOf) : null;
     },
   };

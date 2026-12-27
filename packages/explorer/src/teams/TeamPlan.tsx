@@ -15,7 +15,7 @@ import {
   useSubscription,
   useUpgrade,
 } from '@liveworkspace/subscription-ui';
-import { Button, Spinner } from '@liveworkspace/ui';
+import { Button, Spinner, usePageRestore } from '@liveworkspace/ui';
 import { useTeams } from './context';
 import { useSpaceFree, useTeamTier, SpacePlanBadge, SpaceProBadge } from './plan-badge';
 
@@ -30,6 +30,8 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
   const { organisations } = useTeams();
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Back from the portal brings the page as it was left: the button is let go (busy-buttons.md).
+  usePageRestore(() => setOpening(false));
   if (!proOn() || load.status !== 'ready') return null;
   const team = load.me.teams.find((t) => t.teamId === teamId);
   if (!team) return null;

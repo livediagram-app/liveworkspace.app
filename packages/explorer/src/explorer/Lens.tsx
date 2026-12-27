@@ -33,6 +33,7 @@ import { withLens } from '../views';
 import type { Words } from '../words';
 import { useExplorer } from './context';
 import { LensIssues } from './LensIssues';
+import { focusLost } from '../ui/useFocusAfterRemoval';
 import { useLensContext } from './SearchField';
 
 // optical-edges pulls the trailing chevron in by its own blank margin, so the padding is measured to its ink and the
@@ -178,7 +179,11 @@ export function FilterChip({
   const close = useCallback(
     (refocus: boolean) => {
       setOpen(false);
-      if (refocus) button?.focus();
+      if (refocus) return button?.focus();
+      // Closed by a press elsewhere: the chip takes the keyboard back unless what was pressed took it.
+      requestAnimationFrame(() => {
+        if (focusLost()) button?.focus({ preventScroll: true });
+      });
     },
     [button],
   );
@@ -190,7 +195,7 @@ export function FilterChip({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={name}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close(true) : setOpen(true))}
         data-lens-chip={data}
         className={`${CHIP} ${set ? CHIP_SET : CHIP_UNSET}`}
       >

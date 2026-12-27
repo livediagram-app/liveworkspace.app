@@ -75,7 +75,7 @@ describe('actionAssignedEmail (livediagram/docs/specs/012-collaboration/assigned
   it('falls back when the assigner or document name is unknown', () => {
     const e = actionAssignedEmail(env, null, { id: 'd1', name: '' }, 'Do it', null);
     expect(e.subject).toMatch(/A teammate/);
-    expect(e.html).toContain('a shared document');
+    expect(e.html).toContain('a shared space');
   });
 
   it('names no document, and links to none, for an assignee who cannot open it', () => {

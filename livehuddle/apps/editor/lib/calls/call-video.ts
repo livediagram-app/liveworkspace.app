@@ -11,6 +11,8 @@ import { callSelf, SELF_MEDIA_ID, setCallMedia, setCallSelf } from './calls-stor
 import {
   CAMERA_CONSTRAINTS,
   CAMERA_ENCODINGS,
+  PUBLISH_RETRY_MAX,
+  PUBLISH_RETRY_MS,
   SCREEN_ENCODINGS,
   userMediaOf,
   type ProximityCallInput,
@@ -31,7 +33,8 @@ export type CallVideoHost = {
 };
 
 // Publish a camera or a screen, with its encodings. A refused publish (already logged by the session) is false: the
-// bubble stays on your own screen, and a session Realtime dropped is renewed by the call, which publishes it again.
+// bubble stays on your own screen, a session Realtime dropped is renewed by the call, which publishes it again, and
+// any other failure is tried again after a wait (CallVideo.settle).
 // No session (one being renewed) is false too: the renewal publishes what is on once its session is up.
 async function published(
   sfu: SfuSession | null,
@@ -70,6 +73,44 @@ export class CallVideo {
   private ready(): boolean {
     const { host } = this;
     return (!!host.sfu() || host.renewing()) && !!host.trackToken() && !host.stopped();
+  }
+
+  /**
+   * A publish on `sfu` settled: whether everyone may be told the feed is there. One on a session since replaced says
+   * nothing, as the renewal has sent this feed on the new one, or will; a failed one is tried again after a wait, as the
+   * microphone's is, so you are never left reading on with nobody seeing you.
+   */
+  private settle(
+    kind: 'camera' | 'screen',
+    stream: MediaStream,
+    sfu: SfuSession | null,
+    ok: boolean,
+    fails = 0,
+  ): void {
+    if (this[kind] !== stream) return;
+    if (this.host.sfu() === sfu) {
+      if (kind === 'camera') this.cameraSent = ok;
+      else this.screenSent = ok;
+      if (!ok && sfu && fails < PUBLISH_RETRY_MAX) {
+        setTimeout(
+          () => void this.sendAgain(kind, stream, sfu, fails + 1),
+          PUBLISH_RETRY_MS * 2 ** fails,
+        );
+      }
+    }
+    this.host.announce();
+  }
+
+  private async sendAgain(
+    kind: 'camera' | 'screen',
+    stream: MediaStream,
+    sfu: SfuSession,
+    fails: number,
+  ): Promise<void> {
+    // Off, stopped, or on a session since renewed (the renewal sent it) by then: nothing to try.
+    if (this[kind] !== stream || this.host.stopped() || this.host.sfu() !== sfu) return;
+    const name = kind === 'camera' ? CALL_VIDEO_TRACK_NAME : CALL_SCREEN_TRACK_NAME;
+    this.settle(kind, stream, sfu, await published(sfu, stream, name), fails);
   }
 
   /** Turn the camera on or off. A Viewer has none; audio only pauses it. */
@@ -123,11 +164,11 @@ export class CallVideo {
     this.cameraPublishing = true;
     this.cameraSent = false;
     this.host.announce();
-    const sent = await published(this.host.sfu(), stream, CALL_VIDEO_TRACK_NAME);
+    const sfu = this.host.sfu();
+    const sent = await published(sfu, stream, CALL_VIDEO_TRACK_NAME);
     if (this.camera !== stream) return;
     this.cameraPublishing = false;
-    this.cameraSent = sent;
-    this.host.announce();
+    this.settle('camera', stream, sfu, sent);
   }
 
   stopCamera(): void {
@@ -199,11 +240,11 @@ export class CallVideo {
     this.screenPublishing = true;
     this.screenSent = false;
     this.host.announce();
-    const sent = await published(this.host.sfu(), stream, CALL_SCREEN_TRACK_NAME);
+    const sfu = this.host.sfu();
+    const sent = await published(sfu, stream, CALL_SCREEN_TRACK_NAME);
     if (this.screen !== stream) return;
     this.screenPublishing = false;
-    this.screenSent = sent;
-    this.host.announce();
+    this.settle('screen', stream, sfu, sent);
   }
 
   stopScreen(): void {
@@ -222,11 +263,11 @@ export class CallVideo {
   async republish(): Promise<void> {
     const sfu = this.host.sfu();
     if (!sfu) return;
-    const camera = !!this.camera && (await published(sfu, this.camera, CALL_VIDEO_TRACK_NAME));
-    const screen = !!this.screen && (await published(sfu, this.screen, CALL_SCREEN_TRACK_NAME));
-    if (camera) this.cameraSent = true;
-    if (screen) this.screenSent = true;
-    if (camera || screen) this.host.announce();
+    const { camera, screen } = this;
+    if (camera)
+      this.settle('camera', camera, sfu, await published(sfu, camera, CALL_VIDEO_TRACK_NAME));
+    if (screen)
+      this.settle('screen', screen, sfu, await published(sfu, screen, CALL_SCREEN_TRACK_NAME));
   }
 
   /** The open streams, for the call's teardown; released with it. */

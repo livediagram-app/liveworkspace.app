@@ -241,8 +241,9 @@ chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and t
 ### What is kept
 
 - **Kept in this browser, per document**: each editor document has its own list, the Explorer one of its own (all its
-  pages share it). It survives a reload and a closed tab; it never leaves the browser and is not synced to the
-  account.
+  pages share it), kept apart for each person who signs in here, since its toasts name their files. It survives a
+  reload and a closed tab, and every open tab of the browser shares it; it never leaves the browser and is not synced
+  to the account.
 - **The last 50 toasts** per list; older ones drop off. At most 20 lists are kept; opening a 21st forgets the one used
   least recently.
 - **Clear** empties the current list and closes the popover, focus back on the bell.

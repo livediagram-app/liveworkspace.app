@@ -206,3 +206,13 @@ describe('the touch rows', () => {
     }
   });
 });
+
+it('a second finger landing anywhere ends a held row: a pinch opens no menu', () => {
+  vi.useFakeTimers();
+  mount({ touch: true, activeId: 'a' });
+  fireEvent.pointerDown(title('Notes'), { pointerType: 'touch', isPrimary: true, pointerId: 1 });
+  fireEvent.pointerDown(document.body, { pointerType: 'touch', isPrimary: false, pointerId: 2 });
+  act(() => void vi.advanceTimersByTime(LONG_PRESS_MS));
+  vi.useRealTimers();
+  expect(screen.queryByRole('menu')).toBeNull();
+});

@@ -130,11 +130,21 @@ describe('Plan template example cards', () => {
       timeZone: 'Europe/London',
     });
     expect(review.place?.status).toBe('fri');
-    // Every seeded rule is one the item store keeps, and only Weekly Planner's review repeats.
+    // Every seeded rule is one the item store keeps: Weekly Planner's review, and Reminders' two chores, which land
+    // back in To Do for Move to Today When Due to pick up.
     const repeating = PLAN_TEMPLATE_KINDS.flatMap((kind) =>
       planTemplateSeedItems(kind, TODAY, ids).filter((c) => c.fields['repeat'] !== undefined),
     );
-    expect(repeating.map((c) => c.fields['title'])).toEqual(['Weekly review']);
+    expect(repeating.map((c) => c.fields['title'])).toEqual([
+      'Weekly review',
+      'Water the plants',
+      'Take the bins out',
+    ]);
+    const chores = repeating.slice(1).map((c) => readRepeatRule(c.fields['repeat']));
+    expect(chores.map((r) => [r?.days, r?.status])).toEqual([
+      [[1, 4], 'rm-todo'],
+      [[3], 'rm-todo'],
+    ]);
     for (const c of repeating) expect(readRepeatRule(c.fields['repeat'])?.timeZone).toBe('UTC');
     expect(typeof seedTimeZone()).toBe('string');
   });
@@ -144,6 +154,11 @@ describe('Plan template example cards', () => {
     expect(sync!.fields['start']).toBe('2026-09-28');
     expect(sync!.fields['due']).toBe('2026-11-02');
     expect(seedDate('2026-12-30', 3)).toBe('2027-01-02');
+    // A type's own date fields count from today too (a Bucket List Idea's Date and Done On).
+    const made = planTemplateSeedItems('bucket-list', TODAY, ids);
+    const pasta = made.find((c) => c.fields['title'] === 'Take a pasta-making class in Bologna')!;
+    expect(pasta.fields['f-date']).toBe('2026-09-02');
+    expect(pasta.fields['f-completed-on']).toBe('2026-09-02');
     expect(seedToday(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 

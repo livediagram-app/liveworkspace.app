@@ -2,7 +2,11 @@
 // against the form as its tab holds it now, numbered, and made into one card (or sheet row) in the form's
 // destination, which the room relays to everyone with it open. A response that makes nothing gives its number back.
 import { pushFormInboxByCode } from './form-inbox';
-import type { FormResponseAccepted, FormResponseRefusal } from '@liveplanner/api-schema';
+import {
+  sha256Hex,
+  type FormResponseAccepted,
+  type FormResponseRefusal,
+} from '@liveplanner/api-schema';
 import {
   answerValues,
   RESPONSE_BODY_BYTES,
@@ -25,6 +29,7 @@ import {
   type FormLinkRow,
   type FormMonth,
 } from '../db';
+import { readItem } from '../db/items';
 import { objectOrEmpty, readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { monthKey, refusedByService } from '@liveworkspace/subscription';
 import { cutText } from '@liveworkspace/model-core/text-cut';
@@ -37,7 +42,8 @@ import { relay } from '../routes/item-route-kit';
 import type { PlanRouteContext } from '../routes/context';
 import { reportServerEvent } from '../server-telemetry';
 import { destinationBoards, readFormTab } from './form-tab';
-import { sheetThere, writeResponseRow } from './sheet-response';
+import { isTaken } from '../plan-room/taken-writes';
+import { sentResponse, sheetThere, writeResponseRow } from './sheet-response';
 
 // How many responses one form takes an hour from everyone (docs/specs/030-forms/forms.md "Abuse and limits").
 // Safe range 100..2000.
@@ -112,7 +118,20 @@ async function formMonthRechecked(
 // `preview`: an Editor's Preview of the published form (docs/specs/030-forms/forms.md "Preview"), sent through the
 // form-preview route: a counted response like any other, titled "Preview: …", taken even while the form is closed,
 // with no hidden field to check and no email (the Editor made it).
-type ResponseBodyRaw = { answers: object; other?: unknown; website?: unknown };
+type ResponseBodyRaw = { answers: object; other?: unknown; website?: unknown; sendId?: unknown };
+
+const SEND_ID_MAX = 64;
+
+// The card id a send makes (docs/specs/030-forms/forms.md "Checking answers"): the same for the same answers sent
+// again under the same `sendId`, so a response whose answer was lost on the way back is one card. Changed answers are
+// another response. Hashed with the form's code, so what a respondent sends never picks a card. A response to a Sheet
+// makes no card: its row is noted under this same id (sentResponse).
+async function sentCardId(code: string, body: ResponseBodyRaw): Promise<string | undefined> {
+  const { sendId } = body;
+  if (typeof sendId !== 'string' || !sendId || sendId.length > SEND_ID_MAX) return undefined;
+  const text = JSON.stringify([code, sendId, body.answers, body.other ?? null]);
+  return `fr${(await sha256Hex(new TextEncoder().encode(text))).slice(0, 30)}`;
+}
 
 // The request's body: within RESPONSE_BODY_MAX, JSON with `answers`, an object by question id. No more of it is read
 // than the most bytes that many characters can take.
@@ -159,8 +178,9 @@ export async function previewToSheet(
     number: null,
     preview: true,
     by,
+    sentId: await sentCardId(form.sheet!.sheetId, body),
   });
-  if (wrote !== 'written')
+  if (wrote !== 'written' && wrote !== 'again')
     return refuse(
       { error: wrote === 'missing' ? 'form_closed' : wrote === 'full' ? 'form_full' : 'form_busy' },
       wrote === 'missing' ? 409 : wrote === 'full' ? 413 : 429,
@@ -190,6 +210,15 @@ export async function respond(
     const accepted: FormResponseAccepted = { number: 0 };
     return json(accepted, { status: 201 });
   }
+  // Before anything closes the form: the first try may have been the one that filled it.
+  const id = await sentCardId(code, body);
+  const again = () => {
+    console.info('[forms] form.response.again', { projectId: doc.id });
+    const taken: FormResponseAccepted = { number: 0 };
+    return json(taken, { status: 201 });
+  };
+  if (id && (await readItem(env, doc.id, id))) return again();
+  if (id && form.sheet && (await isTaken(env, doc.id, sentResponse(id)))) return again();
   const now = Date.now();
   // A Preview never counts against the month, and is taken while the form is closed.
   const monthly = preview
@@ -229,10 +258,13 @@ export async function respond(
       number,
       preview,
       by: formPerson(code, form),
+      sentId: id,
     });
     if (wrote !== 'written') {
       // Nothing was made, so nothing is counted: the number goes back (forms.md "A counted response is never lost").
       await releaseResponseNumber(env, code, number);
+      // The same send, taken by a try that raced this one.
+      if (wrote === 'again') return again();
       if (wrote === 'full') return refuse({ error: 'form_full' }, 413);
       return refuse(
         { error: wrote === 'missing' ? 'form_closed' : 'form_busy' },
@@ -275,6 +307,7 @@ export async function respond(
       chosen.rule ? { rule: chosen.rule, status: chosen.status } : undefined,
     );
     return readItemCreate({
+      ...(id ? { id } : {}),
       type: card.type,
       fields: card.fields,
       place: { status: chosen.status },
@@ -299,6 +332,8 @@ export async function respond(
   if (made instanceof Response) {
     // No card was made, so nothing is counted: the number goes back.
     await releaseResponseNumber(env, code, number);
+    // The same send, taken by a try that raced this one.
+    if (id && made.status === 409 && (await readItem(env, doc.id, id))) return again();
     if (made.status === 413) return refuse({ error: 'form_full' }, 413);
     return refuse({ error: 'form_busy' }, 429);
   }

@@ -14,6 +14,7 @@ import {
   listLabels,
 } from '@liveknowledge/agent-verbs';
 import { knowledgeApi } from './knowledge-client';
+import { afterChanged } from '@liveworkspace/mcp-kit/tool-result';
 import { registerTool } from './tool-annotations';
 import { errorResult, textResult } from './tool-helpers';
 
@@ -50,7 +51,7 @@ export function registerLabelTools(server: McpServer, env: Env): void {
     }
     return textResult({
       done,
-      labels: labelRowsOf(await listLabels(api, args.documentId)),
+      labels: labelRowsOf(await listLabels(api, args.documentId).catch(afterChanged)),
       next: LABEL_NEXT,
     });
   });

@@ -188,7 +188,8 @@ function DropForm({
     setStatus({ kind: 'sending' });
     onDrop(cutText(body, SUGGESTION_TEXT_MAX)).then(
       () => {
-        setText('');
+        // What was typed while it was on its way stays: the next note.
+        setText((now) => (now === text ? '' : now));
         setStatus({ kind: 'sent' });
       },
       (err: unknown) => setStatus({ kind: 'failed', message: refusalOf(err) }),
@@ -248,6 +249,15 @@ function DropForm({
 
 type ListStatus = { kind: 'loading' } | { kind: 'ready'; notes: Suggestion[] } | { kind: 'failed' };
 
+/** `notes`, newest first, with `note` back in its place: just above the first that stood below it in `before`. */
+function withNoteBack(notes: Suggestion[], note: Suggestion, before: Suggestion[]): Suggestion[] {
+  if (notes.some((n) => n.id === note.id)) return notes;
+  const older = new Set(before.slice(before.indexOf(note) + 1).map((n) => n.id));
+  const found = notes.findIndex((n) => older.has(n.id));
+  const at = found < 0 ? notes.length : found;
+  return [...notes.slice(0, at), note, ...notes.slice(at)];
+}
+
 function EditorNotes({
   z,
   load,
@@ -276,8 +286,17 @@ function EditorNotes({
   const drop = (id: string) => {
     if (status.kind !== 'ready') return;
     const before = status.notes;
-    setStatus({ kind: 'ready', notes: before.filter((n) => n.id !== id) });
-    remove(id).catch(() => setStatus({ kind: 'ready', notes: before }));
+    const note = before.find((n) => n.id === id);
+    if (!note) return;
+    // Each answer changes that one note in the list as it is by then: others may have gone, or it was read again.
+    const change = (next: (notes: Suggestion[]) => Suggestion[]) =>
+      setStatus((now) => (now.kind === 'ready' ? { kind: 'ready', notes: next(now.notes) } : now));
+    const without = (notes: Suggestion[]) => notes.filter((n) => n.id !== id);
+    change(without);
+    remove(id).then(
+      () => change(without),
+      () => change((notes) => withNoteBack(notes, note, before)),
+    );
   };
   return (
     <section aria-label="Notes in the box" className="flex min-h-0 flex-col gap-1.5">

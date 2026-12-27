@@ -10,6 +10,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   boardFull,
+  boardTakes,
   ERASE_BATCH_MAX,
   fitBoardStroke,
   marksNear,
@@ -70,6 +71,8 @@ export default function WhiteboardDialog({
   const [size, setSize] = useState<PenSize>(DEFAULT_PEN_SIZE);
   // The marks this view placed, newest last: what Undo takes back.
   const [mine, setMine] = useState<string[]>([]);
+  // The marks the last stroke did not fit beside: the full line shows until they change.
+  const [noRoomIn, setNoRoomIn] = useState<ShapeElement['whiteboardMarks']>();
   const drew = useRef(false);
   const erased = useRef(new Set<string>());
   const confirm = useConfirm();
@@ -93,6 +96,12 @@ export default function WhiteboardDialog({
   );
 
   const place = (mark: WhiteboardMark) => {
+    // A long stroke on a nearly full board may not fit though the board is not full: it says so, as a full one does.
+    const now = live.current.marks;
+    if (!boardTakes(now ?? [], mark)) {
+      setNoRoomIn(now);
+      return;
+    }
     apply({ kind: 'board-mark', mark });
     drew.current = true;
     setMine((ids) => [...ids, mark.id]);
@@ -235,7 +244,7 @@ export default function WhiteboardDialog({
             className="min-h-5 text-center text-xs text-slate-500 dark:text-slate-400"
             role="status"
           >
-            {!canDraw ? VIEWER_LINE : full ? FULL_LINE : ''}
+            {!canDraw ? VIEWER_LINE : full || (noRoomIn && noRoomIn === marks) ? FULL_LINE : ''}
           </p>
         </div>
       </div>

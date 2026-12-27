@@ -105,7 +105,8 @@ fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench
   - Frame messages, from `frame.contentWindow` at `liveEmbedOrigin(app, host)` only, typed `<app>:<name>`:
     `hello` answered with `hello-ack { name: hostName }` and `theme { colourScheme }` (the host's `dark` class, or
     `useLiveEmbedFrame`'s `colourScheme` option when the host gives one); `renew` with
-    `ticket { ticket }` or the refusal's state; `ended { reason }` taken as `trashed` gone, `revoked`/`refused` no
+    `ticket { ticket }` or the refusal's state (no answer just now, `failed`, keeps the frame: it asks again until its
+    session runs out); `ended { reason }` taken as `trashed` gone, `revoked`/`refused` no
     access, anything else failed. Every send targets that origin.
   - `parseLiveEmbedShareLink(text)`: `new URL` of the trimmed text (at most 2,048 characters), the app from
     `appOfAnyOrigin`, the path equal to the app's `sharePath` path, the code from its query key, `^[A-Za-z0-9_-]{1,128}$`.
@@ -125,7 +126,8 @@ The face (`LiveEmbedView`), from `liveItem`, the slot and the frame hook:
 | gone      | 410, `ended` trashed                                            | "This file is no longer there."                                                                                       |
 | failed    | anything else                                                   | "<name> could not be shown just now.", Try Again                                                                      |
 
-- no-access, gone and failed give the slot back (`settledWithoutFrame`) and stand until the link changes or Try Again.
+- no-access, gone and failed give the slot back (`settledWithoutFrame`) and stand until the link changes or Try Again;
+  a failure is also asked again when the browser is back online or the page is shown again (no timer).
 - Leaving the slot drops a live frame; the next slot asks a new ticket.
 - Use the file resets whenever the frame is not live.
 - Nested: `window.parent !== window` at mount keeps the slot unwanted for the page's life.

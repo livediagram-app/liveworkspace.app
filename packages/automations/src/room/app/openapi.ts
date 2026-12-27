@@ -70,7 +70,7 @@ export function itemAutomationOperations(input: ItemOperationsInput): ItemOperat
       method: 'PUT',
       path: `${base}/{ruleId}`,
       summary:
-        "Save a rule's trigger, conditions, steps and details. A sixth snapshot kept for rules is refused (409 automation_snapshots_full); a token keeps the connections a rule names and picks none (403 automation_connection_needs_a_person).",
+        "Save a rule's trigger, conditions, steps and details. ?base= is the edited.at of the version it was changed from: a newer one it is saved over stays named on the rule as replaced. A sixth snapshot kept for rules is refused (409 automation_snapshots_full); a token keeps the connections a rule names and picks none (403 automation_connection_needs_a_person).",
       requestSchema: 'AutomationRuleBody',
       responseSchema: 'AutomationRuleResponse',
       statuses: [200, 400, 401, 403, 404, 405, 409, 410],
@@ -177,7 +177,7 @@ export function itemAutomationOperations(input: ItemOperationsInput): ItemOperat
       segment: 'hooks',
       tag: AUTOMATIONS_TAG,
       summary:
-        "Another tool starts an Incoming Webhook rule. Prove the rule's secret with Authorization: Bearer lwh_… or X-Liveworkspace-Signature: sha256=<hex HMAC-SHA256 of the raw body, keyed with the secret>. JSON only, at most 16 KB; `tab` names a tab by name or id. 60 calls a minute a rule. Every wrong secret, unknown rule or rule turned off answers the same 401.",
+        "Another tool starts an Incoming Webhook rule. Prove the rule's secret with Authorization: Bearer lwh_… or X-Liveworkspace-Signature: sha256=<hex HMAC-SHA256 of the raw body, keyed with the secret>. JSON only, at most 16 KB; `tab` names a tab by name or id. 60 calls a minute a rule; 429 automation_queue_full, with Retry-After, while too many runs wait. Every wrong secret, unknown rule or rule turned off answers the same 401.",
       auth: 'public',
       requestSchema: 'AutomationHookRequest',
       responseSchema: 'AutomationHookAccepted',

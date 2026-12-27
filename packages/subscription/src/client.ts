@@ -57,7 +57,8 @@ export type SubscriptionClientConfig = {
   health?: SubscriptionHealth;
 };
 
-type CacheEntry = { entitlement: Entitlement; at: number };
+/** `stale`: forgotten (`forget`), so the next read asks again; kept only as the last answer for an outage. */
+type CacheEntry = { entitlement: Entitlement; at: number; stale?: true };
 export type EntitlementCache = Map<string, CacheEntry>;
 
 /** An entitlement is asked for again after this long. */
@@ -140,7 +141,7 @@ export type SubscriptionClient = {
   /** Tells the service an item's standing count. A growing count (`adding`) is refused past the owner's limit and
    *  wherever a gauge add would be; any other is recorded whatever the total. */
   countItem: (request: ItemCountRequest) => Promise<ItemCountResult>;
-  /** Drops what is cached for an owner, so the next read asks again. */
+  /** The next read of this owner asks again. What was held stays the last answer, for a service out of reach. */
   forget: (owner: OwnerScope) => void;
 };
 
@@ -283,7 +284,8 @@ export function createSubscriptionClient(config: SubscriptionClientConfig): Subs
     if (!config.enabled) return null;
     if (!ready) return 'unknown';
     const cached = cache.get(owner);
-    if (cached && now() - cached.at < ENTITLEMENT_FRESH_MS) return cached.entitlement;
+    if (cached && !cached.stale && now() - cached.at < ENTITLEMENT_FRESH_MS)
+      return cached.entitlement;
     // A miss asks once however many requests stand on it: the rest wait on the one under way.
     const pending = reads.get(owner);
     if (pending) return pending;
@@ -386,7 +388,8 @@ export function createSubscriptionClient(config: SubscriptionClientConfig): Subs
       return metered('item-count', request, ITEM_METER_LIMIT[request.meter], isCountResult);
     },
     forget: (owner) => {
-      cache.delete(owner);
+      const held = cache.get(owner);
+      if (held) cache.set(owner, { ...held, stale: true });
       // A read under way was asked before whatever is being forgotten: the next read asks again.
       reads.delete(owner);
     },

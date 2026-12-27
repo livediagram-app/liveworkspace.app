@@ -157,6 +157,26 @@ describe('saving', () => {
     expect(agreed()).toEqual({ ownerId: 'user_1', prefs: { a: 1, c: 3 } });
   });
 
+  it('sends only this device’s change after a failed read, against the copy last agreed', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ a: 1, telemetryEnabled: true, gone: 'x' }));
+    localStorage.setItem(
+      SERVER,
+      JSON.stringify({ ownerId: 'user_1', prefs: { a: 1, telemetryEnabled: true, gone: 'x' } }),
+    );
+    get.mockResolvedValue(null);
+    await store.fetch('user_1');
+    store.write({ a: 2, telemetryEnabled: true }, 'user_1');
+    await flushAsync();
+    expect(put.mock.calls).toEqual([['user_1', { a: 2, gone: null }]]);
+  });
+
+  it('sends the whole copy when the copy agreed is another owner’s', async () => {
+    localStorage.setItem(SERVER, JSON.stringify({ ownerId: 'user_2', prefs: { a: 1 } }));
+    store.write({ a: 1, b: 2 }, 'user_1');
+    await flushAsync();
+    expect(put.mock.calls).toEqual([['user_1', { a: 1, b: 2 }]]);
+  });
+
   it('sends nothing when nothing changed, and clears the mark', async () => {
     get.mockResolvedValue({ a: 1 });
     await store.fetch('user_1');

@@ -14,7 +14,10 @@ export function useSession(): { session: Session | null; recheck: () => void } {
     setSession(next);
   }, []);
   const recheck = useCallback(() => {
-    void rpc.session({ fresh: true }).then(take, () => take({ signedIn: false }));
+    void rpc.session({ fresh: true }).then(take, () => {
+      // No answer (offline, a busy server) is not a sign-out: whoever is shown stays, and the kept lists with them.
+      if (!answered.current) setSession((now) => now ?? { signedIn: false });
+    });
   }, [take]);
   useEffect(() => {
     // The held token paints at once; the fresh check (two reads over the network) follows and corrects it.

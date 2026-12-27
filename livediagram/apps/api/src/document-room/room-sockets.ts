@@ -2,14 +2,24 @@ import { type AccessLevel } from '@livediagram/api-schema';
 import * as sockets from '@liveworkspace/index-app/room/sessions/sockets';
 import type { RelaySession } from '@liveworkspace/api-kit/room-presence-relay';
 import { opForScope } from '../room-scope';
+import { opWithSourcesHeldBack, readsSources } from '../room-sources';
 import { newSessionAttachment, type SessionAttachment } from '../room-session';
 import type { DocumentRoom } from './document-room';
 
 // The room's sockets (document-room.ts): who is turned away, what each one is sent, and which ones are closed. The
 // room's side is @liveworkspace/api-kit's (room/sessions/sockets.ts); this binds it to the canvas's room.
 
-// A tab-scoped session sees its own tab only (docs/specs/013-workspace/tab-scoped-share-links.md).
-export const FRAME_RULES: sockets.FrameRules = { opForScope };
+// A tab-scoped session sees its own tab only (docs/specs/013-workspace/tab-scoped-share-links.md), and one that cannot
+// edit no text of the files a tab was drawn from (room-sources.ts).
+export function frameRules(room: DocumentRoom): sockets.FrameRules {
+  return {
+    opForScope,
+    opForSocket: (ws, op) => {
+      const seen = opWithSourcesHeldBack(op);
+      return seen === op || readsSources(room.readSession(ws)) ? op : seen;
+    },
+  };
+}
 
 // Turn an upgrade away when the room is full for it (people and view-only sockets count apart).
 export function turnAwayIfFull(room: DocumentRoom, server: WebSocket, viewOnly = false): boolean {

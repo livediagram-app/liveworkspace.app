@@ -85,7 +85,8 @@ The page then shows what was made and what was not, with two ways on:
 
 - **Retry**: runs the kit again into the same folder, at the same role, making only what is missing: the parts not
   made and the connections not made. What was made is named in the request, and the index checks each is the
-  person's own, in that folder, of the part's app, and live; anything that does not check is made again.
+  person's own, in that folder, of the part's app, and live; anything that does not check is made again. A part not
+  named, but there in the folder under its own name (its app answered too late), is kept as that part.
 - **Remove Files**: deletes every item the run made for good (not to the Trash: they are empty starters, made a
   moment ago), with their connections and passes, and the folder when nothing else is in it.
 
@@ -124,6 +125,9 @@ An optional `bare: true` asks for the template's first tab alone, with no exampl
 sample people), and none of its other tabs, forms or dashboards: Send to Plan's New Plan
 ([send-to-plan.md](send-to-plan.md) "The picker") asks for `kanban` that way, an empty Kanban board. An app whose
 templates have no example content may ignore it.
+
+An optional `newId` is the new item's id, minted by the index for one attempt of a send: a repeat answers the item the
+first try made ([Trying again](send-to.md#trying-again)).
 
 An optional `screen: {app, itemId, name}` (livehuddle's alone, Work Tracker 1427) names a file for the new Space's
 Screens: every Screen in it keeps that file as its source (`liveItem`, `liveName`), so a call's Document Room opens

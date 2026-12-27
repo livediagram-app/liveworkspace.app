@@ -73,6 +73,7 @@
 import {
   COMMUNITY_STATES_MAX,
   isItemCommunityState,
+  isLevel,
   parseAccessNotice,
   parseApprovalNotice,
   parseItemNotice,
@@ -476,6 +477,7 @@ export async function handleInternalItems(
       by: validId(body['by']) ? body['by'] : null,
       code: validId(body['code']) ? body['code'] : null,
       ip: typeof body['ip'] === 'string' && IP_TEXT.test(body['ip']) ? body['ip'] : null,
+      level: isLevel(body['level']) ? body['level'] : null,
     };
     // The copy's name as the index titled it. Absent (an older index), blank or not text: the app starts the copy
     // as it always has.

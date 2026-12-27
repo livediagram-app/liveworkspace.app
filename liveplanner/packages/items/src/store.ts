@@ -3,7 +3,7 @@
 // writes optimistically through it, and an offline project's store is written by it, so a write
 // lands the same way in the browser as in the api.
 
-import type { Item, ItemCreate, ItemMove, ItemPatch, ItemPerson } from './item';
+import type { Item, ItemCreate, ItemMove, ItemPatch, ItemPerson, ItemPlace } from './item';
 import { itemStatus, itemVotes } from './item';
 import {
   applyMove,
@@ -50,13 +50,15 @@ export type ItemWrite =
   // built-in when absent; the editor sends only cards whose type offers it, and the api checks again).
   | { kind: 'tally'; tallies: ItemTally[]; field?: string }
   // One time write to a card's Time Spent field `field` (docs/specs/026-plan/item-types.md "Time Spent"): applied to the
-  // card as stored, so two people's timers and entries never overwrite each other.
-  | { kind: 'time'; id: string; field: string; op: TimeOp }
+  // card as stored, so two people's timers and entries never overwrite each other. `at`: when it was made (ms), so a
+  // write that waited to be sent still starts, stops and records at that moment.
+  | { kind: 'time'; id: string; field: string; op: TimeOp; at?: number }
   | { kind: 'delete'; id: string };
 
-export type ItemPatchOf = { id: string; patch: ItemPatch };
+// `sendId` names the write an entry came in, so one sent again counts once (docs/specs/015-api/api.md "Storage").
+export type ItemPatchOf = { id: string; patch: ItemPatch; sendId?: string };
 // One card's tally: each voter's (pseudonymous person id) dots.
-export type ItemTally = { id: string; votes: Record<string, number> };
+export type ItemTally = { id: string; votes: Record<string, number>; sendId?: string };
 
 type ItemWriteError = 'item_not_found' | 'item_exists' | 'items_full' | 'time_full';
 
@@ -164,7 +166,8 @@ export function applyItemWrite(
     };
   }
   if (write.kind === 'time') {
-    const timed = applyTimeOp(item, write.field, write.op, base);
+    const now = Math.min(write.at ?? base.now, base.now);
+    const timed = applyTimeOp(item, write.field, write.op, { ...base, now });
     if (!timed.ok) return { ok: false, error: timed.error };
     return {
       ok: true,
@@ -228,6 +231,22 @@ export function itemIdsOfWrite(write: ItemWrite): string[] {
   if (write.kind === 'moves') return write.moves.map((m) => m.id);
   if (write.kind === 'tally') return write.tallies.map((t) => t.id);
   return [write.id];
+}
+
+// The items a write names: those it touches and the neighbours it places them beside, which the store must hold first.
+export function itemIdsNamedBy(write: ItemWrite): string[] {
+  const places: (ItemPlace | undefined)[] =
+    write.kind === 'create'
+      ? write.creates.map((c) => c.place)
+      : write.kind === 'moves'
+        ? write.moves.map((m) => m.move)
+        : write.kind === 'move'
+          ? [write.move]
+          : [];
+  const beside = places
+    .flatMap((p) => [p?.after, p?.before])
+    .filter((id) => typeof id === 'string');
+  return beside.length > 0 ? [...itemIdsOfWrite(write), ...beside] : itemIdsOfWrite(write);
 }
 
 // `write` narrowed to the items in `ids`: what of it landed when the rest did not (a many-item change refused after

@@ -34,19 +34,19 @@ agents:       liveknowledge api → POST /api/index/app/items/:kb/knowledge-send
 
 ## Wire (`@liveworkspace/index-client`, src/knowledge-sends.ts)
 
-| Shape                     | Fields                                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `KnowledgeSendItem`       | `id`, `kind`, `label`, `note?`, `in?`                                                                    |
-| `KnowledgeSendLink`       | `from` (id or null), `to` (id or null), `label?`                                                         |
-| `KnowledgeSendSelection`  | `items`, `links`, `cut?` (true when the editor left items out)                                           |
-| `KnowledgeSendPlace`      | `{page, after?}` or `{newPage: {title, parent}}`                                                         |
-| `KnowledgeSendPicture`    | `png` (base64, ≤ `KNOWLEDGE_SEND_PICTURE_BYTES_MAX` bytes decoded), `width`, `height`                    |
-| `KnowledgeSendSource`     | `app`, `itemId`, `tabId`, `elementIds` (0 to 80; 0 for an answer's words)                                |
-| `KnowledgeSendAsk`        | `knowledgebase`, `place`, `heading`, `markdown`, `picture?`, `source`                                    |
-| `KnowledgeSend`           | `id`, `tabId`, `elementIds`, `knowledgebase: {id, title}`, `page: {id, title}`, `link` (the page), `at`  |
-| `KnowledgeReceived`       | `id`, `page`, `place` (the link back), `source: {app, id, title}`                                        |
-| `KnowledgeSendDoorCall`   | `{op: 'outline', person, page}` or `{op: 'write', person, place, heading, markdown, picture?, sentFrom}` |
-| `KnowledgeSendDoorAnswer` | `{ok: true, page, link}` / `{ok: true, headings}` / `{ok: false, code, reason}`                          |
+| Shape                     | Fields                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `KnowledgeSendItem`       | `id`, `kind`, `label`, `note?`, `in?`                                                                            |
+| `KnowledgeSendLink`       | `from` (id or null), `to` (id or null), `label?`                                                                 |
+| `KnowledgeSendSelection`  | `items`, `links`, `cut?` (true when the editor left items out)                                                   |
+| `KnowledgeSendPlace`      | `{page, after?}` or `{newPage: {title, parent}}`                                                                 |
+| `KnowledgeSendPicture`    | `png` (base64, ≤ `KNOWLEDGE_SEND_PICTURE_BYTES_MAX` bytes decoded), `width`, `height`                            |
+| `KnowledgeSendSource`     | `app`, `itemId`, `tabId`, `elementIds` (0 to 80; 0 for an answer's words)                                        |
+| `KnowledgeSendAsk`        | `knowledgebase`, `place`, `heading`, `markdown`, `picture?`, `source`                                            |
+| `KnowledgeSend`           | `id`, `tabId`, `elementIds`, `knowledgebase: {id, title}`, `page: {id, title}`, `link` (the page), `at`          |
+| `KnowledgeReceived`       | `id`, `page`, `place` (the link back), `source: {app, id, title}`                                                |
+| `KnowledgeSendDoorCall`   | `{op: 'outline', person, page}` or `{op: 'write', person, place, heading, markdown, picture?, sentFrom, known?}` |
+| `KnowledgeSendDoorAnswer` | `{ok: true, page, link}` / `{ok: true, headings}` / `{ok: false, code, reason}`                                  |
 
 - `readKnowledgeSendSelection` cuts to the caps (items, links, text) and drops a link whose ends name no item;
   `readKnowledgeSendAsk`, `readKnowledgeSendDoorCall` read every id at most 200 characters, the Markdown at most

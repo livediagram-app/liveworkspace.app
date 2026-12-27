@@ -11,6 +11,7 @@ import {
   conversionInProgress,
   saveOfflineToCloud,
   syncFailureMessage,
+  SyncStillSavingError,
   takeCloudOffline,
 } from '@/lib/offline/offline-convert';
 
@@ -72,7 +73,9 @@ export function useOfflineConversions(ownerId: string | null) {
       // reports for itself.
       if (e instanceof ConversionInProgressError) return;
       toast.error(
-        `Couldn’t take ${toastName(liveDoc.name) ?? 'this plan'} offline. It stays safe on the server.`,
+        e instanceof SyncStillSavingError
+          ? e.message
+          : `Couldn’t take ${toastName(liveDoc.name) ?? 'this plan'} offline. It stays safe on the server.`,
       );
     }
   };

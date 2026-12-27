@@ -18,7 +18,7 @@ export const INFRA_TOO_LARGE =
   'That file is over 1 MB, larger than any infrastructure file. Pick the file itself.';
 export const INFRA_LOCKED = 'This tab is locked. Unlock it before importing.';
 export const infraNeeded = (name: string) =>
-  `Choose ${name} again, or remove it: it was too large to remember.`;
+  `Choose ${name} again, or remove it: this tab doesn't hold its text.`;
 
 // Whether the Import dialog offers this tab's From Its Files card: an Editor's, on an unlocked tab a file import drew
 // (infrastructure-import.md "Share roles").

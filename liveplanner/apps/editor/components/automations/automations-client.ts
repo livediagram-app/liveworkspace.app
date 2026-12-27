@@ -45,8 +45,12 @@ export const listAutomations = (scope: AutomationsScope) =>
 export const createRule = (scope: AutomationsScope, rule: AutomationRuleBody) =>
   client.create(scope, rule) as Promise<AutomationRuleResponse>;
 
-export const updateRule = (scope: AutomationsScope, id: string, rule: AutomationRuleBody) =>
-  client.update(scope, id, rule) as Promise<AutomationRuleResponse>;
+export const updateRule = (
+  scope: AutomationsScope,
+  id: string,
+  rule: AutomationRuleBody,
+  base?: number,
+) => client.update(scope, id, rule, base) as Promise<AutomationRuleResponse>;
 
 export const toggleRule = (scope: AutomationsScope, id: string, enabled: boolean) =>
   client.toggle(scope, id, enabled) as Promise<AutomationRuleResponse>;

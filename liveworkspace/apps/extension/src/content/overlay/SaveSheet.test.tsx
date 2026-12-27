@@ -166,6 +166,15 @@ describe('SaveSheet', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
   });
 
+  it('never offers the last kind’s place when this kind’s can’t be read', async () => {
+    setup();
+    await screen.findByText('Q1 Launch Plan › To do');
+    rpc.places.mockRejectedValue(new RpcError('failed', 'down'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Design' }));
+    expect(await screen.findByText('No designs to save to yet')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+  });
+
   it('picks a place with the keyboard and closes the list with Escape alone', async () => {
     const { onClose } = setup();
     await screen.findByText('Q1 Launch Plan › To do');
@@ -199,9 +208,22 @@ describe('SaveSheet', () => {
   it('opens with the note focused, and Escape closes the modal', async () => {
     const { onClose } = setup();
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Note' }));
+    // An input method's Escape drops a word, never the sheet and the note.
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), {
+      key: 'Escape',
+      isComposing: true,
+    });
+    expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
     await screen.findByText('Q1 Launch Plan › To do');
+  });
+
+  it('stays open for an Escape that drops an input method’s word', () => {
+    const { onClose } = setup();
+    const note = screen.getByRole('textbox', { name: 'Note' });
+    fireEvent.keyDown(note, { key: 'Escape', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('asks the person to sign in when signed out', async () => {

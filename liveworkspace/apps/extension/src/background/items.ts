@@ -70,6 +70,7 @@ export function itemView(item: Item, dash?: Dash): ItemView | null {
     url: itemUrl(item.app, item.id),
     teamId: item.teamId ?? null,
     updatedAt: item.updatedAt,
+    openedAt: item.lastOpenedAt ?? null,
     summary: summaryLine(item),
     editor: live?.editor?.name ?? null,
     call: call && call.people > 0 ? call : null,

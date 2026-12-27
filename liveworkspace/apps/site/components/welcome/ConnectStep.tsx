@@ -16,6 +16,7 @@ import {
   type DriveReturnOutcome,
 } from '@liveworkspace/drive/client';
 import { googleRefusal } from '@liveworkspace/sites/google-refusals';
+import { usePageRestore } from '@liveworkspace/ui';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
 import type { AccountSignInMethods } from '@liveworkspace/settings-ui';
 import {
@@ -276,6 +277,8 @@ export function ConnectStep({
     }
   };
 
+  // Back from Google brings the page as it was left: the button is let go (busy-buttons.md).
+  usePageRestore(() => setGoogle((g) => (g === 'busy' ? 'off' : g)));
   const connectGoogleNow = () => {
     ONBOARDING_TELEMETRY.pick('Connect.Google');
     setGoogle('busy');

@@ -14,7 +14,7 @@ import {
 } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SpaceCall } from '@liveworkspace/index-client';
+import { ITEM_CALL_SUMMARY_MAX, type SpaceCall } from '@liveworkspace/index-client';
 import type { Tab } from '@livehuddle/document';
 
 const { client, toast, track, ask, confirm } = vi.hoisted(() => ({
@@ -437,6 +437,28 @@ describe('Wrap Up', () => {
     const win = vi.spyOn(window, 'open').mockReturnValue(null);
     fireEvent.click(screen.getByRole('button', { name: 'Open Page' }));
     expect(win).toHaveBeenCalledWith('https://kb/p1', '_blank', 'noopener');
+  });
+
+  it('says how much too long a summary is, and lets it go once it fits', async () => {
+    open();
+    const select = await screen.findByLabelText<HTMLSelectElement>('Send To');
+    await waitFor(() => expect(select.disabled).toBe(false));
+    const field = screen.getByLabelText<HTMLTextAreaElement>('Summary');
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send Summary' });
+    const type = (length: number) =>
+      fireEvent.change(field, { target: { value: 'x'.repeat(length) } });
+    type(ITEM_CALL_SUMMARY_MAX + 1234);
+    const said = screen.getByText(/1,234 characters too long to send\. It can hold 20,000\./);
+    expect(send.disabled).toBe(true);
+    expect(document.getElementById(field.getAttribute('aria-describedby')!)!.contains(said)).toBe(
+      true,
+    );
+    type(ITEM_CALL_SUMMARY_MAX + 1);
+    expect(screen.getByText(/ 1 character too long to send/)).toBeTruthy();
+    type(ITEM_CALL_SUMMARY_MAX);
+    expect(screen.queryByText(/too long to send/)).toBeNull();
+    expect(field.hasAttribute('aria-describedby')).toBe(false);
+    expect(send.disabled).toBe(false);
   });
 
   it('writes with AI, and keeps the draft when AI refuses', async () => {

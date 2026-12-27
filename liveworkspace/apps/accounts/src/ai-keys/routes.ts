@@ -22,6 +22,7 @@ import { readMemberTeamAiOff, readTeamsAiOff, setTeamAiOff } from './no-ai-scope
 import { sendAiKeyChanged, teamAiKeyEvent, type AiKeyChange } from './notify.ts';
 import { aiKeyHint, aiKeySecrets, isAiKeyShaped, sealAiKey, type AiKeyOwner } from './seal.ts';
 import {
+  aiKeySaved,
   deleteAiKeyStatement,
   readAiKey,
   readTeamAiKeys,
@@ -29,6 +30,7 @@ import {
   setAiModelStatement,
   stateOf,
   type AiKeyOwnerKind,
+  type AiKeyRow,
 } from './store.ts';
 
 type AiKeyDeps = {
@@ -167,20 +169,24 @@ export async function aiKeyRoutes(
   const stored = await readAiKey(db, owner.kind, owner.id);
 
   // Who changed it and how, for the audit log and the email; read only for a change that tells.
-  const told = async (change: AiKeyChange, provider: KeyProviderId) => {
+  const told = async (change: AiKeyChange, provider: KeyProviderId, saved?: AiKeyRow) => {
     const name = await accountName(db, actor.id);
     return {
       event:
         owner.kind === 'team'
           ? [
-              teamAiKeyEvent(db, {
-                teamId: owner.id,
-                teamName: owner.teamName!,
-                actor: { id: actor.id, name },
-                change,
-                provider,
-                at: now,
-              }),
+              teamAiKeyEvent(
+                db,
+                {
+                  teamId: owner.id,
+                  teamName: owner.teamName!,
+                  actor: { id: actor.id, name },
+                  change,
+                  provider,
+                  at: now,
+                },
+                saved && aiKeySaved(saved),
+              ),
             ]
           : [],
       email: () => {
@@ -243,21 +249,26 @@ export async function aiKeyRoutes(
   }
   const ownerKey = `${owner.kind}:${owner.id}` as AiKeyOwner;
   const { sealed, version } = await sealAiKey(secrets, ownerKey, provider, apiKey);
-  const tell = await told(stored ? 'replaced' : 'set', provider);
-  await db.batch([
-    saveAiKeyStatement(db, {
-      ownerKind: owner.kind,
-      ownerId: owner.id,
-      provider,
-      model: model as string,
-      sealed,
-      keyVersion: version,
-      hint: aiKeyHint(apiKey),
-      setBy: actor.id,
-      setAt: now,
-    }),
-    ...tell.event,
-  ]);
+  const row: AiKeyRow = {
+    ownerKind: owner.kind,
+    ownerId: owner.id,
+    provider,
+    model: model as string,
+    sealed,
+    keyVersion: version,
+    hint: aiKeyHint(apiKey),
+    setBy: actor.id,
+    setAt: now,
+  };
+  const tell = await told(stored ? 'replaced' : 'set', provider, row);
+  const [kept] = await db.batch([saveAiKeyStatement(db, row), ...tell.event]);
+  if (!kept?.meta.changes) {
+    // The team was deleted, or they stopped running it, while the provider was asked.
+    console.info('[ai-keys] not kept: the owner is gone', { kind: owner.kind, provider });
+    return team && (await getTeamAuthority(db, owner.id, actor.id))
+      ? error(403, 'admin_only')
+      : error(404, 'not_found');
+  }
   console.info('[ai-keys] saved', { kind: owner.kind, provider });
   tell.email();
   return json(await readState(env, actor.id));

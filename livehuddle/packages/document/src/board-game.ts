@@ -1,7 +1,7 @@
 // A Chess Table's game (docs/specs/009-elements/gathering-pieces.md "Chess Table"; blueprint "Stored state", "Acts"):
 // what is stored (the rules, the moves, who claimed each side, how it ended), the position those moves reach, and the
 // pure rules every move, resignation and new game is applied by, on every screen and in the room's ledger alike.
-// A LEAF module: imports only the rules.
+// A LEAF module: imports only the rules and the room's clock.
 
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
@@ -20,6 +20,7 @@ import {
   makeDraughtsMove,
   type DraughtsPosition,
 } from './board-rules/draughts';
+import { isAheadOfRoom } from './room-clock';
 
 export type BoardRules = 'chess' | 'draughts';
 /** The two sides: `white` is the left seat's (chess White, draughts Dark), `black` the right seat's. */
@@ -189,13 +190,14 @@ export function withBoardResign(
 }
 
 /** Whether `by` may start a new game over `game` at `at` (gathering-pieces.md "New Game"). */
-export function mayStartNewBoard(game: BoardGame, by: string, at: number): boolean {
+export function mayStartNewBoard(game: BoardGame, by: string, at: number, now = at): boolean {
   return (
     !!game.end ||
     game.moves.length === 0 ||
     game.white?.by === by ||
     game.black?.by === by ||
-    at - game.at >= BOARD_ABANDON_MS
+    at - game.at >= BOARD_ABANDON_MS ||
+    isAheadOfRoom(game.at, now)
   );
 }
 
@@ -203,9 +205,10 @@ export function mayStartNewBoard(game: BoardGame, by: string, at: number): boole
 export function withNewBoard(
   game: BoardGame,
   act: { game: string; rules: BoardRules; by: string; at: number },
+  now = act.at,
 ): BoardGame | null {
   if (act.game === game.id || !act.game) return null;
-  if (!mayStartNewBoard(game, act.by, act.at)) return null;
+  if (!mayStartNewBoard(game, act.by, act.at, now)) return null;
   return { rules: act.rules, id: act.game, moves: [], at: act.at };
 }
 

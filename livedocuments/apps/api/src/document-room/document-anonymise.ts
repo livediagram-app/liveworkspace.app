@@ -13,6 +13,7 @@
 // The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the document's tables
 // and the rows only it keeps.
 
+import { anonymiseRules } from '@liveworkspace/automations/room';
 import { mentionsAnySql } from '@liveworkspace/index-app';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import { anonymiseRoom } from '@liveworkspace/index-app/room/storage/anonymise';
@@ -33,7 +34,7 @@ export function anonymiseDocument(
     itemId: documentId,
     personId,
     guestIds,
-    writes: async (ctx) => [forgetReaderStatement(db, ctx.idList)],
+    ...anonymiseRules(env, db, (ctx) => [forgetReaderStatement(db, ctx.idList)]),
     // The versions they wrote and hold (docs/specs/006-document/version-history.md), then the named versions' (VH24).
     // A document snapshot's body is the owner's file, and stays.
     versions: (ctx) =>

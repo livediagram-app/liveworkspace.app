@@ -184,7 +184,8 @@ file would show its content to people who can't open it, so the Screen's still i
   can't open the file never gets a frame: the title card shows a lock and **No Access** in place of Live, and opened
   large says "You don't have access to <name>." with **Request Access** (signed in) and **Open in <App>**. A file in
   the Trash or gone reads **No longer there**; a failure reads **Couldn't show it just now**, with **Try Again**
-  opened large.
+  opened large. The wall asks again as the overlay closes (after No Access too), and after a failure as the browser
+  comes back online or the page is shown again.
 - **Opened large** (pressing the Screen): the **file overlay**, the reader's dark shell at most 1280 px wide and 90%
   of the window tall, the file's frame filling it at its own size and taking the pointer, so a reader scrolls, pans
   and switches tabs in it at once (read-only, as every live embed). Its bar holds the app logo and the file's name,

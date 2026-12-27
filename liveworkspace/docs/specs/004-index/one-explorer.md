@@ -762,7 +762,7 @@ least 200px is left. A failed read keeps its plain line with what to do.
 **Edit Layout**, at the right of the row over the widgets, turns on arranging (on a space's Dashboard, from `lg`, it
 sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets)). It is there only with two columns (a
 pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
-arranging leaves it without saving, and the saved layout shows in its stacked order (main, then side). Pins are
+arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
 
 - Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
@@ -1453,7 +1453,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     **Participant** sky, **Viewer** slate, **Public**, a Community post's link, the brand's 700, deeper than
     Participant's sky, of a piece with its pill's ink), with a legend counting each
     as Image Storage's names its formats; then up to five of those items, the ones to look at first (an Editor or
-    Public link, or a link expiring within the week, "Expires in 3 days" in amber), then the last changed: the app's
+    Public link, or a link expiring within the week, "Expires in 3 days" in amber, today and tomorrow by the
+    reader's calendar), then the last changed: the app's
     mark, the name and its level as a small pill (a globe for Public, a link glyph otherwise). A row opens the item,
     as any card does, where its Share holds the links. "+4 more" unfolds the rest the read holds in place (up to
     twenty); past them, "and 12 more" says how many. Empty: "No share links", "Only people in this space can open
@@ -2387,7 +2388,8 @@ and a page already up (an organisation's or a team's) stays as last read when re
   action. Then one card of rows, a tile and "N members · N seats" each with its monthly cost, and a Total foot.
   Before it subscribes, the rows are the teams it would cover. Under Chosen teams, before and after subscribing, it
   lists every team with a switch to include it: this is the only place a team's Pro is turned on or off (owner,
-  2026-12-12).
+  2026-12-12). A read that fails says so with Try Again, and a change to the organisation's teams or people reads it
+  again.
 - **Join Requests**: each open request (who, which team, asking to join it or to move it in) with **Accept** and
   **Refuse**; the person who asked sees theirs as Waiting. A team's admin sees the requests to join their team.
 - **Audit Log**: the organisation's log ([team-audit-log.md](./team-audit-log.md)).
@@ -2428,7 +2430,8 @@ are as on every view.
   can read a team's kit), Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
-  **Pending** (shown while any invitation waits), each with its count, and **Find a person** (name or address);
+  **Pending** (shown while any invitation waits; the list goes back to Everyone when the last one goes), each with its
+  count, and **Find a person** (name or address);
   then the members as a table (Name with "you" and the address, Role, **Added**, the ⋯ menu) and Waiting to Join.
   Added is the day the person's row was made (the invitation, or the team for its maker), as accounts keeps no
   separate joined date. Beside it on a wide screen (under it on a phone): Invite Link (admins), Plan (with Pro on:
@@ -2517,9 +2520,14 @@ focusing or hiding the page pauses them as every toast; a plain confirmation ("�
 tone, 4 seconds. A missed Undo is still a Restore in the Trash ([Toasts](../016-notifications/toasts.md) "Timing").
 
 **Focus when a row leaves.** When the row keyboard focus was on leaves the list (deleted, moved to another folder or
-team, restored or deleted for good from the Trash, dismissed from Shared With Me), focus goes to the same control on
+team, restored or deleted for good from the Trash, dismissed from Shared With Me; Offline's rows and a Dashboard's Trash card
+the same), focus goes to the same control on
 the row that took its place, or on the row before when it was the last, never to the page's body. A row the list
-only scrolled out of view isn't counted; focus is never pulled back to the list from elsewhere.
+only scrolled out of view isn't counted; focus is never pulled back to the list from elsewhere. A rename in place
+ended with Enter or Escape leaves focus on the row it renamed.
+A pressed control that its own press replaces hands focus on the same way: "+4 more" and Show more to the first row they
+bring, a question asked in place (Cancel Request) to its first button and back, Try Again to the heading of what it read.
+A change that comes by itself never takes focus.
 
 **A folder or team that is gone.** A folder link the index answers 404 for (deleted, out of reach, a stale
 bookmark) shows a "Folder not found" card, an h2 under the pane's h1, with a button back to the person's own

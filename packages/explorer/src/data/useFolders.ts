@@ -58,8 +58,12 @@ export function useFolderStore(
     latest.current = folders;
   });
 
+  // The folders made here since the read went out: its answer may be older, and never takes them back.
+  const madeSince = useRef<Folder[]>([]);
   useEffect(() => {
     const controller = new AbortController();
+    const made: Folder[] = [];
+    madeSince.current = made;
     (async () => {
       const all: Folder[] = [];
       let cursor: string | undefined;
@@ -72,7 +76,8 @@ export function useFolderStore(
         if (!res.nextCursor) break;
         cursor = res.nextCursor;
       }
-      setFolders(all);
+      const listed = new Set(all.map((f) => f.id));
+      setFolders([...all, ...made.filter((f) => !listed.has(f.id))]);
       setError(false);
       setLoading(false);
     })().catch((e: unknown) => {
@@ -141,12 +146,18 @@ export function useFolderStore(
         createdAt: now,
         updatedAt: now,
       };
+      const keepMade = (folder: Folder | null) => {
+        const at = madeSince.current.findIndex((f) => f.id === id);
+        madeSince.current.splice(at < 0 ? 0 : at, at < 0 ? 0 : 1, ...(folder ? [folder] : []));
+      };
+      keepMade(draft);
       const res = await optimistic(
         (all) => [...all, draft],
         (all) => all.filter((f) => f.id !== id),
         () => client.createFolder({ id, name, parentId, teamId }),
         `Couldn’t make the folder ${quoted(name)}. Try again.`,
       );
+      keepMade(res?.folder ?? null);
       if (!res) return null;
       onOrganise?.('Folder·Created', teamId ? 'Team' : null);
       setFolders((all) => all.map((f) => (f.id === id ? res.folder : f)));

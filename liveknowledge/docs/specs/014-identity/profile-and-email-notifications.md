@@ -164,8 +164,8 @@ one would be another first visit), and neither is the owner. `notifyDocumentJoin
 - no-ops when the owner's `notifyDocumentJoin` switch is `false`;
 - no-ops unless it wins the per-plan throttle: at most one join email per
   document per 15 minutes (a `join` claim in the document's own `notify_claims`, the new-comment email's rule);
-- otherwise sends the **document-joined** email: "{joiner} opened one of your documents", naming the document, with a
-  CTA to the Explorer.
+- otherwise sends the **document-joined** email: "{joiner} opened one of your knowledgebases", naming the knowledgebase, with a
+  button that opens the knowledgebase.
 
 The document **name** is the recipient owner's _own_ content going back to
 them, so including it does not widen the [Transactional email](transactional-email.md) §5 content rule (which is

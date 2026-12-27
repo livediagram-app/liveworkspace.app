@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const tunes = vi.hoisted(() => ({
   ctx: { state: 'suspended', resume: vi.fn(() => Promise.resolve()) } as {
@@ -17,8 +18,10 @@ import {
   playJukebox,
   resetJukebox,
   setJukeboxArea,
+  pressJukebox,
   setJukeboxListening,
   toggleJukeboxListening,
+  useJukeboxPlaying,
 } from './jukebox-listening';
 
 // docs/specs/009-elements/social-pieces.md "Jukebox": off until you press Play, low volume, never before a gesture.
@@ -91,6 +94,42 @@ describe('the jukebox on this device', () => {
     audio.play.mockClear();
     playJukebox('a', 'https://example.com/bad.mp3');
     expect(audio.play).not.toHaveBeenCalled();
+  });
+
+  it('stops what the last area played as you walk into one whose source failed', () => {
+    setJukeboxListening('on');
+    setJukeboxArea('bad', 'https://example.com/bad.mp3');
+    const audio = FakeAudio.made[0]!;
+    audio.onerror?.();
+    setJukeboxArea('good', 'https://example.com/a.mp3');
+    expect(audio.paused).toBe(false);
+    setJukeboxArea('bad', 'https://example.com/bad.mp3');
+    expect(audio.paused).toBe(true);
+  });
+
+  it('tries a source that failed again when its button is pressed', () => {
+    setJukeboxListening('on');
+    setJukeboxArea('a', 'https://example.com/a.mp3');
+    const audio = FakeAudio.made[0]!;
+    audio.onerror?.();
+    audio.play.mockClear();
+    pressJukebox('https://example.com/a.mp3');
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('livehuddle.jukebox')).toBe('on');
+    // Playing now, so the next press mutes.
+    pressJukebox('https://example.com/a.mp3');
+    expect(localStorage.getItem('livehuddle.jukebox')).toBe('muted');
+  });
+
+  it('keeps a tune playing when the link you walked away from fails late', async () => {
+    await loadTunePlayer();
+    setJukeboxListening('on');
+    setJukeboxArea('a', 'https://example.com/a.mp3');
+    const late = FakeAudio.made[0]!.onerror;
+    setJukeboxArea('jb', 'tune:lofi');
+    const { result } = renderHook(() => useJukeboxPlaying('jb'));
+    act(() => late?.());
+    expect(result.current).toBe(true);
   });
 
   it('plays a built-in tune through the tunes player, the context woken inside the press', async () => {

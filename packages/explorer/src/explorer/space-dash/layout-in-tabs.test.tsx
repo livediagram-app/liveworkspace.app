@@ -161,6 +161,33 @@ describe('Edit Layout on a wide screen', () => {
   });
 });
 
+describe('a drag under way when the pane narrows', () => {
+  it('ends with the arranging: moving on starts none again, and nothing is said to have moved', async () => {
+    stubWide(true);
+    dash();
+    const end = await slot();
+    fireEvent.click(await within(end).findByRole('button', { name: 'Edit Layout' }));
+    const grip = await screen.findByRole('button', { name: 'Drag Recently Changed' });
+    const piece = grip.closest<HTMLElement>('[data-space-widget]')!;
+    const at = (type: string, y: number) =>
+      new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 5, clientY: y });
+    const frame = () => act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+    fireEvent(grip, at('pointerdown', 5));
+    expect(piece.dataset.dragging).toBe('');
+    act(() => observers.forEach((o) => o(500)));
+    await waitFor(() => expect(within(end).queryByRole('button', { name: 'Done' })).toBeNull());
+    expect(piece.dataset.dragging).toBeUndefined();
+    // The pane widens again with the button still held: nothing is being arranged.
+    act(() => observers.forEach((o) => o(1200)));
+    fireEvent(window, at('pointermove', 400));
+    await frame();
+    await frame();
+    expect(within(end).queryByRole('button', { name: 'Done' })).toBeNull();
+    fireEvent(window, at('pointerup', 400));
+    expect(screen.queryByText(/moved to place/)).toBeNull();
+  });
+});
+
 describe('Edit Layout below lg', () => {
   it('keeps its bar over the widgets, the tab bar’s end left empty', async () => {
     stubWide(false);

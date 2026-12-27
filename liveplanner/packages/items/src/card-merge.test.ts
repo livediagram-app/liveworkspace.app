@@ -190,6 +190,12 @@ describe('mergePlanOf', () => {
     const row = rowOf(mergePlanOf(keep, from, types, []).rows, 'labels')!;
     expect(row.bothOff).toBe('Together they hold 16 values; a card holds 12');
     expect(row.initial).toBe('keep');
+    // A Multichoice holds every one of its options, past a card's 12 labels.
+    const a = item({ title: 'A', 'f-pick': many('a', 8) }, { type: 'ticket' });
+    const b = item({ title: 'A', 'f-pick': many('b', 8) }, { type: 'ticket' });
+    const pick = rowOf(mergePlanOf(a, b, types, []).rows, 'f-pick')!;
+    expect(pick).toMatchObject({ initial: 'both' });
+    expect(pick.bothOff).toBeUndefined();
   });
 
   it('reads several people, several pictures, choices and Card fields as lists', () => {
@@ -473,6 +479,15 @@ describe('bothValues', () => {
     expect(bothValues('people', [SAM], [SAM, ALI])).toEqual([SAM, ALI]);
     expect(bothValues('cards', ['k', 'x'], ['x', 'y', 'k'], 'k')).toEqual(['x', 'y']);
     expect(bothValues('value', 'one', undefined)).toEqual(['one']);
+    // A card's own rows that say the same all stay; a row on both is held once, with the kept card's tick.
+    const row = (text: string, done = false) => ({ text, done });
+    expect(
+      bothValues(
+        'checklist',
+        [row('Test', true), row('Test')],
+        [row('test'), row('Ship'), row('Ship')],
+      ),
+    ).toEqual([row('Test', true), row('Test'), row('Ship'), row('Ship')]);
     expect(bothValues('checklist', [[1] as never], [[1] as never])).toEqual([[1]]);
     expect(bothValues('checklist', [{ id: 'z', text: 3 }], [])).toEqual([{ id: 'z', text: 3 }]);
   });

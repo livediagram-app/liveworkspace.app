@@ -11,6 +11,8 @@
 import { useId, useRef, useState } from 'react';
 import {
   besideName,
+  maybeMade,
+  newAttempt,
   type BesideKind,
   type IndexClient,
   type Level,
@@ -93,6 +95,8 @@ export function ConnectFileDialog({
   const [error, setError] = useState<string | null>(null);
   // Set once the person closes while a file is being made: what was made is taken away, and nothing opens.
   const cancelled = useRef(false);
+  // The new tab's id names the attempt: tried again, the index finds the file an unheard try made (attempt.ts).
+  const [attempt] = useState(() => newAttempt(newTabId));
 
   const go = (next: WizardStep, ahead = true) => {
     setForward(ahead);
@@ -120,12 +124,14 @@ export function ConnectFileDialog({
     setError(null);
     setStage(0);
     go('making');
+    let retake: (() => Promise<unknown>) | null = null;
     try {
       const held = await grant();
       // The grant is the index's, so a missing one is the index out of reach.
       if (!held) throw new Error('no grant');
-      const tabId = newTabId();
-      const made = await makeBeside({
+      const again = attempt.begun();
+      const tabId = attempt.id();
+      const asks = {
         client,
         hostId,
         grant: held,
@@ -133,7 +139,19 @@ export function ConnectFileDialog({
         ask: { kind: kind.id, template, name: asked },
         level,
         both: both && hostManaged,
+      };
+      retake = () =>
+        makeBeside({
+          ...asks,
+          again: true,
+          addTab: () => Promise.reject(new Error('cancelled')),
+        });
+      const made = await makeBeside({
+        ...asks,
+        again,
         addTab: async (answer) => {
+          attempt.done();
+          retake = null;
           // Closed while the index made it: the tab never goes in, and makeBeside takes the file away.
           if (cancelled.current) throw new Error('cancelled');
           setStage(1);
@@ -147,7 +165,11 @@ export function ConnectFileDialog({
       onClose();
       onConnected(tabId, made);
     } catch (failure) {
-      if (cancelled.current) return;
+      if (cancelled.current) {
+        // Closed, and the index's answer never came: asked for once more, so a file it made is taken away.
+        if (maybeMade(failure)) void retake?.().catch(() => undefined);
+        return;
+      }
       setError(createErrorWords(failure, kind, hostKind));
       go('name', false);
     }

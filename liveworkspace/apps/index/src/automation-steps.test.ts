@@ -340,4 +340,18 @@ describe('a target’s pickers', () => {
     h.appAnswer = () => new Response(null, { status: 500 });
     expect((await call(`/items/${doc.id}/automation-target`, { auth: ada.auth })).status).toBe(502);
   });
+
+  it('offer nothing of an item in the Trash or archived, and sign no grant for it', async () => {
+    const { ada, doc } = await world();
+    const asked = h.appCalls.length;
+    const set = (sql: string) =>
+      h.db.sql.prepare(`UPDATE items SET ${sql} WHERE id = ?`).run(doc.id);
+    set('trashed_at = 1');
+    expect((await call(`/items/${doc.id}/automation-target`, { auth: ada.auth })).status).toBe(404);
+    set('trashed_at = NULL, archived_at = 1');
+    const archived = await call(`/items/${doc.id}/automation-target`, { auth: ada.auth });
+    expect(archived.status).toBe(409);
+    expect(await body(archived)).toMatchObject({ error: 'archived' });
+    expect(h.appCalls.slice(asked).filter((c) => c.url.endsWith('/automation-target'))).toEqual([]);
+  });
 });

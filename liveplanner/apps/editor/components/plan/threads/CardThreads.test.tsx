@@ -546,4 +546,26 @@ describe('the ⋯ menu', () => {
     await flush();
     expect(screen.getByDisplayValue('My thread')).toBeTruthy();
   });
+
+  it('keeps a refused reply and new thread for their own card when its panel closed first', async () => {
+    const first = renderLive([thread('th-a')], {}, { refuse: true });
+    openThread('Title of th-a');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reply to “Title of th-a”' }), {
+      target: { value: 'Late reply' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New Thread' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Start a thread' }), {
+      target: { value: 'Late thread' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Thread' }));
+    // Closed before either answer.
+    cleanup();
+    await flush();
+    expect(first.acts).toHaveLength(2);
+    // Opened again, both show at once, ready to send.
+    renderLive([thread('th-a')]);
+    expect(screen.getByDisplayValue('Late reply')).toBeTruthy();
+    expect(screen.getByDisplayValue('Late thread')).toBeTruthy();
+  });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { remapSourceIds } from '../diagram-sources';
+import { remapSourceIds, sourcesWithoutText } from '../diagram-sources';
 import { isBoxed, type BoxedElement } from '../element-union';
 import { layoutGraph } from '../graph-input';
 import type { ArrowElement, Element } from '../index';
@@ -388,4 +388,15 @@ services:
     );
     expect(ms).toBeLessThan(cpuBudgetMs(400));
   });
+});
+
+// "Who reads the files' text" (docs/specs/027-repositories/diagram-sources.md): a copy made by someone who cannot edit
+// drops the drawn values its elements no longer show, and an update of it must land exactly as over the whole record.
+it("merges over a record without its files' text as over the whole one", () => {
+  const { tab, record } = edited();
+  const whole = { bridge: 'infra' as const, files: [], readAt: 1, ...record };
+  const shown = sourcesWithoutText(whole, tab);
+  expect(shown.nodes).not.toEqual(record.nodes);
+  const stable = (r: ReturnType<typeof update>) => ({ ...r, elements: r.elements.length });
+  expect(stable(update(tab, shown, compose(V2)))).toEqual(stable(update(tab, record, compose(V2))));
 });

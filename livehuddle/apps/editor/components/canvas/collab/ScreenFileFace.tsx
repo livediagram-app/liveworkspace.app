@@ -9,7 +9,14 @@
 // Kept free of the Screen element itself, so any wall screen (the Outdoor Cinema's, Work Tracker 1428) can wear it.
 // In Real 3D (`elementId` given and a scene drawing) the title card, the frame and the chip are laid on the Screen's
 // glass instead (WallScreenSlot), the frame at the glass's own proportions; the flat panel underneath stays hidden.
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import { SCREEN_ART, type ScreenFile } from '@livehuddle/document';
 import { AppBrandMark, lucideGlyph } from '@livehuddle/ui';
 import { lucideLock } from '@liveworkspace/icons/lucide';
@@ -68,7 +75,11 @@ export function ScreenFileFace({
     frameLayout: true,
   });
   // An answer that needs no frame (no access, gone) gives the place back, and stands.
+  // Opened large with no file to show (Try Again and Request Access are there), the wall asks afresh as it closes.
+  const { retry } = frame;
   const done = settledWithoutFrame(frame);
+  const readingWithout = paused && done;
+  useEffect(() => (readingWithout ? retry : undefined), [readingWithout, retry]);
   if (done !== settled) setSettled(done);
   const slotted = useWallScreenSlotted(elementId);
   const scale = usePanelScale(rootRef, frame.state === 'live' && !slotted);

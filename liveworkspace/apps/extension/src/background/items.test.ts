@@ -54,6 +54,11 @@ function setup() {
 }
 
 describe('summaryLine and itemView', () => {
+  it('says when the person opened it, apart from its last change', () => {
+    expect(itemView(item('a', { lastOpenedAt: 7 }))).toMatchObject({ openedAt: 7, updatedAt: 10 });
+    expect(itemView(item('a'))?.openedAt).toBeNull();
+  });
+
   it('says what an item holds', () => {
     expect(summaryLine({ summary: { elements: 1, comments: 3 } })).toBe('1 element · 3 comments');
     expect(summaryLine({ summary: { elements: 2, comments: 1 } })).toBe('2 elements · 1 comment');

@@ -9,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import type { AutomationRuleBody } from '@liveplanner/items';
 import { PlanProvider, type PlanContextValue } from '@/components/plan/PlanContext';
-import { AutomationsDialog, templateStart } from '@liveworkspace/automations-ui/AutomationsDialog';
+import { AutomationsDialog } from '@liveworkspace/automations-ui/AutomationsDialog';
+import { templateStart } from '@liveworkspace/automations-ui/template-start';
 import type { AutomationsTarget } from '@liveworkspace/automations-ui/AutomationsContext';
 import { forgetAutomations } from './use-automations';
 import { ANA, NOW, outline, pickerTile, rule, run } from './test-fixtures';
@@ -106,7 +107,7 @@ describe('the Templates gallery', () => {
       'moving, assigning, labelling and telling people about cards',
     );
     const tiles = () => document.querySelectorAll('[data-template]');
-    expect(tiles()).toHaveLength(25);
+    expect(tiles()).toHaveLength(26);
     const chips = screen.getByRole('group', { name: 'Template categories' });
     expect(
       within(chips)
@@ -122,9 +123,10 @@ describe('the Templates gallery', () => {
       'due-soon',
       'due-on-start',
       'flag-due-soon',
+      'move-to-today',
     ]);
     fireEvent.click(within(chips).getByRole('button', { name: 'All' }));
-    expect(tiles()).toHaveLength(25);
+    expect(tiles()).toHaveLength(26);
   });
 
   it('opens a template in the builder, unsaved and off, named uniquely, tracking its id', async () => {

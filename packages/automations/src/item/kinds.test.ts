@@ -443,6 +443,11 @@ describe('the shared conditions', () => {
       ok: true,
       text: 'Who Did It is Ana Costa or an agent',
     });
+    // Every closed account is stored alike: one is never taken for another.
+    const closed = { id: 'deleted', name: 'Deleted account', color: '#94a3b8' };
+    expect(holds({ kind: 'who', who: [{ person: 'deleted' }] }, ctx({ by: closed })).ok).toBe(
+      false,
+    );
     expect(holds({ kind: 'who', who }, ctx({ role: 'agent' })).ok).toBe(true);
     expect(holds({ kind: 'who', who }, ctx({ role: 'viewer' })).ok).toBe(false);
     expect(holds({ kind: 'who', who: [{ role: 'participant' }], not: true })).toEqual({

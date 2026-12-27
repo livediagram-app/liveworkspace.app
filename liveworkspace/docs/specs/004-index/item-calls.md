@@ -65,6 +65,7 @@ sees the call and can join."
   tab's link), signed in to an account: the Space needs an owner who keeps it. A guest is offered Join once a call is
   live, never Start.
 - If the index can't make the call, the new tab closes and a toast says "Couldn't start the call. Try again."
+  Pressing again uses the Space the unheard start made, if it made one ([Trying again](send-to.md#trying-again)).
 - With a [Calls Space](#your-calls-space) chosen, the call starts there instead of in a new Space.
 
 ### The Start a Call popover
@@ -280,8 +281,9 @@ A): Tools' band names it, its back button leads to the Tools home and its close 
 - **Loading and empty.** While the first read is on its way the list shows skeleton rows of its own shape, never a
   spinner or a "Loading" line. With no meetings: the shared empty state, "No meetings yet", and "Start one below.
   Its summary and actions show here." for an account, "Calls about it show here, with their summaries." for a guest.
-- Summary and Actions show only to a reader who can open that knowledgebase or plan themselves, so neither name
-  reaches anyone who could not see it.
+- Summary and Actions show only to a reader who can open that whole knowledgebase or plan themselves (a link to one
+  page or tab of it is not enough), in the item's Meetings and in the call's Space alike, so neither name reaches
+  anyone who could not see it.
 
 Meetings' icon in Tools counts the item's meetings on its corner (Work Tracker 1675; none with none, "20+" at the
 cap, spoken "3 meetings"), from the read the Call button already holds, so opening Tools reads nothing

@@ -140,7 +140,7 @@ describe('the tenth document (milestone)', () => {
       expect.objectContaining({
         to: 'owner@x.test',
         kind: 'Milestone',
-        subject: 'You’ve made 10 documents on liveknowledge',
+        subject: 'You’ve made 10 knowledgebases on liveknowledge',
       }),
     ]);
     // Asked only up to the milestone, however many documents they have.
@@ -197,7 +197,7 @@ describe('someone joined my document', () => {
       expect.objectContaining({
         to: 'owner@x.test',
         kind: 'DocumentJoined',
-        subject: 'Bob opened one of your documents',
+        subject: 'Bob opened one of your knowledgebases',
       }),
     ]);
     expect(sent()[0]!.html).toContain('Roadmap');
@@ -269,7 +269,7 @@ describe('an action assigned', () => {
     });
     expect(res.status).toBe(202);
     expect(sent()[0]!.html).not.toContain('Solo');
-    expect(sent()[0]!.html).toContain('You can’t open its document yet');
+    expect(sent()[0]!.html).toContain('You can’t open its knowledgebase yet');
   });
 
   it('respects the assignee’s switch', async () => {

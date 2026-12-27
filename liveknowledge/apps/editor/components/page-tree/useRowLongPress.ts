@@ -14,7 +14,13 @@ export const LONG_PRESS_MS = 500;
 /** How far the finger may drift while held, in px, before the press is a scroll or a drag instead. */
 export const LONG_PRESS_SLOP_PX = 8;
 
-type Held = { pointerId: number; x: number; y: number; timer: ReturnType<typeof setTimeout> };
+type Held = {
+  pointerId: number;
+  x: number;
+  y: number;
+  timer: ReturnType<typeof setTimeout>;
+  onOther: (e: globalThis.PointerEvent) => void;
+};
 
 type RowLongPress = {
   onPointerDown: (e: PointerEvent<HTMLElement>) => void;
@@ -40,27 +46,38 @@ export function useRowLongPress(
     latest.current = { accepts, onLongPress };
   });
   const cancel = useCallback(() => {
-    if (held.current) clearTimeout(held.current.timer);
+    if (held.current) {
+      clearTimeout(held.current.timer);
+      window.removeEventListener('pointerdown', held.current.onOther, true);
+    }
     held.current = null;
   }, []);
   useEffect(() => cancel, [cancel]);
   const onPointerDown = useCallback(
     (e: PointerEvent<HTMLElement>) => {
       cancel();
+      // A second finger is a pinch; a mouse has its right button.
+      if (!e.isPrimary) return;
       done.current = false;
-      // A mouse has its right button; a second finger is a pinch.
-      if (e.pointerType === 'mouse' || !e.isPrimary || !latest.current.accepts(e.target)) return;
+      if (e.pointerType === 'mouse' || !latest.current.accepts(e.target)) return;
+      const { pointerId } = e;
+      // A pinch often keeps its first finger still: the hold ends as another lands, on the tree or off it.
+      const onOther = (ev: globalThis.PointerEvent) => {
+        if (ev.pointerId !== pointerId) cancel();
+      };
       const target = e.target as Element;
       const point = { x: e.clientX, y: e.clientY };
       held.current = {
-        pointerId: e.pointerId,
+        pointerId,
         ...point,
+        onOther,
         timer: setTimeout(() => {
-          held.current = null;
+          cancel();
           done.current = true;
           latest.current.onLongPress(target, point);
         }, LONG_PRESS_MS),
       };
+      window.addEventListener('pointerdown', onOther, true);
     },
     [cancel],
   );

@@ -50,6 +50,16 @@ describe('usePageNameFromTitle', () => {
     expect(s.rename).toHaveBeenCalledWith('a', 'Release');
   });
 
+  it('renames it at once as the page goes, so the name rides the last save with the Title', () => {
+    const s = setup();
+    s.type('a', 'Release');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(s.rename).toHaveBeenCalledExactlyOnceWith('a', 'Release');
+    vi.advanceTimersByTime(PAGE_NAME_SETTLE_MS);
+    expect(s.rename).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event('pageshow'));
+  });
+
   it('writes nothing for a render that changes no title', () => {
     const s = setup();
     s.type('a', 'Release');

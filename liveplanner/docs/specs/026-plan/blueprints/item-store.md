@@ -424,19 +424,19 @@ WHERE id = ? RETURNING items_rev, items_next_key`, then the row write guarded by
 All under `/projects/:id/items`, auth `guest-or-clerk`, token-usable, registered in `openapi/manifest.ts`
 (tag `Items`), DTOs in `packages/api-schema/src/items.ts` (`ItemsResponse { items, rev }`, `ItemResponse { item, rev }`).
 
-| Method | Path                   | Gate | Body                                                         | Answers             |
-| ------ | ---------------------- | ---- | ------------------------------------------------------------ | ------------------- |
-| GET    | `/items[?tabId=]`      | read |                                                              | `ItemsResponse`     |
-| POST   | `/items`               | edit | `ItemCreate`                                                 | 201 `ItemResponse`  |
-| POST   | `/items/bulk`          | edit | `{ items: ItemCreate[] }` ≤ `ITEM_BULK_MAX`                  | 201 `ItemsResponse` |
-| POST   | `/items/import`        | edit | `{ importId, part, parts, items }` ≤ `ITEM_BULK_MAX` a part  | 202 / 201           |
-| POST   | `/items/import/people` | edit | `{ emails: string[] }` ≤ `TRACKER_MATCH_EMAILS_MAX`          | `ItemsImportPeople` |
-| POST   | `/items/patches`       | edit | `{ items: ({ id } & ItemPatch)[], undo? }` ≤ `ITEM_BULK_MAX` | `ItemsResponse`     |
-| POST   | `/items/moves`         | edit | `{ items: ({ id } & ItemMove)[], undo? }` ≤ `ITEM_BULK_MAX`  | `ItemsResponse`     |
-| POST   | `/items/:itemId`       | edit | `ItemPatch`                                                  | `ItemResponse`      |
-| POST   | `/items/:itemId/move`  | edit | `ItemMove`                                                   | `ItemResponse`      |
-| POST   | `/items/tally`         | edit | `{ items: { id, votes }[], field? }` ≤ `ITEM_BULK_MAX`       | `ItemsResponse`     |
-| DELETE | `/items/:itemId`       | edit |                                                              | 204                 |
+| Method | Path                   | Gate | Body                                                                  | Answers             |
+| ------ | ---------------------- | ---- | --------------------------------------------------------------------- | ------------------- |
+| GET    | `/items[?tabId=]`      | read |                                                                       | `ItemsResponse`     |
+| POST   | `/items`               | edit | `ItemCreate`                                                          | 201 `ItemResponse`  |
+| POST   | `/items/bulk`          | edit | `{ items: ItemCreate[] }` ≤ `ITEM_BULK_MAX`                           | 201 `ItemsResponse` |
+| POST   | `/items/import`        | edit | `{ importId, part, parts, items }` ≤ `ITEM_BULK_MAX` a part           | 202 / 201           |
+| POST   | `/items/import/people` | edit | `{ emails: string[] }` ≤ `TRACKER_MATCH_EMAILS_MAX`                   | `ItemsImportPeople` |
+| POST   | `/items/patches`       | edit | `{ items: ({ id, sendId? } & ItemPatch)[], undo? }` ≤ `ITEM_BULK_MAX` | `ItemsResponse`     |
+| POST   | `/items/moves`         | edit | `{ items: ({ id, sendId? } & ItemMove)[], undo? }` ≤ `ITEM_BULK_MAX`  | `ItemsResponse`     |
+| POST   | `/items/:itemId`       | edit | `ItemPatch`                                                           | `ItemResponse`      |
+| POST   | `/items/:itemId/move`  | edit | `ItemMove`                                                            | `ItemResponse`      |
+| POST   | `/items/tally`         | edit | `{ items: { id, votes, sendId? }[], field? }` ≤ `ITEM_BULK_MAX`       | `ItemsResponse`     |
+| DELETE | `/items/:itemId`       | edit |                                                                       | 204                 |
 
 Comment writes (below, "Comments") add four more under `/items/:itemId/comments`.
 
@@ -475,7 +475,8 @@ agent's import's emails to the plan's team, answering only a joined member of it
   `[items] patched` with the count. Every attempt checks all its items before writing its batch; a retry that then
   fails (an item refused as read again, or `item_busy` after the retries) answers its refusal with the items that
   already landed added (`items`, `rev`, as `ItemsResponse`), logging `[items] items.write.partial`. `/items/tally` shares
-  the same loop (`routes/item-write-loop.ts`), so a busy tally names the cards already tallied and they are never resent. The editor's
+  the same loop (`routes/item-write-loop.ts`), so a busy tally names the cards already tallied, and an entry sent again under its `sendId` is
+  answered as it stands and counted once ([API](../../015-api/api.md#storage), `taken_writes`). The editor's
   client (`lib/api/items.ts`) throws `ItemWritePartlyLanded { landed, code }` for that, or for a later request of
   a many-item write failing after earlier ones landed; `usePlanItems` keeps what landed and pushes one undo step for
   it alone (`writeLimitedTo`).
@@ -1050,6 +1051,8 @@ session, whose catch-up holds only its own tab's ops, can still replay past othe
   person with the hashed id (`itemPersonId` of the editor's self id, the id the api resolves as owner).
   - Optimistic: a write applies `applyItemWrite` locally (creates carry client-made ids, `withCreateIds`), sends,
     then merges the answer. A failed write refetches the store and toasts "Couldn’t save the change to “Fix login”".
+    A write naming a card (or a neighbour) an earlier write still on its way names (`itemIdsNamedBy`) is sent once that
+    one is answered, or joins the queue behind it (offline-changes.md "Sending them").
   - A read crossing a write never takes the written card away (a card added and opened at once would blink out,
     and its panel close with its address): the writes still on their way are laid back over the copy read, as the
     waiting ones are, and a copy older than an answer or room op that landed while it was asked for (its `rev`
@@ -1241,6 +1244,8 @@ WHERE dirty = 0` and the presence of a dirty row (then now). `noteWrite()` (afte
      column, `REPEAT_PERSON` as maker), and `UPDATE item_repeats SET last_made = ?, next_at = ? WHERE item_id = ?`.
      A primary-key collision (the copy is already there) settles the day without a copy. A full store
      (`ITEMS_MAX`) settles the day without a copy and logs `[repeats] items_full`.
+     A row whose turn throws keeps its settled day and is tried again after `REPEAT_ROW_RETRY_MS` (1 hour), so a
+     failed read never stops a repeat for good.
   3. Each copy is relayed as an ordered `items` op and appended to history tagged `repeat`.
   4. `at`: now + `REPEAT_MORE_MS` while rows of either kind remain past the bound, else the earliest `next_at`.
 - A purge drops the table with the rest of the storage (`deleteAll`).

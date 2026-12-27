@@ -77,11 +77,13 @@ export const PLAN_BOARD_PRESETS: Readonly<
     },
   },
   // A to-do list of Actions (docs/specs/026-plan/plan-board.md "The To-Do List board"): To Do and Done, Detailed
-  // cards showing who has each, when it is due and its checklist.
+  // cards showing who has each, when it is due and its checklist. A list people tick off, so it opens in Rows
+  // (docs/specs/026-plan/board-layouts.md "The Rows presets"), a section a column.
   todo: {
     label: 'To-Do List',
     setup: {
       title: 'To-do list',
+      layout: 'rows',
       columns: [statusColumn('todo', 'To Do'), statusColumn('done', 'Done', { done: true })],
       doneColumnId: 'done',
       swimlaneBy: 'none',
@@ -180,11 +182,14 @@ export const PLAN_BOARD_PRESETS: Readonly<
       hideWriting: false,
     },
   },
-  // Every card that is not archived, a row per status (docs/specs/026-plan/plan-board.md "All Cards").
+  // Every card that is not archived, a row per status (docs/specs/026-plan/plan-board.md "All Cards"). A list people
+  // scan, so it opens in Rows, a section a status as its swimlanes are.
   'all-cards': {
     label: 'All Cards',
     setup: {
       title: 'All Cards',
+      layout: 'rows',
+      rows: { sectionBy: 'status' },
       columns: [statusColumn('all', 'All Cards')],
       swimlaneBy: 'status',
       cardFields: ['key', 'type', 'assignee', 'priority', 'due'],
@@ -193,11 +198,14 @@ export const PLAN_BOARD_PRESETS: Readonly<
       hideWriting: false,
     },
   },
-  // Only archived items (docs/specs/026-plan/items.md "Archive"), in one column.
+  // Only archived items (docs/specs/026-plan/items.md "Archive"), in one column. A list people scan, so it opens in
+  // Rows.
   archive: {
     label: 'Archive Board',
     setup: {
       title: 'Archive',
+      layout: 'rows',
+      rows: { fields: ['key', 'type', 'assignee', 'labels'] },
       columns: [statusColumn('archived', 'Archived')],
       swimlaneBy: 'none',
       cardFields: ['key', 'type', 'assignee', 'labels'],

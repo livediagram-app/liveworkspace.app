@@ -202,9 +202,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         art: <TemplatesArt />,
         href: '/help/plan/planning-basics/',
-        title: 'Twenty plans, twelve spreadsheets',
+        title: 'Twenty-three plans, twelve spreadsheets',
         description:
-          'Twenty plans, from a Project Planner, Sprint Board and Bug Tracker to an Event Planner, Trip Planner, Sales CRM, Help Desk and Client Onboarding, each set up with its boards, forms and flow charts; twelve spreadsheets, from a Budget Planner and an Invoice to a Sales Pipeline, a Grade Book and a Loan Calculator, many with charts already in; or a blank plan. New Plan lays them out by kind, with search.',
+          'Twenty-three plans, from a Project Planner, Sprint Board and Bug Tracker to an Event Planner, Trip Planner, Sales CRM, Help Desk, Client Onboarding and a Reminders list, each set up with its boards, forms and flow charts, every board in the layout that fits it; twelve spreadsheets, from a Budget Planner and an Invoice to a Sales Pipeline, a Grade Book and a Loan Calculator, many with charts already in; or a blank plan. New Plan lays them out by kind, with search.',
       },
       {
         art: <McpArt />,

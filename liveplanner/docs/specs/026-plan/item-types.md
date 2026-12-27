@@ -472,6 +472,9 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       - **add**: a manual entry by the caller, typed as a Duration ("1h 15m"), recorded now; at least 1 minute.
       - **remove**: an entry, or a running timer (its **Discard**: the time is not recorded).
       - **put**: an entry put back as it was (the undo of a remove).
+      - One that waited to be sent ([Changes made offline](../007-editor/offline-changes.md)) is recorded at the
+        moment it was made (it carries how long ago that was, `ago`): a timer stopped offline stops then, not when the
+        browser is back.
     - **Limits**: a field holds up to **100** entries and running timers together on a card (`TIME_ENTRIES_MAX`), so
       a card stays well within its 64 KB of fields. Full, Start and Add Time are disabled ("This card holds the most
       time entries it can"); a running timer can always stop, since it already counts.
@@ -560,7 +563,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
   - **Clearing it** is refused: a change (a field cleared, or set empty, in the card panel, by a swimlane drop
     into **No {Field}**, by the api or an agent) that leaves a required field empty when it had a value. The card
     panel marks a required field with a red asterisk after its name (its accessible name adds "required") and
-    puts the value back, saying "{Field} is required on {Type} cards".
+    puts the value back, saying "{Field} is required on {Type} cards". The card's title is never empty either: left
+    empty, its last title is back, with "A card needs a title, so its last one is back." under it until it is typed in.
   - **Cards already empty are left alone**: a card made before its field became required, or before it changed
     type, keeps working (moved, edited, archived) until someone fills the field; only emptying a value it has is
     refused. A type change is never refused for it, nor a card restored, synced, copied or put back by an undo (the

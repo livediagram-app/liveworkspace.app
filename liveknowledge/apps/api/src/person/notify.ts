@@ -39,6 +39,17 @@ export async function notifyRecipients(
   setting: NotifySetting,
   { optIn = false }: { optIn?: boolean } = {},
 ): Promise<Map<string, string>> {
+  return (await askRecipients(env, ids, setting, { optIn })) ?? new Map();
+}
+
+// `notifyRecipients`, but null when accounts could not be asked: for a caller that settles something for good on
+// "nobody to tell" (the review reminders).
+export async function askRecipients(
+  env: Env,
+  ids: readonly string[],
+  setting: NotifySetting,
+  { optIn = false }: { optIn?: boolean } = {},
+): Promise<Map<string, string> | null> {
   const credentials = accountCredentials(env);
   const accounts = ids.filter(isAccountOwner);
   if (!credentials || accounts.length === 0) return new Map();
@@ -49,19 +60,26 @@ export async function notifyRecipients(
       setting,
       scope: isAllSetting(setting) ? 'all' : 'app',
       ...(optIn ? { optIn } : {}),
+      throwUnread: true,
     });
   } catch (error) {
     console.warn('[notify] recipients_failed', { setting, error: String(error) });
-    return new Map();
+    return null;
   }
+}
+
+// A team's joined and invited people, or null for no such team. Throws when accounts can't be asked.
+export async function readTeam(env: Env, teamId: string): Promise<TeamPerson[] | null> {
+  const credentials = accountCredentials(env);
+  if (!credentials) throw new Error('no accounts Worker');
+  return (await readTeamPeople(credentials, teamId))?.members ?? null;
 }
 
 // A team's joined and invited people, or null for no such team (or no accounts Worker).
 export async function teamPeople(env: Env, teamId: string): Promise<TeamPerson[] | null> {
-  const credentials = accountCredentials(env);
-  if (!credentials) return null;
+  if (!accountCredentials(env)) return null;
   try {
-    return (await readTeamPeople(credentials, teamId))?.members ?? null;
+    return await readTeam(env, teamId);
   } catch (error) {
     console.warn('[notify] team_people_failed', { error: String(error) });
     return null;

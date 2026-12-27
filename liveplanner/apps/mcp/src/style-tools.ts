@@ -38,6 +38,7 @@ export function registerStyleTool(server: McpServer, env: Env): void {
           `No tab "${args.tabId}" in this plan. Tabs: ${project.tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
         );
     }
+    if (tabs.length === 0) return errorResult('This plan has no tab you can reach.');
     // One tab after another: a refusal, or the api failing part way, stops the run, saying which tabs were restyled before it.
     const done: Styled[] = [];
     const lines: string[] = [];

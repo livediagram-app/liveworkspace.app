@@ -63,7 +63,7 @@ describe('template categories', () => {
       hiring: 2,
       marketing: 3,
       meetings: 2,
-      personal: 4,
+      personal: 7,
       product: 6,
       planning: 3,
       sales: 3,
@@ -121,6 +121,9 @@ describe('template search words', () => {
     expect(find('customer success')).toContain('client-onboarding');
     expect(find('newsroom')).toContain('editorial-pipeline');
     expect(find('holiday')).toContain('trip-planner');
+    expect(find('groceries')).toEqual(['shopping-list']);
+    expect(find('recurring')).toContain('reminders');
+    expect(find('life goals')).toContain('bucket-list');
     expect(find('kanban zebra')).toEqual([]);
     expect(find('')).toHaveLength(TEMPLATES.length);
   });

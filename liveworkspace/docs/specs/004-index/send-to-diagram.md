@@ -66,7 +66,8 @@ A centred dialog (a bottom sheet on a phone), with the shared illustrated header
   the diagram is written, the source gets a connected tab that opens the diagram, and with Both ways the diagram one
   back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)).
 - **Make Diagram** (**Add Tab**, **Update Tab**) writes the previewed graph ("Drawing"). A failure says why in the
-  dialog, in fixed words, and the person may try again. Escape or Cancel closes; nothing is written until the index
+  dialog, in fixed words, and the person may try again, which never makes a second diagram or tab
+  ([Trying again](send-to.md#trying-again)). Escape or Cancel closes; nothing is written until the index
   answers.
 
 ## The graph
@@ -105,7 +106,8 @@ in a new browser tab. Beside Send to Plan's chip when the place has both.
 
 - **Only for those who may see the diagram.** `GET /items/:id/diagram-sends` answers the source's sends whose diagram
   the reader can open with their own access, not in the Trash or archived: most often, only the person who sent. A
-  diagram's name never reaches anyone who could not open it.
+  diagram's name never reaches anyone who could not open it. A link to one tab of it shows the sends to that tab
+  alone.
 - **Read when the source opens**, and again after a send from it. Never polled: a diagram renamed elsewhere shows its
   new name on the next open. The chip is drawn beside the place; it is not part of the source and never in an export.
 - The rows cascade from the source and the diagram, so purging either takes them, and they hold no person.

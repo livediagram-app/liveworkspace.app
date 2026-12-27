@@ -5,10 +5,11 @@
 // document. A Community visitor gets the board without its conversation or its people
 // (docs/specs/025-community/community.md, @liveworkspace/community/app redact.ts), nor which other item a connected
 // tab stands for (connected-tabs.md). A Viewer reads names, not other people's ids (share-roles.md "Ids a Viewer
-// sees").
+// sees"), and nobody below Editor the text of the files a tab was drawn from (diagram-sources.md "Who reads the files'
+// text").
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
-import type { Tab } from '@livediagram/document';
+import { tabWithSourcesHeldBack, type Tab } from '@livediagram/document';
 import { redactCommentAuthorIds } from '../comments';
 import type { ShareRole } from '@liveworkspace/api-schema/share-links';
 
@@ -23,9 +24,10 @@ type Reader = {
 export function tabForReader<T extends Pick<Tab, 'elements'>>(tab: T, reader: Reader): T {
   if (reader.owner === reader.documentOwnerId) return tab;
   if (reader.grant.community) return { ...redactTabForCommunity(tab), connection: undefined };
-  return peopleForReader(
+  const seen = peopleForReader(
     { ...tab, elements: redactCommentAuthorIds(tab.elements, reader.owner) },
     reader.grant.role,
     reader.owner,
   );
+  return reader.grant.role === 'edit' ? seen : tabWithSourcesHeldBack(seen, seen.elements);
 }

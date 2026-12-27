@@ -39,11 +39,16 @@ Paths are under `apps/editor/` unless they say otherwise.
 - One `localStorage` key per plan and person: `{ v: 1, changes: QueuedChange[] }`, sorted by `seq`. Written whole on
   every `add` and `remove` (an empty queue removes the key). An unreadable key, another version, or a malformed change
   reads as nothing (the change is dropped from the in-memory list only; D67).
-- A card change: `{ id: 'i<seq36>', seq, store: 'items', write: ItemWrite, held?: true, why?: HeldWhy, confirmed?: true }`. `held`:
+- A card change: `{ id: 'i<seq36>', seq, store: 'items', write: ItemWrite, sendId?, held?: true, why?: HeldWhy, confirmed?: true }`. `held`:
   the server held it as a mass removal (`why`: the reason, board and titles, for the banner); `confirmed`: Remove N Cards was chosen, so it is sent with `?confirmRemoval=1`. A sheet write: `{ id: <wid>, seq, store:
 'sheets', op: 'write', sheetId, write, flags }`; a new sheet: `op: 'create'` with the `SheetCreateRequest`
   (`id: 'c<seq36>'`); a sheet's delete: `op: 'delete'` (`id: 'd<seq36>'`). The sheet write's id is its `wid`, so the
   room's echo and the answer find it.
+- `sendId`: a random UUID made with the write, sent with it each time (`ItemSendOptions`, `SheetWriteRequest.sendId`), so the api
+  takes it once. Not the change's own id, which two people's browsers could share.
+- `park(changes)` (the page going or hidden, `onLeaveKeep` in `@liveworkspace/workbench/lib/page-leave`) stores writes in
+  flight in the same key, outside the list and the count; `answered(id)` or `remove` lets one go, `add` moves it into
+  the list. `sent(id)`/`sending()`: every write in flight, which `planChangesWait` counts for Take Offline.
 - `nextSeq()` = max(now x 1000, last + 1): unique within the page and ordered across reloads.
 - Repair (`isRepairClearable`) never clears a key under `REPAIR_KEPT_PREFIXES`.
 
@@ -141,8 +146,8 @@ bridge.canShape }`):
 - No storage at all (private mode refusing it): the queue lives for the page only.
 - A sheet write that fails transiently while the queue is full keeps retrying from memory (D68).
 - A replayed write whose answer was lost and is sent again: a create answers `item_exists` (landed), a delete
-  `item_not_found` (landed), a patch sets the same values; a sheet write lands twice as it would on today's retry
-  (risk named in the PR: a repeated row insert).
+  `item_not_found` (landed), a patch sets the same values; a sheet write or a
+  tally is known by its `sendId` and not taken again (`again: true`: the sheet is read).
 - Another person signs in on this browser: their key differs, so they neither see nor send the first person's queue,
   which stays until that person returns (D66).
 - A restored write for a sheet that no longer exists is refused (`sheet_not_found`), told and dropped.

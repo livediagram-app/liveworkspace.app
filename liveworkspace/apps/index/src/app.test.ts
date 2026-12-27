@@ -318,6 +318,37 @@ describe('the guest merge', () => {
       items: 0,
     });
   });
+
+  // Two links to one item: the one opened last, as when one person opens two, unless it has expired.
+  it.each([
+    ['the guest’s, opened since', 100, 200, null, null, 'guest'],
+    ['the account’s, opened since', 200, 100, null, null, 'account'],
+    ['the guest’s, where the account’s has expired', 200, 100, 1, null, 'guest'],
+    ['the account’s, where the guest’s has expired', 100, 200, null, 1, 'account'],
+  ])('keeps %s', async (_, accountAt, guestAt, accountEnds, guestEnds, kept) => {
+    const owner = await person('user_o');
+    const item = await makeItem(owner.auth, { title: 'Theirs' });
+    const add = async (who: string, at: number, ends: number | null) => {
+      const { link } = await body<{ link: { code: string } }>(
+        await call(`/items/${item.id}/share`, { method: 'POST', auth: owner.auth, body: {} }),
+      );
+      h.db.sql.prepare('UPDATE share_links SET expires_at = ? WHERE code = ?').run(ends, link.code);
+      h.db.sql
+        .prepare(
+          'INSERT INTO shared_with (person_id, item_id, share_code, last_seen) VALUES (?, ?, ?, ?)',
+        )
+        .run(who, item.id, link.code, at);
+      return link.code;
+    };
+    const codes = {
+      account: await add('user_u1', accountAt, accountEnds),
+      guest: await add('guest_g1', guestAt, guestEnds),
+    };
+    expect((await merge({ guestId: 'guest_g1', userId: 'user_u1' })).status).toBe(200);
+    expect(h.db.sql.prepare('SELECT person_id, share_code FROM shared_with').all()).toEqual([
+      { person_id: 'user_u1', share_code: codes[kept as 'guest' | 'account'] },
+    ]);
+  });
 });
 
 describe('the guest merge keeps the guest as an alias (Work Tracker 678)', () => {

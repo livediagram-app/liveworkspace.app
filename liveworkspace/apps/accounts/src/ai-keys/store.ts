@@ -105,12 +105,35 @@ export async function readApplyingKeys(
   };
 }
 
-/** The statement that saves a key, replacing whatever the owner had. */
+/** Whether the key's owner may still hold it as it is written, for the same statement: the account is open, or the team
+ *  is and `setBy` still runs it. Checking a key with its provider takes seconds, and the team may be deleted, or the
+ *  person removed or their account closed, meanwhile; no later delete would find a key saved after that. */
+function mayHoldKey(row: Pick<AiKeyRow, 'ownerKind' | 'ownerId' | 'setBy'>) {
+  if (row.ownerKind === 'account')
+    return { sql: 'EXISTS (SELECT 1 FROM user WHERE id = ?)', args: [row.ownerId] };
+  return {
+    sql: `EXISTS (SELECT 1 FROM team t WHERE t.id = ? AND t.deletedAt IS NULL AND (
+      EXISTS (SELECT 1 FROM team_member m
+        WHERE m.teamId = t.id AND m.userId = ? AND m.status = 'joined' AND m.role = 'admin')
+      OR EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = t.organisationId AND a.userId = ?)))`,
+    args: [row.ownerId, row.setBy, row.setBy],
+  };
+}
+
+/** Holds once `row` is the owner's key: the guard for what is written beside it. */
+export const aiKeySaved = (row: AiKeyRow) => ({
+  sql: 'EXISTS (SELECT 1 FROM ai_key WHERE owner_kind = ? AND owner_id = ? AND sealed = ?)',
+  args: [row.ownerKind, row.ownerId, row.sealed],
+});
+
+/** The statement that saves a key, replacing whatever the owner had. Changes nothing for an owner that may no longer
+ *  hold one (`mayHoldKey`). */
 export function saveAiKeyStatement(db: D1Database, row: AiKeyRow): D1PreparedStatement {
+  const held = mayHoldKey(row);
   return db
     .prepare(
       `INSERT INTO ai_key (owner_kind, owner_id, provider, model, sealed, key_version, hint, set_by, set_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${held.sql}
        ON CONFLICT (owner_kind, owner_id) DO UPDATE SET provider = excluded.provider, model = excluded.model,
          sealed = excluded.sealed, key_version = excluded.key_version, hint = excluded.hint,
          set_by = excluded.set_by, set_at = excluded.set_at`,
@@ -125,6 +148,7 @@ export function saveAiKeyStatement(db: D1Database, row: AiKeyRow): D1PreparedSta
       row.hint,
       row.setBy,
       row.setAt,
+      ...held.args,
     );
 }
 

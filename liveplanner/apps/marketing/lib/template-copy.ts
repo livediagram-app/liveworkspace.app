@@ -106,6 +106,22 @@ export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
       'Planning a trip together: vote ideas onto the days, track bookings with the date to make each by and share out the packing.',
     usedBy: 'Friends and families travelling together, and teams planning an offsite.',
   },
+  reminders: {
+    useFor:
+      'Keeping everything you need to remember in rows you tick off, with what is due moved to Today each morning and repeating chores coming back by themselves.',
+    usedBy:
+      'Busy households, parents keeping the family on track and anyone who lives by a to-do list.',
+  },
+  'shopping-list': {
+    useFor:
+      'Sharing one shopping list by aisle, split between whoever is going, and ticking each item into the basket on the way round.',
+    usedBy: 'Couples, families and housemates who shop for one home.',
+  },
+  'bucket-list': {
+    useFor:
+      'Gathering the things to do one day by kind, from travel to learning, then booking them and keeping the day each was done.',
+    usedBy: 'Couples, friends and anyone with a list of someday plans worth making real.',
+  },
   'budget-planner': {
     useFor:
       'Setting a budget by category and comparing it with what was actually spent, with the difference worked out for you.',

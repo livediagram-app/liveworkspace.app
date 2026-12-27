@@ -1884,6 +1884,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "object"
       },
+      "replaced": {
+        "$ref": "#/components/schemas/AutomationStamp"
+      },
       "stats": {
         "$ref": "#/components/schemas/AutomationWireStats"
       },

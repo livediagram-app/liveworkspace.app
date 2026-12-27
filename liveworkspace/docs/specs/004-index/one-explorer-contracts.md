@@ -124,7 +124,8 @@ after the cookie last vouched for the guest ([accounts.md](../003-accounts/accou
 **Becoming an account.** When someone signs in or signs up on liveworkspace.app with an `lw_guest`
 cookie, accounts tells the index (`POST /internal/merge`, accounts' own key), which moves the guest's
 items, folders, opens and placement defaults to the account in one batch, and clears the
-cookie. The index then tells each app, `POST /api/internal/people/:guest/merge {into}` (at once, and from its
+cookie. Where both opened a link to one item, Shared With Me keeps the link opened last, as when one person opens two,
+and never one that has expired over one that works. The index then tells each app, `POST /api/internal/people/:guest/merge {into}` (at once, and from its
 frequent cron until the app confirms, for up to a week), so the app moves what it keeps for the guest beside
 their items, such as their images or its own per-person store (`personMerged` in `@liveworkspace/index-app`). A link visitor with no identity needs no redirect: a share code is enough for a grant.
 
@@ -255,7 +256,7 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 | `POST /items/:id/restore`      | owner / team        | `{item}`; also for a live item, unless `?from=trash` ("The Trash's doors").                                                                                                                                                                                                                                                                               |
 | `POST /items/:id/copy`         | anyone who can view | `{title?}` → 201 `{item}`. The index makes the row, then asks the                                                                                                                                                                                                                                                                                         |
 |                                |                     | app to copy the content (`POST <app>/api/internal/items/:from/copy-to/:to`),                                                                                                                                                                                                                                                                              |
-|                                |                     | naming the row's title, which the copy opens with.                                                                                                                                                                                                                                                                                                        |
+|                                |                     | naming the row's title, which the copy opens with, and the copier's level.                                                                                                                                                                                                                                                                                |
 | `POST /items/:id/open`         | person or link      | Records an open for Recent, and counts it on the day's row for Most Used                                                                                                                                                                                                                                                                                  |
 |                                |                     | (`use_days.opens`, kept 14 days). Debounced: at most one write a minute                                                                                                                                                                                                                                                                                   |
 |                                |                     | per person and item.                                                                                                                                                                                                                                                                                                                                      |
@@ -929,7 +930,8 @@ own access stands, and an ordinary link of theirs opens as their own. A team
 item is the team's: the person who made it (its `ownerId`) reaches it as a member like anyone else, so when they leave
 or are removed from the team it stops answering to them as owner, in reads, grants, lists and the Inbox alike, and
 the team's remaining members (its admins among them) run it. Team membership comes from the `teams` claim of the
-person's access token, and from accounts for a team the claim does not hold yet, so the index keeps no copy of teams.
+person's access token, and from accounts for a team the claim does not hold yet, on every route
+(an item's History, its own share link and a connection to it included), so the index keeps no copy of teams.
 Accounts' answer also names, for an organisation's admin, every team of that organisation as `role: 'admin'`, `via:
 'organisation'`: they reach its items as a team admin does without being in it
 ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)), and lose that reach the moment
@@ -1037,7 +1039,9 @@ saying it is archived and how to move it out.
 
 It lasts 10 minutes. The editor fetches it while the item's code loads and asks for a fresh one a minute
 before it runs out; the item's Durable Object checks each against the cached keys and drops a socket
-whose grant has lapsed without a renewal. Changing a link, a password or a team takes effect within
+whose grant has lapsed without a renewal. A server error or a rate limit is no refusal: like a failed network it is
+not remembered, the grant held stays until it lapses, the renewal is tried again, and a share link opened meanwhile
+shows the editor's load error with **Try again**, never **Link Not Valid**. Changing a link, a password or a team takes effect within
 those 10 minutes; revoking a link also tells the item at once (`POST <app>/api/internal/items/:id/revoke`
 `{codes}`), and so does rescoping one to another level or tab (the same call with `reason: "rescoped"`, so the app
 reloads the link's visitors into what it now opens rather than send them away), and so does setting or changing the
@@ -1458,8 +1462,8 @@ logged and dropped; an email is best-effort. Types and helpers are in `@livework
 - `POST /app/community/states`, with the app's key, `{posts: [{id, code, owner}]}` (1 to `COMMUNITY_STATES_MAX`,
   100): where each Community post's item stands, for the Community's sweep
   ([community.md](../007-community/community.md#the-sweep)) → `{states: [{id, state}]}`, one per post asked, in
-  order. `gone`: no such item, another app's, archived, owned by a closed account (`deleted`), or its link `code` is
-  no longer the item's; `away`: in the Trash, or its owner is not `owner` (unless `owner` is a guest: only the
+  order. `gone`: no such item, another app's, or owned by a closed account (`deleted`); `away`: in the Trash, archived,
+  its link `code` is no longer the item's, or its owner is not `owner` (unless `owner` is a guest: only the
   migration made guests' posts, and the index re-owns a guest's items to the account it becomes); `closed`: in a team or behind a share
   password; else `public`. Two reads (`items` and `share_links` by primary key, each one `json_each` parameter),
   whatever the number asked; nothing is written. The app's `communityStates` makes the call.

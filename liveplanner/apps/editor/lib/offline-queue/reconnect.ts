@@ -60,6 +60,9 @@ const GAVE_UP = new Set(['AbortError', 'TimeoutError']);
 
 export function isConnectionFailure(e: unknown): boolean {
   if (isSignInLapsedError(e)) return true;
+  // A many-card write whose later part got no answer (lib/api/items.ts ItemWritePartlyLanded).
+  const part = (e as { resendable?: unknown } | null)?.resendable;
+  if (part !== undefined) return isConnectionFailure(part);
   if (e instanceof ApiError) return UNREACHED.has(e.status);
   if (e instanceof TypeError) return true;
   return GAVE_UP.has((e as { name?: string } | null)?.name ?? '');

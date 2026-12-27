@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AutomationStepDoorCall } from '@liveworkspace/index-client';
-import { box, DOC, ANA, roomWorld, type RoomWorld } from './test-automation-world';
+import { box, DOC, ANA, identityOf, roomWorld, type RoomWorld } from './test-automation-world';
 import { createShape, NOTES_MAX, type Element } from '@livehuddle/document';
 import { POST_SIGNER, postBoard, postNote } from './cross-app-door';
 
 // Post in a Space, a rule's step from another app (docs/specs/013-workspace/automations.md "Steps in other apps"):
 // a note pinned on the chosen tab's first Notice Board, titled by the rule, written as its author, its event in the
 // chain it came in; a tab with no board refuses it.
+
+type Frame = { epoch?: string; seq?: number; op?: Record<string, unknown> };
 
 const board = (id: string, notes = 0): Element => ({
   ...createShape('notice-board', 300, 0),
@@ -84,6 +86,42 @@ describe('Post in a Space', () => {
       }),
     ]);
     expect(await w.room.automationTarget(DOC)).toEqual({ tabs: [{ id: 't1', name: 'Lobby' }] });
+  });
+
+  it('pins it for everyone with the Space open, and a late save keeps it', async () => {
+    const w = await started();
+    const ws = await w.visit('ben', 't1');
+    await w.room.automationStep(DOC, call());
+    const frames = ws.sent.map((f) => JSON.parse(f) as Frame);
+    const pins = frames.filter((f) => f.op?.['kind'] === 'el-delta');
+    expect(pins.map((f) => f.op)).toEqual([
+      {
+        kind: 'el-delta',
+        tabId: 't1',
+        elementId: 'nb',
+        delta: { kind: 'notice-pin', note: expect.objectContaining({ text: 'Ship it' }) },
+      },
+    ]);
+    // A save from an editor the note had not reached yet.
+    const { epoch, seq } = pins[0]!;
+    const save = await w.room.route(
+      DOC,
+      new Request(`https://api.test/api/documents/${DOC}/tabs/t1`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Room-Cursor': `${epoch}:${seq! - 1}` },
+        body: JSON.stringify({
+          id: 't1',
+          name: 'Lobby',
+          elements: [box('a', 'Till'), board('nb')],
+        }),
+      }),
+      identityOf(),
+    );
+    expect(save.ok).toBe(true);
+    const [row] = w.rows('SELECT data FROM tabs WHERE id = ?', 't1');
+    const stored = JSON.parse(String(row?.['data'])) as { elements: Element[] };
+    expect(stored.elements[0]).toMatchObject({ label: 'Till' });
+    expect(stored.elements[1]).toMatchObject({ noticeNotes: [{ text: 'Ship it' }] });
   });
 
   it('answers a tab gone, and a step it does not take', async () => {

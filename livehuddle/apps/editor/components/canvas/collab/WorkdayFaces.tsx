@@ -304,8 +304,9 @@ const RAISED_CARD_W = 60;
 // The bell ringing out: two waves from it, played again on each ring this screen hears (keyed on the count).
 function BellRing({ id, cx, cy }: { id: string; cx: number; cy: number }) {
   const rings = useBellRings(id);
-  // The last ring whose waves have played out: a newer one shows until its own timeout.
-  const [done, setDone] = useState(0);
+  // The last ring whose waves have played out (an old one, for a desk drawn afresh): a newer one shows until its own
+  // timeout.
+  const [done, setDone] = useState(rings);
   useEffect(() => {
     if (rings === 0) return;
     const t = setTimeout(() => setDone(rings), 1400);

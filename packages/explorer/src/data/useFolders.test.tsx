@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { IndexError, type Folder } from '@liveworkspace/index-client';
+import { IndexError, type Folder, type IndexClient } from '@liveworkspace/index-client';
 import { createFakeIndex } from '../test/fakeClient';
 import { folderPath, useFolderStore } from './useFolders';
 
@@ -56,6 +56,20 @@ describe('useFolderStore', () => {
     await act(() => done);
     expect(result.current.folders).toHaveLength(0);
     expect(onError).toHaveBeenCalledWith('A folder with that name is already here.');
+  });
+
+  it('keeps a folder made while the folders were still being read', async () => {
+    let answer!: (page: { folders: Folder[]; nextCursor: null }) => void;
+    const client = {
+      listFolders: () => new Promise((resolve) => (answer = resolve)),
+      createFolder: async (input: { id: string; name: string }) => ({
+        folder: { ...folder(input.id), name: input.name },
+      }),
+    } as unknown as IndexClient;
+    const { result } = renderHook(() => useFolderStore(client, vi.fn(), vi.fn()));
+    await act(() => result.current.create({ name: 'Plans', parentId: null, teamId: null }));
+    await act(async () => answer({ folders: [folder('old')], nextCursor: null }));
+    expect(result.current.folders.map((f) => f.name)).toEqual(['OLD', 'Plans']);
   });
 
   it('renames at once and puts the old name back on a refusal', async () => {

@@ -20,6 +20,7 @@ function messages(words: CommunityWords): Record<string, string> {
     sign_in_required: `Sign in to share your ${noun} with the Community.`,
     team_document: `Team library ${nouns} can't be shared to the Community.`,
     share_password_set: `This ${noun} has a share password. Remove the password to share it to the Community.`,
+    share_sign_in_set: `This ${noun}'s links ask people to sign in. Turn off Require Sign In to share it to the Community.`,
     empty_document: `Add something to your ${cover} before sharing: it is the picture on your Community card.`,
     post_limit: `You have ${COMMUNITY_POSTS_PER_AUTHOR} ${nouns} in the Community already, counting any hidden after reports. Remove a listed one to share another.`,
     already_published: `This ${noun} is already in the Community. Reopen Share to see it.`,
