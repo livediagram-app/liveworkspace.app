@@ -135,7 +135,8 @@ export function useRoomResync(opts: {
           missed.add(loaded.tab.id);
           continue;
         }
-        byId.set(loaded.tab.id, withElementOpsSince(entries, mark, loaded.tab));
+        const saved = lastSavedTabsRef.current.find((t) => t.id === loaded.tab.id);
+        byId.set(loaded.tab.id, withElementOpsSince(entries, mark, loaded.tab, saved));
         holds.push(loaded.hold);
         revs.set(loaded.tab.id, loaded.rev);
       }
