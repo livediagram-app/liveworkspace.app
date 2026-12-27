@@ -1,7 +1,7 @@
 // Chart types (docs/specs/009-elements/pie-chart.md "Chart types"): how a chart draws its data, named as Google
 // Sheets names it. Each is a chart kind (the stored `shape`) and, for all but the first of its kind, a
 // `chartVariant`, so every chart made before chart types keeps drawing as it did.
-import type { LineSeries, PieSlice } from './data-shapes';
+import { LINE_DEFAULT_CATEGORIES, type LineSeries, type PieSlice } from './data-shapes';
 
 export const CHART_TYPES = ['column', 'bar', 'line', 'area', 'scatter', 'pie', 'doughnut'] as const;
 export type ChartType = (typeof CHART_TYPES)[number];
@@ -101,8 +101,10 @@ export function chartTypeChange(el: ChartData, type: ChartType): ChartTypePatch 
   }
   if (el.shape === 'line-chart') {
     const first = el.lineSeries?.[0]?.values;
-    if (el.lineCategories?.length && first) {
-      patch.pieSlices = el.lineCategories.map((label, i) => {
+    // A chart whose data names no categories is drawn under the default ones, so its slices take those.
+    const categories = el.lineCategories ?? LINE_DEFAULT_CATEGORIES;
+    if (categories.length && first) {
+      patch.pieSlices = categories.map((label, i) => {
         const v = first[i] ?? 0;
         return { label, value: to.shape === 'pie-chart' ? Math.max(0, v) : v };
       });
