@@ -5,9 +5,8 @@ import type { TableElement } from '@liveplanner/project';
 import { TableView } from './TableView';
 
 // Touch keeps the ⋯ triggers on screen without a hover (TableAxisTriggers).
-vi.mock('@liveworkspace/workbench/lib/responsive', async (load) => ({
-  ...(await load<object>()),
-  isMobileViewportSync: () => true,
+vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
+  useIsMobileViewport: () => true,
 }));
 
 const table = {
