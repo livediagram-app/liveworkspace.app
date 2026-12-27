@@ -188,10 +188,10 @@ selectElement, attach }`, made in `useEditorState` and provided by `EditorView` 
   - Optimistic: `write` splits the change with `splitWrite` (at most `SHEET_WRITE_CELLS_MAX` cells and
     `SHEET_WRITE_BYTES_MAX` bytes a part), validates each part against the sheet as the parts before it leave it,
     applies the whole change locally, pushes one undo step (`inverseSheetWrite` from the pre-write sheet), and sends
-    the parts in order. On a refusal (an `ApiError` other than status 0, 408, 429 or 5xx) it toasts by
+    the parts in order. On a refusal (an `ApiError` other than status 0, 408, 429 or 5xx, or `sheet_busy`) it toasts by
     `sheetRefusalMessage(error)`, drops the pending part and refetches the sheet.
   - Transient failures (`isTransientWriteError`, `sheet-write-retry.ts`: no `ApiError` at all, or status 0, 408,
-    429, 5xx) keep the part pending and send it again after `sheetWriteRetryMs(attempt)` (`SHEET_WRITE_RETRY_MS`
+    429, 5xx, or the code `sheet_busy`) keep the part pending and send it again after `sheetWriteRetryMs(attempt)` (`SHEET_WRITE_RETRY_MS`
     500 ms doubling to `SHEET_WRITE_RETRY_MAX_MS` 30 s), inside the sheet's queue so later writes wait behind it;
     before each resend it stops if the part is no longer pending (the room confirmed it, the answer having been
     lost, or the sheet went). The wait is injectable (`SheetStoreDeps.wait`) for tests.

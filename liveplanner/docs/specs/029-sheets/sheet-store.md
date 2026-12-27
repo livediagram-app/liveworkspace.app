@@ -72,7 +72,8 @@ elements, its snapshots, its changesets or its room.
 - **Delete**: removes the sheet and its cells. **Delete when unreferenced** (the editor's, with its element) removes
   them now if nothing references the sheet, or else as soon as nothing does ([Deleting a sheet](#deleting-a-sheet)).
 - Every write answers with what is stored: the changed cells, the layout if it changed, and the sheet rev.
-- A write the server could not take for now (no answer, a timeout, a rate limit, a server error) is kept, still
+- A write the server could not take for now (no answer, a timeout, a rate limit, a server error, or `sheet_busy`: others
+  were writing the same sheet at that moment) is kept, still
   shown and still ahead of the sheet's later writes, and sent again after a wait that doubles from half a second
   up to 30 seconds, until it lands or the room confirms it. Only a refusal (any other answer) drops it, with a
   toast, and fetches the sheet again. While it waits it is kept in the plan's queue of waiting changes, so a reload

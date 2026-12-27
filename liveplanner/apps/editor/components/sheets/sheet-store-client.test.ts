@@ -743,6 +743,17 @@ describe('the sheet store client, edges', () => {
     await flush();
     expect(srv.api.fetchSheets).toHaveBeenCalledWith(expect.anything(), { ids: ['sheet0009'] });
     expect(s.sheet('sheet0009')?.title).toBe('New');
+    // Made while its tab is being read, the answer read before it.
+    let answer = (_: SheetJson[]) => {};
+    srv.api.fetchSheets.mockReturnValueOnce(new Promise<SheetJson[]>((r) => (answer = r)));
+    const loading = s.loadTab('t3');
+    const made = { ...sheetToJson(srv.sheet), id: 'sheet0010', tabId: 't3', title: 'Late' };
+    srv.api.fetchSheets.mockResolvedValueOnce([made]);
+    s.receive({ kind: 'sheets', sheetId: 'sheet0010', tabId: 't3', rev: 0, created: true });
+    answer([]);
+    await loading;
+    await flush();
+    expect(s.sheet('sheet0010')?.title).toBe('Late');
     // Ops for a sheet it does not have, and a deletion of one it does not have, are ignored.
     s.receive({
       kind: 'sheets',
