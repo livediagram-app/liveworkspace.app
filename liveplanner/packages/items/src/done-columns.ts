@@ -45,7 +45,11 @@ export function isDoneName(name: string): boolean {
   return DONE_NAME_SET.has(doneNameKey(name));
 }
 
-type DoneSetup = Pick<PlanBoardSetup, 'columns' | 'doneColumnId' | 'planFinished'>;
+// The statuses the plan's boards count as done, on an All Cards or Archive board, whose one column holds every state
+// (withPlanFinished). Worked out for reading, never stored, so no part of a set-up the api takes or answers.
+export type PlanFinished = { planFinished?: string[] };
+
+type DoneSetup = Pick<PlanBoardSetup, 'columns' | 'doneColumnId'> & PlanFinished;
 
 // An older board: no column carries a flag, and its done column is one of its columns. Its index, else -1.
 function olderDoneAt(setup: DoneSetup): number {
@@ -87,7 +91,7 @@ export function finishedStatuses(setup: DoneSetup): string[] {
 export function withPlanFinished<T extends PlanBoardSetup>(
   setup: T,
   phases: ReadonlyMap<string, string> | undefined,
-): T {
+): T & PlanFinished {
   if (!phases || (!setup.allCards && !setup.archive)) return setup;
   const planFinished = [...phases].flatMap(([status, phase]) => (phase === 'done' ? [status] : []));
   return { ...setup, planFinished };
