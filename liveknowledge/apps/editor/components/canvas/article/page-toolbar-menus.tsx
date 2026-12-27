@@ -5,22 +5,8 @@
 // divider and button. Each menu opens under its button, keeps the writing's caret (buttons never take
 // focus; the link field does and hands it back), and closes on a choice, Escape or an outside press.
 import { isComposingKey } from '@liveworkspace/ui';
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
-import {
-  ChevronDownIcon,
-  HoverCard,
-  Tooltip,
-  useClickOutside,
-  useEscape,
-  Portal,
-} from '@liveknowledge/ui';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { ChevronDownIcon, HoverCard, Tooltip } from '@liveknowledge/ui';
 import { keyLabel } from '@liveworkspace/workbench/lib/key-label';
 import {
   TOOLBAR_CONTROL_PRESSED,
@@ -28,67 +14,17 @@ import {
   TOOLBAR_DIVIDER,
 } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 
-/** A popover hung under `anchor`, in the page toolbar's keep-active zone. */
-export function ToolbarPopover({
-  anchor,
-  onClose,
-  children,
-  label,
-  width,
-  menu = false,
-}: {
-  // The toolbar button (its data-anchor) the popover hangs under.
-  anchor: string;
-  // Holding a menu (its own role="menu"): the popover is only its frame. Else a small dialog (the
-  // colours, the link field).
-  menu?: boolean;
-  onClose: () => void;
-  children: ReactNode;
-  label: string;
-  width?: number;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = document.querySelector(`[data-page-toolbar] [data-anchor="${anchor}"]`);
-    if (!el) return;
-    const a = el.getBoundingClientRect();
-    const w = box.current?.offsetWidth ?? width ?? 200;
-    setPos({
-      left: Math.max(8, Math.min(a.left, window.innerWidth - w - 8)),
-      top: a.bottom + 6,
-    });
-  }, [anchor, width]);
-  useClickOutside(box, () => onClose(), true, '[data-page-toolbar]');
-  useEscape(() => onClose(), { capture: true, stopPropagation: true });
-  return (
-    <Portal>
-      <div
-        ref={box}
-        role={menu ? 'presentation' : 'dialog'}
-        aria-label={menu ? undefined : label}
-        data-article-keep-active=""
-        onMouseDown={(e) => {
-          // A press in the popover keeps the writing's caret (the link field excepted).
-          if (!(e.target as HTMLElement).closest('input')) e.preventDefault();
-        }}
-        className="fixed z-[var(--z-overlay)] animate-fade-in rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
-        style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width }}
-      >
-        {children}
-      </div>
-    </Portal>
-  );
-}
-
-/** One row of a toolbar menu: an item drawn as what it does. */
+/** One row of a toolbar menu: an item drawn as what it does. With `selected` it is one of a set (a style, a list), or,
+ *  with `toggle`, a format of its own, on or off; without, a plain entry. */
 export function MenuRow({
   selected,
+  toggle = false,
   onPick,
   children,
   label,
 }: {
   selected?: boolean;
+  toggle?: boolean;
   onPick: () => void;
   children: ReactNode;
   label: string;
@@ -96,8 +32,8 @@ export function MenuRow({
   return (
     <button
       type="button"
-      role="menuitemradio"
-      aria-checked={selected ?? false}
+      role={selected === undefined ? 'menuitem' : toggle ? 'menuitemcheckbox' : 'menuitemradio'}
+      aria-checked={selected}
       aria-label={label}
       onClick={onPick}
       className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-200 dark:hover:bg-slate-800 ${
@@ -127,7 +63,16 @@ export function LinkField({
     input.current?.focus();
     input.current?.select();
   }, []);
-  // A bare domain is an https address; mailto and http(s) are kept as typed.
+  // A bare domain is an https address; mailto and http(s) are kept as typed. Any other kind of address (a telephone
+  // number's, a file's, one that only means something inside a site) is no link an article keeps: said, never bent
+  // into an https one that opens nothing.
+  const unusable = (raw: string) => {
+    const t = raw.trim();
+    if (/^(https?:\/\/|mailto:)/i.test(t)) return false;
+    return (
+      /^[/#?]/.test(t) || (/^[a-z][a-z0-9+-]*:/i.test(t) && !/^[^:]+:\d{1,5}(?:[/?#]|$)/.test(t))
+    );
+  };
   const normalised = (raw: string) => {
     const t = raw.trim();
     if (!t) return '';
@@ -140,6 +85,11 @@ export function LinkField({
       className="flex items-center gap-1.5 p-1"
       onSubmit={(e) => {
         e.preventDefault();
+        if (unusable(value)) {
+          input.current?.setCustomValidity('Use a web address or an email address');
+          input.current?.reportValidity();
+          return;
+        }
         const href = normalised(value);
         if (href) onApply(href);
         else onCancel();
@@ -148,7 +98,10 @@ export function LinkField({
       <input
         ref={input}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          e.target.setCustomValidity('');
+          setValue(e.target.value);
+        }}
         onKeyDown={(e) => {
           if (isComposingKey(e)) return;
           if (e.key === 'Escape') {
@@ -194,7 +147,7 @@ export function Button({
   menu,
   expanded,
   disabled,
-  popup = 'menu',
+  popup = menu ? 'menu' : undefined,
   onPress,
   anchor,
   why,
@@ -236,8 +189,8 @@ export function Button({
       type="button"
       aria-label={name}
       aria-pressed={menu ? undefined : pressed}
-      aria-haspopup={menu ? popup : undefined}
-      aria-expanded={menu ? (expanded ?? false) : undefined}
+      aria-haspopup={popup}
+      aria-expanded={popup ? (expanded ?? false) : undefined}
       disabled={disabled}
       onClick={onPress}
       className={`relative flex h-9 shrink-0 cursor-pointer touch-target-packed items-center justify-center gap-1 rounded-md transition focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-35 ${
