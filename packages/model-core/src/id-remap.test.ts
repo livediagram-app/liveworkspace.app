@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { remapElementLinks, remapElementRefs, remapTabLinks } from './id-remap';
+import { remapElementLinks, remapElementRefs, remapPageLinks, remapTabLinks } from './id-remap';
 
 const idMap = new Map([
   ['a', 'a2'],
@@ -111,5 +111,27 @@ describe('links in table cells', () => {
     });
     const elsewhere = { id: 'o', link: { kind: 'tab', tabId: 't1' } };
     expect(remapElementLinks(elsewhere, idMap, 't5')).toBe(elsewhere);
+  });
+});
+
+describe('remapPageLinks', () => {
+  const to = (pageId: string) => ({ kind: 'page', pageId });
+
+  it('sends a link to the copied page to its copy, a table cell’s too', () => {
+    expect(remapPageLinks({ id: 'e', link: to('p1') }, 'p1', 'p2')).toEqual({
+      id: 'e',
+      link: to('p2'),
+    });
+    const table = { id: 't', cellStyles: [[{ link: to('p1') }, { link: to('p3') }]] };
+    expect(remapPageLinks(table, 'p1', 'p2').cellStyles).toEqual([
+      [{ link: to('p2') }, { link: to('p3') }],
+    ]);
+  });
+
+  it('leaves a link to another page, or one that names no page, as it was', () => {
+    for (const link of [to('p3'), { kind: 'back' }, { kind: 'url', url: 'https://p1' }]) {
+      const el = { id: 'e', link };
+      expect(remapPageLinks(el, 'p1', 'p2')).toBe(el);
+    }
   });
 });
