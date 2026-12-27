@@ -5,7 +5,10 @@
 // unchanged.
 
 import { copiedSheetId, relinkCopiedCharts } from './chart-source';
-import { remapElementRefs as sharedRemapElementRefs } from '@liveworkspace/model-core/id-remap';
+import {
+  remapElementLinks,
+  remapElementRefs as sharedRemapElementRefs,
+} from '@liveworkspace/model-core/id-remap';
 import {
   isBoxed,
   newPlanSheetId,
@@ -78,12 +81,17 @@ export function freshCopyFields(el: Element): {
 // tab for a duplicate; a paste passes the tab's own ids, because the clipboard
 // elements it merges in are not on the tab (an arrow hung off a copied arrow
 // that was dropped kept naming it, and was drawn at the canvas origin).
+//
+// `tabId` is the tab the copies land on, for a paste, which may not be the one they were copied on: a link between
+// two copied elements then names it with the copy's id (left naming the source tab, it opened an element that tab
+// never had).
 export function duplicateElements(
   elements: Element[],
   ids: ReadonlySet<ElementId>,
   dx: number,
   dy: number,
   existing?: ReadonlySet<ElementId>,
+  tabId?: string,
 ): { newElements: Element[]; idMap: Map<ElementId, ElementId> } {
   const idMap = new Map<ElementId, ElementId>();
   let newBoxed: BoxedElement[] = [];
@@ -185,21 +193,13 @@ export function duplicateElements(
     newArrows.push({ ...el, id: idMap.get(el.id)!, from, to });
   }
 
-  // An element link pointing at a copied element follows the copy, rewired last because it needs the finished
-  // idMap.
-  const rewired = newBoxed.map((el) => {
-    let next = { ...el };
-    // An element link pointing AT a copied element follows the copy too. The
-    // tab id is deliberately untouched: a link is to an element on a named
-    // tab, and duplicating within that tab does not change which tab it is.
-    if (next.link?.kind === 'element') {
-      const mapped = idMap.get(next.link.elementId);
-      if (mapped !== undefined) next = { ...next, link: { ...next.link, elementId: mapped } };
-    }
-    return next;
-  });
+  // An element link pointing at a copied element (an element's own, or a table cell's) follows the copy, rewired
+  // last because it needs the finished idMap.
+  const rewired = newBoxed.map((el) => remapElementLinks({ ...el }, idMap, tabId));
 
-  return { newElements: [...rewired, ...newArrows], idMap };
+  // An arrow's own link follows a copy the same way, now that every copy has its id.
+  const linkedArrows = newArrows.map((el) => remapElementLinks(el, idMap, tabId));
+  return { newElements: [...rewired, ...linkedArrows], idMap };
 }
 
 // The element-id fields this product's elements hold besides an arrow's ends: a mind node's parent, a portal's partner,

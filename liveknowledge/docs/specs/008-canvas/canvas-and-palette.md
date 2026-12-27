@@ -913,7 +913,7 @@ Each plus is a **click trigger** for a **radial quick-action ring**, not an inst
 
 All three options act on the **clicked side** (the side's anchor is `e` / `s` / `w` / `n`):
 
-1. **Duplicate**: clones the selected element to that side (same size, content, style, locked state; fresh id). It does **not** draw a connector arrow: most duplicates don't need one, so auto-connecting was usually just noise to delete. Use the ring's Arrow action to connect them on the occasions you do want an edge.
+1. **Duplicate**: clones the selected element to that side (same size, content, style, locked state; fresh id). Its badges and step numbers come with it, as with `⌘D`. It does **not** draw a connector arrow: most duplicates don't need one, so auto-connecting was usually just noise to delete. Use the ring's Arrow action to connect them on the occasions you do want an edge.
 2. **Arrow**: starts a new arrow pinned at that side's anchor. It begins on **pointer-down** so it's a single press-drag gesture. **Desktop:** press-and-drag the free endpoint to its target (snaps to an element anchor, or drops free on empty canvas), the existing anchor-drag flow. **Mobile:** the press arms a "pick target" mode; the next tap on an element (or empty canvas) sets the endpoint, and a tap elsewhere cancels. **Shift chains arrows**: holding Shift while the placing click lands the endpoint immediately starts ANOTHER arrow from the same source anchor, endpoint following the cursor, so a hub can fan out to several targets in one flow (click plus → shift-click target → shift-click target → … → plain click for the last one), without re-opening the ring for every edge. Works in both the click-to-place flow and a Shift-release of the press-drag.
 3. **Text**: drops a text element to that side and opens it for editing. **No connector arrow**: a caption next to a node isn't a flow edge, so an arrow would be noise.
 
@@ -1251,7 +1251,7 @@ Any element can carry a **link**: to another **tab**, another **document**, or a
 
 - Right-click an element → **Link Element** (or **Edit link** when one exists) opens the shared **LinkPickerDialog**, a centred modal styled like the import / export dialogs.
 - The dialog has three modes: **Tab** (lists every tab), **Document** (lists the user's other documents), and **External URL** (a text field; a bare host gets `https://` prepended). A **Remove link** action shows when a link is already set.
-- The same dialog sets **per-cell table links**: a **Link cell** button in the in-cell toolbar opens it for that cell, storing the link on `cellStyles[r][c].link` (so it rides the cellStyles splice on row / column edits). The dialog and follow behaviour are identical; only the commit target differs (element `link` vs cell style `link`).
+- The same dialog sets **per-cell table links**: a **Link cell** button in the in-cell toolbar opens it for that cell, storing the link on `cellStyles[r][c].link` (so it rides the cellStyles splice on row / column edits). The dialog and follow behaviour are identical; only the commit target differs (element `link` vs cell style `link`). A copy treats a cell's link as it does an element's: it follows a copied element, and a copied file's tabs.
 
 The Link button is brand-tinted when the selected element has a link.
 
@@ -1420,6 +1420,10 @@ Everything in the palette draws; see [Placement on add](#placement-on-add) for t
 ## Clipboard
 
 `⌘C` puts the selection on the **OS clipboard**, serialised (`apps/editor/lib/clipboard-payload.ts`); `⌘V` reads it back, re-mints it through `duplicateElements` so ids are remapped and pinned arrows re-wired, and drops the copies 24px offset on the active tab. **A paste lands where the person is looking**: when the copies' usual spot would put their centre outside the view (copied on one tab and pasted on another, or copied at the top of a long page and pasted while far down it), they land centred in the middle of the view instead, on whole pixels (`pasteTranslation` in `apps/editor/lib/paste-placement.ts`). A paste at the pointer is unaffected. `⌘X` is the same copy followed by a delete. So a selection crosses a browser tab, a second window, and a reload: copy from one document, paste into another.
+
+**A link between two copied elements joins the copies.** An element link (an element's own, an arrow's or a table
+cell's) whose target was copied too points at the target's copy, on the tab the copies land on. A link to anything
+else stays as it was.
 
 It was in-app only before: the snapshot lived in React state and the system
 clipboard got a sentinel string, written purely to displace a lingering image

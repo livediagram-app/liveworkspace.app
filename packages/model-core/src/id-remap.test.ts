@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { remapElementRefs, remapTabLinks } from './id-remap';
+import { remapElementLinks, remapElementRefs, remapTabLinks } from './id-remap';
 
 const idMap = new Map([
   ['a', 'a2'],
@@ -77,5 +77,39 @@ describe('remapTabLinks', () => {
       { id: 'd' },
     ];
     remapTabLinks(elements, tabIdMap).forEach((el, i) => expect(el).toBe(elements[i]));
+  });
+});
+
+describe('links in table cells', () => {
+  const cellTo = (tabId: string) => ({ kind: 'element', tabId, elementId: 'a' });
+  const table = {
+    id: 't',
+    type: 'table',
+    cellStyles: [[null, { bold: true }], null, [{ link: cellTo('t1') }, { link: cellTo('t2') }]],
+  };
+
+  it("re-points a cell's link at the copied tab, and leaves the rest of the table alone", () => {
+    const [out] = remapTabLinks([table], new Map([['t1', 't9']]));
+    expect(out!.cellStyles).toEqual([
+      [null, { bold: true }],
+      null,
+      [{ link: cellTo('t9') }, { link: cellTo('t2') }],
+    ]);
+    expect(out!.cellStyles[0]).toBe(table.cellStyles[0]);
+    expect(remapTabLinks([table], new Map())[0]).toBe(table);
+  });
+
+  it('follows a copied element, naming the tab it landed on when given', () => {
+    expect(remapElementLinks(table, idMap).cellStyles[2]).toEqual([
+      { link: { ...cellTo('t1'), elementId: 'a2' } },
+      { link: { ...cellTo('t2'), elementId: 'a2' } },
+    ]);
+    const own = { id: 'o', link: cellTo('t1') };
+    expect(remapElementLinks(own, idMap, 't5')).toEqual({
+      id: 'o',
+      link: { kind: 'element', tabId: 't5', elementId: 'a2' },
+    });
+    const elsewhere = { id: 'o', link: { kind: 'tab', tabId: 't1' } };
+    expect(remapElementLinks(elsewhere, idMap, 't5')).toBe(elsewhere);
   });
 });

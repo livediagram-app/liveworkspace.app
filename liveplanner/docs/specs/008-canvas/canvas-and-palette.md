@@ -1209,7 +1209,7 @@ Any element can carry a **link**: to another **tab**, another **project**, or an
 
 - Right-click an element → **Link Element** (or **Edit link** when one exists) opens the shared **LinkPickerDialog**, a centred modal styled like the import / export dialogs.
 - The dialog has three modes: **Tab** (lists every tab), **Project** (lists the user's other projects), and **External URL** (a text field; a bare host gets `https://` prepended). A **Remove link** action shows when a link is already set.
-- The same dialog sets **per-cell table links**: a **Link cell** button in the in-cell toolbar opens it for that cell, storing the link on `cellStyles[r][c].link` (so it rides the cellStyles splice on row / column edits). The dialog and follow behaviour are identical; only the commit target differs (element `link` vs cell style `link`).
+- The same dialog sets **per-cell table links**: a **Link cell** button in the in-cell toolbar opens it for that cell, storing the link on `cellStyles[r][c].link` (so it rides the cellStyles splice on row / column edits). The dialog and follow behaviour are identical; only the commit target differs (element `link` vs cell style `link`). A copy treats a cell's link as it does an element's: it follows a copied element, and a copied file's tabs.
 
 The Link button is brand-tinted when the selected element has a link.
 
@@ -1374,6 +1374,10 @@ Items still genuinely out of scope today (most of the original list has shipped;
 ## Clipboard
 
 `⌘C` puts the selection on the **OS clipboard**, serialised (`apps/editor/lib/clipboard-payload.ts`); `⌘V` reads it back, re-mints it through `duplicateElements` so ids are remapped and pinned arrows re-wired, and drops the copies 24px offset on the active tab. **A paste lands where the person is looking**: when the copies' usual spot would put their centre outside the view (copied on one tab and pasted on another, or copied on the first slide of a deck and pasted while on the twelfth), they land centred in the middle of the view instead, on whole pixels (`pasteTranslation` in `apps/editor/lib/paste-placement.ts`). A paste at the pointer is unaffected. `⌘X` is the same copy followed by a delete. So a selection crosses a browser tab, a second window, and a reload: copy from one project, paste into another.
+
+**A link between two copied elements joins the copies.** An element link (an element's own, an arrow's or a table
+cell's) whose target was copied too points at the target's copy, on the tab the copies land on. A link to anything
+else stays as it was.
 
 It was in-app only before: the snapshot lived in React state and the system
 clipboard got a sentinel string, written purely to displace a lingering image

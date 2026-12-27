@@ -47,31 +47,78 @@ export function remapElementRefs<E extends { type: string }>(
   });
 }
 
+// A link as the walks below read it: every product's link union has these on the kinds that name a tab.
+type LinkLike = { kind: string; tabId?: string; elementId?: string };
+type Linked = { link?: LinkLike; cellStyles?: readonly (readonly unknown[] | null)[] };
+
+// An element with every link it holds put through `change`: its own, and each of a table's cells' (`cellStyles`,
+// docs/specs/008-canvas/canvas-and-palette.md "Per-cell links"). The same element when no link changed. A cell's link
+// was once left out of both walks below, so a copied file's tables opened the ORIGINAL's tabs.
+function withLinks<E extends object>(el: E, change: (link: LinkLike) => LinkLike): E {
+  const { link, cellStyles } = el as Linked;
+  const nextLink = link ? change(link) : link;
+  let nextCells: unknown[] | null = null;
+  if (Array.isArray(cellStyles)) {
+    cellStyles.forEach((row, r) => {
+      if (!Array.isArray(row)) return;
+      let nextRow: unknown[] | null = null;
+      row.forEach((cell: { link?: LinkLike } | null, c) => {
+        const next = cell?.link ? change(cell.link) : undefined;
+        if (!next || next === cell!.link) return;
+        nextRow ??= [...row];
+        nextRow[c] = { ...cell, link: next };
+      });
+      if (!nextRow) return;
+      nextCells ??= [...cellStyles];
+      nextCells[r] = nextRow;
+    });
+  }
+  if (nextLink === link && !nextCells) return el;
+  return {
+    ...el,
+    ...(nextLink !== link ? { link: nextLink } : {}),
+    ...(nextCells ? { cellStyles: nextCells } : {}),
+  };
+}
+
+// An element link (an element's own, or a table cell's) pointing AT a copied element follows the copy. `tabId` is the
+// tab the copies land on, when that may not be the one they came from (a paste): the link then names it, since the
+// copy it now points at is there. Without it the tab is left as it is, which is right for a copy within its tab.
+export function remapElementLinks<E extends object>(
+  el: E,
+  idMap: ReadonlyMap<string, string>,
+  tabId?: string,
+): E {
+  return withLinks(el, (link) => {
+    const mapped =
+      link.kind === 'element' && link.elementId !== undefined
+        ? idMap.get(link.elementId)
+        : undefined;
+    if (mapped === undefined) return link;
+    return { ...link, elementId: mapped, ...(tabId !== undefined ? { tabId } : {}) };
+  });
+}
+
 // Re-point tab and element links after a whole file is copied with fresh tab ids (old to new in `tabIdMap`), so the
 // copy's internal navigation lands on its own tabs instead of the source's. A Tab Window's tab (`windowTabId`,
 // docs/specs/009-elements/tab-window.md) is re-pointed the same way, so the copy's windows show the copy's tabs rather
-// than "This tab isn't available". Links to another file or a url leave the file, so they survive unchanged. Shared
-// by the editor's Explorer duplicate and the api's copy route, which drifted apart when each owned a copy of this
-// walk: the api's copies kept pointing at the source.
+// than "This tab isn't available", and so is each table cell's link. Links to another file or a url leave the file, so
+// they survive unchanged. Shared by the editor's Explorer duplicate and the api's copy route, which drifted apart when
+// each owned a copy of this walk: the api's copies kept pointing at the source.
 export function remapTabLinks<E extends object>(
   elements: E[],
   tabIdMap: ReadonlyMap<string, string>,
 ): E[] {
   return elements.map((el) => {
-    const { link, windowTabId } = el as {
-      link?: { kind: string; tabId?: string };
-      windowTabId?: string;
-    };
-    const linked =
-      link && (link.kind === 'tab' || link.kind === 'element') && link.tabId !== undefined
-        ? tabIdMap.get(link.tabId)
-        : undefined;
+    const next = withLinks(el, (link) => {
+      const tabId =
+        (link.kind === 'tab' || link.kind === 'element') && link.tabId !== undefined
+          ? tabIdMap.get(link.tabId)
+          : undefined;
+      return tabId ? { ...link, tabId } : link;
+    });
+    const { windowTabId } = el as { windowTabId?: string };
     const shown = windowTabId ? tabIdMap.get(windowTabId) : undefined;
-    if (!linked && !shown) return el;
-    return {
-      ...el,
-      ...(linked ? { link: { ...link!, tabId: linked } } : {}),
-      ...(shown ? { windowTabId: shown } : {}),
-    };
+    return shown ? { ...next, windowTabId: shown } : next;
   });
 }

@@ -53,3 +53,55 @@ describe('duplicateElements onto another tab (a paste)', () => {
     expect((newElements[0] as { to: unknown }).to).toEqual(hungTo);
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "Clipboard": a link between two copied elements joins the copies.
+describe('links between copied elements', () => {
+  const target = { ...createShape('square', 0, 0), id: 'target' } as Element;
+  const link = { kind: 'element', tabId: 'tab-1', elementId: 'target' } as const;
+  const table = {
+    id: 'table',
+    type: 'table',
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 40,
+    cells: [['a', 'b']],
+    cellStyles: [[null, { bold: true, link }]],
+  } as unknown as Element;
+  const arrow = {
+    id: 'arrow',
+    type: 'arrow',
+    from: { kind: 'free', x: 0, y: 0 },
+    to: { kind: 'free', x: 9, y: 9 },
+    link,
+  } as unknown as Element;
+  const copies = (tabId?: string) => {
+    const { newElements, idMap } = duplicateElements(
+      [target, table, arrow],
+      new Set(['target', 'table', 'arrow']),
+      5,
+      5,
+      undefined,
+      tabId,
+    );
+    const of = (id: string) => newElements.find((el) => el.id === idMap.get(id)) as never;
+    return {
+      targetCopy: idMap.get('target'),
+      cell: (of('table') as { cellStyles: { link?: unknown }[][] }).cellStyles[0]![1],
+      arrowLink: (of('arrow') as { link?: unknown }).link,
+    };
+  };
+
+  it("follows a table cell's link and an arrow's, as an element's own", () => {
+    const { targetCopy, cell, arrowLink } = copies();
+    expect(cell).toEqual({ bold: true, link: { ...link, elementId: targetCopy } });
+    expect(arrowLink).toEqual({ ...link, elementId: targetCopy });
+  });
+
+  it('names the tab a paste lands on', () => {
+    const { targetCopy, cell, arrowLink } = copies('tab-2');
+    const pasted = { kind: 'element', tabId: 'tab-2', elementId: targetCopy };
+    expect(cell).toEqual({ bold: true, link: pasted });
+    expect(arrowLink).toEqual(pasted);
+  });
+});
