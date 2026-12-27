@@ -83,3 +83,32 @@ export function surprisePick(
   if (pool.length === 0) return null;
   return pool[Math.min(pool.length - 1, Math.floor(random * pool.length))]!.id;
 }
+
+/** The tile an arrow key goes to from tile `at`, with `counts` tiles a section laid out `cols` across: along the tiles,
+ *  or up or down the column it is in, into the next section's nearest row (a row with no tile under it gives its last).
+ *  `edge`: Left from a row's first tile, or Up from the very first row. Null for another key, or with nowhere to go. */
+export function tileStep(
+  key: string,
+  at: number,
+  counts: readonly number[],
+  cols: number,
+): number | 'edge' | null {
+  // Every row's first tile and how many it holds, the sections one after another.
+  const rows: { from: number; size: number }[] = [];
+  let from = 0;
+  for (const n of counts)
+    for (let left = n; left > 0; left -= cols) {
+      const size = Math.min(left, cols);
+      rows.push({ from, size });
+      from += size;
+    }
+  const row = rows.findIndex((r) => at >= r.from && at < r.from + r.size);
+  if (row < 0) return null;
+  const column = at - rows[row]!.from;
+  if (key === 'ArrowRight') return at + 1 < from ? at + 1 : null;
+  if (key === 'ArrowLeft') return column === 0 ? 'edge' : at - 1;
+  if (key !== 'ArrowUp' && key !== 'ArrowDown') return null;
+  if (key === 'ArrowUp' && row === 0) return 'edge';
+  const to = rows[row + (key === 'ArrowUp' ? -1 : 1)];
+  return to ? to.from + Math.min(column, to.size - 1) : null;
+}
