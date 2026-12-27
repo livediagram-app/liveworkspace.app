@@ -169,6 +169,15 @@ describe('ConnectedTabPage', () => {
     expect(connectedTabBroken(CONNECTION.id)).toBe(false);
   });
 
+  it('keeps the mark an earlier open left when this one gets no answer', async () => {
+    setConnectedTabBroken(CONNECTION.id, true);
+    const { client, state } = setup();
+    client.openConnection.mockRejectedValue(new TypeError('Failed to fetch'));
+    fireEvent.click(screen.getByRole('button', { name: 'Open in liveplanner' }));
+    await waitFor(() => expect(state()).toBe('failed'));
+    expect(connectedTabBroken(CONNECTION.id)).toBe(true);
+  });
+
   it('says so when the host is offline, or the browser is', async () => {
     const offline = setup({ offline: true });
     expect(offline.state()).toBe('offline');

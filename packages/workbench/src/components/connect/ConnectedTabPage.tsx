@@ -118,7 +118,9 @@ function Page({
       ...(navigate ? { navigate } : {}),
     });
     if (abort.signal.aborted) return;
-    setConnectedTabBroken(connection.id, isBrokenState(result.view.state));
+    // An open that got no answer (the network, the rate limit) says nothing of the connection: its mark stays.
+    if (result.view.state !== 'failed')
+      setConnectedTabBroken(connection.id, isBrokenState(result.view.state));
     setView(result.view);
     if (result.view.state === 'opening') setLeaving(true);
     const answered = result.open?.name;

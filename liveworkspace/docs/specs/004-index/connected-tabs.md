@@ -313,7 +313,8 @@ and behave alike everywhere.
 **The tab.** A tab like its neighbours, in the same shape and slots, led by the target app's logo (its Living Prism,
 the size of a tab's padlock) before the name. A target in another app carries a small arrow after the name, saying
 it opens in a new browser tab; one in the same app carries none. A tab that opens nothing carries a small amber dot
-in place of the arrow, so a broken connection shows without opening it. Where the app lets an Editor rename it
+in place of the arrow, so a broken connection shows without opening it; an open that gets no answer leaves the dot as
+it was. Where the app lets an Editor rename it
 ([A tab's own name](#a-tabs-own-name)), a double-click on the open tab and its menu's Rename do so; elsewhere a
 double-click does nothing. A screen reader hears "<name>, connected <app> file" (or "connected
 file, needs attention"), and for a renamed tab the file's own name after it; pressing it opens nothing, so it never says where the file opens. It is dragged, foldered and selected like any tab (selecting it shows its page; the file opens from Open there), and its menu offers, as plain rows, Rename (where the
