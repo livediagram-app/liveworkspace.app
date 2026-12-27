@@ -41,12 +41,13 @@ board of the template shows some, and every plan view on its Dashboard has somet
   Meeting Agenda's **Past Meetings** two topics from the meeting before.
 - **Repeating examples.** A card whose work comes round on a rule carries a [repeat](items.md#repeating-cards) of its
   own: Weekly Planner's **Weekly review** repeats every week on Friday, landing in Friday; Reminders' **Water the
-  plants** (Monday and Thursday) and **Take the bins out** (Wednesday) repeat into To Do, where the starter rule Move
-  to Today When Due brings each back to Today on its day. Its `from` is the day the
-  project is made and its `timeZone` the maker's (the browser's; the API's seeded create uses UTC), so its first copy
+  plants** (today's weekday and the one three days on) and **Take the bins out** (the weekday two days on) repeat into
+  To Do, where the starter rule Move to Today When Due brings each back to Today on its day. A dated example's weekdays
+  count from today so that its due day is one of them and every copy is due on the day it comes. Its `from` is the day
+  the project is made (its due day, when that is later: the card stands for it) and its `timeZone` the maker's (the browser's; the API's seeded create uses UTC), so its first copy
   is the next Friday after today. It is an example card like the rest (Clear trashes it, which stops it
   while it is in the Trash); its copies are ordinary cards, as every repeat's are. A plan kept Offline holds the
-  rule and makes copies once it is saved to an account. A seed names only `every`, `days`, `date` and `status`, and a
+  rule and makes copies once it is saved to an account. A seed names only `every`, `days` (or `daysFromToday`), `date` and `status`, and a
   test holds every seeded rule to what `readRepeatRule` accepts.
 - **They are marked.** Every example card carries the `example` flag ([Items](items.md#example-cards)), so the
   project knows which cards a template made however they have since moved.
