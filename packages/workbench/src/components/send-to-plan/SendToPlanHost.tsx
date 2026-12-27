@@ -4,7 +4,7 @@
 // it names the open item to the chips' store (read once, then on the room's word only) and opens the picker when a
 // menu asks (send-to-plan-entry.ts). Nothing at all for a session that cannot send (Offline, an embed, Community, a
 // guest): no read, no chips, no picker. The picker's code loads on its first open.
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { App, ShareAccess } from '@liveworkspace/index-client';
 import { setSendSource } from './send-store';
 import { onSendToPlan, setSendHere, type SendRequest } from './send-to-plan-entry';
@@ -14,7 +14,11 @@ import {
   type DiagramDrafter,
   type DiagramSendRequest,
 } from '../send-to-diagram/send-to-diagram-entry';
-import { elementDiagramSends, setDiagramSendSource } from '../send-to-diagram/diagram-send-store';
+import {
+  elementDiagramSends,
+  onDiagramSendsChanged,
+  setDiagramSendSource,
+} from '../send-to-diagram/diagram-send-store';
 import {
   onSendToKnowledge,
   onSendWordsToKnowledge,
@@ -167,6 +171,12 @@ function SendPickers({
     return () => setKnowledgeReceivedSource(null);
   }, [receivedLive, access]);
 
+  // The newest send of this place, for the picker's Update: followed, so a send just made from here is offered when
+  // the same place is sent again.
+  const sentFrom = diagramRequest?.elementId;
+  const newestSend = () => (sentFrom ? (elementDiagramSends(sentFrom)[0] ?? null) : null);
+  const earlierDiagram = useSyncExternalStore(onDiagramSendsChanged, newestSend, newestSend);
+
   if (live && wordsRequest)
     return (
       <Suspense fallback={null}>
@@ -200,11 +210,7 @@ function SendPickers({
           source={{ app, itemId: live }}
           sourceTitle={title}
           drafter={diagram}
-          earlier={
-            diagramRequest.elementId
-              ? (elementDiagramSends(diagramRequest.elementId)[0] ?? null)
-              : null
-          }
+          earlier={earlierDiagram}
           onClose={() => setDiagramRequest(null)}
         />
       </Suspense>
