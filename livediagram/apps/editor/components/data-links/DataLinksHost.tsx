@@ -206,7 +206,7 @@ export function DataLinksHost({
         <Suspense fallback={null}>
           <DataRulesDialog
             element={shape}
-            view={store.view(shape.id)}
+            view={views.get(shape.id)}
             followers={followers}
             canEdit={canEdit}
             onSave={save}
