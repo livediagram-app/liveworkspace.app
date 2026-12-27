@@ -17,11 +17,15 @@ const ITEM = {
   lastOpenedAt: null,
 } as unknown as Item;
 
-const row = (state: Parameters<typeof ConnectRow>[0]['state'], onPress = vi.fn()) =>
+const row = (
+  state: Parameters<typeof ConnectRow>[0]['state'],
+  onPress = vi.fn(),
+  item: Item = ITEM,
+) =>
   render(
     <ul>
       <ConnectRow
-        item={ITEM}
+        item={item}
         state={state}
         error={null}
         now={Date.UTC(2026, 10, 22)}
@@ -47,5 +51,12 @@ describe('a blocked row', () => {
     row({ kind: 'blocked', reason: 'Already connected' });
     expect(screen.queryByText('View Only')).toBeNull();
     expect(screen.getByText('Already connected')).toBeTruthy();
+  });
+});
+
+describe('an untitled file', () => {
+  it('is named Untitled', () => {
+    row({ kind: 'open' }, vi.fn(), { ...ITEM, title: '' });
+    expect(screen.getByRole('button', { name: /^Untitled/ })).toBeTruthy();
   });
 });

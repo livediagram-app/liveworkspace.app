@@ -248,7 +248,7 @@ export function SendToDocumentStep({
                 <h3 className={LABEL}>What&apos;s sent</h3>
                 <blockquote
                   data-send-to-outline=""
-                  className="relative max-h-[9rem] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-4 pl-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-700 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-500 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-8 after:bg-gradient-to-t after:from-slate-50 after:to-transparent dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200 dark:after:from-slate-800/90"
+                  className="relative max-h-[9rem] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-4 pl-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-700 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-500 after:pointer-events-none after:absolute after:inset-x-0 after:top-[7rem] after:bottom-0 after:bg-gradient-to-t after:from-slate-50 after:to-transparent dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200 dark:after:from-slate-800/90"
                 >
                   {outline.markdown}
                 </blockquote>

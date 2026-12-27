@@ -265,9 +265,10 @@ export function SendToDiagramDialog({
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-6">
           <section aria-label="Words" className="flex flex-col gap-2">
             <h3 className={LABEL}>Words</h3>
+            {/* Fades out only past the height a short quote never reaches. */}
             <blockquote
               data-send-words=""
-              className="relative max-h-[6.5rem] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-4 pl-4 text-sm leading-relaxed whitespace-pre-line text-slate-700 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-500 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-8 after:bg-gradient-to-t after:from-slate-50 after:to-transparent dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200 dark:after:from-slate-800/90"
+              className="relative max-h-[6.5rem] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-4 pl-4 text-sm leading-relaxed whitespace-pre-line text-slate-700 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-500 after:pointer-events-none after:absolute after:inset-x-0 after:top-[4.5rem] after:bottom-0 after:bg-gradient-to-t after:from-slate-50 after:to-transparent dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200 dark:after:from-slate-800/90"
             >
               {request.words}
             </blockquote>
@@ -415,7 +416,8 @@ export function SendToDiagramDialog({
         </div>
         <DialogFooter>
           <p
-            className="mr-auto hidden text-xs text-slate-500 sm:block dark:text-slate-400"
+            // Read out on a phone too, which has no room to show it.
+            className="sr-only text-xs text-slate-500 sm:not-sr-only sm:mr-auto dark:text-slate-400"
             aria-live="polite"
           >
             {phase === 'drafting'

@@ -5,7 +5,7 @@
 // above Find a file and the person's Recent across every app; one press on a row connects it. The app does the connect
 // (`onConnect`, usually through connectFile) and moves to the new tab; this list holds the row busy meanwhile and, on a
 // failure, says why on the row. Painted from the start panel's palette (`ink`), else the app's light or dark look.
-import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { App, IndexClient, Item, Level } from '@liveworkspace/index-client';
 import {
   CompactEmptyState,
@@ -120,6 +120,7 @@ export function ConnectPicker({
   const [level, setLevel] = useState<Level>('edit');
   const [both, setBoth] = useState(false);
   const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [failure, setFailure] = useState<{ id: string; words: string } | null>(null);
   const roleLineId = useId();
@@ -233,6 +234,7 @@ export function ConnectPicker({
       <label className="mt-4 flex h-9 items-center gap-2 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-surface)] px-3 text-[var(--cp-muted)] focus-within:ring-2 focus-within:ring-[var(--cp-accent)]">
         <SearchGlyph />
         <input
+          ref={searchRef}
           aria-label="Find a file"
           placeholder="Find a file"
           value={query}
@@ -249,8 +251,12 @@ export function ConnectPicker({
           <button
             type="button"
             aria-label="Clear search"
-            onClick={() => setQuery('')}
-            className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--cp-hover)]"
+            onClick={() => {
+              setQuery('');
+              // The button goes with the words: focus stays in the box, ready to type.
+              searchRef.current?.focus();
+            }}
+            className="touch-target relative flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-[var(--cp-hover)]"
           >
             <ClearGlyph />
           </button>

@@ -103,6 +103,14 @@ describe('SendToDiagramDialog', () => {
     expect(screen.getAllByRole('radio', { name: /Sequence/ })).toHaveLength(1);
   });
 
+  it('keeps its status line for a screen reader on a phone, where it is not drawn', () => {
+    setup();
+    const status = screen.getByText('Preview first: nothing is written yet.');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.classList.contains('sr-only')).toBe(true);
+    expect(status.classList.contains('hidden')).toBe(false);
+  });
+
   it('previews the draft before writing anything, then makes the diagram and opens it', async () => {
     const { drafter, sendToDiagram, onClose, tab, open } = setup();
     fireEvent.click(screen.getByRole('radio', { name: /Mind Map/ }));
