@@ -372,6 +372,35 @@ describe('changing the size', () => {
   });
 });
 
+describe('the selection when the size changes', () => {
+  const ops: [string, (h: ReturnType<typeof halves>) => unknown][] = [
+    ['a crop to it', (h) => cropTo(h.s, { x: 1, y: 0, width: 2, height: 2 })],
+    ['a quarter turn', (h) => rotateQuarterTurn(h.s, 90)],
+    ['a flip', (h) => flipImage(h.s, true)],
+  ];
+  it.each(ops)('is let go by %s', async (_name, run) => {
+    const h = halves();
+    h.s.selection = { x: 1, y: 0, width: 2, height: 2, data: new Uint8Array(4).fill(255) };
+    run(h);
+    expect(h.s.selection).toBeNull();
+    // Made on the new size before the pixels land, a selection stays.
+    selectAll(h.s);
+    await h.s.settled();
+    expect(h.s.selection).not.toBeNull();
+    reselect(h.s);
+    expect(h.s.selection?.width).toBe(h.s.photo.width);
+  });
+
+  it('is let go when the size changes elsewhere, and kept when only the layers do', () => {
+    const h = halves();
+    selectAll(h.s);
+    h.s.setPhoto({ ...h.s.photo, layers: [...h.s.photo.layers] });
+    expect(h.s.selection).not.toBeNull();
+    h.s.setPhoto({ ...h.s.photo, width: 3 });
+    expect(h.s.selection).toBeNull();
+  });
+});
+
 describe('layer operations', () => {
   it('adds, groups, duplicates and deletes layers, each one edit', () => {
     const h = halves();

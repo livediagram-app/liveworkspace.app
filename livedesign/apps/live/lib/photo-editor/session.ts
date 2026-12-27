@@ -196,8 +196,19 @@ export class PhotoSession {
   private land(next: Photo): void {
     this.base = next;
     const shown = this.pending.reduce((p, stack) => stack(p), next);
-    this.photo = this.gesture ? this.gesture(shown) : shown;
-    this.keepToLayers(this.photo);
+    this.show(this.gesture ? this.gesture(shown) : shown);
+  }
+  /** `next` drawn from now on. A photo of another size (a crop, a turn, its undo, someone else's) has other pixels
+   *  where the selection was, so the selection is let go. */
+  private show(next: Photo): void {
+    if (next.width !== this.photo.width || next.height !== this.photo.height) this.dropSelection();
+    this.photo = next;
+    this.keepToLayers(next);
+  }
+  /** The selection let go for good: its place no longer means what it did, so Reselect has none to bring back. */
+  dropSelection(): void {
+    this.selection = null;
+    this.lastSelection = null;
   }
 
   /** The active and chosen layers kept to the photo's: none active, or the active one gone (a photo just
@@ -424,8 +435,7 @@ export class PhotoSession {
   /** A change shown before its own commit lands (a layer whose tiles are still encoding): the next edit builds on it. */
   preview(next: Photo): void {
     this.gesture = null;
-    this.photo = next;
-    this.keepToLayers(next);
+    this.show(next);
     this.changed([]);
   }
 

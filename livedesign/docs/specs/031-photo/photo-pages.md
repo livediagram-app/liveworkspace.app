@@ -307,7 +307,8 @@ View items of the command palette).
 
 ## Changing the size
 
-All on the active photo, each one edit:
+All on the active photo, each one edit. Each lets the selection go, as its undo and another person's change of the size
+do: the pixels it was over are elsewhere.
 
 - **Image Size…** (dialog): width and height, **Keep Proportions** (a switch, on by default), **Units**
   (**Pixels** or **Percent**), and **Resample**: **Bicubic** (the default, best for photos), **Bilinear**, **Nearest Neighbour** (hard edges, for
