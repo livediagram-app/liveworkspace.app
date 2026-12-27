@@ -154,7 +154,8 @@ Clicking it opens the **Assign Action dialog** (its own component under
   team library to assign teammates", with a button per joined team that
   performs the [Team shared projects](../013-workspace/team-shared-projects.md) placement move (`PUT /api/projects/<id>/folder`
   with the team id, landing at the team root) right from the dialog and
-  reloads the picker with that team's members, no Explorer round-trip; a
+  reloads the picker with that team's members, no Explorer round-trip (a move that
+  fails says so in place, announced); a
   signed-in user with no teams gets the create-a-team link instead (the
   Explorer's Invites, `/explorer/invites`, beside the teams); a
   signed-in user **not a member of the project's team** (a share-link
