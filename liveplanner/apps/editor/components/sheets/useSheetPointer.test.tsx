@@ -357,11 +357,19 @@ describe('pointing into a formula', () => {
     expect(h.c().editing).not.toBeNull();
   });
 
+  it('a press on a header saves the open edit first', async () => {
+    const h = await mountGrid();
+    act(() => h.c().setEditing({ r: 0, c: 0, draft: 'typed', origin: 'type' }));
+    down(h, colHead(1));
+    expect(h.c().editing).toBeNull();
+    expect(h.called('commitEdit')).toHaveLength(1);
+  });
+
   it('a click where no reference can go saves the edit, then selects', async () => {
     const h = await mountGrid();
     act(() => h.c().setEditing({ r: 0, c: 0, draft: 'hello', origin: 'type' }));
     drag(h, cellPoint(3, 3), cellPoint(3, 3));
-    expect(h.called('commitEdit')).toEqual([['none']]);
+    expect(h.called('commitEdit').map((a) => a[0])).toEqual(['none']);
     expect(h.c().editing).toBeNull();
     expect(sel(h).active).toEqual({ r: 3, c: 3 });
   });
@@ -372,6 +380,12 @@ describe('pointing into a formula', () => {
     down(h, cellPoint(3, 3));
     expect(sel(h).active).toEqual({ r: 0, c: 0 });
     expect(h.c().editing).not.toBeNull();
+    // A header, and the menu, the same: the edit keeps its cell and says why.
+    down(h, colHead(1));
+    fireEvent.contextMenu(h.viewport, cellPoint(3, 3));
+    expect(sel(h).active).toEqual({ r: 0, c: 0 });
+    expect(h.c().menu).toBeNull();
+    expect(document.querySelector('[role=alert]')?.textContent).toMatch(/can't be read/);
   });
 
   it('a click on this sheet while another sheet of the tab writes a formula points into that one', async () => {
@@ -496,7 +510,7 @@ describe('touch', () => {
     const h = await mountGrid();
     act(() => h.c().setEditing({ r: 0, c: 0, draft: 'x', origin: 'type' }));
     tap(h, cellPoint(2, 2));
-    expect(h.called('commitEdit')).toEqual([['none']]);
+    expect(h.called('commitEdit').map((a) => a[0])).toEqual(['none']);
     tap(h, colHead(1));
     expect(sel(h).ranges).toEqual([{ r1: 0, c1: 1, r2: h.c().grid.rows - 1, c2: 1 }]);
     tap(h, rowHead(3));

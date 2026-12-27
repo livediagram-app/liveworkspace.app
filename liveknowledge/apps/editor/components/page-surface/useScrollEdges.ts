@@ -6,6 +6,7 @@
 // changed: a scroll (once a frame), the row or its content resizing, its content being swapped. Never on a
 // keystroke.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 type ScrollEdges = { left: boolean; right: boolean };
 const NONE: ScrollEdges = { left: false, right: false };
@@ -74,7 +75,7 @@ export function useScrollEdges(): {
     const box = row.current;
     if (!box) return;
     const by = Math.max(1, Math.round(box.clientWidth * SCROLL_PAGE_SHARE));
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    const still = prefersReducedMotion();
     box.scrollBy({ left: direction === 'left' ? -by : by, behavior: still ? 'auto' : 'smooth' });
   }, []);
 

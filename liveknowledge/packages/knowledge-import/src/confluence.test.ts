@@ -198,6 +198,18 @@ describe('Confluence', () => {
     expect(plan.pages[0]!.markdown).toBe(`\`\`\`\`\`\n${code}\n\`\`\`\`\`\n\nAfter`);
   });
 
+  it('reads a task list as to-dos, its finished tasks ticked', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Tasks_5.html': page(
+          `<ul class="inline-task-list"><li class="checked" data-inline-task-id="1"><span>Book the room</span></li><li data-inline-task-id="2"><span>Send the invite</span></li></ul>`,
+        ),
+      }),
+    );
+    expect(plan.pages[0]!.markdown).toBe('- [x] Book the room\n- [ ] Send the invite');
+  });
+
   it('keeps the code and tables of a list’s item, each where it stands', async () => {
     const plan = await planImport(
       'confluence',

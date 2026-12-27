@@ -10,13 +10,14 @@ import { SwitchRow } from '@liveplanner/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { CameraIcon } from './photo-icons';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 export function ScanLine() {
   const line = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = line.current;
     if (!el || typeof el.animate !== 'function') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       el.style.display = 'none';
       return;
     }

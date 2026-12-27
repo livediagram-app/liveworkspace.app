@@ -79,6 +79,14 @@ a hand-tinted note box to `packages/workbench` merged green, because nothing it 
 `@liveworkspace/ui`, and the next three pull requests that did reach it failed on a line they never wrote;
 three Dependabot runs failed the same way on a help centre config that had merged two days before.
 
+Until 2026-12-27 only six suites said what they read. Every suite was then run with its file reads recorded, and
+each that read outside its own dependencies now declares it: the editors (the rest of their product), the
+product apis and CLIs (their callers and specs), and the shared packages that check something in each app.
+livehuddle and liveknowledge were also missing from lists the other products were on. An editor a change
+reaches only this way runs its test shards alone, not its E2E or its build, because it is unchanged itself. A
+scan of every editor's source belongs in `@liveworkspace/next-config`, a suite of seconds, never in
+`@liveworkspace/workbench`, a suite of minutes that every editor change would then run.
+
 Turbo's own cache (`.turbo/cache`) is kept between runs with GitHub's cache, saved on `main` only and
 read by pull requests, so a workspace whose inputs haven't changed since `main`'s run replays its
 result.
@@ -710,9 +718,10 @@ each product's api, sites and router, and the platform's services, site and one 
 - **Staging** follows `main` (`deploy-staging.yml`): when CI passes for a push to `main`, the newest
   commit on `main` whose CI passed deploys to every Worker's `[env.staging]`, whichever run finished, so
   a steady stream of merges never holds staging back. A run is skipped only when staging already runs
-  that commit or a newer one. Runs queue rather than cancel, so a deploy is never cut off halfway. It can also be run by hand, with **all** to redeploy every Worker. A run by hand skips the
-  check for `main`'s tip and deploys the head of the branch it was started on, recording it as what
-  staging runs, so production's default then ships that commit.
+  that commit or a newer one. Runs queue rather than cancel, so a deploy is never cut off halfway. It can also be run by hand, with **all** to redeploy every Worker. A run by hand deploys
+  `main`'s tip whatever staging runs and whether or not its CI has passed, and records it as what staging runs, so
+  production's default then ships that commit. Started on another branch it stops at the plan: the `staging`
+  environment takes `main` only ("The deploy token").
 - **Production** is a manual gate (`deploy-production.yml`): run **Deploy Production** from the Actions
   tab, or `gh workflow run deploy-production.yml`. By default (**Deploy Staging Tip**) it ships
   exactly what staging runs; **Deploy Latest Main** ships `main`'s tip instead, to move faster than
@@ -734,11 +743,22 @@ files or dependencies changed is never rebuilt or redeployed. A change to `.gith
 config alone deploys nothing. The record is written only when every Worker in the deploy succeeded, so a
 failed one is retried by the next deploy. With no record yet, everything deploys.
 
+A deploy that fails halfway leaves some Workers on its commit while the record stays behind it. So each deploy first
+notes its commit as an **attempt** (a deployment with the task `attempt`, written as the plan's last step, before
+anything ships), and the next plan compares with every attempt since the record as well as with the record itself
+(`ALSO_FROM`). A revert of the failed commit changes nothing against the record and still ships the Workers the
+failed deploy reached. When an attempt is not in the history of the commit being deployed (a rollback past it), every
+Worker deploys. An attempt that can't be read or written stops the deploy before anything ships.
+
+The attempt is the plan's, so to retry a failed deploy after a newer one has run, use **Re-run all jobs** or start a new
+deploy. **Re-run failed jobs** skips the plan, so it ships the old commit without noting it. The jobs that ship don't
+note it themselves: they install dependencies, and their token stays read only.
+
 - **Why a deployment, not a tag.** Until 2026-11-06 the record was the tag `deployed/<environment>`,
   force-pushed with the workflow's `GITHUB_TOKEN`. GitHub refuses that token a ref update it counts as
   changing a file under `.github/workflows/`, and the token can never hold the `workflows` permission:
   production's run of that day deployed its Workers, then went red at the tag. A deployment is not a
-  ref, so it never meets that check; the record job needs only `deployments: write`.
+  ref, so it never meets that check; the record job, and the plan job for its attempt, need only `deployments: write`.
 - **Not the environment's own deployments.** The plan job names the environment (for its reviewers),
   so GitHub also records a deployment there, of the workflow's commit with the task `deploy`, marked a
   success once the plan finishes. That is neither the commit deployed nor proof the Workers deployed,

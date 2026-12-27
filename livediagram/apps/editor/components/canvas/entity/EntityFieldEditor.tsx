@@ -13,6 +13,9 @@ import {
 import { useCommitOnLeave } from '@liveworkspace/workbench/hooks/ui/useCommitOnLeave';
 import { EntityKeyGlyph } from './EntityKeyGlyph';
 
+export const sameField = (a: EntityField | undefined, b: EntityField) =>
+  !!a && a.name === b.name && (a.type ?? '') === (b.type ?? '') && a.key === b.key;
+
 // Where the editor goes once a row is saved: the next field (adding one after the last), the previous one,
 // or nowhere.
 export type FieldEditExit = 'next' | 'prev' | 'close';
@@ -33,7 +36,8 @@ export function EntityFieldEditor({
   onSave: (draft: EntityField, exit: FieldEditExit) => void;
   onCancel: () => void;
 }) {
-  const [draft, setDraft] = useState<EntityField>(field ?? { name: '' });
+  const [opened] = useState<EntityField>(field ?? { name: '' });
+  const [draft, setDraft] = useState<EntityField>(opened);
   const rootRef = useRef<HTMLDivElement>(null);
   // Set once the row has been saved or cancelled, so the blur that follows (or the unmount) adds nothing.
   const done = useRef(false);
@@ -41,7 +45,8 @@ export function EntityFieldEditor({
     if (done.current) return;
     done.current = true;
     if (exit === 'cancel') onCancel();
-    else onSave(draft, exit);
+    // Nothing typed: the field as it reads now, which somebody else may have changed while the row was open.
+    else onSave(sameField(opened, draft) ? (field ?? { name: '' }) : draft, exit);
   };
   // The page going fires no blur: save the row before the unload flush reads the tabs.
   useCommitOnLeave(true, () => finish('close'));

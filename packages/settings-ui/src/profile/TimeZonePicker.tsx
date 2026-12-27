@@ -13,6 +13,7 @@ import {
 import {
   CheckIcon,
   isComposingKey,
+  prefersReducedMotion,
   SearchIcon,
   TextInput,
   useClickOutside,
@@ -162,7 +163,10 @@ export function TimeZoneRow({ initial, host }: { initial: Profile | null; host: 
   useEffect(() => {
     if (!open) return;
     const frame = requestAnimationFrame(() =>
-      wrapper.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
+      wrapper.current?.scrollIntoView?.({
+        block: 'nearest',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      }),
     );
     return () => cancelAnimationFrame(frame);
   }, [open]);

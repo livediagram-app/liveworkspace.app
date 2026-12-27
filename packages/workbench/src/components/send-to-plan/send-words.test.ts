@@ -43,6 +43,44 @@ describe('the words read as a card', () => {
     expect(read('Room 42 of may').due).toBeNull();
   });
 
+  it('takes no longer word for the day or month it starts like', () => {
+    for (const words of [
+      'Buy a new monitor',
+      'Save money',
+      'Plan the wedding',
+      'Order 5 marbles',
+      'Print 3 decals',
+      'Watch the sunset',
+    ])
+      expect(read(words)).toEqual({ title: words, mention: null, due: null });
+    // The names cut short still read.
+    expect(read('Review by Thurs').due).toBe('2026-11-19');
+    expect(read('Launch 4 Sept').due).toBe('2026-09-04');
+  });
+
+  it('reads the year written after a date', () => {
+    expect(read('Renew the lease by 1 Dec 2027')).toEqual({
+      title: 'Renew the lease',
+      mention: null,
+      due: '2027-12-01',
+    });
+    expect(read('Launch Feb 29 2028').due).toBe('2028-02-29');
+    expect(readWholeDate('1 Dec 2027', TODAY)).toBe('2027-12-01');
+    expect(readSendSpan('Build 20 Dec 2026 to 5 Jan 2027', TODAY)).toEqual({
+      title: 'Build',
+      start: '2026-12-20',
+      due: '2027-01-05',
+    });
+  });
+
+  it('takes four digits that are no year near now for words, so the date before them is prose', () => {
+    expect(read('Launch 4 Sept 9999')).toEqual({
+      title: 'Launch 4 Sept 9999',
+      mention: null,
+      due: null,
+    });
+  });
+
   it('leaves a date in ordinary prose alone: in the title, and no Due', () => {
     for (const prose of [
       'Every return today starts with a check of the stock',

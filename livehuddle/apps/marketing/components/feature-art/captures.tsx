@@ -101,10 +101,10 @@ export const KnockArt = () => (
       </span>
       <span className="mt-1.5 flex gap-1.5">
         <span className="rounded-full bg-brand-700 px-2 py-0.5 font-semibold text-white">
-          Let In
+          <span className="text-optical-centre">Let In</span>
         </span>
         <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
-          Not Now
+          <span className="text-optical-centre">Not Now</span>
         </span>
       </span>
     </span>

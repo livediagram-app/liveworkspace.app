@@ -11,6 +11,7 @@ import {
   type Particle,
 } from '@liveworkspace/workbench/lib/reaction-particles';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // The burst an Avatar-mode character throws (docs/specs/008-canvas/avatar-mode.md "Reactions"), drawn on a canvas.
 //
@@ -71,9 +72,7 @@ export function ReactionBurst({
     // Reduced motion: draw one still frame of the burst at its widest and
     // leave it. The reaction is celebration rather than information, so
     // somebody who asked for less motion loses nothing by getting a picture.
-    const still =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    const still = prefersReducedMotion();
 
     const boxW = Math.max(1, width * (1 + OVERSCAN * 2));
     const boxH = Math.max(1, height * (1 + OVERSCAN * 2));

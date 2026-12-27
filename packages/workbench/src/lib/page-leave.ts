@@ -56,6 +56,15 @@ export function saveHeldTyping(): void {
   flushSync(leaveField);
 }
 
+/** Saves what is being typed before the editor itself takes the person elsewhere (following someone onto another tab):
+ *  no press elsewhere blurred the field, and one that goes with its tab saves nothing. Safe inside an effect. */
+export function saveTypingBeforeMove(): void {
+  commitOpenEdit();
+  runAll(saves);
+  const el = document.activeElement;
+  if (takesText(el)) el.blur();
+}
+
 function leave(): void {
   leaving = true;
   going = true;

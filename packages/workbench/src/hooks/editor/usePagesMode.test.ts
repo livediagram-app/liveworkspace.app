@@ -274,6 +274,42 @@ describe('usePagesMode', () => {
     expect(glides.calls.at(-1)!.to).toEqual({ zoom: 1, offset: { x: -600, y: 40 } });
   });
 
+  it('goes with the page in view when a page is put in or taken out before it', () => {
+    const tab = { id: 't', pages: pages3, fits: true };
+    const { rerender } = mount({ tab });
+    frame();
+    // On page b (its place in the row starts at 200).
+    view = { zoom: 1, offset: { x: -200, y: 0 } };
+    offset.mockClear();
+    rerender({ tab: { ...tab, pages: [{ id: 'a' }, { id: 'new' }, { id: 'b' }, { id: 'c' }] } });
+    expect(offset.mock.calls).toEqual([[{ x: -400, y: 0 }]]);
+    view = { zoom: 1, offset: { x: -400, y: 0 } };
+    rerender({ tab: { ...tab, pages: [{ id: 'new' }, { id: 'b' }, { id: 'c' }] } });
+    expect(offset).toHaveBeenLastCalledWith({ x: -200, y: 0 });
+    view = { zoom: 1, offset: { x: -200, y: 0 } };
+    offset.mockClear();
+    // One put in after it, a reorder, its own removal and another tab leave the view where it is.
+    rerender({ tab: { ...tab, pages: [{ id: 'new' }, { id: 'b' }, { id: 'x' }, { id: 'c' }] } });
+    rerender({ tab: { ...tab, pages: [{ id: 'b' }, { id: 'new' }, { id: 'x' }, { id: 'c' }] } });
+    rerender({ tab: { ...tab, pages: [{ id: 'b' }, { id: 'x' }, { id: 'c' }] } });
+    rerender({ tab: { ...tab, id: 'u', pages: [{ id: 'z' }, { id: 'b' }] } });
+    expect(offset).not.toHaveBeenCalled();
+    expect(glides.calls).toEqual([]);
+  });
+
+  it('turns a glide under way toward where its page has moved', () => {
+    const tab = { id: 't', pages: pages3, fits: true };
+    const { result, rerender } = mount({ tab });
+    frame();
+    act(() => result.current.readPage('c'));
+    expect(glides.calls.at(-1)!.to).toEqual({ zoom: 2, offset: { x: -400, y: 40 } });
+    view = { zoom: 1.5, offset: { x: -100, y: 10 } };
+    rerender({ tab: { ...tab, pages: [{ id: 'a' }, { id: 'new' }, { id: 'b' }, { id: 'c' }] } });
+    expect(offset).toHaveBeenLastCalledWith({ x: -300, y: 10 });
+    expect(glides.cancel).toHaveBeenCalled();
+    expect(glides.calls.at(-1)!.to).toEqual({ zoom: 2, offset: { x: -600, y: 40 } });
+  });
+
   it('hands the rest snap its measure, fit and glide, which gives way to a frame gliding', () => {
     const { result } = mount({ tab: { id: 't', pages: pages3, fits: true } });
     const deps = snap.deps!;

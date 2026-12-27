@@ -123,6 +123,31 @@ describe('in-place editing', () => {
     expect(getEntityFieldEdit()).toBeNull();
   });
 
+  // A field is known by its place, and the row used to open afresh when the count changed, dropping what was typed.
+  it('keeps what is typed, on its own field, while someone else adds, deletes and edits fields', () => {
+    const a = actions();
+    const [id, email] = entity().entityFields!;
+    const { rerender } = render(<Controls element={entity()} a={a} />);
+    act(() => setEntityFieldEdit({ entityId: 'e1', index: 1 }));
+    const name = () => screen.getByLabelText<HTMLInputElement>('Field name');
+    fireEvent.change(name(), { target: { value: 'mine' } });
+    const added = { name: 'org' };
+    rerender(<Controls element={entity({ entityFields: [id!, added, email!] })} a={a} />);
+    expect(name().value).toBe('mine');
+    expect(getEntityFieldEdit()?.index).toBe(2);
+    // Its field deleted: what is typed is added at the end.
+    rerender(<Controls element={entity({ entityFields: [id!, added] })} a={a} />);
+    fireEvent.keyDown(name(), { key: 'Escape' });
+    expect(a.setFields).toHaveBeenLastCalledWith('e1', [id, added, { name: 'mine', type: 'text' }]);
+
+    // Opened and left as it was: someone else's rename stands.
+    a.setFields.mockClear();
+    act(() => setEntityFieldEdit({ entityId: 'e1', index: 1 }));
+    rerender(<Controls element={entity({ entityFields: [id!, { name: 'theirs' }] })} a={a} />);
+    fireEvent.keyDown(name(), { key: 'Escape' });
+    expect(a.setFields).not.toHaveBeenCalled();
+  });
+
   it('removes a field emptied of name and type, letting go of ends on it', () => {
     const a = actions();
     render(<Controls element={entity()} a={a} />);

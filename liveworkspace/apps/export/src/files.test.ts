@@ -172,11 +172,11 @@ describe('readme', () => {
     expect(text).toContain('Everything the Design team owned');
     expect(text).toContain('1 item, 3 comments and 1 image.');
     expect(text).toContain('team.json');
-    expect(text).toContain('1 item was left out');
+    expect(text).toContain('1 item or image was left out');
     expect(text).toContain('- liveplanner: Board (its file could not be read)');
     expect(text).toContain('- images: holiday.png (it could not be read)');
     expect(readme({ ...base, kind: 'team', teamName: null, leftOut: 3, images: 2 })).toContain(
-      '3 items were left out',
+      '3 items or images were left out',
     );
     expect(readme({ ...base, items: 1, images: 2, comments: 0 })).toContain(
       '1 item, 0 comments and 2 images.',

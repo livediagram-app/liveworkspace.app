@@ -120,8 +120,9 @@ export function createImageSearch({ track, openImportSession }: ImageSearchDeps)
       [load],
     );
 
+    // A page that failed asks again: the pictures found so far stay, and so does the way to the next.
     const loadMore = useCallback(() => {
-      if (status !== 'ready' || page >= pageCount) return;
+      if (status === 'loading' || page >= pageCount) return;
       void load(query, page + 1);
     }, [load, page, pageCount, query, status]);
 

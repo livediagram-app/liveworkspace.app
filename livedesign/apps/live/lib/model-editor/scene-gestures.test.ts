@@ -26,6 +26,7 @@ vi.mock('three', async (original) => {
       camera.updateMatrixWorld();
     }
     dispose() {}
+    forceContextLoss() {}
   }
   return { ...three, WebGLRenderer };
 });

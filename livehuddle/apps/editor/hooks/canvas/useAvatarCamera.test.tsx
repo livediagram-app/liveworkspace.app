@@ -13,8 +13,8 @@ let canvas: HTMLElement;
 beforeEach(() => {
   vi.useFakeTimers();
   canvas = document.createElement('main');
-  Object.defineProperty(canvas, 'offsetWidth', { value: 1000 });
-  Object.defineProperty(canvas, 'offsetHeight', { value: 800 });
+  Object.defineProperty(canvas, 'offsetWidth', { value: 1000, configurable: true });
+  Object.defineProperty(canvas, 'offsetHeight', { value: 800, configurable: true });
   canvas.getBoundingClientRect = () =>
     ({ left: 10, top: 20, width: 1000, height: 800, right: 1010, bottom: 820 }) as DOMRect;
   document.body.append(canvas);
@@ -151,6 +151,64 @@ describe('useAvatarCamera', () => {
       vi.advanceTimersByTime(20);
     });
     expect(viewport.get()).toEqual({ zoom: 1.8, offset: { x: 400, y: 350 } });
+  });
+
+  // "A resize keeps you centred": also while the camera is still moving, which was aimed at the old size.
+  describe('a canvas that changes size while the camera moves', () => {
+    let resize: () => void;
+    beforeEach(() => {
+      let told = () => {};
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(cb: () => void) {
+            told = cb;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      resize = () => {
+        Object.defineProperty(canvas, 'offsetWidth', { value: 600, configurable: true });
+        Object.defineProperty(canvas, 'offsetHeight', { value: 900, configurable: true });
+        told();
+      };
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('ends the glide into Walk with the character in the middle of the new size', () => {
+      const { rerender, viewport } = setup(false);
+      act(() => {
+        vi.advanceTimersByTime(3001);
+      });
+      rerender({ walking: true });
+      act(() => {
+        vi.advanceTimersByTime(STRIP_MORPH_MS / 2);
+        resize();
+        vi.advanceTimersByTime(STRIP_MORPH_MS * 2);
+      });
+      expect(viewport.get()).toEqual({ zoom: 1.8, offset: { x: 200, y: 400 } });
+    });
+
+    it.each([100, 1000])('ends the arrival so too, resized %i ms in', (ms) => {
+      const viewport = createViewportStore(0.5);
+      const hook = renderHook(() =>
+        useAvatarCamera({
+          walking: true,
+          viewport,
+          canvasMainRef: { current: canvas },
+          fitToScreen: vi.fn(),
+          overview: () => ({ zoom: 0.2, offset: { x: 50, y: 60 } }),
+        }),
+      );
+      hook.result.current.avatarAtRef.current = () => ({ x: 100, y: 50 });
+      act(() => {
+        vi.advanceTimersByTime(ms);
+        resize();
+        vi.advanceTimersByTime(4000);
+      });
+      expect(viewport.get()).toEqual({ zoom: 1.8, offset: { x: 200, y: 400 } });
+    });
   });
 
   it('stops the glide where it got to when the walk ends', () => {

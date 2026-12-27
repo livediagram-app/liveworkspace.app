@@ -36,3 +36,6 @@ export function isSafeFollowUrl(raw: string): boolean {
     return false;
   }
 }
+
+// What an address field says when its Save cannot use what was typed (normaliseUrl gave nothing).
+export const UNUSABLE_ADDRESS = "That isn't a web address. Check it and try again.";

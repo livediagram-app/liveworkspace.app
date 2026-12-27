@@ -227,7 +227,7 @@ export function ConnectionRow({
               <span className="min-w-0 max-w-full truncate font-mono text-slate-500 dark:text-slate-400">
                 {webhook.host}
               </span>
-              <LastDelivery webhook={webhook} now={now} />
+              <LastDelivery webhook={webhook} deliveries={deliveries} now={now} />
             </div>
           </div>
           <div className="ml-[52px] flex shrink-0 items-center gap-1.5 sm:ml-0">
@@ -336,9 +336,26 @@ export function ConnectionRow({
   );
 }
 
-// The newest finished delivery, in words and colour.
-function LastDelivery({ webhook, now }: { webhook: Webhook; now: number }) {
-  const last = webhook.lastDelivery;
+// The newest finished delivery, in words and colour: the deliveries read since the list (a test's, an open Recent
+// Deliveries) say more than the list did.
+function LastDelivery({
+  webhook,
+  deliveries,
+  now: listRead,
+}: {
+  webhook: Webhook;
+  deliveries: readonly WebhookDelivery[] | null;
+  now: number;
+}) {
+  const finished = deliveries?.find((d) => d.state !== 'pending');
+  const last = finished
+    ? {
+        state: finished.state,
+        at: finished.lastAttemptAt ?? finished.nextAttemptAt ?? finished.occurredAt,
+      }
+    : webhook.lastDelivery;
+  // Sent since the list was read: just now, never a moment still to come.
+  const now = Math.max(listRead, last?.at ?? 0);
   const [Glyph, tone, words] = !last
     ? [WaitingGlyph, 'text-slate-500 dark:text-slate-400', 'Nothing sent yet']
     : last.state === 'delivered'

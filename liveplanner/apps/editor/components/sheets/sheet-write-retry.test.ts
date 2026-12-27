@@ -18,6 +18,11 @@ describe('sheet write retries', () => {
     expect(isTransientWriteError(new ApiError('sheet write', 401, null))).toBe(true);
   });
 
+  // The server answers it when several people write one sheet at once: taken for a refusal, it dropped the change.
+  it('sends again when the sheet was busy with someone else’s writes', () => {
+    expect(isTransientWriteError(new ApiError('sheet write', 409, 'sheet_busy'))).toBe(true);
+  });
+
   it('never sends a refused write again', () => {
     for (const status of [400, 403, 404, 409, 413])
       expect(isTransientWriteError(new ApiError('sheet write', status, 'x'))).toBe(false);

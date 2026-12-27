@@ -11,10 +11,16 @@ import { useRichTextSession } from './useRichTextSession';
 
 const element = createShape('square', 0, 0);
 
-function Harness({ onCommit }: { onCommit: LabelEditorProps['onCommit'] }) {
-  const { editorRef, syncFromDom } = useRichTextSession({
+function Harness({
+  onCommit,
+  label = 'Hello',
+}: {
+  onCommit: LabelEditorProps['onCommit'];
+  label?: string;
+}) {
+  const { editorRef, syncFromDom, commitNow } = useRichTextSession({
     element,
-    initialLabel: 'Hello',
+    initialLabel: label,
     textSize: 'md',
     multiline: false,
     cursorAtEnd: false,
@@ -29,6 +35,7 @@ function Harness({ onCommit }: { onCommit: LabelEditorProps['onCommit'] }) {
       contentEditable
       suppressContentEditableWarning
       onInput={syncFromDom}
+      onBlur={commitNow}
     />
   );
 }
@@ -65,5 +72,23 @@ describe('useRichTextSession', () => {
     unmount();
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledWith('Hello world', expect.any(Array));
+  });
+
+  // label-editor.md "Someone else's change under an open editor".
+  it('left untouched, commits the label as it reads now, never the words it opened with', () => {
+    const onCommit = vi.fn();
+    const { container, rerender } = render(<Harness onCommit={onCommit} />);
+    rerender(<Harness onCommit={onCommit} label="Theirs" />);
+    act(() => container.querySelector<HTMLElement>('[data-testid="editor"]')!.blur());
+    expect(onCommit).toHaveBeenCalledWith('Theirs', expect.any(Array));
+  });
+
+  it('typed in, commits what was typed', () => {
+    const onCommit = vi.fn();
+    const { container, rerender } = render(<Harness onCommit={onCommit} />);
+    type(container, 'Mine');
+    rerender(<Harness onCommit={onCommit} label="Theirs" />);
+    act(() => container.querySelector<HTMLElement>('[data-testid="editor"]')!.blur());
+    expect(onCommit).toHaveBeenCalledWith('Mine', expect.any(Array));
   });
 });

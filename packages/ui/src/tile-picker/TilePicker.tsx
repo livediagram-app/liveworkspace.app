@@ -29,6 +29,7 @@ import { Dialog as DialogShell, type DialogProps } from '../dialog/Dialog';
 import { HeroDialogHeader, type HeroArt } from '../dialog/hero';
 import { SearchInput } from '../SearchInput';
 import { CategoryRail } from '../CategoryRail';
+import { prefersReducedMotion } from '../motion-preference';
 
 /** What a tile says of itself under its line: `added` (one of it is in, a tick, green), `limit` (as many as may be
  *  are in, amber), `count` (some are in and more may be, quiet) or `next` (picking it asks a choice first, a
@@ -246,7 +247,7 @@ export function TilePicker<K extends string>({
     setActive(id);
     const box = scroller.current;
     if (!box) return;
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const smooth = !prefersReducedMotion();
     const el = refs.current.get(id);
     const top = id === 'all' || !el ? 0 : headingTop(el, box);
     box.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });

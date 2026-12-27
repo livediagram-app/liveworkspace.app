@@ -2,15 +2,7 @@
 // infographics"): Get in Touch, the ways to reach you, Resources, where to go next, and Team, the people to ask.
 import type { Element, TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import {
-  accentShape,
-  hairline,
-  muted,
-  ON_ACCENT,
-  onAccent,
-  onAccentQuiet,
-  tinted,
-} from './slide-layout-kit';
+import { accentShape, hairline, muted, ON_ACCENT, onAccent, tinted } from './slide-layout-kit';
 import { bold, header, kicker, roundPhoto, shapeOf, type } from './page-layout-tall-kit';
 import { below } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
@@ -52,11 +44,9 @@ function mainCard(k: Kit, x: number, y: number, w: number, units: number) {
   const pad = u * 4.5;
   const iw = w - pad * 2;
   const d = u * 4.5;
-  const kick = onAccentQuiet(kicker(k, x + pad + d + u * 2, y + pad, iw - d - u * 2, label));
+  const kick = onAccent(kicker(k, x + pad + d + u * 2, y + pad, iw - d - u * 2, label));
   const num = onAccent(figure(k, x + pad, y + pad + u * 6.5, iw, value, units));
-  const hrs = onAccentQuiet(
-    textAt(k, true, x + pad, below(k, num) + u * 1, iw, hours, type(k, 2.9)),
-  );
+  const hrs = onAccent(textAt(k, true, x + pad, below(k, num) + u * 1, iw, hours, type(k, 2.9)));
   const end = below(k, hrs) + pad;
   return {
     els: [

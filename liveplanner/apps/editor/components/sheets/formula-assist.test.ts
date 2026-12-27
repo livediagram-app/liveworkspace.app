@@ -48,7 +48,8 @@ describe('formula assist', () => {
     expect(seen).toEqual(['=$A$1+1', '=A$1+1', '=$A1+1', '=A1+1']);
     expect(cycleAbsolute('=A1:B2', 3)!.draft).toBe('=$A$1:$B$2');
     expect(cycleAbsolute('=1+2', 2)).toBeNull();
-    expect(cycleAbsolute('=X!A1', 5)).toBeNull();
+    // Another sheet's cell cycles too, its name left alone.
+    expect(cycleAbsolute("='Q3 A1'!A1", 11)!.draft).toBe("='Q3 A1'!$A$1");
   });
   it('suggests functions and accepts one', () => {
     const m = functionMatches('=1+vlo', 6)!;
@@ -92,7 +93,10 @@ describe('formula assist', () => {
     expect(refSpans('=Budget!')).toEqual([]);
     expect(spanRange(refSpans('=B3')[0]!)).toEqual({ r1: 2, c1: 1, r2: 2, c2: 1 });
     // Whole columns have no $ parts to cycle, and stay as they are.
-    expect(cycleAbsolute('=A:B', 2)).toEqual({ draft: '=A:B', caret: 4 });
+    expect(cycleAbsolute('=A:B', 2)).toEqual({ draft: '=$A:$B', caret: 6 });
+    expect(cycleAbsolute('=$A:$B', 2)!.draft).toBe('=A:B');
+    expect(cycleAbsolute('=2:4', 2)!.draft).toBe('=$2:$4');
+    expect(cycleAbsolute('=$2:$4', 2)!.draft).toBe('=2:4');
     // A word inside a string is not a function name.
     expect(functionMatches('="a su', 6)).toBeNull();
     // A function with no documented arguments has no slot.

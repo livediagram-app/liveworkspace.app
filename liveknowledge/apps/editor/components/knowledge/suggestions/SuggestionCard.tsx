@@ -6,6 +6,7 @@
 // and offers no Show in Page. Everyone else reads it, with no verbs.
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
 import { Button, Tooltip } from '@liveknowledge/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { relativeSince } from '@/lib/relative-time';
 import { SuggestionChange } from './SuggestionChange';
@@ -102,13 +103,10 @@ export function SuggestionCard({
       </div>
 
       {missing ? (
-        <p
-          data-suggestion-missing=""
-          className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
-        >
+        <Callout as="p" tone="warning" size="md" className="mt-3">
           The page has changed since. This passage is no longer in it, so the edit cannot be shown
           in place.
-        </p>
+        </Callout>
       ) : null}
 
       {suggestion.reason ? (

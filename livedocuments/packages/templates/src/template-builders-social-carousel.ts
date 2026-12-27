@@ -28,6 +28,8 @@ import { samplePortrait } from './template-sample-portrait';
 const VIOLET = '#7c3aed';
 const DEEP = '#2e1065';
 const LILAC = '#ddd6fe';
+// The handle on a slide's gradient: paler than the lilac, so small text reads on it.
+const PALE = '#f5f3ff';
 const YELLOW = '#fde047';
 const PAPER = '#ffffff';
 const MUTED = '#4c1d95';
@@ -93,7 +95,9 @@ function chrome(k: Kit, n: number, dark: boolean): Element[] {
       textScale: 1.15,
       textColor: ink,
     }),
-    k.text(avatar + u * 2.5, u * 4.8, W * 0.5, u * 4, HANDLE, { textColor: soft }),
+    k.text(avatar + u * 2.5, u * 4.8, W * 0.5, u * 4, HANDLE, {
+      textColor: dark ? PALE : VIOLET,
+    }),
     k.shape('stadium', W - u * 14, u * 1.5, u * 14, u * 6, {
       label: `${n}/${SLIDES}`,
       textBold: true,

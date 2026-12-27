@@ -108,7 +108,7 @@ type RowSave =
 // A cell's value as a card field takes it: a date serial as an ISO date for a date field; an error or an
 // array writes nothing.
 function fieldValue(v: Value, field: string): string | number | boolean | null | undefined {
-  if (typeof v === 'number' && isCardDateField(field)) return isoFromSerial(v);
+  if (typeof v === 'number' && isCardDateField(field)) return isoFromSerial(v) ?? String(v);
   if (typeof v === 'object' && v !== null) return undefined;
   return v;
 }

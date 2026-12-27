@@ -7,7 +7,7 @@ import { escapeHtml, frame, paragraph, button, workspaceBrand } from '../email-l
 import { sendEmail, sendToEach } from '../email.ts';
 import { whenIn } from '../email-when.ts';
 import type { Env } from '../env.ts';
-import { DEFAULT_TIME_ZONE } from '../send-window.ts';
+import { DEFAULT_TIME_ZONE, readerTimeZone } from '../send-window.ts';
 import { teamEvent } from '../teams/shared.ts';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
@@ -117,7 +117,7 @@ export async function sendAiKeyChanged(
     await sendToEach(to, async (person) =>
       sendEmail(env, {
         to: person.email,
-        ...aiKeyChangedEmail(env.BASE_URL, change, person.timeZone ?? DEFAULT_TIME_ZONE),
+        ...aiKeyChangedEmail(env.BASE_URL, change, readerTimeZone(env, person.timeZone)),
       }),
     );
   } catch {

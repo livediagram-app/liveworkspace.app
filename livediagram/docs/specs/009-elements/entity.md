@@ -90,6 +90,8 @@ An Editor edits an entity where it stands:
   steps back, **Escape** and leaving the row save (Escape keeps what you typed, as on every canvas label). A field emptied of both name and type is removed when
   it is saved.
 - **Double-click below the last field** adds a field and edits it.
+- **Somebody else's change to the fields** never closes the row being edited or moves the typing to another field: the
+  row goes with its field. When that field was deleted, what is typed is added as a field at the end.
 - **Double-click the title** edits the title, as on every element.
 - **The key** cycles with the small key button at the start of the row being edited: none, PK, FK, PK FK, UK.
 

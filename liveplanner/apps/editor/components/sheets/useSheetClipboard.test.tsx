@@ -17,7 +17,13 @@ import { track } from '@/lib/telemetry';
 import type { PlanPalette } from '@/components/plan/plan-palette';
 import { SheetStore } from './sheet-store-client';
 import { useSheetControllerState } from './sheet-controller';
-import { lastSheetClip, useSheetClipboard } from './useSheetClipboard';
+import {
+  CLIPBOARD_CLOSED,
+  CUT_LEFT_OUT,
+  NO_FORMATS_COPIED,
+  lastSheetClip,
+  useSheetClipboard,
+} from './useSheetClipboard';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -504,5 +510,40 @@ describe('the menu and shortcut commands', () => {
     clipboard.readText.mockRejectedValueOnce(new Error('denied'));
     await act(() => h.view.result.current.clip.pasteSpecial('values'));
     expect(h.store.version).toBe(before);
+    // Neither passes in silence.
+    expect(h.toast.mock.calls.map((x) => x[0] as string)).toEqual([
+      NO_FORMATS_COPIED,
+      CLIPBOARD_CLOSED,
+    ]);
+    clipboard.readText.mockRejectedValueOnce(new Error('denied'));
+    await act(() => h.view.result.current.clip.pasteNow());
+    expect(h.toast).toHaveBeenCalledTimes(3);
+  });
+
+  it('copies and pastes the rows a filter shows, and refuses a cut that would land unseen', async () => {
+    const h = await harness();
+    ['n', '1', '2', '3'].forEach((t, r) => h.type(ID, r, 0, t));
+    h.type(ID, 2, 2, 'keep');
+    const { rows, cols } = h.store.sheet(ID)!.layout;
+    const filter = {
+      ...{ r1: rows[0]!, c1: cols[0]!, r2: rows[3]!, c2: cols[0]! },
+      conds: { [cols[0]!]: { op: 'neq' as const, a: '2' } },
+    };
+    act(() => void h.store.write(ID, { kind: 'layout', changes: [{ k: 'filter', filter }] }));
+    h.view.rerender();
+    h.select(range(1, 0, 3, 0));
+    const dt = transfer();
+    act(() => h.view.result.current.clip.onCopy(event(dt)));
+    expect(dt.data.get('text/plain')).toBe('1\n3');
+    h.select(range(1, 1));
+    act(() => h.view.result.current.clip.onPaste(event(dt)));
+    expect([1, 2, 3].map((r) => h.value(r, 1))).toEqual([1, null, 3]);
+    h.select(range(1, 0, 3, 0));
+    const cut = transfer();
+    act(() => h.view.result.current.clip.onCut(event(cut)));
+    h.select(range(1, 2));
+    act(() => h.view.result.current.clip.onPaste(event(cut)));
+    expect(h.toast).toHaveBeenLastCalledWith(CUT_LEFT_OUT);
+    expect([h.value(2, 0), h.value(2, 2)]).toEqual([2, 'keep']);
   });
 });

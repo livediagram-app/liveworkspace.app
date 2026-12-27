@@ -129,9 +129,9 @@ export class RoomParticipantWrites {
           op: { kind: 'el', tabId, op: outcome.correction },
         });
       }
-      return;
+      return this.answer(sender, ref);
     }
-    if (!outcome.changed) return;
+    if (!outcome.changed) return this.answer(sender, ref);
     const wire = { kind: 'el', tabId, op: outcome.op };
     // The fields it changed (a patch: a piece's own field, which the sender already shows; the rule applies no add or
     // remove from a Participant): from the sender to everyone else, and its cursor back to it.
@@ -142,6 +142,14 @@ export class RoomParticipantWrites {
       seq,
       ...(isRoomOpRef(ref) ? { ref } : {}),
     });
+  }
+
+  // The op was dealt with though it relayed nothing of its own: its sender's save, which waits for an answer to each op
+  // it sent, is done with it. One that was not stored for want of a write gets no answer, so that save fails and is
+  // tried again.
+  private answer(sender: ParticipantSender, ref: unknown): void {
+    if (!isRoomOpRef(ref)) return;
+    this.hooks.sendTo(sender.ws, { kind: 'cursor', ...this.hooks.position(), ref });
   }
 
   private resync(sender: ParticipantSender): void {

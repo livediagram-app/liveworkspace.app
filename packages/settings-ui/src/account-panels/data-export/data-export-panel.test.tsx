@@ -164,7 +164,7 @@ describe('Settings › Your Data', () => {
     expect(link.getAttribute('href')).toContain('/api/account/data-export/download');
     expect(link.textContent).toContain('Download');
     expect(row('personal').textContent).toContain('12.4 MB');
-    expect(row('personal').textContent).toContain('2 items were left out');
+    expect(row('personal').textContent).toContain('2 items or images were left out');
     expect(button('New Export')).toBeTruthy();
   });
 
@@ -239,7 +239,7 @@ describe('the words', () => {
     expect(readyLine(view({ finishedAt: null, expiresAt: null }))).toBe('12.4 MB');
     expect(leftOutLine(view())).toBeNull();
     expect(leftOutLine(view({ leftOut: 1, problems: 2 }))).toBe(
-      'It reached the size limit, so 1 item was left out. 2 items couldn’t be read; the README inside names them.',
+      'It reached the size limit, so 1 item or image was left out. 2 items couldn’t be read; the README inside names them.',
     );
     expect(leftOutLine(view({ problems: 1 }))).toContain('names it');
     expect(startError('not_team_admin')).toContain('admins');

@@ -55,6 +55,10 @@ export function helpPath(pathname: string): string {
 /** `/tabs/using-tabs/` → `tabs/using-tabs`, the manifest's key. */
 const routeKey = (path: string) => path.replace(/^\/+|\/+$/g, '');
 
+/** The map's apps for `route`, never what every object inherits (`/constructor/` is no page). */
+const ownApps = (map: Record<string, App[]>, route: string): App[] | undefined =>
+  Object.hasOwn(map, route) ? map[route] : undefined;
+
 /** The redirect for `route` in `scope`, exact paths before prefixes, an app-limited one only on its apps. All Apps
  *  holds every app's articles, so there an app-limited one holds only for a path that is none of them: one app
  *  retiring a path never hides the page the others still have. */
@@ -109,14 +113,16 @@ export function answer(
   const prefix = scope === 'all' ? '/help' : '';
   const moved = route ? redirectOf(manifest, route, scope) : undefined;
   if (moved) return { kind: 'redirect', location: movedLocation(moved.to, prefix, search) };
-  const apps = manifest.articles[route] ?? manifest.categories[route];
+  const apps = ownApps(manifest.articles, route) ?? ownApps(manifest.categories, route);
   if (apps && apps.length > 0 && scope !== 'all' && !apps.includes(scope)) {
     const origin = manifest.origins[canonicalScopeOf(apps)];
     // A staging page's canonical copy is on staging too (staging.<site>).
     const base = staging ? origin.replace(/^https:\/\/(?:www\.)?/, 'https://staging.') : origin;
     return { kind: 'redirect', location: `${base}/help/${route}/${search}` };
   }
-  if (needsSlash(path)) return { kind: 'redirect', location: `${prefix}${path}/${search}` };
+  // One leading slash, however many were asked for: a Location starting with two names another site.
+  if (needsSlash(path))
+    return { kind: 'redirect', location: `${prefix}${path.replace(/^\/+/, '/')}/${search}` };
   return { kind: 'asset', path: `/${scope}${path}` };
 }
 

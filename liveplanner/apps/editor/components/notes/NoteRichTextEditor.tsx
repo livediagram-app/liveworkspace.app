@@ -12,6 +12,7 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { listStyleOfText } from '@liveworkspace/workbench/components/label-editor/block-type';
 import {
   insertTextAtCaret,
+  pastedPlainText,
   lineBeforeCaret,
   offsetsToDomRange,
   paragraphEndOffset,
@@ -139,7 +140,7 @@ export function NoteRichTextEditor({
         }}
         onPaste={(e) => {
           e.preventDefault();
-          const text = e.clipboardData.getData('text/plain');
+          const text = pastedPlainText(e.clipboardData);
           if (text) {
             insertTextAtCaret(text);
             handleInput();

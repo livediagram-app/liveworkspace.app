@@ -257,6 +257,35 @@ describe('the focus when the Sheet fills the view', () => {
   });
 });
 
+// docs/specs/029-sheets/sheet.md "Editing": the grid goes with its tab, and nothing blurs the cell being typed in.
+describe('a cell being typed in when another tab opens', () => {
+  const type = async (text: string) => {
+    fetchSheets.mockResolvedValue([sheetJson('sheetAAAA')]);
+    const b = bridge();
+    const view = draw(element({ sheetId: 'sheetAAAA' }), b);
+    await screen.findByText('Budget');
+    fireEvent.keyDown(screen.getByLabelText('Budget grid'), { key: text[0] });
+    fireEvent.change(screen.getByLabelText('Edit cell A1'), { target: { value: text } });
+    return { b, view };
+  };
+  it('is saved', async () => {
+    const { b, view } = await type('typed for a while');
+    view.unmount();
+    await waitFor(() => expect(writeSheet).toHaveBeenCalledTimes(1));
+    expect(writeSheet.mock.calls[0]![2].write).toMatchObject({
+      kind: 'cells',
+      cells: [{ i: { s: 'typed for a while' } }],
+    });
+    expect(b.toast).not.toHaveBeenCalled();
+  });
+  it('is said not to be saved when it cannot be', async () => {
+    const { b, view } = await type('=SUM(1');
+    view.unmount();
+    expect(b.toast).toHaveBeenCalledWith("A1 was not saved: There's a missing closing bracket");
+    expect(writeSheet).not.toHaveBeenCalled();
+  });
+});
+
 describe('the grid', () => {
   it('draws the sheet with its toolbar and formula bar in Plan mode', async () => {
     fetchSheets.mockResolvedValue([sheetJson('sheetAAAA')]);

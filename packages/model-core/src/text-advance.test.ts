@@ -16,6 +16,11 @@ const INTER: Record<string, number> = {
   WWW: 2.847,
   illicit: 2.108,
   'Monthly Income': 7.568,
+  // Signs near a full em wide, measured the same way in December 2026.
+  '92%': 2.212,
+  '@': 0.966,
+  '×': 0.662,
+  '▲': 1.011,
 };
 
 describe('textAdvanceEm', () => {
@@ -25,6 +30,12 @@ describe('textAdvanceEm', () => {
       // And not so wide that a row of them wastes the strip.
       expect(textAdvanceEm(word)).toBeLessThan(drawn * 1.15);
     }
+  });
+
+  it('gives a full-width script and an emoji about an em each', () => {
+    expect(textAdvanceEm('日本語')).toBeGreaterThanOrEqual(3);
+    expect(textAdvanceEm('한글')).toBeGreaterThanOrEqual(2);
+    expect(textAdvanceEm('🎉')).toBeGreaterThanOrEqual(1);
   });
 
   it('weighs narrow letters lighter than wide ones', () => {

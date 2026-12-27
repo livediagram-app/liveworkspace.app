@@ -2,7 +2,7 @@
 // typographic pieces a cover is made of (a tracked capitals line, a headline fitted over a number of
 // lines, an accent rule, a hairline) and a labelled field. Every piece is theme painted: an accent
 // rule is a banner with no words, a hairline a stroke only.
-import { LABEL_FONT_PX, type Element, type TextElement } from '@livedocuments/document';
+import { fitWords, LABEL_FONT_PX, type Element, type TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 
 // Tracking on a capitals line, in em.
@@ -149,6 +149,9 @@ export function figure(
   const { u } = k;
   return [
     fitted(k, x, y, w, u * 10, value),
-    k.text(x, y + u * 10.5, w, u * 10.5, caption, { textAlignY: 'top', ...captionStyle }),
+    fitWords(
+      k.text(x, y + u * 10.5, w, u * 10.5, caption, { textAlignY: 'top', ...captionStyle }),
+      k,
+    ),
   ];
 }

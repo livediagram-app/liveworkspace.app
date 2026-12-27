@@ -34,8 +34,10 @@ marker) and recolour / move / lock / layer / delete like any element.
 The static client can't read cross-origin page HTML, so a Worker route
 (`apps/api/src/routes/unfurl.ts`, over the shared fetch in `../packages/api-kit/src/unfurl-fetch.ts`) does it. When `applyElementLink` sets a URL
 on a link card, the editor that set it calls `apiUnfurl(url)` **once** and
-commits the result into `meta`; peers receive it via the tab op. It fails
-soft (null → the card shows the bare URL).
+writes the result into `meta`; peers receive it via the tab op. It is part of
+the link, not a change of its own: one undo takes both, and a preview that
+arrives after an undo leaves the redo alone. It fails soft (null → the card
+shows the bare URL).
 
 The endpoint is **SSRF-safe** (public repo):
 

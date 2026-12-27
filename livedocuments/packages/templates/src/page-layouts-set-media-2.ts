@@ -267,6 +267,10 @@ export const CAPTIONED = {
   ] as const,
 };
 
+// The room between the caption and the key under it, and the smallest type the key is set in, in units.
+const KEY_GAP = 3;
+const KEY_MIN_UNITS = 2.4;
+
 /** The photo with its three markers on it, and the credit under it. Returns them and where they end. */
 function markedPhoto(k: Kit, x: number, y: number, w: number, h: number) {
   const { u } = k;
@@ -329,7 +333,6 @@ export function captionedPhotoPage(k: Kit): Element[] {
     const picW = W * (square ? 0.46 : 0.55);
     const rx = picW + u * 6;
     const rw = W - rx;
-    const units = square ? 2.9 : 3.1;
     const title = block(k, rx, u * 11, rw, CAPTIONED.title, bold(k, square ? 5.6 : 6.2));
     // A square drops the caption, so the key keeps its quiet lines.
     const cap = square
@@ -340,7 +343,14 @@ export function captionedPhotoPage(k: Kit): Element[] {
     // room the caption leaves (up to a looser pitch) so no gap opens between the title and the key.
     const keyTop = end + u * 7;
     const spread = (H - keyTop - u * 6.5 - u * 10) / 2;
-    const fit = keyFit(k, rw, units, Math.min(u * (square ? 20 : 15), spread));
+    const pitch = Math.min(u * (square ? 20 : 15), spread);
+    // A shorter page (a 5:4 post) sets the key a step smaller rather than up into the caption.
+    let units = square ? 2.9 : 3.1;
+    let fit = keyFit(k, rw, units, pitch);
+    while (H - fit.h < end + u * KEY_GAP && units > KEY_MIN_UNITS) {
+      units -= 0.1;
+      fit = keyFit(k, rw, units, pitch);
+    }
     return [
       ...top,
       ...markedPhoto(k, 0, u * 11, picW, H - u * 11),

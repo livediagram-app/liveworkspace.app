@@ -6,6 +6,7 @@ import type { FieldWidgetView } from '@liveplanner/items';
 import { fieldNumberText, type CategoryValue, type FieldSummary } from './field-widget-stats';
 import type { MetricBar, MetricModel } from './metric-tile-model';
 import { OVERDUE_RED, PHASE_COLOURS } from './phase-colours';
+import { percentDone } from './widget-stats';
 
 const SOON_AMBER = '#d97706';
 // A value's colour when its field gives none (a Choice option with no colour of its own, a text value).
@@ -77,7 +78,8 @@ export function fieldMetricModel(
         return {
           hero: String(share),
           unit: '%',
-          line: `${top.label}, of ${plural(summary.filled, 'card', 'cards')}`,
+          // A card with several values counts under each, so the share is then of the values picked, not of the cards.
+          line: `${top.label}, of ${total === summary.filled ? '' : `${total} picks on `}${plural(summary.filled, 'card', 'cards')}`,
           visual: { kind: 'split', parts: rows, total },
         };
       }
@@ -89,7 +91,7 @@ export function fieldMetricModel(
       };
     }
     case 'ticked': {
-      const pct = summary.total ? Math.round((summary.ticked / summary.total) * 100) : 0;
+      const pct = percentDone(summary.ticked, summary.total);
       return {
         hero: `${summary.ticked}/${summary.total}`,
         unit: 'ticked',

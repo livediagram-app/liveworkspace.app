@@ -1,3 +1,4 @@
+import { keepUnsavedEdits } from './rebase-local-edits';
 import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
@@ -100,6 +101,7 @@ export function receiveRoomOp(
     }
     // A peer's tab list keeps what this editor has not saved yet: a tab added here, one deleted here
     // (keepUnsavedTabChanges), judged against the baseline as it was before the list arrived.
+    // And a peer's whole tab (a paste or a tidy of many elements) keeps what was edited on it here and not saved.
     const savedBefore = saveBaseline.tabs.current;
     // A list that took every saved tab away (a connected tab whose file went to the Trash, leaving an empty Tab 1)
     // opens no start over the session (start-diagramming.md "When it shows").
@@ -113,7 +115,9 @@ export function receiveRoomOp(
     applyRemoteOp(
       op.kind === 'document-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, op), savedBefore)
-        : remoteRoomOp(op, pendingNow),
+        : op.kind === 'tab'
+          ? (prev) => keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId)
+          : remoteRoomOp(op, pendingNow),
     );
     foldRemoteOpIntoBaseline(saveBaseline, op);
     const switched = peerModeSwitchOf(op);

@@ -130,6 +130,14 @@ describe('MinimapMap', () => {
     expect(setViewportOffset).toHaveBeenCalledTimes(2);
   });
 
+  it('stops following when the system takes the press over', () => {
+    const { map, setViewportOffset } = mount();
+    fireEvent.pointerDown(map, { clientX: 10, clientY: 20, pointerId: 1 });
+    fireEvent.pointerCancel(map, { pointerId: 1 });
+    fireEvent.pointerMove(map, { clientX: 50, clientY: 20, pointerId: 1 });
+    expect(setViewportOffset).toHaveBeenCalledTimes(1);
+  });
+
   it('writes nothing for a press on where the view already is', () => {
     const { map, setViewportOffset } = mount({ viewportOffset: { x: 300, y: 100 } });
     fireEvent.pointerDown(map, { clientX: 10, clientY: 20, pointerId: 1 });

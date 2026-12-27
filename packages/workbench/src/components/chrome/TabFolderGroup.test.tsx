@@ -4,7 +4,7 @@
 // its tabs in place, the folder holding the open tab stays open and won't shut, a drop on the chip joins the folder, a resting drag springs it
 // open, a double-click renames it, and nothing is a popover.
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COLLAPSE_WIDTH_MS } from '@liveworkspace/ui/tab-folder';
 import { SPRING_OPEN_MS, TabFolderGroup, type TabFolderGroupProps } from './TabFolderGroup';
@@ -328,6 +328,32 @@ describe('TabFolderGroup', () => {
     expect(onToggle).not.toHaveBeenCalled();
     fireEvent.dragEnter(chip());
     fireEvent.dragEnter(chip());
+    act(() => {
+      vi.advanceTimersByTime(SPRING_OPEN_MS + 10);
+    });
+    expect(onToggle).toHaveBeenCalledOnce();
+  });
+
+  it('springs open though the drag crosses onto the name on its way in', () => {
+    const onToggle = vi.fn();
+    render(<TabFolderGroup {...props({ onToggle })} />);
+    const name = chip().lastElementChild!;
+    // The browser enters what is under the pointer first, then leaves the chip for its own child.
+    const leave = (from: Element, to: Element | null) => {
+      const event = createEvent.dragLeave(from);
+      Object.defineProperty(event, 'relatedTarget', { value: to });
+      fireEvent(from, event);
+    };
+    fireEvent.dragEnter(chip());
+    fireEvent.dragEnter(name);
+    leave(chip(), name);
+    act(() => {
+      vi.advanceTimersByTime(SPRING_OPEN_MS + 10);
+    });
+    expect(onToggle).toHaveBeenCalledOnce();
+    // Out of the chip altogether, from its name, stops the clock as before.
+    fireEvent.dragEnter(name);
+    leave(name, document.body);
     act(() => {
       vi.advanceTimersByTime(SPRING_OPEN_MS + 10);
     });

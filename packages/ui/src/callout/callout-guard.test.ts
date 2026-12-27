@@ -51,6 +51,16 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'livedocuments/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livedesign/apps/live/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
   'livehuddle/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
+  'liveknowledge/apps/editor/components/chrome/SignInPrompt.tsx': 'sign-in, its own family',
+  'liveknowledge/apps/editor/components/courses/CourseLearn.tsx':
+    'the bar over a course being previewed, with its way back',
+  'liveknowledge/apps/editor/components/courses/CourseResults.tsx': 'the answers to mark, a card',
+  'liveknowledge/apps/editor/components/knowledge/AutomationWrittenBanner.tsx':
+    "the banner over a rule's page",
+  'liveknowledge/apps/editor/components/knowledge-settings/PeriodAskStrip.tsx':
+    'a confirm strip with two buttons',
+  'liveknowledge/apps/editor/components/versions/VersionDetail.tsx':
+    'a restore confirm strip, a decision',
   'livediagram/apps/editor/components/dialogs/MindOutlineDialog.tsx':
     'a removal confirm strip with two buttons',
   'livediagram/apps/editor/components/panels/session-studio/PollPane.tsx':
@@ -83,9 +93,14 @@ function openedAsNotABox(lines: string[], i: number): boolean {
 }
 
 function PRODUCT_APPS(): string[] {
-  return ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'].map(
-    (p) => `${p}/apps`,
-  );
+  return [
+    'livediagram',
+    'liveplanner',
+    'livedocuments',
+    'livedesign',
+    'livehuddle',
+    'liveknowledge',
+  ].map((p) => `${p}/apps`);
 }
 
 function* sources(dir: string): Generator<string> {

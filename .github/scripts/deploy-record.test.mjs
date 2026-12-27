@@ -51,14 +51,14 @@ const TAG = 'GET git/ref/tags/deployed/production';
 
 test('the newest record with a success status wins, even when a later one marked it inactive', async () => {
   const statuses = { 1: [{ state: 'pending' }], 2: [{ state: 'inactive' }, { state: 'success' }] };
-  const sha = await newestSuccessful(
+  const record = await newestSuccessful(
     [
       { id: 1, sha: 'a' },
       { id: 2, sha: 'b' },
     ],
     async (id) => statuses[id],
   );
-  assert.equal(sha, 'b');
+  assert.equal(record.sha, 'b');
 });
 
 test('read takes the record, not the tag', async () => {
@@ -128,6 +128,57 @@ test('a failed write warns and leaves the run green: the Workers have deployed',
     /^::warning::Every Worker deployed, but recording staging at abc failed/,
   );
   assert.match(summary, /the record failed/);
+});
+
+const ATTEMPTS = 'GET deployments?environment=production&task=attempt&per_page=30';
+
+test('an attempt is noted before a deploy, apart from the records', async () => {
+  const { code, calls } = await run(['attempt', 'production', 'abc'], {
+    'POST deployments': { id: 9 },
+    'POST deployments/9/statuses': { id: 1 },
+  });
+  assert.equal(code, 0);
+  assert.equal(calls[0].body.ref, 'abc');
+  assert.equal(calls[0].body.task, 'attempt');
+  // Never a success: that would read as a record, and mark the real one inactive.
+  assert.equal(calls[1].body.state, 'inactive');
+});
+
+test('an attempt that cannot be noted stops the deploy; one only left unmarked does not', async () => {
+  await assert.rejects(run(['attempt', 'production', 'abc'], { 'POST deployments': 502 }), /502/);
+  const { code } = await run(['attempt', 'production', 'abc'], {
+    'POST deployments': { id: 9 },
+    'POST deployments/9/statuses': 502,
+  });
+  assert.equal(code, 0);
+});
+
+test('unfinished lists each commit whose deploy began after the record, and none from before it', async (t) => {
+  const logged = [];
+  t.mock.method(console, 'log', (line) => logged.push(line));
+  const record = {
+    [LIST]: [{ id: 5, sha: 'rec' }],
+    'GET deployments/5/statuses?per_page=100': [{ state: 'success' }],
+  };
+  await run(['unfinished', 'production'], {
+    ...record,
+    [ATTEMPTS]: [
+      { id: 8, sha: 'b' },
+      { id: 7, sha: 'c' },
+      { id: 6, sha: 'b' },
+      { id: 4, sha: 'rec' },
+    ],
+  });
+  await run(['unfinished', 'production'], { ...record, [ATTEMPTS]: [{ id: 4, sha: 'rec' }] });
+  // With no record yet, every attempt counts.
+  await run(['unfinished', 'production'], { [LIST]: [], [ATTEMPTS]: [{ id: 4, sha: 'a' }] });
+  // More than are read: nothing can be said, so everything deploys.
+  await run(['unfinished', 'production'], {
+    ...record,
+    [ATTEMPTS]: Array.from({ length: 30 }, (_, i) => ({ id: 40 - i, sha: `s${i}` })),
+  });
+  assert.deepEqual(logged, ['b c', '', 'a', 'unknown']);
+  await assert.rejects(run(['unfinished', 'production'], { ...record, [ATTEMPTS]: 502 }), /502/);
 });
 
 test('a bad command is a usage error', async () => {

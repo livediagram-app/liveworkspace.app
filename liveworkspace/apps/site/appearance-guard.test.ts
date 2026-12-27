@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 // once flipped the dashboard between light and dark, and livediagram's made the Explorer on every other app's
 // address ignore that app's choice. Nothing here may read appearance from any of them.
 const OTHER_APPEARANCE =
-  /import\s*\{[^}]*\b(useAppearance|setAppearance|subscribeAppearance|applyAppearance|getResolvedAppearance|SiteAppearanceToggle|APPEARANCE_BOOT_SCRIPT)\b[^}]*\}\s*from\s*'@(livediagram|liveplanner|livedocuments|livedesign|livehuddle)\/ui'/;
+  /import\s*\{[^}]*\b(useAppearance|setAppearance|subscribeAppearance|applyAppearance|getResolvedAppearance|SiteAppearanceToggle|APPEARANCE_BOOT_SCRIPT)\b[^}]*\}\s*from\s*'@(livediagram|liveplanner|livedocuments|livedesign|livehuddle|liveknowledge)\/ui'/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

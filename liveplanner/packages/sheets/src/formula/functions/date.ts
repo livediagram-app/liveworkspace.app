@@ -1,13 +1,7 @@
 // Date and time functions (docs/specs/029-sheets/formulas.md "Functions": Date and time). Dates are serials
 // (dates.ts); TODAY and NOW read the viewer's local time through the frame.
-import {
-  SERIAL_MAX,
-  dateFromSerial,
-  localeDayFirst,
-  parseDateText,
-  parseTimeText,
-  serialFromDate,
-} from '../../dates';
+import { SERIAL_MAX, dateFromSerial, parseTimeText, serialFromDate } from '../../dates';
+import { readDateText } from '../../shown-dates';
 import type { EvalValue, Frame } from '../../engine/frame';
 import {
   arrayArg,
@@ -59,7 +53,7 @@ function dateFn(min: number, max: number, each: (ns: number[]) => Value): FnDef 
     for (let i = 0; i < xs.length; i++) {
       const x = xs[i]!;
       if (i === 0 && typeof x === 'string') {
-        const serial = parseDateText(x, localeDayFirst(f.locale))?.serial ?? parseTimeText(x);
+        const serial = readDateText(x, f.locale)?.serial ?? parseTimeText(x);
         if (serial !== null) {
           ns.push(serial);
           continue;
@@ -77,7 +71,7 @@ function dateFn(min: number, max: number, each: (ns: number[]) => Value): FnDef 
 function dateArg(v: EvalValue, f: Frame): number | Value {
   const x = scalarArg(v, f);
   if (typeof x === 'string') {
-    const d = parseDateText(x, localeDayFirst(f.locale));
+    const d = readDateText(x, f.locale);
     if (d) return d.serial;
   }
   return toNumber(x);
@@ -89,12 +83,11 @@ function holidaysOf(args: EvalValue[], i: number, f: Frame): Set<number> | Value
   const out = new Set<number>();
   const a = args[i];
   if (a === undefined || a === null) return out;
-  const dayFirst = localeDayFirst(f.locale);
   for (const x of flatValues(arrayArg(a, f))) {
     if (isError(x)) return x;
     if (typeof x === 'number') out.add(Math.floor(x));
     else if (typeof x === 'string') {
-      const d = parseDateText(x, dayFirst);
+      const d = readDateText(x, f.locale);
       if (d) out.add(Math.floor(d.serial));
     }
   }
@@ -198,14 +191,14 @@ export const DATE_FUNCTIONS: Record<string, FnDef> = {
   DATEVALUE: scalarFn(1, 1, ([t], f) => {
     if (typeof t === 'number') return Math.floor(t);
     if (typeof t !== 'string') return err('#VALUE!');
-    const d = parseDateText(t, localeDayFirst(f.locale));
+    const d = readDateText(t, f.locale);
     return d ? Math.floor(d.serial) : err('#VALUE!', `"${t}" is not a date`);
   }),
   TIMEVALUE: scalarFn(1, 1, ([t], f) => {
     if (typeof t !== 'string') return err('#VALUE!');
     const time = parseTimeText(t);
     if (time !== null) return time;
-    const d = parseDateText(t, localeDayFirst(f.locale));
+    const d = readDateText(t, f.locale);
     return d ? d.serial - Math.floor(d.serial) : err('#VALUE!', `"${t}" is not a time`);
   }),
   YEAR: dateFn(1, 1, ([s]) => dateFromSerial(s!).y),

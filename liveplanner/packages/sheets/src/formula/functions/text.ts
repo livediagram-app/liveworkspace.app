@@ -4,7 +4,8 @@ import { REGEX_BACKTRACK_MAX, REGEX_WORK_MAX, TEXT_RESULT_MAX } from '../../limi
 import { regexShape, regexWork } from '../regex-cost';
 import { textFormat } from '../../number-format';
 import { readNumberText } from '../../input';
-import { localeDayFirst, parseDateText, parseTimeText } from '../../dates';
+import { parseDateText, parseTimeText } from '../../dates';
+import { readDateText } from '../../shown-dates';
 import {
   MANY,
   boolArg,
@@ -238,7 +239,7 @@ export const TEXT_FUNCTIONS: Record<string, FnDef> = {
     }
     const time = parseTimeText(t);
     if (time !== null) return time;
-    const date = parseDateText(t, localeDayFirst(f.locale));
+    const date = readDateText(t, f.locale);
     return date ? date.serial : err('#VALUE!', `"${t}" is not a number`);
   }),
   // Codes are whole code points (CODE("😀") is 128512), so CHAR(CODE(t)) is t's first character.

@@ -5,6 +5,17 @@ import type { Tab } from '@liveknowledge/document';
 import { apiLoadDocument, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
 import { rebaseLocalEdits } from './rebase-local-edits';
+import {
+  useResyncRetry,
+  type ResyncMissed,
+  type ResyncScope,
+} from '@liveworkspace/workbench/hooks/editor/useResyncRetry';
+import {
+  closeSaveWindow,
+  openSaveWindow,
+  withElementOpsSince,
+  type RemoteOpJournal,
+} from './save-baseline';
 import { loadResyncTabs, olderThanOwnSave } from '@liveworkspace/workbench/lib/resync-own-saves';
 import {
   applyTabList,
@@ -43,6 +54,10 @@ export function useRoomResync(opts: {
   // The latest revision this editor's own saves wrote for a tab (useTabRevisions): a fetched copy older than it
   // predates a save that landed mid-resync and is not applied (resync-without-reload.md). Stable.
   savedRevOf: (tabId: string) => number | undefined;
+  // Filled with the read of one tab, for an autosave refused because someone else saved it (useTabRevisions).
+  catchUpRef?: MutableRefObject<((tabId: string) => Promise<boolean>) | null>;
+  // Peers' ops: an element op that lands while a tab is being read goes onto the copy read (save-baseline.ts).
+  remoteOpJournalRef?: MutableRefObject<RemoteOpJournal>;
   // The document's own name, on screen and in the save baseline: a peer's rename is a lost
   // `document-meta` op too, so the stored name comes back with the list.
   setDocumentName: Dispatch<SetStateAction<string>>;
@@ -59,6 +74,8 @@ export function useRoomResync(opts: {
     setTabLoadErrors,
     noteChangesetSeen,
     savedRevOf,
+    catchUpRef,
+    remoteOpJournalRef,
     setDocumentName,
     lastSavedNameRef,
   } = opts;
@@ -66,10 +83,10 @@ export function useRoomResync(opts: {
   // `tabIds` narrows the refetch to the tabs a relayed changeset could not bring
   // (docs/specs/024-agents/agent-changesets.md "What the room does"): an oversize relay, or one
   // that missed an earlier changeset. That is no resync, so it is not counted as one.
-  return useCallback(
-    async (scope?: { tabIds?: string[] }) => {
-      if (!documentId) return;
-      if (!scope?.tabIds) track('Error', 'Client', 'RealtimeResync');
+  const run = useCallback(
+    async (scope?: ResyncScope): Promise<ResyncMissed> => {
+      if (!documentId) return { tabIds: [], list: false };
+      if (!scope?.tabIds && !scope?.again) track('Error', 'Client', 'RealtimeResync');
       // Only tabs we actually hold content for. An unvisited placeholder has
       // nothing to correct, and usePerTabLoad will fetch it on first open
       // anyway — refetching it here would just race that.
@@ -77,6 +94,11 @@ export function useRoomResync(opts: {
         .map((t) => t.id)
         .filter((id) => loadedTabIdsRef.current.has(id))
         .filter((id) => !scope?.tabIds || scope.tabIds.includes(id));
+      // Read again later (useResyncRetry): a tab whose read failed, or that a save from here overtook twice.
+      const missed = new Set<string>();
+      const journal = remoteOpJournalRef?.current;
+      const mark = journal ? openSaveWindow(journal) : 0;
+      let entries: RemoteOpJournal['entries'] = [];
       const [list, fetched] = await Promise.all([
         // The tab list, on a full resync only: a narrowed refetch is about content alone.
         scope?.tabIds ? null : loadTabList(selfId, documentId, sessionShareCode),
@@ -85,30 +107,44 @@ export function useRoomResync(opts: {
           targets,
           async (id) => {
             try {
-              return await apiLoadTabRevisioned(selfId, documentId, id, sessionShareCode);
+              missed.delete(id);
+              // Held as the copy saves are made over only once it is on screen, below.
+              return await apiLoadTabRevisioned(selfId, documentId, id, sessionShareCode, {
+                hold: false,
+              });
             } catch {
+              missed.add(id);
               return null;
             }
           },
           savedRevOf,
         ),
-      ]);
+      ]).finally(() => {
+        // Its entries are read below, in this same turn, before another save can empty them.
+        if (journal) entries = journal.entries;
+        if (journal) closeSaveWindow(journal);
+      });
       if (list?.knowledgeSettings) knowledgeSettingsStore.take(documentId, list.knowledgeSettings);
       if (list?.knowledgeStyle) knowledgeStyleStore.take(documentId, list.knowledgeStyle);
       const byId = new Map<string, Tab>();
       const revs = new Map<string, number>();
+      const holds: ((() => void) | undefined)[] = [];
       for (const loaded of fetched) {
         // Older than a save from here that landed since (olderThanOwnSave): the baseline may already hold its
         // edit, so this copy would wipe it. Left out as a failed fetch is; checked with no await before the apply.
-        if (!loaded || olderThanOwnSave(loaded, savedRevOf)) continue;
-        byId.set(loaded.tab.id, loaded.tab);
+        if (!loaded) continue;
+        if (olderThanOwnSave(loaded, savedRevOf)) {
+          missed.add(loaded.tab.id);
+          continue;
+        }
+        byId.set(loaded.tab.id, withElementOpsSince(entries, mark, loaded.tab));
+        holds.push(loaded.hold);
         revs.set(loaded.tab.id, loaded.rev);
       }
       if (byId.size === 0 && !list) {
-        // Every fetch failed — almost certainly the same outage that broke
-        // the socket. Leave local state alone (it's the better copy right
-        // now) and let usePerTabLoad's retry path own the recovery.
-        return;
+        // Every read failed: almost certainly the same outage that broke the socket. What is here stays, as the
+        // better copy right now, and the reads are tried again (useResyncRetry).
+        return { tabIds: [...missed], list: !scope?.tabIds };
       }
       // Unlike usePerTabLoad's merge, this replaces tabs that already hold
       // content: we know we missed ops, so the server's copy is the base. What
@@ -145,6 +181,8 @@ export function useRoomResync(opts: {
       // Inbound, not a local edit: moving the baseline with it is what keeps
       // the autosave from pushing the swap back up (docs/specs/012-collaboration/collab-race-hardening.md).
       lastSavedTabsRef.current = overwrite(lastSavedTabsRef.current);
+      // The next save of each is made over the copy now on screen.
+      for (const hold of holds) hold?.();
       // Any tab we just refetched successfully is no longer in error.
       setTabLoadErrors((prev) => {
         if (prev.size === 0) return prev;
@@ -152,6 +190,7 @@ export function useRoomResync(opts: {
         for (const id of byId.keys()) next.delete(id);
         return next.size === prev.size ? prev : next;
       });
+      return { tabIds: [...missed], list: !scope?.tabIds && !list };
     },
     [
       documentId,
@@ -166,8 +205,10 @@ export function useRoomResync(opts: {
       savedRevOf,
       setDocumentName,
       lastSavedNameRef,
+      remoteOpJournalRef,
     ],
   );
+  return useResyncRetry(run, catchUpRef);
 }
 
 // The document's stored tab list, through the share link for a visitor. Null when it can't be read: the content

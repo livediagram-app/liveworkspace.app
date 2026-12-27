@@ -106,6 +106,60 @@ describe('readLiteralInput', () => {
             expect.closeTo(want, 6),
           ]);
         }
+  });
+  it('reads back every format a cell shows, in locales with their own order, marks, digits and calendar', () => {
+    const at = serialFromParts(2026, 10, 8, 6, 7, 0);
+    for (const locale of [
+      ...['cs', 'sk', 'sl', 'hr', 'hu', 'ko', 'bg', 'da', 'fi', 'id', 'fr-CA', 'vi', 'lt', 'lv'],
+      ...['he', 'ar', 'ar-EG', 'ar-SA', 'fa', 'bn', 'mr', 'th', 'tr', 'eu', 'zh-TW', 'zh-CN', 'uk'],
+      ...['en-ZA', 'en-CA', 'nb-NO', 'et', 'el', 'ro', 'ca', 'sr', 'is', 'hi', 'ur', 'my', 'ne'],
+    ])
+      for (const [nf, v] of [
+        ['date', Math.floor(at)],
+        ['datetime', at],
+        ['time', at - Math.floor(at)],
+        ['number', -1234567.5],
+        ['percent', -0.125],
+        ['currency', -1234.5],
+        ['accounting', -1234.5],
+        ['accounting', 1234.5],
+        ['scientific', -12500],
+        ['auto', -0.25],
+      ] as const) {
+        const shown = displayValue(v, { nf, cur: '€' }, locale).text;
+        const r = readLiteralInput(shown, locale);
+        expect([locale, nf, shown, r.kind === 'value' && 'n' in r.input ? r.input.n : r]).toEqual([
+          locale,
+          nf,
+          shown,
+          expect.closeTo(v, 8),
+        ]);
+      }
+  });
+  it('reads brackets as a negative, as other spreadsheets write one', () => {
+    expect(gb('(1,234.50)')).toEqual({ kind: 'value', input: { n: -1234.5 } });
+    expect(gb('(£5)')).toMatchObject({ input: { n: -5 }, hint: { nf: 'currency', cur: '£' } });
+    expect(gb('£ (12.00)')).toMatchObject({ input: { n: -12 } });
+    expect(gb('(12%)')).toMatchObject({ input: { n: -0.12 }, hint: { nf: 'percent' } });
+    for (const t of ['(-5)', '-(5)', '((5))', '(five)', '()', '(1) first'])
+      expect(gb(t)).toEqual({ kind: 'value', input: { s: t } });
+  });
+  it('reads a year typed in the common calendar where another one is shown', () => {
+    const want = serialFromDate(2026, 10, 8);
+    const th = (t: string) => readLiteralInput(t, 'th');
+    expect(th('8/10/2026')).toMatchObject({ input: { n: want } });
+    expect(th('8/10/2569')).toMatchObject({ input: { n: want } });
+    expect(th('31/2/2569')).toMatchObject({ input: { s: '31/2/2569' } });
+  });
+  it('keeps a version number as text, and a short dotted date a date where dates have dots', () => {
+    for (const t of ['1.2.3', '10.4.12', '1.12.123'])
+      expect(gb(t)).toEqual({ kind: 'value', input: { s: t } });
+    const de = (t: string) => readLiteralInput(t, 'de-DE');
+    expect(de('1.2.3')).toEqual({ kind: 'value', input: { s: '1.2.3' } });
+    expect(de('8.10.26')).toMatchObject({ input: { n: serialFromDate(2026, 10, 8) } });
+    expect(gb('8.10.2026')).toMatchObject({ input: { n: serialFromDate(2026, 10, 8) } });
+  });
+  it('reads digits grouped as the locale groups them', () => {
     expect(localeSeparators('en-IN')).toEqual({ group: ',', decimal: '.', lakh: true });
     expect(parseLocaleNumber('1,23,456', 'en-IN')).toBe(123456);
     expect(parseLocaleNumber('1,234,567', 'en-IN')).toBe(1234567);

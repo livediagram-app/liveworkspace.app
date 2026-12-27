@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { layOutPages, type Element } from '@livedesign/design';
-import { combinableSelection } from './useCombineShapes';
+import { combinableSelection, useCombineShapes } from './useCombineShapes';
 
 // docs/specs/007-editor/logo-pages.md "Combine": offered for two or more combinable, unlocked
 // elements whose centres are all on one logo page.
@@ -33,5 +35,34 @@ describe('combinableSelection', () => {
     expect(combinableSelection(els, new Set(['a']), pages)).toBeNull();
     expect(combinableSelection(els, new Set(['a', 'c']), pages)).toBeNull();
     expect(combinableSelection(els, new Set(['a', 'd']), pages)).toBeNull();
+  });
+
+  it('takes the arrows on the inputs, and leaves a locked one ending where it was drawn', async () => {
+    const arrow = (id: string, extra: object = {}): Element => ({
+      id,
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'b', anchor: 'e' },
+      to: { kind: 'free', x: 200, y: 25 },
+      ...extra,
+    });
+    const elements = [sq('a', 0), sq('b', 20), arrow('go'), arrow('stay', { locked: true })];
+    let now: Element[] = elements;
+    const { result } = renderHook(() =>
+      useCombineShapes({
+        activeTab: { id: 't', name: 'T', elements },
+        pages,
+        currentSelectionIds: () => new Set(['a', 'b']),
+        commit: (map) => {
+          now = map(now);
+        },
+        setSelectedId: vi.fn(),
+        setMultiSelectedIds: vi.fn(),
+        toast: { info: vi.fn(), error: vi.fn() } as never,
+        readOnly: false,
+      }),
+    );
+    await result.current.combineSelected('unite');
+    expect(now.map((el) => el.type)).toEqual(['path', 'arrow']);
+    expect(now[1]).toMatchObject({ id: 'stay', from: { kind: 'free', x: 70, y: 25 } });
   });
 });

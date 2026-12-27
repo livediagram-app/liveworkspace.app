@@ -90,6 +90,7 @@ describe('TabStrip: a tab dropped into a tab folder', () => {
 
     fireEvent.dragStart(pill, { dataTransfer: transfer('b') });
     expect(screen.getByTestId('split-drop-zone')).toBeTruthy();
+    expect(pill.closest('[data-tab]')!.className).toContain('opacity-50');
 
     const chip = screen.getByRole('button', { name: /^Planning,/ });
     fireEvent.dragOver(chip, { dataTransfer: transfer('b') });
@@ -104,6 +105,10 @@ describe('TabStrip: a tab dropped into a tab folder', () => {
     expect(screen.queryByTestId('split-drop-zone')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Board' }));
     expect(onBoardClick).toHaveBeenCalledTimes(1);
+    // Nor is the tab left dimmed, as it is while it moves.
+    expect(
+      screen.getByRole('button', { name: 'Backlog' }).closest('[data-tab]')!.className,
+    ).not.toContain('opacity-50');
     // The tab did join the folder.
     expect(
       screen.getByRole('button', { name: 'Backlog' }).closest('[data-tab-folder="Planning"]'),

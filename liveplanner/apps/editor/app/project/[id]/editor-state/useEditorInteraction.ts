@@ -47,7 +47,8 @@ export function useEditorInteraction(
     setMultiSelectedIds,
     setSelectedId,
   } = selectionSlice;
-  const { cancelToCheckpoint, markCheckpoint, tabs, tickTabs, voteSelfId } = projectSlice;
+  const { cancelToCheckpoint, takeBackElement, markCheckpoint, tabs, tickTabs, voteSelfId } =
+    projectSlice;
   const { shortcutsEnabled } = dialogsSlice;
   const {
     alignmentGuidesRef,
@@ -225,7 +226,7 @@ export function useEditorInteraction(
     tick,
     commit,
     markCheckpoint,
-    cancelToCheckpoint,
+    takeBackElement,
     onIconElementDroppedOnShape: editsBlocked ? undefined : dropIconElementOnShape,
     onPlanCardDroppedOnBoard: editsBlocked ? undefined : plan.dropPlanCardOnBoard,
     autoRebindArrowsRef,

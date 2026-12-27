@@ -1,7 +1,8 @@
 // The Avatar-mode character's placement (docs/specs/008-canvas/avatar-mode.md): where the character stands in
 // canvas coords, the "you are here" ring under it, and a peer's name chip. The figure itself is the 3D scene's
-// (docs/specs/008-canvas/3d-engine.md), built from this box's `data-figure`; the Space has no flat view, so no sprite is
-// drawn here (avatar-sprite.tsx draws the palette's and the Photo Wall's pictures).
+// (docs/specs/008-canvas/3d-engine.md), built from this box's `data-figure`; a sprite is drawn here only in
+// a browser with no WebGL (flat-figure.ts); avatar-sprite.tsx otherwise draws the palette's and the Photo Wall's
+// pictures.
 //
 // It lives INSIDE the canvas's transformed wrapper, so it pans / zooms with the
 // canvas; its position is the FEET, so it stands on the point you clicked. The
@@ -23,6 +24,8 @@ import {
   AVATAR_ZZ_RISE,
   avatarBox,
 } from '../walk';
+import { useStoreSlice } from '@liveworkspace/workbench/hooks/ui/useStoreSlice';
+import { asIs, flatFigure } from '../flat-figure';
 import { propsEqualByField } from './props-equal';
 import { avatarStatusHeadroomPx } from './avatar-status-effects';
 import { chipNeedsMeasure, chipWidthKey, reportChipWidth } from '../chip-widths';
@@ -134,6 +137,7 @@ function AvatarWalkerView({
   const chipMove = chipShift ? `translateX(${chipShift}px)` : undefined;
   const chipInRow = chipShift !== undefined;
   const chip = useChipMeasure(name, status ? avatarStatusLabel(status) : null);
+  const flat = useStoreSlice(flatFigure, asIs);
   const scale = avatarScale(config.size);
   const box = avatarBox(scale);
   // A status worn over the head (a party hat, a "?", a thought bubble) lifts the chip clear of it.
@@ -187,6 +191,10 @@ function AvatarWalkerView({
       : raised > 0
         ? ({ '--space-raise': `${raised}px` } as CSSProperties)
         : null;
+  // A sprite stands its whole height on its card, so the chip over it keeps the sprite's own place (space-3d.css).
+  const headVar = flat
+    ? ({ '--avatar-head-rise': `${AVATAR_HEIGHT * scale + headroom}px` } as CSSProperties)
+    : null;
   const chipEl = name ? (
     <div
       ref={chip}
@@ -282,6 +290,7 @@ function AvatarWalkerView({
           width: box.width,
           height: box.height,
           ...liftVar,
+          ...headVar,
           // The figure's height, for the 3D view to pin what floats over the head to the head as drawn.
           ...({ '--avatar-figure-h': `${AVATAR_HEIGHT * scale}px` } as CSSProperties),
         }}
@@ -291,6 +300,22 @@ function AvatarWalkerView({
           className="absolute inset-0"
           style={{ transformOrigin: standOrigin }}
         >
+          {flat ? (
+            <flat.Sprite
+              facing={facing}
+              config={config}
+              walking={walking}
+              stepFrame={stepFrame}
+              lift={lift}
+              wave={wave}
+              shirt={shirt}
+              scale={scale}
+              pose={pose}
+              seated={seated}
+              holding={holding}
+              status={status}
+            />
+          ) : null}
           {chipInRow ? null : chipEl}
           {status === 'away' ? (
             // Away: a slow Zz rising over the head (a CSS loop, still under reduced motion).
@@ -322,6 +347,7 @@ function AvatarWalkerView({
             width: box.width,
             height: box.height,
             ...liftVar,
+            ...headVar,
             ...({ '--avatar-figure-h': `${AVATAR_HEIGHT * scale}px` } as CSSProperties),
           }}
         >

@@ -5,6 +5,9 @@ import { isRec, num, str } from './split-model';
 const json = (v: unknown): string | null =>
   v === undefined || v === null ? null : JSON.stringify(v);
 
+// A cell's input or format as a row holds it: JSON text, or null for none. Text that came as text is already that.
+const text = (v: unknown): string | null => (typeof v === 'string' ? v : json(v));
+
 // A Local only record's item and sheet stores (the old offline record's `items`, `sheets`, ...) as Plan's rows, or null
 // when it has neither.
 export function localPlan(input: LocalDocumentInput): MigrationPlanData | null {
@@ -41,8 +44,9 @@ export function localPlan(input: LocalDocumentInput): MigrationPlanData | null {
         sheetId: id,
         rowId: str(c.r) ?? '',
         colId: str(c.c) ?? '',
-        input: str(c.i) ?? null,
-        format: c.f === undefined ? null : typeof c.f === 'string' ? c.f : JSON.stringify(c.f),
+        // The record keeps a cell's input and format as objects ({ n: 1 }, { b: true }); a row holds them as JSON text.
+        input: text(c.i),
+        format: text(c.f),
       });
     }
   }

@@ -52,7 +52,8 @@ import { meshBounds, openingAim } from './scene-opening';
 export { meshBounds, openingAim } from './scene-opening';
 import { SelectionMarks } from './scene-glow';
 import type { SceneHost } from './scene-host';
-import { holeEdges, PartMaterials, unitGeometry } from './scene-units';
+import { holeEdges, PartMaterials, unitGeometry, withHidden } from './scene-units';
+import { onWebGlRestored, releaseWebGl } from '@liveworkspace/workbench/lib/webgl-context';
 
 export type { SceneHost } from './scene-host';
 /** A box on the canvas, CSS px from its top left. */
@@ -138,6 +139,8 @@ export class ModelScene {
     this.host = host;
     this.input = input;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    // A viewport draws on a change alone: a context lost and given back is one.
+    onWebGlRestored(canvas, () => this.render());
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.setClearColor(0x000000, 0);
@@ -257,7 +260,7 @@ export class ModelScene {
       mesh.castShadow = !unit.hole;
       // A hole's edges drawn crisp and dark, so its shape reads as a cut, not a ghost of a solid.
       if (unit.hole) {
-        mesh.add(holeEdges(made.geometry));
+        mesh.add(holeEdges(made.geometry, this.materials.edges()));
         // After the solids, so a hole inside one draws over it.
         mesh.renderOrder = 1;
       }
@@ -743,16 +746,11 @@ export class ModelScene {
 
   /** The view as a picture without the selection's outline, glow or handles (the page's preview). They are hidden
    *  for the one frame, never detached: a gesture under way carries on, and the selection does not flare again. */
-  stillNow(): string {
-    const hidden = [
-      this.gizmo.getHelper(),
-      ...[...this.units.values()].flatMap((v) => [v.glow, v.outline]),
-    ]
-      .filter((m) => !!m)
-      .map((m) => [m, m.visible] as const);
-    for (const [m] of hidden) m.visible = false;
-    const url = this.snapshot();
-    for (const [m, shown] of hidden) m.visible = shown;
+  stillNow(): string | null {
+    // A lost context draws nothing: the page keeps the picture it had, never a blank one.
+    if (this.renderer.getContext().isContextLost()) return null;
+    const marks = [...this.units.values()].flatMap((v) => [v.glow, v.outline]);
+    const url = withHidden([this.gizmo.getHelper(), ...marks], () => this.snapshot());
     this.render();
     return url;
   }
@@ -794,6 +792,6 @@ export class ModelScene {
     this.plateButtonLooks?.forEach((t) => t.dispose());
     for (const v of [...this.units.values()]) this.dropUnit(v);
     this.materials.dispose();
-    this.renderer.dispose();
+    releaseWebGl(this.renderer);
   }
 }

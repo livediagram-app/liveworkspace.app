@@ -141,6 +141,18 @@ describe('search in Chinese and Japanese', () => {
     expect(snippetAround('短い文', ['部署'])).toBe('短い文');
   });
 
+  it('never cuts an emoji in half at either end', () => {
+    const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+    for (const lead of ['', 'x']) {
+      const snippet = snippetAround(`${lead}${'🚀'.repeat(60)} deploy ${'🎉'.repeat(100)}`, [
+        'deploy',
+      ]);
+      expect(snippet).toContain('deploy');
+      expect(snippet).not.toMatch(lone);
+    }
+    expect(snippetAround(`x${'🎉'.repeat(100)}`, ['none'])).not.toMatch(lone);
+  });
+
   // search-and-ask.md "Bounds": the scan reads every passage, so a large knowledgebase must still answer fast.
   it('scans a large knowledgebase within budget', () => {
     const db = knowledgeDb();

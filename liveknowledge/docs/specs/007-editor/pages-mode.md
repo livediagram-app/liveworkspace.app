@@ -1006,6 +1006,8 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
     Words left over once their role is full take the nearest role that still has room (a title
     then large then body; large then body then title; body then large then title).
+    A text that is only a mark, with no letter or digit (a huge quote mark, a star), is the layout's
+    ornament, not a place for words: it keeps its mark and takes no role.
   - **Pictures go to pictures**, the largest first into the largest place, filling it (cropped).
   - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
     title and words, a progress bar's value, a checklist's items, an icon's icon, each into the
@@ -1013,7 +1015,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     labelled box), never onto a plain one of the same kind such as Title Page's accent rule: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
-    only when they would overflow it, and never below 40% of the place's own size.
+    only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
   - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
     words afterwards, by element id.
@@ -1188,6 +1190,9 @@ Retired (Work Tracker 1596) with "Stacked infographics" above: liveknowledge dra
 
 ## Getting around the pages
 
+- **The view stays with its page**: a page put in or taken out before the page in view (a colleague's, or an article
+  finding it needs another page) moves the view along with it, a glide under way too, so the page being read or written
+  never slides off the screen. Pages reordered by hand are not followed.
 - **Snapping to the pages**: while a move or a resize is in hand, an element
   snaps to the edges, the centre lines and the margins (7% of the short side) of its page, with
   the same guides as element-to-element alignment (not to the pages' spacing: equal-spacing snaps

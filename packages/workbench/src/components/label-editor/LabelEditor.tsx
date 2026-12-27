@@ -39,7 +39,7 @@ import {
   wordmarkTextCss,
   wordmarkTextStyle,
 } from './label-style';
-import { insertTextAtCaret } from './rich-text-dom';
+import { insertTextAtCaret, pastedPlainText } from './rich-text-dom';
 import { formatShortcut } from './rich-text-format';
 import { labelToolbarTransform, useLabelToolbarPlacement } from './useLabelToolbarPlacement';
 import { useRichTextSession } from './useRichTextSession';
@@ -250,7 +250,7 @@ function LabelEditorView<E extends BoxedElement>({
         }}
         onPaste={(e) => {
           e.preventDefault();
-          const text = fitting(e.clipboardData.getData('text/plain'));
+          const text = fitting(pastedPlainText(e.clipboardData));
           if (text) {
             insertTextAtCaret(text);
             syncFromDom();

@@ -52,6 +52,29 @@ describe('RichTextEditor cap', () => {
     expect(onCommit).toHaveBeenCalledWith('123', expect.any(Array));
   });
 
+  it('pastes lines copied on Windows as lines, with no carriage return left in the label', () => {
+    const onCommit = vi.fn();
+    const { container } = render(
+      <RichTextEditor
+        element={createShape('rectangle', 0, 0)}
+        initialLabel=""
+        placeholder=""
+        textSize="md"
+        alignX="center"
+        alignY="middle"
+        padding="normal"
+        multiline
+        cursorAtEnd
+        onCommit={onCommit}
+        onCancel={() => {}}
+      />,
+    );
+    const editor = container.querySelector<HTMLElement>('[contenteditable]')!;
+    fireEvent.paste(editor, { clipboardData: { getData: () => 'One\r\n\r\nTwo' } });
+    fireEvent.keyDown(editor, { key: 'Escape' });
+    expect(onCommit).toHaveBeenCalledWith('One\n\nTwo', expect.any(Array));
+  });
+
   it('adds no new line to a full label', () => {
     const { editor, onCommit } = editStep('123');
     fireEvent.keyDown(editor, { key: 'Enter' });

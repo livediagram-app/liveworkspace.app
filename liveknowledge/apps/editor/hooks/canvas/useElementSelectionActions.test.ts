@@ -6,7 +6,7 @@ import type { ArrowElement, Element, ShapeElement, Tab } from '@liveknowledge/do
 import { useElementSelectionActions as buildSelectionActions } from './useElementSelectionActions';
 
 // track() fires telemetry over the network; stub it out for the unit test.
-vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
+vi.mock('@/lib/telemetry', () => ({ track: () => {}, titleCaseType: (s: string) => s }));
 
 const shape = (id: string, overrides: Partial<ShapeElement> = {}): ShapeElement => ({
   id,
@@ -129,5 +129,25 @@ describe('deleteMultiSelected lock protection', () => {
     const { actions, getResult } = setup(els, { selection: ['a', 'b'] });
     actions.deleteMultiSelected();
     expect(getResult()).toBeNull();
+  });
+});
+
+describe('spawnConnectSelected duplicate', () => {
+  it('takes the badges on the element, as a Duplicate does', () => {
+    const badge = shape('badge', {
+      shape: 'badge',
+      attachedTo: 'a',
+      attachAt: 'top-right',
+      x: 88,
+      y: -12,
+      width: 24,
+      height: 24,
+    });
+    const { actions, getResult } = setup([shape('a'), badge], { selection: ['a'] });
+    actions.spawnConnectSelected('right', 'duplicate');
+    const [host, mark] = getResult()!.slice(2) as ShapeElement[];
+    expect(getResult()).toHaveLength(4);
+    expect(mark).toMatchObject({ shape: 'badge', attachedTo: host!.id });
+    expect(mark!.x - 88).toBe(host!.x);
   });
 });

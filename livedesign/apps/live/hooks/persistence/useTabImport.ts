@@ -2,7 +2,13 @@
 // elements go through, the single-undo-step content replace, and the format-dispatched importer (JSON)
 // with its lazy-loaded parsers.
 
-import { remapElementRefs, savableElements, type Element, type Tab } from '@livedesign/design';
+import {
+  remapElementRefs,
+  savableElements,
+  withSessionsAsDrawn,
+  type Element,
+  type Tab,
+} from '@livedesign/design';
 import { mergeImportedTab } from '@/lib/import-merge';
 import type { ImportOutcome } from '@/lib/import-tab';
 import type { PhotoBlobScope } from '@/lib/photo-editor/blob-client';
@@ -111,7 +117,10 @@ export function useTabImport({
     const { missingFilesLine, storeTabFiles } = await import('@/lib/tab-files');
     const stored = await storeTabFiles(result.tab, result.files, activeId, blobScope);
     if (!stored.ok) return { status: 'error', error: stored.error };
-    replaceActiveTabContent(remintTabElements(result.tab));
+    // A component edit session open when the file was made lands as it was drawn.
+    replaceActiveTabContent(
+      remintTabElements({ ...result.tab, elements: withSessionsAsDrawn(result.tab.elements) }),
+    );
     track('Tab', 'Imported', 'JSON');
     return stored.missing > 0
       ? {

@@ -66,14 +66,14 @@ export const MOMENTS = [
     title: 'Moved to Harbour Street',
     note: 'Big windows, a proper kitchen and room for all eight of us.',
     iconId: 'home',
-    color: '#0d9488',
+    color: '#0f766e',
   },
   {
     month: 'MAR',
     title: 'Won the Kestrel Bank rebrand',
     note: 'Our biggest pitch yet, and our first bank.',
     iconId: 'briefcase',
-    color: '#0284c7',
+    color: '#0369a1',
   },
   {
     month: 'MAY',
@@ -87,7 +87,7 @@ export const MOMENTS = [
     title: 'Team retreat in the Lake District',
     note: 'Three days, two hikes and one very competitive quiz.',
     iconId: 'sun',
-    color: '#d97706',
+    color: '#b45309',
   },
   {
     month: 'SEP',
@@ -101,7 +101,7 @@ export const MOMENTS = [
     title: 'Tidewater won a Webby',
     note: 'Best Utility App, voted for by the people who use it.',
     iconId: 'award',
-    color: '#16a34a',
+    color: '#15803d',
   },
   {
     month: 'DEC',

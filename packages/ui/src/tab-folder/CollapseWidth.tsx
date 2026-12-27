@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { prefersReducedMotion } from '../motion-preference';
 
 // A box that eases its width open to its content's or shut to nothing, so what follows it slides along rather than
 // jumping (a tab folder's tabs opening in place, docs/specs/006-document/tab-folders.md "Tab bar rendering"). Only
@@ -38,8 +39,7 @@ export function CollapseWidth({
       box.style.width = open ? '' : '0px';
       box.style.overflow = open ? '' : 'hidden';
     };
-    const still =
-      !mounted.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const still = !mounted.current || prefersReducedMotion();
     mounted.current = true;
     // From where it stands now (mid-way, if it was turned round) to where it is going; one layout read each way.
     const from = box.getBoundingClientRect().width;

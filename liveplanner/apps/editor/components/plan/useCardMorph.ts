@@ -6,6 +6,7 @@
 // Web Animations pass each way, on the panel the Dialog already draws (found from a probe inside it). A phone's sheet
 // keeps its own rise, and reduced motion, a card off screen or one not on any board keep the Dialog's own fade.
 import { useCallback, useEffectEvent, useLayoutEffect, useRef } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const OPEN_MS = 360;
 const CLOSE_MS = 260;
@@ -27,10 +28,7 @@ function cardBox(itemId: string): DOMRect | null {
 
 function mayMorph(): boolean {
   if (typeof window.matchMedia !== 'function') return false;
-  return (
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    window.matchMedia('(min-width: 640px)').matches
-  );
+  return !prefersReducedMotion() && window.matchMedia('(min-width: 640px)').matches;
 }
 
 // The transform that lays a panel at `from` onto the box `to`.

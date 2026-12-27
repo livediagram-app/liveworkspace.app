@@ -16,6 +16,8 @@ type TableEditingDeps = {
   initialTextRef: RefObject<string>;
   setEditing: Dispatch<SetStateAction<Cell>>;
   setSelectedCell: Dispatch<SetStateAction<Cell>>;
+  // The cell's typed text to save, or null when nothing was typed in it (useOpenTableCell).
+  textToSave: (typed: string) => string | null;
 };
 
 // The cell text-editing handlers: entering edit mode (seeding the editor with
@@ -30,6 +32,7 @@ export function useTableEditing({
   initialTextRef,
   setEditing,
   setSelectedCell,
+  textToSave,
 }: TableEditingDeps) {
   const beginEdit = (r: number, c: number) => {
     if (readOnly || element.locked) return;
@@ -38,7 +41,9 @@ export function useTableEditing({
     setEditing({ r, c });
   };
 
-  const commitCell = (r: number, c: number, text: string) => {
+  const commitCell = (r: number, c: number, typed: string) => {
+    const text = textToSave(typed);
+    if (text === null) return;
     onCommitTable(element.id, { cells: setTableCell(element, r, c, text).cells });
   };
 
@@ -52,7 +57,8 @@ export function useTableEditing({
   // Tab in the LAST cell (Word / Docs convention): commit the text AND
   // append a fresh row in ONE patch (two commits off the same stale base
   // would drop one of them), then drop into the new row's first cell.
-  const commitAndAppendRow = (r: number, c: number, text: string) => {
+  const commitAndAppendRow = (r: number, c: number, typed: string) => {
+    const text = textToSave(typed) ?? element.cells[r]?.[c] ?? '';
     const withText = { ...element, ...setTableCell(element, r, c, text) };
     const appended = addTableRow(withText, withText.cells.length);
     onCommitTable(element.id, {

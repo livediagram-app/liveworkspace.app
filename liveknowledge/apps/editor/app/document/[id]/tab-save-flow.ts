@@ -5,6 +5,7 @@ import {
   type RoomOp,
   type RoomOutgoing,
 } from '@liveknowledge/api-schema';
+import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant-relay';
 import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnRoomWrites, type OwnElementWrites } from './own-element-writes';
@@ -14,6 +15,8 @@ import { holdOwnRoomWrites, type OwnElementWrites } from './own-element-writes';
 export type SaveRoom = {
   send: (msg: RoomOutgoing) => void;
   sequence: (op: RoomOp) => Promise<boolean>;
+  // Null while the socket is down.
+  cursor?: () => unknown;
 };
 
 // Save one tab and tell the room what changed (docs/specs/012-collaboration/collab-race-hardening.md).
@@ -130,13 +133,27 @@ export async function relayParticipantChanges(
   room: () => SaveRoom | null,
   writes?: OwnElementWrites,
 ): Promise<null> {
-  const live = room();
-  if (!live) throw new Error('participant save: the room is not open');
+  if (!room()) throw new Error('participant save: the room is not open');
   const ops = participantElementOps(before, tab);
   // A tab first seen in this save has no writing of the Participant's in it yet: it never sends a whole article.
   const writing = before ? tabArticleOps(before, tab) : [];
   const roomOps = [...ops.map((op): RoomOp => ({ kind: 'el', tabId: tab.id, op })), ...writing];
   const release = writes ? holdOwnRoomWrites(writes, roomOps) : null;
-  relay(roomOps, live, release);
+  await sendParticipantOps(roomOps, room, release);
   return null;
+}
+
+// A save's ops go a step at a time and it settles once the room has answered, so one the room never read is a failed
+// save. The page going (no `release`: nothing is held) sends them all at once, as there is no waiting then.
+async function sendParticipantOps(
+  ops: RoomOp[],
+  room: () => SaveRoom | null,
+  release: (() => void) | null,
+): Promise<void> {
+  if (!release) return relay(ops, openRoom(room()), null);
+  try {
+    await relayInSteps(ops, room);
+  } finally {
+    release();
+  }
 }

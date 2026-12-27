@@ -19,6 +19,7 @@ import { detailTabs } from './detail-tabs';
 import type { DetailKey, ViewKey } from './view-keys';
 import { TelemetryAppProvider, type TelemetryAppConfig } from './app';
 import { dropRetiredEvents } from './retired-events';
+import { prefersReducedMotion } from '@liveworkspace/ui';
 
 // One app's own dashboard (liveworkspace/docs/specs/008-telemetry/telemetry.md "The dashboard"), the same for every app,
 // filled from the app's config: the key metrics first (Dashboard), then a Detail tab for each area the app has
@@ -56,7 +57,7 @@ export function AppDashboard({
   }, []);
   useEffect(() => {
     if (jump === 0) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduced = prefersReducedMotion();
     tabRef.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }, [jump]);
   // The tab redraws for a new window in the background (see ActiveView), so the

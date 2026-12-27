@@ -114,7 +114,17 @@ export function renderTabToSvg(source: Tab, opts: ImageExportOpts = {}): string 
   const chartInk = exportChartInk(tab, opts.page);
   // A card's tag colour (docs/specs/009-elements/tag-colours.md): the canvas, exports and thumbnails agree.
   const tagColours = tagColoursOf(tab);
-  const reaches = (el: Element) => !frame || frame.reaches(el, tab.elements);
+  // The elements to draw, an instance's own among them (an expanded one's elements have ids of their own).
+  const { only } = opts;
+  const drawn = only
+    ? new Set(
+        expandForExport({ elements: source.elements.filter((el) => only.has(el.id)) }).elements.map(
+          (el) => el.id,
+        ),
+      )
+    : null;
+  const reaches = (el: Element) =>
+    (!drawn || drawn.has(el.id)) && (!frame || frame.reaches(el, tab.elements));
   const els = (
     opts.hiddenLayers ? tab.elements : visibleLayerElements(tab.elements, tab.layers)
   ).filter(reaches);

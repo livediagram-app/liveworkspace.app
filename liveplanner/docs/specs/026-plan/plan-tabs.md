@@ -565,7 +565,7 @@ rows and columns are inserted, deleted or moved (they are named by stable row an
   address), with "<Sheet> · B6" under it. With a **target** cell it shows how far along it is: "of £2,000", a bar
   and its share ("82%"), in the brand colour, green at or past the target.
 - **Column Summary**: a column's **Total**, **Average**, **Lowest**, **Highest** or **Count** of its numbers below
-  its header row (rows a filter hides left out; at most 2,000 rows read), named "<Stat> of <Header>", formatted as
+  its header row (every row of the sheet, the rows a filter hides left out), named "<Stat> of <Header>", formatted as
   the column's first number is, with a sparkline of the column under it where there is room.
 - **A column's numbers** (for a summary and a trend) are its main table's: the header need not be the first row (a
   template's title sits above it), so the column is read as tables, each a header (a bold text cell, or the first

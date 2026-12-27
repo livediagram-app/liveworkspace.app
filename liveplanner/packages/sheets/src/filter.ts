@@ -1,11 +1,12 @@
 // The filter (docs/specs/029-sheets/sheet.md "Filter"): which rows of the filtered range every column's condition
 // keeps. A column filters by the displayed values kept and/or a condition.
-import { localeDayFirst, parseDateText } from './dates';
-import { parsePlainNumber } from './input';
+import { readDateText } from './shown-dates';
+import { isoFromSerial } from './dates';
+import { localeSeparators, parsePlainNumber, readNumberText } from './input';
 import { displayValue } from './number-format';
 import { layoutIndex, posRangeOf } from './layout';
-import { cellKey, type FilterCondition } from './sheet';
-import { isError, type Scalar } from './formula/values';
+import { cellKey, type CellFormat, type FilterCondition } from './sheet';
+import { isError, numberText, type Scalar, type Value } from './formula/values';
 import { INPUT_MAX, SHEET_ROWS_MAX } from './limits';
 import type { Workbook } from './engine/workbook';
 
@@ -29,7 +30,8 @@ export const CONDITION_OPS: readonly NonNullable<FilterCondition['op']>[] = [
   'neq',
 ];
 
-const CONDITION_KEYS = new Set(['values', 'op', 'a', 'b']);
+const CONDITION_KEYS = new Set(['values', 'valuesIn', 'op', 'a', 'b']);
+const LOCALE_SHAPE = /^[A-Za-z0-9-]{2,35}$/;
 const shortText = (v: unknown) => typeof v === 'string' && v.length <= INPUT_MAX;
 
 /** Whether `v` is a filter condition as a write may store one: its listed values (strings, at most
@@ -44,16 +46,55 @@ export function isFilterCondition(v: unknown): v is FilterCondition {
     !(Array.isArray(c.values) && c.values.length <= SHEET_ROWS_MAX && c.values.every(shortText))
   )
     return false;
+  if (
+    c.valuesIn !== undefined &&
+    !(typeof c.valuesIn === 'string' && LOCALE_SHAPE.test(c.valuesIn))
+  )
+    return false;
   if (c.op !== undefined && !(CONDITION_OPS as readonly unknown[]).includes(c.op)) return false;
   return (c.a === undefined || shortText(c.a)) && (c.b === undefined || shortText(c.b));
 }
 
 function asNumber(text: string | undefined, locale: string): number | null {
   if (text === undefined) return null;
-  const n = parsePlainNumber(text);
+  const n = parsePlainNumber(text) ?? readNumberText(text, locale);
   if (n !== null) return n;
-  const d = parseDateText(text, localeDayFirst(locale));
+  const d = readDateText(text, locale);
   return d ? d.serial : null;
+}
+
+const NUMBER_OPS: ReadonlySet<string> = new Set([
+  ...['dateBefore', 'dateAfter', 'dateOn', 'gt', 'gte', 'lt', 'lte', 'between', 'eq', 'neq'],
+]);
+
+// A condition's value as typed in `locale`, as it is stored: a number with a plain `.` and a date as YYYY-MM-DD, so
+// `1,5` or `08/10/2026` means to every viewer, and to an export, what it meant to the person who typed it.
+export function conditionValueOf(typed: string, op: FilterCondition['op'], locale: string): string {
+  if (!op || !NUMBER_OPS.has(op)) return typed;
+  const n = readNumberText(typed, locale);
+  if (n !== null) return numberText(n);
+  const d = readDateText(typed, locale);
+  if (!d) return typed;
+  const day = isoFromSerial(d.serial);
+  if (!day) return typed;
+  if (!d.hasTime) return day;
+  const t = displayValue(d.serial, { nf: 'custom', nc: 'hh:mm:ss' }, 'en-GB').text;
+  return `${day} ${t}`;
+}
+
+// A stored condition value as its form and its line show it: a number and a date as `locale` writes them.
+export function conditionValueText(
+  stored: string,
+  op: FilterCondition['op'],
+  locale: string,
+): string {
+  if (!op || !NUMBER_OPS.has(op)) return stored;
+  if (parsePlainNumber(stored) !== null)
+    return stored.trim().replace('.', localeSeparators(locale).decimal);
+  if (!/^\d{4}-\d{2}-\d{2}( |$)/.test(stored)) return stored;
+  const d = readDateText(stored, locale);
+  const text = d && displayValue(d.serial, { nf: d.hasTime ? 'datetime' : 'date' }, locale).text;
+  return text && conditionValueOf(text, op, locale) === stored ? text : stored;
 }
 
 export function conditionMatches(
@@ -131,6 +172,18 @@ export function conditionMatcher(
   };
 }
 
+// Whether Filter by Values keeps a cell: by what it shows in the locale the values were chosen in, so a date column
+// filtered by someone in the US keeps the same rows for everyone.
+function valueKept(
+  cond: FilterCondition | undefined,
+  locale: string,
+): (v: Value, format: CellFormat | undefined) => boolean {
+  if (!cond?.values || !isFilterCondition(cond)) return () => true;
+  const set = new Set(cond.values);
+  const as = cond.valuesIn ?? locale;
+  return (v, format) => set.has(displayValue(v, format, as).text);
+}
+
 // The row ids the sheet's filter hides (its header row never).
 export function filteredOutRows(wb: Workbook, sheetId: string): Set<string> {
   const out = new Set<string>();
@@ -148,14 +201,20 @@ export function filteredOutRows(wb: Workbook, sheetId: string): Set<string> {
       (x): x is { c: number; col: string; cond: FilterCondition } =>
         x.c !== undefined && isFilterCondition(x.cond),
     )
-    .map((x) => ({ ...x, matches: conditionMatcher(x.cond, wb.locale) }));
+    .map(({ c, col, cond: { values: _values, ...rest }, cond }) => ({
+      c,
+      col,
+      matches: conditionMatcher(rest, wb.locale),
+      kept: valueKept(cond, wb.locale),
+    }));
   if (conds.length === 0) return out;
   for (let r = box.r1 + 1; r <= box.r2; r++) {
     const rowId = sheet.layout.rows[r]!;
-    for (const { c, col, matches } of conds) {
+    for (const { c, col, matches, kept } of conds) {
       const v = wb.value(sheetId, r, c);
-      const shown = displayValue(v, sheet.cells.get(cellKey(rowId, col))?.format, wb.locale).text;
-      if (!matches(isError(v) ? v : (v as Scalar), shown)) {
+      const format = sheet.cells.get(cellKey(rowId, col))?.format;
+      const shown = displayValue(v, format, wb.locale).text;
+      if (!kept(v, format) || !matches(isError(v) ? v : (v as Scalar), shown)) {
         out.add(rowId);
         break;
       }
@@ -164,30 +223,33 @@ export function filteredOutRows(wb: Workbook, sheetId: string): Set<string> {
   return out;
 }
 
-// A column's displayed values under the filter's header, with how many rows show each, for Filter by Values.
+// A column's displayed values under the filter's header, with how many rows show each and
+// whether the column's filter keeps it, for Filter by Values.
 export function columnValueCounts(
   wb: Workbook,
   sheetId: string,
   colId: string,
-): { text: string; count: number }[] {
+): { text: string; count: number; kept: boolean }[] {
   const sheet = wb.sheet(sheetId);
   const filter = sheet?.layout.filter;
   if (!sheet || !filter) return [];
   const box = posRangeOf(sheet.layout, filter);
   const c = layoutIndex(sheet.layout).colPos.get(colId);
   if (!box || c === undefined) return [];
-  const counts = new Map<string, number>();
+  const keeps = valueKept(filter.conds[colId], wb.locale);
+  const counts = new Map<string, { count: number; kept: boolean }>();
   for (let r = box.r1 + 1; r <= box.r2; r++) {
     const v = wb.value(sheetId, r, c);
-    const shown = displayValue(
-      v,
-      sheet.cells.get(cellKey(sheet.layout.rows[r]!, colId))?.format,
-      wb.locale,
-    ).text;
-    counts.set(shown, (counts.get(shown) ?? 0) + 1);
+    const format = sheet.cells.get(cellKey(sheet.layout.rows[r]!, colId))?.format;
+    const { text } = displayValue(v, format, wb.locale);
+    const seen = counts.get(text);
+    counts.set(text, {
+      count: (seen?.count ?? 0) + 1,
+      kept: (seen?.kept ?? false) || keeps(v, format),
+    });
   }
   return [...counts]
-    .map(([text, count]) => ({ text, count }))
+    .map(([text, x]) => ({ text, ...x }))
     .sort((a, b) =>
       a.text === ''
         ? 1

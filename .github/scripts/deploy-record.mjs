@@ -5,6 +5,13 @@
 //
 //   node .github/scripts/deploy-record.mjs read <environment>         -> sha=<sha or empty>
 //   node .github/scripts/deploy-record.mjs write <environment> <sha>  -> records <sha>
+//   node .github/scripts/deploy-record.mjs attempt <environment> <sha> -> notes that <sha> is about to deploy
+//   node .github/scripts/deploy-record.mjs unfinished <environment>   -> the attempts newer than the record
+//
+// A deploy that fails halfway leaves some Workers on its commit while the record stays where it was. So each deploy
+// first writes an attempt (a deployment with the task `attempt`), and the next one plans from the record and from
+// every attempt since: a commit that undoes the failed one changes nothing against the record, yet has to ship.
+// `attempt` and `unfinished` fail on an API error: both run before anything deploys.
 //
 // `read` writes `sha=` to $GITHUB_OUTPUT (and prints the sha); it fails on an API error, so a deploy
 // never plans from a record it couldn't read. `write` never fails the run: the Workers have deployed
@@ -18,15 +25,20 @@ export const TASK = 'record';
 // The newest few records are enough: each is written with its success status straight away, so a
 // record without one is a write that failed halfway, and the one before it stands.
 const SCANNED = 10;
+export const ATTEMPT_TASK = 'attempt';
+// Attempts read since the record; with this many or more unfinished, `unfinished` answers UNKNOWN.
+const ATTEMPTS_SCANNED = 30;
+// Names no commit, so the plan finds it is no ancestor of what it deploys, and every Worker deploys.
+export const UNKNOWN = 'unknown';
 
-// The newest deployment that has a success status among its statuses. A later deployment to the same
+// The newest deployment, or null, that has a success status among its statuses. A later deployment to the same
 // environment can add an `inactive` status on top, so the newest status alone doesn't say.
 export async function newestSuccessful(deployments, statusesOf) {
   for (const deployment of deployments) {
     const statuses = await statusesOf(deployment.id);
-    if (statuses.some((status) => status.state === 'success')) return deployment.sha;
+    if (statuses.some((status) => status.state === 'success')) return deployment;
   }
-  return '';
+  return null;
 }
 
 export function client({ token, repo, fetchImpl = fetch }) {
@@ -58,13 +70,15 @@ async function tagCommit(api, environment) {
   return tag.object.sha;
 }
 
-export async function readRecord(api, environment) {
+async function newestRecord(api, environment) {
   const env = encodeURIComponent(environment);
   const deployments = await api(`deployments?environment=${env}&task=${TASK}&per_page=${SCANNED}`);
-  const sha = await newestSuccessful(deployments, (id) =>
-    api(`deployments/${id}/statuses?per_page=100`),
-  );
-  if (sha) return { sha, from: 'record' };
+  return newestSuccessful(deployments, (id) => api(`deployments/${id}/statuses?per_page=100`));
+}
+
+export async function readRecord(api, environment) {
+  const record = await newestRecord(api, environment);
+  if (record) return { sha: record.sha, from: 'record' };
   const tagged = await tagCommit(api, environment);
   return { sha: tagged, from: tagged ? `tag deployed/${environment}` : 'none' };
 }
@@ -89,6 +103,41 @@ export async function writeRecord(api, environment, sha, logUrl) {
   return deployment.id;
 }
 
+/** Notes that `sha` is about to deploy, before any Worker does. */
+export async function writeAttempt(api, environment, sha, logUrl) {
+  const deployment = await api('deployments', {
+    method: 'POST',
+    body: {
+      ref: sha,
+      task: ATTEMPT_TASK,
+      environment,
+      auto_merge: false,
+      required_contexts: [],
+      production_environment: environment === 'production',
+      description: `Deploying ${sha} to ${environment}`,
+    },
+  });
+  // Only so GitHub's list doesn't show it waiting for ever; the deployment alone is the note.
+  await api(`deployments/${deployment.id}/statuses`, {
+    method: 'POST',
+    body: { state: 'inactive', log_url: logUrl, description: 'A deploy started' },
+  }).catch((error) => console.error(`[deploy-record] attempt ${deployment.id} unmarked: ${error}`));
+  return deployment.id;
+}
+
+/** The commits whose deploys started after the newest record was written: any Worker may run one of them. A
+ *  deployment's id only grows, so it tells which came later. */
+export async function unfinishedAttempts(api, environment) {
+  const env = encodeURIComponent(environment);
+  const record = await newestRecord(api, environment);
+  const attempts = await api(
+    `deployments?environment=${env}&task=${ATTEMPT_TASK}&per_page=${ATTEMPTS_SCANNED}`,
+  );
+  const since = attempts.filter((attempt) => attempt.id > (record?.id ?? 0));
+  if (since.length >= ATTEMPTS_SCANNED) return [UNKNOWN];
+  return [...new Set(since.map((attempt) => attempt.sha))];
+}
+
 function append(file, line) {
   if (file) appendFileSync(file, `${line}\n`);
 }
@@ -105,8 +154,21 @@ export async function main(argv = process.argv.slice(2), env = process.env, fetc
     append(env.GITHUB_OUTPUT, `sha=${record.sha}`);
     return 0;
   }
+  if (command === 'unfinished' && environment) {
+    const shas = await unfinishedAttempts(api, environment);
+    console.error(
+      `[deploy-record] deploys to ${environment} begun since its record: ${shas.join(' ') || 'none'}`,
+    );
+    console.log(shas.join(' '));
+    return 0;
+  }
+  const logUrl = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
+  if (command === 'attempt' && environment && sha) {
+    const id = await writeAttempt(api, environment, sha, logUrl);
+    console.error(`[deploy-record] deploying ${sha} to ${environment} (deployment ${id})`);
+    return 0;
+  }
   if (command === 'write' && environment && sha) {
-    const logUrl = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
     try {
       const id = await writeRecord(api, environment, sha, logUrl);
       console.error(`[deploy-record] recorded ${environment} at ${sha} (deployment ${id})`);
@@ -123,7 +185,9 @@ export async function main(argv = process.argv.slice(2), env = process.env, fetc
     }
     return 0;
   }
-  console.error('usage: deploy-record.mjs read <environment> | write <environment> <sha>');
+  console.error(
+    'usage: deploy-record.mjs read <environment> | write <environment> <sha> | attempt <environment> <sha> | unfinished <environment>',
+  );
   return 2;
 }
 

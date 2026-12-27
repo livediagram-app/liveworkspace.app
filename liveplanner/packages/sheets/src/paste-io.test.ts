@@ -4,10 +4,7 @@ import { applySheetWrite, type SheetWrite } from './store';
 import { clipFromRange, clipToHtml, clipToTsv, readPastedHtml, readPastedText } from './clipboard';
 import { pasteClip, pasteCut, pasteExternal } from './commands-paste';
 import { readRange, writeRows } from './a1-io';
-import { findMatches, replaceAll } from './find';
-import { columnValueCounts, conditionMatches, filteredOutRows } from './filter';
-import { renderWindow } from './engine/render';
-import { inputAsText, readTypedInput } from './typed-input';
+import { inputAsText } from './typed-input';
 import { cellKey } from './sheet';
 import { Workbook } from './engine/workbook';
 
@@ -220,6 +217,58 @@ describe('copy and paste', () => {
     for (const e of pasteCut(b.wb, id, { r: 0, c: 1 }, clip)!.edits) apply(b, id, e.write);
     expect([b.v('A1'), b.v('B1'), b.v('C1')]).toEqual([null, 5, 5]);
   });
+  it('keeps a formula cut to another sheet reading the cells it read', () => {
+    const b = book({
+      'Sheet 1': { A1: '5', A2: '6', B1: '=A1+SUM(A1:A2)+Other!A1', B2: '=B1' },
+      Other: { A1: '100' },
+    });
+    const id = b.sheets[0]!.id;
+    const other = b.sheets[1]!.id;
+    const clip = clipFromRange(b.wb, id, { r1: 0, c1: 1, r2: 1, c2: 1 }, true)!;
+    for (const e of pasteCut(b.wb, other, { r: 0, c: 3 }, clip)!.edits)
+      apply(b, e.sheetId, e.write);
+    expect([b.v('D1', 'Other'), b.v('D2', 'Other')]).toEqual([116, 116]);
+    const at = b.sheets[1]!;
+    const text = (r: number) =>
+      inputAsText(
+        at.cells.get(cellKey(at.layout.rows[r]!, at.layout.cols[3]!))!.input,
+        b.wb.ctxFor(at.id),
+      );
+    expect(text(0)).toBe("='Sheet 1'!A1+SUM('Sheet 1'!A1:A2)+A1");
+    expect(text(1)).toBe('=D1');
+  });
+  it('pastes the cells that were cut or copied after rows move under them', () => {
+    const start = () => book({ A1: '1', A2: '2', A3: '=A2*10', A5: 'keep' });
+    const insertAbove = (b: ReturnType<typeof start>) =>
+      apply(b, b.sheets[0]!.id, {
+        kind: 'layout',
+        changes: [{ k: 'insertRows', after: null, ids: ['new'] }],
+      });
+    const range = { r1: 1, c1: 0, r2: 2, c2: 0 };
+    const cut = start();
+    const id = cut.sheets[0]!.id;
+    const clip = clipFromRange(cut.wb, id, range, true)!;
+    insertAbove(cut);
+    for (const e of pasteCut(cut.wb, id, { r: 0, c: 2 }, clip)!.edits) apply(cut, id, e.write);
+    expect([cut.v('C1'), cut.v('C2')]).toEqual([2, 20]);
+    expect([cut.v('A2'), cut.v('A3'), cut.v('A4'), cut.v('A6')]).toEqual([1, null, null, 'keep']);
+    const copied = start();
+    const copy = clipFromRange(copied.wb, id, range)!;
+    insertAbove(copied);
+    const paste = (r: number) => {
+      const at = { r1: r, c1: 1, r2: r, c2: 1 };
+      for (const e of pasteClip(copied.wb, id, at, copy, 'all')!.edits) apply(copied, id, e.write);
+    };
+    paste(2);
+    expect([copied.v('B3'), copied.v('B4')]).toEqual([2, 20]);
+    // Its row deleted since: the formula as it was copied, one below the cell it read.
+    apply(copied, id, {
+      kind: 'layout',
+      changes: [{ k: 'deleteRows', ids: copy.from.rowIds! }],
+    });
+    paste(6);
+    expect([copied.v('B7'), copied.v('B8')]).toEqual([2, 20]);
+  });
   it('pastes overlapping cut moves without losing cells', () => {
     const b = book({ A1: '1', A2: '2' });
     const id = b.sheets[0]!.id;
@@ -307,6 +356,10 @@ describe('copy and paste', () => {
     expect(readPastedText('Thanks, Sam')).toEqual([['Thanks, Sam']]);
     expect(readPastedText('Thanks, Sam\n')).toEqual([['Thanks, Sam']]);
     expect(readPastedText('a\tb, c')).toEqual([['a', 'b, c']]);
+    expect(readPastedText('"Yes" they said\tb\nc\t"d')).toEqual([
+      ['"Yes" they said', 'b'],
+      ['c', '"d'],
+    ]);
   });
   // Two lines, not two records: one quoted record running over lines is still CSV, its quotes taken off.
   it('reads one quoted record over two lines as its cells', () => {
@@ -435,259 +488,5 @@ describe('agents', () => {
     expect(writeRows(b.wb, 'nope', 'A1', [])).toEqual({ ok: false, error: 'sheet_not_found' });
     const nan = writeRows(b.wb, id, 'A1', [[Infinity]]);
     expect(nan.ok && nan.write.kind).toBe('cells');
-  });
-});
-
-describe('find, filter and render', () => {
-  it('finds values and formulas, and replaces all', () => {
-    const b = book({ A1: 'Apple pie', A2: 'apple', B1: '=CONCAT("app", "le")', B2: '42' });
-    const id = b.sheets[0]!.id;
-    expect(findMatches(b.wb, id, 'apple')).toEqual([
-      { r: 0, c: 0 },
-      { r: 0, c: 1 },
-      { r: 1, c: 0 },
-    ]);
-    expect(findMatches(b.wb, id, 'apple', { matchCase: true })).toEqual([
-      { r: 0, c: 1 },
-      { r: 1, c: 0 },
-    ]);
-    expect(findMatches(b.wb, id, 'apple', { entireCell: true })).toEqual([
-      { r: 0, c: 1 },
-      { r: 1, c: 0 },
-    ]);
-    expect(findMatches(b.wb, id, 'CONCAT', { inFormulas: true })).toEqual([{ r: 0, c: 1 }]);
-    expect(findMatches(b.wb, id, '')).toEqual([]);
-    const r = replaceAll(b.wb, id, 'apple', 'pear');
-    expect(r.count).toBe(2);
-    apply(b, id, { kind: 'cells', cells: r.cells });
-    expect([b.v('A1'), b.v('A2'), b.v('B1')]).toEqual(['pear pie', 'pear', 'apple']);
-    const f = replaceAll(b.wb, id, '"app"', '"gr"', { inFormulas: true });
-    apply(b, id, { kind: 'cells', cells: f.cells });
-    expect(b.v('B1')).toBe('grle');
-    expect(replaceAll(b.wb, id, '42', '', { entireCell: true }).cells[0]!.i).toBeNull();
-    expect(replaceAll(b.wb, id, 'x', 'y').count).toBe(0);
-    expect(replaceAll(b.wb, id, '', 'y').count).toBe(0);
-    expect(replaceAll(b.wb, 'nope', 'x', 'y').count).toBe(0);
-    expect(replaceAll(b.wb, id, 'CONCAT', 'CONCAT(', { inFormulas: true }).count).toBe(0);
-  });
-  // formulas.md "What a typed input becomes": separators are read in the typist's locale, so the text a number is
-  // edited from (and replaced in) is written in it too; read back unchanged it is the same number.
-  it('writes a number in the locale it is read back in, so an edit or a replace keeps it', () => {
-    const b = book({ A1: '1.234', A2: '1.5', A3: '0.0000001', A4: '-2.5' });
-    const id = b.sheets[0]!.id;
-    const de = new Workbook({ sheets: b.sheets, locale: 'de-DE' });
-    const ctx = de.ctxFor(id);
-    const inputs = [0, 1, 2, 3].map(
-      (r) =>
-        b.sheets[0]!.cells.get(cellKey(b.sheets[0]!.layout.rows[r]!, b.sheets[0]!.layout.cols[0]!))!
-          .input,
-    );
-    expect(inputs.map((i) => inputAsText(i, ctx, 'de-DE'))).toEqual([
-      '1,234',
-      '1,5',
-      '1E-7',
-      '-2,5',
-    ]);
-    for (const i of inputs)
-      for (const locale of ['de-DE', 'fr-FR', 'en-US', 'en-GB'])
-        expect(readTypedInput(inputAsText(i, ctx, locale), locale, ctx)).toEqual({
-          kind: 'value',
-          input: i,
-        });
-    // Without a locale (an agent's read, always en-GB) it stays as before.
-    expect(inputAsText(inputs[1], ctx)).toBe('1.5');
-    expect(replaceAll(de, id, '5', '7').cells).toEqual([
-      { r: b.sheets[0]!.layout.rows[1]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: 1.7 } },
-      { r: b.sheets[0]!.layout.rows[3]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: -2.7 } },
-    ]);
-  });
-
-  it('filters rows by values and conditions', () => {
-    const b = book({
-      A1: 'Name',
-      B1: 'Score',
-      A2: 'a',
-      B2: '5',
-      A3: 'b',
-      B3: '9',
-      A4: 'c',
-      B4: '',
-    });
-    const s = b.sheets[0]!;
-    const [r, c] = [s.layout.rows, s.layout.cols];
-    apply(b, s.id, {
-      kind: 'layout',
-      changes: [
-        {
-          k: 'filter',
-          filter: {
-            r1: r[0]!,
-            c1: c[0]!,
-            r2: r[3]!,
-            c2: c[1]!,
-            conds: { [c[1]!]: { op: 'gt', a: '6' } },
-          },
-        },
-      ],
-    });
-    expect([...filteredOutRows(b.wb, s.id)]).toEqual([r[1], r[3]]);
-    expect(columnValueCounts(b.wb, s.id, c[0]!)).toEqual([
-      { text: 'a', count: 1 },
-      { text: 'b', count: 1 },
-      { text: 'c', count: 1 },
-    ]);
-    expect(columnValueCounts(b.wb, s.id, c[1]!)).toEqual([
-      { text: '5', count: 1 },
-      { text: '9', count: 1 },
-      { text: '', count: 1 },
-    ]);
-    expect(columnValueCounts(b.wb, s.id, 'gone')).toEqual([]);
-    expect(columnValueCounts(b.wb, 'nope', c[0]!)).toEqual([]);
-    expect([...filteredOutRows(b.wb, 'nope')]).toEqual([]);
-    apply(b, s.id, { kind: 'layout', changes: [{ k: 'filterCond', col: c[1]!, cond: null }] });
-    expect(filteredOutRows(b.wb, s.id).size).toBe(0);
-    // A malformed condition stored before writes were checked filters nothing, never throwing.
-    apply(b, s.id, {
-      kind: 'layout',
-      changes: [{ k: 'filterCond', col: c[0]!, cond: { values: 5, a: 7 } as never }],
-    });
-    expect(filteredOutRows(b.wb, s.id).size).toBe(0);
-  });
-  it.each([
-    [{ values: ['a'] }, 'a', 'a', true],
-    [{ values: ['a'] }, 'b', 'b', false],
-    [{ op: 'empty' }, null, '', true],
-    [{ op: 'notEmpty' }, null, '', false],
-    [{ op: 'contains', a: 'PP' }, 'apple', 'apple', true],
-    [{ op: 'notContains', a: 'x' }, 'apple', 'apple', true],
-    [{ op: 'startsWith', a: 'ap' }, 'apple', 'apple', true],
-    [{ op: 'endsWith', a: 'le' }, 'apple', 'apple', true],
-    [{ op: 'exactly', a: 'Apple' }, 'apple', 'apple', true],
-    [{ op: 'dateBefore', a: '2026-10-08' }, 46302, '', true],
-    [{ op: 'dateAfter', a: '2026-10-08' }, 46304.5, '', true],
-    [{ op: 'dateOn', a: '2026-10-08' }, 46303.9, '', true],
-    [{ op: 'gt', a: '3' }, 4, '4', true],
-    [{ op: 'gte', a: '4' }, 4, '4', true],
-    [{ op: 'lt', a: '3' }, 4, '4', false],
-    [{ op: 'lte', a: '4' }, 4, '4', true],
-    [{ op: 'between', a: '5', b: '1' }, 4, '4', true],
-    [{ op: 'eq', a: '4' }, 4, '4', true],
-    [{ op: 'eq', a: 'x' }, 'X', 'x', true],
-    [{ op: 'neq', a: '4' }, 4, '4', false],
-    [{ op: 'neq', a: 'y' }, 'x', 'x', true],
-    [{ op: 'gt', a: 'x' }, 4, '4', false],
-    [{}, 'x', 'x', true],
-  ])('condition %j on %j', (cond, v, shown, ok) => {
-    expect(conditionMatches(cond as never, v as never, shown, 'en-GB')).toBe(ok);
-  });
-  it("carries the sheet's look into the model", () => {
-    const b = book({ A1: '1' });
-    const s = b.sheets[0]!;
-    expect(renderWindow(b.wb, s.id, { width: 200, height: 60 }, 'en-GB')!.hideGrid).toBeUndefined();
-    apply(b, s.id, {
-      kind: 'layout',
-      changes: [{ k: 'options', showGrid: false, showHeaders: false }],
-    });
-    const m = renderWindow(b.wb, s.id, { width: 200, height: 60 }, 'en-GB')!;
-    expect([m.hideGrid, m.hideHeaders]).toEqual([true, true]);
-  });
-  it('renders the top-left window with formats and merges', () => {
-    const b = book({ A1: 'Title', B2: '=1/0', C3: '3' });
-    const s = b.sheets[0]!;
-    const [r, c] = [s.layout.rows, s.layout.cols];
-    apply(b, s.id, {
-      kind: 'layout',
-      changes: [
-        { k: 'merge', range: { r1: r[0]!, c1: c[0]!, r2: r[0]!, c2: c[1]! } },
-        { k: 'hide', axis: 'r', ids: [r[1]!], hidden: true },
-        { k: 'freeze', rows: 1 },
-      ],
-      cells: [
-        {
-          r: r[0]!,
-          c: c[0]!,
-          f: {
-            b: true,
-            i: true,
-            u: true,
-            st: true,
-            fc: '#111111',
-            bg: '#eeeeee',
-            fs: 18,
-            wr: 'w',
-            ha: 'c',
-            va: 'm',
-            bt: { w: 1, s: 'solid', c: '#000000' },
-            br: { w: 1, s: 'solid', c: '#000000' },
-            bb: { w: 1, s: 'solid', c: '#000000' },
-            bl: { w: 1, s: 'solid', c: '#000000' },
-          },
-        },
-      ],
-    });
-    const m = renderWindow(b.wb, s.id, { width: 250, height: 60 }, 'en')!;
-    expect(m.colLabels).toEqual(['A', 'B', 'C']);
-    expect(m.rowLabels).toEqual(['1', '3', '4']);
-    expect(m.frozenRows).toBe(1);
-    expect(m.cells[0]).toMatchObject({
-      text: 'Title',
-      colSpan: 2,
-      rowSpan: 1,
-      bold: true,
-      fill: '#eeeeee',
-      align: 'c',
-      valign: 'm',
-    });
-    expect(m.cells.find((x) => x.text === '3')).toMatchObject({ r: 1, c: 2, align: 'r' });
-    expect(renderWindow(b.wb, 'nope', { width: 1, height: 1 }, 'en')).toBeUndefined();
-    const errs = renderWindow(
-      book({ A1: '=1/0' }).wb,
-      'sheet0xx',
-      { width: 100, height: 30 },
-      'en',
-    )!;
-    expect(errs.cells[0]!.error).toBe(true);
-  });
-  it('reads typed inputs and shows them back', () => {
-    const b = book({ A1: "'012" });
-    const ctxOf = b.wb.ctxFor(b.sheets[0]!.id);
-    expect(readTypedInput('x'.repeat(10_001), 'en', ctxOf)).toMatchObject({
-      kind: 'invalid',
-      reason: 'input_too_long',
-    });
-    expect(readTypedInput(`=${'1+'.repeat(4001)}`, 'en', ctxOf)).toMatchObject({
-      kind: 'invalid',
-      reason: 'too_long',
-    });
-    expect(readTypedInput('=1', 'en', ctxOf, true)).toEqual({ kind: 'value', input: { s: '=1' } });
-    expect(inputAsText(undefined, ctxOf)).toBe('');
-    expect(inputAsText({ b: true }, ctxOf)).toBe('TRUE');
-    expect(inputAsText({ n: 0.1 + 0.2 }, ctxOf)).toBe('0.3');
-    expect(inputAsText({ s: 'x' }, ctxOf)).toBe('x');
-  });
-});
-
-describe('render models for a tab', () => {
-  it('builds one model per framed sheet', async () => {
-    const { renderModelsForTab, sheetFramesOf } = await import('./engine/render');
-    const { sheetToJson } = await import('./sheet-json');
-    const b = book({ A1: '=1+1' });
-    const json = b.sheets.map(sheetToJson);
-    const frames = sheetFramesOf([
-      {
-        type: 'shape',
-        shape: 'plan-sheet',
-        width: 300,
-        height: 200,
-        planSheet: { sheetId: b.sheets[0]!.id },
-      },
-      { type: 'shape', shape: 'plan-sheet', planSheet: { sheetId: b.sheets[0]!.id } },
-      { type: 'shape', shape: 'rect' },
-    ]);
-    expect(frames).toHaveLength(2);
-    const models = renderModelsForTab(json, frames, { now: () => 1 });
-    expect(models.get(b.sheets[0]!.id)!.cells[0]!.text).toBe('2');
-    expect(renderModelsForTab([], frames).size).toBe(0);
-    expect(renderModelsForTab(json, [{ sheetId: 'nope0000', width: 10, height: 10 }]).size).toBe(0);
   });
 });

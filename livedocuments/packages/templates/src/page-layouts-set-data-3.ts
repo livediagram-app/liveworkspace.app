@@ -58,7 +58,7 @@ function measureRows(k: Kit, y: number, end: number, units: number) {
   const pillH = u * units * 1.5;
   const nameW = W * (statusCol ? 0.26 : 0.36);
   const figX = nameW + u * 3;
-  const figW = W * (statusCol ? 0.17 : 0.26);
+  const figW = W * (statusCol ? 0.18 : 0.26);
   const sparkX = figX + figW + u * 3;
   const sparkW = W - sparkX - (statusCol ? pillW + u * 6 : 0);
   const quiet = (x: number, w: number, label: string) =>

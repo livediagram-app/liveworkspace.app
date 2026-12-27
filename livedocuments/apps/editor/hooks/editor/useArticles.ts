@@ -451,6 +451,11 @@ export function useArticles(deps: {
       const id = crypto.randomUUID();
       const res = handle.markNote(id, kind);
       if (!res) return;
+      // Words that belong to a note already open that one: a second would take its words, and its thread with them.
+      if ('held' in res) {
+        d.openNote(res.held.id, res.held.kind);
+        return;
+      }
       track('Element', 'Added', kind === 'action' ? 'ArticleAction' : 'ArticleComment');
       d.commitTabs((ts) =>
         ts.map((t) => {

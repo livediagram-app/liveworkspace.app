@@ -33,6 +33,7 @@ import { useCardThreadsContext } from './CardThreadsContext';
 import { ThreadStarter } from './ThreadStarter';
 import { ThreadTile } from './ThreadTile';
 import { ANNOUNCE, openTally } from './thread-words';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const PlusIcon = lucideGlyph(lucidePlus, 13);
 const Chevron = lucideGlyph(lucideChevronDown, 13);
@@ -106,7 +107,10 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
     if (focusedThread.resolved) setShowResolved(true);
     const id = focusedThread.id;
     const frame = requestAnimationFrame(() =>
-      tiles.current.get(id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+      tiles.current.get(id)?.scrollIntoView({
+        block: 'nearest',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      }),
     );
     ctx.threads.focus(null);
     return () => cancelAnimationFrame(frame);

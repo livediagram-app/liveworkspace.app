@@ -192,6 +192,7 @@ export function useEditorPersistence({
     onDocumentTrashed: () => documentTrashed.setDocumentTrashed(true),
     changesetSeen: realtime.changesetSeen.seen,
     noteTabRevision: tabRevisions.noteSaved,
+    catchUpRef: tabRevisions.catchUpRef,
   });
   // Sync Space from the Share dialog, with no reload (docs/specs/006-document/offline-mode.md "Syncing
   // in place").

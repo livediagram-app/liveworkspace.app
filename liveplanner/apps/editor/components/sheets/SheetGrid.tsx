@@ -68,7 +68,7 @@ export function SheetGrid({ elementId, actions, input, pointRef, peers, zoom = 1
   const bridge = useSheetsBridgeContext();
   const c = useSheetController();
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const pointer = useSheetPointer(viewportRef, actions, pointRef);
+  const pointer = useSheetPointer(viewportRef, actions, pointRef, input.save);
   // Under a finger the selection's corner is a grip anyone who can select may drag (useSheetTouch).
   const coarse = useCoarsePointer();
   const clipboard = useSheetClipboard();

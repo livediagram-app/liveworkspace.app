@@ -222,6 +222,27 @@ describe('the ease', () => {
 });
 
 describe('useSeatCamera', () => {
+  it('ends each way with you in the middle when the canvas changed size on the way', () => {
+    const size = main.current as { offsetWidth: number; offsetHeight: number };
+    const { rerender } = setup();
+    try {
+      rerender('chair');
+      vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
+      frame(0);
+      Object.assign(size, { offsetWidth: 600, offsetHeight: 900 });
+      runFrames(16);
+      expect(offset).toEqual({ x: 200, y: 250 });
+      rerender('chair');
+      rerender(null);
+      frame(5_000);
+      Object.assign(size, { offsetWidth: VIEW.width, offsetHeight: VIEW.height });
+      runFrames(5_016);
+      expect(offset).toEqual({ x: 400, y: 200 });
+    } finally {
+      Object.assign(size, { offsetWidth: VIEW.width, offsetHeight: VIEW.height });
+    }
+  });
+
   const SITS: ShapeKind[] = [
     'chair',
     'desk',

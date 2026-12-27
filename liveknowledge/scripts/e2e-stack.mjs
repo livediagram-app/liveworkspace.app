@@ -6,7 +6,7 @@
 //
 // The static server rewrites `/document/*` to the single placeholder, forwards `/api/index/*` to the index, serves
 // and proxies the rest of `/api/*` (WebSocket upgrades included) to the api worker so the app is
-// same-origin. Its ports: E2E_EDITOR_PORT (3602), E2E_API_PORT (9287), E2E_INDEX_PORT (8319), E2E_MARKETING_PORT (3613),
+// same-origin. Its ports: E2E_EDITOR_PORT (3602), E2E_API_PORT (9287), E2E_INDEX_PORT (8619), E2E_MARKETING_PORT (3613),
 // each wrangler's inspector beside its service.
 //
 // Switches:
@@ -37,7 +37,7 @@ import { startClaudeStandIn } from './e2e-claude-stand-in.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EDITOR_PORT = Number(process.env.E2E_EDITOR_PORT ?? 3602);
 const API_PORT = Number(process.env.E2E_API_PORT ?? 9287);
-const INDEX_PORT = Number(process.env.E2E_INDEX_PORT ?? 8319);
+const INDEX_PORT = Number(process.env.E2E_INDEX_PORT ?? 8619);
 // The accounts Worker stand-in the api's ACCOUNTS binding reaches for the AI key door (../../scripts/e2e-stack/
 // accounts-worker): the first port above the api that no other service of this stack uses (a 10-port block puts the
 // index at api + 1, which an unconditional api + 1 took), unless the environment names another.

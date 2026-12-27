@@ -467,6 +467,19 @@ describe('An item’s connections', () => {
       expect(reads).toBe(2);
     });
 
+    it('moves the row’s own last delivery on with the test', async () => {
+      vi.useFakeTimers();
+      webhooks = [{ ...HOOK, lastDelivery: null }];
+      deliveries = () => [ping({ state: 'delivered', status: 200, lastAttemptAt: Date.now() })];
+      await render();
+      await wait(0);
+      expect(row().textContent).toContain('Nothing sent yet');
+      await press('Send Test', row());
+      await wait(READ_AT[0]);
+      expect(row().textContent).not.toContain('Nothing sent yet');
+      expect(row().textContent).toMatch(/Delivered (just now|Just now|a moment ago)/i);
+    });
+
     it('says why a test failed, and that one still waiting is queued', async () => {
       vi.useFakeTimers();
       deliveries = () => [ping({ state: 'failed', status: 404 })];
@@ -609,6 +622,9 @@ describe('words', () => {
     expect(deliveryLine({ ...DELIVERY, state: 'pending', attempts: 0 })).toBe('Waiting to send');
     expect(deliveryLine({ ...DELIVERY, state: 'pending', status: 503 })).toBe(
       'Retrying after it answered 503',
+    );
+    expect(deliveryLine({ ...DELIVERY, state: 'pending', status: null, error: 'timeout' })).toBe(
+      'Retrying: no answer in 10 seconds',
     );
     expect(deliveryName('ping')).toBe('Test');
     expect(deliveryName('automation')).toBe('Automation');

@@ -41,12 +41,12 @@ export function GanttArrows({
   palette: PlanPalette;
   // A row as drawn: a dragged mark's preview dates.
   shownOf: (row: GanttRow) => GanttRow;
-  liftOf: (id: string) => number | undefined;
+  liftOf: (id: string, inLane: string) => number | undefined;
 }) {
   if (!arrows.length) return null;
   const x = (day: number) => ganttAt(view, day) * axisPx;
-  const midY = (at: { row: GanttRow; top: number }) =>
-    top + at.top + rowH / 2 + (liftOf(at.row.item.id) ?? 0);
+  const midY = (at: { row: GanttRow; top: number; inLane?: string }) =>
+    top + at.top + rowH / 2 + (liftOf(at.row.item.id, at.inLane ?? '') ?? 0);
   return (
     <svg
       aria-hidden

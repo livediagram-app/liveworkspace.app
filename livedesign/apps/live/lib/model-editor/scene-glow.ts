@@ -11,6 +11,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // The tint a selected part keeps, and the flare it starts from.
 export const GLOW_REST = 0.16;
@@ -47,7 +48,7 @@ export function glowMesh(geometry: BufferGeometry, colour: number | string, opac
 }
 
 export function reducedMotion(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return prefersReducedMotion();
 }
 
 /** What a selected unit wears: its glow and its outline, on its mesh. */

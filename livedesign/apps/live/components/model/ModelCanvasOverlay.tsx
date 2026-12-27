@@ -40,6 +40,7 @@ import { parseElementsPayload } from '@/lib/clipboard-payload';
 import { renderTabToSvg } from '@/lib/export-tab';
 import { track } from '@/lib/telemetry';
 import type { CameraPose, ModelScene } from '@/lib/model-editor/scene';
+import type { SceneHost } from '@/lib/model-editor/scene-host';
 import { ModelReviewPill } from './ModelReviewPill';
 
 // Each page's camera while this tab is open, so a viewport made again (focus back on the page) is where it was left.
@@ -119,7 +120,7 @@ export function ModelCanvasOverlay({
     const pageId = focusId;
     // The view as the scene starts, for its last picture as it goes (setPreview is stable).
     const { setPreview } = latest.current;
-    const s = new runtime.ModelScene(canvas, input, {
+    const host: SceneHost = {
       canEdit: () => latest.current.canEdit,
       snap: () => modelUi.get().snap,
       pick: (ids, add) => {
@@ -149,16 +150,22 @@ export function ModelCanvasOverlay({
         const v = latest.current;
         if (v.canEdit && hasOneText(v, selectionOn(modelUi.get(), pageId))) modelUi.editText();
       },
-    });
+    };
+    let s: ModelScene;
+    try {
+      s = new runtime.ModelScene(canvas, input, host);
+    } catch (err) {
+      // No WebGL here (switched off, a blocked driver): the page says so, and its parts stay in the panel.
+      console.warn('[model] viewport failed', { error: String(err) });
+      latest.current.fail();
+      return;
+    }
     liveViewport.set(s);
     sceneStore.set(s);
     return () => {
       poses.set(pageId, s.pose());
-      try {
-        setPreview(pageId, s.stillNow());
-      } catch {
-        // A lost context leaves the last picture.
-      }
+      const still = s.stillNow();
+      if (still) setPreview(pageId, still);
       liveViewport.set(null);
       sceneStore.set(null);
       s.dispose();
@@ -202,7 +209,8 @@ export function ModelCanvasOverlay({
     if (!scene || !builder || !model) return;
     scene.setModel(model, builder);
     const t = setTimeout(() => {
-      if (focusId) latest.current.setPreview(focusId, scene.stillNow());
+      const still = scene.stillNow();
+      if (focusId && still) latest.current.setPreview(focusId, still);
     }, 1200);
     return () => clearTimeout(t);
     // view.meshes: an imported mesh reached the builder, so the same model builds what it could not before.

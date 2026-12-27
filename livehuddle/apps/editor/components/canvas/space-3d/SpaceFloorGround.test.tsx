@@ -129,6 +129,29 @@ describe('SpaceFloorGround', () => {
     view.unmount();
   });
 
+  it('gives the page floor back while the context is lost, and draws again once it is back', async () => {
+    gl.ground = { setTile: vi.fn(), draw: vi.fn(), dispose: vi.fn() };
+    const { main } = mount();
+    await act(async () => {});
+    act(() => void frames.run?.());
+    expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(true);
+    const canvas = main.querySelector('canvas')!;
+    const lost = new Event('webglcontextlost', { cancelable: true });
+    canvas.dispatchEvent(lost);
+    // Prevented, or the browser never gives the context back.
+    expect(lost.defaultPrevented).toBe(true);
+    expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(false);
+    const again = { setTile: vi.fn(), draw: vi.fn(), dispose: vi.fn() };
+    gl.ground = again;
+    const woken = frames.wakes;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(frames.wakes).toBeGreaterThan(woken);
+    act(() => void frames.run?.());
+    expect(again.setTile).toHaveBeenCalledTimes(1);
+    expect(again.draw).toHaveBeenCalledTimes(1);
+    expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(true);
+  });
+
   it("draws nothing under the test suite's switch, leaving the page floor", async () => {
     localStorage.setItem(SCENE_DRAW_KEY, 'off');
     try {

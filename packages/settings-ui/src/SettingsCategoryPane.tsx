@@ -23,6 +23,7 @@ import {
   SettingsGroup,
   SettingsGroupChildren,
 } from './SettingsGroup';
+import { prefersReducedMotion } from '@liveworkspace/ui';
 
 // One category's settings. The pane is deliberately thin: the model says which rows exist, what
 // kind of control each needs and what to do when it changes, so this only groups and dispatches.
@@ -269,8 +270,10 @@ function SectionHeading({ name, id, focused }: { name: string; id: string; focus
     const frame = requestAnimationFrame(() => {
       const heading = ref.current;
       if (!heading) return;
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-      heading.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      heading.scrollIntoView({
+        block: 'start',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
       heading.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
@@ -316,8 +319,10 @@ function CollapsedSection({
   useEffect(() => {
     if (!open) return;
     const timer = window.setTimeout(() => {
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-      ref.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      ref.current?.scrollIntoView?.({
+        block: 'nearest',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
     }, COLLAPSED_SECTION_OPEN_MS);
     return () => window.clearTimeout(timer);
   }, [open]);
@@ -372,7 +377,10 @@ function FocusRing({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!focused) return;
-    ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    ref.current?.scrollIntoView({
+      block: 'center',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }, [focused]);
   return (
     <div

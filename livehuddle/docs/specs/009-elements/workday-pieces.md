@@ -85,6 +85,7 @@ it; there is no separate quiet room piece.
 
 Turned, from behind it shows the hood's smooth back with the open foot end and its blanket beyond, and facing left
 its long tub reclines along the canvas, the blanket at the open end on the left and the hood arching over the right.
+Its sitter is on the open end's mattress at every facing.
 
 ### Treadmill, Weight Bench
 
@@ -120,7 +121,8 @@ nothing).
 - It has no door and no walls that block: a full booth stops a second person beside it, by the seat rules.
 - **Turned**, from behind it shows its solid oak back in three raised panels; facing left you see through its glass
   side, the back wall edge on at the right with the shelf standing out from it and the stool by the glass front. It
-  stands on the same square floor at every facing, so its call stays where it stands.
+  stands on the same square floor at every facing (its 3D model too), so its call stays where it stands and its
+  sitter is always on the stool inside it.
 
 ### Standing Desk, Hot Desk
 

@@ -1,8 +1,9 @@
 // What a reorder may not do to a merge (docs/specs/029-sheets/sheet.md "Sort", "Rows and columns"). A merge is held by
 // its corner rows and columns, so a sort or a move that pulls those apart stretches it over whatever lands between,
 // over other merges too. Like Google Sheets and Excel, such a sort or move is refused, with a line saying why.
-import { posRangeOf } from './layout';
-import type { SheetLayout } from './sheet';
+import { layoutIndex, posRangeOf } from './layout';
+import type { IdRange, SheetLayout } from './sheet';
+import type { CellChange } from './store';
 
 /** A sort or move a merge (or a card table, `code`) refused: the line to show (a toast in the editor, a refusal for an
  *  agent). */
@@ -70,4 +71,36 @@ export function moveSplitsMerge(
     const whole = from <= lo && hi <= to;
     return (touches && !whole) || (lo < before && before <= hi);
   });
+}
+
+/** Cell changes over merges (sheet.md "Formatting"). A merge shows only its top-left cell, so an input written to one
+ *  it covers is counted by formulas and seen by nobody. `fill` (one input over a selection) leaves the covered cells
+ *  out; otherwise (a pasted block, whose every value must show) `apart` names the merges to unmerge. */
+export function overMerges(
+  layout: SheetLayout,
+  cells: CellChange[],
+  fill: boolean,
+): { cells: CellChange[]; apart: IdRange[] } {
+  const merges = (layout.merges ?? []).flatMap((range) => {
+    const box = posRangeOf(layout, range);
+    return box ? [{ range, box }] : [];
+  });
+  if (merges.length === 0) return { cells, apart: [] };
+  const { rowPos, colPos } = layoutIndex(layout);
+  const covering = (ch: CellChange) => {
+    const r = rowPos.get(ch.r);
+    const c = colPos.get(ch.c);
+    if (r === undefined || c === undefined) return undefined;
+    return merges.find(
+      ({ box: b }) =>
+        r >= b.r1 && r <= b.r2 && c >= b.c1 && c <= b.c2 && (r !== b.r1 || c !== b.c1),
+    );
+  };
+  if (fill) return { cells: cells.filter((ch) => !covering(ch)), apart: [] };
+  const apart = new Set<IdRange>();
+  for (const ch of cells) {
+    const m = ch.i ? covering(ch) : undefined;
+    if (m) apart.add(m.range);
+  }
+  return { cells, apart: [...apart] };
 }

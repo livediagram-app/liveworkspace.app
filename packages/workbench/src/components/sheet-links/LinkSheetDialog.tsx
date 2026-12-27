@@ -272,6 +272,8 @@ export function LinkSheetDialog({
       : { state: 'loading' };
 
   const pickSheet = (s: SheetListing) => {
+    // The series picked were another sheet's columns.
+    if (s.id !== sheetId) setSeries(undefined);
     setSheetId(s.id);
     setA1(s.a1);
   };

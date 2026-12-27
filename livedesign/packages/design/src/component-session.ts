@@ -4,6 +4,7 @@
 // `componentMember` on each member), so it survives a reload, reaches peers and moves with undo. Pure.
 import type { Endpoint } from './arrow-types';
 import { detachChip } from '@liveworkspace/element-model/attachment';
+import { freeDanglingEnds } from '@liveworkspace/element-model/arrow-free-ends';
 import { endpointPosition, elementIndexFor } from '@liveworkspace/element-model/geometry';
 import type { Element, ShapeElement } from './index';
 import {
@@ -112,7 +113,20 @@ export function endBrokenSessions(prev: readonly Element[], next: Element[]): El
   const kept = next.filter(
     (e) => !ended.has(e.id) && !(e.componentMember && ended.has(e.componentMember.instanceId)),
   );
-  return kept.length === next.length ? next : kept;
+  return kept.length === next.length ? next : lettingGo(kept, next);
+}
+
+// `kept`, which left some of `was` behind, holding on to none of it: an arrow end pinned to an element that went is
+// freed where it was drawn, and a badge or pointer note on one stays where it is, let go. An arrow someone else drew
+// to a member named an element that was gone once the session was done, and was drawn (and saved) at the canvas
+// origin; a badge put on one was deleted with it as a deleted host's marks are.
+function lettingGo(kept: Element[], was: readonly Element[]): Element[] {
+  const there = new Set(kept.map((e) => e.id));
+  const onKept = kept.map((e) => {
+    const host = (e as { attachedTo?: unknown }).attachedTo;
+    return e.type !== 'arrow' && typeof host === 'string' && !there.has(host) ? detachChip(e) : e;
+  });
+  return freeDanglingEnds(onKept, was);
 }
 
 /** The main as the session's members now stand: each member back in the frame's space (at the instance's scale),
@@ -216,7 +230,37 @@ export function finishComponentEdit(elements: Element[], instanceId: string): El
     }
     out.push(el);
   }
-  return out;
+  return lettingGo(out, elements);
+}
+
+/** The elements of a tab as a copy of it in the same design takes them: each open session folded away, so the copy
+ *  shows the instance, as the main now draws it. Its members are the main being edited, not the tab's: copied along,
+ *  they lay over the copied instance as loose elements. The same array with no session open. */
+export function withSessionsFolded(elements: Element[]): Element[] {
+  return activeComponentSessions(elements).reduce(
+    (out, session) => finishComponentEdit(out, session.id),
+    elements,
+  );
+}
+
+/** The elements of a tab read from a file, each open session kept as it was drawn: its members plain elements, its
+ *  hidden instance gone. The file does not carry the main, and the session's person may be nobody here, so left open
+ *  the instance was hidden with nobody able to finish it. The same array with no session open. */
+export function withSessionsAsDrawn(elements: Element[]): Element[] {
+  const hidden = new Set(activeComponentSessions(elements).map((s) => s.id));
+  if (hidden.size === 0 && !elements.some((e) => e.componentMember)) return elements;
+  const out: Element[] = [];
+  for (const el of elements) {
+    if (hidden.has(el.id)) continue;
+    if (!el.componentMember) {
+      out.push(el);
+      continue;
+    }
+    const plain = { ...el };
+    delete plain.componentMember;
+    out.push(plain);
+  }
+  return lettingGo(out, elements);
 }
 
 /** The main to save after a derive: only what the session changed since it last derived (`since`, the main it was

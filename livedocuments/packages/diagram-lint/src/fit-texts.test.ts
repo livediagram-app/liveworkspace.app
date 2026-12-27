@@ -44,6 +44,14 @@ describe('fitElement', () => {
     expect(labelOf(fitted).length).toBeLessThan(words(200).length);
   });
 
+  it('keeps the line breaks of a list it cuts, so its points do not run into one paragraph', () => {
+    const list = Array.from({ length: 12 }, (_, i) => `• Point ${i} of the list`).join('\n');
+    const fitted = labelOf(fitElement(text('a', list, { height: 90 }) as never));
+    expect(fitted.endsWith('…')).toBe(true);
+    expect(list.startsWith(fitted.slice(0, -1))).toBe(true);
+    expect(fitted.split('\n').length).toBeGreaterThan(1);
+  });
+
   it('steps a preset down by its px, and a shape label too', () => {
     const fitted = fitElement(text('a', words(10), { textSize: 'lg' }) as never) as Element;
     expect(typeof sizeOf(fitted)).toBe('number');

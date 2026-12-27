@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { lucideFolder } from '@liveworkspace/icons/lucide';
+import { prefersReducedMotion } from '../motion-preference';
 
 // A tab folder's glyph (docs/specs/006-document/tab-folders.md "Tab bar rendering"): the folder stacks to say how many
 // tabs it holds, in place of a count badge. One tab draws one folder, two draw two, three or more draw three, each
@@ -40,7 +41,7 @@ export function FolderStackGlyph({ count, size = 14 }: { count: number; size?: n
     const before = drawn.current;
     drawn.current = layers;
     if (layers <= before) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
     for (let k = before; k < layers; k += 1) {
       const el = groups.current[k];
       if (!el || typeof el.animate !== 'function') continue;

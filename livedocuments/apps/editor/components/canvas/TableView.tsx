@@ -1,3 +1,4 @@
+import { useOpenTableCell } from '@liveworkspace/workbench/hooks/canvas/useOpenTableCell';
 import { useEffect, useRef, useState } from 'react';
 import {
   BORDER_STROKE_PX,
@@ -271,6 +272,20 @@ export function TableView({
   const colSizes = tableTrackSizes(element.width, cols, resizeWidths ?? element.colWidths);
   const rowSizes = tableTrackSizes(element.height, rows, resizeHeights ?? element.rowHeights);
 
+  // The open cell and the selected ones stay on their cells while someone else changes the rows and columns.
+  const textToSave = useOpenTableCell({
+    cells: element.cells,
+    editing,
+    setEditing,
+    selectedCell,
+    setSelectedCell,
+    extraCells,
+    setExtraCells,
+    editorRef,
+    initialTextRef,
+    typeToEditRef,
+  });
+
   const { beginEdit, commitCell, commitAndAppendRow, moveTo, caretInfo } = useTableEditing({
     element,
     readOnly,
@@ -279,6 +294,7 @@ export function TableView({
     initialTextRef,
     setEditing,
     setSelectedCell,
+    textToSave,
   });
 
   const { moveCol, moveRow, addCol, delCol, addRow, delRow, toggleHighlight } = useTableStructure({

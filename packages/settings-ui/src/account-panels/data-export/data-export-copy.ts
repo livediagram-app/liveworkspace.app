@@ -48,7 +48,7 @@ export function leftOutLine(view: ExportView): string | null {
   const notes: string[] = [];
   if (view.leftOut > 0)
     notes.push(
-      `It reached the size limit, so ${view.leftOut} item${view.leftOut === 1 ? ' was' : 's were'} left out.`,
+      `It reached the size limit, so ${view.leftOut} ${view.leftOut === 1 ? 'item or image was' : 'items or images were'} left out.`,
     );
   if (view.problems > 0)
     notes.push(

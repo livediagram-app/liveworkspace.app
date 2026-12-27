@@ -712,7 +712,12 @@ describe('splitLocalDocument', () => {
             tabId: 'sh',
             title: 'S',
             layout: { rows: [] },
-            cells: [{ r: 'r1', c: 'c1', i: '=1+1' }],
+            // As the old editor kept them: the input and the format are objects, as liveplanner's Offline store has.
+            cells: [
+              { r: 'r1', c: 'c1', i: { n: 40 }, f: { b: true } },
+              { r: 'r1', c: 'c2', i: { f: { t: '@0*2', r: [{ r1: 'r1', c1: 'c1' }] } } },
+              { r: 'r1', c: 'c3', f: { dp: 2 } },
+            ],
             rev: 2,
             createdAt: 1,
             updatedAt: 1,
@@ -728,7 +733,15 @@ describe('splitLocalDocument', () => {
       plannerItemPersonId('acct_caller'),
     );
     expect(p.plan!.cells).toEqual([
-      { sheetId: 'sheet01', rowId: 'r1', colId: 'c1', input: '=1+1', format: null },
+      { sheetId: 'sheet01', rowId: 'r1', colId: 'c1', input: '{"n":40}', format: '{"b":true}' },
+      {
+        sheetId: 'sheet01',
+        rowId: 'r1',
+        colId: 'c2',
+        input: '{"f":{"t":"@0*2","r":[{"r1":"r1","c1":"c1"}]}}',
+        format: null,
+      },
+      { sheetId: 'sheet01', rowId: 'r1', colId: 'c3', input: null, format: '{"dp":2}' },
     ]);
   });
 });

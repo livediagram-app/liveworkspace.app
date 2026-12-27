@@ -73,7 +73,8 @@ On a desktop pointer, **hovering** a preset tile shows it **live** on the
 selected element(s) so the user can compare looks at a glance; the change only
 sticks on **click**. Moving the pointer off the tile reverts to the pre-hover
 look. The preview is ephemeral: it never lands an undo step, and is reverted
-before the click commits, so undo snapshots the true pre-hover state. Touch / pen
+before the click commits, so undo snapshots the true pre-hover state. Taking it off
+undoes only what the preview drew: what a colleague changes meanwhile stays. Touch / pen
 input does not preview (a tap is the commit).
 
 ### Granular controls preview too

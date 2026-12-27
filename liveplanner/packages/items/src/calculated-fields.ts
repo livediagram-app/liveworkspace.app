@@ -302,7 +302,9 @@ function childValue(calc: 'childCount' | 'childrenDone', item: Item, w: Walk): n
   const isDone = w.isDone;
   if (kids.length === 0 || !isDone) return null;
   const done = kids.filter((k) => isDone(itemStatus(k))).length;
-  return Math.round((done / kids.length) * 100);
+  // 100 only when every one is done, 0 only when none is: a rule or filter on 100 never takes an unfinished card.
+  if (done === 0 || done === kids.length) return done ? 100 : 0;
+  return Math.min(99, Math.max(1, Math.round((done / kids.length) * 100)));
 }
 
 const typeIn = (types: readonly ItemTypeDef[] | undefined, id: string) =>

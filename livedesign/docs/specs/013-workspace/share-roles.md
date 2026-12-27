@@ -136,6 +136,11 @@ any of them. Who owns an item and who may reach it is liveworkspace's index's
 - **Content goes through the server.** A Participant never saves a whole tab: each element change it sends is
   applied by the room against the stored tab (a compare-and-swap on the tab's revision, retried up to
   `TAB_CAS_MAX_ATTEMPTS`, 8), stored, and relayed as what was accepted.
+- **A Participant's save is stored or says it is not.** The room answers every element change it dealt with, a refused
+  one included (a component's main from beyond a tab-scoped link's tab too: the change is then undone on their screen), and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
+  the room lets one session have waiting). With the connection down, or a change left unanswered, the save fails, is
+  shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser. Its own
+  add sent again is an update of the element it added.
 - **The adder is stamped by the server**, never read from the request, from the caller's identity on the design.
   A copy is nobody's addition: duplicating or pasting an element, or duplicating its tab, never carries its
   adder along.

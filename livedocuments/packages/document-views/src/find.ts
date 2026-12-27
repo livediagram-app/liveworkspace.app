@@ -28,6 +28,7 @@ import type { ViewModel } from './model';
 import { outlineLine } from './outline';
 import { jsonString, plural } from '@liveworkspace/document-views/text';
 import { depthFirst, type ViewNode } from './tree';
+import { articleLine, articlesHolding } from './writing';
 
 type FindOptions = { budget?: number; door?: ViewDoor };
 
@@ -149,6 +150,17 @@ export function findView(
     if (!edgeMatches(edge)) continue;
     printedChain = [];
     printEdge(edge, []);
+  }
+
+  // An article's writing is in no element: the article is named, to read in the pages view.
+  for (const found of articlesHolding(model.tab, (text) => normaliseFind(text).includes(wanted))) {
+    const { flow, title, blocks } = found;
+    lines.push({
+      text: `${articleLine(found)} ${plural(blocks, 'block', 'blocks')} (view pages)`,
+      noun: LINE,
+    });
+    matches.push({ ref: flow, kind: 'article', label: title, field: 'article', path: [] });
+    counts.set('article', (counts.get('article') ?? 0) + 1);
   }
 
   const summary = FIND_FIELDS.flatMap((field) => {

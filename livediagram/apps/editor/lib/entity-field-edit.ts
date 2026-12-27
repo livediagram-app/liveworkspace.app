@@ -13,13 +13,29 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 type EntityFieldEdit = { entityId: string; index: number };
 
+// Which opening of an editor this is: a field opened, not one that only moved under an open editor.
+let session = 0;
+
 let current: EntityFieldEdit | null = null;
 const listeners = createListeners();
 
 export function setEntityFieldEdit(next: EntityFieldEdit | null): void {
   if (current?.entityId === next?.entityId && current?.index === next?.index) return;
   current = next;
+  session++;
   listeners.notify();
+}
+
+/** The field being edited now stands at `index`: somebody else added, moved or deleted fields around it. The editor
+ *  stays open with what is typed in it (docs/specs/009-elements/entity.md "Editing on the canvas"). */
+export function moveEntityFieldEdit(index: number): void {
+  if (!current || current.index === index) return;
+  current = { ...current, index };
+  listeners.notify();
+}
+
+export function getEntityFieldSession(): number {
+  return session;
 }
 
 export function getEntityFieldEdit(): EntityFieldEdit | null {

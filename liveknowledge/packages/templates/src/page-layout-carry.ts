@@ -5,6 +5,7 @@
 // its pinned arrows hold) with the carried content out.
 import {
   LABEL_FONT_PX,
+  fitWords,
   labelFontPx,
   type Element,
   type ImageElement,
@@ -57,11 +58,6 @@ const FIGURE_MAX_CHARS = 12;
 const ROW_TOLERANCE = 4;
 // Carried words shrink to fit their place, never below this share of its own size.
 const MIN_SHRINK = 0.4;
-// The fit's estimate of a glyph's mean advance (a share of the type size; bold is wider) and of a
-// line's height.
-const GLYPH_WIDTH = 0.55;
-const BOLD_GLYPH_WIDTH = 0.6;
-const LINE_HEIGHT = 1.25;
 // Reference content boxes (tall and wide) the placeholder words are gathered from.
 const REFERENCE_BOXES = [
   { x: 0, y: 0, width: 760, height: 1075 },
@@ -98,7 +94,10 @@ export function carryPageContent(
       (el): el is TextElement => el.type === 'text' && !marks.labels.has(labelOf(el)),
     ),
   );
-  const slots = readingOrder(placed.filter((el): el is TextElement => el.type === 'text'));
+  // A text that is only a mark (a huge quote mark, a star) is an ornament, not a place for words.
+  const slots = readingOrder(
+    placed.filter((el): el is TextElement => el.type === 'text' && !isMark(labelOf(el))),
+  );
   const from = byRole(
     previous.filter((el): el is TextElement => el.type === 'text'),
     written,
@@ -180,6 +179,10 @@ function typePx(el: TextElement): number {
   return labelFontPx(el.textSize) * (el.textScale ?? 1);
 }
 
+function isMark(label: string): boolean {
+  return label !== '' && !/[\p{L}\p{N}]/u.test(label);
+}
+
 function isFigure(label: string): boolean {
   return label.length <= FIGURE_MAX_CHARS && /\d/.test(label) && !/\p{L}{3,}/u.test(label);
 }
@@ -219,30 +222,7 @@ function withWords(slot: TextElement, from: TextElement): TextElement {
   const carried: TextElement = { ...slot, label };
   if (from.richText) carried.richText = from.richText;
   else delete carried.richText;
-  const shrink = fitShrink(slot, label);
-  if (shrink < 1) carried.textScale = Math.round((slot.textScale ?? 1) * shrink * 100) / 100;
-  return carried;
-}
-
-// How far the slot's type shrinks so the label fits its box (1 when it fits as it is).
-function fitShrink(slot: TextElement, label: string): number {
-  const px = typePx(slot);
-  const glyph = slot.textBold ? BOLD_GLYPH_WIDTH : GLYPH_WIDTH;
-  const height = (p: number) =>
-    label
-      .split('\n')
-      .reduce((n, line) => n + Math.max(1, Math.ceil((line.length * p * glyph) / slot.width)), 0) *
-    p *
-    LINE_HEIGHT;
-  if (height(px) <= slot.height) return 1;
-  let lo = MIN_SHRINK;
-  let hi = 1;
-  for (let i = 0; i < 12; i += 1) {
-    const mid = (lo + hi) / 2;
-    if (height(px * mid) <= slot.height) lo = mid;
-    else hi = mid;
-  }
-  return lo;
+  return fitWords(carried, { floor: MIN_SHRINK });
 }
 
 function readingOrder<T extends Element>(els: readonly T[]): T[] {

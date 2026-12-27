@@ -1,6 +1,7 @@
 import { elementsDigest, type TabDeltaOp } from '@liveworkspace/api-schema/tab-delta';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTabDeltaSaves, TAB_DELTA_BASES_MAX } from './tab-delta-save';
+import { TabStaleError } from './tab-stale';
 
 // The editor's side of the delta save (livediagram's docs/specs/006-document/delta-saves.md "How the editor uses
 // it"). livediagram's own tests (apps/editor/lib/api/tab-delta-save.test.ts) drive it through the editor's binding
@@ -367,5 +368,43 @@ describe("a peer's save moves the base copy", () => {
     saves.hold('d', 't', 5, many(2, 'mine'));
     expect(await adopting).toBe(false);
     expect(saves.base('d', 't')?.rev).toBe(5);
+  });
+});
+
+describe('a save over a newer copy', () => {
+  it('knows the revision it holds a tab at, kept when the base copy goes, and none for a tab never read', () => {
+    const { saves } = setup();
+    expect(saves.revOf('d', 't')).toBeNull();
+    saves.hold('d', 't', 3, many(1));
+    saves.drop('d', 't');
+    expect(saves.revOf('d', 't')).toBe(3);
+  });
+
+  it("reads a refusal by either of the api's two shapes, keeping the base copy", async () => {
+    const { saves, fetch } = setup();
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    saves.hold('d', 't', 1, many(40));
+    for (const body of [
+      { error: 'stale_base' },
+      { error: 'delta_refused', reason: 'stale_base' },
+    ]) {
+      fetch.mockResolvedValueOnce(Response.json(body, { status: 409 }));
+      const sent = saves.send({
+        itemId: 'd',
+        tabId: 't',
+        url: '/t',
+        tab: { elements: [...many(39), { id: 'e39', label: 'mine' }] },
+        headers: new Headers(),
+        refuseStale: true,
+      });
+      await expect(sent).rejects.toBeInstanceOf(TabStaleError);
+      expect(saves.base('d', 't')?.rev).toBe(1);
+    }
+    vi.restoreAllMocks();
+  });
+
+  it('cannot tell what changed here with no base copy', () => {
+    const { saves } = setup();
+    expect(saves.onto(null, many(2), many(1))).toBeNull();
   });
 });

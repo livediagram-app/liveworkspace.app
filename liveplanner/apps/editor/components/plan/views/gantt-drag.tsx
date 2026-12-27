@@ -96,7 +96,10 @@ export function useGanttDrag({
     let last: ReturnType<typeof ganttDrag> = null;
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
-      if (Math.abs(dx) > DRAG_SLOP_PX) moved.current = true;
+      // Inside the slop it is still a press: on a Year scale a pixel is half a day, so a press that slips would open
+      // the card and move its date unasked.
+      if (!moved.current && Math.abs(dx) <= DRAG_SLOP_PX) return;
+      moved.current = true;
       last = ganttDrag(row, edge, ganttDayShift(model, dx, width), dates);
       setPreview(
         last

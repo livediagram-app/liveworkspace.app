@@ -1,5 +1,5 @@
 import { useState, type DragEvent as ReactDragEvent } from 'react';
-import { setDraggedTab } from '../../lib/tab-drag-store';
+import { setDraggedTab, useDraggedTab } from '../../lib/tab-drag-store';
 
 // The tab bar's drag-reorder machinery (docs/specs/006-document/tab-folders.md), lifted out of
 // TabBar's pill renderer: which pill is being dragged, which pill +
@@ -10,7 +10,9 @@ import { setDraggedTab } from '../../lib/tab-drag-store';
 export function useTabReorderDrag(
   onReorder: (sourceId: string, targetId: string, placeBefore?: boolean) => void,
 ) {
-  const [dragId, setDragId] = useState<string | null>(null);
+  // The store's, not this hook's own: a pill dropped into a folder unmounts, so its dragend never comes, and a copy
+  // kept here left the tab dimmed in its new home. The store hears every way a drag ends.
+  const dragId = useDraggedTab();
   const [dropTarget, setDropTarget] = useState<{ id: string; side: 'before' | 'after' } | null>(
     null,
   );
@@ -24,7 +26,6 @@ export function useTabReorderDrag(
     onDragStart: (e: ReactDragEvent) => {
       e.dataTransfer.setData('text/plain', tabId);
       e.dataTransfer.effectAllowed = 'move';
-      setDragId(tabId);
       // Lets the side by side drop zone answer the same drag (docs/specs/007-editor/split-view.md).
       setDraggedTab(tabId);
     },
@@ -46,13 +47,12 @@ export function useTabReorderDrag(
       const src = e.dataTransfer.getData('text/plain');
       const side = dropTarget?.id === tabId ? dropTarget.side : 'before';
       if (src && src !== tabId) onReorder(src, tabId, side === 'before');
-      setDragId(null);
+      setDraggedTab(null);
       setDropTarget(null);
     },
     onDragEnd: () => {
-      setDragId(null);
-      setDropTarget(null);
       setDraggedTab(null);
+      setDropTarget(null);
     },
   });
 

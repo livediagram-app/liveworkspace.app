@@ -3,15 +3,7 @@
 // Pyramid, levels that each rest on the one below.
 import type { Anchor, Element, TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import {
-  accentShape,
-  hairline,
-  link,
-  muted,
-  onAccent,
-  onAccentQuiet,
-  outlined,
-} from './slide-layout-kit';
+import { accentShape, hairline, link, muted, onAccent, outlined } from './slide-layout-kit';
 import { bold, facts, header, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, stackedFacts } from './page-layouts-set-content';
 import { largest } from './page-layouts-set-highlights';
@@ -98,7 +90,7 @@ function hubAndSpokes(k: Kit, x: number, y: number, w: number, h: number): Eleme
   const els: Element[] = [
     hub,
     onAccent(placed(k, hn, hy)),
-    onAccentQuiet(placed(k, hl, hy + hn.height)),
+    onAccent(placed(k, hl, hy + hn.height)),
   ];
   const tallest = Math.max(...HUB.spokes.map((_, i) => spokeWords(k, i, 0, tw, units, i < 3).h));
   const dy = Math.min((h - tallest) / 2, D * 0.95);
@@ -197,7 +189,7 @@ function roof(k: Kit, x: number, y: number, w: number, units: number, compact: b
     els: [
       pediment,
       accentShape(k, 'square', x, by, w, end - by, { borderRadius: 'sm', strokeWidth: 'none' }),
-      ...(compact ? [] : [onAccentQuiet(kick)]),
+      ...(compact ? [] : [onAccent(kick)]),
       onAccent(aim),
     ] as Element[],
     end,

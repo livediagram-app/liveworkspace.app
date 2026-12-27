@@ -7,9 +7,10 @@
 // reverts to the pre-hover look.
 //
 // How it stays correct:
-//   - The first hover snapshots the affected elements' ORIGINAL values. Every
-//     hover maps the preset from those originals (not from the current preview)
-//     so hovering A then B previews B cleanly, never B-stacked-on-A.
+//   - Every hover maps the preset from the elements as they are without the
+//     preview (workbench useTabPreview), so hovering A then B previews B
+//     cleanly, never B-stacked-on-A, and what a colleague changes on them
+//     meanwhile stays when the preview goes.
 //   - Preview + revert go through `tickTabs` (present-only, NO undo snapshot),
 //     so sweeping across a row of tiles can't spam
 //     history or the realtime channel.
@@ -18,7 +19,7 @@
 //     one React batch, so undo snapshots the TRUE pre-hover state — not the
 //     preview that was momentarily on screen.
 //   - It also works with no prior hover (touch tap, or a click that never fired
-//     pointerenter): the commit captures the originals on the spot.
+//     pointerenter): the commit maps the elements as they are.
 //
 // The element transforms come from lib/style-presets so a hover preview is
 // byte-for-byte the change the matching click commits (and the same transform
@@ -87,8 +88,8 @@ import {
 } from '@/lib/style-presets';
 import type { ShapeColorPreset } from '@/lib/themes';
 import { track } from '@/lib/telemetry';
+import { useTabPreview } from '@liveworkspace/workbench/hooks/canvas/useTabPreview';
 
-type Snapshot = { ids: Set<string>; originals: Map<string, Element> };
 type ArrowPreset = { style: BorderStyle; thickness: ArrowThickness; flow?: ArrowFlow };
 
 // A rotation tile turns an element unless it is locked.
@@ -126,95 +127,47 @@ export function useStylePreview(deps: {
     onCommitted,
   } = deps;
 
-  const previewRef = useRef<Snapshot | null>(null);
+  const preview = useTabPreview<Element, Tab>({ tabsRef, tickTabs, previewingRef });
+  // The elements a hover began on, for the click that follows it.
+  const idsRef = useRef<Set<string> | null>(null);
 
-  const elementsNow = (): Element[] =>
-    tabsRef.current.find((t) => t.id === activeId)?.elements ?? [];
+  // `ids` narrows the scope for controls that act on explicit elements rather than the resolved selection: shape
+  // morph and inline-icon placement target the clicked element, not its whole group.
+  const targetIds = (ids?: Set<string>): Set<string> =>
+    idsRef.current ?? ids ?? currentSelectionIds();
 
-  // Capture the originals for the current selection (once per preview
-  // session). `idsOverride` narrows the scope for controls that act on
-  // explicit elements rather than the resolved selection — shape morph and
-  // inline-icon placement target the clicked element, not its whole group.
-  const ensureSnapshot = (idsOverride?: Set<string>): Snapshot | null => {
-    if (previewRef.current) return previewRef.current;
-    const ids = idsOverride ?? currentSelectionIds();
-    if (ids.size === 0) return null;
-    const originals = new Map<string, Element>();
-    for (const el of elementsNow()) if (ids.has(el.id)) originals.set(el.id, el);
-    if (originals.size === 0) return null;
-    const snap: Snapshot = { ids, originals };
-    previewRef.current = snap;
-    return snap;
-  };
-
-  const writeElements = (elements: Element[]) => {
-    const mapTabs = (ts: Tab[]) => ts.map((t) => (t.id === activeId ? { ...t, elements } : t));
-    // Keep the live mirror in lockstep with this write. `tabsRef` is otherwise
-    // only re-synced to React state in a post-render effect, so it LAGS a
-    // tickTabs by a frame. Sweeping the pointer across a row of tiles fires
-    // pointerleave→pointerenter pairs faster than that: the leave's revert
-    // (clearPreview) nulls previewRef and schedules the restore, then the next
-    // tile's ensureSnapshot — seeing previewRef null — re-captures "originals"
-    // from the still-stale ref, baking the PREVIOUS preview in as the baseline.
-    // The final leave then reverts to that polluted baseline, leaving a tile the
-    // user only hovered stuck on the element (the "a random one got selected"
-    // bug). Writing the ref eagerly here makes every elementsNow() read reflect
-    // the latest preview/revert immediately, so the snapshot is always true.
-    tabsRef.current = mapTabs(tabsRef.current);
-    tickTabs(mapTabs);
-  };
-
-  // Ephemeral preview of `mapEl` over the selection. Maps from the captured
-  // originals so consecutive hovers don't compound.
+  // Ephemeral preview of `mapEl` over the selection.
   const previewStyle = (mapEl: (el: Element) => Element, ids?: Set<string>) => {
     if (editsBlocked) return;
-    const snap = ensureSnapshot(ids);
-    if (!snap) return;
-    // Mark the preview active so autosave ignores this (and any subsequent)
-    // tick until the pointer leaves (clearPreview) or the user clicks (commit).
-    previewingRef.current = true;
-    writeElements(
-      elementsNow().map((el) =>
-        snap.originals.has(el.id) ? mapEl(snap.originals.get(el.id)!) : el,
-      ),
-    );
+    const target = targetIds(ids);
+    if (!preview.originals(activeId).some((el) => target.has(el.id))) return;
+    idsRef.current = target;
+    preview.show(activeId, (els) => els.map((el) => (target.has(el.id) ? mapEl(el) : el)));
   };
 
   // Revert to the pre-hover look (mouse left the tile without clicking).
   const clearPreview = () => {
-    const snap = previewRef.current;
-    if (!snap) return;
-    previewRef.current = null;
-    // Preview gone: the revert tick below restores the pre-hover state, which
-    // equals what's already saved, so letting autosave run again is a no-op.
-    previewingRef.current = false;
-    writeElements(
-      elementsNow().map((el) => (snap.originals.has(el.id) ? snap.originals.get(el.id)! : el)),
-    );
+    idsRef.current = null;
+    preview.end();
   };
 
-  // Commit `mapEl` as one history step, from the true original
-  // base (see the file header).
+  // Commit `mapEl` as one history step, from the elements without the preview (see the file header).
   const commitStyle = (
     mapEl: (el: Element) => Element,
     telemetryType: string,
     ids?: Set<string>,
   ) => {
     if (editsBlocked) return;
-    const snap = ensureSnapshot(ids);
-    if (!snap) return;
-    previewRef.current = null;
-    // The click commits for real: let autosave persist the result below.
-    previewingRef.current = false;
-    const before = elementsNow().map((el) =>
-      snap.originals.has(el.id) ? snap.originals.get(el.id)! : el,
+    const target = targetIds(ids);
+    const before = preview.originals(activeId);
+    if (!before.some((el) => target.has(el.id))) return;
+    // The preview off (no history), THEN the commit: the composed updaters snapshot the original onto the undo stack.
+    clearPreview();
+    const map = (els: Element[]) => els.map((el) => (target.has(el.id) ? mapEl(el) : el));
+    commitTabs((ts) =>
+      ts.map((t) => (t.id === activeId ? { ...t, elements: map(t.elements) } : t)),
     );
-    const after = before.map((el) => (snap.ids.has(el.id) ? mapEl(el) : el));
-    // Restore originals into the present (no history), THEN commit the result:
-    // the composed updaters snapshot the original onto the undo stack.
-    writeElements(before);
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? { ...t, elements: after } : t)));
-    onCommitted?.(before, after);
+    onCommitted?.(before, map(before));
     track('Element', 'Changed', telemetryType);
   };
 

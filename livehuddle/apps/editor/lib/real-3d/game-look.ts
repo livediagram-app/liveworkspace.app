@@ -33,6 +33,8 @@ export type GameLook = {
   hairdo?: { bare: string[]; shape: HairShape | null; colour: string };
   /** The garment made in code over the body (game-garments.ts); absent for a body worn as shipped. */
   garment?: Garment;
+  /** Bare shins under legs that end at the calf, worn with low shoes; absent where the boots reach the legs. */
+  shins?: BareShins;
   /** The body materials the shirt colour paints: where a garment's paint goes. */
   top?: string[];
   /**
@@ -72,6 +74,16 @@ export type HairShape =
   'buzz' | 'curly' | 'afro' | 'long' | 'bob' | 'bun' | 'topknot' | 'pigtails' | 'braid' | 'spiky';
 
 /**
+ * Bare legs worn under others (`part`, only its `material`), and the materials of the legs over them left off: the
+ * women's ripped jeans and shorts stop at the calf, where the pack's boots begin, so with low shoes on nothing was
+ * drawn between the two. The dress's legs are bare to the ankle.
+ */
+export type BareShins = { part: string; material: string; hide: string[] };
+const SHINS: BareShins = { part: 'legs:dress', material: 'Skin', hide: [] };
+/** Under the shorts, whose white sock tops show above boots only. */
+const SHORTS_SHINS: BareShins = { ...SHINS, hide: ['White'] };
+
+/**
  * An outfit: its body, legs and feet parts, the body materials the shirt colour paints, fixed colours on the legs'
  * materials (`legsTint`, `'shirt'` for the shirt colour), and the garment made in code over the body (`wear`).
  */
@@ -82,6 +94,7 @@ type Outfit = {
   shirt: string[];
   legsTint?: { materials: string[]; colour: string };
   wear?: GarmentKind;
+  shins?: BareShins;
 };
 
 /** The fixed trouser colours of the made outfits (3d-engine.md "Characters"). */
@@ -177,6 +190,8 @@ const MEN: Record<string, Outfit> = {
 };
 
 const WOMEN_TEE = { body: 'body:tee', shirt: ['White'] };
+// The women's shorts, and the pouches on their hips.
+const WOMEN_SHORTS = ['Brown_02', 'LightGreen'];
 const WOMEN: Record<string, Outfit> = {
   tee: { body: 'body:tee', legs: 'legs:jeans', feet: 'feet:shoes', shirt: ['White'] },
   dress: { body: 'body:dress', legs: 'legs:dress', feet: 'feet:flats', shirt: ['LimeGreen'] },
@@ -204,13 +219,20 @@ const WOMEN: Record<string, Outfit> = {
     legsTint: { materials: ['Black'], colour: LEGS.brown },
     wear: 'jumper',
   },
-  hoodie: { ...WOMEN_TEE, legs: 'legs:ripped', feet: 'feet:shoes', wear: 'hoodie' },
+  hoodie: {
+    ...WOMEN_TEE,
+    legs: 'legs:ripped',
+    feet: 'feet:shoes',
+    wear: 'hoodie',
+    shins: SHINS,
+  },
   polo: {
     ...WOMEN_TEE,
     legs: 'legs:shorts',
     feet: 'feet:shoes',
-    legsTint: { materials: ['LightGreen'], colour: LEGS.tan },
+    legsTint: { materials: WOMEN_SHORTS, colour: LEGS.tan },
     wear: 'polo',
+    shins: SHORTS_SHINS,
   },
   flannel: { ...WOMEN_TEE, legs: 'legs:jeans', feet: 'feet:boots2', wear: 'flannel' },
   overalls: {
@@ -231,14 +253,16 @@ const WOMEN: Record<string, Outfit> = {
     ...WOMEN_TEE,
     legs: 'legs:shorts',
     feet: 'feet:flats',
-    legsTint: { materials: ['LightGreen'], colour: LEGS.sand },
+    legsTint: { materials: WOMEN_SHORTS, colour: LEGS.sand },
     wear: 'hawaiian',
+    shins: SHORTS_SHINS,
   },
   varsity: { ...WOMEN_TEE, legs: 'legs:jeans', feet: 'feet:shoes', wear: 'varsity' },
   turtleneck: {
     ...WOMEN_TEE,
     legs: 'legs:suit',
-    feet: 'feet:boots',
+    // Low shoes: the pack's boots are wider than these trousers and come through them.
+    feet: 'feet:heels',
     legsTint: { materials: ['Black'], colour: LEGS.grey },
     wear: 'turtleneck',
   },
@@ -281,7 +305,8 @@ const HEADS: Record<GamePack, Record<string, Head>> = {
     // The casual head's own hair is swept back into a short tail.
     ponytail: { head: 'head:casual', hair: ['Hair'] },
     bun: { head: 'head:casual', hair: ['Hair'], shape: 'bun' },
-    mohawk: { head: 'head:mohawk', hair: ['Red'] },
+    // The crest and the shaved sides, two materials in the men's pack.
+    mohawk: { head: 'head:mohawk', hair: ['Red', 'Red_Dark'] },
     bald: { head: 'head:casual', hair: ['Hair'], shape: null },
     pigtails: { head: 'head:casual', hair: ['Hair'], shape: 'pigtails' },
     afro: { head: 'head:casual', hair: ['Hair'], shape: 'afro' },
@@ -365,6 +390,7 @@ export function gameLook(look: CharacterLook): GameLook {
     face: { iris, lips: pack === 'women' ? '#c45a63' : '#b5675f' },
     build: avatarBuildScale(look.build),
     top: outfit.shirt,
+    ...(outfit.shins ? { shins: outfit.shins } : {}),
     ...(skin ? { skin } : {}),
     ...(outfit.wear ? { garment: garmentOf(outfit.wear, cloth) } : {}),
     ...(head.shape !== undefined

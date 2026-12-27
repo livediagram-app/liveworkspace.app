@@ -2,7 +2,7 @@
 // Agenda; Work Tracker 1739, 1740): which shape the page is, type in units of its short side, tracked kickers, a header
 // line, display type held to the top of its box, a quiet lead and a row of labelled facts. Colours are the theme's: the
 // quieter ink is the theme's own at MUTED_INK and the hairlines a neutral sliver (slide-layout-kit.ts).
-import { textWordsWidth, type Element, type TextElement } from '@livedocuments/document';
+import { fitWords, textWordsWidth, type Element, type TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import { accentShape, hairline, muted, onAccent, slideType, tinted } from './slide-layout-kit';
 
@@ -49,7 +49,8 @@ export function header(k: Kit, left: string, right: string): Element[] {
   return [kicker(k, 0, 0, lw, left), r, hairline(k, 0, k.u * 6.5, W)];
 }
 
-/** Display type held to the top of its box, so longer words wrap and then shrink rather than spill. */
+/** Display type held to the top of its box, so longer words wrap and then shrink rather than spill, and
+ *  stepped down where the page's column is too narrow for it (fitWords). */
 export function display(
   k: Kit,
   x: number,
@@ -59,7 +60,7 @@ export function display(
   label: string,
   units: number,
 ) {
-  return k.text(x, y, w, h, label, { ...bold(k, units), textAlignY: 'top' });
+  return fitWords(k.text(x, y, w, h, label, { ...bold(k, units), textAlignY: 'top' }), k);
 }
 
 /** The lead under a title, in the quieter ink. */

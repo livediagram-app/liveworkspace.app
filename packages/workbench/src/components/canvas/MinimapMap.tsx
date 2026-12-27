@@ -195,6 +195,10 @@ export function MinimapMap({
           draggingRef.current = false;
           e.currentTarget.releasePointerCapture(e.pointerId);
         }}
+        // A press the system takes over never lifts here: without this the view went on following the pointer.
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
         onWheel={onWheel}
       >
         {/* The board's picture, as one image (minimapPicture). */}

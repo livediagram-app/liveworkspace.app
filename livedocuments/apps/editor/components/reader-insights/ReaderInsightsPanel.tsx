@@ -35,6 +35,7 @@ import {
   relativeTime,
 } from './reader-insights-words';
 import { useReaderInsights } from './useReaderInsights';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const RANGES: readonly { id: ReaderRange; label: string }[] = [
   { id: '7d', label: '7 Days' },
@@ -99,7 +100,10 @@ export function ReaderInsightsPanel(props: ReaderInsightsPanelProps) {
     if (view?.action === 'upgrade') upgrade.openUpgrade(target);
     else if (view?.action === 'ask_admin') upgrade.openAskAdmin(target);
     else {
-      note.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      note.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
       note.current?.focus({ preventScroll: true });
     }
   }, [ownerView, upgrade]);

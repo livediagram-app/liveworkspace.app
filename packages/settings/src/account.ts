@@ -208,9 +208,6 @@ export function readAccountToggle(all: SettingsBlob, row: AccountToggle): boolea
   return typeof value === 'boolean' ? value : row.fallback;
 }
 
-// Download Your Data (liveworkspace/docs/specs/003-accounts/data-export.md "Settings"): an account's, made on
-// liveworkspace's Settings. The category's words wherever it shows, and the stand-in a guest's editor shows in its
-// place (each editor's user-preferences.md).
 // Settings › Browser Extension (liveworkspace/docs/specs/010-site/site.md "Settings"): the extension for Chrome, Brave and
 // Edge, signposted with what it does, Add to Chrome and its help article.
 export const EXTENSION_CATEGORY = {
@@ -232,6 +229,9 @@ export const COOKIE_CHOICE_ROW_TEXT = {
   keywords: 'cookie cookies consent banner pecr gdpr tracking first touch privacy',
 } as const;
 
+// Download Your Data (liveworkspace/docs/specs/003-accounts/data-export.md "Settings"): an account's, made on
+// liveworkspace's Settings. The category's words wherever it shows, and the stand-in a guest's editor shows in its
+// place (each editor's user-preferences.md).
 export const DATA_EXPORT_CATEGORY = {
   label: 'Your Data',
   description:

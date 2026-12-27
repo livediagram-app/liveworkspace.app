@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Glyph } from './icons/Glyph';
+import { prefersReducedMotion } from './motion-preference';
 
 // A heading row over a horizontal, scroll-snapping track of cards, with prev /
 // next arrows that page through it. Shared by the landing page's template
@@ -78,7 +79,7 @@ export function SnapCarousel({
     if (!el) return;
     const stride = el.clientWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
     const target = (Math.round(el.scrollLeft / stride) + direction) * stride;
-    el.scrollTo({ left: target, behavior: 'smooth' });
+    el.scrollTo({ left: target, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
   };
 
   const paged = canPrev || canNext;

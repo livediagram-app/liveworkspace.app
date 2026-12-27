@@ -44,9 +44,8 @@ export type EditorDragDeps = {
   tick: (mapper: (els: Element[]) => Element[]) => void;
   commit: (mapper: (els: Element[]) => Element[]) => void;
   markCheckpoint: () => void;
-  // Escape-cancel: restore the gesture's checkpoint and discard the
-  // step (no redo entry, a cancelled drag never happened).
-  cancelToCheckpoint: () => void;
+  // Take the new arrow being drawn off the tab again, with no undo step left (a cancelled draw never happened).
+  takeBackElement: (id: string) => void;
   // A standalone icon shape was dragged + released over another (non-
   // icon) shape: fold it INTO that shape as an inline icon on the named
   // side, removing the standalone element (docs/specs/008-canvas/canvas-and-palette.md). Omitted when icon

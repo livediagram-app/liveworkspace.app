@@ -13,15 +13,14 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
   type Material,
+  type Object3D,
 } from 'three';
 import type { BuiltUnit } from '@livedesign/model-engine/build';
 
 const STRIPE_MM = 3;
 
 // A hole's look: a diagonal stripe, see-through.
-let stripes: CanvasTexture | null = null;
-export function stripeTexture(): CanvasTexture {
-  if (stripes) return stripes;
+function stripeTexture(): CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 32;
   const g = c.getContext('2d')!;
@@ -36,7 +35,7 @@ export function stripeTexture(): CanvasTexture {
     g.lineTo(o + 32, 0);
     g.stroke();
   }
-  stripes = new CanvasTexture(c);
+  const stripes = new CanvasTexture(c);
   stripes.wrapS = stripes.wrapT = RepeatWrapping;
   stripes.colorSpace = SRGBColorSpace;
   return stripes;
@@ -81,9 +80,11 @@ export function unitGeometry(u: BuiltUnit): { geometry: BufferGeometry; order: s
   return { geometry: g, order };
 }
 
-/** One material a colour, and one for every hole, shared by the units that wear them. */
+/** One material a colour, one for every hole and one for every hole's edges, shared by the units of one viewport that
+ *  wear them. Never shared between viewports: a material or texture outliving one keeps its whole WebGL context. */
 export class PartMaterials {
   private readonly made = new Map<string, Material>();
+  private stripes: CanvasTexture | null = null;
 
   solid(colour: string): Material {
     let m = this.made.get(colour);
@@ -101,7 +102,7 @@ export class PartMaterials {
       // toward the camera where its faces meet a solid's (a hole flush with a box's top), so the solid's colour
       // never flickers through it.
       m = new MeshStandardMaterial({
-        map: stripeTexture(),
+        map: (this.stripes ??= stripeTexture()),
         transparent: true,
         opacity: 0.82,
         polygonOffset: true,
@@ -117,22 +118,35 @@ export class PartMaterials {
     return m;
   }
 
+  edges(): Material {
+    let m = this.made.get('edges');
+    if (!m) {
+      m = new LineBasicMaterial({ color: '#1e293b', transparent: true, opacity: 0.85 });
+      this.made.set('edges', m);
+    }
+    return m;
+  }
+
   dispose(): void {
     for (const m of this.made.values()) m.dispose();
     this.made.clear();
+    this.stripes?.dispose();
+    this.stripes = null;
   }
 }
 
-// One material for every hole's edges.
-let holeEdgeMaterial: LineBasicMaterial | null = null;
+/** Runs `run` with these left out of the picture (the handles, the selection's marks), then puts each back. */
+export function withHidden<T>(objects: readonly (Object3D | null)[], run: () => T): T {
+  const was = objects.flatMap((o) => (o ? [[o, o.visible] as const] : []));
+  for (const [o] of was) o.visible = false;
+  const out = run();
+  for (const [o, shown] of was) o.visible = shown;
+  return out;
+}
+
 /** A hole's crisp edges (creases of 30° or more), drawn over its stripes. */
-export function holeEdges(geometry: BufferGeometry): LineSegments {
-  holeEdgeMaterial ??= new LineBasicMaterial({
-    color: '#1e293b',
-    transparent: true,
-    opacity: 0.85,
-  });
-  const lines = new LineSegments(new EdgesGeometry(geometry, 30), holeEdgeMaterial);
+export function holeEdges(geometry: BufferGeometry, material: Material): LineSegments {
+  const lines = new LineSegments(new EdgesGeometry(geometry, 30), material);
   lines.userData.holeEdges = true;
   lines.raycast = () => {};
   return lines;

@@ -10,8 +10,6 @@ const repo = fileURLToPath(new URL('../../', import.meta.url));
 const OUTSIDE_RENDER: Record<string, string> = {
   '../packages/workbench/src/components/primitives/MovablePanel.tsx':
     'clampFree, called from handlers and an effect',
-  '../packages/workbench/src/components/primitives/PagedCarousel.tsx':
-    'prefersReducedMotion, called from a scroll handler',
   '../packages/workbench/src/components/canvas/arrow-flow.tsx': 'inside the pinning effect',
   // Hooks: read in effects, handlers, store snapshots and subscriptions, or module state the browser-only Explorer reads.
   '../packages/ui/src/useClickOutside.ts': 'inside an effect',

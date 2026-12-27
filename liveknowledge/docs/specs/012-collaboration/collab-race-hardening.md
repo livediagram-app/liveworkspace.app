@@ -21,6 +21,8 @@ Six shared risks, each closed by a rule below.
    and two writing in different paragraphs of one article kept one person's words (Work Tracker #669, #670). Closed by
    the ledger for ticks and comments, the changeset merge for agents' elements, and the merge of a save's pages and
    writing by id ([A save is merged with the stored tab](#a-save-is-merged-with-the-stored-tab)).
+   An autosave made over an older copy than the stored one is refused and made again over it
+   ([A save over a newer copy](../006-document/delta-saves.md#a-save-over-a-newer-copy)).
 6. **Whole-tab ops replace every element on receivers**, wiping their unsaved presses.
 
 ## The client keeps its own and its peers' work

@@ -18,6 +18,7 @@ import { modelReplay } from '@/lib/model-editor/model-replay';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { findControl, middleOf, typeInto } from './replay-dom';
 import type { ModelTopic, Replay } from './topics';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // Example's colour: a collaborator's rose, so the cursor reads as a person in the room.
 const EXAMPLE = '#e11d48';
@@ -56,7 +57,7 @@ export function ModelWatchPlayer({
   const replay = useCallback(
     (token: number): Replay => {
       // Under reduced motion Example jumps and the waits are short; read as the replay starts.
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const reduced = prefersReducedMotion();
       const live = () => {
         if (token !== runId.current) throw new Stopped();
       };

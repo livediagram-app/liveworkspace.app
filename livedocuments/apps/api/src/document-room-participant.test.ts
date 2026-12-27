@@ -214,7 +214,7 @@ describe('DocumentRoom: a Participant edits text only', () => {
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
     const part = join('P', 'participate');
-    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } });
+    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } }, 8);
     expect(store.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
@@ -224,6 +224,8 @@ describe('DocumentRoom: a Participant edits text only', () => {
         op: { kind: 'el', tabId: 't1', op: { kind: 'add', element: sticky('ed'), at: 1 } },
       },
     ]);
+    // Answered, so the sender's save is done with it.
+    expect(frames(part)).toContainEqual(expect.objectContaining({ kind: 'cursor', ref: 8 }));
   });
 
   it('re-hydrates the sender when the element is not saved yet', async () => {

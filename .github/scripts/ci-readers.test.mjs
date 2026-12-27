@@ -54,3 +54,29 @@ test("the repository's readers catch the changes that broke main", () => {
     readersReached(readers, ['livediagram/docs/specs/x.md']).includes('@liveworkspace/help'),
   );
 });
+
+// A suite no input names passes on the pull request that breaks it and fails on main (docs/ci.md "Suites that read
+// other workspaces"): each of these changes reached nothing until 2026-12-27.
+for (const [file, ...suites] of [
+  [
+    'livehuddle/apps/marketing/components/Hero.tsx',
+    '@liveworkspace/site',
+    '@liveworkspace/marketing-site',
+    '@livehuddle/editor',
+  ],
+  ['liveknowledge/apps/editor/components/panels/Panel.tsx', '@liveworkspace/ui'],
+  ['livedesign/apps/api/src/index.ts', '@livedesign/live', '@liveworkspace/index-app'],
+  ['liveplanner/apps/marketing/lib/faq-content.tsx', '@liveplanner/editor'],
+  ['livedocuments/apps/mcp/src/api.ts', '@livedocuments/api', '@livedocuments/editor'],
+  ['livediagram/apps/cli/src/auth/credentials.ts', '@livediagram/api'],
+  ['livediagram/docs/specs/015-api/cli.md', '@livediagram/cli'],
+  ['liveworkspace/apps/accounts/migrations/0099_new.sql', '@liveworkspace/migrate'],
+  ['liveworkspace/apps/help/app/about/page.mdx', '@liveworkspace/marketing-site'],
+  ['liveknowledge/apps/editor/app/document/[id]/EditorView.tsx', '@liveworkspace/community-ui'],
+])
+  test(`${file} runs the suites that read it`, () => {
+    const reached = readersReached(repoReaders(new URL('../../turbo.json', import.meta.url)), [
+      file,
+    ]);
+    for (const suite of suites) assert.ok(reached.includes(suite), `${suite} is not reached`);
+  });

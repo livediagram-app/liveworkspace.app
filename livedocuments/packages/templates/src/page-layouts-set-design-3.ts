@@ -8,7 +8,6 @@ import {
   markerPill,
   muted,
   onAccent,
-  onAccentQuiet,
   tinted,
   uprightHairline,
 } from './slide-layout-kit';
@@ -228,7 +227,7 @@ function chairCard(k: Kit, x: number, y: number, w: number, units: number) {
   });
   const h = below(k, r) - y + pad;
   const card = accentShape(k, 'square', cx, y, cw, h, { borderRadius: 'md', strokeWidth: 'none' });
-  return { card, els: [card, onAccent(n), onAccentQuiet(r)] as Element[], end: y + h };
+  return { card, els: [card, onAccent(n), onAccent(r)] as Element[], end: y + h };
 }
 
 /** A team's card at (x, y), `w` wide: tinted, the team in bold over who leads it, quieter. */

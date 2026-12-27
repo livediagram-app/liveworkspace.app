@@ -2,6 +2,7 @@
 // from a spreadsheet, a web page, Word or Google Docs, and tab-separated text, become a table block; and
 // what is pasted into a cell. Composed with the writing's own paste (article-paste.ts) by
 // articleTablePasteProps, so neither knows the other.
+import { parseClipboardTableText } from '@liveworkspace/model-core/table-clipboard';
 import { Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
@@ -32,42 +33,10 @@ const CELL_BLOCKS =
 
 /** Rows of cells from tab-separated text (a spreadsheet's plain text): at least two lines and two columns,
  *  every line holding a tab; else null. A quoted cell (Excel's, for a cell holding a line break or a
- *  tab) is read whole. */
+ *  tab) is read whole, and one that only starts with a quoted word keeps its quotes. */
 export function tsvGrid(text: string): string[][] | null {
   if (!text.includes('\t') || !/\r?\n./.test(text.trimEnd())) return null;
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-  let i = 0;
-  const src = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
-  while (i < src.length) {
-    const c = src[i]!;
-    if (quoted) {
-      if (c === '"' && src[i + 1] === '"') {
-        cell += '"';
-        i += 2;
-        continue;
-      }
-      if (c === '"') quoted = false;
-      else cell += c;
-      i++;
-      continue;
-    }
-    if (c === '"' && cell === '') quoted = true;
-    else if (c === '\t') {
-      row.push(cell);
-      cell = '';
-    } else if (c === '\n') {
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = '';
-    } else cell += c;
-    i++;
-  }
-  row.push(cell);
-  rows.push(row);
+  const rows = parseClipboardTableText(text);
   if (rows.length < 2 || rows.some((r) => r.length < 2)) return null;
   return rows;
 }

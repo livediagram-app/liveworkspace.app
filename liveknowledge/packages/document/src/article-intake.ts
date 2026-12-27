@@ -356,7 +356,8 @@ export function withZoneSize<T extends ArticlesTab>(
   let leastW = ARTICLE_ZONE_MIN;
   if (rect) {
     const els = tab.elements;
-    const members = els.filter((el) => zoneMemberIds(els, rect).has(el.id));
+    const ids = zoneMemberIds(els, rect);
+    const members = els.filter((el) => ids.has(el.id));
     if (members.length) {
       const box = boundsOf(members, els);
       leastH = Math.max(leastH, box.y + box.height + ARTICLE_DRAWING_PAD - rect.y);

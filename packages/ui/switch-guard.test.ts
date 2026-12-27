@@ -14,10 +14,14 @@ const ALLOWED = new Set([join('packages', 'ui', 'src', 'Switch.tsx')]);
 const ROOTS = [
   'packages',
   'liveworkspace/apps',
-  ...['livediagram', 'liveplanner', 'livedocuments', 'livedesign'].flatMap((p) => [
-    `${p}/apps`,
-    `${p}/packages`,
-  ]),
+  ...[
+    'livediagram',
+    'liveplanner',
+    'livedocuments',
+    'livedesign',
+    'livehuddle',
+    'liveknowledge',
+  ].flatMap((p) => [`${p}/apps`, `${p}/packages`]),
 ];
 const SKIP_DIRS = new Set([
   'node_modules',

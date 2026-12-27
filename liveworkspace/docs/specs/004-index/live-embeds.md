@@ -291,7 +291,7 @@ afresh.
 **Kept fresh.** A snapshot drawn only when the file was chosen falls behind the file, and exports, embeds off screen or
 over the cap, and Community copies all show it. So when an Editor's frame says hello (the file live for someone who may
 choose it), the host draws the preview again, in that Editor's appearance, at most once per file per page load (two
-embeds of one file share the one read). A picture that differs from the stored one replaces it, outside undo history
+embeds of one file share the one read; one that failed may be asked again after a minute). A picture that differs from the stored one replaces it, outside undo history
 (as a custom colour is), and reaches collaborators as any change does; one that matches writes nothing. Nobody else's
 frame writes: a Participant's, a Viewer's, a link reader's, and a knowledgebase page's while it is read rather than
 edited. An undo past the redraw may bring the earlier picture back, and the next live open draws it again. Only `data:image/webp`, `data:image/jpeg` and `data:image/png`

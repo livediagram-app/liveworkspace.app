@@ -34,6 +34,7 @@ describe('following rows that move', () => {
   function setup(own = false) {
     const setEditing = vi.fn();
     const setSelection = vi.fn();
+    const setMarquee = vi.fn();
     const toast = vi.fn();
     let layout = base;
     let editing: { r: number; c: number; draft: string; origin: 'cell' } | null = {
@@ -49,6 +50,8 @@ describe('following rows that move', () => {
         setEditing,
         selectionNow: () => single({ r: 2, c: 1 }),
         setSelection,
+        marquee: { range: { r1: 1, c1: 0, r2: 2, c2: 1 }, cut: true },
+        setMarquee,
         toast,
         takeOwnLayout: () => own,
       }),
@@ -56,6 +59,7 @@ describe('following rows that move', () => {
     return {
       setEditing,
       setSelection,
+      setMarquee,
       toast,
       change(next: SheetLayout, edit = editing) {
         layout = next;
@@ -70,6 +74,18 @@ describe('following rows that move', () => {
     s.change(withRows([a, 'new0000001', b, c, d, e, f]));
     expect(s.setEditing).toHaveBeenCalledWith({ r: 3, c: 1, draft: 'x', origin: 'cell' });
     expect(s.setSelection).toHaveBeenCalled();
+  });
+
+  it('moves the copied outline with its rows, own changes too, and drops it when one of its ends goes', () => {
+    const s = setup(true);
+    s.change(withRows([a, 'new0000001', b, c, d, e, f]));
+    expect(s.setMarquee).toHaveBeenLastCalledWith({
+      range: { r1: 2, c1: 0, r2: 3, c2: 1 },
+      cut: true,
+    });
+    const gone = setup();
+    gone.change(withRows([a, b, d, e, f]));
+    expect(gone.setMarquee).toHaveBeenLastCalledWith(null);
   });
 
   it('throws an edit away, and says so, when its row is deleted', () => {

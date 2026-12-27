@@ -18,6 +18,7 @@ import {
   type LogoPose,
 } from '@/lib/real-3d/idle-screen-logo';
 import { placeAspect } from './poster-pictures';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 /** The texture's size, in px: 16 by 9, as the Screen's panel. */
 const IDLE_LOGO_TEXTURE = { width: 768, height: 432 } as const;
@@ -152,11 +153,7 @@ export function createIdleScreens(
   opts: { reduced?: () => boolean; canvas?: () => HTMLCanvasElement } = {},
 ): IdleScreens {
   const makeCanvas = opts.canvas ?? (() => document.createElement('canvas'));
-  const reduced =
-    opts.reduced ??
-    (() =>
-      typeof window !== 'undefined' &&
-      !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const reduced = opts.reduced ?? prefersReducedMotion;
   const canvas = makeCanvas();
   canvas.width = IDLE_LOGO_TEXTURE.width;
   canvas.height = IDLE_LOGO_TEXTURE.height;

@@ -25,8 +25,8 @@ function Face({ element, playing }: { element: ShapeElement; playing: boolean })
 function mount(width: number, zoom = 0.5) {
   const store = createViewportStore(zoom);
   const main = document.createElement('main');
-  Object.defineProperty(main, 'clientWidth', { value: width });
-  Object.defineProperty(main, 'clientHeight', { value: 700 });
+  Object.defineProperty(main, 'clientWidth', { value: width, configurable: true });
+  Object.defineProperty(main, 'clientHeight', { value: 700, configurable: true });
   document.body.append(main);
   const draw = (playing: boolean) => (
     <ViewportStoreProvider store={store}>
@@ -38,6 +38,10 @@ function mount(width: number, zoom = 0.5) {
     store,
     sit: () => view.rerender(draw(true)),
     stand: () => view.rerender(draw(false)),
+    turn: () => {
+      Object.defineProperty(main, 'clientWidth', { value: 700 });
+      Object.defineProperty(main, 'clientHeight', { value: 390 });
+    },
     view,
   };
 }
@@ -62,6 +66,17 @@ describe('useTableGameCamera', () => {
       vi.advanceTimersByTime(GAME_CAMERA_RESTORE_MS);
     });
     expect(store.get()).toEqual({ zoom: 0.5, offset: { x: 0, y: 0 } });
+  });
+
+  it('puts the same spot back in the middle when the phone turned while you sat', () => {
+    const { store, sit, stand, turn } = mount(390);
+    sit();
+    turn();
+    stand();
+    act(() => {
+      vi.advanceTimersByTime(GAME_CAMERA_RESTORE_MS);
+    });
+    expect(store.get()).toEqual({ zoom: 0.5, offset: { x: 155, y: -155 } });
   });
 
   it('keeps a zoom you chose while sitting', () => {

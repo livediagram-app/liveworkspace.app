@@ -11,7 +11,12 @@ vi.mock('@/lib/api-client', () => ({ apiListImages, apiFetchImageDataUrl: vi.fn(
 
 const { useEditorImages } = await import('./useEditorImages');
 
-function mount(galleryHidden?: boolean, ownerId = 'user_1', editsBlocked = false) {
+function mount(
+  galleryHidden?: boolean,
+  ownerId = 'user_1',
+  editsBlocked = false,
+  commit = vi.fn(),
+) {
   return renderHook(
     ({ owner }: { owner: string }) =>
       useEditorImages({
@@ -20,7 +25,7 @@ function mount(galleryHidden?: boolean, ownerId = 'user_1', editsBlocked = false
         embedMode: false,
         galleryHidden,
         getViewportCenter: () => ({ x: 0, y: 0 }),
-        commit: vi.fn(),
+        commit,
         setSelectedId: vi.fn(),
         designId: 'doc-1',
         ownerId: owner,
@@ -57,6 +62,17 @@ describe('useEditorImages', () => {
   it('offers the picker only while edits can land', () => {
     expect(mount().result.current.imageContext?.onOpenPicker).toBeTypeOf('function');
     expect(mount(false, 'user_1', true).result.current.imageContext?.onOpenPicker).toBeUndefined();
+  });
+
+  it('lands a long thin picture with a height', () => {
+    const commit = vi.fn((_map: (els: Element[]) => Element[]) => {});
+    mount(true, 'user_1', false, commit).result.current.addImageFromGallery({
+      id: 'strip',
+      width: 2000,
+      height: 2,
+      originalName: 'rule.png',
+    });
+    expect(commit.mock.calls[0]![0]([])[0]).toMatchObject({ width: 240, height: 1 });
   });
 });
 
@@ -207,6 +223,25 @@ describe('onCommitImageCrop', () => {
     act(() => hook.result.current.imageContext!.onCommitImageCrop!('pic', result));
     expect(first).not.toHaveBeenCalled();
     expect(latest).toHaveBeenCalledOnce();
+  });
+
+  // picture-crop-and-mask.md "A new picture starts whole": the crop was a part of the old picture.
+  it('drops the crop when the picture changes or goes, keeping the box, mask and greyscale', () => {
+    // A locked image: its picture still changes, and it could not be cropped back.
+    const h = cropHook({ locked: true });
+    const cropped = { crop: result.crop, mask: 'circle' as const, greyscale: true as const };
+    const wearCrop = () => {
+      const now = h.get();
+      now[0] = { ...now[0]!, ...cropped };
+    };
+    wearCrop();
+    act(() => h.result.current.applyImageToElement('pic', { id: 'new', width: 40, height: 30 }));
+    expect(h.get()[0]).not.toHaveProperty('crop');
+    expect(h.get()[0]).toMatchObject({ imageId: 'new', mask: 'circle', greyscale: true, x: 10 });
+    wearCrop();
+    act(() => h.result.current.removeImageFromElement('pic'));
+    expect(h.get()[0]).not.toHaveProperty('crop');
+    expect(h.get()[0]).toMatchObject({ imageId: null, mask: 'circle' });
   });
 
   it('never crops a locked image, nor what is not an image', () => {

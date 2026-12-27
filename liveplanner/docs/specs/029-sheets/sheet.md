@@ -395,12 +395,16 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   caret at the end.
 - **Enter** saves and moves down, **Shift+Enter** up, **Tab** right, **Shift+Tab** left; after a run of Tabs,
   Enter goes back to the column the run started in, one row down. **Escape** throws the edit away. A click
-  elsewhere saves.
+  elsewhere saves, and so do opening another tab and closing the page. An edit that cannot be saved (a formula missing
+  its bracket, a sheet that is full) stays open with its text and says why; if its tab is left, a toast says it was not
+  saved.
 - **Alt+Enter** (⌥ Enter) adds a line break inside the cell.
 - A character the keyboard composes with Alt types like any other: a Mac's Option (⌥3 is `£` on a UK layout, ⌥⇧2
   is `€`) and AltGr on Windows and Linux (`€` is AltGr+E on a German layout, reported as Ctrl+Alt) start typing over
   the cell, never a shortcut. A bare Alt+letter still types nothing (`../packages/workbench/src/lib/composed-key.ts`).
-- **Ctrl+Enter** saves the input into every cell of the selection.
+- **Ctrl+Enter** saves the input into every cell of the selection, each read as if typed there: a cell with a number
+  format of its own keeps it, and a Plain Text cell keeps the characters. A selection of more than 50,000 cells stops
+  at the rows and columns in use.
 - What is typed is read the way a spreadsheet reads it ([Formulas](formulas.md#what-a-typed-input-becomes)): `12`
   is a number, `12%` a percent, `£12` currency, `8/10/2026` a date (day and month in the person's locale order),
   `true` a true/false, `=` starts a formula, and a leading `'` keeps everything as text.
@@ -413,7 +417,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   range, or the arrow keys) puts its reference in the formula; each reference in the formula is coloured, and the
   cells it names are outlined in the same colour. Shift with the arrows grows that reference into a range from the
   cell first pointed at, a cell a press (`=B3`, then `=B3:B4`, `=B3:B5`), as Shift grows the selection.
-- **F4** cycles the reference at the caret through `A1`, `$A$1`, `A$1`, `$A1`.
+- **F4** cycles the reference at the caret (another sheet's too) through `A1`, `$A$1`, `A$1`, `$A1`; whole columns or
+  rows, through `A:C` and `$A:$C`.
 - A function name typed shows a list of matching functions with a line on each; Tab or Enter picks one and opens
   its bracket. Inside a function's brackets, a hint card shows its arguments, the current one bold, with an example.
 - A formula that cannot be read is not saved: the cell stays in edit, the part that cannot be read is underlined,
@@ -460,10 +465,12 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - **Copy** puts the selection on the clipboard three ways: as the sheet's own cells (inputs and formats), as
   tab-separated text, and as an HTML table, so pasting into Google Sheets, Excel, a project or an email keeps its
   rows and columns. **Copy** and **Cut** mark the range with a dashed border, kept while the selection moves,
-  until Escape, an edit, or (for a cut) the paste.
+  until Escape, an edit, or (for a cut) the paste. Rows or columns that move meanwhile, by anyone, take the outline
+  and what is pasted with them: a paste reads the cells that were copied or cut, never the ones now in their place.
 - **Paste** of the sheet's own cells puts the inputs and formats at the active cell, and formulas' relative
   references shift with them (`=A1` copied one row down becomes `=A2`). A paste of a cut moves the cells: their
-  old place is cleared and every formula pointing at them follows them. A cut moves once: pasted again, it lands as
+  old place is cleared and every formula pointing at them follows them. A formula cut to another sheet of the tab
+  goes on reading the cells it read. A cut moves once: pasted again, it lands as
   a copy of what was cut (moved again, its emptied old place erased the cells it landed on). A paste refused (a full
   sheet, a cell's rule) moves nothing, and the cut still stands to paste elsewhere.
 - **Paste** of cells copied on another tab, or in another project, reads their formulas as typed, so they shift as
@@ -474,7 +481,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   colours and alignment) or tab-separated, comma-separated or plain text (a line a row). Commas split columns
   only across two lines or more that split alike: one line, like "Thanks, Sam", stays in one cell. One quoted
   field running over two lines counts as two lines, so `"Line one⏎line two",B` is two cells. Values are read as if
-  typed.
+  typed. A table's cells land with their formats, in place of the cells' own; text carries none, so a cell keeps its
+  own, as when the text is typed into it.
 - A paste into a selection larger than what was copied, whose size is a whole multiple of it, repeats it to fill.
 - A paste past the grid's edge grows the grid, up to its limit; a paste past the limit is cut at it, and says so.
   What landed is selected after any paste, never cells past the grid's last row or column.
@@ -508,6 +516,10 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - Rows and columns can be dragged by their selected headers to a new place. A drag that would split a merge (moving part of one, or dropping into the middle of one) is refused with "Unmerge the cells first: moving these rows would split merged cells." (columns likewise).
 - Inserting, deleting and moving keep every formula right: references move with their cells, a reference to a
   deleted cell becomes `#REF!`, and a range shrinks or grows with what is inside it.
+- **Insert Cells** and **Delete Cells** keep formulas right the same way, for the cells they move: with A2 inserted,
+  `=SUM(A1:A3)` reads A1:A4; with A2 deleted it reads A1:A2, and `=A2` becomes `#REF!` rather than the cell that moved
+  in. A range wider than the cells that move stays where it is. An insert that would push filled cells past the
+  largest grid moves nothing and says so, as those cells would be lost.
 
 ### Cell menu
 
@@ -589,7 +601,9 @@ view gets the header and **Copy** alone.
 - A number too large or too small to be a date (a phone number in a Date column) is drawn as Automatic would draw
   it under Date, Time and Date Time.
 - **Merge Cells** joins a range into one cell, keeping the top-left input (others are cleared, after asking if
-  they hold anything). A merged cell is selected, typed into and formatted as one. **Merge Across** merges each row
+  they hold anything). A merged cell is selected, typed into and formatted as one: a fill, Ctrl+Enter or one pasted
+  cell over it writes its top-left cell only, and a pasted or cut block with a value for a cell it covers unmerges it,
+  so no value is ever left where nobody sees it. **Merge Across** merges each row
   of the range on its own.
 
 ### Paint Format
@@ -661,7 +675,17 @@ coloured in one theme reads in the other (`@liveplanner/project` `cellColours`):
 - Rows that do not match every column's filter are hidden; a filtered column's button is filled. Row numbers of
   the visible rows stay as they are, so a gap shows rows are filtered. A filtered-out row draws no **Show Row**
   arrow: those are only for rows someone hid, and the filter is what brings filtered rows back.
-- The filter is the sheet's, seen by everyone, as in a spreadsheet; turning it off shows every row again.
+- The filter is the sheet's, seen by everyone, as in a spreadsheet; turning it off shows every row again. It keeps the
+  same rows for everyone, whatever locale they read numbers and dates in: the values ticked are kept as the person who
+  ticked them saw them, with their locale (`valuesIn`), and a condition's number or date is read as its writer typed it
+  (`1,5` in de) and stored as a plain number or an ISO date. A condition still missing its value filters nothing.
+- What acts on a selection passes over the rows the filter leaves out, so nothing changes in a cell nobody can see:
+  Delete and Clear, formats and borders, Paint Format, Ctrl+Enter, Space on checkboxes, fill, Delete Rows, Hide Rows
+  and Insert Rows (as many as are shown). A copy takes the rows shown, and a paste lands on the rows shown, one after
+  another. A cut takes every row in its range, since its cells move; one that would land on a filled cell in a row left
+  out is refused with "The cut cells would land on rows the filter leaves out: turn the filter off to paste them here",
+  and Insert Cells and Delete Cells that reach such a row with "The filter leaves out some of the rows this would move:
+  turn the filter off to insert or delete cells here". Rows hidden by hand are part of a selection, as in Google Sheets.
 - Functions over a filtered range still read the hidden rows, as in a spreadsheet; the status bar's Sum reads the
   visible ones.
 

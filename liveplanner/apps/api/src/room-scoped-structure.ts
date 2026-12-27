@@ -41,14 +41,15 @@ export class RoomScopedStructure {
 
   /**
    * Runs `relay` for an op that keeps its tab's structure and names no picture beyond it, now or once its checks
-   * land; drops any other. `structure: false` checks the pictures alone (a Participant's op, held to its own rule).
+   * land; drops any other. `structure: false` checks the pictures alone (a Participant's op, held to its own rule), and
+   * `refused` hears of one dropped for its picture (that Participant's save waits for an answer).
    */
   admit(
     op: unknown,
     scope: string,
     projectId: string | null,
     relay: () => void,
-    opts: { structure?: boolean } = {},
+    opts: { structure?: boolean; refused?: () => void } = {},
   ): void {
     const verdict = opts.structure === false ? 'relay' : structureFirst(op, scope);
     if (verdict === 'drop') return dropped(op);
@@ -62,7 +63,8 @@ export class RoomScopedStructure {
           if (!structureAgainst(op, stored, scope)) return dropped(op);
         }
         if (pictures.length > 0 && (await this.namesForeign!(projectId!, scope, pictures))) {
-          return dropped(op, 'picture');
+          dropped(op, 'picture');
+          return opts.refused?.();
         }
         relay();
       })

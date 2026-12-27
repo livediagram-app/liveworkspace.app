@@ -10,6 +10,7 @@
 import type { ViewportStore } from '../../lib/viewport-store';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { ReadableStore } from '../../lib/state-store';
+import { saveTypingBeforeMove } from '../../lib/page-leave';
 import { useStoreSlice } from '../ui/useStoreSlice';
 import { workbench } from '../../bindings';
 import { useLatest } from '../ui/useLatest';
@@ -199,7 +200,11 @@ export function useFollowMe({
   useEffect(() => {
     if (!followingId) return;
     if (!seen) return;
-    if (seen.tabId !== activeId) onFollowTab(seen.tabId);
+    if (seen.tabId !== activeId) {
+      // Whatever is being typed here is saved first: the tab takes its field away with it.
+      saveTypingBeforeMove();
+      onFollowTab(seen.tabId);
+    }
     const pan = followedPan(seen, readSizeRef.current());
     appliedRef.current = { pan, zoom: seen.zoom };
     viewport.setView({ zoom: seen.zoom, offset: pan });

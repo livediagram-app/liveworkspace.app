@@ -27,9 +27,11 @@ import {
   setLayer,
   type BlendMode,
   type LayerLocks,
+  type Photo,
   type PhotoLayer,
 } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
+import type { PhotoSession } from '@/lib/photo-editor/session';
 import { addMask } from '@/lib/photo-editor/mask-ops';
 import { dropLayer, stepActive } from '@/lib/photo-editor/layer-ops';
 import { runPhotoAction } from '@/lib/photo-editor/photo-actions';
@@ -67,28 +69,32 @@ const LOCK_NAMES: Record<keyof LayerLocks, string> = {
 const ACTION_BUTTON =
   'flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 
+type Patch = (p: Photo) => Photo;
+
 /** A setting changed by a slider: shown at once, committed once it rests (one edit). */
 export function useRestingCommit(photo: PhotoEditorView) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pending = useRef<(() => void) | null>(null);
+  // The session changed and what was changed since it last rested, each set again over the photo as it is by then (a
+  // peer's change or a stroke's commit may land meanwhile).
+  const pending = useRef<{ s: PhotoSession; patch: Patch; label: string } | null>(null);
   const rest = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    pending.current?.();
+    const p = pending.current;
     pending.current = null;
+    if (p) p.s.commitStack(p.patch(p.s.photo), p.label);
   }, []);
   // The panel closed (or its tab left) before it rested: committed now, never left shown but unsaved.
   useEffect(() => () => rest(), [rest]);
   // Nor when the page goes, or is hidden.
   useSaveOnLeave(rest);
-  return (
-    patch: (p: ReturnType<typeof setLayer>) => ReturnType<typeof setLayer>,
-    label: string,
-  ) => {
+  return (patch: Patch, label: string) => {
     const s = photo.session;
     if (!s) return;
-    s.preview(patch(s.photo));
-    pending.current = () => s.commitStack(s.photo, label);
+    const was = pending.current?.s === s ? pending.current.patch : null;
+    const all: Patch = was ? (p) => patch(was(p)) : patch;
+    pending.current = { s, patch: all, label };
+    s.showing(all);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(rest, PHOTO_ADJUST_COMMIT_MS);
   };
@@ -145,8 +151,6 @@ export function PhotoLayersTab({
   // A group passes through by default, so it offers that first.
   const blendGroups: readonly (readonly BlendMode[])[] =
     active?.layerKind === 'group' ? [['pass-through'], ...BLEND_MODE_GROUPS] : BLEND_MODE_GROUPS;
-  // The photo before a hovered blend mode was shown, while one is.
-  const previewBase = useRef<typeof s.photo | null>(null);
 
   return (
     <div className="flex min-h-0 flex-col" data-photo-layers="">
@@ -157,18 +161,16 @@ export function PhotoLayersTab({
               value={active.blend ?? (active.layerKind === 'group' ? 'pass-through' : 'normal')}
               groups={blendGroups}
               onPreview={(m) => {
-                // The photo as committed, with the mode pointed at shown over it.
-                const base = previewBase.current ?? s.photo;
-                previewBase.current = m ? base : null;
-                s.preview(
-                  m ? setLayer(base, active.id, { blend: m === 'normal' ? undefined : m }) : base,
+                // The mode pointed at, shown over the photo as committed.
+                s.showing(
+                  m
+                    ? (p) => setLayer(p, active.id, { blend: m === 'normal' ? undefined : m })
+                    : null,
                 );
               }}
               onChange={(m) => {
-                const base = previewBase.current ?? s.photo;
-                previewBase.current = null;
                 commit(
-                  setLayer(base, active.id, { blend: m === 'normal' ? undefined : m }),
+                  setLayer(s.photo, active.id, { blend: m === 'normal' ? undefined : m }),
                   'Blend Mode',
                 );
                 track('Element', 'Changed', 'PhotoLayerBlend');

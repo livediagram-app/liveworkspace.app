@@ -373,7 +373,7 @@ SIL Open Font License, in four categories, **Sans**, **Serif**, **Script** and *
   Shapes combine by their filled area whether or not they show a fill (an outlined ring combines as
   its disc). Rotations are applied to the outlines; the result is unrotated. Its
   contours are closed and filled even-odd, so holes show through. The inputs are removed (with the
-  arrows pinned to them, as Delete removes them), and the result is selected. One edit, one undo.
+  arrows pinned to them, as Delete removes them: a locked arrow stays, that end left where it was), and the result is selected. One edit, one undo.
 - Curves are traced finely enough that no outline strays more than a quarter of a pixel from its
   shape at the artboard's size, and the result's straight runs are merged, so a combined circle
   stays round.

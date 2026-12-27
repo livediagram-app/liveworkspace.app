@@ -186,6 +186,10 @@ export class GameFigure {
     const partOf = (o: THREE.Object3D) => (keep.has(o.name) || !o.parent ? o.name : o.parent.name);
     // A hairstyle made in code takes the head's own hair off (game-hair.ts).
     const bare = new Set(look.hairdo?.bare ?? []);
+    // Legs that end at the calf over low shoes show bare shins, another part's skin (game-look.ts BareShins).
+    const shins = look.shins;
+    const shinPart = shins && name(shins.part);
+    if (shinPart) keep.add(shinPart);
     model.traverse((o) => {
       if ((o as THREE.Bone).isBone) this.bones.set(o.name, o as THREE.Bone);
       if (!(o as THREE.Mesh).isMesh) return;
@@ -193,7 +197,11 @@ export class GameFigure {
       const m = o as THREE.SkinnedMesh;
       if (
         !keep.has(part) ||
-        (part === name(look.parts[0]) && bare.has((m.material as THREE.Material).name))
+        (part === name(look.parts[0]) && bare.has((m.material as THREE.Material).name)) ||
+        (shins && part === shinPart && (m.material as THREE.Material).name !== shins.material) ||
+        (shins &&
+          part === name(look.parts[2]) &&
+          shins.hide.includes((m.material as THREE.Material).name))
       ) {
         drop.push(o);
         return;
@@ -549,5 +557,9 @@ export class GameFigure {
   dispose(): void {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.model);
+    // The skeleton is this character's own (cloneSkinned), its bones a texture on the GPU; the rest is the pack's.
+    this.model.traverse((o) => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton.dispose();
+    });
   }
 }

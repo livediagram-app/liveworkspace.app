@@ -210,8 +210,10 @@ or Code into text, keeps its line breaks.
 - **Paste**: from a web page or another editor, its headings, lists, quotes, code, links and
   bold / italic / underline / strike are kept, everything else dropped (a list item or quote
   holding paragraphs, as Google Docs writes them, is still that item or quote; Word's list
-  paragraphs are list items at their level, its typed markers dropped; Google Docs' checklist
-  items are to-dos; a table is a table block, see "Tables"); into an empty block, pasted
+  paragraphs are list items at their level, numbered or bulleted as its typed markers are, the markers dropped; a list
+  item with a checkbox, and Google Docs' checklist items, are to-dos; code keeps its lines, however the page wrote them;
+  superscript and subscript are kept; an empty paragraph in Google Docs is one empty line; a table is a table block, see
+  "Tables"); into an empty block, pasted
   writing that opens with a heading, quote, list item or code takes the block's place, so it keeps
   its kind; Markdown text is read as
   Markdown (headings, lists, to-dos, quotes, code fences, dividers, inline marks, links, and a
@@ -607,7 +609,9 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
   reads on a dark page): a comment with a solid underline, an action with a dashed one, so the two
   differ in the writing without colour too. A marker (`articleNote`, 32 px) appears in the page's
   right margin, centred in the margin and level with the text's first line; the comment thread
-  opens on it, or the Assign Action dialog. One edit.
+  opens on it, or the Assign Action dialog. One edit. A stretch of text carries one note: text picked over a whole
+  noted stretch and more puts the new note on the rest, and text that all belongs to a note opens that note, so a new
+  note never takes another's words and thread. Clear Formatting and Inline Code leave the notes on the text.
 - **Two looks, told apart by more than colour.** A comment and an action differ in colour, in the
   marker's outline and in its glyph, so either still reads at a small zoom, in greyscale and to a
   colour-blind eye:

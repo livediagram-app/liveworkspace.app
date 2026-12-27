@@ -19,7 +19,7 @@ export type SceneStage = (typeof SCENE_STAGES)[number];
 
 /** 'idle' before anything waits on it (no editor yet), 'waiting' while the screen is up, then 'ready'. */
 export type SceneReadyState = 'idle' | 'waiting' | 'ready';
-/** Why it went ready: built, timed out, or skipped (the test suite's scene switch). */
+/** Why it went ready: built, timed out, or skipped (the test suite's scene switch, or no WebGL). */
 export type SceneReadyReason = 'built' | 'timeout' | 'skipped';
 
 export type SceneReadyResult = {
@@ -49,6 +49,7 @@ export class SceneReadyGate {
   private readonly built = new Set<SceneStage>();
   private armedAt = 0;
   private frames = 0;
+  private given = false;
   private timeout: unknown = null;
   private settle: unknown = null;
   private outcome: SceneReadyResult | null = null;
@@ -82,12 +83,18 @@ export class SceneReadyGate {
     if (this.status !== 'idle') return;
     this.status = 'waiting';
     this.armedAt = this.timers.now();
-    if (skip) {
+    if (skip || this.given) {
       this.finish('skipped');
       return;
     }
     this.timeout = this.timers.set(() => this.finish('timeout'), this.timeoutMs);
     this.listeners.notify();
+  }
+
+  /** No scene is coming (a browser with no WebGL): ready at once, or as soon as it is armed. */
+  giveUp(): void {
+    this.given = true;
+    if (this.status === 'waiting') this.finish('skipped');
   }
 
   /** A build stage is in. Reported before arming counts too (the layer can mount first). */
@@ -121,6 +128,7 @@ export class SceneReadyGate {
     if (this.settle !== null) this.timers.clear(this.settle);
     this.timeout = this.settle = null;
     this.status = 'idle';
+    this.given = false;
     this.built.clear();
     this.frames = 0;
     this.outcome = null;

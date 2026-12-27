@@ -48,6 +48,22 @@ liveplanner and livehuddle bind it like livedesign: their toolbar and telemetry,
 their older copies lacked: right-to-left text read line by line while editing, and the character cap and the
 uppercase look when a caller sets them.
 
+## Someone else's change under an open editor
+
+An open editor holds the words it opened with, and somebody else can change the same thing meanwhile. Two rules hold
+for every editor that types in place (a label, an arrow's label, a one-line text, a name, a table's cell, an entity's
+field, a note):
+
+- **Opened and left as it was, it writes nothing of its own.** Leaving an editor nobody typed in used to save the words
+  it opened with, over what somebody else had written since. Typed in, it saves what was typed, as last writer wins
+  says for one element.
+- **A cell or a field stays the one it was opened on.** A table's cell and an entity's field are known by their place,
+  so a row added above one being typed in put the typing in its neighbour, over that neighbour's words. The editor and
+  the selected cells now go with their row and column (`followCell` and `followIndex`,
+  `packages/workbench/src/lib/open-row.ts`; `packages/workbench/src/hooks/canvas/useOpenTableCell.ts`), with what is typed so far and the caret
+  after it. When the row or column itself was deleted, a table's editor closes and says so: "Someone deleted the row or
+  column you were typing in, so what you typed there was not kept." An entity's field is added again at the end instead.
+
 ## Right-to-left text over several lines
 
 A label reads right to left line by line: each line takes its direction from its own first letter. The browser's

@@ -96,6 +96,15 @@ describe('carryPageContent', () => {
     ]);
   });
 
+  it('leaves a text that is only a mark alone, so a carried title lands in the words under it', () => {
+    const placed = [
+      text(0, '\u201c', { textSize: 'lg', textScale: 6 }),
+      text(200, 'The words', { textSize: 'lg', textScale: 2 }),
+    ];
+    const prev = [text(0, 'My title', { textSize: 'lg', textScale: 3 })];
+    expect(labels(carryPageContent(prev, placed))).toEqual(['\u201c', 'My title']);
+  });
+
   it('keeps figures for figures', () => {
     const prev = [text(0, 'Headline words', { textSize: 'lg', textScale: 2 }), text(100, '42%')];
     const placed = [text(0, '73%', { textSize: 'lg', textScale: 5 }), text(200, 'slot')];
@@ -139,6 +148,18 @@ describe('carryPageContent', () => {
     expect(out[1]!.stats).toEqual([]);
   });
 
+  it('carries a button name only into a shape that holds words', () => {
+    const words: ShapeElement = { ...createShape('square', 0, 0), label: 'Buy Now' };
+    const card: ShapeElement = { ...createShape('square', 0, 100), label: '' };
+    const button: ShapeElement = { ...createShape('square', 0, 300), label: 'Sign In' };
+    expect(carryPageContent([words], [card, button])).toMatchObject([
+      { label: '' },
+      { label: 'Buy Now', y: 300 },
+    ]);
+    const iconed: ShapeElement = { ...words, iconId: 'star' };
+    expect(carryPageContent([iconed], [card])).toMatchObject([{ label: '', iconId: 'star' }]);
+  });
+
   it('carries rich text with the words, and drops the slot own runs', () => {
     const richText = [{ text: 'Strong words', bold: true }];
     const prev = [text(0, 'Strong words', { richText })];
@@ -166,6 +187,14 @@ describe('carryPageContent', () => {
     const logo = carryPageContent(page, build('logo-stacked'));
     expect(labels(logo)).toContain('Acme');
     expect(labels(logo)).not.toContain('Brand');
+  });
+
+  it('shrinks a carried word that is too long for its narrow place, so it never breaks in two', () => {
+    const slot = text(0, 'Role', { textBold: true, textScale: 2, width: 220, height: 200 });
+    const [out] = carryPageContent([text(0, 'Internationalisation')], [slot]) as TextElement[];
+    // About 10 em of bold letters across 220 px: at the place's own size the word ran well past its width.
+    expect(out!.textScale).toBeLessThan(1.4);
+    expect(out!.textScale).toBeGreaterThan(0.8);
   });
 
   it('stays within budget: placeholders warm in under 400 ms, a carry in under 20 ms', () => {

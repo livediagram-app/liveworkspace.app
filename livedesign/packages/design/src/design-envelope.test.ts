@@ -108,6 +108,32 @@ describe('copyDesignEnvelope', () => {
     ]);
   });
 
+  it("re-points a component's tab links with the tabs'", () => {
+    const linked = {
+      id: 'b',
+      type: 'shape',
+      shape: 'square',
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      link: { kind: 'tab', tabId: 't1' },
+    } as EnvelopeTab['elements'][number];
+    const main = { id: 'c1', name: 'Nav', width: 1, height: 1, elements: [linked], updatedAt: 1 };
+    const { components, tabs } = copyDesignEnvelope({
+      kind: 'livedesign.design',
+      schemaVersion: 1,
+      exportedAt: 1,
+      design: {
+        id: 'D',
+        name: 'D',
+        tabs: [{ id: 't1', name: 'One', elements: [] }],
+        components: [main],
+      },
+    } as never);
+    expect(components[0]!.elements[0]!.link).toEqual({ kind: 'tab', tabId: tabs[0]!.id });
+  });
+
   // docs/specs/012-collaboration/presentation-mode.md "Saved data": an older file's deck stays behind.
   it('copies an older file that carries a slide deck without the deck', () => {
     const older = JSON.stringify({
