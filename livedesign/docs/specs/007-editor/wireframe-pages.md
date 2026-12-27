@@ -83,7 +83,8 @@ frame turns with it (the iPhone's Dynamic Island and the Android camera then sit
 - **Browser toolbar**: a browser page's toolbar is part of the frame, above the screen: the traffic
   lights, back and forward, a reload, the address field (a lock and the page's address) and a
   menu. The address is `example.com` on an unnamed page and `example.com/<the page's name, in lower
-case with dashes>` on a named one, so naming the page names the screen.
+case with dashes>` on a named one, so naming the page names the screen (at most 40
+  characters of it, never ending in a dash).
 - **Safe area**: the screen less the shown system bars, then a gutter each side: phone 16 px, tablet
   24, computer 32, watch 12. Snapping offers the screen's edges and centre lines in place of the
   sheet's, and the safe area in place of the margin.
