@@ -9,6 +9,7 @@ import { tabImageKey, type ExportImageMap } from '@/lib/export-tab-images';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 
 type TabSvg = {
@@ -64,14 +65,15 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
 
   return useMemo(() => {
     if (!deferredTab) return null;
-    // `iconsReady` re-renders once the glyph catalogues land, so icons replace their placeholders.
-    void iconsReady;
+    // Drawn again once the glyph catalogues land, so icons replace their placeholders.
     const seen = tabAsSeen(deferredTab, appearance);
-    const markup = renderTabDrawingSvg(seen, {
-      pattern: false,
-      images: images?.map,
-      resolveTabWindow: windowNames,
-    });
+    const markup = readAt(iconsReady, () =>
+      renderTabDrawingSvg(seen, {
+        pattern: false,
+        images: images?.map,
+        resolveTabWindow: windowNames,
+      }),
+    );
     return {
       markup,
       ...svgFrameOf(markup),

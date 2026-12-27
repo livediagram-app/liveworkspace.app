@@ -189,7 +189,7 @@ export function usePaletteCatalogue({
   // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
   // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
   // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
-  useBrandIcons(false);
+  const brandIconsLoaded = useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
   // (the headings CATEGORY_BANDS names).
@@ -262,6 +262,7 @@ export function usePaletteCatalogue({
     canvasToolOptions,
     onCanvasToolChange,
     iconCatalogsLoaded,
+    brandIconsLoaded,
   };
 }
 

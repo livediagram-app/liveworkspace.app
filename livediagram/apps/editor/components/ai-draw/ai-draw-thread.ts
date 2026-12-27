@@ -16,7 +16,8 @@ export type AiDrawOutcome = {
 };
 
 const store = createAiThreads();
-const outcomes = new Map<string, AiDrawOutcome>();
+// Replaced, never changed in place: it is what a component subscribed to the store reads (aiDrawOutcomes).
+let outcomes: ReadonlyMap<string, AiDrawOutcome> = new Map();
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 const keyOf = (tabId: string, turnId: string) => `${tabId}\u0000${turnId}`;
@@ -34,24 +35,36 @@ export function subscribeAiDraw(listener: () => void): () => void {
   };
 }
 
-export function aiDrawOutcome(tabId: string, turnId: string): AiDrawOutcome | null {
-  return outcomes.get(keyOf(tabId, turnId)) ?? null;
+/** Every turn's outcome, a new map as one changes. */
+export const aiDrawOutcomes = (): ReadonlyMap<string, AiDrawOutcome> => outcomes;
+
+/** A turn's outcome: `among` the map a component subscribed to, or as of now. */
+export function aiDrawOutcome(
+  tabId: string,
+  turnId: string,
+  among = outcomes,
+): AiDrawOutcome | null {
+  return among.get(keyOf(tabId, turnId)) ?? null;
 }
 
 export function setAiDrawOutcome(tabId: string, turnId: string, next: AiDrawOutcome | null): void {
-  if (next) outcomes.set(keyOf(tabId, turnId), next);
-  else outcomes.delete(keyOf(tabId, turnId));
+  const after = new Map(outcomes);
+  if (next) after.set(keyOf(tabId, turnId), next);
+  else after.delete(keyOf(tabId, turnId));
+  outcomes = after;
   notify();
 }
 
 export function clearAiDrawThread(tabId: string): void {
-  for (const turn of store.thread(tabId)) outcomes.delete(keyOf(tabId, turn.id));
+  const after = new Map(outcomes);
+  for (const turn of store.thread(tabId)) after.delete(keyOf(tabId, turn.id));
+  outcomes = after;
   store.clear(tabId);
 }
 
 /** For tests: every thread and outcome gone. */
 export function resetAiDrawThreads(): void {
-  outcomes.clear();
+  outcomes = new Map();
   store.reset();
   notify();
 }

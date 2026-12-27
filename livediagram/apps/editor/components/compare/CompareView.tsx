@@ -25,6 +25,7 @@ import {
   type PointRead,
   type PointsSource,
 } from './useComparePoints';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 export type CompareViewProps = {
   // The tab as the editor shows it now, live.
@@ -173,7 +174,9 @@ export function CompareView({
   const picture = useMemo(() => {
     if (!fromTab || !toTab) return null;
     const removed = new Set(entries.filter((e) => e.op === '-').map((e) => e.id));
-    return comparePicture(fromTab, toTab, removed, { appearance, images: art.images });
+    return readAt(art.iconsReady, () =>
+      comparePicture(fromTab, toTab, removed, { appearance, images: art.images }),
+    );
   }, [fromTab, toTab, entries, appearance, art]);
 
   // Options the pickers list: a point asked for but not (yet) among them still shows.
