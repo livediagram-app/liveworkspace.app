@@ -57,3 +57,56 @@ describe('TableView cell editor while an input method composes', () => {
     expect(fireEvent.keyDown(editor, { key: 'Enter' })).toBe(false);
   });
 });
+
+// liveworkspace/docs/specs/011-workbench/label-editor.md "Someone else's change under an open editor".
+describe('TableView while someone else changes the table', () => {
+  const open = () => {
+    const onCommitTable = vi.fn();
+    const at = (cells: string[][]) => (
+      <TableView
+        element={{ ...table(), cells }}
+        isSelected
+        readOnly={false}
+        tabSummaries={[]}
+        onCommitTable={onCommitTable}
+      />
+    );
+    const { container, rerender } = render(at(table().cells));
+    act(() => {
+      fireEvent.doubleClick(container.querySelectorAll('[role="cell"]')[2]!);
+    });
+    const editor = () => container.querySelector<HTMLElement>('[contenteditable]');
+    return { editor, peer: (cells: string[][]) => rerender(at(cells)), onCommitTable };
+  };
+  const [top, bottom] = [
+    ['a', 'b'],
+    ['c', 'd'],
+  ] as const;
+
+  it('keeps the typing in its own cell when a row is added above it', () => {
+    const { editor, peer, onCommitTable } = open();
+    editor()!.textContent = 'mine';
+    peer([['', ''], [...top], [...bottom]]);
+    expect(editor()!.textContent).toBe('mine');
+    fireEvent.blur(editor()!);
+    expect(onCommitTable).toHaveBeenCalledWith('t', {
+      cells: [
+        ['', ''],
+        ['a', 'b'],
+        ['mine', 'd'],
+      ],
+    });
+  });
+
+  it('writes nothing into another cell when its row is deleted, or when nothing was typed', () => {
+    const gone = open();
+    gone.editor()!.textContent = 'mine';
+    gone.peer([[...top]]);
+    expect(gone.editor()).toBeNull();
+    expect(gone.onCommitTable).not.toHaveBeenCalled();
+    const untouched = open();
+    untouched.peer([[...top], ['theirs', 'd']]);
+    fireEvent.blur(untouched.editor()!);
+    expect(untouched.onCommitTable).not.toHaveBeenCalled();
+  });
+});

@@ -77,11 +77,16 @@ export function ArrowLabel({
   onContextMenu,
 }: ArrowLabelProps) {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  // The words the editor opened with. Left as they were, it commits the label as it reads now, which somebody else may
+  // have changed meanwhile (label-editor.md "Someone else's change under an open editor").
+  const openedRef = useRef<string | null>(null);
+  const commit = (value: string) => onCommit((value === openedRef.current ? text : value).trim());
   // cursorAtEnd is fixed for the lifetime of an edit session, so it is read
   // once, when editing begins: an effect event keyed on isEditing.
   const focusForEditing = useEffectEvent(() => {
     if (inputRef.current) {
       const node = inputRef.current;
+      openedRef.current = node.value;
       node.focus();
       if (cursorAtEnd) {
         const end = node.value.length;
@@ -96,7 +101,7 @@ export function ArrowLabel({
   }, [isEditing]);
   // The page going fires no blur: commit what was typed before the unload flush reads it.
   useCommitOnLeave(isEditing, () => {
-    if (inputRef.current) onCommit(inputRef.current.value.trim());
+    if (inputRef.current) commit(inputRef.current.value);
   });
   const { center, width, height, lines, fontPx, lineHeightPx } = layout;
   const left = center.x - width / 2;
@@ -125,17 +130,17 @@ export function ArrowLabel({
           rows={1}
           onPointerDown={(e) => e.stopPropagation()}
           onInput={(e) => onDraft?.(e.currentTarget.value)}
-          onBlur={(e) => onCommit(e.currentTarget.value.trim())}
+          onBlur={(e) => commit(e.currentTarget.value)}
           onKeyDown={(e) => {
             if (isComposingKey(e)) return;
             // Enter commits; Shift+Enter is a line break.
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
-              onCommit(e.currentTarget.value.trim());
+              commit(e.currentTarget.value);
             } else if (e.key === 'Escape') {
               // Escape keeps what was typed, as on every canvas label (canvas-and-palette.md "Labels").
               e.preventDefault();
-              onCommit(e.currentTarget.value.trim());
+              commit(e.currentTarget.value);
             }
             e.stopPropagation();
           }}

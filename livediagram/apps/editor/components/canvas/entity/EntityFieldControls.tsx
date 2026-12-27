@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   ENTITY_BODY_PAD_PX,
   ENTITY_MAX_FIELDS,
@@ -14,11 +20,14 @@ import {
 } from '@livediagram/document';
 import {
   getEntityFieldEdit,
+  getEntityFieldSession,
+  moveEntityFieldEdit,
   setEntityFieldEdit,
   useEntityFieldEdit,
 } from '@/lib/entity-field-edit';
+import { followIndex } from '@liveworkspace/workbench/lib/open-row';
 import { track } from '@/lib/telemetry';
-import { EntityFieldEditor, type FieldEditExit } from './EntityFieldEditor';
+import { EntityFieldEditor, sameField, type FieldEditExit } from './EntityFieldEditor';
 import type { EntityCanvasActions } from './entity-actions';
 
 const PITCH = ENTITY_ROW_TEXT_PX + ENTITY_ROW_GAP_PX;
@@ -26,9 +35,6 @@ const PITCH = ENTITY_ROW_TEXT_PX + ENTITY_ROW_GAP_PX;
 const PORT_PX = 9;
 // How far a port sits out from the edge: clear of the side resize handle on the edge itself.
 const PORT_OUT_PX = 14;
-
-const sameField = (a: EntityField | undefined, b: EntityField) =>
-  !!a && a.name === b.name && (a.type ?? '') === (b.type ?? '') && a.key === b.key;
 
 const isBlank = (f: EntityField) => !f.name.trim() && !f.type?.trim();
 
@@ -52,6 +58,18 @@ export function EntityFieldControls({
   const layerRef = useRef<HTMLDivElement>(null);
   const headerH = entityHeaderHeight(element.textSize);
   const { id } = element;
+
+  // A field being typed in is known by its place: when somebody else adds, moves or deletes fields around it, the
+  // editor goes with its field. One whose field was deleted moves to the end, so what is typed is added, not lost.
+  const seen = useRef({ fields, session: 0 });
+  const session = editing === null ? 0 : getEntityFieldSession();
+  useLayoutEffect(() => {
+    const was = seen.current;
+    seen.current = { fields, session };
+    if (editing === null || was.session !== session || was.fields === fields) return;
+    const keys = (list: EntityField[]) => list.map((f) => JSON.stringify(f));
+    moveEntityFieldEdit(followIndex(keys(was.fields), keys(fields), editing) ?? fields.length);
+  }, [fields, editing, session]);
 
   // An edit belongs to this entity while it is selected: deselecting it ends one left open.
   useEffect(
@@ -105,6 +123,8 @@ export function EntityFieldControls({
         : exit === 'prev' && index > 0
           ? index - 1
           : null;
+    // A removed field's place is opened afresh, for the field that moved up into it.
+    if (removed && next === index) setEntityFieldEdit(null);
     setEntityFieldEdit(
       next !== null && next <= count && next < ENTITY_MAX_FIELDS
         ? { entityId: id, index: next }
@@ -172,7 +192,7 @@ export function EntityFieldControls({
       ) : null}
       {editing !== null ? (
         <EntityFieldEditor
-          key={`${editing}:${fields.length}`}
+          key={session}
           field={fields[editing]}
           top={rowTop(editing)}
           onSave={(draft, exit) => save(editing, draft, exit)}

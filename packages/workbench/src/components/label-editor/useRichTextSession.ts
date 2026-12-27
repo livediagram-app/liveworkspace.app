@@ -74,8 +74,11 @@ export function useRichTextSession({
   const runSizePx = labelRunPx(multiline, textScale);
   const staticBasePx = labelBasePx(multiline, textSize) * textScale;
 
+  // The label as the element holds it: what the session opens with, and what it leaves in place when nothing is typed.
+  const openingRuns =
+    initialRuns && initialRuns.length ? initialRuns : runsFromPlainText(initialLabel);
   const doc = useRichTextRuns({
-    initialRuns: initialRuns && initialRuns.length ? initialRuns : runsFromPlainText(initialLabel),
+    initialRuns: openingRuns,
     runStyle: (run: TextRun) => runStyle(run, element, runSizePx),
     defaults: elementRunDefaults(element),
     // A label is one short string: a command with no selection applies to all
@@ -213,7 +216,10 @@ export function useRichTextSession({
   const commitNow = () => {
     if (settledRef.current) return;
     settledRef.current = true;
-    const runs = runsToCommit();
+    const typed = runsToCommit();
+    // Nothing typed: the label as it reads now, which somebody else may have changed while the editor was open, never
+    // the words it opened with (label-editor.md "Someone else's change under an open editor").
+    const runs = JSON.stringify(typed) === initialKey.current ? openingRuns : typed;
     onCommit(runsPlainText(runs), runs);
   };
 
