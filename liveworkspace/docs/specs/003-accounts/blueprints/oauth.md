@@ -296,4 +296,4 @@ development `http://localhost/api`. `SILENT_SESSION_KEY`, `SILENT_GUARD_MAX_AGE_
 
 ## Defaults ledger
 
-- `ACC13`: token lifetimes are left at Better Auth's defaults; the code sets only the 30-second refresh replay window.
+- `ACC13`: token lifetimes are left at Better Auth's defaults; the code sets only the five-minute refresh replay window.

@@ -9,12 +9,7 @@
 // stamped, so the next run inside the window tries again while the token is still in its week.
 import { tokenExpiringEmail } from './email.ts';
 import type { Env } from './env.ts';
-import {
-  DEFAULT_TIME_ZONE,
-  sendWindowOf,
-  windowFilter,
-  type SendWindowEnv,
-} from './send-window.ts';
+import { readerTimeZone, sendWindowOf, windowFilter, type SendWindowEnv } from './send-window.ts';
 import { isSettingsApp } from './settings.ts';
 import { reportServerEvent, type TelemetryEnv } from './telemetry.ts';
 
@@ -67,8 +62,8 @@ export async function sweepExpiringTokens(
   let failed = 0;
   for (const row of results) {
     try {
-      // The day it lapses in the owner's zone, the one the send window reads (London's when not known).
-      const zone = row.timeZone ?? sendWindowOf(env)?.zone ?? DEFAULT_TIME_ZONE;
+      // The day it lapses in the owner's zone, the one the send window reads.
+      const zone = readerTimeZone(env, row.timeZone);
       await send({
         to: row.email,
         ...tokenExpiringEmail(env.BASE_URL, row.name, row.expiresAt, zone),

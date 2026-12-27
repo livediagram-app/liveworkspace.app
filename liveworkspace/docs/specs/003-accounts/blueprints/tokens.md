@@ -47,7 +47,7 @@ A secret passes `isApiTokenFormat` when it has either prefix and more than 24 ch
 
 - Mint: one statement, `INSERT … SELECT … WHERE (live count) < 20`, so two at once can't pass the cap.
 - After a mint (both routes), `tellTokenCreated` runs in `waitUntil`: one read of the owner's verified address, time zone
-  and tokens made in the last hour (`api_token_user_idx`), then one send. More than `TOKEN_CREATED_EMAILS_PER_HOUR` (5)
+  and tokens made in the hour up to this one (`api_token_user_idx`; never later ones, so several made at once still tell of the first five), then one send. More than `TOKEN_CREATED_EMAILS_PER_HOUR` (5)
   sends nothing; a failure is logged (`[tokens] new token email failed`) and never reaches the answer.
 - Revoke: one statement, `UPDATE … SET revokedAt` where not revoked (by id and owner, or by the secret's hash).
 - No event goes to the index for a token: they were the Timeline's, which is gone.
