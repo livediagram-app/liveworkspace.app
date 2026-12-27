@@ -451,6 +451,7 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
             onSetWebRows={onSetWebRows}
             onSetHeroCaptionLine={onSetHeroCaptionLine}
             label={label}
+            textAnim={textAnim}
             labelNode={labelNode}
             // Clear of the indicators and on the label body (a cylinder's, under its lid).
             contentInset={clearingInset(indicators.layout?.inset, labelBodyInset(element))}
