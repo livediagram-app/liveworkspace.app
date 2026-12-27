@@ -95,6 +95,8 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 - A receiver fetches the blobs a layer names as it needs to draw them (the photo in focus: every visible layer's
   tiles in view first; other photo pages: the preview only), from its memory cache (the last 512 MB of decoded
   tiles on a desktop, 128 MB on a phone), else the browser's HTTP cache, else the store.
+- The browser keeps the 12 previews used last ready to show again, and every one showing, or on its way, however many
+  pages or Contents rows that is.
 - The room refuses `photo` ops from a Participant or a Viewer (they are mutations, `MUTATION_OP_KINDS`).
 
 ## Undo
