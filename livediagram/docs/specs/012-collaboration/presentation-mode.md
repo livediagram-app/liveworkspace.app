@@ -193,7 +193,7 @@ Reorder tabs. It was asked for while a slide belonged to a tab and the deck was 
 ## Presenting
 
 - **Full screen.** Browser fullscreen where available, all chrome hidden (the zen treatment, [Zen mode](../007-editor/zen-mode.md)). A refused request (no user gesture, a browser that declines) leaves the deck running in the window and logs `[presentation] fullscreen-refused` with the reason; leaving it logs `[presentation] fullscreen-exit-failed` if that is refused.
-- **One slide at a time.** Only that slide's elements render. This is a deck, not a progressive reveal of a canvas: advancing does not accumulate.
+- **One slide at a time.** Only that slide's elements render. What is on a hidden layer ([Layers](../006-document/layers.md)) is not drawn, so it never counts in the show either: the slide is framed and named from what shows (`shownOnSlide`). This is a deck, not a progressive reveal of a canvas: advancing does not accumulate.
 - **The backdrop is the slide's tab's**: its background colour, pattern and theme. Well-defined precisely because a slide belongs to one tab.
 - **Framing:** fit to the content bounds of the slide's elements (`contentBounds` + `computeFitToScreen`), with padding. **If a slide contains exactly one frame element, its bounds are used instead**: that gives precise, authored framing using an element the product already has, with nothing new to learn.
 - **Nothing on a slide can be CHANGED.** No editing, moving, resizing or deleting; and none of the session verbs either: no voting, no starting or pausing a timer, no ticking a Done check, no firing a reaction pad. You are on a projector in front of a room, and a stray click that alters the document is not a feature.

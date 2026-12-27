@@ -11,7 +11,7 @@
 import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  resolveSlide,
+  shownOnSlide,
   slideBuildOrders,
   stepBuild,
   type PresentingBuild,
@@ -145,7 +145,7 @@ export function PresentationHost() {
   const presentingBuild = slideDeck?.presentingBuild ?? null;
   const build = useMemo(() => {
     if (!onScreen) return { shown: 0, count: 0 };
-    const count = slideBuildOrders(resolveSlide(onScreen.slide, onScreen.tab)).length;
+    const count = slideBuildOrders(shownOnSlide(onScreen.slide, onScreen.tab)).length;
     const shown =
       presentingBuild?.slideId === onScreen.slide.id ? Math.min(presentingBuild.shown, count) : 0;
     return { shown, count };
@@ -165,7 +165,7 @@ export function PresentationHost() {
     // A slide's builds (presentation-mode.md "Builds"): how many it has, and how many show at `from`.
     const buildsOf = (i: number) => {
       const st = run[i];
-      return st ? slideBuildOrders(resolveSlide(st.slide, st.tab)).length : 0;
+      return st ? slideBuildOrders(shownOnSlide(st.slide, st.tab)).length : 0;
     };
     const setBuild = (b: PresentingBuild | null, alongMove: boolean) => {
       askedBuild.current = b;

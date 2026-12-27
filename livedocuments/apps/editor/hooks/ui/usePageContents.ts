@@ -12,6 +12,7 @@ import {
   MAX_PAGES,
   pageKindOf,
   slideBuildOrders,
+  visibleLayerElements,
   type LaidOutPage,
   type PageKind,
 } from '@livedocuments/document';
@@ -70,7 +71,9 @@ export function usePageContents({
   );
   // Each unnamed slide's and infographic's title, read from its words as they settle (not every frame
   // of a drag or every key of a peer's typing): one pass over the tab's elements, O(n log n).
-  const settled = useSettledElements(tab.elements);
+  const resting = useSettledElements(tab.elements);
+  // Less a hidden layer's, which the thumbnail does not draw: a slide is named and counted as it plays.
+  const settled = useMemo(() => visibleLayerElements(resting, tab.layers), [resting, tab.layers]);
   const titles = useMemo(() => {
     const unnamed = pages.filter((p) => !p.name?.trim() && !p.flow);
     if (unnamed.length === 0) return null;
