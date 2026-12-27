@@ -5,7 +5,8 @@
 //
 // `anonymiseJson` walks a parsed value: every string equal to one of the person's ids becomes ANONYMISED_PERSON, and
 // an object that named them (by any key) loses the display copies a comment or a card keeps of them: its `*Name`
-// keys read ANONYMISED_NAME, its `*Email` / `*Avatar` keys null (a plain `name` is the thing's own, kept).
+// keys read ANONYMISED_NAME, its `*Email` / `*Avatar` keys null. A plain `name` is the thing's own and is kept, but
+// where the object is the person: its `userId` or its `id` is theirs (an action's assignee), so its `name` is too.
 // Anything else is left as it is.
 //
 // A comment that `@`-mentions them (its `mentions` list naming one of their ids, model-core comment-mentions.ts) loses
@@ -29,6 +30,8 @@ export { ANONYMISED_PERSON };
 
 // Keys whose value is a display copy of a person, cleared in an object that named the closed account.
 const PERSON_COPY = /^(?:[a-z]+)?(?:Name|Email|Avatar)$/;
+// Keys whose value says who the object is.
+const PERSON_KEYS = ['userId', 'id'] as const;
 // What a display name becomes.
 export const ANONYMISED_NAME = 'Deleted account';
 
@@ -77,6 +80,8 @@ export function anonymiseJson<T>(value: T, personIds: string | readonly string[]
     if (node && typeof node === 'object') {
       const source = node as Record<string, unknown>;
       const named = Object.values(source).some((v) => typeof v === 'string' && ids.has(v));
+      // The object is them, not a thing that names them: its plain `name` is their name.
+      const isThem = PERSON_KEYS.some((k) => ids.has(source[k] as string));
       const mentioned = mentionsOf(source, ids);
       const tokens = mentioned.length
         ? mentionTokens(
@@ -97,6 +102,9 @@ export function anonymiseJson<T>(value: T, personIds: string | readonly string[]
             changed = true;
             return { ...(entry as object), name: ANONYMISED_NAME, handle: ANONYMISED_HANDLE };
           });
+        } else if (isThem && key === 'name' && typeof child === 'string') {
+          out[key] = ANONYMISED_NAME;
+          changed = true;
         } else if (named && key !== 'name' && PERSON_COPY.test(key) && typeof child === 'string') {
           out[key] = key.endsWith('Name') ? ANONYMISED_NAME : null;
           changed = true;
