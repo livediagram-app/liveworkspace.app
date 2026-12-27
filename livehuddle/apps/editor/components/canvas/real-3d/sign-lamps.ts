@@ -6,7 +6,7 @@
 // store says so, never per frame), and a free sign gets nothing, so its model's green shows. A tab with no Room Sign
 // builds nothing.
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import {
   mountedFace,
@@ -19,10 +19,12 @@ import { meetingLive, subscribeMeetingLive } from '@/lib/office/meeting-live';
 import { RISE } from '@/lib/real-3d/models/kit';
 import { frameToCanvas, pieceFrame, type PieceBox } from '@/lib/real-3d/piece-frame';
 import { hungFrame } from '@/lib/real-3d/scene-pieces';
+import { wakeSceneFrames } from './frame-end';
+import type { SceneState } from './real3d-scene-kit';
 import type { Real3DEngine } from './useReal3DEngine';
 
 /** Where one sign's lamp and strip sit: the canvas point of each (the model's frame, models/first.ts) and its yaw. */
-type SignLampPlace = {
+export type SignLampPlace = {
   id: string;
   lamp: { x: number; y: number };
   strip: { x: number; y: number };
@@ -63,9 +65,12 @@ export function lampTone(status: RoomSignStatus | undefined): string | null {
   return status === 'in-use' || status === 'dnd' ? ROOM_SIGN_TONES[status] : null;
 }
 
+/** A sign whose lamp is lit: its place and its colour. */
+type LitSign = SignLampPlace & { tone: string };
+
 type SignLamps = {
   object: THREE.Object3D;
-  update: (places: readonly SignLampPlace[]) => void;
+  update: (lit: readonly LitSign[]) => void;
   dispose: () => void;
 };
 
@@ -90,12 +95,9 @@ function createSignLamps(): SignLamps {
   };
   return {
     object: group,
-    update(places) {
+    update(lit) {
       clear();
-      for (const p of places) {
-        const live = meetingLive(p.id);
-        const tone = lampTone(live && 'status' in live ? live.status : undefined);
-        if (!tone) continue;
+      for (const { tone, ...p } of lit) {
         const lamp = new THREE.Mesh(lampGeometry, material(tone));
         lamp.position.set(p.lamp.x, p.lamp.y, LAMP.z * RISE);
         lamp.scale.set(LAMP.r * OVER, LAMP.ry * OVER, LAMP.r * OVER * RISE);
@@ -116,36 +118,52 @@ function createSignLamps(): SignLamps {
   };
 }
 
+/**
+ * Keeps the lamps laid over the signs at `places`: again when a sign moves (a drag's every tick), when its colour
+ * changes, and when its wall is cut down, its lamp then gone with it (hung-away.ts).
+ */
 export function useSceneSignLamps(
   engineRef: RefObject<Real3DEngine | null>,
-  pieceBase: readonly Element[],
+  staticRef: RefObject<SceneState>,
+  places: readonly SignLampPlace[],
 ): void {
+  const placesRef = useRef(places);
+  const writeRef = useRef<() => void>(() => {});
+  const any = places.length > 0;
+  useEffect(() => {
+    placesRef.current = places;
+    writeRef.current();
+  }, [places]);
   useEffect(() => {
     const e = engineRef.current;
-    if (!e) return;
-    const places = signLampPlaces(pieceBase);
-    if (places.length === 0) return;
+    if (!e || !any) return;
     const lamps = createSignLamps();
     e.scene.add(lamps.object);
-    // Laid again only when a sign's colour changes: the store also speaks for a count, a name or a step near a sign.
+    const { away } = staticRef.current;
+    // Laid again only when a lit sign's place or colour changes: the store also speaks for a count, a name or a step
+    // near a sign.
     let last = '';
     const write = () => {
-      const key = places
-        .map((p) => {
-          const live = meetingLive(p.id);
-          return lampTone(live && 'status' in live ? live.status : undefined) ?? '';
-        })
-        .join('|');
+      const lit = placesRef.current.flatMap((p) => {
+        const live = away.ids.has(p.id) ? undefined : meetingLive(p.id);
+        const tone = lampTone(live && 'status' in live ? live.status : undefined);
+        return tone ? [{ ...p, tone }] : [];
+      });
+      const key = JSON.stringify(lit);
       if (key === last) return;
       last = key;
-      lamps.update(places);
+      lamps.update(lit);
+      wakeSceneFrames();
     };
-    write();
+    writeRef.current = write;
+    const unfollow = away.follow(write);
     const unsubscribe = subscribeMeetingLive(write);
     return () => {
+      writeRef.current = () => {};
+      unfollow();
       unsubscribe();
       e.scene.remove(lamps.object);
       lamps.dispose();
     };
-  }, [engineRef, pieceBase]);
+  }, [engineRef, staticRef, any]);
 }

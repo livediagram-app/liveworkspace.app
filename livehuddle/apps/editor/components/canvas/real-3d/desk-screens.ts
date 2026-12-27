@@ -19,6 +19,8 @@ export type DeskScreens = {
   object: THREE.Object3D;
   /** Lights the screens of the desks these sitters' feet are at (and dims the rest). */
   update: (seatedFeet: readonly { x: number; y: number }[]) => void;
+  /** Dims a desk's screen while the desk is lifted out of the geometry (piece-lift.ts); returns what lets it light. */
+  hide: (id: string) => () => void;
   dispose: () => void;
 };
 
@@ -50,6 +52,7 @@ export function deskScreens(
   mesh.frustumCulled = false;
   mesh.visible = false;
   let lastKey = '';
+  const lifted = new Set<string>();
   return {
     object: mesh,
     update(feet) {
@@ -73,7 +76,7 @@ export function deskScreens(
             Math.hypot(q.x - (b.x0 + b.x1) / 2, q.y - (b.y0 + b.y1) / 2) * 0.01;
           if (d <= REACH && (!best || d < best.d)) best = { d, id: s.id };
         }
-        if (best) litIds.add(best.id);
+        if (best && !lifted.has(best.id)) litIds.add(best.id);
       }
       const lit = list.filter((s) => litIds.has(s.id));
       const key = lit.map((s) => s.id).join(',');
@@ -89,6 +92,10 @@ export function deskScreens(
       }
       geometry.setAttribute('position', new THREE.BufferAttribute(all, 3));
       geometry.computeBoundingSphere();
+    },
+    hide(id) {
+      lifted.add(id);
+      return () => void lifted.delete(id);
     },
     dispose() {
       geometry.dispose();
