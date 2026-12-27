@@ -194,7 +194,7 @@ describe('each Time slide', () => {
     expect(tiles.map((t) => t.colorPreset === 'bold')).toEqual([false, true, false, false]);
     const onAccent = texts(els).filter((t) => t.textColor);
     expect(onAccent.map((t) => t.label)).toEqual(['30', 'SEP']);
-    expect(new Set(onAccent.map((t) => t.textColor))).toEqual(new Set(['#fbfcfd']));
+    expect(new Set(onAccent.map((t) => t.textColor))).toEqual(new Set(['#fffffe']));
   });
 
   it('bands the phases with the current one solid, gates at their ends and we are here over it', () => {

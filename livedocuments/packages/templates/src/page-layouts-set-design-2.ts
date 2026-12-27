@@ -24,15 +24,7 @@ import {
   type TextElement,
 } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import {
-  accentShape,
-  hairline,
-  muted,
-  onAccent,
-  onAccentQuiet,
-  outlined,
-  tinted,
-} from './slide-layout-kit';
+import { accentShape, hairline, muted, onAccent, outlined, tinted } from './slide-layout-kit';
 import { bold, facts, header, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, stackedFacts } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
@@ -324,10 +316,10 @@ export function partPanel(
   return outlined(k, 'square', x, y, w, h, { borderRadius: 'md', strokeWidth: 'medium' });
 }
 
-/** Words on a part in its tone: near white on the accent (quieter where `quiet`), the theme's ink elsewhere (the
- *  quieter ink where `quiet`). */
+/** Words on a part in its tone: near white on the accent, the theme's ink elsewhere (the quieter ink where
+ *  `quiet`). */
 export function partInk<E extends Element>(tone: PartTone, el: E, quiet = false): E {
-  if (tone === 'accent') return quiet ? onAccentQuiet(el) : onAccent(el);
+  if (tone === 'accent') return onAccent(el);
   return quiet ? muted(el) : el;
 }
 

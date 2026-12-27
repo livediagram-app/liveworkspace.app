@@ -2,6 +2,7 @@
 // cover and a proposal cover. Same contract as
 // page-layouts.ts: the page's content box in, uncoloured elements out, a tall page stacking and a
 // wide one setting side by side.
+import { fitWords } from '@livedocuments/document';
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import { slideType } from './slide-layout-kit';
@@ -140,7 +141,7 @@ function proposalCover(k: Kit): Element[] {
       k.shape('banner', x, y, u * 1.4, h, { label: '', pageSubtitle: '' }),
       kicker(k, tx, y, tw, 'Proposal'),
       headline(k, tx, y + u * 7, tw, titleH, title, tw > u * 80 ? 2 : 3),
-      k.text(tx, y + h - u * 19, tw, u * 19, lead, { textSize: 'lg' }),
+      fitWords(k.text(tx, y + h - u * 19, tw, u * 19, lead, { textSize: 'lg' }), k),
     ];
   };
   if (k.wide) {

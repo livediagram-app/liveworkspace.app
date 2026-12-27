@@ -4,6 +4,7 @@
 // units of the page's short side, so a tall page (A4, Letter, a 4:5 post, a story), a square and a landscape page
 // each get their own arrangement. Colours are the theme's: the quieter ink is the theme's own at MUTED_INK, the
 // accent a shape bound to the Bold preset, hairlines a neutral sliver, so a theme change or a dark page re-inks them.
+import { fitWords } from '@livedocuments/document';
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import type { PageLayout } from './page-layouts';
@@ -257,7 +258,7 @@ function signature(k: Kit, x: number, y: number, w: number): Element[] {
     hairline(k, x, y, w),
     roundPhoto(k, x, y + u * 5, d),
     k.text(tx, y + u * 6, w - d - u * 4, u * 5, FOREWORD.name, bold(k, 3.2)),
-    muted(k.text(tx, y + u * 11.5, w - d - u * 4, u * 5, FOREWORD.role, type(k, 2.8))),
+    muted(fitWords(k.text(tx, y + u * 11.5, w - d - u * 4, u * 5, FOREWORD.role, type(k, 2.8)), k)),
   ];
 }
 

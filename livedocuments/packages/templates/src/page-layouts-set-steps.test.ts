@@ -105,7 +105,7 @@ describe('the Steps infographic layouts', () => {
     const flow = pageLayoutById('decision-flow').build(BOXES.a4);
     const card = accents(flow)[0] as TextElement;
     const blue = texts(flow).find((t) => t.label === 'Blue bin')!;
-    expect(blue.textColor).toBe('#fbfcfd');
+    expect(blue.textColor).toBe('#fffffe');
     expect(blue.y).toBeGreaterThanOrEqual(card.y);
   });
 

@@ -6,7 +6,7 @@
 // the theme's: the quieter ink is the theme's own at MUTED_INK, the accent a shape bound to the Bold preset, tints the
 // Soft preset and hairlines a neutral sliver, so a theme change or a dark page re-inks every part. This file holds the
 // running order, the contents and the meeting agenda; page-layouts-set-agenda-2.ts the rest and the catalogue entries.
-import type { Element } from '@livedocuments/document';
+import { LABEL_LINE_HEIGHT, type Element } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import {
   accentNumber,
@@ -72,6 +72,8 @@ export const DAY = {
 };
 // The slot that leads the day (the keynote): marked by an accent dot.
 const KEYNOTE = 1;
+// Who and where under a session, as a share of the session's type.
+const DETAIL_SHARE = 0.82;
 
 /** The slots down a rail: each time in bold on the left, a dot on the rail (the keynote's in the accent), the session
  *  in bold and who and where under it; a break is one quiet line with no dot. `units` is the session's type. */
@@ -85,8 +87,13 @@ function timeRail(k: Kit, x: number, y: number, w: number, rowH: number, units: 
   const slots = DAY.slots;
   // The keynote's row sits on a soft panel, so after the title it is what the eye finds first.
   const panelY = y + KEYNOTE * rowH - u * 1.5;
+  // Never shorter than the row's two lines: on a 4:5 post the rows sit close enough for the second to run off it.
+  const panelH = Math.max(
+    rowH - u * 0.5,
+    lineH + u * (units * DETAIL_SHARE * LABEL_LINE_HEIGHT + 2.3),
+  );
   return [
-    k.shape('square', tx - u * 3, panelY, x + w - tx + u * 3, rowH - u * 0.5, {
+    k.shape('square', tx - u * 3, panelY, x + w - tx + u * 3, panelH, {
       label: '',
       borderRadius: 'md',
     }),
@@ -119,7 +126,7 @@ function timeRail(k: Kit, x: number, y: number, w: number, rowH: number, units: 
           ? [
               muted(
                 k.text(tx, ry + lineH, tw, Math.max(u * 4, rowH - lineH), detail, {
-                  ...type(k, units * 0.82),
+                  ...type(k, units * DETAIL_SHARE),
                 }),
               ),
             ]

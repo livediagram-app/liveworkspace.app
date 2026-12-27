@@ -23,7 +23,7 @@ const texts = (els: Element[]) =>
 const arrows = (els: Element[]) =>
   els.filter((el): el is Extract<Element, { type: 'arrow' }> => el.type === 'arrow');
 const solid = (els: Element[]) => shapes(els).filter((s) => s.colorPreset === 'bold');
-const ON_ACCENT = '#fbfcfd';
+const ON_ACCENT = '#fffffe';
 
 describe('each Design slide', () => {
   for (const layout of DESIGN_SLIDE_LAYOUTS) {

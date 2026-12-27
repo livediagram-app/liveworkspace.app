@@ -19,7 +19,6 @@ import {
   muted,
   narrowSlide,
   onAccent,
-  onAccentQuiet,
   onAccentRule,
   posterFigure,
   posterLines,
@@ -110,7 +109,7 @@ export function numberPosterSlide(k: Kit): Element[] {
   const figureY = (H - figure.height) / 2 + u * 4;
   return [
     accentField(k, -b, -b, fw + b, H + 2 * b),
-    onAccentQuiet(eyebrow(k, 0, 0, inner, 'FILED ON SITE IN 2026')),
+    onAccent(eyebrow(k, 0, 0, inner, 'FILED ON SITE IN 2026')),
     onAccent({ ...figure, y: Math.round(k.box.y + figureY) }),
     k.text(
       x,
@@ -192,13 +191,13 @@ export function quoteCardSlide(k: Kit): Element[] {
         textAlignY: 'bottom',
       }),
     ),
-    onAccentQuiet(
+    onAccent(
       k.text(0, whoY + u * 6.5, W * 0.6, H - whoY - u * 6.5, 'Roof inspector, Harrogate', {
         ...slideType(k, 3),
         textAlignY: 'bottom',
       }),
     ),
-    onAccentQuiet(
+    onAccent(
       k.text(W * 0.62, whoY, W * 0.38, H - whoY, '@fieldworkapp', {
         ...slideType(k, 3),
         textBold: true,
@@ -285,14 +284,14 @@ export function socialPostSlide(k: Kit): Element[] {
       : [];
   return [
     accentField(k, sx, -b, side, side),
-    onAccentQuiet(eyebrow(k, x, 0, w, 'TIP 3 OF 5')),
+    onAccent(eyebrow(k, x, 0, w, 'TIP 3 OF 5')),
     onAccent(
       k.text(x, u * 13, w, postH, 'Photograph the defect before you touch it.', {
         ...posterType(k, 'post'),
         textAlignY: 'top',
       }),
     ),
-    onAccentQuiet(
+    onAccent(
       k.text(x, u * 15 + postH, w, u * 12, 'Before the ladder moves, the photo is your proof.', {
         ...slideType(k, 3.6),
         textAlignY: 'top',
@@ -331,7 +330,7 @@ export function eventCardSlide(k: Kit): Element[] {
   const factsY = u * 9 + titleH + u * 7;
   return [
     accentField(k, -b, -b, fw + b, H + 2 * b),
-    onAccentQuiet(eyebrow(k, 0, 0, inner, 'SAVE THE DATE')),
+    onAccent(eyebrow(k, 0, 0, inner, 'SAVE THE DATE')),
     onAccent(day),
     onAccent(
       k.text(0, monthY, inner, posterLines(k, 'month', 1), 'May', {
@@ -339,7 +338,7 @@ export function eventCardSlide(k: Kit): Element[] {
         textAlignY: 'top',
       }),
     ),
-    onAccentQuiet(
+    onAccent(
       k.text(0, H - u * 6, inner, u * 6, 'Friday · 2027', {
         ...slideType(k, 3.2),
         textBold: true,

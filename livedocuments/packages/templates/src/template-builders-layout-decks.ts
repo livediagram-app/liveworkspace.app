@@ -7,6 +7,7 @@
 // types in template-layout-deck-types.ts and the sample portrait in template-sample-portrait.ts, all re-exported here.
 // Pure: the pages are declared once and the elements built on them.
 import {
+  fitWords,
   isBoxed,
   layOutPages,
   pageInkFor,
@@ -58,6 +59,25 @@ function withColumnBuild(el: Element, page: LaidOutPage, columns: number): Eleme
   return { ...el, build: { order: column + 1, effect: 'rise' } } as Element;
 }
 
+// The deck's words fitted as the layout's own were ("Words that fit every page"): a layout sizes its type to its sample,
+// and "92%" is wider than "3.1×". Parts set alike on one line (a row of figures) keep one size, the smallest of them.
+function withWordsFitted(els: Element[]): Element[] {
+  const fitted = els.map((el) => (el.type === 'text' ? fitWords(el) : el));
+  const rowOf = (el: Element) =>
+    el.type === 'text' ? `${Math.round(el.y)}|${el.textSize}|${el.textScale}` : null;
+  const smallest = new Map<string, number>();
+  fitted.forEach((el, i) => {
+    const row = rowOf(els[i]!);
+    if (row === null || el === els[i] || el.type !== 'text') return;
+    smallest.set(row, Math.min(smallest.get(row) ?? Infinity, el.textScale ?? 1));
+  });
+  if (smallest.size === 0) return els;
+  return els.map((el) => {
+    const scale = smallest.get(rowOf(el) ?? '');
+    return scale === undefined ? el : ({ ...el, textScale: scale } as Element);
+  });
+}
+
 /** A deck's elements: each slide's layout on its page, its text the deck's own. */
 export function buildLayoutDeck(kind: LayoutDeckKind): Element[] {
   const deck = LAYOUT_DECKS[kind];
@@ -71,7 +91,7 @@ export function buildLayoutDeck(kind: LayoutDeckKind): Element[] {
     let at = 0;
     let charted = false;
     let ring = 0;
-    return buildPageLayout(slide.layout, page).flatMap((el): Element[] => {
+    const filled = buildPageLayout(slide.layout, page).map((el): Element => {
       if (slide.portrait && el.type === 'image') portraits.add(el.id);
       const own = el;
       let out: Element = { ...el };
@@ -91,8 +111,9 @@ export function buildLayoutDeck(kind: LayoutDeckKind): Element[] {
         const progress = slide.progress[ring++];
         if (progress !== undefined) out = { ...out, progress };
       }
-      return [slide.build ? withColumnBuild(out, page, slide.build) : out];
+      return slide.build ? withColumnBuild(out, page, slide.build) : out;
     });
+    return withWordsFitted(filled);
   });
   // Each page's content inked for its background, as a fill picked in the editor is (re-inking):
   // icons and text with no colour of their own read on the deck's dark and pale colours alike.

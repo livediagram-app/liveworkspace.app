@@ -969,8 +969,16 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   break it on the same words. Where nothing can measure (an agent's `change_pages`, the api's page drafts, a picker
   tile) or the face has not loaded yet, the cautious estimate (`textLinesAt`, Inter's advances plus a tenth) sizes it
   as before, so the words never outgrow their box.
+- **Words that fit every page.** A layout is drawn for a few page shapes and lands on every size, either way up. Type
+  set in units of the page's short side can be too large for a narrower column (US Letter turned landscape, a 5:4
+  post), so a title, a lead or a role that would be cut off or break a word there steps down until its words fit
+  (`fitWords`, `../packages/element-model/src/fit-words.ts`), to no less than 60% of its size; type that fits is
+  untouched. A slide deck's own words are fitted the same way, a row of figures keeping one size. A test builds every
+  layout on every size (`packages/templates/src/layout-every-page.test.ts`).
+- **Quieter ink.** The second ink is the page's ink at 82% (`MUTED_INK`) and words on the accent are solid white, so
+  both meet the 4.5:1 text floor in every theme, on a light page and a dark one (the same test).
 
-layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
+There are **infographic layouts** and **slide layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
 colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
 tab's built-in theme (`themedForTab`), keeping the colours it sets itself (a shape bound to a colour preset takes
 that preset's colours for the theme); on a dark page (a dark fill), from the theme's dark half, so its words are
@@ -1138,7 +1146,7 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     labelled box), never onto a plain one of the same kind such as a word-less card: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
-    only when they would overflow it, and never below 40% of the place's own size.
+    only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
   - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
     words afterwards, by element id.
@@ -1264,7 +1272,8 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
 The pages that open a document or a part of it (Work Tracker 1739). An infographic is a tall page first (A4, US Letter,
 A3, a 4:5 post, a story), so each is built for a tall page and given its own arrangement on a square and on a page
 turned landscape. Each does one opening job, led by one thing, with words in the theme's ink, a quieter second ink (the
-theme's own at two-thirds strength), hairlines doing a job (under a header line, over a row of facts, between listed
+theme's own at `MUTED_INK`, 82% strength: the least that keeps a coloured ink, such as Olive's green, to the 4.5:1 text
+floor on white, on a dark page and on the Soft tint), hairlines doing a job (under a header line, over a row of facts, between listed
 parts) and the accent carried by a shape in the theme's Bold colour, never by a word-less bar. Display type is set in
 units of the page's short side, held to the top of a box with room for a second line, so a longer title wraps and then
 shrinks to fit. The new and rebuilt layouts were picked from three designs each
@@ -1786,7 +1795,7 @@ stretch, and how far a workstream has got is the bar's own figure. The words are
 each layout sets its type as large as its rows allow and spreads its rows over the room that is left, so no band of
 empty page opens on a square or a landscape page. Today's marker and We Are Here are the slate marker of the Time slides'
 kit, which reads on a light page and a dark one alike; a milestone is the kit's diamond. Words over the solid accent
-are near white (`#fbfcfd`). Picked from three designs each ([design options](https://claude.ai/artifact/XtUcDcziUqwLVVheWw2GiR)); each
+are near white (`#fffffe`). Picked from three designs each ([design options](https://claude.ai/artifact/XtUcDcziUqwLVVheWw2GiR)); each
 scored 8/10 or more in the real renderer, light and dark, on the Default scheme and Ocean, on A4, a square and A4
 landscape.
 
@@ -1872,7 +1881,7 @@ post, a story) and given its own arrangement on a square and on a page turned la
 other infographic sets (`page-layout-tall-kit.ts`, the Content set's stacking parts and the Time set's `spread` and
 `wordsFit`, imported, never shared with a slide builder or the Design slides): words in the theme's ink, a quieter
 second ink, hairlines doing a job, tints from the Soft colour and one part solid in the accent from the Bold one, its
-words near white (`#fbfcfd`). A framework's parts are drawn three ways: solid in the accent (the part the page is
+words near white (`#fffffe`). A framework's parts are drawn three ways: solid in the accent (the part the page is
 about), tinted in the Soft colour, or outlined by a hairline (the part to avoid, or the ground under the rest). Where
 We Sit Here marks a place it is the Time slides' slate marker pill, which reads on a light page and a dark one alike.
 The words are sized to their lines (`block`), each layout sets its type as large as its parts allow with every word
@@ -1968,7 +1977,7 @@ parts and the Time set's spreading, imported, never shared with a slide builder)
 second ink, hairlines doing a job, tints from the Soft colour and the accent from the Bold one. Every value is text an
 author edits; the feature grid is one real table (`featureTable`, `layout-table-kit.ts`, the part the Feature Matrix
 slide sets too) an author edits cell by cell; a persona's numbers are one stat row. Words over the solid accent are near
-white (`#fbfcfd`), so a dark page never re-inks them. Each layout sets its type as large as its rows allow and spreads
+white (`#fffffe`), so a dark page never re-inks them. Each layout sets its type as large as its rows allow and spreads
 its rows over the room left. A square drops the lead so the detail keeps its size (SWOT's square also its Helpful and Harmful); every tall page
 holds the same texts. The title and lead are the Design set's (`designIntro`, `designTitle`), so neither ends on a word
 alone in the export or the editor, and nor do the Spec Sheet's figure line or the persona's role (`balancedBlock`), as
@@ -2066,7 +2075,7 @@ square and on a page turned landscape, from the same parts as the other infograp
 the Content set's stacking parts, the Design set's intro and the Time set's spreading, imported, never shared with a
 slide builder): a header line over a hairline, words in the theme's ink and a quieter second ink, hairlines doing a
 job, tints from the Soft colour and the accent from the Bold one on one thing only. Words over the solid accent are near
-white (`#fbfcfd`), so a dark page never re-inks them. Every word is text an agent fills; only Team leaves picture frames,
+white (`#fffffe`), so a dark page never re-inks them. Every word is text an agent fills; only Team leaves picture frames,
 round, since its job is its people's faces. Each layout sets its rows as large as the page allows and spreads them over
 the room left. A square drops the lead so the rest keeps its size; every tall page holds the same texts. The title and
 lead are the Design set's (`designIntro`, `designTitle`), so neither ends on a word alone.
@@ -2343,7 +2352,7 @@ its first slides).
 ### Intro
 
 The slides that open a deck or a part of it. Each does one opening job, led by one thing, with words in the theme's
-ink, a second quieter ink (the theme's own at about two-thirds strength, so it follows every theme and both halves),
+ink, a second quieter ink (the theme's own at `MUTED_INK`, 82% strength, so it follows every theme and both halves),
 hairlines doing a job (under a header line, over a row of facts) and the accent carried by a shape in the theme's Bold
 colour (solid on the Default scheme too), never by a word-less bar. A template deck that puts a person on a Speaker
 Intro (Team Welcome) draws its frame as a sample portrait in its own colours, a head and shoulders on a sky backdrop,
@@ -2629,8 +2638,9 @@ share. They follow the Media slides after the photo ones, in the same parts, plu
 a figure or a name as large as one line of it fits its column with a fifth to spare (`posterFigure`), each a step
 smaller on a 4:3 slide) and the **accent field** (`accentField`:
 a full-bleed panel in the theme's Bold colour, square-cornered, no border, its words in near white, `onAccent`), which
-carries the accent where a photo layout carries a picture (its quieter words near white at 84%, `onAccentQuiet`, and a
-rule over it near white, `onAccentRule`). No poster draws a word-less bar or sample data as shapes; every
+carries the accent where a photo layout carries a picture (its lesser words too, smaller and lighter in weight but never
+faded: a theme's accent in its dark half holds white words to 4.5:1 with nothing to spare; and a rule over it near
+white, `onAccentRule`). No poster draws a word-less bar or sample data as shapes; every
 word is a text slot an agent can fill. Only Picture Poster has a picture frame, so the others are offered to a drafted
 deck. Slide pages come in 16:9 and 4:3 only, so there is no square or 4:5 slide: each poster is judged on 4:3 as the
 closest to a social post's shape, and Social Post lays its post in the square at the slide's middle, so a square crop
@@ -2959,7 +2969,7 @@ three directions each ([design canvas](https://claude.ai/artifact/A4rgnP7UBzxGDy
   outcome, a product's ingredients, a value equation; parts done one after another are Four Steps (Steps).
 - **Structure** (`slide-structure`). _Purpose_: who or what sits under whom: one lead over three groups and their parts.
   _Leads the eye_: the lead, on a card in the solid accent at the top. _Parts_: an eyebrow and the headline; the lead's
-  card centred, a name in bold and a role (near white, the role quieter); three team cards under it, each its name in bold
+  card centred, a name in bold and a role (near white, the role lighter); three team cards under it, each its name in bold
   and who leads it (quieter), joined to the lead by links from its foot; under each team its two parts in bold over
   hairlines. _When_: an organisation, a programme and its workstreams, a product family; the people behind a piece of work, with
   photos, are Team (Closing).
