@@ -97,6 +97,8 @@ async function zoneImage(
   input: DocxInput,
   block: Extract<ArticleBlock, { type: 'zone' }>,
   drawer: PageDrawer,
+  room: { width: number; height: number },
+  style: ArticleStyle | undefined,
 ): Promise<DocxBlock | null> {
   const rect = zoneCanvasRect(input.pages, block);
   const page = block.at ? input.pages.find((p) => p.id === block.at!.page) : undefined;
@@ -106,11 +108,20 @@ async function zoneImage(
   const png = await drawer.region(page, ids, rect);
   if (!png) return null;
   const descr = imageAltTextOf(input.tab.elements, ids);
+  // Drawn smaller, in proportion, when Word's text is narrower than the page's own (an article on larger paper than the first)
+  // or the picture is taller than a page. A wrapped one keeps its share of the width, so text still fits beside it.
+  const column = page.rect.width - 2 * articleMarginPx(style);
+  const fit = Math.min(
+    1,
+    room.width /
+      (block.wrap && block.wrap !== 'inline' ? Math.max(column, rect.width) : rect.width),
+    room.height / rect.height,
+  );
   return {
     type: 'image',
     png,
-    widthPx: rect.width,
-    heightPx: rect.height,
+    widthPx: Math.round(rect.width * fit),
+    heightPx: Math.round(rect.height * fit),
     wrap: block.wrap ?? 'inline',
     align: block.align ?? 'center',
     ...(descr ? { descr } : {}),
@@ -127,6 +138,12 @@ export async function buildDocx(
   const flows = articleFlowsInOrder(tab);
   const first = flows[0] ? input.pages.find((p) => p.flow === flows[0]) : input.pages[0];
   const style = flows[0] ? articles[flows[0]]!.style : undefined;
+  const dims = first ? pageDimensions(first) : { width: 794, height: 1123 };
+  // The writing's room on that paper: a picture is never drawn past it.
+  const room = {
+    width: dims.width - 2 * articleMarginPx(style),
+    height: dims.height - articleTopMarginPx(style) - articleMarginPx(style),
+  };
   const total = Math.max(1, zoneCount(tab));
   let drawn = 0;
   const blocks: DocxBlock[] = [];
@@ -152,14 +169,13 @@ export async function buildDocx(
         blocks.push(b);
         continue;
       }
-      const image = await zoneImage(input, b, drawer);
+      const image = await zoneImage(input, b, drawer, room, articles[flow]!.style);
       if (image) blocks.push(image);
       drawn += 1;
       progress.onProgress?.(drawn / total);
       await yieldToBrowser();
     }
   }
-  const dims = first ? pageDimensions(first) : { width: 794, height: 1123 };
   progress.onProgress?.(1);
   return {
     title: input.title,
