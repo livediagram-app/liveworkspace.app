@@ -8,6 +8,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { App, IndexClient, TabConnection } from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
+import { getOnline } from '../../lib/online-status';
+import { useOnline } from '../../hooks/ui/useOnline';
 import { workbench } from '../../bindings';
 import { ConnectedTabCard } from './ConnectedTabCard';
 import { isBrokenState, type ConnectedTabView } from './connected-tab-view';
@@ -40,7 +42,8 @@ export function ConnectedTabPage(props: ConnectedTabPageProps) {
   return <Page key={`${props.tabId}:${props.connection.id}`} {...props} />;
 }
 
-const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+// Opened in place, the page goes; still here after this long, it never did (Stay on this page, a dropped network).
+export const OPEN_IN_PLACE_WAIT_MS = 10_000;
 
 function Page({
   name,
@@ -57,10 +60,10 @@ function Page({
   navigate,
 }: ConnectedTabPageProps) {
   // The target's picture on the card (IDX38): asked once per connection, going nowhere.
-  const preview = useConnectedPreview({ connection, grant, offline, client });
-  const [view, setView] = useState<ConnectedTabView>(() =>
-    offline ? { state: 'offline' } : { state: 'ready' },
-  );
+  const online = useOnline();
+  const away = offline || !online;
+  const preview = useConnectedPreview({ connection, grant, offline: away, client });
+  const [view, setView] = useState<ConnectedTabView>({ state: 'ready' });
   // The latest name and handlers, read when an answer lands rather than when the open began.
   const latest = useRef({ name, canEdit, onRename });
   useEffect(() => {
@@ -69,11 +72,31 @@ function Page({
   const inFlight = useRef<AbortController | null>(null);
   // An answer that lands after the page went goes nowhere.
   useEffect(() => () => inFlight.current?.abort(), []);
+  // Opened in place and still (or again) here: ready once more, never opening for good. Back can bring this very page
+  // back as it was left (the browser's back/forward cache).
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!leaving) return;
+    const stay = () => {
+      setLeaving(false);
+      setView({ state: 'ready' });
+    };
+    const back = (event: PageTransitionEvent) => {
+      if (event.persisted) stay();
+    };
+    const timer = setTimeout(stay, OPEN_IN_PLACE_WAIT_MS);
+    window.addEventListener('pageshow', back);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pageshow', back);
+    };
+  }, [leaving]);
 
   const open = useCallback(async () => {
     inFlight.current?.abort();
-    if (offline || isOffline()) {
-      setView({ state: 'offline' });
+    if (offline || !getOnline()) {
+      // Shown as offline below, and ready again once back online.
+      setView({ state: 'ready' });
       return;
     }
     const abort = new AbortController();
@@ -97,14 +120,20 @@ function Page({
     if (abort.signal.aborted) return;
     setConnectedTabBroken(connection.id, isBrokenState(result.view.state));
     setView(result.view);
+    if (result.view.state === 'opening') setLeaving(true);
     const answered = result.open?.name;
     const now = latest.current;
     if (answered && now.canEdit && answered !== now.name) now.onRename(answered);
   }, [client, connection, grant, hostApp, navigate, offline]);
 
   // A linked tab the reader cannot open says so at once (the picture's ask found it), with no Open to press first.
+  // Out of reach is said for as long as it lasts, and no longer.
   const shown: ConnectedTabView =
-    view.state === 'ready' && preview.state === 'locked' ? { state: 'locked' } : view;
+    away && (view.state === 'ready' || view.state === 'failed')
+      ? { state: 'offline' }
+      : view.state === 'ready' && preview.state === 'locked'
+        ? { state: 'locked' }
+        : view;
   return (
     <div
       data-connected-tab-page={shown.state}
