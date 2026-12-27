@@ -20,6 +20,7 @@ import {
 import { anonymiseRun } from '@liveworkspace/automations/room';
 import { itemPersonId } from '@liveplanner/items';
 import { ANONYMISED_ITEM_PERSON } from '../db/items';
+import { anonymisePeopleText } from './anonymise-people';
 import { FORGET_ASSISTANTS_SQL } from './known-assistants';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import type { PlanEnv } from '../types';
@@ -57,7 +58,7 @@ export async function anonymisePlan(
       .prepare(
         `SELECT id, fields FROM items WHERE plan_id = ?1 AND ${mentionsAnySql('fields', '?2')}`,
       )
-      .bind(planId, idList),
+      .bind(planId, needles),
     // The cards' comment threads this plan stores: their comments, who started them, who resolved them and the
     // reactions on their comments (the last two by hashed id).
     db
@@ -75,11 +76,13 @@ export async function anonymisePlan(
   ]);
   const writes: D1PreparedStatement[] = [];
   for (const tab of (tabs?.results ?? []) as { id: string; data: string; rev: number }[]) {
-    // Their raw id where the tab names them, then the reactions they left on its comments, by hashed id.
+    // Their raw id where the tab names them, then the reactions they left on its comments and the people a Session
+    // tab holds, by hashed id.
     const named = anonymiseJsonText(tab.data, ids);
     const reacted = anonymiseReactionsText(named.value, hashes);
-    const { value } = reacted;
-    if (named.changed || reacted.changed) {
+    const people = anonymisePeopleText(reacted.value, hashes);
+    const { value } = people;
+    if (named.changed || reacted.changed || people.changed) {
       writes.push(
         db
           .prepare('UPDATE tabs SET data = ?, rev = ?, updated_at = ? WHERE id = ? AND rev = ?')
@@ -88,8 +91,10 @@ export async function anonymisePlan(
     }
   }
   for (const item of (items?.results ?? []) as { id: string; fields: string }[]) {
-    const { value, changed } = anonymiseJsonText(item.fields, ids);
-    if (changed) {
+    // A card's people are held by hashed id (Assignee, Person fields, Time Spent), an old card's by raw id.
+    const named = anonymiseJsonText(item.fields, ids);
+    const { value, changed } = anonymisePeopleText(named.value, hashes);
+    if (named.changed || changed) {
       writes.push(
         db
           .prepare('UPDATE items SET fields = ? WHERE plan_id = ? AND id = ?')

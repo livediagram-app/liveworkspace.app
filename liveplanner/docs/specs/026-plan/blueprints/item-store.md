@@ -844,6 +844,10 @@ history.retention` with the count.
   `LIKE` on the hash or raw id, so JSON is read only on rows that mention them, and the `CASE` keeps a row whose
   column is not JSON from failing the batch. `parsePerson` (`db/items.ts`) reads a bare `deleted` as that same
   person, so a row an older anonymising wrote reads Deleted account, not Someone.
+- The people a card's `fields` hold and a Session tab's presenters are people by hashed id too: `anonymisePeopleText`
+  (`plan-room/anonymise-people.ts`) puts the Deleted account person in place of each, once in a list, and in a Time
+  Spent field's `people` and rows. A Votes field's dots carry no name and stay, and a history entry's value keeps the
+  name it was set to, since no id stands beside it to tell a namesake by.
 - A card thread's resolver and its comments' reactions are found by hashed id too: `resolved_by_id` (schema step
   V17, null on a thread resolved before it) is `itemPersonId` of whoever resolved it, set and cleared with
   `resolved_by` (the route's `resolve` change carries `byId`), and a reaction keeps `person` (the route stamps it;
