@@ -119,6 +119,11 @@ export function ungroupLayer(s: PhotoSession, id: string): void {
 
 export function duplicate(s: PhotoSession, ids: readonly string[]): string | null {
   if (!ids.length) return null;
+  // A stroke still being saved is not in the photo's tiles yet: the copy waits for it, or it would lack it.
+  if (s.saving) {
+    void s.settled().then(() => duplicate(s, ids));
+    return null;
+  }
   const { photo, copies } = duplicateLayers(s.photo, ids);
   const full = layersFull(s.photo, photo.layers.length - s.photo.layers.length);
   if (full) return full;

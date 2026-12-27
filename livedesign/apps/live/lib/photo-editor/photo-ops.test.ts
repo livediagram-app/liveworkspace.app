@@ -430,6 +430,23 @@ describe('layer operations', () => {
     ]);
   });
 
+  it('duplicates a layer with the stroke still being saved', async () => {
+    const h = halves();
+    h.s.selection = createMask({ x: 0, y: 0, width: 4, height: 2 }, 255);
+    fillSelection(
+      h.s,
+      { contents: 'foreground' },
+      { foreground: '#0000ff', background: '#ffffff' },
+    );
+    expect(duplicate(h.s, ['a'])).toBeNull();
+    await h.s.settled();
+    await h.s.settled();
+    expect(h.s.photo.layers).toHaveLength(2);
+    const [a, b] = h.s.photo.layers as PixelLayer[];
+    expect(Object.keys(b!.pixels.tiles)).toHaveLength(1);
+    expect(b!.pixels).toEqual(a!.pixels);
+  });
+
   it('merges down by the upper layer’s opacity, keeping the lower layer', async () => {
     const h = harness(photoOf(2, 1, [pixelLayer('low'), pixelLayer('up', { opacity: 0.5 })]), {
       low: solid(2, 1, [0, 0, 0, 255]),
