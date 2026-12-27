@@ -1010,7 +1010,8 @@ descriptions.
   estimated without a browser (`article-layout-estimate.ts`: each block set as the editor's stylesheet sets it,
   its margins collapsing as the browser's do (the larger of one block's space below and the next one's above stands
   between them; a list run's last item keeps a paragraph's space under it, a zone 0.4 line above and 0.6 below it),
-  wrapped at an estimated width, flowed down the article's pages), with the pages the editor would add after its last
+  from the side its words start on and in every format they have, wrapped at an estimated width, flowed down the
+  article's pages, its footnotes numbered and each note at the foot of its page), with the pages the editor would add after its last
   shown and labelled as such. An emoji icon or sticker, which needs a colour-emoji font a Worker lacks,
   draws from its Twemoji SVG (release 15.1.0 on jsDelivr, CC-BY 4.0, in `THIRD_PARTY_NOTICES.md`), fetched by its
   code points when the preview is made (`preview-emoji.ts`: at most `PREVIEW_EMOJI_MAX` (40) a preview, within

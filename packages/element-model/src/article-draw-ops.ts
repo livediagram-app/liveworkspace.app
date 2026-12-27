@@ -5,6 +5,20 @@
 // article-layout-estimate.ts). Pure. One copy for livedocuments and liveknowledge.
 import { r2, xmlEscape } from './svg-render-primitives';
 
+/** A stretch of a line: its weight and style, and what it has beside its line's own (its colour, an underline, a
+ *  strikethrough, another face or size, its baseline raised by `rise` px or lowered below nought). */
+export type ArticleTextRun = {
+  text: string;
+  weight: string;
+  style: string;
+  color?: string;
+  underline?: true;
+  strike?: true;
+  family?: string;
+  size?: number;
+  rise?: number;
+};
+
 export type ArticleDrawOp =
   | {
       k: 'text';
@@ -22,7 +36,9 @@ export type ArticleDrawOp =
       anchor?: 'start' | 'middle' | 'end';
       // A line in more than one style (a bold lead-in): its stretches in order, each its own weight and style, `text`
       // their whole; drawn as one text whose stretches follow each other, so the renderer spaces them.
-      runs?: { text: string; weight: string; style: string }[];
+      runs?: ArticleTextRun[];
+      // The line reads right to left: its stretches follow each other leftwards, a full stop or bracket on that side.
+      rtl?: true;
       // The block the word belongs to, for a PDF's tags (liveworkspace/docs/specs/013-export/vector-pdf.md "Tags"): its
       // structure (H1 to H6, or P for any other block) and its place among the article's blocks, in reading order.
       tag?: string;
@@ -44,6 +60,30 @@ export type ArticleDrawOp =
   // An empty table cell, for a PDF's tags: nothing is drawn, but the cell keeps its place in its row
   // (liveworkspace/docs/specs/013-export/vector-pdf.md "Tags"). At the cell's top left.
   | { k: 'empty'; x: number; y: number; tag: string; block: number };
+
+const decoration = (d: { underline?: boolean; strike?: boolean }) => {
+  const lines = [d.underline ? 'underline' : '', d.strike ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ');
+  return lines ? ` text-decoration="${lines}"` : '';
+};
+
+// A line's stretches as SVG: a raised one moves the baseline, so the one after it moves it back.
+function runsToSvg(runs: readonly ArticleTextRun[]): string {
+  let up = 0;
+  return runs
+    .map((r) => {
+      const dy = up - (r.rise ?? 0);
+      up = r.rise ?? 0;
+      return `<tspan font-weight="${xmlEscape(r.weight)}"${r.style !== 'normal' ? ` font-style="${xmlEscape(r.style)}"` : ''}${r.family ? ` font-family="${xmlEscape(r.family)}"` : ''}${r.size ? ` font-size="${r2(r.size)}"` : ''}${r.color ? ` fill="${xmlEscape(r.color)}"` : ''}${decoration(r)}${dy ? ` dy="${r2(dy)}"` : ''}>${xmlEscape(r.text)}</tspan>`;
+    })
+    .join('');
+}
+
+// A right-to-left line's direction said in the text itself (an embedding; nothing is drawn for its marks): every SVG
+// renderer reads it, where `direction` is read by browsers alone and moves the anchor with it.
+const RTL_OPEN = '\u202b';
+const RTL_CLOSE = '\u202c';
 
 /** The operations as SVG markup in canvas coordinates. */
 export function articleOpsToSvg(ops: readonly ArticleDrawOp[]): string {
@@ -71,20 +111,9 @@ export function articleOpsToSvg(ops: readonly ArticleDrawOp[]): string {
           `<path d="M${r2(x + z * 0.28)} ${r2(y + z * 0.52)}l${r2(z * 0.16)} ${r2(z * 0.17)}l${r2(z * 0.3)} ${r2(-z * 0.36)}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
         );
     } else {
-      const deco = [op.underline ? 'underline' : '', op.strike ? 'line-through' : '']
-        .filter(Boolean)
-        .join(' ');
+      const words = op.runs ? runsToSvg(op.runs) : xmlEscape(op.text);
       out.push(
-        `<text x="${r2(op.x)}" y="${r2(op.y)}" font-family="${xmlEscape(op.family)}" font-size="${r2(op.size)}" font-weight="${xmlEscape(op.weight)}"${op.style !== 'normal' ? ` font-style="${xmlEscape(op.style)}"` : ''} fill="${xmlEscape(op.color)}"${deco ? ` text-decoration="${deco}"` : ''}${op.anchor && op.anchor !== 'start' ? ` text-anchor="${op.anchor}"` : ''}${op.tag && op.block !== undefined ? ` data-pdf-tag="${xmlEscape(op.tag)}" data-pdf-block="${op.block}"` : ''} xml:space="preserve">${
-          op.runs
-            ? op.runs
-                .map(
-                  (r) =>
-                    `<tspan font-weight="${xmlEscape(r.weight)}"${r.style !== 'normal' ? ` font-style="${xmlEscape(r.style)}"` : ''}>${xmlEscape(r.text)}</tspan>`,
-                )
-                .join('')
-            : xmlEscape(op.text)
-        }</text>`,
+        `<text x="${r2(op.x)}" y="${r2(op.y)}" font-family="${xmlEscape(op.family)}" font-size="${r2(op.size)}" font-weight="${xmlEscape(op.weight)}"${op.style !== 'normal' ? ` font-style="${xmlEscape(op.style)}"` : ''} fill="${xmlEscape(op.color)}"${decoration(op)}${op.anchor && op.anchor !== 'start' ? ` text-anchor="${op.anchor}"` : ''}${op.tag && op.block !== undefined ? ` data-pdf-tag="${xmlEscape(op.tag)}" data-pdf-block="${op.block}"` : ''} xml:space="preserve">${op.rtl ? `${RTL_OPEN}${words}${RTL_CLOSE}` : words}</text>`,
       );
     }
   }

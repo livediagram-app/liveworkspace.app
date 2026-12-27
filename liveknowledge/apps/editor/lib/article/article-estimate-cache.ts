@@ -1,21 +1,34 @@
 // A page's writing when its editor is not mounted: it is drawn where it shows away from the canvas (an export, a
 // thumbnail, the Map) from the headless estimate an export of a document that is
 // not open uses (estimateArticle). Cached per stored writing object and page place: a card's estimate is made again
-// only when its own writing, its place or the theme changes. In the browser its lines break where the card's editor
+// only when its own writing, its place, its paper or the theme changes. In the browser its lines break where the card's editor
 // would break them, each word measured by a canvas (canvas-text-measure.ts); a web font that loads makes it again.
 import { canvasTextMeasure, measureGeneration } from './canvas-text-measure';
 import {
   estimateArticle,
   getBuiltInTheme,
   laidOutPagesOf,
+  pageFillTone,
   themeAccent,
   type ArticleDrawOp,
   type LaidOutPage,
   type Tab,
 } from '@liveknowledge/document';
 
-type Entry = { key: string; ops: ReadonlyMap<string, ArticleDrawOp[]> };
+// What the estimate of one article was made for: the theme and the faces measured, and each of its pages.
+type Entry = {
+  key: string;
+  pages: ReadonlyMap<string, string>;
+  ops: ReadonlyMap<string, ArticleDrawOp[]>;
+};
 const cache = new WeakMap<object, Entry>();
+
+// A page's place and its paper, which inks the writing on it.
+const pageKey = (page: LaidOutPage): string => {
+  const r = page.rect;
+  const fill = page.background?.fill;
+  return `${r.x},${r.y},${r.width},${r.height}:${fill ? pageFillTone(fill) : ''}`;
+};
 
 const rawFlow = (source: object, flow: string): object | undefined => {
   const articles = (source as { articles?: unknown }).articles;
@@ -37,14 +50,16 @@ export function estimatedPageOps(
   const raw = rawFlow(source, flow);
   if (!raw) return undefined;
   const theme = (source as Partial<Tab>).theme;
-  const r = page.rect;
-  const key = `${r.x},${r.y},${r.width},${r.height}:${theme ?? ''}:${measureGeneration()}`;
+  const key = `${theme ?? ''}:${measureGeneration()}`;
   const hit = cache.get(raw);
-  if (hit && hit.key === key) return hit.ops.get(page.id);
+  if (hit && hit.key === key && hit.pages.get(page.id) === pageKey(page))
+    return hit.ops.get(page.id);
   const own =
     pages ?? ('pages' in source && 'elements' in source ? laidOutPagesOf(source as Tab) : [page]);
   const accent = themeAccent(getBuiltInTheme(theme, 'light'));
-  const { ops } = estimateArticle(source, flow, own, accent, canvasTextMeasure());
-  cache.set(raw, { key, ops });
+  // Its header, footer and page number are drawn by the caller (article-export.ts), which knows the document's name.
+  const { ops } = estimateArticle(source, flow, own, accent, canvasTextMeasure(), false);
+  const made = own.flatMap((p) => (p.flow === flow ? [[p.id, pageKey(p)] as const] : []));
+  cache.set(raw, { key, pages: new Map(made), ops });
   return ops.get(page.id);
 }

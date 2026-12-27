@@ -29,3 +29,12 @@ describe('words cut at their cap', () => {
     expect(kept).not.toMatch(LONE);
   });
 });
+
+describe('a header’s part in an export', () => {
+  it('keeps to its third of the line in a script twice as wide', () => {
+    // 620 / 3 - 8 is about 198 px: sixteen 12 px characters, the last the ellipsis.
+    expect(headerText('漢'.repeat(40))).toMatch(/^漢{14,16}…$/);
+    expect(headerText('漢'.repeat(16))).toBe('漢'.repeat(16));
+    expect(headerText('a'.repeat(31))).toBe('a'.repeat(31));
+  });
+});
