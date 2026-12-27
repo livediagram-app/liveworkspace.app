@@ -3,6 +3,7 @@ import { renderUnits } from './animated-words';
 import type { TextAnimView } from './useTextAnimation';
 import {
   tableCellFontPx,
+  zebraBandFill,
   tableCellMark,
   tableMarkColours,
   tableMarkPath,
@@ -34,6 +35,8 @@ export type TableCellCtx = {
   textStarts?: number[][];
   rows: number;
   cols: number;
+  // Words only, never rows or columns (a Participant).
+  cellsOnly: boolean;
   showControls: boolean;
   selectedCell: { r: number; c: number } | null;
   // Live hover-preview from the cell menu's colour rows, applied over the
@@ -109,6 +112,7 @@ export function TableCellView({
     textStarts,
     rows,
     cols,
+    cellsOnly,
     showControls,
     selectedCell,
     previewStyle,
@@ -152,7 +156,7 @@ export function TableCellView({
   const isHeader = (element.headerRow && r === 0) || (element.headerColumn && c === 0);
   const bodyRow = element.headerRow ? r - 1 : r;
   const zebraBg =
-    element.zebra && !isHeader && bodyRow >= 0 && bodyRow % 2 === 1 ? `${stroke}11` : null;
+    element.zebra && !isHeader && bodyRow >= 0 && bodyRow % 2 === 1 ? zebraBandFill(stroke) : null;
   const stored = element.cellStyles?.[r]?.[c] ?? null;
   const isSelCell =
     (selectedCell?.r === r && selectedCell?.c === c) || extraCells.has(cellKey(r, c));
@@ -296,6 +300,7 @@ export function TableCellView({
           c={c}
           rows={rows}
           cols={cols}
+          cellsOnly={cellsOnly}
           alignX={cellAlignX}
           onCommitTable={onCommitTable}
           commitCell={commitCell}

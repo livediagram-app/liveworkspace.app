@@ -110,3 +110,58 @@ describe('TableView while someone else changes the table', () => {
     expect(untouched.onCommitTable).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/013-workspace/share-roles.md: a Participant writes a table's cells and never adds a row or a column, so
+// nothing they type or paste may ask for one (the whole change would be held back, their words with it).
+describe('TableView for a Participant', () => {
+  const openLast = () => {
+    const onCommitTable = vi.fn();
+    const { container } = render(
+      <TableView
+        element={table()}
+        isSelected
+        readOnly={false}
+        cellsOnly
+        tabSummaries={[]}
+        onCommitTable={onCommitTable}
+      />,
+    );
+    act(() => {
+      fireEvent.doubleClick([...container.querySelectorAll('[role="cell"]')].at(-1)!);
+    });
+    return { onCommitTable, editor: container.querySelector('[contenteditable]')! };
+  };
+
+  it('keeps the text and the shape on Tab off the last cell', () => {
+    const { onCommitTable, editor } = openLast();
+    editor.textContent = 'typed';
+    act(() => {
+      fireEvent.keyDown(editor, { key: 'Tab' });
+    });
+    expect(onCommitTable.mock.calls[0]).toEqual([
+      't',
+      {
+        cells: [
+          ['a', 'b'],
+          ['c', 'typed'],
+        ],
+      },
+    ]);
+  });
+
+  it('stops a pasted grid at the edges of the table', () => {
+    const { onCommitTable, editor } = openLast();
+    act(() => {
+      fireEvent.paste(editor, { clipboardData: { getData: () => '1\t2\n3\t4' } });
+    });
+    expect(onCommitTable.mock.calls[0]).toEqual([
+      't',
+      {
+        cells: [
+          ['a', 'b'],
+          ['c', '1'],
+        ],
+      },
+    ]);
+  });
+});

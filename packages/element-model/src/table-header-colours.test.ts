@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, MIN_TEXT_CONTRAST, type CanvasSurface } from './colour-math';
 import { createTable } from './testing/elements';
 import { svgTableShape } from './svg-render-table';
-import { TABLE_HEADER_BASE, tableHeaderColours } from './table-header-colours';
+import { TABLE_HEADER_BASE, tableHeaderColours, zebraBandFill } from './table-header-colours';
 import { tableColorPresets } from './theme-presets';
 import { THEMES } from './themes-data';
 import type { TableElement } from './element';
@@ -117,5 +117,20 @@ describe('svgTableShape header band', () => {
   it('draws no band for a transparent header fill', () => {
     const svg = svgTableShape(table({ headerFill: 'transparent' }), 'dark');
     expect(svg).not.toContain('fill="transparent"');
+  });
+});
+
+describe('zebraBandFill', () => {
+  it.each([
+    ['#0ea5e9', '#0ea5e911'],
+    ['#abc', '#aabbcc11'],
+    ['red', '#ff000011'],
+    ['#0ea5e980', '#0ea5e911'],
+  ])('washes a banded row in %s', (stroke, band) => {
+    expect(zebraBandFill(stroke)).toBe(band);
+  });
+
+  it('mixes a colour the model cannot read as channels', () => {
+    expect(zebraBandFill('rgb(1 2 3)')).toBe('color-mix(in srgb, rgb(1 2 3) 7%, transparent)');
   });
 });

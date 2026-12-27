@@ -19,7 +19,7 @@ export const LARGE_TEXT_CONTRAST = 3;
 // WCAG's large text: 18pt, or 14pt in bold, at 0.75pt a px.
 export const LARGE_TEXT_PX = 24;
 export const LARGE_BOLD_TEXT_PX = 18.66;
-// A zebra table's banded rows: its grid colour at this alpha over the cells' fill (TableCellView's `${stroke}11`).
+// A zebra table's banded rows: its grid colour at this alpha over the cells' fill (zebraBandFill).
 export const ZEBRA_TINT = 0x11 / 0xff;
 
 /** Whether text of `px` (as drawn) is large text under WCAG 2.2. */

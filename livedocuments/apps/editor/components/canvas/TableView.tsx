@@ -352,6 +352,7 @@ export function TableView({
     textStarts: tableAnim.textStarts,
     rows,
     cols,
+    cellsOnly,
     showControls,
     selectedCell,
     previewStyle: cellPreview,
