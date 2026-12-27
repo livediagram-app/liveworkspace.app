@@ -212,7 +212,7 @@ describe('pull', () => {
     expect(first.io.fileMap.get(path)!.data).not.toContain('"API"');
   });
 
-  // CLI27a, CLI28: push never sends a tab's name, theme or background, nor a removal, so a file changed only there
+  // CLI27a, CLI28: push never sends a tab's name, writing, theme or background, nor a removal, so a file changed only there
   // is refused naming --force alone; naming push sent the person to "nothing to push" and back.
   it('names only --force for changes push does not send', async () => {
     const h = host();
@@ -277,11 +277,13 @@ describe('push', () => {
       f.document.tabs[0]!.elements = [];
     });
     const first = await cli(['push', path], h.route, io);
-    expect(first.err).toContain('not pushed: the name, theme or background of tab "Renamed"');
+    expect(first.err).toContain(
+      'not pushed: the name, writing, theme or background of tab "Renamed"',
+    );
     const again = await cli(['push', path], h.route, io);
     expect([again.out, again.err]).toEqual([
       'nothing to push\n',
-      'not pushed: the name, theme or background of tab "Renamed"\n',
+      'not pushed: the name, writing, theme or background of tab "Renamed"\n',
     ]);
   });
 
@@ -317,13 +319,31 @@ describe('push', () => {
     const edited = io.fileMap.get(path)!.data;
     const { code, err } = await cli(['push', path, '--dry-run'], h.route, io);
     expect(code).toBe(0);
-    expect(err).toContain('not pushed: the name, theme or background of tab "Renamed"');
+    expect(err).toContain('not pushed: the name, writing, theme or background of tab "Renamed"');
     expect(err).toContain('not pushed: removing tab main');
     expect(h.requests).toEqual([
       { tabId: 'fresh', dryRun: true, body: { replace: { elements: [], name: 'Fresh' } } },
     ]);
     expect(io.fileMap.get(path)!.data).toBe(edited);
     expect(edited).not.toBe(before);
+  });
+
+  it('says a page’s writing is not sent, changed or on a tab it makes', async () => {
+    const { h, io, path } = await pulled();
+    const writing = (text: string) => ({
+      a: { blocks: [{ id: 'b', type: 'paragraph' as const, runs: [{ text }] }] },
+    });
+    edit(io, path, (f) => {
+      f.document.tabs[0]!.articles = writing('Edited here');
+      f.document.tabs.push({ id: 'fresh', name: 'Fresh', elements: [], articles: writing('Hi') });
+      f.document.tabs.push({ id: 'bare', name: 'Bare', elements: [], articles: writing('') });
+    });
+    const { code, err } = await cli(['push', path], h.route, io);
+    expect(code).toBe(0);
+    expect(err).toBe(
+      'not pushed: the name, writing, theme or background of tab "Main"\n' +
+        'not pushed: the writing of tab "Fresh", which is made without it\n',
+    );
   });
 
   it('records a tab it created, so the next push leaves it alone', async () => {
