@@ -72,6 +72,8 @@ the page goes or is hidden:
 - A page that closed first leaves it there, and the plan opened again sends it. The api takes a write once however
   often it is sent ([API: Storage](../015-api/api.md#storage)), so one that had landed changes nothing: no vote counts
   twice, no row is inserted twice, and no older value replaces a newer one.
+- A project kept Offline has no api to send to: its writes are kept beside its own record instead
+  ([Offline mode](../006-project/offline-mode.md#the-last-edits-as-the-page-goes)).
 
 ## Sending them
 

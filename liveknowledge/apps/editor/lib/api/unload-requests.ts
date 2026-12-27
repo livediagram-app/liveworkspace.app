@@ -5,7 +5,7 @@
 import { INDEX_GRANT_HEADER } from '@liveknowledge/api-schema';
 import { deckSlidePatch, parseStoredPresentation } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { isOfflineIdSync, offlineSaveDocumentMeta } from '../offline/offline-store';
+import { isOfflineIdSync, offlineFlushDocument } from '../offline/offline-store';
 import { heldDocumentGrant } from './document-grants';
 import {
   API_BASE,
@@ -93,7 +93,7 @@ function keptAlivePatchBody(presentation: string | null, base: string | null | u
 
 /**
  * The deck's save as the page goes (speaker-note-cards.md "Saving"): synchronous, like the tab beacon. Offline Mode
- * writes it to IndexedDB (best effort: the page may go first); otherwise one PUT, kept alive while it fits. A deck
+ * keeps it in this browser at once, then writes it to IndexedDB; otherwise one PUT, kept alive while it fits. A deck
  * too large for what is left of the keepalive budget sends only the slides it changed, kept alive, when it can; else
  * the whole deck as a plain request, which lands only if the page lives on long enough.
  */
@@ -103,7 +103,7 @@ export function saveDocumentMetaOnUnload(
   shareCode: string | null,
 ): void {
   if (isOfflineIdSync(d.id)) {
-    void offlineSaveDocumentMeta(d.id, { presentation: d.presentation }, Date.now());
+    offlineFlushDocument(d.id, { meta: { presentation: d.presentation } }, Date.now());
     return;
   }
   const headers = unloadHeaders(ownerId, d.id, shareCode);

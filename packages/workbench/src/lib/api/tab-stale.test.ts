@@ -67,7 +67,7 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
       loadTab: async () => null,
       saveTab: async () => {},
       deleteTab: async () => {},
-      saveMeta: async () => {},
+      flush: () => {},
       recordOpen: async () => {},
     },
     unloadHeaders: () => ({}),

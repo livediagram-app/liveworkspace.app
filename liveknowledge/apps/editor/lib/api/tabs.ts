@@ -19,7 +19,7 @@ import {
   isOfflineIdSync,
   offlineDeleteTab,
   offlineLoadTab,
-  offlineSaveDocumentMeta,
+  offlineFlushDocument,
   offlineSaveTab,
 } from '../offline/offline-store';
 import { offlineRecordOpen } from '../offline/offline-opens';
@@ -66,7 +66,7 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     loadTab: (id, tabId) => offlineLoadTab(id, tabId),
     saveTab: (id, tab, now) => offlineSaveTab(id, tab, now),
     deleteTab: (id, tabId, now) => offlineDeleteTab(id, tabId, now),
-    saveMeta: (id, patch, now) => offlineSaveDocumentMeta(id, patch, now),
+    flush: (id, change, now) => offlineFlushDocument(id, change, now),
     recordOpen: (id, now) => offlineRecordOpen(id, now),
   },
   // An open of the document is the index's to record, beside the tab read.

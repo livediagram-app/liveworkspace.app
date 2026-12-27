@@ -23,7 +23,7 @@ import {
   isOfflineIdSync,
   offlineDeleteTab,
   offlineLoadTab,
-  offlineSaveProjectMeta,
+  offlineFlushProject,
   offlineSaveTab,
 } from '../offline/offline-store';
 import { offlineRecordOpen } from '../offline/offline-opens';
@@ -86,7 +86,7 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     loadTab: (id, tabId) => offlineLoadTab(id, tabId),
     saveTab: (id, tab, now) => offlineSaveTab(id, tab, now),
     deleteTab: (id, tabId, now) => offlineDeleteTab(id, tabId, now),
-    saveMeta: (id, patch, now) => offlineSaveProjectMeta(id, patch, now),
+    flush: (id, change, now) => offlineFlushProject(id, change, now),
     recordOpen: (id, now) => offlineRecordOpen(id, now),
   },
   // An open of the plan is the index's to record, beside the tab read; never a workbench frame's, whose session the

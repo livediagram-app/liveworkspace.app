@@ -11,15 +11,12 @@ import type {
 } from '@liveplanner/api-schema';
 import {
   PROJECT_SHEETS_MAX,
-  applySheetWrite,
   cellKey,
   cellToJson,
   emptyLayout,
   makeSheetId,
   sheetFromJson,
-  sheetToJson,
   validateSheetCreate,
-  validateWrite,
   type SheetJson,
   type SheetPerson,
 } from '@liveplanner/sheets';
@@ -30,6 +27,8 @@ import {
   serializeOfflineWrite,
   type OfflineProjectRecord,
 } from './offline-store';
+import { withSheetWrite } from './offline-sheet-write';
+import { noteWritesRecord, sendOfflineWrite } from './offline-writes';
 
 // Rewrite a live record's sheets in one transaction (offlineUpdateRecord): `change` answers the
 // new sheet list and what the caller returns, or throws to write nothing.
@@ -38,12 +37,15 @@ async function updateSheets<T>(
   change: (sheets: SheetJson[]) => { sheets: SheetJson[] | null; answer: T },
 ): Promise<T> {
   let out = null as { answer: T } | null;
+  let after: OfflineProjectRecord | null = null;
   await offlineUpdateRecord(projectId, (rec: OfflineProjectRecord | undefined) => {
     if (!rec || rec.trashedAt !== undefined) throw new ApiError('sheet write', 404, 'not_found');
     const next = change(rec.sheets ?? []);
     out = { answer: next.answer };
-    return next.sheets ? { ...rec, sheets: next.sheets } : undefined;
+    after = next.sheets ? { ...rec, sheets: next.sheets } : rec;
+    return next.sheets ? after : undefined;
   });
+  noteWritesRecord(after);
   // The change ran (or threw): a resolved update always read the record.
   return out!.answer;
 }
@@ -52,7 +54,9 @@ export async function offlineFetchSheets(
   projectId: string,
   which: { tabId: string } | { ids: readonly string[] } | null,
 ): Promise<SheetJson[]> {
-  const sheets = (await offlineGetRecord(projectId))?.sheets ?? [];
+  const rec = await offlineGetRecord(projectId);
+  noteWritesRecord(rec);
+  const sheets = rec?.sheets ?? [];
   if (!which) return sheets;
   if ('tabId' in which) return sheets.filter((s) => s.tabId === which.tabId);
   const ids = new Set(which.ids);
@@ -107,48 +111,27 @@ export async function offlineWriteSheet(
   request: SheetWriteRequest,
   by: SheetPerson,
 ): Promise<SheetWriteResponse> {
-  const write = request.write;
-  return serializeOfflineWrite(async () => {
-    const landed = await updateSheets(projectId, (sheets) => {
-      const at = sheets.findIndex((s) => s.id === sheetId);
-      if (at < 0) throw new ApiError('sheet write', 404, 'sheet_not_found');
-      const sheet = sheetFromJson(sheets[at]!);
-      if (write.kind === 'title') {
-        const lower = write.title.trim().toLowerCase();
-        if (
-          sheets.some(
-            (s) => s.id !== sheetId && s.tabId === sheet.tabId && s.title.toLowerCase() === lower,
-          )
-        )
-          throw new ApiError('sheet write', 409, 'sheet_title_taken');
-      }
-      // As the api: validation rules unless an undo or a write stored as it is (data-validation.md).
-      const check = validateWrite(sheet, write, {
-        checkRules: !request.undo && !request.unchecked,
-      });
-      if (!check.ok)
-        throw new ApiError('sheet write', check.error === 'sheet_full' ? 413 : 400, check.error);
-      const result = applySheetWrite(
-        sheet,
-        write.kind === 'title' ? { ...write, title: write.title.trim() } : write,
-        {
-          now: Date.now(),
-          by,
-        },
+  const at = Date.now();
+  const op = { kind: 'sheet', sheetId, request, by, at } as const;
+  const apply = (rec: OfflineProjectRecord) => withSheetWrite(rec, sheetId, request, by, at).rec;
+  const landed = await sendOfflineWrite(projectId, op, apply, () =>
+    serializeOfflineWrite(async () => {
+      let made: ReturnType<typeof withSheetWrite> | undefined;
+      await offlineUpdateRecord(
+        projectId,
+        (rec) => (made = withSheetWrite(rec, sheetId, request, by, at)).rec,
       );
-      const next = sheetToJson(result.sheet);
-      return { sheets: sheets.map((s, i) => (i === at ? next : s)), answer: result };
-    });
-    debugLog('[sheets] sheets.offline.write', { kind: write.kind });
-    const applied = landed.applied;
-    const keys =
-      applied.kind === 'title' ? [] : (applied.cells ?? []).map((c) => cellKey(c.r, c.c));
-    return {
-      applied,
-      rev: landed.sheet.rev,
-      cells: keys.map((k) => cellToJson(k, landed.sheet.cells.get(k))),
-    };
-  });
+      return made!;
+    }),
+  );
+  debugLog('[sheets] sheets.offline.write', { kind: request.write.kind });
+  const applied = landed.applied;
+  const keys = applied.kind === 'title' ? [] : (applied.cells ?? []).map((c) => cellKey(c.r, c.c));
+  return {
+    applied,
+    rev: landed.sheet.rev,
+    cells: keys.map((k) => cellToJson(k, landed.sheet.cells.get(k))),
+  };
 }
 
 // An offline project has no reference index: the editor deletes a sheet with its element only once it has found

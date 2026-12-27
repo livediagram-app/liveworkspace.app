@@ -783,6 +783,7 @@
     "./lib/online-status": "./src/lib/online-status.ts",
     "./lib/open-edit": "./src/lib/open-edit.ts",
     "./lib/open-row": "./src/lib/open-row.ts",
+    "./lib/offline/unsaved-edits": "./src/lib/offline/unsaved-edits.ts",
     "./lib/offline/steady-copy": "./src/lib/offline/steady-copy.ts",
     "./lib/page-leave": "./src/lib/page-leave.ts",
     "./lib/open-item-delete-undo": "./src/lib/open-item-delete-undo.ts",
