@@ -7,6 +7,7 @@ import type { ChangesetRequest, TabResponse } from '@livesite/api-schema';
 import { contentOrigin } from '@livesite/design';
 import { apiJson } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { afterChanged } from '@liveworkspace/mcp-kit/tool-result';
 import { deepLink, errorResult, loadTab, requireToken } from './tool-helpers';
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
 import { idsOf, resolveArrowEnds } from './arrow-ends';
@@ -86,7 +87,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
         env,
         token,
         `/designs/${encodeURIComponent(args.designId)}/tabs/${encodeURIComponent(tabId)}`,
-      );
+      ).catch(afterChanged);
       // An edit that changed nothing records no changeset and so carries no lint: the tab's own lint is read instead, so
       // the answer still says what is wrong with it rather than "lint unavailable".
       const lint =

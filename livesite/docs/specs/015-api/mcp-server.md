@@ -386,6 +386,7 @@ refused as held. Both return the changeset's result lines, its [lint](../024-age
 (also as its own text block; `create_design` carries one per created tab) and
 the rendered PNG of the result. The model picks the mode: rebuild → `replace`;
 tweak → `ops`. The tab's theme stays as it is in both modes; `style_design` changes it ([§4.9g](#49g-restyling-a-tab-style_design)).
+A change that landed but could not be read back says the change was made, so it is never sent twice.
 
 **Edits.** `ops` mode takes `edits` instead of `ops` (`mode: "edits"` names the same mode, as agents read it): [edit operations](../024-agents/edit-operations.md) in the line
 form, one a line, sent as the changeset's operations text for the api to parse and apply all or nothing. They reach
@@ -525,6 +526,8 @@ code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/remove.t
 - **The delete.** `DELETE /api/images/:id` as the caller, the route the Gallery's own delete uses; the service
   removes the row, then the bytes. A picture gone between the read and the delete answers `not_found`. There is no
   Trash for pictures.
+- **One failed delete never hides the others.** When some went and one did not, that one answers `failed` (call again
+  for it) and the rest say what happened to them; when none went, the call is an error.
 - Behaviour **destructive**, with `idempotentHint: true`: the same call again removes nothing more (each id answers
   `not_found`).
 

@@ -28,7 +28,9 @@ import {
 } from '@liveworkspace/workbench/lib/path-draw';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { useSingleFingerPress } from '@liveworkspace/workbench/hooks/ui/useSingleFingerPress';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 type Point = { x: number; y: number };
 
@@ -55,6 +57,8 @@ type Drag = {
   moved: boolean;
   // Alt breaks the mirror for the rest of the drag.
   alt: boolean;
+  // The draft before the node being placed, put back when the press turns out to be a pinch.
+  before?: PathDraft | null;
 };
 
 const EMPTY: ReadonlySet<string> = new Set();
@@ -142,6 +146,7 @@ export function usePathDrawGesture({
   };
 
   const onDragMove = (e: PointerEvent) => {
+    if (isSecondFinger(e)) return;
     const drag = dragRef.current;
     const d = draftRef.current;
     const q = toCanvas(e.clientX, e.clientY);
@@ -190,8 +195,12 @@ export function usePathDrawGesture({
     endDrag();
     dragRef.current = drag;
     setDragIndex(drag.index);
-    const up = () => onDragUp();
-    const cancel = () => endDrag();
+    const up = (e: PointerEvent) => {
+      if (!isSecondFinger(e)) onDragUp();
+    };
+    const cancel = (e: PointerEvent) => {
+      if (!isSecondFinger(e)) endDrag();
+    };
     window.addEventListener('pointermove', onDragMove);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
@@ -209,9 +218,7 @@ export function usePathDrawGesture({
     [armed, elements, inertIds],
   );
 
-  /** A primary press with the Path tool in hand. True when it claimed the press. */
-  const beginPathPress = (e: React.PointerEvent): boolean => {
-    if (!armed || e.button !== 0 || spaceRef.current) return false;
+  const placePress = (e: React.PointerEvent): boolean => {
     const p = toCanvas(e.clientX, e.clientY);
     if (!p) return false;
     const d = draftRef.current;
@@ -275,10 +282,28 @@ export function usePathDrawGesture({
         const count = next.anchors.length;
         announce(count === 1 ? 'Path started' : `${count} points`);
         const placed = next.anchors[count - 1]!;
-        drag(count - 1, 'place', { x: placed.x, y: placed.y });
+        drag(count - 1, 'place', { x: placed.x, y: placed.y }, { before: d });
         return true;
       }
     }
+  };
+
+  const placeRef = useLatest(placePress);
+  const oneFinger = useSingleFingerPress(armed);
+  /** A primary press with the Path tool in hand. True when it claimed the press. A finger's is held until it is known
+   *  not to be a pinch's first; a second finger landing as the node is being shaped takes the node back. */
+  const beginPathPress = (e: React.PointerEvent): boolean => {
+    if (!armed || e.button !== 0 || spaceRef.current) return false;
+    const placing = dragRef.current;
+    if (isSecondFinger(e) && placing?.before !== undefined) {
+      endDrag();
+      setDraft(placing.before);
+    }
+    const held = oneFinger(e, (lifted) => {
+      // Lifted already: the drag the press began has its release now.
+      if (placeRef.current(e) && lifted) onDragUp();
+    });
+    return held || placePress(e);
   };
 
   // The browser's own double-click still fires after the second press finished the path: swallow

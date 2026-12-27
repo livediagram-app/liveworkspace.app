@@ -44,11 +44,14 @@ export default function robots(): MetadataRoute.Robots {
         '/api/',
       ],
     },
-    // Two sitemaps share this origin: the marketing one (this app) and the
-    // help centre's (apps/help, served at /help with its own
-    // app/sitemap.ts that mirrors lib/articles.ts). Both are listed so
-    // crawlers find pages that otherwise hang off a sitemap nothing points
-    // at.
-    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/help/sitemap.xml`],
+    // Three sitemaps share this origin: the marketing one (this app), the help centre's (served at /help), and the
+    // Community's (the router's Community step lists every public post from the Community service,
+    // docs/specs/025-community/community.md "Search engines"). All are listed so crawlers find pages that otherwise
+    // hang off a sitemap nothing points at.
+    sitemap: [
+      `${SITE_URL}/sitemap.xml`,
+      `${SITE_URL}/help/sitemap.xml`,
+      `${SITE_URL}/community/sitemap.xml`,
+    ],
   };
 }

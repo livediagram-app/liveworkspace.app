@@ -3,6 +3,8 @@
 // the export registry, and saved a short while after each change as a patch of the elements that changed, so two
 // people changing different elements of one main both keep their change. A save that does not go through is kept and
 // tried again.
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
+import { isPageGoing } from '@liveworkspace/workbench/lib/page-leave';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   applyComponentPatch,
@@ -197,7 +199,7 @@ export function useComponentLibrary(opts: {
     (id: string) => {
       const p = pending.current.get(id);
       if (!p) return;
-      if (sending.current.has(id) && !closed.current) {
+      if (sending.current.has(id) && !closed.current && !isPageGoing()) {
         p.due = true;
         return;
       }
@@ -220,6 +222,14 @@ export function useComponentLibrary(opts: {
       }
     };
   }, [save]);
+
+  // So does it when the page goes, or is hidden, where no timer may run again.
+  useSaveOnLeave(() => {
+    for (const [id, p] of [...pending.current]) {
+      clearTimeout(p.timer);
+      save(id);
+    }
+  });
 
   const changeComponent = useCallback(
     (next: DesignComponent) => {

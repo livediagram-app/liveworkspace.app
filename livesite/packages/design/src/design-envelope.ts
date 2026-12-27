@@ -115,12 +115,16 @@ export function parseDesignEnvelope(
 // A copy of an envelope's design (the Drive mirror's import door, liveworkspace/docs/specs/005-drive/drive.md): fresh tab ids, with
 // the tab links following them, so the copy navigates like the original. Mains keep their ids: the instances name them.
 // `tabIds` is each tab's id in the file to its id in the copy, for whatever else names a tab (the file's rules).
-export function copyDesignEnvelope(envelope: DesignEnvelope): {
+export function copyDesignEnvelope(
+  envelope: DesignEnvelope,
+  // Each tab's new id, in order: random, unless the import must find its own tabs again (index-app import-item.ts).
+  newTabId: () => string = () => crypto.randomUUID(),
+): {
   tabs: EnvelopeTab[];
   components: DesignComponent[];
   tabIds: Map<string, string>;
 } {
-  const idMap = new Map(envelope.design.tabs.map((t) => [t.id, crypto.randomUUID()] as const));
+  const idMap = new Map(envelope.design.tabs.map((t) => [t.id, newTabId()] as const));
   const tabs = envelope.design.tabs.map((t) => ({
     ...t,
     id: idMap.get(t.id)!,
