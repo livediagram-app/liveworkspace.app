@@ -4,7 +4,7 @@ import { dropsAtOwnSize, ROOM_WALL } from '@livehuddle/document';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { drawnDragBox } from '@/lib/draw-commit';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
-import { real3DScreenAt } from '@/lib/real-3d/real-3d-pick';
+import { useReal3DScreenAt } from '@/hooks/canvas/useReal3DScreenAt';
 
 type CanvasDrawPreviewProps = {
   drawDrag: { startX: number; startY: number; currentX: number; currentY: number } | null;
@@ -40,6 +40,7 @@ export function CanvasDrawPreview({
     !(pendingDraw.type === 'shape' && dropsAtOwnSize(pendingDraw.kind));
   // Where canvas (0, 0) sits on screen, measured only while a preview shows.
   const origin = useCanvasClientOrigin(wrapperRef, showsPolygon || showsBox, viewKey);
+  const real3DAt = useReal3DScreenAt(showsPolygon || showsBox);
   // The drawings in progress (the Room Builder's walls, the draw-to-size box).
   const drafts = (
     <>
@@ -53,7 +54,7 @@ export function CanvasDrawPreview({
             // In Real 3D the corners lie on the scene's floor, where they were pressed (QA 2026-11-29: the draft was
             // drawn on the flat plan, far from the corners placed).
             const toClient = (p: { x: number; y: number }) =>
-              real3DScreenAt(p.x, p.y) ?? {
+              real3DAt(p.x, p.y) ?? {
                 x: rect.left + p.x * viewportZoom,
                 y: rect.top + p.y * viewportZoom,
               };
@@ -142,10 +143,10 @@ export function CanvasDrawPreview({
             );
             // In Real 3D the box lies on the scene's floor: its four corners as the camera sees them.
             const corners = [
-              real3DScreenAt(box.x, box.y),
-              real3DScreenAt(box.x + box.width, box.y),
-              real3DScreenAt(box.x + box.width, box.y + box.height),
-              real3DScreenAt(box.x, box.y + box.height),
+              real3DAt(box.x, box.y),
+              real3DAt(box.x + box.width, box.y),
+              real3DAt(box.x + box.width, box.y + box.height),
+              real3DAt(box.x, box.y + box.height),
             ];
             if (corners.every(Boolean))
               return (

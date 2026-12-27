@@ -15,7 +15,7 @@ import type { SnapTarget } from '@/components/canvas/Canvas.types';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { selectionBoxColors } from '@/lib/selection-box';
-import { real3DScreenAt } from '@/lib/real-3d/real-3d-pick';
+import { useReal3DScreenAt } from '@/hooks/canvas/useReal3DScreenAt';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
 type Marquee = ReadableStore<MarqueeState | null>;
@@ -39,14 +39,6 @@ type CanvasGuideOverlayProps = {
 // snap-point markers, the pre-press snap dot, equal-spacing (distribution)
 // guides, and the marquee selection rectangle. Pure SVG, converting canvas
 // coords -> client via the wrapper rect + zoom. Split out of CanvasChrome.
-/**
- * A canvas point on the screen: through Real 3D's camera while it draws, so a guide lies on the floor where the piece
- * is (docs/specs/008-canvas/3d-view.md "Editing in 3D"); else by the flat view's origin and zoom.
- */
-function screenOf(rect: { left: number; top: number }, zoom: number, x: number, y: number) {
-  return real3DScreenAt(x, y) ?? { x: rect.left + x * zoom, y: rect.top + y * zoom };
-}
-
 export function CanvasGuideOverlay({
   alignGuides,
   allSnapTargets,
@@ -63,13 +55,14 @@ export function CanvasGuideOverlay({
   const marqueeColors = selectionBoxColors(getTheme(tabThemeId, appearance).elementStroke, surface);
   // Where canvas (0, 0) sits on screen, measured only while a canvas-space guide shows (the marquee is
   // already in client coords).
-  const origin = useCanvasClientOrigin(
-    wrapperRef,
-    alignGuides.length > 0 || allSnapTargets.length > 0 || !!drawHover || distGuides.length > 0,
-    viewKey,
-  );
+  const shows =
+    alignGuides.length > 0 || allSnapTargets.length > 0 || !!drawHover || distGuides.length > 0;
+  const origin = useCanvasClientOrigin(wrapperRef, shows, viewKey);
+  // A canvas point on the screen: through Real 3D's camera while it draws, so a guide lies on the floor where the piece
+  // is (docs/specs/008-canvas/3d-view.md "Editing in 3D"); else by the flat view's origin and zoom.
+  const real3DAt = useReal3DScreenAt(shows);
   const toScreen = (rect: { left: number; top: number }, x: number, y: number) =>
-    screenOf(rect, viewportZoom, x, y);
+    real3DAt(x, y) ?? { x: rect.left + x * viewportZoom, y: rect.top + y * viewportZoom };
   return (
     <>
       {/* Alignment guides. While a move / resize snap is in effect,

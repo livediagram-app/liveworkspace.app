@@ -38,7 +38,7 @@ import { grassKey, onLawn } from '@/lib/real-3d/scene-grass';
 import { SceneMovers, useMoverRuns } from './scene-movers';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { openingsOf } from '@/lib/real-3d/opening-bounds';
-import { setReal3DModels } from '@/lib/real-3d/real-3d-pick';
+import { real3DViewMoved, setReal3DModels } from '@/lib/real-3d/real-3d-pick';
 import { installScenePicking } from './scene-picking';
 import { lookKey, type CharacterLook } from '@/lib/real-3d/character';
 import { CharacterKit, CharacterRig, type WalkerPose } from './character-rig';
@@ -439,6 +439,7 @@ export default function Real3DLayer({
       const zoomAt = new DOMMatrix(ws.transform === 'none' ? undefined : ws.transform);
       const zoom = Math.hypot(zoomAt.a, zoomAt.b) || 1;
       e.camera.projectionMatrixInverse.copy(e.camera.projectionMatrix).invert();
+      if (viewMoved) real3DViewMoved();
       setEye(e.camera.projectionMatrixInverse);
 
       // Characters.
