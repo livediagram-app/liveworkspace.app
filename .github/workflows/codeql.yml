@@ -21,6 +21,11 @@ concurrency:
   group: codeql-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # A checkout whose connection stalls gives up after a minute and tries again (docs/ci.md "A stalled checkout").
+  GIT_HTTP_LOW_SPEED_LIMIT: '1'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   analyze:
     name: Analyze
