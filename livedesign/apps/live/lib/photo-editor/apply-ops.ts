@@ -20,10 +20,9 @@ import {
   type TiledRaster,
 } from '@livedesign/photo-engine';
 import { extentOf } from './layer-ops';
-import { mixByAlpha } from './layer-pixels';
+import { mixByAlpha, targetLocked } from './layer-pixels';
 import { photoWorkers, type PhotoTaskHandle } from './photo-worker-client';
 import type { PhotoSession } from './session';
-import { shakeLock } from './lock-shake';
 
 export type Applying = {
   layerId: string;
@@ -69,10 +68,8 @@ export function startApplying(s: PhotoSession): Applying | string {
   const target = s.target === 'mask' && layer.mask ? 'mask' : 'layer';
   if (target === 'layer' && layer.layerKind !== 'pixel') return 'rasterize';
   if (layer.visible === false) return `${layer.name} is hidden. Show it to change it.`;
-  if (target === 'layer' && (layer.locks?.pixels || layer.locks?.all)) {
-    shakeLock(layer.id);
-    return `${layer.name} is locked.`;
-  }
+  const locked = targetLocked(layer, target);
+  if (locked) return locked;
   const photo = { x: 0, y: 0, width: s.photo.width, height: s.photo.height };
   const extent = target === 'layer' ? extentOf(s, layer) : null;
   // The photo, and whatever of the layer lies past its edges.

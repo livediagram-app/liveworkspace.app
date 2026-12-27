@@ -10,6 +10,7 @@
 import { useEffect } from 'react';
 import { setLayer } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
+import { settingsLocked } from '@/lib/photo-editor/layer-pixels';
 import { PHOTO_ACTIONS, runPhotoAction } from '@/lib/photo-editor/photo-actions';
 import {
   GROUP_KEYS,
@@ -162,6 +163,8 @@ export function usePhotoShortcuts(photo: PhotoEditorView | null): void {
         const layer = s?.layer(s.active);
         if (!s || !layer) return;
         e.preventDefault();
+        const locked = settingsLocked(layer);
+        if (locked) return photo.toast(locked);
         const opacity = e.key === '0' ? 1 : Number(e.key) / 10;
         s.commitStack(
           setLayer(s.photo, layer.id, { opacity: opacity === 1 ? undefined : opacity }),

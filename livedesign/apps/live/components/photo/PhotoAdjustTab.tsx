@@ -19,11 +19,10 @@ import {
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { ADJUST_SECTIONS } from '@/lib/photo-editor/adjust-showcase';
 import { layersFull, newAdjustmentLayer } from '@/lib/photo-editor/layer-ops';
-import { addMask } from '@/lib/photo-editor/mask-ops';
 import { track } from '@/lib/telemetry';
 import { AdjustmentEditor } from './AdjustmentEditor';
 import { FlyoutSection, SwitchRow } from './flyout-controls';
-import { useRestingCommit } from './PhotoLayersTab';
+import { HELD, useRestingCommit } from './PhotoLayersTab';
 import { useAdjustmentPreviews, type AdjustPreviews } from './useAdjustmentPreviews';
 import { usePhotoHistogram } from './usePhotoHistogram';
 
@@ -94,8 +93,7 @@ function Tiles({ photo, previews }: { photo: PhotoEditorView; previews: AdjustPr
   const pick = (id: AdjustmentId, alt: boolean) => {
     const full = layersFull(s.photo);
     if (full) return photo.toast(full);
-    const made = newAdjustmentLayer(s, id, alt);
-    if (s.selection) addMask(s, made, 'selection');
+    newAdjustmentLayer(s, id, alt);
     track('Element', 'Changed', `PhotoAdjust${pascal(id)}`);
   };
   return (
@@ -166,6 +164,7 @@ export function PhotoAdjustTab({ photo }: { photo: PhotoEditorView }) {
           {photo.canEdit ? (
             <button
               type="button"
+              disabled={!!settings.locks?.all}
               onClick={() =>
                 s.commitStack(
                   setLayer(s.photo, settings.id, {
@@ -174,7 +173,7 @@ export function PhotoAdjustTab({ photo }: { photo: PhotoEditorView }) {
                   `Reset ${adjustmentName(id)}`,
                 )
               }
-              className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium text-slate-500 ring-1 ring-slate-200 transition hover:bg-white hover:text-slate-800 dark:text-slate-400 dark:ring-slate-700 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+              className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium text-slate-500 ring-1 ring-slate-200 transition hover:bg-white hover:text-slate-800 dark:text-slate-400 dark:ring-slate-700 dark:hover:bg-slate-900 disabled:opacity-50 dark:hover:text-slate-100"
             >
               <ResetIcon />
               Reset
@@ -182,7 +181,7 @@ export function PhotoAdjustTab({ photo }: { photo: PhotoEditorView }) {
           ) : null}
         </div>
         {photo.canEdit ? (
-          <>
+          <fieldset disabled={!!settings.locks?.all} className={HELD}>
             <AdjustmentEditor
               id={id}
               histogram={histogram}
@@ -207,7 +206,7 @@ export function PhotoAdjustTab({ photo }: { photo: PhotoEditorView }) {
               }
               onPoint={() => {}}
             />
-          </>
+          </fieldset>
         ) : (
           <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
             Only an editor can change its settings.

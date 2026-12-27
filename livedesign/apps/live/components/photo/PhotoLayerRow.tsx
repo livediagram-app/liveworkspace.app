@@ -41,6 +41,7 @@ import {
   lucideType,
   lucideWandSparkles,
 } from '@liveworkspace/icons/lucide';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { lucideGlyph, Tooltip } from '@livedesign/ui';
 import { BLEND_MODE_NAMES, type PhotoLayer } from '@livedesign/photo-engine';
 import { EllipsisTriggerButton } from '@liveworkspace/workbench/components/primitives/EllipsisTriggerButton';
@@ -234,6 +235,7 @@ export function PhotoLayerRow({
   onRename,
   onFold,
   onAction,
+  onEffects,
   dropAt,
   drag,
 }: {
@@ -255,6 +257,8 @@ export function PhotoLayerRow({
   onRename: (name: string) => void;
   onFold: () => void;
   onAction: (id: string) => void;
+  // The fx mark pressed: the layer's effects opened.
+  onEffects: () => void;
   // Where a row dragged over this one would land (useRowPointerDrag), and the row's own drag handlers.
   dropAt: RowDropAt | null;
   drag: {
@@ -441,9 +445,18 @@ export function PhotoLayerRow({
         </span>
       ) : null}
       {'effects' in layer && layer.effects && Object.keys(layer.effects).length ? (
-        <span className="shrink-0 rounded bg-slate-200 px-1 text-[9px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
+        <button
+          type="button"
+          aria-label={`${layer.name} effects`}
+          disabled={!editable}
+          onClick={(e) => {
+            e.stopPropagation();
+            onEffects();
+          }}
+          className="shrink-0 rounded bg-slate-200 px-1 text-[9px] font-semibold text-slate-600 enabled:hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:enabled:hover:bg-slate-600"
+        >
           fx
-        </span>
+        </button>
       ) : null}
       {others.length ? (
         <span className="flex shrink-0 -space-x-1">
@@ -455,7 +468,7 @@ export function PhotoLayerRow({
                 className="flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-white dark:ring-slate-900"
                 style={{ background: o.colour }}
               >
-                <span className="text-optical-centre">{o.name.charAt(0).toUpperCase()}</span>
+                <span className="text-optical-centre">{firstCharacter(o.name).toUpperCase()}</span>
               </span>
             </Tooltip>
           ))}

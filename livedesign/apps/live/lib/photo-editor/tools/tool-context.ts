@@ -18,7 +18,7 @@ import {
 import type { PhotoSession } from '../session';
 import { rasterizeText } from '../text-raster';
 import type { PhotoToolState } from '../tool-state';
-import { layersFull, pixelsLocked } from '../layer-pixels';
+import { layersFull, targetLocked } from '../layer-pixels';
 
 /** A pointer on the photo: photo px (fractional), its pressure and keys. */
 export type PhotoPoint = {
@@ -102,7 +102,7 @@ export function pixelsRefused(
 ): string | null {
   if (!layer) return null;
   if (layer.visible === false) return `${layer.name} is hidden. Show it to paint on it.`;
-  return target === 'layer' ? pixelsLocked(layer) : null;
+  return targetLocked(layer, target);
 }
 
 // What a layer that holds no pixels is, for the refusal that names it.

@@ -33,6 +33,17 @@ export function pixelsLocked(layer: PhotoLayer): string | null {
   return `${layer.name} is locked.`;
 }
 
+/** Why a layer's settings may not change, if they may not: Lock All holds them all but its visibility and name. */
+export function settingsLocked(layer: PhotoLayer | undefined): string | null {
+  if (!layer?.locks?.all) return null;
+  shakeLock(layer.id);
+  return `${layer.name} is locked.`;
+}
+
+/** Why a layer's pixels, or its mask's, may not change, if they may not. */
+export const targetLocked = (layer: PhotoLayer, target: 'layer' | 'mask'): string | null =>
+  target === 'layer' ? pixelsLocked(layer) : settingsLocked(layer);
+
 export const idsOf = (p: Photo) => p.layers.map((l) => l.id);
 export const offsetOf = (l: PhotoLayer) =>
   l.layerKind === 'pixel' ? (l.offset ?? { x: 0, y: 0 }) : { x: 0, y: 0 };

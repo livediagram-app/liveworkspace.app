@@ -11,7 +11,7 @@ import { standardGroup } from '@liveworkspace/workbench/components/colour/colour
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { OptionChoice, OptionSlider, OptionToggle } from './photo-controls';
-import { useRestingCommit } from './PhotoLayersTab';
+import { HELD, useRestingCommit } from './PhotoLayersTab';
 
 const RemoveIcon = lucideGlyph(lucideTrash2, 12);
 const STANDARD = [standardGroup('strong', 'light', 'hex')];
@@ -91,75 +91,77 @@ export function PhotoEffectsEditor({
           Add an effect from the Effects menu.
         </p>
       ) : null}
-      {keys.map((k) => {
-        const e = fx[k] as Record<string, unknown>;
-        return (
-          <div
-            key={k}
-            className="flex flex-col gap-1 rounded-md bg-slate-50 p-1.5 dark:bg-slate-800/60"
-          >
-            <div className="flex items-center gap-2">
-              <OptionToggle
-                label={NAMES[k]}
-                on={e.enabled !== false}
-                onChange={(on) => put(k, { enabled: on ? undefined : false }, true)}
-              />
-              <ColourSwatchButton
-                label={`${NAMES[k]} Colour`}
-                swatch={String(e.colour)}
-                value={String(e.colour)}
-                standard={STANDARD}
-                onPick={(id) =>
-                  /^#[0-9a-f]{6}$/i.test(id) && put(k, { colour: id.toLowerCase() }, true)
-                }
-              />
-              <span className="flex-1" />
-              <button
-                type="button"
-                aria-label={`Remove ${NAMES[k]}`}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-                onClick={() => {
-                  const { [k]: _gone, ...rest } = fx;
-                  void _gone;
-                  s.commitStack(
-                    setLayer(s.photo, layer.id, {
-                      effects: Object.keys(rest).length ? rest : undefined,
-                    }),
-                    `Remove ${NAMES[k]}`,
-                  );
-                }}
-              >
-                <RemoveIcon />
-              </button>
+      <fieldset disabled={!!layer.locks?.all} className={HELD}>
+        {keys.map((k) => {
+          const e = fx[k] as Record<string, unknown>;
+          return (
+            <div
+              key={k}
+              className="flex flex-col gap-1 rounded-md bg-slate-50 p-1.5 dark:bg-slate-800/60"
+            >
+              <div className="flex items-center gap-2">
+                <OptionToggle
+                  label={NAMES[k]}
+                  on={e.enabled !== false}
+                  onChange={(on) => put(k, { enabled: on ? undefined : false }, true)}
+                />
+                <ColourSwatchButton
+                  label={`${NAMES[k]} Colour`}
+                  swatch={String(e.colour)}
+                  value={String(e.colour)}
+                  standard={STANDARD}
+                  onPick={(id) =>
+                    /^#[0-9a-f]{6}$/i.test(id) && put(k, { colour: id.toLowerCase() }, true)
+                  }
+                />
+                <span className="flex-1" />
+                <button
+                  type="button"
+                  aria-label={`Remove ${NAMES[k]}`}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  onClick={() => {
+                    const { [k]: _gone, ...rest } = fx;
+                    void _gone;
+                    s.commitStack(
+                      setLayer(s.photo, layer.id, {
+                        effects: Object.keys(rest).length ? rest : undefined,
+                      }),
+                      `Remove ${NAMES[k]}`,
+                    );
+                  }}
+                >
+                  <RemoveIcon />
+                </button>
+              </div>
+              {NUMBERS[k].map((n) => (
+                <OptionSlider
+                  key={n.key}
+                  label={n.label}
+                  value={typeof e[n.key] === 'number' ? (e[n.key] as number) : n.min}
+                  min={n.min}
+                  max={n.max}
+                  step={n.percent ? 0.01 : 1}
+                  unit={n.percent ? '%' : (n.unit ?? '')}
+                  scale={n.percent ? 100 : 1}
+                  onChange={(v) => put(k, { [n.key]: v })}
+                />
+              ))}
+              {k === 'stroke' ? (
+                <OptionChoice
+                  label="Position"
+                  value={String(e.position)}
+                  choices={[
+                    { value: 'outside', label: 'Outside' },
+                    { value: 'inside', label: 'Inside' },
+                    { value: 'centre', label: 'Centre' },
+                  ]}
+                  onChange={(v) => put(k, { position: v }, true)}
+                />
+              ) : null}
             </div>
-            {NUMBERS[k].map((n) => (
-              <OptionSlider
-                key={n.key}
-                label={n.label}
-                value={typeof e[n.key] === 'number' ? (e[n.key] as number) : n.min}
-                min={n.min}
-                max={n.max}
-                step={n.percent ? 0.01 : 1}
-                unit={n.percent ? '%' : (n.unit ?? '')}
-                scale={n.percent ? 100 : 1}
-                onChange={(v) => put(k, { [n.key]: v })}
-              />
-            ))}
-            {k === 'stroke' ? (
-              <OptionChoice
-                label="Position"
-                value={String(e.position)}
-                choices={[
-                  { value: 'outside', label: 'Outside' },
-                  { value: 'inside', label: 'Inside' },
-                  { value: 'centre', label: 'Centre' },
-                ]}
-                onChange={(v) => put(k, { position: v }, true)}
-              />
-            ) : null}
-          </div>
-        );
-      })}
+          );
+        })}
+      </fieldset>
     </div>
   );
 }
