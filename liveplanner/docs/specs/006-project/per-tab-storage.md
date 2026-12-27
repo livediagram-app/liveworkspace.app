@@ -197,6 +197,8 @@ whatever still differs from the last saved state, so nothing is sent twice
 (`apps/editor/app/project/[id]/useAutosave.ts`, `saveRetryDelayMs`).
 A save that failed may have reached the server all the same, so what it held is sent again as it is now even when it
 was undone before the retry, and the failure clears once that lands or nothing is left to send.
+A tab stored beside a write that failed (a rename, another tab) counts as saved at once: the room heard of it, so an
+undo of it before the retry is told to the room as well.
 A new tab whose first save failed is owed a delete the same way: undone or deleted before the retry (or as the page
 closes), it is deleted on the server too, so the item never keeps a tab its maker took back. One deleted while
 its first save is still on the wire is deleted there once that save has landed.
