@@ -145,6 +145,10 @@ async function setup(from: Tab[] = started(), rights: Rights = {}) {
       return tabs;
     },
     steps: () => past.length,
+    allow: (now: Rights) => {
+      Object.assign(fixed, now);
+      render();
+    },
     fill: (v: number) => {
       const s = hook.result.current.photo.session!;
       act(() => s.commitStack({ ...s.photo, layers: filled(v).layers }, 'Fill'));
@@ -269,6 +273,17 @@ describe('a photo page’s preview', () => {
       await e.wait(SOON);
       expect(encodes).toHaveLength(0);
       expect(owed()).toHaveLength(1);
+    });
+
+    it('waits for the unlock when the tab is locked before it is made', async () => {
+      const e = await setup();
+      e.fill(2);
+      e.allow({ editable: false });
+      await e.wait(SOON);
+      expect(encodes).toHaveLength(0);
+      e.allow({ editable: true });
+      await e.wait(SOON);
+      expect(e.preview('one')).toBe(named(2));
     });
 
     it('is forgotten when someone else has made one since', async () => {
