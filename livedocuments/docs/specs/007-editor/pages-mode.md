@@ -909,9 +909,7 @@ size with a tooltip ("Tidy: align and space what is on this page"), its glyph a 
   turned (rotated) one or anything on a locked layer ([Layout cleanup](../008-canvas/layout-cleanup.md#locked-elements-stay-put)),
   which stays where it is and is kept clear of like any other block, a turned one as it is drawn. Arrows pinned to what moves
   follow their ends; a free arrow end stays. Running it twice changes nothing the second time.
-- **Where it shows**: infographic pages only (a slide page lays out from its own layouts, an
-  article flows its writing). A locked page shows no
-  Tidy, like its Background.
+- **Where it never shows**: an article page or a card (their writing flows), and a locked page, like its Background.
 
 | Role        | Tidy                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------- |
@@ -3357,10 +3355,10 @@ The Export dialog exports **pages**, not the tab's content bounds.
 - Each page exports **exactly its sheet**: its size, its background (a picture embedded under its overlay) and pattern, and the elements on
   it clipped to its edges, as the canvas shows them. The surround is not exported. The plain paper
   exports white; elements are inked for the page's own surface. An element (an arrow by its
-- Speaker notes are left out of the PDF, as of every picture of a page and of Print: the PowerPoint export carries them
-  ([PowerPoint and Word export](../020-import-export/office-export.md)).
   resolved ends) that reaches onto the page is drawn; the rest are left out of the file.
 - A PDF page is the page's size in print points (CSS px x 0.75: A4 is 595.5 x 842.25 pt).
+- Speaker notes are left out of the PDF, as of every picture of a page and of Print: the PowerPoint export carries them
+  ([PowerPoint and Word export](../020-import-export/office-export.md)).
 - The Background Pattern option is not offered: a page is its own background.
 - There is no Hidden layers option (retired with the Layers panel, [Layers](../006-document/layers.md) "Retired: the
   Layers panel"): a hidden layer's elements stay out of the export as they stay off its canvas.
@@ -3389,7 +3387,7 @@ offered").
 PowerPoint deck or a Word document);
 `UI · Added · PageSlide`; `UI · Used · PresentFromHere`; `UI · Used · PageSwipe` (a short pan or a flick
 turning to the neighbouring page, never the snap itself); `Tab · Aligned · PageTidyUp` (an infographic
-page's Tidy). Never a colour, name or layout content.
+or slide page's Tidy). Never a colour, name or layout content.
 
 ## Into pages
 
