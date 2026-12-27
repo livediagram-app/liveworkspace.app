@@ -82,6 +82,8 @@ function markupBounds(svg: string): Bounds {
 
 // The shapes a hover story adds that must be hidden until it adds them.
 const STORY_ENTRANCES = ['pv-new', 'pv-arrive', 'pv-token', 'pv-travel'];
+// The classes that bring a shape hidden at rest into view: those, and the moves that show one (`pv-show`).
+const STORY_REVEALS = [...STORY_ENTRANCES, 'pv-grow-x', 'pv-grow-y', 'pv-route'];
 
 export function describeTemplatePreviews<Kind extends string>({
   templates,
@@ -154,6 +156,18 @@ export function describeTemplatePreviews<Kind extends string>({
           const classes = /class="([^"]*)"/.exec(tag)![1]!.split(' ');
           if (!classes.some((c) => STORY_ENTRANCES.includes(c))) continue;
           expect(tag, `${kind}: ${tag}`).toContain('opacity="0"');
+        }
+      }
+    });
+
+    it('hides no shape at rest that its story never shows', () => {
+      for (const { kind, svg } of markup) {
+        for (const tag of svg.match(/<[a-z]+ [^>]*\sopacity="0"[^>]*>/g) ?? []) {
+          const classes = /class="([^"]*)"/.exec(tag)?.[1]?.split(' ') ?? [];
+          expect(
+            classes.some((c) => STORY_REVEALS.includes(c)),
+            `${kind}: ${tag}`,
+          ).toBe(true);
         }
       }
     });
