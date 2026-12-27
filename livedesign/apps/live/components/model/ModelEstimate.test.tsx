@@ -33,6 +33,28 @@ const part = (id: string, colour: string, z = 0) => ({
   colour,
 });
 
+// docs/specs/032-model/model-pages.md "The print estimate", as the editor's build runs it, through the React Compiler.
+it('is worked out again as a part’s mesh arrives', async () => {
+  const { ModelEstimate: Compiled } = await vi.importActual<typeof import('./ModelEstimate')>(
+    './ModelEstimate?compiled',
+  );
+  let arrived = false;
+  const late = {
+    build: (model: Parameters<ModelBuilder['build']>[0]) =>
+      builder.build(arrived ? model : { ...model, parts: model.parts.slice(0, 1) }),
+  } as unknown as ModelBuilder;
+  const view = {
+    ...modelView([part('a', '#3b82f6'), part('b', '#e5484d', 10)], false).view,
+    builder: late,
+  };
+  const { rerender } = render(<Compiled model={view} />);
+  const spoken = () => screen.getByRole('button', { name: /Print estimate/ }).ariaLabel;
+  const before = spoken();
+  arrived = true;
+  rerender(<Compiled model={{ ...view, meshes: { ...view.meshes } }} />);
+  expect(spoken()).not.toBe(before);
+});
+
 // docs/specs/032-model/model-pages.md "The print estimate".
 describe('the print estimate', () => {
   it('reads the time and grams, and opens each colour with its cost and the colour changes', async () => {
