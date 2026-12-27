@@ -4,8 +4,9 @@
 // (docs/specs/028-animation/element-animations.md "Text").
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { BoxedElement } from '@livedesign/design';
+import type { BoxedElement, ShapeElement } from '@livedesign/design';
 import { renderLabel } from './element-labels';
+import { ShapeInlineIconLayout } from './shape-inline-icon-layout';
 import { textAnimationView } from './useTextAnimation';
 
 const el = {
@@ -49,5 +50,37 @@ describe('a rich label with a Text animation', () => {
     const [bold] = [...label.children] as HTMLElement[];
     expect(bold!.style.fontWeight).not.toBe('');
     expect(bold!.children.length).toBeGreaterThan(0);
+  });
+});
+
+describe('a label beside an inline icon or a marker', () => {
+  it('plays its Text animation too', () => {
+    const shape = {
+      ...el,
+      type: 'shape',
+      shape: 'square',
+      richText: undefined,
+    } as unknown as ShapeElement;
+    const { container } = render(
+      <ShapeInlineIconLayout
+        element={shape}
+        showIcon={false}
+        marker="green-circle"
+        position="left"
+        iconStroke="#111827"
+        isEditing={false}
+        editor={null}
+        textAnim={textAnimationView(shape, ['Hi all'], '#111827', false)}
+        label="Hi all"
+        textColor="#111827"
+        textSize="md"
+        alignX="center"
+        alignY="middle"
+        padding={0}
+      />,
+    );
+    const label = container.querySelector('[aria-label="Hi all"]')!;
+    expect(label.className).toContain('lvd-tx');
+    expect(label.firstElementChild!.children.length).toBeGreaterThan(0);
   });
 });

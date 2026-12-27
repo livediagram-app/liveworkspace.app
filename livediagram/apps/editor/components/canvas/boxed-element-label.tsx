@@ -212,5 +212,6 @@ export function useBoxedLabel(
     mindFit,
     indicators,
     labelNode,
+    textAnim,
   };
 }
