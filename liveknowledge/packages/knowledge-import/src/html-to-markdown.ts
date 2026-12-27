@@ -184,8 +184,12 @@ function list(el: Element, depth: number): string[] {
     if (item.tagName !== 'LI') continue;
     number++;
     const { text, below } = listItem(item, depth);
+    // Confluence's task list: each task a to-do, a finished one ticked (it marks the item, and draws the box itself).
+    const task = item.hasAttribute('data-inline-task-id')
+      ? `[${item.classList.contains('checked') ? 'x' : ' '}] `
+      : '';
     lines.push(
-      `${'    '.repeat(depth)}${el.tagName === 'OL' ? `${number}.` : '-'} ${text}`,
+      `${'    '.repeat(depth)}${el.tagName === 'OL' ? `${number}.` : '-'} ${task}${text}`,
       ...below,
     );
   }
