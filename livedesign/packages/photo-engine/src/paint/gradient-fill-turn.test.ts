@@ -42,8 +42,8 @@ describe('a gradient fill', () => {
     // Just past the line and just before it, right of the centre: the first colour and the last.
     expect(sweep.data.slice((21 * 40 + 39) * 4, (21 * 40 + 39) * 4 + 3)[0]).toBeGreaterThan(240);
     expect(sweep.data.slice((18 * 40 + 39) * 4, (18 * 40 + 39) * 4 + 3)[2]).toBeGreaterThan(240);
-    // Straight across from it, half way.
-    const half = sweep.data.slice((20 * 40 + 1) * 4, (20 * 40 + 1) * 4 + 3);
+    // Straight across from it, close by the centre, half way.
+    const half = sweep.data.slice((20 * 40 + 15) * 4, (20 * 40 + 15) * 4 + 3);
     expect(Math.abs(half[0]! - half[2]!)).toBeLessThan(20);
   });
 });
