@@ -1045,7 +1045,8 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     - **Placed**: the layout last placed from this gallery while it stays open (Surprise Me's
       roll, or a press where the gallery stays) keeps a brand backing, a 2 px brand edge and a
       **Placed** badge with a tick at the preview's corner in place of Use, and is scrolled into
-      view; it carries `aria-current`.
+      view; it carries `aria-current`. An undo that takes the layout off the page takes the mark
+      with it, and a redo brings it back.
     - Under reduced motion nothing moves (no lift, no slide, no press shrink), and the changes
       are instant. The lift, shadow, edge and glow move by transform and opacity alone (the shadow
       is drawn once and faded, never animated), so pointing across the grid stays cheap. Dark mode
