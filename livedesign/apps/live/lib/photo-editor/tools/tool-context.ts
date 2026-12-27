@@ -44,7 +44,7 @@ export type ToolOverlay =
     }
   | { kind: 'line'; from: { x: number; y: number }; to: { x: number; y: number } }
   | { kind: 'crop'; x: number; y: number; width: number; height: number; angle: number }
-  | { kind: 'float'; raster: Raster; x: number; y: number; matrix?: Matrix }
+  | { kind: 'float'; raster: Raster; opacity: number; x: number; y: number; matrix: Matrix }
   | { kind: 'source'; x: number; y: number }
   // The Eyedropper's ring: the colour it would take over the one held.
   | { kind: 'ring'; x: number; y: number; colour: string; was: string }
