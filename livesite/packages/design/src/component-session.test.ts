@@ -56,6 +56,26 @@ describe('the edit session', () => {
     expect(current.elements.every((e) => e.opacity === undefined)).toBe(true);
   });
 
+  it('lets go of a badge put on something outside the session, which would carry it off in the next one', () => {
+    const inst = instanceOf(main);
+    const started = startComponentEdit([box('far', 900, 900), inst], 'inst', main, 'me');
+    const badge = {
+      ...createShape('badge', 0, 0),
+      id: 'bd',
+      x: 880,
+      y: 890,
+      label: 'New',
+      attachedTo: 'far',
+      attachAt: 'top-left',
+      componentMember: { instanceId: 'inst', elementId: 'bd' },
+    } as ShapeElement;
+    const derived = deriveComponentFromSession([...started, badge], 'inst', main, 2)!;
+    const kept = derived.elements.find((e) => e.id === 'bd') as ShapeElement;
+    expect(kept.label).toBe('New');
+    expect(kept.attachedTo).toBeUndefined();
+    expect(kept.attachAt).toBeUndefined();
+  });
+
   it("keeps a pointer note's tip through a session at another scale", () => {
     const note = box('note', 0, 0, 50, 30, { shape: 'pointer-note', pointerTip: { x: 50, y: 60 } });
     const small = { ...main, width: 100, height: 100, elements: [note] };

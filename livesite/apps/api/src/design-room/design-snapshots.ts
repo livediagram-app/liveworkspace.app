@@ -29,7 +29,8 @@ import { exportDesignFile, readDesignFile } from './design-file';
 
 export function designSnapshotDoor(env: DesignEnv, designId: string): SnapshotDoor {
   return {
-    exportFile: async () => snapshotTextOf(await exportDesignFile(env, designId, null)),
+    exportFile: async () =>
+      snapshotTextOf(await exportDesignFile(env, designId, null, { keepLinks: true })),
     replaceContent: async (text) => {
       const read = readDesignFile(text, { keepIds: true });
       if (!read.ok) return read.failure === 'too_large' ? 'too_large' : 'invalid';

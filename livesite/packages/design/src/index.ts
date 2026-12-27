@@ -314,6 +314,7 @@ export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-fie
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export { labelTextScale, withPickedTextSize } from './label-text-scale';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
@@ -450,3 +451,4 @@ export { lineChars } from '@liveworkspace/element-model/svg-render-web';
 export * from './drawn-count';
 // The a / an rule for copy built around a name, shared with every package above this one.
 export { indefiniteArticle, withArticle } from '@liveworkspace/model-core/indefinite-article';
+export { linkFromText } from '@liveworkspace/element-model/link-text';

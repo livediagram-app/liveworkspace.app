@@ -163,8 +163,8 @@ word     := ref | label          (one element)
 | Term                | Matches                                                                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ref`               | `resolveRef(word, refs)`: the element whose id equals it, else the one id it is a prefix of; several: ambiguous                                   |
-| `"Label"`           | Elements whose `label`, trimmed, equals it trimmed, compared after `toLowerCase()` (EO11)                                                         |
-| `label~text`        | Elements whose `label` contains the text, compared after `toLowerCase()`                                                                          |
+| `"Label"`           | Elements whose `label`, trimmed, equals it trimmed, a run of white space as one space, after `toLowerCase()` (EO11)                               |
+| `label~text`        | Elements whose `label` contains the text, compared the same way                                                                                   |
 | `type:<v>`          | `kindWordOf(el) === v` or `el.type === v`, so `type:square` and `type:shape` both match a square                                                  |
 | `shape:<v>`         | Shapes whose `shape === v`                                                                                                                        |
 | `in:<word>`         | Elements whose chain of holders includes the container `<word>` names; arrows are never members (EO14)                                            |
@@ -282,7 +282,7 @@ within }` (`combinePlacements`):
 - **Nudge.** For the four sides, `after` and the default, while the box overlaps an occupying element, it moves
   along the placement axis (outward; the default moves right) to the occupier's far edge plus the gap. Occupying
   elements are boxed, not containers, not the moving set itself, on any layer. For an `add` on the four sides
-  against an element in an unlocked container, the occupiers are only what that container holds at any depth
+  or `after` (one of them, EO24) against an element in an unlocked container, the occupiers are only what that container holds at any depth
   (`frameOccupiers`): what lies outside is moved on by the container's growth. A `move` grows nothing, so it keeps
   clear of every occupier on the tab. The loop ends: each step passes one occupier.
 - **Growing to hold.** A box placed beside a container's member, or `inside:` it, grows the container to hold it with
@@ -309,7 +309,7 @@ means `newElementId` ([Ids](#ids)).
   factory's (`createShape`, `createText`, `createSticky`, `createTable`, `createAnnotation`, `createLinkCard`) with
   a new id; shapes and text take `textSize: 'sm'` and `labelBoxSize(label, kind)` (EO28), a shape measured at
   `labelFontPx` of its text size (`GraphLook.fontPx`); fields apply as `set`
-  does; it is painted, placed, given the layer of the placement reference when that layer is not locked, else
+  does; it is painted, placed, given the layer of the placement reference (the base layer when it names none) when that layer is not locked, else
   `resolveActiveLayerId(layers, null)` (EO29, EO47), and appended to the element order. The JSON form may carry
   `element` (a whole raw element, as the MCP's `ops` mode sends) instead of `kind` and `fields`: it is taken as
   given, its geometry kept, its `id` kept when free (`id_taken` otherwise).
@@ -458,6 +458,9 @@ On the working state, in order:
    nothing on the result (pinned to an id no element holds, or hung off one no arrow holds, whether it named nothing
    or what it named went earlier in the same edit) is `invalid_value` naming the arrow, the side and the id (EO58).
    An end already loose before the edit and left as it was is not refused, so carrying such an arrow still works.
+   Then `settleAttached` (`settle-attached.ts`): the badges, step numbers and pointer notes held on what the changeset
+   touched follow their hosts, go with removed ones, or let go when moved away
+   ([Badge](../../009-elements/badge.md) "Agents").
 3. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.
 4. Each container moved to directly before its earliest member when it is after it (I6).
 5. Membership before and after (`deriveContainers`) is read by the result lines' container lines.

@@ -66,6 +66,8 @@ describe('wireframe devices', () => {
     expect(wireframeAddress(undefined)).toBe('example.com');
     expect(wireframeAddress('Pricing & Plans')).toBe('example.com/pricing-plans');
     expect(wireframeAddress('Café')).toBe('example.com/cafe');
+    // Cut to 40 characters, never left ending in a dash.
+    expect(wireframeAddress(`${'a'.repeat(39)} plan`)).toBe(`example.com/${'a'.repeat(39)}`);
   });
 });
 

@@ -47,25 +47,30 @@ const DESIGN_FILE_FORMAT = APP_FILE_FORMATS.livesite;
 
 // One stored tab as the envelope carries it: its body as every tab read migrates it, its id and name, and its folder
 // when it is in one. The row's own bookkeeping (revision, order, save time) stays behind: the order is the array's.
-const envelopeTabOf = (row: ContentTabRow): EnvelopeTab =>
+const envelopeTabOf = (row: ContentTabRow, keepLinks: boolean): EnvelopeTab =>
   envelopeTabOfRow<EnvelopeTab>(row, {
     migrate: (body) => migrateStoredTab(body as Omit<Tab, 'id' | 'name'>),
     // A chart linked to a liveplanner sheet travels with its last values and no link (docs/specs/009-elements/
     // pie-chart.md "Charts linked to a liveplanner sheet"): the file freezes them, and names no plan.
-    elements: (elements) => withoutSheetSources(elements as Tab['elements']),
+    // A snapshot is the item's own and goes back into it, so it keeps the link.
+    ...(keepLinks
+      ? {}
+      : { elements: (elements) => withoutSheetSources(elements as Tab['elements']) }),
   });
 
 // The file, or `unchanged` when the caller already holds this last save, or `not_found` for a design not started.
+// `keepLinks`: a chart keeps its link to a plan, for a snapshot of this item, which never leaves it.
 export function exportDesignFile(
   env: DesignEnv,
   designId: string,
   ifVersion: number | null,
+  opts: { keepLinks?: boolean } = {},
 ): Promise<ExportResult> {
   return exportRoomFile({
     head: () => readDesignHead(env, designId),
     ifVersion,
     rows: () => readContentTabRows(env, designId, null),
-    tab: envelopeTabOf,
+    tab: (row) => envelopeTabOf(row, opts.keepLinks === true),
     body: async (meta, tabs, { savedAt }) =>
       designToEnvelopeText(
         // The design's rules ride its file (@liveworkspace/automations/room rules-file.ts): each one's body and

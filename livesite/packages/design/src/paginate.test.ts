@@ -104,6 +104,14 @@ describe('withContentOnAPage', () => {
     insideItsPage(out);
   });
 
+  it('makes the page round a turned element as it is drawn', () => {
+    // 2000 long, turned a quarter: 2000 tall as drawn.
+    const elements = [{ ...box('side', 0, 0, 2000, 60), rotation: 90 } as Element];
+    const out = withContentOnAPage({ elements })!;
+    expect(out.pages[0]).toMatchObject({ orientation: 'portrait', size: 'fit' });
+    expect(out.pages[0]!.fit!.height).toBeGreaterThan(2000);
+  });
+
   it('uses A4 where the content fits it, anchored on the content', () => {
     const out = withContentOnAPage({ elements: [box('a', 5000, 5000, 300, 200)] })!;
     expect(out.pages[0]).toMatchObject({ orientation: 'landscape', rowAt: { x: 5150, y: 5100 } });

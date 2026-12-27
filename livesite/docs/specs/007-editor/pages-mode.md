@@ -300,7 +300,7 @@ anything that named a deleted page can never find a new page under the old id.
   size), arrows' bends with their lines, a table's set column widths and row heights, and a pointer
   note's tip, so a button's words stay inside the button. A badge stays the size of its text. A shape
   that draws its own face (a chart, a card, a web component) keeps its face's type. Nothing is cut
-  off. The pages after it move along. One edit, one undo.
+  off. A turned element is measured as drawn, by its turned corners. The pages after it move along. One edit, one undo.
 - **A picked size is the size**: choosing a Text Size for an element that carries a `textScale`
   (a re-fitted shape or text, a Shift-resized text box) sets the size it draws at and drops the
   scale, so the readout and the drawn words agree again.
@@ -1261,7 +1261,7 @@ onto a page made to fit it instead.
 - **The page made around content** is a blank page, landscape when the content is more than
   1.1 times wider than tall (`LANDSCAPE_RATIO`), portrait otherwise. It is **A4** when the content
   fits A4's margin box in that orientation, and otherwise **Fit to Content** ("Sizes"): the
-  content's bounds plus the margin all round. Past `FIT_PAGE_MAX_SIDE` the page stops growing and
+  content's bounds (a turned element's as drawn) plus the margin all round. Past `FIT_PAGE_MAX_SIDE` the page stops growing and
   the content runs off its edge, still unscaled.
 - A toast tells the editor: "Put “<tab>” onto a page that fits it. Undo takes the page away." Telemetry:
   `Tab · Changed · PageFitToContent`.
