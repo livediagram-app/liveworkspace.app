@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { isInMenuSurface } from '@liveworkspace/ui';
 import { commentFieldKey, keepRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
 import { CommentThreadPopover, commentPopoverBox } from './CommentThreadPopover';
 
@@ -38,6 +39,13 @@ afterEach(() => {
 });
 
 describe('CommentThreadPopover', () => {
+  // Backspace on Close or Resolve deleted the element, and its thread with it.
+  it('holds the canvas shortcuts off while focus is on one of its buttons', () => {
+    addAnchor('a');
+    renderPopover('a');
+    for (const button of screen.getAllByRole('button')) expect(isInMenuSurface(button)).toBe(true);
+  });
+
   // A refused comment's words exist nowhere else: back in their own thread's field, ahead of anything typed since.
   it('takes a refused comment back into its field, open or opened later', () => {
     addAnchor('a');

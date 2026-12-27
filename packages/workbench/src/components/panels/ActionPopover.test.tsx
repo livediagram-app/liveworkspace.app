@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { isInMenuSurface } from '@liveworkspace/ui';
 import type { ComponentProps } from 'react';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
 import { ActionPopover } from './ActionPopover';
@@ -199,4 +200,11 @@ describe('ActionPopover', () => {
     expect(outer).not.toHaveBeenCalled();
     document.removeEventListener('pointerdown', outer);
   });
+});
+
+// docs/specs/004-interface-design/menus.md: Backspace on Complete deleted the element, and its action with it.
+it('holds the canvas shortcuts off while focus is on one of its buttons', () => {
+  anchor({ left: 100, right: 200, top: 100 });
+  popover();
+  expect(isInMenuSurface(screen.getAllByRole('button')[0]!)).toBe(true);
 });

@@ -86,6 +86,9 @@ There is one Tab stop: focus lives on one item at a time and the arrow keys move
   the canvas. Undo and redo (Cmd+Z, Cmd+Shift+Z, Cmd+Y) are the document's, not the canvas's, so they
   still run with focus on a menu row, and the menu stays open showing the undone state (Contents
   Options' Stack Pages flips back under it); a text field in a menu keeps its own undo.
+- The popovers that hang off an element (its comments, its action) hold the canvas's shortcuts off in the
+  same way: Delete or Backspace on one of their buttons never deletes the element, and what was being
+  typed there stays.
 
 ## Control menus
 

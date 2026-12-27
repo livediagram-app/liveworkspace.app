@@ -113,6 +113,8 @@ export function ActionPopover({
       <div
         ref={ref}
         role="dialog"
+        // The canvas's shortcuts stand down in here: Backspace on a button never deletes the element behind.
+        data-menu-surface="control"
         aria-labelledby={titleId}
         onPointerDown={(e) => e.stopPropagation()}
         className="fixed z-[var(--z-overlay)] flex animate-fade-in flex-col rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"

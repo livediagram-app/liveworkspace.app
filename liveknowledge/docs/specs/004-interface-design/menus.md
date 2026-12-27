@@ -84,6 +84,9 @@ There is one Tab stop: focus lives on one item at a time and the arrow keys move
   included) the canvas's shortcuts stand down: an arrow in a menu never turns the page or nudges
   the selection, and Delete, Escape or Tab in one never deletes, deselects or walks
   the canvas.
+- The popovers that hang off an element (its comments, its action) hold the canvas's shortcuts off in the
+  same way: Delete or Backspace on one of their buttons never deletes the element, and what was being
+  typed there stays.
 
 ## Control menus
 
