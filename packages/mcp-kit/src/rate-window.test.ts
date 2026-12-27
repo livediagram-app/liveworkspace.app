@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { overWindowLimit } from './rate-window';
 
 // A KV that honours expirationTtl, as Cloudflare's does: each put sets the key's expiry from the moment it is written.
@@ -40,6 +40,29 @@ describe('overWindowLimit', () => {
       clock.now += 50 * 60_000;
       expect(await overWindowLimit(kv, 'reg', '1.2.3.4', limit, clock.now)).toBe(false);
     }
+  });
+
+  // Cloudflare's KV throws on a second write to one key in the same second.
+  it('lets a call through whose count KV would not take, and still stops the busy ones', async () => {
+    const clock = { now: Date.UTC(2026, 10, 9, 10) };
+    const kv = ttlKv(clock);
+    const put = kv.put.bind(kv) as (...args: unknown[]) => Promise<void>;
+    let last = -Infinity;
+    (kv as { put: unknown }).put = async (...args: unknown[]) => {
+      if (clock.now - last < 1000) throw new Error('KV PUT failed: 429 Too Many Requests');
+      last = clock.now;
+      await put(...args);
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await overWindowLimit(kv, 'reg', '1.2.3.4', limit, clock.now)).toBe(false);
+    expect(await overWindowLimit(kv, 'reg', '1.2.3.4', limit, clock.now)).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 19; i++) {
+      clock.now += 1000;
+      expect(await overWindowLimit(kv, 'reg', '1.2.3.4', limit, clock.now)).toBe(false);
+    }
+    expect(await overWindowLimit(kv, 'reg', '1.2.3.4', limit, clock.now)).toBe(true);
+    warn.mockRestore();
   });
 
   it('starts counting again when the window turns', async () => {
