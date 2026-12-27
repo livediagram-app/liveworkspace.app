@@ -97,6 +97,47 @@ describe('LinkSheetDialog', () => {
     });
   });
 
+  it('starts another sheet of the plan with every series, not the ones picked in the last', async () => {
+    listItems.mockResolvedValue({ items: [{ id: 'plan_1', title: 'Budget' }] });
+    listSheets.mockResolvedValue({
+      itemId: 'plan_1',
+      itemName: 'Budget',
+      sheets: [
+        { id: 'sheet0001', name: 'Costs', tabId: 't1', a1: 'A1:C3' },
+        { id: 'sheet0002', name: 'Sales', tabId: 't1', a1: 'A1:C3' },
+      ],
+    });
+    readSheetRange.mockImplementation(async (_id: string, ask: { sheetId: string }) => ({
+      ...read,
+      sheetId: ask.sheetId,
+      table: {
+        categories: ['Q1'],
+        series: [
+          { name: `${ask.sheetId} one`, values: [1] },
+          { name: `${ask.sheetId} two`, values: [2] },
+        ],
+      },
+    }));
+    const onLink = vi.fn();
+    render(
+      <LinkSheetDialog
+        chart={bar()}
+        itemId="doc_1"
+        grantOf={grantOf}
+        noun="design"
+        onLink={onLink}
+        onClose={() => {}}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Budget' }));
+    fireEvent.click(await screen.findByRole('button', { name: /sheet0001 two/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sales/ }));
+    expect(await screen.findByRole('columnheader', { name: 'sheet0002 one' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Link' }));
+    await waitFor(() => expect(onLink).toHaveBeenCalledTimes(1));
+    expect(onLink.mock.calls[0]![0]).not.toHaveProperty('series');
+  });
+
   // Work Tracker 1212: a bar draws the first series alone, so its preview shows that one and says so; a line shows all.
   it('previews only the series the chart draws', async () => {
     listItems.mockResolvedValue({ items: [] });
