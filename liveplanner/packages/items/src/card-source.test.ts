@@ -157,7 +157,7 @@ describe('cardSourceOf, people and cards', () => {
 
 describe('cardSourceOf, a field name two card types share', () => {
   it("reads each card's own type's field", () => {
-    const base = ITEM_TYPES[0]!;
+    const base = ITEM_TYPES[0];
     const typed = (id: string, field: string) => ({
       ...base,
       id,
