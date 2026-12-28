@@ -3,8 +3,10 @@
 // or delete a sheet, each guarded by the write's rev raise. Split out of sheets.ts, which re-exports them.
 
 import {
+  FORMAT_KEYS,
   cellKey,
   type CellChange,
+  type FormatPatch,
   type SheetJson,
   type SheetLayout,
   type SheetPerson,
@@ -32,8 +34,9 @@ export function cellWriteStatements(
   projectId: string,
   sheetId: string,
   nonce: string,
-  cells: readonly CellChange[],
+  changes: readonly CellChange[],
 ): D1PreparedStatement[] {
+  const cells = oneChangeACell(changes);
   const sets: { r: string; c: string; i: string }[] = [];
   const fmts: { r: string; c: string; fp: string | null }[] = [];
   const clears: string[] = [];
@@ -44,22 +47,22 @@ export function cellWriteStatements(
       fmts.push({ r: ch.r, c: ch.c, fp: ch.f === null ? null : JSON.stringify(ch.f) });
   }
   const out: D1PreparedStatement[] = [];
-  if (sets.length)
+  for (const chunk of byteChunks(sets, PARAM_BYTES))
     out.push(
       env.PLAN_DB.prepare(
         `INSERT INTO sheet_cells (plan_id, sheet_id, row_id, col_id, input)
          SELECT ?1, ?2, j.value ->> 'r', j.value ->> 'c', j.value ->> 'i' FROM json_each(?3) j WHERE ${LANDED}
          ON CONFLICT (plan_id, sheet_id, row_id, col_id) DO UPDATE SET input = excluded.input`,
-      ).bind(projectId, sheetId, JSON.stringify(sets), nonce),
+      ).bind(projectId, sheetId, chunk, nonce),
     );
-  if (fmts.length) {
+  for (const chunk of byteChunks(fmts, PARAM_BYTES)) {
     // Rows first (a format may land on an empty cell), then the patch on the stored format, so a null key in the
     // patch clears that key on a cell that has it.
     out.push(
       env.PLAN_DB.prepare(
         `INSERT OR IGNORE INTO sheet_cells (plan_id, sheet_id, row_id, col_id)
          SELECT ?1, ?2, j.value ->> 'r', j.value ->> 'c' FROM json_each(?3) j WHERE ${LANDED}`,
-      ).bind(projectId, sheetId, JSON.stringify(fmts), nonce),
+      ).bind(projectId, sheetId, chunk, nonce),
       env.PLAN_DB.prepare(
         `UPDATE sheet_cells SET format = (
            SELECT CASE WHEN j.value ->> 'fp' IS NULL THEN NULL
@@ -69,7 +72,7 @@ export function cellWriteStatements(
           WHERE plan_id = ?1 AND sheet_id = ?2
             AND (row_id, col_id) IN (SELECT value ->> 'r', value ->> 'c' FROM json_each(?3))
             AND ${LANDED}`,
-      ).bind(projectId, sheetId, JSON.stringify(fmts), nonce),
+      ).bind(projectId, sheetId, chunk, nonce),
     );
   }
   if (clears.length)
@@ -191,20 +194,48 @@ export function cellCountDeltaStatement(
   ).bind(projectId, sheetId, JSON.stringify(keys), nonce, sign);
 }
 
-// JSON arrays of `items`, each at most about `max` bytes.
+// Chunks of about 1 MB, so no one parameter nears D1's 2 MB value limit.
+const PARAM_BYTES = 1_000_000;
+
+// A write's changes with each cell named once, as naming it several times in order leaves it: the statements below set,
+// then format, then clear, whatever order the write gave.
+function oneChangeACell(cells: readonly CellChange[]): readonly CellChange[] {
+  const byKey = new Map<string, CellChange>();
+  for (const ch of cells) {
+    const key = cellKey(ch.r, ch.c);
+    const was = byKey.get(key);
+    if (!was) {
+      byKey.set(key, ch);
+      continue;
+    }
+    const next: CellChange = { ...was, ...(ch.i === undefined ? {} : { i: ch.i }) };
+    if (ch.f === null) next.f = null;
+    else if (ch.f !== undefined) next.f = { ...(was.f === null ? NO_FORMAT : was.f), ...ch.f };
+    byKey.set(key, next);
+  }
+  return byKey.size === cells.length ? cells : [...byKey.values()];
+}
+
+// Every format key cleared, for a patch laid over a format just taken off.
+const NO_FORMAT: FormatPatch = Object.fromEntries(FORMAT_KEYS.map((k) => [k, null]));
+
+const utf8 = new TextEncoder();
+
+// JSON arrays of `items`, each at most about `max` bytes as D1 stores them.
 function byteChunks<T>(items: readonly T[], max: number): string[] {
   const out: string[] = [];
   let cur: string[] = [];
   let size = 2;
   for (const item of items) {
     const text = JSON.stringify(item);
-    if (cur.length && size + text.length + 1 > max) {
+    const bytes = utf8.encode(text).length + 1;
+    if (cur.length && size + bytes > max) {
       out.push(`[${cur.join(',')}]`);
       cur = [];
       size = 2;
     }
     cur.push(text);
-    size += text.length + 1;
+    size += bytes;
   }
   if (cur.length) out.push(`[${cur.join(',')}]`);
   return out;
@@ -231,10 +262,9 @@ export function insertSheetStatements(
     JSON.stringify(sheet.updatedBy),
   );
   const out = [head];
-  // Chunks of about 1 MB, so no one parameter nears D1's 2 MB value limit.
   for (const chunk of byteChunks(
     sheet.cells.filter((c) => c.i || c.f),
-    1_000_000,
+    PARAM_BYTES,
   ))
     out.push(
       env.PLAN_DB.prepare(

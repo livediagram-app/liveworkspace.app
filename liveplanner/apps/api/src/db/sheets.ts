@@ -138,8 +138,12 @@ export async function listSheets(
     .bind(projectId, JSON.stringify(heads.map((h) => h.id)))
     .all<CellRow>();
   const bySheet = new Map<string, CellRow[]>();
-  for (const c of cells.results ?? [])
-    bySheet.set(c.sheet_id, [...(bySheet.get(c.sheet_id) ?? []), c]);
+  // Pushed, never copied a cell at a time: a sheet holds up to 50,000.
+  for (const c of cells.results ?? []) {
+    const held = bySheet.get(c.sheet_id);
+    if (held) held.push(c);
+    else bySheet.set(c.sheet_id, [c]);
+  }
   return heads.map((h) => headToJson(h, bySheet.get(h.id) ?? []));
 }
 
