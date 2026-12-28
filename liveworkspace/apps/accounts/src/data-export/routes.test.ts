@@ -1,7 +1,11 @@
 // Download Your Data's doors on accounts (liveworkspace/docs/specs/003-accounts/data-export.md): who may start and see
 // which export, one at a time, the emailed link's checks, the service's call back and the email, and an account
 // closing.
-import type { ExportView, StartExportCall } from '@liveworkspace/data-export';
+import {
+  EXPORT_STATUS_KEYS_MAX,
+  type ExportView,
+  type StartExportCall,
+} from '@liveworkspace/data-export';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAccountApi } from '../account-api.ts';
 import type { Auth } from '../auth.ts';
@@ -250,6 +254,20 @@ describe('starting an export', () => {
     expect((await handleDataExport(post({ team: 5 }), env, ADA, { service })).status).toBe(400);
     // A body that isn't JSON starts mine.
     expect((await handleDataExport(post('nope'), env, BEA, { service })).status).toBe(202);
+  });
+
+  it('starts one for a team past those a single status call holds, asking for no more than it takes', async () => {
+    for (let k = 0; k < EXPORT_STATUS_KEYS_MAX; k++)
+      addTeam(`team-a${k}`, `A${k}`, [{ userId: 'user_ada', role: 'admin' }]);
+    addTeam('team-last', 'Zz', [{ userId: 'user_ada', role: 'admin' }]);
+    const service = fakeService();
+    const status = vi.spyOn(service, 'status');
+    expect(
+      (await handleDataExport(post({ team: 'team-last' }), env, ADA, { service })).status,
+    ).toBe(202);
+    const asked = status.mock.calls[0]![0];
+    expect(asked).toHaveLength(EXPORT_STATUS_KEYS_MAX);
+    expect(asked).toContain('team:team-last');
   });
 
   it('refuses a second while one I started runs, in any scope, and while another admin’s runs there', async () => {
