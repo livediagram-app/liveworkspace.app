@@ -113,7 +113,7 @@ export function AutomationsDialog({
   // Each opening reads the list again, so Last Run, This Week and Runs today are fresh (the list read for the footer's
   // dot, or by an earlier opening, keeps showing meanwhile). A read already under way is not repeated. `fresh` once this
   // opening's read settles: until then a rule the list lacks may be one made since, never yet called deleted. Kept as
-  // the scope it settled for, so a scope changed while open waits for its own read.
+  // the scope it settled for, so a changed scope waits for its own read. A target's lists are read afresh next time too.
   const [freshFor, setFreshFor] = useState<AutomationsScope | null>(null);
   const fresh = freshFor === scope;
   useEffect(() => {
@@ -123,7 +123,6 @@ export function AutomationsDialog({
     });
     return () => {
       live = false;
-      // The next opening reads what a step's target offers afresh too, so a board added there since is offered.
       forgetTargets();
     };
   }, [client, scope]);
