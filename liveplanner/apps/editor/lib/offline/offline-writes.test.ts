@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Item, ItemTypeCatalogue, ItemWrite } from '@liveplanner/items';
 import { makeAxisIds, type SheetJson } from '@liveplanner/sheets';
+import type { ThreadAction } from '../api/card-threads';
 import type { OfflineBackend, OfflineProjectRecord } from './offline-store';
 import { testRecord } from './offline-test-utils';
 
@@ -74,18 +75,28 @@ async function page() {
   const items = await import('./offline-items');
   const sheets = await import('./offline-sheets');
   const writes = await import('./offline-writes');
+  const threads = await import('./offline-threads');
   await items.offlineFetchItems('d1');
   return {
     write: (write: ItemWrite) => items.offlineWriteItem('d1', write, ME),
-    cell: (text: string) =>
+    cell: (text: string, id = 'sheet-1') =>
       sheets.offlineWriteSheet(
         'd1',
-        'sheet-1',
+        id,
         {
           write: { kind: 'cells', cells: [{ r: row, c: col, i: { n: Number(text) } }] },
         } as never,
         ME,
       ),
+    comment: (action: ThreadAction) =>
+      threads.offlineWriteThread('d1', action, { ownerId: 'me', by: ME }),
+    newSheet: (id: string) =>
+      sheets.offlineCreateSheet(
+        'd1',
+        { id, tabId: 't1', title: id, layout: { rows: [row], cols: [col] } },
+        ME,
+      ),
+    noSheet: (id: string) => sheets.offlineDeleteSheet('d1', id),
     types: (itemTypes: ItemTypeCatalogue) => writes.offlineWriteItemTypes('d1', itemTypes),
     stop: () => (gone = 'stopped'),
     // Its writes land, and it never hears so.
@@ -166,6 +177,67 @@ describe('card and sheet writes as the page goes', () => {
       expect(disk.get('d1')!.itemTypes).toEqual(since ?? mine);
       disk.set('d1', { ...disk.get('d1')!, itemTypes: null });
     }
+  });
+
+  describe('and a press just before it', () => {
+    const start: ThreadAction = { kind: 'start', itemId: 'item-one', text: 'First' };
+    const said = () => disk.get('d1')!.threads?.map((t) => t.comments.map((c) => c.text));
+
+    it('a comment, and a reply to it, are there at the next open', async () => {
+      const p = await page();
+      const made = (await p.comment(start)) as { thread: { id: string } };
+      p.stop();
+      void p.comment({ kind: 'reply', threadId: made.thread.id, text: 'Second' });
+      void p.comment({ ...start, text: 'Another' });
+      p.leave();
+      expect(said()).toEqual([['First']]);
+      await page();
+      expect(said()).toEqual([['First', 'Second'], ['Another']]);
+      expect(kept()).toEqual([]);
+    });
+
+    it('a comment that landed unheard is not said twice', async () => {
+      const p = await page();
+      p.deaf();
+      void p.comment(start);
+      p.leave();
+      await vi.waitFor(() => expect(said()).toEqual([['First']]));
+      const landed = structuredClone(disk.get('d1'));
+      expect(kept()).toHaveLength(1);
+      await page();
+      expect(disk.get('d1')).toEqual(landed);
+    });
+
+    it('a new sheet comes back with what was typed on it, and a deleted one stays gone', async () => {
+      const p = await page();
+      p.stop();
+      void p.newSheet('sheet-2');
+      void p.cell('7', 'sheet-2');
+      void p.noSheet('sheet-1');
+      p.leave();
+      await page();
+      expect(disk.get('d1')!.sheets!.map((s) => [s.id, s.cells.length])).toEqual([['sheet-2', 1]]);
+      expect(kept()).toEqual([]);
+    });
+
+    it('a sheet and a thread another window wrote to since are left as they are', async () => {
+      const p = await page();
+      const { thread } = (await p.comment(start)) as { thread: { id: string } };
+      p.stop();
+      void p.noSheet('sheet-1');
+      void p.comment({ kind: 'deleteThread', threadId: thread.id });
+      p.leave();
+      const rec = disk.get('d1')!;
+      const theirs = {
+        ...rec,
+        sheets: rec.sheets!.map((s) => ({ ...s, rev: 4 })),
+        threads: rec.threads!.map((t) => ({ ...t, resolved: true })),
+      };
+      disk.set('d1', theirs);
+      await page();
+      expect(disk.get('d1')).toEqual(theirs);
+      expect(kept()).toEqual([]);
+    });
   });
 
   it('leave a card another window changed since, and still save the rest', async () => {

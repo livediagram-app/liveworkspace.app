@@ -2,7 +2,7 @@
 // as the page goes"). An IndexedDB write needs several events to land (open, read, write, commit), and a closing page
 // gets none, so the unload flush first writes what is unsaved to localStorage, which is done when the call returns.
 // The next read of the item puts it into the record, and only where the record still holds what the edit was made over:
-// each tab, tab delete, name, tab order and deck is judged alone, by content, so a copy saved since (by another window,
+// each tab, tab delete, name, tab order, deck and part of the product's own is judged alone, by content, so a copy saved since (by another window,
 // or by the flush's own write landing after all) is never overwritten. Only what changed is kept, since an Offline tab
 // carries its pictures inside it.
 import { debugLog } from '../debug-log';
@@ -35,6 +35,8 @@ export type UnsavedChange<Tab> = {
   meta?: OfflineMetaPatch;
   // Writes the product makes to its own parts of the record (liveplanner's cards and sheets), judged by the product.
   extra?: unknown;
+  // Parts of the record the product writes whole, each on its own (a component's main, a setting), by name.
+  parts?: Record<string, unknown>;
 };
 
 // A tab as kept: its keys in order, the values that changed, and its elements with each unchanged one as its id.
@@ -58,6 +60,8 @@ export type UnsavedEntry = {
   deck?: { to: string | null; over: string[] };
   order?: { to: NonNullable<OfflineMetaPatch['tabs']>; over: Arrangement[] };
   extra?: unknown;
+  // `is`: the part's content once put in, as the product stores it.
+  parts?: Record<string, { to?: unknown; is: string; over: string[] }>;
 };
 
 /** A value's content as a short text: equal for equal JSON. 53 bits and the length, no secret kept safe by it. */
@@ -153,16 +157,23 @@ export type UnsavedConfig<Rec, Tab> = {
   upsertTab: (rec: Rec, tab: Tab, at: number) => Rec;
   removeTab: (rec: Rec, tabId: string, at: number) => Rec;
   applyMeta: (rec: Rec, patch: OfflineMetaPatch, at: number) => Rec;
+  // The product's own parts of a record (`savePart`), each read and written by its name.
+  parts?: {
+    read: (rec: Rec, name: string) => unknown;
+    write: (rec: Rec, name: string, value: unknown, at: number) => Rec;
+  };
 };
 
 // What this window knows an item's record to hold: what it read, and what it wrote.
-type Held<Tab> = {
+type Held<Tab, Rec> = {
   // null: a tab the record has whose content this window never read.
   tabs: Map<string, Tab | null>;
   name: string;
   deck: string;
   order: Arrangement;
   savedAt: number;
+  // The rest of the record, its tabs left out, where the product has parts of its own.
+  bare: Rec | null;
 };
 
 // The items whose record is followed at once: the open one, and those just made or left.
@@ -173,7 +184,7 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
 ) {
   const prefix = `${config.store}:unsaved:`;
   const metaKeys = config.metaTabKeys ?? ['folder', 'folderColor'];
-  const held = new Map<string, Held<Tab>>();
+  const held = new Map<string, Held<Tab, Rec>>();
   // Writes this window has sent and not heard land: the record may hold any of them.
   const onTheWay = new Map<string, Set<UnsavedChange<Tab> & { at: number }>>();
   // This window's own entries, dropped once a write of its own has landed.
@@ -206,6 +217,7 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
       deck: deckOf((rec as { presentation?: unknown }).presentation),
       order: arrangement(rec.tabs),
       savedAt: rec.savedAt,
+      bare: config.parts ? { ...rec, tabs: [] } : null,
     });
     while (held.size > HELD_ITEMS) held.delete(held.keys().next().value!);
   }
@@ -230,6 +242,22 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
     h.savedAt = after.savedAt;
   }
 
+  /** This window's write of one part landed: never another window's change to another part. */
+  function notePart(id: string, name: string, value: unknown, at: number): void {
+    const h = held.get(id);
+    if (h?.bare && config.parts) h.bare = config.parts.write(h.bare, name, value, at);
+  }
+
+  /** The parts whose writes are on their way, as last chosen, and when; null for none. */
+  function partsOnTheWay(id: string): { parts: Record<string, unknown>; at: number } | null {
+    const sent = [...(onTheWay.get(id) ?? [])].filter((s) => s.parts);
+    if (sent.length === 0) return null;
+    return {
+      parts: Object.assign({}, ...sent.map((s) => s.parts)) as Record<string, unknown>,
+      at: Math.max(...sent.map((s) => s.at)),
+    };
+  }
+
   /** Runs a write of this window's, known to be on its way until it answers. */
   async function track<T>(
     id: string,
@@ -246,6 +274,30 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
       all.delete(sent);
       if (all.size === 0) onTheWay.delete(id);
     }
+  }
+
+  const partHash = (rec: Rec, name: string) => contentHash(config.parts?.read(rec, name) ?? null);
+
+  function partsOf(
+    bare: Rec,
+    parts: Record<string, unknown>,
+    sent: readonly UnsavedChange<Tab>[],
+  ): NonNullable<UnsavedEntry['parts']> {
+    const put = (name: string, value: unknown) =>
+      partHash(config.parts!.write(bare, name, value, 0), name);
+    return Object.fromEntries(
+      Object.entries(parts).map(([name, to]) => [
+        name,
+        {
+          to,
+          is: put(name, to),
+          over: [
+            partHash(bare, name),
+            ...sent.flatMap((s) => (s.parts && name in s.parts ? put(name, s.parts[name]) : [])),
+          ],
+        },
+      ]),
+    );
   }
 
   function entryOf(id: string, change: UnsavedChange<Tab>, at: number): UnsavedEntry {
@@ -295,6 +347,7 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
           }
         : {}),
       ...(change.extra === undefined ? {} : { extra: change.extra }),
+      ...(change.parts && h?.bare ? { parts: partsOf(h.bare, change.parts, sent) } : {}),
     };
   }
 
@@ -311,8 +364,9 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
       }
       const key = `${prefix}${id}:${at}-${Math.random().toString(36).slice(2, 8)}`;
       window.localStorage.setItem(key, text);
-      // The product's own writes are dropped by the product, not by a tab's save landing.
-      if (change.extra === undefined) mine.set(id, (mine.get(id) ?? new Set()).add(key));
+      // The product's own writes are dropped as they land, not by a tab's save landing.
+      if (change.extra === undefined && !change.parts)
+        mine.set(id, (mine.get(id) ?? new Set()).add(key));
       return key;
     } catch (err) {
       debugLog('[offline-store] last edits not kept', { error: String(err) });
@@ -359,11 +413,12 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
       });
   }
 
-  /** The record with an entry put into it, or undefined when there is nothing to change. `allowed` leaves a tab out. */
+  /** The record with an entry put into it, or undefined when there is nothing to change. `fit`: each tab as it may go in, or null
+   *  to leave it out. */
   function restore(
     rec: Rec,
     entry: UnsavedEntry,
-    allowed: (tab: Tab, stored: Tab | undefined) => boolean = () => true,
+    fit: (tab: Tab, stored: Tab | undefined) => Tab | null = (tab) => tab,
   ): Rec | undefined {
     const known = (over: string[] | null, stored: TabLike | undefined) =>
       over ? over.includes(stored ? contentHash(stored) : '') : entry.seen.includes(rec.savedAt);
@@ -376,8 +431,8 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
         debugLog('[offline-store] last edit left out: the tab was saved since', { tab: kept.id });
         continue;
       }
-      const tab = restoredTab(kept, stored) as Tab;
-      if (allowed(tab, stored)) next = config.upsertTab(next, tab, entry.at);
+      const tab = fit(restoredTab(kept, stored) as Tab, stored);
+      if (tab && !(stored && same(tab, stored))) next = config.upsertTab(next, tab, entry.at);
     }
     for (const { id, over } of entry.gone) {
       const stored = rec.tabs.find((t) => t.id === id);
@@ -393,6 +448,10 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
       const moved = config.applyMeta(next, { tabs: order.to }, entry.at);
       if (!same(arrangement(moved.tabs), arrangement(next.tabs))) next = moved;
     }
+    for (const [name, { to, is, over }] of Object.entries(entry.parts ?? {})) {
+      const now = partHash(rec, name);
+      if (is !== now && over.includes(now)) next = config.parts!.write(next, name, to, entry.at);
+    }
     // An older entry never moves the record's time back.
     return next === rec ? undefined : { ...next, savedAt: Math.max(rec.savedAt, entry.at) };
   }
@@ -401,6 +460,9 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
     noteRecord,
     noteTab,
     noteWrite,
+    notePart,
+    partsOnTheWay,
+    onTheWayIds: () => [...onTheWay.keys()],
     track,
     keep,
     dropMineBefore,

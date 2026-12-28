@@ -1,29 +1,38 @@
 // @vitest-environment jsdom
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { DEFAULT_KNOWLEDGE_STYLE } from '@liveknowledge/document';
 import type { OfflineBackend } from './offline-store';
 import { testRecord, testTab } from './offline-test-utils';
 
 // docs/specs/006-document/offline-mode.md "The last edits as the page goes": the rules are the shared store's own tests;
 // here, that this editor's records take them. A closing page's database never answers it.
+let disk: Awaited<ReturnType<OfflineBackend['get']>> & object;
+
+beforeEach(() => {
+  disk = testRecord();
+  localStorage.clear();
+});
+
+const page = async (closing: boolean) => {
+  vi.resetModules();
+  const store = await import('./offline-store');
+  const never = () => new Promise<never>(() => {});
+  store.__setOfflineBackend({
+    get: async () => structuredClone(disk),
+    all: async () => [structuredClone(disk)],
+    put: never,
+    delete: never,
+    update: async (_id, change) => {
+      if (closing) return never();
+      const next = change(structuredClone(disk));
+      if (next && next !== 'delete') disk = next;
+    },
+  } satisfies OfflineBackend);
+  return store;
+};
+const kept = () => Object.keys(localStorage).filter((k) => k.includes(':unsaved:'));
+
 it('puts the edits of a closing page into the document at its next open', async () => {
-  let disk = testRecord();
-  const page = async (closing: boolean) => {
-    vi.resetModules();
-    const store = await import('./offline-store');
-    const never = () => new Promise<never>(() => {});
-    store.__setOfflineBackend({
-      get: async () => structuredClone(disk),
-      all: async () => [structuredClone(disk)],
-      put: never,
-      delete: never,
-      update: async (_id, change) => {
-        if (closing) return never();
-        const next = change(structuredClone(disk));
-        if (next && next !== 'delete') disk = next;
-      },
-    } satisfies OfflineBackend);
-    return store;
-  };
   const closing = await page(true);
   await closing.offlineLoadDocument('d1');
   await closing.offlineLoadTab('d1', 't1');
@@ -46,5 +55,24 @@ it('puts the edits of a closing page into the document at its next open', async 
     ['t2', undefined],
     ['t1', 't2'],
   ]);
-  expect(Object.keys(localStorage).filter((k) => k.includes(':unsaved:'))).toEqual([]);
+  expect(kept()).toEqual([]);
+}, 30_000);
+
+it('puts a style and a setting chosen as the page goes into the knowledgebase', async () => {
+  const closing = await page(true);
+  const { tellOfLeaving } = await import('@liveworkspace/workbench/lib/offline/leaving');
+  await closing.offlineLoadDocument('d1');
+  const style = { ...DEFAULT_KNOWLEDGE_STYLE, textSize: 'large' } as const;
+  const label = { id: 'l1', name: 'Policy', colour: 'blue' };
+  void closing.offlineSaveKnowledgeStyle('d1', style, 500);
+  void closing.offlineSaveDocumentMeta('d1', { knowledgeSettings: { reviewEvery: 30 } }, 600);
+  void closing.offlineSaveDocumentMeta('d1', { knowledgeSettings: { labels: [label] } }, 700);
+  tellOfLeaving(() => true)();
+  expect(kept()).toHaveLength(1);
+  const loaded = await (await page(false)).offlineLoadDocument('d1');
+  expect(loaded).toMatchObject({
+    knowledgeStyle: style,
+    knowledgeSettings: { reviewEvery: 30, labels: [{ id: 'l1', name: 'Policy' }] },
+  });
+  expect(kept()).toEqual([]);
 }, 30_000);

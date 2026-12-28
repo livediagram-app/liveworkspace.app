@@ -581,11 +581,12 @@ editor):
 - **Never over a newer copy.** Each part is kept with the content it was made over (as a hash), and goes in only where
   the record still holds that. A tab another browser tab has saved since stays as it is, and so does one whose own
   write landed after all. Two browser tabs closed with an edit to the same tab leave the later one's.
-- **Cards, sheets and card types** are written as they change, not with the tab. One made by the closing page (a title
-  or a cell still being typed is saved as its field is left) or still on its way is kept the same way
-  (`apps/editor/lib/offline/offline-writes.ts`), each with the cards or the sheet it was made over, and put in in the
-  order they were made. A card or sheet changed since by another browser tab stays as it is; the rest of the write
-  still goes in.
+- **Cards, sheets, comments and card types** are written as they change, not with the tab. One made by the closing page (a title
+  or a cell still being typed is saved as its field is left) or still on its way (a comment sent, a sheet made or
+  deleted just before) is kept the same way (`apps/editor/lib/offline/offline-writes.ts`), each with the cards, the
+  sheet or the comment thread it was made over, and put in in the order they were made: made again it is the same
+  comment and the same sheet, ids and times included. A card, sheet or thread changed since by another browser tab
+  stays as it is; the rest of the write still goes in. The starter rules a plan asks for are kept so too.
 - **Goes with the project**: deleted for good, or synced to the server. Like the project itself it is not cleared at sign-out,
   and in the Trash it waits for a restore.
 - **Not covered**: a change of more than 2 million characters (a large picture added in the last second), or a browser

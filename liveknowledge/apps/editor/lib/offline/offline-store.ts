@@ -223,6 +223,14 @@ export function removeTab(
   return removeTabShared(rec, tabId, at);
 }
 
+const STYLE_PART = 'style';
+
+const withKnowledgeStyle = (
+  { knowledgeStyle: _was, ...rest }: OfflineDocumentRecord,
+  style: KnowledgeStyle,
+  at: number,
+): OfflineDocumentRecord => ({ ...rest, ...carriedKnowledgeStyle(style), savedAt: at });
+
 // ---------------------------------------------------------------------------
 // Storage backend (./offline-backend) and the id cache (./offline-ids)
 // ---------------------------------------------------------------------------
@@ -282,6 +290,17 @@ const store = createOfflineStore<
     upsertTab,
     removeTab,
     applyMeta,
+    // The Knowledgebase Style, and each of its settings (the review period, the labels), saved apart from the pages.
+    parts: {
+      read: (rec, part) =>
+        part === STYLE_PART
+          ? rec.knowledgeStyle
+          : parseKnowledgeSettings(rec.knowledgeSettings)[part as keyof KnowledgeSettings],
+      write: (rec, part, value, at) =>
+        part === STYLE_PART
+          ? withKnowledgeStyle(rec, value as KnowledgeStyle, at)
+          : applyMeta(rec, { knowledgeSettings: { [part]: value } }, at),
+    },
   },
 });
 
@@ -290,10 +309,6 @@ export const serializeOfflineWrite = store.serializeOfflineWrite;
 // Read-modify-write one record in a single transaction. Callers run it inside serializeOfflineWrite.
 export const offlineUpdateRecord: (id: string, change: OfflineRecordChange) => Promise<void> =
   store.offlineUpdateRecord;
-
-// The editor's writes to a live record: a no-op once this tab forgot the id, OfflineDocumentMissingError while it
-// still lists it.
-const writeLive = store.writeLive;
 
 // Live records only: a trashed one waits in the local Trash.
 export const offlineListDocuments = store.listItems;
@@ -338,7 +353,14 @@ export async function offlineSaveDocumentMeta(
   },
   now: number,
 ): Promise<void> {
-  await store.saveMeta(id, patch, now);
+  // Each setting is a press of its own, kept as the page goes until it has landed.
+  const { knowledgeSettings = {}, ...meta } = patch;
+  await Promise.all([
+    ...(Object.keys(meta).length > 0 ? [store.saveMeta(id, meta, now)] : []),
+    ...Object.entries(knowledgeSettings).map(([part, value]) =>
+      store.savePart(id, part, value, now),
+    ),
+  ]);
 }
 
 // The Knowledgebase Style on a record kept here (page-surface.md "Knowledgebase Style"): the record's own field and
@@ -348,11 +370,7 @@ export async function offlineSaveKnowledgeStyle(
   style: KnowledgeStyle,
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => {
-    const { knowledgeStyle: _was, ...rest } = rec;
-    void _was;
-    return { ...rest, ...carriedKnowledgeStyle(style), savedAt: now };
-  });
+  await store.savePart(id, STYLE_PART, style, now);
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {

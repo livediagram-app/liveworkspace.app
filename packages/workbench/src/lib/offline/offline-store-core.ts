@@ -5,6 +5,11 @@
 // item projections, and keeps its own extra writes (components, item types) beside it. The last edits as the page goes
 // are kept beside the record until a write lands (./unsaved-edits).
 import {
+  dropThisBrowserPress,
+  keepThisBrowserPress,
+} from '@liveworkspace/explorer/this-browser-pressed';
+import { isLeaving, onLeaving } from './leaving';
+import {
   createUnsavedEdits,
   type OfflineMetaPatch,
   type UnsavedChange,
@@ -53,10 +58,14 @@ export type OfflineStoreConfig<Rec, Tab, Item, Summary> = {
   // How a tab, a delete and a metadata save go into the record, and where the last edits are kept as the page goes.
   unsaved: UnsavedConfig<Rec, Tab>;
   // Files a tab names that are stored apart from it (a photo's pixels). `onTheWay`: some are not stored yet, so the
-  // tab may not go into the record before them. `held`: which of a tab's own may be put back, asked at the next read.
+  // tab may not go into the record before them. `missing`: asked at the next read, null when every file a tab names is
+  // here, else how the tab goes in without them (null for not at all).
   files?: {
     onTheWay: (tab: Tab) => boolean;
-    held: (tab: Tab, stored: Tab | undefined) => Promise<boolean>;
+    missing: (
+      tab: Tab,
+      stored: Tab | undefined,
+    ) => Promise<((tab: Tab, stored: Tab | undefined) => Tab | null) | null>;
   };
   // How the product's own writes kept as the page goes (`park`) go into the record; loaded only when there are some.
   // Undefined when none is wanted any more.
@@ -227,7 +236,7 @@ export function createOfflineStore<
     if (!unsaved.has(id)) return;
     await serializeOfflineWrite(async () => {
       for (const { key, entry } of unsaved.entries(id)) {
-        const refused = new Set<string>();
+        const without = new Map<string, (tab: Tab, stored: Tab | undefined) => Tab | null>();
         let later = false;
         if (config.files) {
           const rec = await backend().get(id);
@@ -235,14 +244,18 @@ export function createOfflineStore<
             const stored = rec?.tabs.find((t) => t.id === kept.id);
             const next = rec && unsaved.restore(rec, { ...entry, tabs: [kept], gone: [] });
             const tab = next?.tabs.find((t) => t.id === kept.id);
-            if (tab && tab !== stored && !(await config.files.held(tab, stored))) {
-              refused.add(kept.id);
-              // Still being stored by this window: it waits for the next read.
-              if (config.files.onTheWay(tab)) later = true;
-              else
-                console.warn(
-                  '[offline-store] last edit left out: its files never reached this browser',
-                );
+            const missing = tab && tab !== stored ? await config.files.missing(tab, stored) : null;
+            if (!tab || !missing) continue;
+            // Still being stored by this window: it waits for the next read.
+            if (config.files.onTheWay(tab)) {
+              later = true;
+              without.set(kept.id, () => null);
+            } else {
+              without.set(kept.id, missing);
+              console.warn(
+                '[offline-store] last edit left out: its files never reached this browser',
+                { all: missing(tab, stored) === null },
+              );
             }
           }
         }
@@ -251,7 +264,10 @@ export function createOfflineStore<
         await offlineUpdateRecord(id, (rec) => {
           binned = rec?.trashedAt !== undefined;
           if (!writable(rec)) return undefined;
-          const next = unsaved.restore(rec, entry, (t) => !refused.has(t.id));
+          const next = unsaved.restore(rec, entry, (t, stored) => {
+            const fit = without.get(t.id);
+            return fit ? fit(t, stored) : t;
+          });
           return extra?.(next ?? rec, entry.extra) ?? next;
         });
         if (!binned && !later) unsaved.dropKey(key);
@@ -309,6 +325,33 @@ export function createOfflineStore<
     );
   }
 
+  // The parts of items on their way, as kept by the page's going: each item's one entry.
+  const parkedParts = new Map<string, () => void>();
+
+  function parkParts(id: string): void {
+    parkedParts.get(id)?.();
+    parkedParts.delete(id);
+    const sent = unsaved.partsOnTheWay(id);
+    const key = sent && unsaved.keep(id, { parts: sent.parts }, sent.at);
+    if (key) parkedParts.set(id, () => unsaved.dropKey(key));
+  }
+  onLeaving(() => unsaved.onTheWayIds().forEach(parkParts));
+
+  /** One of the product's own parts, written whole: a deliberate press (a style, a setting, a component), so it goes at
+   *  once. Kept while the page is going until it has landed, as the last edits are. */
+  async function savePart(id: string, name: string, value: unknown, now: number): Promise<void> {
+    const write = unsaved.track(id, { parts: { [name]: value } }, now, async () => {
+      await writeLive(id, (rec) => config.unsaved.parts!.write(rec, name, value, now));
+      unsaved.notePart(id, name, value, now);
+    });
+    if (isLeaving()) parkParts(id);
+    try {
+      await write;
+    } finally {
+      if (parkedParts.has(id)) parkParts(id);
+    }
+  }
+
   /** Keeps the product's own writes that are on their way, as the page goes; answers how to drop them once they have
    *  landed. The writes themselves go on as they were. */
   function park(id: string, extra: unknown, now: number): () => void {
@@ -347,10 +390,11 @@ export function createOfflineStore<
     return tab ? config.migrateTab(tab) : null;
   }
 
-  // A whole record replaces whatever was unsaved under its id.
+  // A whole record replaces whatever was unsaved under its id, and a delete of the one before it.
   async function putRecord(rec: Rec): Promise<void> {
     await backend().put(rec);
     unsaved.drop(rec.id);
+    dropThisBrowserPress(config.unsaved.store, rec.id);
     unsaved.noteRecord(rec, true);
     config.rememberId(rec.id);
     config.noteThisBrowser(rec.id, rec);
@@ -372,12 +416,17 @@ export function createOfflineStore<
   // Serialized with the tab / meta writes so a queued save can't interleave with (or observe a half-applied)
   // delete.
   async function deleteItem(id: string): Promise<void> {
+    // Pressed: finished by the next Explorer to list it if this page closes first.
+    const done = keepThisBrowserPress(config.unsaved.store, id, {
+      gone: true,
+      at: Date.now(),
+    });
     await serializeOfflineWrite(async () => {
       await backend().delete(id);
       unsaved.drop(id);
       config.forgetId(id);
       config.noteThisBrowser(id, 'delete');
-    });
+    }).finally(done);
   }
 
   // Sync Canvas's last step: remove the record only if it still matches what was uploaded, judged and done in one
@@ -419,6 +468,7 @@ export function createOfflineStore<
     saveMeta,
     flush,
     park,
+    savePart,
     listItems,
     loadItem,
     loadTab,

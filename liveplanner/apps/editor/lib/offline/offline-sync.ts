@@ -11,7 +11,7 @@
 
 import { storeAsCreates, type ItemCreate } from '@liveplanner/items';
 import { threadsOnCard, withoutLegacyThread } from '@liveplanner/project';
-import { recordThreads } from './offline-threads';
+import { recordThreads } from './offline-thread-write';
 import { PROJECT_CONVERSION_HEADER } from '@liveplanner/api-schema';
 import { apiCreateProject } from '@/lib/api-client';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
