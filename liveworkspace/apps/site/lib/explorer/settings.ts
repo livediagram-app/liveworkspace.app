@@ -24,6 +24,7 @@ import {
 } from '@liveworkspace/settings/space-layouts';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import type { AppScopes } from '@liveworkspace/settings-ui';
+import { createWriteLine } from '@liveworkspace/settings-ui/write-line';
 import { settingsStore, type AppId } from '@/lib/app-settings';
 import { setExplorerConsent, trackHomeBannerOff } from './telemetry';
 
@@ -75,6 +76,9 @@ export function useTelemetryConsent(site: AppId, kind: 'account' | 'guest' | nul
 // Finish setting up's state as last read in this browser, per account (Work Tracker 1833's sibling): Home paints the card
 // with it while the account's settings are read, so the card never arrives after the first paint and shifts Home.
 export const SETUP_LAST_KEY = (who: string) => `liveworkspace:explorer-setup-last:${who}`;
+
+// The layouts' writes, one at a time: each carries the whole map, so an older one landing last would undo a newer.
+const layoutLine = createWriteLine();
 
 const still = () => () => {};
 function readKept(key: string | null): string | null {
@@ -199,8 +203,17 @@ export function useExplorerSettings(
       const all = { ...read.scopes.all, [SPACE_LAYOUTS_KEY]: value };
       settingsStore.rememberShared(all);
       setRead({ site, scopes: { ...read.scopes, all } });
-      const result = await settingsStore.patchShared({ [SPACE_LAYOUTS_KEY]: value });
-      if (result.ok) settingsStore.rememberShared(result.data.all);
+      const wait = layoutLine.turn(SPACE_LAYOUTS_KEY);
+      const turn = typeof wait === 'string' ? wait : await wait;
+      // A newer save holds this one's layout too, and answers for it.
+      if (turn === 'overtaken') return true;
+      const result = await settingsStore.patchShared(
+        { [SPACE_LAYOUTS_KEY]: value },
+        turn === 'leaving' ? { keepalive: true } : undefined,
+      );
+      layoutLine.sent(SPACE_LAYOUTS_KEY);
+      if (result.ok && !layoutLine.busy(SPACE_LAYOUTS_KEY))
+        settingsStore.rememberShared(result.data.all);
       return result.ok;
     },
     [kind, site, read],
