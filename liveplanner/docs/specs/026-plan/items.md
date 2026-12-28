@@ -621,7 +621,8 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
   Forever** (turning red on hover). Someone who may only view sees the rows without the buttons or Empty Trash.
   **Delete Forever** asks first in a confirm popover beside the button ("Delete #12 for good? This cannot be undone.",
   **Delete**), as the workspace Trash does; **Empty Trash** deletes every one at once, with no confirmation (the
-  button is in the Trash and says what it does), announced ("Trash emptied"), then the Trash panel closes.
+  button is in the Trash and says what it does), and the Trash panel closes. "Trash emptied" is announced
+  once the server has deleted the last of them, and not when one of them was not.
 - An empty Trash is a small popover (256 px) sized to its content: the small empty state (empty-states.md "Small"),
   the Trash glyph in the brand badge, **No cards in the Trash**, and one line, "Drag a card onto Trash to put it
   here.". No count and no Empty Trash.

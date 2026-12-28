@@ -30,8 +30,13 @@ const card: Item = {
 };
 
 describe('emptying the Trash', () => {
-  it('deletes every card and closes the panel', async () => {
-    const emptyTrash = vi.fn();
+  it.each([
+    ['said once they are gone', true, [['Trash emptied']]],
+    ['never said when one was not deleted', false, []],
+  ])('deletes every card and closes the panel, %s', async (_, all, said) => {
+    let land = (_: boolean) => {};
+    const emptyTrash = vi.fn(() => new Promise<boolean>((done) => (land = done)));
+    const announce = vi.fn();
     const onClose = vi.fn();
     Object.assign(plan, {
       items: new Map([[card.id, card]]),
@@ -39,7 +44,7 @@ describe('emptying the Trash', () => {
       statusNames: new Map(),
       canEdit: true,
       emptyTrash,
-      announce: vi.fn(),
+      announce,
     });
     render(<TrashPanel onPopoverClose={onClose} />);
     await act(async () => {
@@ -48,5 +53,8 @@ describe('emptying the Trash', () => {
     expect(emptyTrash).toHaveBeenCalled();
     expect(confirm).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
+    expect(announce).not.toHaveBeenCalled();
+    await act(async () => land(all));
+    expect(announce.mock.calls).toEqual(said);
   });
 });
