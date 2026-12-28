@@ -201,7 +201,7 @@ They ARE used for actions that finish off-surface from the gesture: clicking "Ad
 
 ## Mobile chrome
 
-**The top row on a phone** ([phone-apps-drawer.md](../../../../liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md), Work Tracker 1407): the top-right corner card is not drawn and the palette strip takes its width; Explorer, Call, Share, Present, Copy Link, Inbox and the account open from **Apps** in a bottom drawer, each only where this editor and the viewer's role offer it; the menu card and the strip are 56 px with 44 px buttons. The menu card holds the logo (opening the Explorer panel) and Apps; Prototype, on a wireframe tab, shows in the drawer's own-actions row.
+**The top row on a phone** ([phone-apps-drawer.md](../../../../liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md), Work Tracker 1407): the top-right corner card is not drawn and the palette strip takes its width; Explorer, Call, Share, Present, Copy Link, Inbox and the account open from **Apps** in a bottom drawer, each only where this editor and the viewer's role offer it; the menu card and the strip are 56 px with 44 px buttons. The menu card holds the logo alone, and the logo is **Apps**, opening the drawer (Work Tracker 2023). A phone has no Explorer panel: the editor withholds it there (`useExplorerPanelWithheld` in `components/canvas/useCanvasChromePanels.tsx`), and the drawer's Explorer tile opens the liveworkspace Explorer; Prototype, on a wireframe tab, shows in the drawer's own-actions row.
 
 On a phone-sized viewport the editor's chrome would crowd the canvas. It tightens so a mobile visitor can read the canvas and tap through:
 
