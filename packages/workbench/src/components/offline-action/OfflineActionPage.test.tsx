@@ -140,6 +140,14 @@ describe('Delete', () => {
     expect(replace).toHaveBeenCalledWith(RETURN);
   });
 
+  it('reads the page’s own referrer when none is given, and asks without one from liveworkspace.app', async () => {
+    keep([item('d1')]);
+    const { props } = mount({ do: 'delete', id: 'd1', return: RETURN }, { referrer: undefined });
+    await settle();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    expect(props.remove).not.toHaveBeenCalled();
+  });
+
   it('stops, the item as it was, when the delete fails', async () => {
     keep([item('d1')]);
     const { replace, props } = mount(

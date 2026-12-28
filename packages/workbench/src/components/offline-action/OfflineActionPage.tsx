@@ -80,16 +80,22 @@ export function OfflineActionPage({
   identity,
   remove,
   sync,
-  location = typeof window === 'undefined' ? undefined : window.location,
-  referrer = typeof document === 'undefined' ? '' : document.referrer,
+  location,
+  referrer,
   resend = (a) => sendOfflinePointers(a),
 }: OfflineActionPageProps) {
   const [step, setStep] = useState<Step>({ kind: 'start' });
-  const read = useRef<{ action: OfflineAction; id: string; back: string } | null>(null);
-  const host = location?.host ?? '';
-  const back = safeOfflineReturn(new URLSearchParams(location?.search ?? '').get('return'), host);
+  // The address and where it came from, read in the effect as the page opens (the page is prerendered: no browser
+  // global at render), with the way back worked out from them.
+  const read = useRef<{
+    action: OfflineAction;
+    id: string;
+    at: Pick<Location, 'search' | 'host' | 'replace'> | undefined;
+    back: string;
+  } | null>(null);
+  const [back, setBack] = useState('');
 
-  const finish = () => location?.replace(back);
+  const finish = () => read.current?.at?.replace(read.current.back);
 
   const run = async (action: OfflineAction, item: ThisBrowserItem, folderId?: string | null) => {
     setStep({ kind: 'working', action });
@@ -118,12 +124,16 @@ export function OfflineActionPage({
   const signedIn = identity?.signedIn ?? null;
   useEffect(() => {
     if (step.kind !== 'start') return;
-    const asked = read.current ?? readOfflineAction(location?.search ?? '');
+    const at = read.current?.at ?? location ?? window.location;
+    const host = at?.host ?? '';
+    const way = safeOfflineReturn(new URLSearchParams(at?.search ?? '').get('return'), host);
+    setBack(way);
+    const asked = read.current ?? readOfflineAction(at?.search ?? '');
     if (!asked) {
       setStep({ kind: 'stopped', message: 'There’s nothing to do here.' });
       return;
     }
-    read.current = { ...asked, back };
+    read.current = { action: asked.action, id: asked.id, at, back: way };
     const item = readThisBrowserStore(app).items.find((i) => i.id === asked.id);
     if (!item) {
       setStep({ kind: 'stopped', message: `Couldn’t find that ${noun} in this browser.` });
@@ -141,7 +151,7 @@ export function OfflineActionPage({
         return;
       }
     }
-    if (asked.action !== 'archive' && !fromWorkspace(referrer, host)) {
+    if (asked.action !== 'archive' && !fromWorkspace(referrer ?? document.referrer, host)) {
       setStep({ kind: 'ask', action: asked.action, item });
       return;
     }
