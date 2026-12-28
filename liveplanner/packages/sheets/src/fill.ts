@@ -73,17 +73,22 @@ function cyclic(ts: string[], names: readonly string[], one: number): Series | n
   };
   const found = ts.map(idx);
   if (found.some((f) => !f)) return null;
+  // `May` is its own short form: beside a short name it is one (Apr, May, then Jun).
+  const isShort = found.some((f) => f!.short);
   const step =
     found.length >= 2
       ? (found[1]!.i - found[0]!.i + names.length) % names.length
       : (one + names.length) % names.length;
+  // Names that don't keep one step (Mon, Tue, Mon) are repeated, as numbers that don't are.
+  for (let i = 2; i < found.length; i++)
+    if ((found[i]!.i - found[i - 1]!.i + names.length) % names.length !== step) return null;
   const last = found[found.length - 1]!;
   const sample = ts[ts.length - 1]!;
   const upper = sample === sample.toUpperCase();
   const lower = sample === sample.toLowerCase();
   return (k) => {
     const name = names[(last.i + step * (k + 1)) % names.length]!;
-    const text = last.short ? name.slice(0, 3) : name;
+    const text = isShort ? name.slice(0, 3) : name;
     return { s: upper ? text.toUpperCase() : lower ? text.toLowerCase() : text };
   };
 }

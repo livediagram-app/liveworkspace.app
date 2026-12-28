@@ -76,6 +76,19 @@ describe('the setup starts', () => {
     expect(colWidth(next.layout, next.layout.cols[0]!)).toBe(180);
   });
 
+  it('keeps the currency an amount is written in, whatever the locale', () => {
+    const { at } = setUp({
+      start: {
+        rows: [
+          ['Item', 'Cost'],
+          ['Rent', '$1,200'],
+        ],
+      },
+      look: 'plain',
+    });
+    expect(at(1, 1)).toEqual({ input: { n: 1200 }, format: { nf: 'currency', cur: '$' } });
+  });
+
   it('dates the tracker from today and fills every start', () => {
     const { at } = setUp({ start: TRACKER });
     expect(at(1, 3)).toMatchObject({ format: { nf: 'date' } });

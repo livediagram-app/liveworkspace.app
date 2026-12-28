@@ -209,6 +209,12 @@ describe('reading a sheet', () => {
       ok: false,
       code: 'range_invalid',
     });
+    expect(await readSheet(api, DOC_A, { sheet: 'Costs', range: 'A9000:B9001' })).toMatchObject({
+      code: 'range_invalid',
+      message: expect.stringMatching(
+        /^A9000:B9001 is past the sheet: it has \d+ rows and \d+ columns\.$/,
+      ),
+    });
     expect(await readSheet(api, DOC_A, { sheet: 'Budget' })).toMatchObject({
       code: 'sheet_not_found',
     });
@@ -412,6 +418,20 @@ describe('changing a sheet', () => {
     expect(result.refusal).toBeUndefined();
     const r = await read(api, 'Costs');
     expect(r.cells.map((c) => c.value)).toEqual(['Item', 'Cost', 'Power', 300, 'Rent', 1200]);
+  });
+
+  it('refuses a cell past the most a sheet can have, rather than say it wrote there', async () => {
+    const { api } = setup();
+    const { refusal } = await changeSheet(
+      api,
+      DOC_A,
+      { sheet: 'Costs', changes: [{ op: 'set', at: 'A10001', rows: [['x']] }] },
+      'mcp',
+    );
+    expect(refusal).toMatchObject({
+      code: 'range_invalid',
+      message: expect.stringContaining('A10001 is past the 10,000 rows'),
+    });
   });
 
   it('refuses a formula it cannot read, naming the cell, before writing anything', async () => {

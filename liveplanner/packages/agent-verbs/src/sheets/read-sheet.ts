@@ -82,7 +82,9 @@ export async function readSheet(
     return {
       ok: false,
       code: read.error,
-      message: `"${input.range}" is not a cell or range in A1 form ("B4", "A1:D20").`,
+      message: read.past
+        ? `${input.range} is past the sheet: it has ${wb.sheet(id)!.layout.rows.length} rows and ${wb.sheet(id)!.layout.cols.length} columns.`
+        : `"${input.range}" is not a cell or range in A1 form ("B4", "A1:D20").`,
     };
   const start = parseRangeText(read.range)!;
   const layout = wb.sheet(id)!.layout;

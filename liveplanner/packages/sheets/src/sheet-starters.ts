@@ -225,16 +225,15 @@ export function grownFor(
     : base;
   const read: StarterRead = (v, r, c) => {
     if (typeof v === 'string') {
-      const got = readTypedInput(
-        v,
-        'en-GB',
-        ctx,
-        sheet.cells.get(cellKey(r, c))?.format?.nf === 'text',
-      );
+      const nf = sheet.cells.get(cellKey(r, c))?.format?.nf;
+      const got = readTypedInput(v, 'en-GB', ctx, nf === 'text');
       if (got.kind === 'invalid') return null;
+      const hint = got.kind === 'value' ? got.hint : undefined;
+      // A formula's hint is taken only by a cell whose own format is Automatic.
+      const takes = hint && !(hint.ifAutomatic && nf && nf !== 'auto');
       return {
         i: got.kind === 'clear' ? null : got.input,
-        ...(got.kind === 'value' && got.hint ? { f: { nf: got.hint.nf } } : {}),
+        ...(takes ? { f: { nf: hint.nf, ...(hint.cur ? { cur: hint.cur } : {}) } } : {}),
       };
     }
     if ('s' in v) return { i: { s: v.s } };
