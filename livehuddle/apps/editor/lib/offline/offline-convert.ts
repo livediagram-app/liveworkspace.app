@@ -9,6 +9,11 @@
 import { apiLoadDocument, apiLoadTab } from '@/lib/api-client';
 import { DOCUMENT_CONVERSION_HEADER } from '@livehuddle/api-schema';
 import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import {
+  ConversionInProgressError,
+  conversionInProgress,
+  oneConversion,
+} from '@liveworkspace/workbench/lib/offline/one-conversion';
 import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
@@ -23,38 +28,12 @@ import {
   type OfflineSyncResult,
 } from './offline-sync';
 
-// One conversion per document at a time, in this tab: two overlapping ones (a second menu, or the
-// Share gate beside a menu) would each upload, or each delete, behind the other's back. Kept here
-// rather than in the menu that starts it, which unmounts when it closes and forgets.
-const converting = new Set<string>();
-
-// Thrown by a conversion started while another of the same document runs. Callers stay quiet: the
-// first one reports for both.
-export class ConversionInProgressError extends Error {
-  constructor() {
-    super('offline conversion already running');
-    this.name = 'ConversionInProgressError';
-  }
-}
-
-export function conversionInProgress(documentId: string): boolean {
-  return converting.has(documentId);
-}
-
-async function oneAtATime<T>(documentId: string, run: () => Promise<T>): Promise<T> {
-  if (converting.has(documentId)) throw new ConversionInProgressError();
-  converting.add(documentId);
-  try {
-    return await run();
-  } finally {
-    converting.delete(documentId);
-  }
-}
+export { ConversionInProgressError, conversionInProgress };
 
 // Offline → Cloud ("Sync Space"), in ./offline-sync. Returns the (unchanged) document id and the images it
 // re-homed (data URI -> gallery id), for an editor syncing in place.
 export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneAtATime(offlineId, () => syncOfflineDocument(offlineId, ownerId));
+  return oneConversion(offlineId, () => syncOfflineDocument(offlineId, ownerId));
 }
 
 // Cloud → Offline ("Take offline"). Downloads the whole document, writes it to
@@ -69,7 +48,7 @@ export function takeCloudOffline(
   // Whether the editor it is open in still has a save of it on the way.
   saving: () => boolean = () => false,
 ): Promise<void> {
-  return oneAtATime(documentId, () =>
+  return oneConversion(documentId, () =>
     downloadAndRemoveCloudCopy(documentId, ownerId, shareCode, saving),
   );
 }

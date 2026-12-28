@@ -447,6 +447,9 @@ Share dialog gate and Share Form's).
 - **One conversion per project at a time.** A second Sync Project or Take Offline
   of a project while one runs (a second menu, or the Share gate) does nothing; the
   guard lives with the conversion, not with the menu that started it, which closes.
+  While one runs the browser asks before the page closes (`@liveworkspace/workbench/lib/offline/one-conversion`): the new
+  copy is written before the old one is removed, so a page that went between the two would leave both. A phone may not
+  ask; a Sync left that way is finished by choosing it again, which writes over the same item.
 - On success the **local copy is removed** from IndexedDB so there's one source
   of truth; the project is now a cloud project (Share / AI / Teams reappear). The
   id is unchanged, so the route stays the same: from the Share dialog the editor
