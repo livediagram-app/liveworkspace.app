@@ -60,12 +60,20 @@ const DEFAULT_FEED_OPTIONS: CalendarFeedOptions = {
   includeDone: false,
 };
 
-const optionsOf = (feed: CalendarFeedSettings): CalendarFeedOptions => ({
-  typeIds: feed.typeIds,
-  boardId: feed.boardId ?? null,
-  mine: feed.mine,
-  includeDone: feed.includeDone,
-});
+// The feed's options as the dialog edits and saves them: a picked type the plan no longer has drops out (the api
+// refuses a save that names one), and with none left every type shows.
+const optionsOf = (
+  feed: CalendarFeedSettings,
+  types: readonly CalendarFeedType[],
+): CalendarFeedOptions => {
+  const picked = (feed.typeIds ?? []).filter((id) => types.some((t) => t.id === id));
+  return {
+    typeIds: picked.length ? picked : null,
+    boardId: feed.boardId ?? null,
+    mine: feed.mine,
+    includeDone: feed.includeDone,
+  };
+};
 
 /** Which feed the dialog manages: a plan's, or the person's My Work feed. */
 export type CalendarFeedTarget =
@@ -130,7 +138,7 @@ export function CalendarFeedDialog({
     try {
       const loaded = await readFeed(target);
       setData(loaded);
-      if (loaded.feed) setOptions(optionsOf(loaded.feed));
+      if (loaded.feed) setOptions(optionsOf(loaded.feed, loaded.types));
     } catch {
       setReadFailed(true);
     }
@@ -215,7 +223,7 @@ export function CalendarFeedDialog({
     if (!ran) return;
     setData((d) => (d ? { ...d, feed: ran.kept } : d));
     if (!ran.failed) return;
-    setOptions(optionsOf(ran.kept));
+    setOptions(optionsOf(ran.kept, data.types));
     setSaveFailed(true);
   }
 
