@@ -1066,6 +1066,10 @@ session, whose catch-up holds only its own tab's ops, can still replay past othe
     and its panel close with its address): the writes still on their way are laid back over the copy read, as the
     waiting ones are, and a copy older than an answer or room op that landed while it was asked for (its `rev`
     below `serverRevRef`, which moved during the read) is dropped and read again (`items.refetch.stale`).
+  - Every change (a write, an answer, a room op, a load) moves `storeRef` at once and is worked out from it
+    (`changeStore`), so a write made before the last change is drawn keeps that change.
+  - A read keeps a held copy newer by `rev` (`refetchedItemStore`), except of a card made later than it: deleted and
+    put back meanwhile, whose revs started again.
   - A big change draws as a transition (plan-board.md "A big board's first draw"): a load, an own create, an answer
     or a room op touching `BIG_ITEMS_CHANGE` (200) items or more sets the store inside `startTransition`
     (`bigStoreChange`), so React builds the board between frames rather than in the change's task; `storeRef` moves

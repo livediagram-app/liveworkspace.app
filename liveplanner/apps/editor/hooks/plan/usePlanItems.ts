@@ -6,10 +6,10 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
-  type SetStateAction,
 } from 'react';
 import type { AccessLevel, ItemsRoomOp } from '@liveplanner/api-schema';
 import {
@@ -71,8 +71,8 @@ export { PLAN_FULL_MESSAGE, refusalMessage, writeFailureMessage } from './item-r
 // it in one commit, rather than holding the page for the whole build.
 export const BIG_ITEMS_CHANGE = 200;
 function bigStoreChange(
-  setStore: (next: SetStateAction<ItemStoreState>) => void,
-  next: SetStateAction<ItemStoreState>,
+  setStore: (next: ItemStoreState) => void,
+  next: ItemStoreState,
   count: number,
 ): void {
   if (count >= BIG_ITEMS_CHANGE) startTransition(() => setStore(next));
@@ -227,9 +227,21 @@ export function usePlanItems(opts: {
   // The store a load still finds untouched since the warm paint is replaced whole, not merged by revision.
   const warmShownRef = useRef(warmShown);
   useAssignRef(warmShownRef, warmShown);
-  // The newest store, which an optimistic write also moves on at once (before React renders it).
+  // The newest store, moved on at once by every change (before React renders it): a write made before an answer, a
+  // room op or a load has been drawn is applied over them, never over the store as it was, which would lose them.
   const storeRef = useRef(store);
-  useAssignRef(storeRef, store);
+  useInsertionEffect(() => {
+    storeRef.current = warmShown ?? EMPTY_ITEM_STORE;
+  }, [warmShown]);
+  const changeStore = useCallback(
+    (change: (prev: ItemStoreState) => ItemStoreState, count: number) => {
+      const next = change(storeRef.current);
+      if (next === storeRef.current) return;
+      storeRef.current = next;
+      bigStoreChange(setStore, next, count);
+    },
+    [],
+  );
   // The last revision the server told us of (an answer or an op), for gap detection; local
   // optimistic writes never move it.
   const serverRevRef = useRef(0);
@@ -302,8 +314,7 @@ export function usePlanItems(opts: {
       unconfirmed.forEach((id) => unconfirmedRef.current.delete(id));
       // What waits for the connection is laid back over the server's copy.
       // Practice cards are never read back: they are laid over the fresh copy as they were.
-      bigStoreChange(
-        setStore,
+      changeStore(
         (prev) =>
           keepPracticeItems(
             withWritesLaid(
@@ -330,7 +341,7 @@ export function usePlanItems(opts: {
       console.warn('[plan] plan.items.load-failed', { error: String(err) });
       setStatus((prev) => (prev === 'ready' ? prev : 'error'));
     }
-  }, [scopeRef, queueOf, layBy, callbacks]);
+  }, [scopeRef, queueOf, layBy, callbacks, changeStore]);
   useAssignRef(loadRef, load);
 
   useEffect(() => {
@@ -374,8 +385,7 @@ export function usePlanItems(opts: {
       // Laid over the op's copies, their revs run ahead of the server's: the replay's reload takes its copies as they are.
       if (queue && queue.count('items') > 0)
         for (const u of op.upserts) unconfirmedRef.current.add(u.id);
-      bigStoreChange(
-        setStore,
+      changeStore(
         (prev) =>
           withWaitingOver(
             mergeItemChanges(prev, op.upserts, op.removed, op.rev),
@@ -391,23 +401,22 @@ export function usePlanItems(opts: {
         refetch();
       }
     },
-    [refetch, queueOf, layBy],
+    [refetch, queueOf, layBy, changeStore],
   );
 
   // Folds an api answer in: a room op newer than it already landed, so an item that op removed stays removed.
-  const settle = useCallback((answer: ItemWriteAnswer) => {
-    const overtaken = answer.rev >= 0 && answer.rev < serverRevRef.current;
-    if (answer.rev >= 0) serverRevRef.current = Math.max(serverRevRef.current, answer.rev);
-    bigStoreChange(
-      setStore,
-      (prev) => {
+  const settle = useCallback(
+    (answer: ItemWriteAnswer) => {
+      const overtaken = answer.rev >= 0 && answer.rev < serverRevRef.current;
+      if (answer.rev >= 0) serverRevRef.current = Math.max(serverRevRef.current, answer.rev);
+      changeStore((prev) => {
         const held = new Set(prev.items.map((i) => i.id));
         const upserts = overtaken ? answer.upserts.filter((u) => held.has(u.id)) : answer.upserts;
         return mergeItemChanges(prev, upserts, answer.removed, answer.rev);
-      },
-      answer.upserts.length + answer.removed.length,
-    );
-  }, []);
+      }, answer.upserts.length + answer.removed.length);
+    },
+    [changeStore],
+  );
 
   // The waiting changes' replay (docs/specs/007-editor/offline-changes.md "Sending them"): a refusal is told and
   // taken back, as one made online is.
