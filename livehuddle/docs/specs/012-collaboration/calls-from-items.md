@@ -128,7 +128,8 @@ to load is left out rather than holding the dialog back:
    long the summary is.
 2. **Send To**: a knowledgebase, picked from a list of the knowledgebases the host can edit (most recent first), starting on
    the default the index offers (the one connected to the item, else the newest of the item's team). **Send Summary**
-   writes the page, "<item title> Call, <date>", and shows **Open Page** in its place once it is written.
+   writes the page, "<item title> Call, <date>", and shows **Open Page** in its place once it is written. When it
+   says the summary couldn't be sent, pressing it again with the same words never makes a second page.
 
 The dialog closes on **Done**, Escape or the close button; nothing is lost by closing it, and Wrap Up opens it again.
 

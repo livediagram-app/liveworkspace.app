@@ -98,7 +98,13 @@ export type SpaceCall = {
 
 /** livehuddle's room telling the index who is in a call. */
 export type CallPeoplePush = { people: number; names: string[] };
-export type CallSummaryAsk = { knowledgebase: string; title: string; body: string };
+// `attempt`: the same each time the host sends this summary again (attempt.ts).
+export type CallSummaryAsk = {
+  knowledgebase: string;
+  title: string;
+  body: string;
+  attempt?: string;
+};
 export type CallInviteAsk = { people: string[] };
 
 /** One invite in the reader's Inbox (`InboxResponse.calls`). */
@@ -190,11 +196,13 @@ export function readCallPeoplePush(raw: unknown): CallPeoplePush | null {
 export function readCallSummaryAsk(raw: unknown): CallSummaryAsk | null {
   if (!isRecord(raw) || !isId(raw.knowledgebase)) return null;
   const { title, body } = raw;
+  const attempt = readAttempt(raw.attempt);
+  if (attempt === null) return null;
   if (typeof title !== 'string' || typeof body !== 'string') return null;
   const t = title.trim();
   if (!t || t.length > ITEM_CALL_SUMMARY_TITLE_MAX) return null;
   if (!body.trim() || body.length > ITEM_CALL_SUMMARY_MAX) return null;
-  return { knowledgebase: raw.knowledgebase, title: t, body };
+  return { knowledgebase: raw.knowledgebase, title: t, body, ...(attempt ? { attempt } : {}) };
 }
 
 /** An Invite's body, or null: 1 to ITEM_CALL_INVITES_MAX people, each once. */

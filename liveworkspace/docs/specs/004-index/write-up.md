@@ -19,7 +19,7 @@ nothing up into itself.
 ## The routes
 
 - `GET /items/:id/write-up` answers `{knowledgebase: {id, title} | null}`.
-- `POST /items/:id/write-up` with `{knowledgebase, title, body}` writes the page and answers `201 {page: {title, link}}`.
+- `POST /items/:id/write-up` with `{knowledgebase, title, body, attempt?}` writes the page and answers `201 {page: {title, link}}`.
 
 Both need an account in person (never a guest, an app or an export acting for someone) with **Edit** on the item: a
 Participant or a Viewer of it writes nothing up. The POST is limited as kits are (`KIT_RUN_LIMITER`, its own key).
@@ -30,6 +30,16 @@ Made by the knowledgebase's door (`kb_page`), as a rule's step is, under the rul
 written as the person, never verified, its Owner the person. Its title is 1 to 200 characters; its body Markdown of 1 to
 20,000 (`WRITE_UP_BODY_MAX`), cut at a line where longer, ending "From <title> (<app>): <link>" with the item's own
 address, never a share code. A door that refuses answers `422 write_up_refused` with its reason.
+
+## Pressing it again
+
+A write-up whose answer was lost may still have made its page. The editor names each write-up with an **attempt**, the
+same one each time the same words are written up from the same item into the same knowledgebase, until the page is made;
+pressed again, the page the earlier try wrote is answered rather than a second one written. Changed words are another
+page. The page is found only by the same person's same write-up: nobody else's attempt names it, and someone who may no
+longer edit the knowledgebase is refused as anyone is. A page since put in the Trash is not answered: a new one is
+written. With no attempt (an editor from before it) every press writes a page. A call's summary is sent again the same
+way ([Start a Call Here](./item-calls.md) "After the call").
 
 ## Telemetry
 

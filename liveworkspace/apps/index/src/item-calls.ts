@@ -34,7 +34,7 @@ import {
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { approvalCandidates, checkNameable } from './approval-people';
-import { makeOnce } from './attempts';
+import { attemptPageIds, makeOnce } from './attempts';
 import { callApp, callAppForJson } from './app-calls';
 import type { Person } from './auth';
 import { takeTargetedStep } from './automation-steps';
@@ -435,6 +435,13 @@ async function sendSummary(ctx: RouteContext, spaceId: string): Promise<Response
       app: ITEM_CALL_APP,
       sourceId: spaceId,
       ruleKey: `${ITEM_CALL_APP}:${spaceId}:call-summary`,
+      ...(await attemptPageIds(person, ask.attempt, [
+        'call-summary',
+        call.id,
+        kb.id,
+        ask.title,
+        ask.body,
+      ])),
     },
     {
       kind: 'kb_page',

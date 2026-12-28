@@ -105,6 +105,47 @@ describe('the write-up', () => {
     });
   });
 
+  it('names one page for the same attempt, and never another person’s, words, item or knowledgebase', async () => {
+    const ada = await person('user_ada');
+    const ben = await person('user_ben');
+    const make = (app: 'liveplanner' | 'liveknowledge', title: string) =>
+      makeItem(ada.auth, { app, title });
+    const plan = await make('liveplanner', 'Launch');
+    const plan2 = await make('liveplanner', 'Other');
+    const kb = await make('liveknowledge', 'Wiki');
+    const kb2 = await make('liveknowledge', 'Wiki 2');
+    const code = await visit(ada.auth, plan.id, ben.auth, 'edit');
+    await visit(ada.auth, kb.id, ben.auth, 'edit');
+    h.appAnswer = (c) =>
+      c.url.endsWith('/automation-step')
+        ? Response.json({ ok: true, text: 'Wrote it', link: 'https://www.liveknowledge.app/k/p1' })
+        : new Response(null, { status: 200 });
+    const attempt = 'attempt-0123456789';
+    const ask = { knowledgebase: kb.id, title: 'T', body: 'B', attempt };
+    const ids = async (auth: string, itemId: string, over: Record<string, unknown> = {}) => {
+      h.appCalls = [];
+      const share = auth === ben.auth ? { 'X-Share-Code': code } : undefined;
+      expect((await write(auth, itemId, { ...ask, ...over }, share)).status).toBe(201);
+      const door = h.appCalls.find((c) => c.url.endsWith('/automation-step'))!;
+      return (door.body as { newIds?: string[] }).newIds;
+    };
+    const first = await ids(ada.auth, plan.id);
+    expect(new Set(first).size).toBe(4);
+    expect(await ids(ada.auth, plan.id)).toEqual(first);
+    const others = [
+      await ids(ben.auth, plan.id),
+      await ids(ada.auth, plan2.id),
+      await ids(ada.auth, plan.id, { knowledgebase: kb2.id }),
+      await ids(ada.auth, plan.id, { body: 'B2' }),
+      await ids(ada.auth, plan.id, { title: 'T2' }),
+      await ids(ada.auth, plan.id, { attempt: 'attempt-9876543210' }),
+    ];
+    for (const other of others) expect(other!.filter((id) => first!.includes(id))).toEqual([]);
+    // An older editor names none, and its page is written as before.
+    expect(await ids(ada.auth, plan.id, { attempt: undefined })).toBeUndefined();
+    expect((await write(ada.auth, plan.id, { ...ask, attempt: 'x' })).status).toBe(400);
+  });
+
   it('refuses a bad body, a non-knowledgebase, a Viewer, and says why a door refused', async () => {
     const ada = await person('user_ada');
     const ben = await person('user_ben');
