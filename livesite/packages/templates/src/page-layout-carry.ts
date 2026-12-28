@@ -33,6 +33,7 @@ const SHAPE_CONTENT = [
   'pieSlices',
   'lineCategories',
   'lineSeries',
+  'chartSheetSource',
   'legendItems',
   'conceptRows',
   'sankeyFlows',
@@ -47,7 +48,17 @@ const IMAGE_CONTENT = [
   'naturalHeight',
   'credit',
   'alt',
+  'originalImageId',
 ] as const satisfies readonly (keyof ImageElement)[];
+
+// What a person fastened to an element, which goes wherever its words, picture or data go.
+const ATTACHED = [
+  'link',
+  'note',
+  'noteRich',
+  'commentThread',
+  'action',
+] as const satisfies readonly (keyof TextElement & keyof ShapeElement & keyof ImageElement)[];
 
 // Type at least this large (px, its size times its scale) reads as a large line, and the most
 // prominent such words as the title: the large text size.
@@ -130,7 +141,8 @@ export function carryPageContent(
   const frames = bySize(placed.filter((el): el is ImageElement => el.type === 'image'));
   pictures.forEach((el, i) => {
     const frame = frames[i];
-    if (frame) put({ ...frame, ...pick(el, IMAGE_CONTENT), objectFit: 'cover' });
+    if (frame)
+      put({ ...frame, ...pick(el, IMAGE_CONTENT), ...pick(el, ATTACHED), objectFit: 'cover' });
   });
 
   // A shape's data, into the next shape of its kind.
@@ -158,9 +170,42 @@ export function carryPageContent(
       delete content.label;
       delete content.richText;
     }
-    put({ ...slot, ...content });
+    put({ ...slot, ...content, ...pick(el, ATTACHED) });
+  }
+
+  // What a person fastened to a placeholder left as its layout made it: its words stay behind, so it goes to the
+  // new layout's element that reads the same (a linked "Continue" button to the next one), else with the rest.
+  const same = new Map<string, Element[]>();
+  for (const el of readingOrder(out)) {
+    const key = sameKey(el);
+    if (key && !isFastened(el)) same.set(key, [...(same.get(key) ?? []), el]);
+  }
+  for (const el of readingOrder(previous)) {
+    if (!isFastened(el) || (el.type === 'text' && !marks.labels.has(labelOf(el)))) continue;
+    if (el.type === 'shape' && hasContent(el) && !marks.shapes.has(contentKey(el))) continue;
+    const key = sameKey(el);
+    const slot = key ? same.get(key)?.shift() : undefined;
+    if (slot) put({ ...slot, ...pick(el, ATTACHED) } as Element);
   }
   return out;
+}
+
+type Fastenable = TextElement | ShapeElement | ImageElement;
+
+function isFastened(el: Element): el is Fastenable {
+  return (
+    (el.type === 'text' || el.type === 'shape' || el.type === 'image') &&
+    ATTACHED.some((k) => el[k] !== undefined)
+  );
+}
+
+// What makes two untouched elements the same one in two layouts: the kind and its words, or an empty picture place;
+// null for one with neither (a plain card, a rule), which nothing tells apart.
+function sameKey(el: Element): string | null {
+  if (el.type === 'image') return el.imageId ? null : 'image';
+  if (el.type !== 'text' && el.type !== 'shape') return null;
+  const label = labelOf(el);
+  return label ? JSON.stringify([el.type, el.type === 'shape' ? el.shape : '', label]) : null;
 }
 
 // A shape's words, which go only into a shape that holds words.
@@ -223,7 +268,7 @@ function byRole(
 // The slot with the words carried in, shrunk (never grown) when they would overflow it.
 function withWords(slot: TextElement, from: TextElement): TextElement {
   const label = from.label ?? '';
-  const carried: TextElement = { ...slot, label };
+  const carried: TextElement = { ...slot, label, ...pick(from, ATTACHED) };
   if (from.richText) carried.richText = from.richText;
   else delete carried.richText;
   return fitWords(carried, { floor: MIN_SHRINK });

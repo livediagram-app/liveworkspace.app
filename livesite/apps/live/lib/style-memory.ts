@@ -131,6 +131,15 @@ export function recordStyleEdit(
   return next ?? memory;
 }
 
+// The element with the remembered fields over its own. A stock colour is stored by name and draws only where no hex
+// stands beside it, so the theme's own hex the new element came with goes.
+function withRemembered(el: Element, entry: RememberedStyle): Element {
+  const next: Record<string, unknown> = { ...el, ...entry };
+  if (entry.penColour !== undefined && entry.strokeColor === undefined) delete next.strokeColor;
+  if (entry.penTextColour !== undefined && entry.textColor === undefined) delete next.textColor;
+  return next as unknown as Element;
+}
+
 // Dress a freshly drawn element from memory. Swatch and preset bindings are
 // re-read for the theme it is drawn under.
 export function applyStyleMemory<T extends Element>(
@@ -141,7 +150,7 @@ export function applyStyleMemory<T extends Element>(
   const kind = styleKindOf(el);
   const entry = kind ? memory[kind] : undefined;
   if (!entry) return el;
-  let dressed: Element = { ...el, ...entry };
+  let dressed: Element = withRemembered(el, entry);
   dressed = rederiveQuickSwatches(dressed, theme);
   if (dressed.type === 'shape' && dressed.colorPreset) {
     dressed = rederiveColorPresetForTheme(dressed, theme);

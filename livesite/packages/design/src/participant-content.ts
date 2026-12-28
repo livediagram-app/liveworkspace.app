@@ -36,6 +36,9 @@ const PARTICIPANT_IMAGE_FIELDS = [
   'alt',
   'credit',
 ] as const;
+// What belongs to the picture itself and goes with it when a Participant swaps it: the crop named a part of the old one,
+// and a cut-out's original was the old one's. Left as stored on any other change (a Participant never crops).
+const PARTICIPANT_SWAP_FIELDS = ['crop', 'originalImageId'] as const;
 
 export type ParticipantRefusal =
   | 'tab-locked'
@@ -169,6 +172,9 @@ function mergeOthers(stored: Element, incoming: Element): Element {
   }
   if (stored.type === 'image') {
     for (const field of PARTICIPANT_IMAGE_FIELDS) copyField(next, inc, field);
+    if (inc.imageId !== s.imageId) {
+      for (const field of PARTICIPANT_SWAP_FIELDS) copyField(next, inc, field);
+    }
   }
   return next as Element;
 }

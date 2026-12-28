@@ -47,6 +47,21 @@ describe('layout tiles', () => {
     expect(tile.querySelector('svg')).not.toBeNull();
   });
 
+  it('is drawn again when the tab takes another drawing style', () => {
+    const tile = (finish?: Tab['finish']) => (
+      <LayoutRenderThumb
+        layout={layouts[0]!.id}
+        page={screen!}
+        width={100}
+        tab={{ ...flow, ...(finish ? { finish } : {}) }}
+      />
+    );
+    const { container, rerender } = render(tile());
+    const clean = container.innerHTML;
+    rerender(tile('sketch'));
+    expect(container.innerHTML).not.toBe(clean);
+  });
+
   it('fall back to the wireframe outside an editor', () => {
     const { container } = render(<LayoutThumb layout={layouts[0]!.id} page={screen!} />);
     expect(container.querySelector('[data-layout-render-thumb]')).toBeNull();

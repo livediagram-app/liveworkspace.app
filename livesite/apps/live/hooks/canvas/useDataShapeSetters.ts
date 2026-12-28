@@ -9,6 +9,7 @@ import {
   clampPercent,
   CODE_MAX_LENGTH,
   isProgressShape,
+  PAGE_HEADING_MAX,
   type AnimationSpeed,
   type ChecklistItem,
   type CodeLanguage,
@@ -161,7 +162,7 @@ export function useDataShapeSetters({
         if (el.id !== elementId || el.type !== 'shape' || !MASTHEAD_SHAPES.has(el.shape)) return el;
         // An empty line stores as undefined rather than '', so a page that was
         // typed into and cleared serialises the same as one never touched.
-        return { ...el, [field]: value.trim() ? value : undefined };
+        return { ...el, [field]: value.trim() ? cutText(value, PAGE_HEADING_MAX) : undefined };
       }),
     );
   };

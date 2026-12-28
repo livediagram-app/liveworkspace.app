@@ -386,13 +386,16 @@ fill twice changes nothing the second time.
 
 - **What an element sits on** (its ground): the topmost card under its centre (a filled shape, a
   closed filled path or sketch, a sticky note or a link card drawn below it) in that card's fill,
-  as re-inked in the same pass; else the page. A page is measured as: a solid's colour; the plain
+  as re-inked in the same pass; else the page. A card on a hidden layer is not drawn, so it is the ground only of what
+  is hidden with it. A page is measured as: a solid's colour; the plain
   paper as white, the paper as printed and exported; a picture's tone under its overlay ("Image
   backgrounds"); a gradient, for text and lines, at its **worst point under the element** (the
   colours the gradient runs through across the element's span along its angle), because every
   glyph must read where it sits, and, for a card's fill, at its mean under the element, because an
   area is seen as a whole. An element over a picture, a video or a widget that paints its own
-  surface has no known ground and is left as it is.
+  surface has no known ground and is left as it is. So is a box filled by one of the theme's presets (Bold, Solid or
+  Soft) with no fill of its own, and what sits on it: the theme draws its colours for each half, so its tone is not
+  known when re-inking.
 - **Floors and targets** (contrast ratios, WCAG 2.2):
 
   | What                                                                                                                                                                                                                             | Measured against                        | Floor  | Target |
@@ -589,8 +592,8 @@ A wireframe page can be painted with a picture:
   livedocuments' too, from one shared module (`@liveworkspace/page-background/image-blur`, and the copy's cache and
   worker in `@liveworkspace/workbench/lib/page-image-blur`).
   - **On the canvas** the sheet (and a device frame's screen) paints a blurred copy of the picture, made once in the
-    browser per picture and blur (the picture drawn small, a three-pass box blur with its edges held, saved as a
-    JPEG), never a CSS blur filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a
+    browser per picture and blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG, or as a PNG when
+    the picture is see-through, so the paper shows through it as it does sharp), never a CSS blur filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a
     worker), so letting go of a stronger Blur on a large picture never pauses the editor; a browser that cannot (no
     OffscreenCanvas) or a picture the worker cannot fetch makes it on the page instead. The last eight copies are
     kept; the sheet shows the picture's tone until its copy is ready, never the sharp picture first. While Blur is
@@ -819,6 +822,11 @@ in livedocuments.
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
     button), never onto a plain one of the same kind such as a word-less card: a shape with only words waits for the
     next one that holds words, and one with data too leaves its words behind.
+  - **What was fastened to it goes too**: the link, note, comments and assigned action of a text, picture or shape
+    that carries over go to the element that takes its content, and a cut-out picture keeps its original to restore.
+    One fastened to a placeholder left as its layout made it, whose words stay behind, goes to the new layout's
+    element of the same kind that reads the same (a linked "Continue" button to the next "Continue"), or from an
+    empty picture place to a free one; with no such element it goes with the rest of the page.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
     only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
@@ -864,7 +872,8 @@ in livedocuments.
     - **Placed**: the layout last placed from this gallery while it stays open (Surprise Me's
       roll, or a press where the gallery stays) keeps a brand backing, a 2 px brand edge and a
       **Placed** badge with a tick at the preview's corner in place of Use, and is scrolled into
-      view; it carries `aria-current`.
+      view; it carries `aria-current`. An undo that takes the layout off the page takes the mark
+      with it, and a redo brings it back.
     - Under reduced motion nothing moves (no lift, no slide, no press shrink), and the changes
       are instant. The lift, shadow, edge and glow move by transform and opacity alone (the shadow
       is drawn once and faded, never animated), so pointing across the grid stays cheap. Dark mode
@@ -1062,7 +1071,8 @@ From the page panel's footer.
 
 - **Duplicate**: a copy of the page (size, orientation, background, a name with "copy") right
   after it, with a copy of every element on it (new ids; arrows pinned between copied elements stay
-  pinned between the copies). Pages after it move along, their content with them.
+  pinned between the copies). A link to the page itself, or to an element on it, goes to the copy; a link to any other
+  page keeps its target ([Wireframe pages](wireframe-pages.md) "Screen links"). Pages after it move along, their content with them.
 - **Move left** / **Move right**: swaps the page with its neighbour; both sides' content moves with them. Disabled at the row's ends.
 - **Delete page**: removes the page **and everything on it** (arrows pinned to it too); the pages
   after it close the gap. Deleting the only page clears the

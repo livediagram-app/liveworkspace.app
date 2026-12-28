@@ -22,6 +22,7 @@ export function TableCellEditor({
   c,
   rows,
   cols,
+  cellsOnly = false,
   alignX,
   onCommitTable,
   commitCell,
@@ -36,6 +37,9 @@ export function TableCellEditor({
   c: number;
   rows: number;
   cols: number;
+  // A Participant writes words and never a row or a column (docs/specs/013-workspace/share-roles.md): a paste
+  // stops at the table's edges and Tab off the last cell only keeps the text.
+  cellsOnly?: boolean;
   // The cell's resolved horizontal alignment, so the editing text sits
   // exactly where the static cell renders it.
   alignX: 'left' | 'center' | 'right';
@@ -75,7 +79,12 @@ export function TableCellEditor({
         if (isTabularClipboard(grid)) {
           // Spreadsheet / TSV paste fills + grows the grid.
           onCommitTable(element.id, {
-            cells: pasteIntoTable(element, r, c, grid).cells,
+            cells: pasteIntoTable(
+              element,
+              r,
+              c,
+              cellsOnly ? grid.slice(0, rows - r).map((row) => row.slice(0, cols - c)) : grid,
+            ).cells,
           });
           setEditing(null);
         } else {
@@ -114,7 +123,7 @@ export function TableCellEditor({
           e.preventDefault();
           const flat = r * cols + c + (e.shiftKey ? -1 : 1);
           if (flat >= 0 && flat < rows * cols) moveTo(r, c, Math.floor(flat / cols), flat % cols);
-          else if (!e.shiftKey) {
+          else if (!e.shiftKey && !cellsOnly) {
             // Tab off the last cell appends a row and keeps
             // typing (Word / Docs convention).
             commitAndAppendRow(r, c, editorRef.current?.textContent ?? '');

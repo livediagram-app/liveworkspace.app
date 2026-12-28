@@ -7,9 +7,16 @@
 // back); hovering or focusing a tile previews it on the page where the host shows one. One gallery
 // for every place a layout is chosen: the empty page's card, the title bar's Layout popover, the
 // page panel's Layouts tab and a phone's sheet.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { lucideDices } from '@liveworkspace/icons/lucide';
-import { pageDeviceClass, pageKindOf, type LaidOutPage } from '@livesite/design';
+import {
+  elementIdsOnPage,
+  layOutPages,
+  pageDeviceClass,
+  pageKindOf,
+  pagesOf,
+  type LaidOutPage,
+} from '@livesite/design';
 import { layoutCatalogueFor, warmLayoutPlaceholders, type PageLayoutId } from '@livesite/templates';
 import { lucideGlyph, NoMatches } from '@livesite/ui';
 import { FilterSearchBox } from '@liveworkspace/workbench/components/primitives/FilterSearchBox';
@@ -17,6 +24,7 @@ import { CategoryChips } from '@liveworkspace/workbench/components/primitives/Ca
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-preview-settle';
 import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
+import { EditorContext } from '@/app/design/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { LayoutTile } from './LayoutTile';
 import {
@@ -25,6 +33,7 @@ import {
   gallerySections,
   surprisePick,
 } from './layout-gallery-filter';
+import { usePlacedLayout } from '@liveworkspace/workbench/components/canvas/layout-gallery/usePlacedLayout';
 import { useTileWidth } from '@liveworkspace/workbench/components/canvas/layout-gallery/useTileWidth';
 
 const DicesIcon = lucideGlyph(lucideDices, 15);
@@ -72,8 +81,13 @@ export function LayoutGallery({
   const [query, setQuery] = useState('');
   const [rolling, setRolling] = useState(false);
   // The layout last placed from here while the gallery stays open (Surprise Me, or a press where
-  // the host keeps it): its tile shows as Placed.
-  const [placed, setPlaced] = useState<PageLayoutId | null>(null);
+  // the host keeps it), while it is on the page: its tile shows as Placed.
+  const tab = useContext(EditorContext)?.activeTab;
+  const onPage = useMemo(
+    () => (tab ? [...elementIdsOnPage(tab.elements, layOutPages(pagesOf(tab)), page.id)] : null),
+    [tab, page.id],
+  );
+  const [placed, setPlaced] = usePlacedLayout<PageLayoutId>(onPage);
   const lastSurprise = useRef<PageLayoutId | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => prefetchWhenIdle([warmPlaceholders]), []);
@@ -98,7 +112,7 @@ export function LayoutGallery({
       setPlaced(id);
       latestApply.current(id);
     },
-    [latestApply],
+    [latestApply, setPlaced],
   );
   const preview = useCallback(
     (id: PageLayoutId | null, how?: LayoutPreviewAsk) => latestPreview.current(id, how),

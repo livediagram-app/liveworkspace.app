@@ -66,6 +66,12 @@ type Gesture = Drag & {
 export type PathGuides = { x?: number; y?: number };
 
 const NO_NODES: ReadonlySet<number> = new Set();
+// The selected nodes the path still has: undo, or another person, may have taken one away.
+const nodesLeft = (el: PathElement, selected: ReadonlySet<number>): ReadonlySet<number> => {
+  if (selected.size === 0) return selected;
+  const count = pathAnchors(el).length;
+  return Math.max(...selected) < count ? selected : new Set([...selected].filter((i) => i < count));
+};
 
 // A path's edit mode (docs/specs/023-draw-mode/path-tool.md "Editing"; blueprint path-tool "Edit
 // mode"): every press on the canvas while a path is being edited lands here first, so the rest of
@@ -467,13 +473,13 @@ export function usePathEditGesture({
   // The edit toolbar's actions (docs/specs/023-draw-mode/path-tool.md "Editing").
   const setNodeType = (type: PathAnchor['mode']) => {
     const el = element;
-    const sel = selectedRef.current;
+    const sel = el ? nodesLeft(el, selectedRef.current) : NO_NODES;
     if (!el || sel.size === 0) return;
     land(el, setTypeOf(pathAnchors(el), sel, type, el.closed), el.closed, 'edit');
   };
   const deleteSelected = () => {
     const el = element;
-    const sel = selectedRef.current;
+    const sel = el ? nodesLeft(el, selectedRef.current) : NO_NODES;
     if (!el || sel.size === 0) return;
     setSelected(NO_NODES);
     land(el, deleteNodes(pathAnchors(el), sel), el.closed, 'edit');
@@ -486,7 +492,7 @@ export function usePathEditGesture({
       land(el, anchors, true, 'join');
       return;
     }
-    const sel = selectedRef.current;
+    const sel = nodesLeft(el, selectedRef.current);
     if (sel.size !== 1) return;
     land(el, openPathAt(anchors, [...sel][0]!), false, 'edit');
     setSelected(new Set([0]));
@@ -504,7 +510,7 @@ export function usePathEditGesture({
     toggleClosed,
     done,
     clearSelection,
-    selected: element ? selected : NO_NODES,
+    selected: element ? nodesLeft(element, selected) : NO_NODES,
     draft: element ? draft : null,
     box: element ? box : null,
     guides: element ? guides : null,

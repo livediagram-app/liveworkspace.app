@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/lib/api-client', () => api);
 vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
 
+import { createRemoteOpJournal, foldRemoteOpIntoBaseline } from './save-baseline';
 import { useRoomResync } from './useRoomResync';
 
 const box = {
@@ -31,6 +32,7 @@ function setUp() {
   // An edit on screen, its save on the wire: the baseline does not hold it yet.
   let screen = [t([box])];
   const lastSaved = { current: [t()] };
+  const journal = { current: createRemoteOpJournal() };
   const { result } = renderHook(() =>
     useRoomResync({
       designId: 'd1',
@@ -38,7 +40,7 @@ function setUp() {
       sessionShareCode: null,
       tabsRef: { current: screen },
       loadedTabIdsRef: { current: new Set(['a']) },
-      applyRemoteTabs: (updater) => {
+      applyRemoteOp: (updater) => {
         screen = updater(screen);
       },
       lastSavedTabsRef: lastSaved,
@@ -47,14 +49,22 @@ function setUp() {
       setDesignName: () => {},
       lastSavedNameRef: { current: 'Doc' },
       savedRevOf: (tabId) => savedRevs.get(tabId),
+      remoteOpJournalRef: journal,
     }),
   );
   // The save lands: the baseline moves to hold the edit, and its revision is noted.
-  const saveLands = () => {
-    lastSaved.current = [t([box])];
+  const saveLands = (saved = box) => {
+    lastSaved.current = [t([saved])];
     savedRevs.set('a', 5);
   };
-  return { resync: result.current, screen: () => screen, lastSaved, saveLands };
+  // A peer's change of the box arrives: into the baseline, and onto the screen.
+  const peerChanges = (element: typeof box) => {
+    const op = { kind: 'el', tabId: 'a', op: { kind: 'update', element } } as const;
+    foldRemoteOpIntoBaseline({ tabs: lastSaved, name: { current: 'Doc' }, journal }, op);
+    screen = [t([element])];
+  };
+  const edit = (element: typeof box) => (screen = [t([element])]);
+  return { resync: result.current, screen: () => screen, lastSaved, saveLands, peerChanges, edit };
 }
 
 const ids = (tabs: Tab[]) => tabs.map((tab) => tab.elements.map((el) => el.id));
@@ -97,5 +107,29 @@ describe('useRoomResync and a save from here landing mid-resync', () => {
     await act(() => run);
     expect(ids(screen())).toEqual([['x']]);
     expect(ids(lastSaved.current)).toEqual([['x']]);
+  });
+
+  it("keeps a change made here over a peer's that came during the first read", async () => {
+    api.apiLoadDesign.mockResolvedValue(null);
+    api.apiLoadTabRevisioned.mockReset();
+    const at = (x: number) => ({ ...box, x });
+    let answer: (loaded: { tab: Tab; rev: number }) => void = () => {};
+    api.apiLoadTabRevisioned
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      .mockResolvedValueOnce({ tab: t([at(2)]), rev: 5 });
+    const { resync, screen, lastSaved, saveLands, peerChanges, edit } = setUp();
+    saveLands();
+    let run!: Promise<void>;
+    act(() => {
+      run = resync();
+    });
+    peerChanges(at(1));
+    // Moved again here, and saved: the second read holds it, and the peer's older move is not put back over it.
+    edit(at(2));
+    saveLands(at(2));
+    answer({ tab: t([box]), rev: 4 });
+    await act(() => run);
+    expect(screen()[0]!.elements[0]).toMatchObject({ x: 2 });
+    expect(lastSaved.current[0]!.elements[0]).toMatchObject({ x: 2 });
   });
 });

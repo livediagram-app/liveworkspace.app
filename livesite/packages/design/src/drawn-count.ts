@@ -6,6 +6,8 @@ import { drawnCountWithForm } from '@liveworkspace/model-core/drawn-count';
 import { isSectionThreadHost } from './site/section-threads';
 import type { Element } from './element-union';
 
+export { drawnCountOfData } from '@liveworkspace/model-core/drawn-count';
+
 export function drawnCount(tab: { elements?: unknown; form?: unknown; site?: unknown }): number {
   const elements = Array.isArray(tab.elements) ? (tab.elements as Element[]) : [];
   const hosts = elements.filter((el) => isSectionThreadHost(el)).length;

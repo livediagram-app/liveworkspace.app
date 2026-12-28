@@ -96,6 +96,7 @@ export function LayoutRenderThumb({
       page.background,
       tab.theme,
       tab.font,
+      tab.finish,
       icons,
       appearance,
     ],

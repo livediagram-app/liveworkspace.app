@@ -87,6 +87,8 @@ export function useArrowDragHandlers({
         from: { kind: 'on-arrow', arrowId, t: FORK_T },
         to: { kind: 'free', x: start.x, y: start.y },
         ...(arrow.strokeColor ? { strokeColor: arrow.strokeColor } : {}),
+        // A stock colour is stored by name.
+        ...(arrow.penColour ? { penColour: arrow.penColour } : {}),
         ...(arrow.strokeWidth !== undefined ? { strokeWidth: arrow.strokeWidth } : {}),
         ...(arrow.strokeStyle ? { strokeStyle: arrow.strokeStyle } : {}),
       };

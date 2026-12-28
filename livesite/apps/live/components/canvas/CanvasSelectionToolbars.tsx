@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import {
   canSendToHere,
   openSendTo,
@@ -69,6 +70,7 @@ export function CanvasSelectionToolbars({
     useCallback((v: View) => (showing ? v : RESTING_VIEW), [showing]),
   );
   const commentsShown = useCommentBadges();
+  const sendsTo = useSendReady(canSendToHere);
   // While a selection is moved, resized or reshaped the toolbars stand down and stop measuring
   // (docs/specs/008-canvas/canvas-performance.md); they come back at the new place when it ends.
   const moving = selectionMoving(useCanvasGesture());
@@ -180,7 +182,7 @@ export function CanvasSelectionToolbars({
             // Send To (liveworkspace/docs/specs/004-index/send-to.md): a read-only session's way to a plan, a deck or
             // an infographic; an Editor's is the element menu.
             onSendTo={
-              readOnly && selected && canSendToHere()
+              readOnly && selected && sendsTo
                 ? () => openSendTo({ elements: [selected] })
                 : undefined
             }

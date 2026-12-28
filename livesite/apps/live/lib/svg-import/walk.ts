@@ -20,6 +20,7 @@ import { emptySvgReport, type SvgImportReport } from './report';
 import { shapeContours, parseLength, type Viewport } from './shapes';
 import {
   parseDeclarations,
+  readableValue,
   STYLE_PROPERTIES,
   StyleSheet,
   type Declarations,
@@ -176,7 +177,8 @@ export function walkSvg(root: Element, pxPerUnit: number): WalkResult {
     const out: Declarations = {};
     for (const p of STYLE_PROPERTIES) {
       const v = el.getAttribute(p);
-      if (v !== null && v.trim()) out[p] = v.trim();
+      const read = v === null ? null : readableValue(p, v);
+      if (read !== null) out[p] = read;
     }
     const classes = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean);
     Object.assign(out, sheet.match(el.localName.toLowerCase(), el.getAttribute('id'), classes));

@@ -11,10 +11,21 @@ import {
 } from '@livesite/design';
 
 let library: ComponentLibrary | null = null;
+const listeners = new Set<() => void>();
 
 /** Publishes the open design's library (null when the design closes). */
 export function setComponentRegistry(next: ComponentLibrary | null): void {
+  if (library === next) return;
   library = next;
+  for (const l of listeners) l();
+}
+
+/** Calls `listener` on each change of the open design's library; answers its unsubscribe. */
+export function subscribeComponentRegistry(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** The open design's library, or null. */

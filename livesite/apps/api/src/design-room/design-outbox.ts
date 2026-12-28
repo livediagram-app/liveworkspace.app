@@ -14,7 +14,7 @@
 
 import { collabIndexRowsFromElements, type Element } from '@livesite/design';
 import type { ContentSummary, ItemHead } from '@liveworkspace/index-app';
-import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
+import { CONTENT_RULE, type IndexAppClient, type ItemSummary } from '@liveworkspace/index-client';
 import {
   drainRoomOutbox,
   elementsOfTabData,
@@ -35,14 +35,22 @@ import type { DesignEnv } from '../types';
 import { getParticipant } from '../accounts/profiles';
 
 // The design's Details numbers, over its `design` tables.
-const SUMMARY: RoomSummaryShape = { item: 'design', statsSql: designStatsSql('?1') };
+const SUMMARY: RoomSummaryShape = {
+  item: 'design',
+  statsSql: designStatsSql('?1'),
+  // Kept beside the elements and a site's sections, which the tab's count holds
+  // (docs/specs/013-workspace/empty-design-cleanup.md): the design's component library.
+  contentWhen: ['EXISTS (SELECT 1 FROM components)'],
+};
 
 export const readContentSummary = (env: DesignEnv, designId: string) =>
   readRoomContentSummary(env.DESIGN_DB, SUMMARY, designId);
 
 // The summary as the index keeps it, under the mode of the tab written last.
-export const itemSummaryOf = (summary: ContentSummary): ItemSummary =>
-  roomItemSummary(summary, summary.stats?.mode ?? 'pages');
+export const itemSummaryOf = (summary: ContentSummary): ItemSummary => ({
+  ...roomItemSummary(summary, summary.stats?.mode ?? 'pages'),
+  contentRule: CONTENT_RULE,
+});
 
 // Where a person's write to the design is recorded, for History and their Most Used (recordItemEditor).
 export const DESIGN_OUTBOX = roomOutbox('design');

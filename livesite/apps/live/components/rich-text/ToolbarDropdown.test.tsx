@@ -30,4 +30,15 @@ describe('ToolbarDropdown', () => {
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('listbox')).toBeNull();
   });
+
+  it('opens from the keyboard on its current option, and Escape closes it alone', () => {
+    const trigger = mount();
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    const option = screen.getByRole('option', { name: 'Heading' });
+    expect(document.activeElement).toBe(option);
+    fireEvent.keyDown(option, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
 });

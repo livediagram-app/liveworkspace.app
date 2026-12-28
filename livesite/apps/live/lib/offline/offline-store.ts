@@ -30,6 +30,7 @@ import {
 } from './offline-ids';
 import { offlineDesignStats } from './offline-stats';
 import { noteThisBrowser } from './this-browser';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import {
   applyMeta as applyMetaShared,
   createOfflineStore,
@@ -210,6 +211,22 @@ const store = createOfflineStore<
   migrateTab: (tab) => migrateStoredTab(tab),
   trashedError: (id) => new DesignTrashedError(id),
   missingError: (id) => new OfflineDesignMissingError(id),
+  // The last edits as the page goes (offline-mode.md), in localStorage under the store's own name.
+  unsaved: {
+    store: APP_ITEMS.livesite.offlineStore.db,
+    upsertTab,
+    removeTab,
+    applyMeta,
+    // A component's main, by its id: each saved whole, apart from the tabs.
+    parts: {
+      read: (rec, id) => rec.components?.find((c) => c.id === id),
+      write: (rec, id, main, at) => ({
+        ...rec,
+        savedAt: at,
+        components: [...(rec.components ?? []).filter((c) => c.id !== id), main as DesignComponent],
+      }),
+    },
+  },
 });
 
 export const serializeOfflineWrite = store.serializeOfflineWrite;
@@ -218,24 +235,16 @@ export const serializeOfflineWrite = store.serializeOfflineWrite;
 export const offlineUpdateRecord: (id: string, change: OfflineRecordChange) => Promise<void> =
   store.offlineUpdateRecord;
 
-// The editor's writes to a live record: a no-op once this tab forgot the id, OfflineDesignMissingError while it
-// still lists it.
-const writeLive = store.writeLive;
-
 // The design's component library, archived mains included; [] for a record with none or no record.
 export async function offlineLoadComponents(id: string): Promise<DesignComponent[]> {
-  const rec = await offlineBackend().get(id);
-  return rec?.components ?? [];
+  // What a closing page left goes in first (offline-mode.md "The last edits as the page goes").
+  return (await store.offlineGetRecord(id))?.components ?? [];
 }
 
 // Makes or replaces one main in the record's library.
 export async function offlineSaveComponent(id: string, component: DesignComponent): Promise<void> {
   // savedAt moves like any edit's, so a sync running meanwhile uploads again (offline-sync.ts uploadMark).
-  await writeLive(id, (rec) => ({
-    ...rec,
-    savedAt: Date.now(),
-    components: [...(rec.components ?? []).filter((c) => c.id !== component.id), component],
-  }));
+  await store.savePart(id, component.id, component, Date.now());
 }
 
 // Live records only: a trashed one waits in the local Trash.
@@ -276,7 +285,7 @@ export async function offlineSaveDesignMeta(
   patch: { name?: string; tabs?: { id: string; folder?: string; folderColor?: string | null }[] },
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => applyMeta(rec, patch, now));
+  await store.saveMeta(id, patch, now);
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
@@ -286,10 +295,13 @@ export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise
   // copy behind a 1-tab offline ghost (the local analog of the server's
   // old create-on-first-write bug). Records are only ever created by
   // offlineCreateDesign / offlinePutRecord.
-  await writeLive(id, (rec) => upsertTab(rec, tab, now));
+  await store.saveTab(id, tab, now);
 }
 
 export const offlineDeleteTab = store.deleteTab;
+
+// What is unsaved as the page goes (offline-mode.md "The last edits as the page goes"): kept at once, then written.
+export const offlineFlushDesign = store.flush;
 
 export const offlineDeleteDesign = store.deleteItem;
 

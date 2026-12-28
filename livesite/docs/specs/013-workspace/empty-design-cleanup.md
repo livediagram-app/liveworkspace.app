@@ -8,11 +8,13 @@ the Trash's usual 30 days there. The sweep is liveworkspace's index's, once for 
 
 ## What livesite does
 
-- **Says whether a design is empty.** A design is empty when none of its tabs holds an element (a design with no
-  tabs is empty too); a name, blank tabs, a tab's settings, a share link, a star or a folder never keep it. Each
+- **Says whether a design is empty.** A design is empty when none of its tabs holds an element or a site section,
+  and it has no component ([Components](../009-elements/components.md)). A design with no tabs is empty too; a name, blank tabs, a tab's settings, a share link, a star or a folder never keep it. Each
   design's Durable Object pushes its summary to the index after every save, and the summary carries `hasContent`
   ([API](../015-api/api.md) "Storage"). A tab shared with another design
   ([Tab ↔ design many-to-many](../006-design/tab-design-many-to-many.md)) counts in every design that holds it.
+- **Says by which rule.** A summary names the rule it was judged by (`contentRule`, which counts components), as
+  livedesign's does.
 - **Leaves Offline Mode alone.** [Offline Mode](../006-design/offline-mode.md) designs live only in the browser and
   are never swept.
 - **Says why on the Trash row.** `GET /api/trash` rows carry `reason`: `deleted` or `empty`

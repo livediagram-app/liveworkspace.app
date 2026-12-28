@@ -120,6 +120,7 @@ export function ImageBackgroundChoices({
       ...(tone ? { tone } : {}),
       ...(overlay ? { overlay } : {}),
       ...(fill?.position ? { position: fill.position } : {}),
+      ...(fill?.blur ? { blur: fill.blur } : {}),
       ...(picked.credit ? { credit: picked.credit } : {}),
     });
     track('Tab', 'Changed', 'PageBackgroundImage');
@@ -209,6 +210,7 @@ export function ImageBackgroundChoices({
                   preview: result.thumbnail,
                   ...(overlay ? { overlay } : {}),
                   ...(fill?.position ? { position: fill.position } : {}),
+                  ...(fill?.blur ? { blur: fill.blur } : {}),
                 }
               : null,
           )

@@ -4,7 +4,7 @@
 import { parseInert } from '@liveworkspace/trusted-types';
 import { BORDER_STROKE_PX, MAX_PATH_NODES, type PathElement } from '@livesite/design';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { drawnToPath, nodeCount } from './build';
+import { drawnToPath, nodeCount, splitBareLines } from './build';
 import { SVG_IMPORT_MAX_BYTES, SVG_OUTLINE_SLACK, SVG_RESCALE_FACTOR } from './constants';
 import {
   contoursBox,
@@ -152,8 +152,11 @@ async function run(
   let engine: BooleanEngine | null = null;
   const made = { nonzero: 0, outlined: 0 };
   const paths: PathElement[] = [];
-  for (const d of walked.drawn) {
-    const lines = d.contours.map((c) => transformContour(c, fit));
+  const landed = walked.drawn.flatMap((d) =>
+    splitBareLines({ ...d, contours: d.contours.map((c) => transformContour(c, fit)) }),
+  );
+  for (const d of landed) {
+    const lines = d.contours;
     let contours = lines;
     if (d.fill && d.fillRule === 'nonzero') {
       const rings = contours.map((c) => traceContour(c));

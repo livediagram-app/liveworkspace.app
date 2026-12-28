@@ -4,6 +4,7 @@
 import {
   isBoxed,
   supportsFinish,
+  withPickedTextSize,
   type BackgroundPattern,
   type Element,
   type Finish,
@@ -35,8 +36,8 @@ export function withTabTextSize(tab: Tab, size: TextSize): Tab {
     ...tab,
     defaultTextSize: size,
     elements: tab.elements.map((el) =>
-      carriesText(el) && (el as { textSize?: TextSize }).textSize !== size
-        ? { ...el, textSize: size }
+      carriesText(el) && ((el as { textSize?: TextSize }).textSize !== size || 'textScale' in el)
+        ? withPickedTextSize(el, size)
         : el,
     ),
   };

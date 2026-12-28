@@ -1,7 +1,6 @@
 import { lucidePencilLine } from '@liveworkspace/icons/lucide';
 import { drawBannerMessage, isHeldToolIntent } from '@/lib/draw-mode';
 import { FormatPainterIcon, lucideGlyph } from '@livesite/ui';
-import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { ModeBanner } from '@liveworkspace/workbench/components/chrome/ModeBanner';
 import { OfflineBanner } from '@liveworkspace/workbench/components/chrome/OfflineBanner';
@@ -15,6 +14,7 @@ import {
   TopCenterStack,
 } from '@liveworkspace/workbench/components/chrome/TopCenter';
 import { formatBannerMessage } from '@liveworkspace/workbench/lib/format-page-brush';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 
 // Everything that floats at the top of the canvas: the follow-me pill,
 // the active editor-mode banner. (The multi-selection toolbar now floats over the selection
@@ -51,6 +51,7 @@ export function TopCenterChrome({
   followingName,
   onStopFollowing,
 }: TopCenterChromeProps) {
+  const isMobile = useIsMobileViewport();
   // The palette strip, when it is on screen: the mode banners hang from it as its tray
   // (docs/specs/007-editor/toolbar-layout.md "Layout details"), and the stack starts below the tray.
   const drawBanner = !!pendingDraw && !isHeldToolIntent(pendingDraw);
@@ -120,7 +121,7 @@ export function TopCenterChrome({
         {pendingDraw && drawBanner ? (
           <ModeBanner
             icon={<DrawIcon />}
-            message={drawBannerMessage(pendingDraw, isMobileViewportSync())}
+            message={drawBannerMessage(pendingDraw, isMobile)}
             onAction={onCancelDraw}
             tray={tray}
           />
