@@ -92,6 +92,7 @@ const addQuestionFields = vi.fn();
 const setDestinationType = vi.fn(() => true);
 const newResponsesBoard = vi.fn();
 const setResponsesTo = vi.fn();
+const keptSheet = vi.fn((): { tabId: string; sheetId: string } | null => null);
 
 function Harness({ start, tabs }: { start: FormDefinition; tabs: Tab[] }) {
   const [form, setForm] = useState(start);
@@ -103,6 +104,7 @@ function Harness({ start, tabs }: { start: FormDefinition; tabs: Tab[] }) {
     addTypeQuestions,
     addQuestionFields,
     setResponsesTo,
+    keptSheet,
     newResponsesSheet: vi.fn(),
     newResponsesBoard,
     newCardType: vi.fn(),
@@ -439,5 +441,21 @@ describe('Rows in a Sheet, pressed again', () => {
     expect(setResponsesTo).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('radio', { name: /Cards on a Board/ }));
     expect(setResponsesTo).toHaveBeenCalledWith({ kind: 'board' });
+    // From a board: the sheet it had, not the first; the first once that one is gone.
+    cleanup();
+    keptSheet.mockReturnValue({ tabId: 'two', sheetId: 'sheet_two' });
+    const { rerender } = render(
+      <Harness start={formWith()} tabs={[sheetTab('one'), sheetTab('two')]} />,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Rows in a Sheet/ }));
+    expect(setResponsesTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'sheet', tabId: 'two', sheetId: 'sheet_two' }),
+    );
+    rerender(<Harness start={formWith()} tabs={[sheetTab('one')]} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Rows in a Sheet/ }));
+    expect(setResponsesTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'sheet', sheetId: 'sheet_one' }),
+    );
+    keptSheet.mockReturnValue(null);
   });
 });

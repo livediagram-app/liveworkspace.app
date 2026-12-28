@@ -4,7 +4,7 @@
 // into a Form tab (and a Board tab for its responses when the project has none that fits), each builder edit as one
 // tab change and one undo step, and the card type changes a mapping needs. A locked tab refuses every change, as
 // every edit there is.
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
   asOption,
   fieldLabelsOf,
@@ -20,6 +20,7 @@ import {
   type FormDefinition,
   type FormDraft,
   type FormQuestion,
+  type FormSheetDestination,
   type FormStarter,
   type StarterId,
 } from '@liveplanner/forms';
@@ -114,6 +115,8 @@ export type FormActions = FormDestinationActions & {
   setResponsesTo: (
     to: { kind: 'board' } | { kind: 'sheet'; tabId: string; sheetId: string },
   ) => void;
+  // The sheet this form's responses last went to before Cards on a Board, this visit; null for none.
+  keptSheet: () => FormSheetDestination | null;
   // New Sheet: a Sheet tab "<Form> Responses" after this one, a blank sheet on it the destination, made at once (the
   // form stays open), or opened so the sheet is made where nothing can make it.
   newResponsesSheet: () => void;
@@ -574,20 +577,34 @@ export function useFormActions({
     );
   }, [activeId, commitTabs, live]);
 
+  // Each form's sheet as it left it for a board, by tab: Rows in a Sheet finds it, its Extra Columns and its columns
+  // again (forms.md "Responses to a Sheet").
+  const leftSheets = useRef(new Map<string, FormSheetDestination>());
+  const withLeftSheet = useCallback(
+    (form: FormDefinition): FormDefinition => {
+      const left = form.sheet ?? leftSheets.current.get(activeId);
+      return left ? { ...form, sheet: left } : form;
+    },
+    [activeId],
+  );
+  const keptSheet = useCallback<FormActions['keptSheet']>(
+    () => leftSheets.current.get(activeId) ?? null,
+    [activeId],
+  );
+
   const setResponsesTo = useCallback<FormActions['setResponsesTo']>(
     (to) =>
       commitTabs((ts) =>
         ts.map((t) => {
           if (t.id !== activeId) return t;
           const form = readForm(t.form) ?? blankForm(t.name);
-          const { sheet: _gone, ...rest } = form;
-          return {
-            ...t,
-            form: to.kind === 'sheet' ? withSheet(form, to) : rest,
-          };
+          if (to.kind === 'sheet') return { ...t, form: withSheet(withLeftSheet(form), to) };
+          const { sheet, ...rest } = form;
+          if (sheet) leftSheets.current.set(activeId, sheet);
+          return { ...t, form: rest };
         }),
       ),
-    [activeId, commitTabs],
+    [activeId, commitTabs, withLeftSheet],
   );
 
   const newResponsesSheet = useCallback<FormActions['newResponsesSheet']>(() => {
@@ -604,7 +621,9 @@ export function useFormActions({
     const sheetTab = responsesSheetTab(form.heading, formTab, sheetId);
     commitTabs((ts) => {
       const next = ts.map((t) =>
-        t.id === activeId ? { ...t, form: withSheet(form, { tabId: sheetTab.id, sheetId }) } : t,
+        t.id === activeId
+          ? { ...t, form: withSheet(withLeftSheet(form), { tabId: sheetTab.id, sheetId }) }
+          : t,
       );
       next.splice(next.findIndex((t) => t.id === activeId) + 1, 0, sheetTab);
       return next;
@@ -613,7 +632,7 @@ export function useFormActions({
     if (make) make({ id: sheetId, tabId: sheetTab.id, title });
     // A placed sheet is made when its tab first draws it: opened, it exists for the first response.
     else live.current.openTab?.(sheetTab.id);
-  }, [activeId, commitTabs, live]);
+  }, [activeId, commitTabs, live, withLeftSheet]);
 
   const startTypeForm = useTypeFormActions({ activeId, commitTabs, live });
 
@@ -643,6 +662,7 @@ export function useFormActions({
       addTypeQuestions,
       addQuestionFields,
       setResponsesTo,
+      keptSheet,
       newResponsesSheet,
     }),
     [
@@ -662,6 +682,7 @@ export function useFormActions({
       addTypeQuestions,
       addQuestionFields,
       setResponsesTo,
+      keptSheet,
       newResponsesSheet,
     ],
   );

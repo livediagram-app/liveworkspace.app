@@ -1118,7 +1118,8 @@ board settings, for switching back.
   adds up to 10 columns every response's row fills without a question: each a header (made distinct from the form's
   others, as a repeated wording is) and a value, **Text** (up to 500 characters), **Number**, or **Submitted Date**
   (plus 0 to 365 days, read as a board's is, in the zone of the browser that set it, else UTC; written YYYY-MM-DD).
-  Choosing another sheet, or a new one, keeps them. They take their columns after the questions', remembered by column (`columns`, the extra column's id) as a
+  Choosing another sheet, or a new one, keeps them, and **Rows in a Sheet** pressed after **Cards on a Board** in the
+  same visit finds the sheet, its columns and its extra columns again. They take their columns after the questions', remembered by column (`columns`, the extra column's id) as a
   question's are. The api writes them into the row it plans, never the respondent's browser.
 - **A removed column keeps its data**: an extra column removed from the form, like a deleted question, leaves its
   column in the sheet as it is, its header and every value earlier rows hold. The form forgets the column (it drops
