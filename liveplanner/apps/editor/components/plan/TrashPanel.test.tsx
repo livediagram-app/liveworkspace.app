@@ -61,7 +61,7 @@ function setPlan(items: Item[], canEdit = true) {
     self: YOU,
     restoreItem,
     deleteItem,
-    emptyTrash: vi.fn(),
+    emptyTrash: vi.fn(async () => true),
     announce: vi.fn(),
   });
   return { restoreItem, deleteItem };

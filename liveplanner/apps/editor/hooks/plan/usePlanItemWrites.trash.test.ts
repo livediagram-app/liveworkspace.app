@@ -45,7 +45,9 @@ describe('Empty Trash', () => {
       ({ items }) => usePlanItemWrites(planOf(items), itemTypes, vi.fn()),
       { initialProps: { items: cards } },
     );
-    act(() => result.current.emptyTrash());
+    let all: boolean | undefined;
+    act(() => void result.current.emptyTrash().then((ok) => (all = ok)));
+    expect(all).toBeUndefined();
     expect(deleted).not.toContain('c39');
     rerender({
       items: cards.map((c) =>
@@ -53,6 +55,7 @@ describe('Empty Trash', () => {
       ),
     });
     while (answers.length) await act(async () => answers.splice(0).forEach((a) => a()));
+    expect(all).toBe(true);
     expect(deleted).toHaveLength(39);
     expect(deleted).not.toContain('c39');
   });
