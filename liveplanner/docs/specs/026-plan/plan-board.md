@@ -937,6 +937,7 @@ In Plan mode:
   card that moved glides from where it was to where it now sits (260 ms, easing out) instead of jumping, so
   everyone sees where a card went. A card that appears or goes does not glide; the card being dragged does not
   (it is under the pointer); a change moving more than 40 cards at once (a filter, a swimlane change) snaps.
+  A card drawn in several rows ([Holds Several](item-types.md#holds-several)) glides in each from its place there.
 - Positions are read within the board (layout units), so panning or zooming the canvas never reads as a move.
   Reduced motion snaps. The measuring runs only when the board's arrangement of cards changes.
 
