@@ -9,6 +9,7 @@ import {
   FORUM_TITLE_MAX,
   FORUM_TITLE_MIN,
   type ForumPost,
+  type ForumReactions as Reactions,
 } from '@liveworkspace/community';
 import { Button, TextArea, TextInput } from '@liveworkspace/ui';
 import { ReportDialog } from '../post/ReportDialog';
@@ -33,6 +34,7 @@ export function ForumPostCard({
   badge,
   answerAction,
   onChanged,
+  onReactions,
   onDeleted,
   className = '',
 }: {
@@ -47,6 +49,7 @@ export function ForumPostCard({
   /** Mark as Answer, for the topic's author on a reply. */
   answerAction?: ReactNode;
   onChanged: (post: ForumPost) => void;
+  onReactions: (id: string, reactions: Reactions) => void;
   onDeleted: () => void;
   className?: string;
 }) {
@@ -218,7 +221,7 @@ export function ForumPostCard({
             api={api}
             account={account}
             post={post}
-            onChange={(reactions) => onChanged({ ...post, reactions })}
+            onChange={(reactions) => onReactions(post.id, reactions)}
           />
           <div className="ml-auto flex flex-wrap items-center gap-1">
             {answerAction}

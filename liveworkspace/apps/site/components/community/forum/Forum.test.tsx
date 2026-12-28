@@ -449,6 +449,33 @@ describe('a Forum topic', () => {
     expect(h.telemetry.reacted).toHaveBeenCalledWith('helpful');
   });
 
+  it('keeps an edit saved while a reaction was on its way', async () => {
+    h.account = signedIn('Bo');
+    answer = read(topic(), [reply('r1', { own: true })]);
+    render(<ForumTopicPage />, { wrapper });
+    await screen.findByText('Reply r1');
+    const card = within(replyCards()[0]!);
+    let settle!: (res: Response) => void;
+    const reacting = new Promise<Response>((resolve) => (settle = resolve));
+    answer = () => reacting as unknown as Response;
+    fireEvent.click(card.getByRole('button', { name: 'Helpful, 0' }));
+    await waitFor(() => expect(lastWrite()?.method).toBe('PUT'));
+    fireEvent.click(card.getByRole('button', { name: 'Edit' }));
+    fireEvent.change(card.getByLabelText('Your Reply', { selector: 'textarea[aria-label]' }), {
+      target: { value: 'Better words.' },
+    });
+    answer = () => Response.json({ post: reply('r1', { own: true, body: 'Better words.' }) });
+    fireEvent.click(card.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Better words.');
+    settle(
+      Response.json({
+        reactions: { counts: { helpful: 1, thanks: 0, celebrate: 0 }, mine: ['helpful'] },
+      }),
+    );
+    await card.findByRole('button', { name: 'Take Back Helpful, 1' });
+    expect(screen.getByText('Better words.')).toBeTruthy();
+  });
+
   it('puts a reaction back when the service refuses it', async () => {
     h.account = signedIn('Cy');
     answer = read(topic(), []);
