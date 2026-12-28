@@ -292,6 +292,27 @@ describe('Published', () => {
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'Roadmap');
   });
 
+  it('saves two quick changes in turn, the first’s answer never putting back the second', async () => {
+    await open({ roadmaps: [live()] });
+    const first = Promise.withResolvers<{ roadmap: PublishedRoadmap }>();
+    const second = Promise.withResolvers<{ roadmap: PublishedRoadmap }>();
+    client.saveRoadmap.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    const voting = screen.getByRole('switch', { name: /Voting/ });
+    fireEvent.click(voting);
+    fireEvent.click(chip('Labels'));
+    expect(client.saveRoadmap).toHaveBeenCalledTimes(1);
+    first.resolve({ roadmap: live({ voting: false }) });
+    await waitFor(() => expect(client.saveRoadmap).toHaveBeenCalledTimes(2));
+    expect(chip('Labels').getAttribute('aria-checked')).toBe('true');
+    const sent = client.saveRoadmap.mock.calls[1]![2] as RoadmapSettings;
+    expect(sent.voting).toBe(false);
+    expect(sent.fields).toContain('labels');
+    second.resolve({ roadmap: live(sent) });
+    await waitFor(() => expect(track).toHaveBeenCalledTimes(2));
+    expect(chip('Labels').getAttribute('aria-checked')).toBe('true');
+    expect(voting.getAttribute('aria-checked')).toBe('false');
+  });
+
   it('puts a change back when its save fails', async () => {
     await open({ roadmaps: [live()] });
     client.saveRoadmap.mockRejectedValue(new Error('no'));

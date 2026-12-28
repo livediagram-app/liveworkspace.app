@@ -25,6 +25,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { API_BASE } from '@/lib/api/core';
+import { createLatestSaves } from '@/lib/latest-saves';
 import { track } from '@/lib/telemetry';
 import { usePlanTier } from '@/components/tier/plan-tier';
 import { useTierReread } from '@/components/tier/use-tier-reread';
@@ -118,6 +119,7 @@ export function CalendarFeedDialog({
   const [madeUrl, setMadeUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [saves] = useState(() => createLatestSaves<CalendarFeedSettings>());
   const [confirming, setConfirming] = useState<Confirming>(null);
   const makeRef = useRef<HTMLButtonElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
@@ -159,6 +161,8 @@ export function CalendarFeedDialog({
     setBusy(true);
     setSaveFailed(false);
     try {
+      // A change still saving lands before the link it is about changes or goes.
+      await saves.settled('feed');
       const made = await issueFeed(target, options);
       // Each a literal pair and type, for the telemetry coverage tests.
       if (myWork) {
@@ -183,6 +187,7 @@ export function CalendarFeedDialog({
     setBusy(true);
     setSaveFailed(false);
     try {
+      await saves.settled('feed');
       await turnOffFeed(target);
       if (myWork) track('Plan', 'Ended', 'MyWorkCalendarFeed');
       else track('Plan', 'Ended', 'CalendarFeed');
@@ -196,20 +201,22 @@ export function CalendarFeedDialog({
   }
 
   // A choice in Off waits for Make Calendar Link; once a feed exists it saves at once, keeping the link, and goes
-  // back if the save fails.
+  // back if the save fails. Two quick changes save in turn, the newest last (latest-saves.ts).
   async function choose(next: CalendarFeedOptions) {
-    const before = options;
     setOptions(next);
     setSaveFailed(false);
     if (!data?.feed || target.kind !== 'plan') return;
-    try {
+    const ran = await saves.save('feed', data.feed, async () => {
       const changed = await changeCalendarFeed(target.scope, next);
       track('Plan', 'Changed', 'CalendarFeedOptions');
-      setData((d) => (d ? { ...d, feed: changed.feed } : d));
-    } catch {
-      setOptions(before);
-      setSaveFailed(true);
-    }
+      return changed.feed;
+    });
+    // One that joined a save already going is answered with it.
+    if (!ran) return;
+    setData((d) => (d ? { ...d, feed: ran.kept } : d));
+    if (!ran.failed) return;
+    setOptions(optionsOf(ran.kept));
+    setSaveFailed(true);
   }
 
   return (

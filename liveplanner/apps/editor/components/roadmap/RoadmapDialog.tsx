@@ -19,6 +19,7 @@ import { apiPublishForm } from '@/lib/api/forms';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { typeShowsVotes, withInheritance, withVotesShown } from '@liveplanner/items';
 import type { ItemTypesSlice } from '@/hooks/plan/useItemTypes';
+import { createLatestSaves } from '@/lib/latest-saves';
 import { track } from '@/lib/telemetry';
 import { readRoadmaps, saveRoadmap, unpublishRoadmap } from './roadmap-client';
 import { RoadmapLimitReached } from './roadmap-limit';
@@ -94,6 +95,7 @@ export function RoadmapDialog({
   const [draft, setDraft] = useState<RoadmapSettings | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [saves] = useState(() => createLatestSaves<PublishedRoadmap>());
   const [confirming, setConfirming] = useState<HTMLElement | null>(null);
   // With Pro on (spec "Tiers"): the plan's owner as the read named it, a publish their tier refused (in the refusal's
   // own numbers), and Publish This One Instead waiting on its confirm.
@@ -265,6 +267,7 @@ export function RoadmapDialog({
     setBusy(true);
     setSaveFailed(false);
     try {
+      await saves.settled(other.boardId);
       await unpublishRoadmap(scope, other.boardId);
       track('Plan', 'Ended', 'Roadmap');
       setData((d) =>
@@ -282,7 +285,7 @@ export function RoadmapDialog({
   }
 
   // Before publishing a change only moves the draft; once published it saves at once, keeping the link, and goes
-  // back if the save fails.
+  // back if the save fails. Two quick changes save in turn, the newest last (latest-saves.ts).
   async function change(next: RoadmapSettings) {
     if (!board) return;
     setSaveFailed(false);
@@ -292,18 +295,19 @@ export function RoadmapDialog({
       return;
     }
     if (!settingsReady(next)) return;
-    const before = published;
     putRoadmap({ ...published, ...next });
-    try {
+    const ran = await saves.save(board.id, published, async () => {
       const { roadmap } = await saveRoadmap(scope, board.id, next);
       track('Plan', 'Changed', 'Roadmap');
-      putRoadmap(roadmap);
-    } catch {
-      putRoadmap(before);
-      // The preview's heading goes back with the field, not left on the title that did not save.
-      setTyped(null);
-      setSaveFailed(true);
-    }
+      return roadmap;
+    });
+    // One that joined a save already going is answered with it.
+    if (!ran) return;
+    putRoadmap(ran.kept);
+    if (!ran.failed) return;
+    // The preview's heading goes back with the field, not left on the title that did not save.
+    setTyped(null);
+    setSaveFailed(true);
   }
 
   async function unpublish() {
@@ -312,6 +316,8 @@ export function RoadmapDialog({
     setBusy(true);
     setSaveFailed(false);
     try {
+      // A change still saving lands first: after the page came down it would put it out again.
+      await saves.settled(board.id);
       await unpublishRoadmap(scope, board.id);
       track('Plan', 'Ended', 'Roadmap');
       setDraft(published ? settingsOf(published) : null);
@@ -334,9 +340,9 @@ export function RoadmapDialog({
   // Makes the form and answers its code, or null (the problem is shown).
   async function makeForm(): Promise<string | null> {
     if (!board || !settings || !newForm || !hidden || !data || making.current) return null;
-    making.current = true;
     const typeId = settings.types[0] ?? board.types[0]?.id;
     if (!typeId) return null;
+    making.current = true;
     let code: string | null = null;
     setMakingForm(true);
     setFormProblem(null);
