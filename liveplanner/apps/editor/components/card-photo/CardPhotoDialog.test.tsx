@@ -173,6 +173,22 @@ describe('on a desktop', () => {
     expect(add).toHaveBeenCalledWith(expect.anything(), { open: false, after: null });
   });
 
+  // card-from-photo.md "The checklist": Ctrl or ⌘ Enter anywhere adds the card, with the value being typed.
+  it.each([
+    ['Description', 'description', 'Oak desk.'],
+    ['Asset Tag', 'f-tag', 'LW-9'],
+  ])('Ctrl+Enter while %s is typed adds the card with it', async (label, key, words) => {
+    const { baseElement } = render(<CardPhotoDialog at={at()} types={[TASK]} onClose={() => {}} />);
+    pick(baseElement);
+    await screen.findByRole('checkbox', { name: 'Use the suggested Title' });
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
+    const box = document.activeElement as HTMLTextAreaElement;
+    box.value = words;
+    fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
+    await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
+    expect(add.mock.calls[0]![0]).toMatchObject({ fields: { [key]: words } });
+  });
+
   it('Cancel uploads nothing', async () => {
     const onClose = vi.fn();
     const { baseElement } = render(<CardPhotoDialog at={at()} types={[TASK]} onClose={onClose} />);
