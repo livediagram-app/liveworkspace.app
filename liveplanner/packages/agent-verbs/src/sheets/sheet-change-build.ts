@@ -100,6 +100,11 @@ const refuse = (code: string, message: string): SheetRefusal => ({ ok: false, co
 const badRange = (text: string) =>
   refuse('range_invalid', `"${text}" is not a cell or range in A1 form ("B4", "A1:D20").`);
 
+// A range wholly past the sheet, which a change would touch nothing of: refused, never said as done.
+const isPast = (sheet: Sheet, g: GridRange) =>
+  g.r1 >= sheet.layout.rows.length || g.c1 >= sheet.layout.cols.length;
+const pastSheet = (g: GridRange) => refuse('range_invalid', `${formatRange(g)} is past the sheet.`);
+
 const ALIGN = { left: 'l', center: 'c', right: 'r' } as const;
 const VALIGN = { top: 't', middle: 'm', bottom: 'b' } as const;
 const WRAP = { overflow: 'o', wrap: 'w', clip: 'c' } as const;
@@ -259,6 +264,7 @@ export function buildSheetChange(
     case 'clear': {
       const range = parseRangeText(change.range);
       if (!range) return badRange(change.range);
+      if (isPast(sheet, range)) return pastSheet(range);
       const what = change.what ?? 'all';
       return {
         ok: true,
@@ -269,6 +275,7 @@ export function buildSheetChange(
     case 'format': {
       const range = parseRangeText(change.range);
       if (!range) return badRange(change.range);
+      if (isPast(sheet, range)) return pastSheet(range);
       const patch = formatPatchOf(change.format);
       if (!patch) {
         const bad = badFormatsOf(change.format);
@@ -381,6 +388,7 @@ export function buildSheetChange(
       }
       const range: GridRange | null = parseRangeText(change.range);
       if (!range) return badRange(change.range);
+      if (isPast(sheet, range)) return pastSheet(range);
       if (col < range.c1 || col > range.c2)
         return refuse(
           'range_invalid',

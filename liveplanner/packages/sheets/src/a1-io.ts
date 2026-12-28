@@ -28,8 +28,13 @@ function plainValue(v: Scalar): Scalar {
   return isError(v) ? `${v.e}` : v;
 }
 
-// A range (A1 text; the filled range when omitted), at most AGENT_READ_CELLS_MAX cells, row by row.
-export function readRange(wb: Workbook, sheetId: string, rangeText?: string): RangeRead {
+// A range (A1 text; the filled range when omitted), at most `cellsMax` cells, row by row.
+export function readRange(
+  wb: Workbook,
+  sheetId: string,
+  rangeText?: string,
+  cellsMax = AGENT_READ_CELLS_MAX,
+): RangeRead {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return { ok: false, error: 'sheet_not_found' };
   let range: GridRange | null;
@@ -48,7 +53,7 @@ export function readRange(wb: Workbook, sheetId: string, rangeText?: string): Ra
   if (range.r1 > range.r2 || range.c1 > range.c2)
     return { ok: false, error: 'range_invalid', past: true };
   const width = range.c2 - range.c1 + 1;
-  const maxRows = Math.max(1, Math.floor(AGENT_READ_CELLS_MAX / width));
+  const maxRows = Math.max(1, Math.floor(cellsMax / width));
   const truncated = range.r2 - range.r1 + 1 > maxRows;
   const rest = truncated ? formatRange({ ...range, r1: range.r1 + maxRows }) : undefined;
   if (truncated) range = { ...range, r2: range.r1 + maxRows - 1 };

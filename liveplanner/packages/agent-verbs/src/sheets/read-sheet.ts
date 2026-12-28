@@ -70,14 +70,16 @@ function layoutFacts(layout: SheetLayout) {
 export async function readSheet(
   api: ApiClient,
   projectId: string,
-  input: { sheet: string; range?: string },
+  // `whole`: the range however long it is, for a caller that writes it to a file rather than reading it (`sheet get
+  // --csv`).
+  input: { sheet: string; range?: string; whole?: boolean },
 ): Promise<SheetRead | SheetRefusal> {
   const sheets = await readSheets(api, projectId);
   const found = resolveSheet(sheets, input.sheet);
   if (!found.ok) return found;
   const { id, tabId, title } = found.sheet;
   const wb = await workbookFor(api, projectId, sheets, tabId);
-  const read = readRange(wb, id, input.range);
+  const read = readRange(wb, id, input.range, input.whole ? Infinity : undefined);
   if (!read.ok)
     return {
       ok: false,
@@ -114,7 +116,7 @@ export async function readSheet(
           out.invalid = ruleMessage(rule, ctx);
       }
       chars += JSON.stringify(out).length;
-      if (chars > SHEET_READ_CHARS_MAX) {
+      if (!input.whole && chars > SHEET_READ_CHARS_MAX) {
         cut = at;
         // To the end of the range asked for, past any rows the cells cap left unread too.
         const end = read.rest ? parseRangeText(read.rest)!.r2 : start.r2;
