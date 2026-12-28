@@ -19,6 +19,7 @@ export function useConditionChoices(): ConditionChoices {
   const statusNames = plan?.statusNames;
   const people = plan?.people ?? NO_PEOPLE;
   const cards = plan?.items;
+  const types = plan?.types;
   return useMemo(
     () => ({
       statuses: [...(statusNames ?? new Map<string, string>())].map(([status, name]) => ({
@@ -27,8 +28,9 @@ export function useConditionChoices(): ConditionChoices {
       })),
       people,
       cards,
+      types,
     }),
-    [statusNames, people, cards],
+    [statusNames, people, cards, types],
   );
 }
 

@@ -51,7 +51,9 @@ The fields a condition can test, and what each offers:
   be tested and is never in the picker.
 - A Multiple Choice field **is** an option while it holds that option; **is any of** holds when it holds one of them.
 - **contains** ignores case. A date compares by its day. A person or a card is picked from the plan's people or cards;
-  the condition keeps its id, so a rename never breaks it.
+  the condition keeps its id, so a rename never breaks it. A card is picked with the card picker (its search finds any
+  card of the field's types, however many the plan holds; never one in the Trash). One the condition names that is in
+  the Trash since reads "Old Card (in the Trash)", and one deleted for good "A card no longer here".
 - A value that is missing or of the wrong shape simply doesn't meet the condition (a Number "is more than 3" on a card
   with no number is not met; "is not" is).
 
