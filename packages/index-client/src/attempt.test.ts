@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { maybeMade, newAttempt, readAttempt } from './attempt';
+import { maybeMade, newAskAttempts, newAttempt, readAttempt } from './attempt';
 import { readDiagramSendAsk } from './diagram-sends';
 import { readDocumentSendAsk } from './document-sends';
 import { IndexError } from './index-error';
-import { readItemCallAsk } from './item-calls';
+import { readCallSummaryAsk, readItemCallAsk } from './item-calls';
 import { readPlanViewAsk } from './plan-diagrams';
+import { readWriteUpAsk } from './write-up';
 
 // One attempt of a send (liveworkspace/docs/specs/004-index/send-to.md "Trying again").
 
@@ -39,6 +40,8 @@ describe('an ask’s attempt', () => {
     ['a document', readDocumentSendAsk, { kind: 'slides', name: 'Deck', sourceId: 'S' }],
     ['a diagram', readDiagramSendAsk, { name: 'Map', graph, source }],
     ['a plan view', readPlanViewAsk, { board: 'b', name: 'View' }],
+    ['a write-up', readWriteUpAsk, { knowledgebase: 'kb', title: 'T', body: 'B' }],
+    ['a call’s summary', readCallSummaryAsk, { knowledgebase: 'kb', title: 'T', body: 'B' }],
     ['a call', readItemCallAsk, {}],
     ['a call in a Space', readItemCallAsk, { space: 'lh_room' }],
     ['a Meeting', readItemCallAsk, { meeting: true }],
@@ -51,4 +54,17 @@ describe('an ask’s attempt', () => {
         expect(read({ ...ask, attempt })).toBeNull();
     },
   );
+});
+
+describe('the attempts of a one-press ask', () => {
+  it('keep one id for the same words until they are made, and another for changed ones', () => {
+    let n = 0;
+    const attempts = newAskAttempts(() => `id-${(n += 1)}`);
+    expect(attempts.id(['P1', 'kb', 'T', 'B'])).toBe('id-1');
+    expect(attempts.id(['P1', 'kb', 'T', 'B'])).toBe('id-1');
+    expect(attempts.id(['P1', 'kb', 'T', 'B2'])).toBe('id-2');
+    attempts.done(['P1', 'kb', 'T', 'B']);
+    expect(attempts.id(['P1', 'kb', 'T', 'B'])).toBe('id-3');
+    expect(attempts.id(['P1', 'kb', 'T', 'B2'])).toBe('id-2');
+  });
 });

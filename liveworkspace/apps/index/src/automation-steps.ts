@@ -205,6 +205,8 @@ export async function takeTargetedStep(
     app: App;
     sourceId: string;
     ruleKey: string;
+    // A person's own attempt at a new page (attempts.ts attemptPageIds); a rule's push never carries one.
+    newIds?: string[];
   },
   step: CrossAppTargetedStep,
 ): Promise<AutomationStepAnswer> {
@@ -256,6 +258,7 @@ export async function takeTargetedStep(
       rules: [...push.chain.rules, ruleKey].slice(-CROSS_APP_CHAIN_RULES_MAX),
     },
     step,
+    ...(push.newIds ? { newIds: push.newIds } : {}),
   };
   const res = await callAppForJson(
     env,
