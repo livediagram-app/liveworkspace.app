@@ -7,7 +7,15 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ItemTypeDef } from '@liveplanner/items';
 import { NOT_IN_PHOTO, PhotoChecklist } from './PhotoChecklist';
-import { changeRow, reviewFields, reviewOf, toggleRow, type Review } from './card-photo-review';
+import {
+  changeRow,
+  markRow,
+  reviewFields,
+  reviewOf,
+  reviewProblem,
+  toggleRow,
+  type Review,
+} from './card-photo-review';
 
 const TYPE: ItemTypeDef = {
   id: 'task',
@@ -58,6 +66,7 @@ function Harness({ onEnter }: { onEnter: (open: boolean) => void }) {
       phone={false}
       onToggle={(k) => setReview((r) => toggleRow(r, k))}
       onChange={(k, v) => setReview((r) => changeRow(r, k, v))}
+      onWrong={(k, wrong) => setReview((r) => markRow(r, k, wrong))}
       onEnter={onEnter}
     />
   );
@@ -119,6 +128,11 @@ describe('PhotoChecklist', () => {
     fireEvent.blur(price);
     expect(screen.getByText('That isn’t a value this field takes.')).toBeTruthy();
     expect(reviewFields(seen.review)['f-price']).toBeUndefined();
+    expect(reviewProblem(seen.review)).toBe('Check Price: what you typed isn’t a value it takes.');
+    // Escape out of it keeps what it held: nothing holds the add any more.
+    fireEvent.click(valueOf('Price'));
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Price' }), { key: 'Escape' });
+    expect(reviewProblem(seen.review)).toBeNull();
     // Escape leaves a box unchanged.
     fireEvent.click(valueOf('Asset Tag'));
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Asset Tag' }), { key: 'Escape' });

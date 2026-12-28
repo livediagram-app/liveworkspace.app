@@ -22,6 +22,7 @@ export function PhotoChecklist({
   titleRef,
   onToggle,
   onChange,
+  onWrong,
   onEnter,
 }: {
   rows: readonly ReviewRow[];
@@ -30,6 +31,8 @@ export function PhotoChecklist({
   titleRef?: React.Ref<HTMLInputElement>;
   onToggle: (key: string) => void;
   onChange: (key: string, value: unknown) => void;
+  // What was typed isn't a value the field takes (`wrong`), or that no longer stands.
+  onWrong: (key: string, wrong: boolean) => void;
   // Enter in the title (Shift+Enter: Add and Open).
   onEnter: (open: boolean) => void;
 }) {
@@ -44,6 +47,7 @@ export function PhotoChecklist({
           {...(r.key === 'title' && titleRef ? { titleRef } : {})}
           onToggle={() => onToggle(r.key)}
           onChange={(v) => onChange(r.key, v)}
+          onWrong={(wrong) => onWrong(r.key, wrong)}
           onEnter={onEnter}
         />
       ))}
@@ -58,6 +62,7 @@ function ChecklistRow({
   titleRef,
   onToggle,
   onChange,
+  onWrong,
   onEnter,
 }: {
   row: ReviewRow;
@@ -66,6 +71,7 @@ function ChecklistRow({
   titleRef?: React.Ref<HTMLInputElement>;
   onToggle: () => void;
   onChange: (value: unknown) => void;
+  onWrong: (wrong: boolean) => void;
   onEnter: (open: boolean) => void;
 }) {
   const labelId = useId();
@@ -112,6 +118,7 @@ function ChecklistRow({
           unused={unused}
           {...(titleRef ? { titleRef } : {})}
           onChange={onChange}
+          onWrong={onWrong}
           onEnter={onEnter}
         />
       </div>
@@ -138,6 +145,7 @@ function RowValue({
   unused,
   titleRef,
   onChange,
+  onWrong,
   onEnter,
 }: {
   row: ReviewRow;
@@ -146,10 +154,11 @@ function RowValue({
   unused: boolean;
   titleRef?: React.Ref<HTMLInputElement>;
   onChange: (value: unknown) => void;
+  onWrong: (wrong: boolean) => void;
   onEnter: (open: boolean) => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
+  const said = r.wrong ? NOT_VALID : null;
 
   if (r.kind === 'title')
     return (
@@ -215,10 +224,9 @@ function RowValue({
     setEditing(false);
     const read = personValue(type, r, raw);
     if (!read) {
-      setSaid(NOT_VALID);
+      onWrong(true);
       return;
     }
-    setSaid(null);
     onChange(read.value);
   };
   const keys = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -226,6 +234,8 @@ function RowValue({
     if (e.key === 'Escape') {
       e.stopPropagation();
       setEditing(false);
+      // The value it had stands.
+      if (r.wrong) onWrong(false);
     }
   };
   const box =
@@ -291,7 +301,6 @@ function RowValue({
           value={typeof r.value === 'string' ? r.value : undefined}
           className={box}
           onCommit={(day) => {
-            setSaid(null);
             onChange(day);
           }}
           onKeyDown={keys}
