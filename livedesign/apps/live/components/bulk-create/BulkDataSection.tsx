@@ -3,6 +3,7 @@
 // Bulk Create's first part, the data (docs/specs/007-editor/bulk-create.md "1. Data"): a Sheet or CSV, read into
 // columns and rows; once read, a summary with the columns as chips and Change. A refusal is said in plain words.
 import { useId, useRef, useState } from 'react';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 import { Button, SegmentedToggle } from '@liveworkspace/ui';
 import {
   BULK_CSV_MAX_BYTES,
@@ -61,7 +62,7 @@ export function BulkDataSection({
       take({ data: null, refusal: CSV_TOO_LARGE });
       return;
     }
-    readCsv(file.name, await file.text());
+    readCsv(file.name, await readTextFile(file));
   };
 
   return (

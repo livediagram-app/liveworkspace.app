@@ -32,7 +32,7 @@ describe('pickTabFile', () => {
 
   it('refuses a file past the limit without reading it', async () => {
     const file = new File(['x'.repeat(101)], 'huge.csv', { type: 'text/csv' });
-    const read = vi.spyOn(file, 'text');
+    const read = vi.spyOn(file, 'arrayBuffer');
     choose(file);
     const picked = await pickTabFile('.csv', { maxBytes: 100 });
     expect(picked).toMatchObject({ name: 'huge.csv', text: '', tooBig: true });
@@ -41,7 +41,7 @@ describe('pickTabFile', () => {
 
   it('settles null when the file cannot be read', async () => {
     const file = new File(['x'], 'a.csv');
-    vi.spyOn(file, 'text').mockRejectedValue(new Error('gone'));
+    vi.spyOn(file, 'arrayBuffer').mockRejectedValue(new Error('gone'));
     choose(file);
     await expect(pickTabFile('.csv')).resolves.toBeNull();
   });
@@ -51,7 +51,7 @@ describe('pickTabFiles', () => {
   it('offers several files and reads each, refusing one past the limit unread', async () => {
     let multiple = false;
     const big = new File(['x'.repeat(101)], 'big.tf');
-    const read = vi.spyOn(big, 'text');
+    const read = vi.spyOn(big, 'arrayBuffer');
     choose([new File(['name = "a"'], 'wrangler.toml'), big], (input) => {
       multiple = input.multiple;
     });
@@ -66,12 +66,12 @@ describe('pickTabFiles', () => {
 
   it('drops a file that cannot be read, and settles null when none could be', async () => {
     const broken = new File(['x'], 'a.tf');
-    vi.spyOn(broken, 'text').mockRejectedValue(new Error('gone'));
+    vi.spyOn(broken, 'arrayBuffer').mockRejectedValue(new Error('gone'));
     choose([broken, new File(['b'], 'b.tf')]);
     await expect(pickTabFiles('.tf')).resolves.toMatchObject([{ name: 'b.tf' }]);
     vi.restoreAllMocks();
     const alone = new File(['x'], 'a.tf');
-    vi.spyOn(alone, 'text').mockRejectedValue(new Error('gone'));
+    vi.spyOn(alone, 'arrayBuffer').mockRejectedValue(new Error('gone'));
     choose(alone);
     await expect(pickTabFiles('.tf')).resolves.toBeNull();
   });

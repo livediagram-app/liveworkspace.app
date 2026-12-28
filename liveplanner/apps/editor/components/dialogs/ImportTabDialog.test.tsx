@@ -273,7 +273,7 @@ describe('ImportTabDialog: a dropped file', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     const big = new File(['x'], 'big.json');
     Object.defineProperty(big, 'size', { value: TRACKER_FILE_MAX_BYTES + 1 });
-    const read = vi.spyOn(big, 'text');
+    const read = vi.spyOn(big, 'arrayBuffer');
     drop(big);
     expect((await screen.findByRole('alert')).textContent).toContain('too big to import');
     expect(read).not.toHaveBeenCalled();
@@ -413,7 +413,7 @@ describe('ImportTabDialog: a file dropped on the liveplanner Tab step', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     await waitFor(() => expect(onImportText).toHaveBeenCalledOnce());
     const file = new File([TAB_JSON], 'b.json');
-    const read = vi.spyOn(file, 'text');
+    const read = vi.spyOn(file, 'arrayBuffer');
     fireEvent.dragEnter(body(), { dataTransfer: { types: ['Files'] } });
     expect(screen.queryByText('Drop to Import')).toBeNull();
     dropOnStep(file);

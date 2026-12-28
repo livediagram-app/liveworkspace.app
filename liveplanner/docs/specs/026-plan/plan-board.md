@@ -1428,7 +1428,7 @@ A board's cards go out to a CSV file from a **Board tab's** Export dialog (its *
 [Export](plan-tabs.md#export)) and come in through the [Import dialog](plan-tabs.md#the-import-dialog)'s **CSV** row
 (its Into This Tab row on a Board tab), or a CSV dropped on that dialog. The files are read and written by the Sheet's CSV reader and writer
 ([CSV](../029-sheets/sheet.md#csv)): RFC 4180 quoting both ways, a comma (or a tab, when the first line holds one; a semicolon when it holds semicolons
-and no comma).
+and no comma), and a file read in the encoding it was saved in, so its accents and currency signs are kept.
 A download is safe to open: a field a spreadsheet would run as a formula is made inert with a leading `'` (the
 Sheet's rule); a phone number as typed (`+44 20 7946 0958`) is written as quoted text with no `'`, as it holds no
 formula.
