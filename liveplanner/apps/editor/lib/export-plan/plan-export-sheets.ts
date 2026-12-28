@@ -9,7 +9,12 @@ import {
   type SheetRenderModel,
   type Tab,
 } from '@liveplanner/project';
-import { renderFrameWindow, sheetContentSize, sheetFramesOf } from '@liveplanner/sheets';
+import {
+  filteredRowsOf,
+  renderFrameWindow,
+  sheetContentSize,
+  sheetFramesOf,
+} from '@liveplanner/sheets';
 import type { SheetStore } from '@/components/sheets/sheet-store-client';
 import { sheetMetricShown } from '@/components/plan/dashboard/sheet-metric-shown';
 import { planImageOf, planTabKindOf, type SheetMetricArt } from '@liveplanner/plan-art';
@@ -41,8 +46,9 @@ export function sheetContentsFor(
   const out = new Map<string, { width: number; height: number }>();
   for (const frame of sheetFramesOf(elements)) {
     const sheet = store.sheet(frame.sheetId);
-    const size = sheet
-      ? sheetContentSize(sheet, store.workbook(sheet.tabId).filled(sheet.id))
+    const wb = sheet && store.workbook(sheet.tabId);
+    const size = wb
+      ? sheetContentSize(sheet, wb.filled(sheet.id), filteredRowsOf(wb, sheet.id))
       : null;
     if (size) out.set(frame.sheetId, size);
   }

@@ -19,6 +19,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import {
+  filteredRowsOf,
   sheetContentSize,
   sheetFromJson,
   sheetFramesOf,
@@ -64,11 +65,14 @@ async function sheetsOfTab(
 }
 
 // How far each sheet's values reach, its spilled cells included. The cards are read only when a formula reads them (a
-// CARDS table spills a row a card); without them the sheet is as long as what is typed in it.
+// CARDS table spills a row a card); without them the sheet is as long as what is typed in it. With each, the rows its
+// filter leaves out.
 async function filledOf(
   sheets: readonly SheetJson[],
   auth: { env: Env; token: string; projectId: string },
-): Promise<(id: string) => { rows: number; cols: number }> {
+): Promise<
+  (id: string) => { filled: { rows: number; cols: number }; leftOut: ReadonlySet<string> }
+> {
   const wb = new Workbook({ sheets: sheets.map(sheetFromJson), locale: 'en-GB' });
   if (wb.usesCards()) {
     const path = `/projects/${encodeURIComponent(auth.projectId)}`;
@@ -81,7 +85,7 @@ async function filledOf(
         cardSourceOf(items.items, typesOf(readItemTypeCatalogue(doc?.project.itemTypes ?? null))),
       );
   }
-  return (id) => wb.filled(id);
+  return (id) => ({ filled: wb.filled(id), leftOut: filteredRowsOf(wb, id) });
 }
 
 // Every tab of the project, this one as given; the rest read in parallel, up to PLAN_PREVIEW_TABS_MAX.
@@ -135,7 +139,8 @@ export async function planPreviewFor(
     sheetHeads: (id) => byId.get(id)?.layout.showHeaders !== false,
     sheetContent: (id) => {
       const json = byId.get(id);
-      return json ? sheetContentSize(sheetFromJson(json), filled?.(id)) : null;
+      const reach = filled?.(id);
+      return json ? sheetContentSize(sheetFromJson(json), reach?.filled, reach?.leftOut) : null;
     },
   });
   if (!image) return null;

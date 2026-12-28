@@ -26,6 +26,8 @@ export type SheetRenderModel = {
     r: number;
     c: number;
     text: string;
+    lines?: string[];
+    runs?: number;
     align: 'l' | 'c' | 'r';
     valign: 't' | 'm' | 'b';
     error?: true;
@@ -173,12 +175,16 @@ export function svgPlanSheet(
           : cell.align === 'c'
             ? cx + cw / 2
             : cx + CELL_PAD);
+      const lines = cell.lines ?? [cell.text.split('\n')[0]!];
+      const lineH = Math.round(size * 1.3);
+      // The first line's baseline: the lines together sit at the top, in the middle or at the bottom.
+      const below = (lines.length - 1) * lineH;
       const ty =
         cell.valign === 't'
           ? cy + size + 2
           : cell.valign === 'm'
-            ? cy + ch / 2 + size / 3
-            : cy + ch - 6;
+            ? cy + ch / 2 - below / 2 + size / 3
+            : cy + ch - 6 - below;
       const anchor =
         textX !== null
           ? ''
@@ -194,10 +200,20 @@ export function svgPlanSheet(
       const stack = resolveFontStack(cell.font);
       const face = stack ? ` font-family="${xmlEscape(stack)}"` : '';
       const clip = `${id}-${cell.r}-${cell.c}`;
-      out += `<clipPath id="${clip}"><rect x="${r2(cx)}" y="${r2(cy)}" width="${r2(cell.wrap === 'o' || !cell.wrap ? Math.max(cw, right - cx) : cw)}" height="${r2(ch)}"/></clipPath>`;
+      // Text runs over the empty cells to its right (`runs`), never over a filled one.
+      const textW = cell.runs ? (xs[Math.min(cell.c + cell.runs, xs.length - 1)] ?? cx) - cx : cw;
+      const body =
+        lines.length === 1
+          ? xmlEscape(lines[0]!)
+          : lines
+              .map(
+                (l, k) => `<tspan x="${r2(tx)}" y="${r2(ty + k * lineH)}">${xmlEscape(l)}</tspan>`,
+              )
+              .join('');
+      out += `<clipPath id="${clip}"><rect x="${r2(cx)}" y="${r2(cy)}" width="${r2(textW)}" height="${r2(ch)}"/></clipPath>`;
       const text = `<text clip-path="url(#${clip})" x="${r2(tx)}" y="${r2(ty)}" font-size="${size}"${face}${cell.bold ? ' font-weight="700"' : ''}${
         cell.italic ? ' font-style="italic"' : ''
-      }${deco ? ` text-decoration="${deco}"` : ''} fill="${ink}"${anchor}>${xmlEscape(cell.text.split('\n')[0]!)}</text>`;
+      }${deco ? ` text-decoration="${deco}"` : ''} fill="${ink}"${anchor}>${body}</text>`;
       // A link stays one in an SVG export: its target was allow-listed (safeHyperlink), and is escaped like all text.
       out += cell.link
         ? `<a href="${xmlEscape(cell.link)}" target="_blank" rel="noopener noreferrer">${text}</a>`
