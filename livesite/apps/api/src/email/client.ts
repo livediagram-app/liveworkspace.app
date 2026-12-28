@@ -38,6 +38,8 @@ type EmailMessage = {
   // `unsubscribeUrl` is a one-click POST door (RFC 8058), sent with List-Unsubscribe-Post: a rule's email to a
   // typed-in address (@liveworkspace/automations/room email.ts).
   oneClick?: boolean;
+  /** Where a reply goes (a site's Contact form: the visitor). */
+  replyTo?: string;
 };
 
 export async function sendEmail(env: Env, msg: EmailMessage): Promise<{ sent: boolean }> {
@@ -51,6 +53,7 @@ export async function sendEmail(env: Env, msg: EmailMessage): Promise<{ sent: bo
       html: msg.html,
       ...(msg.unsubscribeUrl ? { unsubscribeUrl: msg.unsubscribeUrl } : {}),
       ...(msg.unsubscribeUrl && msg.oneClick ? { oneClick: true } : {}),
+      ...(msg.replyTo ? { replyTo: msg.replyTo } : {}),
     });
   } catch (err) {
     // One anonymous telemetry row per outcome (docs/specs/017-telemetry/telemetry.md), written server-side

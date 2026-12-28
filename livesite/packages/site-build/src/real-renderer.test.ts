@@ -33,12 +33,13 @@ describe('with the real renderer', () => {
         tags.some((t) => t.attrs.has('style')),
         f.path,
       ).toBe(false);
+      // Only a page with a form (a Contact form) carries a script: the one form script.
       expect(
         tags.some(
           (t) => !t.closing && t.name === 'script' && t.attrs.get('type') !== 'application/ld+json',
         ),
         f.path,
-      ).toBe(false);
+      ).toBe(f.body.includes('data-form="visit1"'));
       expect(
         tags.filter((t) => !t.closing && t.name === 'h1'),
         f.path,

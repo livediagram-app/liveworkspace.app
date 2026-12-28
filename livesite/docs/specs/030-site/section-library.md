@@ -82,6 +82,27 @@ the floor described):
   and **Accent Card** (the footer on an accent card inset from the page's edges; its columns wrap beside the brand,
   however many there are).
 
+### Where the answers go
+
+A Contact section with fields is a working form on the published site (Thomas, 2026-12-28): its fields sit in a real
+form that posts to the site's own address (`/_contact/<section id>`, [Hosting](../040-publishing/hosting.md) "Contact
+answers"), and its button with no link of its own sends it. The visitor sees the section's thanks in place of the form,
+or why it couldn't be sent. In the editor the form stays a drawing and sends nothing. Its section's Design panel has
+**Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
+
+- **Email** (the default): each message is emailed to the site owner's own account email, the verified address they
+  sign in with, and to no other. Its subject is "New message from <site name>", it lists every answer by its field's
+  label, and replying to it answers the visitor (Reply-To is the form's first email field, when it reads as an
+  address).
+- **Plan**: each message becomes one card in a liveplanner plan the person edits whole. Three dropdowns: the plan
+  (theirs, read with their own token), then its **card type** and **status**, from the types and columns the plan's
+  boards show (liveplanner's `GET /api/projects/:id/card-targets`). Choosing a plan picks its first type and column.
+  The card's title is the answer to a field whose label says Name, else the first answer; its description is every
+  answer by label; the visitor's address, when there is one, is its From email; it is made by "<site name> contact
+  form" at the foot of its column. A plan the owner can no longer edit whole, or a type or column that is gone, takes
+  nothing, and the visitor is told it couldn't be sent. Until a plan, type and status are all chosen, the published
+  form emails the owner.
+
 A layout's numbers (a step's, a story picture's, a question's) and its marks are drawn by the layout, not content: a
 swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
 **blurb** saying how it
@@ -183,13 +204,18 @@ The library has no panel of its own: the category bar is the library ([Site edit
 "The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
 is in the bar, so nothing keeps it reachable.
 
-- **The galleries**: Heroes (Hero, Header), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
+- **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
   Logos, Stats), Conversion (Pricing, Call to Action, Contact) and Footers (Footer) on the bar, and Connected
   (Articles, Docs, Forms, Designs) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
   Every kind is in exactly one gallery.
-- **A gallery's flyout**: its kinds down the side, the open kind's variants as cards two across. Each card always
-  shows its preview over its name, **In Use** when the current page shows it, and its blurb: a live render of the
-  variant at Desktop width in the site's theme (`previewRender`, cached per variant and theme), drawn only for the
+- **A gallery's flyout**: its kinds down the side, the open kind's variants as cards **one to a row** (Thomas,
+  2026-12-28: "palette previews still not effective, too hard to see"). Each card always shows its preview over its
+  name, **In Use** when the current page shows it, and its blurb: a live render of the variant in the site's theme
+  (`previewRender`, cached per variant and theme) at the width of the frame on the canvas (Desktop, Tablet, Phone or
+  the device chosen) with the section's own padding ("they should show me the current view based on desktop/ wide /
+  mobile etc, and be spaced appropriately"), filling the card's width and as tall as it is up to 260 px, past which it
+  fades out into the site's background with its opening in view. So a header is a short strip and a tall section is
+  cut, never a small picture in empty room ("make the previews size for a category specific"). Drawn only for the
   open kind, so opening a gallery renders its first kind's few variants and no more. The preview's code loads with the
   first gallery opened.
 - **Press** a card: the section goes at the aimed place (an Add Section line's), else after the selected section on

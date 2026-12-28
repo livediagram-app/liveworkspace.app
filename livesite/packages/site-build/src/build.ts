@@ -5,6 +5,7 @@
 
 import { checkConnectedFields, checkFields, MAX_PAGE_HTML_BYTES } from './checks/pages';
 import { pageSheetFiles, siteLooks, socialCard, stylesheets, type Stylesheets } from './assets';
+import { hostContacts } from '@livesite/design/site';
 import { connectedFiles } from './connected/files';
 import { connectedPlan, type DrawTarget } from './connected/plan';
 import { drawnProblems, drawPage, rolesOf, type DrawnPage } from './draw';
@@ -163,6 +164,17 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
     ),
   );
   files.push(await file('robots.txt', TYPES.txt, robotsTxt(input.origin), 'revalidate'));
+  // What the host and api need of each Contact form (hosting.md "Contact answers"): never served.
+  const contacts = hostContacts(site);
+  if (contacts)
+    files.push(
+      await file(
+        '_host/contact.json',
+        'application/json; charset=utf-8',
+        JSON.stringify({ siteName: site.settings.name || 'Untitled Site', contacts }),
+        'revalidate',
+      ),
+    );
   if (!looks.favAsset)
     files.push(
       await file(

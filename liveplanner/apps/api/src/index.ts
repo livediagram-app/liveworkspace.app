@@ -62,6 +62,7 @@ import { handleEmailOptOut } from './routes/email-optout-route';
 import { handleCalendarFeed } from './routes/calendar-feed-route';
 import { handleMyWorkCalendarFeedRoutes } from './routes/my-work-calendar-feed-routes';
 import { handleGithub } from './github/webhook-route';
+import { handleSiteContact } from './site-contact/contact-route';
 import { resolveWorkbenchSession } from './auth/workbench-session';
 import { workbenchRefusal } from './auth/workbench-confinement';
 import { withServerRelease } from './server-release-header';
@@ -105,6 +106,9 @@ async function routeApiRequest(
 
   // The One Explorer index's server-to-server doors into a plan's content (routes/internal-items.ts): their own
   // key, never a person's identity, so answered before identity and the per-owner limits.
+  // A published livesite Contact form's card (site-contact/contact-route.ts): livesite's key, never a person.
+  if (segments[1] === 'internal' && segments[2] === 'site-contact' && segments.length === 3)
+    return handleSiteContact(request, env);
   if (segments[1] === 'internal')
     return handleInternalItems(request, env, (p) => executionCtx?.waitUntil(p));
 

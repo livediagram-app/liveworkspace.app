@@ -31,11 +31,20 @@ export type ReaderDeps = {
 };
 
 export type FormChoice = { tabId: string; name: string; code: string; open: boolean };
+/** A card type a plan's boards show, with the columns (statuses) its cards can be seen in: where a livesite Contact
+ *  form may make its cards (liveplanner's GET /api/projects/:id/card-targets). */
+export type CardTargetChoice = {
+  id: string;
+  label: string;
+  columns: { status: string; name: string }[];
+};
 export type DesignPageChoice = { id: string; name: string; kind: string | null };
 
 export type ConnectedReader = {
   list(kind: ConnectedKind, options?: { q?: string; folder?: string }): Promise<ListedSource[]>;
   forms(planId: string): Promise<FormChoice[]>;
+  /** The card types and columns of a plan the person edits whole, for a Contact form's cards. */
+  cardTargets(planId: string): Promise<CardTargetChoice[]>;
   designPages(designId: string): Promise<{ tabId: string; pages: DesignPageChoice[] }>;
   /** A design's first tab as stored (its pages and elements), for Start a Site's From a livedesign Wireframe. */
   designTab(designId: string): Promise<{ tabId: string; tab: object }>;
@@ -451,6 +460,20 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
           open: body.link?.open === true,
         };
       });
+    },
+
+    async cardTargets(planId) {
+      const grant = await grantFor(planId, 'plan');
+      const res = await appGet(
+        'liveplanner',
+        `${itemPath('liveplanner', planId)}/card-targets`,
+        grant,
+        'plan',
+      );
+      const body = await bodyOf<{ types?: CardTargetChoice[] }>(res);
+      return (body.types ?? []).filter(
+        (t) => typeof t?.id === 'string' && Array.isArray(t.columns) && t.columns.length > 0,
+      );
     },
 
     async designPages(designId) {

@@ -15,6 +15,8 @@ AUTH_ORIGIN=http://localhost:3700
 # The local index (liveworkspace/apps/index, its dev key for livesite).
 INDEX_ORIGIN=http://127.0.0.1:8793
 INDEX_KEY=dev-livesite-index-key
+# A published Contact form's card in a plan: liveplanner's LIVEPLANNER_KEY_LIVESITE, the same value.
+LIVEPLANNER_KEY=dev-livesite-planner-key
 # Images, through the local media Worker (liveworkspace/apps/media): its MEDIA_KEY_LIVESITE.
 MEDIA_URL=http://localhost:8792/api/media
 MEDIA_KEY=dev-livesite-media-key

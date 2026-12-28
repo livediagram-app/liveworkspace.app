@@ -435,6 +435,20 @@ export function fixtureReader(
         { tabId: 'tab_form', name: 'Class Bookings', code: 'AbCdEfGhIjKlMnOpQrStUv', open: true },
       ];
     },
+    async cardTargets() {
+      fail();
+      return [
+        {
+          id: 'task',
+          label: 'Task',
+          columns: [
+            { status: 'todo', name: 'To Do' },
+            { status: 'doing', name: 'Doing' },
+            { status: 'done', name: 'Done' },
+          ],
+        },
+      ];
+    },
     async designPages(designId) {
       fail();
       if (designId === 'design_wireframes')

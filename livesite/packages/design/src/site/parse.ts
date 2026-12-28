@@ -2,6 +2,7 @@
 // what is not is dropped to its default, and nothing throws. A site from an older build, an agent or a peer passes
 // through here before anything draws it.
 import { parseSource } from './connected';
+import { parseSendTo } from './contact';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
@@ -268,6 +269,10 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
     if (isSiteId(raw.componentId)) s.componentId = raw.componentId;
     const source = parseSource(s.kind, raw.source);
     if (source) s.source = source;
+    if (s.kind === 'contact') {
+      const sendTo = parseSendTo(raw.sendTo);
+      if (sendTo) s.sendTo = sendTo;
+    }
     sections.push(s);
     sectionIds.add(s.id);
     if (chrome) slots.add(pageId);

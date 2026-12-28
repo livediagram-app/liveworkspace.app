@@ -1,0 +1,120 @@
+// A published livesite Contact form's card (docs/specs/015-api/api.md "Internal", POST /api/internal/site-contact):
+// livesite's key, the site owner still an Editor of the whole plan, then one card as the form's.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Env } from '../types';
+
+const requestGrant = vi.fn();
+vi.mock('../index-service', () => ({ requestGrant: (...a: unknown[]) => requestGrant(...a) }));
+const siteContact = vi.fn();
+vi.mock('../plan-client', () => ({ planRoom: () => ({ siteContact }) }));
+
+const { handleSiteContact } = await import('./contact-route');
+const { siteContactCardCreate, sitePerson } = await import('./contact-card');
+
+const env = { LIVEPLANNER_KEY_LIVESITE: 'k-live' } as unknown as Env;
+const BODY = {
+  owner: 'u1',
+  planId: 'p1',
+  typeId: 'lead',
+  status: 'new',
+  title: 'Ada',
+  description: 'Message: Two loaves',
+  replyTo: 'ada@example.com',
+  siteId: 's1',
+  siteName: 'Bakery',
+};
+const post = (body: object = BODY, key = 'k-live') =>
+  handleSiteContact(
+    new Request('https://planner.internal/api/internal/site-contact', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+    env,
+  );
+
+const editor = { ok: true, grant: { level: 'edit', tabId: null } };
+
+beforeEach(() => {
+  requestGrant.mockReset().mockResolvedValue(editor);
+  siteContact.mockReset().mockResolvedValue('made');
+});
+
+describe('POST /api/internal/site-contact', () => {
+  it("makes the card when the site's owner edits the whole plan", async () => {
+    const res = await post();
+    expect(res.status).toBe(201);
+    expect(requestGrant).toHaveBeenCalledWith(
+      env,
+      { kind: 'delegate', personId: 'u1', teams: [] },
+      'p1',
+      null,
+    );
+    expect(siteContact).toHaveBeenCalledWith({
+      siteId: 's1',
+      siteName: 'Bakery',
+      typeId: 'lead',
+      status: 'new',
+      title: 'Ada',
+      description: 'Message: Two loaves',
+      replyTo: 'ada@example.com',
+    });
+  });
+
+  it('refuses a wrong key before anything else', async () => {
+    expect((await post(BODY, 'nope')).status).toBe(401);
+    expect(requestGrant).not.toHaveBeenCalled();
+  });
+
+  it('refuses an owner who only views, holds one tab, or whose plan is in the Trash', async () => {
+    for (const grant of [
+      { level: 'view', tabId: null },
+      { level: 'edit', tabId: 't1' },
+      { level: 'edit', tabId: null, trashed: true },
+    ]) {
+      requestGrant.mockResolvedValueOnce({ ok: true, grant });
+      expect((await post()).status).toBe(403);
+    }
+    requestGrant.mockResolvedValueOnce({ ok: false, status: 404, error: 'not_found' });
+    expect((await post()).status).toBe(403);
+    expect(siteContact).not.toHaveBeenCalled();
+  });
+
+  it('refuses a body without a plan, type or column, and says what the room said', async () => {
+    expect((await post({ ...BODY, status: '' })).status).toBe(400);
+    siteContact.mockResolvedValueOnce('gone');
+    expect((await post()).status).toBe(409);
+    siteContact.mockResolvedValueOnce('full');
+    expect((await post()).status).toBe(413);
+  });
+
+  it('drops a reply address that does not read as one', async () => {
+    await post({ ...BODY, replyTo: 'not an address' });
+    expect(siteContact.mock.calls[0]![0].replyTo).toBeNull();
+  });
+});
+
+describe('the card', () => {
+  it("takes the title on one line, the answers as its description and the visitor's address", () => {
+    const made = siteContactCardCreate({
+      title: 'Ada\n Lovelace',
+      description: 'Message: Hi',
+      replyTo: 'ada@example.com',
+      typeId: 'lead',
+      status: 'new',
+    });
+    expect(typeof made).not.toBe('string');
+    expect((made as { fields: Record<string, unknown> }).fields).toMatchObject({
+      title: 'Ada Lovelace',
+      status: 'new',
+      description: 'Message: Hi',
+      fromEmail: 'ada@example.com',
+    });
+  });
+  it("is made by the site's contact form", () => {
+    expect(sitePerson('s1', 'Bakery')).toMatchObject({
+      id: 'site:s1',
+      name: 'Bakery contact form',
+    });
+  });
+});

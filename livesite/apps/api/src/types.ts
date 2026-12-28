@@ -93,6 +93,9 @@ export type Env = {
   LIVEDOCUMENTS_API?: Fetcher;
   LIVEKNOWLEDGE_API?: Fetcher;
   LIVEPLANNER_API?: Fetcher;
+  // livesite's key at liveplanner's internal site-contact door (liveplanner's LIVEPLANNER_KEY_LIVESITE): a published
+  // Contact form's card in a plan (publish/site-contact.ts). An internal service key the deploy tops up.
+  LIVEPLANNER_KEY?: string;
   LIVEDESIGN_API?: Fetcher;
   LIVEDOCUMENTS_API_ORIGIN?: string;
   LIVEKNOWLEDGE_API_ORIGIN?: string;
@@ -191,6 +194,8 @@ export type Env = {
   // Per account, 10 publishes a minute; per network, report bursts. Absent: allowed.
   PUBLISH_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   REPORT_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+  // A published Contact form's answers (publish/site-contact.ts), per network and per site.
+  CONTACT_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   // The domain free addresses are under (`livesite.app`; staging `staging.livesite.app`), and the hostname custom
   // domains point their CNAME at (`sites.livesite.app`).
   SITES_DOMAIN?: string;

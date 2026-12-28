@@ -36,7 +36,9 @@ export type EmailKind =
   | 'Mentioned'
   | 'AccountDeleted'
   // A rule's Send Email (docs/specs/013-workspace/automations.md; @liveworkspace/automations/room email.ts).
-  | 'AutomationEmail';
+  | 'AutomationEmail'
+  // A published site's Contact form (docs/specs/040-publishing/hosting.md "Contact answers").
+  | 'ContactMessage';
 
 export type RenderedEmail = {
   kind: EmailKind;
@@ -369,5 +371,32 @@ export function accessGrantedEmail(env: Env, input: AccessGrantedEmailInput): Re
     kind: 'AccessGranted',
     subject: parts.subject,
     html: shell(env, { ...parts.section, footer: parts.reason }),
+  };
+}
+
+/** A visitor's message through a published site's Contact form, to the site's owner (publish/site-contact.ts). */
+export function contactEmail(
+  env: Env,
+  input: {
+    siteName: string;
+    host: string | null;
+    rows: readonly { label: string; value: string }[];
+  },
+): RenderedEmail {
+  const name = input.siteName.trim() || 'your site';
+  const points = input.rows.map(
+    (r) => `<strong>${escapeHtml(r.label)}:</strong> ${escapeHtml(r.value).replace(/\n/g, '<br>')}`,
+  );
+  return {
+    kind: 'ContactMessage',
+    subject: `New message from ${subjectText(name)}`,
+    html: shell(env, {
+      heading: 'A new message',
+      intro: `Someone wrote to you through the contact form on ${escapeHtml(name)}${
+        input.host ? ` (${escapeHtml(input.host)})` : ''
+      }. Reply to this email to answer them.`,
+      points,
+      outro: 'livesite keeps no copy of it: this email is the only one.',
+    }),
   };
 }

@@ -93,6 +93,13 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
         if (!planId) return refuse(400, 'invalid', 'Choose a plan.');
         return answer({ forms: await reader.forms(planId) });
       }
+      // A plan's card types and columns, for a Contact form's Send Answers To Plan (section-library.md "Contact").
+      case 'card-targets': {
+        if (request.method !== 'GET') return methodNotAllowed();
+        const planId = idOf(url.searchParams.get('planId'));
+        if (!planId) return refuse(400, 'invalid', 'Choose a plan.');
+        return answer({ types: await reader.cardTargets(planId) });
+      }
       case 'design-pages': {
         if (request.method !== 'GET') return methodNotAllowed();
         const designId = idOf(url.searchParams.get('designId'));

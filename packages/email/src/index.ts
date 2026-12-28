@@ -11,6 +11,7 @@ export type EmailBinding = {
     subject: string;
     html: string;
     text?: string;
+    replyTo?: string;
     headers?: Record<string, string>;
   }): Promise<{ messageId: string }>;
 };
@@ -22,6 +23,8 @@ export type Email = {
   subject: string;
   html: string;
   text?: string;
+  /** Where a reply goes, when not to the sender (a site's Contact form: the visitor who wrote). */
+  replyTo?: string;
   /** Where to turn this kind of email off, sent as List-Unsubscribe so mail clients can offer it. */
   unsubscribeUrl?: string;
   /** That link unsubscribes on a POST (RFC 8058 one-click): sent as List-Unsubscribe-Post too. */
@@ -45,6 +48,7 @@ export async function sendEmail(
     subject: email.subject,
     html: email.html,
     ...(email.text !== undefined && { text: email.text }),
+    ...(email.replyTo && { replyTo: email.replyTo }),
     ...(email.unsubscribeUrl && {
       headers: unsubscribeHeaders(email.unsubscribeUrl, email.oneClick),
     }),

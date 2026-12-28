@@ -64,6 +64,19 @@ const FIXTURES: Record<string, unknown[][]> = {
   ],
   milestoneEmail: [[10], [250]],
   firstShareEmail: [[]],
+  contactEmail: [
+    [
+      {
+        siteName: 'Bakery & Co',
+        host: 'bakery.livesite.app',
+        rows: [
+          { label: 'Name', value: 'Ada <b>' },
+          { label: 'Message', value: 'Two\nloaves' },
+        ],
+      },
+    ],
+    [{ siteName: '', host: null, rows: [] }],
+  ],
   mentionQuote: [['  a   b  '], ['word '.repeat(100)], ['x'.repeat(400)]],
 };
 
@@ -78,6 +91,7 @@ const EXPECTED: Record<string, string> = {
   milestoneEmail: 'a4f5f8bf1979600b8aba95f34fc9441e43ce89ebfc831b46ecaee6526cdd9275',
   firstShareEmail: 'a0dd60407bb8ce33a460ee57a59eb10bf3bb37766533b97717e3fdd423bd6e9b',
   accessRequestedEmail: '27fb6a642081bde5df49816c1fb86b7c6fb8edf8a8cc2a6f0954e067a0cb72ae',
+  contactEmail: 'ec1e407476c8106bf72ecfb560c30072f56414f84f456ba5bde5142144a18ffc',
   accessGrantedEmail: 'a88d640f2d2bba3709d86686419c405545e32e9c04882801f581622c3e63abf3',
 };
 

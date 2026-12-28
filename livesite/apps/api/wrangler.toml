@@ -142,6 +142,13 @@ type = "ratelimit"
 namespace_id = "1008"
 simple = { limit = 5, period = 60 }
 
+# A published Contact form's answers (src/publish/site-contact.ts): per network, and per site under `site:<id>`.
+[[unsafe.bindings]]
+name = "CONTACT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1009"
+simple = { limit = 5, period = 60 }
+
 # `0 3 * * *`: daily at 03:00 UTC, tell liveworkspace's media service that livesite's set of image references is
 # complete (src/media.ts announceMediaRefs), so a quiet day never holds its sweep up. Each design sends its own
 # references from its outbox as they change; the workbench and each design keep themselves tidy on their own alarms.
@@ -464,6 +471,12 @@ simple = { limit = 10, period = 60 }
 name = "REPORT_RATE_LIMITER"
 type = "ratelimit"
 namespace_id = "1008"
+simple = { limit = 5, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "CONTACT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1009"
 simple = { limit = 5, period = 60 }
 
 # The four ACCOUNTS_* / API_RESOURCE values, INDEX_KEY and

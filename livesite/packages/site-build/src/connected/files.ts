@@ -27,7 +27,8 @@ export async function connectedFiles(
         'immutable',
       )
     : null;
-  const formFile = drawn.some((d) => d.kinds.has('form'))
+  const sends = (d: DrawnPage) => d.kinds.has('form') || d.kinds.has('contact');
+  const formFile = drawn.some(sends)
     ? await file(`_assets/form.${await shortHash(FORM_JS)}.js`, TYPES.js, FORM_JS, 'immutable')
     : null;
   for (const f of [searchFile, formFile]) if (f) files.push(f);
@@ -41,7 +42,7 @@ export async function connectedFiles(
       ),
     );
   const scriptsOf = (d: DrawnPage): BuildFile[] =>
-    [d.kinds.has('docs') ? searchFile : null, d.kinds.has('form') ? formFile : null].filter(
+    [d.kinds.has('docs') ? searchFile : null, sends(d) ? formFile : null].filter(
       (f): f is BuildFile => !!f,
     );
   return { files, scriptsOf };

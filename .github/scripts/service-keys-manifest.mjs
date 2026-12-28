@@ -209,6 +209,12 @@ const platform = [
     h('media', 'ACCOUNTS_KEY_MEDIA', true, false),
     h('accounts', 'ACCOUNTS_KEY_MEDIA', false, true),
   ]),
+  // A published livesite Contact form's card in a liveplanner plan (livesite/docs/specs/040-publishing/hosting.md
+  // "Contact answers"): livesite's api calls liveplanner's internal site-contact door with it.
+  pair('livesite-to-liveplanner', [
+    h('livesite-api', 'LIVEPLANNER_KEY', true, false),
+    h('liveplanner-api', 'LIVEPLANNER_KEY_LIVESITE', false, true),
+  ]),
   pair('media-to-index', [
     h('media', 'INDEX_KEY_MEDIA', true, false),
     h('index', 'INDEX_KEY_MEDIA', false, true),

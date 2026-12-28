@@ -8,7 +8,8 @@ import {
   postsBase,
   type ConnectedSectionKind,
 } from './connected';
-import { connectedCss } from './connected-css';
+import { connectedCss, contactFormCss } from './connected-css';
+import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { baseCss, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
@@ -199,7 +200,12 @@ export function renderSitePage(
     seen.add(root.id);
     own.push(sectionCss(root));
   }
-  const css = [shared, connectedCss(kinds), compactNodeCss(own.join('\n'))].filter(Boolean);
+  // A published Contact form's messages (contact.ts).
+  const contact =
+    !options.editor && sections.some((s) => isContactForm(site, s)) ? contactFormCss() : '';
+  const css = [shared, connectedCss(kinds), contact, compactNodeCss(own.join('\n'))].filter(
+    Boolean,
+  );
   const fonts = themeFonts(site.theme);
   const name = site.settings.name.trim();
   const docs = docsPageOf(sections, options);

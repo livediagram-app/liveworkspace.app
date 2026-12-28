@@ -2709,11 +2709,58 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "ContactSendTo": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "cardTypeId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "plan",
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "planId",
+          "cardTypeId",
+          "status"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "A Contact form's destination: the owner's verified account email, or one card in a liveplanner plan."
+  },
   "ContentWidth": {
     "enum": [
       "narrow",
       "normal",
       "wide",
+      "wider",
       "full"
     ],
     "type": "string"
@@ -9537,6 +9584,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "root": {
         "$ref": "#/components/schemas/SiteNode",
         "description": "Its tree, whose root is a `section` node. For a component's instance this is ignored: the component's is drawn."
+      },
+      "sendTo": {
+        "$ref": "#/components/schemas/ContactSendTo",
+        "description": "Where a Contact section's form sends its answers on the published site (docs/specs/030-site/section-library.md \"Contact\", \"Where the answers go\"); absent is the site owner's account email."
       },
       "source": {
         "$ref": "#/components/schemas/SectionSource",

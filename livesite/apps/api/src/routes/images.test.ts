@@ -132,7 +132,7 @@ describe('handleImages', () => {
     media.sql
       .prepare(
         `INSERT INTO images (id, owner, app, content_type, byte_size, width, height, sha256, created_at)
-         VALUES ('from-docs', 'user_ada', 'livesites.app', 'image/png', 1, 1, 1, 'x', 1)`,
+         VALUES ('from-docs', 'user_ada', 'livedocuments.app', 'image/png', 1, 1, 1, 'x', 1)`,
       )
       .run();
     const res = await call('GET', '/api/images');
@@ -246,7 +246,7 @@ describe('handleImages', () => {
       media.sql
         .prepare(
           `INSERT INTO images (id, owner, app, content_type, byte_size, width, height, sha256, created_at)
-           VALUES ('from-docs', 'user_ada', 'livesites.app', 'image/png', 16, 4, 3, 'x', 1)`,
+           VALUES ('from-docs', 'user_ada', 'livedocuments.app', 'image/png', 16, 4, 3, 'x', 1)`,
         )
         .run();
       media.objects.set('from-docs', { bytes: PNG, contentType: 'image/png' });

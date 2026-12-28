@@ -8,6 +8,7 @@ import {
   docsFrontOf,
   docsSearchJson,
   isConnected,
+  isContactForm,
   postsBase,
   type ConnectedSection,
   type Site,
@@ -39,12 +40,16 @@ const join = (base: string, slug: string) => `${base === '/' ? '' : base}/${slug
 export function connectedKindsOn(site: Site, target: DrawTarget): Set<string> {
   if (target.item && articlesForPostPage(site, target.pageId)?.id === target.item.sectionId)
     return new Set(['articles']);
-  return new Set(
+  const kinds = new Set<string>(
     site.sections
       .filter((s) => s.pageId === target.pageId && isConnected(s))
       .filter((s) => !target.item || s.id === target.item.sectionId || s.kind !== 'docs')
       .map((s) => s.kind),
   );
+  // A Contact form takes the Form section's script too (contact.ts in @livesite/design).
+  if (site.sections.some((s) => s.pageId === target.pageId && isContactForm(site, s)))
+    kinds.add('contact');
+  return kinds;
 }
 
 /** A design page's SVG out of its `data:` address and into a file on the site's address (never inline). */

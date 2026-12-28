@@ -7,6 +7,7 @@ import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html
 import { artSvg, iconSvg } from './render-art';
 import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute } from './routes';
+import { contactAction, isContactForm } from './contact';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
 export type RenderOptions = {
@@ -77,7 +78,17 @@ type Ctx = {
   pages: Map<string, SitePage>;
   /** How many `<h1>`s this section may still write: one page, one `<h1>`. */
   h1Left: number;
+  /** A published Contact section being drawn: its id, whether its form is drawn yet, and whether a node is inside it
+   *  (contact.ts). */
+  contact?: { sid: string; drawn: boolean; inside: boolean };
 };
+
+const hasField = (n: SiteNode): boolean => n.type === 'field' || (n.children ?? []).some(hasField);
+
+// A Contact form's hidden parts (docs/specs/040-publishing/hosting.md "Contact answers"), as a Form section's: the
+// section it is, the stamp the form script fills, and the honeypot.
+const contactHidden = (sid: string) =>
+  `<input type="hidden" name="_section" value="${sid}"><input type="hidden" name="_ts" value=""><div class="ls-cx-hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>`;
 
 function hrefOf(link: SiteLink | undefined, ctx: Ctx): string | null {
   if (!link) return null;
@@ -136,7 +147,23 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
             : '';
         return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
       }
-      return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${kids()}</div></${tag}>`;
+      // A published Contact form posts (contact.ts): its first block holding fields is drawn as the form.
+      const contact =
+        section && !ctx.options.editor && isContactForm(ctx.site, section)
+          ? { sid: escapeHtml(section.id), drawn: false, inside: false }
+          : undefined;
+      // Fields straight in the section, in no block of their own: the section's whole content is the form, drawn
+      // as no box (`.ls-cf`, display: contents) so the layout is the section's.
+      const whole = !!contact && (node.children ?? []).some((c) => c.type === 'field');
+      if (contact && whole) contact.drawn = contact.inside = true;
+      ctx.contact = contact;
+      const inner = kids();
+      ctx.contact = undefined;
+      const body =
+        contact && whole
+          ? `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${contact.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form class="ls-cf" data-form="${contact.sid}" method="post" action="${contactAction(contact.sid)}">${contactHidden(contact.sid)}${inner}<div class="ls-cx-failed" id="form-error-${contact.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`
+          : inner;
+      return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${body}</div></${tag}>`;
     }
     case 'stack': {
       // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.
@@ -144,6 +171,16 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         p.equalHeight || node.overrides?.tablet?.equalHeight || node.overrides?.phone?.equalHeight
           ? ' ls-eq'
           : '';
+      const c = ctx.contact;
+      if (c && !c.drawn && hasField(node)) {
+        c.drawn = true;
+        c.inside = true;
+        const inner = kids();
+        c.inside = false;
+        // The script finds the sent message beside the form and the failed one in it (FORM_JS); the wrapper draws no
+        // box of its own.
+        return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}<div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`;
+      }
       return `<div ${attrs(node, `ls-stack${eq}`, ctx)}>${kids()}</div>`;
     }
     case 'text': {
@@ -164,6 +201,9 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           : `ls-link${p.variant === 'ghost' ? ' ls-plain' : ''}`;
       const style = p.textStyle ? ` ls-t-${p.textStyle}` : '';
       const label = wordsHtml(p.text ?? '');
+      // A Contact form's button with no link of its own sends it.
+      if (node.type === 'button' && ctx.contact?.inside && !href)
+        return `<button ${attrs(node, cls + style, ctx)} type="submit">${label}</button>`;
       return href
         ? `<a ${attrs(node, cls + style, ctx)} href="${escapeHtml(href)}">${label}</a>`
         : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;
@@ -190,7 +230,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const control =
         p.fieldKind === 'textarea'
           ? `<textarea name="${name}"${ph}${editorAttr}></textarea>`
-          : `<input type="${p.fieldKind === 'email' ? 'email' : 'text'}" name="${name}"${ph}${editorAttr}>`;
+          : `<input type="${p.fieldKind === 'email' ? 'email' : 'text'}" name="${name}"${ph}${p.fieldKind === 'email' && !ctx.options.editor ? ' autocomplete="email"' : ''}${editorAttr}>`;
       return `<label ${attrs(node, 'ls-field', ctx)}><span>${label}</span>${control}</label>`;
     }
   }

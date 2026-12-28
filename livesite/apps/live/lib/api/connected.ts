@@ -7,6 +7,7 @@ import type {
   ConnectedKind,
   DesignPageChoice,
   FormChoice,
+  CardTargetChoice,
   ListedSource,
   SourceRef,
 } from '@liveworkspace/connected-content';
@@ -67,6 +68,12 @@ export const connectedApi = {
     call<{ forms: FormChoice[] }>(ownerId, `forms?planId=${encodeURIComponent(planId)}`, {
       ...(signal ? { signal } : {}),
     }).then((b) => b.forms),
+  cardTargets: (ownerId: string, planId: string, signal?: AbortSignal) =>
+    call<{ types: CardTargetChoice[] }>(
+      ownerId,
+      `card-targets?planId=${encodeURIComponent(planId)}`,
+      { ...(signal ? { signal } : {}) },
+    ).then((b) => b.types),
   designPages: (ownerId: string, designId: string, signal?: AbortSignal) =>
     call<{ tabId: string; pages: DesignPageChoice[] }>(
       ownerId,

@@ -425,6 +425,18 @@ which also opens the import door; the Drive key opens those two and nothing else
 opens the export door alone, in every format; its `csv` and `comments` formats take the index's key or that one, never
 the media or the Drive key. Each is one RPC to the plan's object.
 
+A published livesite Contact form's card (livesite's [Hosting](../../../livesite/docs/specs/040-publishing/hosting.md)
+"Contact answers") comes through `POST /api/internal/site-contact`, answered before the caller is resolved and opened by
+livesite's key alone (`LIVEPLANNER_KEY_LIVESITE`; a wrong key is 401). Body `{ owner, planId, typeId, status, title,
+description, replyTo?, siteId, siteName }`. The site's owner must still edit the whole plan (the index's delegate grant
+for them: edit, no tab, not in the Trash), else 403 `not_editor`; the type and status must still be on a board of the
+plan, as an Email to Board address's are, else 409 `gone`. Then the plan's object makes one card at the foot of that
+column (title on one line, the answers as its description, `replyTo` as its From email), made by "<site name> contact
+form", relayed to everyone with the plan open, its history begun as a form's. 201 `{ made: true }`; 400 `invalid`; 413
+`full` at the plan's item limit; 429 `busy`; 503 `unavailable`. The editor finds a plan's targets through
+`GET /api/projects/:id/card-targets` (an Editor of the whole plan): `{ types: [{ id, label, columns: [{ status, name }] }] }`,
+the card types the plan's boards show with their columns.
+
 The migration door (`PUT /api/internal/items/:id/migration`) also takes `MIGRATION_KEY`, the one-time move's own key (set only while the move runs), and that key opens no other door.
 
 | Method | Path                                    | Body                                          | Answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

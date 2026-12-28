@@ -233,3 +233,17 @@ export function connectedCss(kinds: Iterable<ConnectedSectionKind>): string {
     if (wanted.has(k)) for (const r of BLOCKS[k]) rules.add(r);
   return `@layer ${BASE_LAYER}{${[...rules].join('\n')}}`;
 }
+
+/** A published Contact form's rules (contact.ts): its honeypot hidden, and its sent and failed messages, shown by
+ *  their anchors with no script and by the form script in place, as a Form section's are. */
+export function contactFormCss(): string {
+  return `@layer ${BASE_LAYER}{${[
+    `${R} .ls-ct,${R} .ls-cf{display:contents}`,
+    `${R} .ls-cx-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}`,
+    `${R} .ls-ct .ls-cx-sent,${R} .ls-ct .ls-cx-failed{display:none;padding:18px 20px;border-radius:var(--ls-r-sm)}`,
+    `${R} .ls-ct .ls-cx-sent{background:color-mix(in srgb,var(--ls-accent) 12%,var(--ls-background));border:1px solid color-mix(in srgb,var(--ls-accent) 40%,transparent)}`,
+    `${R} .ls-ct .ls-cx-failed{background:color-mix(in srgb,#b42318 8%,var(--ls-background));border:1px solid color-mix(in srgb,#b42318 35%,transparent)}${R} .ls-ct .ls-cx-failed p,${R} .ls-ct .ls-cx-sent p{margin:0}`,
+    `${R} .ls-ct .ls-cx-sent:target,${R} .ls-ct .ls-cx-sent.ls-cx-on,${R} .ls-ct .ls-cx-failed:target,${R} .ls-ct .ls-cx-failed.ls-cx-on{display:block}`,
+    `${R} .ls-ct:has(.ls-cx-sent:target)>form,${R} .ls-ct:has(.ls-cx-sent.ls-cx-on)>form{display:none}`,
+  ].join('\n')}}`;
+}

@@ -16,7 +16,7 @@ import {
   type SiteNode,
   type SiteSection,
 } from '@livesite/design/site';
-import { findNode, sectionRoot } from '@livesite/design/site';
+import { findNode, isContactForm, replaceSection, sectionRoot } from '@livesite/design/site';
 import { kindLabel } from '@livesite/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
 import { SitePanel } from './site-ui';
@@ -25,6 +25,7 @@ import { useLiveSiteEdit } from './useLiveSiteEdit';
 import { EditingLine } from './design/EditingLine';
 import { NodeControls } from './design/NodeControls';
 import { SectionLooks } from './design/SectionLooks';
+import { ContactSendTo } from './design/ContactSendTo';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
 import { selectedItem } from './items/selected-item';
@@ -134,6 +135,17 @@ export function SiteDesignPanel() {
         <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
       ) : null}
       {node === root ? <SectionLooks section={section} /> : null}
+      {node === root && isContactForm(site, section) ? (
+        <ContactSendTo
+          section={section}
+          onChange={(sendTo) =>
+            commit((s) => {
+              const now = s.sections.find((x) => x.id === section.id);
+              return now ? replaceSection(s, section.id, { ...now, sendTo }) : s;
+            })
+          }
+        />
+      ) : null}
       {node === root || item || node.type === 'nav' ? (
         <SectionItemsGroups site={site} section={section} selectedId={item?.id ?? null} />
       ) : null}

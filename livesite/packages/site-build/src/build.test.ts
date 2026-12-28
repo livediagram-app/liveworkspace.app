@@ -22,7 +22,10 @@ describe('buildSite', () => {
     expect(paths).toContain('robots.txt');
     expect(paths).toContain('favicon.svg');
     expect(paths.filter((p) => /^_assets\/site\.[0-9a-f]{10}\.css$/.test(p))).toHaveLength(1);
-    expect(paths.some((p) => p.endsWith('.js'))).toBe(false);
+    // The one script is the form script, for the Visit page's Contact form (hosting.md "Contact answers").
+    expect(paths.filter((p) => p.endsWith('.js')).every((p) => /^_assets\/form\./.test(p))).toBe(
+      true,
+    );
     // The collection route waits for connected content.
     expect(manifest.skipped).toEqual(['/journal/[slug]']);
     expect(manifest.routes).toEqual(['/', '/menu', '/visit']);

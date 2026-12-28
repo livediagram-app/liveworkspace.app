@@ -128,7 +128,7 @@ export const SECTION_SPACINGS = ['none', 'tight', 'compact', 'normal', 'roomy'] 
 export type SectionSpacing = (typeof SECTION_SPACINGS)[number];
 
 /** How wide a section's content runs. */
-export const CONTENT_WIDTHS = ['narrow', 'normal', 'wide', 'full'] as const;
+export const CONTENT_WIDTHS = ['narrow', 'normal', 'wide', 'wider', 'full'] as const;
 export type ContentWidth = (typeof CONTENT_WIDTHS)[number];
 
 // --- Nodes --------------------------------------------------------------------------------------------------------
@@ -391,7 +391,15 @@ export type SiteSection = {
   componentId?: string;
   /** A connected section's link (kind `articles`, `docs`, `form` or `design`). */
   source?: SectionSource;
+  /** Where a Contact section's form sends its answers on the published site (docs/specs/030-site/section-library.md
+   *  "Contact", "Where the answers go"); absent is the site owner's account email. */
+  sendTo?: ContactSendTo;
 };
+
+/** A Contact form's destination: the owner's verified account email, or one card in a liveplanner plan. */
+export type ContactSendTo =
+  | { kind: 'email' }
+  | { kind: 'plan'; planId: string; planName?: string; cardTypeId: string; status: string };
 
 export type SiteSeo = {
   /** The meta description and social card text; absent uses the site's. */

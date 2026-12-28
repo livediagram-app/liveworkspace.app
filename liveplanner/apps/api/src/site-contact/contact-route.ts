@@ -1,0 +1,79 @@
+// POST /api/internal/site-contact (docs/specs/015-api/api.md "Internal"): a published livesite Contact form's card,
+// from livesite's api with its key (LIVEPLANNER_KEY_LIVESITE), never a person's identity. The site's owner must still
+// edit the plan whole (the index's grant for them, asked with this app's key): a plan they lost, or one in the Trash,
+// takes nothing. Then the plan's room makes one card in the type and status the site chose.
+//
+//   201 { made: true }; 401 bad key; 400 invalid; 403 not_editor; 409 gone; 413 full; 429 busy; 503 unavailable
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
+import { levelAtLeast } from '@liveplanner/api-schema';
+import { requestGrant } from '../index-service';
+import { planRoom } from '../plan-client';
+import { json, methodNotAllowed } from '../responses';
+import type { Env } from '../types';
+
+const ID = /^[A-Za-z0-9_-]{1,100}$/;
+const BODY_MAX = 48 * 1024;
+const TEXT_MAX = 20_000;
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+const refuse = (status: number, error: string) => json({ error }, { status });
+
+const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
+
+export async function handleSiteContact(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return methodNotAllowed();
+  const sent = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!(await matchesServiceKey(sent, serviceKeys(env, 'LIVEPLANNER_KEY_LIVESITE'))))
+    return refuse(401, 'unauthorized');
+  let body: Record<string, unknown>;
+  try {
+    const raw = await request.text();
+    if (raw.length > BODY_MAX) return refuse(413, 'too_large');
+    body = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return refuse(400, 'invalid');
+  }
+  const owner = typeof body.owner === 'string' && body.owner.length <= 200 ? body.owner : '';
+  const planId = typeof body.planId === 'string' && ID.test(body.planId) ? body.planId : '';
+  const typeId = typeof body.typeId === 'string' && ID.test(body.typeId) ? body.typeId : '';
+  const status = text(body.status, 100).trim();
+  const siteId = typeof body.siteId === 'string' && ID.test(body.siteId) ? body.siteId : '';
+  if (!owner || !planId || !typeId || !status || !siteId) return refuse(400, 'invalid');
+  const replyTo = text(body.replyTo, 254);
+  // Whether the site's owner edits the whole plan now.
+  let grant;
+  try {
+    grant = await requestGrant(env, { kind: 'delegate', personId: owner, teams: [] }, planId, null);
+  } catch (err) {
+    console.warn('[site-contact] grant.failed', { error: String(err) });
+    return refuse(503, 'unavailable');
+  }
+  if (
+    !grant.ok ||
+    !levelAtLeast(grant.grant.level, 'edit') ||
+    grant.grant.tabId !== null ||
+    grant.grant.trashed
+  )
+    return refuse(403, 'not_editor');
+  const outcome = await planRoom(env, planId).siteContact({
+    siteId,
+    siteName: text(body.siteName, 200),
+    typeId,
+    status,
+    title: text(body.title, 500),
+    description: text(body.description, TEXT_MAX),
+    replyTo: EMAIL.test(replyTo) ? replyTo : null,
+  });
+  switch (outcome) {
+    case 'made':
+      return json({ made: true }, { status: 201 });
+    case 'gone':
+      return refuse(409, 'gone');
+    case 'full':
+      return refuse(413, 'full');
+    case 'busy':
+      return refuse(429, 'busy');
+    default:
+      return refuse(503, 'unavailable');
+  }
+}

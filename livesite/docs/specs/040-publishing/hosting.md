@@ -131,6 +131,22 @@ address, so the site stays static and its Content Security Policy keeps `form-ac
 A script's post gets liveplanner's answer as JSON; a plain post is sent back to the page at the form's success or
 error message. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
 
+## Contact answers
+
+A Contact section's form ([Section library](../030-site/section-library.md) "Where the answers go") posts to its
+site's address, `POST /_contact/<section id>`. The build writes `/_host/contact.json` (never served): each form's
+fields (id, label, kind) and where its answers go, so a post can choose nothing itself. The host takes a post only for
+a section that file names, at most 64 KB, with the honeypot and the time trap a Form section's has, and passes
+`{ siteId, sectionId, answers }` (each field's first value by field id, trimmed, at most 10,000 characters, at most 50
+fields) to the livesite api's `POST /api/site-contact` over the `API` binding with the visitor's network. The api
+reads the live build's `contact.json` again, keeps only the answers to the fields it names, limits posts per network
+and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the site owner's verified account email
+(`EMAIL`, Reply-To the visitor) or asks liveplanner's internal `POST /api/internal/site-contact` for one card with
+livesite's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITE`). Nothing is kept by livesite. A script's
+post gets `{ ok }` or `{ ok: false, message }` as JSON; a plain post is sent back to the page at the form's sent or
+failed message (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
+script a Form section's does.
+
 ## Local development
 
 `corepack pnpm --filter @livesite/host dev` runs the host on **3820**, with the local R2 bucket and KV namespace

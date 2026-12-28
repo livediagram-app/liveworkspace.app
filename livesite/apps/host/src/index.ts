@@ -11,6 +11,7 @@ import { serveFont, serveMedia } from './media';
 import { HOST_CSS, noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
 import { resolvePath } from './paths';
 import { submitForm } from './forms';
+import { submitContact } from './contact';
 import { forwardReport } from './report';
 import { answer, serveBuildFile } from './serve';
 
@@ -57,7 +58,7 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   const plain = securityHeaders(null, free, secure);
   const path = resolvePath(url.pathname);
   const isReportPost = request.method === 'POST' && path.kind === 'report';
-  const isFormPost = request.method === 'POST' && path.kind === 'form';
+  const isFormPost = request.method === 'POST' && (path.kind === 'form' || path.kind === 'contact');
   if (request.method !== 'GET' && request.method !== 'HEAD' && !isReportPost && !isFormPost) {
     const headers = new Headers(plain);
     headers.set('Allow', 'GET, HEAD');
@@ -121,6 +122,16 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
     case 'form':
       if (isFormPost)
         return submitForm(request, env, { siteId, buildId: site.buildId }, path.code, security);
+      break;
+    case 'contact':
+      if (isFormPost)
+        return submitContact(
+          request,
+          env,
+          { siteId, buildId: site.buildId },
+          path.sectionId,
+          security,
+        );
       break;
     case 'hidden':
       break;

@@ -7,6 +7,7 @@ export type Resolved =
   | { kind: 'report' }
   | { kind: 'host-css' }
   | { kind: 'form'; code: string }
+  | { kind: 'contact'; sectionId: string }
   | { kind: 'hidden' }
   | { kind: 'redirect'; to: string }
   | { kind: 'bad' };
@@ -30,6 +31,8 @@ export function resolvePath(pathname: string): Resolved {
   if (path.startsWith('/_host/')) return { kind: 'hidden' };
   const form = /^\/_form\/([A-Za-z0-9]{1,64})$/.exec(path);
   if (form) return { kind: 'form', code: form[1]! };
+  const contact = /^\/_contact\/([A-Za-z0-9_-]{1,100})$/.exec(path);
+  if (contact) return { kind: 'contact', sectionId: contact[1]! };
   const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}))?$/.exec(path);
   if (media) return { kind: 'media', sha: media[1]!, width: media[2] ? Number(media[2]) : null };
   const font = /^\/_fonts\/([0-9a-f]{64})\.woff2$/.exec(path);

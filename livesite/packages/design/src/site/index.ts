@@ -20,6 +20,7 @@ export * from './render-art';
 export * from './render-css';
 export * from './render-html';
 export * from './render-page';
+export * from './contact';
 export * from './site-thumbnail';
 export * from './connected';
 export * from './connected-html';
