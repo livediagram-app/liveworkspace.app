@@ -31,6 +31,7 @@ const FORM: PublicForm = {
       questions: [
         { id: 'q-name', type: 'short', prompt: 'Name' },
         { id: 'q-food', type: 'single', prompt: 'Food', options: ['Pizza', 'Salad'], other: true },
+        { id: 'q-note', type: 'content', block: 'text', prompt: 'Read This First' },
       ],
     },
   ],
@@ -144,6 +145,8 @@ describe('More Ways to Share', () => {
       screen.getByText('Pick answers above to fill them in for whoever opens the link.'),
     ).toBeTruthy();
     expect(prefillCopy().disabled).toBe(true);
+    // A content block asks nothing, so it is not offered.
+    expect(screen.queryByText('Read This First')).toBeNull();
     // The Other option is not offered: an address never carries typed text.
     expect(screen.queryByRole('radio', { name: /Other/ })).toBeNull();
 

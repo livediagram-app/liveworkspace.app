@@ -186,7 +186,12 @@ function UploadPane({ scope, onPick }: { scope: Scope; onPick: (p: FormPicked) =
         className="sr-only"
         tabIndex={-1}
         aria-hidden
-        onChange={(e) => void upload(e.target.files?.[0])}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          // Cleared, so choosing the same file again after a failed upload tries it again.
+          e.target.value = '';
+          void upload(file);
+        }}
       />
       {error ? (
         <Callout tone="error" role="alert" className="mt-3">

@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { FormDefinition } from '@liveplanner/forms';
-import type { Tab } from '@liveplanner/project';
+import { createShape, type Tab } from '@liveplanner/project';
 import type { FormLinkState } from '@/hooks/forms/useFormLink';
 import { requestOpenOn } from '@/lib/settings-open-on';
 import { FormBuilderContext, type FormBuilderValue } from './form-builder-context';
@@ -40,7 +40,26 @@ afterEach(() => {
   relaunch.mockReset();
 });
 
-const TABS = [{ id: 'b1', name: 'Bugs', kind: 'board' }] as unknown as Tab[];
+const board = (id: string, name: string, status: string): Tab => ({
+  id,
+  name,
+  kind: 'board',
+  elements: [
+    {
+      ...createShape('plan-board', 0, 0),
+      planBoard: {
+        title: name,
+        columns: [{ id: status, status, name: status }],
+        swimlaneBy: 'none',
+        cardFields: [],
+        hideWriting: false,
+      },
+    },
+  ],
+});
+const TABS = [board('b1', 'Bugs', 'new'), board('b2', 'Triage', 'triage')];
+
+const BUG = { id: 'bug', label: 'Bug', fields: ['title', 'status'] };
 
 function show(form: Partial<FormDefinition> = {}, link: Partial<FormLinkState> = {}) {
   let current = { v: 1, sections: [], ...form } as FormDefinition;
@@ -48,7 +67,11 @@ function show(form: Partial<FormDefinition> = {}, link: Partial<FormLinkState> =
     current = f(current);
   });
   const onClose = vi.fn();
-  const value = { form: current, actions: { changeForm } } as unknown as FormBuilderValue;
+  const value = {
+    form: current,
+    types: [BUG],
+    actions: { changeForm },
+  } as unknown as FormBuilderValue;
   render(
     <FormBuilderContext.Provider value={value}>
       <FormConfigure tabs={TABS} link={link as FormLinkState} onClose={onClose} />
@@ -61,7 +84,7 @@ const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^$
 describe('Configure Form', () => {
   it('says how each part stands, nothing open at first', () => {
     show({
-      destination: { tabId: 'b1' },
+      destination: { tabId: 'b1', typeId: 'bug', status: 'new' },
       width: 'wide',
       confirmation: 'Thanks',
     } as Partial<FormDefinition>);
@@ -74,6 +97,11 @@ describe('Configure Form', () => {
       expect(tile(name).getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(tile('Messages'));
     expect(screen.getByText('Your Messages')).toBeTruthy();
+  });
+
+  it('names the board its cards show on now, not the one they were last seen on', () => {
+    show({ destination: { tabId: 'b1', typeId: 'bug', status: 'triage' } });
+    expect(tile('Responses Go To').textContent).toContain('Triage');
   });
 
   it('opens on the part its press asked for, once', () => {
