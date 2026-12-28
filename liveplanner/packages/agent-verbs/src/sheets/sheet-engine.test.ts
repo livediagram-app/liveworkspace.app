@@ -869,6 +869,24 @@ describe('changes larger than one write', () => {
     cells: Array.from({ length: cells }, (_, i) => ({ r: `r${i}`, c: 'c0' })),
   });
 
+  it('inserts rows whose copied formats take more than one write', async () => {
+    const { api } = setup();
+    const result = await changeSheet(
+      api,
+      DOC_A,
+      {
+        sheet: 'Costs',
+        changes: [
+          { op: 'format', range: 'A1:J1', format: { bold: true } },
+          { op: 'insert_rows', at: 1, count: 700, side: 'after' },
+        ],
+      },
+      'mcp',
+    );
+    expect(result.refusal).toBeUndefined();
+    expect(result.applied[1]).toBe('inserted 700 rows after row 1');
+  });
+
   it('refuses a change that would pass the project’s cells, before writing any part', async () => {
     const { api, server } = setup([costs(), crowded(PROJECT_CELLS_MAX - 10)]);
     const result = await changeSheet(
@@ -956,6 +974,15 @@ describe('changes larger than one write', () => {
       throw new TypeError('network down');
     };
     await expect(addSheet(api, DOC_A, { rows: [['a']] }, 'mcp')).rejects.toThrow('network down');
+    expect(server.creates).toHaveLength(1);
+    expect(server.deletes).toEqual([]);
+  });
+
+  it('add_sheet keeps the sheet it made when the server failed as it was placed, for the same reason', async () => {
+    const { api, server } = setup();
+    server.routes[`/projects/${DOC_A}/tabs/${ONE}/changesets`] = () =>
+      new Response('bad gateway', { status: 502 });
+    await expect(addSheet(api, DOC_A, { rows: [['a']] }, 'mcp')).rejects.toThrow();
     expect(server.creates).toHaveLength(1);
     expect(server.deletes).toEqual([]);
   });

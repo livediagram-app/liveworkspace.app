@@ -146,6 +146,15 @@ describe('a sheet’s charts through a call’s changes', () => {
     ]);
   });
 
+  it('keep a range’s link when the chart has no anchor of its own', () => {
+    const { sheetAnchor: _anchor, ...el } = chart('a', 0, 0, [3, 0, 8, 2]);
+    const cut = step(layout, { k: 'deleteRows', ids: [rows[8]!] });
+    const range = { r1: rows[3], c1: cols[0], r2: rows[7], c2: cols[2] };
+    expect(chartsAfter([el], 'sh', layout, [cut]).changed).toEqual([
+      { id: 'a', chartSource: { sheetId: 'sh', range } },
+    ]);
+  });
+
   it('read the same rows on screen after a sort, and stay where they are', () => {
     const el = chart('a', 0, 0, [0, 0, 3, 1]);
     const sorted = step(layout, { k: 'orderRows', ids: [...rows].reverse() });

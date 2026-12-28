@@ -256,7 +256,8 @@ hold; …` with the same advice). A new plan holds no sheets, so a Sheet given a
   the project's caps first: one that would pass them is refused with nothing written. If a later part is still
   refused (the sheet busy, a person filling it meanwhile), the answer says how many cells of that change landed.
   `add_sheet` checks its first cells the same way before making the sheet, and deletes the sheet it made when
-  filling or placing it fails, so a failed call leaves no unplaced sheet spending the project's cells.
+  filling or placing it fails, so a failed call leaves no unplaced sheet spending the project's cells. A placing that never answered, or that
+  the server failed (a 5xx), may have landed, so it keeps the sheet.
 - A delete of rows or columns says which it deleted: as far as the sheet goes, and never the last one (a sheet keeps
   one row and one column, and the answer names the one it kept).
 

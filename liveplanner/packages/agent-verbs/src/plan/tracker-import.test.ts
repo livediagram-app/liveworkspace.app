@@ -302,6 +302,17 @@ describe('importTrackerBoard into a plan', () => {
     expect(lost.sent.filter((s) => s.method === 'DELETE')).toEqual([]);
   });
 
+  it('keeps the tab when the server failed after the cards were sent, and takes it back when they were refused', async () => {
+    const answering = async (status: number) => {
+      const w = planApi({
+        importAnswer: () => async () => Response.json({ error: 'failed' }, { status }),
+      });
+      await importTrackerBoard(w.api, { content: JIRA, projectId: D }, 'mcp').catch(() => null);
+      return w.sent.filter((s) => s.method === 'DELETE').length;
+    };
+    expect([await answering(502), await answering(409)]).toEqual([0, 1]);
+  });
+
   it('saves no card type when the plan already has it as the import leaves it', async () => {
     const first = planApi();
     await importTrackerBoard(first.api, { content: JIRA, projectId: D }, 'cli');

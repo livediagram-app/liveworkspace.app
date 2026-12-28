@@ -309,6 +309,14 @@ describe('a sheet’s charts through later changes', () => {
       chartSource: { sheetId: 'sheet_blank1', range },
       sheetAnchor: { x: 0, y: 0 },
     };
+    const two = setup({ elements: [SHEET_EL, chart, { ...chart, id: 'el-chart-2' }] });
+    const both = await changeSheet(
+      two.api,
+      DOC_A,
+      { sheet: 'Sheet 1', changes: [{ op: 'delete_rows', rows: '4' }] },
+      'cli',
+    );
+    expect(both.applied[1]).toBe('kept 2 charts reading their cells');
     const { api, sent } = setup({ elements: [SHEET_EL, chart] });
     const result = await changeSheet(
       api,
