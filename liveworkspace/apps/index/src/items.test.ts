@@ -621,6 +621,14 @@ describe('copies', () => {
     expect(res.status).toBe(502);
     expect(await body(res)).toEqual({ error: 'copy_failed' });
     expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM items').get()).toEqual({ n: 1 });
+    // The app may have written it all the same: the copy's id waits for the cron to have its content dropped.
+    const copyId = h.appCalls
+      .find((c) => c.url.includes('/copy-to/'))!
+      .url.split('/')
+      .at(-1);
+    expect(h.db.sql.prepare('SELECT item_id, app FROM purge_tombstones').all()).toEqual([
+      { item_id: copyId, app: item.app },
+    ]);
   });
 
   it('answers 502 when the app has no origin configured', async () => {
