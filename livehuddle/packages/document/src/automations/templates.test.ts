@@ -94,6 +94,16 @@ describe('the Templates gallery', () => {
     expect(byId('empty-box').body.steps).toEqual([{ kind: 'clear_suggestions' }]);
   });
 
+  it('names no {{person}} where nobody is behind the trigger', () => {
+    const nameless = SPACE_TEMPLATES.filter((t) => {
+      const { body } = t.build(ITEM);
+      return (
+        KINDS.trigger(body.trigger.kind)!.personless && JSON.stringify(body).includes('{{person}}')
+      );
+    });
+    expect(nameless.map((t) => t.id)).toEqual([]);
+  });
+
   it('builds afresh each time, so one opening never changes the next', () => {
     const first = SPACE_TEMPLATES[0]!.build(ITEM);
     first.picks.length = 0;
