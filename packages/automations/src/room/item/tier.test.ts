@@ -14,7 +14,7 @@ import {
 import { fakeSubscription, type FakeSubscription } from '@liveworkspace/subscription/testing';
 import { AI_CREDITS_UNCHECKED, AI_CREDITS_USED, aiCappedWords, aiCeilingWords } from '../../ai';
 import { aiDraftCeilingWords } from '../../ai-draft';
-import { AUTOMATION_AI_PER_DAY } from '../../limits';
+import { AUTOMATION_AI_PER_DAY, AUTOMATION_RULES_MAX } from '../../limits';
 import type { ItemEvent, ItemRun } from '../../item';
 import type { AutomationsAi } from '../automation-ai';
 import { makeHookSecret, type HookCall } from '../automation-incoming';
@@ -281,6 +281,21 @@ describe('rules over the owner’s total', () => {
       meanwhile(() => store.update({ ...store.get('r3')!, steps: [] }));
       expect((await call(w, 'POST', '/r3/toggle', { enabled: true })).status).toBe(400);
       expect(store.get('r3')!.enabled).toBe(false);
+    });
+
+    it('takes the last place once, however many are added or copied at once', async () => {
+      const w = proWorld({ [ME]: 'pro' });
+      rules(w, AUTOMATION_RULES_MAX - 1);
+      await tier.refresh();
+      meanwhile(() => w.rule({ name: 'Landed Meanwhile' }));
+      const full = { status: 409, body: { error: 'automation_rules_full' } };
+      expect(await call(w, 'POST', '', body('Last'))).toEqual(full);
+      w.engine.store.remove('r2');
+      meanwhile(() => w.rule({ name: 'Again Meanwhile' }));
+      expect(await call(w, 'POST', '/r1/duplicate', {})).toEqual(full);
+      expect(w.engine.store.count()).toBe(AUTOMATION_RULES_MAX);
+      await Promise.all(deferred);
+      expect(fake.items.get(`${ME}:rules:item-1`)).toBe(AUTOMATION_RULES_MAX);
     });
 
     it('keeps names apart when two are added or copied at once, and counts none that was refused', async () => {

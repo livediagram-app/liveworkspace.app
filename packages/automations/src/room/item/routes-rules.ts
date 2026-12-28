@@ -15,7 +15,14 @@ import {
   type ItemRuleBody,
 } from '../../item';
 import { tierRefusal } from '@liveworkspace/subscription';
-import { listTier, recountRules, rulesAtLimit, rulesOverLimit, type RulesFull } from '../tier';
+import {
+  itemRulesFull,
+  listTier,
+  recountRules,
+  rulesAtLimit,
+  rulesOverLimit,
+  type RulesFull,
+} from '../tier';
 import { freeRuleName, ruleNameTaken } from '../../validate';
 import { runsToday } from '../automation-log';
 import { replacedVersion } from '../automation-store';
@@ -114,7 +121,8 @@ export async function createRule(g: Gated): Promise<Response> {
   const full = await rulesAtLimit(store, g.deps.tier ?? null, count, g.deps.kit.itemId);
   if (full) return rulesFull(g, full);
   // Checked again on the rules as they are after the ask: another add may have landed.
-  const taken = clash();
+  const filled = itemRulesFull(store);
+  const taken = filled ? rulesFull(g, filled) : clash();
   if (taken) {
     recounted(g, count + 1);
     return taken;
@@ -224,7 +232,8 @@ export async function duplicateRule(g: Gated, read: ItemRule): Promise<Response>
   if (full) return rulesFull(g, full);
   // The rule and the names as they are after the ask, as liveplanner's.
   const held = store.get(read.id);
-  const changed = held ? mayNot(held) : notFoundRule();
+  const filled = itemRulesFull(store);
+  const changed = !held ? notFoundRule() : filled ? rulesFull(g, filled) : mayNot(held);
   if (!held || changed) {
     recounted(g, count + 1);
     return changed!;
