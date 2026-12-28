@@ -10,6 +10,7 @@ import {
   itemTitle,
   linkTypesOf,
   mergePatches,
+  mergePickOf,
   mergePlanOf,
   typeIn,
   type Item,
@@ -346,9 +347,9 @@ export function MergeCardsDialog({
     () => mergePlanOf(keep, from, types, items.values()),
     [keep, from, types, items],
   );
-  const [picks, setPicks] = useState<Record<string, MergePick>>(() =>
-    Object.fromEntries(merge.rows.map((r) => [r.field, r.initial])),
-  );
+  // Only the rows the person has picked a side of: the rest start where the cards as they are now put them, so a value
+  // a teammate adds while this is open is not left behind.
+  const [picks, setPicks] = useState<Record<string, MergePick>>({});
   const [showMatches, setShowMatches] = useState(false);
   const [busy, setBusy] = useState(false);
   const keepType = typeIn(types, keep.type);
@@ -440,7 +441,7 @@ export function MergeCardsDialog({
               <MergeRowView
                 key={row.field}
                 row={row}
-                pick={picks[row.field] ?? row.initial}
+                pick={mergePickOf(row, picks)}
                 fromRef={fromRef}
                 keepRef={keepRef}
                 ctx={ctx}

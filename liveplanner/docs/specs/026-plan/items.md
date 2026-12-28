@@ -1371,7 +1371,8 @@ matches never moves the window.
   Both is off, saying so ("Together they hold 14 values; a card holds 12").
 - **What is picked to start**: the kept card's value, except where it is empty and the merged-away card's is not (that
   value then), and Keep Both for a list both cards fill. So a merge made without touching a row loses nothing either
-  side holds where the kept card had nothing.
+  side holds where the kept card had nothing. A row nobody has touched follows the cards while the view is open: a value a
+  teammate adds is picked as if it had been there from the start.
 - **Identical values are collapsed**: the fields both cards hold the same value in (or both leave empty) are not rows;
   a closed **{n} fields match** disclosure under the rows names them ("Parent, Estimate, Card Colour"), and opens to
   list them, each with its one value, read-only.
