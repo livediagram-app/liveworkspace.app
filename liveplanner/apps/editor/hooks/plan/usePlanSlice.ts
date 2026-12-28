@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { saveTypingBeforeMove } from '@liveworkspace/workbench/lib/page-leave';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import type { CardHoldState } from '@/lib/card-lock';
@@ -497,6 +498,9 @@ export function usePlanSlice(opts: {
     freshItemId,
     itemTrail,
     closeItem: () => {
+      // A field that saves when it is left (Number, Link, Email, Phone) is left first: Escape and the browser's Back
+      // close the panel with the focus still in it, and a field taken off the page is never told it was left.
+      if (openItemId !== null) saveTypingBeforeMove();
       leaveFresh(null);
       setOpenItemId(null);
       setFreshItemId(null);

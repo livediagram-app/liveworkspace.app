@@ -142,8 +142,13 @@ export function PercentSlider({
             if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
             if (e.key === 'Escape') {
-              e.currentTarget.value = value === undefined ? '' : String(value);
-              e.currentTarget.blur();
+              const was = value === undefined ? '' : String(value);
+              // Escape puts the typing back and goes no further; with nothing typed it closes the card, as a date
+              // box's does.
+              if (e.currentTarget.value === was) return;
+              e.stopPropagation();
+              e.nativeEvent.stopImmediatePropagation();
+              e.currentTarget.value = was;
             }
           }}
           onBlur={(e) => {
