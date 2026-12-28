@@ -31,7 +31,7 @@ describe('pickTabFile', () => {
 
   it('refuses a file past the limit without reading it', async () => {
     const file = new File(['x'.repeat(101)], 'huge.csv', { type: 'text/csv' });
-    const read = vi.spyOn(file, 'text');
+    const read = vi.spyOn(file, 'arrayBuffer');
     choose(file);
     const picked = await pickTabFile('.csv', { maxBytes: 100 });
     expect(picked).toMatchObject({ name: 'huge.csv', text: '', tooBig: true });
