@@ -356,6 +356,13 @@ describe('refetchedItemStore', () => {
       ['b', 'server'],
     ]);
   });
+
+  it('takes a card deleted and put back meanwhile, whose revs started again', () => {
+    const back = { ...at('a', 2, 'put back, then edited'), createdAt: 9 };
+    const prev = { items: [at('a', 6, 'before it went')], rev: 5, nextKey: 2 };
+    const next = refetchedItemStore(prev, { items: [back], rev: 9, nextKey: 2 }, new Set());
+    expect(next.items).toEqual([back]);
+  });
 });
 
 describe('itemIdsOfWrite', () => {

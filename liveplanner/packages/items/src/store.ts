@@ -273,15 +273,20 @@ export function writeLimitedTo(write: ItemWrite, ids: ReadonlySet<string>): Item
 
 // A fresh read folded over the store: anything newer that arrived while the read was in flight is kept, except
 // the copies of `unconfirmed` items (a refused write's optimistic rev outranks the server's, yet is wrong).
+// A card deleted and put back while this store heard nothing is made anew, its revs starting again
+// (docs/specs/026-plan/items.md "Created and Last Edited"), so one made later than the copy held always wins.
 export function refetchedItemStore(
   prev: ItemStoreState,
   fetched: ItemStoreState,
   unconfirmed: ReadonlySet<string>,
 ): ItemStoreState {
-  const fetchedIds = new Set(fetched.items.map((f) => f.id));
+  const madeAt = new Map(fetched.items.map((f) => [f.id, f.createdAt]));
   return mergeItemChanges(
     fetched,
-    prev.items.filter((i) => fetchedIds.has(i.id) && !unconfirmed.has(i.id)),
+    prev.items.filter((i) => {
+      const at = madeAt.get(i.id);
+      return at !== undefined && at <= i.createdAt && !unconfirmed.has(i.id);
+    }),
     [],
     fetched.rev,
   );
