@@ -80,7 +80,7 @@ included, before any worker sees it: `https://www.liveplanner.app` in production
 on staging and `http://localhost:3200` locally (`DEPLOY_ENV`). `form` stays in `LIVE_ROUTE_SEGMENTS` so the
 page views recorded for it before the redirect are still filed under the editor app.
 
-Two properties keep it safe. It sits **after** the live-route check, and `/explorer/*` (a segment the help centre uses too) is answered by liveworkspace's Explorer before either, which is why `explorer` is absent from the set. And `index.test.ts` walks the registry's own categories and asserts each one redirects, so a new help category cannot silently stop working.
+Two properties keep it safe. It sits **after** the live-route check, and `/explorer/*` (a segment the help centre uses too) is redirected to liveworkspace.app's Explorer before either, which is why `explorer` is absent from the set. And `index.test.ts` walks the registry's own categories and asserts each one redirects, so a new help category cannot silently stop working.
 
 ## Signing in on livediagram.app
 
@@ -107,7 +107,7 @@ session (so the other apps sign in without a click) and comes straight back to `
 ## The Explorer on livediagram.app
 
 The router asks liveworkspace's shared helper first (`routeToWorkspace`,
-[liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)).
+[liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp)).
 `/explorer/*` answers a `302` to the same page on liveworkspace.app, Offline's view included (`explorerRedirect`).
 `/api/workspace/account/*`, the signed sign-in pages, `/api/workspace/auth/*`, the site's assets
 (`/_liveworkspace/*`) and `/api/workbench/*` are liveworkspace's, served at this address from `WORKSPACE_ORIGIN`

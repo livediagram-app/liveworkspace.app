@@ -3,9 +3,8 @@
 Status: shipped
 
 The Explorer page is liveworkspace's shared Explorer ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)),
-served at livedesign's own `/explorer` by livedesign's router ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)
-"The Explorer on each app's address"): the address bar keeps livedesign's name, it asks the index as livedesign's
-session and wears livedesign's colours. What is livedesign's own reaches it through the sites registry
+shown on liveworkspace.app alone ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp) "One Explorer, on liveworkspace.app"): opened from livedesign (`?from=livedesign`) it wears livedesign's
+colours. Designs kept Offline show there from the pointers the editor sends ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"). What is livedesign's own reaches it through the sites registry
 (`@liveworkspace/sites` `APP_ITEMS.livedesign`): its addresses, its Image Gallery (`imagesPath`, `/explorer/images`),
 and its Offline action page (`/offline-action`; the editor at a design's own address runs Take Offline and Sync
 handed over from it, `offlineConversions`). Every `/explorer/*` on livedesign's address, Offline's view included,
@@ -282,7 +281,7 @@ Top to bottom:
      list: livedesign's picture of a local design, the **Offline** pill, "Updated <relative time>",
      its name renamed by the editor's own rename (this browser's store; nothing goes to the index), and Offline's
      menu (Open, Sync Design signed in, Delete Design asked first)
-     ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address) "The Explorer on each app's address": the editors' panel).
+     ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12) "The Explorer on each app's address": the editors' panel).
 3. **The rail and the pane**, side by side on a desktop: the rail on the left lists the sections, the pane on the right
    shows the picked one.
 4. **The footer**: the product's surfaces as links, one row: **Home** (the landing page), **Explorer** (the Explorer

@@ -85,7 +85,7 @@ That first visit costs one redirect, once per browser per app. Opening an item w
 
 `@liveworkspace/explorer` is a package in liveworkspace holding the whole Explorer UI and its client
 for the index API. The page is built once, by liveworkspace.app, and shown at liveworkspace.app/explorer and
-at each app's own `/explorer` (see [The Explorer on each app's address](#the-explorer-on-each-apps-address)).
+at each app's own `/explorer` (see [The Explorer on each app's address](#the-explorer-on-each-apps-address-before-2026-12-12)).
 The page wears the colours of the app the person came from, its header shows the
 liveworkspace logo and then that app's logo (which leads back). **Every view opens on every app's items**, on every
 app's address, on liveworkspace.app and in the editors' Explorer panels (Thomas: an Explorer that showed only one
@@ -2056,8 +2056,9 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   ([site.md](../010-site/site.md#the-explorer-explorer)).
 - **Telemetry.** Every event counts for the app, sent to liveworkspace.app's telemetry service.
 
-The extra hop costs one Worker-to-Worker fetch on the HTML and payloads (assets are cached at the edge); see
-[site.md](../010-site/site.md#on-an-apps-own-address) for the measurements.
+The extra hop cost one Worker-to-Worker fetch on the HTML and payloads (assets cached at the edge); since
+2026-12-28 there is no hop: an app's `/explorer/…` redirects to liveworkspace.app
+([site.md](../010-site/site.md#on-an-apps-own-address)).
 
 The editors' floating Explorer panel and move-to-folder picker use the same package, inside each app.
 The panel is never docked and never open on its own: in every editor it starts closed, is never reopened

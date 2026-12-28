@@ -77,7 +77,7 @@ engines drop it. The editor answers an unknown address with its own card instead
 which answers them as an unknown address. `form` stays in `LIVE_ROUTE_SEGMENTS` only so a form code typed or pasted
 here is never recorded in a page view.
 
-Two properties keep it safe. It sits **after** the live-route check, and `/explorer/*` (a segment the help centre uses too) is answered by liveworkspace's Explorer before either, which is why `explorer` is absent from the set. And `index.test.ts` walks the registry's own categories and asserts each one redirects, so a new help category cannot silently stop working.
+Two properties keep it safe. It sits **after** the live-route check, and `/explorer/*` (a segment the help centre uses too) is redirected to liveworkspace.app's Explorer before either, which is why `explorer` is absent from the set. And `index.test.ts` walks the registry's own categories and asserts each one redirects, so a new help category cannot silently stop working.
 
 ## Signing in on livehuddle.app
 
@@ -104,7 +104,7 @@ session (so the other apps sign in without a click) and comes straight back to `
 ## The Explorer on livehuddle.app
 
 The router asks liveworkspace's shared helper first (`routeToWorkspace`,
-[liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)).
+[liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp)).
 `/explorer/*` answers a `302` to the same page on liveworkspace.app, Offline's view included (`explorerRedirect`).
 `/api/workspace/account/*`, the signed sign-in pages, `/api/workspace/auth/*`, and the site's assets
 (`/_liveworkspace/*`) are liveworkspace's, served at this address from `WORKSPACE_ORIGIN`

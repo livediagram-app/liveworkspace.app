@@ -47,7 +47,8 @@ In order, the first match wins:
 | Path                                                                                                                                                                                                                                                                          | Forwards to                                                                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/community`, `/community/*`                                                                                                                                                                                                                                                  | liveworkspace.app's Community page, address bar unchanged: `routeCommunity` first (the head and sitemap, "The Community on livedocuments.app" below), then `routeToWorkspace`                                                       |
-| liveworkspace's pages and doors: `/explorer/*`, sign-in, `/api/workspace/*`, `/_liveworkspace/*`, `/api/workbench/*`                                                                                                                                                          | liveworkspace.app (`WORKSPACE_ORIGIN`), [below](#signing-in-on-livedocumentsapp)                                                                                                                                                    |
+| `/explorer`, `/explorer/*`, `/explorer.txt`                                                                                                                                                                                                                                   | a `302` to the same page on liveworkspace.app, `?from=livedocuments` added ([below](#the-explorer-on-livedocumentsapp))                                                                                                             |
+| liveworkspace's pages and doors: sign-in, `/api/workspace/*`, `/_liveworkspace/*`, `/api/workbench/*`                                                                                                                                                                         | liveworkspace.app (`WORKSPACE_ORIGIN`), [below](#signing-in-on-livedocumentsapp)                                                                                                                                                    |
 | `/oembed`                                                                                                                                                                                                                                                                     | answered by the router itself: a pasted share link's oEmbed, asking liveworkspace's previews for the link's card (`createOEmbed`, [previews.md](../../../../liveworkspace/docs/specs/006-media/previews.md) "Pasting a share link") |
 | `/api/previews/*`, and a share link's `/api/share/<code>/image.svg`, `image.png` and `card`                                                                                                                                                                                   | liveworkspace's previews (`PREVIEWS_ORIGIN`, `https://www.liveworkspace.app` when unset), no cookies                                                                                                                                |
 | `/api/index`, `/api/index/*`                                                                                                                                                                                                                                                  | liveworkspace's index (`INDEX_ORIGIN`, `https://www.liveworkspace.app` when unset), as-is                                                                                                                                           |
@@ -77,7 +78,7 @@ Centre** and **Troubleshooting**), then **Help Centre**. It is still a 404, so s
 engines drop it. The editor answers an unknown address with its own card instead
 ([New document route](../007-editor/new-document-route.md) "Unknown addresses").
 
-Two properties keep it safe. `explorer` is absent from `HELP_CATEGORY_SEGMENTS`: `/explorer/*` is liveworkspace's Explorer, served ahead of every route here ([The Explorer on livedocuments.app](#the-explorer-on-livedocumentsapp)). And `index.test.ts` walks the registry's own categories and asserts each one redirects, so a new help category cannot silently stop working.
+Two properties keep it safe. `explorer` is absent from `HELP_CATEGORY_SEGMENTS`: `/explorer/*` is redirected to liveworkspace.app's Explorer ahead of every route here ([The Explorer on livedocuments.app](#the-explorer-on-livedocumentsapp)). And `index.test.ts` walks the registry's own categories and asserts each one redirects, so a new help category cannot silently stop working.
 
 ## Signing in on livedocuments.app
 
@@ -104,19 +105,25 @@ session (so the other apps sign in without a click) and comes straight back to `
 
 ## The Explorer on livedocuments.app
 
-The Explorer is liveworkspace's page, served at livedocuments.app's own `/explorer` with the address unchanged (path,
-query and hash): the router asks the same shared helper first (`routeToWorkspace` with `workspaceRoutes`; [liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)).
+The Explorer lives on liveworkspace.app alone. The router asks liveworkspace's shared helper first (`routeToWorkspace`,
+[liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp)):
+every `/explorer`, `/explorer/*` and `/explorer.txt` answers a `302` (`no-store`, no cookies either way) to the same
+page on liveworkspace.app with `?from=livedocuments` added and the query kept, Offline's view included (`explorerRedirect`).
+Nothing of the Explorer is forwarded. What livedocuments keeps Offline shows there from the pointers it sends
+([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on
+liveworkspace.app"); the app keeps its editor's Explorer panel, its `/offline` door and its `/offline-action` page.
 
-| Path                                        | Forwards to                                                               |
-| ------------------------------------------- | ------------------------------------------------------------------------- |
-| `/explorer`, `/explorer/*`, `/explorer.txt` | liveworkspace.app's Explorer page and its payloads, no cookies either way |
-| `/api/workspace/account/*`                  | liveworkspace's account API at `/api/account/*`, with the page's bearer   |
-| `/_liveworkspace/*`                         | liveworkspace.app's build assets                                          |
+| Path                                        | Answer                                                                  |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| `/explorer`, `/explorer/*`, `/explorer.txt` | a `302` to liveworkspace.app's Explorer, `?from=livedocuments` added    |
+| `/api/workspace/account/*`                  | liveworkspace's account API at `/api/account/*`, with the page's bearer |
+| `/_liveworkspace/*`                         | liveworkspace.app's build assets                                        |
 
 `WORKSPACE_ORIGIN` names liveworkspace.app (production's when unset; staging's and `http://localhost:3000` in local
-development). A redirect from there comes back as an address on livedocuments.app. Every request carries
+development). A redirect from a forwarded page comes back as an address on livedocuments.app. Every forwarded request carries
 `X-Liveworkspace-Proxy: livedocuments`, and a router that receives one, or whose origin is its own, answers `508` rather than
-forward again. The page is `no-store`, as every page; the assets are content-hashed and cached for a year. Requests never reach the editor app's own `/explorer` pages; its links to the Explorer are same-origin `/explorer` addresses.
+forward again. The assets are content-hashed and cached for a year. The editor app serves no `/explorer` page; its
+links to the Explorer are `/explorer` addresses on this origin, which the redirect takes to liveworkspace.app.
 
 ## The Community on livedocuments.app
 
