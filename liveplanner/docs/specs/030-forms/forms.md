@@ -524,7 +524,7 @@ What a Response Makes, Set Automatically) stays closed until opened.
     remove it." (`broken_fixed`, a publish problem). A required field set here needs no required question.
 - **Settings**, in three groups: **Taking Responses**: **Accepting Responses** (the link's switch; dimmed until
   published), **Close On** (a date and time, with Clear; a time already past says the form is closed) beside
-  **Response Limit** (1 to 5,000, a plan's cards); **Layout**: **Width**, **Narrow** (640 px, the default) or **Wide**
+  **Response Limit** (1 to 5,000, a plan's cards; saved as its box is left or the popover closes, Escape included); **Layout**: **Width**, **Narrow** (640 px, the default) or **Wide**
   (880 px; `form.width: 'wide'`), two tiles each drawing a little page at its width, the builder, Preview and the
   form link's page all following it; **Messages**: **Confirmation Message** (up to 500 characters, default "Thanks,
   your response has been recorded."), **Closed Message** (up to 500 characters, default "This form is no longer
