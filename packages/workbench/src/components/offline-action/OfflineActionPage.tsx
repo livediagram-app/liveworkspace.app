@@ -82,7 +82,7 @@ export function OfflineActionPage({
   sync,
   location,
   referrer,
-  resend = (a) => sendOfflinePointers(a),
+  resend = (a) => sendOfflinePointers(a, { force: true }),
 }: OfflineActionPageProps) {
   const [step, setStep] = useState<Step>({ kind: 'start' });
   // The address and where it came from, read in the effect as the page opens (the page is prerendered: no browser
@@ -136,6 +136,8 @@ export function OfflineActionPage({
     read.current = { action: asked.action, id: asked.id, at, back: way };
     const item = readThisBrowserStore(app).items.find((i) => i.id === asked.id);
     if (!item) {
+      // The Explorer still listed it: send the list as it is now, so the entry goes.
+      void resend(app).catch(() => {});
       setStep({ kind: 'stopped', message: `Couldn’t find that ${noun} in this browser.` });
       return;
     }

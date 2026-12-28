@@ -133,6 +133,9 @@ export type OfflinePointerDeps = {
   subscribe?: (app: App, onChange: () => void) => () => void;
   store?: Storage | null;
   now?: () => number;
+  // Send even when the list matches what this browser remembers sending: after an action, or an item the Explorer
+  // lists is gone here, so an entry whose write landed as the page went (and was never remembered) can't linger.
+  force?: boolean;
 };
 
 /** Sends the app's list once, if it is due. 'sent', or 'skipped' when it was not due or there is no one to send it as.
@@ -148,7 +151,7 @@ export async function sendOfflinePointers(
   const items = offlinePointerList((deps.read ?? readThisBrowser)(app));
   const sig = offlinePointerSig(items);
   const now = (deps.now ?? Date.now)();
-  if (!offlinePointersDue(readSent(app, store), who, sig, now)) return 'skipped';
+  if (!deps.force && !offlinePointersDue(readSent(app, store), who, sig, now)) return 'skipped';
   await (deps.put ?? putPointers)(app, items, token);
   writeSent(app, { who, sig, at: now }, store);
   return 'sent';

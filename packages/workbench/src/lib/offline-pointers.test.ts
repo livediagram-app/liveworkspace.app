@@ -145,6 +145,17 @@ describe('sendOfflinePointers', () => {
       }),
     ).toBe('skipped');
     expect(put).toHaveBeenCalledTimes(1);
+    // Forced: sent again though nothing changed (an entry whose write was never remembered).
+    expect(
+      await sendOfflinePointers('livediagram', {
+        token: async () => GUEST,
+        put,
+        read,
+        now: () => 70,
+        force: true,
+      }),
+    ).toBe('sent');
+    expect(put).toHaveBeenCalledTimes(2);
   });
 
   it('sends nothing with no token, or one that names no session', async () => {

@@ -92,6 +92,8 @@ describe('the request', () => {
       'Couldn’t find that canvas in this browser.',
     );
     expect(props.remove).not.toHaveBeenCalled();
+    // The Explorer listed it: the list goes again, so a lingering entry for it is replaced.
+    expect(props.resend).toHaveBeenCalledWith(APP);
   });
 
   it('goes back to liveworkspace.app’s Offline for a return to anywhere else', async () => {
