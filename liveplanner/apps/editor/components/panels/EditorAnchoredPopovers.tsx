@@ -9,6 +9,7 @@ import { track } from '@/lib/telemetry';
 import { canonicalNote, noteFieldsEqual } from '@liveworkspace/workbench/lib/note-value';
 import { commentPersisters } from '@/lib/comment-persistence';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
+import { commentFieldKey } from '@liveworkspace/workbench/lib/refused-comments';
 import { cellCommentAnchorSelector } from '@/hooks/sheets/sheet-comments-context';
 
 const CommentThreadPopover = dynamic(
@@ -109,6 +110,8 @@ export function EditorAnchoredPopovers() {
             const thread = threadAt(target, cell);
             return (
               <CommentThreadPopover
+                // Its own per thread, so words typed on one never land on the next one opened.
+                key={commentFieldKey(target.id, cell)}
                 elementId={target.id}
                 {...(cell !== undefined
                   ? {

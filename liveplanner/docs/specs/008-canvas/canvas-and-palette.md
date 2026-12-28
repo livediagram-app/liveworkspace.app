@@ -792,6 +792,9 @@ Each `Comment` carries the text, `createdAt` ms timestamp, and a denormalised co
 
 ### Opening the thread
 
+What you type and don't post is kept: a thread left before Comment is pressed (a press outside, Escape, another
+thread opened) has your words back in its field when it is next opened, until the page is closed or reloaded.
+
 A Sheet cell's thread opens from the cell ([Cell comments](../029-sheets/sheet.md#cell-comments)), the Collaborate panel's row for it, or an Inbox link naming the cell. No element entry point opens one: there is no quick bar **Add Comment**, no read-only toolbar comment button and no element comment indicator.
 
 The popover is portal-rendered (it escapes the canvas transform), anchored to the right edge of the element, and flips to the left edge if it would overflow the viewport. Its top lines up with the element's, moved up as far as it takes to keep the whole popover (the reply box at its foot included) on screen when the element sits low in the view. It closes on outside click and on Escape.

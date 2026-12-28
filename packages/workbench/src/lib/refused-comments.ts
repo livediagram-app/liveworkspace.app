@@ -1,7 +1,8 @@
 // A comment the server did not take (a lapsed sign-in, no connection, a refusal) exists nowhere else, so its words go
 // back to the thread they were written on (each product's "Comments" spec): into its field at once when that is open,
-// else when it next is. Held for this page only.
-import { useEffect, useEffectEvent } from 'react';
+// else when it next is. Words typed and not sent when a field goes away (its thread closed, its card or popover left)
+// wait the same way (useUnsentComment). Held for this page only.
+import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
 
 export type RefusedComment<Mention = unknown> = { text: string; mentions: Mention[] };
 
@@ -52,6 +53,32 @@ export function useRefusedComment<Mention>(
     listeners.add(take);
     return () => void listeners.delete(take);
   }, [key]);
+}
+
+/** Keeps what is typed in a comment field that goes away before it is sent, to be there when its thread's field next
+ *  opens. `words` is the field's text as it is now, '' once sent, cancelled or emptied; `mentionsIn` reads the picks
+ *  still in a text. `key` undefined: a field that keeps nothing. */
+export function useUnsentComment<Mention>(
+  key: string | undefined,
+  words: RefObject<string>,
+  mentionsIn: (text: string) => Mention[],
+): void {
+  const gone = useRef(false);
+  const leave = useEffectEvent(() => {
+    gone.current = true;
+    const text = words.current.trim();
+    if (key === undefined || !text) return;
+    const unsent = { text, mentions: mentionsIn(text) };
+    // After every field leaving with this one has gone, so none of them takes the words with it; not at all when
+    // the field is back by then.
+    queueMicrotask(() => {
+      if (gone.current) keepRefusedComment(key, unsent);
+    });
+  });
+  useEffect(() => {
+    gone.current = false;
+    return () => leave();
+  }, []);
 }
 
 /** Test seam. */

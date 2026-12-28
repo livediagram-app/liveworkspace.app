@@ -772,7 +772,10 @@ sets or clears it afterwards.
   then resolves the thread, as one action, announced "Reply posted, thread resolved". If the reply fails nothing is
   resolved and the draft stays; with a blank box it is plain Resolve. A new thread or reply that could not be saved
   comes back to its own field to send again, on that card alone: with the panel closed or on another card by then, it
-  is there, its thread open, when that card is next opened. Your own comment offers **Edit**
+  is there, its thread open, when that card is next opened. **What is typed and not posted is kept the same way**: a
+  thread folded up, the composer switched to Ask AI, a phone's panel tab changed or the card closed has the words back
+  in the same field when it is next shown (its thread open), until the page is closed or reloaded; Cancel or Escape in
+  the starter lets them go. Your own comment offers **Edit**
   (in place: the text becomes a field, **Save** and **Cancel**, ⌘/Ctrl Enter saves, Escape cancels) and **Delete**; an
   Editor's row offers Delete on anyone's. Every comment takes **reactions**
   ([Comment reactions](../012-collaboration/comment-reactions.md)): **Add Reaction** in its row actions opens the

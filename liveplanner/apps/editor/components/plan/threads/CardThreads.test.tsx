@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { resetRefusedCommentsForTests } from '@liveworkspace/workbench/lib/refused-comments';
 import { CardThreads } from './CardThreads';
 import {
   card,
@@ -15,7 +16,11 @@ import {
 } from './thread-test-kit';
 
 // A card's comment threads in the card panel (docs/specs/026-plan/items.md "Where it shows").
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  await Promise.resolve();
+  resetRefusedCommentsForTests();
+});
 
 const flush = () => act(async () => {});
 // Every thread is closed when the card opens: its header opens it.
@@ -336,6 +341,47 @@ describe('replying and comments', () => {
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Resolved · 1' }));
     expect(screen.getByRole('list', { name: 'Resolved threads' })).toBeTruthy();
+  });
+
+  it('keeps a reply typed and not sent when the thread is folded up, or its card closed', async () => {
+    renderLive();
+    openThread('Title of th-a');
+    const field = () =>
+      screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Reply to “Title of th-a”' });
+    fireEvent.change(field(), { target: { value: 'half a thought' } });
+    openThread('Title of th-a');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    await flush();
+    openThread('Title of th-a');
+    expect(field().value).toBe('half a thought');
+    cleanup();
+    await flush();
+    // Opened again, its thread is open with the words.
+    renderLive();
+    expect(field().value).toBe('half a thought');
+  });
+
+  it('keeps nothing of a reply sent, or of a thread cancelled', async () => {
+    renderLive();
+    openThread('Title of th-a');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reply to “Title of th-a”' }), {
+      target: { value: 'sent' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Comment and Resolve' }));
+    cleanup();
+    await flush();
+    renderLive();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'New Thread' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Start a thread' }), {
+      target: { value: 'never mind' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'New Thread' }));
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Start a thread' }).value).toBe(
+      '',
+    );
   });
 
   it('a blank box still only resolves', async () => {
