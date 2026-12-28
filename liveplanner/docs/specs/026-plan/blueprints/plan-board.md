@@ -339,7 +339,7 @@ card-type-chips.ts       pure: `chipsShown({ interactive, canEditCards, phone, s
                          role and place gate) and `chipClickCell(setup, projection, type, statusNames)` (the column
                          of the type's `newCardStatus` when the board has it, else the first; the first row; the
                          status `cellStatus`; the row's `laneMove` set; after the cell's last card)
-phone-board.ts           boardLook (a phone's Minimal cards with `numberFrom` the board's own size, no widgets, one column a screen, body touch-action, `swipe`) + shownQuick
+phone-board.ts           boardLook (a phone's Minimal cards with `numberFrom` the board's own size, one column a screen, body touch-action, `swipe`) + shownQuick
 phone-swipe.ts           pure: a phone board's sideways swipe (plan-board.md "A column changes only on a swipe meant
                          for it"): `swipeAxis(dx, dy)` settles a touch across or down once past SWIPE_AXIS_SLOP_PX
                          (a diagonal is down), `swipeStep(dx, dy, vx, width)` (one column on past SWIPE_COMMIT_SHARE

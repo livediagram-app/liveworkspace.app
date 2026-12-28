@@ -439,8 +439,8 @@ export function PlanBoardView({
   const loading = plan?.status === 'loading';
   const empty = !loading && projection.total === 0;
   // The board's filter hides every card it holds, for this viewer (docs/specs/026-plan/board-widgets.md "When the
-  // filter hides every card"): a hint in the columns. Never on a phone or in a Dashboard slot, where no filter applies.
-  const filterHidesAll = !loading && hidesAll && !phone && !simplified;
+  // filter hides every card"): a hint in the columns, a phone's too. Never in a Dashboard slot, where no filter applies.
+  const filterHidesAll = !loading && hidesAll && !simplified;
   // Every board shows, and Add Card offers, every card type (docs/specs/026-plan/plan-board.md).
   const addTypes = boardAddTypes(setup, types);
 

@@ -92,7 +92,7 @@ export function PlanBoardHeader({
   // A double-click on the title (or the header's empty space) renames the board: someone who may edit, in Plan
   // mode (docs/specs/026-plan/plan-board.md "What the board shows").
   canRename?: boolean;
-  // The widgets are shown: not on a phone, whose header has no room for them (phone-board.ts).
+  // The widgets are shown: not in a Dashboard slot (phone-board.ts).
   showWidgets?: boolean;
   // The widgets in order, and the board's filter without what a widget taken off narrowed (one set-up write).
   onWidgets: (next: BoardWidgetId[], quick?: QuickFilter) => void;
