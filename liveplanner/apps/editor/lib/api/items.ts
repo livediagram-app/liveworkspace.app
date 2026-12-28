@@ -325,7 +325,11 @@ export async function writeItem(
           answer.rev = r.rev;
         } catch (err) {
           // Sent again after a later part got no answer: this part is there already, the ones after it may not be.
-          if ((err as { code?: unknown } | null)?.code !== 'item_exists') throw err;
+          if ((err as { code?: unknown } | null)?.code !== 'item_exists') {
+            // An earlier part's cards are made: named with the failure, so they are kept and can be undone.
+            if (answer.upserts.length > 0) throw new ItemWritePartlyLanded(answer, err, true);
+            throw err;
+          }
           there = err as Error;
         }
       }
