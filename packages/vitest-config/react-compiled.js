@@ -56,16 +56,31 @@ export async function compileReact(code, filename) {
   return { code: out.code, map: out.map };
 }
 
-/** The Vite plugin behind `?compiled` (in `baseConfig`). */
+/** The Vite plugins behind `?compiled` (in `baseConfig`). */
 export function reactCompiled() {
-  return {
-    name: 'liveworkspace:react-compiled',
-    enforce: 'pre',
-    transform: {
-      filter: { id: COMPILED },
-      handler(code, id) {
-        return compileReact(code, id.replace(COMPILED, ''));
+  return [
+    {
+      name: 'liveworkspace:react-compiled',
+      enforce: 'pre',
+      transform: {
+        filter: { id: COMPILED },
+        handler(code, id) {
+          return compileReact(code, id.replace(COMPILED, ''));
+        },
       },
     },
-  };
+    {
+      // Coverage finds a module by its file and drops the query, so it laid the compiled copy's counts over the
+      // source's own lines, and a file held at 100% failed. Under a name that is no file, the copy is left out: the
+      // ordinary tests cover the source. Last, as Vite's own transform drops comments.
+      name: 'liveworkspace:react-compiled-uncovered',
+      enforce: 'post',
+      transform: {
+        filter: { id: COMPILED },
+        handler(code, id) {
+          return { code: `${code}\n//# sourceURL=react-compiled:${id}`, map: null };
+        },
+      },
+    },
+  ];
 }

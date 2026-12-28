@@ -1,5 +1,6 @@
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { compileReact } from './react-compiled.js';
+import { compileReact, reactCompiled } from './react-compiled.js';
 
 // `?compiled` (each product's docs/specs/003-system-architecture/react-state-and-effects.md, "Tests that run the
 // compiler"): a module as the editors' build writes it.
@@ -42,5 +43,16 @@ describe('compileReact', () => {
         '/x/Bar.tsx',
       ),
     ).rejects.toThrow(/compiled nothing/);
+  });
+});
+
+describe('reactCompiled', () => {
+  // Coverage skips a module whose name is no file; under the source's own, the copy's counts fell on the source.
+  it('names a compiled copy so that coverage leaves it out', () => {
+    const last = reactCompiled().at(-1);
+    const { code } = last.transform.handler('export {};', '/x/Name.tsx?compiled');
+    const name = code.split('//# sourceURL=')[1];
+    expect(name).toContain('/x/Name.tsx');
+    expect(() => fileURLToPath(name)).toThrow();
   });
 });

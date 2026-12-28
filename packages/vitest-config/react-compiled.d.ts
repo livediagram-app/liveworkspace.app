@@ -4,4 +4,4 @@ export function compileReact(
   code: string,
   filename: string,
 ): Promise<{ code: string; map: unknown }>;
-export function reactCompiled(): Plugin;
+export function reactCompiled(): Plugin[];
