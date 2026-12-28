@@ -4,8 +4,12 @@
 // (InsightsDashboard). What agents know, where they learned it and what they could not find, from one read of
 // `GET knowledge` when the view opens and one after each action here. Everyone sees it; settling a conflict, drafting or dismissing a question, accepting or
 // dismissing a suggestion and Always in Context are an Editor's.
-import { useState } from 'react';
-import type { KnowledgeEmailResult, KnowledgeLikelySource } from '@liveknowledge/api-schema';
+import { useEffect, useRef, useState } from 'react';
+import type {
+  KnowledgeEmailResult,
+  KnowledgeLikelySource,
+  KnowledgeSuggestion,
+} from '@liveknowledge/api-schema';
 import { Button, EmptyState } from '@liveknowledge/ui';
 import { backToInsightsDashboard, INSIGHTS_TOPICS } from '@/lib/knowledge-ask/insights-topic';
 import { useInsightsTopic } from '@/lib/knowledge-ask/useInsightsTopic';
@@ -44,6 +48,8 @@ import {
   apiAcceptKnowledgeSuggestion,
   apiDismissKnowledgeSuggestion,
   overviewFailureText,
+  suggestionRefusal,
+  type SuggestionRefusal,
 } from '@/lib/knowledge-ask/suggestions-api';
 import { knowledgeFailureText } from '@/lib/knowledge/knowledge-words';
 import { showKnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
@@ -89,6 +95,33 @@ function Insights({ session }: { session: AskSession }) {
   const aiEnabled = useAiEnabled();
   const { drafting, draft } = useDraftPage(session, overview?.hasAi ?? false, aiEnabled, refresh);
   const [adding, setAdding] = useState(false);
+  // A suggestion's refused Accept or Dismiss, by its id: said on its own row, where the press was (Work Tracker 2022).
+  // Above the sections it was out of view in a list scrolled to Suggested Edits, so the button read as broken.
+  const [refused, setRefused] = useState<ReadonlyMap<string, SuggestionRefusal>>(() => new Map());
+  const noteRefused = (id: string, refusal: SuggestionRefusal | null) =>
+    setRefused((held) => {
+      if (!refusal && !held.has(id)) return held;
+      const next = new Map(held);
+      if (refusal) next.set(id, refusal);
+      else next.delete(id);
+      return next;
+    });
+  const decideSuggestion = (
+    verb: 'accept' | 'dismiss',
+    suggestion: KnowledgeSuggestion,
+    call: () => Promise<unknown>,
+  ) => {
+    noteRefused(suggestion.id, null);
+    void run(`${verb}:${suggestion.id}`, call, (err) => {
+      noteRefused(suggestion.id, suggestionRefusal(err, `${verb}-suggestion`));
+      return null;
+    });
+  };
+  // Any other refusal is said above the sections: brought into view, since the press may be far down the list.
+  const failureRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (failure) failureRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [failure]);
   // A topic's page names itself in the header, its way back to the dashboard before it (insights.md "A topic's page",
   // Work Tracker 1543); the dashboard keeps Insights and the way out of the view.
   const heading = topic ? INSIGHTS_TOPICS.find((t) => t.topic === topic)! : null;
@@ -184,15 +217,18 @@ function Insights({ session }: { session: AskSession }) {
           ) : (
             <>
               {failure ? (
-                <Callout tone="error" size="md" role="alert">
-                  {failure}
-                </Callout>
+                <div ref={failureRef} className="scroll-mt-4">
+                  <Callout tone="error" size="md" role="alert">
+                    {failure}
+                  </Callout>
+                </div>
               ) : null}
               <InsightsDashboard
                 overview={overview}
                 documentId={documentId}
                 rights={rights}
                 busy={busy}
+                refused={refused}
                 drafting={drafting}
                 canEmailOwners={canEmailOwners}
                 now={now}
@@ -240,19 +276,15 @@ function Insights({ session }: { session: AskSession }) {
                   accept: (suggestion) => {
                     if (!rights.acceptSuggestions) return;
                     track('UI', 'Used', 'SuggestionAccepted');
-                    void run(
-                      `accept:${suggestion.id}`,
-                      () => apiAcceptKnowledgeSuggestion(who, documentId, suggestion.id),
-                      (err) => overviewFailureText(err, 'accept-suggestion'),
+                    decideSuggestion('accept', suggestion, () =>
+                      apiAcceptKnowledgeSuggestion(who, documentId, suggestion.id),
                     );
                   },
                   dismissSuggestion: (suggestion) => {
                     if (!rights.acceptSuggestions) return;
                     track('UI', 'Used', 'SuggestionDismissed');
-                    void run(
-                      `dismiss:${suggestion.id}`,
-                      () => apiDismissKnowledgeSuggestion(who, documentId, suggestion.id),
-                      (err) => overviewFailureText(err, 'dismiss-suggestion'),
+                    decideSuggestion('dismiss', suggestion, () =>
+                      apiDismissKnowledgeSuggestion(who, documentId, suggestion.id),
                     );
                   },
                   remindOwners: () =>

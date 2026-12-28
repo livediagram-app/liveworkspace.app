@@ -3,11 +3,13 @@
 // One suggested edit, as the page's popover and phone sheet show it (docs/specs/030-knowledgebase/insights.md "On
 // the page"): who suggested it and when, why, the lines it takes out and puts in, and Accept, Show in Page and Dismiss
 // for an Editor, with "Stays Verified" (accepting never unverifies the page). A passage no longer in the page says so
-// and offers no Show in Page. Everyone else reads it, with no verbs.
+// and offers no Show in Page. A refused Accept or Dismiss is said on it (Work Tracker 2022); one the page has moved on
+// from leaves Dismiss alone. Everyone else reads it, with no verbs.
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
 import { Button, Tooltip } from '@liveknowledge/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { firstCharacter } from '@liveworkspace/model-core/text-cut';
+import type { SuggestionRefusal } from '@/lib/knowledge-ask/suggestions-api';
 import { relativeSince } from '@/lib/relative-time';
 import { SuggestionChange } from './SuggestionChange';
 import { CheckIcon, CloseIcon, NextIcon, PrevIcon } from './suggestion-icons';
@@ -18,6 +20,8 @@ type SuggestionCardProps = {
   canDecide: boolean;
   /** The page has changed since: its passage is not in the page. */
   missing: boolean;
+  /** Its last Accept or Dismiss here, refused: the words, and whether the page has moved on from it. */
+  refusal?: SuggestionRefusal | null | undefined;
   /** The page is Verified, so accepting keeps it so. */
   verified: boolean;
   accepting: boolean;
@@ -38,6 +42,7 @@ export function SuggestionCard({
   now,
   canDecide,
   missing,
+  refusal = null,
   verified,
   accepting,
   dismissing,
@@ -49,6 +54,8 @@ export function SuggestionCard({
 }: SuggestionCardProps) {
   const initial = (firstCharacter(suggestion.agent) || 'A').toUpperCase();
   const busy = accepting || dismissing;
+  // The page has moved on from it (Accept refused `suggestion_stale`): only Dismiss is left to do here.
+  const gone = refusal?.stale === true;
   return (
     <div data-suggestion-card={suggestion.id} className="text-[13px] leading-5">
       <div className="flex items-start gap-3">
@@ -102,7 +109,13 @@ export function SuggestionCard({
         </Tooltip>
       </div>
 
-      {missing ? (
+      {refusal ? (
+        <div data-suggestion-refusal="" className="mt-3">
+          <Callout as="p" tone={refusal.stale ? 'warning' : 'error'} size="md" role="alert">
+            {refusal.text}
+          </Callout>
+        </div>
+      ) : missing ? (
         <Callout as="p" tone="warning" size="md" className="mt-3">
           The page has changed since. This passage is no longer in it, so the edit cannot be shown
           in place.
@@ -125,18 +138,20 @@ export function SuggestionCard({
 
       {canDecide ? (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button
-            variant="primary"
-            size="xs"
-            busy={accepting}
-            disabled={dismissing}
-            onClick={onAccept}
-            data-suggestion-accept=""
-            className="phone:min-h-11"
-          >
-            Accept
-          </Button>
-          {missing ? null : (
+          {gone ? null : (
+            <Button
+              variant="primary"
+              size="xs"
+              busy={accepting}
+              disabled={dismissing}
+              onClick={onAccept}
+              data-suggestion-accept=""
+              className="phone:min-h-11"
+            >
+              Accept
+            </Button>
+          )}
+          {missing || gone ? null : (
             <Button
               variant="secondary"
               size="xs"

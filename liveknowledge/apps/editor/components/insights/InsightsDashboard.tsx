@@ -13,6 +13,7 @@ import type {
   KnowledgeSuggestion,
 } from '@liveknowledge/api-schema';
 import type { AskRights } from '@/lib/knowledge-ask/ask-rights';
+import type { SuggestionRefusal } from '@/lib/knowledge-ask/suggestions-api';
 import type { AttentionFilter } from '@/lib/knowledge-ask/dashboard-figures';
 import { showInsightsTopic, type InsightsTopic } from '@/lib/knowledge-ask/insights-topic';
 import { useInsightsTopic } from '@/lib/knowledge-ask/useInsightsTopic';
@@ -52,6 +53,7 @@ export function InsightsDashboard({
   documentId,
   rights,
   busy,
+  refused,
   drafting,
   canEmailOwners,
   now,
@@ -64,6 +66,8 @@ export function InsightsDashboard({
   documentId?: string;
   rights: AskRights;
   busy: ReadonlySet<string>;
+  /** A suggestion's refused Accept or Dismiss, by its id, said on its row. */
+  refused?: ReadonlyMap<string, SuggestionRefusal>;
   drafting: string | null;
   canEmailOwners: boolean;
   now: number;
@@ -136,6 +140,7 @@ export function InsightsDashboard({
           rights={rights}
           level={level}
           busy={busy}
+          refused={refused}
           drafting={drafting}
           canEmailOwners={canEmailOwners}
           now={now}

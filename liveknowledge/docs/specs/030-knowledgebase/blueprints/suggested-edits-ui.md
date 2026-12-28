@@ -39,6 +39,10 @@ Inbox half is the platform's: [inbox.md](../../../../liveworkspace/docs/specs/00
   Suggested Edits) and the **tree dot** (an 8 px violet dot, from `suggestionCounts`).
 - **Accept and Dismiss** call `POST suggestions/<id>/accept|dismiss`, take the suggestion out of the held health at once
   (`pageKnowledgeStore.dropSuggestion`), toast, and read the page's health again. A 404 is read as already decided.
+  Any other refusal is held in `suggestionsView`'s `refused` (by suggestion id) and said on the card
+  (`SuggestionCard`'s `refusal`), a toast only when no card for it is open (the review bar); a `suggestion_stale`
+  one takes Accept and Show in Page off the card. Insights holds its own (`InsightsView`'s per-row refusals,
+  `SuggestionRow`'s `refusal`). One request a press: nothing resends a refused accept.
   Accepting keeps the page's verified state ("Stays Verified").
 - **The Inbox**: the room's outbox pushes each tab's pending suggestions with its collab push (triggers on
   `suggestions` write the tab's outbox key, schema step V40; `OUTBOX_OWED` arms the drain without counting an edit).
@@ -89,6 +93,9 @@ underlined. Dark mode in `app/article-suggestions.css`.
 - `apps/api/src/routes/knowledge-suggestion-routes.test.ts`: Editor-only accept and dismiss, the health read per role,
   the 404 code. `apps/api/src/knowledge/suggestions-inbox.test.ts`: the push shape and cuts.
 - `app/document/[id]/room-op-shape.test.ts`: the op's shape.
+- `components/knowledge/suggestions/PageSuggestionsHost.test.tsx`, `components/insights/InsightsView.test.tsx`,
+  `lib/knowledge-ask/suggestions-api.test.ts`: a stale accept is one request and its words show on the card and the
+  row, with Open the Page and Dismiss left.
 
 ## Constants and configuration
 

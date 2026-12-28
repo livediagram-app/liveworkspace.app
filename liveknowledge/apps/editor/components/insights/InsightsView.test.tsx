@@ -735,6 +735,54 @@ describe('an Editor’s actions', () => {
     expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(3);
   });
 
+  it('a stale accept is one request, said on its row, which then offers Open the Page and Dismiss', async () => {
+    // Work Tracker 2022: the refusal was said above the sections only, out of view in a list scrolled to the row.
+    suggestionsApi.apiAcceptKnowledgeSuggestion.mockRejectedValue(
+      new ApiError('accept suggestion', 409, 'suggestion_stale'),
+    );
+    await open();
+    fireEvent.click(section('Suggested Edits').getByRole('button', { name: 'Accept' }));
+    const said = await section('Suggested Edits').findByRole('alert');
+    expect(said.textContent).toContain(
+      'The page has changed since this was suggested, so it no longer fits.',
+    );
+    expect(said.closest('[data-suggestion="s1"]')).toBeTruthy();
+    expect(suggestionsApi.apiAcceptKnowledgeSuggestion).toHaveBeenCalledTimes(1);
+    // Accept can no longer work, so it goes; the row's way on stays.
+    const row = within(said.closest<HTMLElement>('[data-suggestion="s1"]')!);
+    expect(row.queryByRole('button', { name: 'Accept' })).toBeNull();
+    expect(row.getByRole('button', { name: 'Open the Page' })).toBeTruthy();
+    expect(row.getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+    // Not above the sections as well, and the overview is not read again for a refusal.
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(1);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('a refused accept for any other reason keeps Accept, and each press is one request', async () => {
+    suggestionsApi.apiAcceptKnowledgeSuggestion.mockRejectedValue(
+      new ApiError('accept suggestion', 403, 'forbidden'),
+    );
+    await open();
+    fireEvent.click(section('Suggested Edits').getByRole('button', { name: 'Accept' }));
+    expect((await section('Suggested Edits').findByRole('alert')).textContent).toBe(
+      'Only an Editor can do this.',
+    );
+    await waitFor(() =>
+      expect(
+        section('Suggested Edits')
+          .getByRole('button', { name: 'Accept' })
+          .getAttribute('aria-busy'),
+      ).toBeNull(),
+    );
+    fireEvent.click(section('Suggested Edits').getByRole('button', { name: 'Accept' }));
+    await waitFor(() =>
+      expect(suggestionsApi.apiAcceptKnowledgeSuggestion).toHaveBeenCalledTimes(2),
+    );
+    expect(await section('Suggested Edits').findByRole('alert')).toBeTruthy();
+    expect(suggestionsApi.apiAcceptKnowledgeSuggestion).toHaveBeenCalledTimes(2);
+  });
+
   it('adds a page to Always in Context from the page picker, and takes one out', async () => {
     await open('edit', {}, 'agents');
     fireEvent.click(section('Always in Context').getByRole('button', { name: 'Add a Page' }));
