@@ -65,7 +65,9 @@ way. `tabs` holds the body ([Per-tab storage](per-tab-storage.md)).
 - **Joining.** `POST /api/designs/:target/tabs/:tabId/link` with `{ from }` runs in the target's object. It reads
   the tab and its holders from `from` (`sharedTabCopy`), stores the copy at the end of the target's tab order, dated
   as the copy, then has `from` record the join (`shareJoined`): `from` lists the target, sends the other holders a
-  `join`, and sends the target the tab again if it changed meanwhile.
+  `join`, and sends the target the tab again if it changed meanwhile. The target also owes `from` a `join`
+  naming itself, written with its copy, so when that last step never arrives `from` still records it and sends it the
+  tab as it is now.
 - **Leaving.** Removing the tab from one design (`deleteTabRow`) sends the other holders a `leave` and drops
   nothing of theirs. Purging a design (the [Trash](../013-workspace/trash.md) purge, Take Offline, account
   deletion) sends each holder of each of its shared tabs a `leave` first. A holder that misses one answers `gone`

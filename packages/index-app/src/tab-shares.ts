@@ -165,19 +165,23 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
       // Dated as the copy, not now: a write the holder made since is then newer, and lands here when it comes.
       db.prepare('UPDATE tabs SET updated_at = ? WHERE id = ?').bind(copy.updatedAt, tabId),
       ...members.map((m) => learn(db, tabId, m)),
+      // Owed to the item joined through, so it hears of this one even when the link's last step (recordJoin) never
+      // reached it: without it a write there would never come here. Nothing to it once it has recorded the join.
+      ...(members[0] ? enqueue(db, 'join', tabId, members[0], itemId) : []),
       ...(await applyExtra(env, itemId, body, copy.extra, Date.now())),
     ]);
     return true;
   }
 
   // The last step, back on the item joined through: it now shares the tab with `member`, tells the other holders so,
-  // and sends `member` the tab again if it changed since `seenUpdatedAt`. False: no such tab here.
+  // and sends `member` the tab again if it changed since `seenUpdatedAt` (null: not known, so it is sent). False: no
+  // such tab here.
   async function recordJoin(
     env: E,
     itemId: string,
     tabId: string,
     member: string,
-    seenUpdatedAt: number,
+    seenUpdatedAt: number | null,
   ): Promise<boolean> {
     const db = config.db(env);
     const tab = await storedTab(db, itemId, tabId);
@@ -278,7 +282,12 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
     const held = await storedTab(db, itemId, tabId);
     if (!held) return 'gone';
     if (message.kind === 'join') {
-      if (message.member !== itemId) await learn(db, tabId, message.member).run();
+      if (message.member === itemId) return 'ok';
+      // A new holder naming itself, whose join never got here: recorded as the link would have, and it is sent the
+      // tab, which may have changed since it took its copy.
+      if (message.member === from && !(await membersOf(db, tabId)).includes(from))
+        await recordJoin(env, itemId, tabId, from, null);
+      else await learn(db, tabId, message.member).run();
       return 'ok';
     }
     // A body from a holder this item has not heard of yet (its join is still on its way) makes it one.
