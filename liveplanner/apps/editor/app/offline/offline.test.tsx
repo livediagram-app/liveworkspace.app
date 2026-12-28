@@ -6,10 +6,17 @@ import Page from './page';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('/offline', () => {
-  it("sends people to the Explorer's Offline view, its query and hash kept", () => {
+  it('sends a conversion an older link asks for to the item in the editor', () => {
     const replace = vi.fn();
     vi.stubGlobal('location', { search: '?convert=sync&item=d1', hash: '#x', replace });
     render(<Page />);
-    expect(replace).toHaveBeenCalledWith('/explorer/offline?convert=sync&item=d1#x');
+    expect(replace).toHaveBeenCalledWith('/project/d1?convert=sync&item=d1');
+  });
+
+  it("sends anything else to the Explorer's Offline view, its query and hash kept", () => {
+    const replace = vi.fn();
+    vi.stubGlobal('location', { search: '?from=x', hash: '#y', replace });
+    render(<Page />);
+    expect(replace).toHaveBeenCalledWith('/explorer/offline?from=x#y');
   });
 });

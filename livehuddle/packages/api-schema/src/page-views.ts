@@ -28,8 +28,12 @@ export const LIVE_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
   // The retired /oauth pages (the MCP server's sign-in, docs/specs/002-project-scope/not-in-livehuddle.md): the segment
   // stays so an old address reaches the editor's not-found page and page views recorded for it stay filed under the editor.
   'oauth',
-  // /offline, the old Offline page: a redirect to /explorer/offline (docs/specs/006-document/offline-mode.md).
+  // /offline, the old Offline page: a conversion an older link asks for goes to the item, anything else to
+  // /explorer/offline, which the router sends to liveworkspace.app (liveworkspace/docs/specs/004-index/one-explorer.md).
   'offline',
+  // /offline-action, where the Explorer on liveworkspace.app sends an Offline item's Sync, Delete, Move and Archive
+  // (one-explorer.md "Offline on liveworkspace.app").
+  'offline-action',
   'sign-in',
 ]);
 

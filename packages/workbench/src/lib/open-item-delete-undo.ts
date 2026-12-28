@@ -11,7 +11,6 @@
 import type { Item } from '@liveworkspace/index-client';
 import { indexClient } from './index-client';
 import { explorerHref } from './explorer-href';
-import { carryToExplorer } from './offline-carry';
 
 /** How long a handed-over delete may wait for the Explorer to take it. */
 export const DELETE_HANDOFF_MAX_AGE_MS = 30_000;
@@ -112,7 +111,7 @@ export function openItemDeleteUndo(config: OpenItemDeleteUndoConfig): OpenItemDe
   const trashOpen: OpenItemDeleteUndo['trashOpen'] = async (
     id,
     name,
-    leave = (href) => window.location.assign(carryToExplorer(href)),
+    leave = (href) => window.location.assign(href),
   ) => {
     markDeleted(id);
     const place = await placeOf(id);

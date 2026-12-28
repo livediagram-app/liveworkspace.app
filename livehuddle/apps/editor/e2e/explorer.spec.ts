@@ -154,7 +154,9 @@ test('the panel shows a canvas kept here as its open item, and its menu deletes 
   expectNoPageErrors(pageErrors);
 });
 
-test('the old Offline page sends people to the Explorer, its query kept', async ({ page }) => {
+test('the old Offline page sends a conversion it asks for to the item in the editor', async ({
+  page,
+}) => {
   await page.goto('/offline?convert=sync&item=x');
-  await page.waitForURL(/\/explorer\/offline\?convert=sync&item=x$/);
+  await page.waitForURL(/\/document\/x\?convert=sync&item=x$/);
 });

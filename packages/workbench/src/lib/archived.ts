@@ -2,20 +2,30 @@
 // Archived never opens. The index refuses its grant as `archived` (only its owner hears that; anyone else hears it is
 // missing), and one kept only in this browser carries the mark in Offline's list. Either way the editor shows
 // its archived card in place of the file, and the card's Change Folder goes back to the Explorer's Archived view,
-// which opens Change Folder on it (the app's Offline view for one kept only in this browser).
+// which opens Change Folder on it (the app's Offline action page for one kept only in this browser).
 import type { App } from '@liveworkspace/index-client';
 import { isThisBrowserArchived } from '@liveworkspace/explorer/this-browser';
+import { offlineActionHref } from '@liveworkspace/explorer/offline-action';
+import { workspaceOriginFor } from '@liveworkspace/sites';
 import { explorerHref } from './explorer-href';
-import { carryToExplorer } from './offline-carry';
 
 /** The index's refusal for an archived item, as the held grants remember it. */
 export const ARCHIVED_REFUSAL = 'archived';
 
 /** Where the archived card's Change Folder goes: the Explorer's Archived view, opening Change Folder on `id`. One
- *  archived in this browser alone (`offline`) goes to the app's own Offline view, which opens it there: Archived is on
- *  liveworkspace.app, which can't read what this browser keeps for the app. */
+ *  archived in this browser alone (`offline`) goes to the app's Offline action page (`origin`, the app's own), which
+ *  moves it on this browser's list and goes back to the Explorer's Offline view on liveworkspace.app: the Explorer
+ *  can't read what this browser keeps for the app (one-explorer.md "Offline on liveworkspace.app"). */
 export function archivedChangeFolderHref(id: string, origin = '', offline = false): string {
-  return `${origin}/explorer/${offline ? 'offline' : 'archived'}?move=${encodeURIComponent(id)}`;
+  if (offline) {
+    return offlineActionHref(
+      origin,
+      'move',
+      id,
+      `${workspaceOriginFor(window.location.host)}/explorer/offline`,
+    );
+  }
+  return `${origin}/explorer/archived?move=${encodeURIComponent(id)}`;
 }
 
 /** Whether this browser holds `id` archived: asked before the editor opens it, so it never does. */
@@ -58,7 +68,7 @@ type Handoff = { id: string; name?: string; at: number };
 export function leaveArchivedItem(
   app: App,
   item: ArchivedItem,
-  leave: (href: string) => void = (href) => window.location.assign(carryToExplorer(href)),
+  leave: (href: string) => void = (href) => window.location.assign(href),
   now = Date.now(),
 ): void {
   const name = item.title || null;
@@ -118,7 +128,7 @@ export function leaveArchivedElsewhere(
   app: App,
   item: ArchivedItem,
   isOwner: boolean,
-  leave: (href: string) => void = (href) => window.location.assign(carryToExplorer(href)),
+  leave: (href: string) => void = (href) => window.location.assign(href),
   now = Date.now(),
 ): void {
   if (isOwner) {

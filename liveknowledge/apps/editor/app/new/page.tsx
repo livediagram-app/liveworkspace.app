@@ -1,6 +1,5 @@
 'use client';
 
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import dynamic from 'next/dynamic';
 import {
@@ -403,7 +402,7 @@ export default function NewDocumentPage() {
             retryIcon={createError.action === 'retry'}
             onRetry={() => {
               if (createError.action === 'explorer') {
-                window.location.assign(carryToExplorer(explorerHref('')));
+                window.location.assign(explorerHref(''));
                 return;
               }
               if (createError.action === 'choose') {
