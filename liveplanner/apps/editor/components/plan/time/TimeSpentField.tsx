@@ -7,7 +7,7 @@
 // a Viewer reads.
 import { isComposingKey } from '@liveworkspace/ui';
 import { DAY_MONTH, TIME } from '@liveworkspace/ui/date-format';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Button, CompactEmptyState, TextInput, Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { lucideTimer } from '@liveworkspace/icons/lucide';
 import {
@@ -95,17 +95,23 @@ export function TimeSpentField({
     const ok = await onTime({ op: 'stop', timer, entry: newItemId() });
     if (ok && ran < 30_000) announce?.('Under a minute: nothing recorded');
   };
+  // One Add at a time: a second Enter or click while the first is out would record the time twice.
+  const sending = useRef(false);
   const add = async (input: HTMLInputElement) => {
+    if (sending.current) return;
     const minutes = parseDuration(input.value);
     if (minutes === undefined || minutes < 1) {
       setProblem(`${DURATION_HINT}.`);
       return;
     }
     setProblem(null);
-    if (await onTime({ op: 'add', entry: newItemId(), minutes })) {
-      announce?.(`Added ${durationText(minutes)} to ${label}`);
-      setAdding(false);
-    }
+    sending.current = true;
+    const added = await onTime({ op: 'add', entry: newItemId(), minutes }).finally(() => {
+      sending.current = false;
+    });
+    if (!added) return;
+    announce?.(`Added ${durationText(minutes)} to ${label}`);
+    setAdding(false);
   };
 
   const shownEntries = showAll ? entries : entries.slice(0, ENTRIES_SHOWN);
