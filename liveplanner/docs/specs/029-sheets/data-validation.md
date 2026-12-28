@@ -53,6 +53,10 @@ or **Plain Text** (the value alone; the arrow shows on the active cell only).
 - Clearing a cell (Delete, Backspace, Clear) is always allowed.
 - A value is checked as stored: a typed `12%` is `0.12`, a typed date its day number. Text is compared case aside, and
   a dropdown option typed in another case is saved in the option's own spelling (`done` → `Done`).
+- An option that is a number as written (`5`), or `TRUE` or `FALSE`, is saved as that number or true/false, picked or
+  typed, so formulas count it (`=AVERAGE(B2:B9)` over a dropdown of ratings); in a Plain Text cell, as its text. One
+  that only reads as a number when typed (`007`, `12%`, `1/2`) is taken as typed and saved as the option's text. A
+  pick from a Dropdown from a Range saves the value the range holds, with the format it reads as when the cell has none.
 - **Rejected in the editor**: the cell stays in edit, and the line under the editor says why, as for a formula that
   cannot be read ([Writing formulas](sheet.md#writing-formulas)). A paste, fill, Replace All or Ctrl+Enter that would
   write any value a Reject rule refuses writes nothing and says why in a toast, naming the first cell

@@ -192,7 +192,9 @@ export function ruleCellDraw(opts: {
   }
   // A chip: the value on a pill in its option's colour, its ink black or white, whichever reads.
   const option =
-    rule.is === 'list' && v !== null && !isError(v) && v !== '' ? optionFor(rule, v) : null;
+    rule.is === 'list' && v !== null && !isError(v) && v !== ''
+      ? optionFor(rule, v, opts.ctx.locale)
+      : null;
   const fill = option?.c ?? palette.column;
   const ink = option?.c ? bestInk(fill, '#1f2937', '#ffffff') : opts.ink;
   const empty = v === null || v === '';
