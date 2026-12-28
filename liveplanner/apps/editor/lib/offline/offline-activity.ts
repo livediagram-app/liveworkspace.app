@@ -18,7 +18,7 @@ import {
   type CardThread,
 } from '@liveplanner/project';
 import { sheetNamesFrom } from '@liveplanner/sheets/sheet-names';
-import { recordThreads } from './offline-threads';
+import { recordThreads } from './offline-thread-write';
 import {
   ARCHIVED_FIELD,
   itemAssignee,

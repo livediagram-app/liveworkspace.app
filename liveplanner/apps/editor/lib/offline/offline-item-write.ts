@@ -13,14 +13,14 @@ import {
   type ItemWrite,
 } from '@liveplanner/items';
 import { withoutLegacyThread } from '@liveplanner/project';
-import { migratedRecord, threadsAfterItemWrite } from './offline-threads';
+import { migratedRecord, threadsAfterItemWrite } from './offline-thread-write';
 import { ApiError } from '../api/core';
 import type { OfflineProjectRecord } from './offline-store';
 import type { ItemWriteAnswer } from '../api/items';
 
 export function recordItemStore(rec: OfflineProjectRecord | null): ItemStoreState {
   if (!rec) return EMPTY_ITEM_STORE;
-  // A card's old single thread is a thread now (offline-threads.ts), never one of its fields.
+  // A card's old single thread is a thread now (offline-thread-write.ts), never one of its fields.
   return {
     items: (rec.items ?? []).map(withoutLegacyThread),
     rev: rec.itemsRev ?? 0,

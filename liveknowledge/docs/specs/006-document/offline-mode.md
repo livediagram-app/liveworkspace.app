@@ -596,6 +596,9 @@ editor):
 - **Never over a newer copy.** Each part is kept with the content it was made over (as a hash), and goes in only where
   the record still holds that. A tab another browser tab has saved since stays as it is, and so does one whose own
   write landed after all. Two browser tabs closed with an edit to the same tab leave the later one's.
+- **The Knowledgebase Style and each setting** (the review period, the labels) are saved apart from the pages, at the
+  press. One on its way as the page goes is kept the same way, each by its own content (`savePart` in
+  `@liveworkspace/workbench/lib/offline/offline-store-core`).
 - **Goes with the document**: deleted for good, or synced to the server. Like the document itself it is not cleared at sign-out,
   and in the Trash it waits for a restore.
 - **Not covered**: a change of more than 2 million characters (a large picture added in the last second), or a browser

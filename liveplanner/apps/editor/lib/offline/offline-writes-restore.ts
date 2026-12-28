@@ -3,8 +3,9 @@
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { writeLimitedTo } from '@liveplanner/items';
 import { withItemWrite } from './offline-item-write';
-import { withSheetWrite } from './offline-sheet-write';
+import { withNewSheet, withoutSheet, withSheetWrite } from './offline-sheet-write';
 import type { OfflineProjectRecord } from './offline-store';
+import { withThreadWrite } from './offline-thread-write';
 import {
   partHash,
   withItemTypes,
@@ -22,9 +23,20 @@ function still(op: OfflineWriteOp, ids: string[]): OfflineWriteOp | null {
 }
 
 function written(rec: OfflineProjectRecord, op: OfflineWriteOp): OfflineProjectRecord {
-  if (op.kind === 'items') return withItemWrite(rec, op.write, op.by, op.at).rec;
-  if (op.kind === 'sheet') return withSheetWrite(rec, op.sheetId, op.request, op.by, op.at).rec;
-  return withItemTypes(rec, op.itemTypes, op.at);
+  switch (op.kind) {
+    case 'items':
+      return withItemWrite(rec, op.write, op.by, op.at).rec;
+    case 'sheet':
+      return withSheetWrite(rec, op.sheetId, op.request, op.by, op.at).rec;
+    case 'new-sheet':
+      return withNewSheet(rec, op.create, op.by, op.at).rec;
+    case 'no-sheet':
+      return withoutSheet(rec, op.sheetId);
+    case 'thread':
+      return withThreadWrite(rec, op.action, op.who, op.made).rec;
+    case 'types':
+      return withItemTypes(rec, op.itemTypes, op.at);
+  }
 }
 
 export function restoreWrites(

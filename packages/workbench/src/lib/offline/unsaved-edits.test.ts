@@ -10,6 +10,13 @@ import {
 } from './offline-store-core';
 import { contentHash, UNSAVED_EDIT_MAX_CHARS, type UnsavedChange } from './unsaved-edits';
 
+// Each test's own stores alone hear of its page going.
+const leaving = vi.hoisted(() => ({ now: false, keeps: new Set<() => void>() }));
+vi.mock('./leaving', () => ({
+  onLeaving: (keep: () => void) => leaving.keeps.add(keep),
+  isLeaving: () => leaving.now,
+}));
+
 // Each product's docs/specs/006-*/offline-mode.md "The last edits as the page goes". A page that goes hears no more
 // from IndexedDB, so its writes never land; the next page reads the same database and localStorage.
 type El = { id: string; x: number; src?: string };
@@ -21,6 +28,7 @@ type Rec = {
   savedAt: number;
   trashedAt?: number;
   presentation?: string | null;
+  settings?: Record<string, unknown>;
 };
 type Config = OfflineStoreConfig<Rec, Tab, Rec, string>;
 type Files = NonNullable<Config['files']>;
@@ -61,7 +69,20 @@ function page(files?: Files, restoreExtra?: Config['restoreExtra']) {
     migrateTab: (tab) => tab,
     trashedError: (id) => new Error(`trashed ${id}`),
     missingError: (id) => new Error(`missing ${id}`),
-    unsaved: { store: 'app-offline', upsertTab: upsertTabWith, removeTab, applyMeta },
+    unsaved: {
+      store: 'app-offline',
+      upsertTab: upsertTabWith,
+      removeTab,
+      applyMeta,
+      parts: {
+        read: (rec, name) => rec.settings?.[name],
+        write: (rec, name, value, at) => ({
+          ...rec,
+          settings: { ...rec.settings, [name]: value },
+          savedAt: at,
+        }),
+      },
+    },
     ...(files ? { files } : {}),
     ...(restoreExtra ? { restoreExtra } : {}),
   });
@@ -75,6 +96,8 @@ function page(files?: Files, restoreExtra?: Config['restoreExtra']) {
       go.slice(0, only).forEach((f) => f());
       await settle();
     },
+    /** Hears no more from the database. */
+    stop: () => (gone = true),
     flush: (change: UnsavedChange<Tab>) => s.flush('o1', change, ++clock),
     /** The unload flush, and the page is gone. */
     close: (change: UnsavedChange<Tab>) => {
@@ -283,7 +306,11 @@ describe('the last edits as the page goes', () => {
   it('naming files that never reached this browser are left out; ones still being stored wait', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     let going = true;
-    const files: Files = { onTheWay: () => going, held: async (t) => !going || t.id !== 't1' };
+    const leftOut = () => null;
+    const files: Files = {
+      onTheWay: () => going,
+      missing: async (t) => (going && t.id === 't1' ? leftOut : null),
+    };
     const p = await open(files);
     p.flush({ tabs: [tab('t1', 2)] });
     await settle();
@@ -296,8 +323,26 @@ describe('the last edits as the page goes', () => {
     expect(xOf('t1')).toBe(2);
 
     p.close({ tabs: [tab('t1', 3), tab('t2', 3)] });
-    await page({ onTheWay: () => false, held: async (t) => t.id !== 't1' }).s.loadItem('o1');
+    const gone: Files = {
+      onTheWay: () => false,
+      missing: async (t) => (t.id === 't1' ? leftOut : null),
+    };
+    await page(gone).s.loadItem('o1');
     expect([xOf('t1'), xOf('t2')]).toEqual([2, 3]);
+    expect(kept()).toEqual([]);
+  });
+
+  it('naming files that never came go in without them where the product can say how', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const files: Files = {
+      onTheWay: () => false,
+      missing: async () => (t, stored) => ({ ...t, pages: stored!.pages }),
+    };
+    (await open(files)).close({
+      tabs: [tab('t1', 2, { pages: 'lost' }), tab('t2', 1, { pages: 'lost' })],
+    });
+    await page(files).s.loadItem('o1');
+    expect(disk.get('o1')!.tabs).toEqual([tab('t1', 2), tab('t2', 1)]);
     expect(kept()).toEqual([]);
   });
 
@@ -315,6 +360,82 @@ describe('the last edits as the page goes', () => {
     await page(undefined, async () => extra).s.loadItem('o1');
     expect([disk.get('o1')!.name, xOf('t1')]).toEqual(['card', 3]);
     expect(kept()).toEqual([]);
+  });
+
+  describe('and a part of the product’s own, pressed just before', () => {
+    const goes = () => {
+      leaving.now = true;
+      leaving.keeps.forEach((keep) => keep());
+    };
+    beforeEach(() => {
+      leaving.now = false;
+      leaving.keeps.clear();
+      disk.set('o1', { ...disk.get('o1')!, settings: { style: 'plain', period: 90 } });
+    });
+    const settings = () => disk.get('o1')!.settings;
+
+    it.each(['before the page went', 'as it goes'])(
+      'is there at the next open: %s',
+      async (when) => {
+        const p = await open();
+        p.stop();
+        if (when === 'as it goes') goes();
+        void p.s.savePart('o1', 'style', 'grid', ++clock);
+        void p.s.savePart('o1', 'style', 'dots', ++clock);
+        void p.s.savePart('o1', 'period', null, ++clock);
+        goes();
+        expect(kept()).toHaveLength(1);
+        expect(settings()).toEqual({ style: 'plain', period: 90 });
+        await page().s.loadItem('o1');
+        expect(settings()).toEqual({ style: 'dots', period: null });
+        expect(kept()).toEqual([]);
+      },
+    );
+
+    it('is dropped once it lands, and keeps nothing while the page stays', async () => {
+      const p = await open();
+      const put = vi.spyOn(Storage.prototype, 'setItem');
+      await p.s.savePart('o1', 'style', 'grid', ++clock);
+      expect(put).not.toHaveBeenCalled();
+      p.hold();
+      const saving = p.s.savePart('o1', 'style', 'dots', ++clock);
+      goes();
+      expect(kept()).toHaveLength(1);
+      await p.land();
+      await saving;
+      expect(kept()).toEqual([]);
+      expect(settings()).toEqual({ style: 'dots', period: 90 });
+    });
+
+    it('leaves one another window changed since, and still brings back the rest', async () => {
+      const p = await open();
+      // Its own earlier save is what the next is made over.
+      await p.s.savePart('o1', 'style', 'grid', ++clock);
+      p.stop();
+      void p.s.savePart('o1', 'style', 'dots', ++clock);
+      void p.s.savePart('o1', 'period', 30, ++clock);
+      goes();
+      const rec = disk.get('o1')!;
+      disk.set('o1', { ...rec, settings: { ...rec.settings, period: 7 }, savedAt: 5000 });
+      await page().s.loadItem('o1');
+      expect(settings()).toEqual({ style: 'dots', period: 7 });
+      expect(disk.get('o1')!.savedAt).toBe(5000);
+    });
+  });
+
+  // liveworkspace/docs/specs/004-index/one-explorer.md "Take Offline, Sync and Delete".
+  it('a delete is kept until it lands, and forgotten by a new record under its id', async () => {
+    const p = page();
+    const presses = () => Object.keys(localStorage).filter((k) => k.includes(':pressed:'));
+    p.hold();
+    const going = p.s.deleteItem('o1');
+    expect(presses()).toEqual(['app-offline:pressed:o1']);
+    await p.land();
+    await going;
+    expect([disk.has('o1'), presses()]).toEqual([false, []]);
+    localStorage.setItem('app-offline:pressed:o1', '{"gone":true,"at":1}');
+    await p.s.offlinePutRecord({ id: 'o1', name: 'A', tabs: [], savedAt: 0 });
+    expect(presses()).toEqual([]);
   });
 
   it('hash by content, whatever object holds it', () => {

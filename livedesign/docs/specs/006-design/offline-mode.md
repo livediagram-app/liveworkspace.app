@@ -620,8 +620,16 @@ editor):
   whose localStorage is full or blocked. The IndexedDB write is then all there is, as it was before.
 - **Photo and model pixels** are stored apart from the tab ([Photo store](../031-photo/photo-store.md)). A tab naming
   pixels that are still on their way is not written before them; the kept edit goes in at the next read once this
-  browser holds them. Pixels that never arrived (painted or placed in the last moments, still being encoded) leave
-  that tab as it last stood, never naming a picture that is not there.
+  browser holds them. Pixels that never arrived (painted or placed in the last moments, still being encoded) are left
+  out, never named by a tab that has no such picture: the tab's photos and models stay as they last stood, all of them,
+  and its other last edits (a text, a move, a rename) still go in. The whole tab stays as it last stood where those
+  edits would not agree with the older pictures: a photo or model page was made, deleted, moved among the others or
+  resized (what is on the pages after it moves with it), or an element is gone (Rasterize Into Layer takes it into a
+  layer, and it would be in neither place).
+- **A component's main** is saved apart from the tabs, as it is made or changed. One on its way as the page goes, or
+  saved because it goes, is kept the same way, each main by its own content (`savePart` in
+  `@liveworkspace/workbench/lib/offline/offline-store-core`), so an instance never comes back naming a main that is not
+  there.
 
 ## Marketing ([Marketing site](../019-marketing/marketing-site.md), /23)
 

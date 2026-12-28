@@ -1,4 +1,4 @@
-// An Offline project's card, sheet and card type writes on their way to its record, as the page goes (docs/specs/006-project/
+// An Offline project's card, sheet, thread and card type writes on their way to its record, as the page goes (docs/specs/006-project/
 // offline-mode.md "The last edits as the page goes"). A field left by the closing page writes its card or cell then,
 // and that write never lands: each is kept beside the record's other last edits, with the content it was made over, and
 // put in at the next read where the record still holds that (offline-writes-restore.ts).

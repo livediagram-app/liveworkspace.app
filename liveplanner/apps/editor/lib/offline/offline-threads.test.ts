@@ -3,7 +3,7 @@ import { CARD_THREADS_MAX, type CardThread } from '@liveplanner/project';
 import { __setOfflineBackend, offlineGetRecord, offlinePutRecord } from './offline-store';
 import { memBackend, testRecord } from './offline-test-utils';
 import { offlineFetchItems } from './offline-items';
-import { migratedRecord, recordThreads, threadsAfterItemWrite } from './offline-threads';
+import { migratedRecord, recordThreads, threadsAfterItemWrite } from './offline-thread-write';
 import { fetchThreads, writeThread } from '../api/card-threads';
 import { writeItem } from '../api/items';
 

@@ -12,17 +12,40 @@ export function setFilesOnTheWay(ask: (tabId: string) => boolean): void {
 
 const hasFiles = (tab: Tab): boolean => !!(tab.photos || tab.models);
 
+// The pages that hold a picture or a model, with the sides that place what is on the pages after them.
+const picturePages = (tab: Tab): string =>
+  JSON.stringify(
+    (tab.pages ?? [])
+      .filter((p) => p.kind === 'photo' || p.kind === 'model')
+      .map(({ id, kind, fit }) => [id, kind, fit]),
+  );
+
+/** `tab` with its photos and models as the stored copy has them, for one naming pixels this browser never got; null
+ *  where the rest of it would not agree with those pictures: a picture's page made, gone or resized, or an element gone
+ *  (into a photo's layer, it may be, and then in neither). */
+export function withPicturesAsStored(tab: Tab, stored: Tab | undefined): Tab | null {
+  if (!stored || picturePages(tab) !== picturePages(stored)) return null;
+  const left = new Set(tab.elements.map((el) => el.id));
+  if (stored.elements.some((el) => !left.has(el.id))) return null;
+  const { photos, models } = stored;
+  const next: Tab = { ...tab, photos, models };
+  if (!photos) delete next.photos;
+  if (!models) delete next.models;
+  return next;
+}
+
 export const tabFiles = {
   onTheWay: (tab: Tab): boolean => hasFiles(tab) && onTheWay(tab.id),
-  /** Whether this browser holds every file `tab` names that the stored tab does not. */
-  async held(tab: Tab, stored: Tab | undefined): Promise<boolean> {
-    if (!hasFiles(tab)) return true;
+  /** How `tab` goes in where it names a file neither the stored tab nor this browser has; null when it names none. */
+  async missing(tab: Tab, stored: Tab | undefined): Promise<typeof withPicturesAsStored | null> {
+    if (!hasFiles(tab)) return null;
     const [{ tabBlobIds }, { offlineBlobsHeld }] = await Promise.all([
       import('./offline-blob-moves'),
       import('../photo-editor/offline-blobs'),
     ]);
     const had = new Set(stored ? tabBlobIds(stored) : []);
     const fresh = tabBlobIds(tab).filter((id) => !had.has(id));
-    return fresh.length === 0 || (await offlineBlobsHeld(fresh)).size === fresh.length;
+    if (fresh.length === 0 || (await offlineBlobsHeld(fresh)).size === fresh.length) return null;
+    return withPicturesAsStored;
   },
 };

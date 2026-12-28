@@ -242,6 +242,11 @@ const store = createOfflineStore<
     upsertTab,
     removeTab,
     applyMeta,
+    // The starter rules asked for, the record's one part saved alone.
+    parts: {
+      read: (rec) => rec.starterRules,
+      write: (rec, _part, ask) => ({ ...rec, starterRules: ask as StarterRulesAsk }),
+    },
   },
   // The card and sheet writes a closing page left (offline-writes.ts).
   restoreExtra: async () => (await import('./offline-writes-restore')).restoreWrites,
@@ -326,7 +331,7 @@ export async function offlineSaveStarterRules(
   id: string,
   starterRules: StarterRulesAsk,
 ): Promise<void> {
-  await writeLive(id, (rec) => ({ ...rec, starterRules }));
+  await store.savePart(id, 'starterRules', starterRules, Date.now());
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
