@@ -140,8 +140,14 @@ const POINT_TYPES: Record<AgentScalePoint['type'], ScalePoint['at']> = {
   percentile: 'pctile',
 };
 
-const badRange = (text: string) =>
-  refuse('range_invalid', `"${text}" is not a cell or range in A1 form ("B4", "A1:D20").`);
+// Why rangeOn refused a range: it is no range, or it reaches past the sheet, whose size is said.
+const offSheet = (layout: SheetLayout, text: string) =>
+  parseRangeText(text)
+    ? refuse(
+        'range_invalid',
+        `"${text}" reaches past the sheet: it has ${layout.rows.length} rows and ${layout.cols.length} columns.`,
+      )
+    : refuse('range_invalid', `"${text}" is not a cell or range in A1 form ("B4", "A1:D20").`);
 
 function rangeOn(layout: SheetLayout, text: string): GridRange | null {
   const g = parseRangeText(text);
@@ -176,7 +182,7 @@ function validationSettings(
     case 'dropdown_range': {
       const g = rangeOn(layout, rule.source);
       const src = g ? idRangeOf(layout, g.r1, g.c1, g.r2, g.c2) : null;
-      if (!src) return badRange(rule.source);
+      if (!src) return offSheet(layout, rule.source);
       return { ok: true, settings: { is: 'range', src, ...show(rule.display), ...extra } };
     }
     case 'number':
@@ -263,7 +269,7 @@ export function buildRuleChange(
   switch (change.op) {
     case 'validate': {
       const g = rangeOn(layout, change.range);
-      if (!g) return badRange(change.range);
+      if (!g) return offSheet(layout, change.range);
       const made = validationSettings(layout, change.rule, {
         ...(change.reject === false ? { warn: true as const } : {}),
         ...(change.help?.trim() ? { help: cutText(change.help.trim(), 255) } : {}),
@@ -279,7 +285,7 @@ export function buildRuleChange(
     }
     case 'clear_validation': {
       const g = rangeOn(layout, change.range);
-      if (!g) return badRange(change.range);
+      if (!g) return offSheet(layout, change.range);
       const w = removeValidation(layout, [g], rand);
       return {
         ok: true,
@@ -290,7 +296,7 @@ export function buildRuleChange(
     case 'conditional_format': {
       const g = rangeOn(layout, change.range);
       const ids = g ? idRangeOf(layout, g.r1, g.c1, g.r2, g.c2) : null;
-      if (!g || !ids) return badRange(change.range);
+      if (!g || !ids) return offSheet(layout, change.range);
       const [id] = makeAxisIds(1, rand, new Set((layout.formatRules ?? []).map((x) => x.id)));
       let rule: FormatRule;
       if (change.scale) {
@@ -364,7 +370,7 @@ export function buildRuleChange(
     }
     case 'clear_conditional_formats': {
       const g = change.range ? rangeOn(layout, change.range) : null;
-      if (change.range && !g) return badRange(change.range);
+      if (change.range && !g) return offSheet(layout, change.range);
       const gone = (layout.formatRules ?? []).filter((x) => {
         if (!g) return true;
         const p = posRangeOf(layout, x);

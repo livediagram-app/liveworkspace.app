@@ -616,6 +616,10 @@ describe('changing a sheet', () => {
     [{ op: 'sort', by: '?' }, 'range_invalid'],
     [{ op: 'sort', by: 'A', range: 'B1:C3' }, 'range_invalid'],
     [{ op: 'freeze' }, 'write_invalid'],
+    // Wholly past the sheet: nothing would change, so nothing is said to have.
+    [{ op: 'clear', range: 'A9000:B9001' }, 'range_invalid'],
+    [{ op: 'format', range: 'GQ1', format: { bold: true } }, 'range_invalid'],
+    [{ op: 'sort', by: 'A', range: 'A9000:B9001' }, 'range_invalid'],
   ] as const)('refuses %o with %s', async (change, code) => {
     const twin = sheetJson({ id: 'sheet_notes2', tabId: ONE, title: 'Notes 2' });
     const { api } = setup([costs(), twin]);
