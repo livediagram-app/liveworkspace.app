@@ -28,7 +28,7 @@ A watcher hears of a page's **changes**, each by who made it:
 | Change                     | When                                                                                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Edited**                 | a save that changed the saved page ([Editing](editing.md): Save, an agent's write, an accepted suggestion, a restored version); never a draft's keystrokes or autosaves |
-| **Verification Lapsed**    | the page's review came due ([Verification](verification.md#states)), once a verification                                                                                |
+| **Verification Lapsed**    | the page's review came due ([Verification](verification.md#states)), once a verification; one that came due while nobody watched the knowledgebase is never news        |
 | **Approved**, **Rejected** | a decision on the page's approval request ([Approval](approval.md))                                                                                                     |
 | **Moved**                  | the page has a new parent in the tree (reordering among its siblings is not a move)                                                                                     |
 | **Deleted**                | the page went to the knowledgebase's [page Trash](knowledgebases-and-pages.md#the-page-trash)                                                                           |

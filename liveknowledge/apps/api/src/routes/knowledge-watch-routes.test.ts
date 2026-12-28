@@ -64,15 +64,19 @@ const kindsOf = (kit: Kit, tab: string) =>
 
 async function kitWithOwed() {
   const owed = vi.fn();
-  const kit = await knowledgeKit({ WATCH_OWED: owed } as unknown as Partial<Env>);
-  return { kit, owed };
+  const reviews = vi.fn();
+  const kit = await knowledgeKit({
+    WATCH_OWED: owed,
+    REVIEWS_OWED: reviews,
+  } as unknown as Partial<Env>);
+  return { kit, owed, reviews };
 }
 
 describe('pages/:tab/watch', () => {
   it.each(['editor', 'participant', 'viewer'] as const)(
     'lets %s watch and unwatch a page, and counts them',
     async (who) => {
-      const { kit, owed } = await kitWithOwed();
+      const { kit, owed, reviews } = await kitWithOwed();
       expect(await read(kit, who)).toEqual({
         watching: null,
         through: null,
@@ -85,6 +89,8 @@ describe('pages/:tab/watch', () => {
       // The push and the daily check are owed, never run in the request.
       expect(owed).toHaveBeenCalledWith('inbox', clock + 60_000);
       expect(owed).toHaveBeenCalledWith('daily', clock + 86_400_000);
+      // A first watch marks the reviews already due soon, so none of them is told as news.
+      expect(reviews).toHaveBeenCalledTimes(1);
       // Someone else reads the count, never who.
       expect(await read(kit, 'link')).toMatchObject({ watching: null, watchers: 1 });
       // The same again changes nothing and owes nothing.
