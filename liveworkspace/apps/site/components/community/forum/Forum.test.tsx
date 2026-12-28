@@ -475,7 +475,11 @@ describe('a Forum topic', () => {
         { status: 201 },
       );
     fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+    // Held while it posts, so no word typed on the way is lost, then free for the next.
+    const field = screen.getByLabelText<HTMLTextAreaElement>('Your Reply');
+    expect(field.readOnly).toBe(true);
     await screen.findByText('Hold Alt and drag.', { selector: 'p' });
+    await waitFor(() => expect(field.readOnly).toBe(false));
     expect(lastWrite()).toMatchObject({
       url: `${API}/forum/topics/top1/replies`,
       method: 'POST',
@@ -500,6 +504,7 @@ describe('a Forum topic', () => {
         post: reply('r1', { own: true, body: 'Better words.', editedAt: T0 + 5000 }),
       });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect((field as HTMLTextAreaElement).readOnly).toBe(true);
     await screen.findByText('Better words.');
     expect(screen.getByText('edited')).toBeTruthy();
     expect(lastWrite()).toMatchObject({
