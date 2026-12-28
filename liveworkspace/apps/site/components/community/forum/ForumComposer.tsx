@@ -113,6 +113,7 @@ export function ForumComposer({
             ref={titleRef}
             id={`${id}-title`}
             value={draft.title}
+            readOnly={sending}
             maxLength={FORUM_TITLE_MAX}
             onChange={(e) => set({ title: e.target.value })}
             placeholder="How do I…"
@@ -161,6 +162,7 @@ export function ForumComposer({
           ref={bodyRef}
           id={`${id}-body`}
           value={draft.body}
+          readOnly={sending}
           maxLength={FORUM_BODY_MAX}
           onChange={(e) => set({ body: e.target.value })}
           rows={5}

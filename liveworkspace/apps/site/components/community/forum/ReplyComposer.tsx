@@ -84,6 +84,8 @@ export function ReplyComposer({
       <TextArea
         id={`${id}-body`}
         value={body}
+        // Held while it posts: what was typed on the way would go with the reply it cleared.
+        readOnly={sending}
         maxLength={FORUM_BODY_MAX}
         onChange={(e) => setBody(e.target.value)}
         rows={4}

@@ -137,6 +137,7 @@ export function ForumPostCard({
             <TextInput
               aria-label="Title"
               value={draftTitle}
+              readOnly={busy}
               maxLength={FORUM_TITLE_MAX}
               onChange={(e) => setDraftTitle(e.target.value)}
             />
@@ -144,6 +145,7 @@ export function ForumPostCard({
           <TextArea
             aria-label={isTopic ? 'Your Post' : 'Your Reply'}
             value={draft}
+            readOnly={busy}
             maxLength={FORUM_BODY_MAX}
             onChange={(e) => setDraft(e.target.value)}
             rows={Math.min(12, Math.max(3, draft.split('\n').length + 1))}

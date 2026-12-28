@@ -370,6 +370,8 @@ the repeats do no harm.
   kind (owner, 2026-11-16). Neither hand-rolls a back link.
 - **Reply** is never disabled for a reason it doesn't say either: pressed too short, it says "Write at least 2
   characters."
+- While a post, a reply or an edit is on its way its fields take no typing, so nothing written meanwhile is lost with
+  the draft it clears; refused, they open again with every word kept.
 - Beside a topic, from `lg` up a sticky sidebar (under it on narrower screens; owner, 2026-11-16): **Popular Posts**
   (the Popular sort's first five, this topic left out, ranked, each with its category, app and replies, and **See
   All**) and **Browse Categories** (each category with its glyph, tone and a line on what belongs in it, the topic's
