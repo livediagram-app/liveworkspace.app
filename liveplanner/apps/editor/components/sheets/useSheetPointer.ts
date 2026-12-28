@@ -40,6 +40,8 @@ type Drag =
       axis: 'r' | 'c';
       from: number;
       to: number;
+      // The header pressed.
+      index: number;
       drop: number;
       armed: boolean;
       x0: number;
@@ -164,11 +166,14 @@ export function useSheetPointer(
       );
       const i = h.kind === 'col' ? h.c : h.kind === 'row' ? h.r : d.drop;
       const offs = d.axis === 'c' ? g.cols : g.rows;
-      const mid = (offs[i]! + offs[i + 1]!) / 2 - (d.axis === 'c' ? cc.scroll.left : cc.scroll.top);
+      // The frozen lines stay where they are as the rest scrolls.
+      const held = i < (d.axis === 'c' ? g.frozenCols : g.frozenRows);
+      const by = held ? 0 : d.axis === 'c' ? cc.scroll.left : cc.scroll.top;
+      const mid = (offs[i]! + offs[i + 1]!) / 2 - by;
       const p =
         d.axis === 'c' ? x - latest.current.geometry.headW : y - latest.current.geometry.headH;
       d.drop = p > mid ? i + 1 : i;
-      const lineAt = offs[d.drop]! - (d.axis === 'c' ? cc.scroll.left : cc.scroll.top);
+      const lineAt = offs[d.drop]! - by;
       setPreview({ kind: 'move', axis: d.axis, at: lineAt });
     }
   };
@@ -198,6 +203,18 @@ export function useSheetPointer(
   };
   const onTick = useRef<() => void>(() => {});
   useAssignRef(onTick, autoscroll);
+
+  // The lines a header's edge sizes: several selected whole lines together, else the one.
+  const together = (axis: 'r' | 'c', index: number): number[] => {
+    const cc = latest.current;
+    const sel = cc.selectionNow().ranges[cc.selectionNow().ranges.length - 1]!;
+    const whole =
+      axis === 'c'
+        ? sel.r1 === 0 && sel.r2 >= cc.grid.rows - 1
+        : sel.c1 === 0 && sel.c2 >= cc.grid.cols - 1;
+    const [a, b] = axis === 'c' ? [sel.c1, sel.c2] : [sel.r1, sel.r2];
+    return whole && index >= a && index <= b ? range(a, b) : [index];
+  };
 
   // A drag's end: what it made, applied once.
   const finish = (e: PointerEvent) => {
@@ -249,16 +266,8 @@ export function useSheetPointer(
           anchor: { r: grown.r1, c: grown.c1 },
         });
       }
-    } else if (d.kind === 'resize') {
-      const sel = cc.selectionNow().ranges[cc.selectionNow().ranges.length - 1]!;
-      const whole =
-        d.axis === 'c'
-          ? sel.r1 === 0 && sel.r2 >= cc.grid.rows - 1
-          : sel.c1 === 0 && sel.c2 >= cc.grid.cols - 1;
-      const [a, b] = d.axis === 'c' ? [sel.c1, sel.c2] : [sel.r1, sel.r2];
-      // Several selected headers resize together.
-      const positions = whole && d.index >= a && d.index <= b ? range(a, b) : [d.index];
-      actions.resize(d.axis, positions, d.px);
+    } else if (d.kind === 'resize' && d.px !== d.size) {
+      actions.resize(d.axis, together(d.axis, d.index), d.px);
     } else if (d.kind === 'freeze') {
       const now = d.axis === 'c' ? cc.geometry.frozenCols : cc.geometry.frozenRows;
       if (d.count !== now) {
@@ -267,6 +276,13 @@ export function useSheetPointer(
       }
     } else if (d.kind === 'axisMove' && d.armed) {
       if (d.drop < d.from || d.drop > d.to + 1) actions.moveAxis(d.axis, d.from, d.to, d.drop);
+    } else if (d.kind === 'axisMove') {
+      // A plain click on a header selects that line alone, out of several selected (or the whole sheet).
+      cc.setSelection(
+        d.axis === 'c'
+          ? selectCols(d.index, d.index, cc.grid)
+          : selectRows(d.index, d.index, cc.grid),
+      );
     }
     cc.focusGrid();
   };
@@ -411,7 +427,17 @@ export function useSheetPointer(
       const [a, b] = axis === 'c' ? [sel.c1, sel.c2] : [sel.r1, sel.r2];
       if (whole && index >= a && index <= b && cc.canEdit && !e.shiftKey) {
         begin(
-          { kind: 'axisMove', axis, from: a, to: b, drop: index, armed: false, x0: x, y0: y },
+          {
+            kind: 'axisMove',
+            axis,
+            from: a,
+            to: b,
+            index,
+            drop: index,
+            armed: false,
+            x0: x,
+            y0: y,
+          },
           e,
         );
         return;
@@ -467,7 +493,7 @@ export function useSheetPointer(
     if (h.kind === 'cell' && cc.canEdit) actions.startEdit('cell');
     if ((h.kind === 'col' || h.kind === 'row') && h.edge && cc.canEdit) {
       const axis = h.kind === 'col' ? 'c' : 'r';
-      actions.autofit(axis, [h.kind === 'col' ? h.c : h.r]);
+      actions.autofit(axis, together(axis, h.kind === 'col' ? h.c : h.r));
     }
   };
 

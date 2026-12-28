@@ -7,7 +7,9 @@ import {
   pasteExternal,
   sheetCsvText,
   clearRanges,
+  filteredRowsOf,
   type GridRange,
+  type LeftOut,
   type Sheet,
   type SheetWrite,
   type Workbook,
@@ -51,6 +53,8 @@ export function csvWrites(
   text: string,
   // The cells are cleared first (importing over the sheet).
   replacing = false,
+  // Rows a filter leaves out, which the values pass over.
+  out: LeftOut = NONE_LEFT_OUT,
 ): { writes: SheetWrite[]; truncated: boolean } | null {
   const parsed = parseCsv(text);
   if (parsed.rows.length === 0) return null;
@@ -61,7 +65,7 @@ export function csvWrites(
     parsed.rows,
     'all',
     Math.random,
-    NONE_LEFT_OUT,
+    out,
     replacing,
   );
   if (!result) return null;
@@ -75,7 +79,9 @@ export function csvWrites(
 export function importCsvText(c: SheetController, text: string, mode: 'replace' | 'insert'): void {
   const g = c.selectionNow().ranges[c.selectionNow().ranges.length - 1]!;
   const at = mode === 'replace' ? { r: 0, c: 0 } : { r: g.r1, c: g.c1 };
-  const made = csvWrites(c.workbook, c.sheet.id, at, text, mode === 'replace');
+  // At the selection it lands on the rows shown, as a paste does (sheet.md "Filter").
+  const out = mode === 'insert' ? filteredRowsOf(c.workbook, c.sheet.id) : NONE_LEFT_OUT;
+  const made = csvWrites(c.workbook, c.sheet.id, at, text, mode === 'replace', out);
   if (!made) return c.toast(CSV_EMPTY);
   const all: GridRange = {
     r1: 0,
