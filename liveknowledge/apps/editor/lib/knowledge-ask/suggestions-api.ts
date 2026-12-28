@@ -66,3 +66,18 @@ export function overviewFailureText(
   const said = FALLBACK[action];
   return page ? said.replace('The edit could', `The edit to ${page} could`) : said;
 }
+
+/** A refused Accept or Dismiss, as its card says it (insights.md "A suggestion's row", Work Tracker 2022): the words,
+ *  and whether the page has moved on from it (`suggestion_stale`), when Accept can no longer work and is taken away. */
+export type SuggestionRefusal = { text: string; stale: boolean };
+
+export function suggestionRefusal(
+  err: unknown,
+  action: 'accept-suggestion' | 'dismiss-suggestion',
+  page?: string | null,
+): SuggestionRefusal {
+  return {
+    text: overviewFailureText(err, action, page),
+    stale: err instanceof ApiError && err.code === 'suggestion_stale',
+  };
+}

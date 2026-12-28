@@ -14,6 +14,7 @@ import type {
   KnowledgeSuggestion,
 } from '@liveknowledge/api-schema';
 import { prefersReducedMotion } from '@liveknowledge/ui';
+import type { SuggestionRefusal } from '@/lib/knowledge-ask/suggestions-api';
 import { AI_CREDIT_COSTS, aiCreditsWords } from '@liveworkspace/subscription';
 import {
   attentionItems,
@@ -89,6 +90,8 @@ export type NeedsAttentionProps = {
   canManageAi: boolean;
   canAskOwners: boolean;
   busy: ReadonlySet<string>;
+  /** A suggestion's refused Accept or Dismiss, by its id, said on its row (Work Tracker 2022). */
+  refused?: ReadonlyMap<string, SuggestionRefusal> | undefined;
   drafting: string | null;
   now: number;
   onOpenPage: (tab: string, block?: string) => void;
@@ -224,6 +227,7 @@ function AttentionRow({ item, ...props }: NeedsAttentionProps & { item: Attentio
         canResolve={props.canAcceptSuggestions ?? props.canResolve}
         accepting={busy.has(`accept:${item.suggestion.id}`)}
         dismissing={busy.has(`dismiss:${item.suggestion.id}`)}
+        refusal={props.refused?.get(item.suggestion.id) ?? null}
         onAccept={() => props.onAccept(item.suggestion)}
         onOpenPage={() => props.onOpenPage(item.suggestion.tab)}
         onDismiss={() => props.onDismissSuggestion(item.suggestion)}
