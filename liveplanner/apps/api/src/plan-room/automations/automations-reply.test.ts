@@ -13,6 +13,12 @@ import { endRepeatWorld } from '../test-repeat-world';
 import { automationWorld, type AutomationWorld } from './test-automation-world';
 import type { AutomationsAi } from '../../types';
 
+// The owner's day of emails to typed-in addresses, as accounts would answer it: room for all of them.
+vi.mock('@liveworkspace/index-app', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/index-app')>()),
+  accountsAllowance: () => async (asked: { count: number }) => asked.count,
+}));
+
 // Summarise Card as a reply to the reporter, its answer's language checked, and its long fields read whole
 // (docs/specs/026-plan/automations.md "What each does", "The language is checked", "The model and what it is sent";
 // Work Tracker 2007), end to end through the real worker and the plan's room, Workers AI a stand-in. The card is

@@ -569,6 +569,30 @@ describe('the shared steps', () => {
     expect(third).toMatchObject({ result: 'failed', reason: EMAIL_COUNT_FAILED });
   });
 
+  it('email typed-in addresses only while the owner’s day, over everything they own, has room', async () => {
+    const w = world();
+    w.ownersDay = 1;
+    w.rule({
+      trigger: { kind: 'joined' },
+      steps: [
+        {
+          kind: 'email',
+          to: { addresses: ['a@example.com', 'b@example.com'] },
+          subject: 'S',
+          body: 'B',
+        },
+      ],
+    });
+    const [run] = await fire(w);
+    expect(run).toMatchObject({
+      result: 'skipped',
+      reason:
+        "The owner's items have sent all the emails to typed-in addresses they can today (200)",
+    });
+    expect(texts(run!)[1]).toBe("Emailed a@example.com (1 left out by today's limit)");
+    expect(w.mailed.map((m) => m.to)).toEqual(['a@example.com']);
+  });
+
   it('name typed-in addresses that could not be sent to, and fail the step only when none went', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const w = world();

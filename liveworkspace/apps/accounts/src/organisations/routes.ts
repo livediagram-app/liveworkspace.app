@@ -4,6 +4,7 @@
 import { setDomains } from './domains.ts';
 import { sendTeamInviteEmail } from '../email.ts';
 import { signupAppOf } from '../lifecycle.ts';
+import { takeInviteEmails } from '../teams/invite-day.ts';
 import { importPeople, readImportOptions, type ImportedInvitation } from './import.ts';
 import { setOrganisationAiOff } from '../ai-keys/no-ai-scopes.ts';
 import type { Env } from '../env.ts';
@@ -71,7 +72,9 @@ export async function organisationRoutes(
   if (sub === 'import' && !subId && method === 'POST') {
     const body = await readBody(request);
     const options = readImportOptions(body);
-    const result = await importPeople(db, actor, id, body.rows, options);
+    const result = await importPeople(db, actor, id, body.rows, options, (count) =>
+      takeInviteEmails(env, actor.id, count),
+    );
     if (!result.ok || !('invitations' in result.value)) return answer(result);
     const { invitations, ...done } = result.value;
     const emailsFailed = options.sendEmails ? await sendImportEmails(env, actor, invitations) : 0;

@@ -708,6 +708,9 @@ Send Email can instead go to **addresses typed in**: anyone with an email addres
   "Emailed 3 of 10 addresses: the plan's 50 emails a day to typed-in addresses are spent". The count is the plan's
   own, on the server, taken before the email is sent; if it cannot be read, nothing is sent ("Not emailed: today's
   email count couldn't be read"), so a fault never lifts the limit.
+- **200 in 24 hours per owner**: over every plan the plan's owner has, and everything they own in the other apps
+  ([The person's day](../../../../liveworkspace/docs/specs/018-automations/automations.md)). Past it the line says
+  "Emailed 1 of 2 addresses: the owner's 200 emails a day to typed-in addresses, over everything they own, are spent".
 - **Test on a Card** sends nothing and counts nothing; its line reads as the run's would: "Send Email to
   ana@example.com and 2 more".
 - The sentence reads the first address and how many more: **Email ana@example.com and 2 More**.
@@ -1971,6 +1974,7 @@ answered, and what is offered follows the plan's **owner**, never the person loo
 | Addresses one Send Email types   | 10                                              |
 | Fields one Create Card sets      | 20                                              |
 | Emails to typed-in addresses     | 50 per plan per UTC day (Email fields' too)     |
+| Emails to typed-in addresses     | 200 per owner in 24 hours, over every app       |
 | `{{card.comments}}`              | 1,500 characters                                |
 | Comments an AI summary reads     | 50, 6,000 characters                            |
 | Snapshots kept for rules         | 5                                               |

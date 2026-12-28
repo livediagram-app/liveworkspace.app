@@ -1,6 +1,7 @@
 // What an app's room hands the item engine (liveworkspace/docs/specs/018-automations/automations.md "Built once";
 // blueprint item-engine.md "The kit"): its kinds, how to read the item, and how to do what the shared steps and its
 // own steps do. Everything a run touches outside the item's own Automations tables goes through here.
+import type { SenderAllowance } from '@liveworkspace/index-app';
 import type { App, CrossAppChain } from '@liveworkspace/index-client';
 import type { ItemTier } from '@liveworkspace/subscription';
 import type { TelemetryWireEvent } from '@liveworkspace/telemetry';
@@ -42,6 +43,8 @@ export type ItemOptOutLinks = { unsubscribeUrl: string; unsubscribePage: string 
 
 // The app's email sender, over its own templates and client.
 export interface ItemMailer {
+  // The item's owner's day of emails to typed-in addresses, over every item in every app (automation-addresses.ts).
+  allowance: SenderAllowance;
   optOutDoor: (token: string) => string;
   optOutPage: (token: string) => string;
   // A typed-in address, with its own unsubscribe links.

@@ -18,7 +18,12 @@ import { appBaseUrl, sendEmail } from '../../email/client';
 import { automationAddressEmail } from '../../email/templates';
 import type { PlanEnv } from '../../types';
 
-export { claimAddresses, optOutAddress, type AddressClaim } from '@liveworkspace/automations/room';
+export {
+  claimAddresses,
+  optOutAddress,
+  withinOwnersDay,
+  type AddressClaim,
+} from '@liveworkspace/automations/room';
 
 // The one-click door a mail client POSTs to (List-Unsubscribe), and the page the email's link opens.
 const optOutDoor = (env: PlanEnv, planId: string, token: string): string =>

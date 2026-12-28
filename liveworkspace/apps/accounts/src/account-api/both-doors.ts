@@ -24,6 +24,7 @@ import {
   listMembers,
   currentInviteLink,
 } from '../teams.ts';
+import { inviteDaySpent, takeInviteEmails } from '../teams/invite-day.ts';
 import { pokeBilling } from '../billing-poke.ts';
 import { apiTokenSource } from '@liveworkspace/api-schema/api-tokens';
 import { tellTokenCreated } from '../token-created.ts';
@@ -204,6 +205,7 @@ export async function teamRoutes(
       }
     } else if (sub === 'members' && subId && action === 'resend' && method === 'POST') {
       // An open invitation's email again, its 28 days started over (admins; not within 10 minutes of the last).
+      if (!(await takeInviteEmails(env, actor.id))) return answer(inviteDaySpent());
       const result = await resendInvitation(db, actor, id, subId);
       if (!result.ok) return answer(result);
       reportServerEvent(env, 'Team', 'Changed', 'Invite', home);
@@ -220,6 +222,7 @@ export async function teamRoutes(
         if (method === 'GET') return teamMembers(db, env, actor, id);
         if (method === 'POST') {
           const body = await readBody(request);
+          if (!(await takeInviteEmails(env, actor.id))) return answer(inviteDaySpent());
           const result = await inviteMember(db, actor, id, body.email, body.role);
           if (result.ok) {
             reportServerEvent(env, 'Team', 'Added', 'Member', home);

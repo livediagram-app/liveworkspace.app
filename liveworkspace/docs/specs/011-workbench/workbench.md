@@ -103,7 +103,7 @@ wb_tickets          (ticket_hash PK, app, token_id, pairing_id → wb_pairings O
 wb_sessions         (id PK, secret_hash UNIQUE, app, token_id, pairing_id → wb_pairings ON DELETE CASCADE, scope,
                      item_id, folder_id, tab_id, origin, role, created_at, expires_at)
 wb_session_rooms    (session_id → wb_sessions ON DELETE CASCADE, item_id)
-wb_quota            (kind, at, until)   -- the notification email allowance, `<app>:notify-email`
+wb_quota            (kind, at, until)   -- allowances: `<app>:notify-email`, `every-app:outside-email`, `accounts:team-invite`
 wb_token_rooms      (token_id, app, item_id, until, PK (token_id, app, item_id))  -- a token's rooms, below
 wb_meta             (key, value)        -- whose store it is
 ```
