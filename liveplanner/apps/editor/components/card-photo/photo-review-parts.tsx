@@ -166,6 +166,7 @@ export function Review({
         titleRef={titleBox}
         onToggle={r.toggle}
         onChange={r.change}
+        onWrong={r.mark}
         onEnter={onAdd}
       />
       {r.home.kind === 'turn-on' && r.keep ? (

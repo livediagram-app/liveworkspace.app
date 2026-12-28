@@ -27,8 +27,10 @@ import {
 } from './card-photo-copies';
 import {
   changeRow,
+  markRow,
   reviewCleared,
   reviewOf,
+  reviewProblem,
   reviewTitle,
   suggestionsSaid,
   switchType,
@@ -273,16 +275,27 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   );
 
   const toggle = useCallback((key: string) => setReview((r) => (r ? toggleRow(r, key) : r)), []);
-  const change = useCallback(
-    (key: string, value: unknown) => setReview((r) => (r ? changeRow(r, key, value) : r)),
-    [],
-  );
+  // A change answers what the last press said: its words go.
+  const change = useCallback((key: string, value: unknown) => {
+    setAddSaid(null);
+    setReview((r) => (r ? changeRow(r, key, value) : r));
+  }, []);
+  const mark = useCallback((key: string, wrong: boolean) => {
+    setAddSaid(null);
+    setReview((r) => (r ? markRow(r, key, wrong) : r));
+  }, []);
 
   /** Add Card (`open`: Add and Open). Answers the new card's id, or null when it wasn't added (said). */
   const add = useCallback(
     async (open: boolean): Promise<string | null> => {
       const d = depsRef.current;
       if (!review || adding || addingNow.current || !reviewTitle(review)) return null;
+      // A value typed that its field doesn't take: the card would be added without it.
+      const problem = reviewProblem(review);
+      if (problem) {
+        setAddSaid(problem);
+        return null;
+      }
       const keeping = keep && home.kind !== 'none' && !!copies;
       if (keeping && !d.online()) {
         setAddSaid(PHOTO_OFFLINE_ADD);
@@ -357,6 +370,7 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
     pickType,
     toggle,
     change,
+    mark,
     add,
     close,
   };
