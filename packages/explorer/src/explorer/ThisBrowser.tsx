@@ -179,6 +179,18 @@ export function LocalRow({
           {body}
         </a>
       )}
+      {away ? (
+        // Its Open, there but disabled, saying why (one-explorer.md "Offline on liveworkspace.app").
+        <button
+          type="button"
+          aria-disabled="true"
+          aria-label={`Open ${name}`}
+          aria-description={away}
+          className="mr-3 shrink-0 cursor-not-allowed rounded-md px-2 py-1 text-xs font-medium text-slate-500 dark:text-slate-500"
+        >
+          Open
+        </button>
+      ) : null}
       {syncHref ? (
         <a href={syncHref} aria-label={`Sync ${kind.one}: ${name}`} className={SYNC_LINK}>
           Sync {kind.one}

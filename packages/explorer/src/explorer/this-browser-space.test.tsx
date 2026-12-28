@@ -224,7 +224,11 @@ describe('the Space in the sidebar', () => {
     expect(within(away).queryByRole('link')).toBeNull();
     expect(away.querySelector('[aria-disabled="true"]')).toBeTruthy();
     expect(away.textContent).toContain('Offline on another browser');
-    expect(within(away).queryAllByRole('button')).toHaveLength(0);
+    // Its one control is Open, disabled, saying why.
+    const open = within(away).getByRole('button', { name: 'Open Local 2' });
+    expect(open.getAttribute('aria-disabled')).toBe('true');
+    expect(open.getAttribute('aria-description')).toBe('Offline on another browser');
+    expect(within(away).getAllByRole('button')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'New Folder' })).toBeNull();
   });
 
