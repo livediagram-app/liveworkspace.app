@@ -816,6 +816,9 @@ Every boxed element can carry a **comment thread**. Stored as `commentThread?: {
 
 ### Opening the thread
 
+What you type and don't post is kept: a thread left before Comment is pressed (a press outside, Escape, another
+thread opened) has your words back in its field when it is next opened, until the page is closed or reloaded.
+
 Two entry points open the same `CommentThreadPopover`:
 
 - **The element menu**: an Editor's quick bar **Add Comment** (or **View Comments**); for a Participant or a Viewer,
