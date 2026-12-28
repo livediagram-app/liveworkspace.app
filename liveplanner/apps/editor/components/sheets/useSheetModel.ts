@@ -24,6 +24,7 @@ import { chartsInSheet, type ShapeElement } from '@liveplanner/project';
 import type { SheetsBridge } from '@/hooks/sheets/useSheetsBridge';
 import {
   rememberSetupStart,
+  seedCopied,
   seedKeepsTitle,
   sheetSeed,
   takePlacedSheet,
@@ -221,6 +222,7 @@ export function useSheetModel(
         },
       });
     }
+    seedCopied(from);
     // The copy is made: drop the mark, so copying this Sheet copies it and not the original.
     bridge.commitElements((els) =>
       els.map((el) =>
