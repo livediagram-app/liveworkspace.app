@@ -11,6 +11,7 @@ import { useId, useRef, useState } from 'react';
 import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 import { teamErrorMessage, type ImportDone, type ImportReport } from '../data/teams';
 import { useTeams } from '../teams/context';
 import { Dialog } from '../ui/Dialog';
@@ -84,7 +85,7 @@ export function ImportPeopleDialog({
       });
     }
     // One that can't be read (moved or deleted since it was picked, no permission) leaves the file there was.
-    const text = await picked.text().catch(() => null);
+    const text = await readTextFile(picked).catch(() => null);
     if (mine !== turn.current) return;
     if (text === null)
       return setError(

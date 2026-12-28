@@ -10,6 +10,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { registerChartDataDialog } from '@liveworkspace/workbench/lib/chart-data-dialog-handle';
 import { parseCsvLineData } from '@/lib/csv';
 import { useActiveTour } from '@/lib/tour-active';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 // Line-chart data editor in a modal (docs/specs/009-elements/pie-chart.md). The context menu's Data category
 // only summarises the series + offers "Edit Data", which opens this — the 2-D
@@ -67,7 +68,7 @@ export function LineDataDialog({
     'inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-brand-500/60 dark:hover:bg-brand-500/15';
 
   const importCsv = (file: File) => {
-    void file.text().then((text) => {
+    void readTextFile(file).then((text) => {
       const parsed = parseCsvLineData(text);
       if (parsed) commit(parsed.categories, parsed.series);
     });

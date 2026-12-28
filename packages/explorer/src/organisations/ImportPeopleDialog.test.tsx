@@ -208,7 +208,7 @@ describe('Import From CSV', () => {
     page(people, host);
     const dialog = await openImport();
     const gone = csvFile(GOOD, 'moved.csv');
-    gone.text = async () => {
+    gone.arrayBuffer = async () => {
       throw new DOMException('gone', 'NotFoundError');
     };
     choose(dialog, gone);
