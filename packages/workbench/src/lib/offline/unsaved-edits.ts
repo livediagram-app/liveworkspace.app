@@ -2,9 +2,9 @@
 // as the page goes"). An IndexedDB write needs several events to land (open, read, write, commit), and a closing page
 // gets none, so the unload flush first writes what is unsaved to localStorage, which is done when the call returns.
 // The next read of the item puts it into the record, and only where the record still holds what the edit was made over:
-// each tab, tab delete, name, tab order, deck and part of the product's own is judged alone, by content, so a copy saved since (by another window,
-// or by the flush's own write landing after all) is never overwritten. Only what changed is kept, since an Offline tab
-// carries its pictures inside it.
+// each tab, tab delete, name, tab order, deck and part of the product's own is judged alone, by content, so a copy
+// saved since (by another window, or by the flush's own write landing after all) is never overwritten. Only what
+// changed is kept, since an Offline tab carries its pictures inside it.
 import { debugLog } from '../debug-log';
 import { readLocalStorageSafe, removeLocalStorageSafe, safeJson } from '../local-storage-safe';
 
@@ -413,8 +413,8 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
       });
   }
 
-  /** The record with an entry put into it, or undefined when there is nothing to change. `fit`: each tab as it may go in, or null
-   *  to leave it out. */
+  /** The record with an entry put into it, or undefined when there is nothing to change. `fit`: each tab as it may
+   *  go in, or null to leave it out. */
   function restore(
     rec: Rec,
     entry: UnsavedEntry,

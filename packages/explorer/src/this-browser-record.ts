@@ -160,7 +160,7 @@ export async function renameThisBrowserRecord(
 
 function noteRenamed(app: App, id: string, title: string, at: number): void {
   const item = readThisBrowser(app).find((i) => i.id === id);
-  if (item) putThisBrowserItem(app, { ...item, title, updatedAt: at });
+  if (item) putThisBrowserItem(app, { ...item, title, updatedAt: Math.max(item.updatedAt, at) });
 }
 
 /** Finishes the deletes and renames a page closed on before they landed: never over a record saved, or a name given,
@@ -186,7 +186,12 @@ export async function finishThisBrowserPresses(
           if (rec && did) store.delete(id);
         } else if (rec && rec.name === press.from) {
           did = true;
-          store.put({ ...rec, name: press.name, savedAt: press.at });
+          // Edited since under its old name: the record's time never moves back.
+          store.put({
+            ...rec,
+            name: press.name,
+            savedAt: Math.max(Number(rec.savedAt) || 0, press.at),
+          });
         }
       };
     });
