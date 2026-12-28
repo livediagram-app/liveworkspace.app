@@ -78,7 +78,8 @@ whatever opens inside it, its settings scrolling within.
   preview; on a phone it rises as a sheet.
 - **The footer**: **Publish Roadmap** when not published; **Unpublish** (behind a confirm: "Unpublish this roadmap?
   Its link stops working at once. Publishing again makes a new link.") and **Done** when published. A published
-  roadmap's settings save as they change, the link kept.
+  roadmap's settings save as they change, the link kept: one save at a time, the newest last, so quick changes never
+  undo each other, and Unpublish after them all.
 
 While it reads, skeletons in the dialog's own shape; when the read fails, "Couldn't load your roadmap." with **Try
 Again**. When a write fails, the dialog stays as it was and says "Couldn't save. Try again."

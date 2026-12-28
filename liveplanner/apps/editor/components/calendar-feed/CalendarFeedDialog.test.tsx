@@ -174,6 +174,31 @@ describe('On', () => {
     expect(stateOf()).toBe('on');
   });
 
+  it('saves two quick changes in turn, and Turn Off after them', async () => {
+    await open({ feed: FEED, types: TYPES });
+    const first = Promise.withResolvers<{ feed: typeof FEED }>();
+    const sent: string[] = [];
+    client.changeCalendarFeed.mockImplementation((_scope, next: typeof FEED) => {
+      sent.push(`${next.mine} ${next.includeDone}`);
+      return sent.length === 1 ? first.promise : Promise.resolve({ feed: { ...FEED, ...next } });
+    });
+    client.turnOffCalendarFeed.mockImplementation(async () => void sent.push('off'));
+    const mine = screen.getByRole('switch', { name: /Only My Cards/ });
+    const done = screen.getByRole('switch', { name: /Include Done Cards/ });
+    fireEvent.click(mine);
+    fireEvent.click(done);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn Off' }));
+    confirmIn('Turn Off');
+    expect(sent).toEqual(['true false']);
+    first.reject(new Error('500'));
+    await waitFor(() => expect(sent).toEqual(['true false', 'true true', 'off']));
+    await waitFor(() => expect(stateOf()).toBe('off'));
+    // The first change's failure put nothing back: the second carried it.
+    expect(mine.getAttribute('aria-checked')).toBe('true');
+    expect(done.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('puts an option back when its save fails, and says so', async () => {
     await open({ feed: FEED, types: TYPES });
     client.changeCalendarFeed.mockRejectedValue(new Error('500'));

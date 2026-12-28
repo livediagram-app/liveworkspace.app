@@ -129,6 +129,7 @@ the calendar will hold ("Every Bug and Task card that names you with a Start or 
 
 In the Off state they are what Make Calendar Link makes the feed with. Once a feed exists, a change saves at once and
 **keeps the link**: the calendar app shows the new set on its next fetch, so nobody re-subscribes to change a filter.
+Quick changes save one at a time, the newest last; Reset Link and Turn Off wait for them.
 
 ### Keeping it private
 
