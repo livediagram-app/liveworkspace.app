@@ -123,8 +123,9 @@ export function GanttView({
         items,
         types,
         plan?.statusNames,
+        donePhase(phases),
       ),
-    [ordered, settings.swimlaneBy, settings.swimlaneField, items, types, plan?.statusNames],
+    [ordered, settings.swimlaneBy, settings.swimlaneField, items, types, plan?.statusNames, phases],
   );
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const layout = ganttLayout(lanes, collapsed, ROW_H, LANE_H);

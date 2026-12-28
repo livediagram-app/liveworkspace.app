@@ -1068,7 +1068,8 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     card's value is worked out once, however many paths reach it.
   - **Filters**: a board lays swimlanes by a Formula, a Rollup or a Lookup whose result is a Number, Percent, Date,
     Text or Checkbox (a row per value, ordered as that kind's rows are; Currency, like a Currency field, lays none),
-    and Card Search filters by one the same way. Its rows are read-only, as a Created row is: a card dropped into one
+    and Card Search and a board's Filter filter by one the same way, each value the one the card shows: worked out
+    from every card of the plan (archived children, cards of a type the view does not list) and the boards' done rule. Its rows are read-only, as a Created row is: a card dropped into one
     keeps its value (only a drop's column move applies), and no empty row is offered to drop into.
   - **Where it reads**: everywhere a Formula does: the card face, the panel, Sort Cards (a Number, Currency, Percent
     or Date result), swimlanes and Card Search (above), Export CSV (its value as a field of its result kind exports),

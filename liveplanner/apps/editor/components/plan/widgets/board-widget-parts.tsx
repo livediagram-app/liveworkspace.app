@@ -52,9 +52,10 @@ export type WidgetContext = {
   onSetup: (next: PlanBoardSetup, part: string) => void;
   // Open an item in the item panel (Top Voted).
   onOpenItem: (itemId: string) => void;
-  // Every card of the plan and its status names: the Filter widget's chips name and count by them.
+  // Every card of the plan, its status names and phases: the Filter widget's chips name and count by them.
   planItems?: ReadonlyMap<string, Item> | undefined;
   statusNames?: ReadonlyMap<string, string> | undefined;
+  statusPhases?: ReadonlyMap<string, string> | undefined;
 };
 
 // A Viewer's widgets: every narrowing press disabled, the board's filter shown as it is.

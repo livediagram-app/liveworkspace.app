@@ -162,6 +162,7 @@ export function BoardWidgetView({
             planItems={ctx.planItems ?? NO_PLAN_ITEMS}
             types={ctx.types}
             statusNames={ctx.statusNames}
+            statusPhases={ctx.statusPhases}
             palette={palette}
             quick={ctx.quick}
             onQuick={ctx.onQuick}

@@ -15,7 +15,7 @@ import {
   type QuickFilter,
 } from './board';
 import { finishedStatuses } from './done-columns';
-import { childIndexFor, childrenOf } from './calculated-fields';
+import { childIndexFor, childrenOf, donePhase } from './calculated-fields';
 import type { StatusPhase } from './plan-views';
 import type { ForecastScopeKind } from './forecast';
 
@@ -95,9 +95,14 @@ export function forecastScope(input: {
     const quick = input.quick;
     const chipped = quick.filters?.length
       ? new Set(
-          cardsMatchingFilters(cards, quick.filters, items, types, input.statusNames).map(
-            (c) => c.id,
-          ),
+          cardsMatchingFilters(
+            cards,
+            quick.filters,
+            items,
+            types,
+            input.statusNames,
+            donePhase(input.phases),
+          ).map((c) => c.id),
         )
       : null;
     cards = cards.filter(
