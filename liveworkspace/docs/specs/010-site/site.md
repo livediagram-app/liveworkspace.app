@@ -939,7 +939,8 @@ the `liveworkspace-app` meta an app's E2E stack adds ([one-explorer.md](../004-i
   app's hint outlived its session (`retrySilentSignIn`, liveworkspace/docs/specs/003-accounts/accounts.md "A hint that
   outlived its session"); Sign In and Sign Out are the app's
   (`components/explorer/AppAccountControl.tsx`). Teams are run here as on liveworkspace.app; after a change the
-  page asks the app for a fresh token (`renewIdentity`), which names them.
+  page asks the app for a fresh token (`renewIdentity`), which names them. A change made while an ask is still out
+  asks again, on an app's address once that one is answered, and only the newest answer is kept.
 - **Links** to the app's items, New, previews, the Library and Import from use the page's own origin
   (`appOrigin`); share links are always the app's public site. The Settings panel opens here in place (the bottom
   bar, the account menu, `?settings=`). Its Profile's Name and Colour is set in place there, over the app's token

@@ -24,6 +24,9 @@ const RENEW_BEFORE_MS = 60_000;
 
 let current: WorkspaceIdentity | null = null;
 let pending: Promise<WorkspaceIdentity | null> | null = null;
+// Moved each time what was asked is no longer good enough (a team made since): an older ask still on its way is then
+// never kept.
+let turn = 0;
 
 async function appIdentity(app: AppName): Promise<WorkspaceIdentity | null> {
   const { account, reached } = await appAccountAnswer();
@@ -92,7 +95,10 @@ function fetchIdentity(): Promise<WorkspaceIdentity | null> {
 /** The person's identity, fresh enough to use; null when accounts can't answer. */
 export function workspaceIdentity(now = Date.now()): Promise<WorkspaceIdentity | null> {
   if (current && current.expiresAt - RENEW_BEFORE_MS > now) return Promise.resolve(current);
-  pending ??= fetchIdentity().then((identity) => {
+  if (pending) return pending;
+  const mine = turn;
+  pending = fetchIdentity().then((identity) => {
+    if (mine !== turn) return pending ?? current ?? identity;
     pending = null;
     if (identity) current = identity;
     return identity;
@@ -125,8 +131,9 @@ export const accountFetch: typeof fetch = async (input, init) => {
   });
 };
 
-/** For tests: forget the cached identity. */
+/** Forgets the cached identity, and whatever is still being asked for: the next ask is a fresh one. */
 export function resetWorkspaceIdentity() {
+  turn += 1;
   current = null;
   pending = null;
 }
