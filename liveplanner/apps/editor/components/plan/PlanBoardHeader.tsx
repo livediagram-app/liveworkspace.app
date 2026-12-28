@@ -136,6 +136,7 @@ export function PlanBoardHeader({
     onOpenItem,
     planItems,
     statusNames,
+    statusPhases,
   };
   // The field widgets' fields, reader, names and For You (use-field-widgets.ts).
   const fieldWidgets = useFieldWidgets({ setup: counted, items, types, widgets, now: today });

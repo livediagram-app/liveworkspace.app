@@ -300,11 +300,13 @@ export function cardsMatchingFilters(
   all: ReadonlyMap<string, Item>,
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   statusNames?: ReadonlyMap<string, string>,
+  // The boards' done rule, as laneGroups takes it, so a filter on Count Done keeps the cards its row holds.
+  isDone?: IsDoneStatus,
 ): Item[] {
   let out = [...cards];
   for (const f of filters) {
     if (out.length === 0) break;
-    const groups = laneGroups(f.by, f.field, out, all, types, statusNames, undefined, true);
+    const groups = laneGroups(f.by, f.field, out, all, types, statusNames, isDone, true);
     // A filter on a field that is gone matches no card, its empty value too (board-widgets.md "Saved filters"): grouping
     // falls back to no rows, whose one key is the empty value's.
     if (f.by === 'field' && groups.by !== 'field') return [];

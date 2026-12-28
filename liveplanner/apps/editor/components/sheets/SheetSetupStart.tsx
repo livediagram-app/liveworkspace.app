@@ -149,7 +149,7 @@ export function SheetSetupStart({
   start: SetupStart;
   onStart: (s: SetupStart) => void;
   // Plan Cards is offered when the project has live cards.
-  plan: Pick<PlanContextValue, 'items' | 'types' | 'statusNames'> | undefined;
+  plan: Pick<PlanContextValue, 'items' | 'types' | 'statusNames' | 'statusPhases'> | undefined;
   live: readonly Item[];
 }) {
   const basics = BASICS.filter((s) => s.id !== 'cards' || (plan && live.length > 0));
@@ -209,7 +209,7 @@ export function SheetSetupCards({
   search,
 }: {
   palette: PlanPalette;
-  plan: Pick<PlanContextValue, 'items' | 'types' | 'statusNames'>;
+  plan: Pick<PlanContextValue, 'items' | 'types' | 'statusNames' | 'statusPhases'>;
   live: readonly Item[];
   search: CardSearch;
 }) {

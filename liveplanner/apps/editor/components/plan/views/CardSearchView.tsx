@@ -12,6 +12,7 @@ import {
   CARD_FIELDS,
   CARD_SEARCH_FILTERS_MAX,
   itemTitle,
+  donePhase,
   searchCards,
   searchFields,
   searchFilterLabel,
@@ -52,9 +53,17 @@ export function CardSearchView({
   const types = plan?.types;
   const statusNames = plan?.statusNames ?? NO_STATUSES;
   const canEdit = !!plan?.canEdit;
+  // A value is worked out from every card and the boards' done columns, as the card itself shows it, not only from the
+  // types this view lists.
+  const all = plan?.items;
+  const phases = plan?.statusPhases;
+  const lookup = useMemo(
+    () => ({ all, ...(phases ? { isDone: donePhase(phases) } : {}) }),
+    [all, phases],
+  );
   const matching = useMemo(
-    () => searchCards(items.values(), filters, types, statusNames),
-    [items, filters, types, statusNames],
+    () => searchCards(items.values(), filters, types, statusNames, lookup),
+    [items, filters, types, statusNames, lookup],
   );
   const fields = useMemo(() => searchFields(matching, filters, types), [matching, filters, types]);
   const save = (next: CardSearchFilter[]) => {
@@ -82,7 +91,7 @@ export function CardSearchView({
           onPointerDown={(e) => e.stopPropagation()}
         >
           {filters.map((f, i) => {
-            const label = searchFilterLabel(f, items.values(), types, statusNames);
+            const label = searchFilterLabel(f, items.values(), types, statusNames, lookup);
             return (
               <span
                 key={`${fieldKey(f)}:${f.key}`}
@@ -111,7 +120,9 @@ export function CardSearchView({
               fields={fields.map((f) => ({ id: fieldKey(f), label: f.label }))}
               valuesOf={(id) => {
                 const f = fields.find((x) => fieldKey(x) === id);
-                return f ? searchValues(matching, f, types, statusNames, items.values()) : [];
+                return f
+                  ? searchValues(matching, f, types, statusNames, items.values(), lookup)
+                  : [];
               }}
               onPick={(id, key) => {
                 const f = fields.find((x) => fieldKey(x) === id);
