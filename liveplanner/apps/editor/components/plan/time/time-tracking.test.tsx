@@ -147,6 +147,20 @@ describe('TimeSpentField', () => {
     expect(onTime).toHaveBeenLastCalledWith({ op: 'remove', entry: 'timer001' });
   });
 
+  it('records the time once when Enter is pressed twice before it is saved', async () => {
+    const { onTime } = field(undefined, 'participant');
+    let saved: (ok: boolean) => void = () => {};
+    onTime.mockImplementation(() => new Promise<boolean>((r) => (saved = r)));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Time' }));
+    const input = screen.getByLabelText('Time to add');
+    fireEvent.change(input, { target: { value: '30m' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onTime).toHaveBeenCalledTimes(1);
+    await act(async () => saved(true));
+    expect(screen.queryByLabelText('Time to add')).toBeNull();
+  });
+
   it('says nothing was recorded for a timer stopped under half a minute', async () => {
     const value = timeValue({ running: [{ id: 'timer001', by: SAM.id, start: T0 - 10_000 }] });
     const { announce } = field(value, 'participant');
