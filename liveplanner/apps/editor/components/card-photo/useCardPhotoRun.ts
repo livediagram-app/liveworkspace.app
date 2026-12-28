@@ -105,6 +105,9 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   const [run, setRun] = useState<RunCard[]>([]);
   const [added, setAdded] = useState<string | null>(null);
   const reading = useRef<AbortController | null>(null);
+  // The photo being made ready is the latest chosen: a later one, Change Photo or a closed dialog drops it, unsent.
+  const chosen = useRef(0);
+  const gone = useRef(false);
   // A read was sent for the photo in the review, and no card has been added from it yet (Closed's count).
   const readOpen = useRef(false);
   const urls = useRef<string[]>([]);
@@ -115,7 +118,9 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   useEffect(() => {
     track('Plan', 'Opened', 'CardFromPhoto');
     const made = urls.current;
+    gone.current = false;
     return () => {
+      gone.current = true;
       reading.current?.abort();
       for (const url of made) URL.revokeObjectURL(url);
     };
@@ -205,12 +210,14 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
       setAdded(null);
       setAddSaid(null);
       setPreparing(true);
-      const made = await photoCopies(
-        file,
-        await d.codec(),
-        d.toDataUrl,
-        (d.now ?? (() => new Date()))(),
+      const turn = ++chosen.current;
+      const now = (d.now ?? (() => new Date()))();
+      const made = await d.codec().then(
+        (codec) => photoCopies(file, codec, d.toDataUrl, now),
+        // The code that opens a photo didn't arrive (no connection).
+        () => ({ ok: false as const, said: PHOTO_NOT_SENT }),
       );
+      if (gone.current || chosen.current !== turn) return;
       setPreparing(false);
       if (!made.ok) {
         setBandSaid(made.said);
@@ -245,6 +252,8 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   const changePhoto = useCallback(() => {
     reading.current?.abort();
     reading.current = null;
+    chosen.current += 1;
+    setPreparing(false);
     setCopies(null);
     setPreview(null);
     setReview(null);
@@ -317,6 +326,7 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   /** The dialog closes: a read whose photo became no card is counted. */
   const close = useCallback(() => {
     reading.current?.abort();
+    chosen.current += 1;
     if (readOpen.current) track('Plan', 'Closed', 'CardFromPhoto');
     readOpen.current = false;
   }, []);
