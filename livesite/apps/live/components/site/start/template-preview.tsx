@@ -61,18 +61,38 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
 }
 
 export function SiteTemplatePreview({ template }: { template: SiteTemplate }) {
+  return (
+    <TopOfPage
+      render={(near) => (near ? templateRender(template) : null)}
+      className="aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800"
+      data={{ 'data-template-preview': template.id }}
+    />
+  );
+}
+
+/** The top of a page, drawn by the canvas's own frame at Desktop width, scaled down to the box and clipped to it: a
+ *  picture, taking no presses and no focus. Its render is asked for only once the box comes near the view. */
+export function TopOfPage({
+  render: renderFor,
+  className,
+  data,
+}: {
+  render: (near: boolean) => EditorPageRender | null;
+  className: string;
+  data?: Record<string, string>;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const near = useNearView(box);
   const width = useWidth(box);
-  const render = near ? templateRender(template) : null;
+  const render = renderFor(near);
   const scale = width / FRAME_WIDTH;
   return (
     <div
       ref={box}
       aria-hidden="true"
       inert
-      data-template-preview={template.id}
-      className="pointer-events-none relative aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
+      {...data}
+      className={`pointer-events-none relative overflow-hidden ${className}`}
     >
       {render && width > 0 ? (
         <div

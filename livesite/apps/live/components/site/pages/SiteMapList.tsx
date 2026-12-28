@@ -1,14 +1,16 @@
 'use client';
 // The site map (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): the site's pages as a tree by route,
-// Home first, a page inside another under it, each a quiet one-line row: its glyph (a house on Home), its title and
+// Home first, a page inside another under it, each a quiet one-line row: a picture of its page's top, its title and
 // its address's last part, or an eye struck through when the header leaves it out; for an Editor a More menu that
 // takes the address's place while the row is pointed at, focused or current. A press shows
 // the page in the frame. An Editor drags a row to reorder it among its siblings, or onto a row's middle to put it
 // inside that page; the keys do the same (Alt+Up and Alt+Down, Alt+Right into the page above, Alt+Left out), F2
 // renames. A page's chevron (or Right and Left on its row) lists its sections under it; pressing one selects it in the
 // frame. A Participant and a Viewer read and move round it, and change nothing.
-import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
+import { TopOfPage } from '../start/template-preview';
+import { renderEditorPage } from '../site-render-cache';
 import { useRowReorderDrag } from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
 import { DropCaret } from '@liveworkspace/workbench/components/primitives/DropCaret';
 import {
@@ -240,6 +242,7 @@ export function SiteMapList({
                 />
               ) : (
                 <PageRow
+                  site={site}
                   row={row}
                   open={open}
                   inside={reorder.insideOf(i)}
@@ -323,6 +326,7 @@ export function SiteMapList({
 }
 
 function PageRow({
+  site,
   row,
   open,
   inside,
@@ -337,6 +341,7 @@ function PageRow({
   onGripPointerDown,
   onMore,
 }: {
+  site: Site;
   row: SiteMapRow;
   open: boolean;
   inside: boolean;
@@ -365,7 +370,7 @@ function PageRow({
       data-site-map-item={page.id}
       data-open={open ? '' : undefined}
       onPointerDown={onPointerDown}
-      className={`group/row relative flex min-h-8 items-center rounded-lg pr-1 transition-colors duration-micro pointer-coarse:min-h-11 motion-reduce:transition-none ${
+      className={`group/row relative flex min-h-12 items-center rounded-lg pr-1 transition-colors duration-micro pointer-coarse:min-h-13 motion-reduce:transition-none ${
         open
           ? 'bg-brand-50 text-brand-950 dark:bg-brand-400/10 dark:text-brand-50'
           : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
@@ -420,12 +425,12 @@ function PageRow({
         className="flex min-w-0 flex-1 cursor-pointer items-center self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         style={{ gap: GLYPH_GAP_PX }}
       >
-        <span
-          aria-hidden
-          className={`flex shrink-0 ${open ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400'}`}
-        >
-          <Icon />
-        </span>
+        <PageThumb
+          site={site}
+          pageId={page.id}
+          open={open}
+          Icon={home || collection ? Icon : null}
+        />
         <span
           className={`min-w-0 flex-1 truncate text-[13px] leading-5 ${
             open
@@ -486,6 +491,46 @@ function PageRow({
         ) : null}
       </span>
     </div>
+  );
+}
+
+/** The row's picture: the top of its page (the header and the first section) as the frame draws it at Desktop, so
+ *  pages tell apart at a glance. Home and a collection's page keep their glyph in its corner. */
+const THUMB_SECTIONS = 2;
+function PageThumb({
+  site,
+  pageId,
+  open,
+  Icon,
+}: {
+  site: Site;
+  pageId: string;
+  open: boolean;
+  Icon: typeof House | null;
+}) {
+  // Sections render once and are cached, so an edit redraws only the section it changed.
+  const render = useMemo(() => {
+    const out = renderEditorPage(site, pageId);
+    return { ...out, sections: out.sections.slice(0, THUMB_SECTIONS) };
+  }, [site, pageId]);
+  return (
+    <span
+      className={`relative block h-[35px] w-14 shrink-0 overflow-hidden rounded-[5px] bg-white dark:bg-slate-800 ${
+        open
+          ? 'ring-[1.5px] ring-brand-500 dark:ring-brand-400'
+          : 'ring-1 ring-slate-900/12 dark:ring-white/14'
+      }`}
+    >
+      <TopOfPage render={(near) => (near ? render : null)} className="size-full" />
+      {Icon ? (
+        <span
+          aria-hidden
+          className="absolute bottom-0.5 left-0.5 flex scale-75 rounded bg-white/90 p-px text-slate-600 dark:bg-slate-900/90 dark:text-slate-300"
+        >
+          <Icon />
+        </span>
+      ) : null}
+    </span>
   );
 }
 

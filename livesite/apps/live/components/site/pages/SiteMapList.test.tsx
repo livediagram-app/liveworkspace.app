@@ -8,6 +8,16 @@ import { resetSiteEditorForTests, siteEditorState } from '../site-editor-store';
 import { SiteMapList, routeLabel } from './SiteMapList';
 import type { PageActions } from './usePageActions';
 
+// The rows' pictures draw the page with the canvas's renderer; this stub site has no theme, so they draw nothing here.
+const renderEditorPage = vi.hoisted(() =>
+  vi.fn((_site: unknown, pageId: string) => ({
+    open: `<div data-page="${pageId}">`,
+    shared: '',
+    sections: [],
+  })),
+);
+vi.mock('../site-render-cache', () => ({ renderEditorPage }));
+
 const site = {
   pages: [
     { id: 'home', title: 'Home', route: '/' },
@@ -63,6 +73,12 @@ describe('the site map', () => {
     // No number badges: the header lists the pages in the map's order.
     expect(document.querySelector('[data-row-nav]')).toBeNull();
     expect(document.querySelectorAll('[data-row-hidden]')).toHaveLength(1);
+  });
+
+  it('draws the top of each page as its row’s picture', () => {
+    render(<SiteMapList site={site} canEdit actions={actions()} commit={() => {}} />);
+    for (const id of ['home', 'services', 'repairs', 'visit'])
+      expect(renderEditorPage).toHaveBeenCalledWith(site, id);
   });
 
   it('gives a Viewer and a Participant no More and no moves, only a way round it', () => {

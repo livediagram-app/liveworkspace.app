@@ -235,12 +235,14 @@ Pages button.
 - **A site map by route**: Home at the top with a house, then each page in the order of the site's pages, a page
   nested under the page whose route is its parent path (`/services/repairs` under `/services`; `siteMap`,
   `packages/design/src/site/site-map.ts`). A page with no parent page among the site's stands at the top level.
-- **A quiet row** (Thomas, 2026-12-20: "the left sidebar with pages needs to look way better"): one line, 32 px, its
-  page glyph (the house on Home), its title, and at its right end its address in a quiet tone ("/menu",
+- **A quiet row** (Thomas, 2026-12-20: "the left sidebar with pages needs to look way better"): one line, 48 px, a
+  picture of its page's top (Thomas, 2026-12-28: "the pages in the left sidebar should carry a preview of the top of
+  the page, like pages in livedocuments do": the header and the page's first section as the frame draws them at
+  Desktop, 56 by 35 px, live as the page is edited, the house on Home's and the collection glyph on a collection
+  page's in its corner, ringed in the brand colour on the current page), its title, and at its right end its address in a quiet tone ("/menu",
   "/services/repairs" under /services, "/journal/*" for a collection's page per entry; "/" on Home), the same
   address its name gives a screen reader. An address too long for the row loses its start to an ellipsis, so its
-  last part stays in view. The current page (the one in the frame) sits on a soft brand tint with its title in semibold and its glyph in
-  the brand colour. Rows share one left edge: a nested page steps in 16 px with a hairline guide down from its parent.
+  last part stays in view. The current page (the one in the frame) sits on a soft brand tint with its title in semibold. Rows share one left edge: a nested page steps in 16 px with a hairline guide down from its parent.
 - **The navigation**: the header lists the site's pages in the site map's order, so a row needs no number. A page left
   out of the navigation shows an eye with a line through it in place of its address's tone, its title quieter
   ("Hidden from Navigation" to a screen reader, its hover card saying the page is live at its address). A collection
