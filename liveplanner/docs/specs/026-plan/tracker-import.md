@@ -217,7 +217,8 @@ Choosing a file shows what the import will make, before anything is written:
 - **`liveplanner board import <file>`** (`-` for stdin) does the same, with `--project`, `--from`, `--name` and
   `--preview`, printing `+ board "<title>" from <Source>: <n> cards, <n> columns` and the link.
 - An agent's import **lands whole** as the editor's does: its cards in one write, and on a failure no card, the empty
-  tab it made removed, or the new plan it made deleted. The tool answers the failure's code as for any refusal.
+  tab it made removed, or the new plan it made deleted. When the api never answers, the tab stays, as the cards may
+  have landed on it. The tool answers the failure's code as for any refusal.
 - An agent's import matches people **by email on the server**, the way the editor does, when the token's owner is a
   joined member of the plan's team: the agent sends the file's emails and the api answers, for each, the team member
   it belongs to or nothing. The api **never answers an email**, and a member learns nothing a member can't already
