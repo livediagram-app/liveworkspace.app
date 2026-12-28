@@ -21,6 +21,7 @@ import {
 import { cardSourceOf, donePhase } from '@liveplanner/items';
 import { templateChartElements } from '@liveplanner/templates/template-sheets';
 import { chartsInSheet, type ShapeElement } from '@liveplanner/project';
+import { onMinute, useDayStamp } from '@/hooks/ui/useToday';
 import type { SheetsBridge } from '@/hooks/sheets/useSheetsBridge';
 import {
   rememberSetupStart,
@@ -240,6 +241,8 @@ export function useSheetModel(
   const statusNames = plan?.statusNames;
   const statusPhases = plan?.statusPhases;
   const usesCards = useMemo(() => workbook.usesCards(), [workbook, version]); // oxlint-disable-line react/exhaustive-deps -- version says when the workbook changed in place
+  // A Formula field worked out by the day (`today()`) reads the new one after midnight.
+  const day = useDayStamp(usesCards);
   useEffect(() => {
     if (!usesCards || !items || !types) return;
     store.setCards(
@@ -249,7 +252,10 @@ export function useSheetModel(
         ...(statusPhases ? { isDone: donePhase(statusPhases) } : {}),
       }),
     );
-  }, [usesCards, items, types, statusNames, statusPhases, store]);
+  }, [usesCards, items, types, statusNames, statusPhases, store, day]); // oxlint-disable-line react/exhaustive-deps -- day says when a day-based value moves on
+
+  // TODAY and NOW move on once a minute while a Sheet is in view (formulas.md).
+  useEffect(() => onMinute((now) => store.tick(now)), [store]);
 
   // Tell the main bundle whether this sheet holds a card table (Plan's strip shows for one).
   const sheet = sheetId ? store.sheet(sheetId) : undefined;

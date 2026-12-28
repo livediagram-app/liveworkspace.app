@@ -79,6 +79,8 @@ export class Workbook {
   private readonly vals = new Map<string, Value>();
   private readonly deps = new Dependencies();
   private readonly volatileCells = new Set<string>();
+  // The formulas that read the clock (TODAY, NOW), which tick() works out again.
+  private readonly clockCells = new Set<string>();
   private readonly cardReaders = new Set<string>();
   // Spills: owner -> its rectangle; sheetId -> "r,c" -> owner.
   private readonly claimOf = new Map<string, Claim>();
@@ -169,12 +171,16 @@ export class Workbook {
     this.invalidate([...this.cardReaders]);
   }
 
-  // TODAY and NOW move on: forget every volatile cell.
-  tick(): void {
-    if (this.volatileCells.size === 0) return;
+  // TODAY and NOW move on (RAND keeps its number until a change): whether any formula reads them.
+  tick(): boolean {
+    if (this.clockCells.size === 0) return false;
     this.version++;
     this.newPass = true;
-    this.invalidate([...this.volatileCells]);
+    const cells = [...this.clockCells];
+    // Each is noted again as it is next read, so one since emptied is dropped here.
+    this.clockCells.clear();
+    this.invalidate(cells);
+    return true;
   }
 
   // ---- Reading ------------------------------------------------------------------------------------------
@@ -235,6 +241,7 @@ export class Workbook {
   private forgetReader(id: string): void {
     this.deps.clear(id);
     this.volatileCells.delete(id);
+    this.clockCells.delete(id);
     this.cardReaders.delete(id);
     this.spillExtents.forget(id);
   }
@@ -665,7 +672,10 @@ export class Workbook {
         }
         return true;
       },
-      now: this.nowFn,
+      now: () => {
+        this.clockCells.add(id);
+        return this.nowFn();
+      },
       rand: this.randFn,
       cards: this.cards,
       volatile: () => this.volatileCells.add(id),
@@ -721,6 +731,7 @@ export class Workbook {
     this.vals.clear();
     this.deps.reset();
     this.volatileCells.clear();
+    this.clockCells.clear();
     this.cardReaders.clear();
     this.claimOf.clear();
     this.claimed.clear();
