@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createMask,
   createRaster,
@@ -445,6 +445,13 @@ describe('layer operations', () => {
     const [a, b] = h.s.photo.layers as PixelLayer[];
     expect(Object.keys(b!.pixels.tiles)).toHaveLength(1);
     expect(b!.pixels).toEqual(a!.pixels);
+  });
+
+  it('says a full photo is full when a stroke is still being saved', () => {
+    const many = Array.from({ length: PHOTO_MAX_LAYERS }, (_, i) => pixelLayer(`l${i}`));
+    const h = harness(photoOf(2, 1, many), {});
+    vi.spyOn(h.s, 'saving', 'get').mockReturnValue(true);
+    expect(duplicate(h.s, ['l0'])).toBe(layersFull(h.s.photo));
   });
 
   it('merges down by the upper layer’s opacity, keeping the lower layer', async () => {
