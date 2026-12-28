@@ -414,7 +414,7 @@ describe('the views’ switch over the tree', () => {
     expect(screen.queryByRole('button', { name: /For You/ })).toBeNull();
     expect(document.querySelector('[data-rail-for-you]')).toBeNull();
     cleanup();
-    render(<PageTreeSheet {...props({ views: views() })} />);
+    render(<PageTreeSheet {...props()} />);
     expect(screen.getByRole('button', { name: 'Pages' })).toBeTruthy();
     expect(document.querySelector('[data-for-you-count]')).toBeNull();
   });
@@ -433,17 +433,19 @@ describe('the views’ switch over the tree', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
-  it('in the phone sheet too: Pages first, no heading under the switch', () => {
-    render(<PageTreeSheet {...props({ views: views(), quick: quick() })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
-    const sheet = screen.getByRole('dialog', { name: 'Pages' });
-    expect(within(sheet).getAllByRole('tab')[0]!.textContent).toBe('Pages');
-    expect(within(sheet).queryByText('Pages', { selector: 'p' })).toBeNull();
-    expect(within(sheet).getByRole('group', { name: 'Show pages' })).toBeTruthy();
-    cleanup();
+  // Work Tracker 2020 (sidebar-views.md "On a phone"): the phone has Pages alone, so no switch and no heading; the
+  // desktop's sidebar keeps both views.
+  it('in the phone sheet: no switch and no Pages heading, the quick filters on their own row', () => {
     render(<PageTreeSheet {...props({ quick: quick() })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
-    expect(screen.getByText('Pages', { selector: 'p' })).toBeTruthy();
+    const sheet = screen.getByRole('dialog', { name: 'Pages' });
+    expect(within(sheet).queryByRole('tablist')).toBeNull();
+    expect(within(sheet).queryByText('Pages', { selector: 'p' })).toBeNull();
+    expect(within(sheet).getByRole('group', { name: 'Show pages' })).toBeTruthy();
+    expect(within(sheet).getByRole('tree', { name: 'Pages' })).toBeTruthy();
+    cleanup();
+    render(<PageTreeSidebar {...props({ views: views(), quick: quick() })} />);
+    expect(screen.getByRole('tablist', { name: 'Sidebar view' })).toBeTruthy();
   });
 });
 

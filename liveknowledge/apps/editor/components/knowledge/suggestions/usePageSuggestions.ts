@@ -12,7 +12,8 @@ import { useToast } from '@/hooks/ui/useToast';
 import {
   apiAcceptKnowledgeSuggestion,
   apiDismissKnowledgeSuggestion,
-  overviewFailureText,
+  suggestionRefusal,
+  type SuggestionRefusal,
 } from '@/lib/knowledge-ask/suggestions-api';
 import { pageKnowledgeStore } from '@/lib/knowledge/page-knowledge-store';
 import { suggestionsView, type SuggestionsViewState } from '@/lib/knowledge/page-suggestions-view';
@@ -30,6 +31,8 @@ type PageSuggestions = {
   view: SuggestionsViewState;
   /** A suggestion's passage was looked for and is not in the page: it shows in the rail and the popover only. */
   missing: (id: string) => boolean;
+  /** A suggestion's last Accept or Dismiss here, refused: said on its card. */
+  refusal: (id: string) => SuggestionRefusal | null;
   accept: (s: KnowledgeSuggestion) => void;
   dismiss: (s: KnowledgeSuggestion) => void;
 };
@@ -74,6 +77,7 @@ export function usePageSuggestions(): PageSuggestions {
       const docId = editor.documentId;
       const who = { ownerId: editor.selfParticipant.id, shareCode: editor.sessionShareCode };
       track('UI', 'Used', verb === 'accept' ? 'SuggestionAccepted' : 'SuggestionDismissed');
+      suggestionsView.setRefused(s.id, null);
       suggestionsView.setBusy(key, true);
       const call =
         verb === 'accept'
@@ -94,13 +98,16 @@ export function usePageSuggestions(): PageSuggestions {
               pageKnowledgeStore.dropSuggestion(docId, s.tab, s.id);
               return;
             }
-            toast.error(
-              overviewFailureText(
-                err,
-                `${verb}-suggestion`,
-                toastName(chrome.get().tabs.find((t) => t.id === s.tab)?.name),
-              ),
+            // Said on its card, where the press was (Work Tracker 2022); a toast as well only when no card for it is
+            // open (the review bar's Accept). One request a press: nothing here sends it again.
+            const refusal = suggestionRefusal(
+              err,
+              `${verb}-suggestion`,
+              toastName(chrome.get().tabs.find((t) => t.id === s.tab)?.name),
+              'page',
             );
+            suggestionsView.setRefused(s.id, refusal);
+            if (suggestionsView.get().open?.id !== s.id) toast.error(refusal.text);
           },
         )
         .finally(() => {
@@ -114,5 +121,6 @@ export function usePageSuggestions(): PageSuggestions {
   const accept = useCallback((s: KnowledgeSuggestion) => decide('accept', s), [decide]);
   const dismiss = useCallback((s: KnowledgeSuggestion) => decide('dismiss', s), [decide]);
   const missing = useCallback((id: string) => view.found.get(id) === false, [view.found]);
-  return { pageId, suggestions, rights, view, missing, accept, dismiss };
+  const refusal = useCallback((id: string) => view.refused.get(id) ?? null, [view.refused]);
+  return { pageId, suggestions, rights, view, missing, refusal, accept, dismiss };
 }

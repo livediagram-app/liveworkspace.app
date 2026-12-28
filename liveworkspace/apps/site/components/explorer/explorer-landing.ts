@@ -4,16 +4,12 @@
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { ITEM_PARAM } from '@liveworkspace/explorer';
 import type { AppName } from '@liveworkspace/sites';
-import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
-import { readOfflineCopy } from '@liveworkspace/explorer/this-browser';
-import { takeOfflineCarryOnArrival } from '@/lib/explorer/offline-copy';
 import {
   arrival,
   arrivalNotice,
   ENDED_PARAM,
   keepFrom,
   keptApp,
-  offlineHref,
   readLastApp,
   RETIRED_TARGETS,
   retiredTarget,
@@ -31,9 +27,8 @@ export const ARCHIVED_PARAM = 'archived';
 export const TITLE_PARAM = 'title';
 
 /** The retired view an address names (`/explorer/profile`, …), if any. */
-function retiredView(pathname: string): keyof typeof RETIRED_TARGETS | 'offline' | null {
+function retiredView(pathname: string): keyof typeof RETIRED_TARGETS | null {
   const section = withoutTrailingSlashes(pathname).split('/')[2] ?? '';
-  if (section === 'offline') return 'offline';
   return section in RETIRED_TARGETS ? (section as keyof typeof RETIRED_TARGETS) : null;
 }
 
@@ -55,25 +50,14 @@ export type Landing =
       strip: boolean;
     };
 
-// A successor on liveworkspace.app, in full from an app's address; the Explorer's own stay where they are.
-const onWorkspace = (target: string) =>
-  target.startsWith('/explorer') ? target : workspaceHref(target);
-
 function readLanding(): Landing {
   const search = window.location.search;
-  // On an app's address the page is that app's, whatever the address says.
-  const host = pageApp();
-  const found: Arrival = host ? { app: host, via: 'host' } : arrival(search, document.referrer);
+  const found: Arrival = arrival(search, document.referrer);
   const lastApp = readLastApp();
-  // On liveworkspace.app, the Offline list an app's door carried in the fragment (one-explorer.md "Offline comes
-  // along"): kept as this origin's copy, and dropped from the address.
-  if (!host) takeOfflineCarryOnArrival(found.app, document.referrer);
-  // A retired address gives way to its successor. Offline is a view of its own on the app's address.
+  // A retired address gives way to its successor. Offline is a view here like any other: the pointers the apps send
+  // list it (one-explorer.md "Offline on liveworkspace.app").
   const retired = retiredView(window.location.pathname);
-  if (retired === 'offline' && !host)
-    return { leave: offlineHref(found.app ?? lastApp ?? FALLBACK_APP) ?? '/explorer' };
-  if (retired && retired !== 'offline')
-    return { leave: onWorkspace(retiredTarget(retired, search)) };
+  if (retired) return { leave: retiredTarget(retired, search) };
   const params = new URLSearchParams(search);
   // `?settings=teams`: teams are run in the Explorer, the Invites beside them. Every other `?settings=` opens the
   // Settings panel in place, once the page knows who is here (ExplorerShell).
@@ -81,14 +65,9 @@ function readLanding(): Landing {
     return { leave: keepFrom('/explorer/invites', keptApp(found)) };
   const trashedId = params.get(TRASHED_PARAM);
   const archivedId = params.get(ARCHIVED_PARAM);
+  // An open item's door: the page opens the place that holds it, Offline's too once the pointers are read
+  // (useItemArrival).
   const item = params.get(ITEM_PARAM) || null;
-  // An open item's door naming an item the app's Offline copy holds: the place that holds it is the app's own
-  // Offline view, which reads the list itself.
-  const copyOf = found.app ?? lastApp;
-  if (!host && item && copyOf && readOfflineCopy(copyOf)?.items.some((i) => i.id === item)) {
-    const offline = offlineHref(copyOf);
-    if (offline) return { leave: `${offline}?${new URLSearchParams({ [ITEM_PARAM]: item })}` };
-  }
   return {
     leave: null,
     arrived: found,

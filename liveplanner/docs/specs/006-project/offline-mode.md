@@ -284,10 +284,16 @@ back into Offline's list.
 - **The reader's own.** An offline project counts as one of the reader's own
   projects: Space `mine` and owner "You", like a project in My Work
   ([Explorer structure: projects kept Offline](../013-workspace/explorer-structure.md)).
-- **Sidebar.** The full-page Explorer's **Offline** row (the More group,
-  [Explorer structure](../013-workspace/explorer-structure.md)) opens
-  `/explorer/offline`, the list of every offline project, titled **This
-  browser**; the row shows while this browser holds at least one.
+- **Sidebar.** The Explorer lives on liveworkspace.app, which can't read this
+  browser's storage for liveplanner, so the editor sends the index a pointer to each
+  offline project (`OfflinePointerBoot`: id, name and last change, never content,
+  kept 45 days from the last send). Its **Offline** Space, with the count, lists
+  them, each opening in the editor here; Sync, Delete, Move and Archive there run on
+  liveplanner's `/offline-action` page and come straight back
+  ([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp),
+  [Explorer structure](../013-workspace/explorer-structure.md)). The editor's
+  Explorer panel reads this browser's list itself. `/explorer/*` on liveplanner.app,
+  Offline's view included, redirects to liveworkspace.app.
 - **Home.** An offline project's opens are counted in its own local record, never
   sent anywhere, so Home's Most Used and Recent places it among the reader's other
   projects by the same rule, with the **Offline** pill on its thumbnail

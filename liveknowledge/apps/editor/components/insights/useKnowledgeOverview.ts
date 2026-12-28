@@ -2,7 +2,9 @@
 
 // Insights' data (docs/specs/030-knowledgebase/insights.md): `GET knowledge`, one request each time the
 // view opens and one after each action here; nothing is polled. An action's request is `run`: it is one at a time
-// by its id, a refusal is said in words above the sections, and the overview is read again when it has landed.
+// by its id, a refusal is said in words above the sections (or by the row it came from, when its `failureText`
+// answers null), and the overview is read again when it has landed. An action is one request: a refusal is never
+// sent again by itself (Work Tracker 2022).
 import { MOST_READ_PERIODS } from '@liveknowledge/api-schema';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
@@ -23,11 +25,12 @@ type KnowledgeOverview = {
   /** With Pro on, the period Most Read covers, and a change of it (read again). */
   period: number;
   setPeriod: (days: number) => void;
-  /** Run one action under `id`, then read the overview again. Resolves true when it landed. */
+  /** Run one action under `id`, then read the overview again. Resolves true when it landed. `failureText` answers
+   *  the refusal's words for above the sections, or null when the caller says it where the press was. */
   run: (
     id: string,
     action: () => Promise<unknown>,
-    failureText: (err: unknown) => string,
+    failureText: (err: unknown) => string | null,
   ) => Promise<boolean>;
 };
 

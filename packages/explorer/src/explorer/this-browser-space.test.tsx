@@ -173,9 +173,9 @@ describe('the Space in the sidebar', () => {
     expect(browserRow()).toBeNull();
   });
 
-  // liveworkspace.app's carried copy (one-explorer.md "Offline comes along", Work Tracker 2018): its row leads to the
-  // app's Offline view, with no menu, folders or drops of its own.
-  it('shows a carried copy read-only: its count, no menu, no folders, and leads to Offline', async () => {
+  // liveworkspace.app, listing the pointers the apps send (one-explorer.md "Offline on liveworkspace.app"): its row
+  // leads to Offline, with no menu, folders or drops of its own (the folders are the app's).
+  it('shows the pointers with no menu or folders of their own, and leads to Offline', async () => {
     writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
     const { onNavigate } = page({ kind: 'all' }, { bits: { elsewhere: true } });
     const row = await waitFor(() => browserRow()!);
@@ -187,6 +187,49 @@ describe('the Space in the sidebar', () => {
     await waitFor(() =>
       expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, expect.anything()),
     );
+  });
+
+  // Offline's rows on liveworkspace.app: the host's verbs (the app's action page), and another browser's item shown
+  // but not opened.
+  it('lists the pointers flat, with the host’s verbs, and another browser’s not opened', async () => {
+    writeThisBrowserStore(APP, { items: [local(1), local(2)], folders: [] });
+    const bits = {
+      elsewhere: true,
+      appOf: () => 'livediagram' as const,
+      unavailable: (i: ThisBrowserItem) =>
+        i.id === 'item-2' ? 'Offline on another browser' : null,
+      remove: vi.fn(),
+      archive: vi.fn(),
+      move: vi.fn(),
+      syncHref: (i: ThisBrowserItem) => `/sync/${i.id}`,
+    };
+    page({ kind: 'offline' }, { bits });
+    const here = await waitFor(() =>
+      document.querySelector<HTMLElement>('[data-this-browser-row="item-1"]')!,
+    );
+    expect(
+      within(here)
+        .getByRole('link', { name: /^Local 1/ })
+        .getAttribute('href'),
+    ).toBe('/project/item-1');
+    expect(
+      within(here).getByRole('link', { name: 'Sync Canvas: Local 1' }).getAttribute('href'),
+    ).toBe('/sync/item-1');
+    fireEvent.click(within(here).getByRole('button', { name: 'Move to Folder: Local 1' }));
+    expect(bits.move).toHaveBeenCalledWith(expect.objectContaining({ id: 'item-1' }));
+    fireEvent.click(within(here).getByRole('button', { name: 'Move to Archived: Local 1' }));
+    expect(bits.archive).toHaveBeenCalledWith(expect.objectContaining({ id: 'item-1' }));
+    expect(within(here).getByRole('button', { name: 'Delete Local 1' })).toBeTruthy();
+    const away = document.querySelector<HTMLElement>('[data-this-browser-row="item-2"]')!;
+    expect(within(away).queryByRole('link')).toBeNull();
+    expect(away.querySelector('[aria-disabled="true"]')).toBeTruthy();
+    expect(away.textContent).toContain('Offline on another browser');
+    // Its one control is Open, disabled, saying why.
+    const open = within(away).getByRole('button', { name: 'Open Local 2' });
+    expect(open.getAttribute('aria-disabled')).toBe('true');
+    expect(open.getAttribute('aria-description')).toBe('Offline on another browser');
+    expect(within(away).getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'New Folder' })).toBeNull();
   });
 
   it('stays while its view is open and empty, saying so with the way back', async () => {

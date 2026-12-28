@@ -87,9 +87,11 @@ pointer has left it, but not while a menu opened from it is open or a name is be
 
 ## On a phone
 
-The Pages sheet holds the same two views: the head (the knowledgebase's menu, Search), the switch at 44 px, then the
-view. Choosing a page closes the sheet. The top row's Pages button carries no count. The sheet opens on the view last
-chosen.
+Owner 2026-12-28 (Work Tracker 2020): "Hide the pages and recent buttons in mobile just use pages for mobile". The
+Pages sheet has **no switch and no Recent**: it always shows Pages, under the head (the knowledgebase's menu, Search
+with Filter by Label at its right-hand end). The view last chosen on a desktop is kept as it was: a phone never reads
+it to show Recent and never writes it, so someone who left a desktop on Recent still gets Pages on their phone, and
+Recent again on the desktop. Choosing a page closes the sheet. The top row's Pages button carries no count.
 
 ## The activity log
 

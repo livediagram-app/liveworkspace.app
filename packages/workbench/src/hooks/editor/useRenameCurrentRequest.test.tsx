@@ -112,4 +112,39 @@ describe('useRenameCurrentRequest', () => {
       expect(openExplorer).not.toHaveBeenCalled();
     });
   });
+
+  // A phone has no Explorer panel (phone-apps-drawer.md "The rule", Work Tracker 2023): neither request opens it there.
+  describe('on a phone', () => {
+    const viewport = (phone: boolean) =>
+      vi.stubGlobal(
+        'matchMedia',
+        (query: string) =>
+          ({
+            matches: phone,
+            media: query,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+            addListener: () => undefined,
+            removeListener: () => undefined,
+          }) as unknown as MediaQueryList,
+      );
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('holds no rename and never opens the panel', () => {
+      viewport(true);
+      const { result, rerender, openExplorer } = setup();
+      rerender({ nonce: 1, explorerOpen: false, available: true });
+      expect(result.current.request).toBe(0);
+      expect(openExplorer).not.toHaveBeenCalled();
+    });
+
+    it('lets the Team stop lapse without opening the panel', () => {
+      viewport(true);
+      const { openExplorer } = setup();
+      const ask = renderHook(() => useMoveCurrentRequest());
+      act(() => requestMoveCurrent());
+      expect(ask.result.current).toBe(0);
+      expect(openExplorer).not.toHaveBeenCalled();
+    });
+  });
 });

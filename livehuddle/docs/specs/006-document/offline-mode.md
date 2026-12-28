@@ -317,19 +317,23 @@ back into Offline's list.
   here, the [Offline pill](#offline-pill) with its words, browser-window icon, teal tone and sentence
   (one-explorer.md "The Current card").
 - **Explorer.** Offline documents never reach liveworkspace's index, so none of the index's lists holds them. They are
-  the Explorer's **Offline** view, in the page (`/explorer/offline`) and the editor's Explorer panel alike: every
+  the editor's Explorer panel's **Offline** view: every
   one, newest first, read from this browser alone, each opening in the editor, with **Sync Space** for a signed-in
   person and **Delete**, which removes it for good after a confirmation ("Delete this space from this browser?",
   "“Roadmap” is kept only in this browser. Deleting it removes this browser’s copy, the only one, for good. Nothing in
   your account changes."): nothing else holds it, so there is no Trash for it
   ([Explorer structure: Offline](../013-workspace/explorer-structure.md#offline)).
-- **Sidebar.** The Explorer on livehuddle's address reads the small list the offline store keeps for it (id, title
-  and dates, never content) in the shared `localStorage` key (`lib/offline/this-browser.ts`,
-  `@liveworkspace/explorer/this-browser`): its **Offline** row, with the count, opens the Explorer's own Offline
-  view (`/explorer/offline`). On liveworkspace.app, which cannot read it, the row links to that view here. The
-  editor's Explorer panel has the same entry on its rail, with the count, opening its pane in place, shown only while
-  this browser holds at least one (`hooks/persistence/useThisBrowserHost.ts`). `/offline`, the old Offline page,
-  only redirects to `/explorer/offline`, its query kept.
+- **Sidebar.** The offline store keeps a small list of them (id, title and dates, never content) in the shared
+  `localStorage` key (`lib/offline/this-browser.ts`, `@liveworkspace/explorer/this-browser`). The editor's Explorer
+  panel reads it: an Offline entry on its rail, with the count, opening its pane in place, shown only while this
+  browser holds at least one (`hooks/persistence/useThisBrowserHost.ts`).
+- **On liveworkspace.app.** The Explorer lives on liveworkspace.app alone, which cannot read this browser's storage
+  for livehuddle, so the editor sends the index a pointer to each space it keeps Offline (`OfflinePointerBoot`): its id,
+  title and last change, never content, kept 45 days from the last send. The Explorer lists them as Offline (the
+  Space with its count, Home's Continue and Recent), each opening here; Sync and Delete there run on
+  livehuddle's `/offline-action` page and come straight back
+  ([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp)). `/explorer/*` here, Offline's view included, redirects
+  to liveworkspace.app; `/offline`, the old Offline page, goes to liveworkspace.app's Offline, its query kept.
 - **Home.** An offline document's opens are counted in this browser only (`lib/offline/offline-opens.ts`), never
   sent anywhere, and carried in that list, so Home's Most Used and Recent can place it among the reader's other documents
   ([Explorer Home](../013-workspace/explorer-home.md#opens)).

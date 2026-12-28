@@ -22,6 +22,7 @@ import {
 } from '../this-browser-previews';
 import { siteOf } from '../words';
 import { useExplorer } from './context';
+import { useLocalApp } from './local-item';
 import { useHostExtras } from './host';
 import { LocalPreview } from './LocalPreview';
 
@@ -186,9 +187,11 @@ export const LocalItemPreview = memo(function LocalItemPreview({
   /** A row's bare square, with no border of its own around it: the drawing gets a hairline. */
   framed?: boolean;
 }) {
-  const { app } = useExplorer();
+  // Its own app's picture (liveworkspace.app lists several apps' items); the host draws only its own.
+  const app = useLocalApp(item);
+  const { app: pageApp } = useExplorer();
   const { thisBrowser } = useHostExtras();
-  const draw = thisBrowser?.drawPreview;
+  const draw = app === pageApp ? thisBrowser?.drawPreview : undefined;
   const key = keyOf(app, item.id);
   const entry = useEntry(key);
   const ref = useRef<HTMLSpanElement>(null);

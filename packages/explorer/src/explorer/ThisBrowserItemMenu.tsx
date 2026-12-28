@@ -32,6 +32,7 @@ import { useExplorer } from './context';
 import { BrowserIcon, useHostExtras } from './host';
 import { useSyncLocal } from './this-browser-space/space';
 import type { ThisBrowserHost } from './ThisBrowser';
+import { useLocalKind, useLocalUnavailable } from './local-item';
 import { HoverCard, Tooltip } from '@liveworkspace/ui';
 
 // A host's verb that moved an item (Sync, Take Offline) without a page load: the lists load again once it settles,
@@ -41,11 +42,17 @@ export function thenReload(result: Promise<unknown> | void, reloadLists: () => v
 }
 
 /** Move to Archived for an item kept only in this browser: marked in this browser alone, nothing uploaded
- *  (one-explorer.md "Archived"). */
+ *  (one-explorer.md "Archived"). Where the host can't write the list (liveworkspace.app), its own `archive` (the
+ *  app's action page). */
 export function useArchiveLocal(): (item: ThisBrowserItem) => void {
   const { app, toast, hostArchived } = useExplorer();
+  const hosted = useHostExtras().thisBrowser?.archive;
   return useCallback(
     (item: ThisBrowserItem) => {
+      if (hosted) {
+        hosted(item);
+        return;
+      }
       if (!setThisBrowserArchived(app, item.id, Date.now())) {
         toast.error(THIS_BROWSER_REFUSED);
         return;
@@ -54,8 +61,35 @@ export function useArchiveLocal(): (item: ThisBrowserItem) => void {
       if (hostArchived?.(item)) return;
       toast.show(`Moved ${quoted(item.title || 'Untitled')} to Archived.`, { tone: 'success' });
     },
-    [app, toast, hostArchived],
+    [app, toast, hostArchived, hosted],
   );
+}
+
+/** Move to Folder for one: the Explorer's dialog of Offline's folders, or the host's own `move` (the app's action
+ *  page, where its folders are). */
+export function useMoveLocal(): (item: ThisBrowserItem) => void {
+  const { openDialog } = useExplorer();
+  const hosted = useHostExtras().thisBrowser?.move;
+  return useCallback(
+    (item: ThisBrowserItem) =>
+      hosted ? hosted(item) : openDialog({ kind: 'move-local-item', item }),
+    [openDialog, hosted],
+  );
+}
+
+/** Which verbs `host` offers on an item: none on one that can't be opened here (another browser's); where the host
+ *  can't write the list (`elsewhere`), only those it does itself. */
+export function localVerbs(
+  host: ThisBrowserHost,
+  away: string | null,
+): { move: boolean; archive: boolean; remove: boolean } {
+  if (away) return { move: false, archive: false, remove: false };
+  const here = !host.elsewhere;
+  return {
+    move: here || Boolean(host.move),
+    archive: here || Boolean(host.archive),
+    remove: Boolean(host.remove),
+  };
 }
 
 /** Opens one in its app: the host's `open` (the editor's panel, no page load), else a page load of its address. */
@@ -132,8 +166,11 @@ export function ThisBrowserItemMenu({
   onClose: () => void;
 }) {
   const { thisBrowser: host } = useHostExtras();
-  const { kind, openDialog } = useExplorer();
+  const { openDialog } = useExplorer();
+  const kind = useLocalKind(item);
+  const away = useLocalUnavailable(item);
   const archive = useArchiveLocal();
+  const move = useMoveLocal();
   const syncLocal = useSyncLocal();
   // Open Containing Folder: Offline, at its local folder, unless that is on show.
   const openFolder = useOpenContainingFolder(item.id, viewOfLocalItem(item));
@@ -143,15 +180,15 @@ export function ThisBrowserItemMenu({
     fn();
   };
   if (!host) return null;
-  // A carried copy (liveworkspace.app): Open and its place alone, the rest is the app's Offline view's.
-  const here = !host.elsewhere;
-  const sync = here && syncLocal ? () => syncLocal(item) : null;
+  const verbs = localVerbs(host, away);
+  const sync = !away && syncLocal ? () => syncLocal(item) : null;
   return (
     <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${title}`}>
       <MenuHeader title={title} aside={<ThisBrowserPill inLink />} />
       <MenuActionRow
-        label="Open"
+        label={away ? `Open (${away})` : 'Open'}
         icon={<OpenIcon />}
+        disabled={Boolean(away)}
         onClick={run(() => openThisBrowserItem(host, item))}
       />
       {openFolder ? (
@@ -164,21 +201,21 @@ export function ThisBrowserItemMenu({
       {sync ? (
         <MenuActionRow label={`Sync ${kind.one}`} icon={<SyncIcon />} onClick={run(sync)} />
       ) : null}
-      {here ? (
-        <>
-          <MenuActionRow
-            label="Move to Folder"
-            icon={<FolderOutlineIcon />}
-            onClick={run(() => openDialog({ kind: 'move-local-item', item }))}
-          />
-          <MenuActionRow
-            label="Move to Archived"
-            icon={<ArchiveIcon />}
-            onClick={run(() => archive(item))}
-          />
-        </>
+      {verbs.move ? (
+        <MenuActionRow
+          label="Move to Folder"
+          icon={<FolderOutlineIcon />}
+          onClick={run(() => move(item))}
+        />
       ) : null}
-      {here && host.remove ? (
+      {verbs.archive ? (
+        <MenuActionRow
+          label="Move to Archived"
+          icon={<ArchiveIcon />}
+          onClick={run(() => archive(item))}
+        />
+      ) : null}
+      {verbs.remove ? (
         <>
           <MenuGroupSeparator />
           <MenuActionRow

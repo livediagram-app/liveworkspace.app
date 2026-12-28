@@ -285,3 +285,27 @@ describe('dragging an offline item onto Offline’s Trash tab', () => {
     expect(index.count('updateItem')).toBe(0);
   });
 });
+
+// liveworkspace.app lists another of the person's browsers' items (one-explorer.md "Offline on liveworkspace.app"):
+// Continue shows one in its own app's words, says where it is and opens nothing.
+describe('another browser’s item in Continue', () => {
+  it('shows it in its own app, saying why it can’t be opened, with no Continue', async () => {
+    home(
+      {
+        elsewhere: true,
+        appOf: () => 'livediagram',
+        unavailable: () => 'Offline on another browser',
+      },
+      createFakeIndex({ items: [] }),
+    );
+    const card = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-continue][data-this-browser-card]');
+      if (!el) throw new Error('no card yet');
+      return el;
+    });
+    expect(card.textContent).toContain('Canvas');
+    expect(card.textContent).toContain('Offline on another browser');
+    expect(within(card).queryByRole('link')).toBeNull();
+    expect(within(card).queryByLabelText('Continue Local 1')).toBeNull();
+  });
+});

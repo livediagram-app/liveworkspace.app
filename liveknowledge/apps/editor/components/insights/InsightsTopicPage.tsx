@@ -8,6 +8,7 @@ import { NOT_READ_DAYS } from '@liveknowledge/knowledge';
 import { forwardRef, type ReactNode } from 'react';
 import type { KnowledgeAiEditing, KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
 import type { AskRights } from '@/lib/knowledge-ask/ask-rights';
+import type { SuggestionRefusal } from '@/lib/knowledge-ask/suggestions-api';
 import { dashboardFigures, type AttentionFilter } from '@/lib/knowledge-ask/dashboard-figures';
 import { insightsTopicLabel, type InsightsTopic } from '@/lib/knowledge-ask/insights-topic';
 import { agentSample } from '@/lib/knowledge-ask/overview-words';
@@ -46,6 +47,7 @@ type TopicPageProps = {
   // The knowledgebase's AI Editing, live; the overview's agents are already read through it.
   level: KnowledgeAiEditing;
   busy: ReadonlySet<string>;
+  refused?: ReadonlyMap<string, SuggestionRefusal> | undefined;
   drafting: string | null;
   canEmailOwners: boolean;
   now: number;
@@ -79,6 +81,7 @@ function TopicCards({
   rights,
   level,
   busy,
+  refused,
   drafting,
   canEmailOwners,
   now,
@@ -99,6 +102,7 @@ function TopicCards({
           canManageAi={rights.manageAi}
           canAskOwners={canEmailOwners}
           busy={busy}
+          refused={refused}
           drafting={drafting}
           now={now}
           onOpenPage={actions.openPage}

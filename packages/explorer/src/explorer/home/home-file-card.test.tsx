@@ -17,6 +17,7 @@ import { HomeFileCard } from './HomeFileCard';
 import { usePins } from './pins';
 import { RecentWidget } from './RecentWidget';
 import type { LiveInfo } from './HomeItem';
+import type { ThisBrowserHost } from '../ThisBrowser';
 
 const NOW = Date.now();
 
@@ -27,6 +28,7 @@ function ReadPins() {
   return null;
 }
 const MIN = 60_000;
+const NO_HOST: Partial<ThisBrowserHost> = {};
 
 function draw(
   ui: React.ReactNode,
@@ -34,7 +36,7 @@ function draw(
     items = [] as Item[],
     pins = [] as string[],
     local = [] as ThisBrowserItem[],
-    elsewhere = false,
+    host = NO_HOST,
   } = {},
 ) {
   const index = createFakeIndex({ items, pins });
@@ -56,7 +58,7 @@ function draw(
             thisBrowser: {
               items: local,
               itemHref: (i) => `/local/${i.id}`,
-              ...(elsewhere ? { elsewhere: true } : {}),
+              ...host,
             },
           }}
         >
@@ -181,30 +183,71 @@ describe("Recent's wide cards", () => {
     expect(el.getAttribute('draggable')).toBe('true');
   });
 
-  // liveworkspace.app's carried copy (one-explorer.md "Offline comes along", Work Tracker 2018): read-only here.
-  it('offers only Open and its place for a carried copy, and drags nothing', async () => {
-    const local: ThisBrowserItem = {
-      id: 'local-1',
-      title: 'Local 1',
-      createdAt: 1,
-      updatedAt: 2,
-      lastOpenedAt: NOW - MIN,
-      trashedAt: null,
-    };
+  // liveworkspace.app lists the pointers the apps send (one-explorer.md "Offline on liveworkspace.app"): each item
+  // wears its own app, its verbs are the host's (the app's action page), and another browser's can't be opened.
+  const pointer = (id: string): ThisBrowserItem => ({
+    id,
+    title: `Local ${id}`,
+    createdAt: 2,
+    updatedAt: 2,
+    lastOpenedAt: NOW - MIN,
+    trashedAt: null,
+  });
+  const pointerHost = (away: string[] = []) => ({
+    elsewhere: true,
+    appOf: () => 'livediagram' as const,
+    unavailable: (i: ThisBrowserItem) =>
+      away.includes(i.id) ? 'Offline on another browser' : null,
+    remove: vi.fn(),
+    archive: vi.fn(),
+    move: vi.fn(),
+  });
+
+  it('offers the host’s verbs on a pointer, in its own app’s words, and drags nothing', async () => {
+    const local = pointer('p1');
+    const host = pointerHost();
     draw(<RecentWidget recent={[opened(local)]} look="wide" elastic={false} />, {
       local: [local],
-      elsewhere: true,
+      host,
     });
-    const el = await waitFor(() => card('local-1'));
+    const el = await waitFor(() => card('p1'));
     expect(el.getAttribute('draggable')).not.toBe('true');
-    fireEvent.click(within(el).getByRole('button', { name: 'Menu for Local 1' }));
-    const menu = await screen.findByRole('menu', { name: 'Actions for Local 1' });
+    expect(el.querySelector('a')!.getAttribute('href')).toBe('/local/p1');
+    fireEvent.click(within(el).getByRole('button', { name: 'Menu for Local p1' }));
+    let menu = await screen.findByRole('menu', { name: 'Actions for Local p1' });
     const names = within(menu)
       .getAllByRole('menuitem')
       .map((m) => m.textContent);
-    expect(names).toContain('Open');
-    for (const gone of ['Move to Folder', 'Move to Archived', 'Delete Plan', 'Sync Plan'])
-      expect(names).not.toContain(gone);
+    expect(names).toEqual(
+      expect.arrayContaining(['Open', 'Move to Folder', 'Move to Archived', 'Delete Canvas']),
+    );
+    expect(names).not.toContain('Delete Plan');
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Move to Archived' }));
+    expect(host.archive).toHaveBeenCalledWith(local);
+    fireEvent.click(within(el).getByRole('button', { name: 'Menu for Local p1' }));
+    menu = await screen.findByRole('menu', { name: 'Actions for Local p1' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Move to Folder' }));
+    expect(host.move).toHaveBeenCalledWith(local);
+  });
+
+  it('shows another browser’s pointer, but opens nothing and offers no verb', async () => {
+    const local = pointer('p2');
+    draw(<RecentWidget recent={[opened(local)]} look="wide" elastic={false} />, {
+      local: [local],
+      host: pointerHost(['p2']),
+    });
+    const el = await waitFor(() => card('p2'));
+    const link = el.querySelector('[aria-label="Local p2"]')!;
+    expect(link.hasAttribute('href')).toBe(false);
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    expect(link.getAttribute('aria-description')).toBe('Offline on another browser');
+    expect(el.textContent).toContain('Offline on another browser');
+    fireEvent.click(within(el).getByRole('button', { name: 'Menu for Local p2' }));
+    const menu = await screen.findByRole('menu', { name: 'Actions for Local p2' });
+    const open = within(menu).getByRole('menuitem', { name: 'Open (Offline on another browser)' });
+    expect(open.getAttribute('aria-disabled')).toBe('true');
+    for (const gone of ['Move to Folder', 'Move to Archived', 'Delete Canvas'])
+      expect(within(menu).queryByRole('menuitem', { name: gone })).toBeNull();
   });
 });
 

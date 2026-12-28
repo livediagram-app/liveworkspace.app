@@ -4,11 +4,14 @@ import { expect, expectNoPageErrors, test } from './fixtures';
 // The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab.
 const FILES_TAB = /^Files\s*[\d,]*$/;
 
-// The shared Explorer (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md) as livesite hosts it at
-// /explorer: what it lists is the index's, reached through /api/index on this origin, beside this browser's own
-// designs (Offline). One guest, one design, every verb a person uses on it: make it (Offline, a guest's
-// default), sync it to livesite, rename it, open it, find it in Recent, file it in a new folder, delete it
-// and restore it.
+// The shared Explorer (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md) lives on
+// liveworkspace.app; production's router sends this app's /explorer there. The e2e stack serves the site's export at
+// /explorer on this origin, standing in for liveworkspace.app: what it lists is the index's, reached through
+// /api/index, and this browser's own sites (Offline) come to it as the pointers the app sends the index ("Offline on
+// liveworkspace.app"), never from this origin's storage. One guest, every verb a person uses on a site: make it
+// (Offline, a guest's default), see it listed Offline and open it from there, delete one through the app's action
+// page, sync one to livesite, rename it, open it, find it in Recent, file it in a new folder, delete it and restore
+// it.
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Sections' });
 
@@ -74,36 +77,107 @@ const indexWrite = (page: Page, method: string, path: string) =>
 const toast = (page: Page, text: string) =>
   page.getByRole('status').getByText(text, { exact: true });
 
-test('a guest makes, syncs, renames, opens, files, deletes and restores a design', async ({
-  page,
-  pageErrors,
-}) => {
-  // A new guest's Explorer Home is a first run, so its hero is the welcome (liveworkspace/docs/specs/004-index/
-  // one-explorer.md): its Start Blank goes through /new, which makes a guest's design kept Offline and opens it
-  // (docs/specs/006-design/save-locations.md "The default depends on who is creating").
-  await page.goto('/explorer');
-  await page.getByRole('link', { name: 'Start Blank', exact: true }).first().click();
+// A new site, Offline: /new is what the welcome's Start Blank opens (its startBlankHref), which makes a guest's site
+// kept in this browser and opens it (docs/specs/006-design/save-locations.md "The default depends on who is creating").
+async function newOfflineSite(page: Page): Promise<string> {
+  await page.goto('/new?start=blank');
   await page.waitForURL(/\/design\/[0-9a-f-]{36}/, { timeout: 30_000 });
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   const id = new URL(page.url()).pathname.split('/').pop()!;
   await expect.poll(() => thisBrowserList(page)).toContain(id);
+  return id;
+}
 
-  // The Explorer lists it under Offline.
-  await page.goto('/explorer');
+// Renames the open site from the editor's search (one-explorer.md "Rename from the search"), its first real change:
+// an untouched new site is never sent to the index. Resolves once the app has sent its Offline list (the pointers,
+// two seconds after the list settles), so the Explorer reads it.
+async function renameInEditor(page: Page, name: string): Promise<void> {
+  const sent = indexWrite(page, 'PUT', '/offline-pointers/livesite');
+  await page.keyboard.press('ControlOrMeta+k');
+  // Type only once the search holds focus: keys sent before it does reach the canvas as tool shortcuts.
+  const search = page.getByRole('combobox', { name: 'Search' });
+  await expect(search).toBeFocused();
+  await search.fill('Rename Site');
+  await expect(page.getByRole('option', { name: /^Rename Site/ })).toBeVisible();
+  await page.keyboard.press('Enter');
+  const field = page.getByRole('textbox', { name: /^Rename / });
+  await expect(field).toBeFocused();
+  await field.fill(name);
+  await field.press('Enter');
+  await sent;
+}
+
+// The action page sends the person back to the Explorer only on liveworkspace.app (no open redirect), so from this
+// stand-in it goes to the local site's Explorer: brought back to the same view here, as liveworkspace.app would be.
+async function explorerComesBackHere(page: Page, baseURL: string): Promise<void> {
+  const here = new URL(baseURL).origin;
+  await page.route(
+    (url) => url.origin !== here && /^\/explorer(\/|$)/.test(url.pathname),
+    (route) => {
+      const url = new URL(route.request().url());
+      return route.fulfill({
+        status: 302,
+        headers: { location: `${here}${url.pathname}${url.search}` },
+      });
+    },
+  );
+}
+
+const offlineRow = (page: Page, id: string) => page.locator(`[data-this-browser-row="${id}"]`);
+
+async function showOffline(page: Page): Promise<void> {
   await sidebar(page)
     .getByRole('button', { name: /^Offline/ })
     .click();
-  await expect(page.locator(`[data-this-browser-row="${id}"]`)).toBeVisible();
+}
+
+test('a guest makes, syncs, renames, opens, files, deletes and restores a design', async ({
+  page,
+  pageErrors,
+  baseURL,
+}) => {
+  // Two sites, the editor, the action page and every Explorer view: more than the default budget.
+  test.setTimeout(60_000);
+  await explorerComesBackHere(page, baseURL!);
+
+  // One to delete through the action page: the Explorer lists it under Offline, from the pointers.
+  const spare = await newOfflineSite(page);
+  await renameInEditor(page, 'Spare');
+  await page.goto('/explorer');
+  await showOffline(page);
+  await expect(offlineRow(page, spare)).toBeVisible();
+  await expect(offlineRow(page, spare).getByText('Spare', { exact: true })).toBeVisible();
+
+  // Delete is asked in the Explorer, then done by the app on its own storage (its /offline-action page, which asks
+  // again here: the stand-in's referrer is not liveworkspace.app's) and comes straight back to the Explorer.
+  await page.getByRole('button', { name: 'Delete Spare', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.waitForURL(/\/offline-action\?/);
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.waitForURL(/\/explorer(\/|\?|$)/, { timeout: 15_000 });
+  await expect.poll(() => thisBrowserList(page)).not.toContain(spare);
+  // The app sent its list again before coming back, so the Explorer reads it gone: nothing is Offline, and the
+  // sidebar has no Offline Space to show.
+  await expect(sidebar(page).getByRole('button', { name: 'Home', exact: true })).toBeVisible();
+  await expect(sidebar(page).getByRole('button', { name: /^Offline/ })).toHaveCount(0);
+  await expect(offlineRow(page, spare)).toHaveCount(0);
+
+  // The one to keep: listed Offline, and its row opens it in the editor.
+  const id = await newOfflineSite(page);
+  await renameInEditor(page, 'Draft');
+  await page.goto('/explorer');
+  await showOffline(page);
+  await offlineRow(page, id).getByRole('link').first().click();
+  await page.waitForURL(new RegExp(`/design/${id}`));
+  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
 
   // Sharing needs it on livesite: Share offers Sync Site first, which moves it there in place.
-  await page.goto(`/design/${id}`);
-  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   await page.getByRole('button', { name: /^Share, / }).click();
   await page.getByRole('button', { name: 'Sync Site', exact: true }).click();
   await expect.poll(() => thisBrowserList(page), { timeout: 15_000 }).not.toContain(id);
   await page.keyboard.press('Escape');
 
-  // It is listed in My Work, under the name the editor gave it. Its links are the item's address in its app (an
+  // It is listed in My Work, under the name it was given. Its links are the item's address in its app (an
   // absolute URL on the app's origin); the card's preview is a second link, "Open <title>", so the title is read from
   // the one without that label.
   await page.goto('/explorer');

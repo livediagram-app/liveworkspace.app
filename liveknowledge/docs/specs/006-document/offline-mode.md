@@ -310,15 +310,17 @@ back into Offline's list.
   header bar, and its legend went with it): Private / Shared / Team from the index, and, for an item kept only
   here, the [Offline pill](#offline-pill) with its words, browser-window icon, teal tone and sentence
   (one-explorer.md "The Current card").
-- **Explorer.** The shared Explorer lists what liveworkspace's index holds, and offline documents never reach it.
-  liveknowledge keeps a small list of them in this browser (id, title and dates, never their content,
-  `@liveworkspace/explorer/this-browser`), which the Explorer on liveknowledge' own address reads: an **Offline**
-  sidebar row with their count, a view of its own (`/explorer/offline`), an offline group in the Trash and a
-  place in Home's Most Used and Recent, each opening in the editor, and **Sync Document** on each live row for a signed-in
-  person. The editor's Explorer panel has Offline on its rail too, with the count, shown while
-  this browser holds at least one, opening its pane in place, **Sync Document** run there for a signed-in person
-  (`hooks/persistence/useThisBrowserHost.ts`). `/offline`, the old Offline page, only redirects to
-  `/explorer/offline`, its query kept
+- **Explorer.** The shared Explorer lists what liveworkspace's index holds, and offline documents never reach it. liveknowledge
+  keeps a small list of them in this browser (id, title and dates, never their content,
+  `@liveworkspace/explorer/this-browser`). The editor's Explorer panel reads it: Offline on its rail, with the count,
+  shown while this browser holds at least one, opening its pane in place, **Sync Document** run there for a signed-in
+  person (`hooks/persistence/useThisBrowserHost.ts`). The Explorer lives on liveworkspace.app alone, which can't read
+  it, so the editor sends the index a pointer to each (`OfflinePointerBoot`: id, title and last change, never content,
+  kept 45 days from the last send), and the Explorer there lists them as Offline: the Space with its count and Home's
+  Continue and Recent, each with the **Offline** pill (below), opening in the editor here. Sync, Delete, Move and
+  Archive there run on liveknowledge' `/offline-action` page and come straight back
+  ([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp)). `/explorer/*` here, Offline's view included, redirects to
+  liveworkspace.app, and `/offline`, the old Offline page, goes to liveworkspace.app's Offline, its query kept
   ([Explorer structure](../013-workspace/explorer-structure.md#offline)).
 
 ### Offline pill

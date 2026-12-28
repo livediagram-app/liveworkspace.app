@@ -1,6 +1,5 @@
 'use client';
 
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { leavePageThen } from '@/lib/page-edit/page-edit-store';
 import { showKnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
 import dynamic from 'next/dynamic';
@@ -87,13 +86,13 @@ export function EditorSearchPanel() {
       }}
       onSelectFolder={(id) => {
         // A personal folder opens on the Explorer page, as picking it there does.
-        assignAppLocation(carryToExplorer(explorerPath({ kind: 'folder', id })));
+        assignAppLocation(explorerPath({ kind: 'folder', id }));
       }}
       onSelectTeam={(id) => {
-        assignAppLocation(carryToExplorer(explorerPath(teamFilesView(id))));
+        assignAppLocation(explorerPath(teamFilesView(id)));
       }}
       onSelectTeamFolder={(teamId, folderId) => {
-        assignAppLocation(carryToExplorer(explorerPath({ kind: 'team', id: teamId, folderId })));
+        assignAppLocation(explorerPath({ kind: 'team', id: teamId, folderId }));
       }}
       onSelectTab={(tabId) => {
         leavePageThen(tabId, () => {

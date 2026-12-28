@@ -26,6 +26,7 @@ export function useItemArrival({
   viewer,
   client,
   local,
+  localReady = true,
   view,
   replace,
 }: {
@@ -34,8 +35,11 @@ export function useItemArrival({
   // Who is here, once known.
   viewer: ItemViewer | null;
   client: Pick<IndexClient, 'getItem'>;
-  // Offline's list, on the app's address.
+  // Offline's list: the app's on its address, the pointers on liveworkspace.app.
   local: readonly ThisBrowserItem[];
+  // Whether that list has been read (the pointers come from the index): the lookup waits for it, so an Offline item's
+  // door opens Offline, not the index's "not found".
+  localReady?: boolean;
   // The view the page shows now.
   view: ExplorerView;
   // Goes to the place without a new history entry.
@@ -53,7 +57,7 @@ export function useItemArrival({
   const teamKey = viewer?.teamIds.join(',') ?? '';
 
   useEffect(() => {
-    if (!item || viewerId === null) return;
+    if (!item || viewerId === null || !localReady) return;
     let live = true;
     const { client: c, local: l } = latest.current;
     void resolveItemView(item, {
@@ -76,7 +80,7 @@ export function useItemArrival({
     return () => {
       live = false;
     };
-  }, [item, viewerId, teamKey]);
+  }, [item, viewerId, teamKey, localReady]);
 
   const done = found !== null && found.id === item;
   const place = done ? found.view : null;

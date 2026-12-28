@@ -53,6 +53,7 @@ import { kickWebhooks, queuedCount } from './webhooks/outbox';
 import { sweepMadeSpaces } from './item-call-sweep';
 import { handleItemWebhooks, handleWebhooks } from './webhooks/routes';
 import { handleKits } from './kits';
+import { handleOfflinePointers } from './offline-pointers';
 import { handleTeamAudit } from './team-audit-read';
 import { handleItemShare, handleShareCode, handleShared } from './sharing';
 import { handleSpacePreviews } from './space-previews';
@@ -109,6 +110,8 @@ const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> =
   'diagram-sends': handleDiagramSends,
   // Send to Knowledge Base's section (knowledge-sends.ts).
   'knowledge-sends': handleKnowledgeSends,
+  // What each app keeps Offline in this browser, for the Explorer on liveworkspace.app (offline-pointers.ts).
+  'offline-pointers': handleOfflinePointers,
 };
 
 async function route(ctx: RouteContext): Promise<Response> {
@@ -291,6 +294,7 @@ const routeLabel = createApiRouteLabel(
     'call-people',
     'invite',
     'write-up',
+    'offline-pointers',
   ]),
 );
 

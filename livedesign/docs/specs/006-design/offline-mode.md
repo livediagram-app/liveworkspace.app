@@ -312,13 +312,15 @@ back into Offline's list.
   (one-explorer.md "The Current card").
 - **Explorer.** The Explorer lists what liveworkspace's index holds, and offline designs never reach it. livedesign
   keeps a small list of them in this browser (id, title and dates, never their content,
-  `@liveworkspace/explorer/this-browser`), which the Explorer on livedesign's own address reads: an **Offline**
-  sidebar row with their count, a view of its own (`/explorer/offline`), an offline group in the Trash and a
-  place in Home's Most Used and Recent, each with the **Offline** pill (below), opening in the editor. Each live row has
-  **Sync Design** for a signed-in person. The editor's Explorer panel has Offline on its rail too, with the count, shown while
-  this browser holds at least one, opening its pane in place, **Sync Design** run there for a signed-in person
-  (`hooks/persistence/useThisBrowserHost.ts`). `/offline`, the old Offline page, only redirects to
-  `/explorer/offline`, its query kept.
+  `@liveworkspace/explorer/this-browser`). The editor's Explorer panel reads it: Offline on its rail, with the count,
+  shown while this browser holds at least one, opening its pane in place, **Sync Design** run there for a signed-in
+  person (`hooks/persistence/useThisBrowserHost.ts`). The Explorer lives on liveworkspace.app alone, which can't read
+  it, so the editor sends the index a pointer to each (`OfflinePointerBoot`: id, title and last change, never content,
+  kept 45 days from the last send), and the Explorer there lists them as Offline: the Space with its count and Home's
+  Continue and Recent, each with the **Offline** pill (below), opening in the editor here. Sync, Delete, Move and
+  Archive there run on livedesign's `/offline-action` page and come straight back
+  ([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp)). `/explorer/*` here, Offline's view included, redirects to
+  liveworkspace.app, and `/offline`, the old Offline page, goes to liveworkspace.app's Offline, its query kept.
 - **Home.** An offline design's opens are counted in its own local record, never
   sent anywhere, so Home's Most Used and Recent places it among the reader's other
   designs by the same rule, with the **Offline** pill on its thumbnail

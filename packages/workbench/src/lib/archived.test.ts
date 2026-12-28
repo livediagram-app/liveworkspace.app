@@ -38,10 +38,13 @@ describe('archived files in an editor', () => {
     );
   });
 
-  it('sends one archived in this browser alone to the app’s own Offline view', () => {
-    expect(archivedChangeFolderHref('d1', 'https://x.app', true)).toBe(
-      'https://x.app/explorer/offline?move=d1',
+  it('sends one archived in this browser alone to the app’s action page, back to liveworkspace.app’s Offline', () => {
+    vi.stubGlobal('location', { host: 'staging.livediagram.app' });
+    expect(archivedChangeFolderHref('d1', 'https://staging.livediagram.app', true)).toBe(
+      'https://staging.livediagram.app/offline-action?do=move&id=d1&return=' +
+        encodeURIComponent('https://staging.liveworkspace.app/explorer/offline'),
     );
+    vi.unstubAllGlobals();
   });
 
   it('reads this browser’s mark, and nothing for an address with no file', () => {

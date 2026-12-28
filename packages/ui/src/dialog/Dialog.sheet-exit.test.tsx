@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from './Dialog';
 import { DialogCloseButton } from './DialogCloseButton';
 import { useDialogDismiss } from './dialog-dismiss';
-import { SHEET_EXIT_FADE_MS, SHEET_EXIT_MAX_MS } from '../useSheetDrag';
+import { SHEET_EXIT_FADE_MS, SHEET_EXIT_MAX_MS, SHEET_FULL_HEIGHT } from '../useSheetDrag';
 
 // docs/specs/007-editor/editor-app.md "Menus are bottom sheets on a phone": a phone sheet closed any way (its swipe,
 // the backdrop, Escape, its close or a Done) slides out first and only then calls onClose, once; one that asks first
@@ -42,10 +42,18 @@ function Done({ onDone }: { onDone: () => void }) {
   );
 }
 
-function sheet(over: { beforeClose?: () => boolean; onDone?: () => void } = {}) {
+function sheet(
+  over: { beforeClose?: () => boolean; onDone?: () => void; phoneSheet?: true | 'tall' } = {},
+) {
   const onClose = vi.fn();
   render(
-    <Dialog open onClose={onClose} ariaLabel="Sheet" phoneSheet beforeClose={over.beforeClose}>
+    <Dialog
+      open
+      onClose={onClose}
+      ariaLabel="Sheet"
+      phoneSheet={over.phoneSheet ?? true}
+      beforeClose={over.beforeClose}
+    >
       <DialogCloseButton onClick={onClose} />
       <Done onDone={over.onDone ?? onClose} />
     </Dialog>,
@@ -147,6 +155,69 @@ describe('a phone sheet closing', () => {
     act(() => {
       vi.advanceTimersByTime(SHEET_EXIT_MAX_MS + 100);
     });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+// A drag on the handle from `from` to `to` (px), over 100 ms: well past the snap and the close, and a flick.
+function drag(handle: HTMLElement, from: number, to: number, at: number) {
+  fireEvent.pointerDown(handle, { clientY: from, timeStamp: at });
+  fireEvent.pointerMove(handle, { clientY: to, timeStamp: at + 100 });
+  fireEvent.pointerUp(handle, { clientY: to, timeStamp: at + 100 });
+}
+
+describe('dragging the handle up, then down', () => {
+  const grip = (phoneSheet: true | 'tall') => {
+    const out = sheet({ phoneSheet });
+    vi.spyOn(out.panel, 'getBoundingClientRect').mockReturnValue({ height: 400 } as DOMRect);
+    return { ...out, handle: out.panel.firstElementChild as HTMLElement };
+  };
+  const gone = () =>
+    act(() => {
+      vi.advanceTimersByTime(SHEET_EXIT_MAX_MS + 100);
+    });
+
+  it('leaves a tall sheet where it rests, and one drag down closes it', () => {
+    const { onClose, panel, handle } = grip('tall');
+    drag(handle, 300, 100, 0);
+    // Already as tall as a sheet grows: no full height of its own, nothing to come back down from.
+    expect(panel.style.height).toBe('');
+    expect(panel.style.transform).toBe('');
+    drag(handle, 300, 500, 1000);
+    expect(panel.style.transform).toBe('translateY(calc(100% + 24px))');
+    gone();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes a tall sheet with one drag down, no drag up first', () => {
+    const { onClose, panel, handle } = grip('tall');
+    drag(handle, 300, 500, 0);
+    expect(panel.style.transform).toBe('translateY(calc(100% + 24px))');
+    gone();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds a tall sheet still while a drag goes up', () => {
+    const { panel, handle } = grip('tall');
+    fireEvent.pointerDown(handle, { clientY: 300, timeStamp: 0 });
+    fireEvent.pointerMove(handle, { clientY: 100, timeStamp: 100 });
+    expect(panel.style.height).toBe('');
+    expect(panel.style.transform).toBe('translateY(0px)');
+  });
+
+  it('takes a default sheet to full height, then back to rest, then closes it', () => {
+    const { onClose, panel, handle } = grip(true);
+    drag(handle, 300, 100, 0);
+    expect(panel.style.height).toBe(SHEET_FULL_HEIGHT);
+    drag(handle, 300, 500, 1000);
+    // The first drag down only brings it back to rest.
+    expect(panel.style.height).toBe('');
+    expect(panel.style.transform).toBe('');
+    gone();
+    expect(onClose).not.toHaveBeenCalled();
+    drag(handle, 300, 500, 2000);
+    expect(panel.style.transform).toBe('translateY(calc(100% + 24px))');
+    gone();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

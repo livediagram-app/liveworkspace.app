@@ -604,7 +604,11 @@ token for the browser's `lw_guest` guest (made here on a first visit), the same 
 Its audiences are every app's API, so the index takes it, and so does an app's API when the Explorer asks it for
 an item's preview. It lasts 15 minutes; the page asks again a minute before it runs out. It answers only this
 origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused. A session that couldn't be read
-(the database down) answers `503`, never a guest's token.
+(the database down) answers `503`, never a guest's token. An account's token carries `sid`, the id of the session
+it was minted for, as every app's access token does (Better Auth's OAuth provider sets it from the same session): one
+sign-in in one browser is one session, so `sid` names the browser on every app and here alike. The index reads it as
+the browser an Offline pointer came from (one-explorer.md "Offline on liveworkspace.app"); it is an id, never the
+session's token, so it lets no one in.
 
 On an app's own address the Explorer asks as that app, with a token addressed to that app's API alone, yet it
 draws every app's items. So each app's API takes a token addressed to any of the four apps' APIs (in the same
@@ -616,8 +620,8 @@ To answer another app's comment thread from its Inbox ([inbox-reading.md](../004
 app's page and its editors ask for the same workspace token with their own bearer: `GET
 /api/account/workspace-token` on the bearer door (reached as `/api/workspace/account/workspace-token` through the
 app's router), for an account's access token whose session is still live, answers `{ token, kind: 'account', sub,
-expiresAt }` with every app's API as its audiences, the account's teams, `azp` `liveworkspace.app`, and the same 15
-minutes, never past the bearer's own expiry. A guest's, a lapsed session's and an API token's are `401`. The owner
+expiresAt }` with every app's API as its audiences, the account's teams, `azp` `liveworkspace.app`, the bearer's
+`sid`, and the same 15 minutes, never past the bearer's own expiry. A guest's, a lapsed session's and an API token's are `401`. The owner
 accepted that a stolen access token reaches every app's API until it lapses, as it already reaches the account's
 settings ("Every account setting in every app").
 

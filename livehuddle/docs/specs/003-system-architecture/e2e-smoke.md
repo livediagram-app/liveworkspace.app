@@ -187,7 +187,7 @@ The stack serves whatever `apps/editor/out` holds and never rebuilds it, so loca
      `liveworkspace/apps/site/out` when that site is built, as the router's `routeToWorkspace` does; without
      the build they answer a logged 404, so only the specs that open the Explorer page need it. Each Explorer page
      carries `<meta name="liveworkspace-app" content="livehuddle">` in its head, the stack saying which app's router it
-     stands in for ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)):
+     stands in for ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12)):
      the page would otherwise read its app from the port's block (livehuddle's is 3500 onward), so the suites run on
      any ports, an agent's own block or a CI runner's, and the Explorer is still livehuddle's;
    - serve `liveworkspace/apps/help/out` under `/help/*` and `apps/community/out` under `/community/*`, their basePaths, as the router mounts them; a missing build answers a logged 404;

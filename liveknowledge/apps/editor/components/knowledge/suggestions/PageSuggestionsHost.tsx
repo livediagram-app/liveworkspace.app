@@ -147,6 +147,7 @@ export function PageSuggestionsHost({ sheet }: { sheet: boolean }) {
             now={now}
             canDecide={rights.decide}
             missing={page.missing(open.id)}
+            refusal={page.refusal(open.id)}
             verified={verified}
             accepting={view.busy.has(`accept:${open.id}`)}
             dismissing={view.busy.has(`dismiss:${open.id}`)}

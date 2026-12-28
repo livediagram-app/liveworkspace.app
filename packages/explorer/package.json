@@ -21,6 +21,7 @@
     "./preview-fade": "./src/explorer/PreviewFade.tsx",
     "./conversion-handoff": "./src/conversion-handoff.ts",
     "./offline-redirect": "./src/offline-redirect.tsx",
+    "./offline-action": "./src/offline-action.ts",
     "./inbox-notices": "./src/inbox-notices/index.ts",
     "./imports": "./src/library/app-imports.tsx",
     "./search-panel": "./src/search/SearchPanel.tsx",

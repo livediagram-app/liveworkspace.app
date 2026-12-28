@@ -41,7 +41,7 @@ Code locations as on the registration branch.
 
 1. **Sites.** `packages/sites/src/index.ts`: `SiteId`, `LOCAL_PORTS` (`'liveknowledge.app': 3600`), an `APP_SITES`
    row (pitch "A team knowledgebase, for people and for AI"), `AppName` and its `AppItems` (noun **Knowledgebase**,
-   `apiNoun: 'document'`, livedocuments' addresses, Offline at `/explorer/offline` with its conversions, the Image
+   `apiNoun: 'document'`, livedocuments' addresses, Offline (liveworkspace.app's `/explorer/offline`, with its conversions and the `/offline-action` page), the Image
    Gallery, walkthroughs, no Shape Libraries, the Community's `communityPath`). `workspace-proxy.ts`:
    `APP_BARE_HOSTS`.
 2. **Brand.** `packages/brand/src/apps.ts` (`BrandApp`, word `knowledge`) and this product's

@@ -58,6 +58,10 @@ export const CONNECTION_REVERSE_TIMEOUT_MS = 5_000;
 export const KIT_CREATE_TIMEOUT_MS = 20_000;
 // How long a person over KIT_RUN_LIMITER (wrangler.toml, 10 runs a minute) is told to wait: its period.
 export const KIT_RUN_RETRY_AFTER_S = 60;
+// Offline pointers (offline-pointers.ts): how long a person over OFFLINE_POINTER_LIMITER (wrangler.toml, 30 writes a
+// minute) is told to wait, its period; and how many of their other browsers' entries a read takes, the newest first.
+export const OFFLINE_POINTER_RETRY_AFTER_S = 60;
+export const OFFLINE_POINTERS_OTHERS_MAX = 30;
 export const CONNECTION_CONFIRM_GRACE_MS = 60 * 60 * 1000;
 export const CONNECTION_SWEEP_MAX = 200;
 // IDX61: connected tabs out of step with their target's Trash, settled per state per 15-minute run (connection-trash.ts).

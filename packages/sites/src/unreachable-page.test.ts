@@ -57,9 +57,9 @@ describe('unreachablePage', () => {
   });
 });
 
-describe('the Explorer on an app’s address, liveworkspace down', () => {
+describe('liveworkspace.app’s pages on an app’s address, liveworkspace down', () => {
   it('answers a page load with the styled page, on the router’s status', async () => {
-    const res = await routeToWorkspace(page('/explorer/offline'), {
+    const res = await routeToWorkspace(page('/consent?sig=s'), {
       app: 'livedesign',
       origin: 'http://localhost:3000',
       fetch: unreachable,
@@ -78,7 +78,7 @@ describe('the Explorer on an app’s address, liveworkspace down', () => {
         init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
       })) as typeof fetch;
     const pending = routeToWorkspace(
-      new Request('https://www.livedesign.app/explorer/offline', {
+      new Request('https://www.livedesign.app/consent?sig=s', {
         headers: { Accept: 'text/html' },
       }),
       { app: 'livedesign', fetch: stalled },
@@ -91,7 +91,7 @@ describe('the Explorer on an app’s address, liveworkspace down', () => {
 
   it('keeps the plain line for what is not a page load', async () => {
     const res = await routeToWorkspace(
-      new Request('http://localhost:3400/explorer.txt', { headers: { Accept: '*/*' } }),
+      new Request('http://localhost:3400/consent.txt?sig=s', { headers: { Accept: '*/*' } }),
       { app: 'livedesign', origin: 'http://localhost:3000', fetch: unreachable },
     );
     expect(res!.status).toBe(502);

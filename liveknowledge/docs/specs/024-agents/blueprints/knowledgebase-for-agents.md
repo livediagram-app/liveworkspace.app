@@ -103,7 +103,9 @@ passage_not_found` or `passage_ambiguous`; a removal that leaves the page's Mark
   `after` for an append), and submits `{ article: { article: <flow>, markdown, mode } }` through `submitPages` with
   the acceptor as author: one write, relayed to open editors, the knowledge fields untouched. `409
 suggestion_stale` when the passage is no longer in exactly one place, the page is gone, or a removal would now leave
-  the page with no writing; the row stays. On `200`
+  the page with no writing; the row stays. The editor sends an accept once a press and never sends a refused one
+  again by itself (Work Tracker 2022); the route's own `ACCEPT_ATTEMPTS` (3) is the only retry, server-side, for a
+  page saved between its read and its write. On `200`
   the row is deleted and the answer is `{ tab: { id, rev } }`.
 - **Dismiss** `POST suggestions/<id>/dismiss`: role `edit`; deletes the row; `204`.
 - **Prune**, daily (`pruneKnowledge`): rows past 90 days, and rows whose page is gone.

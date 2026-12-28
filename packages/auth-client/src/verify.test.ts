@@ -55,6 +55,13 @@ describe('createVerifier', () => {
     });
   });
 
+  it('reads the session the token was minted under', async () => {
+    const jwt = await token({ sub: 'user_2abc', sid: 'sess_1' });
+    await expect(verify(jwt)).resolves.toMatchObject({ sessionId: 'sess_1' });
+    const blank = await token({ sub: 'user_2abc', sid: '' });
+    await expect(verify(blank)).resolves.not.toHaveProperty('sessionId');
+  });
+
   it('reads the teams the token carries, dropping malformed entries', async () => {
     const jwt = await token({
       sub: 'user_2abc',
