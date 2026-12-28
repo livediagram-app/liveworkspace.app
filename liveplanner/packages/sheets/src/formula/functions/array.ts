@@ -2,7 +2,7 @@
 // array that spills; results are bounded by ARRAY_CELLS_MAX.
 import { sortKeyCompare } from '../../sort';
 import { MANY, arrayArg, boolArg, deref, fn, intArg, numArg, opt, tooBig, type FnDef } from '../fn';
-import { dims, err, isError, scalarOf, toBool, type Scalar, type Value } from '../values';
+import { dims, err, isArray, isError, scalarOf, toBool, type Scalar, type Value } from '../values';
 
 const NOTHING = err('#N/A', 'No rows matched');
 
@@ -14,6 +14,21 @@ function cellKey(row: Value[]): string {
       return typeof s === 'string' ? `s:${s}` : s;
     }),
   );
+}
+
+// What a sort reads of each row, first key first.
+type SortKey = { by: Scalar[]; asc: boolean };
+
+function sortedRows(rows: Value[][], keys: readonly SortKey[]): Value[][] {
+  const index = rows.map((_, i) => i);
+  index.sort((a, b) => {
+    for (const k of keys) {
+      const c = sortKeyCompare(k.by[a]!, k.by[b]!, k.asc);
+      if (c !== 0) return c;
+    }
+    return a - b;
+  });
+  return index.map((i) => rows[i]!);
 }
 
 export const ARRAY_FUNCTIONS: Record<string, FnDef> = {
@@ -48,29 +63,31 @@ export const ARRAY_FUNCTIONS: Record<string, FnDef> = {
   }),
   SORT: fn(1, MANY, (args, f) => {
     const range = arrayArg(args[0]!, f);
-    const keys: { col: number; asc: boolean }[] = [];
+    const keys: SortKey[] = [];
     for (let i = 1; i < args.length; i += 2) {
-      const col = intArg(args[i]!, f);
-      if (isError(col)) return col;
+      const by = deref(args[i]!, f);
       const asc = opt(args, i + 1, f, boolArg, true);
       if (isError(asc)) return asc;
-      if (col < 1 || col > dims(range).cols) return err('#VALUE!', `There is no column ${col}`);
-      keys.push({ col: col - 1, asc });
-    }
-    if (keys.length === 0) keys.push({ col: 0, asc: true });
-    const rows = [...range.rows].sort((a, b) => {
-      for (const k of keys) {
-        const c = sortKeyCompare(scalarOf(a[k.col]!), scalarOf(b[k.col]!), k.asc);
-        if (c !== 0) return c;
+      // A column may be given by its number, or as cells beside the range (SORT(A2:B9, D2:D9, TRUE)), as in Google
+      // Sheets.
+      if (isArray(by) && (dims(by).rows > 1 || dims(by).cols > 1)) {
+        if (dims(by).rows !== range.rows.length || dims(by).cols !== 1)
+          return err('#VALUE!', 'A column to sort by must have as many rows as the range');
+        keys.push({ by: by.rows.map((r) => scalarOf(r[0]!)), asc });
+        continue;
       }
-      return 0;
-    });
-    return { rows };
+      const col = intArg(by, f);
+      if (isError(col)) return col;
+      if (col < 1 || col > dims(range).cols) return err('#VALUE!', `There is no column ${col}`);
+      keys.push({ by: range.rows.map((r) => scalarOf(r[col - 1]!)), asc });
+    }
+    if (keys.length === 0) keys.push({ by: range.rows.map((r) => scalarOf(r[0]!)), asc: true });
+    return { rows: sortedRows(range.rows, keys) };
   }),
   SORTBY: fn(2, MANY, (args, f) => {
     const range = arrayArg(args[0]!, f);
     const d = dims(range);
-    const keys: { by: Scalar[]; asc: boolean }[] = [];
+    const keys: SortKey[] = [];
     for (let i = 1; i < args.length; i += 2) {
       const by = arrayArg(args[i]!, f);
       if (dims(by).rows !== d.rows) return err('#VALUE!', 'SORTBY ranges must match the rows');
@@ -78,15 +95,7 @@ export const ARRAY_FUNCTIONS: Record<string, FnDef> = {
       if (isError(order)) return order;
       keys.push({ by: by.rows.map((r) => scalarOf(r[0]!)), asc: order !== -1 });
     }
-    const index = range.rows.map((_, i) => i);
-    index.sort((a, b) => {
-      for (const k of keys) {
-        const c = sortKeyCompare(k.by[a]!, k.by[b]!, k.asc);
-        if (c !== 0) return c;
-      }
-      return a - b;
-    });
-    return { rows: index.map((i) => range.rows[i]!) };
+    return { rows: sortedRows(range.rows, keys) };
   }),
   UNIQUE: fn(1, 3, (args, f) => {
     const range = arrayArg(args[0]!, f);

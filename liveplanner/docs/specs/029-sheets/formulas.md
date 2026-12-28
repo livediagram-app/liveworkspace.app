@@ -171,6 +171,13 @@ In order of precedence, highest first; same as Google Sheets:
 - A formula whose value is an array (`=A1:A5*2`, `=FILTER(…)`, `=SORT(…)`, `=SEQUENCE(5)`, `=CARDS(…)`) **spills**:
   its first value shows in its cell and the rest fill the cells below and to the right. Spilled cells are drawn
   as values with no input of their own; selecting one shows the formula greyed in the bar.
+- A function that takes one value answers for each value of an array, one with a range beside it too: `COUNTIF`,
+  `SUMIF` and their like over their criteria, `VLOOKUP`, `HLOOKUP`, `LOOKUP`, `XLOOKUP`, `MATCH`, `XMATCH` over their key (and
+  `VLOOKUP`'s and `HLOOKUP`'s index), `LARGE`, `SMALL`, `RANK`, `PERCENTILE`, `QUARTILE`, `IFS`, `SWITCH`, the date
+  functions and the card functions' values. So `=SUMPRODUCT(1/COUNTIF(A1:A9, A1:A9))` counts the different values,
+  `=SUM(LARGE(B1:B9, {1, 2}))` adds the two largest, and `=ARRAYFORMULA(VLOOKUP(A2:A9, D:E, 2, FALSE))` fills eight
+  cells down. `ARRAYFORMULA` is never needed, only allowed. An answer never reads the first value and drops the rest.
+- `SPLIT` and `REGEXEXTRACT` of a column give a row of cells for each of its texts, the shorter ones blank to the widest.
 - A spill blocked by a cell with an input shows `#SPILL!` in the formula's cell ("The result would overwrite
   B3"); emptying the blocker lets it spill.
 - A reference to a spilling cell reads the value shown in it, its first; followed by `#` (`=SUM(B2#)`) it reads the
@@ -269,6 +276,11 @@ optional. Each behaves as its Google Sheets namesake; where Sheets and Excel dif
     under a link shows its address and "⌘Click to open" (Ctrl+Click elsewhere). The cell menu offers **Open Link** for
     the active cell's link, for every role: opening changes nothing, and it is the way in on a touch screen.
   - Telemetry: `Sheet / Opened / Hyperlink`, never the address.
+- `IFERROR(value)` without a second argument is a blank for an error, as in Google Sheets (`IFNA` needs both).
+- `REGEXEXTRACT` with several groups in its pattern gives each a cell, across (`REGEXEXTRACT("12:30", "(\d+):(\d+)")` is
+  12 and 30, as text); with one group, that group; with none, the whole match.
+- `SORT` takes a column to sort by as its number in the range or as cells beside it, as many as the range has rows
+  (`SORT(A2:B9, D2:D9, FALSE)`).
 - `REGEX…` functions take JavaScript regular expressions. A regular expression cannot be stopped once it runs, so
   its cost is bounded before it starts: a pattern whose repeats could backtrack for more than a moment on the cell's
   text (a repeat of a repeat such as `(a+)+`, or three or more open-ended repeats side by side on long text) answers

@@ -1,6 +1,17 @@
 // Maths functions (docs/specs/029-sheets/formulas.md "Functions": Maths).
 import type { FnDef } from '../fn';
-import { MANY, arrayArg, fn, numArg, numFn, numbersOf, volatileFn } from '../fn';
+import {
+  MANY,
+  arrayArg,
+  everyOther,
+  fn,
+  numArg,
+  numFn,
+  numbersOf,
+  only,
+  overArrays,
+  volatileFn,
+} from '../fn';
 import { err, isError, scalarOf, type Value } from '../values';
 import { criteriaMask, ifsNumbers, maskedNumbers, sameSizeAs } from './conditional';
 import { dims } from '../values';
@@ -71,18 +82,25 @@ export const MATH_FUNCTIONS: Record<string, FnDef> = {
     // No numbers at all is 0, as in Excel and Google Sheets, never the empty product 1.
     return ns.length === 0 ? 0 : ns.reduce((p, n) => p * n, 1);
   }),
-  SUMIF: fn(2, 3, (args, f) => {
-    const m = criteriaMask([[args[0]!, args[1]!]], f);
-    if (isError(m)) return m;
-    const values =
-      args[2] !== undefined && args[2] !== null ? sameSizeAs(args[2], m.shape, f) : m.shape;
-    const ns = maskedNumbers(values, m.mask);
-    return isError(ns) ? ns : sum(ns);
-  }),
-  SUMIFS: fn(3, MANY, (args, f) => {
-    const ns = ifsNumbers(args, f, 'SUMIFS takes a sum range then pairs of range and criterion');
-    return isError(ns) ? ns : sum(ns);
-  }),
+  SUMIF: overArrays(
+    only(1),
+    fn(2, 3, (args, f) => {
+      const m = criteriaMask([[args[0]!, args[1]!]], f);
+      if (isError(m)) return m;
+      const values =
+        args[2] !== undefined && args[2] !== null ? sameSizeAs(args[2], m.shape, f) : m.shape;
+      const ns = maskedNumbers(values, m.mask);
+      return isError(ns) ? ns : sum(ns);
+    }),
+    only(2),
+  ),
+  SUMIFS: overArrays(
+    everyOther(2),
+    fn(3, MANY, (args, f) => {
+      const ns = ifsNumbers(args, f, 'SUMIFS takes a sum range then pairs of range and criterion');
+      return isError(ns) ? ns : sum(ns);
+    }),
+  ),
   SUMPRODUCT: fn(1, MANY, (args, f) => {
     const arrays = args.map((a) => arrayArg(a, f));
     const d = dims(arrays[0]!);

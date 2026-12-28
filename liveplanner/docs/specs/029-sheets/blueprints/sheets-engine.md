@@ -305,7 +305,9 @@ example }` feeds autocomplete, the hint card and the help article; a test checks
 - A call whose argument count is outside `min..max` evaluates to `#N/A` with the reason "Wrong number of
   arguments to SUM. Expected at least 1", which the editor shows on hover.
 - Scalar functions applied to an array argument broadcast (lift) element-wise, producing an array, unless the
-  parameter is in `arrayArgs` (aggregates take ranges as they are).
+  parameter is in `arrayArgs` (aggregates take ranges as they are). A function of ranges and single values is wrapped in
+  `overArrays(each, def)`: `each(i)` names its single-value arguments, the others are read once and counted against the
+  read budget for each answer, and `maySpill` looks at the `each` arguments alone.
 - `REGEX*`: compiled with `new RegExp(pattern, 'u')`. A regex cannot be interrupted, so two estimates are checked
   first, either over its budget → `#VALUE!`: the plain pass (`text.length * pattern.length` > `REGEX_WORK_MAX`), and
   the backtracking (`regex-cost.ts`: `regexWork(regexShape(pattern), text.length)` > `REGEX_BACKTRACK_MAX`), which

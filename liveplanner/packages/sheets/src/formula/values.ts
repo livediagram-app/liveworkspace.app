@@ -140,7 +140,10 @@ export function compareScalars(a: Scalar, b: Scalar): number {
   const ky = kindRank(y);
   if (kx !== ky) return kx < ky ? -1 : 1;
   if (typeof x === 'number' && typeof y === 'number') {
-    // To 15 significant digits, as spreadsheets compare: 0.1 + 0.2 equals 0.3.
+    if (x === y) return 0;
+    // To 15 significant digits, as spreadsheets compare: 0.1 + 0.2 equals 0.3. Numbers further apart than those digits
+    // can hide are compared as they are: rounding costs a text each, and a count over a range compares millions.
+    if (Math.abs(x - y) > 1e-13 * Math.max(Math.abs(x), Math.abs(y))) return x < y ? -1 : 1;
     const a = roundSignificant(x);
     const b = roundSignificant(y);
     return a === b ? 0 : a < b ? -1 : 1;

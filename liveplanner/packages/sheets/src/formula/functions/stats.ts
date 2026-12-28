@@ -5,7 +5,10 @@ import {
   arrayArg,
   flatScalars,
   flatValues,
+  everyOther,
   fn,
+  only,
+  overArrays,
   numArg,
   numbersOf,
   opt,
@@ -53,7 +56,7 @@ function aggregate(read: (ns: number[]) => Value) {
   });
 }
 
-function nth(largest: boolean): FnDef {
+function nth(largest: boolean) {
   return fn(2, 2, (args, f) => {
     const ns = numbersOf([args[0]!], f);
     if (isError(ns)) return ns;
@@ -87,18 +90,22 @@ function countIf(args: EvalValue[], f: Frame): Value {
 
 export const STATS_FUNCTIONS: Record<string, FnDef> = {
   AVERAGE: aggregate((ns) => (ns.length === 0 ? err('#DIV/0!') : mean(ns))),
-  AVERAGEIF: fn(2, 3, (args, f) => {
-    const m = criteriaMask([[args[0]!, args[1]!]], f);
-    if (isError(m)) return m;
-    const values =
-      args[2] !== undefined && args[2] !== null ? sameSizeAs(args[2], m.shape, f) : m.shape;
-    const ns = maskedNumbers(values, m.mask);
-    if (isError(ns)) return ns;
-    return ns.length === 0 ? err('#DIV/0!') : mean(ns);
-  }),
-  AVERAGEIFS: ifs('avg'),
-  MINIFS: ifs('min'),
-  MAXIFS: ifs('max'),
+  AVERAGEIF: overArrays(
+    only(1),
+    fn(2, 3, (args, f) => {
+      const m = criteriaMask([[args[0]!, args[1]!]], f);
+      if (isError(m)) return m;
+      const values =
+        args[2] !== undefined && args[2] !== null ? sameSizeAs(args[2], m.shape, f) : m.shape;
+      const ns = maskedNumbers(values, m.mask);
+      if (isError(ns)) return ns;
+      return ns.length === 0 ? err('#DIV/0!') : mean(ns);
+    }),
+    only(2),
+  ),
+  AVERAGEIFS: overArrays(everyOther(2), ifs('avg')),
+  MINIFS: overArrays(everyOther(2), ifs('min')),
+  MAXIFS: overArrays(everyOther(2), ifs('max')),
   MEDIAN: aggregate((ns) => (ns.length === 0 ? err('#NUM!') : percentile(ns, 0.5))),
   // Of the values seen most often, the one that comes first, as Excel and Google Sheets choose: MODE(3, 5, 5, 3)
   // is 3, not the 5 that reached two first.
@@ -133,34 +140,49 @@ export const STATS_FUNCTIONS: Record<string, FnDef> = {
     1,
     (args, f) => flatValues(arrayArg(args[0]!, f)).filter((x) => x === null || x === '').length,
   ),
-  COUNTIF: fn(2, 2, (args, f) => countIf(args, f)),
-  COUNTIFS: fn(2, MANY, (args, f) => countIf(args, f)),
-  LARGE: nth(true),
-  SMALL: nth(false),
-  RANK: fn(2, 3, (args, f) => {
-    const v = numArg(args[0]!, f);
-    if (isError(v)) return v;
-    const ns = numbersOf([args[1]!], f);
-    if (isError(ns)) return ns;
-    const order = opt(args, 2, f, numArg, 0);
-    if (isError(order)) return order;
-    if (!ns.includes(v)) return err('#N/A', 'The value is not in the range');
-    return 1 + ns.filter((n) => (order ? n < v : n > v)).length;
-  }),
-  PERCENTILE: fn(2, 2, (args, f) => {
-    const ns = numbersOf([args[0]!], f);
-    if (isError(ns)) return ns;
-    const k = numArg(args[1]!, f);
-    return isError(k) ? k : percentile(ns, k);
-  }),
-  QUARTILE: fn(2, 2, (args, f) => {
-    const ns = numbersOf([args[0]!], f);
-    if (isError(ns)) return ns;
-    const q = numArg(args[1]!, f);
-    if (isError(q)) return q;
-    const k = Math.trunc(q);
-    return k < 0 || k > 4 ? err('#NUM!') : percentile(ns, k / 4);
-  }),
+  COUNTIF: overArrays(
+    only(1),
+    fn(2, 2, (args, f) => countIf(args, f)),
+  ),
+  COUNTIFS: overArrays(
+    everyOther(1),
+    fn(2, MANY, (args, f) => countIf(args, f)),
+  ),
+  LARGE: overArrays(only(1), nth(true)),
+  SMALL: overArrays(only(1), nth(false)),
+  RANK: overArrays(
+    only(0),
+    fn(2, 3, (args, f) => {
+      const v = numArg(args[0]!, f);
+      if (isError(v)) return v;
+      const ns = numbersOf([args[1]!], f);
+      if (isError(ns)) return ns;
+      const order = opt(args, 2, f, numArg, 0);
+      if (isError(order)) return order;
+      if (!ns.includes(v)) return err('#N/A', 'The value is not in the range');
+      return 1 + ns.filter((n) => (order ? n < v : n > v)).length;
+    }),
+  ),
+  PERCENTILE: overArrays(
+    only(1),
+    fn(2, 2, (args, f) => {
+      const ns = numbersOf([args[0]!], f);
+      if (isError(ns)) return ns;
+      const k = numArg(args[1]!, f);
+      return isError(k) ? k : percentile(ns, k);
+    }),
+  ),
+  QUARTILE: overArrays(
+    only(1),
+    fn(2, 2, (args, f) => {
+      const ns = numbersOf([args[0]!], f);
+      if (isError(ns)) return ns;
+      const q = numArg(args[1]!, f);
+      if (isError(q)) return q;
+      const k = Math.trunc(q);
+      return k < 0 || k > 4 ? err('#NUM!') : percentile(ns, k / 4);
+    }),
+  ),
   STDEV: aggregate((ns) => {
     const v = variance(ns, true);
     return isError(v) ? v : Math.sqrt(v);
