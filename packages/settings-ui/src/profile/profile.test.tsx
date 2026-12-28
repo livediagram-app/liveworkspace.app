@@ -5,6 +5,7 @@ import { resetPictureFailures } from '@liveworkspace/ui';
 import { accountCategories } from '../account-model';
 import type { SettingsRow } from '../model';
 import { ProfileHeaderCard } from './ProfileHeader';
+import { ProfileEditor } from './ProfileEditor';
 import { PROFILE_SCENE_APPS, ProfileSceneProvider } from './banner-scenes';
 import { onProfileSaved } from './profile-events';
 import { profilePathNotingZone, requestProfileHost, type ProfileHost } from './profile-host';
@@ -650,6 +651,29 @@ describe('a host over a request', () => {
     await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(2));
     expect(heard.mock.lastCall![0]).toMatchObject({ patch: { name: 'Ada B' } });
     stop();
+  });
+
+  it('sends a name left waiting as the panel closes after the one on its way, never beside it', async () => {
+    const answers: (() => void)[] = [];
+    const request = vi.fn(
+      () =>
+        new Promise((resolve) =>
+          answers.push(() => resolve({ ok: true, data: { profile: null } })),
+        ),
+    );
+    const host = requestProfileHost(request as never, { accountName: 'Ada' });
+    const shown = render(
+      <ProfileEditor initial={{ id: 'user_ada', name: 'Ada', color: null }} host={host} />,
+    );
+    const field = screen.getByLabelText('Display name');
+    fireEvent.change(field, { target: { value: 'Ada B' } });
+    fireEvent.blur(field);
+    fireEvent.change(field, { target: { value: 'Ada Byron' } });
+    shown.unmount();
+    expect(request).toHaveBeenCalledTimes(1);
+    await act(async () => answers[0]!());
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request).toHaveBeenLastCalledWith('/profile', 'PATCH', { name: 'Ada Byron' });
   });
 
   it('answers reads made together with one request, and reads again once that one is done', async () => {
