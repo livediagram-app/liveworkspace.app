@@ -15,7 +15,7 @@ import type { CanvasChromeProps } from './CanvasChrome';
 import { usePaletteChrome } from './usePaletteChrome';
 import { useCanvasToolPanels } from './useCanvasToolPanels';
 import { useContentsChrome } from './useContentsChrome';
-import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
+import { useExplorerPanelWithheld } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
 // A photo page's panel, fetched once a tab has a photo page.
 const PhotoPanel = dynamic(loadPhotoPanel, { ssr: false });
@@ -172,9 +172,12 @@ export function useCanvasChromePanels({
   const explorerOpen = activeDockPanel === 'explorer';
   const [explorerOpened, setExplorerOpened] = useState(explorerOpen);
   if (explorerOpen && !explorerOpened) setExplorerOpened(true);
-  // Withheld (the workbench frame, a phone held sideways), an open Explorer closes.
-  const explorerHidden = !!props.explorerHidden;
-  useWithheldExplorerCloses(explorerHidden, explorerOpen, closeDockPanel);
+  // Withheld (the workbench frame, a phone held sideways, or any phone: phone-apps-drawer.md), an open Explorer closes.
+  const explorerHidden = useExplorerPanelWithheld(
+    !!props.explorerHidden,
+    explorerOpen,
+    closeDockPanel,
+  );
   // History in the footer's Tools, there from the start (ItemToolsHost), the Explorer or not.
   const explorerEl = (
     <>

@@ -5,6 +5,7 @@ import {
   endMoveCurrent,
   useMoveCurrentRequest,
 } from '@liveworkspace/explorer/move-current-request';
+import { useIsMobileViewport } from '../ui/useIsMobileViewport';
 import { useLatest } from '../ui/useLatest';
 
 export type RenameCurrentRequest = {
@@ -19,7 +20,8 @@ export type RenameCurrentRequest = {
  * one-explorer.md "Rename from the search"): each bump of `nonce` opens the Explorer panel (`openExplorer`, unless it
  * is open already) and holds a request the panel's Current card takes once, opening its name field. The request is
  * dropped when the panel closes before the card took it, so a later opening never starts a rename nobody asked for,
- * and never taken where the panel can't open (`available` false: the menu button shows exactly where it can). The
+ * and never taken where the panel can't open (`available` false: the menu button shows exactly where it can; nor on a
+ * phone, which has no Explorer panel, phone-apps-drawer.md). The
  * Share legend's Team stop (requestMoveCurrent) opens the panel the same way, for its Current card's Change Folder.
  */
 export function useRenameCurrentRequest({
@@ -36,13 +38,15 @@ export function useRenameCurrentRequest({
   // Opens the panel from its menu button.
   openExplorer: () => void;
 }): RenameCurrentRequest {
+  const phone = useIsMobileViewport();
+  const can = available && !phone;
   const [seen, setSeen] = useState(nonce);
   const [request, setRequest] = useState(0);
   const [wasOpen, setWasOpen] = useState(explorerOpen);
   // Each bump is honoured once, as soon as it is seen (during render, so no effect lags a frame behind).
   if (nonce !== seen) {
     setSeen(nonce);
-    setRequest(available ? nonce : 0);
+    setRequest(can ? nonce : 0);
   }
   if (explorerOpen !== wasOpen) {
     setWasOpen(explorerOpen);
@@ -61,14 +65,14 @@ export function useRenameCurrentRequest({
   const openedForMove = useRef(0);
   useEffect(() => {
     if (!move) return;
-    if (!available) return endMoveCurrent();
+    if (!can) return endMoveCurrent();
     if (openedForMove.current !== move) {
       openedForMove.current = move;
       if (!explorerOpen) open.current();
       return;
     }
     if (!explorerOpen) endMoveCurrent();
-  }, [move, explorerOpen, available, open]);
+  }, [move, explorerOpen, can, open]);
   const onHandled = useCallback(() => setRequest(0), []);
   return { request, onHandled };
 }

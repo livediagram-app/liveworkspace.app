@@ -14,7 +14,7 @@ import { useCanvasToolPanels } from './useCanvasToolPanels';
 import { usePageTreeChrome, type PageTreeChrome } from '@/components/page-tree/usePageTreeChrome';
 import { usePageRailChrome, type PageRailChrome } from '@/components/knowledge/usePageRailChrome';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
-import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
+import { useExplorerPanelWithheld } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
 // Lazy-load CommentsPanel: only mounts when the active tab has at
 // least one element with comments. It stacks below the Palette (the
@@ -164,9 +164,12 @@ export function useCanvasChromePanels({
   const explorerOpen = activeDockPanel === 'explorer';
   const [explorerOpened, setExplorerOpened] = useState(explorerOpen);
   if (explorerOpen && !explorerOpened) setExplorerOpened(true);
-  // Withheld (the workbench frame, a phone held sideways), an open Explorer closes.
-  const explorerHidden = !!props.explorerHidden;
-  useWithheldExplorerCloses(explorerHidden, explorerOpen, closeDockPanel);
+  // Withheld (the workbench frame, a phone held sideways, or any phone: phone-apps-drawer.md), an open Explorer closes.
+  const explorerHidden = useExplorerPanelWithheld(
+    !!props.explorerHidden,
+    explorerOpen,
+    closeDockPanel,
+  );
   // History in the footer's Tools, there from the start (ItemToolsHost), the Explorer or not.
   const explorerEl = (
     <>
