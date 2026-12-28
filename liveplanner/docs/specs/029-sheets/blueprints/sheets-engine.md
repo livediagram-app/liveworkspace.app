@@ -369,6 +369,7 @@ type LayoutChange =
   | { k: 'hide'; axis: 'r' | 'c'; ids: string[]; hidden: boolean }
   | { k: 'freeze'; rows?: number; cols?: number }
   | { k: 'cardTable'; id: string; table: CardTable | null } // a card table set whole, or removed
+  | { k: 'cardRow'; id: string; row: string; draft?: boolean; item?: string } // one row's draft and link; lands (`applied`) as the whole cardTable
   // Sheet Settings: each key given is set; a size of null is the default again. Sizes are integers within
   // [COLUMN_WIDTH_MIN | ROW_HEIGHT_MIN, AXIS_SIZE_MAX]; a seeded layout is held to the same.
   | {

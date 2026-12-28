@@ -97,6 +97,29 @@ describe('card table sync', () => {
     expect(table().drafts).toBeUndefined();
   });
 
+  it('writes its own row of the table alone, so a row someone else edits meanwhile keeps its draft', async () => {
+    renderSheet(h, () => <Sync h={h} />);
+    await waitFor(() => expect(h.cell('A2')?.input).toEqual({ s: 'Fresh' }));
+    const write = vi.spyOn(h.store, 'write');
+    type(1, 'Renamed');
+    await act(async () => {
+      await saveCardRow(h.ctl(), plan as never, 'tbl1', ids().rows[1]!);
+    });
+    type(1, 'Again');
+    act(() => cancelCardRow(h.ctl(), plan as never, 'tbl1', ids().rows[1]!));
+    const kinds = write.mock.calls.flatMap(([, w]) =>
+      w.kind === 'layout' ? w.changes.map((ch) => ch.k) : [],
+    );
+    expect(kinds).toContain('cardRow');
+    // The Controls column's own set aside, never the whole table.
+    expect(
+      write.mock.calls.filter(
+        ([, w]) => w.kind === 'layout' && w.changes.length === 1 && w.changes[0]!.k === 'cardTable',
+      ),
+    ).toEqual([]);
+    write.mockRestore();
+  });
+
   it('keeps the row a draft when its card write is refused, and saves it once', async () => {
     renderSheet(h, () => <Sync h={h} />);
     await waitFor(() => expect(h.cell('A2')?.input).toEqual({ s: 'Fresh' }));
