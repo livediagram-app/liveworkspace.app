@@ -91,6 +91,7 @@ const addTypeQuestions = vi.fn();
 const addQuestionFields = vi.fn();
 const setDestinationType = vi.fn(() => true);
 const newResponsesBoard = vi.fn();
+const setResponsesTo = vi.fn();
 
 function Harness({ start, tabs }: { start: FormDefinition; tabs: Tab[] }) {
   const [form, setForm] = useState(start);
@@ -101,7 +102,7 @@ function Harness({ start, tabs }: { start: FormDefinition; tabs: Tab[] }) {
     changeForm: (fn: (f: FormDefinition) => FormDefinition) => setForm((f) => fn(f)),
     addTypeQuestions,
     addQuestionFields,
-    setResponsesTo: vi.fn(),
+    setResponsesTo,
     newResponsesSheet: vi.fn(),
     newResponsesBoard,
     newCardType: vi.fn(),
@@ -415,5 +416,28 @@ describe('what is typed', () => {
     expect(readNumber('3.5')).toBe(3.5);
     expect(readNumber(' ')).toBeNull();
     expect(readNumber('x')).toBeNull();
+  });
+});
+
+describe('Rows in a Sheet, pressed again', () => {
+  it('leaves the sheet chosen as it is', () => {
+    const sheetTab = (id: string): Tab => ({
+      id,
+      name: id,
+      kind: 'sheet',
+      elements: [
+        {
+          ...createShape('plan-sheet', 0, 0),
+          planSheet: { sheetId: `sheet_${id}`, title: id },
+        } as Tab['elements'][number],
+      ],
+    });
+    const start = formWith({ sheet: { tabId: 'two', sheetId: 'sheet_two' } });
+    render(<Harness start={start} tabs={[sheetTab('one'), sheetTab('two')]} />);
+    setResponsesTo.mockClear();
+    fireEvent.click(screen.getByRole('radio', { name: /Rows in a Sheet/ }));
+    expect(setResponsesTo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('radio', { name: /Cards on a Board/ }));
+    expect(setResponsesTo).toHaveBeenCalledWith({ kind: 'board' });
   });
 });

@@ -553,8 +553,7 @@ A board destination makes every response one card type by default. A request for
   boards taking that type that the type uses
   ([Columns follow the card type](#responses-go-to-and-settings)), and choosing the type keeps the column while the
   type uses it, else takes the first column it does. Up to 10 rules; **Remove Rule** (the row's cross) on
-  each. Unpicking a rule's last answer leaves it as it was (a rule keeps one answer). Choosing another board under
-  **Board** clears the rules (their types and columns were the old board's); Undo brings them back. Choosing another
+  each. Unpicking a rule's last answer leaves it as it was (a rule keeps one answer). Choosing another
   default Card Type keeps them, but a rule on the new default type goes (its answers now make that type anyway).
 - **The default**: the destination's own Card Type and Column (the sentence then reads "Otherwise, each response
   becomes a **Task** card in **New** on **Requests**.") cover every other answer: an unanswered question, an answer no rule names, a question in a section
@@ -570,7 +569,7 @@ A board destination makes every response one card type by default. A request for
   types' fields under Responses Go To."
 - **Set Automatically** belongs to the default type. On a rule's type a set value fills its field only where that
   type has the field with that id and the value resolves (the built-ins Priority, Labels, Start and Due among them);
-  others are left off quietly.
+  others are left off quietly. An answer a rule maps to that same field is kept over the set value.
 - **Broken rules fail visibly, never drop a response**: a rule whose question was deleted or no longer fits, none of
   whose answers is still offered, whose card type was deleted or no board takes any more, or whose column no board
   taking that type has any more,
@@ -587,8 +586,8 @@ A board destination makes every response one card type by default. A request for
   each rule's type) switches the preview to that type's card, its sample answer chosen to match the rule.
 - **Agents**: read_form lists `cardTypeRules` (each `when` in words, "Request Type is Bug", its card type and column
   by name, and `broken` with the reason), checks them among its problems, and try_form files its test card by them
-  as the api does. add_form and change_form keep a form's rules; rules are set in the editor for now (responds_to
-  to another board clears them, as Board does).
+  as the api does. add_form and change_form keep a form's rules (one on the new default type goes, as Card Type
+  drops it); rules are set in the editor for now.
 - **Who**: an Editor sets rules; a Participant or Viewer sees nothing new (the cards arrive as any response's do).
 - **Through a deploy**: the rules ride on the stored form. An editor tab opened before the build that brought them
   reads the form with its own older `readForm`, which drops `typeRules`, so its next edit to that form would save the
@@ -1119,7 +1118,7 @@ board settings, for switching back.
   adds up to 10 columns every response's row fills without a question: each a header (made distinct from the form's
   others, as a repeated wording is) and a value, **Text** (up to 500 characters), **Number**, or **Submitted Date**
   (plus 0 to 365 days, read as a board's is, in the zone of the browser that set it, else UTC; written YYYY-MM-DD).
-  They take their columns after the questions', remembered by column (`columns`, the extra column's id) as a
+  Choosing another sheet, or a new one, keeps them. They take their columns after the questions', remembered by column (`columns`, the extra column's id) as a
   question's are. The api writes them into the row it plans, never the respondent's browser.
 - **A removed column keeps its data**: an extra column removed from the form, like a deleted question, leaves its
   column in the sheet as it is, its header and every value earlier rows hold. The form forgets the column (it drops
@@ -1231,7 +1230,7 @@ Dashboard.
   stand now. A board form reads every card a response to this Form tab made (`fromForm`), each answer from where it
   went: the Title, its card field, or its block of the Description (a card made by a card type rule, where the rule
   mapped it). A sheet form reads every row holding a response number, each answer from the column the form remembers
-  for it. So a card retitled or a cell retyped changes the Summary, a deleted card or row leaves it, and a Preview
+  for it. So a card retitled or a cell retyped changes the Summary, a deleted card (one in the Trash too) or row leaves it, and a Preview
   counted as a response is in it. Questions **worded the same** each read their own answer: the blocks of a
   Description under one prompt are theirs in form order. A card holding fewer blocks than there are such questions
   gives them to the ones its answers show, required ones first; a Paragraph written alone, under no prompt, is read

@@ -15,6 +15,7 @@ import {
   newFieldLabel,
   readForm,
   withQuestionFields,
+  withSheet,
   UNTITLED_FORM,
   type FormDefinition,
   type FormDraft,
@@ -486,8 +487,9 @@ export function useFormActions({
         columns: now.flatMap((t) => boardsOf(t).flatMap((b) => b.setup.columns)),
       });
       const setup = boardsOf(tab)[0]!.setup;
-      // Set values name the type's fields, so they stay only while the type does.
-      const fixed = form.destination?.typeId === typeId ? form.destination.fixed : undefined;
+      // Set values stay while the type has their fields, as when another type is chosen.
+      const was = form.destination?.fixed;
+      const fixed = form.destination?.typeId === typeId || !type ? was : fixedKeptFor(was, type);
       // Card type rules stay, less one making the type that is now the default (as setDestinationType keeps them).
       const typeRules = (form.destination?.typeRules ?? []).filter((r) => r.typeId !== typeId);
       commitTabs((ts) => {
@@ -581,10 +583,7 @@ export function useFormActions({
           const { sheet: _gone, ...rest } = form;
           return {
             ...t,
-            form:
-              to.kind === 'sheet'
-                ? { ...rest, sheet: { tabId: to.tabId, sheetId: to.sheetId } }
-                : rest,
+            form: to.kind === 'sheet' ? withSheet(form, to) : rest,
           };
         }),
       ),
@@ -605,7 +604,7 @@ export function useFormActions({
     const sheetTab = responsesSheetTab(form.heading, formTab, sheetId);
     commitTabs((ts) => {
       const next = ts.map((t) =>
-        t.id === activeId ? { ...t, form: { ...form, sheet: { tabId: sheetTab.id, sheetId } } } : t,
+        t.id === activeId ? { ...t, form: withSheet(form, { tabId: sheetTab.id, sheetId }) } : t,
       );
       next.splice(next.findIndex((t) => t.id === activeId) + 1, 0, sheetTab);
       return next;
