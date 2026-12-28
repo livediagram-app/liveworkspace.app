@@ -83,7 +83,10 @@ describe('Style', () => {
     expect(presets.getAllByRole('button')).toHaveLength(THEME_PRESETS.length);
     const first = THEME_PRESETS[0]!;
     fireEvent.click(presets.getByRole('button', { name: new RegExp(`^${first.label}:`) }));
-    expect(apply).toHaveBeenCalledWith(expect.any(Object), `${first.label} theme`);
+    expect(apply).toHaveBeenCalledWith(expect.any(Object), `${first.label} theme`, {
+      layouts: false,
+      seed: undefined,
+    });
     expect(tracked).toHaveBeenCalledWith('Theme', 'Changed', 'SitePreset');
   });
 

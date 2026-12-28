@@ -1,13 +1,14 @@
 'use client';
 
-// The corner card's Publish pill (docs/specs/040-publishing/publishing.md "The Publish panel"): the brand's filled
-// action beside Share, as Share and Copy are full-height corner actions. It opens the Publish sheet; while a publish
+// The corner card's Publish pill (docs/specs/040-publishing/publishing.md "The Publish panel"): beside Share, filled in
+// the brand colour once the site is live and plain before, as Share and Copy are full-height corner actions. It opens the Publish sheet; while a publish
 // runs it says so with a spinner, and a small dot marks changes waiting to go live.
 import { HoverCard, lucideGlyph, Spinner } from '@livesite/ui';
 import { lucideGlobe } from '@liveworkspace/icons/lucide';
 import {
   CORNER_BTN,
   CORNER_ON,
+  CORNER_TONE,
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import { useToolGate } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { openPublish, usePublishState } from './publish-store';
@@ -23,6 +24,9 @@ export function PublishPill() {
   const running = !!run && run.outcome === null;
   const changes = status?.state === 'live' ? (status.changes ?? 0) : 0;
   const label = pillLabel(running);
+  // Filled only while the site is live, so the fill says it is published; before that it is a plain corner action
+  // like Share, the same padding and gaps as its neighbours.
+  const live = status?.state === 'live';
   return (
     <HoverCard title="Publish" description={pillDescription(status)}>
       <button
@@ -33,7 +37,7 @@ export function PublishPill() {
         aria-expanded={open}
         aria-label={changes > 0 ? `${label}, ${changesWords(changes)} to publish` : label}
         onClick={openPublish}
-        className={`${CORNER_BTN} ${CORNER_ON} relative`}
+        className={`${CORNER_BTN} ${live ? CORNER_ON : CORNER_TONE} relative`}
       >
         {/* Drawn as Share's glyph is, with no header icon slot, its label trimmed to the cap band: the filled pill
             centres its ink (optical-alignment.md). Where the card is compact the label is not drawn at all (its
@@ -71,7 +75,7 @@ export function GatedPublishPill() {
         aria-haspopup="dialog"
         aria-label="Publish"
         onClick={() => gate.open('publish')}
-        className={`${CORNER_BTN} ${CORNER_ON} relative`}
+        className={`${CORNER_BTN} ${CORNER_TONE} relative`}
       >
         <GlobeIcon />
         <span className="text-optical-centre phone:sr-only [[data-compact]_&]:hidden">Publish</span>

@@ -29,7 +29,7 @@ import { useSite } from '@/components/site/useSite';
 import { setSiteEditor, useSiteEditor } from '@/components/site/site-editor-store';
 import {
   SITE_PAGES_RAIL_WIDTH,
-  SitePagesRail,
+  SitePagesFolded,
   SitePagesSidebar,
   useSitePagesWidth,
 } from '@/components/site/pages/SitePagesSidebar';
@@ -466,7 +466,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
           against the canvas, so it renders outside the corner layer. */}
       {zenMode ? null : collaborateEl}
       {contentsSidebarEl}
-      {sitePagesShown ? sitePagesRail ? <SitePagesRail /> : <SitePagesSidebar /> : null}
+      {sitePagesShown ? sitePagesRail ? <SitePagesFolded /> : <SitePagesSidebar /> : null}
       {/* The Quick Style sidebar's place on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"):
           beside a docked Contents, under the dock layer so a corner panel or the Explorer lies over it. */}
       {isMobile || chromeHidden ? null : (

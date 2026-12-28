@@ -23,7 +23,7 @@ import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor, type StyleView } from '../site-editor-store';
 import { SitePanel, ToolButton } from '../site-ui';
 import { useSite } from '../useSite';
-import { useApplyTheme, useShuffle } from '../useShuffle';
+import { rolledLooks, useApplyTheme, useShuffle } from '../useShuffle';
 import { loadSiteFonts } from '../SiteFrame';
 import { KeepChips } from '../theme/theme-ui';
 import { TypeSection } from '../theme/TypeSection';
@@ -103,7 +103,7 @@ export function StylePanel() {
         view ? undefined : (
           <ToolButton
             label="Shuffle"
-            description="Draw a fresh look within what you keep (Shift+S)"
+            description="Roll a fresh set of looks to pick from, within what you keep (Shift+S)"
             icon={<ShuffleIcon />}
             showLabel
             onClick={shuffle}
@@ -139,6 +139,40 @@ function StyleHome({ theme, open }: { theme: SiteTheme; open: (v: StyleView) => 
   const { site } = useSite();
   const apply = useApplyTheme();
   const inUse = presetInUse(theme);
+  const seed = useSiteEditor((s) => s.stylePicks);
+  const keep = useSiteEditor((s) => s.keep);
+  // Shuffled, the tiles are looks rolled from the seed (rolled once per seed and what is kept, not per edit), else the
+  // named presets.
+  const rolled = useMemo(
+    () => (seed === null ? null : rolledLooks(theme, keep, seed)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site's look changes under it
+    [seed, keep],
+  );
+  const tiles =
+    rolled?.map((look, i) => ({
+      id: `rolled-${i}`,
+      label: `${siteFont(look.type.heading).label} and ${siteFont(bodyFontId(look.type.body)).label}`,
+      blurb: 'A shuffled look',
+      look,
+      accent: look.palette.accent,
+      radius: SHAPE_RADII[look.shape].button,
+      ringed: false,
+      lead: 'New look',
+      layouts: !keep.layout,
+      seed: seed! + i,
+    })) ??
+    THEME_PRESETS.map((preset) => ({
+      id: preset.id,
+      label: preset.label,
+      blurb: preset.blurb,
+      look: applyPreset(theme, preset),
+      accent: preset.theme.palette.accent,
+      radius: SHAPE_RADII[preset.theme.shape].button,
+      ringed: inUse === preset.id,
+      lead: `${preset.label} theme`,
+      layouts: false,
+      seed: undefined,
+    }));
   // The cut the previews draw: the site's header and first section, the same object while those are unchanged.
   const cut = useMemo(() => (site ? previewSite(site) : null), [site]);
   useEffect(() => {
@@ -150,55 +184,62 @@ function StyleHome({ theme, open }: { theme: SiteTheme; open: (v: StyleView) => 
   return (
     <div>
       <section aria-labelledby="style-presets" className="px-4 pb-3 pt-3">
-        <h3
-          id="style-presets"
-          className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3
+            id="style-presets"
+            className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+          >
+            {rolled ? 'Shuffled Looks' : 'Presets'}
+          </h3>
+          {rolled ? (
+            <button
+              type="button"
+              onClick={() => setSiteEditor({ stylePicks: null })}
+              className="cursor-pointer rounded px-1 py-0.5 text-xs font-semibold text-cyan-700 outline-none hover:bg-cyan-50 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-cyan-300 dark:hover:bg-cyan-400/10"
+            >
+              Back to Presets
+            </button>
+          ) : null}
+        </div>
+        <ul
+          className="grid grid-cols-2 gap-x-2 gap-y-3"
+          aria-label={rolled ? 'Shuffled Looks' : 'Presets'}
         >
-          Presets
-        </h3>
-        <ul className="grid grid-cols-2 gap-x-2 gap-y-3" aria-label="Presets">
-          {THEME_PRESETS.map((preset) => {
-            const ringed = inUse === preset.id;
-            const look = applyPreset(theme, preset);
-            return (
-              <li key={preset.id}>
-                <button
-                  type="button"
-                  aria-pressed={ringed}
-                  aria-label={`${preset.label}: ${preset.blurb}`}
-                  data-style-preset={preset.id}
-                  onClick={() => {
-                    apply(look, `${preset.label} theme`);
-                    track('Theme', 'Changed', 'SitePreset');
-                  }}
-                  className="group/preset flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left outline-none"
+          {tiles.map((tile) => (
+            <li key={tile.id}>
+              <button
+                type="button"
+                aria-pressed={tile.ringed}
+                aria-label={`${tile.label}: ${tile.blurb}`}
+                data-style-preset={tile.id}
+                onClick={() => {
+                  apply(tile.look, tile.lead, { layouts: tile.layouts, seed: tile.seed });
+                  track('Theme', 'Changed', rolled ? 'SiteShuffle' : 'SitePreset');
+                }}
+                className="group/preset flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left outline-none"
+              >
+                <span
+                  className={`block overflow-hidden rounded-lg transition-[box-shadow,translate] duration-micro motion-reduce:transition-none group-hover/preset:-translate-y-px group-active/preset:translate-y-0 group-focus-visible/preset:ring-2 group-focus-visible/preset:ring-brand-500 group-focus-visible/preset:ring-offset-2 dark:group-focus-visible/preset:ring-offset-slate-900 ${
+                    tile.ringed
+                      ? 'ring-2 ring-brand-600 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-slate-900'
+                      : 'ring-1 ring-slate-200 group-hover/preset:shadow-md group-hover/preset:ring-slate-300 dark:ring-slate-700 dark:group-hover/preset:ring-slate-600'
+                  }`}
                 >
+                  {cut ? <PresetPreview cut={cut} theme={tile.look} width={TILE} /> : null}
+                </span>
+                <span className="flex items-center gap-1.5 px-0.5">
                   <span
-                    className={`block overflow-hidden rounded-lg transition-[box-shadow,translate] duration-micro motion-reduce:transition-none group-hover/preset:-translate-y-px group-active/preset:translate-y-0 group-focus-visible/preset:ring-2 group-focus-visible/preset:ring-brand-500 group-focus-visible/preset:ring-offset-2 dark:group-focus-visible/preset:ring-offset-slate-900 ${
-                      ringed
-                        ? 'ring-2 ring-brand-600 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-slate-900'
-                        : 'ring-1 ring-slate-200 group-hover/preset:shadow-md group-hover/preset:ring-slate-300 dark:ring-slate-700 dark:group-hover/preset:ring-slate-600'
-                    }`}
-                  >
-                    {cut ? <PresetPreview cut={cut} theme={look} width={TILE} /> : null}
+                    aria-hidden
+                    className="h-2.5 w-2.5 shrink-0"
+                    style={{ background: tile.accent, borderRadius: Math.min(tile.radius, 3) }}
+                  />
+                  <span className="truncate text-xs font-medium text-slate-800 dark:text-slate-100">
+                    {tile.label}
                   </span>
-                  <span className="flex items-center gap-1.5 px-0.5">
-                    <span
-                      aria-hidden
-                      className="h-2.5 w-2.5 shrink-0"
-                      style={{
-                        background: preset.theme.palette.accent,
-                        borderRadius: Math.min(SHAPE_RADII[preset.theme.shape].button, 3),
-                      }}
-                    />
-                    <span className="truncate text-xs font-medium text-slate-800 dark:text-slate-100">
-                      {preset.label}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+                </span>
+              </button>
+            </li>
+          ))}
         </ul>
         <div className="mt-4">
           <KeepChips />

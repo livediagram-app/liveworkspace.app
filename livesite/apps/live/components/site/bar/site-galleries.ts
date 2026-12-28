@@ -18,10 +18,10 @@ export type SiteGallery = {
 export const SITE_GALLERIES: readonly SiteGallery[] = [
   {
     id: 'heroes',
-    label: 'Heroes',
-    icon: 'sparkles',
-    blurb: 'What a page opens with, and the header over every page.',
-    kinds: ['hero', 'header'],
+    label: 'Intro',
+    icon: 'intro',
+    blurb: 'The header over every page, and what a page opens with.',
+    kinds: ['header', 'hero'],
   },
   {
     id: 'content',

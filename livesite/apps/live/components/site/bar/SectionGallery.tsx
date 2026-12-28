@@ -100,7 +100,7 @@ export function SectionGallery({
       }}
       search={rankCards}
       renderCards={(items, onHover, sizing) => (
-        <PreviewCardGrid>
+        <PreviewCardGrid hug>
           {items.map((card, i) => (
             <SectionCardView
               key={card.id}
@@ -135,10 +135,11 @@ export function SectionGallery({
 }
 
 const PLATE_FALLBACK = (
-  <span className="absolute inset-0 animate-pulse bg-slate-100 motion-reduce:animate-none dark:bg-slate-800" />
+  <span className="block h-32 w-full animate-pulse bg-slate-100 motion-reduce:animate-none dark:bg-slate-800" />
 );
 
 /** One layout's card: its preview, always drawn, over its name (with In Use) and its line. */
+
 function SectionCardView({
   card,
   index,
@@ -164,8 +165,14 @@ function SectionCardView({
     <PreviewCard
       index={index}
       paper={site.theme.palette.background}
+      // One card a row, the section filling its width (Thomas, 2026-12-28: "palette previews still not effective, too
+      // hard to see"): twice the size two across gave, its height its own up to a cap.
+      wide
+      plateHeight="auto"
       preview={
-        sizing ? null : (
+        sizing ? (
+          <span className="block h-32 w-full" />
+        ) : (
           <Suspense fallback={PLATE_FALLBACK}>
             <SectionThumb site={site} previewKey={card.previewKey} />
           </Suspense>

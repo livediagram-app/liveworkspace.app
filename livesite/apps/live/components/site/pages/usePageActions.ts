@@ -8,6 +8,7 @@ import {
   HOME_ROUTE,
   REPARENT_REFUSAL_TEXT,
   SITE_LIMITS,
+  checkRoute,
   addPage,
   deletePage,
   duplicatePage,
@@ -76,14 +77,19 @@ export function usePageActions() {
       full: pages.length >= SITE_LIMITS.pages,
       /** A new page (inside `parentId`'s page when given), shown once it lands. A page added inside another starts
        *  out of the navigation: the header lists pages in one row, and a child is reached from its parent. */
-      add(title: string, parentId?: string | null) {
+      add(title: string, parentId?: string | null, route?: string) {
         if (!site || pages.length >= SITE_LIMITS.pages) return;
         const id = siteId('p');
         commit((s) => {
           const added = addPage(s, title, [], id).site;
-          return parentId
+          const placed = parentId
             ? updatePage(reparentPage(added, id, parentId), id, { nav: false })
             : added;
+          // The address typed in Add Page, where it can still be used (another page may have taken it meanwhile).
+          const at = placed.pages.find((p) => p.id === id)?.route;
+          return route && route !== at && !checkRoute(route, placed.pages, id)
+            ? updatePage(placed, id, { route })
+            : placed;
         });
         track('Element', 'Added', parentId ? 'SiteChildPage' : 'SitePage');
         go(id);

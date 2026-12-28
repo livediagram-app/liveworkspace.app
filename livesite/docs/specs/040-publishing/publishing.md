@@ -244,10 +244,13 @@ to measure them.
 
 ## The Publish panel
 
-The **Publish** button is the primary pill at the top right of the editor, in the brand colour, beside Share
-([Site editor](../004-interface-design/site-editor.md) "The chrome"). On a phone it sits at the top beside the brand
+The **Publish** button sits at the top right of the editor beside Share
+([Site editor](../004-interface-design/site-editor.md) "The chrome"). **Its fill says the site is live** (Thomas,
+2026-12-28: "why does the publish icon have a colored background even when it isn't published"): filled in the brand
+colour once the site is published, and before that (never published, kept offline, or a guest's) a plain corner action
+in Share's tone, with the same padding and gaps as Share and Sign In beside it. On a phone it sits at the top beside the brand
 pill. Its globe is drawn as Share's glyph is, with no icon slot, and its label is trimmed to the cap band
-(`text-optical-centre`), so glyph and label centre in the filled pill as one chip; where the corner card is compact, and
+(`text-optical-centre`), so glyph and label centre in the pill as one chip; where the corner card is compact, and
 on a phone, the label is not drawn at all (the button's name still says Publish and the changes waiting), so the globe
 alone centres in the square ([Optical alignment](../004-interface-design/optical-alignment.md)). The bottom strip says where the site is live and how many changes are waiting: "Live at
 harbour-and-hearth.livesite.app · 3 changes to publish". Clicking that line opens the panel too.

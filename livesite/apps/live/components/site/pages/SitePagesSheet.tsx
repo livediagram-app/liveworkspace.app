@@ -28,7 +28,6 @@ export function SitePagesSheet() {
       name="Pages"
       title="Pages"
       help="workingWithPages"
-      count={site.pages.length}
       onClose={close}
       footer={
         <>
@@ -38,10 +37,10 @@ export function SitePagesSheet() {
                 <AddPageForm
                   site={site}
                   parentId={null}
-                  onDone={(title) => {
+                  onDone={(added) => {
                     setSiteEditor({ addingPage: null });
-                    if (title) {
-                      actions.add(title);
+                    if (added) {
+                      actions.add(added.title, null, added.route);
                       close();
                     }
                   }}
@@ -65,6 +64,7 @@ export function SitePagesSheet() {
       }
     >
       <SiteMapList
+        inlineAdd
         site={site}
         canEdit={canEdit}
         actions={actions}

@@ -176,7 +176,7 @@ describe('siteBarCategories', () => {
       gallery,
     });
     expect(kinds.map((k) => k.label)).toEqual([
-      'Heroes',
+      'Intro',
       'Content',
       'Proof',
       'Conversion',

@@ -30,10 +30,10 @@ import { propWord } from './SiteDesignPanel';
 
 describe('the site editor store', () => {
   beforeEach(() => resetSiteEditorForTests());
-  it('keeps Layout while shuffling by default and remembers the chips', () => {
-    expect(siteEditorState().keep.layout).toBe(true);
+  it('keeps nothing while shuffling by default and remembers the chips', () => {
+    expect(siteEditorState().keep.layout).toBe(false);
     setSiteEditor({ keep: { type: true, colours: false, shape: false, layout: false } });
-    expect(JSON.parse(localStorage.getItem('livesite:shuffle-keep')!)).toMatchObject({
+    expect(JSON.parse(localStorage.getItem('livesite:shuffle-keep-2')!)).toMatchObject({
       type: true,
       layout: false,
     });

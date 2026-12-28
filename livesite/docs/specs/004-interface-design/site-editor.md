@@ -67,21 +67,29 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
   footer: at its end), a dashed line across the frame with an Add Section pill. The pill aims the next section at
-  that place and opens a short menu at the pill: the bar's galleries (Heroes, Content, Proof, Conversion, Footers), then
-  Connected, then Saved when the site has components, one row each with its kinds in a quiet line under its name
+  that place and opens a short menu at the pill: the bar's galleries (Intro, Content, Proof, Conversion, Footers), then
+  Connected, then Saved when the site has components, a grid of two columns (368 px wide), one boxed tile each, its glyph, name and kinds centred in it, the kinds in a quiet line under the name
   (Proof: Testimonials, Logos, Stats), never a long list of every kind. Choosing one opens that gallery, its kinds on
   the rail down its side, still aimed there, so a press on a card
   inserts at the line and the flyout's footer names the place ("Click to add it before Features"). Closing the
-  flyout or the menu drops the aim. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
+  flyout or the menu drops the aim. However a section is added (a card, a drop, the line, Duplicate aside), the
+  canvas glides to it once it is drawn and it is selected (Thomas, 2026-12-28: "always smooth scroll to it"). Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
 - The selected section has its **toolbar** at its top right corner, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
-  **Delete** (with Undo in its toast), then **Comment**. A header or footer offers Swap Layout and Comment alone. A
+  **Comment**, then **Delete** (with Undo in its toast), always the last (Thomas, 2026-12-28: "delete should always be the right most element"). A header or footer offers Swap Layout and Comment alone. A
   Participant's toolbar holds Comment alone; a Viewer has none ([Comments on a section](../030-site/section-comments.md)).
 - A section with an open comment thread has a **pin** on its top right corner, which opens the thread.
   A right-click on a section (a long press on a touch screen) opens the **section menu**: Add Comment or View
-  Comments, then an Editor's Move Up, Move Down, Duplicate, Swap Layout and Delete
+  Comments, then an Editor's Move Up, Move Down, Duplicate, Swap Layout and, last, Delete
   ([Comments on a section](../030-site/section-comments.md#on-the-canvas)).
+- **The selection fades** (Thomas, 2026-12-28: "when I select it has a border, can you animate that in and out"): the
+  selected section's or element's outline, and the hover outline, fade in and out over 160 ms as the selection moves,
+  instant with Reduce Motion.
+- **A move slides** (Thomas, 2026-12-28: "when I move a section up or down id expect it to animate and slide to swap
+  positions"): when sections change order (Move Up or Down from the toolbar, the section menu, the keys or the Pages
+  sidebar, an undo of one), each one that moved glides from where it stood to its new place in 320 ms, so a swap
+  reads as one; an edit that only changes a section's height moves nothing. With Reduce Motion it is instant.
 - **The toolbar never covers the page's content**, following every editor's selection toolbar (livedesign's
   "Selection popover"): it sits just above the section when that covers no words, button, picture or link (the
   section above's own padding, or the canvas over a header); else it flips inside the section's top corner, then
@@ -172,7 +180,7 @@ added ([The Section Library](../030-site/section-library.md)).
 
   | Gallery    | Its kinds, down the side                 |
   | ---------- | ---------------------------------------- |
-  | Heroes     | Hero, Header                             |
+  | Intro      | Header, Hero                             |
   | Content    | Features, Text, Gallery, Work, Team, FAQ |
   | Proof      | Testimonials, Logos, Stats               |
   | Conversion | Pricing, Call to Action, Contact         |
@@ -276,16 +284,25 @@ Pages button.
 - **The foot row**, pinned under the scrolling list as livedocuments' Contents foot is (Thomas, 2026-12-20: "Add Page
   should be sticky bottom like in livedocuments, and the collapse button should be there also"): **Add Page**, a wide
   outlined button with its +, and **Collapse Pages**, a 38 px square at its right, both in the workbench's
-  `contents-foot` outline. Add Page turns the row into the new page's name field, which shows the address it will
-  get. Someone who cannot edit has Collapse Pages alone at the row's right.
+  `contents-foot` outline. **Add Page opens a popover** above it (Thomas, 2026-12-28: "Add Page should use a popover
+  that lets me choose the title and url"), as Page Settings is, never inline: **Title**, and **Address**, which
+  follows the title (`suggestRoute`, or under the parent for Add Page Inside) until it is typed into and is then
+  checked as typed with the reason when it cannot be used; Enter or **Add Page** adds it, Escape, Cancel or a press
+  outside drops it. Add Page Inside opens the same popover at the row's More. On a phone the Pages sheet keeps the
+  fields in place. Someone who cannot edit has Collapse Pages alone at the row's right.
 - **Collapse** folds it to a **slim rail**, a floating card under the menu card holding one button per page (the
   house for Home, a page or collection glyph otherwise, named in its hover card), the current page pressed, then at
-  its foot **Add Page** (a +, which opens the sidebar on the new page's name field) and **Expand Pages**, just above
+  its foot **Add Page** (a +, which opens the sidebar with Add Page's popover) and **Expand Pages**, just above
   the editor's controls. The choice is remembered in this browser
   (`livesite:pages-sidebar`). Collapsed, the menu card stands alone and Fit uses the room the sidebar gave back.
+- **A peek** (Thomas, 2026-12-28: "hovering over it should temporarily open it, clicking it should open it
+  permanently"): with a mouse, resting on the rail for a moment (150 ms) lays the whole sidebar over the canvas,
+  the frame left where it is; it folds again once the pointer has been off it for 300 ms. A press on the sidebar
+  itself (its head, the empty room under the pages) expands it for good; a press on a page, a control or a field
+  does only what it does, and the peek stays a peek. Touch has no peek.
 - **Width**: 248 px at the panels' UI scale, wider on wide windows and resizable by its edge as livedocuments'
   Contents is ([Sidebar width](../../../../liveworkspace/docs/specs/011-workbench/sidebar-width.md)).
-- **The head** reads **Pages** with the count beside it in a quieter tone; its controls are in the foot row.
+- **The head** reads **Pages** alone, no count beside it (Thomas, 2026-12-28: "No need for the badge after Pages"); its controls are in the foot row.
 - **Its foot** holds the Publish line (when the site was last published, and whether there is more to publish), then
   the editor's own controls the bottom bar held: Learn (while a tour is on offer), Tools, Settings, Send Feedback, the
   notifications bell and Light and Dark, each a 32 px icon button, spread **evenly** across the sidebar's width with
@@ -299,7 +316,9 @@ Pages button.
 ### Right panel
 
 Down the canvas's right on a desktop, joined to the corner card ("Joined to the corners"), 300 px at the panels' UI
-scale. It holds one thing at a time:
+scale. It holds one thing at a time. **A selection takes it over** (Thomas, 2026-12-28: "that should take precedence
+if I click an element while style bar is open"): picking a section or element while Style is open closes Style and
+shows that selection's Design panel.
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
   Section"). It has **no Desktop, Tablet and Phone tabs** (Thomas, 2026-12-20: "I don't like how I can select desktop
@@ -357,7 +376,7 @@ touch), and a choice that is visual is picked by its picture, never by a word li
 
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
 things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Padding** (None to 2XL), a section's
-**Spacing** (None, Tight, Compact, Normal, Roomy) and **Width** (Narrow, Normal, Wide, Full), and **Corners**
+**Spacing** (None, Tight, Compact, Normal, Roomy) and **Width** (Narrow, Normal, Wide, Wider, Full; Full keeps a small gutter at the edges, never flush, Thomas, 2026-12-28: "always keep a little"), and **Corners**
 (Square, Theme, Pill). Each snaps to its steps, which stay the stored values (nothing in the site model, the api or
 the MCP changes), and reads out the step's name and its size at the breakpoint shown in its label row ("Roomy
 144px", "XL 32px", "Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`).

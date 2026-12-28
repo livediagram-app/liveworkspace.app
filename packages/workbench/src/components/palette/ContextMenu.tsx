@@ -44,6 +44,8 @@ type ContextMenuProps = {
   // The canvas elements the menu is about (an element or selection menu): its flyouts open clear of them, so a
   // hover preview plays where it can be seen (docs/specs/008-canvas/canvas-and-palette.md).
   avoidIds?: readonly string[];
+  // Its width in px, for a menu of tiles rather than rows (livesite's Add Section grid); rows keep the 224px default.
+  width?: number;
 };
 
 export function ContextMenu({
@@ -54,6 +56,7 @@ export function ContextMenu({
   flush = false,
   anchorBottom = false,
   avoidIds,
+  width,
 }: ContextMenuProps) {
   const avoidKey = avoidIds?.join('\n') ?? '';
   const avoid = useMemo(
@@ -207,6 +210,7 @@ export function ContextMenu({
             left: position.x + adjust.x,
             top: position.y + adjust.y,
             transform: anchorBottom ? 'translateY(-100%)' : undefined,
+            width,
           }}
         >
           <MenuAvoidContext.Provider value={avoid}>{children}</MenuAvoidContext.Provider>

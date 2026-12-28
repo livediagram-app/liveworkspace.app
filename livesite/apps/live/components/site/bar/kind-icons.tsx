@@ -93,6 +93,8 @@ const g = (icon: Parameters<typeof lucideGlyph>[0]): Glyph => lucideGlyph(icon, 
 /** LIBRARY_KINDS' icon names. */
 const KIND_GLYPHS: Readonly<Record<string, Glyph>> = {
   sparkles: g(lucideSparkles),
+  // The Intro gallery: a page's top, the header over its opening.
+  intro: g(lucideAppWindow),
   layers: g(lucideLayers),
   pen: g(lucidePenTool),
   book: g(lucideBookOpenText),

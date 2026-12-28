@@ -108,7 +108,7 @@ describe('words', () => {
     const pick = screen.getByRole('combobox', { name: 'Page' });
     expect(within(pick).getByRole('option', { name: 'New Page…' })).toBeTruthy();
     fireEvent.change(pick, { target: { value: '__new-page' } });
-    const name = await screen.findByRole('textbox', { name: 'Page Name' });
+    const name = await screen.findByRole('textbox', { name: 'Title' });
     // Cancel puts the list back and adds nothing.
     fireEvent.keyDown(name, { key: 'Escape' });
     expect(await screen.findByRole('combobox', { name: 'Page' })).toBeTruthy();
@@ -116,7 +116,7 @@ describe('words', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Page' }), {
       target: { value: '__new-page' },
     });
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Page Name' }), {
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Title' }), {
       target: { value: 'Menu' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add Page' }));
@@ -336,6 +336,7 @@ describe('a stack and a section', () => {
       { width: 'narrow' },
       { width: 'normal' },
       { width: 'wide' },
+      { width: 'wider' },
       { width: 'full' },
     ]);
     expect(screen.getByText('Lays out its cards on a phone.')).toBeTruthy();

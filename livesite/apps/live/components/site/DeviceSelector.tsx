@@ -1,8 +1,8 @@
 'use client';
 // The device selector, at the far left of the site toolbar (docs/specs/004-interface-design/device-preview.md): the
-// palette's dropdown (the selection mode's control), its trigger the device's glyph and name (no size), its menu every
-// device in bands named for the breakpoint each falls in at the orientation shown, then Custom; its foot Portrait and
-// Landscape, or Custom's Width and Height. Keys 1, 2 and 3 work from anywhere on the canvas (useSiteKeys).
+// palette's dropdown (the selection mode's control), its trigger the device's glyph and name (no size), its menu the
+// three breakpoints as tiles over the devices of the one shown at the orientation shown, then Custom; its foot Portrait
+// and Landscape, or Custom's Width and Height. Keys 1, 2 and 3 work from anywhere on the canvas (useSiteKeys).
 import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
@@ -23,8 +23,8 @@ import { siteEditorState, useSiteEditor } from './site-editor-store';
 import {
   CUSTOM_DEVICE,
   CUSTOM_LIMITS,
-  DEFAULT_DEVICE,
   clampCustom,
+  defaultFrameFor,
   deviceById,
   devicesIn,
   frameBreakpoint,
@@ -32,7 +32,7 @@ import {
   frameSize,
   type DeviceKind,
 } from './devices';
-import { FRAME_KEY, FRAME_LABEL, setFrame } from './site-frame';
+import { FRAME_KEY, FRAME_LABEL, setFrame, switchFrame } from './site-frame';
 
 const GLYPHS: Record<DeviceKind | 'custom', ReturnType<typeof lucideGlyph>> = {
   monitor: lucideGlyph(lucideMonitor, 16),
@@ -50,25 +50,18 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
   const bp = frameBreakpoint(frame);
   const custom = frame.device === CUSTOM_DEVICE;
   const device = deviceById(frame.device);
+  // Only the devices of the breakpoint shown (Thomas, 2026-12-28: "no gigantic lists"): the three breakpoints are the
+  // tiles over them, and a press on one moves to its devices.
   const options: PaletteDropdownOption[] = [
-    ...BREAKPOINTS.flatMap((band, group) =>
-      devicesIn(band, frame.landscape).map((d) => {
-        const G = GLYPHS[d.kind];
-        const key = BREAKPOINTS.find((b) => DEFAULT_DEVICE[b] === d.id);
-        return {
-          id: d.id,
-          label: d.label,
-          icon: <G />,
-          shortcut: key && !frame.landscape ? FRAME_KEY[key] : undefined,
-          group,
-        };
-      }),
-    ),
+    ...devicesIn(bp, frame.landscape).map((d) => {
+      const G = GLYPHS[d.kind];
+      return { id: d.id, label: d.label, icon: <G />, group: 0 };
+    }),
     {
       id: CUSTOM_DEVICE,
       label: 'Custom',
       icon: <GLYPHS.custom />,
-      group: BREAKPOINTS.length,
+      group: 1,
     },
   ];
   const name = frameDeviceLabel(frame);
@@ -84,17 +77,13 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
         iconOnly={compact}
         autoHeight
         comfortable
-        menuClassName="w-[19rem]"
+        menuWidth={DEVICE_MENU_WIDTH}
         value={frame.device}
         options={options}
         open={open}
         onOpenChange={setOpen}
-        groupLabels={{
-          0: FRAME_LABEL.desktop,
-          1: FRAME_LABEL.tablet,
-          2: FRAME_LABEL.phone,
-          3: 'Your Own Size',
-        }}
+        groupLabels={{ 0: `${FRAME_LABEL[bp]} Devices`, 1: 'Your Own Size' }}
+        header={<BreakpointTiles shown={custom ? null : bp} />}
         triggerLabel={
           <span data-device-name="" className="min-w-0 truncate">
             {name}
@@ -103,6 +92,51 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
         onChange={(id) => setFrame({ ...siteEditorState().frame, device: id })}
         footer={custom ? <CustomSize /> : <Orientation turns={device?.turns ?? false} />}
       />
+    </div>
+  );
+}
+
+// Wide enough for the three breakpoint tiles to read as tiles, and a device's whole name.
+const DEVICE_MENU_WIDTH = 320;
+
+const BP_GLYPH: Record<(typeof BREAKPOINTS)[number], ReturnType<typeof lucideGlyph>> = {
+  desktop: GLYPHS.monitor,
+  tablet: GLYPHS.tablet,
+  phone: GLYPHS.phone,
+};
+
+/** Desktop, Tablet and Phone as tiles, glyph over name with its key: a press shows the breakpoint's default device,
+ *  and the list under them its other devices. */
+function BreakpointTiles({ shown }: { shown: (typeof BREAKPOINTS)[number] | null }) {
+  return (
+    <div role="group" aria-label="Breakpoint" className="grid grid-cols-3 gap-1">
+      {BREAKPOINTS.map((b) => {
+        const G = BP_GLYPH[b];
+        const on = shown === b;
+        return (
+          <button
+            key={b}
+            type="button"
+            aria-pressed={on}
+            onClick={() => {
+              // From Custom, a press leaves it for the breakpoint's default device, even one Custom's width falls in.
+              if (shown === null) setFrame(defaultFrameFor(b, siteEditorState().frame));
+              else switchFrame(b);
+            }}
+            className={`relative flex cursor-pointer flex-col items-center gap-1.5 rounded-lg px-1 py-3 text-[13px] font-medium outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none ${
+              on
+                ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-300 dark:bg-brand-400/10 dark:text-brand-100 dark:ring-brand-400/40'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+            }`}
+          >
+            <G />
+            {FRAME_LABEL[b]}
+            <kbd className="absolute right-1 top-1 font-sans text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+              {FRAME_KEY[b]}
+            </kbd>
+          </button>
+        );
+      })}
     </div>
   );
 }

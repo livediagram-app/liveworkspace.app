@@ -217,7 +217,8 @@ export function PaletteCategoryRail<T>({
         }
         className={`flex ${
           sole
-            ? 'max-h-[min(272px,calc(100dvh-20rem))] min-h-[120px] transition-[height] duration-short ease-out motion-reduce:transition-none'
+            ? // A gallery of one group (livesite's Footers) keeps a gallery's room; a few dozen tiles the short cap.
+              `${gallery ? 'max-h-[calc(100dvh-26rem)] min-h-[220px]' : 'max-h-[min(272px,calc(100dvh-20rem))] min-h-[120px]'} transition-[height] duration-short ease-out motion-reduce:transition-none`
             : gallery
               ? // Its height is measured (above); until then, the flyout's cap (100dvh less 14rem) less its header,
                 // search and footer.

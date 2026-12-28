@@ -74,7 +74,7 @@ come back (an Undo), the thread is on it again.
   (`sectionShift`); a section selected from the Pages sidebar comes to under the chrome plus its toolbar's room
   (site-editor.md "Fit, choosing a page and a section").
 - **The section toolbar** ([Site editor](../004-interface-design/site-editor.md#sections)) has **Comment** (with the
-  open thread's count) for an Editor, after Delete's divider. A Participant's toolbar holds **Comment** alone; a
+  open thread's count) for an Editor, just before Delete, which is always the last button (a header or footer, with no Delete, ends on Comment). A Participant's toolbar holds **Comment** alone; a
   Viewer has no toolbar.
 - **Right-click** on a section (a long press on a touch screen) selects it and opens the **section menu**, headed by
   the section's kind: **Add Comment** (or **View Comments** when it has a thread) for an Editor and a Participant,

@@ -47,6 +47,21 @@ type Props = {
 
 /** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
  *  of every frame of every page (the canvas is picked with the pointer, and the Design panel by keyboard). */
+/** How long the selection and hover outlines take to fade in and out. */
+const SELECT_FADE_MS = 160;
+// Over everything a section draws, its own positioned and raised parts included.
+const RING_Z = 2147483000;
+
+/** How long a moved section takes to slide to its new place. */
+const SECTION_MOVE_MS = 320;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  );
+}
+
 function quietFocus(el: Element): void {
   for (const f of el.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'))
     f.setAttribute('tabindex', '-1');
@@ -70,6 +85,13 @@ function chromeCss(
     ':host{display:block;contain:content}',
     '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
     '[contenteditable]{outline:2px solid #0891b2!important;outline-offset:2px;cursor:text}',
+    // Every section and node carries a clear outline, so selecting, hovering and letting go fade its colour in and out
+    // rather than snapping (Thomas, 2026-12-28: "when I select it has a border, can you animate that in and out").
+    // A section's ring is a layer laid over it, not its outline: sections are positioned, so the next one painted
+    // over an outline's bottom edge and the section's own bands over its top, leaving only the sides.
+    `[data-section]::after{content:"";position:absolute;inset:0;z-index:${RING_Z};pointer-events:none;border:2px solid transparent}`,
+    '[data-node]{outline:2px solid transparent;outline-offset:1px}',
+    `@media (prefers-reduced-motion:no-preference){[data-section]::after{transition:border-color ${SELECT_FADE_MS}ms ease-out}[data-node]{transition:outline-color ${SELECT_FADE_MS}ms ease-out}}`,
   ];
   if (commenting) out.push(`.ls-site,.ls-site *{cursor:${COMMENT_CURSOR}!important}`);
   if (hover && hover !== node)
@@ -77,9 +99,7 @@ function chromeCss(
       `[data-node="${CSS.escape(hover)}"]{outline:1px solid ${SELECTION}88;outline-offset:-1px}`,
     );
   if (section && !node)
-    out.push(
-      `[data-section="${CSS.escape(section)}"]{outline:2px solid ${SELECTION};outline-offset:-2px}`,
-    );
+    out.push(`[data-section="${CSS.escape(section)}"]::after{border-color:${SELECTION}}`);
   if (node)
     out.push(
       `[data-node="${CSS.escape(node)}"]{outline:2px solid ${SELECTION};outline-offset:1px}`,
@@ -192,14 +212,32 @@ function SiteFrameImpl(props: Props) {
       els.push(el);
       next.set(s.id, { html: s.html, el });
     }
+    // A move (the sections kept, in another order) slides them from where they stood to where they go, so a swap
+    // reads as one; an edit that only changes a section's height moves nothing.
+    const kept = (ids: Iterable<string>) =>
+      [...ids].filter((id) => p.drawn.has(id) && next.has(id));
+    const reordered =
+      props.interactive && kept(p.drawn.keys()).join('\n') !== kept(next.keys()).join('\n');
+    const from = new Map<HTMLElement, number>();
+    if (reordered && !prefersReducedMotion())
+      for (const d of p.drawn.values())
+        if (d.el instanceof HTMLElement) from.set(d.el, d.el.offsetTop);
     // In order, moving only what moved; what is left after the last is gone from the page.
     els.forEach((el, i) => {
       if (root.children[i] !== el) root.insertBefore(el, root.children[i] ?? null);
     });
     while (root.children.length > els.length) root.lastElementChild!.remove();
+    for (const [el, top] of from) {
+      const dy = top - el.offsetTop;
+      if (Math.abs(dy) < 1 || !el.isConnected || typeof el.animate !== 'function') continue;
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+        duration: SECTION_MOVE_MS,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      });
+    }
     for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
-  }, [render, ownerId]);
+  }, [render, ownerId, props.interactive]);
 
   const { appearance } = useAppearance();
   useLayoutEffect(() => {

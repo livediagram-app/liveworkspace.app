@@ -210,7 +210,7 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   reverse: 'true or false',
   equalHeight: 'true or false',
   spacing: 'none, tight, compact, normal or roomy',
-  width: 'narrow, normal, wide or full',
+  width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',
   background: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   color: '{ "token": <palette role> } or { "hex": "#rrggbb" }',

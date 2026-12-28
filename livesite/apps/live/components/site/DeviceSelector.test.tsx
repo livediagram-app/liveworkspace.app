@@ -10,6 +10,13 @@ import { EditingLine, listWords } from './design/EditingLine';
 
 const trigger = () => screen.getByRole('button', { name: /^Device: / });
 const openMenu = () => fireEvent.click(trigger());
+// The menu lists one breakpoint's devices (device-preview.md): a tile over them switches the breakpoint.
+const showBreakpoint = (name: 'Desktop' | 'Tablet' | 'Phone') =>
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Breakpoint' })).getByRole('button', {
+      name: new RegExp(`^${name}`),
+    }),
+  );
 
 beforeEach(() => {
   resetSiteEditorForTests();
@@ -27,23 +34,33 @@ describe('the device selector', () => {
     // (A default device's shortcut key, 1 to 3, closes its row.)
     for (const o of screen.getAllByRole('option'))
       expect(o.textContent.replace(/[123]$/, '')).not.toMatch(/×|\d{3}/);
+    showBreakpoint('Phone');
     expect(screen.getByRole('option', { name: /^iPhone SE/ }).textContent).not.toMatch(/375/);
   });
 
-  it('bands the devices by breakpoint, with the iPhone Duo both ways and Custom last', () => {
+  it('lists only the breakpoint’s own devices, the iPhone Duo folded a phone and open a tablet, and Custom last', () => {
     render(<DeviceSelector compact={false} />);
     openMenu();
+    const desktop = screen.getAllByRole('option').map((o) => o.getAttribute('data-option-id'));
+    expect(desktop).not.toContain('iphone-17');
+    expect(desktop.at(-1)).toBe('custom');
+    showBreakpoint('Phone');
     const ids = screen.getAllByRole('option').map((o) => o.getAttribute('data-option-id'));
-    expect(ids).toContain('iphone-duo-open');
     expect(ids).toContain('iphone-duo-folded');
+    expect(ids).not.toContain('ipad-pro-11');
     expect(ids.at(-1)).toBe('custom');
-    expect(ids.indexOf('ipad-pro-11')).toBeLessThan(ids.indexOf('iphone-17'));
+    showBreakpoint('Tablet');
+    // Open, the iPhone Duo is a tablet's width.
+    expect(screen.getAllByRole('option').map((o) => o.getAttribute('data-option-id'))).toContain(
+      'iphone-duo-open',
+    );
   });
 
   it('switches the breakpoint with the device, and turns a phone into Tablet in landscape', () => {
     render(<DeviceSelector compact={false} />);
     openMenu();
-    fireEvent.click(screen.getByRole('option', { name: /^iPhone 17\b/ }));
+    showBreakpoint('Phone');
+    fireEvent.click(screen.getAllByRole('option', { name: /^iPhone 17\b/ })[0]!);
     expect(siteEditorState().breakpoint).toBe('phone');
     openMenu();
     fireEvent.click(

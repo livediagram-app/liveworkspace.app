@@ -69,9 +69,9 @@ export function LinkField({
         <AddPageForm
           site={site}
           parentId={null}
-          onDone={(title) => {
+          onDone={(added) => {
             setNaming(false);
-            if (title) onNewPage(title);
+            if (added) onNewPage(added.title);
           }}
         />
       ) : value?.kind === 'page' ? (

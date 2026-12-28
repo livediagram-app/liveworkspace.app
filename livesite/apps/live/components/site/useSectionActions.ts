@@ -2,7 +2,7 @@
 // What can be done to a section (docs/specs/004-interface-design/site-editor.md "Sections"), each one commit and so
 // one undo step: insert from the library, move, duplicate, swap layout, save as a component, delete. The section
 // toolbar, the Layers list, the keyboard and the phone's sheet all call these, so they behave alike everywhere.
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   deleteSection,
   duplicateSection,
@@ -30,6 +30,7 @@ import { useToast } from '@/hooks/ui/useToast';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { setSiteEditor, siteEditorState } from './site-editor-store';
 import { useSite } from './useSite';
+import { useSiteView } from './site-view';
 
 export type SectionActions = ReturnType<typeof useSectionActions>;
 
@@ -38,6 +39,10 @@ export function useSectionActions() {
   const toast = useToast();
   const ctx = useOptionalEditorContext();
   const undo = ctx?.undo;
+  // Read through a ref: the view's object is new each render, and the actions stay one object between them.
+  const siteView = useSiteView();
+  const view = useRef(siteView);
+  view.current = siteView;
   return useMemo(() => {
     const find = (id: string): SiteSection | undefined => site?.sections.find((s) => s.id === id);
     return {
@@ -54,6 +59,17 @@ export function useSectionActions() {
             ? { panel: 'connect' as const, connectFor: section.id }
             : {}),
         });
+        // Glided into view, however it was added (Thomas, 2026-12-28: "when I add a section to a page, always smooth
+        // scroll to it"): after the frame has drawn it, as a press on it in the site map would.
+        const shownPage = siteEditorState().pageId;
+        const { breakpoint } = siteEditorState();
+        if (shownPage) {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+              view.current.section(shownPage, section.id, breakpoint, true),
+            ),
+          );
+        }
         track('Element', 'Added', 'SiteSection');
         return section.id;
       },

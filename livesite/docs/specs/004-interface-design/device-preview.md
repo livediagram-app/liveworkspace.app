@@ -13,12 +13,14 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
   livedesign), on the strip's tint: the device's glyph and its name alone ("iPhone SE", never "iPhone SE 375": Thomas, 2026-12-20), then the caret. On a
   tablet's crowded bar and on a phone it shows the glyph alone, named in its hover card and to a screen reader
   ("Device: iPhone 17, 402 by 874, Phone").
-- **The menu** lists every device in three bands named for the breakpoints, **Desktop**, **Tablet** and **Phone**
-  (the widths each covers are site-model.md's, not printed). A device sits in the band its width
-  falls in at the orientation shown, so turning to Landscape can move a phone into Tablet: the menu says truthfully
-  which breakpoint each one edits. Each row is the device's glyph, its name with no size and, on the three defaults,
-  the key that picks it (1, 2, 3). Sizes are shown only where they are typed, in Custom's fields; a screen reader
-  still hears the size in the trigger's name. The device shown is marked.
+- **The menu** is never one long list (Thomas, 2026-12-28: "no gigantic lists"): at its top the three breakpoints,
+  **Desktop**, **Tablet** and **Phone**, as tiles (glyph over name, the key that picks it, 1, 2 or 3, in a corner), the
+  one shown pressed; under them only that breakpoint's devices ("Phone Devices"), each its glyph and its name with no
+  size, the device shown marked. A press on a tile shows that breakpoint's default device and lists its others. A
+  device is listed under the breakpoint its width falls in at the orientation shown, so turning to Landscape can move
+  a phone into Tablet: the menu says truthfully which breakpoint each one edits (the widths each covers are
+  site-model.md's, not printed). Sizes are shown only where they are typed, in Custom's fields; a screen reader still
+  hears the size in the trigger's name.
 - **Custom** closes the list: chosen, the menu's foot holds **Width** and **Height** fields (320 to 3840 wide, 320 to
   4000 tall), applied as typed, kept in this browser.
 - **The foot** holds **Portrait** and **Landscape**, a segmented pair. A desktop screen has no portrait, so on one the

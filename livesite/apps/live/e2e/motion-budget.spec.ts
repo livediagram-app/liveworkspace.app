@@ -97,7 +97,7 @@ async function tourTheChrome(page: Page): Promise<void> {
   const bar = page.getByRole('toolbar', { name: 'Site' });
   await openAndClose(
     page,
-    () => bar.getByRole('button', { name: 'Heroes', exact: true }).click(),
+    () => bar.getByRole('button', { name: 'Intro', exact: true }).click(),
     undefined,
     page.locator('[data-category-flyout]'),
   );

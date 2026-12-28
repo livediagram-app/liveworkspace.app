@@ -35,7 +35,9 @@ const CONTENT_WIDTH_STEPS = [
   { value: 'narrow', label: 'Narrow', detail: '720px' },
   { value: 'normal', label: 'Normal', detail: '1120px' },
   { value: 'wide', label: 'Wide', detail: '1280px' },
-  { value: 'full', label: 'Full', detail: 'Edge' },
+  { value: 'wider', label: 'Wider', detail: '1600px' },
+  // Never flush to the edge (Thomas, 2026-12-28: "always keep a little"): a small gutter scaled to the frame.
+  { value: 'full', label: 'Full', detail: 'Near Edge' },
 ] as const;
 
 const CORNER_STEPS = [

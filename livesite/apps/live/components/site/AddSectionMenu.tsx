@@ -1,6 +1,6 @@
 'use client';
 // The Add Section line's menu (docs/specs/004-interface-design/site-editor.md "Sections"): the bar's galleries, not
-// every kind. Each row names a gallery with its kinds in a quiet line under it (Heroes: Hero, Header), then Connected,
+// every kind, as a grid of two columns. Each tile names a gallery with its kinds in a quiet line under it (Intro: Header, Hero), then Connected,
 // then Saved when the site has components. Choosing one opens that gallery's flyout on the category bar, still aimed
 // at the line's place, where its kinds are the rail down the side; closing the menu otherwise drops the aim.
 import type { MouseEvent, ReactNode } from 'react';
@@ -13,6 +13,9 @@ import { useSite } from './useSite';
 import { kindGlyph } from './bar/kind-icons';
 import { SAVED_CATEGORY } from './bar/site-bar-categories';
 import { CONNECTED_GALLERY, SITE_GALLERIES } from './bar/site-galleries';
+
+// Wide enough that two tiles across keep each gallery's kinds to a line or two.
+const ADD_MENU_WIDTH = 368;
 
 type Row = { id: string; label: string; icon: string; kinds: string };
 
@@ -51,16 +54,16 @@ function GalleryRow({
       type="button"
       {...itemProps}
       onClick={onClick}
-      className="flex w-full min-w-0 cursor-pointer items-start gap-2.5 px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800"
+      className="flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-3 text-center outline-none transition hover:border-slate-300 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700/70 dark:bg-slate-800/40 dark:hover:border-slate-600 dark:hover:bg-slate-800"
     >
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300 [&_svg]:h-4 [&_svg]:w-4">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 [&_svg]:h-4 [&_svg]:w-4">
         {icon}
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="block w-full min-w-0">
         <span className="block text-[13px] font-medium text-slate-800 dark:text-slate-100">
           {label}
         </span>
-        <span className="block text-xs leading-snug text-slate-500 dark:text-slate-400">
+        <span className="line-clamp-2 block text-[11px] leading-snug text-slate-500 dark:text-slate-400">
           {kinds}
         </span>
       </span>
@@ -77,10 +80,11 @@ export function AddSectionMenu() {
     <ContextMenu
       position={at}
       label="Add Section"
+      width={ADD_MENU_WIDTH}
       onClose={() => setSiteEditor({ addMenu: null, insertAt: null })}
     >
       <MenuHeader title="Add Section" />
-      <div className="min-w-0">
+      <div className="grid min-w-0 grid-cols-2 gap-1.5 px-2 pb-2 pt-1">
         {rows.map((row) => (
           <GalleryRow
             key={row.id}

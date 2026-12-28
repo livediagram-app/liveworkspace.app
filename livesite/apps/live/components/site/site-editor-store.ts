@@ -36,6 +36,8 @@ export type SiteEditorState = {
   panel: SitePanel;
   /** Style's Fine Tune part, or null for its home. */
   styleView: StyleView | null;
+  /** Style's Presets shuffled: the seed its tiles were rolled from, or null for the named presets. Not saved. */
+  stylePicks: number | null;
   /** The Pages sidebar folded to its rail, remembered in this browser; null until the person chooses, when the window
    *  decides (a rail under 1200 px). */
   pagesCollapsed: boolean | null;
@@ -71,7 +73,8 @@ export type SiteEditorState = {
 
 export type SiteThreadOpen = { sectionId: string; pageId: string; frame: Breakpoint };
 
-const KEEP_KEY = 'livesite:shuffle-keep';
+// Renamed when Layout stopped being kept by default, so a browser's old saved chips (Layout kept) start afresh.
+const KEEP_KEY = 'livesite:shuffle-keep-2';
 const PAGES_KEY = 'livesite:pages-sidebar';
 
 /** Whether this browser keeps the Pages sidebar as the rail; null when the person never chose (the window decides). */
@@ -86,7 +89,7 @@ export function readPagesCollapsed(): boolean | null {
 }
 
 function readKeep(): ShuffleKeep {
-  const fallback: ShuffleKeep = { type: false, colours: false, shape: false, layout: true };
+  const fallback: ShuffleKeep = { type: false, colours: false, shape: false, layout: false };
   if (typeof localStorage === 'undefined') return fallback;
   try {
     const raw = JSON.parse(localStorage.getItem(KEEP_KEY) ?? 'null') as Partial<ShuffleKeep> | null;
@@ -95,7 +98,7 @@ function readKeep(): ShuffleKeep {
       type: raw.type === true,
       colours: raw.colours === true,
       shape: raw.shape === true,
-      layout: raw.layout !== false,
+      layout: raw.layout === true,
     };
   } catch {
     return fallback;
@@ -108,6 +111,7 @@ const initial = (): SiteEditorState => ({
   frame: DEFAULT_FRAME,
   panel: null,
   styleView: null,
+  stylePicks: null,
   pagesCollapsed: readPagesCollapsed(),
   addingPage: null,
   pageId: null,
@@ -137,7 +141,14 @@ export function setSiteEditor(patch: Partial<SiteEditorState>): void {
     if (state[k as keyof SiteEditorState] !== v) changed = true;
   }
   if (!changed) return;
-  state = { ...state, ...patch };
+  // Picking something on the page while Style is open shows its Design panel: the selection takes the right panel
+  // over (Thomas, 2026-12-28: "that should take precedence if I click an element while style bar is open").
+  const takesPanel =
+    patch.selection != null &&
+    patch.selection !== state.selection &&
+    !('panel' in patch) &&
+    state.panel === 'style';
+  state = { ...state, ...patch, ...(takesPanel ? { panel: null, styleView: null } : {}) };
   if (typeof patch.pagesCollapsed === 'boolean' && typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(PAGES_KEY, patch.pagesCollapsed ? 'rail' : 'sidebar');

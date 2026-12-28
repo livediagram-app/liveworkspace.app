@@ -1,4 +1,6 @@
 'use client';
+import { useEffect, useRef, useState } from 'react';
+import { useMediaQuery } from '@liveworkspace/ui';
 // The Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): always down the canvas's left on
 // a desktop, joined to the menu box above it (the site's name is in the box), the site map its scrolling body, then a
 // pinned row of Add Page and Collapse Pages (livedocuments' Contents foot), then the editor's own controls. Collapse
@@ -32,7 +34,7 @@ import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { useSite } from '../useSite';
 import { SiteChromeControls } from '../chrome/SiteChromeControls';
 import { SiteMapList } from './SiteMapList';
-import { AddPageForm } from './AddPageForm';
+import { AddPagePopover } from './AddPagePopover';
 import { usePageActions } from './usePageActions';
 
 /** The sidebar's own width below the first window step, px at the panels' UI scale. */
@@ -61,15 +63,64 @@ function setCollapsed(collapsed: boolean) {
   track('UI', 'Changed', collapsed ? 'SitePagesCollapsed' : 'SitePagesExpanded');
 }
 
-export function SitePagesSidebar() {
+/** How long a mouse rests on the rail before it peeks, and how long off the peek before it folds again. */
+const PEEK_OPEN_MS = 150;
+const PEEK_CLOSE_MS = 300;
+
+/** The sidebar while folded: the rail, and on a mouse's hover the whole sidebar laid over the canvas for as long as the
+ *  pointer stays on it (Thomas, 2026-12-28: "hovering over it should temporarily open it, clicking it should open it
+ *  permanently"). A press on the sidebar itself, not on a page, control or field, pins it open. */
+export function SitePagesFolded() {
+  const [peek, setPeek] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fine = useMediaQuery('(hover: hover) and (pointer: fine)');
+  useEffect(() => () => clearTimer(timer), []);
+  const later = (next: boolean, ms: number) => {
+    clearTimer(timer);
+    timer.current = setTimeout(() => setPeek(next), ms);
+  };
+  const enter = (e: React.PointerEvent) => {
+    if (fine && e.pointerType === 'mouse') later(true, PEEK_OPEN_MS);
+  };
+  const leave = () => later(false, PEEK_CLOSE_MS);
+  return (
+    <>
+      <SitePagesRail onPointerEnter={enter} onPointerLeave={leave} />
+      {peek ? (
+        <SitePagesSidebar
+          peek={{
+            onPointerEnter: () => clearTimer(timer),
+            onPointerLeave: leave,
+            onPin: () => {
+              clearTimer(timer);
+              setCollapsed(false);
+            },
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function clearTimer(timer: { current: ReturnType<typeof setTimeout> | null }) {
+  if (timer.current) clearTimeout(timer.current);
+  timer.current = null;
+}
+
+// What a press on the peek uses rather than pins it: rows, buttons, links and fields.
+const PEEK_CONTROLS =
+  'button, a, input, textarea, select, [contenteditable], [role="button"], [role="menuitem"], [data-site-map-item]';
+
+type Peek = { onPointerEnter: () => void; onPointerLeave: () => void; onPin: () => void };
+
+export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
   const { site, canEdit, commit } = useSite();
   const actions = usePageActions();
-  const adding = useSiteEditor((s) => s.addingPage);
   const toolbarScale = useUiScale('toolbar');
   const scale = useUiScale('panels');
   const sized = useSitePagesWidth();
   if (!site) return null;
-  return (
+  const sidebar = (
     <DockedSidebar
       side="left"
       label="Pages"
@@ -77,7 +128,17 @@ export function SitePagesSidebar() {
       width={sized.width}
       scale={scale}
       joined
-      data={{ 'data-site-pages-sidebar': '', 'data-floating-panel': '', 'data-tour-id': 'pages' }}
+      // A peek is laid over the canvas, so the chrome does not measure it as the docked sidebar (the frame stays put).
+      data={
+        peek
+          ? { 'data-site-pages-peek': '', 'data-floating-panel': '' }
+          : { 'data-site-pages-sidebar': '', 'data-floating-panel': '', 'data-tour-id': 'pages' }
+      }
+      style={
+        peek
+          ? { zIndex: 'calc(var(--z-panel) + 1)', boxShadow: '0 12px 32px rgba(15,23,42,0.18)' }
+          : undefined
+      }
       handle={
         <SidebarResizeHandle
           label="Resize Pages"
@@ -91,11 +152,8 @@ export function SitePagesSidebar() {
       }
     >
       <div className="flex h-11 shrink-0 items-center pl-3 pr-2">
-        <h2 className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
           Pages
-          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            {site.pages.length}
-          </span>
         </h2>
       </div>
       <div
@@ -106,71 +164,77 @@ export function SitePagesSidebar() {
       </div>
       {/* The foot row, pinned under the list as livedocuments' Contents has it (Thomas, 2026-12-20: "Add Page should be
           sticky bottom like in livedocuments, and the collapse button should be there also"): Add Page wide, Collapse
-          Pages square at its right; adding, the row is the new page's name field. */}
-      {canEdit && adding && adding.parentId === null ? (
-        <div
-          data-site-pages-foot=""
-          className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800"
-        >
-          <AddPageForm
-            site={site}
-            parentId={null}
-            onDone={(title) => {
-              setSiteEditor({ addingPage: null });
-              if (title) actions.add(title);
-            }}
-          />
-        </div>
-      ) : (
-        <div data-site-pages-foot="" className={CONTENTS_FOOT_ROW}>
-          {canEdit ? (
-            <HoverCard
-              className="min-w-0 flex-1"
-              title="Add Page"
-              description={
-                actions.full
-                  ? 'A site holds 60 pages at most.'
-                  : 'A new page at the top level. More on a page adds one inside it.'
-              }
-            >
-              <button
-                type="button"
-                data-site-add-page=""
-                disabled={actions.full}
-                onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
-                className={`optical-edges ${CONTENTS_FOOT_BUTTON} ${CONTENTS_FOOT_IDLE} h-[38px] w-full min-w-0 px-2.5`}
-              >
-                <Plus />
-                <span className="truncate">Add Page</span>
-              </button>
-            </HoverCard>
-          ) : (
-            <span className="flex-1" />
-          )}
+          Pages square at its right. Add Page opens its fields in a popover (AddPagePopover), never inline. */}
+      <div data-site-pages-foot="" className={CONTENTS_FOOT_ROW}>
+        {canEdit ? (
           <HoverCard
-            title="Collapse Pages"
-            description="Fold the site map to a slim rail, for more room."
+            className="min-w-0 flex-1"
+            title="Add Page"
+            description={
+              actions.full
+                ? 'A site holds 60 pages at most.'
+                : 'A new page at the top level. More on a page adds one inside it.'
+            }
           >
             <button
               type="button"
-              aria-label="Collapse Pages"
-              data-site-pages-collapse=""
-              className={`${CONTENTS_FOOT_SQUARE} ${CONTENTS_FOOT_SQUARE_REST}`}
-              onClick={() => setCollapsed(true)}
+              data-site-add-page=""
+              disabled={actions.full}
+              onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
+              className={`optical-edges ${CONTENTS_FOOT_BUTTON} ${CONTENTS_FOOT_IDLE} h-[38px] w-full min-w-0 px-2.5`}
             >
-              <Collapse />
+              <Plus />
+              <span className="truncate">Add Page</span>
             </button>
           </HoverCard>
-        </div>
-      )}
+        ) : (
+          <span className="flex-1" />
+        )}
+        <HoverCard
+          title="Collapse Pages"
+          description="Fold the site map to a slim rail, for more room."
+        >
+          <button
+            type="button"
+            aria-label="Collapse Pages"
+            data-site-pages-collapse=""
+            className={`${CONTENTS_FOOT_SQUARE} ${CONTENTS_FOOT_SQUARE_REST}`}
+            onClick={() => setCollapsed(true)}
+          >
+            <Collapse />
+          </button>
+        </HoverCard>
+      </div>
+      {canEdit && !peek ? <AddPagePopover site={site} actions={actions} /> : null}
       <SiteChromeControls />
     </DockedSidebar>
+  );
+  if (!peek) return sidebar;
+  return (
+    <div
+      className="contents"
+      onPointerEnter={peek.onPointerEnter}
+      onPointerLeave={peek.onPointerLeave}
+      onPointerDownCapture={(e) => {
+        // Only a press on the sidebar itself pins it; a page, a control or a field does its own thing and the peek
+        // stays a peek.
+        if (!(e.target as Element).closest(PEEK_CONTROLS)) peek.onPin();
+      }}
+    >
+      {sidebar}
+    </div>
   );
 }
 
 /** The sidebar folded: a slim card under the menu box, a button per page in the site map's order, then Add Page and
  *  Expand above the editor's controls. */
-export function SitePagesRail() {
+export function SitePagesRail({
+  onPointerEnter,
+  onPointerLeave,
+}: {
+  onPointerEnter?: (e: React.PointerEvent) => void;
+  onPointerLeave?: () => void;
+} = {}) {
   const { site, canEdit } = useSite();
   const actions = usePageActions();
   const current = useSiteEditor((s) => s.pageId) ?? site?.pages[0]?.id;
@@ -184,6 +248,8 @@ export function SitePagesRail() {
       data-site-pages-rail=""
       data-floating-panel=""
       onPointerDown={(e) => e.stopPropagation()}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       style={{
         ...uiScaleStyle(scale),
         top: toSurfacePx(toolbarTopClearancePx(toolbarScale), scale),

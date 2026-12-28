@@ -114,7 +114,7 @@ export function SectionToolbar({
   const variant = sectionVariant(section.variant);
   const count = openCount(threads.hosts.get(sectionId));
   const threadOpen = openThread?.sectionId === sectionId;
-  // Comments on a section (docs/specs/030-site/section-comments.md "On the canvas"): an Editor's last button, its
+  // Comments on a section (docs/specs/030-site/section-comments.md "On the canvas"): before an Editor's Delete, its
   // count on the glyph; a Participant's only one, labelled, its count in the label.
   const comment = threads.canComment ? (
     <ToolButton
@@ -221,6 +221,14 @@ export function SectionToolbar({
                   onClick={() => actions.saveAsComponent(sectionId)}
                 />
               )}
+              {comment ? (
+                <>
+                  <span className={TOOLBAR_DIVIDER} aria-hidden />
+                  {comment}
+                </>
+              ) : null}
+              {/* Delete is always the last button (Thomas, 2026-12-28: "delete should always be the right most
+                  element"), past Comment. */}
               <span className={TOOLBAR_DIVIDER} aria-hidden />
               <ToolButton
                 label="Delete"
@@ -230,7 +238,8 @@ export function SectionToolbar({
               />
             </>
           )}
-          {canEdit && comment ? (
+          {/* A header or footer has no Delete: Comment ends its toolbar. */}
+          {canEdit && chrome && comment ? (
             <>
               <span className={TOOLBAR_DIVIDER} aria-hidden />
               {comment}

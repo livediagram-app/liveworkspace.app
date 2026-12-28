@@ -1,8 +1,8 @@
 'use client';
 // Applying a theme and Shuffle (docs/specs/030-site/theme-studio.md): a whole new look as one commit, so one undo step,
 // restyling every page through the theme's variables; the toast names it and offers Compare and Undo. Shuffle draws a
-// fresh theme within the locks and the Keep While Shuffling chips, and with Layout unkept moves each section to
-// another design of its kind, its words kept.
+// set of looks onto Style's Presets within the locks and the Keep While Shuffling chips; picking one applies it, and
+// with Layout unkept moves each section to another design of its kind, its words kept.
 import { useCallback } from 'react';
 import {
   isChromeSlot,
@@ -10,13 +10,14 @@ import {
   setTheme,
   type Site,
   type SiteTheme,
+  type ShuffleKeep,
 } from '@livesite/design/site';
 import { shuffleLayout } from '@livesite/templates/site';
 import { seededRandom } from '@livesite/design/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
-import { setSiteEditor, siteEditorState } from './site-editor-store';
+import { setSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -75,20 +76,28 @@ export const shuffleSeedSource = {
   },
 };
 
+/** How many looks a shuffle of Style's Presets rolls. */
+export const STYLE_PICKS = 12;
+
+/** Shuffle (Style's button, Shift+S): rolls Style's Presets afresh, each tile a new look within what the Keep While
+ *  Shuffling chips keep, as livedocuments' Quick Picks roll. It changes nothing on the site: a press on a tile does. */
 export function useShuffle(): () => void {
-  const { site } = useSite();
-  const apply = useApplyTheme();
   return useCallback(() => {
-    if (!site) return;
-    const keep = siteEditorState().keep;
-    // Never the look already shown: a draw that changes nothing (a rare collision) draws again, a few times at most.
-    let seed = shuffleSeedSource.next();
-    let next = shuffleTheme(site.theme, keep, seed);
-    for (let i = 0; i < 4 && JSON.stringify(next) === JSON.stringify(site.theme); i++) {
-      seed = shuffleSeedSource.next();
-      next = shuffleTheme(site.theme, keep, seed);
-    }
-    apply(next, 'New look', { layouts: !keep.layout, seed });
-    track('Theme', 'Changed', 'SiteShuffle');
-  }, [site, apply]);
+    setSiteEditor({ panel: 'style', styleView: null, stylePicks: shuffleSeedSource.next() });
+    track('UI', 'Used', 'SiteStyleShuffle');
+  }, []);
+}
+
+/** The looks a shuffle rolled from `seed`: none the same as the site's, none the same as another. */
+export function rolledLooks(theme: SiteTheme, keep: ShuffleKeep, seed: number): SiteTheme[] {
+  const out: SiteTheme[] = [];
+  const seen = new Set([JSON.stringify(theme)]);
+  for (let i = 0; out.length < STYLE_PICKS && i < STYLE_PICKS * 3; i++) {
+    const look = shuffleTheme(theme, keep, seed + i * 7919);
+    const key = JSON.stringify(look);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(look);
+  }
+  return out;
 }

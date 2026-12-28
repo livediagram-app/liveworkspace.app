@@ -32,12 +32,14 @@ vi.mock('@liveworkspace/workbench/components/canvas/DockedSidebar', () => ({
     children,
     handle,
     label,
+    data,
   }: {
     children: ReactNode;
     handle: ReactNode;
     label: string;
+    data?: Record<string, string>;
   }) => (
-    <aside aria-label={label}>
+    <aside aria-label={label} {...data}>
       {handle}
       {children}
     </aside>
@@ -72,15 +74,15 @@ describe('the Pages sidebar', () => {
     expect(render(<SitePagesRail />).container.firstChild).toBeNull();
   });
 
-  it('counts the pages, draws the map and folds to the rail', () => {
+  it('heads the map Pages, no count beside it, draws the map and folds to the rail', () => {
     render(<SitePagesSidebar />);
-    expect(screen.getByRole('heading', { name: /Pages/ }).textContent).toBe('Pages3');
+    expect(screen.getByRole('heading', { name: /Pages/ }).textContent).toBe('Pages');
     expect(document.querySelector('[data-map]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Pages' }));
     expect(siteEditorState().pagesCollapsed).toBe(true);
   });
 
-  it('pins Add Page and Collapse Pages in one row under the map, Add Page opening the name field there', () => {
+  it('pins Add Page and Collapse Pages in one row under the map, Add Page opening its popover', () => {
     render(<SitePagesSidebar />);
     const foot = document.querySelector('[data-site-pages-foot]') as HTMLElement;
     // Outside the scrolling list, so it stays put as the map scrolls.
@@ -90,11 +92,8 @@ describe('the Pages sidebar', () => {
     expect(screen.getAllByRole('button', { name: 'Add Page' })).toHaveLength(1);
     fireEvent.click(add);
     expect(siteEditorState().addingPage).toEqual({ parentId: null });
-    const field = within(document.querySelector('[data-site-pages-foot]') as HTMLElement).getByRole(
-      'textbox',
-      { name: 'Page Name' },
-    );
-    expect(field).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Title' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Address' })).toBeTruthy();
   });
 
   it('keeps Collapse Pages for anyone who cannot edit', () => {
@@ -103,16 +102,16 @@ describe('the Pages sidebar', () => {
     expect(screen.getByRole('button', { name: 'Collapse Pages' })).toBeTruthy();
   });
 
-  it('opens the name field and adds the page named, and none when it is left empty', async () => {
+  it('adds the page titled at the address it suggests, and none when it is cancelled', async () => {
     setSiteEditor({ addingPage: { parentId: null } });
     render(<SitePagesSidebar />);
-    const field = await screen.findByRole('textbox', { name: 'Page Name' });
+    const field = await screen.findByRole('textbox', { name: 'Title' });
     fireEvent.change(field, { target: { value: 'Contact' } });
     fireEvent.submit(field.closest('form')!);
-    expect(actions.add).toHaveBeenCalledWith('Contact');
+    expect(actions.add).toHaveBeenCalledWith('Contact', null, '/contact');
     expect(siteEditorState().addingPage).toBeNull();
     setSiteEditor({ addingPage: { parentId: null } });
-    fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Page Name' }), { key: 'Escape' });
+    fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Title' }), { key: 'Escape' });
     expect(actions.add).toHaveBeenCalledTimes(1);
     expect(siteEditorState().addingPage).toBeNull();
   });

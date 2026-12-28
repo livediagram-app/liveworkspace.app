@@ -52,7 +52,7 @@ const mapRows = (page: Page) => siteMap(page).locator('[data-site-map-row]');
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Site' });
 const flyout = (page: Page) => page.locator('[data-category-flyout]');
 // A kind's flyout on the category bar, then its first card: added after the selection, else at the page's end.
-// Opens a gallery on the bar (Heroes, Content, Proof, Conversion, Footers), turns to a kind down its side if one is
+// Opens a gallery on the bar (Intro, Content, Proof, Conversion, Footers), turns to a kind down its side if one is
 // named, and adds that kind's first layout.
 async function addFromBar(page: Page, gallery: string, kind?: string) {
   await toolbar(page).getByRole('button', { name: gallery, exact: true }).click();
@@ -171,7 +171,7 @@ test.describe('a site', () => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    await addFromBar(page, 'Heroes');
+    await addFromBar(page, 'Intro');
     const after = await saved(
       page,
       (s) => onPage(s, home).length === onPage(before, home).length + 1,
@@ -219,7 +219,7 @@ test.describe('a site', () => {
   }) => {
     await startSite(page, { blank: true });
     const home = (await saved(page, () => true)).pages[0]!.id;
-    await addFromBar(page, 'Heroes');
+    await addFromBar(page, 'Intro');
     const withHero = await saved(page, (s) => onPage(s, home).length === 1);
     const hero = onPage(withHero, home)[0]!;
     const design = page.getByRole('complementary', { name: 'Design' });

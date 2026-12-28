@@ -116,6 +116,8 @@ export function PaletteDropdown({
   triggerLabel,
   groupDetails,
   footer,
+  header,
+  menuWidth,
   comfortable = false,
 }: {
   value: string;
@@ -185,6 +187,10 @@ export function PaletteDropdown({
   groupDetails?: Record<number, string>;
   // Controls under the options, outside the listbox (livesite's device menu: Portrait and Landscape, a custom size).
   footer?: ReactNode;
+  // Controls over the options, with a footer (livesite's device menu: its Desktop, Tablet and Phone tiles).
+  header?: ReactNode;
+  // The menu's width in px, connected or not (livesite's device menu); else it follows its options.
+  menuWidth?: number;
   // List layout: rows at the text size of the strip's labels, rounded inside the menu's padding, for a long list read
   // by name (livesite's devices); the compact rows otherwise.
   comfortable?: boolean;
@@ -707,6 +713,7 @@ export function PaletteDropdown({
               // labels — clamping to the trigger width truncated names like
               // "Eraser" to "Er...".
               ...(connected && coords ? { minWidth: coords.width } : {}),
+              ...(menuWidth ? { width: menuWidth } : {}),
               // A menu with a footer keeps inside the window, its options scrolling (the footer stays in view).
               ...(footer && coords && !coords.flipUp
                 ? { maxHeight: window.innerHeight - coords.top - EDGE }
@@ -724,6 +731,11 @@ export function PaletteDropdown({
               // With controls under them, the options are their own listbox in the menu, scrolling within the room
               // the window gives; the controls stay in view below.
               <>
+                {header ? (
+                  <div className="shrink-0 border-b border-slate-200 px-1.5 pb-1.5 pt-0.5 dark:border-slate-700">
+                    {header}
+                  </div>
+                ) : null}
                 <div
                   role="listbox"
                   aria-label={ariaLabel}
