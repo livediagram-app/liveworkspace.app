@@ -406,6 +406,16 @@ export function mergeLinkPatches(
   return out;
 }
 
+/** The side a row takes: the person's pick, or where the row starts while they have touched nothing or a teammate's
+ *  edit has since turned that side off. */
+export function mergePickOf(row: MergeRow, picks: Readonly<Record<string, MergePick>>): MergePick {
+  const pick = picks[row.field];
+  if (pick === undefined) return row.initial;
+  if (pick === 'from' && row.fromOff) return row.initial;
+  if (pick === 'both' && (!row.list || row.bothOff)) return row.initial;
+  return pick;
+}
+
 /** What the kept card takes from the picks: each row's value, a long text with its formatting. Rows left on `keep`
  *  write nothing. */
 export function mergeKeepPatch(
@@ -417,10 +427,8 @@ export function mergeKeepPatch(
   const set: ItemFields = {};
   const clear: string[] = [];
   for (const row of rows) {
-    const pick = picks[row.field] ?? row.initial;
+    const pick = mergePickOf(row, picks);
     if (pick === 'keep') continue;
-    if (pick === 'from' && row.fromOff) continue;
-    if (pick === 'both' && (!row.list || row.bothOff)) continue;
     const value =
       pick === 'both'
         ? bothValues(row.kind, row.keep, row.from, keep.id)
