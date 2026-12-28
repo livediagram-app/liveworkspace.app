@@ -85,7 +85,9 @@ Names are at most 200 characters, labels 80. Each product's validator takes it o
   ring as Done and Not Done, anything else its figure as one category named by the metric. One series, the metric's
   label.
 - **Watch**: a read with a watcher upserts `(watcher, 'cards')` into `sheet_watches`. `roomInternal.sheetChanged` calls
-  `sheetWatches.changed('cards')` for a broadcast op of kind `items` or `item-types`.
+  `sheetWatches.changed('cards')` for a broadcast op of kind `items` or `item-types`. For a
+  tab-scoped link the index checks the board's tab before a read that asks for a watch, and refuses a metric before
+  any read, so a refused read never leaves a watch behind.
 
 ## The reader (workbench)
 

@@ -58,16 +58,24 @@ async function readPlanData(ctx: RouteContext, id: string): Promise<Response> {
   if (!ask) return badRequest('invalid_source');
   const loaded = await ownSource(ctx, id);
   if (loaded instanceof Response) return loaded;
+  // A tab-scoped link reads its own tab's board only; a metric spans the plan's every board, so it reads none.
+  const tab = loaded.access.tabId;
+  if (tab && ask.kind === 'metric') return notFound();
   const watcher = await watcherOf(ctx, body?.watch);
+  const doors = doorsFor(ctx.env);
   let read;
   try {
-    read = await doorsFor(ctx.env).readPlanData(loaded.row.app, id, { ...ask, watcher });
+    // With a watch asked, the board's tab is checked before the read, so a refused read never leaves a watch behind
+    // (as plan-records.ts).
+    if (tab && watcher && ask.kind === 'board') {
+      const { boards } = await doors.listPlanData(loaded.row.app, id);
+      if (!boards.some((b) => b.id === ask.boardId && b.tabId === tab)) return notFound();
+    }
+    read = await doors.readPlanData(loaded.row.app, id, { ...ask, watcher });
   } catch (err) {
     return doorRefusal(err);
   }
-  // A tab-scoped link reads its own tab's board only; a metric spans the plan's every board, so it reads none.
-  const tab = loaded.access.tabId;
-  if (tab && (ask.kind === 'metric' || read.tabId !== tab)) return notFound();
+  if (tab && read.tabId !== tab) return notFound();
   const answer: PlanDataRead = {
     ...read,
     itemId: id,
