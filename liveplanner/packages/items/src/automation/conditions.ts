@@ -46,6 +46,24 @@ export interface ConditionContext {
   role: AutomationRole;
   now: number;
   timeZone: string;
+  // The plan's cards and its done rule, for a saved filter on a value worked out from other cards (a Rollup, a
+  // Lookup): asked for only by such a condition (cardsReader). Absent, only the card itself is read.
+  cards?: () => ReadonlyMap<string, Item>;
+  isDone?: (status: string | undefined) => boolean;
+}
+
+/** The cards by id, mapped on the first ask, so a rule with no such condition maps none. */
+export function cardsReader(items: Iterable<Item>): () => ReadonlyMap<string, Item> {
+  let cards: Map<string, Item> | undefined;
+  return () => (cards ??= new Map(Array.from(items, (i) => [i.id, i])));
+}
+
+// The plan's cards with the condition's own as the run has it (its earlier steps' changes in), the plan's own map when
+// that is the card it holds.
+function cardsWith(ctx: ConditionContext): ReadonlyMap<string, Item> {
+  const cards = ctx.cards?.();
+  if (cards?.get(ctx.card.id) === ctx.card) return cards;
+  return new Map(cards).set(ctx.card.id, ctx.card);
 }
 
 // `gone`: what a condition names that the plan lacks (its text keeps the id for agents).
@@ -250,8 +268,14 @@ export function holds(c: AutomationCondition, ctx: ConditionContext): ConditionL
       const ok =
         quickFilterMatches(quick, card, o.types) &&
         (!quick.filters?.length ||
-          cardsMatchingFilters([card], quick.filters, new Map([[card.id, card]]), o.types).length >
-            0);
+          cardsMatchingFilters(
+            [card],
+            quick.filters,
+            cardsWith(ctx),
+            o.types,
+            new Map(o.statuses.map((s) => [s.status, s.name])),
+            ctx.isDone,
+          ).length > 0);
       return { ok, text: `${words} (${ok ? 'it does' : 'it does not'})` };
     }
   }

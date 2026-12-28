@@ -24,6 +24,7 @@ import {
   NO_CARDS_NAMED,
   allHold,
   cardlessCard,
+  cardsReader,
   isTrashed,
   itemTitle,
   planActions,
@@ -270,7 +271,7 @@ export async function runRule(
       : cardUrl(deps.env, deps.planId, item.id);
     // A branch's related cards come from the plan as it is now (read before the turn, so no await falls between the
     // turn's read and its taking).
-    const items = readsCards(rule) ? await cardsNow(deps, state) : null;
+    const items = readsCards(rule, plan.outline) ? await cardsNow(deps, state) : null;
     // The id and number a Create Card gives its card, so the steps after it name it; and the card's comments, for a
     // rule that names them.
     const made = makesCard(rule)
@@ -299,7 +300,8 @@ export async function runRule(
       // A Form Response run's answers, for {{answer.<Question>}} (a Wait's held event keeps them).
       ...(event.answers ? { answers: event.answers } : {}),
       turn: opts.turn ?? (opts.dry ? 0 : deps.store.turn(rule.id)),
-      ...(items ? { items } : {}),
+      ...(items ? { items, cards: cardsReader(items) } : {}),
+      isDone: plan.isDone,
       ...(made ? { made } : {}),
       ...(comments ? { comments } : {}),
     };
@@ -547,6 +549,7 @@ export async function runRule(
         from.id && namesComments(rule)
           ? { comments: await cardCommentsValue(deps.env, deps.planId, from.id) }
           : {};
+      if (items) ctx.cards = cardsReader(items);
       const next = planActions(
         rule.steps,
         onMade
