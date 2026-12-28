@@ -204,7 +204,9 @@ Sheets follow the project's access ([Auth and guest access](../014-identity/auth
     [Plan tabs](../026-plan/plan-tabs.md#only-in-plan)).
   - CLI: `sheet ls <project>`, `sheet get <project> <sheet> [range]`, `sheet set <project> <sheet> <A1> <value…>` (or `--csv`
     from a file or stdin), `sheet add <project> [--tab] [--title] [--csv]`, `sheet insert-rows`, `sheet insert-cols`,
-    `sheet rm-rows`, `sheet rm-cols`.
+    `sheet rm-rows`, `sheet rm-cols`. `sheet get --csv` prints the whole range however long it is (`read_sheet` and
+    `sheet get` stop at the most one read answers with, and say where to read on); a CSV `sheet set` or `sheet add`
+    cuts to fit a sheet is said on stderr.
 - **A Sheet element always names its sheet.** A `plan-sheet` is only a frame over one sheet of the project's store,
   so an agent never writes one that frames nothing: `add_sheet` (CLI `sheet add`) makes the sheet and its Sheet
   together, and the `blank-spreadsheet` template (or any template with a Sheet) makes both when the tab is made. A
@@ -231,7 +233,10 @@ hold; …` with the same advice). A new plan holds no sheets, so a Sheet given a
   (`clear_charts`: every one of the sheet's, or those reading a range). Rows an agent inserts take the formats of the
   row above them, as a spreadsheet's do, so a table keeps its banding and number formats; columns take the look of the
   column left of them but not its number format. A chart sits at a px anchor, so when an agent's change inserts,
-  resizes or deletes rows or columns before it, the chart is moved back onto the cell it sat on. A format rule an
+  resizes or deletes rows or columns before it, the chart is moved back onto the cell it sat on; and the range it
+  reads follows a sort or a deletion at its edge as it does in the editor ([Charts](sheet.md#charts)), for Plan AI's
+  changes too. A range that lies wholly past the sheet is refused, never said as cleared, formatted or sorted. A
+  format rule an
   agent adds goes last unless it asks for `first` (the first rule met draws a cell).
 - **A design**: `add_sheet` and `change_sheet` take a sheet laid out as a template is
   ([Sheet templates](sheet.md#sheet-templates)): a heading and subtitle over the sheet's width, then blocks (tables
