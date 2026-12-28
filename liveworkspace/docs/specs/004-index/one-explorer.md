@@ -1952,7 +1952,8 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   their names from it, so the two never drift). `removeThisBrowserRecord(app, id)` opens that database at whatever
   version it is (never creating or upgrading it), deletes the one record in a single transaction, tells the app's open
   editor tabs on its channel (`{ kind: 'remove', id }`, as the editor's own delete does) so none keeps routing writes
-  to it, drops it from Offline's list (so every view hears it go) and its rows from the Inbox snapshot. It goes
+  to it, drops it from Offline's list (so every view hears it go) and its rows from the Inbox snapshot. The last edits a
+  closed editor page left on it (`<database>:unsaved:<item id>:…`) go with it. It goes
   for good, as the editor's Offline delete does; nothing goes to a trash. A page can close before that write lands (an
   IndexedDB write needs several events, and a closing page gets none), so a confirmed Delete, here or in the editor's
   panel, and the Rename of an archived item are first kept in localStorage (`<database>:pressed:<item id>`,

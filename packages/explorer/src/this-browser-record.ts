@@ -11,7 +11,7 @@ import type { App } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { dropThisBrowserItem, putThisBrowserItem, readThisBrowser } from './this-browser';
 import { dropInboxItem } from './this-browser-inbox';
-import { keepThisBrowserPress, thisBrowserPresses } from './this-browser-pressed';
+import { dropUnsavedEdits, keepThisBrowserPress, thisBrowserPresses } from './this-browser-pressed';
 
 export type ThisBrowserRecordRemoval = 'removed' | 'unreachable';
 
@@ -108,8 +108,10 @@ export async function removeThisBrowserRecord(
   return 'removed';
 }
 
-/** The record is gone: the open editor tabs hear it, and it leaves Offline's list and the Inbox snapshot. */
+/** The record is gone: the open editor tabs hear it, what a closed one left unsaved goes with it, and it leaves
+ *  Offline's list and the Inbox snapshot. */
 function forgetRemoved(app: App, id: string, tell: NonNullable<Deps['tell']>): void {
+  dropUnsavedEdits(APP_ITEMS[app].offlineStore.db, id);
   try {
     tell(APP_ITEMS[app].offlineStore.db, { kind: 'remove', id });
   } catch {
