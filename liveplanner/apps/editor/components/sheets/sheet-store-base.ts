@@ -105,6 +105,16 @@ export class SheetStoreBase {
     this.notify();
   }
 
+  // TODAY and NOW move on with the clock (docs/specs/029-sheets/formulas.md), once however many Sheets are shown.
+  private tickedAt = 0;
+  tick(at: number): void {
+    if (at === this.tickedAt) return;
+    this.tickedAt = at;
+    let moved = false;
+    for (const wb of this.workbooks.values()) moved = wb.tick() || moved;
+    if (moved) this.notify();
+  }
+
   usesCards(): boolean {
     for (const wb of this.workbooks.values()) if (wb.usesCards()) return true;
     return false;

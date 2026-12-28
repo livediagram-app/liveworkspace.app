@@ -496,6 +496,50 @@ describe('Plan cards', () => {
     expect(result.current.workbook.value('sheetCRD1', 0, 0)).toBe(0);
   });
 
+  it('works a day-based field, TODAY and NOW out again as the clock moves', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2026, 9, 11, 23, 59, 30));
+    fetchSheets.mockResolvedValue([sheetJson('sheetDAY1')]);
+    const task = {
+      id: 'task',
+      label: 'Task',
+      fields: ['title', 'due', 'f-left'],
+      custom: [
+        {
+          id: 'f-left',
+          label: 'Days Left',
+          kind: 'calculated',
+          calculation: 'formula',
+          formula: '{due} - today()',
+        },
+      ],
+    };
+    const card = { id: 'c1', key: 1, type: 'task', fields: { title: 'Ship', due: '2026-10-20' } };
+    const dated = {
+      items: new Map([['c1', card]]),
+      types: [task],
+      statusNames: new Map(),
+    } as unknown as PlanContextValue;
+    const { result } = model(element({ sheetId: 'sheetDAY1' }), bridge(), dated);
+    await waitFor(() => expect(result.current.sheet).toBeDefined());
+    const { typeInto } = await import('@liveplanner/sheets');
+    const texts = ['=CARD(1, "Days Left")', '=DAY(TODAY())', '=HOUR(NOW())'];
+    texts.forEach((text, c) => {
+      const t = typeInto(result.current.workbook, 'sheetDAY1', { r: 0, c }, text);
+      if (!t?.ok) throw new Error('typed');
+      act(() => void result.current.store.write('sheetDAY1', t.write));
+    });
+    const shown = () => texts.map((_t, c) => result.current.workbook.value('sheetDAY1', 0, c));
+    await waitFor(() => expect(shown()).toEqual([9, 11, 23]));
+    const drawn = result.current.version;
+    act(() => {
+      vi.advanceTimersByTime(61_000);
+    });
+    expect(shown()).toEqual([8, 12, 0]);
+    // And the Sheet is told to draw them.
+    expect(result.current.version).toBeGreaterThan(drawn);
+  });
+
   it('hands nothing over when no formula reads cards, or outside Plan', async () => {
     fetchSheets.mockResolvedValue([sheetJson('sheetNOC1')]);
     const { result } = model(element({ sheetId: 'sheetNOC1' }), bridge(), plan);

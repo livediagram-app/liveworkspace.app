@@ -85,6 +85,10 @@ function subscribeMinute(listener: () => void): () => void {
   };
 }
 
+// The same minute told to something that redraws only when it has news (a sheet's TODAY and NOW).
+export const onMinute = (tell: (now: number) => void): (() => void) =>
+  subscribeMinute(() => tell(minute));
+
 const noSubscribe = () => () => {};
 const getMinute = () => minute;
 const getOff = () => 0;
