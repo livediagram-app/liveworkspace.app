@@ -265,7 +265,10 @@ page's trust (green and amber) or a comment.
 - **A passage no longer found** (the page changed after the suggestion was made, so `before` is not in the page once,
   as it now reads) is never marked: no wash, no marker, nothing struck. The suggestion shows in the rail and its
   popover alone, which say "The page has changed since" in place of Show in Page; Accept is still offered and the api
-  answers whether it still fits (409 `suggestion_stale`, said in words). The page is never marked in the wrong place:
+  answers whether it still fits (409 `suggestion_stale`, said in words). A refused Accept (Work Tracker 2022) is said
+  on the card itself, where the press was, and not in a toast alone: "The page has changed since this was suggested,
+  so it no longer fits. Open the page to make the change by hand, or dismiss it." in place of the card's verbs but
+  Dismiss, since the page is already open. The page is never marked in the wrong place:
   a passage is marked only where it reads, once, as the suggestion has it, its words matched with Markdown marks
   (`**`, `_`, backticks, a heading's `#`, a list's marker, a link's address) set aside.
 - **A phone or narrow window:** the popover is a bottom sheet with the same content, its buttons 44 px tall; the
@@ -616,7 +619,12 @@ tiles the Verified bar, the sparkline and the agents' bar.
   button.
 - **A suggestion's row:** the page, the agent, the reason's first line, the lines taken out and put in (a sign and a
   strike as well as a colour), **Accept**, **Open the Page**, **Dismiss**. A suggestion that no longer fits its page
-  says so in words.
+  says so in words, on its own row (Work Tracker 2022): a refused Accept or Dismiss puts its words under the row's
+  lines, where the press was, never only above the sections, which a list scrolled to Suggested Edits leaves out of
+  view. A `suggestion_stale` refusal then takes Accept away, leaving **Open the Page** and **Dismiss**; any other
+  refusal keeps Accept to try again. A refusal is one request: a press sends the accept once and a 4xx is never sent
+  again by itself. A refusal of any other Insights action (a question's or a pair's dismiss, Always in Context) is
+  said above the sections and brought into view.
 - **An open comment's row** (Work Tracker 1701): the page's title, the thread's first comment's first line quoted (at
   most 160 characters), who wrote it (an agent's as "Claude for Thomas" with the AI sparkle), how long ago, and its
   replies. **Open the Comment** opens the page with the thread brought into view. Every role reads it; replying and
