@@ -115,4 +115,29 @@ describe('useSheetDrag', () => {
     expect(result.current.expanded).toBe(false);
     expect(result.current.style.height).toBeUndefined();
   });
+
+  // Work Tracker 2020: a sheet that opens at full height (BottomSheet `full`) has nowhere to grow.
+  it('at full height: a drag up does nothing, and a drag down from rest closes it', () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    const { result } = renderHook(() => useSheetDrag(onDismiss, true, undefined, true));
+    const el = handle();
+    act(() => result.current.handleProps.onPointerDown(press(el, 500, 0)));
+    act(() => result.current.handleProps.onPointerMove(press(el, 300, 50)));
+    expect(result.current.style.height).toBeUndefined();
+    expect(result.current.style.transform).toBe('translateY(0px)');
+    act(() => result.current.handleProps.onPointerUp(press(el, 300, 60)));
+    expect(result.current.expanded).toBe(false);
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => result.current.handleProps.onPointerDown(press(el, 500, 1000)));
+    act(() => result.current.handleProps.onPointerMove(press(el, 600, 1050)));
+    expect(result.current.style.transform).toBe('translateY(100px)');
+    act(() => result.current.handleProps.onPointerUp(press(el, 600, 1500)));
+    expect(result.current.exiting).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(SHEET_EXIT_MAX_MS + 100);
+    });
+    expect(onDismiss).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
 });
