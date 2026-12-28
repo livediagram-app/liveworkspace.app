@@ -58,6 +58,27 @@ export function cardsToMeasure(body: HTMLElement): HTMLElement[] {
   return cards;
 }
 
+// Where each card was last, by the row it is drawn in: a card holding several values is drawn in a row for each
+// (docs/specs/026-plan/item-types.md "Holds Several"), and each copy glides from its own place, never from another's.
+type Place = { x: number; y: number };
+type Places = Map<string, Map<string, Place>>;
+const rowOf = (node: HTMLElement) =>
+  node.closest<HTMLElement>('[data-plan-lane]')?.dataset.planLane ?? '';
+function keepPlace(places: Places, node: HTMLElement, at: Place): void {
+  const id = node.dataset.planCard!;
+  const rows = places.get(id);
+  if (rows) rows.set(rowOf(node), at);
+  else places.set(id, new Map([[rowOf(node), at]]));
+}
+// Where the copy in `row` glides from: its own last place, or, for a card in one row that moved to another, the place
+// it left. A copy in a row the card has joined beside another appears there, so it does not glide.
+function placeLeft(before: Places, after: Places, id: string, row: string): Place | undefined {
+  const was = before.get(id);
+  const own = was?.get(row);
+  if (own || was?.size !== 1 || after.get(id)!.size !== 1) return own;
+  return was.values().next().value;
+}
+
 // `signature` changes when the cards' order or columns change; the board's body is `root`; `skipId` is the card
 // being dragged; `hold` says a column is gliding (useColumnMoveFlip), its cards riding in their cells, so they are
 // measured but not played. Returns `remember(run)`: a busy board's run whose cards were just built (PlanCardRun) has
@@ -68,7 +89,7 @@ export function usePlanCardFlip(
   skipId: string | null,
   hold?: () => boolean,
 ): (run: HTMLElement) => void {
-  const last = useRef(new Map<string, { x: number; y: number }>());
+  const last = useRef<Places>(new Map());
   const remember = (run: HTMLElement) => {
     const body = root.current;
     // A run near the view but off screen is skipped by the browser (content-visibility): each card place read in it
@@ -77,26 +98,27 @@ export function usePlanCardFlip(
     // A run skips its own contents, so it is asked of its first card.
     const cards = run.querySelectorAll<HTMLElement>('[data-plan-card]');
     if (!body || cards[0]?.checkVisibility?.({ contentVisibilityAuto: true }) === false) return;
-    for (const card of cards) last.current.set(card.dataset.planCard!, placeWithin(card, body));
+    for (const card of cards) keepPlace(last.current, card, placeWithin(card, body));
   };
   useLayoutEffect(() => {
     const body = root.current;
     if (!body) return;
     const cards = cardsToMeasure(body);
     const before = last.current;
-    const after = new Map<string, { x: number; y: number }>();
+    const after: Places = new Map();
+    const places = cards.map((node) => placeWithin(node, body));
+    cards.forEach((node, i) => keepPlace(after, node, places[i]!));
     const moves: [HTMLElement, number, number][] = [];
-    for (const node of cards) {
+    cards.forEach((node, i) => {
       const id = node.dataset.planCard!;
-      const at = placeWithin(node, body);
-      after.set(id, at);
-      const was = before.get(id);
-      if (!was || id === skipId) continue;
+      const at = places[i]!;
+      const was = id === skipId ? undefined : placeLeft(before, after, id, rowOf(node));
+      if (!was) return;
       const dx = was.x - at.x;
       const dy = was.y - at.y;
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
       moves.push([node, dx, dy]);
-    }
+    });
     last.current = after;
     if (
       before.size === 0 ||
