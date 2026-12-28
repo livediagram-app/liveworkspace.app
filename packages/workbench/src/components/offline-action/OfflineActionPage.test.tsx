@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
+import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   readThisBrowserStore,
@@ -94,6 +95,17 @@ describe('the request', () => {
     expect(props.remove).not.toHaveBeenCalled();
     // The Explorer listed it: the list goes again, so a lingering entry for it is replaced.
     expect(props.resend).toHaveBeenCalledWith(APP);
+  });
+
+  it('says so all the same when that send fails', async () => {
+    mount(
+      { do: 'delete', id: 'gone', return: RETURN },
+      { resend: vi.fn().mockRejectedValue(new Error('offline')) },
+    );
+    await settle();
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Couldn’t find that canvas in this browser.',
+    );
   });
 
   it('goes back to liveworkspace.app’s Offline for a return to anywhere else', async () => {
@@ -264,6 +276,37 @@ describe('Move', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Move' }));
     await settle();
     expect(readThisBrowserStore(APP).items[0]!.folderId).toBe('f3');
+    expect(replace).toHaveBeenCalledWith(RETURN);
+  });
+
+  // Next renders the page in StrictMode, which runs the opening effect twice: the way back read the first time is
+  // the one Move goes to, through the browser's own address (no `location` prop).
+  it('moves through the browser’s own address in StrictMode, back to the Explorer', async () => {
+    keep([item('d1')], folders);
+    const replace = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({
+      search: search({ do: 'move', id: 'd1', return: RETURN }),
+      host: HOST,
+      replace,
+    } as unknown as Location);
+    render(
+      <StrictMode>
+        <OfflineActionPage
+          app={APP}
+          noun="canvas"
+          identity={{ ownerId: 'u1', signedIn: true }}
+          remove={vi.fn()}
+          sync={vi.fn()}
+          referrer={`${EXPLORER}/explorer/offline`}
+          resend={vi.fn().mockResolvedValue('sent')}
+        />
+      </StrictMode>,
+    );
+    await settle();
+    fireEvent.click(screen.getAllByRole<HTMLInputElement>('radio')[1]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+    await settle();
+    expect(replace).toHaveBeenCalledTimes(1);
     expect(replace).toHaveBeenCalledWith(RETURN);
   });
 

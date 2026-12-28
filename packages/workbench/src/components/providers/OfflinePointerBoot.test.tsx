@@ -26,3 +26,14 @@ it('starts the app’s pointers once, renders nothing, and stops them on unmount
   unmount();
   expect(stop).toHaveBeenCalledTimes(1);
 });
+
+// The action page sends the list itself once its action is done: one write per action.
+it('starts nothing on the Offline action page', () => {
+  for (const path of ['/offline-action', '/offline-action/']) {
+    window.history.replaceState(null, '', `${path}?do=delete&id=d1`);
+    const { unmount } = render(<OfflinePointerBoot app="livediagram" />);
+    unmount();
+  }
+  window.history.replaceState(null, '', '/');
+  expect(start).not.toHaveBeenCalled();
+});
