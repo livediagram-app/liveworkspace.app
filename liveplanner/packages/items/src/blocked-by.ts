@@ -65,6 +65,20 @@ export function blocksValueChanged(
   return null;
 }
 
+// A card's open blockers of this plan, in field then list order: the live cards its Blocks fields hold that are not
+// done. For one card on its own (its panel); a board reads blockingIndexOf's counts.
+export function openBlockerCardsOf(
+  item: Pick<Item, 'id' | 'fields'>,
+  type: ItemTypeDef,
+  items: ReadonlyMap<string, Item>,
+  isDone: IsDone,
+): Item[] {
+  return blockerIdsOf(item, type).flatMap((id) => {
+    const b = items.get(id);
+    return live(b) && !isDone(itemStatus(b)) ? [b] : [];
+  });
+}
+
 // One pass over the plan's cards: each card's live blockers, the live cards it blocks, and how many of its blockers
 // are open (not done).
 export interface BlockingIndex {

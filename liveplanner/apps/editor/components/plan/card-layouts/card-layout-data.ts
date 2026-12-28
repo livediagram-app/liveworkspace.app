@@ -3,8 +3,8 @@
 // in each status and what a card waits on. Pure, so each part is tested on its own and drawn the same in every layout.
 import {
   PARENT_FIELD_ID,
-  blockerIdsOf,
-  requiredCustomFieldsOf,
+  missingRequiredFields,
+  openBlockerCardsOf,
   type Item,
   type ItemHistoryEntry,
   type ItemTypeDef,
@@ -148,23 +148,23 @@ export function dateStripOf(
   if (s === null && d === null) return null;
   const today = new Date(now).setHours(0, 0, 0, 0);
   const first = Math.min(s ?? today, today, d ?? today);
-  const last = Math.max(d ?? (s ?? today) + 13 * DAY_MS, today);
+  const last = Math.max(d ?? addDays(s ?? today, 13), today);
   let from = first;
   // Too long a range keeps the end of it, where the due day is, and today if it can.
   const span = Math.round((last - first) / DAY_MS) + 1;
   if (span > DATE_STRIP_MAX)
-    from = Math.max(first, Math.min(today, last) - (DATE_STRIP_MAX - 7) * DAY_MS);
+    from = Math.max(first, addDays(Math.min(today, last), 7 - DATE_STRIP_MAX));
   const days: StripDay[] = [];
-  for (let at = from; at <= last && days.length < DATE_STRIP_MAX; at = nextDay(at))
+  for (let at = from; at <= last && days.length < DATE_STRIP_MAX; at = addDays(at, 1))
     days.push({ at, past: at < today, today: at === today, start: at === s, due: at === d });
   return { days, ...dueText(s, d, today, done) };
 }
 
-// The next local midnight: a day is not always 24 hours where the clocks change.
-function nextDay(at: number): number {
-  const next = new Date(at);
-  next.setDate(next.getDate() + 1);
-  return next.getTime();
+// The local midnight so many days on (or back): a day is not always 24 hours where the clocks change.
+function addDays(at: number, days: number): number {
+  const d = new Date(at);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
 }
 
 function dueText(
@@ -288,23 +288,19 @@ export function waitsOnOf(input: {
   const { item, type, items, phases } = input;
   const out: WaitReason[] = [];
   const done = (c: Item) => phases.get(itemStatus(c) ?? '') === 'done';
-  for (const id of blockerIdsOf(item, type)) {
-    const card = items.get(id);
-    if (card && !done(card))
-      out.push({
-        kind: 'blocker',
-        itemId: id,
-        text: `${input.refOf(card)} ${input.titleOf(card)}`,
-      });
-  }
+  for (const card of openBlockerCardsOf(item, type, items, (st) => phases.get(st ?? '') === 'done'))
+    out.push({
+      kind: 'blocker',
+      itemId: card.id,
+      text: `${input.refOf(card)} ${input.titleOf(card)}`,
+    });
   for (const t of input.threads) {
     const last = t.comments[t.comments.length - 1];
     if (!t.resolved && last?.needsResponse)
       out.push({ kind: 'question', threadId: t.id, text: firstLine(choicesOf(last.text).lead) });
   }
-  for (const f of requiredCustomFieldsOf(type))
-    if (isEmpty(item.fields[f.id]))
-      out.push({ kind: 'field', field: f.id, text: `${f.label} is empty` });
+  for (const f of missingRequiredFields(type, item.fields))
+    out.push({ kind: 'field', field: f.id, text: `${f.label} is empty` });
   const due = dayOfValue(item.fields['due']);
   const today = new Date(input.now).setHours(0, 0, 0, 0);
   if (due !== null && due < today && !done(item)) {
@@ -313,9 +309,6 @@ export function waitsOnOf(input: {
   }
   return out;
 }
-
-const isEmpty = (v: unknown) =>
-  v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
 function firstLine(text: string): string {
   const line = text.split('\n').find((l) => l.trim()) ?? '';
