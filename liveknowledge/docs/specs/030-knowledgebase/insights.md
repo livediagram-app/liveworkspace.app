@@ -267,7 +267,8 @@ page's trust (green and amber) or a comment.
   popover alone, which say "The page has changed since" in place of Show in Page; Accept is still offered and the api
   answers whether it still fits (409 `suggestion_stale`, said in words). A refused Accept (Work Tracker 2022) is said
   on the card itself, where the press was, and not in a toast alone: "The page has changed since this was suggested,
-  so it no longer fits. Open the page to make the change by hand, or dismiss it." in place of the card's verbs but
+  so it no longer fits. Change the page by hand, or dismiss it." (Insights' row keeps "Open the page to make the
+  change by hand", since there the page is not open) in place of the card's verbs but
   Dismiss, since the page is already open. The page is never marked in the wrong place:
   a passage is marked only where it reads, once, as the suggestion has it, its words matched with Markdown marks
   (`**`, `_`, backticks, a heading's `#`, a list's marker, a link's address) set aside.

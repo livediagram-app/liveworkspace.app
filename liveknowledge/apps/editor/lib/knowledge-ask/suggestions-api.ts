@@ -71,13 +71,20 @@ export function overviewFailureText(
  *  and whether the page has moved on from it (`suggestion_stale`), when Accept can no longer work and is taken away. */
 export type SuggestionRefusal = { text: string; stale: boolean };
 
+// On the page's own card the page is already open, so a stale refusal asks for the change by hand there.
+const STALE_ON_PAGE =
+  'The page has changed since this was suggested, so it no longer fits. Change the page by hand, or dismiss it.';
+
 export function suggestionRefusal(
   err: unknown,
   action: 'accept-suggestion' | 'dismiss-suggestion',
   page?: string | null,
+  // `page`: said on the page's own card (and its review bar's toast), not in Insights.
+  where: 'insights' | 'page' = 'insights',
 ): SuggestionRefusal {
+  const stale = err instanceof ApiError && err.code === 'suggestion_stale';
   return {
-    text: overviewFailureText(err, action, page),
-    stale: err instanceof ApiError && err.code === 'suggestion_stale',
+    text: stale && where === 'page' ? STALE_ON_PAGE : overviewFailureText(err, action, page),
+    stale,
   };
 }

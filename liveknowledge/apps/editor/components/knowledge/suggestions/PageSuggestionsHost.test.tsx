@@ -76,7 +76,7 @@ describe('a refused Accept on the page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Accept' }));
     const said = await screen.findByRole('alert');
     expect(said.textContent).toBe(
-      'The page has changed since this was suggested, so it no longer fits. Open the page to make the change by hand, or dismiss it.',
+      'The page has changed since this was suggested, so it no longer fits. Change the page by hand, or dismiss it.',
     );
     expect(card().contains(said)).toBe(true);
     expect(suggestionsApi.apiAcceptKnowledgeSuggestion).toHaveBeenCalledTimes(1);
@@ -121,7 +121,7 @@ describe('a refused Accept on the page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Accept' }));
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        'The page has changed since this was suggested, so it no longer fits. Open the page to make the change by hand, or dismiss it.',
+        'The page has changed since this was suggested, so it no longer fits. Change the page by hand, or dismiss it.',
       ),
     );
     expect(suggestionsApi.apiAcceptKnowledgeSuggestion).toHaveBeenCalledTimes(1);

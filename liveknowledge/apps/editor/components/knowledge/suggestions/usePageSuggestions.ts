@@ -104,6 +104,7 @@ export function usePageSuggestions(): PageSuggestions {
               err,
               `${verb}-suggestion`,
               toastName(chrome.get().tabs.find((t) => t.id === s.tab)?.name),
+              'page',
             );
             suggestionsView.setRefused(s.id, refusal);
             if (suggestionsView.get().open?.id !== s.id) toast.error(refusal.text);

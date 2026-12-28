@@ -68,6 +68,28 @@ describe('suggestionRefusal', () => {
     });
   });
 
+  it('on the page: a stale one asks for the change by hand there; anything else is worded as in Insights', () => {
+    expect(
+      suggestionRefusal(
+        new ApiError('accept suggestion', 409, 'suggestion_stale'),
+        'accept-suggestion',
+        '“Start Here”',
+        'page',
+      ),
+    ).toEqual({
+      text: 'The page has changed since this was suggested, so it no longer fits. Change the page by hand, or dismiss it.',
+      stale: true,
+    });
+    expect(
+      suggestionRefusal(
+        new ApiError('accept', 403, 'forbidden'),
+        'accept-suggestion',
+        null,
+        'page',
+      ),
+    ).toEqual({ text: 'Only an Editor can do this.', stale: false });
+  });
+
   it('anything else: its own words, the page named, and not stale', () => {
     expect(
       suggestionRefusal(new ApiError('accept', 403, 'forbidden'), 'accept-suggestion'),
