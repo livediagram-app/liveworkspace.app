@@ -499,6 +499,22 @@ describe('changing a sheet', () => {
     expect(partly.refusal?.code).toBe('range_invalid');
   });
 
+  it('says a freeze of 0 unfroze', async () => {
+    const { api } = setup();
+    const freeze = async (rows?: number, cols?: number) =>
+      (
+        await changeSheet(
+          api,
+          DOC_A,
+          { sheet: 'Costs', changes: [{ op: 'freeze', rows, cols }] },
+          'mcp',
+        )
+      ).applied;
+    expect(await freeze(0, 0)).toEqual(['unfroze the rows and columns']);
+    expect(await freeze(0, 2)).toEqual(['froze 2 columns, unfroze the rows']);
+    expect(await freeze(1, 0)).toEqual(['froze 1 row, unfroze the columns']);
+  });
+
   it('lets an api failure that is not a refusal throw', async () => {
     const { api } = setup(undefined, { refuse: 'boom', status: 500 });
     await expect(

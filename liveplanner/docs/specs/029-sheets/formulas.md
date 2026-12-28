@@ -234,7 +234,7 @@ optional. Each behaves as its Google Sheets namesake; where Sheets and Excel dif
 
 **Date and time**: `TODAY`, `NOW`, `DATE`, `TIME`, `DATEVALUE`, `TIMEVALUE`, `YEAR`, `MONTH`, `DAY`, `HOUR`,
 `MINUTE`, `SECOND`, `WEEKDAY`, `WEEKNUM`, `ISOWEEKNUM`, `EDATE`, `EOMONTH`, `DATEDIF`, `DAYS`, `NETWORKDAYS`,
-`WORKDAY`, `YEARFRAC`.
+`WORKDAY`, `YEARFRAC`. `DATEDIF` counts whole days, so two times on one day are 0 apart, whichever comes first.
 
 **Arrays**: `FILTER`, `SORT`, `SORTBY`, `UNIQUE`, `SEQUENCE`, `TRANSPOSE`, `ARRAYFORMULA`.
 

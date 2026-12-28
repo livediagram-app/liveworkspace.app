@@ -238,7 +238,9 @@ export const DATE_FUNCTIONS: Record<string, FnDef> = {
       if (typeof b !== 'number') return b;
       const unit = textArg(args[2]!, f);
       if (isError(unit)) return unit;
-      if (b < a) return err('#NUM!', 'The start date is after the end date');
+      // Whole days: two times on one day are no days apart, whichever comes first.
+      if (Math.floor(b) < Math.floor(a))
+        return err('#NUM!', 'The start date is after the end date');
       const pa = dateFromSerial(a);
       const pb = dateFromSerial(b);
       let months = (pb.y - pa.y) * 12 + (pb.m - pa.m);
