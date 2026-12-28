@@ -1,7 +1,9 @@
 // Converting an old Plan tab to the Plan kinds (docs/specs/026-plan/plan-tabs.md "Converting old Plan tabs"): a tab
 // in Plan of the general kind holding only Plan elements. One board or Sheet alone makes the tab a Board or Sheet tab;
 // anything more moves each board and Sheet to a tab of its own, after this one, and makes this tab a Dashboard of them
-// and its views. Pure: the hook (usePlanTabConversion) decides when, and commits the result as one step.
+// and its views. Pure: the hook (usePlanTabConversion) decides when, and commits the result as one step. Everything
+// it makes takes an id worked out from the tab's own, so two Editors converting it at once make the same tabs.
+import { fnv1aString } from '@liveworkspace/model-core/string-hash';
 import {
   DASHBOARD_ROWS_MAX,
   dashboardRowsOf,
@@ -47,12 +49,14 @@ function isOrphanSheet(el: Element): boolean {
   );
 }
 
+// An id for something made of `tabId`, the same on every device: four 32-bit hashes, each from a start of its own.
+const madeId = (tabId: string, what: string): string =>
+  [0, 1, 2, 3]
+    .map((i) => fnv1aString(`${i}:${tabId}:${what}`).toString(16).padStart(8, '0'))
+    .join('');
+
 // `tab` converted: the tabs to put in its place (itself first, then any new ones), or null when it does not convert.
-export function convertPlanTab(
-  given: Tab,
-  createTab: (name: string) => Tab,
-  newId: () => string,
-): Tab[] | null {
+export function convertPlanTab(given: Tab, createTab: (name: string) => Tab): Tab[] | null {
   if (!isConvertiblePlanTab(given)) return null;
   const kept = given.elements.filter((el) => !isOrphanSheet(el));
   const tab = kept.length === given.elements.length ? given : { ...given, elements: kept };
@@ -80,6 +84,7 @@ export function convertPlanTab(
     return {
       ...look,
       ...createTab(titleOf(el) ?? (isBoard ? 'Board' : 'Sheet')),
+      id: madeId(tab.id, `tab:${el.id}`),
       kind: isBoard ? 'board' : 'sheet',
       elements: [el],
     };
@@ -105,10 +110,10 @@ export function convertPlanTab(
     ),
   ].slice(0, DASHBOARD_ROWS_MAX);
   const dashboard = readDashboard({
-    rows: rows.map((r) => ({
-      id: newId(),
+    rows: rows.map((r, at) => ({
+      id: madeId(tab.id, `row:${at}`),
       height: r.height,
-      slots: r.slots.map((s) => ({ id: newId(), ...s })),
+      slots: r.slots.map((s, i) => ({ id: madeId(tab.id, `slot:${at}:${i}`), ...s })),
     })),
   });
   // Views past the last row would sit in no slot: they stay on the tab, out of sight, as Fill Tab hides others.

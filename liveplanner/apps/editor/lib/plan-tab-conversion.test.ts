@@ -23,7 +23,6 @@ const tab = (elements: Element[], over: Partial<Tab> = {}): Tab => ({
 });
 let n = 0;
 const createTab = (name: string) => ({ id: `new${++n}`, name, elements: [] }) as unknown as Tab;
-const newId = () => `x${++n}`;
 
 describe('converting an old Plan tab', () => {
   it('converts only a Plan tab of the general kind holding Plan elements alone', () => {
@@ -35,17 +34,17 @@ describe('converting an old Plan tab', () => {
   });
 
   it('makes a tab of one board a Board tab, and of one Sheet a Sheet tab', () => {
-    expect(convertPlanTab(tab([shape('b', 'plan-board', 0, 0)]), createTab, newId)).toEqual([
+    expect(convertPlanTab(tab([shape('b', 'plan-board', 0, 0)]), createTab)).toEqual([
       expect.objectContaining({ id: 'p', kind: 'board' }),
     ]);
     const sheet = shape('s', 'plan-sheet', 0, 0, { planSheet: { sheetId: 'sheet0001' } });
-    expect(convertPlanTab(tab([sheet]), createTab, newId)![0]!.kind).toBe('sheet');
+    expect(convertPlanTab(tab([sheet]), createTab)![0]!.kind).toBe('sheet');
   });
 
   // An orphan Sheet (no sheet behind it) is dropped, never moved to a tab of its own.
   it('drops a Sheet that frames no sheet, so an orphan beside a real Sheet leaves one Sheet tab', () => {
     const real = shape('real', 'plan-sheet', 400, 0, { planSheet: { sheetId: 'sheet0001' } });
-    const out = convertPlanTab(tab([shape('orphan', 'plan-sheet', 0, 0), real]), createTab, newId)!;
+    const out = convertPlanTab(tab([shape('orphan', 'plan-sheet', 0, 0), real]), createTab)!;
     expect(out).toHaveLength(1);
     expect(out[0]).toEqual(expect.objectContaining({ id: 'p', kind: 'sheet', elements: [real] }));
   });
@@ -56,11 +55,11 @@ describe('converting an old Plan tab', () => {
     const copy = shape('c', 'plan-sheet', 0, 0, {
       planSheet: { sheetId: '', copyOf: 'sheet0001' },
     });
-    expect(convertPlanTab(tab([empty, start]), createTab, newId)).toEqual([
+    expect(convertPlanTab(tab([empty, start]), createTab)).toEqual([
       expect.objectContaining({ kind: 'sheet', elements: [start] }),
     ]);
     const bare = shape('n', 'plan-sheet', 0, 0, { planSheet: {} });
-    expect(convertPlanTab(tab([bare, copy]), createTab, newId)).toEqual([
+    expect(convertPlanTab(tab([bare, copy]), createTab)).toEqual([
       expect.objectContaining({ kind: 'sheet', elements: [copy] }),
     ]);
   });
@@ -71,7 +70,6 @@ describe('converting an old Plan tab', () => {
     const [dash, ...made] = convertPlanTab(
       tab([shape('orphan', 'plan-sheet', 0, 0), board, real]),
       createTab,
-      newId,
     )!;
     expect(dash!.kind).toBe('dashboard');
     expect(made.map((t) => [t.name, t.kind, t.elements.map((e) => e.id)])).toEqual([
@@ -84,7 +82,6 @@ describe('converting an old Plan tab', () => {
     const out = convertPlanTab(
       tab([shape('o1', 'plan-sheet', 0, 0), shape('o2', 'plan-sheet', 0, 0)]),
       createTab,
-      newId,
     )!;
     expect(out).toEqual([expect.objectContaining({ id: 'p', kind: 'diagram', elements: [] })]);
   });
@@ -98,7 +95,6 @@ describe('converting an old Plan tab', () => {
         shape('g', 'plan-view', 0, 900, { planView: { view: 'gantt' } }),
       ]),
       createTab,
-      newId,
     )!;
     const [dash, ...made] = out;
     expect(made.map((t) => [t.name, t.kind, t.elements.map((e) => e.id)])).toEqual([
@@ -116,5 +112,23 @@ describe('converting an old Plan tab', () => {
       [{ type: 'element', elementId: 'v' }],
       [{ type: 'element', elementId: 'g' }],
     ]);
+  });
+
+  // Two Editors who open it at the same moment each convert it: the tabs were made twice, one lot in no dashboard.
+  it('makes the same tabs, rows and slots on every device, and others for another tab', () => {
+    const elements = [
+      shape('b1', 'plan-board', 0, 0),
+      shape('b2', 'plan-board', 400, 0),
+      shape('g', 'plan-view', 0, 900, { planView: { view: 'gantt' } }),
+    ];
+    const one = convertPlanTab(tab(elements), createTab)!;
+    expect(convertPlanTab(tab(elements), createTab)).toEqual(one);
+    const ids = [
+      ...one.map((t) => t.id),
+      ...one[0]!.dashboard!.rows.flatMap((r) => [r.id, ...r.slots.map((s) => s.id)]),
+    ];
+    expect(new Set(ids).size).toBe(ids.length);
+    const other = convertPlanTab(tab(elements, { id: 'q' }), createTab)!;
+    expect(other.some((t) => ids.includes(t.id))).toBe(false);
   });
 });
