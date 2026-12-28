@@ -70,8 +70,8 @@ function entityAt(html: string, at: number): { text: string; end: number } | nul
         : String.fromCodePoint(code);
     return { text, end: semi + 1 };
   }
-  const named = NAMED[name] ?? NAMED[name.toLowerCase()];
-  return named === undefined ? null : { text: named, end: semi + 1 };
+  const known = [name, name.toLowerCase()].find((n) => Object.hasOwn(NAMED, n));
+  return known === undefined ? null : { text: NAMED[known]!, end: semi + 1 };
 }
 
 // The tag's name, lower-cased (without a leading `/`), from the text after `<`.

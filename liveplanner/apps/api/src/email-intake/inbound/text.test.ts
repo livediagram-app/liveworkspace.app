@@ -46,6 +46,7 @@ describe('htmlToText, as mail programs write it', () => {
     expect(htmlToText('Caf&eacute; &Eacute;t&eacute; &euro;5 &pound;3 &#146;')).toBe(
       'Café Été €5 £3 ’',
     );
+    expect(htmlToText('&constructor; &toString;')).toBe('&constructor; &toString;');
     expect(htmlToText('İİİİİİİİ<STYLE>p{}</Style><b>kept</b>')).toBe('İİİİİİİİkept');
   });
 });
