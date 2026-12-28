@@ -41,6 +41,8 @@ export function formMetricShown(
 ): FormMetricShown {
   const { form, link, offline, now } = input;
   const responses = link?.responses ?? 0;
+  // The Response Limit counts responses received, never lowered by a delete (forms.md "The response count").
+  const received = link?.received ?? responses;
   const live = link?.link ?? null;
   switch (metric) {
     case 'responses':
@@ -58,16 +60,16 @@ export function formMetricShown(
         return { hero: 'Suspended', line: 'After reports from respondents', tone: 'red' };
       if (!live)
         return { hero: 'Not Published', line: 'Publish it from Share Form', tone: 'slate' };
-      return live.open && !closedBySettings(form, { responses, now })
+      return live.open && !closedBySettings(form, { responses: received, now })
         ? { hero: 'Accepting', line: plural(responses, 'response', 'responses'), tone: 'green' }
         : { hero: 'Closed', line: 'Not taking responses', tone: 'amber' };
     case 'limit':
       if (!form.limit)
         return { hero: 'No limit', line: plural(responses, 'response', 'responses') };
       return {
-        hero: `${responses.toLocaleString('en-GB')} / ${form.limit.toLocaleString('en-GB')}`,
-        line: responses >= form.limit ? 'The limit is reached' : `${form.limit - responses} to go`,
-        share: Math.min(1, responses / form.limit),
+        hero: `${received.toLocaleString('en-GB')} / ${form.limit.toLocaleString('en-GB')}`,
+        line: received >= form.limit ? 'The limit is reached' : `${form.limit - received} to go`,
+        share: Math.min(1, received / form.limit),
       };
     case 'closes': {
       if (!form.closesAt) return { hero: 'No date', line: 'Takes responses until you close it' };
