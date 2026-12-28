@@ -31,7 +31,7 @@ import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-setti
 import { pageTrust } from '@/lib/knowledge/page-trust';
 import { askLabelScopeStore, labelFilterStore } from '@/lib/page-labels/label-selection-store';
 import { AnsweredFromLabels, AskLabelScope } from './AskLabelScope';
-import { LabelFilterHeading } from './LabelFilterHeading';
+import { LabelFilterBar, LabelFilterButton, LabelFilterHeading } from './LabelFilterHeading';
 import { LabelPickerHost, matchingLabels } from './LabelPicker';
 import { labelDotColours } from './LabelPill';
 import { AddLabelButton, PageLabelsNote, useAddLabel } from './PageLabelsNote';
@@ -419,6 +419,43 @@ describe('the label filter in the page tree', () => {
     cleanup();
     render(<LabelFilterHeading only={null} inset="" top="" />);
     expect(screen.getByText('Pages')).toBeTruthy();
+  });
+
+  // Work Tracker 2020: the phone sheet takes the button and the bar apart; with no editor around them, nothing.
+  it('draws the button and the bar apart, and nothing of either with no editor around them', () => {
+    const { container } = render(
+      <>
+        <LabelFilterButton touch inField />
+        <LabelFilterBar only={null} touch inset="" />
+      </>,
+    );
+    expect(container.innerHTML).toBe('');
+    cleanup();
+    labelFilterStore.set('d1', ['lbl_onb']);
+    mount(
+      <>
+        <LabelFilterButton touch inField />
+        <LabelFilterBar only={new Set()} touch inset="px-4" />
+      </>,
+    );
+    const button = screen.getByRole('button', { name: 'Filter by Label, 1 on' });
+    expect(button.hasAttribute('data-in-field')).toBe(true);
+    expect(button.className).toMatch(/\bmin-w-9\b/);
+    expect(screen.getByRole('group', { name: 'Label Filter' })).toBeTruthy();
+    expect(screen.getByText('No pages have these labels.')).toBeTruthy();
+    expect(document.querySelector('[data-pages-heading-row]')).toBeNull();
+  });
+
+  it('marks the in-field button pressed while its menu is open, with no filter on', async () => {
+    mount(<LabelFilterButton touch inField />);
+    const button = screen.getByRole('button', { name: 'Filter by Label' });
+    expect(button.className).toContain('hover:bg-slate-100');
+    expect(button.className).toContain('active:bg-slate-200');
+    expect(button.className).toMatch(/\bw-9\b/);
+    fireEvent.click(button);
+    await screen.findByRole('menu');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.className).toContain('bg-brand-50');
   });
 
   it('lets a deleted label leave the filter', () => {

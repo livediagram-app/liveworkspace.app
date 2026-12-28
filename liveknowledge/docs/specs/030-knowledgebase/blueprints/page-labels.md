@@ -109,6 +109,11 @@ title }, labels: [names on the page], made: [labels made] }`. Any made label is 
   ancestor that does not match `context: true` (a plain field, so a row renders only when it changes). An empty
   match draws `LabelFilterHeading`'s empty line, with Clear Filter. With no editor around it (a preview), the
   heading is the plain Pages heading.
+- **The phone sheet's button.** `LabelFilterHeading` is built of two parts, exported for the sheet:
+  `LabelFilterButton` (the button, its count and its menu; `inField` sizes it to sit inside the Search field, its
+  count badge inside the button's own corner) and `LabelFilterBar` (Labelled with its pills and Clear, and the empty
+  line). `PageTreeSheet` hands the button to `SearchField` as its `trailing` slot and draws the bar under the head;
+  the heading row is not drawn there. With no editor around them both render nothing.
 - **Search.** `useThisKnowledgebaseSearch` reads the filter: the api is asked with `labels`, the Offline search and
   the recent pages are cut to `pagesLabelled`, and the group carries `filter: { text, onClear }`, drawn by
   `SearchPanel` in the group's heading.

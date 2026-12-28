@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readVisualViewportBand } from './useVisualViewportBand';
+import { readVisualViewportBand, useVisualViewportBand } from './useVisualViewportBand';
 
 // The visible band (docs/specs/007-editor/editor-app.md "A dialog stays above the on-screen keyboard").
 
@@ -38,5 +39,27 @@ describe('readVisualViewportBand', () => {
   it('follows a band panned down the page', () => {
     viewport({ height: window.innerHeight, offsetTop: 200 });
     expect(readVisualViewportBand()?.top).toBe(200);
+  });
+});
+
+describe('useVisualViewportBand', () => {
+  it('reads the band, and is null while turned off, listening to nothing', () => {
+    const addEventListener = vi.fn();
+    vi.stubGlobal('visualViewport', {
+      width: window.innerWidth,
+      height: 420,
+      offsetTop: 0,
+      offsetLeft: 0,
+      addEventListener,
+      removeEventListener: vi.fn(),
+    });
+    const on = renderHook(() => useVisualViewportBand());
+    expect(on.result.current?.height).toBe(420);
+    expect(addEventListener).toHaveBeenCalled();
+    on.unmount();
+    addEventListener.mockClear();
+    const off = renderHook(() => useVisualViewportBand(false));
+    expect(off.result.current).toBeNull();
+    expect(addEventListener).not.toHaveBeenCalled();
   });
 });

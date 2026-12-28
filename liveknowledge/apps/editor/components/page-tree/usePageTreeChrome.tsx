@@ -57,12 +57,12 @@ function PageTreeSheetHost() {
   const { connectDialog, ...model } = usePageTreeModel();
   useFollowAddressPage();
   const trash = usePageTrashSync();
-  const views = useSidebarViews();
+  // No views: the phone has Pages alone (sidebar-views.md "On a phone", Work Tracker 2020), so the view kept for the
+  // desktop is neither read nor written here.
   return (
     <>
       <PageTreeSheet
         {...model}
-        views={views}
         trash={trash.see}
         menu={(head) => (
           <KnowledgebaseMenu
