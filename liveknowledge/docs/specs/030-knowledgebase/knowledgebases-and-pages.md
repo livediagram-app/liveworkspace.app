@@ -184,7 +184,14 @@ Web](publishing.md)): its "public site", never its "Public".
 - **Breadcrumb:** the page's ancestors sit above its Title, at the head of the writing's column; each is a link. It
   shows as soon as a page with a parent opens, whether or not the page has a title yet. A top-level page has none.
   Nothing else stands in that row. Not shown on a phone, whose column has no room for it.
-- On a phone the tree is a sheet opened from a Pages button in the top bar, its rows 44 px tall.
+- On a phone the tree is a sheet opened from a Pages button in the top bar, its rows 44 px tall. Owner 2026-12-28
+  (Work Tracker 2020): "Drawer should open full not small for the pages drawer." It opens at **full height** on the
+  first tap, filling the screen below the top bar and clear of the notch and the home indicator, with no drag to make
+  it so; dragged down by its handle it closes, as every sheet does. Its head is the knowledgebase's menu, then Search
+  with **Filter by Label** inside the field at its right-hand end ("Tags button should be inside the search box right
+  hand side"), then the quick filters (Due, Waiting) where there are any, then the pages. No Pages heading and no row
+  of its own for the filter. With the on-screen keyboard up (a page being renamed) the sheet fits the part of the
+  screen left above it, so the field and New Page stay in reach. Other phone sheets keep their own heights.
 - Whoever is on a page shows in its row, as they showed on its tab.
 
 ## The page Trash

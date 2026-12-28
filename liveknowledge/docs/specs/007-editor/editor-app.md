@@ -326,6 +326,10 @@ Escape, its close or a Done slides out the same way, and only then tells its hos
 after the exit, which ends on `transitionend` or a timeout should that never come). A sheet that asks before
 closing (unsaved changes) asks first and springs back, so nothing slides away under the question.
 Outside taps and Escape close it as before. A section's flyout opens in place inside it.
+A sheet that is a whole surface rather than a menu may ask to open **full** (`BottomSheet` `full`; liveknowledge's
+Pages sheet alone, Work Tracker 2020): it rests at the height a sheet dragged up fills (`SHEET_FULL_HEIGHT`, below the
+top bar and the notch), so a drag up does nothing and a drag down past 80px (or a flick) closes it from there. With the
+on-screen keyboard up it fits the visible band above the keyboard. Every other sheet keeps the 60% above.
 
 **The tab menu's sheet dims what is behind it.** The tab menu stands for the whole tab, as Layers, Tools or Share
 stand for a panel, so its sheet has the same dim scrim over the canvas as every phone drawer (`BottomSheet`
