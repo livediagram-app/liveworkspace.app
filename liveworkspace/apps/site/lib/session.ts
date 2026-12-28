@@ -32,6 +32,9 @@ export type Session =
 const textOf = (value: unknown) =>
   typeof value === 'string' && value.trim() ? value.trim() : null;
 
+/** The waits before `/get-session` is asked again when no answer came (offline, or the accounts service failing). */
+export const SESSION_RETRY_MS = [1_000, 4_000];
+
 let current: Session = { state: 'checking' };
 let asked = false;
 const listeners = new Set<() => void>();
@@ -54,7 +57,23 @@ function ask() {
   // The Explorer on an app's own address: liveworkspace.app's session isn't this page's to read, the app's is
   // (components/explorer/AppAccountControl.tsx). The sign-in pages served there read theirs through lib/accounts.ts.
   if (pageApp() && /^\/explorer(?:[/.]|$)/.test(window.location.pathname)) return;
+  readSession(0);
+}
+
+// No answer is not "signed out": it is asked again after each of SESSION_RETRY_MS, still checking. Past those the page
+// reads as signed out, so nothing waits for good, and asks once more when the connection or the reader comes back.
+function readSession(tries: number) {
   void call('/get-session', undefined, timeZoneHeader()).then((result) => {
+    if (!result.ok && (result.status === 0 || result.status >= 500)) {
+      const wait = SESSION_RETRY_MS[tries];
+      if (wait !== undefined) {
+        setTimeout(() => readSession(tries + 1), wait);
+        return;
+      }
+      if (current.state === 'checking') set({ state: 'out' });
+      askOnReturn();
+      return;
+    }
     const user = result.ok ? result.data.user : null;
     set(
       user && typeof user === 'object'
@@ -73,6 +92,17 @@ function ask() {
         : { state: 'out' },
     );
   });
+}
+
+function askOnReturn() {
+  const again = () => {
+    if (document.visibilityState === 'hidden') return;
+    window.removeEventListener('online', again);
+    document.removeEventListener('visibilitychange', again);
+    readSession(SESSION_RETRY_MS.length);
+  };
+  window.addEventListener('online', again);
+  document.addEventListener('visibilitychange', again);
 }
 
 function subscribe(listener: () => void) {
