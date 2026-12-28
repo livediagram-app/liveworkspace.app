@@ -6,6 +6,7 @@ import { ErrorTelemetryBoot } from '@/components/providers/ErrorTelemetryBoot';
 import { PageViewBoot } from '@/components/providers/PageViewBoot';
 import { TimingTelemetryBoot } from '@/components/providers/TimingTelemetryBoot';
 import { StaleBuildBoot } from '@liveworkspace/workbench/components/providers/StaleBuildBoot';
+import { OfflinePointerBoot } from '@liveworkspace/workbench/components/providers/OfflinePointerBoot';
 import { KeyboardAvoidanceBoot } from '@liveworkspace/workbench/components/providers/KeyboardAvoidanceBoot';
 import { ConfirmProvider } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { ToastProvider } from '@/hooks/ui/useToast';
@@ -165,6 +166,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script {...htmlProps(REDUCE_MOTION_BOOT_SCRIPT)} />
         <ErrorTelemetryBoot />
         <StaleBuildBoot />
+        {/* What the app keeps Offline, sent as pointers for the Explorer (one-explorer.md "Offline on liveworkspace.app"). */}
+        <OfflinePointerBoot app="livesite" />
         <PageViewBoot />
         <TimingTelemetryBoot />
         <KeyboardAvoidanceBoot />

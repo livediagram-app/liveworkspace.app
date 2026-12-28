@@ -3,12 +3,12 @@
 Status: shipped
 
 The Explorer page is liveworkspace's shared Explorer ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)),
-served at livesite's own `/explorer` by livesite's router ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)
-"The Explorer on each app's address"): the address bar keeps livesite's name, it asks the index as livesite's
-session and wears livesite's colours. What is livesite's own reaches it through the sites registry
+shown on liveworkspace.app alone ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp) "One Explorer, on liveworkspace.app"): opened from livesite (`?from=livesite`) it wears livesite's
+colours. Designs kept Offline show there from the pointers the editor sends ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"). What is livesite's own reaches it through the sites registry
 (`@liveworkspace/sites` `APP_ITEMS.livesite`): its addresses, its Image Gallery (`imagesPath`, `/explorer/images`),
-and its Offline view (`offlinePath`, `/explorer/offline`; the editor at a design's own address runs Take Offline
-and Sync handed over from it, `offlineConversions`). `/offline`, the old Offline page, only redirects there. Teams are made
+and its Offline action page (`/offline-action`; the editor at a design's own address runs Take Offline and Sync
+handed over from it, `offlineConversions`). Every `/explorer/*` on livesite's address, Offline's view included,
+redirects to liveworkspace.app, and `/offline`, the old Offline page, goes to liveworkspace.app's Offline. Teams are made
 and run over liveworkspace's account API through the router (`/api/workspace/account`). Signed in, the header has a **Settings** button beside Appearance that opens
 livesite's settings in place, and any `?settings=` address opens them here too. A workbench's
 workspace frame keeps its own copy of the Explorer (`apps/live/app/embed/workbench/ExplorerHost.tsx`).
@@ -93,16 +93,19 @@ The retired `/explorer/activity` opens the Inbox, and the retired `/explorer/tim
 | --------- | --------------------------------- | ----------------------- | -------------------------- |
 | My Work   | `/explorer/all`, the My Work root | The root folders        | None                       |
 | Each team | `/explorer/team?id=<id>`          | The team's root folders | Member count, when above 1 |
-| Offline   | `/explorer/offline`               | Its local root folders  | Designs in this browser    |
+| Offline   | `/explorer/offline`               | None                    | Designs kept Offline       |
 | Invites   | `/explorer/invites`               | None                    | Pending invites            |
 | New Team  | The team dialog, then the team    | None                    | None                       |
 
-- **Offline** is a Space of its own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-a-space) "Offline, a Space"). It shows only
-  while this browser holds at least one live offline design or one local folder, or while its view is the current
-  one (so the highlighted row never vanishes under the reader). It has local folders (New Folder, Rename, Move to
-  Folder, Delete Folder, nesting as My Work's do), each at `/explorer/offline?folder=<id>`; its view shows the
-  folders as cards, then the designs. Sync Design of a design in a local folder offers the My Work folder of the same
-  name. Its designs are the reader's own ([designs kept Offline](#offline-designs)).
+- **Offline** is a Space of its own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on
+  liveworkspace.app"). liveworkspace.app can't read this browser's storage for livesite, so the editor sends the
+  index a pointer to each design it keeps Offline once its first change is saved (`OfflinePointerBoot`: its id, title
+  and last change, never content, at most 50, kept 45 days from the last send), and the Space lists them, flat (the
+  local folders stay in the editor's Explorer panel), with their count, shown while it holds one. One sent from
+  another of the person's browsers shows as **Offline on another browser** and can't be opened. **Sync Design**
+  (signed in), **Delete** (asked first), **Move to Folder** and **Archive** run on livesite's action page
+  (`/offline-action?do=…&id=…&return=…`), which does the one thing in this browser's storage and goes straight back.
+  Its designs are the reader's own ([designs kept Offline](#offline-designs)).
 - **The My Work root** lists its root folders, then its root designs, newest first. A team's root does the
   same for the team. The old Unsorted, Generated and Dynamic addresses still answer: `/explorer/unsorted` and
   `/explorer/dynamic` open the My Work root, `/explorer/generated` opens Search results filtered by
@@ -278,7 +281,7 @@ Top to bottom:
      list: livesite's picture of a local design, the **Offline** pill, "Updated <relative time>",
      its name renamed by the editor's own rename (this browser's store; nothing goes to the index), and Offline's
      menu (Open, Sync Design signed in, Delete Design asked first)
-     ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address) "The Explorer on each app's address": the editors' panel).
+     ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12) "The Explorer on each app's address": the editors' panel).
 3. **The rail and the pane**, side by side on a desktop: the rail on the left lists the sections, the pane on the right
    shows the picked one.
 4. **The footer**: the product's surfaces as links, one row: **Home** (the landing page), **Explorer** (the Explorer

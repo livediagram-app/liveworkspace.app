@@ -184,6 +184,7 @@ A guest's new design is **Offline** by default ([Offline Mode](../006-design/off
 - **Signed-in people are unchanged.** Their default stays livesite.
 - **Moving to the server is always the guest's own act**: Sync Design (from the Share dialog, which explains why first, [Offline Mode → Sharing a design kept Offline](../006-design/offline-mode.md#sharing-an-offline-design), or the Explorer). Signing in moves nothing and offers nothing ([below](#moving-offline-designs-after-signing-in)). No guest design is uploaded silently.
 - **Nothing is purged.** Guest cloud designs already on the server stay where they are; this changes where new ones start, not what happens to old ones.
+- **They still show in the Explorer.** The Explorer lives on liveworkspace.app, another site that can't read this browser's storage, so livesite sends the index a pointer to each design a guest keeps Offline once its first change is saved: its id, title and last change, never its content, kept 45 days from the guest's last visit (the guest token's 45 days), and gone when the design is deleted or synced. The Explorer there lists them as Offline and opens each here ([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp)). An untouched new design sends nothing, so a visit, or a bot, that makes nothing leaves nothing on the server.
 
 ### Who is a guest, before sign-in answers
 

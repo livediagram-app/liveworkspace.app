@@ -53,11 +53,13 @@ test('offline designs saved before the rename survive the store upgrade', async 
       }),
   );
   expect(stores).toEqual(['designs']);
-  // Listed: Offline in the Explorer (liveworkspace's, on this origin) reads the list the editor rebuilt from the
-  // store as it opened (lib/offline/offline-ids.ts).
-  await page.goto('/explorer/offline');
-  await expect(page.locator('[data-this-browser-row="offline-legacy-1"]')).toContainText(
-    'Kept through the rename',
-  );
+  // Listed: the editor rebuilt this browser's Offline list from the store as it opened (lib/offline/offline-ids.ts),
+  // the list the app sends as pointers for the Explorer on liveworkspace.app (liveworkspace/docs/specs/004-index/
+  // one-explorer.md "Offline on liveworkspace.app").
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('liveworkspace:this-browser:livesite') ?? ''),
+    )
+    .toContain('Kept through the rename');
   expectNoPageErrors(pageErrors);
 });
