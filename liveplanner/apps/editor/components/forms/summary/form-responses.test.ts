@@ -48,12 +48,13 @@ const FORM: FormDefinition = {
 const card = (id: string, type: string, fields: Item['fields']) => ({ id, type, fields }) as Item;
 
 describe('cardResponses', () => {
-  it("reads this form's cards alone, oldest first, a rule's card where its rule put the answers", () => {
+  it("reads this form's cards alone, less the Trash's, oldest first, a rule's card where its rule put the answers", () => {
     const items = [
       card('c', 'bug', { title: 'Cy', 'f-sev': 'High', fromForm: 'form:3' }),
       card('a', 'task', { title: 'Ada', description: 'Severity\nLow', fromForm: 'form:1' }),
       card('x', 'task', { title: 'Another form', fromForm: 'other:1' }),
       card('y', 'task', { title: 'Typed by hand' }),
+      card('t', 'task', { title: 'Binned', status: 'trash', fromForm: 'form:4' }),
       card('g', 'gone', { title: 'Its type was deleted', fromForm: 'form:2' }),
     ];
     const read = cardResponses(FORM, 'form', items, TYPES).map((r) => [...r]);
