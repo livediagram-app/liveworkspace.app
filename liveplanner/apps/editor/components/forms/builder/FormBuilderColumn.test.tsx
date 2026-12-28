@@ -150,6 +150,30 @@ describe('an Editor', () => {
     expect(questionsOf(latest)).toHaveLength(2);
   });
 
+  // Unmounted by React, a field never hears it was left, so what it saves on leaving went with the question.
+  it('keeps a number typed in a question’s settings as a press on the page, or Escape, lets go of it', () => {
+    const start: FormDefinition = {
+      ...START,
+      sections: [
+        { id: 's-1', title: '', questions: [{ id: 'q-n', type: 'number', prompt: 'Guests' }] },
+      ],
+    };
+    const { container } = render(<Harness canEdit start={start} />);
+    const type = (value: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Edit question: Guests' }));
+      const field = screen.getByLabelText<HTMLInputElement>('Maximum');
+      act(() => field.focus());
+      fireEvent.change(field, { target: { value } });
+      return field;
+    };
+    type('8');
+    fireEvent.pointerDown(container.querySelector('[data-flip-root]')!);
+    expect(screen.queryByLabelText('Maximum')).toBeNull();
+    expect(questionsOf(latest)[0]!.max).toBe(8);
+    fireEvent.keyDown(type('9'), { key: 'Escape' });
+    expect(questionsOf(latest)[0]!.max).toBe(9);
+  });
+
   it('locks the questions until responses have somewhere to go', () => {
     const { destination: _dropped, ...nowhere } = START;
     render(<Harness canEdit start={nowhere} />);

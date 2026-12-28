@@ -17,6 +17,7 @@ import { FormHeaderCard, SectionHeader } from './FormHeaderCard';
 import { FormQuestionCard } from './FormQuestionCard';
 import { FormBuilderContext, useFormBuilder } from './form-builder-context';
 import { DescribeFormButton } from '../describe-form/DescribeFormButton';
+import { leaveField } from './leave-field';
 import { useQuestionDrag } from './useQuestionDrag';
 import { useSectionDrag } from './useSectionDrag';
 import { useFlipList } from '@liveworkspace/workbench/hooks/ui/useFlipList';
@@ -67,7 +68,10 @@ export function FormBuilderColumn({
       className="relative mx-auto flex w-full flex-col gap-3"
       style={{ maxWidth: FORM_WIDTH_PX[b.form.width ?? 'narrow'] }}
       onPointerDown={(e) => {
-        if (e.target === e.currentTarget) b.select(null);
+        if (e.target !== e.currentTarget) return;
+        // The field being typed in saves as it is left, which must come before its question goes.
+        leaveField();
+        b.select(null);
       }}
     >
       {mark ? (

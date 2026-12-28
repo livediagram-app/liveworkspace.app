@@ -47,6 +47,7 @@ import { ContentBlockEditor } from './ContentBlockEditor';
 import { FormSheet } from './FormSheet';
 import { QuestionSettings, hasQuestionSettings } from './QuestionSettings';
 import { useFormBuilder } from './form-builder-context';
+import { leaveField } from './leave-field';
 import { growBetween, leaveThen } from './question-motion';
 import { PlaceholderField, takesPlaceholder } from './PlaceholderField';
 import { AnswerArea } from './DefaultAnswer';
@@ -205,6 +206,7 @@ export function FormQuestionCard({
         if (isComposingKey(e)) return;
         if (e.key === 'Escape') {
           e.stopPropagation();
+          leaveField();
           b.select(null);
         } else if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'd') {
           // Mod+D duplicates the question (and never bookmarks the page).
