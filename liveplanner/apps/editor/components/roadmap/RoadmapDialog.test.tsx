@@ -114,6 +114,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((yes) => {
+    resolve = yes;
+  });
+  return { promise, resolve };
+}
+
 describe('Not published', () => {
   it('starts with triage columns hidden, every type, Description and voting, and publishes them', async () => {
     await open({});
@@ -294,8 +303,8 @@ describe('Published', () => {
 
   it('saves two quick changes in turn, the first’s answer never putting back the second', async () => {
     await open({ roadmaps: [live()] });
-    const first = Promise.withResolvers<{ roadmap: PublishedRoadmap }>();
-    const second = Promise.withResolvers<{ roadmap: PublishedRoadmap }>();
+    const first = deferred<{ roadmap: PublishedRoadmap }>();
+    const second = deferred<{ roadmap: PublishedRoadmap }>();
     client.saveRoadmap.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
     const voting = screen.getByRole('switch', { name: /Voting/ });
     fireEvent.click(voting);

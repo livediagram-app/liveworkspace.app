@@ -3,7 +3,18 @@ import { createLatestSaves } from './latest-saves';
 
 // docs/specs/026-plan/public-roadmap.md "The dialog" and calendar-feed.md "Options": settings that save as they change,
 // one save at a time, the newest last.
-const held = () => Promise.withResolvers<string>();
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+const held = () => deferred<string>();
 
 describe('settings saved as they change', () => {
   it('sends one at a time, skipping to the newest, and answers the run once', async () => {
