@@ -44,7 +44,8 @@ export interface ProfileHost {
   load: () => Promise<ProfileResult<Profile | null>>;
   save: (patch: ProfilePatch) => Promise<ProfileResult<Profile | null>>;
   // A name still waiting as the page goes, sent so it outlives the page (fetch's keepalive). Absent: dropped.
-  saveOnLeave?: (patch: ProfilePatch) => void;
+  // `closing`: only the panel goes, so it waits its turn behind one already on its way.
+  saveOnLeave?: (patch: ProfilePatch, closing?: boolean) => void;
   // The name the account signed up with, shown when the display name is left empty.
   accountName: string;
   // A colour just picked, at once, and put back when its write fails (the host's own avatar).
@@ -52,6 +53,9 @@ export interface ProfileHost {
   // What to say when a read or write is refused. Absent: the panel's own wording.
   errorMessage?: (error: string) => string;
 }
+
+// Which field a patch writes, its key in the write line.
+const fieldOf = (patch: ProfilePatch) => Object.keys(patch).sort().join();
 
 /** A host over one of the panel's requests (`/profile` under `/api/account`): the site's `accountApi`, or an editor's
  *  `bearerSettingsRequest`. Two saves of one field go one at a time, so the newest is the last to land; one overtaken
@@ -89,6 +93,12 @@ export function requestProfileHost(
     if (result.ok) announce(patch, result.data);
     return result;
   };
+  const save = (patch: ProfilePatch) => {
+    const field = fieldOf(patch);
+    const saving = send(field, patch);
+    newest.set(field, saving);
+    return saving;
+  };
   return {
     ...options,
     load: () => {
@@ -99,13 +109,11 @@ export function requestProfileHost(
         });
       return reading;
     },
-    save: (patch) => {
-      const field = Object.keys(patch).sort().join();
-      const saving = send(field, patch);
-      newest.set(field, saving);
-      return saving;
-    },
-    saveOnLeave: (patch) => {
+    save,
+    saveOnLeave: (patch, closing = false) => {
+      // The panel alone closing over a save on its way: next in line, so the older one never lands last (and at once,
+      // kept alive, if the page goes meanwhile).
+      if (closing && line.busy(fieldOf(patch))) return void save(patch).catch(() => {});
       // The panel closing sends this too, with the page still here: it hears of the save as of any other.
       void request<{ profile?: Profile | null }>('/profile', 'PATCH', patch, { keepalive: true })
         .then(profileOf)
