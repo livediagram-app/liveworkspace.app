@@ -55,7 +55,8 @@ its three steps.
 - **CSV**: a box to paste into ("Paste CSV, first row the column names") and **Upload CSV…** (a `.csv` or `.txt`
   file, at most 1 MB). It is read as RFC 4180, the shared reader (`@liveworkspace/model-core/csv`): commas, or the
   semicolons or tabs the first line holds more of, quoted fields, any line ends, a byte order mark dropped, blank
-  rows skipped. Its first row is the columns.
+  rows skipped. An uploaded file is read in the encoding it was saved in (UTF-8, UTF-16 with its byte order mark, else
+  Windows-1252), so its accents and currency signs are kept. Its first row is the columns.
 - **The columns** are the first row's cells, trimmed: a blank one reads "Column B" (its letter), and a repeat gets
   " 2", " 3" after it, so each is one name. At most 26 columns are read; a value is cut at 1,000 characters.
 - **Loaded**, the part folds to a summary: the source's name ("Badges · Sheet 1", or "Pasted CSV" / the file's name),

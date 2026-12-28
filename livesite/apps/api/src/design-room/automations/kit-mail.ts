@@ -5,6 +5,8 @@
 // tells someone about work on a design), as livediagram's rule emails read. Null without the EMAIL binding, so the
 // step says "Email isn't set up here".
 import { kitMail as itemKitMail, type ItemMailer } from '@liveworkspace/automations/room';
+import { accountsAllowance } from '@liveworkspace/index-app';
+import { accountCredentials } from '../../auth/accounts';
 import { appBaseUrl, emailEnabled, sendEmail } from '../../email/client';
 import { automationEmailLook } from '../../email/email-shell';
 import { notifyRecipients } from '../../accounts/notify';
@@ -20,6 +22,7 @@ export function kitMail(env: DesignEnv, designId: string): ItemMailer | null {
     itemId: designId,
     itemName: async () => (await readDesignMeta(env, designId))?.name ?? '',
     itemUrl: designUrl(env, designId),
+    allowance: accountsAllowance(accountCredentials(env)),
     addressOf: async (personId) =>
       (await notifyRecipients(env, [personId], 'notifyActionAssigned')).get(personId),
     send: (email) => sendEmail(env, email),

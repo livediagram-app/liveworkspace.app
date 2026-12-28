@@ -163,6 +163,17 @@ describe('BulkCreateToolView', () => {
     expect(state.latest.elements).toEqual(template().elements);
   });
 
+  it('reads an uploaded CSV saved in Windows-1252 with its accents and currency signs', async () => {
+    const { container } = render(<Harness initial={template()} />);
+    fireEvent.click(screen.getByRole('button', { name: /^CSV/ }));
+    const bytes = Uint8Array.from('Pr\xe9nom,Price \xa3\nZo\xeb,5\n', (c) => c.charCodeAt(0));
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File([bytes], 'badges.csv')] },
+    });
+    expect((await screen.findAllByText('Price £')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Prénom').length).toBeGreaterThan(0);
+  });
+
   it('lights the row of an element pressed on the page and connects it with a chip', async () => {
     render(<Harness initial={template()} />);
     await useCsv(CSV);

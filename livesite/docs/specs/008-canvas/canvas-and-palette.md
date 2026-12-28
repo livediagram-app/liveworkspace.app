@@ -786,6 +786,9 @@ Every boxed element can carry a **comment thread**. Stored as `commentThread?: {
 
 ### Opening the thread
 
+What you type and don't post is kept: a thread left before Comment is pressed (a press outside, Escape, another
+thread opened) has your words back in its field when it is next opened, until the page is closed or reloaded.
+
 Two entry points open the same `CommentThreadPopover`:
 
 - **Selection popover → comments button** (speech-bubble icon), for **read-only sessions only** (a Participant or a Viewer), who have no element menu. A Participant's reads **Add Comment** and posts; a Viewer's reads **Show Comments**, opens the thread read-only, and is there only on an element that already has comments ([Share roles](../013-workspace/share-roles.md): a Viewer writes no comment). Editors open the thread from the element menu's Resources **Add Comment** instead (the toolbar button would duplicate it). Absent where the reader has no comments to open (an embed's viewer).

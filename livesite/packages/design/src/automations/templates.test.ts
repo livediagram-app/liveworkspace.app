@@ -68,6 +68,16 @@ describe('the Templates gallery', () => {
     },
   );
 
+  it('names no {{person}} where nobody is behind the trigger', () => {
+    const nameless = DESIGN_TEMPLATES.filter((t) => {
+      const { body } = t.build(ITEM);
+      return (
+        KINDS.trigger(body.trigger.kind)!.personless && JSON.stringify(body).includes('{{person}}')
+      );
+    });
+    expect(nameless.map((t) => t.id)).toEqual([]);
+  });
+
   it('builds afresh each time, so one opening never changes the next', () => {
     const first = DESIGN_TEMPLATES[0]!.build(ITEM);
     first.picks.length = 0;

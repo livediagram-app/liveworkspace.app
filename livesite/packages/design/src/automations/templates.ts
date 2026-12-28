@@ -107,7 +107,7 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     'Tell Slack When This Changes',
     'When someone has been editing and then stops for half an hour, post to Slack.',
     { kind: 'edited', minutes: 30 },
-    [toSlack('{{person}} changed {{tab.name}} in {{item.name}}: {{tab.url}}')],
+    [toSlack('{{tab.name}} in {{item.name}} was changed: {{tab.url}}')],
     slackPick(0),
   ),
   template(
