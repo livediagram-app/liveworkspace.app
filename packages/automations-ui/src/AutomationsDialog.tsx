@@ -123,11 +123,10 @@ export function AutomationsDialog({
     });
     return () => {
       live = false;
+      // The next opening reads what a step's target offers afresh too, so a board added there since is offered.
+      forgetTargets();
     };
   }, [client, scope]);
-  // What a step's target offers is kept while the screen is open: the next opening reads it afresh, so a board or a
-  // tab added there since is offered.
-  useEffect(() => forgetTargets, []);
   // Refresh (beside the meter): the list and the open Audit Trail read again, one press at a time. It only reads, so
   // a rule open in the builder keeps its unsaved changes (the builder reads its rule once, as it mounts).
   const runsReload = useRef<RunLogReload | null>(null);
