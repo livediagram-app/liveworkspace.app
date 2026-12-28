@@ -467,7 +467,7 @@ Where each is set, so a setting lives with what it changes, never in one central
     same as in the card panel, "+2" for the rest); then a footer of **pills**: the start date ("From 1 Oct"), the
     due date, the estimate, checklist progress ("2/5", green when complete), comments and votes, with the
     assignee's avatar at the end.
-  - **Due date pill**: "Due 10 Oct" (as the start pill reads "From 8 Oct"), red once past (unless the card is done), amber when due within two days, otherwise quiet.
+  - **Due date pill**: "Due 10 Oct" (as the start pill reads "From 8 Oct"), red once past (unless the card is done), amber when due within two days, otherwise quiet. On a board left open it changes by itself at local midnight, as Age does.
   - **Age pill** (when the type's Display places Age, [Card display](item-types.md#card-display)): how long the card has
     sat in its column, "4d", quiet under a week, amber from 7 days, red from 14; never on a card in a done column.
   - The fields are Number, Type, Assignee, Priority, Labels, Estimate, Start Date, Due Date, Votes, Checklist,

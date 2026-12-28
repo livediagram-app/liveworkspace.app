@@ -212,6 +212,7 @@ export function PlanBoardView({
     types,
     statusNames,
     statusPhases,
+    today,
   );
   // Selected (alone or with others): the header shows its move handle.
   const selected = useSelectionOf(

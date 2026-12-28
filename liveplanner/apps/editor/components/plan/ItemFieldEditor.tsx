@@ -20,6 +20,8 @@ import {
   linkTypesOf,
   requiredFieldEmptied,
   richFieldOf,
+  type CustomFieldDef,
+  type FormulaOutcome,
   type Item,
   type ItemFieldId,
   type ItemFieldValue,
@@ -51,7 +53,9 @@ import { ImageFieldControl } from './ImageField';
 import { ImageGalleryField } from './ImageGalleryField';
 import { AttachmentsField } from './AttachmentsField';
 import { TimeSpentField } from './time/TimeSpentField';
-import { usePlan } from './PlanContext';
+import { usePlan, type PlanContextValue } from './PlanContext';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useToday } from '@/hooks/ui/useToday';
 import { isHexColour } from '@liveplanner/project';
 import { ColourSelect } from './ColourSwatches';
 import { PHASE_COLOURS } from './views/view-frame';
@@ -176,13 +180,7 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
   }
   // A Calculated field (docs/specs/026-plan/item-types.md "Calculated fields"): worked out, read-only.
   if (custom?.kind === 'calculated') {
-    return (
-      <CalculatedFieldValue
-        id={id}
-        field={custom}
-        outcome={plan ? calculatedFieldOutcome(plan, custom, item) : { ok: true, value: null }}
-      />
-    );
+    return <WorkedOutValue id={id} field={custom} item={item} plan={plan} />;
   }
   // A Time Spent field (docs/specs/026-plan/item-types.md "Time Spent"): its timers and entries, each one time write.
   if (custom && isTimeSpent(custom)) {
@@ -394,4 +392,22 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
     default:
       return null;
   }
+}
+
+// A Calculated field's value in the panel, worked out again each day (a formula may read today()).
+function WorkedOutValue({
+  id,
+  field,
+  item,
+  plan,
+}: {
+  id: string;
+  field: CustomFieldDef;
+  item: Item;
+  plan: PlanContextValue | undefined;
+}) {
+  const outcome = readAt(useToday(), (): FormulaOutcome =>
+    plan ? calculatedFieldOutcome(plan, field, item) : { ok: true, value: null },
+  );
+  return <CalculatedFieldValue id={id} field={field} outcome={outcome} />;
 }

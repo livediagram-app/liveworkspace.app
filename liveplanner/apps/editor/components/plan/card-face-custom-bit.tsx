@@ -1,7 +1,7 @@
 // A custom field's bit on a card face (docs/specs/026-plan/item-types.md "Card display"), as PlanCardFace.tsx draws
 // it where the type's Display places it: its kind's glyph (a linked card's own, in its colour) and value, a Percent's
 // bar, a Card field's linked numbers, a Formula's problem. A plain function the face calls, never a component of
-// its own, so the card's tree stays one face.
+// its own, so the card's tree stays one face; only a moment that can pass is one (MomentPill), to redraw by itself.
 import type { ReactNode } from 'react';
 import {
   ITEM_TYPES,
@@ -21,8 +21,10 @@ import {
   type CustomFieldDef,
   type FormulaOutcome,
   type Item,
+  type ItemFieldValue,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { useMinuteTest } from '@/hooks/ui/useToday';
 import type { PlanCardData } from './PlanCardContext';
 import { customFieldText } from './custom-field-text';
 import { CUSTOM_KIND_ICONS } from './CustomFieldKindParts';
@@ -135,16 +137,19 @@ export function customFieldBit(
   const linkedTypeId = def.kind === 'card' ? (linked?.type ?? def.linkType) : undefined;
   const linkedType = linkedTypeId ? typeIn(plan?.types ?? ITEM_TYPES, linkedTypeId) : undefined;
   const linkedColour = linked ? itemColourOf(linked, linkedType) : undefined;
-  // A Date and Time or Date Range that has passed draws red, as an overdue Due does, never on a done card
-  // (item-types.md "Past due").
-  const late = !muted && pastDue(def, item.fields[def.id]);
+  if (def.kind === 'datetime' || def.kind === 'daterange')
+    return (
+      <MomentPill
+        key={f}
+        def={def}
+        value={item.fields[def.id]}
+        text={text}
+        done={!!muted}
+        palette={palette}
+      />
+    );
   return (
-    <MetaPill
-      key={f}
-      palette={palette}
-      {...(late ? { tone: LATE_COLOUR } : {})}
-      label={`${def.label}: ${text}${late ? ', overdue' : ''}`}
-    >
+    <MetaPill key={f} palette={palette} label={`${def.label}: ${text}`}>
       {linkedColour ? (
         <ColourDot colour={linkedColour} />
       ) : linkedType ? (
@@ -158,6 +163,36 @@ export function customFieldBit(
           {CUSTOM_KIND_ICONS[def.kind]}
         </span>
       )}
+      <span aria-hidden className="max-w-[10rem] truncate">
+        {text}
+      </span>
+    </MetaPill>
+  );
+}
+
+// A Date and Time or Date Range: once it has passed it draws red, as an overdue Due does, never on a done card
+// (item-types.md "Past due"), at its minute on a board left open.
+function MomentPill({
+  def,
+  value,
+  text,
+  done,
+  palette,
+}: {
+  def: CustomFieldDef;
+  value: ItemFieldValue | undefined;
+  text: string;
+  done: boolean;
+  palette: PlanPalette;
+}) {
+  const late = useMinuteTest(!done, (now) => pastDue(def, value, now));
+  return (
+    <MetaPill
+      palette={palette}
+      {...(late ? { tone: LATE_COLOUR } : {})}
+      label={`${def.label}: ${text}${late ? ', overdue' : ''}`}
+    >
+      <span className="flex [&_svg]:h-[11px] [&_svg]:w-[11px]">{CUSTOM_KIND_ICONS[def.kind]}</span>
       <span aria-hidden className="max-w-[10rem] truncate">
         {text}
       </span>
