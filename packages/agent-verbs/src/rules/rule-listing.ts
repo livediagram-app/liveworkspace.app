@@ -149,7 +149,7 @@ export function findNamed<T extends { id: string; name: string }>(
   const want = ref.trim();
   const lower = want.toLowerCase();
   const named = list.filter((x) => x.name.trim().toLowerCase() === lower);
-  const prefixed = want.length >= 4 ? list.filter((x) => x.id.startsWith(lower)) : [];
+  const prefixed = want.length >= 4 ? list.filter((x) => x.id.toLowerCase().startsWith(lower)) : [];
   return (
     list.find((x) => x.id === want) ??
     (named.length === 1 ? named[0] : undefined) ??

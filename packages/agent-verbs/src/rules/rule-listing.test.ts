@@ -130,6 +130,10 @@ describe('naming a rule and a tab', () => {
       value: { id: '2e631c37-d13a' },
     });
     expect(resolveRule('2e63', long, 'document')).toMatchObject({ ok: false });
+    const mixed = listed({ id: 'Rule-Ab12', name: 'Mixed' });
+    expect(resolveRule('Rule-A', [mixed], 'document')).toMatchObject({
+      value: { id: 'Rule-Ab12' },
+    });
     expect(resolveRule('2e6', [long[0]!], 'document')).toMatchObject({ ok: false });
   });
 
