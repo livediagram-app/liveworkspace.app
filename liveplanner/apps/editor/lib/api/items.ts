@@ -137,6 +137,11 @@ async function refusalCode(res: Response): Promise<string | null> {
   }
 }
 
+async function busyPause(action: string, attempt: number): Promise<void> {
+  debugLog('[items] items.write.busy-retry', { action, attempt });
+  await new Promise((r) => setTimeout(r, ITEM_BUSY_PAUSE_MS * attempt * (0.5 + Math.random())));
+}
+
 async function post<T>(
   scope: ItemsScope,
   rest: string,
@@ -162,8 +167,7 @@ async function post<T>(
       attempt <= ITEM_BUSY_RETRIES &&
       (await refusalCode(res)) === 'item_busy'
     ) {
-      debugLog('[items] items.write.busy-retry', { action, attempt });
-      await new Promise((r) => setTimeout(r, ITEM_BUSY_PAUSE_MS * attempt * (0.5 + Math.random())));
+      await busyPause(action, attempt);
       continue;
     }
     return expectItemsOk<T>(res, action);
@@ -180,6 +184,23 @@ async function landedOf(res: Response): Promise<ItemsResponse | null> {
   } catch {
     return null;
   }
+}
+
+// What of a many-item request to send again when the store answered it busy: the items it did not land, which wrote
+// nothing. Null for any other answer, for one with nothing left, and for a merge that landed in part (its first request
+// names the cards it holds, so a shorter one is another merge).
+async function busyLeft(
+  res: Response,
+  items: readonly object[],
+  partial: ItemsResponse | null,
+  own: Record<string, unknown>,
+): Promise<readonly object[] | null> {
+  if (res.status !== 409 || (await refusalCode(res)) !== 'item_busy') return null;
+  if (!partial?.items.length) return items;
+  if (Object.keys(own).length > 0) return null;
+  const landed = new Set(partial.items.map((i) => i.id));
+  const left = items.filter((i) => !landed.has((i as { id: string }).id));
+  return left.length ? left : null;
 }
 
 // Sends a change of many items, a request per ITEM_BULK_MAX of them, each under the api's request cap (a card's fields
@@ -203,30 +224,42 @@ async function postInChunks(
   const resendable = path !== '/tally' || sendId !== undefined;
   const named = sendId ? entries.map((e) => ({ sendId, ...e })) : entries;
   let first = true;
-  for (const items of createBatches(named)) {
+  for (const batch of createBatches(named)) {
     const own = first ? firstExtra : {};
     first = false;
-    const text = JSON.stringify(undoBody({ items, ...extra, ...own }, undo));
-    let partial: ItemsResponse | null = null;
-    try {
-      const res = await apiFetch(itemsUrl(scope, path, confirm), {
-        method: 'POST',
-        headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-        body: text,
-        ...(resendable ? { signal: saveTimeoutSignal(text) } : {}),
-        ...outliving(text),
-      });
-      partial = res.ok ? null : await landedOf(res);
-      const r = await expectItemsOk<ItemsResponse>(res, action);
-      answer.upserts.push(...r.items);
-      answer.rev = r.rev;
-    } catch (err) {
-      if (partial) {
-        answer.upserts.push(...partial.items);
-        answer.rev = partial.rev;
+    let items: readonly object[] = batch;
+    for (let attempt = 1; ; attempt += 1) {
+      const text = JSON.stringify(undoBody({ items, ...extra, ...own }, undo));
+      let partial: ItemsResponse | null = null;
+      try {
+        const res = await apiFetch(itemsUrl(scope, path, confirm), {
+          method: 'POST',
+          headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
+          body: text,
+          ...(resendable ? { signal: saveTimeoutSignal(text) } : {}),
+          ...outliving(text),
+        });
+        partial = res.ok ? null : await landedOf(res);
+        const left = attempt <= ITEM_BUSY_RETRIES ? await busyLeft(res, items, partial, own) : null;
+        if (left) {
+          answer.upserts.push(...(partial?.items ?? []));
+          if (partial) answer.rev = partial.rev;
+          items = left;
+          await busyPause(action, attempt);
+          continue;
+        }
+        const r = await expectItemsOk<ItemsResponse>(res, action);
+        answer.upserts.push(...r.items);
+        answer.rev = r.rev;
+        break;
+      } catch (err) {
+        if (partial) {
+          answer.upserts.push(...partial.items);
+          answer.rev = partial.rev;
+        }
+        if (answer.upserts.length === 0) throw err;
+        throw new ItemWritePartlyLanded(answer, err, resendable);
       }
-      if (answer.upserts.length === 0) throw err;
-      throw new ItemWritePartlyLanded(answer, err, resendable);
     }
   }
   return answer;
