@@ -51,15 +51,21 @@ type Applied = Omit<SheetChangesResult, 'sheetId' | 'title'> & { steps: ChartSte
 const layoutChanges = (writes: readonly SheetWrite[]) =>
   writes.flatMap((w) => (w.kind === 'layout' ? w.changes : []));
 
-// One write through the api, and the sheet after it as stored.
+// One write through the api, and the sheet after it as stored. `guarded`: stored only while the sheet is still the one
+// it was worked out from (`atRev`), else refused `sheet_busy`.
 export async function sendSheetWrite(
   api: ApiClient,
   projectId: string,
   sheet: Sheet,
   write: SheetWrite,
   client: 'mcp' | 'cli',
+  guarded = false,
 ): Promise<Sheet> {
-  const body: SheetWriteRequest = { write, wid: crypto.randomUUID() };
+  const body: SheetWriteRequest = {
+    write,
+    wid: crypto.randomUUID(),
+    ...(guarded ? { atRev: sheet.rev } : {}),
+  };
   const answer = await api.json<SheetWriteResponse>(sheetWritesPath(projectId, sheet.id), {
     method: 'POST',
     headers: { [CLIENT_HEADER]: client },
@@ -106,6 +112,7 @@ async function applySheetChanges(
   projectCells: number,
   rand: Rand = Math.random,
   context: SheetChangeContext = {},
+  guarded = false,
 ): Promise<Applied> {
   const applied: string[] = [];
   const steps: ChartStep[] = [];
@@ -138,7 +145,7 @@ async function applySheetChanges(
     };
     try {
       for (const part of parts) {
-        next = await sendSheetWrite(api, projectId, next, part, client);
+        next = await sendSheetWrite(api, projectId, next, part, client, guarded);
         sent++;
       }
     } catch (err) {
@@ -232,10 +239,12 @@ const TOUCHES_CHARTS: ReadonlySet<SheetChange['op']> = new Set([
   'delete_cols',
 ]);
 
+// `atRev`: the rev the changes were worked out at. A sheet that has moved on since, before them or between them, is
+// refused `sheet_busy`, for the caller to work them out again (a form's headers, forms/form-write.ts).
 export async function changeSheet(
   api: ApiClient,
   projectId: string,
-  input: { sheet: string; changes: readonly SheetChange[] },
+  input: { sheet: string; changes: readonly SheetChange[]; atRev?: number },
   client: 'mcp' | 'cli',
 ): Promise<SheetChangesResult> {
   const sheets = await readSheets(api, projectId);
@@ -245,6 +254,15 @@ export async function changeSheet(
     return { sheetId: '', title: input.sheet, applied: [], rev: null, refusal: { code, message } };
   }
   const { id, tabId } = found.sheet;
+  const guarded = input.atRev !== undefined;
+  if (guarded && found.sheet.rev !== input.atRev)
+    return {
+      sheetId: id,
+      title: found.sheet.title,
+      applied: [],
+      rev: null,
+      refusal: { code: 'sheet_busy', message: SHEET_REFUSAL_WORDS.sheet_busy },
+    };
   const wb = await workbookFor(api, projectId, sheets, tabId);
   const before = wb.sheet(id)!.layout;
   // A design is tinted for its tab's canvas, and charts are on the tab: read it only when a change needs it.
@@ -261,6 +279,7 @@ export async function changeSheet(
     projectCellCount(sheets),
     Math.random,
     { dark },
+    guarded,
   );
   if (tab) {
     try {
