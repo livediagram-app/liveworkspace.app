@@ -38,12 +38,12 @@ import { appOrigin, workspaceHref } from './page-app';
 
 export const LAST_APP_KEY = 'liveworkspace:explorer-app';
 
-/** The app a site's address belongs to: its origin, with or without `www.`, live or on its local port. */
+/** The app a site's address belongs to: its origin, with or without `www.` or `staging.`, live or on its local port. */
 export function appOfUrl(url: string | null | undefined): AppName | null {
   if (!url) return null;
   let host: string;
   try {
-    host = new URL(url).host.replace(/^www\./, '');
+    host = new URL(url).host.replace(/^(?:www|staging)\./, '');
   } catch {
     return null;
   }
@@ -130,14 +130,6 @@ export function newItemHref(app: App, placement: Placement | null, variant?: str
  *  where its start opens on that category before anything is made. */
 export function startHref(app: App, query: string): string {
   return `${appUrl(app)}${APP_ITEMS[app].newPath}?${query}`;
-}
-
-/** The app's view of what it keeps only in this browser: Offline in the Explorer on the app's address
- *  (`offlinePath`, `/explorer/offline`), which can read the app's list (one-explorer.md "Offline"). Null for an
- *  app that keeps nothing there. */
-export function offlineHref(app: App): string | null {
-  const path = APP_ITEMS[app].offlinePath;
-  return path ? `${appUrl(app)}${path}` : null;
 }
 
 // Each view's Help article, in the app's own help centre (every app's has the Explorer's articles).

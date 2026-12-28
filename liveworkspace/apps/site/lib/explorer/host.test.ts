@@ -13,7 +13,6 @@ import {
   lensTemplatesFor,
   newItemHref,
   LAST_APP_KEY,
-  offlineHref,
   readLastApp,
   retiredTarget,
   settingsOpening,
@@ -46,6 +45,7 @@ describe('which app the person came from', () => {
   it('knows each app by its address, with or without www', () => {
     expect(appOfUrl('https://liveplanner.app/project/1')).toBe('liveplanner');
     expect(appOfUrl('https://www.livedocuments.app')).toBe('livedocuments');
+    expect(appOfUrl('https://staging.livediagram.app/document/1')).toBe('livediagram');
     expect(appOfUrl('https://example.com')).toBeNull();
     expect(appOfUrl('not a url')).toBeNull();
   });
@@ -83,7 +83,6 @@ describe("every app's addresses", () => {
     expect(helpHrefFor('livediagram')({ kind: 'home' })).toBe(
       'https://www.livediagram.app/help/explorer/home/',
     );
-    expect(offlineHref('liveplanner')).toBe('https://www.liveplanner.app/explorer/offline');
   });
 });
 

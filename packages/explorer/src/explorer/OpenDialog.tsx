@@ -374,7 +374,7 @@ export function OpenDialog() {
           onCancel={close}
           onConfirm={() => {
             close();
-            thisBrowser?.remove?.(item);
+            void thisBrowser?.remove?.(item);
           }}
         />
       );

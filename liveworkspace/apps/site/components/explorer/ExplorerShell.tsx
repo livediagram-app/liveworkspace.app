@@ -75,7 +75,6 @@ import {
   defaultFolderOptionsFor,
   lensTemplatesFor,
   newItemHref,
-  offlineHref,
   platformHelpHref,
   startHref,
   rememberApp,
@@ -124,6 +123,7 @@ import {
 } from './explorer-landing';
 import { loadSettings, useExplorerSettingsPanel } from './useExplorerSettingsPanel';
 import { useExplorerThisBrowser } from './useExplorerThisBrowser';
+import { useOfflinePointers } from '@/lib/explorer/offline-pointers';
 import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { explorerPath, linkKeeping } from './explorer-link';
@@ -259,20 +259,13 @@ export function ExplorerShell() {
   useEffect(() => preloadExplorerView(view), [view]);
   const onNavigate = useCallback(
     (next: ExplorerView, href: string, options?: NavigateOptions) => {
-      // Offline's view is the app's own address's alone (one-explorer.md "Offline comes along"): from here, its
-      // Space, a folder or an item's place leave for it there.
-      const offline = !host && next.kind === 'offline' ? offlineHref(app) : null;
-      if (offline) {
-        window.location.assign(`${offline}${new URL(href, window.location.origin).search}`);
-        return;
-      }
       const to = keepFrom(href, kept);
       if (options?.replace) router.replace(to, { scroll: false });
       // A move between one space's tabs keeps the page where it is: Next would scroll it to the top (Work Tracker 1719).
       else if (sameSpacePage(view, next)) router.push(to, { scroll: false });
       else router.push(to);
     },
-    [router, kept, view, host, app],
+    [router, kept, view],
   );
   // New makes the chosen app's kind, where the page offers every app's (newApps), else this app's.
   const onCreate = useCallback(
@@ -373,8 +366,10 @@ export function ExplorerShell() {
       ),
     [host, viewerId, signedIn],
   );
-  // Offline: the app's own list on its address; nothing on liveworkspace.app, which can't read it.
-  const { thisBrowser, itemMenu } = useExplorerThisBrowser(host, signedIn, app);
+  // Offline: the app's own list on its address; on liveworkspace.app, which can't read it, the pointers the apps send
+  // (one-explorer.md "Offline on liveworkspace.app").
+  const pointers = useOfflinePointers(client, host ? null : (identity?.sub ?? null));
+  const { thisBrowser, itemMenu } = useExplorerThisBrowser(host, signedIn, pointers.items);
 
   // An editor's door from an open item: the place that holds it, then the item marked there (useItemArrival).
   const viewer = useMemo(
@@ -395,8 +390,9 @@ export function ExplorerShell() {
     item: stay?.item ?? null,
     viewer,
     client,
-    // A carried copy's item already left for the app's Offline view on landing (explorer-landing.ts).
-    local: thisBrowser && !thisBrowser.elsewhere ? thisBrowser.items : NO_LOCAL,
+    // Offline's items, the pointers' once read: a door from an Offline item opens Offline.
+    local: thisBrowser ? thisBrowser.items : NO_LOCAL,
+    localReady: Boolean(host) || pointers.loaded,
     view,
     replace: replaceTo,
   });

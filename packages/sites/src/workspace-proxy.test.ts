@@ -142,12 +142,12 @@ describe('forwarding', () => {
   it('keeps the path and the query, and asks production when no origin is named', async () => {
     const doFetch = upstream();
     const res = await routeToWorkspace(
-      new Request('https://liveplanner.app/explorer/offline?folder=f2#x'),
+      new Request('https://liveplanner.app/consent?sig=s&folder=f2#x'),
       { app: 'liveplanner', fetch: doFetch },
     );
     expect(res?.status).toBe(200);
     const sent = doFetch.mock.calls[0]![0] as Request;
-    expect(sent.url).toBe(`${PRODUCTION_WORKSPACE_ORIGIN}/explorer/offline?folder=f2`);
+    expect(sent.url).toBe(`${PRODUCTION_WORKSPACE_ORIGIN}/consent?sig=s&folder=f2`);
     expect(sent.headers.get(WORKSPACE_PROXY_HEADER)).toBe('liveplanner');
     expect(sent.headers.get('X-Forwarded-Host')).toBe('liveplanner.app');
     expect(sent.redirect).toBe('manual');
@@ -155,13 +155,13 @@ describe('forwarding', () => {
 
   it('goes to the named origin (staging, local)', async () => {
     const doFetch = upstream();
-    await routeToWorkspace(new Request('http://localhost:3200/explorer.txt?_rsc=1'), {
+    await routeToWorkspace(new Request('http://localhost:3200/consent?sig=s&_rsc=1'), {
       app: 'liveplanner',
       origin: 'http://localhost:3000',
       fetch: doFetch,
     });
     expect((doFetch.mock.calls[0]![0] as Request).url).toBe(
-      'http://localhost:3000/explorer.txt?_rsc=1',
+      'http://localhost:3000/consent?sig=s&_rsc=1',
     );
   });
 
@@ -263,7 +263,7 @@ describe('redirects stay on the app', () => {
         },
       }),
     );
-    const res = await routeToWorkspace(new Request('https://liveplanner.app/explorer/offline/'), {
+    const res = await routeToWorkspace(new Request('https://liveplanner.app/consent/?sig=s'), {
       app: 'liveplanner',
       fetch: doFetch,
     });
@@ -276,7 +276,7 @@ describe('no loops', () => {
   it('refuses a request already forwarded once', async () => {
     const doFetch = upstream();
     const res = await routeToWorkspace(
-      new Request('https://liveplanner.app/explorer/offline', {
+      new Request('https://liveplanner.app/consent?sig=s', {
         headers: { [WORKSPACE_PROXY_HEADER]: 'liveplanner' },
       }),
       { app: 'liveplanner', fetch: doFetch },
@@ -287,7 +287,7 @@ describe('no loops', () => {
 
   it('refuses when the origin named is the router itself', async () => {
     const doFetch = upstream();
-    const res = await routeToWorkspace(new Request('http://localhost:3200/explorer/offline'), {
+    const res = await routeToWorkspace(new Request('http://localhost:3200/consent?sig=s'), {
       app: 'liveplanner',
       origin: 'http://localhost:3200',
       fetch: doFetch,
@@ -581,11 +581,19 @@ describe('the Explorer lives on liveworkspace.app', () => {
       'liveplanner',
       'http://localhost:3000',
     );
-    expect(res?.headers.get('Location')).toBe('http://localhost:3000/explorer?from=liveplanner');
+    expect(res.headers.get('Location')).toBe('http://localhost:3000/explorer?from=liveplanner');
   });
 
-  it('keeps Offline and a page’s payloads on the app’s address', () => {
-    for (const path of ['/explorer/offline', '/explorer/offline/f1', '/explorer/recent.txt'])
-      expect(explorerRedirect(new URL(`https://liveplanner.app${path}`), 'liveplanner')).toBeNull();
+  it('sends Offline and a page’s payloads there too: no Explorer stays on the app', () => {
+    for (const [path, to] of [
+      ['/explorer/offline?item=i1', '/explorer/offline?item=i1&from=liveplanner'],
+      ['/explorer/offline/f1', '/explorer/offline/f1?from=liveplanner'],
+      ['/explorer/recent.txt', '/explorer/recent.txt?from=liveplanner'],
+    ] as const)
+      expect(
+        explorerRedirect(new URL(`https://liveplanner.app${path}`), 'liveplanner').headers.get(
+          'Location',
+        ),
+      ).toBe(`${PRODUCTION_WORKSPACE_ORIGIN}${to}`);
   });
 });

@@ -22,7 +22,8 @@ import { siteOf } from '../../words';
 import { useThisBrowserDrag } from '../../drag/drag';
 import { useExplorer } from '../context';
 import { LocalItemPreview } from '../LocalItemPreview';
-import { ThisBrowserItemMenu, useThisBrowserItems } from '../ThisBrowser';
+import { ThisBrowserItemMenu } from '../ThisBrowser';
+import { useLocalApp, useLocalLink, useLocalUnavailable } from '../local-item';
 import { activityKind, type Activity } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelLink } from './DashPanel';
@@ -425,14 +426,13 @@ const LocalRecentCard = memo(function LocalRecentCard({
   activity: Activity<Candidate>;
   wide: boolean;
 }) {
-  const { app } = useExplorer();
-  const { host } = useThisBrowserItems();
+  const app = useLocalApp(item);
+  const link = useLocalLink(item);
   const menu = useRowMenu();
   const drag = useThisBrowserDrag(item);
   const now = useNow();
   const title = item.title || 'Untitled';
-  const line = placeLine(activity, SIDEBAR_LABELS.thisBrowser, now);
-  const href = host?.itemHref(item);
+  const line = useLocalUnavailable(item) ?? placeLine(activity, SIDEBAR_LABELS.thisBrowser, now);
   const theMenu = menu.open ? (
     <ThisBrowserItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />
   ) : null;
@@ -456,7 +456,7 @@ const LocalRecentCard = memo(function LocalRecentCard({
         selected={menu.open}
         ghost={drag.draggable ? `${title} was here` : undefined}
         opener={(paper) => (
-          <a href={href} aria-label={title} className={DOG_EAR_OPEN} data-prism-open="">
+          <a {...link} aria-label={title} className={DOG_EAR_OPEN} data-prism-open="">
             {paper}
             {where}
           </a>
@@ -490,7 +490,7 @@ const LocalRecentCard = memo(function LocalRecentCard({
       {...drag}
     >
       <a
-        href={href}
+        {...link}
         aria-label={title}
         className={`flex min-h-14 min-w-0 items-center gap-3 rounded-[14px] p-2 pr-12 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
       >

@@ -16,10 +16,9 @@ import { SIDEBAR_LABELS } from '../../views';
 import { kindWords, siteOf } from '../../words';
 import { AppMark } from '../badges';
 import { useThisBrowserDrag } from '../../drag/drag';
-import { useExplorer } from '../context';
 import { LocalItemPreview } from '../LocalItemPreview';
 import { DogEarThumb } from '../rows';
-import { useThisBrowserItems } from '../ThisBrowser';
+import { useLocalApp, useLocalLink, useLocalUnavailable } from '../local-item';
 import { activityKind, type Activity } from './dashboard';
 import { DashPanel } from './DashPanel';
 import {
@@ -212,10 +211,10 @@ function LocalContinueCard({
   activity: 'made' | 'opened';
   compact: boolean;
 }) {
-  const { app } = useExplorer();
-  const { host } = useThisBrowserItems();
+  const app = useLocalApp(item);
+  const link = useLocalLink(item);
+  const away = useLocalUnavailable(item);
   const title = item.title || 'Untitled';
-  const href = host?.itemHref(item);
   const drag = useThisBrowserDrag(item);
   return (
     <div
@@ -227,7 +226,7 @@ function LocalContinueCard({
       className={`relative grid min-h-0 flex-1 gap-4 p-2 ${compact ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}
     >
       <a
-        href={href}
+        {...link}
         aria-label={title}
         className={`relative block ${compact ? 'h-32' : 'min-h-44'} overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 ${FOCUS_RING}`}
       >
@@ -242,10 +241,16 @@ function LocalContinueCard({
           {title}
         </span>
         <div className="mt-2">
-          <a href={href} aria-label={`Continue ${title}`} className={CONTINUE_BUTTON}>
-            Continue
-            <ArrowRightIcon size={15} />
-          </a>
+          {away ? (
+            <span data-this-browser-away="" className={`text-[13px] ${MUTED}`}>
+              {away}
+            </span>
+          ) : (
+            <a {...link} aria-label={`Continue ${title}`} className={CONTINUE_BUTTON}>
+              Continue
+              <ArrowRightIcon size={15} />
+            </a>
+          )}
         </div>
       </div>
     </div>
@@ -254,11 +259,12 @@ function LocalContinueCard({
 
 /** One of Before That's runner-ups: a small thumbnail, the name and when. */
 function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: number | null }) {
-  const { app } = useExplorer();
-  const { host } = useThisBrowserItems();
   const item = activity.item;
-  const title = item.title || 'Untitled';
   const index = isIndexItem(item);
+  const local = index ? null : item;
+  const app = useLocalApp(local);
+  const link = useLocalLink(local);
+  const title = item.title || 'Untitled';
   const body = (
     <>
       {index ? (
@@ -283,7 +289,7 @@ function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: numb
   if (index) return <IndexBeforeRow item={item} body={body} cls={cls} />;
   return (
     <Tooltip label={title}>
-      <a href={host?.itemHref(item)} aria-label={title} className={cls}>
+      <a {...link} aria-label={title} className={cls}>
         {body}
       </a>
     </Tooltip>

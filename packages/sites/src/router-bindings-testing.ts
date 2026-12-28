@@ -15,7 +15,7 @@ export type RouterBindingCase = {
 };
 
 export const ROUTER_BINDING_CASES: readonly RouterBindingCase[] = [
-  { binding: 'WORKSPACE_SITE', path: '/explorer/offline', target: '/explorer/offline' },
+  { binding: 'WORKSPACE_SITE', path: '/consent?sig=s', target: '/consent' },
   { binding: 'WORKSPACE_SITE', path: '/_liveworkspace/a.js', target: '/_liveworkspace/a.js' },
   { binding: 'WORKSPACE_ACCOUNTS', path: '/api/workspace/auth/token', target: '/api/auth/token' },
   {

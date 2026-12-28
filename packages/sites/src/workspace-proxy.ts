@@ -113,10 +113,10 @@ function pageLoadToWww(
 }
 
 // ---------- The Explorer on the app's address ---------------------------------------------------------------------
-// Every app serves liveworkspace's Explorer at its own /explorer (liveworkspace/docs/specs/004-index/one-explorer.md "The Explorer
-// on each app's address"), through EXPLORER_ROUTE below.
+// An app's /explorer/… is no page of its own: EXPLORER_ROUTE below redirects it to the same place on liveworkspace.app
+// (liveworkspace/docs/specs/004-index/one-explorer.md "One Explorer, on liveworkspace.app").
 
-/** Where an app's own pages open the Explorer's Home: the Explorer on the app's own address. */
+/** Where an app's own pages open the Explorer's Home: its path on the app's address, which the router redirects. */
 export function explorerHomeHref(_app: AppName): string {
   return '/explorer/home';
 }
@@ -492,29 +492,20 @@ export function routeToWorkspace(
   const routes = options.routes ?? workspaceRoutes(options.app);
   const route = workspaceRouteFor(url.pathname, routes, url);
   if (!route) return null;
-  if (route === EXPLORER_ROUTE) {
-    const moved = explorerRedirect(url, options.app, options.origin);
-    if (moved) return Promise.resolve(moved);
-  }
+  if (route === EXPLORER_ROUTE)
+    return Promise.resolve(explorerRedirect(url, options.app, options.origin));
   return forwardToWorkspace(request, url, route, routes, options);
 }
 
-/** Offline's pages stay on the app's address: what it lists is kept in this browser, under the app's own origin, where
- *  liveworkspace.app can't read it. */
-export const OFFLINE_EXPLORER_PATH = '/explorer/offline';
-
 /**
  * The Explorer lives on liveworkspace.app alone (one-explorer.md "One Explorer, on liveworkspace.app", owner
- * 2026-12-12): an app's `/explorer/…` is a redirect to the same place there, opened for the app (`?from=<app>`), its
- * query kept (the browser keeps the hash). A 302, so the move can be undone. Offline's pages are the exception and
- * are still forwarded; null for those.
+ * 2026-12-12 and 2026-12-28: "we should never show the explorer on the individual apps except liveworkspace"): an app's
+ * `/explorer/…` is a redirect to the same place there, opened for the app (`?from=<app>`), its query kept (the browser
+ * keeps the hash). A 302, so the move can be undone. Offline's view included: liveworkspace.app lists what the app keeps
+ * Offline from the pointers it sends (one-explorer.md "Offline on liveworkspace.app"), and a page's payloads (`….txt`).
  */
-export function explorerRedirect(url: URL, app: AppName, origin?: string): Response | null {
+export function explorerRedirect(url: URL, app: AppName, origin?: string): Response {
   const path = url.pathname;
-  if (path === OFFLINE_EXPLORER_PATH || path.startsWith(`${OFFLINE_EXPLORER_PATH}/`)) return null;
-  // A page's payload (`/explorer/recent.txt`, `…/__next._tree.txt`) is asked for only by a page already open on this
-  // address (Offline's): still forwarded.
-  if (path.endsWith('.txt')) return null;
   const page = path.replace(/^\/explorer\/?/, '');
   const to = explorerUrl(app, page, url.search, '', origin ?? PLATFORM_SITE.url);
   return new Response(null, {

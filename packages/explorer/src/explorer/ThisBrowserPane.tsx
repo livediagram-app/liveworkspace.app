@@ -88,7 +88,9 @@ export function ThisBrowserPane({
   const createItem = makeHere
     ? (_app?: unknown, variant?: string) => makeHere(here, variant)
     : undefined;
-  const createFolder = host ? () => create(here, setRenamingId) : undefined;
+  // Folders are the app's own: none made where the host can't write the list (liveworkspace.app lists the pointers
+  // flat, one-explorer.md "Offline on liveworkspace.app").
+  const createFolder = host && !host.elsewhere ? () => create(here, setRenamingId) : undefined;
   const folderLabel = open ? 'New Subfolder' : 'New Folder';
   const crumbs: Crumb[] = [
     {
