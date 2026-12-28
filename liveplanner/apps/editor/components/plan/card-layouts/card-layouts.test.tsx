@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act as reactAct,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   ITEM_TYPES,
@@ -335,6 +343,28 @@ describe('Work and Conversation', () => {
     fireEvent.click(within(chat).getByRole('button', { name: 'Reply' }));
     expect(await screen.findByRole('textbox', { name: /^Reply to/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'New Thread Instead' }));
+    expect(await screen.findByRole('textbox', { name: 'Add a comment' })).toBeTruthy();
+  });
+
+  it('keeps a thread picked while the last comment is still being sent', async () => {
+    const plain = thread('t-plain', { title: 'Later', comments: [comment('c-p')] });
+    const { act } = open(cardOf({}), 'work-conversation', { threads: [plain] });
+    let sent: (thread: null) => void = () => {};
+    vi.mocked(act).mockReturnValue(new Promise<null>((r) => (sent = r)));
+    const chat = await screen.findByRole('region', { name: 'Chat' });
+    const box = await screen.findByRole('textbox', { name: 'Add a comment' });
+    fireEvent.change(box, { target: { value: 'First' } });
+    fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
+    expect(act).toHaveBeenCalledWith(expect.objectContaining({ kind: 'start', text: 'First' }));
+    fireEvent.click(within(chat).getByRole('button', { name: 'Reply' }));
+    expect(await screen.findByRole('textbox', { name: 'Reply to Later' })).toBeTruthy();
+    await reactAct(async () => sent(null));
+    expect(screen.getByRole('textbox', { name: 'Reply to Later' })).toBeTruthy();
+    // That reply sent, the composer goes back to a new thread.
+    vi.mocked(act).mockResolvedValue(null);
+    const reply = screen.getByRole('textbox', { name: 'Reply to Later' });
+    fireEvent.change(reply, { target: { value: 'Second' } });
+    fireEvent.keyDown(reply, { key: 'Enter', ctrlKey: true });
     expect(await screen.findByRole('textbox', { name: 'Add a comment' })).toBeTruthy();
   });
 
