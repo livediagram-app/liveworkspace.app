@@ -315,7 +315,8 @@ Automation Rules are the **owner's**, over everything they own in every app (own
 
 - **Summarise with AI** (above) and **Describe a Rule**: type what you want ("every Friday at 5, snapshot this and
   email me") and the builder opens on a drafted rule, nothing saved until **Save Rule**. The model sees the item's
-  tab names and the app's trigger and step kinds, never its content, people or connections.
+  tab names and the app's trigger and step kinds, never its content, people or connections. What it can't know is
+  left to pick: a connection, a snapshot, and where a step in another app goes (its target and anything inside it).
 - Workers AI, the same model and timeouts as liveplanner's, through the app's own `AI` binding. Without the binding
   both answer "AI isn't set up here" and nothing else changes.
 - Summarise sends the item's text views (outline; pages and articles as Markdown), cut to the model's window, and

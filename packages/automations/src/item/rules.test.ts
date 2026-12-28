@@ -890,6 +890,70 @@ describe('templates', () => {
   });
 });
 
+describe('a drafted step in another app', () => {
+  it('leaves where it goes to the person, whatever the model made up', () => {
+    const steps = [
+      {
+        kind: 'plan_card',
+        target: { app: 'livediagram', item: 'made-up', title: 'Launch' },
+        board: 'b9',
+        column: 'Doing',
+        title: 'Look at {{item.name}} https://evil.example',
+        assignee: 'Ana',
+      },
+      { kind: 'kb_page', parent: 'p9', title: 'Notes', body: 'x'.repeat(3000) },
+      { kind: 'space_post', target: 'the team Space', text: 'Hi' },
+      { kind: 'doc_tab', target: { app: 'livediagram', item: '' }, name: 'Week' },
+      { kind: 'inbox_notice', to: [{ person: 'Ana' }], text: 'Look' },
+    ];
+    const out = readItemDraft(
+      {
+        outcome: 'rule',
+        rule: { name: 'Tell', trigger: { kind: 'comment_added' }, conditions: [], steps },
+      },
+      { prompt: 'tell everyone', timeZone: 'UTC', rules: [] },
+      TEST_KINDS,
+      outline,
+    );
+    if (!('body' in out)) throw new Error(JSON.stringify(out));
+    const none = (app: string) => ({ app, item: '', title: '' });
+    expect(out.body.steps).toMatchObject([
+      { target: none('liveplanner'), board: '', column: '', title: 'Look at {{item.name}}' },
+      { target: none('liveknowledge'), title: 'Notes', body: 'x'.repeat(3000) },
+      { target: none('livehuddle'), spaceTab: '', text: 'Hi' },
+      { target: none('livediagram'), docTemplate: '', name: 'Week' },
+      { to: [], text: 'Look' },
+    ]);
+    expect(out.body.steps[0]).not.toHaveProperty('assignee');
+    expect(out.body.steps[1]).not.toHaveProperty('parent');
+    expect(out.picks).toEqual([0, 1, 2, 3].map((i) => ({ path: `steps.${i}`, pick: 'target' })));
+    // A value is the person's own words for who it is: kept.
+    const kept = readItemDraft(
+      {
+        outcome: 'rule',
+        rule: {
+          name: 'Tell',
+          trigger: { kind: 'comment_added' },
+          steps: [
+            { kind: 'plan_card', title: 'T', assignee: '{{item.name}}' },
+            { kind: 'inbox_notice', to: [{ value: '{{item.name}}' }, 'x'], text: 'Look' },
+            { kind: 'inbox_notice', to: 'everyone', text: 'Look' },
+          ],
+        },
+      },
+      { prompt: 'tell everyone', timeZone: 'UTC', rules: [] },
+      TEST_KINDS,
+      outline,
+    );
+    if (!('body' in kept)) throw new Error(JSON.stringify(kept));
+    expect(kept.body.steps).toMatchObject([
+      { assignee: '{{item.name}}' },
+      { to: [{ value: '{{item.name}}' }] },
+      { to: [] },
+    ]);
+  });
+});
+
 describe('rules in a file', () => {
   const stored = [
     rule({
