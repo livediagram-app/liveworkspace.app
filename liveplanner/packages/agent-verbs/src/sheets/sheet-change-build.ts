@@ -432,14 +432,23 @@ export function buildSheetChange(
     case 'freeze': {
       if (change.rows === undefined && change.cols === undefined)
         return refuse('write_invalid', 'Freeze names rows, cols or both (0 unfreezes).');
-      const parts = [
-        change.rows !== undefined ? plural(change.rows, 'row') : null,
-        change.cols !== undefined ? plural(change.cols, 'column') : null,
+      // 0 unfreezes, and is said so.
+      const froze = [
+        change.rows ? plural(change.rows, 'row') : null,
+        change.cols ? plural(change.cols, 'column') : null,
+      ].filter(Boolean);
+      const unfroze = [
+        change.rows === 0 ? 'rows' : null,
+        change.cols === 0 ? 'columns' : null,
+      ].filter(Boolean);
+      const said = [
+        froze.length ? `froze ${froze.join(' and ')}` : null,
+        unfroze.length ? `unfroze the ${unfroze.join(' and ')}` : null,
       ].filter(Boolean);
       return {
         ok: true,
         writes: [freeze(change.rows, change.cols)],
-        line: `froze ${parts.join(' and ')}`,
+        line: said.join(', '),
       };
     }
   }
