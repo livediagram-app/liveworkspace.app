@@ -199,6 +199,16 @@ describe('a press the page closed on', () => {
     expect(thisBrowserPresses(DB)).toEqual([]);
   });
 
+  it('renames an item edited since without moving its times back', async () => {
+    const idb = await press({ savedAt: 9 });
+    writeThisBrowser('livedocuments', [{ ...item('a'), updatedAt: 9 }, item('b')]);
+    keepThisBrowserPress(DB, 'a', { name: 'New', from: 'a', at: 8 });
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb });
+    expect(await record(idb, 'a')).toMatchObject({ name: 'New', savedAt: 9 });
+    const listed = readThisBrowser('livedocuments').find((i) => i.id === 'a');
+    expect(listed).toMatchObject({ title: 'New', updatedAt: 9 });
+  });
+
   it('never goes over a record saved, or a name given, since', async () => {
     const idb = await press({ savedAt: 9 });
     keepThisBrowserPress(DB, 'a', { gone: true, at: 8 });
