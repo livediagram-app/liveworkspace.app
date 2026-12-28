@@ -296,7 +296,7 @@ function readSheetFixed(v: unknown): SheetFixedColumn[] | undefined {
   return out.length ? out : undefined;
 }
 
-// A rule's fields: a question id to a custom field id, at most one question per field.
+// A rule's fields: a question id to a custom or built-in answer field's id (built-in-targets.ts), at most one question per field.
 function readRuleFields(v: unknown): Record<string, string> | undefined {
   if (!isObj(v)) return undefined;
   const out: Record<string, string> = {};
@@ -304,7 +304,8 @@ function readRuleFields(v: unknown): Record<string, string> | undefined {
   for (const [qid, fid] of Object.entries(v)) {
     if (Object.keys(out).length === QUESTIONS_MAX) break;
     if (!FORM_ID_PATTERN.test(qid) || typeof fid !== 'string') continue;
-    if (!CUSTOM_FIELD_ID_PATTERN.test(fid) || taken.has(fid)) continue;
+    if (!CUSTOM_FIELD_ID_PATTERN.test(fid) && !isBuiltInTargetId(fid)) continue;
+    if (taken.has(fid)) continue;
     taken.add(fid);
     out[qid] = fid;
   }
