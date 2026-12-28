@@ -62,6 +62,7 @@ function readWrite(raw: unknown): SheetWriteRequest | null {
   const b = raw as Record<string, unknown>;
   if (typeof b.write !== 'object' || b.write === null) return null;
   if (b.wid !== undefined && (typeof b.wid !== 'string' || b.wid.length > 64)) return null;
+  if (b.atRev !== undefined && !Number.isSafeInteger(b.atRev)) return null;
   const sendId = sendIdOf(b.sendId);
   return {
     write: b.write as SheetWrite,
@@ -69,6 +70,7 @@ function readWrite(raw: unknown): SheetWriteRequest | null {
     ...(typeof b.wid === 'string' ? { wid: b.wid } : {}),
     ...(b.undo === true ? { undo: true } : {}),
     ...(b.unchecked === true ? { unchecked: true } : {}),
+    ...(b.atRev !== undefined ? { atRev: b.atRev as number } : {}),
   };
 }
 
@@ -203,13 +205,14 @@ export async function storeSheetWrite(
   body: SheetWriteRequest,
   by: SheetPerson,
   scopeTab: string | null,
-  // A write planned against the sheet at this rev (a form's response row): applied only to that rev, else answered
+  // A write planned against the sheet at this rev (a form's response row; the body's own `atRev`, a form's headers
+  // from the builder): applied only to that rev, else answered
   // sheet_busy for the caller to plan again, so a plan never lands on a sheet that changed under it. Such a write is
   // stored whole or not at all: one whose cells would not all land is refused (write_invalid) before anything is
   // stored, so a response that gives its number back never leaves part of its row behind.
   // `taken`: the write's name, noted as taken with it (plan-room/taken-writes.ts); the body's `sendId` unless given.
   {
-    atRev,
+    atRev = body.atRev,
     taken = body.sendId ? { sendId: body.sendId, part: sheetId } : undefined,
   }: { atRev?: number; taken?: TakenPart | undefined } = {},
 ): Promise<Response> {

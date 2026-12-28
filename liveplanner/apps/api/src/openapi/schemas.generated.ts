@@ -14738,6 +14738,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SheetWriteRequest": {
     "additionalProperties": false,
     "properties": {
+      "atRev": {
+        "description": "Worked out from the sheet at this rev: stored only while it is still that one, else refused `sheet_busy`.",
+        "type": "number"
+      },
       "sendId": {
         "description": "Names this write (a UUID): sent again under the same name, it changes nothing and is answered `again`.",
         "type": "string"

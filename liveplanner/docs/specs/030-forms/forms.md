@@ -1069,7 +1069,8 @@ board settings, for switching back.
   (one no other question holds), so a name typed letter by letter, with a pause after its first letters, still lands
   in the template's column; the half-typed header it leaves is cleared, and the column stays. A column that holds an
   answer never moves: the question keeps it and its header follows the wording, as above. These
-  writes are no undo step and change nothing but headers. A tab-scoped link's Editor does not write them (the sheet is
+  writes are no undo step and change nothing but headers. Two Editors with the Form tab open at once give the sheet
+  each header once: a header worked out on a sheet that has changed since is worked out again. A tab-scoped link's Editor does not write them (the sheet is
   on another tab); the first response does.
 - **Linked by column, not by heading**: the form remembers each column it uses (`form.sheet.columns`, question id →
   the column's id; `#` and `at` for **#** and **Submitted**), so renaming a heading in the sheet, or moving its column,
