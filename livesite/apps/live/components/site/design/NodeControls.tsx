@@ -11,7 +11,7 @@ import {
 } from '@livesite/design/site';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
-import { Field, PictureChoice, Swatches, SwitchField, swatchReadout } from './fields';
+import { ColourField, Field, PictureChoice, SwitchField, swatchReadout } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
 import { ImageControls } from './ImageControls';
 import { LayoutControls } from './LayoutControls';
@@ -151,7 +151,7 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
               editor={editor}
               readout={swatchReadout(p.background)}
             >
-              <Swatches
+              <ColourField
                 label="Background"
                 value={p.background}
                 editor={editor}
@@ -160,7 +160,7 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
             </Field>
           ) : null}
           <Field label="Text" k="color" editor={editor} readout={swatchReadout(p.color)}>
-            <Swatches
+            <ColourField
               label="Text Colour"
               value={p.color}
               editor={editor}
@@ -171,7 +171,7 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
       ) : null}
       <PanelSection title="Visibility">
         <SwitchField
-          label={`Show at ${bp === 'desktop' ? 'Desktop' : bp === 'tablet' ? 'Tablet' : 'Phone'}`}
+          label={`Show on ${bp === 'desktop' ? 'Desktop' : bp === 'tablet' ? 'Tablet' : 'Phone'}`}
           k="hidden"
           editor={editor}
           checked={p.hidden !== true}

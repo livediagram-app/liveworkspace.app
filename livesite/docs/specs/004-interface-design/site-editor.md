@@ -346,10 +346,12 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
   Swipe Row or Two Up); with a whole section selected at Phone, On Phone sets the section's main row or grid (its
   Items, else its first row of two or more), so the choice o1-phone shows is one tap away.
-- **Colour**: **Background** (a group or section) and **Text** (text, an icon, a group or section), each one row of
-  swatches from the site's palette, **Auto** first (a slashed circle), the chosen one ticked, each named on hover
-  and in the label row.
-- **Visibility**: one switch, **Show at Desktop** (Tablet, Phone).
+- **Colour**: **Background** (a group or section) and **Text** (text, an icon, a group or section), each a full-width
+  field showing the colour in force (its chip and name) that opens the one
+  [colour picker](colour-picker.md) beside the panel: **Auto** (no colour) leading, the site's palette roles as its
+  Theme Palette (picked as roles, so they follow the Theme), the standard colours, and Custom colours with the custom
+  colour editor (any colour, its hex, the eyedropper). The label row names it (a role's name, or a custom colour's).
+- **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).
 
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
 things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Padding** (None to 2XL), a section's

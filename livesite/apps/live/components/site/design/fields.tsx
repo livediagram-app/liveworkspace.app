@@ -11,7 +11,13 @@ import {
   PALETTE_ROLE_LABELS,
   type ColourRef,
   type NodeProps,
+  type PaletteRole,
 } from '@livesite/design/site';
+import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwatch';
+import { colourName, noColour } from '@liveworkspace/workbench/components/colour/colour-options';
+import { ColourPopover } from '@/components/colour/ColourPopover';
+import { PAGE_COLOUR_GROUPS } from '@/components/canvas/page-background-custom';
+import { useDesignColours } from '@/hooks/ui/useDesignColours';
 import type { PropEditor } from '../SiteDesignPanel';
 
 /** A typed field's look: 32px tall, the panel's one input. */
@@ -221,9 +227,13 @@ export function PictureChoice<T extends string | number | boolean>({
   );
 }
 
-/** The site's palette as one row of swatches, Auto first (a slashed circle): the chosen one ticked, each named on
- *  hover. Colours stay the site's roles, so a site keeps to its Theme. */
-export function Swatches({
+const AUTO = 'auto';
+const TOKEN = 'token:';
+
+/** A colour field (colour-picker.md "Skins", Row): the colour in force full width, opening the one colour picker
+ *  beside the panel. Auto leads; the site's palette roles are its Theme Palette, picked as roles so they follow the
+ *  Theme; then the standard colours and Custom colours (any colour, its hex, the eyedropper). */
+export function ColourField({
   value,
   onChange,
   editor,
@@ -235,71 +245,64 @@ export function Swatches({
   label: string;
 }) {
   const palette = editor.site.theme.palette;
-  const current = value && 'token' in value ? value.token : null;
-  const swatch =
-    'touch-target-y relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-transform duration-micro hover:scale-110 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100 dark:focus-visible:ring-offset-slate-900';
-  const chosen =
-    'ring-2 ring-brand-600 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-slate-900';
+  const yours = useDesignColours();
+  const [open, setOpen] = useState(false);
+  // In state (a callback ref) so the popover can anchor to it during render.
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
+  const theme = PALETTE_ROLES.map((role) => ({
+    id: `${TOKEN}${role}`,
+    colour: palette[role],
+    label: PALETTE_ROLE_LABELS[role],
+  }));
+  const id = !value ? AUTO : 'token' in value ? `${TOKEN}${value.token}` : value.hex.toLowerCase();
+  const chip = !value ? null : 'token' in value ? palette[value.token] : value.hex;
+  const name = swatchReadout(value).name;
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center justify-between gap-1">
-      <Tooltip label="Auto">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={!value}
-          aria-label="Auto"
-          onClick={() => onChange(undefined)}
-          className={`${swatch} border border-slate-300 bg-white text-slate-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 ${!value ? chosen : ''}`}
-        >
-          <svg viewBox="0 0 28 28" className="size-full" aria-hidden>
-            <line x1="7" y1="21" x2="21" y2="7" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </button>
-      </Tooltip>
-      {PALETTE_ROLES.map((role) => (
-        <Tooltip key={role} label={PALETTE_ROLE_LABELS[role]}>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={current === role}
-            aria-label={PALETTE_ROLE_LABELS[role]}
-            onClick={() => onChange({ token: role })}
-            className={`${swatch} shadow-[inset_0_0_0_1px_rgba(15,23,42,0.12)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] ${current === role ? chosen : ''}`}
-            style={{ background: palette[role] }}
-          >
-            {current === role ? <Tick on={palette[role]} /> : null}
-          </button>
-        </Tooltip>
-      ))}
-    </div>
+    <>
+      <button
+        ref={setTrigger}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${label}: ${name}`}
+        onClick={() => setOpen(!open)}
+        className={`${INPUT} flex cursor-pointer items-center gap-2 text-left`}
+      >
+        <SwatchChip colour={chip ?? 'transparent'} none={!chip} small />
+        <span className="min-w-0 flex-1 truncate">{name}</span>
+        <ChevronIcon open={open} className="text-slate-400" />
+      </button>
+      {open && trigger ? (
+        <ColourPopover
+          anchor={trigger}
+          label={label}
+          value={id}
+          leading={[noColour(AUTO, 'Auto')]}
+          theme={theme}
+          standard={PAGE_COLOUR_GROUPS}
+          yours={yours}
+          onClose={() => setOpen(false)}
+          onPick={(picked) => {
+            onChange(
+              picked === AUTO
+                ? undefined
+                : picked.startsWith(TOKEN)
+                  ? { token: picked.slice(TOKEN.length) as PaletteRole }
+                  : { hex: picked.toLowerCase() },
+            );
+            setOpen(false);
+            trigger.focus();
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 
-/** The name a swatch row shows in its label row. */
+/** The name a colour field shows in its label row: Auto, a palette role's name, or a custom colour's. */
 export function swatchReadout(value: ColourRef | undefined): Readout {
   if (!value) return { name: 'Auto' };
-  return { name: 'token' in value ? PALETTE_ROLE_LABELS[value.token] : 'Custom' };
-}
-
-/** A tick that reads on the swatch it sits on: dark on a light colour, white on a dark one. */
-function Tick({ on }: { on: string }) {
-  const hex = on.replace('#', '');
-  const n = parseInt(hex.length === 3 ? hex.replace(/./g, '$&$&') : hex.slice(0, 6), 16);
-  const lum = Number.isNaN(n)
-    ? 1
-    : (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-      <path
-        d="M3.5 8.5l3 3 6-7"
-        fill="none"
-        stroke={lum > 0.6 ? '#0f172a' : '#ffffff'}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return { name: 'token' in value ? PALETTE_ROLE_LABELS[value.token] : colourName(value.hex) };
 }
 
 /** Settings fewer people need, behind a closed row that unfolds them in place (progressive disclosure). */

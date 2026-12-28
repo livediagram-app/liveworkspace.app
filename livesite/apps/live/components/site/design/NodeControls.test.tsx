@@ -310,11 +310,21 @@ describe('a stack and a section', () => {
       { radius: 'theme' },
       { radius: 'pill' },
     ]);
-    const background = screen.getByRole('radiogroup', { name: 'Background' });
-    fireEvent.click(within(background).getAllByRole('radio')[1]!);
+    const openBackground = () =>
+      fireEvent.click(screen.getByRole('button', { name: /^Background: / }));
+    openBackground();
+    const theme = screen.getByRole('group', { name: 'Theme Palette' });
+    fireEvent.click(within(theme).getAllByRole('button')[1]!);
     expect(set).toHaveBeenLastCalledWith({ background: { token: expect.any(String) } });
-    fireEvent.click(within(background).getByRole('radio', { name: 'Auto' }));
+    openBackground();
+    fireEvent.click(screen.getByRole('button', { name: 'Auto' }));
     expect(set).toHaveBeenLastCalledWith({ background: undefined });
+    openBackground();
+    const standard = screen.getByRole('group', { name: 'Dark' });
+    fireEvent.click(within(standard).getAllByRole('button')[0]!);
+    expect(set).toHaveBeenLastCalledWith({
+      background: { hex: expect.stringMatching(/^#[0-9a-f]{6}$/) },
+    });
   });
 
   it('gives a section spacing and width in place of padding, and its main row’s phone layout', () => {
@@ -345,26 +355,27 @@ describe('a stack and a section', () => {
 describe('colour and visibility', () => {
   it('sets a text colour for text, an icon and a box, not a picture', () => {
     render(<NodeControls editor={editorFor(node('text'))} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Text Colour: / }));
     fireEvent.click(
-      within(screen.getByRole('radiogroup', { name: 'Text Colour' })).getAllByRole('radio')[2]!,
+      within(screen.getByRole('group', { name: 'Theme Palette' })).getAllByRole('button')[2]!,
     );
     expect(set).toHaveBeenLastCalledWith({ color: { token: expect.any(String) } });
     cleanup();
     render(<NodeControls editor={editorFor(node('image'))} />);
-    expect(screen.queryByRole('radiogroup', { name: 'Text Colour' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Text Colour: / })).toBeNull();
   });
 
   it('hides at Desktop with nothing left behind when shown again, and at another size keeps the false', () => {
     const { unmount } = render(<NodeControls editor={editorFor(node('text'))} />);
-    fireEvent.click(screen.getByRole('switch', { name: 'Show at Desktop' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Show on Desktop' }));
     expect(set).toHaveBeenLastCalledWith({ hidden: true });
     unmount();
     render(<NodeControls editor={editorFor(node('text', { hidden: true }))} />);
-    fireEvent.click(screen.getByRole('switch', { name: 'Show at Desktop' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Show on Desktop' }));
     expect(set).toHaveBeenLastCalledWith({ hidden: undefined });
     cleanup();
     render(<NodeControls editor={editorFor(node('text', { hidden: true }), 'tablet')} />);
-    fireEvent.click(screen.getByRole('switch', { name: 'Show at Tablet' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Show on Tablet' }));
     expect(set).toHaveBeenLastCalledWith({ hidden: false });
   });
 
