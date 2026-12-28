@@ -845,6 +845,23 @@ describe('writes', () => {
     expect(ok.status).toBe(200);
     expect(sql.sql.prepare('SELECT COUNT(*) AS n FROM sheet_cells').get()).toEqual({ n: 1 });
   });
+  it('stores a write naming the rev it was worked out at only while the sheet is still at it', async () => {
+    const s = await sheet();
+    const cell = (v: string): SheetWrite => ({
+      kind: 'cells',
+      cells: [{ r: s.layout.rows[0]!, c: s.layout.cols[0]!, i: { s: v } }],
+    });
+    expect((await write('sheetA00', cell('first'), { atRev: s.rev })).status).toBe(200);
+    const late = await write('sheetA00', cell('second'), { atRev: s.rev });
+    expect(late.status).toBe(409);
+    expect(late.body).toEqual({ error: 'sheet_busy' });
+    expect(sql.sql.prepare('SELECT input FROM sheet_cells').get()).toEqual({
+      input: '{"s":"first"}',
+    });
+    expect((await write('sheetA00', cell('x'), { atRev: '1' })).body).toEqual({
+      error: 'write_invalid',
+    });
+  });
   it('relays a huge write as a refetch', async () => {
     const s = await sheet();
     const cells = s.layout.rows.flatMap((r) =>

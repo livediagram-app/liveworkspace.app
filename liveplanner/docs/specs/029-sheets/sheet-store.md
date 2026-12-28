@@ -72,6 +72,9 @@ elements, its snapshots, its changesets or its room.
 - **Delete**: removes the sheet and its cells. **Delete when unreferenced** (the editor's, with its element) removes
   them now if nothing references the sheet, or else as soon as nothing does ([Deleting a sheet](#deleting-a-sheet)).
 - Every write answers with what is stored: the changed cells, the layout if it changed, and the sheet rev.
+- A write may name the sheet rev it was worked out at (`atRev`): it is stored only while the sheet is still at that rev,
+  else refused `sheet_busy` with nothing stored. The builder's form headers are written so, read and worked out again
+  each time.
 - A write the server could not take for now (no answer, a timeout, a rate limit, a server error, or `sheet_busy`: others
   were writing the same sheet at that moment) is kept, still
   shown and still ahead of the sheet's later writes, and sent again after a wait that doubles from half a second

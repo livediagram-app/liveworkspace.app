@@ -16,7 +16,7 @@ import {
 
 const fake = vi.hoisted(() => ({
   sheets: new Map<string, unknown>(),
-  writes: [] as { sheetId: string; write: unknown; opts: unknown }[],
+  writes: [] as { sheetId: string; write: unknown }[],
   loads: [] as [string, boolean][],
   refuse: false,
   // A sheet that turns up after this many loads.
@@ -33,15 +33,17 @@ vi.mock('@/components/sheets/sheet-store-client', () => ({
       }
     },
     sheet: (id: string) => fake.sheets.get(id),
-    write: (sheetId: string, write: SheetWrite, opts: unknown) => {
-      fake.writes.push({ sheetId, write, opts });
-      if (fake.refuse) return { error: 'sheet_full' };
+    writeAsStored: async (sheetId: string, plan: (sheet: Sheet) => SheetWrite | null) => {
       const before = fake.sheets.get(sheetId) as Sheet;
+      const write = plan(before);
+      if (!write) return true;
+      fake.writes.push({ sheetId, write });
+      if (fake.refuse) return false;
       fake.sheets.set(
         sheetId,
         applySheetWrite(before, write, { now: 1, by: { id: 'a', name: 'A', color: '#000' } }).sheet,
       );
-      return null;
+      return true;
     },
   }),
 }));
@@ -118,7 +120,6 @@ describe('useFormSheetColumns', () => {
     expect(fake.writes).toEqual([]);
     await flush();
     expect(headers()).toEqual(['#', 'Submitted', 'Name', null]);
-    expect(fake.writes[0]!.opts).toEqual({ undoable: false, unchecked: true });
     expect(m.form().sheet!.columns).toEqual({ '#': 'caaa', at: 'cbbb', 'q-name': 'cccc' });
     // The saved columns run it once more: nothing left to write.
     await flush();

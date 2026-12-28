@@ -10,6 +10,7 @@ import {
   sheetToJson,
   undoReadsNow,
   uniqueSheetTitle,
+  type Sheet,
   type SheetJson,
   type SheetRejection,
   type SheetWrite,
@@ -253,6 +254,45 @@ export class SheetStore extends SheetStoreBase {
     this.notify();
     if (isPageLeaving()) this.parkSending();
     return null;
+  }
+
+  // A change worked out from the sheet as the api holds it (a form's headers), so that two people making it at once
+  // make it once (sheet-store.md "Changing a sheet"): read, planned, and stored only if nobody changed the sheet in
+  // between, else planned again. Behind this person's own writes to the sheet, no undo step, shown once stored. True
+  // once stored, or once `plan` finds nothing to write; false when it was refused (said in a toast).
+  async writeAsStored(
+    sheetId: string,
+    plan: (sheet: Sheet) => SheetWrite | null,
+  ): Promise<boolean> {
+    for (let attempt = 0; ; attempt++) {
+      const done = await new Promise<boolean | null>((answer) =>
+        this.enqueue(sheetId, async () => answer(await this.sendPlanned(sheetId, plan))),
+      );
+      if (done !== null) return done;
+      await this.waiting.pause(attempt);
+    }
+  }
+
+  // One try at it: null to try again (the sheet moved on, or the api gave no answer).
+  private async sendPlanned(
+    sheetId: string,
+    plan: (sheet: Sheet) => SheetWrite | null,
+  ): Promise<boolean | null> {
+    await this.refetchSheet(sheetId);
+    const sheet = this.entries.get(sheetId)?.confirmed;
+    if (!sheet) return false;
+    const write = plan(sheet);
+    if (!write) return true;
+    try {
+      const request = { write, unchecked: true, atRev: sheet.rev };
+      const answer = await this.api.writeSheet(this.deps.scope, sheetId, request, this.by());
+      this.landed(sheetId, undefined, answer.rev, answer.applied);
+      return true;
+    } catch (e) {
+      if (isTransientWriteError(e)) return null;
+      this.refused(e, sheetId);
+      return false;
+    }
   }
 
   // Delete sheets with their elements: gone from the store now, kept as they were for Undo, and deleted by the api
