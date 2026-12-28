@@ -159,6 +159,19 @@ describe('On', () => {
     expect(screen.getByText(/Anyone with this link can see the titles and dates/)).toBeTruthy();
   });
 
+  it('saves without a picked type the plan has since deleted, which the api would refuse', async () => {
+    const feed = { ...FEED, typeIds: ['deleted', 'feature'] };
+    await open({ feed, types: TYPES });
+    client.changeCalendarFeed.mockResolvedValue({ feed: { ...FEED, typeIds: ['feature'] } });
+    fireEvent.click(screen.getByRole('switch', { name: /Only My Cards/ }));
+    await waitFor(() =>
+      expect(client.changeCalendarFeed).toHaveBeenCalledWith(
+        SCOPE,
+        expect.objectContaining({ typeIds: ['feature'], mine: true }),
+      ),
+    );
+  });
+
   it('saves a changed option at once, keeping the link', async () => {
     await open({ feed: FEED, types: TYPES });
     client.changeCalendarFeed.mockResolvedValue({ feed: { ...FEED, mine: true } });

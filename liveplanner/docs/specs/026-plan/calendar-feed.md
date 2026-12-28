@@ -122,7 +122,8 @@ The same three in every state, under the heading **What It Shows**, with one liv
 the calendar will hold ("Every Bug and Task card that names you with a Start or Due date, leaving out done ones."):
 
 - **Card Types**: the plan's card types as pills, each with its glyph in its colour, several picked at once, led by
-  **All Types** (none picked: every type). A picked type deleted since is dropped from the pills and from the feed.
+  **All Types** (none picked: every type). A picked type deleted since is dropped from the pills, from the
+  feed and from the next save; with none left, every type shows.
 - **Only My Cards** and **Include Done Cards**: switch rows in one bordered card, each a glyph on a tile (brand when
   on), its name and hint, and the switch; the whole row toggles. Only My Cards: just the cards whose notifying Person
   fields name me. Include Done Cards: cards in a done column too.
