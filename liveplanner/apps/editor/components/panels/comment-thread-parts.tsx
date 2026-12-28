@@ -174,6 +174,18 @@ function useIsOpen(): () => boolean {
 /** What sending a comment answers: nothing where it can't be refused here, or a promise of `false` when it was. */
 export type CommentSent = void | Promise<unknown>;
 
+// The composer's quieter action, drawn with the draft (its own component, so what it does to the field on a press is
+// handed on as handlers are).
+function DraftAction({
+  action,
+  draft,
+}: {
+  action: (draft: ComposerDraft) => React.ReactNode;
+  draft: ComposerDraft;
+}) {
+  return action(draft);
+}
+
 export function CommentComposer({
   onAddComment,
   fieldRef,
@@ -347,8 +359,10 @@ export function CommentComposer({
             {focused ? sendShortcutLabel() : ''}
           </p>
           <span className="flex items-center gap-1.5">
-            {typeof secondary === 'function'
-              ? secondary({
+            {typeof secondary === 'function' ? (
+              <DraftAction
+                action={secondary}
+                draft={{
                   text: draft.trim(),
                   mentions: () => mention.peek(draft.trim()),
                   sending: () => {
@@ -367,8 +381,11 @@ export function CommentComposer({
                     write('');
                     onDraft?.('');
                   },
-                })
-              : secondary}
+                }}
+              />
+            ) : (
+              secondary
+            )}
             {onCancel ? (
               <Button
                 size="xs"

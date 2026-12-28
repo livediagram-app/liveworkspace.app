@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createShape, type ShapeElement } from '@liveplanner/project';
+import { createShape } from '@liveplanner/project';
 import { ITEM_TYPES, presetSetup, projectBoard } from '@liveplanner/items';
 import type { PlanContextValue } from '@/components/plan/PlanContext';
 import { usePlanBoardDrop } from './usePlanBoardDrop';
@@ -25,7 +25,7 @@ function letGoOutside(canEdit: boolean, onCanvas: boolean) {
   const boardRef = { current: document.createElement('div') };
   const hook = renderHook(() =>
     usePlanBoardDrop({
-      element: { ...createShape('plan-board', 0, 0), id: 'b1' } as ShapeElement,
+      element: { ...createShape('plan-board', 0, 0), id: 'b1' },
       boardRef,
       plan: plan as unknown as PlanContextValue,
       setup,
