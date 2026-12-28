@@ -129,6 +129,7 @@ export function ForumTopicView({
           title={topic.title}
           now={now}
           onChanged={(post) => state.replacePost(post)}
+          onReactions={state.setReactions}
           onDeleted={() => router.push(FORUM_HOME_PATH)}
         />
 
@@ -175,6 +176,7 @@ export function ForumTopicView({
                         ) : null
                       }
                       onChanged={(post) => state.replacePost(post)}
+                      onReactions={state.setReactions}
                       onDeleted={() => state.dropReply(reply.id)}
                     />
                   </li>
