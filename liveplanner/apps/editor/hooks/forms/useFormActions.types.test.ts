@@ -413,7 +413,7 @@ describe('choosing the sheet', () => {
     tabId: 'sheets',
     sheetId: 'sheet_one',
     fixed: [{ id: 'x-1', header: 'Source', value: 'Web' }],
-    columns: { '#': 'c1' },
+    columns: { '#': 'col1' },
   };
 
   it('keeps the extra columns on another sheet and on a new one, never the old columns', () => {
@@ -429,6 +429,20 @@ describe('choosing the sheet', () => {
     expect(fresh.form().sheet).toMatchObject({ fixed: sheet.fixed });
     expect(fresh.form().sheet).not.toHaveProperty('columns');
     expect(fresh.form().sheet?.sheetId).not.toBe('sheet_one');
+  });
+
+  it('finds the sheet, its extra columns and its columns again after Cards on a Board', () => {
+    const { actions, form } = actionsOn([formTab({ sheet }), board]);
+    expect(actions.keptSheet()).toBeNull();
+    actions.setResponsesTo({ kind: 'board' });
+    expect(form()).not.toHaveProperty('sheet');
+    expect(actions.keptSheet()).toMatchObject({ tabId: 'sheets', sheetId: 'sheet_one' });
+    actions.setResponsesTo({ kind: 'sheet', tabId: 'sheets', sheetId: 'sheet_one' });
+    expect(form().sheet).toEqual(sheet);
+    // Another sheet takes the extra columns alone, as from one sheet to another.
+    actions.setResponsesTo({ kind: 'board' });
+    actions.setResponsesTo({ kind: 'sheet', tabId: 'sheets', sheetId: 'sheet_two' });
+    expect(form().sheet).toEqual({ tabId: 'sheets', sheetId: 'sheet_two', fixed: sheet.fixed });
   });
 
   it('keeps the set values another type has when a board is added for it', () => {

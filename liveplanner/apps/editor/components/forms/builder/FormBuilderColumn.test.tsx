@@ -61,6 +61,7 @@ function Harness({ canEdit, start = START }: { canEdit: boolean; start?: FormDef
     addTypeQuestions: vi.fn(),
     addQuestionFields: vi.fn(),
     setResponsesTo: vi.fn(),
+    keptSheet: vi.fn(() => null),
     newResponsesSheet: vi.fn(),
     changeForm: (fn) => setForm((f) => fn(f)),
     renameForm: (name) => setForm((f) => ({ ...f, heading: name })),

@@ -77,8 +77,10 @@ export function DestinationPicker({ tabs }: { tabs: readonly Tab[] }) {
           onPick={() => {
             // Pressed again, the sheet chosen stays.
             if (toSheet) return;
-            const first = sheets[0];
-            if (first) b.actions.setResponsesTo({ kind: 'sheet', ...first });
+            // The sheet it had before Cards on a Board, while it is there; else the first.
+            const kept = b.actions.keptSheet();
+            const to = sheets.find((s) => s.sheetId === kept?.sheetId) ?? sheets[0];
+            if (to) b.actions.setResponsesTo({ kind: 'sheet', ...to });
             else b.actions.newResponsesSheet();
           }}
         />
