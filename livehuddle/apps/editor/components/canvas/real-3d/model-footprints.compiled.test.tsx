@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Where a turned piece's movers run (docs/specs/008-canvas/water-and-transport.md) and its lamp shines, as the editor's
+// Where a turned piece's movers run (docs/specs/009-elements/water-and-transport.md) and its lamp shines, as the editor's
 // build works them out, through the React Compiler: from the 3D models' footprints once the scene turns those on.
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';

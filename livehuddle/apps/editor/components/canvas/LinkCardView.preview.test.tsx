@@ -16,7 +16,7 @@ const preview = (host: string) => ({
   image: `https://${host}/og.png`,
 });
 
-// docs/specs/009-elements/link-cards.md: a preview belongs to the address it was read from.
+// livediagram/docs/specs/009-elements/link-cards.md: a preview belongs to the address it was read from.
 describe('LinkCardView when its link changes', () => {
   it('names the new address, not the old page, until its own preview arrives', () => {
     render(<LinkCardView element={card('https://b.example/', preview('a.example'))} />);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// A question's row on a Q&A board (docs/specs/009-elements/qa-board.md) as the editor's build runs it, through the React
+// A question's row on a Q&A board (docs/specs/012-collaboration/qa-board.md) as the editor's build runs it, through the React
 // Compiler: how long ago it was asked keeps up with the clock.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
