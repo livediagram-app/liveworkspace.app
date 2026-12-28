@@ -60,6 +60,7 @@ import {
 } from '@liveworkspace/index-client';
 import { runSummarise, type AiCount } from './ai';
 import type { ItemActionContext, ItemDeps, ItemSource } from './kit';
+import { stampLastSave } from './schema';
 import { ITEM_TELEMETRY_ACTION, tallyItemRun } from './telemetry';
 import { withItemWriter } from './writer';
 import { RUNS_USED, runsOfMonthUsed } from '../tier';
@@ -234,7 +235,10 @@ export async function runItemRule(
     return run;
   };
   try {
-    state.outline ??= await kit.outline();
+    if (!state.outline) {
+      state.outline = await kit.outline();
+      if (!dry) stampLastSave(sql, state.outline.editedAt);
+    }
     const outline = state.outline;
     const names: ItemNames = itemNames(kit.itemWord, outline);
     lines.push(itemTriggerLine(rule, event, kinds, names));
