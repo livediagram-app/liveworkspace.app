@@ -98,7 +98,8 @@ export type DialogProps = {
   // On a phone (below sm), rise as a sheet docked to the bottom edge, with a grab handle that drags
   // it down to close, instead of filling the screen (docs/specs/007-editor/editor-app.md "Working
   // dialogs rise as sheets on a phone"). A centred card from sm up either way. 'tall': a sheet as tall as a sheet
-  // grows (the screen below the top bar), for a dialog that is a whole screen of work (the rule builder).
+  // grows (the screen below the top bar), for a dialog that is a whole screen of work (the rule builder); its handle
+  // only closes it, never takes it taller (useSheetDrag's atFull).
   // The default (owner, 2026-11-23: most modals are drawers on a phone). `false` is for the few top-level
   // dialogs that are a screen of their own there (Share, Automations, Settings, History, Search): full screen.
   phoneSheet?: boolean | 'tall';
@@ -230,7 +231,8 @@ export function Dialog({
   const inlineSeq = taken ? null : seatSeq;
   const ours = inlineSeq !== null && slotIsFor(slot, inlineSeq, owner);
   const inline = inlineSeq !== null;
-  const sheet = useSheetDrag(onClose, open && !inline, beforeClose);
+  // A tall sheet already rests at full height: a drag up has nowhere to take it, and one drag down closes it.
+  const sheet = useSheetDrag(onClose, open && !inline, beforeClose, phoneSheet === 'tall');
   // Whether the press now under way began on the backdrop itself.
   const pressedBackdrop = useRef(false);
   // Escape stays bound while open and reads closeOnEscape at the moment of the key: re-binding the listener

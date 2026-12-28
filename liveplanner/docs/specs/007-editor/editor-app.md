@@ -364,7 +364,10 @@ desktop, where it is the usual centred card (`Dialog`'s `phoneSheet`).
 **A sheet is the default** (owner, 2026-11-23): every dialog rises as a bottom sheet on a phone unless it says
 otherwise (`phoneSheet`, on by default in the shared `Dialog`), and a hero header runs its band up under the
 sheet's grab handle by itself. Only the few top-level dialogs that are a screen of their own stay full screen
-there: Share, Automations, Settings, Version History and Search.
+there: Share, Automations, Settings, Version History and Search. A dialog that is a whole screen of work
+(the rule builder, Feedback, Import People) rises as a tall sheet (`phoneSheet="tall"`), already as tall as a sheet grows: its
+handle has nowhere to take it up, so a drag up does nothing, and one drag down closes it, before a drag up or after
+(`useSheetDrag`'s `atFull`).
 
 **A dialog stays above the on-screen keyboard.** A touch screen's keyboard shrinks the visual
 viewport, not the window a fixed layer and `vh` measure against, so a dialog centred in the window
