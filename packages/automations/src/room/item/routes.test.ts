@@ -450,9 +450,9 @@ describe('Test Rule and Run Rule', () => {
       kind: 'trigger',
       text: 'An Incoming Webhook call',
     });
-    expect(await first({ kind: 'edited', minutes: 30 })).toMatchObject({
+    expect(await first({ kind: 'edited', minutes: 30 })).toEqual({
+      kind: 'trigger',
       text: 'Edited, then quiet for 30 minutes',
-      by: ANA,
     });
     expect(await first({ kind: 'manual' }, AGENT)).toMatchObject({
       text: 'Ana Costa ran the rule',

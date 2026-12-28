@@ -115,8 +115,9 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   field stays clear and a minus typed first stays, a number past its range is held at the end, and leaving the field
   shows the saved number again.
 - **Incoming Webhook** calls prove the rule's secret one of two ways ([the call](#an-incoming-webhook-call)).
-- **Scheduled**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind them: Who Did It reads
-  nothing, and the builder leaves it out.
+- **Scheduled**, **Edited, Then Quiet**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind
+  them (a burst of edits may be several people's): Who Did It reads nothing, an email can't go to whoever started the
+  rule, and the builder leaves both out.
 - liveplanner keeps its own time triggers (Due In, Overdue, Card Stuck) and does not offer Tab Added, Tab Removed,
   Edited, Then Quiet, Not Edited For, Someone Joined or Access Requested yet: its rules are about cards.
 

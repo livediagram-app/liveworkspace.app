@@ -420,7 +420,9 @@ describe('words', () => {
     for (const c of TEST_KINDS.conditions)
       expect(format.conditions).toContain(`"kind":"${c.kind}"`);
     for (const a of TEST_KINDS.actions) expect(format.steps).toContain(`"kind":"${a.kind}"`);
-    expect(format.trigger).toContain('Nobody is behind scheduled, incoming_webhook, not_edited');
+    expect(format.trigger).toContain(
+      'Nobody is behind scheduled, incoming_webhook, edited, not_edited',
+    );
     expect(format.steps).toContain('{{comment}} (only under comment_added)');
     expect(format.steps).toContain('{{summary}} (only after an ai step)');
     expect(format.steps).toContain('{{person}}');
