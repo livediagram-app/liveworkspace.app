@@ -1085,7 +1085,8 @@ board settings, for switching back.
   with `headerRowIndex` in `@liveplanner/forms`, so a form pointed at Contacts fills rows under the template's headers
   instead of writing a second header row on row 1. An agent pointing a form at a sheet (MCP or CLI) plans its headers
   on the same `sheetColumnPlan` the builder uses, honouring the form's remembered columns, so both pick the same
-  columns. A sheet where an agent already wrote a second set of headers on row 1 (before it read the header row) is
+  columns. Its writes land only on the sheet they were planned on (`atRev`), and it reads and plans again, up to five
+  times, when an Editor's or a response's change came first, so what they just wrote there is found, never written over. A sheet where an agent already wrote a second set of headers on row 1 (before it read the header row) is
   left as it is: that row now matches the form's headers first, so its answers keep going under it.
 - **The row** (`responseRowWrite`, `@liveplanner/forms`): the sheet's header row holds the headers, **#**,
   **Submitted** and each question's wording (a repeated wording gets " (2)"); a question finds its remembered column,
