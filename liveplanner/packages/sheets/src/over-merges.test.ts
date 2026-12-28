@@ -2,6 +2,7 @@
 // a sum counts it and nobody sees it.
 import { describe, expect, it } from 'vitest';
 import { book } from './testing/book';
+import { readRange, writeRows } from './a1-io';
 import { fillRange, mergeRange, typeIntoRanges } from './commands';
 import { clipFromRange } from './clipboard';
 import { pasteClip, pasteCut, pasteExternal } from './commands-paste';
@@ -47,6 +48,24 @@ describe('a merged cell', () => {
         .write,
     );
     expect([b.v('A1'), b.v('A2'), b.v('C1'), merges()]).toEqual([5, 8, 13, 0]);
+  });
+  it('is taken apart by an agent’s value for a cell it covers, and stands for one that is not', () => {
+    const { b, id, run, merges } = merged();
+    const set = (at: string, rows: (string | number | null)[][]) => {
+      const w = writeRows(b.wb, id, at, rows);
+      if (w.ok) run(w.write);
+    };
+    set('A1', [[3], [null]]);
+    expect([b.v('C1'), merges()]).toEqual([3, 1]);
+    set('A1', [[3], [4]]);
+    expect([b.v('A2'), b.v('C1'), merges()]).toEqual([4, 7, 0]);
+  });
+  it('is no matter to a range past the sheet, which is refused rather than read as empty', () => {
+    const { b, id } = merged();
+    const past = { ok: false, error: 'range_invalid', past: true };
+    expect(readRange(b.wb, id, 'A900:B901')).toEqual(past);
+    expect(writeRows(b.wb, id, 'A10001', [[1]])).toEqual(past);
+    expect(writeRows(b.wb, id, 'GS1', [[1]])).toEqual(past);
   });
   it('is taken apart by cells moving up into it, the deleted ones cleared', () => {
     const { b, id, run, merges } = merged({ A3: '3', A4: '4', B1: 'gone' });

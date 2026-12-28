@@ -231,7 +231,12 @@ export function buildSheetChange(
               'formula_invalid',
               `The formula in ${made.at}${quoted(String(made.input))} cannot be read: ${made.why}. Nothing of this set was written.`,
             )
-          : badRange(change.at);
+          : made.past
+            ? refuse(
+                'range_invalid',
+                `${change.at} is past the 10,000 rows and 200 columns a sheet can have. Nothing of this set was written.`,
+              )
+            : badRange(change.at);
       // A value a Reject rule refuses is refused here, naming the cell and what its rule allows (data-validation.md
       // "Agents"); the api would refuse it too.
       const check = validateWrite(sheet, writeForRules(sheet.layout, made.write), {
