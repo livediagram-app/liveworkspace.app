@@ -349,7 +349,7 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       // With a selection, Ctrl/Cmd+J is Layer Via Copy.
       if (s.selection) return layerOp('ViaCopy', layerVia(s, false, colours.background));
       {
-        const refused = duplicate(s, hand);
+        const refused = duplicate(s, hand, say);
         if (!refused) letGo();
         return layerOp('Duplicate', refused);
       }

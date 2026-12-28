@@ -447,6 +447,18 @@ describe('layer operations', () => {
     expect(b!.pixels).toEqual(a!.pixels);
   });
 
+  it('says why when the photo fills up while a copy waits for a stroke being saved', async () => {
+    const many = Array.from({ length: PHOTO_MAX_LAYERS - 1 }, (_, i) => pixelLayer(`l${i}`));
+    const h = harness(photoOf(2, 1, many), {});
+    const saving = vi.spyOn(h.s, 'saving', 'get').mockReturnValue(true);
+    const say = vi.fn();
+    expect(duplicate(h.s, ['l0'], say)).toBeNull();
+    saving.mockReturnValue(false);
+    expect(newLayer(h.s)).toBeNull();
+    await vi.waitFor(() => expect(say).toHaveBeenCalledWith(layersFull(h.s.photo)));
+    expect(h.s.photo.layers).toHaveLength(PHOTO_MAX_LAYERS);
+  });
+
   it('says a full photo is full when a stroke is still being saved', () => {
     const many = Array.from({ length: PHOTO_MAX_LAYERS }, (_, i) => pixelLayer(`l${i}`));
     const h = harness(photoOf(2, 1, many), {});
