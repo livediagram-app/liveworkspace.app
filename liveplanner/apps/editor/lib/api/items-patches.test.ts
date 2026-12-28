@@ -217,6 +217,26 @@ describe('writeItem patches refused part way', () => {
     });
   });
 
+  it('names the cards made before a later part was refused', async () => {
+    const creates = patches.map(({ id }) => ({ id, type: 'task', fields: { title: id } }));
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        call += 1;
+        const { items } = sentJson(init) as { items: { id: string }[] };
+        return call === 1
+          ? Response.json({ items: items.map((i) => ({ id: i.id })), rev: 4 })
+          : Response.json({ error: 'plan_full' }, { status: 413 });
+      }),
+    );
+    const failure = await writeItem(scope, { kind: 'create', creates }, by).catch(
+      (e: unknown) => e,
+    );
+    expect(failure).toMatchObject({ code: 'plan_full', landed: { rev: 4 } });
+    expect(failure).toHaveProperty('landed.upserts.length', ITEM_BULK_MAX);
+  });
+
   it('throws the plain refusal when nothing landed', async () => {
     vi.stubGlobal(
       'fetch',
