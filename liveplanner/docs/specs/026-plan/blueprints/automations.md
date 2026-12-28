@@ -422,7 +422,7 @@ build):
   on to its later steps and ends **Failed**, "Failed on #12, #14: <the first reason>". A write the card store
   refuses for a related card fails that card the same way. Linked Cards reads the card type's Card fields only;
   Cards Matching a Saved Filter leaves out the triggering card. A run reads the plan's cards only when the rule has a
-  branch.
+  branch, a Link Cards, or a condition whose saved filter is on a Calculated field.
 - **Assign in Turn.** Each assignment takes as many turns as it looked through (a person who left uses their turn),
   so a branch gives each related card the next person; a done run adds the turns taken (`advanceTurn`), a failed,
   unmatched or test run adds none. Test on a Card takes an optional `ruleId` (`AutomationTestRequest.ruleId`) to show

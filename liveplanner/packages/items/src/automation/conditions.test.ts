@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { allHold, automationDayWords, holds, type ConditionContext } from './conditions';
+import {
+  allHold,
+  automationDayWords,
+  cardsReader,
+  holds,
+  type ConditionContext,
+} from './conditions';
 import type { AutomationCondition } from './types';
-import { ALI, NOW, OUTLINE, SAM, ZONE, bug } from './test-fixtures';
+import { relatedCards } from './related';
+import { timeCards } from './time-cards';
+import type { ItemTypeDef } from '../item-types';
+import { ALI, BUG, NOTE, NOW, OUTLINE, SAM, ZONE, bug } from './test-fixtures';
 import { item } from '../test-items';
 
 // docs/specs/026-plan/automations.md "Conditions".
@@ -231,6 +240,68 @@ describe('Matches a Saved Filter', () => {
     expect(
       holds({ kind: 'saved_filter', tab: 't1', filter: 'sf-high' }, ctx({ priority: 'low' })).text,
     ).toBe('Matches Saved Filter High (it does not)');
+  });
+
+  // A parent whose Rollups and Formula of a Rollup read its two children, one of them done.
+  const calc = (id: string, over: object) => ({
+    id,
+    label: id,
+    kind: 'calculated' as const,
+    ...over,
+  });
+  const PARENT: ItemTypeDef = {
+    ...BUG,
+    fields: [...BUG.fields, 'f-count', 'f-done', 'f-double'],
+    custom: [
+      ...BUG.custom!,
+      calc('f-count', { calculation: 'rollup', aggregate: 'count' }),
+      calc('f-done', { calculation: 'rollup', aggregate: 'countDone' }),
+      calc('f-double', { calculation: 'formula', formula: '{f-count} * 2' }),
+    ],
+  };
+  const CHILD: ItemTypeDef = {
+    ...NOTE,
+    custom: [{ ...NOTE.custom![0]!, linkType: 'bug' }],
+  };
+  const parent = bug({}, { id: 'p1' });
+  const kid = (id: string, status: string) =>
+    item({ title: id, status, 'f-links': ['p1'] }, { id, type: 'note' });
+  const plan = [parent, kid('k1', 'todo'), kid('k2', 'done')];
+  const filterOn = (field: string, key: string) => ({
+    ...OUTLINE,
+    types: [PARENT, CHILD],
+    savedFilters: [
+      {
+        tab: 't1',
+        filter: { id: 'sf', name: 'Two', filters: [{ by: 'field' as const, field, key }] },
+        finished: [],
+      },
+    ],
+  });
+  const isDone = (s: string | undefined) => s === 'done';
+
+  it.each([
+    ['f-count', 'f:2', 'f:0'],
+    ['f-done', 'f:1', 'f:0'],
+    ['f-double', 'f:4', 'f:0'],
+  ])('reads %s from the plan as the board does', (field, key, empty) => {
+    const c = { kind: 'saved_filter' as const, tab: 't1', filter: 'sf' };
+    const cards = cardsReader(plan);
+    const held = (k: string, card = parent) =>
+      holds(c, { ...ctx(), card, outline: filterOn(field, k), cards, isDone }).ok;
+    expect(held(key)).toBe(true);
+    expect(held(empty)).toBe(false);
+    // The card as the run has it, a copy of the plan's, reads the same.
+    expect(held(key, { ...parent })).toBe(true);
+    // And in the two readings that ask it of every card.
+    const on = { ...ctx(), outline: filterOn(field, key), isDone };
+    expect(
+      relatedCards(plan[1]!, { kind: 'saved_filter', tab: 't1', filter: 'sf' }, plan, on).cards,
+    ).toEqual([parent]);
+    const at = { kind: 'scheduled' as const, every: 'day' as const, at: '09:00' };
+    expect(
+      timeCards({ id: 'r1', trigger: at, conditions: [c] }, plan, NOW, on).cards.map((x) => x.card),
+    ).toEqual([parent]);
   });
 
   it('does not hold when the filter is gone', () => {

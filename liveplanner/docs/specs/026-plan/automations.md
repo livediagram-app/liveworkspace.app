@@ -491,7 +491,8 @@ Each condition is one line in the builder, a chip sentence:
 - **Who Did It** is / is not one of: a chosen person, **an Editor**, **a Participant**, **an agent**. A Run from a
   Card's person is whoever ran it.
 - **Matches a Saved Filter** of one of the plan's boards ([Saved filters](board-widgets.md)), applied as the
-  person who made the change would see it (Only Mine is their cards).
+  person who made the change would see it (Only Mine is their cards; a Calculated field is worked out from the plan's
+  cards and its done columns, as on the board).
 
 A condition on a field the card's type lacks does not hold (it never errors). A condition naming a type, column,
 field, person or saved filter that is gone since does not hold, and the Rules list marks the rule **Needs Attention**
