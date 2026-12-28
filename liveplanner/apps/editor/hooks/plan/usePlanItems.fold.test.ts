@@ -109,3 +109,41 @@ describe('a write made before the last change is drawn', () => {
     expect(result.current.items.get('item-one')?.fields.title).toBe('One, by me');
   });
 });
+
+describe('two people changing one list at once', () => {
+  const step = (text: string, done = false) => ({ text, done });
+  const listed = (rev: number, checklist: Item['fields'][string]): Item => {
+    const one = card('item-one', 'One', 1, rev);
+    return { ...one, fields: { ...one.fields, checklist } };
+  };
+
+  it('keeps both ticks when a teammate’s lands just before mine', async () => {
+    api.fetchItems.mockResolvedValue(store([listed(1, [step('a'), step('b')])], 1));
+    const result = await mount();
+    const mine = [step('a', true), step('b')];
+    let answer: (v: unknown) => void = () => {};
+    api.writeItem.mockReturnValueOnce(new Promise((r) => (answer = r)));
+    let sent: Promise<boolean>;
+    act(() => {
+      sent = result.current.write({
+        kind: 'patch',
+        id: 'item-one',
+        patch: { set: { checklist: mine } },
+      });
+    });
+    await act(async () => {
+      const upserts = [listed(2, [step('a'), step('b', true)])];
+      result.current.receive({ kind: 'items', upserts, removed: [], rev: 2 });
+      answer({ upserts: [listed(3, mine)], removed: [], rev: 3 });
+      await sent;
+    });
+    const both = [step('a', true), step('b', true)];
+    expect(result.current.items.get('item-one')?.fields['checklist']).toEqual(both);
+    expect(api.writeItem).toHaveBeenCalledTimes(2);
+    expect(api.writeItem.mock.calls[1]![1]).toEqual({
+      kind: 'patch',
+      id: 'item-one',
+      patch: { set: { checklist: both } },
+    });
+  });
+});

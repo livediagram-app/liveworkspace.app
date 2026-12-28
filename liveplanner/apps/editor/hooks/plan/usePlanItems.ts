@@ -54,6 +54,7 @@ import {
 } from '@/lib/offline-queue/removal-held';
 import { refusalMessage, writeFailureMessage } from './item-refusal-messages';
 import type { ItemUndoStep } from './item-undo-journal';
+import { ListEdits } from './list-merge';
 import { useItemQueue, withWaitingItems, withWaitingOver, withWritesLaid } from './useItemQueue';
 import {
   addPracticeItems,
@@ -253,6 +254,10 @@ export function usePlanItems(opts: {
   // write has landed, been taken back or joined the queue: a later write naming one of its cards waits for it.
   // `change`: the write as the queue would hold it, when it may wait at all.
   const inFlightRef = useRef(new Map<number, InFlight>());
+  // This person's list changes on their way (list-merge.ts), and what sends the write that puts back a teammate's one of
+  // them took away: quietly, with no undo step.
+  const [listEdits] = useState(() => new ListEdits());
+  const repairRef = useRef<() => void>(() => {});
   // The newest load, for a read that comes back older than the store it would replace to ask again.
   const loadRef = useRef<() => Promise<void>>(async () => {});
   // The practice cards on this screen (practice-items.ts): the ref for writes, the state for drawing.
@@ -395,13 +400,15 @@ export function usePlanItems(opts: {
           ),
         op.upserts.length + op.removed.length,
       );
+      listEdits.heard(op.upserts);
+      repairRef.current();
       // A tab-scoped session hears the rev without the items; anyone may have missed one.
       if (gap || (op.upserts.length === 0 && op.removed.length === 0)) {
         debugLog('[items] items.refetch.gap', { rev: op.rev });
         refetch();
       }
     },
-    [refetch, queueOf, layBy, changeStore],
+    [refetch, queueOf, layBy, changeStore, listEdits],
   );
 
   // Folds an api answer in: a room op newer than it already landed, so an item that op removed stays removed.
@@ -522,6 +529,7 @@ export function usePlanItems(opts: {
       const earlier = [...inFlightRef.current.values()].filter((f) =>
         itemIdsNamedBy(f.write).some((id) => named.has(id)),
       );
+      const editDone = listEdits.sent(write, before.items);
       let answered = () => {};
       inFlightRef.current.set(seq, {
         write,
@@ -551,6 +559,8 @@ export function usePlanItems(opts: {
         );
         inFlightRef.current.delete(seq);
         settle(answer);
+        editDone(answer.upserts[0]);
+        repairRef.current();
         return { ok: true, made: answer.upserts };
       } catch (err) {
         inFlightRef.current.delete(seq);
@@ -590,9 +600,11 @@ export function usePlanItems(opts: {
       } finally {
         queue?.answered(`i${seq.toString(36)}`);
         answered();
+        editDone();
       }
     },
     [
+      listEdits,
       load,
       settle,
       callbacks,
@@ -605,6 +617,11 @@ export function usePlanItems(opts: {
       keepInFlight,
     ],
   );
+
+  useAssignRef(repairRef, () => {
+    const cardOf = (id: string) => storeRef.current.items.find((i) => i.id === id);
+    for (const repair of listEdits.repairs(cardOf)) void send(repair, true);
+  });
 
   const practise = useCallback(
     (creates: Extract<ItemWrite, { kind: 'create' }>['creates']): boolean => {
