@@ -1,7 +1,8 @@
-import { APP_SITES, listedAppSitesIn } from '@liveworkspace/sites';
+import { APP_SITES } from '@liveworkspace/sites';
 import { describe, expect, it } from 'vitest';
 import {
   allServices,
+  shownStatusGroups,
   appOrigin,
   environmentOf,
   mcpOrigin,
@@ -16,13 +17,7 @@ describe('the status page’s services', () => {
   const groups = statusGroups('production');
 
   it('lists liveworkspace’s shared services first, then every app in the shared order', () => {
-    // Production's page leaves out an app held there (HELD_IN_PRODUCTION); staging's lists every app.
     expect(groups.map((g) => g.id)).toEqual([
-      'liveworkspace',
-      ...listedAppSitesIn('production').map((s) => s.id.replace(/\.app$/, '')),
-    ]);
-    expect(groups.map((g) => g.id)).not.toContain('livesite');
-    expect(statusGroups('staging').map((g) => g.id)).toEqual([
       'liveworkspace',
       ...APP_SITES.map((s) => s.id.replace(/\.app$/, '')),
     ]);
@@ -126,15 +121,19 @@ describe('the status page’s services', () => {
   });
 
   it('keeps one round small: 30 probes, under a Worker’s 50 subrequests with room to spare', () => {
-    // Production's: livesite's three probes are left out while it is held there (30 with every app).
-    expect(probedServices(groups)).toHaveLength(27);
+    expect(probedServices(groups)).toHaveLength(30);
     expect(probedServices(groups).length).toBeLessThan(40);
-    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(
-      44 -
-        allServices(statusGroups('staging')).filter(
-          (s) => s.id.startsWith('livesite:') && s.check.mode !== 'skipped',
-        ).length,
-    );
-    expect(probedServices(statusGroups('staging')).length).toBeLessThan(40);
+    expect(allServices(groups).filter((s) => s.check.mode !== 'skipped')).toHaveLength(44);
+  });
+});
+
+describe('the page’s groups', () => {
+  it('leave out an app held in production there, and list every app elsewhere', () => {
+    const ids = (env: 'production' | 'staging') => shownStatusGroups(env).map((g) => g.id);
+    expect(ids('production')[0]).toBe('liveworkspace');
+    expect(ids('production')).not.toContain('livesite');
+    expect(ids('staging')).toEqual(statusGroups('staging').map((g) => g.id));
+    // The service still checks the held app.
+    expect(statusGroups('production').map((g) => g.id)).toContain('livesite');
   });
 });

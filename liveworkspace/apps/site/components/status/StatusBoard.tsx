@@ -9,7 +9,7 @@ import {
   environmentOf,
   type StatusEnvironment,
   type StatusHistory,
-  statusGroups,
+  shownStatusGroups,
 } from '@liveworkspace/status';
 import {
   type CSSProperties,
@@ -78,7 +78,7 @@ export function StatusBoard({
     () => null,
   );
   const env = environment ?? detected;
-  const groups = useMemo(() => statusGroups(env ?? 'production'), [env]);
+  const groups = useMemo(() => shownStatusGroups(env ?? 'production'), [env]);
   const services = useMemo(() => allServices(groups), [groups]);
   const [history, setHistory] = useState<ReadonlyMap<string, readonly CheckResult[]>>(new Map());
   const [now, setNow] = useState<number | null>(null);

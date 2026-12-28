@@ -425,7 +425,7 @@ which also opens the import door; the Drive key opens those two and nothing else
 opens the export door alone, in every format; its `csv` and `comments` formats take the index's key or that one, never
 the media or the Drive key. Each is one RPC to the plan's object.
 
-A published livesite Contact form's card (livesite's [Hosting](../../../livesite/docs/specs/040-publishing/hosting.md)
+A published livesite Contact form's card (livesite's hosting spec,
 "Contact answers") comes through `POST /api/internal/site-contact`, answered before the caller is resolved and opened by
 livesite's key alone (`LIVEPLANNER_KEY_LIVESITE`; a wrong key is 401). Body `{ owner, planId, typeId, status, title,
 description, replyTo?, siteId, siteName }`. The site's owner must still edit the whole plan (the index's delegate grant

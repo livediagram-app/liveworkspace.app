@@ -65,11 +65,7 @@ import {
   type IntakeDelivery,
   type IntakeOutcome,
 } from '../email-intake/intake-room';
-import {
-  answerRoomSiteContact,
-  type SiteContactDelivery,
-  type SiteContactOutcome,
-} from '../site-contact/contact-room';
+import { answerRoomSiteContact, type SiteContactDelivery } from '../site-contact/contact-room';
 import {
   readDirectoryEntry,
   writeDirectoryEntry,
@@ -686,8 +682,8 @@ export class PlanRoom extends DurableObject<Env> {
     return answerRoomIntake(this, planId, delivery);
   }
 
-  // A livesite Contact form's card (../site-contact/contact-room.ts).
-  siteContact(planId: string, delivery: SiteContactDelivery): Promise<SiteContactOutcome> {
+  /** A livesite Contact form's card (../site-contact/contact-room.ts). */
+  siteContact(planId: string, delivery: SiteContactDelivery) {
     return answerRoomSiteContact(this, planId, delivery);
   }
   intakeEntry(): Promise<IntakeEntry | null> {

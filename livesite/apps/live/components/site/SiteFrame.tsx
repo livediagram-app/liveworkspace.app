@@ -3,6 +3,7 @@
 // and CSS in a shadow root, so the editor's styles never reach the site and the site's never reach the editor, at the
 // breakpoint's width, its height the page's own. Sections are patched one by one: an edit replaces only the section
 // it changed. The selection and the hover are outlines drawn by a rule of their own, so moving them renders nothing.
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
@@ -54,13 +55,6 @@ const RING_Z = 2147483000;
 
 /** How long a moved section takes to slide to its new place. */
 const SECTION_MOVE_MS = 320;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
-  );
-}
 
 function quietFocus(el: Element): void {
   for (const f of el.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'))

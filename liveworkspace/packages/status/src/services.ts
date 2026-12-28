@@ -5,6 +5,7 @@
 // the edge caches).
 
 import {
+  APP_SITES,
   listedAppSitesIn,
   LOCAL_PORTS,
   PLATFORM_SITE,
@@ -284,10 +285,17 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
   return { id: g, site, title: site.name, blurb: `${site.pitch}.`, services };
 }
 
-/** Every group the page shows: liveworkspace first, then each app listed in `env` in the shared order (an app held in
- *  production has no group there, and is neither shown nor checked). */
+/** Every group the service checks: liveworkspace first, then every app in the shared order, held ones included, so
+ *  an app held in production is watched there before it is listed. */
 export function statusGroups(env: StatusEnvironment): ServiceGroup[] {
-  return [platformGroup(env), ...listedAppSitesIn(env).map((site) => appGroup(site, env))];
+  return [platformGroup(env), ...APP_SITES.map((site) => appGroup(site, env))];
+}
+
+/** The groups the page shows: statusGroups less an app held in `env` (liveworkspace/docs/specs/002-architecture/
+ *  integrating-an-app.md "Held in production only"), which the page never names. */
+export function shownStatusGroups(env: StatusEnvironment): ServiceGroup[] {
+  const listed = new Set(listedAppSitesIn(env).map((site) => site.id));
+  return statusGroups(env).filter((g) => g.site.id === PLATFORM_SITE.id || listed.has(g.site.id));
 }
 
 /** Every service on the page, flattened, in page order. */
