@@ -556,7 +556,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     api, the MCP tools and the CLI alike. In the editor every way of making a card (Add Card, a palette card, New
     Card, New {Type}, a Gantt chart's Add Card, a card table's new row, Duplicate) first asks for what is missing in
     a **New {Type}** dialog: its title and each missing required field, with the card panel's own controls, and
-    **Create** (waiting until every one has a value) and **Cancel** (nothing is made). Import CSV skips a row
+    **Create** (waiting until every one has a value, the one being typed included) and **Cancel** (nothing is made). Import CSV skips a row
     without one, and says how many it skipped for that ("skipped 2 rows missing a required field"). A form whose
     card type has a required field it does not ask, as a required question in a section every response sees, cannot
     be published ([Forms](../030-forms/forms.md#publishing-and-the-form-link)).

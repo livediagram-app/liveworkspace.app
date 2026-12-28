@@ -4,7 +4,7 @@
 // for them before it is made: its title and each missing field, with the card panel's own controls. Create waits
 // until every one has a value; Cancel (or the cross, or Escape) makes nothing.
 import { CrossPlanCardField } from './cross-plan/CrossPlanCardField';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   ITEM_TITLE_MAX,
   builtInFieldOfKind,
@@ -40,14 +40,22 @@ export function RequiredFieldsDialog({
     typeof request.fields['title'] === 'string' ? request.fields['title'] : type.newTitle,
   );
   const [values, setValues] = useState<Record<string, ItemFieldValue | undefined>>({});
-  const set = (id: string, v: ItemFieldValue | undefined) =>
-    setValues((was) => ({ ...was, [id]: v }));
+  // The values as last saved by their editors, ahead of the next render: Create reads one saved by its own press.
+  const latest = useRef<Record<string, ItemFieldValue | undefined>>({});
+  const set = (id: string, v: ItemFieldValue | undefined) => {
+    latest.current = { ...latest.current, [id]: v };
+    setValues(latest.current);
+  };
   const empty = missing.filter((f) => isEmptyFieldValue(values[f.id]));
   const ready = title.trim().length > 0 && empty.length === 0;
   const create = () => {
-    if (!ready) return;
+    // A value still being typed (a number, a text) saves as its box is left: Enter in it leaves it first.
+    const box = document.activeElement;
+    if (box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) box.blur();
+    const now = latest.current;
+    if (!title.trim() || missing.some((f) => isEmptyFieldValue(now[f.id]))) return;
     const filled: ItemFields = { ...request.fields, title: title.trim() };
-    for (const f of missing) filled[f.id] = values[f.id]!;
+    for (const f of missing) filled[f.id] = now[f.id]!;
     onDone(filled);
   };
   const items = plan?.items ?? new Map();
@@ -140,7 +148,8 @@ export function RequiredFieldsDialog({
             <CloseIcon size={12} />
             Cancel
           </Button>
-          <Button type="submit" size="sm" disabled={!ready}>
+          {/* Never truly disabled: a press on it, or Enter, is what saves the last value typed. */}
+          <Button type="submit" size="sm" aria-disabled={!ready || undefined}>
             <CheckIcon size={12} />
             Create
           </Button>
