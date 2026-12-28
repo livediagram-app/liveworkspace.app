@@ -2,7 +2,7 @@
 
 // A Plan board's cards on the move (docs/specs/026-plan/plan-board.md "Moving cards"): the drag that
 // picks its own cards up, the drop that files a card in one of its cells, and the board as a target
-// for cards dragged over from another board (plan-board-targets.ts). A card dropped on the canvas
+// for cards dragged over from another board (plan-board-targets.ts). An Editor's card dropped on the canvas
 // leaves a Plan card there.
 import { useEffect, useRef, useState } from 'react';
 import type { ShapeElement } from '@liveplanner/project';
@@ -68,6 +68,9 @@ export function usePlanBoardDrop(opts: {
   // Moving and dropping cards (docs/specs/013-workspace/share-roles.md): an Editor's and a Participant's.
   // Absent: as canEdit.
   canEditCards?: boolean;
+  // The board stands on a canvas with room around it: not filling its tab, maximised or in a Dashboard slot, where a
+  // Plan card left outside it would be drawn nowhere.
+  onCanvas?: boolean;
   // A tap on a card (a press that never became a drag); absent, it opens the card.
   onOpen?: (id: string) => void;
 }) {
@@ -151,7 +154,7 @@ export function usePlanBoardDrop(opts: {
     onDrop: drop,
     onDropOutside: (id, clientX, clientY) => {
       const rect = boardRef.current?.getBoundingClientRect();
-      if (!rect || !plan) return;
+      if (!rect || !plan?.canEdit || !opts.onCanvas) return;
       const scale = element.width / rect.width;
       plan.placeCardOut(
         id,
