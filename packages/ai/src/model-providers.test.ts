@@ -72,6 +72,21 @@ describe('the providers', () => {
 });
 
 describe('one call for both providers', () => {
+  // ai-keys.md "Room to think": thinking counts against the ceiling, and OpenAI refuses one under 16.
+  it('leaves room to think on a key, whatever ceiling the caller set, and never lowers a higher one', async () => {
+    const ceiling = async (maxTokens: number) => {
+      const claude = fakeFetch(() => streamResponse(answerEvents(['right'])));
+      const openai = fakeFetch(() => streamResponse(openAiEvents(['right'])));
+      const request = { ...asked, maxTokens };
+      const on = { apiKey: 'k', model: null, request };
+      await callModel({ ...on, provider: 'anthropic', fetch: claude.fetch });
+      await callModel({ ...on, provider: 'openai', fetch: openai.fetch });
+      return [claude.sent[0]!.body.max_tokens, openai.sent[0]!.body.max_output_tokens];
+    };
+    expect(await ceiling(10)).toEqual([4000, 4000]);
+    expect(await ceiling(16_000)).toEqual([16_000, 16_000]);
+  });
+
   it('sends the same prompt and material to each, in its own request shape, to its own host', async () => {
     const claude = fakeFetch(() => streamResponse(answerEvents(['Hello.'])));
     const openai = fakeFetch(() => streamResponse(openAiEvents(['Hello.'])));

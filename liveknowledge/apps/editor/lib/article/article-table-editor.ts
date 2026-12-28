@@ -91,7 +91,10 @@ type PasteProps = Pick<
 export function articleTablePasteProps(base: PasteProps): PasteProps {
   return {
     transformPastedHTML: (html, view) =>
-      normalisePastedTables(base.transformPastedHTML ? base.transformPastedHTML(html, view) : html),
+      normalisePastedTables(
+        base.transformPastedHTML ? base.transformPastedHTML(html, view) : html,
+        isInTable(view.state),
+      ),
     transformPasted: (slice, view, plain) =>
       trimPastedTables(base.transformPasted ? base.transformPasted(slice, view, plain) : slice),
     clipboardTextParser: (text, $context, plain, view) => {

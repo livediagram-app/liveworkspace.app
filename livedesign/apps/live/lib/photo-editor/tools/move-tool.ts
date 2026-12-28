@@ -15,7 +15,7 @@ import { extentOf, layersFull } from '../layer-ops';
 import { pixelsLocked } from '../layer-pixels';
 import type { PhotoSession } from '../session';
 import { textBox } from '../text-raster';
-import { lift, putDown, type Lifted } from './lift';
+import { floatOf, lift, putDown, type Lifted } from './lift';
 import { offsetOf, type PhotoPoint, type ToolCtx } from './tool-context';
 import type { ToolHandler } from './tool-handler';
 import { shakeLock } from '../lock-shake';
@@ -229,13 +229,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         }
         if (p.alt) s.restorePixels(layer.id, 'layer', floating.before.clone());
         start = { x: p.x, y: p.y };
-        ctx.setOverlay({
-          kind: 'float',
-          raster: floating.raster,
-          x: floating.x,
-          y: floating.y,
-          matrix: translate(0, 0),
-        });
+        ctx.setOverlay(floatOf(floating, translate(0, 0)));
         return true;
       }
       if (p.alt) {
@@ -261,13 +255,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       if (!start) return;
       delta = deltaOf(p);
       if (floating) {
-        ctx.setOverlay({
-          kind: 'float',
-          raster: floating.raster,
-          x: floating.x,
-          y: floating.y,
-          matrix: translate(delta.x, delta.y),
-        });
+        ctx.setOverlay(floatOf(floating, translate(delta.x, delta.y)));
         return;
       }
       if (from) ctx.session.showing(placedAt(from, delta.x, delta.y));
@@ -321,7 +309,9 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         if (lifted) putDown(s, lifted, translate(d.x, d.y), 'Nudge');
         return true;
       }
-      s.commitStack(movedLayers(s.photo, handIds(s.photo, s.inHand()), d.x, d.y), 'Nudge');
+      const ids = handIds(s.photo, s.inHand());
+      // An adjustment or a fill layer has no place to move: no step that undoes nothing.
+      if (placesOf(s.photo, ids).size) s.commitStack(movedLayers(s.photo, ids, d.x, d.y), 'Nudge');
       return true;
     },
     cancel() {

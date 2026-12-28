@@ -143,6 +143,7 @@ export type { QuickConnectDirection } from '@liveworkspace/workbench/lib/quick-c
 
 // Viewport zoom bounds, shared by the +/- buttons and the pinch / wheel zoom
 // (@liveworkspace/workbench/lib/zoom-range.ts).
+import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import { ZOOM_MAX, ZOOM_MIN } from '@liveworkspace/workbench/lib/zoom-range';
 export { ZOOM_MAX, ZOOM_MIN };
 
@@ -151,6 +152,9 @@ export { ZOOM_MAX, ZOOM_MIN };
 // screen px. Raised to what puts PHOTO_PIXEL_ZOOM_MAX screen px on a photo px, by the photo editor.
 export const PHOTO_PIXEL_ZOOM_MAX = 32;
 let raisedCeiling: number | null = null;
+const ceilingListeners = createListeners();
+/** Hears the ceiling rise and come back down (hooks/canvas/useZoomMax). */
+export const onZoomCeiling = ceilingListeners.subscribe;
 
 /** How far the canvas may zoom in now. */
 export function zoomMax(): number {
@@ -164,7 +168,9 @@ export function zoomCeilingRaised(): boolean {
 
 /** The ceiling raised (a photo page in focus), or back to ZOOM_MAX with null. */
 export function raiseZoomCeiling(next: number | null): void {
+  if (raisedCeiling === next) return;
   raisedCeiling = next;
+  ceilingListeners.notify();
 }
 
 // Discriminated union covering every in-flight drag the canvas can be

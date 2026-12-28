@@ -56,6 +56,8 @@ A Participant changes the board's **content**, never its **shape**.
   their author put them; a text box that sizes to its words still follows them when a Participant writes on it,
   a mind node grows to fit the label a Participant writes on it (taller only, in the same change), and so does a
   table row the words a Participant writes in its cells ([Table rows grow to fit their text](../009-elements/table-rows-fit-text.md)).
+- **Swapping a picture swaps all of it.** What belonged to the old picture (the original a cut-out was made from) goes with it, and an
+  undo brings it back; a Participant never changes it on its own.
 - **A Participant's pictures show for everyone.** The pictures a Participant places are their own uploads, and
   their editor claims each one for the document as it places it, so every reader (Editor, Participant, Viewer, a link
   guest) sees it, never the placeholder ([Images](../009-elements/images.md#placement-grants)). A Viewer places
@@ -162,8 +164,9 @@ and moves stay with the owner and joined team members. No level grants any of th
   its socket: it sends them to the server, which applies the rule, stores the result, and relays what it accepted
   to everyone.
 - **A Participant's save is stored or says it is not.** The room answers every element change it dealt with, a refused
-  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
-  the room lets one session have waiting). With the connection down, or a change left unanswered, the save fails, is
+  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`).
+  A page that closes sends everything still unsaved at once and hears no answer, so the room takes a whole change in one
+  burst: 512 changes from one session may wait (`PARTICIPANT_PENDING_MAX`), written together. With the connection down, or a change left unanswered, the save fails, is
   shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser. Its own
   add sent again is an update of the element it added.
 - **A Participant's answers persist without an editor.** Each content write also folds the room's recorded answers

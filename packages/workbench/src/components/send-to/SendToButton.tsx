@@ -6,6 +6,7 @@
 // read only when pressed.
 import { HoverCard } from '@liveworkspace/ui';
 import { canSendToHere, openSendTo, type SendToAsk } from './send-to-entry';
+import { useSendReady } from '../send-to-plan/send-ready';
 import { SendToGlyph } from './send-to-icons';
 
 export function SendToButton({
@@ -19,7 +20,7 @@ export function SendToButton({
   className: string;
   size?: number;
 }) {
-  if (!canSendToHere()) return null;
+  if (!useSendReady(canSendToHere)) return null;
   return (
     <HoverCard
       title="Send To"

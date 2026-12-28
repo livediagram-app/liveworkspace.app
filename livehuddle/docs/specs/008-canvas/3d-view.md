@@ -256,7 +256,8 @@ folded shut, and it keeps moving as characters come and go (the owner, 2026-11-1
 hangs on it (a Screen, a Poster, a Clock, a Notice Board, any piece that only mounts on a wall, but not a Fireplace or
 a Bookshelf, which stand on the floor) goes with it while it is down and comes back as it grows back, so nothing is
 left floating where the wall stood (QA, 2026-11-27: the City Townhouse's Screen hung in mid-air over the cut-down
-wall). It fades out as its low cut-down copy fades in, and back, over 0.32 s, never squashed (the owner, 2026-11-27: "a simple fade would be less jarring"). Fences and picket rows lower than that
+wall). Everything drawn for it goes too (a Poster's picture, a Clock's hands, a Room Sign's lit lamp, a moment it is
+playing), and a press where it hung meets what is seen there. It fades out as its low cut-down copy fades in, and back, over 0.32 s, never squashed (the owner, 2026-11-27: "a simple fade would be less jarring"). Fences and picket rows lower than that
 stay as they are. Only your own character cuts
 walls; peers behind a wall are hidden by it, as people are.
 
@@ -568,6 +569,7 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
 - **A rebuilt wall keeps its cut-away.** When the walls are built again (a room resized, a wall drawn, an undo), a wall
   that was cut down stays cut down and one fading goes on from where it was, never standing back up first (QA
   2026-11-29: the front wall of a room being resized stood up over it for the whole drag, and fell again on release).
+  A roof that was lifted off stays off the same way.
 - **The selection lands with the piece.** As a drag ends the scene is rebuilt from the board, so the selection's box and
   the pieces' press targets are where they landed; what the drag lifted gives back only what the rebuild has not
   replaced (the owner, 2026-11-29: "the blue box around a selected element sometimes stays in the original position

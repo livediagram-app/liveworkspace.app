@@ -15,6 +15,8 @@ import {
 import { gameLook, gameLookKey } from '@/lib/real-3d/game-look';
 import {
   PORTRAIT_BUFFER_PX,
+  PORTRAIT_CONTEXT_RETRY_MS,
+  PORTRAIT_CONTEXT_TRIES,
   PORTRAIT_FAILED,
   PORTRAIT_FIGURE_CAP,
   PORTRAIT_FOV_DEG,
@@ -24,6 +26,7 @@ import {
   PORTRAIT_SETTLE_DT,
   PORTRAIT_SETTLE_STEPS,
   facingYaw,
+  forgetPortrait,
   liftInSpritePx,
   portraitCamera,
   portraitKey,
@@ -40,6 +43,7 @@ import { behaviourStill } from '@/lib/avatar-palette';
 import { easeGestures, gesturesOf, NO_GESTURES, poseGestures } from './figure-gestures';
 import { wearStatus } from './status-props';
 import { createLook, type Look } from './scene-look';
+import { watchSharedMaterials } from './shared-materials';
 
 type Engine = {
   renderer: THREE.WebGLRenderer;
@@ -47,20 +51,29 @@ type Engine = {
   holder: THREE.Group;
   camera: THREE.PerspectiveCamera;
   look: Look;
-  lost: boolean;
+  /** Takes the shared materials' hold on this renderer off (shared-materials.ts). */
+  letGoOfShared: () => void;
 };
 
 let engine: Engine | null = null;
+/** Set when no renderer could ever be made (no WebGL): nothing is asked of it again. */
 let broken = false;
+/** Whether one has been made: after that, one refused is a GPU being reset, not a browser without WebGL. */
+let made = false;
+
+/** Whether the browser has taken the renderer's context away: what it draws from then on is blank. */
+const isLost = (e: Engine): boolean => e.renderer.getContext().isContextLost();
 
 /** The one renderer, made on first use; null when WebGL is not to be had. */
 function getEngine(): Engine | null {
-  if (engine && !engine.lost) return engine;
+  if (engine && !isLost(engine)) return engine;
+  dropEngine();
   if (broken || typeof document === 'undefined') return null;
   try {
     THREE.ColorManagement.enabled = false;
     const canvas = document.createElement('canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    const letGoOfShared = watchSharedMaterials(renderer);
     renderer.setPixelRatio(1);
     renderer.setSize(PORTRAIT_BUFFER_PX, PORTRAIT_BUFFER_PX, false);
     renderer.setClearColor(0x000000, 0);
@@ -79,25 +92,30 @@ function getEngine(): Engine | null {
     scene.add(holder);
     const camera = new THREE.PerspectiveCamera(PORTRAIT_FOV_DEG, 1, 1, 2000);
     camera.up.set(0, 0, 1);
-    const e: Engine = { renderer, scene, holder, camera, look, lost: false };
-    canvas.addEventListener('webglcontextlost', () => {
-      e.lost = true;
-    });
+    const e: Engine = { renderer, scene, holder, camera, look, letGoOfShared };
     engine = e;
+    made = true;
     return e;
   } catch {
-    broken = true;
+    broken = !made;
     return null;
   }
 }
 
-function releaseEngine(): void {
+/** Lets the renderer go, its context with it. The figures stay: the next renderer draws them. */
+function dropEngine(): void {
   if (!engine) return;
-  disposeFigures();
-  engine.look.dispose();
-  engine.renderer.dispose();
-  engine.renderer.forceContextLoss();
+  const e = engine;
   engine = null;
+  e.letGoOfShared();
+  e.look.dispose();
+  e.renderer.dispose();
+  if (!isLost(e)) e.renderer.forceContextLoss();
+}
+
+function releaseEngine(): void {
+  disposeFigures();
+  dropEngine();
 }
 
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -176,10 +194,11 @@ function copyOut(e: Engine, ctx: CanvasRenderingContext2D, w: number, h: number)
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/** Renders one still into the store. Answers false when it has to wait (its pack is loading). */
+/** Renders one still into the store. Answers false when the context was lost: the picture is blank, and not kept. */
 function renderStill(e: Engine, key: string, req: PortraitRequest): boolean {
   const fig = cachedFigure(e, req);
-  if (!fig) return false;
+  // The pump asks only once its pack is in.
+  if (!fig) return true;
   const m = portraitMove(req.move);
   e.holder.rotation.set(0, 0, m.yaw);
   e.holder.position.set(0, 0, 0);
@@ -200,15 +219,31 @@ function renderStill(e: Engine, key: string, req: PortraitRequest): boolean {
   poseGestures(fig, gesturesOf(still, !still && kind === 'phone'));
   const { w, h } = portraitPixels(req, portraitRatio(window.devicePixelRatio));
   renderInto(e, req, w, h);
+  // The figure stays dressed for the next picture of its look; only out of the holder, so it stands alone.
+  e.holder.remove(fig.object);
+  if (isLost(e)) return false;
   // The buffer's picture is taken now as a GPU copy; reading it back, mirroring and encoding it happen later, off this
   // frame's budget.
   pending.add(key);
   const done = (url: string) => {
     pending.delete(key);
+    if (url !== PORTRAIT_FAILED) drewOne();
     putPortrait(key, url);
+  };
+  // The context went before the copy was made, so it is blank or refused: drawn again by the next renderer.
+  const again = () => {
+    pending.delete(key);
+    queue.set(key, req);
+    if (engine === e) contextLost();
+    else schedule();
   };
   createImageBitmap(e.renderer.domElement, 0, PORTRAIT_BUFFER_PX - h, w, h).then(
     (bitmap) => {
+      if (isLost(e)) {
+        bitmap.close();
+        again();
+        return;
+      }
       const out = document.createElement('canvas');
       out.width = w;
       out.height = h;
@@ -220,10 +255,11 @@ function renderStill(e: Engine, key: string, req: PortraitRequest): boolean {
       bitmap.close();
       out.toBlob((blob) => done(blob ? URL.createObjectURL(blob) : PORTRAIT_FAILED), 'image/png');
     },
-    () => done(PORTRAIT_FAILED),
+    () => {
+      if (isLost(e)) again();
+      else done(PORTRAIT_FAILED);
+    },
   );
-  // The figure stays dressed for the next picture of its look; only out of the holder, so it stands alone.
-  e.holder.remove(fig.object);
   return true;
 }
 
@@ -242,11 +278,45 @@ function failAll(): void {
   queue.clear();
 }
 
+/** Contexts lost since the last picture, and the wait before the next renderer is tried. */
+let losses = 0;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+/** What fell back to its sprite for want of a context, asked for again once one draws. */
+const failedByLoss = new Set<string>();
+
+/**
+ * The context was taken away (a GPU reset, a laptop waking) or refused after one: what was asked for waits and is
+ * drawn by a new renderer, tried a few times further and further apart before the tiles fall back to their sprites.
+ */
+function contextLost(): void {
+  dropEngine();
+  touch();
+  losses += 1;
+  if (losses > PORTRAIT_CONTEXT_TRIES) {
+    losses = 0;
+    for (const key of queue.keys()) failedByLoss.add(key);
+    failAll();
+    return;
+  }
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    schedule();
+  }, PORTRAIT_CONTEXT_RETRY_MS * losses);
+}
+
+/** A picture was drawn: the context is good, so any that fell back while it was lost are forgotten and asked again. */
+function drewOne(): void {
+  losses = 0;
+  for (const key of failedByLoss) forgetPortrait(key);
+  failedByLoss.clear();
+}
+
 function pump(): void {
   pumping = 0;
   const e = getEngine();
   if (!e) {
-    failAll();
+    if (broken) failAll();
+    else contextLost();
     return;
   }
   const start = performance.now();
@@ -275,10 +345,12 @@ function pump(): void {
     queue.delete(key);
     const t0 = performance.now();
     try {
-      renderStill(e, key, req);
+      if (!renderStill(e, key, req)) queue.set(key, req);
     } catch {
-      putPortrait(key, PORTRAIT_FAILED);
+      if (isLost(e)) queue.set(key, req);
+      else putPortrait(key, PORTRAIT_FAILED);
     }
+    if (isLost(e)) break;
     const t1 = performance.now();
     const ms = t1 - t0;
     lastMs = ms;
@@ -291,9 +363,8 @@ function pump(): void {
   }
   portraitStats.frames += 1;
   performance.measure?.('livehuddle:portrait-frame', { start, end: performance.now() });
-  if (e.lost) {
-    engine = null;
-    failAll();
+  if (isLost(e)) {
+    contextLost();
     return;
   }
   // Whatever is left waits for the next frame, unless all of it waits on a pack.
@@ -302,7 +373,7 @@ function pump(): void {
 }
 
 function schedule(): void {
-  if (pumping || queue.size === 0) return;
+  if (pumping || retryTimer || queue.size === 0) return;
   pumping = requestAnimationFrame(pump);
 }
 

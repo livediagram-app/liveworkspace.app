@@ -12,6 +12,7 @@ vi.mock('@liveworkspace/workbench/lib/announcer', () => ({ announce: vi.fn() }))
 function setup(tabLocked: boolean) {
   const undoHistory = vi.fn();
   const redoHistory = vi.fn();
+  const set = { setSelectedId: vi.fn(), setEditingId: vi.fn(), setFormatSourceId: vi.fn() };
   const { result } = renderHook(() =>
     useEditorHistory({
       activeId: 't1',
@@ -22,10 +23,10 @@ function setup(tabLocked: boolean) {
       tickTabs: vi.fn(),
       undoHistory,
       redoHistory,
-      set: { setSelectedId: vi.fn(), setEditingId: vi.fn(), setFormatSourceId: vi.fn() },
+      set,
     }),
   );
-  return { result, undoHistory, redoHistory };
+  return { result, undoHistory, redoHistory, set };
 }
 
 describe('useEditorHistory on a locked tab', () => {
@@ -47,5 +48,16 @@ describe('useEditorHistory on a locked tab', () => {
     result.current.redo();
     expect(undoHistory).toHaveBeenCalledTimes(1);
     expect(redoHistory).toHaveBeenCalledTimes(1);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Using the Format tool".
+describe('undo with a base loaded in the Format tool', () => {
+  it('drops the selection and keeps the brush loaded, so the next press paints', () => {
+    const { result, set } = setup(false);
+    result.current.undo();
+    result.current.redo();
+    expect(set.setSelectedId).toHaveBeenCalledTimes(2);
+    expect(set.setFormatSourceId).not.toHaveBeenCalled();
   });
 });

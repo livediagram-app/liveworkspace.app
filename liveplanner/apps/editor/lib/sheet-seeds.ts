@@ -10,6 +10,7 @@ import {
   type SheetJson,
   type SheetTemplateId,
 } from '@liveplanner/sheets';
+import { keepSheetsToMake, sheetLeftToMake } from './sheets-to-make';
 
 // The clipboard's limit for one sheet (the sheet store's write limit): a larger one pastes only within its
 // project, where the copy is made on the server.
@@ -97,9 +98,11 @@ export function placeNewSheet(from: PlacedSheet = {}): { sheetId: string } {
 
 // What `sheetId` was placed with, when it was placed here and is waiting to be made; taking it clears the mark.
 export function takePlacedSheet(sheetId: string): PlacedSheet | null {
-  const from = placed.get(sheetId);
+  // Or on a page that closed before it was made (sheets-to-make.ts).
+  const left = sheetLeftToMake(sheetId, true) as PlacedSheet | null;
+  const from = placed.get(sheetId) ?? left;
   placed.delete(sheetId);
-  return from ?? null;
+  return from;
 }
 
 // `keepTitle`: the copies take the seeds' titles as they are, not "<title> (copy)" (a kept practice sheet,
@@ -114,7 +117,30 @@ export function stashSheetSeeds(
     seeds.set(s.id, s);
     if (keepTitle) titlesKept.add(s.id);
     else titlesKept.delete(s.id);
+    uncopied.add(s.id);
   }
+}
+
+// Seeds whose copy is not made yet, kept with the placed sheets if the page goes first.
+type SeedLeft = { sheet: SheetJson; keepTitle: boolean };
+const uncopied = new Set<string>();
+const seedKey = (sheetId: string) => `seed:${sheetId}`;
+
+keepSheetsToMake(
+  () =>
+    new Map<string, PlacedSheet | SeedLeft>([
+      ...placed,
+      ...[...uncopied].flatMap((id): [string, SeedLeft][] => {
+        const sheet = seeds.get(id);
+        return sheet ? [[seedKey(id), { sheet, keepTitle: titlesKept.has(id) }]] : [];
+      }),
+    ]),
+);
+
+// A copy of `sheetId` was made: its seed need not outlive the page.
+export function seedCopied(sheetId: string): void {
+  uncopied.delete(sheetId);
+  sheetLeftToMake(seedKey(sheetId), true);
 }
 
 // Whether a copy of `sheetId` keeps its seed's title as it is.
@@ -124,5 +150,9 @@ export function seedKeepsTitle(sheetId: string): boolean {
 
 // The seed for a copy of `sheetId`, if a paste brought one.
 export function sheetSeed(sheetId: string): SheetJson | undefined {
+  if (!seeds.has(sheetId)) {
+    const left = sheetLeftToMake(seedKey(sheetId)) as SeedLeft | null;
+    if (left) stashSheetSeeds([left.sheet], { keepTitle: left.keepTitle });
+  }
   return seeds.get(sheetId);
 }

@@ -30,17 +30,18 @@ export function useBarLabels(
   },
 ): boolean {
   const [labels, setLabels] = useState(true);
-  // The strip's width with names, in screen px, for the categories it was measured with.
+  // The strip's width with names, in screen px, for the categories and UI scale it was measured with.
   const named = useRef<{ key: string; width: number } | null>(null);
 
   useLayoutEffect(() => {
     const card = cardRef.current;
     if (!enabled || !card || typeof ResizeObserver === 'undefined') return;
+    const key = `${categoriesKey}@${scale}`;
     const measure = () => {
       const width = card.getBoundingClientRect().width;
       if (width <= 0) return;
       if (labels) {
-        named.current = { key: categoriesKey, width };
+        named.current = { key, width };
         // The strip's width with its names, kept on the card: where it stands (useStripCrowding) goes by this, so
         // dropping the names to fit never brings a strip that moved aside back to the centre.
         if (card.dataset.stripNaturalWidth !== String(width)) {
@@ -48,13 +49,13 @@ export function useBarLabels(
           window.dispatchEvent(new Event(STRIP_NAMED_EVENT));
         }
       }
-      // Another set of categories: show the names once to measure them.
       // A strip mounted again (back from a phone's row) keeps the named width it measured before.
-      else if (named.current?.key === categoriesKey && !card.dataset.stripNaturalWidth) {
+      else if (named.current?.key === key && !card.dataset.stripNaturalWidth) {
         card.dataset.stripNaturalWidth = String(named.current.width);
         window.dispatchEvent(new Event(STRIP_NAMED_EVENT));
       }
-      if (named.current?.key !== categoriesKey) {
+      // Another set of categories, or another scale: show the names once to measure them.
+      if (named.current?.key !== key) {
         named.current = null;
         if (!labels) setLabels(true);
         return;

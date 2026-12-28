@@ -282,7 +282,7 @@ its glyph, the **⋯** menu, a divider, **Lock** and **Delete** (glyphs alone).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
 lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
-focus and nothing is being typed.
+focus, nothing is being typed and nothing is open over the page (a menu, a dialog, the Explorer over the dimmed page).
 
 ### Locking
 

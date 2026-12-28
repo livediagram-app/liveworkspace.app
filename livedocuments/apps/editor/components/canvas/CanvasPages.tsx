@@ -94,7 +94,11 @@ export function CanvasPages({
   // page offers a layout, quietly"): one pass over the elements as they settle (not every frame of a drag), O(n log
   // p), only while someone may edit.
   // A Tidy check answered by its worker (page-tidy-edits.ts canTidy) shows or hides that page's Tidy.
-  useSyncExternalStore(tidyAnswers.subscribe, tidyAnswers.version, tidyAnswers.version);
+  const tidyAt = useSyncExternalStore(
+    tidyAnswers.subscribe,
+    tidyAnswers.version,
+    tidyAnswers.version,
+  );
   const settled = useSettledElements(view.elements ?? NO_ELEMENTS);
   const emptyPages = useMemo(() => {
     if (!edit) return null;
@@ -109,11 +113,12 @@ export function CanvasPages({
   // control that only rises, summed into that control's open request.
   const [appearanceAsks, setAppearanceAsks] = useState<Readonly<Record<string, number>>>({});
   const askOf = (pageId: string, row: string) => appearanceAsks[`${pageId}:${row}`] ?? 0;
-  const ask = (pageId: string, row: string) =>
-    setAppearanceAsks((was) => ({
-      ...was,
-      [`${pageId}:${row}`]: (was[`${pageId}:${row}`] ?? 0) + 1,
-    }));
+  // The key is a name, not a template in the object: the tests' compiler takes this component then
+  // (CanvasPages.compiled.test.tsx).
+  const ask = (pageId: string, row: string) => {
+    const key = `${pageId}:${row}`;
+    setAppearanceAsks((was) => ({ ...was, [key]: (was[key] ?? 0) + 1 }));
+  };
   // The page whose Layouts popover is open: its invite steps aside meanwhile.
   const [layoutsOpenFor, setLayoutsOpenFor] = useState<string | null>(null);
   const goToPage = (page: (typeof pages)[number]) => {
@@ -203,7 +208,7 @@ export function CanvasPages({
           !page.flow &&
           (page.kind === 'slide' || pageKindOf(page) === 'infographic');
         const hasArticle = !!page.flow && !!articles?.flows[page.flow];
-        const tidy = pageButtons && edit.canTidy?.(page.id) === true;
+        const tidy = pageButtons && edit.canTidy?.(page.id, tidyAt) === true;
         // The first page, unchosen and empty, offers its kind first (FirstPageChoice). Judged on the whole row: on a
         // stack `pages` holds the page in front alone, which is not the tab's only page.
         const choosing =

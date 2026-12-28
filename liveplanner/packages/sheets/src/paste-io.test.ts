@@ -276,6 +276,19 @@ describe('copy and paste', () => {
     for (const e of pasteCut(b.wb, id, { r: 1, c: 0 }, clip)!.edits) apply(b, id, e.write);
     expect([b.v('A1'), b.v('A2'), b.v('A3')]).toEqual([null, 1, 2]);
   });
+  it('runs a pasted cell down to the end of its row group at most, as rowspan 0 asks', () => {
+    const rows = readPastedHtml(
+      '<table><thead><tr><th rowspan="9">Team</th><th>Day</th></tr></thead>' +
+        '<tbody><tr><td rowspan="0">Ops</td><td>Mon</td></tr><tr><td>Tue</td></tr></tbody>' +
+        '<tfoot><tr><td>All</td><td>Wed</td></tr></tfoot></table>',
+    )!;
+    expect(rows.map((r) => r.map((c) => c.text))).toEqual([
+      ['Team', 'Day'],
+      ['Ops', 'Mon'],
+      ['', 'Tue'],
+      ['All', 'Wed'],
+    ]);
+  });
   it('reads pasted HTML tables', () => {
     const rows = readPastedHtml(
       '<html><body><table><tr><th style="font-weight:700">Name</th><td colspan="2"><b>Wide</b></td></tr>' +

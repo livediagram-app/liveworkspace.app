@@ -11,7 +11,7 @@ import {
   outboxDueAt,
   outboxRetrySchema,
   PARKED_RETRY_MS,
-  readOutbox,
+  claimOutbox,
   RETRY_MAX_MS,
   settleOutbox,
 } from './outbox';
@@ -46,7 +46,7 @@ function room({ retry = true }: { retry?: boolean } = {}) {
     ensureSchema: () => {},
     onWrite: () => {},
   }).asD1();
-  // A write keys a thing as the room's triggers do: delete, then insert under a new id.
+  // A write keys a thing as the room's triggers do: delete, then insert.
   const write = (kind: string, key = '') => {
     raw
       .prepare('DELETE FROM outbox WHERE plan_id = ? AND kind = ? AND key = ?')
@@ -94,7 +94,7 @@ const source = {
 
 // One drain as a room runs it: the due keys sent, settled, then the parked ones tended.
 async function drain(box: ReturnType<typeof room>, client: IndexAppClient, now: number) {
-  const rows = dueOutboxRows(await readOutbox(box.db, OUTBOX, 'P'), now);
+  const rows = dueOutboxRows(await claimOutbox(box.db, OUTBOX, 'P', now), now);
   const outcome = await drainIndexOutbox('P', rows, client, source);
   const settled = await settleOutbox(box.db, OUTBOX, 'P', rows, outcome, now);
   return tendParkedOutbox(box.db, OUTBOX, 'P', { ...outcome, parked: settled.parked }, now);

@@ -89,6 +89,8 @@ words, up to four lines), then the option's own rows:
 
 **Action** and **Comments** have no options of their own: the row opens the action (the assign dialog, or the
 action's popover once it has one) or the thread, as the old rows did.
+The assign dialog draws inside this one; saved, cancelled or left, the list is back with focus on the **Action** row.
+The popover opens beside the element, so this modal closes first.
 
 A row that opens another surface (the assign dialog, the thread, the note, the link picker) closes the modal first,
 so the two never stack. **Remove Link** and **Remove Note** run inside the modal, which goes back to its list, where

@@ -52,7 +52,7 @@ start screen. Its Connect an Existing File is the **Connect list**: the person's
 One tap on an item connects it (as does making a new file in the wizard). The host gains a connected tab at the end of
 its tab bar, loose, and it becomes the open tab at once, showing its page ready to open the file (below). Opened from
 the start screen, the empty tab the start screen was on gives way to it (one change, so undo brings that tab back),
-unless it is the item's only tab, so a tab added only to connect a file leaves no blank tab behind. Closing the wizard
+unless it is the item's only tab or someone else began to fill it meanwhile, so a tab added only to connect a file leaves no blank tab behind. Closing the wizard
 leaves the start screen as it was. An item the host is already connected to is marked
 Connected; a tap on it goes to that tab rather than making a second. When both ways was asked and the other file
 could not be reached, a toast says so ("<name> could not be reached, so it has no tab back here."); the host's tab
@@ -303,7 +303,8 @@ A connected tab that opens nothing says why, in place of the target, with what c
 | The host is offline (an offline item, or no network)     | "Connected files open when you are online."                 |
 | A linked tab whose file the reader cannot open           | "You don't have access to <name>." Request Access           |
 
-Connect Again makes a new connection to the same target in the same tab, under the same rules as connecting.
+Connect Again makes a new connection to the same target in the same tab, under the same rules as connecting; pressed
+twice, it makes one.
 
 ## How it looks
 
@@ -313,7 +314,8 @@ and behave alike everywhere.
 **The tab.** A tab like its neighbours, in the same shape and slots, led by the target app's logo (its Living Prism,
 the size of a tab's padlock) before the name. A target in another app carries a small arrow after the name, saying
 it opens in a new browser tab; one in the same app carries none. A tab that opens nothing carries a small amber dot
-in place of the arrow, so a broken connection shows without opening it. Where the app lets an Editor rename it
+in place of the arrow, so a broken connection shows without opening it; an open that gets no answer leaves the dot as
+it was. Where the app lets an Editor rename it
 ([A tab's own name](#a-tabs-own-name)), a double-click on the open tab and its menu's Rename do so; elsewhere a
 double-click does nothing. A screen reader hears "<name>, connected <app> file" (or "connected
 file, needs attention"), and for a renamed tab the file's own name after it; pressing it opens nothing, so it never says where the file opens. It is dragged, foldered and selected like any tab (selecting it shows its page; the file opens from Open there), and its menu offers, as plain rows, Rename (where the
@@ -324,7 +326,9 @@ same picture the Explorer shows of it, never more visible than the file), the ta
 the target's name and a line. Shown, the page asks the index once where the tab leads, as Open would but going
 nowhere, and draws the picture its answer names; a file reached through the connection's link shows that link's
 picture. While it is asked for, the picture's place shows a quiet placeholder; a file with no picture (empty, gone,
-its link removed, the host offline, or the index out of reach) shows the logo alone, as before. A visitor whose share link lands on a connected tab is asked for their name first, as on any
+its link removed, the host offline, or the index out of reach) shows the logo alone, as before. An answer is kept while
+the editor is open; a locked file, or an index or picture out of reach, is asked for again each time the tab is opened,
+so a reader given access sees it without a reload. A visitor whose share link lands on a connected tab is asked for their name first, as on any
 tab, and sees the card once they have joined:
 
 | State                                | Line                                         | Actions (an Editor)       |
@@ -341,6 +345,10 @@ tab, and sees the card once they have joined:
 
 A connected tab holds no content: its page stands where the canvas would be, so nothing is drawn, typed or pasted
 onto it (the editor blocks every edit on it, as on a locked tab), and the empty tab's start screen never shows on it.
+
+Offline lasts only as long as it is so: the card says it as the network drops, and is ready to open again, its preview
+asked for, as it comes back. Opened in place, a page that comes back (the browser's Back) or never goes (Stay on this
+page, a network that dropped) is ready again rather than opening for good.
 
 Open Again exists because a browser may block a new tab it did not see a click make. A Participant or Viewer sees the
 same card without Remove Tab or Connect Again (Remove Tab takes the tab away and never touches the file), and is

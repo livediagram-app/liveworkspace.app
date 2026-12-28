@@ -99,6 +99,17 @@ describe('the page toolbar: Send to Plan', () => {
     });
   });
 
+  // The docked bar is often drawn before the host is up (a file just opened), and stays up through a sign-out.
+  it('appears once the host is up, and goes when the session can no longer send', () => {
+    workOn(caretIn('p1'));
+    show();
+    expect(sendButton()).toBeNull();
+    act(up);
+    expect(sendButton()?.disabled).toBe(false);
+    act(() => setSendHere(null));
+    expect(sendButton()).toBeNull();
+  });
+
   it('is unavailable in an empty paragraph', () => {
     up();
     workOn(caretIn('e1'));

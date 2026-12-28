@@ -7,6 +7,7 @@
 import { MenuGroupSeparator } from '../primitives/PortalMenu';
 import { MenuDialogSection } from '../primitives/MenuDialogSection';
 import { canSendToHere, openSendTo, type SendToAsk } from './send-to-entry';
+import { useSendReady } from '../send-to-plan/send-ready';
 import { SendToGlyph } from './send-to-icons';
 
 export function SendToMenuRow({
@@ -24,7 +25,7 @@ export function SendToMenuRow({
   // Right under Resources in an element's menu: no hairline between the two (Thomas, 2026-12-18).
   flush?: boolean;
 }) {
-  if (!canSendToHere()) return null;
+  if (!useSendReady(canSendToHere)) return null;
   return (
     <>
       {group ? <MenuGroupSeparator /> : null}

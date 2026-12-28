@@ -1,4 +1,5 @@
 import { usePublishElementKindTools } from '@/components/canvas/element-kind-tools';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import {
   canSendToHere,
   openSendTo,
@@ -103,6 +104,7 @@ export function CanvasSelectionToolbars({
       ? mindGhostExtent(selectionBounds, ghosts)
       : selectionBounds;
   const commentsShown = useCommentBadges();
+  const sendsTo = useSendReady(canSendToHere);
   // Edit with AI on the bars, while Draw with AI is offered here (useAiDrawTool).
   const aiDraw = useAiDrawOffered();
   // While a selection is moved, resized or reshaped the toolbars stand down and stop measuring
@@ -127,7 +129,7 @@ export function CanvasSelectionToolbars({
     : NO_ELEMENTS;
   // A read-only session's (Participant, Viewer) multi-selection toolbar holds only the sends, as its single popover
   // does, so it shows only when one of them applies (make-plan-cards.md "Who sees what").
-  const multiShown = showMultiToolbar && multiToolbarActs(readOnly);
+  const multiShown = showMultiToolbar && multiToolbarActs(readOnly, sendsTo);
   // An element kind's own verbs go to the top of its element menu, not this toolbar (element-kind-tools.tsx).
   // Mind map (docs/specs/009-elements/mind-node.md): Add Child / Add Sibling, not on a locked node (growing re-lays the
   // map); a Participant grows maps too. Flowchart (docs/specs/009-elements/flowchart.md): Add Step / Add Branch, Step
@@ -288,9 +290,7 @@ export function CanvasSelectionToolbars({
             // Send To (liveworkspace/docs/specs/004-index/send-to.md): a read-only session's way to a plan, a knowledge
             // base, a deck or an infographic; an Editor's is the element menu.
             onSendTo={
-              readOnly && selected && canSendToHere()
-                ? () => openSendTo(sendToAsk([selected]))
-                : undefined
+              readOnly && selected && sendsTo ? () => openSendTo(sendToAsk([selected])) : undefined
             }
             commentsReadOnly={!props.takePart}
             onOpenContextMenu={

@@ -164,7 +164,7 @@ export function useWallScreens(
         clip: ArrayLike<number>,
         w: number,
         h: number,
-        held: ReadonlyMap<string, unknown>,
+        held: { has: (id: string) => boolean },
         drawn: boolean,
       ) {
         const layer = wallScreenHost.get();

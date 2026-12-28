@@ -137,7 +137,7 @@ export function shapeContours(tag: string, attr: Attr, vp: Viewport, px: number)
     case 'line': {
       const from = { x: len('x1', 'x'), y: len('y1', 'y') };
       const to = { x: len('x2', 'x'), y: len('y2', 'y') };
-      if (from.x === to.x && from.y === to.y) return [];
+      // One of no length is kept: a round or square cap paints a dot there.
       return [{ start: from, segments: [lineTo(from, to)], closed: false }];
     }
     case 'polyline':

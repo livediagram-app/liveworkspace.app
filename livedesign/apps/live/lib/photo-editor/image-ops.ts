@@ -208,6 +208,8 @@ function rework(
       return p ? reworked(l, p.was, p.now) : l;
     }),
   });
+  // A flip or a half turn keeps the size, and still leaves other pixels under the selection.
+  s.dropSelection();
   // Shown at once, so an edit made before the tiles land (a second turn) starts from the new size.
   s.preview(stack(s.photo));
   s.commitPixels(label, targets, stack);
@@ -291,8 +293,15 @@ export function canvasSize(
           if (!inside) area.data.set([r, g, b, 255], (y * width + x) * 4);
         }
       const existing = raster.read({ x: -o.x, y: -o.y, width, height });
-      for (let i = 0; i < existing.data.length; i += 4)
-        if (existing.data[i + 3]) area.data.set(existing.data.subarray(i, i + 4), i);
+      for (let i = 0; i < existing.data.length; i += 4) {
+        const a = existing.data[i + 3]!;
+        if (!a) continue;
+        if (a === 255 || !area.data[i + 3]) area.data.set(existing.data.subarray(i, i + 4), i);
+        // A soft pixel the layer kept past the old edge lies over the fill, not in a hole in it.
+        else
+          for (let c = 0; c < 3; c++)
+            area.data[i + c] = (existing.data[i + c]! * a + area.data[i + c]! * (255 - a)) / 255;
+      }
       raster.write(area, -o.x, -o.y);
     },
   );

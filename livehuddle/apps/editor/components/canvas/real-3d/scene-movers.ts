@@ -13,6 +13,8 @@ import { OutdoorMotion } from './outdoor-motion-mesh';
 import { laneHasBus, outdoorRuns, type OutdoorRuns } from '@/lib/real-3d/outdoor-motion';
 import { wildlifeOn } from '@/lib/real-3d/wildlife-setting';
 import type { Wildlife } from './wildlife-mesh';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useModelFootprintsOn } from '@livehuddle/avatar/hooks/useModelFootprintsOn';
 
 type MoverRuns = {
   roads: RefObject<readonly TrafficRoad[]>;
@@ -22,7 +24,9 @@ type MoverRuns = {
 /** The roads and the water and transport runs, worked out when the board changes, for the frame loop to read. */
 export function useMoverRuns(elements: readonly Element[]): MoverRuns {
   const roads = useMemo(() => trafficRoads(elements), [elements]);
-  const outdoor = useMemo(() => outdoorRuns(elements), [elements]);
+  // Where a turned piece's runs stand follows the 3D models' footprints, which the scene turns on as it mounts.
+  const models = useModelFootprintsOn();
+  const outdoor = useMemo(() => readAt(models, () => outdoorRuns(elements)), [elements, models]);
   const roadsRef = useRef<readonly TrafficRoad[]>(roads);
   const outdoorRef = useRef<OutdoorRuns>(outdoor);
   useEffect(() => {

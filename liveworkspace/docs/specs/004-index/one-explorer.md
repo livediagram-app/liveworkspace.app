@@ -1953,7 +1953,13 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   version it is (never creating or upgrading it), deletes the one record in a single transaction, tells the app's open
   editor tabs on its channel (`{ kind: 'remove', id }`, as the editor's own delete does) so none keeps routing writes
   to it, drops it from Offline's list (so every view hears it go) and its rows from the Inbox snapshot. It goes
-  for good, as the editor's Offline delete does; nothing goes to a trash. Where the record can't be removed that
+  for good, as the editor's Offline delete does; nothing goes to a trash. A page can close before that write lands (an
+  IndexedDB write needs several events, and a closing page gets none), so a confirmed Delete, here or in the editor's
+  panel, and the Rename of an archived item are first kept in localStorage (`<database>:pressed:<item id>`,
+  `@liveworkspace/explorer/this-browser-pressed`) and dropped once they land. One left behind is finished as an
+  Explorer next lists the app's items: a delete only where the record has not been saved since it was pressed, a rename
+  only where the name is still the one it replaced. The rename never moves the item's
+  time back. Where the record can't be removed that
   way (the database or store isn't there yet, an editor not opened since an upgrade renamed its store, or IndexedDB
   fails), Delete falls back to the hand-over: the page leaves a note for that one item in this tab's session storage
   (`markThisBrowserDeleteConfirmed`) and opens the item's address with `?convert=delete`, and the editor takes the
@@ -2091,8 +2097,9 @@ lives once in the package (`EXPLORER_POPOVER_WIDTH`, `EXPLORER_POPOVER_HEIGHT`) 
 slate (lighter in light mode, deeper in dark), fading in where motion is allowed, over the canvas and its chrome but
 under the panel and everything the panel opens (its menus, dialogs and legends); the editor's header keeps its own
 layer above, its menus live. A press on the scrim closes the panel, as a press outside always did, and never reaches
-the canvas under it; Esc still closes it (while arranging, Esc leaves the edit first); either way focus goes back to
-the menu button.
+the canvas under it; Esc still closes it wherever the focus is (while arranging, Esc leaves the edit first); either way focus goes back to
+the menu button. While the panel is up no editing key reaches what lies behind the scrim: Delete deletes nothing there, a letter
+takes no tool, undo waits. Only the search chords (Cmd/Ctrl+K, Cmd/Ctrl+.) still answer, since search opens above the panel.
 
 **This <Kind>** (the Current card) shows the item open in the editor on top of the panel whenever there is one: a
 dashboard card headed "This <Kind>", **Share** at its heading's right (the item's Share dialog; none for an Offline

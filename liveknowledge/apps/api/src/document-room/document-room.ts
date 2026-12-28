@@ -248,7 +248,7 @@ export class DocumentRoom extends DurableObject<Env> {
   documentId: string | null = null;
   schemaReady = false;
   documentRowReady = false;
-  // The outbox's next push (null: nothing pending), the last one, and whether one is running now.
+  // The outbox's next push (null: nothing pending), and the last one.
   flushAt: number | null = null;
   // The next send to the other holders of its shared tabs (tab-shares.ts): on idle, not held to the outbox's once a
   // minute, since it is a call to another document rather than a push.

@@ -13,6 +13,7 @@
 
 import { isRoomOpRef, type ServerMessage } from '@livedesign/api-schema';
 import type { ElementDelta, ElementOp, ParticipantOpResult } from '@livedesign/design';
+import { PendingWrites } from '@liveworkspace/api-kit/participant-pending';
 import { TabChangeQueue, type TabSwapResult } from '@liveworkspace/api-kit/tab-swap';
 import {
   participantOpChange,
@@ -20,10 +21,6 @@ import {
   writeParticipantReaction,
 } from './participant-write';
 import type { DesignEnv } from './types';
-
-// How many of one socket's writes may wait on the queue (blueprint SR12): far above a person's pace (the autosave
-// sends one op per changed element every 600 ms), and a crafted flood is refused rather than starving everyone.
-export const PARTICIPANT_PENDING_MAX = 64;
 
 type ParticipantRoomHooks = {
   env: DesignEnv | undefined;
@@ -38,6 +35,8 @@ type ParticipantRoomHooks = {
 
 type ParticipantSender = {
   ws: WebSocket;
+  // The length of the frame it sent.
+  chars: number;
   presenceId: string;
   designId: string | null;
   adderKey: string | null;
@@ -65,8 +64,8 @@ export class RoomParticipantWrites {
     this.contentOps = new TabChangeQueue(hooks.enqueue);
   }
 
-  // Writes waiting on the queue, per socket: a flood is refused, not queued without end.
-  private pending = new WeakMap<WebSocket, number>();
+  // Writes waiting on the queue, per socket (blueprint SR12): a flood is refused, not queued without end.
+  private readonly pending = new PendingWrites();
 
   // Content ops drained per tab on the tab write queue: one read and one write for every op waiting on a tab.
   private readonly contentOps: TabChangeQueue;
@@ -79,12 +78,11 @@ export class RoomParticipantWrites {
     const designId = sender.designId;
     // Nothing to write against (an attachment from before the room knew its design): the sender re-hydrates.
     if (!env || !designId) return this.resync(sender);
-    const queued = this.pending.get(sender.ws) ?? 0;
-    if (queued >= PARTICIPANT_PENDING_MAX) {
-      console.warn('[participant-write] flood', { designId, tabId, queued });
+    const release = this.pending.take(sender.ws, sender.chars);
+    if (!release) {
+      console.warn('[participant-write] flood', { designId, tabId });
       return this.resync(sender);
     }
-    this.pending.set(sender.ws, queued + 1);
     let result: TabSwapResult<ParticipantOpResult>;
     try {
       result = await this.contentOps.submit(
@@ -96,7 +94,7 @@ export class RoomParticipantWrites {
       console.error('[participant-write] failed', { designId, tabId, error: String(error) });
       return this.resync(sender);
     } finally {
-      this.pending.set(sender.ws, (this.pending.get(sender.ws) ?? 1) - 1);
+      release();
     }
     if (!result.ok) {
       console.error('[participant-write] failed', { designId, tabId, status: result.status });

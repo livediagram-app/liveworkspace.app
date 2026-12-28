@@ -215,6 +215,7 @@ export function renderLabel(
         uppercase={caps}
         wordmark={wordmark}
         animClass={labelAnimClass}
+        textAnim={textAnim}
       />
     );
   }

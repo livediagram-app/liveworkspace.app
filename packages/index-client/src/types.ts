@@ -32,6 +32,8 @@ export type ItemSummary = {
   // Whether any tab holds anything (an element, a page, a form). False, the index's daily clean-up moves the item to
   // the Trash once it has been unchanged for EMPTY_ITEM_STALE_MS.
   hasContent?: boolean;
+  // Which reading of a tab `hasContent` is (constants.ts CONTENT_RULE).
+  contentRule?: number;
   // Anyone can find it: listed in a public gallery (livediagram's Community). The Explorer's Public badge.
   public?: boolean;
   // livedocuments: its first tab's first page's kind, once one is chosen (one-explorer-contracts.md "What an item

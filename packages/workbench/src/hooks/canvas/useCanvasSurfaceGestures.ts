@@ -14,6 +14,8 @@ import { isSecondFinger } from '../../lib/second-finger';
 
 // The pan a press starts, as the editor's pan / marquee hook keeps it.
 export type SurfacePanStart = {
+  // The pointer that began it: no other moves or ends it.
+  pointerId?: number;
   startClientX: number;
   startClientY: number;
   startOffsetX: number;
@@ -23,7 +25,14 @@ export type SurfacePanStart = {
 };
 
 // The marquee a press starts, as the editor's pan / marquee hook keeps it.
-export type SurfaceMarquee = { startX: number; startY: number; currentX: number; currentY: number };
+export type SurfaceMarquee = {
+  // The pointer that began it, as a pan's.
+  pointerId?: number;
+  startX: number;
+  startY: number;
+  currentX: number;
+  currentY: number;
+};
 
 export type CanvasSurfaceGestureArgs = {
   // The editor's canvas tool. A tool an editor lacks (the Spotlight, the Laser, the Eraser) never matches, so its
@@ -139,6 +148,7 @@ export function useCanvasSurfaceGestures(
   //  - Select tool: drag draws a marquee for multi-select.
   const startPan = (e: ReactPointerEvent, onTap?: () => void) =>
     setPan({
+      pointerId: e.pointerId,
       startClientX: e.clientX,
       startClientY: e.clientY,
       startOffsetX: viewportOffset.x,
@@ -155,6 +165,7 @@ export function useCanvasSurfaceGestures(
       startPan(e);
     } else {
       setMarquee({
+        pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
         currentX: e.clientX,
@@ -239,6 +250,7 @@ export function useCanvasSurfaceGestures(
       e.preventDefault();
       e.stopPropagation();
       setPan({
+        pointerId: e.pointerId,
         startClientX: e.clientX,
         startClientY: e.clientY,
         startOffsetX: viewportOffset.x,

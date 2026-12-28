@@ -8,7 +8,7 @@ import { CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL, claudeModel } from './claude-model
 import { claudeRequest } from './claude-request';
 import { callBuiltIn, type BuiltInAiBinding } from './built-in-client';
 import type { KeyProviderId } from './model-failure';
-import type { ModelRequest } from './model-request';
+import { KEYED_MIN_TOKENS, type ModelRequest } from './model-request';
 import { callOpenAi } from './openai-client';
 import { DEFAULT_OPENAI_MODEL, OPENAI_MODELS, openAiModel } from './openai-models';
 import { openAiRequest } from './openai-request';
@@ -89,7 +89,8 @@ export type ModelCaller =
     };
 
 /** One streamed model call, on built-in AI or the team's own key. Throws a ModelCallError (model-failure.ts) for
- *  every failure, whichever provider: its `kind` is what a person is told, and its message never holds a key. */
+ *  every failure, whichever provider: its `kind` is what a person is told, and its message never holds a key. On a
+ *  key the model may write at least KEYED_MIN_TOKENS. */
 export function callModel(
   options: ModelCaller & {
     request: ModelRequest;
@@ -97,9 +98,14 @@ export function callModel(
     signal?: AbortSignal;
   },
 ): Promise<ModelReply> {
-  const { request, onText, signal } = options;
+  const { onText, signal } = options;
   const streamed = { ...(onText ? { onText } : {}), ...(signal ? { signal } : {}) };
-  if (options.provider === 'built-in') return callBuiltIn({ ai: options.ai, request, ...streamed });
+  if (options.provider === 'built-in')
+    return callBuiltIn({ ai: options.ai, request: options.request, ...streamed });
+  const request = {
+    ...options.request,
+    maxTokens: Math.max(KEYED_MIN_TOKENS, options.request.maxTokens),
+  };
   const call = { fetch: options.fetch, apiKey: options.apiKey, ...streamed };
   return options.provider === 'openai'
     ? callOpenAi({ ...call, request: openAiRequest(options.model, request) })

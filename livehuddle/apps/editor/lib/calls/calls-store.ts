@@ -22,6 +22,8 @@ import { pruneHands, resetHands, setCallLevels, setHand } from './calls-hands-st
 
 export {
   callHands,
+  handSpeaking,
+  setHandsSpeaking,
   callKeys,
   callLetByMe,
   callLevels,

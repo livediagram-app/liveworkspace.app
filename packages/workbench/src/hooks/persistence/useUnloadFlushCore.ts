@@ -8,7 +8,8 @@
 // out. Every editor's app/<item>/[id]/useUnloadFlush.ts binds this to its own calls (UnloadFlushDeps) and keeps its
 // old path and names.
 import { useEffect, useRef } from 'react';
-import { saveHeldTyping } from '../../lib/page-leave';
+import { tellOfLeaving } from '../../lib/offline/leaving';
+import { isPageLeaving, onLeaveKeep, saveHeldTyping } from '../../lib/page-leave';
 import {
   isDeckSaveWaiting,
   isSaveFailing,
@@ -65,6 +66,15 @@ export type UnloadFlushDeps<Tab, R, C = never> = {
   saveChanges?: (before: Tab | undefined, tab: Tab) => C | null;
 };
 
+// The Offline stores keep their own writes on their way too (lib/offline/leaving.ts), for as long as the page lives: a
+// write made just before the editor went is still on its way then.
+let told = false;
+function tellOfflineStores(): void {
+  if (told) return;
+  told = true;
+  onLeaveKeep(tellOfLeaving(isPageLeaving));
+}
+
 export function useUnloadFlushCore<Tab extends { id: string }, R, C = never>(
   deps: UnloadFlushDeps<Tab, R, C>,
   opts: AutosaveUnloadArgs<Tab, R>,
@@ -72,6 +82,8 @@ export function useUnloadFlushCore<Tab extends { id: string }, R, C = never>(
   const latest = useLatest(opts);
   // The content last flushed, so a second event on the same way out sends nothing again.
   const flushedRef = useRef<{ tabs: Tab[]; name: string } | null>(null);
+
+  useEffect(tellOfflineStores, []);
 
   useEffect(() => {
     // What the server has not taken yet, or null where there is nothing of this person's to keep.

@@ -54,8 +54,9 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
 ## Selecting
 
 - **Rectangle Select / Ellipse Select** (M): drag out the shape; Shift after pressing keeps it square or round,
-  Alt draws from the centre, Space held moves it while drawing. Options: the modifiers, Feather, **Style**
-  (**Normal**, **Fixed Ratio** with width and height, **Fixed Size** in px).
+  Alt draws from the centre, Space held moves it while drawing. A square, a round or a ratio is as large as the drag's
+  longer way makes it. Options: the modifiers, Feather, **Style** (**Normal**, **Fixed Ratio** with width and height,
+  **Fixed Size** in px; the Width and Height rows show while one of the two is chosen).
 - **Lasso** (L): draws the selection freehand, closing at release. **Polygon Lasso**: a press per corner; a
   double-press, Enter or a press on the first corner closes it, Backspace removes the last corner, Escape cancels.
   **Magnetic Lasso**: the edge snaps to the strongest nearby edge as the pointer moves (an edge-following path
@@ -103,14 +104,16 @@ Classical, in the browser, with no model to download:
   Alt about the centre), outside a corner to rotate (Shift in 15° steps), Ctrl/Cmd+handle to distort freely
   (**Perspective** and **Skew** in the options), the options flyout showing **X**, **Y**, **W**, **H** (px or %),
   **Angle** and **Interpolation** (Bicubic, Bilinear, Nearest). Enter or **Commit** resamples once from the
-  original pixels; Escape or **Cancel** drops it. Flip Horizontal and Vertical in its options.
+  original pixels; Escape or **Cancel** drops it. Flip Horizontal and Vertical in its options. A number typed keeps the
+  box's flip, skew and distortion, and a flipped box reads as it stands. A whole layer's linked mask is transformed
+  with it; an unlinked one stays. On its way the layer shows at its own opacity, without what that linked mask hides.
 
 ## Crop
 
 **Crop** (C, or its button) puts a crop box over the photo at once, with its grid (the whole photo at first, or the
 largest box of a fixed Ratio centred in it); no first press is needed. While it is still that first box, a drag on
 the photo draws a new box from the press (held to the Ratio; a click leaves the box whole). After that, drag its edges
-or corners, inside to move, outside to straighten (rotate), with a rule-of-thirds grid inside and the cropped-away part dimmed. Options:
+or corners (one dragged past the edge across from it leaves the photo upright), inside to move, outside to straighten (rotate), with a rule-of-thirds grid inside and the cropped-away part dimmed. Options:
 **Ratio** (**Free**, **Original**, **1:1**, **4:5**, **3:2**, **16:9**, **9:16**, or width x height), **Delete
 Cropped Pixels** (on: pixels outside are dropped; off: layers keep them off the photo's edges), and **Straighten**
 (draw a line that should be level). Choosing a Ratio fits the largest box of that ratio inside the photo, centred as
@@ -200,7 +203,8 @@ too. An empty text layer is removed as the edit ends.
 ## Shapes
 
 **Rectangle**, **Ellipse** and **Line** (U): drag to draw into the active pixel layer (**Draw Into Active Layer**,
-on by default; off, each shape gets a new pixel layer of its own), Shift keeping the shape and Alt from the centre. Options: **Fill** (the foreground colour,
+on by default, its mask when that is the target; off, each shape gets a new pixel layer of its own), within the
+selection when there is one, Shift keeping the shape and Alt from the centre. Options: **Fill** (the foreground colour,
 none), **Stroke** (the background colour, none) and its **Width** (1 to 200 px), **Corner Radius** (the rectangle,
 0 to 1000 px), **Arrowheads** (the line: start, end), Anti-alias.
 
@@ -225,7 +229,9 @@ clears the selection's pixels, or with no selection deletes the layers in hand (
 at least one layer: add another first."), Enter commits,
 Escape cancels what is under way, else deselects, else puts the tool down. With a marquee, a click with no drag
 deselects, inside the selection or outside it. Each is listed in the help article and the keyboard shortcuts dialog's Photo section. The shortcuts
-act only while a photo page is in focus and no text is being typed.
+act only while a photo page is in focus, no text is being typed and nothing is open over the page (a menu, a dialog, the
+Explorer over the dimmed page: Escape closes that and leaves the tool in hand). A letter with Alt is known by its key's place where
+a Mac's Option types another character (⌥G is ©).
 
 ## Accessibility
 

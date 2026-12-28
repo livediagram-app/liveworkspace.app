@@ -87,7 +87,7 @@ export const MaskGlyph = ({ size = 12 }: Glyph) =>
     </>,
   );
 
-export function relTime(at: number, now = Date.now()): string {
+export function relTime(at: number, now: number): string {
   const s = Math.max(0, Math.round((now - at) / 1000));
   if (s < 45) return 'now';
   const m = Math.round(s / 60);

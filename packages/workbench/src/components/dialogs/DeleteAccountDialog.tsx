@@ -12,6 +12,7 @@
 // Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
 // (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
+import { intoView } from '../../lib/into-view';
 import {
   Button,
   CODE_DIGITS,
@@ -171,8 +172,8 @@ export function DeleteAccountDialog({
     setWrongCode(false);
     if (again) {
       setNotice('We sent you a new code. The one before no longer works.');
-      // After the render that enables the boxes again: a disabled box takes no focus.
-      requestAnimationFrame(() => codeRef.current?.focus());
+      // Once the boxes are enabled again (CodeDigits waits for it).
+      codeRef.current?.focus();
     }
     setStep('code');
   };
@@ -195,8 +196,8 @@ export function DeleteAccountDialog({
       if (result === 'invalid_code' || result === 'too_many_attempts') {
         setWrongCode(true);
         setDigits(EMPTY_CODE);
-        // After the render that enables the boxes again: a disabled box takes no focus.
-        requestAnimationFrame(() => codeRef.current?.focus());
+        // Once the boxes are enabled again (CodeDigits waits for it).
+        codeRef.current?.focus();
       }
       return;
     }
@@ -342,9 +343,11 @@ export function DeleteAccountDialog({
             </Callout>
           ) : null}
           {error ? (
-            <Callout tone="error" role="alert" className="mt-3">
-              {error}
-            </Callout>
+            <div ref={intoView}>
+              <Callout tone="error" role="alert" className="mt-3">
+                {error}
+              </Callout>
+            </div>
           ) : null}
         </div>
 

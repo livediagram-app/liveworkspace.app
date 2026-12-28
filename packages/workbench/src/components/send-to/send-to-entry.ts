@@ -3,6 +3,7 @@
 // (SendToHost, inside SendToPlanHost) opens it. A module-level relay, as Send to Plan's is: the menus and the host sit
 // far apart in the tree, and one editor runs per page.
 import type { KnowledgeCapture } from '../send-to-knowledge/send-to-knowledge-entry';
+import { tellSendReady } from '../send-to-plan/send-ready';
 
 /** An element as Send To reads it: its words for a card or a deck, and where it sits for reading order. */
 export type SendToElement = {
@@ -34,8 +35,10 @@ export function openSendTo(ask: SendToAsk): void {
 /** The host's subscription; answers the unsubscribe. */
 export function onSendTo(listener: (ask: SendToAsk) => void): () => void {
   listeners.add(listener);
+  tellSendReady();
   return () => {
     listeners.delete(listener);
+    tellSendReady();
   };
 }
 

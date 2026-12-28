@@ -63,7 +63,8 @@ them like any other element edit.
 
 ## The popover
 
-`NotePopover` is **`w-[26rem]` (416px)** wide with an editing surface of
+`NotePopover` is **416px (26rem)** wide, **capped at the viewport less its 8px edge margins** so on a phone it fits
+the screen (374px at 390px wide) and stays wholly on it, with an editing surface of
 **11rem minimum, vertically resizable to 24rem**, and the viewport flip /
 clamp maths tracks its height. The chrome is the "Note" caption, the
 `Cmd-Enter saves, Esc cancels` hint, and the Delete note action.
@@ -101,6 +102,13 @@ picker uses (bare hosts get `https://`, only `http` / `https` / `mailto`
 survive), and rendering re-checks with `isSafeFollowUrl`, so a payload that
 arrived by some other path still cannot execute. Links open in a new tab with
 `rel="noopener noreferrer"`.
+
+### Keys
+
+Escape in the text cancels. On a button of the popover (its toolbar, Delete note) it goes back to the text with its
+caret and everything typed; while the link field is open it closes that field alone. However the link field closes,
+focus goes back to the text. A read-only note closes on Escape. The canvas's own shortcuts stand down while focus is
+anywhere in the popover, so Backspace on a button never deletes the element behind it.
 
 ### Saving
 

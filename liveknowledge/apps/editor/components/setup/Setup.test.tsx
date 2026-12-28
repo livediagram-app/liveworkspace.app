@@ -625,6 +625,23 @@ describe('step 2, Review', () => {
     );
   });
 
+  it('counts the page limit again as someone else adds pages under the review', async () => {
+    const many = (n: number) =>
+      Array.from({ length: n }, (_x, at) => ({ ...writtenPage(), id: `t${at}` }));
+    const { store } = await toReview(
+      emptyKb({
+        tabs: many(490),
+        loadedTabIds: new Set(),
+        activeId: 't0',
+        activeTab: many(1)[0],
+      }),
+      'add',
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    act(() => store.set({ ...store.get(), tabs: many(498) }));
+    expect(screen.getByRole('alert').textContent).toContain('holds at most 500 pages');
+  });
+
   it('sends the existing titles in tree order when adding pages', async () => {
     const home = { ...writtenPage(), id: 'home', name: 'Home' };
     const sub = { ...writtenPage(), id: 'sub', name: 'Sub', parent: 'home' };

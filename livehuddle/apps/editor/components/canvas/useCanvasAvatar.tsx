@@ -272,6 +272,7 @@ export function useCanvasAvatar({
     active: canvasTool === 'avatar',
     seatedOn: sitsDown(avatar.seatedOn) ? avatar.seatedOn : null,
     seatIndex: avatar.seatClaim?.index ?? null,
+    tabId: props.activeTabId,
     poseStore: avatar.poseStore,
     elements: walkElements,
     mainRef,

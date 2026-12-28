@@ -25,6 +25,7 @@ import { noteTokenAnswer } from '@liveworkspace/workbench/lib/api/token-answer-n
 import { askFirstSession } from '@liveworkspace/workbench/lib/api/first-session-ask';
 import { lastSeenCopies } from '@/lib/last-seen';
 import { forgetRecentDesigns } from '@/lib/recent-designs-snapshot';
+import { forgetOwedPreviews } from '@/lib/photo-editor/owed-previews-key';
 import { readSignedInHint } from '@/lib/signed-in-hint';
 import {
   notePictureSettingSaved,
@@ -102,9 +103,11 @@ async function getToken(opts?: { skipCache?: boolean }): Promise<string | null> 
   return (await refresh())?.accessToken ?? null;
 }
 
-// What this browser kept for the account: its recent items and the last seen copies a warm open paints. None
+// What this browser kept for the account: its recent items, the last seen copies a warm open paints and the photo
+// previews still owed. None
 // outlives the session here (offline-mode.md "Cleared on sign-out"). Neither forget ever rejects.
 async function forgetAccount(): Promise<void> {
+  forgetOwedPreviews();
   await Promise.all([forgetRecentDesigns(), lastSeenCopies.forgetAll()]);
 }
 

@@ -10,6 +10,7 @@ import {
   type DiagramSendKind,
 } from '@liveworkspace/index-client';
 import { sendSourceId } from '../send-to-plan/send-store';
+import { tellSendReady } from '../send-to-plan/send-ready';
 import { sendHere } from '../send-to-plan/send-to-plan-entry';
 import type { OnSent } from '../send-to-plan/sent-embed-entry';
 
@@ -37,6 +38,7 @@ let drafter: DiagramDrafter | null = null;
 /** The host's word on whether this editor can draft diagrams (its app gave a drafter); null when it closes. */
 export function setDiagramDrafter(next: DiagramDrafter | null): void {
   drafter = next;
+  tellSendReady();
 }
 
 /** Whether an entry should offer Send to Diagram now: the host is up, may send, and has a drafter. */

@@ -25,7 +25,7 @@
 // in its toolbar, its telemetry and any keys of its own.
 
 import { isComposingKey } from '@liveworkspace/ui';
-import type { KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
 import type { BoxedElement } from '@liveworkspace/element-model/element';
 import { useCanvasZoom } from '../canvas/CanvasZoomContext';
 import { FloatingTitle } from '../chrome/FloatingTitle';
@@ -140,6 +140,8 @@ function LabelEditorView<E extends BoxedElement>({
   });
   // Above the element, below it near the top of the screen, slid back inside the screen at any edge.
   const { placeBelow, shift } = useLabelToolbarPlacement(editorRef, toolbarWrapRef);
+  // The last key in the toolbar was Tab, so the focus that leaves it next was walked out.
+  const tabbedRef = useRef(false);
   // The part of an insertion the label's cap leaves room for (a badge's 24, a step's 3: badge.md "The element"),
   // counting what the selection it replaces frees.
   const fitting = (text: string): string => fitInsertion(editorRef.current, text, maxLength);
@@ -328,6 +330,30 @@ function LabelEditorView<E extends BoxedElement>({
         onPointerDown={(e) => {
           pointerInToolbarRef.current = true;
           e.stopPropagation();
+        }}
+        // By keyboard the toolbar is part of the edit: Escape leaves it as it does from the text, and Tab past its last
+        // control does too, as Tab out of the text would. Only for keys pressed in the bar itself (a popover or dialog
+        // it opened has its own), and never over a panel of its own that Escape closes first.
+        onKeyDown={(e) => {
+          if (!e.currentTarget.contains(e.target as Node)) return;
+          tabbedRef.current = e.key === 'Tab';
+          if (e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
+          if (e.currentTarget.querySelector('[aria-expanded="true"]')) return;
+          e.preventDefault();
+          onEscape(commitNow);
+        }}
+        onBlur={(e) => {
+          const tabbed = tabbedRef.current;
+          tabbedRef.current = false;
+          const to = e.relatedTarget;
+          if (!tabbed || !(to instanceof Element)) return;
+          if (
+            to.closest(
+              '[data-rich-text-session],[data-context-menu],[data-menu-flyout],[data-anchored-popover]',
+            )
+          )
+            return;
+          commitNow();
         }}
         className={`pointer-events-auto absolute left-1/2 z-[var(--z-modal)] ${
           placeBelow ? 'top-full mt-2.5' : 'bottom-full mb-2.5'

@@ -207,7 +207,7 @@ export function PhotoToolOptionsBody({
   const group = options[key] as unknown as Record<string, unknown>;
   const set = (field: string, value: unknown) =>
     setToolOption(ctx, photo.textEdit?.layerId ?? null, key, field, value);
-  const sections = sectionFields(fieldsFor(tool, key), tool);
+  const sections = sectionFields(fieldsFor(tool, key, group), tool);
   // A selection tool's four modes lead its Selection section.
   if (SELECTING.has(tool)) {
     const sel = sections.find((s) => s.title === 'Selection');

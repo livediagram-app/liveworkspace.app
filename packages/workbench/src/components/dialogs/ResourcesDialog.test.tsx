@@ -126,6 +126,16 @@ describe('ResourcesDialog', () => {
     expect(document.querySelector('[data-resource-dialog="action"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Resources/ }));
     expect(screenName()).toBe('list');
+    // Focus is on the row it came from, as coming back from any other screen.
+    expect(document.activeElement).toBe(option('action'));
+  });
+
+  it('closes for an action the element already has, whose card opens beside the element', () => {
+    const { order } = open({ ...LINKED, action: { name: 'Confirm the budget', status: 'open' } });
+    expect(option('action').querySelector('[data-resource-verb]')?.textContent).toBe('View Action');
+    fireEvent.click(option('action'));
+    expect(order).toEqual(['close', 'run']);
+    expect(screenName()).toBe('list');
   });
 
   it('opens a note not written yet straight away, and a written one on its own screen', () => {

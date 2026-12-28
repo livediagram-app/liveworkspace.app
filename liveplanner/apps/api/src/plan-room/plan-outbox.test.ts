@@ -550,6 +550,10 @@ describe('the cards push', () => {
   });
 });
 
+const dashboardOf = (content: unknown) => ({
+  rows: [{ id: 'r', height: 200, slots: [{ id: 's', span: 12, content }] }],
+});
+
 describe('readContentSummary', () => {
   it('counts a Form tab with no elements as content', async () => {
     const db = plan();
@@ -563,6 +567,28 @@ describe('readContentSummary', () => {
     db.sql.exec("UPDATE tabs SET element_count = 0 WHERE id = 'f'");
     const { summary } = await readContentSummary(db.env, 'P');
     expect(summary).toMatchObject({ hasContent: true, firstTabCount: 0 });
+  });
+
+  // docs/specs/013-workspace/empty-project-cleanup.md: neither is an element, and the clean-up must never take them.
+  it.each([
+    [
+      'a Dashboard with a note',
+      { dashboard: dashboardOf({ type: 'note', title: '', text: 'Hi' }) },
+    ],
+    ['a Session', { session: { setup: { typeIds: [], statuses: [] } } }],
+  ])('counts %s as content', async (_name, held) => {
+    const db = plan();
+    await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [], ...held } as never, 0);
+    expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(true);
+    db.sql.exec('UPDATE tabs SET element_count = 0');
+    expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(true);
+  });
+
+  it('is empty for a Dashboard whose slots hold nothing', async () => {
+    const db = plan();
+    const tab = { id: 't', name: 'T', elements: [], dashboard: dashboardOf(undefined) };
+    await upsertTab(db.env, 'P', tab as never, 0);
+    expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(false);
   });
 
   it('is empty for a plan of empty tabs', async () => {

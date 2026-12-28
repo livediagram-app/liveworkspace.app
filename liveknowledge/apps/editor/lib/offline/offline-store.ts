@@ -36,6 +36,7 @@ import {
 } from './offline-ids';
 import { offlineDocumentStats } from './offline-stats';
 import { noteThisBrowser } from './this-browser';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import {
   applyMeta as applyMetaShared,
   createOfflineStore,
@@ -222,6 +223,14 @@ export function removeTab(
   return removeTabShared(rec, tabId, at);
 }
 
+const STYLE_PART = 'style';
+
+const withKnowledgeStyle = (
+  { knowledgeStyle: _was, ...rest }: OfflineDocumentRecord,
+  style: KnowledgeStyle,
+  at: number,
+): OfflineDocumentRecord => ({ ...rest, ...carriedKnowledgeStyle(style), savedAt: at });
+
 // ---------------------------------------------------------------------------
 // Storage backend (./offline-backend) and the id cache (./offline-ids)
 // ---------------------------------------------------------------------------
@@ -273,6 +282,26 @@ const store = createOfflineStore<
   migrateTab: (tab) => migrateStoredTab(tab),
   trashedError: (id) => new DocumentTrashedError(id),
   missingError: (id) => new OfflineDocumentMissingError(id),
+  // The last edits as the page goes (offline-mode.md), in localStorage under the store's own name.
+  unsaved: {
+    store: APP_ITEMS.liveknowledge.offlineStore.db,
+    // A page's parent rides the metadata save too.
+    metaTabKeys: ['folder', 'folderColor', 'parent'],
+    upsertTab,
+    removeTab,
+    applyMeta,
+    // The Knowledgebase Style, and each of its settings (the review period, the labels), saved apart from the pages.
+    parts: {
+      read: (rec, part) =>
+        part === STYLE_PART
+          ? rec.knowledgeStyle
+          : parseKnowledgeSettings(rec.knowledgeSettings)[part as keyof KnowledgeSettings],
+      write: (rec, part, value, at) =>
+        part === STYLE_PART
+          ? withKnowledgeStyle(rec, value as KnowledgeStyle, at)
+          : applyMeta(rec, { knowledgeSettings: { [part]: value } }, at),
+    },
+  },
 });
 
 export const serializeOfflineWrite = store.serializeOfflineWrite;
@@ -280,10 +309,6 @@ export const serializeOfflineWrite = store.serializeOfflineWrite;
 // Read-modify-write one record in a single transaction. Callers run it inside serializeOfflineWrite.
 export const offlineUpdateRecord: (id: string, change: OfflineRecordChange) => Promise<void> =
   store.offlineUpdateRecord;
-
-// The editor's writes to a live record: a no-op once this tab forgot the id, OfflineDocumentMissingError while it
-// still lists it.
-const writeLive = store.writeLive;
 
 // Live records only: a trashed one waits in the local Trash.
 export const offlineListDocuments = store.listItems;
@@ -328,7 +353,14 @@ export async function offlineSaveDocumentMeta(
   },
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => applyMeta(rec, patch, now));
+  // Each setting is a press of its own, kept as the page goes until it has landed.
+  const { knowledgeSettings = {}, ...meta } = patch;
+  await Promise.all([
+    ...(Object.keys(meta).length > 0 ? [store.saveMeta(id, meta, now)] : []),
+    ...Object.entries(knowledgeSettings).map(([part, value]) =>
+      store.savePart(id, part, value, now),
+    ),
+  ]);
 }
 
 // The Knowledgebase Style on a record kept here (page-surface.md "Knowledgebase Style"): the record's own field and
@@ -338,11 +370,7 @@ export async function offlineSaveKnowledgeStyle(
   style: KnowledgeStyle,
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => {
-    const { knowledgeStyle: _was, ...rest } = rec;
-    void _was;
-    return { ...rest, ...carriedKnowledgeStyle(style), savedAt: now };
-  });
+  await store.savePart(id, STYLE_PART, style, now);
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
@@ -352,10 +380,13 @@ export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise
   // copy behind a 1-tab offline ghost (the local analog of the server's
   // old create-on-first-write bug). Records are only ever created by
   // offlineCreateDocument / offlinePutRecord.
-  await writeLive(id, (rec) => upsertTab(rec, tab, now));
+  await store.saveTab(id, tab, now);
 }
 
 export const offlineDeleteTab = store.deleteTab;
+
+// What is unsaved as the page goes (offline-mode.md "The last edits as the page goes"): kept at once, then written.
+export const offlineFlushDocument = store.flush;
 
 export const offlineDeleteDocument = store.deleteItem;
 

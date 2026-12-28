@@ -2,8 +2,9 @@
 
 // Where the picker draws (liveworkspace/docs/specs/004-index/send-to-diagram.md "The picker"): a New Diagram, a New Tab
 // in a diagram the person may edit (their most recent, searched), or, for a place sent before, Update its newest
-// diagram's tab. Cards as a radio group; New Tab opens its list under them.
-import { useEffect, useState, type ReactNode } from 'react';
+// diagram's tab. Cards as a radio group; New Tab opens its list under them. Each is one Tab stop, moved in by the arrow
+// keys.
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { DiagramSend, Item } from '@liveworkspace/index-client';
 import { CompactEmptyState, NoMatches, lucideGlyph } from '@liveworkspace/ui';
 import { lucideCopyPlus, lucideFilePlus, lucideRefreshCw } from '@liveworkspace/icons/lucide';
@@ -12,6 +13,7 @@ import { useSettled } from '../../hooks/ui/useSettled';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 import { indexClient } from '../../lib/index-client';
 import { SearchInput } from '../primitives/SearchInput';
+import { recentEditable } from '../send-to/recent-editable';
 
 export type DiagramWhereChoice =
   { mode: 'new' } | { mode: 'tab'; item: Item | null } | { mode: 'update'; send: DiagramSend };
@@ -36,6 +38,27 @@ const NewGlyph = lucideGlyph(lucideFilePlus, 17);
 const TabGlyph = lucideGlyph(lucideCopyPlus, 17);
 const UpdateGlyph = lucideGlyph(lucideRefreshCw, 17);
 
+// The arrow, Home and End keys' step through a group's `role`: the one to go to, or null for any other key.
+function stepTo(e: KeyboardEvent<HTMLElement>, role: 'radio' | 'option', wrap: boolean) {
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(`[role="${role}"]`)];
+  const at = all.indexOf(document.activeElement as HTMLElement);
+  const step =
+    e.key === 'ArrowDown' || (role === 'radio' && e.key === 'ArrowRight')
+      ? 1
+      : e.key === 'ArrowUp' || (role === 'radio' && e.key === 'ArrowLeft')
+        ? -1
+        : 0;
+  let to: number;
+  if (e.key === 'Home') to = 0;
+  else if (e.key === 'End') to = all.length - 1;
+  else if (step === 0 || at < 0) return null;
+  else if (wrap) to = (at + step + all.length) % all.length;
+  else to = Math.min(all.length - 1, Math.max(0, at + step));
+  e.preventDefault();
+  // The key came from one of them, so there is one to go to.
+  return all[to]!;
+}
+
 function Card({
   on,
   icon,
@@ -58,6 +81,7 @@ function Card({
       type="button"
       role="radio"
       aria-checked={on}
+      tabIndex={on ? 0 : -1}
       data-where={mode}
       onClick={onPick}
       className={`${CARD} ${wide ? 'sm:col-span-2' : ''} ${on ? CARD_ON : CARD_OFF}`}
@@ -98,25 +122,13 @@ function DiagramList({
 
   useEffect(() => {
     const abort = new AbortController();
-    client
-      .listItems(
-        {
-          app: 'livediagram',
-          view: 'recent',
-          limit: LIST_LIMIT,
-          ...(settled ? { q: settled } : {}),
-        },
-        { signal: abort.signal },
-      )
-      .then((page) =>
-        setListed({
-          key: settled,
-          list: {
-            state: 'ready',
-            items: page.items.filter((i) => i.access === 'edit' && !i.archivedAt),
-          },
-        }),
-      )
+    recentEditable(client, {
+      app: 'livediagram',
+      limit: LIST_LIMIT,
+      q: settled,
+      signal: abort.signal,
+    })
+      .then((items) => setListed({ key: settled, list: { state: 'ready', items } }))
       .catch(() => {
         if (abort.signal.aborted) return;
         setListed((had) =>
@@ -129,6 +141,9 @@ function DiagramList({
   }, [client, settled, returns]);
 
   const list: Listed = listed?.key === settled ? listed.list : { state: 'loading' };
+  const rows = list.state === 'ready' ? list.items : [];
+  // One Tab stop: the diagram picked, else the first.
+  const stop = rows.find((i) => i.id === picked?.id)?.id ?? rows[0]?.id;
   return (
     <div className="flex flex-col gap-2" data-diagram-list="">
       <div className="flex">
@@ -143,8 +158,9 @@ function DiagramList({
         />
       </div>
       <div
-        role="listbox"
-        aria-label="Your diagrams"
+        // A list of choices only while there are some: loading, none and failed are said in its place.
+        {...(rows.length > 0 ? { role: 'listbox', 'aria-label': 'Your diagrams' } : {})}
+        onKeyDown={(e) => stepTo(e, 'option', false)?.focus()}
         className="flex max-h-44 min-h-11 flex-col gap-0.5 overflow-y-auto rounded-xl border border-slate-200 p-1 dark:border-slate-700"
       >
         {list.state === 'loading' ? (
@@ -163,7 +179,7 @@ function DiagramList({
             title="Couldn't load your diagrams"
             description="Check your connection and try again."
           />
-        ) : list.items.length === 0 ? (
+        ) : rows.length === 0 ? (
           settled ? (
             <NoMatches things="diagrams" query={settled} />
           ) : (
@@ -175,7 +191,7 @@ function DiagramList({
             />
           )
         ) : (
-          list.items.map((item) => {
+          rows.map((item) => {
             const on = picked?.id === item.id;
             return (
               <button
@@ -183,6 +199,7 @@ function DiagramList({
                 type="button"
                 role="option"
                 aria-selected={on}
+                tabIndex={item.id === stop ? 0 : -1}
                 data-diagram-row=""
                 onClick={() => onPick(item)}
                 className={`flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 sm:min-h-9 ${
@@ -222,6 +239,12 @@ export function DiagramWhere({
       <div
         role="radiogroup"
         aria-label="Where to draw it"
+        // As a radio group's: the arrow keys move the choice, focus with it.
+        onKeyDown={(e) => {
+          const next = stepTo(e, 'radio', true);
+          next?.focus();
+          next?.click();
+        }}
         className="grid grid-cols-1 gap-2 sm:grid-cols-2"
       >
         {earlier ? (

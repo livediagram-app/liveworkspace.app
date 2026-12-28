@@ -14,7 +14,8 @@ them go keeps the Explorer clean without anyone having to tidy up.
 ## Which plans
 
 A plan is **empty** when none of its tabs holds an element or a form, and it holds no card and no
-sheet. A Form tab's form is stored on its tab beside the elements, not as elements
+sheet. A Dashboard tab with anything in a slot (a note, a figure, another tab) and a Session tab that has been set up
+keep their plan too: both are stored on the tab beside its elements. A Form tab's form is stored on its tab beside the elements, not as elements
 ([Forms](../030-forms/forms.md)), so a tab holding a form keeps its plan, even a form with no questions yet. Cards
 and sheets are kept beside the tabs, so a plan holding either is never empty. A plan with no tabs at all is empty
 too. Nothing else counts as content: a name, extra blank tabs, a tab's settings (background, grid), a share link,
@@ -43,6 +44,10 @@ never written), and that has not changed for 30 days, to the Trash with the reas
 are one statement, so a plan saved a moment before is not moved. A team plan goes to its team's Trash. The sweep
 moves at most 1,000 items a run, oldest change first, so a backlog drains over a few days, and it logs how many it
 moved. The app runs no sweep of its own.
+
+Dashboards and sessions once did not count, so a plan holding only those was called empty. A summary now names the rule
+it was judged by (`contentRule`): the sweep passes over a plan whose summary names none until it is saved again, and
+one moved to the Trash as empty before then stays there until a person deletes or restores it.
 
 The move stamps the plan's Trash time with **the moment of the sweep**,
 never its creation or last save. The Trash's purge counts from that time, so an

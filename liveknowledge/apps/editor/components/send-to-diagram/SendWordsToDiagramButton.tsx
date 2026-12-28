@@ -7,6 +7,7 @@
 import type { MouseEvent } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { usePickedOnPress } from '@liveworkspace/workbench/components/send-to-plan/SendWordsButton';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import {
   canSendDiagramHere,
   sendWordsToDiagram,
@@ -23,7 +24,7 @@ export function SendWordsToDiagramButton({
   className: string;
 }) {
   const press = usePickedOnPress();
-  if (!canSendDiagramHere()) return null;
+  if (!useSendReady(canSendDiagramHere)) return null;
   return (
     <HoverCard
       title="Send to Diagram"

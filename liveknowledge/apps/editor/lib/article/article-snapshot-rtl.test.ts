@@ -24,4 +24,22 @@ describe('right-to-left writing, as an export draws it', () => {
       ['\u200fעולם.\u200f', 0],
     ]);
   });
+
+  it('draws a quote’s bar on its right', () => {
+    const box = Element.prototype.getClientRects;
+    Element.prototype.getClientRects = function () {
+      return [
+        { left: 0, right: 100, top: 0, bottom: 18, width: 100, height: 18 },
+      ] as unknown as DOMRectList;
+    };
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    const root = document.body.appendChild(document.createElement('div'));
+    root.innerHTML =
+      '<p class="article-quote" style="direction: rtl; border-right: 3px solid rgb(3, 105, 161)">ציטוט</p>';
+    const bars = snapshotWriting(root, (x, y) => ({ x, y }), 1);
+    Element.prototype.getClientRects = box;
+    expect(bars).toEqual([
+      { k: 'line', x1: 98.5, y1: 0, x2: 98.5, y2: 18, stroke: 'rgb(3, 105, 161)', width: 3 },
+    ]);
+  });
 });

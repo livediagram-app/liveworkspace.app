@@ -26,6 +26,24 @@ describe('ConnectedTabCard', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
+  it('says how the open ended in the live region that was there while it opened', () => {
+    const card = (state: 'opening' | 'failed') => (
+      <ConnectedTabCard
+        view={{ state }}
+        name="Launch plan"
+        app="liveplanner"
+        canEdit
+        {...handlers()}
+      />
+    );
+    const { rerender } = render(card('opening'));
+    const line = screen.getByRole('status');
+    rerender(card('failed'));
+    expect(screen.getByRole('status')).toBe(line);
+    expect(line.textContent).toBe('Check your connection and try again.');
+    expect(document.querySelector('[aria-busy]')).toBeNull();
+  });
+
   it('offers Open Again as a new-tab link once opened elsewhere, to every role', () => {
     for (const canEdit of [true, false]) {
       show({ state: 'opened', href: 'https://www.liveplanner.app/s/code' }, canEdit);

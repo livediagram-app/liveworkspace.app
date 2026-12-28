@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PARTICIPANT_PENDING_MAX, RoomParticipantWrites } from './room-participant';
+import { PARTICIPANT_PENDING_MAX } from '@liveworkspace/api-kit/participant-pending';
+import { RoomParticipantWrites } from './room-participant';
 
 // A Participant's write queue (docs/specs/013-workspace/share-roles.md, blueprint SR12): one socket cannot queue
 // writes without end.
@@ -15,7 +16,7 @@ describe('RoomParticipantWrites', () => {
       position: () => ({ epoch: 'e', seq: 0 }),
     });
     const ws = {} as WebSocket;
-    const sender = { ws, presenceId: 'P', designId: 'd1', adderKey: 'k' };
+    const sender = { ws, chars: 100, presenceId: 'P', designId: 'd1', adderKey: 'k' };
     const frame = { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'x' } };
     for (let i = 0; i < PARTICIPANT_PENDING_MAX; i++) void writes.applyContentOp(sender, frame);
     expect(sendTo).not.toHaveBeenCalled();
@@ -39,7 +40,7 @@ describe('RoomParticipantWrites', () => {
     });
     const ws = {} as WebSocket;
     await writes.applyContentOp(
-      { ws, presenceId: 'P', designId: null, adderKey: 'k' },
+      { ws, chars: 100, presenceId: 'P', designId: null, adderKey: 'k' },
       { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'x' } },
     );
     expect(sendTo).toHaveBeenCalledWith(ws, expect.objectContaining({ resync: true }));

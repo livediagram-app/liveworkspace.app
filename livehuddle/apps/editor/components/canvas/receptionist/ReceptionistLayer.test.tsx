@@ -201,6 +201,8 @@ describe('ReceptionistLayer', () => {
   it('walks behind the desk whose bell you rang, and opens his bubble once there', () => {
     document.documentElement.classList.remove('reduce-motion');
     vi.useFakeTimers();
+    // A moment his day has him by the pad: for half of it he is behind this desk already (the next test).
+    vi.setSystemTime(Date.UTC(2026, 11, 27, 0, 0, 0));
     const { container } = render(layer({ elements: [pad, desk] }));
     act(() => askReceptionist());
     act(() => {
@@ -218,6 +220,19 @@ describe('ReceptionistLayer', () => {
     // Behind the desk, the 3D view draws him towards the camera by his height and chip, clear of the wall at its back
     // (receptionist.md "Behind the desk he is seen whole in the 3D view"); by his pad he was not.
     expect(lift(container)).toBe('152px');
+  });
+
+  it('opens his bubble at once when you ring the desk he already stands behind', () => {
+    document.documentElement.classList.remove('reduce-motion');
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.UTC(2026, 11, 27, 0, 0, 5));
+    const { container } = render(layer({ elements: [pad, desk] }));
+    act(() => {
+      ringBell('desk-1');
+    });
+    expect(getReceptionistState().chat).toMatchObject({ open: true, reason: 'bell' });
+    const press = container.querySelector<HTMLElement>('[data-receptionist]')!;
+    expect(parseFloat(press.style.left) + parseFloat(press.style.width) / 2).toBe(230);
   });
 
   it('is drawn towards the camera only behind a desk', () => {

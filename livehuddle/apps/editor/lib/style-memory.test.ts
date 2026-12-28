@@ -213,3 +213,30 @@ describe('text elements', () => {
     expect(parseStyleMemory(JSON.stringify(memory))).toEqual(memory);
   });
 });
+
+describe('a stock colour in memory on a theme that paints', () => {
+  it('dresses the next shape and text in the colour, not in the theme’s own hex', () => {
+    const drawn = applyStyleMemory(
+      shape('b', 'room', { strokeColor: forest.elementStroke! }),
+      { 'shape:room': { penColour: 'red' } },
+      forest,
+    );
+    expect(drawn.penColour).toBe('red');
+    expect(drawn.strokeColor).toBeUndefined();
+    const words = applyStyleMemory(
+      { id: 't', type: 'text', x: 0, y: 0, width: 9, height: 9, textColor: '#112233' },
+      { text: { penTextColour: 'red' } },
+      forest,
+    ) as { textColor?: string };
+    expect(words.textColor).toBeUndefined();
+  });
+
+  it('keeps a remembered hex beside a name', () => {
+    const drawn = applyStyleMemory(
+      shape('b', 'room', { strokeColor: forest.elementStroke! }),
+      { 'shape:room': { penColour: 'red', strokeColor: '#123456' } },
+      forest,
+    );
+    expect(drawn.strokeColor).toBe('#123456');
+  });
+});

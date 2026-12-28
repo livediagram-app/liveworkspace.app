@@ -11,3 +11,13 @@ export function drawnCountWithForm(tab: { elements?: unknown; form?: unknown }):
   const form = tab.form !== null && typeof tab.form === 'object' && !Array.isArray(tab.form);
   return drawnCount(tab) + (form ? 1 : 0);
 }
+
+/** `count` of a stored tab body; one that is not a JSON object has nothing to draw. */
+export function drawnCountOfData<T>(data: string, count: (tab: T) => number): number {
+  try {
+    const body: unknown = JSON.parse(data);
+    return body && typeof body === 'object' ? count(body as T) : 0;
+  } catch {
+    return 0;
+  }
+}

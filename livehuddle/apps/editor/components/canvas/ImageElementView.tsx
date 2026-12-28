@@ -87,14 +87,20 @@ function ImageElementViewImpl({
   const radiusStyle = { borderRadius: radius };
   const fit = element.objectFit ?? 'contain';
   // The picture's own size: the element's, else the bitmap's once it loads (for a contained picture's bands).
-  const [loadedSize, setLoadedSize] = useState<{ width: number; height: number } | null>(null);
+  const [loadedSize, setLoadedSize] = useState<{
+    src: string | null;
+    width: number;
+    height: number;
+  } | null>(null);
   const natural =
     element.naturalWidth && element.naturalHeight
       ? { width: element.naturalWidth, height: element.naturalHeight }
-      : loadedSize;
+      : loadedSize?.src === src
+        ? loadedSize
+        : null;
   const noteSize = (img: HTMLImageElement) => {
     if (natural || !img.naturalWidth || !img.naturalHeight) return;
-    setLoadedSize({ width: img.naturalWidth, height: img.naturalHeight });
+    setLoadedSize({ src, width: img.naturalWidth, height: img.naturalHeight });
   };
   // Where the picture is drawn in the box (a contained one's own rectangle, else the whole box): the white runs to
   // the box's edge only where the picture leaves it bare (imageBackingStyle).

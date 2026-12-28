@@ -20,6 +20,7 @@ import {
   setLayer,
   type Mask8,
 } from '@livedesign/photo-engine';
+import { settingsLocked } from './layer-pixels';
 import { addMask, setSelection } from './mask-ops';
 import { photoWorkers } from './photo-worker-client';
 import type { PhotoSession } from './session';
@@ -149,6 +150,8 @@ export async function removeBackground(s: PhotoSession): Promise<string | null> 
   if (!layer || layer.layerKind !== 'pixel')
     return 'Choose a pixel layer to remove its background.';
   if (layer.mask) return `${layer.name} already has a mask. Delete it first.`;
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   const m = await subjectMask(s, layer.id);
   if (!m || !maskBounds(m)) return 'No subject found.';
   const o = layer.offset ?? { x: 0, y: 0 };
@@ -182,6 +185,8 @@ export async function applySelectAndMask(
   const layer = output === 'mask' ? s.layer(s.active) : undefined;
   if (output === 'mask' && !layer) return 'Choose a layer for the mask.';
   if (layer?.mask) return `${layer.name} already has a mask. Delete it first.`;
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   let next = refineMask(m, r);
   const zb = zone ? maskBounds(zone) : null;
   if (zone && zb) {

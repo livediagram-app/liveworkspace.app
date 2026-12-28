@@ -48,7 +48,9 @@ export function createFocusLights(): FocusLights {
   // The scene's floor plan is x and y, its height z: the half dome opens up z.
   geometry.rotateX(Math.PI / 2);
   // Lit from within: an unlit material, so it glows the same on the side away from the sun.
-  const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  // Both sides: the stage's projection mirrors the scene, so one side alone drew the dome's far inner half, behind the
+  // model's frosted dome (as a Room Sign's lamp, sign-lamps.ts).
+  const material = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   const mesh = new THREE.InstancedMesh(geometry, material, MAX_FOCUS_LIGHTS);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, RED);

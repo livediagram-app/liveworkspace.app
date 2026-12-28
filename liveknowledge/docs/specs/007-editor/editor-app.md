@@ -385,6 +385,9 @@ dialog panel itself takes focus instead: screen readers still land inside the di
 moves into it. A field a dialog deliberately focuses (`autoFocus`, a rename box) keeps its focus on
 every device (`useFocusTrap`).
 
+A button that disables itself while it works (**Preview**, **Send**) never drops the focus on the page behind: the
+dialog holds it, and the button has it again when the work is done.
+
 **The keyboard never hides the caret.** The on-screen keyboard shrinks the visual viewport, not
 the page, and the canvas never scrolls, so a label edited low on a phone was typed behind the
 keyboard. While a text field inside the canvas has focus, each visual-viewport change re-checks

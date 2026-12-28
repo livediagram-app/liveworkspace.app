@@ -128,7 +128,12 @@ export function SankeyView({
     return (
       <div
         className="absolute inset-0 flex items-center justify-center rounded-lg border border-dashed text-center"
-        style={{ borderColor: `${textColor}55`, color: textColor, fontFamily, fontSize: fontPx }}
+        style={{
+          borderColor: `color-mix(in srgb, ${textColor} 33%, transparent)`,
+          color: textColor,
+          fontFamily,
+          fontSize: fontPx,
+        }}
         role="img"
         aria-label={frame.summary}
       >

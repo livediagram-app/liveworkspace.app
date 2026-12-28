@@ -4,6 +4,7 @@
 import {
   carriesText,
   type BackgroundPattern,
+  type Element,
   type Tab,
   type TextSize,
 } from '@livediagram/document';
@@ -11,14 +12,20 @@ import {
 // The typeface and finish live in the package, which the api's `style` changeset runs too.
 export { withTabFinish, withTabFont } from '@livediagram/document';
 
+// The size the words draw at, so a Shift-resized text's own scale goes.
+function atTextSize(el: Element, size: TextSize): Element {
+  const { textScale: _scale, ...rest } = el as Element & { textScale?: number };
+  return { ...rest, textSize: size };
+}
+
 /** The tab's text at `size`: the size new text takes, and every text-bearing element at it. */
 export function withTabTextSize(tab: Tab, size: TextSize): Tab {
   return {
     ...tab,
     defaultTextSize: size,
     elements: tab.elements.map((el) =>
-      carriesText(el) && (el as { textSize?: TextSize }).textSize !== size
-        ? { ...el, textSize: size }
+      carriesText(el) && ((el as { textSize?: TextSize }).textSize !== size || 'textScale' in el)
+        ? atTextSize(el, size)
         : el,
     ),
   };

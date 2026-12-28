@@ -69,7 +69,7 @@ export type PageEdits = SharedPageEdits<Page> &
     // elements aligned and spaced, one edit; a page already tidy says so and writes nothing.
     tidyPage?: (pageId: string) => void;
     // Whether a Tidy would change the page: its button shows only then.
-    canTidy?: (pageId: string) => boolean;
+    canTidy?: (pageId: string, at?: number) => boolean;
     // The tidied page drawn in place while the button is hovered (a preview, writing nothing); null
     // puts it back.
     previewTidy?: (pageId: string | null) => void;

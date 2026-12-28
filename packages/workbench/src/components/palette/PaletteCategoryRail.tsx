@@ -188,17 +188,19 @@ export function PaletteCategoryRail<T>({
         {/* The switch on a row of its own across the top, the search the full width under it (Thomas, 2026-12-19,
             Work Tracker 1980). */}
         {searchAccessory}
-        <SearchInput
-          value={query}
-          onChange={(next) => {
-            setInView(null);
-            onQueryChange(next);
-          }}
-          placeholder={search.placeholder}
-          ariaLabel={search.ariaLabel}
-          clearAriaLabel={search.clearAriaLabel}
-          clearDescription={search.clearDescription}
-        />
+        <div data-rail-search="">
+          <SearchInput
+            value={query}
+            onChange={(next) => {
+              setInView(null);
+              onQueryChange(next);
+            }}
+            placeholder={search.placeholder}
+            ariaLabel={search.ariaLabel}
+            clearAriaLabel={search.clearAriaLabel}
+            clearDescription={search.clearDescription}
+          />
+        </div>
       </div>
       {/* A rail beside the entries; on a phone, a row of chips over them, so the entries take the full width. A browse
           of one group (a Shapes side) has nothing to pick between: no rail, its entries the full width, in a pane that
@@ -263,7 +265,8 @@ export function PaletteCategoryRail<T>({
           <div
             ref={paneRef}
             onScroll={resultGroups ? spy : undefined}
-            className="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
+            // scroll-pt: a focused entry scrolls clear of the sticky heading.
+            className="min-h-0 min-w-0 flex-1 scroll-pt-10 overflow-y-auto [scrollbar-width:thin]"
           >
             {/* A gallery's entries fill the pane at least, so a short group's cards stretch to its foot. */}
             <div ref={contentRef} className={galleryPane ? 'flex min-h-full flex-col' : undefined}>
@@ -280,6 +283,8 @@ export function PaletteCategoryRail<T>({
               {/* Keyed on what it shows, so a switch fades the new entries in. */}
               <div
                 key={matches ? `?${query}` : (open?.id ?? '')}
+                // The arrow keys walk these (category-flyout-keys.ts).
+                data-rail-entries=""
                 className={`animate-fade-in px-2 pb-3${galleryPane ? ' flex flex-1 flex-col' : ''}`}
               >
                 {loading ? (

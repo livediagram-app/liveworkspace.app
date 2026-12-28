@@ -482,7 +482,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   only across two lines or more that split alike: one line, like "Thanks, Sam", stays in one cell. One quoted
   field running over two lines counts as two lines, so `"Line one⏎line two",B` is two cells. Values are read as if
   typed. A table's cells land with their formats, in place of the cells' own; text carries none, so a cell keeps its
-  own, as when the text is typed into it.
+  own, as when the text is typed into it. A merged cell takes the first cell it covers and leaves the rest empty, to the
+  end of its row group at most (`rowspan="0"` covers all of it).
 - A paste into a selection larger than what was copied, whose size is a whole multiple of it, repeats it to fill.
 - A paste past the grid's edge grows the grid, up to its limit; a paste past the limit is cut at it, and says so.
   What landed is selected after any paste, never cells past the grid's last row or column.

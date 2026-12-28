@@ -329,9 +329,16 @@ function settingsScopes(prefs: Record<string, unknown>): Record<string, Record<s
 }
 
 export function writeSettings(ctx: PlanContext): void {
+  // An account's own rows before a guest's, so where two old ids are one person now the account's values stand and
+  // the guest's only fill the keys it lacks (an email opt-out made signed in still holds).
   const rows = ctx.snapshot.prepare(
-    'SELECT owner_id, prefs, updated_at FROM user_preferences ORDER BY owner_id',
+    `SELECT owner_id, prefs, updated_at FROM user_preferences
+     ORDER BY substr(owner_id, 1, 5) <> 'user_', owner_id`,
   );
+  const found = new Map<
+    string,
+    { owner: string; scope: string; blob: Record<string, unknown>; updatedAt: number }
+  >();
   for (const r of rows.iterate() as Iterable<Row>) {
     const oldOwner = String(r.owner_id);
     const owner = ctx.owners.ownerOf(oldOwner);
@@ -351,21 +358,31 @@ export function writeSettings(ctx: PlanContext): void {
     }
     const updatedAt = Number(r.updated_at);
     for (const [scope, blob] of Object.entries(settingsScopes(prefs as Record<string, unknown>))) {
-      ctx.sql.accounts.row({
-        table: 'settings',
-        key: `${owner}|${scope}`,
-        columns: ['owner_id', 'scope', 'prefs', 'updated_at'],
-        values: [owner, scope, JSON.stringify(blob), updatedAt],
-        conflict: ['owner_id', 'scope'],
-        version: updatedAt,
-        guard: 'updated_at',
-        update: ['prefs', 'updated_at'],
-        // A row the person already has on the new side keeps every value it holds; the old blob only fills the
-        // keys it lacks, so an opt-out made on the old site still holds before any email is sent (step 1.3).
-        merge: 'prefs = json_patch(excluded.prefs, settings.prefs)',
-      });
-      ctx.report.add('settings.rows');
+      const key = `${owner}|${scope}`;
+      const own = found.get(key);
+      if (!own) {
+        found.set(key, { owner, scope, blob, updatedAt });
+        continue;
+      }
+      own.blob = { ...blob, ...own.blob };
+      own.updatedAt = Math.max(own.updatedAt, updatedAt);
     }
+  }
+  for (const [key, { owner, scope, blob, updatedAt }] of found) {
+    ctx.sql.accounts.row({
+      table: 'settings',
+      key,
+      columns: ['owner_id', 'scope', 'prefs', 'updated_at'],
+      values: [owner, scope, JSON.stringify(blob), updatedAt],
+      conflict: ['owner_id', 'scope'],
+      version: updatedAt,
+      guard: 'updated_at',
+      update: ['prefs', 'updated_at'],
+      // A row the person already has on the new side keeps every value it holds; the old blob only fills the
+      // keys it lacks, so an opt-out made on the old site still holds before any email is sent (step 1.3).
+      merge: 'prefs = json_patch(excluded.prefs, settings.prefs)',
+    });
+    ctx.report.add('settings.rows');
   }
 }
 

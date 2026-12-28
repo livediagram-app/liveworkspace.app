@@ -10,15 +10,35 @@ const PREVIEW_URL_CACHE = 12;
 
 const urls = new Map<string, string>();
 const loading = new Map<string, Promise<string | null>>();
+// How many are showing or waiting for each preview: its URL is never taken back meanwhile.
+const held = new Map<string, number>();
 
-function keep(id: string, url: string): void {
-  urls.delete(id);
-  urls.set(id, url);
+function trim(): void {
   for (const [key, old] of urls) {
     if (urls.size <= PREVIEW_URL_CACHE) break;
+    if (held.has(key)) continue;
     urls.delete(key);
     URL.revokeObjectURL(old);
   }
+}
+
+// The newest used last, so the one longest unused goes first.
+function keep(id: string, url: string): void {
+  urls.delete(id);
+  urls.set(id, url);
+  trim();
+}
+
+/** Holds a preview's URL while something shows it, or waits for it. The answer lets it go. */
+export function holdPreview(id: string): () => void {
+  held.set(id, (held.get(id) ?? 0) + 1);
+  return () => {
+    const left = (held.get(id) ?? 1) - 1;
+    if (left > 0) held.set(id, left);
+    else held.delete(id);
+    // After whatever takes its place has taken hold.
+    queueMicrotask(trim);
+  };
 }
 
 /** The preview's object URL, made here (the session's own blob) or fetched. */
@@ -29,7 +49,10 @@ export function previewUrlFor(
   own?: Blob,
 ): Promise<string | null> {
   const hit = urls.get(id);
-  if (hit) return Promise.resolve(hit);
+  if (hit) {
+    keep(id, hit);
+    return Promise.resolve(hit);
+  }
   const inFlight = loading.get(id);
   if (inFlight) return inFlight;
   const p = (own ? Promise.resolve(own) : fetchBlob(scope, tabId, id))
@@ -54,10 +77,14 @@ export function usePhotoPreviewUrl(
   id: string | undefined,
   own?: (id: string) => Blob | undefined,
 ): string | null {
-  const [url, setUrl] = useState<string | null>(id ? (urls.get(id) ?? null) : null);
+  // The preview showing, with its id: a newer one on its way leaves the older showing.
+  const [shown, setShown] = useState<{ id: string; url: string } | null>(() => {
+    const url = id ? urls.get(id) : undefined;
+    return id && url ? { id, url } : null;
+  });
   // No preview to show (or no place to fetch it from): none, at once, while rendering.
   const shows = !!id && !!scope;
-  if (!shows && url !== null) setUrl(null);
+  if (!shows && shown !== null) setShown(null);
   // The scope's identity changes with each render; the effect keys on its design alone and reads it at its newest.
   const designId = scope?.designId ?? null;
   const load = useEffectEvent((preview: string) =>
@@ -66,13 +93,16 @@ export function usePhotoPreviewUrl(
   useEffect(() => {
     if (!id || designId === null) return;
     let live = true;
-    void load(id).then((u) => {
-      // A newer preview keeps the older one showing until it has loaded.
-      if (live && u) setUrl(u);
+    const release = holdPreview(id);
+    void load(id).then((url) => {
+      if (live && url) setShown((was) => (was?.url === url ? was : { id, url }));
     });
     return () => {
       live = false;
+      release();
     };
   }, [id, tabId, designId]);
-  return url;
+  const shownId = shown?.id;
+  useEffect(() => (shownId ? holdPreview(shownId) : undefined), [shownId]);
+  return shown?.url ?? null;
 }

@@ -31,7 +31,8 @@ export function AddMoreQuestions({
   drafting: boolean;
   busy: boolean;
   onWrite: () => void;
-  onDraft: () => void;
+  /** None with No AI on: writing one is the only way in. */
+  onDraft: (() => void) | undefined;
 }) {
   const full = count >= STEP_QUESTIONS_MAX;
   const draftN = draftCountFor(count);
@@ -84,7 +85,7 @@ export function AddMoreQuestions({
           </span>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
+        <div className={`grid grid-cols-1 gap-2.5 ${onDraft ? 'min-[420px]:grid-cols-2' : ''}`}>
           <Tile
             scene={<WriteScene />}
             title="Write a Question"
@@ -92,35 +93,37 @@ export function AddMoreQuestions({
             disabled={busy && !drafting}
             onPress={onWrite}
           />
-          <Tile
-            scene={
-              drafting ? (
-                <span
-                  aria-hidden
-                  className="flex h-14 items-center justify-center border-b border-slate-100 bg-gradient-to-br from-emerald-50 to-white dark:border-slate-800 dark:from-emerald-500/10 dark:to-slate-900"
-                >
-                  <span className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
-                    <Spinner />
-                    Drafting…
+          {onDraft ? (
+            <Tile
+              scene={
+                drafting ? (
+                  <span
+                    aria-hidden
+                    className="flex h-14 items-center justify-center border-b border-slate-100 bg-gradient-to-br from-emerald-50 to-white dark:border-slate-800 dark:from-emerald-500/10 dark:to-slate-900"
+                  >
+                    <span className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                      <Spinner />
+                      Drafting…
+                    </span>
                   </span>
-                </span>
-              ) : (
-                <DraftScene />
-              )
-            }
-            title={`Draft ${draftN} More`}
-            badge="AI"
-            line={
-              drafting
-                ? `Reading ${pageTitle}. They land above as suggestions.`
-                : draftN === 1
-                  ? 'Room for one more. AI drafts it for you to review.'
-                  : `AI drafts ${WORD[draftN]} more for you to review.`
-            }
-            busy={drafting}
-            disabled={busy || drafting}
-            onPress={onDraft}
-          />
+                ) : (
+                  <DraftScene />
+                )
+              }
+              title={`Draft ${draftN} More`}
+              badge="AI"
+              line={
+                drafting
+                  ? `Reading ${pageTitle}. They land above as suggestions.`
+                  : draftN === 1
+                    ? 'Room for one more. AI drafts it for you to review.'
+                    : `AI drafts ${WORD[draftN]} more for you to review.`
+              }
+              busy={drafting}
+              disabled={busy || drafting}
+              onPress={onDraft}
+            />
+          ) : null}
         </div>
       )}
     </section>

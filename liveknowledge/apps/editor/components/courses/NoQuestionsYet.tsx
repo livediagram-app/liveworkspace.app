@@ -22,7 +22,8 @@ export function NoQuestionsYet({
   drafting: boolean;
   canDraft: boolean;
   onWrite: () => void;
-  onDraft: () => void;
+  /** None with No AI on: writing one is the only way in. */
+  onDraft: (() => void) | undefined;
   // A page needs no questions: learners read it and confirm they have.
   onConfirmReading: () => void;
 }) {
@@ -61,25 +62,27 @@ export function NoQuestionsYet({
         Add a few questions to check it stuck. Learners answer them after reading the page, and see
         why each answer is right.
       </p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div className={`mt-5 grid gap-3 ${onDraft ? 'sm:grid-cols-2' : ''}`}>
         <Choice
           scene={<WriteScene />}
           title="Write a Question"
           line="Pick a style and write it yourself."
           onPress={onWrite}
         />
-        <Choice
-          scene={<DraftScene />}
-          title="Draft for Me"
-          line={
-            canDraft
-              ? 'AI drafts three for you to review.'
-              : 'This page has as many as it can hold.'
-          }
-          badge="AI"
-          disabled={!canDraft}
-          onPress={onDraft}
-        />
+        {onDraft ? (
+          <Choice
+            scene={<DraftScene />}
+            title="Draft for Me"
+            line={
+              canDraft
+                ? 'AI drafts three for you to review.'
+                : 'This page has as many as it can hold.'
+            }
+            badge="AI"
+            disabled={!canDraft}
+            onPress={onDraft}
+          />
+        ) : null}
       </div>
       {/* The third way, quieter: no questions at all, as one full-width row under the two. */}
       <button

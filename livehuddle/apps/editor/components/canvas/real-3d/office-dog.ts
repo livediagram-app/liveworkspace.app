@@ -246,7 +246,11 @@ function dogModel(): Dog {
 
   const coatMats = [...mats];
   // A pat's heart and a sleeper's "z", over its head.
-  const heart = part(HEART, material(TONE.heart, mats), [0, 0, 0]);
+  const heartMat = material(TONE.heart, mats);
+  // See-through from the start: a material first drawn opaque keeps a program that draws every pixel full, so the heart
+  // never faded, it vanished.
+  heartMat.transparent = true;
+  const heart = part(HEART, heartMat, [0, 0, 0]);
   heart.castShadow = false;
   heart.visible = false;
   const zed = part(ZED, material(TONE.z, mats), [0, 0, 0]);
@@ -533,7 +537,6 @@ export class OfficeDogs {
       if (!still) dog.heart.rotateY(Math.sin(t * 5) * 0.35);
       dog.heart.scale.setScalar(1.3 * (0.7 + 0.3 * Math.min(1, (now - dog.heartAt) / 180)));
       (dog.heart.material as THREE.MeshLambertMaterial).opacity = h.opacity;
-      (dog.heart.material as THREE.MeshLambertMaterial).transparent = h.opacity < 1;
     }
     // A sleeper's "z", floating gently over it.
     dog.zed.visible = lie > 0.95 && h === null;

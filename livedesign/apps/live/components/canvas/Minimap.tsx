@@ -26,7 +26,8 @@ import {
   type Rect,
 } from '@livedesign/design';
 import { pageExportFrame } from '@/lib/export-page';
-import { framesFirst, ZOOM_MIN, zoomMax } from '@/lib/canvas';
+import { framesFirst, ZOOM_MIN } from '@/lib/canvas';
+import { useZoomMax } from '@/hooks/canvas/useZoomMax';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -283,6 +284,7 @@ export function Minimap({
   // resolves every unstyled colour against it, so a Behaviour card that is a
   // dark card on a dark canvas is a dark card here too, not the light skin.
   const surface = useCanvasSurface();
+  const zoomCeiling = useZoomMax();
   const tabFinish = useTabFinish();
   const chartPalette = useCanvasChartPalette();
   // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
@@ -341,7 +343,7 @@ export function Minimap({
         setViewportOffset={setViewportOffset}
         setViewportZoom={setViewportZoom}
         zoomMin={ZOOM_MIN}
-        zoomMax={zoomMax()}
+        zoomMax={zoomCeiling}
         mainSize={mainSize}
         paperColor={paperColor}
         dimOutside={dimOutside}

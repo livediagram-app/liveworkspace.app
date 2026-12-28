@@ -76,7 +76,12 @@ export function useAvatarWalkArrivals<E extends AvatarSceneElement>({
     const from = posRef.current;
     if (!id || !from) return;
     const el = elements.find((e) => e.id === id);
-    if (!el || !isSceneShape(el) || !seatsACharacter(el.shape) || !hasSceneBox(el)) return;
+    // The piece deleted, or made into one nobody sits in: its sitter stands where they sat (chair.md "A piece that is
+    // gone"), never left sitting on nothing and holding a seat that is not there.
+    if (!el || !isSceneShape(el) || !seatsACharacter(el.shape) || !hasSceneBox(el)) {
+      stepAside(from);
+      return;
+    }
     const seats = seatPoints({ ...el, shape: el.shape });
     const claim = claimRef.current;
     let index = claim?.index ?? 0;

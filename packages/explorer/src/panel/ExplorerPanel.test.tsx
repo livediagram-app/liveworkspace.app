@@ -83,7 +83,7 @@ describe('<ExplorerPanel>', () => {
       viewerId: 'user_me',
     });
     const waiting = await screen.findByRole('region', { name: 'Waiting on Me' });
-    fireEvent.click(within(waiting).getByRole('link', { name: /Inbox/ }));
+    fireEvent.click(await within(waiting).findByRole('link', { name: /Inbox/ }));
     expect(onOpenExplorer).toHaveBeenLastCalledWith({ kind: 'inbox' });
     const foot = document.querySelector<HTMLAnchorElement>('[data-panel-inbox-link]')!;
     expect(foot.getAttribute('href')).toBe('/explorer/inbox');

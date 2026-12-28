@@ -148,7 +148,8 @@ Clicking it opens the **Assign Action dialog** (its own component under
   team library to assign teammates", with a button per joined team that
   performs the [Team shared designs](../013-workspace/team-shared-designs.md) placement move (the index's item move
   into the team, landing at the team root) right from the dialog and
-  reloads the picker with that team's members, no Explorer round-trip; a
+  reloads the picker with that team's members, no Explorer round-trip (a move that
+  fails says so in place, announced); a
   signed-in user with no teams gets the create-a-team link instead (the
   Explorer's Invites, `/explorer/invites`, beside the teams); a
   signed-in user **not a member of the design's team** (a share-link
@@ -202,7 +203,9 @@ selection never rides on the person's colour.
 - **Popover**: `ActionPopover`, anchored on the element like
   `CommentThreadPopover`: the action name + description up top, one calm
   assignee/assigner meta row (avatar bubble in the assignee's colour, "Assigned to you"/name,
-  "by {assigner} · {relative time}"), and an icon-button footer:
+  "by {assigner} · {relative time}"), and an icon-button footer. It moves up as far as keeps its footer on screen.
+  Focus goes into it as it opens and stays in it when a pressed button goes (Complete becomes Reopen); closing it
+  returns focus to what opened it, or to the canvas once that has gone. The footer:
   - **Complete**: sets `status: 'done'` (and `updatedAt`). The action drops
     out of the badge and moves to the panel's Completed filter, staying on
     the element; the popover then offers **Reopen** (back to `open`),

@@ -41,6 +41,16 @@ export async function announceTabSave(
   }
 }
 
+/** Tells the room of a save of `tabId` that landed with nobody answering it (delta-saves.md "A save nobody answered"):
+ *  its element ops, which follow a save's answer, never went, so every peer reads the tab again. */
+export function announceUnheardSave(tabId: string, rev: number, room: AnnounceRoom | null): void {
+  debugLog('[autosave] an unanswered save had landed', { tabId, rev });
+  room?.send({
+    kind: 'op',
+    op: { kind: 'tab-saved', tabId, rev, digest: ZERO_DIGEST, refetch: true },
+  });
+}
+
 /** The ops that fit a room frame, and whether any did not. An op over ROOM_RELAY_MAX_CHARS (a whole-tab op after a
  *  large import or paste) would be dropped unread by the room, so it is kept out, and the save's `tab-saved` is sent
  *  with `refetch` instead (each product's delta-saves.md "A save asking for a refetch"). */

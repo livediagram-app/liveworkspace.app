@@ -48,7 +48,7 @@ right, the title Make Plan Cards and "Turn this tab's shapes into cards in a pla
 presses Make Cards:
 
 1. **Plan**, **Board** and **Column**, exactly as Send to Plan's picker offers them (Recent plans, New Plan, a plan
-   they cannot edit not listed; the plan remembered per diagram).
+   they cannot edit listed locked; the plan remembered per diagram).
 2. **Cards**: **One Card Each** (the default) or **One Card with a Checklist**, as Send to Plan's picker offers them.
    One Card with a Checklist makes a single card: the first ticked row's title is its title and every ticked row
    (the first included) a row of its checklist, in the list's order, each shape a place of that card as a Send to Plan

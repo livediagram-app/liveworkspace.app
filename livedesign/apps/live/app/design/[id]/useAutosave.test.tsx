@@ -3,6 +3,8 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livedesign/design';
 import type { connectRoom } from '@/lib/api-client';
+import { rememberOwedPreview } from '@/lib/photo-editor/owed-previews';
+import { OWED_PREVIEWS_KEY } from '@/lib/photo-editor/owed-previews-key';
 import { whenTabSaved } from '@liveworkspace/workbench/lib/tab-saved';
 
 type Room = ReturnType<typeof connectRoom>;
@@ -120,6 +122,30 @@ describe('useAutosave and waiting creates', () => {
     renderHook(({ tabs }) => useSubject(tabs, 0), { initialProps: { tabs: [tab('mine')] } });
     await act(async () => vi.advanceTimersByTime(600));
     expect(saved).toBe(true);
+  });
+});
+
+// docs/specs/031-photo/photo-store.md "Previews": one owed is remembered until a save has carried it.
+describe('useAutosave and photo previews', () => {
+  it('forgets one owed when a save carries the new preview, never at the save of the edit alone', async () => {
+    localStorage.clear();
+    const [old, made] = ['1', '2'].map((v) => v.padStart(22, '0'));
+    const photoTab = (label: string, preview: string) => ({
+      ...tab(label),
+      photos: { p: { width: 4, height: 2, layers: [], preview } },
+    });
+    const { useSubject } = setup();
+    rememberOwedPreview('d1', 't1', 'p', old);
+    const { rerender } = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [photoTab('edit', old!)] as Tab[] },
+    });
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(apiSaveTab).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(OWED_PREVIEWS_KEY)).not.toBeNull();
+    rerender({ tabs: [photoTab('edit', made!)] as Tab[] });
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(apiSaveTab).toHaveBeenCalledTimes(2);
+    expect(localStorage.getItem(OWED_PREVIEWS_KEY)).toBeNull();
   });
 });
 

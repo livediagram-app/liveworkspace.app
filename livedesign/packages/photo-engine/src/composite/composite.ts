@@ -186,7 +186,7 @@ class Compositor {
     if (form.kind === 'identity') return;
     const adj = createRaster(acc.width, acc.height);
     adj.data.set(acc.data);
-    applyForm(adj, form);
+    applyForm(adj, form, rect);
     const mask = this.maskOver(l, rect);
     const opacity = l.opacity ?? 1;
     mixColour(acc, adj, l.blend ?? 'normal', opacity, mask);

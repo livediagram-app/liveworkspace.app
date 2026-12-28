@@ -12,6 +12,7 @@ import {
 } from './colors';
 import { withoutHeldMembers } from './components';
 import { duplicateElements } from './duplicate';
+import { remapPageLinks } from '@liveworkspace/model-core/id-remap';
 import { buildElementIndex, endpointPosition } from '@liveworkspace/element-model/geometry';
 import { drawnBounds } from '@liveworkspace/element-model/rotation';
 import {
@@ -188,7 +189,10 @@ export function withDuplicatedPage<T extends Pick<Tab, 'elements'>>(
   const to = after[index + 1]!.rect;
   const dx = to.x + to.width / 2 - (from.x + from.width / 2);
   const dy = to.y + to.height / 2 - (from.y + from.height / 2);
-  const copies = pageCopies(tab.elements, pageCopySet(tab.elements, onPage), dx, dy);
+  // A link to the page itself goes to the copy, as an element link inside it does.
+  const copies = pageCopies(tab.elements, pageCopySet(tab.elements, onPage), dx, dy).map((el) =>
+    remapPageLinks(el, pageId, newPageId),
+  );
   return { ...moved, elements: [...moved.elements, ...copies] };
 }
 

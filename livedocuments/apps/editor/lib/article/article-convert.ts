@@ -13,7 +13,7 @@ import {
   normaliseRuns,
   parseArticleTable,
   sameArticleValue,
-  type ArticleAlign,
+  storedAlignOf,
   type ArticleBlock,
   type ArticleListKind,
   type ArticleParagraphStyle,
@@ -200,8 +200,8 @@ function tableToBlock(node: PMNode, id: string): ArticleTableBlock | undefined {
 function nodeToBlock(node: PMNode): ArticleBlock | undefined {
   const id = node.attrs.id as string;
   if (!id) return undefined;
-  const align = node.attrs.align as ArticleAlign | undefined;
-  const aligned = align && align !== 'left' ? { align } : {};
+  const align = storedAlignOf(node.attrs.align);
+  const aligned = align ? { align } : {};
   switch (node.type.name) {
     case 'paragraph': {
       const style = node.attrs.style as ArticleParagraphStyle;

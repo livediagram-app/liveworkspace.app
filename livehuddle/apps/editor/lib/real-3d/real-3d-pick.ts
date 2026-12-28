@@ -20,7 +20,26 @@ let projector: Projector | null = null;
 /** Sets (or, with null, clears) the drawing layer's projection from a canvas point to the screen. */
 export function setReal3DProjector(next: Projector | null): void {
   projector = next;
+  real3DViewMoved();
 }
+
+// Counts the views Real 3D has drawn: the scene's camera catches the stage up on its next frame, so what is laid over
+// the scene is placed again then, not when the stage moved.
+let view = 0;
+const viewListeners = new Set<() => void>();
+
+/** Tells whoever is laid over the scene that its camera now shows another view (or that the scene came or went). */
+export function real3DViewMoved(): void {
+  view++;
+  for (const fn of viewListeners) fn();
+}
+
+/** For useSyncExternalStore (useReal3DScreenAt). */
+export function subscribeReal3DView(fn: () => void): () => void {
+  viewListeners.add(fn);
+  return () => viewListeners.delete(fn);
+}
+export const real3DView = (): number => view;
 
 /**
  * Where a canvas point (on the floor, or `z` above it) shows on the screen, in client px, as Real 3D draws it; null

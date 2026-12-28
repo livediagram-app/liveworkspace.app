@@ -1,3 +1,5 @@
+import { renderUnits } from './animated-words';
+import type { TextAnimView } from './useTextAnimation';
 import type { ReactNode } from 'react';
 import {
   hasRichFormatting,
@@ -36,6 +38,7 @@ export function ShapeInlineIconLayout({
   iconStroke,
   isEditing,
   editor,
+  textAnim,
   label,
   textColor,
   textSize,
@@ -58,6 +61,8 @@ export function ShapeInlineIconLayout({
   // while editing so typing keeps the normal editor; the icon reappears
   // once the edit commits.
   editor: ReactNode;
+  // The label's Text animation (docs/specs/028-animation/element-animations.md "Text"), as on a label with no icon.
+  textAnim?: TextAnimView;
   label: string;
   textColor: string;
   textSize: TextSize;
@@ -91,15 +96,27 @@ export function ShapeInlineIconLayout({
   // "didn't apply" once a shape also had an icon. `effectiveRunStyle` only
   // emits a run's overrides, so unstyled runs inherit this wrapper's size +
   // colour.
+  const counter = { next: 0 };
   const text = label.trim() ? (
     <span
-      className="min-w-0 whitespace-pre-wrap break-words font-medium leading-tight"
-      style={{ color: textColor, fontSize, fontFamily, textAlign: TEXT_ALIGN[alignX] }}
+      // Keyed by the animation, so picking another restarts it.
+      key={textAnim?.className}
+      className={`min-w-0 whitespace-pre-wrap break-words font-medium leading-tight ${textAnim?.className ?? ''}`}
+      // Animated, the text is drawn in pieces: read it as one labelled picture, never letter by letter.
+      role={textAnim ? 'img' : undefined}
+      aria-label={textAnim?.ariaLabel}
+      style={{
+        ...textAnim?.style,
+        color: textColor,
+        fontSize,
+        fontFamily,
+        textAlign: TEXT_ALIGN[alignX],
+      }}
     >
       {hasRichFormatting(element.richText) ? (
         element.richText!.map((run, i) => (
           <span key={i} style={effectiveRunStyle(run, element, runPx)}>
-            {run.text}
+            {textAnim ? renderUnits(run.text, textAnim.plan, counter, `${i}:`) : run.text}
           </span>
         ))
       ) : (
@@ -111,7 +128,7 @@ export function ShapeInlineIconLayout({
             strikethrough: element.textStrikethrough,
           })}
         >
-          {label}
+          {textAnim ? renderUnits(label, textAnim.plan, counter) : label}
         </span>
       )}
     </span>

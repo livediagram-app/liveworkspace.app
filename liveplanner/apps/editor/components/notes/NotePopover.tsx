@@ -3,11 +3,11 @@
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useCommitOnLeave } from '@liveworkspace/workbench/hooks/ui/useCommitOnLeave';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { clampIntoRange, Portal } from '@liveplanner/ui';
+import { isComposingKey, MENU_SURFACE_ATTR, Portal, useEscape } from '@liveplanner/ui';
 import type { TextRun } from '@liveplanner/project';
 import { NoteRichText, noteRuns } from '@liveworkspace/workbench/components/notes/NoteRichText';
 import { NoteRichTextEditor } from '@/components/notes/NoteRichTextEditor';
-import { VIEWPORT_EDGE_MARGIN as EDGE_MARGIN } from '@liveworkspace/workbench/lib/clamp-to-viewport';
+import { notePopoverBox } from '@liveworkspace/workbench/components/notes/note-popover-box';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 
 // Per-element note popover. Distinct from CommentThreadPopover: notes are a
@@ -25,12 +25,6 @@ import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 // on a body-portaled node, which placed the popover wherever `(target.x,
 // target.y)` happened to be in viewport pixels — almost never where the user
 // could see it once the canvas was panned or zoomed.
-
-const WIDTH = 416; // matches w-[26rem]. Used for the right-edge flip.
-// Rough popover height, used only to decide whether to flip above the
-// element. Generous: toolbar + an 11rem editor + the footer row.
-const APPROX_HEIGHT = 320;
-const GAP = 12;
 
 type NotePopoverProps = {
   // Stable element id. The popover queries the DOM for the matching
@@ -80,7 +74,9 @@ export function NotePopover({
   // is uncontrolled (it paints its own DOM), so this never fights it.
   const [hasText, setHasText] = useState(initial.trim().length > 0);
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const focusTextRef = useRef<(() => void) | null>(null);
+  useEscape(onClose, { enabled: !!readOnly });
+  const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
 
   // Anchor to the element's live bounding rect. Re-runs on resize /
   // scroll so a pan or zoom keeps the popover attached. Same
@@ -89,22 +85,12 @@ export function NotePopover({
     const update = () => {
       const node = document.querySelector(elementSelector(elementId));
       if (!node) return;
-      const rect = node.getBoundingClientRect();
-      // Anchor at the bottom-centre of the element, then the popover
-      // shifts itself up/down via the existing `transform:
-      // translate(-50%, GAP)` on the rendered div.
-      let left = rect.left + rect.width / 2;
-      let top = rect.bottom + GAP;
-      // Clamp horizontally so a popover anchored on a near-edge
-      // element doesn't run off the viewport.
-      const halfW = WIDTH / 2;
-      left = clampIntoRange(left, halfW + EDGE_MARGIN, window.innerWidth - halfW - EDGE_MARGIN);
-      // Flip above the element if there's no room below.
-      if (top + APPROX_HEIGHT > window.innerHeight - EDGE_MARGIN) {
-        top = rect.top - GAP - APPROX_HEIGHT;
-      }
-      top = Math.max(EDGE_MARGIN, top);
-      setPos({ left, top });
+      setPos(
+        notePopoverBox(node.getBoundingClientRect(), {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        }),
+      );
     };
     update();
     window.addEventListener('resize', update);
@@ -138,11 +124,20 @@ export function NotePopover({
     <Portal>
       <div
         ref={ref}
+        // The canvas's shortcuts stand down in here: Backspace on Bold never deletes the element behind.
+        {...{ [MENU_SURFACE_ATTR]: 'control' }}
         onPointerDown={(e) => e.stopPropagation()}
-        className="fixed z-[var(--z-modal)] flex w-[26rem] flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
+        // Escape on a button in here goes back to the text, keeping what was typed; the text's own Escape cancels.
+        onKeyDown={(e) => {
+          if (readOnly || e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
+          e.preventDefault();
+          focusTextRef.current?.();
+        }}
+        className="fixed z-[var(--z-modal)] flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
         style={{
           left: pos.left,
           top: pos.top,
+          width: pos.width,
           transform: 'translate(-50%, 0)',
         }}
       >
@@ -168,6 +163,7 @@ export function NotePopover({
                 onClose();
               }}
               onCancel={onClose}
+              focusTextRef={focusTextRef}
             />
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] text-slate-500 dark:text-slate-400">

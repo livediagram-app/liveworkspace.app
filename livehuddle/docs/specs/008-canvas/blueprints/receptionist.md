@@ -8,6 +8,7 @@ Derived from [the Receptionist](../receptionist.md). The spec decides; this file
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `apps/editor/lib/receptionist/receptionist-day.ts`                  | His day: world (pad, area, stops, rooms, route grid), legs, seeded stops, routes, walking       |
 | `apps/editor/lib/receptionist/receptionist-timeline.ts`             | His pose at a moment: his day, or a detour (greet, talk, lead), and when it next changes        |
+| `apps/editor/lib/receptionist/receptionist-spots.ts`                | Where he stands at a piece: in front of it at its facing, or behind a desk's counter            |
 | `apps/editor/lib/receptionist/receptionist-topics.ts`               | The fifteen topics, their targets, the role filter and telemetry tokens                         |
 | `apps/editor/lib/receptionist/receptionist-store.ts`                | The bubble's state and the person, shared by the canvas layer and the host                      |
 | `apps/editor/lib/receptionist/receptionist-look.ts`                 | His character and shirt colour                                                                  |

@@ -312,6 +312,19 @@ describe('connect as tabs', () => {
   });
 });
 
+describe('SendToKnowledgeDialog and a Recent full of files only viewed', () => {
+  it('reads on to the knowledgebases that may be edited', async () => {
+    const listItems = vi.fn(async ({ cursor }: { cursor?: string }) =>
+      cursor === 'next'
+        ? { items: [kb('K', 'Team Wiki')] }
+        : { items: [kb('V', 'Read Only', 'view')], nextCursor: 'next' },
+    );
+    open(client({ listItems }));
+    expect(await screen.findByRole('button', { name: /Team Wiki/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Read Only/ })).toBeNull();
+  });
+});
+
 // An Ask AI answer's words (send-to-knowledge.md "Words, not a selection"): as written, no AI, no picture.
 describe('SendToKnowledgeDialog with words', () => {
   it('adds the answer as written under the question, never into its own knowledgebase', async () => {

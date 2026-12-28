@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS tab_shares (
 --   body:  the tab's current name and body, read when sent
 --   join:  member now holds the tab too
 --   leave: this item no longer holds the tab
--- A key written again is deleted and inserted under a new id, so a drain in flight keeps it. The app's next step,
+-- A key written again is deleted and inserted as a row of its own, so a drain in flight (which claims its rows) keeps it. The app's next step,
 -- outbox.ts outboxRetrySchema, adds each key's failed sends (attempts) and next try (retry_at).
 CREATE TABLE IF NOT EXISTS share_outbox (
   id      INTEGER PRIMARY KEY,

@@ -27,6 +27,7 @@ import {
 } from '@liveplanner/items';
 import { PersonDisc } from '../PersonDisc';
 import { DiscardIcon, Elapsed, PlayIcon, RunningDot, StopIcon } from './TimerReadouts';
+import { useRelativeNow } from '@liveworkspace/workbench/lib/relative-now';
 
 const TimerIcon = lucideGlyph(lucideTimer, 16);
 
@@ -35,7 +36,7 @@ const ENTRIES_SHOWN = 5;
 
 // When an entry was recorded, in the reader's own clock and date style: "Today, 14:02", "Yesterday, 09:30",
 // "3 Oct, 16:45" ("Oct 3, 4:45 PM" in the US).
-export function entryWhen(at: number, now: number = Date.now(), locale?: string): string {
+export function entryWhen(at: number, now: number, locale?: string): string {
   const d = new Date(at);
   const time = TIME.format(d, locale);
   const day = (t: number) => new Date(t).toDateString();
@@ -76,6 +77,7 @@ export function TimeSpentField({
 }) {
   const value = useMemo(() => readTimeValue(raw), [raw]);
   const total = timeTotal(value);
+  const now = useRelativeNow();
   const mine = self ? runningTimerOf(value, self.id) : undefined;
   const others = value.running.filter((r) => r.by !== self?.id);
   const entries = useMemo(() => [...value.entries].sort((a, b) => b.at - a.at), [value.entries]);
@@ -216,7 +218,7 @@ export function TimeSpentField({
                     {time}
                   </span>
                   <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                    {`${who.name} · ${entryWhen(e.at)}`}
+                    {`${who.name} · ${entryWhen(e.at, now)}`}
                   </span>
                 </span>
                 {mayTouch(e.by) ? (

@@ -48,6 +48,27 @@ describe('duplicateMultiSelected', () => {
     const copies = duplicate([shape('x'), shape('y'), arrow], ['x', 'y']);
     expect(copies.filter((c) => c.type === 'arrow')).toHaveLength(1);
   });
+
+  it('slides a copy riding two other arrows clear of the original', () => {
+    const line = (id: string, y: number) => ({
+      id,
+      type: 'arrow',
+      from: { kind: 'free', x: 0, y },
+      to: { kind: 'free', x: 100, y },
+    });
+    const bridge = {
+      id: 'c',
+      type: 'arrow',
+      from: { kind: 'on-arrow', arrowId: 'a', t: 0.5 },
+      to: { kind: 'on-arrow', arrowId: 'b', t: 0.5 },
+    };
+    const board = [line('a', 0), line('b', 80), bridge] as Element[];
+    const [copy] = duplicate(board, ['c']);
+    expect(copy).toMatchObject({
+      from: { arrowId: 'a', t: 0.6 },
+      to: { arrowId: 'b', t: 0.6 },
+    });
+  });
 });
 
 // Duplicate puts the copy in the nearest free spot beside the original, selected (Work Tracker 636,

@@ -478,7 +478,8 @@ lands in a new document, where no adder key matches it.
 - **E13** A Participant's text in a table reshapes `cells` (adds a row): the merge keeps the stored cells.
 - **E15** A Participant edits an element an Editor added within its autosave window (not stored yet): refused
   `missing`; the sender re-hydrates.
-- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting sends another: refused, the sender re-hydrates.
+- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting (or `PARTICIPANT_PENDING_MAX_CHARS`, 64 of the largest frames)
+  sends another: refused, the sender re-hydrates. A closing page's burst of a whole change fits.
 - **E18** An Editor duplicates or pastes a Participant's sticky: the copy has no `addedBy` (`freshCopyFields`).
 - **E19** A Participant's dot or response naming another key: dropped.
 - **E20** An Editor's save carries a reaction, response or dot under another person's key the stored tab and ledger
@@ -513,7 +514,8 @@ lands in a new document, where no adder key matches it.
   keeps only its creator's entries (their collab key's, or a browser key's, which names nobody). What stays open: a
   browser-keyed reaction can be taken back by nobody on its own (reacting again folds it in; matching it by name would
   let anyone with the same name take it away).
-- Rate: room frames ride `OP_RATE_CAP`; each drain of a tab's waiting ops is one read and one compare-and-swap in the document's SQLite.
+- Rate: room frames ride `OP_RATE_CAP`, and a Participant's content `PARTICIPANT_PENDING_MAX` more a second (`frameCapFor`), so a
+  closing page's burst is not cut; each drain of a tab's waiting ops is one read and one compare-and-swap in the document's SQLite.
 
 ### Ids a Viewer sees (Work Tracker 1451)
 
@@ -616,7 +618,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | Collab key adopted from the room                                                  | `apps/editor/lib/api/room.test.ts`                                                      |
 | Ladder, `parseStoredLevel`, telemetry types                                       | `packages/api-schema/src/access-levels.test.ts`                                         |
 | Op classes                                                                        | `packages/api-schema/src/room-messages.test.ts`                                         |
-| Every row of the participant rule, every refusal and correction                   | `packages/document/src/participant-content.test.ts`                                     |
+| Every row of the participant rule, every refusal and correction                   | `packages/document/src/participant-content.test.ts`, `participant-content-maps.test.ts` |
 | `addedBy` validation                                                              | `packages/document/src/validate.test.ts`                                                |
 | `mergeLedgerAnswersIntoTab`                                                       | `packages/document/src/collab-ledger.test.ts`                                           |
 | Gates compare levels                                                              | `apps/api/src/routes/context.test.ts`                                                   |
@@ -649,7 +651,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | `TAB_CAS_MAX_ATTEMPTS`      | 8                                               | The Q&A write's existing bound                 | 3 to 20             |
 | `ADDER_KEY_LENGTH`          | 32                                              | 128 bits of hex (SR4)                          | 16 to 64            |
 | `ANSWERS_FLUSH_MS`          | 1500                                            | SR9                                            | 250 to 10000        |
-| `PARTICIPANT_PENDING_MAX`   | 64                                              | SR12                                           | 8 to 512            |
+| `PARTICIPANT_PENDING_MAX`   | 512                                             | SR12                                           | 128 to 1,024        |
 | `HELD_BACK_NOTICE_MS`       | 4000                                            | SR13                                           | 1000 to 30000       |
 | `LEDGER_LOCK_ELEMENTS_MAX`  | 1024                                            | Ids per lock read: 8 batched runtime gets      | 128 to 4096         |
 

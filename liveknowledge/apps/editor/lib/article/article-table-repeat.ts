@@ -27,6 +27,9 @@ type RepeatInput = {
   // table's top margin. Absent when nothing is above the table, so it already starts its page. Read from the writing
   // above, never the table, so it holds whether or not the table has moved.
   aboveFoot?: number;
+  // Where a row that broke across pages ends, by its index: how many pages on, and its foot from that page's top
+  // (layout px). Read from the row as drawn; a row with none counts as one stretch.
+  splitEnd?: ReadonlyMap<number, { pages: number; foot: number }>;
 };
 
 /** The indexes of the rows (after the header row) that start a new page, each to follow a copy of the
@@ -40,6 +43,7 @@ export function repeatBreaks({
   rowHeights,
   heightAt,
   aboveFoot,
+  splitEnd,
 }: RepeatInput): number[] {
   const header = rowHeights[0] ?? 0;
   const breaks: number[] = [];
@@ -59,7 +63,13 @@ export function repeatBreaks({
       page++;
       y = header;
     }
-    y += h;
+    // A row taller than its page runs onto the pages after it: the row under it goes on below its foot there, not on
+    // a page of its own.
+    const end = y + h > foot() ? splitEnd?.get(i) : undefined;
+    if (end) {
+      page += end.pages;
+      y = end.foot;
+    } else y += h;
     ownAbove = true;
   }
   return breaks;
@@ -193,10 +203,12 @@ export function measureRepeats(
       const box = first.getBoundingClientRect();
       const start = foot?.colOf(box.left) ?? 0;
       const aboveFoot = writingAboveFoot(t, rootTop, z);
+      const rowHeights = rows.map((r) => r.offsetHeight);
       const breaks = repeatBreaks({
         columnHeight,
         firstTop: (box.top - rootTop) / z,
-        rowHeights: rows.map((r) => r.offsetHeight),
+        rowHeights,
+        splitEnd: splitEnds(rows, rowHeights, columnHeight, rootTop, z),
         ...(foot ? { heightAt: (page: number) => foot.limit(start + page) } : {}),
         ...(aboveFoot === undefined ? {} : { aboveFoot }),
       });
@@ -212,6 +224,26 @@ export function measureRepeats(
   debugLog('[article-table] repeat breaks', Object.fromEntries(next));
   view.dispatch(view.state.tr.setMeta(repeatHeaderKey, next).setMeta('addToHistory', false));
   return true;
+}
+
+// Where each row that broke across pages ends (repeatBreaks' splitEnd). Only a row about a page tall or more can have
+// broken, so an ordinary table's rows are never read again.
+function splitEnds(
+  rows: readonly HTMLElement[],
+  heights: readonly number[],
+  columnHeight: number,
+  rootTop: number,
+  z: number,
+): ReadonlyMap<number, { pages: number; foot: number }> {
+  const out = new Map<number, { pages: number; foot: number }>();
+  heights.forEach((h, i) => {
+    if (i === 0 || h + heights[0]! <= columnHeight - REPEAT_SLACK) return;
+    const parts = Array.from(rows[i]!.getClientRects()).filter((r) => r.height > 0);
+    const last = parts[parts.length - 1];
+    if (last && parts.length > 1)
+      out.set(i, { pages: parts.length - 1, foot: (last.bottom - rootTop) / z });
+  });
+  return out;
 }
 
 // Where a table would start below the writing above it (layout px from its page's top): the block before it's last

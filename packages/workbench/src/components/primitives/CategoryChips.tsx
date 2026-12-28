@@ -4,9 +4,13 @@
 // gallery's categories and a logo page's display library. The row scrolls sideways rather than wrapping, unless
 // `wrap` is set for a narrow home (a menu flyout). A sideways row takes a mouse wheel's up and down as left and right
 // (it has nothing to scroll the other way), and the edge with chips past it fades out (the editors' `scroll-edge-fade`),
-// so a chip past the edge is neither out of a mouse's reach nor out of sight.
+// so a chip past the edge is neither out of a mouse's reach nor out of sight. The chosen chip is brought into view as the row
+// appears and whenever the choice changes.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+
+// The room kept between the chosen chip and the row's faded edge.
+const EDGE = 24;
 
 export type CategoryChip = { id: string; label: string; count: number };
 
@@ -41,6 +45,17 @@ export function CategoryChips({
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, [wrap]);
+  useLayoutEffect(() => {
+    const el = row.current;
+    const chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (wrap || !el || !chip) return;
+    const box = el.getBoundingClientRect();
+    if (box.right <= box.left) return;
+    const at = chip.getBoundingClientRect();
+    // Only the row scrolls (never the sheet round it), by the least that shows the whole chip clear of the fade.
+    if (at.right > box.right - EDGE) el.scrollLeft += at.right - (box.right - EDGE);
+    else if (at.left < box.left + EDGE) el.scrollLeft += at.left - (box.left + EDGE);
+  }, [value, wrap]);
   return (
     <div
       ref={row}

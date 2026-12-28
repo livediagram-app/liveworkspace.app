@@ -67,6 +67,37 @@ describe('useAvatarWalk seats', () => {
     );
   });
 
+  // docs/specs/009-elements/chair.md "A piece that is gone stands its sitters up where they sat".
+  it.each([
+    ['deleted', [rug]],
+    ['made into a piece nobody sits in', [rug, { ...sofa, shape: 'rug' }]],
+  ])('stands a sitter up where they sat when the piece is %s', (_how, elements) => {
+    const { result, rerender, onPresence } = setup();
+    act(() => result.current.sitOn('sofa', right!, 'down', 1));
+    onPresence.mockClear();
+    rerender({ elements });
+    expect(result.current.seatedOn).toBeNull();
+    expect(result.current.seatClaim).toBeNull();
+    expect(result.current.readPos()).toEqual(right);
+    expect(onPresence).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ...right, seatedOn: null }),
+    );
+  });
+
+  // docs/specs/009-elements/directory.md "Go", chair.md "Any movement stands you up".
+  it('leaves the seat behind on a jump across the tab, and is not carried back to it', () => {
+    const { result, rerender, onPresence } = setup();
+    act(() => result.current.sitOn('sofa', right!, 'down', 1));
+    act(() => result.current.teleportTo({ x: 900, y: 700 }));
+    expect(result.current.seatedOn).toBeNull();
+    expect(onPresence).toHaveBeenLastCalledWith(
+      expect.objectContaining({ x: 900, y: 700, seatedOn: null }),
+    );
+    // Any later change to the board used to pull the character back onto the sofa.
+    rerender({ elements: [rug, { ...sofa }] });
+    expect(result.current.readPos()).toEqual({ x: 900, y: 700 });
+  });
+
   // docs/specs/009-elements/furniture-facing.md "Somebody sitting in it is carried round".
   it('carries a sitter round when the piece they sit in turns, and keeps them seated', () => {
     const { result, rerender, onPresence } = setup();

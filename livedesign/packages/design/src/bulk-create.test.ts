@@ -135,6 +135,34 @@ describe('fields', () => {
   });
 });
 
+describe('screen links on a copied page', () => {
+  const linked = (): Tab => ({
+    ...base(),
+    elements: base().elements.map((el, i) =>
+      i > 1 ? el : { ...el, link: { kind: 'page', pageId: i ? 'elsewhere' : 'p1' } },
+    ),
+  });
+  const targets = (els: readonly Element[]) =>
+    els.flatMap((el) => (el.link?.kind === 'page' ? [el.link.pageId] : []));
+
+  it('a link to the page itself goes to the duplicate, one to another screen stays', () => {
+    const tab = linked();
+    const dup = withDuplicatedPage(tab, 'p1', 'copy');
+    expect(targets(dup.elements.slice(tab.elements.length))).toEqual(['copy', 'elsewhere']);
+    expect(targets(dup.elements.slice(0, tab.elements.length))).toEqual(['p1', 'elsewhere']);
+  });
+
+  it('a made page’s link to the template goes to the made page', () => {
+    let n = 0;
+    const plan = bulkPlan(linked(), 'p1', ['A', 'B'], () => `made-${++n}`);
+    if ('refused' in plan) throw new Error(plan.refused);
+    expect(plan.made.map((m) => targets(bulkPageElements(plan, m, new Map()).elements))).toEqual([
+      ['made-1', 'elsewhere'],
+      ['made-2', 'elsewhere'],
+    ]);
+  });
+});
+
 describe('a run', () => {
   const ids = () => {
     let n = 0;

@@ -1,7 +1,6 @@
 import type { Element } from '@livediagram/document';
 import { SparkleIcon } from '@liveworkspace/ui';
 import { SendToButton } from '@liveworkspace/workbench/components/send-to/SendToButton';
-import { canSendToHere } from '@liveworkspace/workbench/components/send-to/send-to-entry';
 import { sendToAsk } from '@/lib/send-to-ask';
 import {
   DuplicateIcon,
@@ -53,7 +52,8 @@ type MultiSelectionToolbarProps = {
 };
 
 /** Whether the toolbar has anything to offer: always for an editing session; read-only, only while Send To is. */
-export const multiToolbarActs = (readOnly: boolean): boolean => !readOnly || canSendToHere();
+export const multiToolbarActs = (readOnly: boolean, sendsTo: boolean): boolean =>
+  !readOnly || sendsTo;
 
 // The marquee multi-selection action buttons. Rendered bare (no shell) so the
 // caller can host them in a FloatingToolbar that floats over the selection

@@ -8,11 +8,10 @@ import { useState } from 'react';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { track } from '@/lib/telemetry';
 
-export function useCanvasTool({ defaultPan = false }: { defaultPan?: boolean } = {}) {
+export function useCanvasTool({ defaultPan: _defaultPan = false }: { defaultPan?: boolean } = {}) {
   // Always Select (docs/specs/030-knowledgebase/page-surface.md "No zoom and no panning"): a knowledgebase page has
   // no hand tool, a drag on it scrolls nothing and a finger scrolls the page natively. `defaultPan` (the fork's
   // read-only embed) is kept in the signature and read as Select.
-  void defaultPan;
   const [canvasTool, setCanvasToolState] = useState<CanvasTool>('select');
   // Nor the presenter's tools (Laser, Spotlight): the Selection mode that offered them is not in liveknowledge, so
   // the pointer selects, and the Format Painter (an element's own menu and the command search) is the one other

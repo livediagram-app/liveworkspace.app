@@ -144,6 +144,15 @@ export function boxFill(el: BoxedElement, surface: CanvasSurface): string | null
   return isOpaqueHex(fill) ? fill : null;
 }
 
+// The colour presets that fill a box with a colour of the theme's own (the accent solid, or its tint).
+const SURFACE_PRESETS: ReadonlySet<string> = new Set(['bold', 'solid', 'soft']);
+
+/** A box filled by one of the theme's presets and no fill of its own: a surface whose tone the theme decides. */
+export function presetSurface(el: BoxedElement): boolean {
+  const preset = (el as { colorPreset?: string }).colorPreset;
+  return preset !== undefined && SURFACE_PRESETS.has(preset) && !isOpaqueHex(el.fillColor);
+}
+
 /** The border a box draws round its fill, or null when it draws none. */
 export function boxBorder(el: BoxedElement, surface: CanvasSurface): string | null {
   if ('strokeWidth' in el && el.strokeWidth === 'none') return null;

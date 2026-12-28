@@ -319,6 +319,14 @@ describe("a Room's doorway as a Door piece", () => {
     expect(withDoorPiece(room({ roomDoor: 'none' }))).toHaveLength(1);
   });
 
+  it('gives its Door and its preset’s pieces a stock colour the room stores by name', () => {
+    const { door } = roomWithDoorPiece(room({ penColour: 'red' }));
+    expect(door).toMatchObject({ penColour: 'red' });
+    const pieces = withDoorPiece(room({ penColour: 'red' }), 'restroom').slice(1);
+    expect(pieces.length).toBeGreaterThan(1);
+    expect(pieces.every((p) => 'penColour' in p && p.penColour === 'red')).toBe(true);
+  });
+
   it('cuts the wall where the doorway was: walls block, the Door lets through', () => {
     const { room: closed, door } = roomWithDoorPiece(room());
     // The closed room's front wall runs unbroken; the Door standing on it is the way in.

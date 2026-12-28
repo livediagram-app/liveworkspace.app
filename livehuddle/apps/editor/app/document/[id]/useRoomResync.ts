@@ -1,4 +1,10 @@
-import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import {
+  useCallback,
+  type Dispatch,
+  type MutableRefObject,
+  type RefObject,
+  type SetStateAction,
+} from 'react';
 import type { Tab } from '@livehuddle/document';
 import { apiLoadDocument, apiLoadShared, apiLoadTabRevisioned } from '@/lib/api-client';
 import { track } from '@/lib/telemetry';
@@ -17,6 +23,8 @@ import {
   type RemoteOpJournal,
 } from './save-baseline';
 import { loadResyncTabs, olderThanOwnSave } from '@liveworkspace/workbench/lib/resync-own-saves';
+import { baseWithOwnSaves } from '@liveworkspace/workbench/lib/own-unanswered-saves';
+import { announceUnheardSave } from '@liveworkspace/workbench/lib/api/tab-saved';
 import {
   applyTabList,
   applyTabListOnScreen,
@@ -41,9 +49,9 @@ export function useRoomResync(opts: {
   sessionShareCode: string | null;
   tabsRef: MutableRefObject<Tab[]>;
   loadedTabIdsRef: MutableRefObject<Set<string>>;
-  // Merges into the present WITHOUT clearing undo/redo — the whole point
-  // of re-hydrating rather than reloading.
-  applyRemoteTabs: (updater: (prev: Tab[]) => Tab[]) => void;
+  // A peer's op into the present and every undo / redo snapshot (historyApplyRemoteOp), which is what a resync brings:
+  // Undo then takes back only the person's own edits, never what others changed during the gap.
+  applyRemoteOp: (apply: (prev: Tab[]) => Tab[]) => void;
   // The autosave's baseline. Must move with the fetched content, or the
   // next tick diffs fresh server state against a stale mirror and PUTs
   // the pre-resync tabs straight back over it.
@@ -58,6 +66,8 @@ export function useRoomResync(opts: {
   catchUpRef?: MutableRefObject<((tabId: string) => Promise<boolean>) | null>;
   // Peers' ops: an element op that lands while a tab is being read goes onto the copy read (save-baseline.ts).
   remoteOpJournalRef?: MutableRefObject<RemoteOpJournal>;
+  // The room, told of a save from here that landed with nobody answering it (delta-saves.md "A save nobody answered").
+  roomRef?: RefObject<Parameters<typeof announceUnheardSave>[2]>;
   // The document's own name, on screen and in the save baseline: a peer's rename is a lost
   // `document-meta` op too, so the stored name comes back with the list.
   setDocumentName: Dispatch<SetStateAction<string>>;
@@ -69,13 +79,14 @@ export function useRoomResync(opts: {
     sessionShareCode,
     tabsRef,
     loadedTabIdsRef,
-    applyRemoteTabs,
+    applyRemoteOp,
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen,
     savedRevOf,
     catchUpRef,
     remoteOpJournalRef,
+    roomRef,
     setDocumentName,
     lastSavedNameRef,
   } = opts;
@@ -135,7 +146,8 @@ export function useRoomResync(opts: {
           missed.add(loaded.tab.id);
           continue;
         }
-        byId.set(loaded.tab.id, withElementOpsSince(entries, mark, loaded.tab));
+        const saved = lastSavedTabsRef.current.find((t) => t.id === loaded.tab.id);
+        byId.set(loaded.tab.id, withElementOpsSince(entries, mark, loaded.tab, saved));
         holds.push(loaded.hold);
         revs.set(loaded.tab.id, loaded.rev);
       }
@@ -150,6 +162,18 @@ export function useRoomResync(opts: {
       // (rebaseLocalEdits), judged against the baseline before it moves.
       const savedTabs = lastSavedTabsRef.current;
       const savedBefore = new Map(savedTabs.map((t) => [t.id, t] as const));
+      // A save from here that nobody answered may be in what was read: it is no one else's change, and the room has not
+      // heard of it.
+      const unheard: string[] = [];
+      for (const read of fetched) {
+        const next = read && byId.get(read.tab.id);
+        if (!next) continue;
+        const was = savedBefore.get(next.id);
+        const base = baseWithOwnSaves(was, read.unanswered, read.tab);
+        if (!base || base === was) continue;
+        savedBefore.set(next.id, base);
+        unheard.push(next.id);
+      }
       const loaded = loadedTabIdsRef.current;
       const overwrite = (prev: Tab[]): Tab[] =>
         (list ? applyTabList(prev, list, loaded) : prev).map((t) => {
@@ -162,7 +186,7 @@ export function useRoomResync(opts: {
       if (list) closeStartsOnReplacedTabs(savedTabs, list.tabs, startClosedKeys);
       // The list first, as a peer's `document-meta` op is applied (useRoomConnection): a tab added or deleted here
       // and not saved yet stays as it is here.
-      applyRemoteTabs((prev) =>
+      applyRemoteOp((prev) =>
         (list ? applyTabListOnScreen(prev, list, loaded, savedTabs) : prev).map((t) => {
           const next = byId.get(t.id);
           if (!next) return t;
@@ -187,6 +211,9 @@ export function useRoomResync(opts: {
       lastSavedTabsRef.current = overwrite(lastSavedTabsRef.current);
       // The next save of each is made over the copy now on screen.
       for (const hold of holds) hold?.();
+      for (const tabId of unheard) {
+        announceUnheardSave(tabId, revs.get(tabId) ?? 0, roomRef?.current ?? null);
+      }
       // Any tab we just refetched successfully is no longer in error.
       setTabLoadErrors((prev) => {
         if (prev.size === 0) return prev;
@@ -202,7 +229,7 @@ export function useRoomResync(opts: {
       sessionShareCode,
       tabsRef,
       loadedTabIdsRef,
-      applyRemoteTabs,
+      applyRemoteOp,
       lastSavedTabsRef,
       setTabLoadErrors,
       noteChangesetSeen,
@@ -210,6 +237,7 @@ export function useRoomResync(opts: {
       setDocumentName,
       lastSavedNameRef,
       remoteOpJournalRef,
+      roomRef,
     ],
   );
   return useResyncRetry(run, catchUpRef);

@@ -90,6 +90,10 @@ label. A bar wider than the screen keeps its start in view, where it is read fro
 label moves away from the edge, so a pan or a zoom never leaves it stranded. It is the same clamp every popover and menu
 in the editors uses (`clampToViewport`).
 
+**By keyboard** the bar is part of the edit. Tab from the text goes into it and along it; Escape there closes the panel or
+menu it has open, else leaves the edit keeping what was typed, as Escape in the text does; and Tab past its last control
+leaves the edit too, so nobody is left editing a label from the other side of the page.
+
 **Past a page's edge.** In Pages mode a page clip cuts element views off at the page edges, and the toolbar renders in
 its element's view, so by a page's edge (a text near an infographic page's side, a wide slide title on a phone) it was
 cut off with the element, its first buttons gone. The toolbar shows whole there: it publishes its box (the bar, its

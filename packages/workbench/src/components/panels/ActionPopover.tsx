@@ -14,15 +14,24 @@ import {
   Tooltip,
 } from '@liveworkspace/ui';
 import { formatRelativeTimeCompact } from '@liveworkspace/ui/relative-time';
-import { useId, useRef, useState, useCallback, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
 import { initialsOf } from '@liveworkspace/model-core/names';
 import { presenceColourOf } from '@liveworkspace/settings/presence';
 import { useReposition } from '../../hooks/canvas/useReposition';
+import { useKeepFocusIn } from '../../hooks/ui/useKeepFocusIn';
 import { useRelativeNow } from '../../lib/relative-now';
 import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { VIEWPORT_EDGE_MARGIN as EDGE_MARGIN } from '../../lib/clamp-to-viewport';
-import { elementSelector } from '../../lib/canvas-selectors';
+import { CANVAS_ROOT_SELECTOR, elementSelector } from '../../lib/canvas-selectors';
 import { IDENTITY_FILL, identityVars } from '../../lib/identity-fill';
 
 // Portal-rendered assigned-action card (docs/specs/012-collaboration/assigned-actions.md), one copy for every
@@ -82,19 +91,52 @@ export function ActionPopover({
     if (!node) return;
     const rect = node.getBoundingClientRect();
     let left = rect.right + GAP;
-    let top = rect.top;
     if (left + WIDTH > window.innerWidth - EDGE_MARGIN) {
       left = rect.left - GAP - WIDTH;
     }
     left = Math.max(EDGE_MARGIN, Math.min(left, window.innerWidth - WIDTH - EDGE_MARGIN));
-    top = Math.max(EDGE_MARGIN, top);
-    setPos({ left, top });
+    // Moved up as far as keeps its foot, with its buttons, on screen (its height is 0 until it is drawn).
+    const height = ref.current?.offsetHeight ?? 0;
+    const top = Math.max(
+      EDGE_MARGIN,
+      Math.min(rect.top, window.innerHeight - height - EDGE_MARGIN),
+    );
+    setPos((was) => (was?.left === left && was.top === top ? was : { left, top }));
   }, [elementId]);
   useReposition(reposition);
+  // Measured again once drawn, and as its words or its buttons change.
+  const placed = pos !== null;
+  useLayoutEffect(() => {
+    if (placed) reposition();
+  }, [placed, action.status, action.name, action.description, reposition]);
+  // Focus goes into the card as it opens, and stays there when Complete, Won't Do or Reopen takes its own button away:
+  // on the page behind, the next Backspace deletes the element. Closing hands it back to what opened the card, or to
+  // the canvas once that has gone (a completed action's badge); a press elsewhere keeps where it landed.
+  const pressedOutside = useRef(false);
+  useEffect(() => {
+    const card = ref.current;
+    if (!placed || !card) return;
+    const opener = document.activeElement;
+    card.focus({ preventScroll: true });
+    return () => {
+      const now = document.activeElement;
+      if (pressedOutside.current || (now && now !== document.body && !card.contains(now))) return;
+      const back =
+        opener !== document.body && opener?.isConnected
+          ? opener
+          : document.querySelector(CANVAS_ROOT_SELECTOR);
+      if (back instanceof HTMLElement) back.focus({ preventScroll: true });
+    };
+  }, [placed]);
+  useKeepFocusIn(ref, action.status);
 
   // Don't close on a click landing on the element's action badge — that
   // is this popover's own toggle (parent state handles the flip-flop).
-  useClickOutside(ref, onClose, true, '[data-action-trigger]');
+  const closeFromOutside = () => {
+    pressedOutside.current = true;
+    onClose();
+  };
+  useClickOutside(ref, closeFromOutside, true, '[data-action-trigger]');
   useEscape(onClose);
 
   if (!pos) return null;
@@ -113,9 +155,12 @@ export function ActionPopover({
       <div
         ref={ref}
         role="dialog"
+        tabIndex={-1}
+        // The canvas's shortcuts stand down in here: Backspace on a button never deletes the element behind.
+        data-menu-surface="control"
         aria-labelledby={titleId}
         onPointerDown={(e) => e.stopPropagation()}
-        className="fixed z-[var(--z-overlay)] flex animate-fade-in flex-col rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
+        className="fixed z-[var(--z-overlay)] flex animate-fade-in flex-col rounded-lg border border-slate-200 bg-white shadow-xl outline-none shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
         style={{ left: pos.left, top: pos.top, width: WIDTH }}
       >
         {/* A plain row, not a <header>: inside the dialog a header read as a second banner landmark. */}

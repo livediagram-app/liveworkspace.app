@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { histogramOf } from '../histogram';
-import { createRaster, pixelAt, setPixel, solidRaster } from '../raster/raster';
+import { createRaster, cropRaster, pixelAt, setPixel, solidRaster } from '../raster/raster';
 import {
   ADJUSTMENTS,
   ADJUSTMENT_IDS,
   LAYER_ADJUSTMENT_IDS,
   adjustmentForm,
   applyAdjustment,
+  applyForm,
   bake3dLut,
 } from './catalogue';
 import {
@@ -359,5 +360,31 @@ describe('tables', () => {
     expect(hex({ a: '#ABCDEF' }, 'a', '#000000')).toBe('#ABCDEF');
     expect(hex({ a: 'red' }, 'a', '#000000')).toBe('#000000');
     expect(oneOf({ a: 'x' }, 'a', ['y'] as const, 'y')).toBe('y');
+  });
+});
+
+describe('Gradient Map’s Dither', () => {
+  const flat = () => solidRaster(8, 8, [100, 100, 100, 255]);
+  const mapped = (dither: boolean, at?: { x: number; y: number }) => {
+    const r = flat();
+    applyForm(r, adjustmentForm({ id: 'gradient-map', params: { dither } }), at);
+    return r;
+  };
+
+  it('mixes a flat area’s levels with their neighbours’, and leaves it flat when off', () => {
+    expect(new Set(mapped(false).data).size).toBe(2);
+    const reds = [...mapped(true).data].filter((_, i) => i % 4 === 0);
+    expect([...new Set(reds)].sort()).toEqual([100, 101, 99]);
+    expect(reds.reduce((a, b) => a + b, 0) / reds.length).toBeCloseTo(100, 0);
+  });
+
+  it('holds its pattern still on the photo, wherever the part drawn starts', () => {
+    const whole = mapped(true);
+    const part = solidRaster(4, 4, [100, 100, 100, 255]);
+    applyForm(part, adjustmentForm({ id: 'gradient-map', params: { dither: true } }), {
+      x: 3,
+      y: 2,
+    });
+    expect(part.data).toEqual(cropRaster(whole, { x: 3, y: 2, width: 4, height: 4 }).data);
   });
 });

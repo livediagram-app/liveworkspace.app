@@ -6,8 +6,7 @@
 import { reactionDuration, type AvatarReactionKind } from '@livehuddle/avatar/reactions';
 import type { AvatarFacing } from '@livehuddle/avatar/walk';
 import { findWalkPath } from '@livehuddle/avatar/pathing';
-import { segmentsIntersect } from '@livehuddle/avatar/collision';
-import { officeFootprint, type DrinkKind } from '@livehuddle/avatar/office-geometry';
+import type { DrinkKind } from '@livehuddle/avatar/office-geometry';
 import type { SeatFacing } from '@livehuddle/avatar/facing';
 import {
   RECEPTIONIST_GREET_MS,
@@ -22,6 +21,7 @@ import {
   type ReceptionistActivity,
   type ReceptionistWorld,
 } from './receptionist-day';
+import { BEHIND_DESK, openBehindDesk, type DeskBox } from './receptionist-spots';
 
 /**
  * How far beside a person he stands to talk (a character's 40 px width and some air, so he never stands in your
@@ -29,8 +29,6 @@ import {
  */
 const BESIDE_PERSON = 56;
 const BESIDE_PAD = 28;
-/** How far behind a reception desk's top edge he stands to answer its bell: clear of its Welcome bubble. */
-export const BEHIND_DESK = 40;
 /** A flourish or a pat comes round again this often while he stands at its stop. */
 const ENCORE_MS = 5_000;
 /** The canvas px of walking per walk frame, four frames a cycle, as everyone walks (avatar-mode.md "Walk animation"). */
@@ -203,8 +201,6 @@ export function talkDetour(
   return detourTo(world, now, current, 'talk', to, left ? 'right' : 'left', null);
 }
 
-type DeskBox = { x: number; y: number; width: number; height: number };
-
 /**
  * The desk he stands behind, at its bell spot (BEHIND_DESK over its top edge) or nearer, over its width; else null.
  * Its back is usually against a wall, so in the 3D view he is drawn towards the camera there (ReceptionistLayer).
@@ -215,61 +211,6 @@ export function deskBehind<D extends DeskBox>(desks: readonly D[], at: Point): D
       (d) => at.x >= d.x && at.x <= d.x + d.width && at.y < d.y && d.y - at.y <= BEHIND_DESK + 1,
     ) ?? null
   );
-}
-
-/** How far in from the back edge's end each spot behind a desk is tried, as a share of that edge: a quarter in from
- * its left first, clear of the Welcome bubble over its middle, then the other quarter, then its middle. */
-const BEHIND_ALONG = [0.25, 0.75, 0.5];
-/** How far behind the desk's back edge he stands, tried in turn: his bell spot, then nearer for a wall close behind. */
-const BEHIND_DEPTHS = [BEHIND_DESK, BEHIND_DESK / 2 + 4];
-
-/**
- * The spots behind a desk he may stand at, best first, facing its front: its back is the side away from the way its
- * counter faces (docs/specs/009-elements/furniture-facing.md; a desk facing `n`, the default, has its back at the top).
- * Past its back edge first, then, for a desk whose back is against a wall or a piece, the floor inside its box between
- * that edge and the counter's footprint (officeFootprint, the 3D model's while that view draws), halfway across it.
- */
-function behindDeskSpots(desk: DeskBox & { chairFacing?: SeatFacing }): {
-  at: Point;
-  face: AvatarFacing;
-  // The counter's back, level with the spot: no wall may stand between them.
-  back: Point;
-}[] {
-  const facing = desk.chairFacing ?? 'n';
-  const c = officeFootprint({ ...desk, shape: 'reception-desk', chairFacing: facing });
-  // How far in from the back edge the counter starts.
-  const gap = !c
-    ? 0
-    : facing === 'n'
-      ? c.y - desk.y
-      : facing === 's'
-        ? desk.y + desk.height - (c.y + c.height)
-        : facing === 'e'
-          ? desk.x + desk.width - (c.x + c.width)
-          : c.x - desk.x;
-  const depths = gap > 0 ? [...BEHIND_DEPTHS, -gap / 2] : BEHIND_DEPTHS;
-  const out: { at: Point; face: AvatarFacing; back: Point }[] = [];
-  for (const depth of depths)
-    for (const t of BEHIND_ALONG) {
-      const x = desk.x + desk.width * t;
-      const y = desk.y + desk.height * t;
-      if (facing === 'n')
-        out.push({ at: { x, y: desk.y - depth }, face: 'down', back: { x, y: desk.y + gap } });
-      else if (facing === 's')
-        out.push({
-          at: { x, y: desk.y + desk.height + depth },
-          face: 'up',
-          back: { x, y: desk.y + desk.height - gap },
-        });
-      else if (facing === 'e')
-        out.push({
-          at: { x: desk.x + desk.width + depth, y },
-          face: 'left',
-          back: { x: desk.x + desk.width - gap, y },
-        });
-      else out.push({ at: { x: desk.x - depth, y }, face: 'right', back: { x: desk.x + gap, y } });
-    }
-  return out;
 }
 
 /**
@@ -289,13 +230,8 @@ export function bellDetour(
 ): ReceptionistDetour | null {
   const from = receptionistPose(world, now, current).at;
   const route = routeTo ?? ((to: Point) => receptionistRoute(world.grid, from, to));
-  // A wall between a spot and the counter's back has that spot on the wall's far side, outside the room: passed over
-  // even when a route round through a door gets there.
-  const walls = (world.grid?.fences ?? []).filter((f) => !f.solid);
-  const walledOff = (at: Point, back: Point) =>
-    walls.some((w) => segmentsIntersect({ a: at, b: back }, w));
   const spots: { at: Point; face: AvatarFacing }[] = [
-    ...behindDeskSpots(desk).filter((spot) => !walledOff(spot.at, spot.back)),
+    ...openBehindDesk(desk, world.grid),
     {
       at: { x: desk.x + desk.width + BESIDE_PAD, y: desk.y + desk.height + BESIDE_PAD },
       face: 'left',

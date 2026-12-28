@@ -303,10 +303,15 @@ export async function handleAsk({ ctx, document, grant }: KnowledgeRoute): Promi
           }),
         );
         // A first question answered in full, from pages, is no longer unanswered: its group leaves Needs Attention
-        // (owner 2026-11-21), as once a page is written for it.
+        // (owner 2026-11-21), as once a page is written for it. One cut off at the ceiling is not answered in full:
+        // its gaps come after the answer, so they were never written.
         const askedKey = questionKey(question);
         const settled =
-          !earlier.length && sources.length > 0 && read.gaps.length === 0 && askedKey
+          reply.stopReason !== 'max_tokens' &&
+          !earlier.length &&
+          sources.length > 0 &&
+          read.gaps.length === 0 &&
+          askedKey
             ? dismissQuestion(askedKey)
             : [];
         // Each gap's likely item in another app (insights.md "Likely answered elsewhere"), kept beside it.

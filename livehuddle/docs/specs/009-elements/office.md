@@ -444,7 +444,8 @@ when moved, resized or recoloured; absent is the Oval, and a value a rug does no
 - **Drawn to its size**, every type but the Oval: its border bands and pattern keep their thickness however big the
   rug, and stripes, rows and diamonds repeat to fill it rather than stretch (the Oval keeps its drawing, scaled, as
   before). The pattern is woven in the rug's own fill: tints of its stroke and a light sheen over the fill, so a
-  recoloured rug keeps its pattern, and a rug on dark paper (its deep fill) reads as well as on light.
+  recoloured rug keeps its pattern, and a rug on dark paper (its deep fill) reads as well as on light. A rug too small for its borders
+  leaves out the parts it has no room for.
 - A Round rug is aspect locked (it stays a circle); the others take any box.
 - Export draws each type as the canvas does.
 

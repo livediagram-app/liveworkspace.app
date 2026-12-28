@@ -15,6 +15,7 @@
 
 import { isRoomOpRef, type ServerMessage } from '@liveknowledge/api-schema';
 import { type ElementOp, type Tab } from '@liveknowledge/document';
+import { PendingWrites } from '@liveworkspace/api-kit/participant-pending';
 import {
   TabChangeQueue,
   type TabChange,
@@ -22,10 +23,6 @@ import {
 } from '@liveworkspace/api-kit/tab-swap';
 import { participantOpChange, participantTabStore } from './participant-write';
 import type { DocumentEnv } from './types';
-
-// How many of one socket's writes may wait on the queue (blueprint SR12): far above a person's pace (the autosave
-// sends one op per changed element every 600 ms), and a crafted flood is refused rather than starving everyone.
-export const PARTICIPANT_PENDING_MAX = 64;
 
 type ParticipantRoomHooks = {
   env: DocumentEnv | undefined;
@@ -40,6 +37,8 @@ type ParticipantRoomHooks = {
 
 type ParticipantSender = {
   ws: WebSocket;
+  // The length of the frame it sent.
+  chars: number;
   presenceId: string;
   documentId: string | null;
 };
@@ -62,8 +61,8 @@ export class RoomParticipantWrites {
     this.changes = new TabChangeQueue(hooks.enqueue);
   }
 
-  // Writes waiting on the queue, per socket: a flood is refused, not queued without end.
-  private pending = new WeakMap<WebSocket, number>();
+  // Writes waiting on the queue, per socket (blueprint SR12): a flood is refused, not queued without end.
+  private readonly pending = new PendingWrites();
 
   // Element ops and article frames drained per tab on the tab write queue: one read and one write for every change
   // waiting on a tab.
@@ -108,13 +107,12 @@ export class RoomParticipantWrites {
       this.resync(sender);
       return null;
     }
-    const queued = this.pending.get(sender.ws) ?? 0;
-    if (queued >= PARTICIPANT_PENDING_MAX) {
-      console.warn('[participant-write] flood', { documentId, tabId, queued });
+    const release = this.pending.take(sender.ws, sender.chars);
+    if (!release) {
+      console.warn('[participant-write] flood', { documentId, tabId });
       this.resync(sender);
       return null;
     }
-    this.pending.set(sender.ws, queued + 1);
     let result: TabSwapResult<T>;
     try {
       result = await this.changes.submit(
@@ -127,7 +125,7 @@ export class RoomParticipantWrites {
       this.resync(sender);
       return null;
     } finally {
-      this.pending.set(sender.ws, (this.pending.get(sender.ws) ?? 1) - 1);
+      release();
     }
     if (!result.ok) {
       console.error('[participant-write] failed', {

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { isInMenuSurface } from '@liveworkspace/ui';
 import type { ComponentProps } from 'react';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
 import { ActionPopover } from './ActionPopover';
@@ -79,6 +80,67 @@ describe('ActionPopover', () => {
     popover();
     expect(dialog().style.left).toBe(`${1000 - 12 - 288}px`);
     expect(Number.parseFloat(dialog().style.top)).toBeGreaterThan(0);
+  });
+
+  it('moves up to keep its buttons on screen beside an element near the foot', () => {
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 700 });
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(250);
+    anchor({ left: 100, right: 200, top: 650 });
+    popover();
+    height.mockRestore();
+    expect(Number.parseFloat(dialog().style.top) + 250).toBeLessThan(700);
+  });
+
+  it('takes focus as it opens, keeps it when Complete goes, and hands it back when it closes', () => {
+    anchor({ left: 100, right: 200, top: 100 });
+    const badge = document.body.appendChild(document.createElement('button'));
+    badge.focus();
+    const { rerender, unmount } = popover();
+    expect(document.activeElement).toBe(dialog());
+    screen.getByRole('button', { name: 'Complete' }).focus();
+    rerender(
+      <ActionPopover
+        elementId="a"
+        action={{ ...action, status: 'done' }}
+        selfUserId={null}
+        {...calls}
+      />,
+    );
+    // On the page behind, the next Backspace would delete the element.
+    expect(document.activeElement).toBe(dialog());
+    unmount();
+    expect(document.activeElement).toBe(badge);
+  });
+
+  it('hands focus to the canvas when what opened it has gone, and leaves a press elsewhere alone', () => {
+    anchor({ left: 100, right: 200, top: 100 });
+    const canvas = document.body.appendChild(document.createElement('main'));
+    canvas.tabIndex = -1;
+    canvas.dataset.canvasA11yRoot = '';
+    const badge = document.body.appendChild(document.createElement('button'));
+    badge.focus();
+    const first = popover();
+    badge.remove();
+    first.unmount();
+    expect(document.activeElement).toBe(canvas);
+    canvas.blur();
+    const second = popover();
+    fireEvent.pointerDown(document.body);
+    fireEvent.mouseDown(document.body);
+    expect(calls.onClose).toHaveBeenCalled();
+    second.unmount();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves focus where the person has put it by the time it closes', () => {
+    anchor({ left: 100, right: 200, top: 100 });
+    const badge = document.body.appendChild(document.createElement('button'));
+    const field = document.body.appendChild(document.createElement('input'));
+    badge.focus();
+    const { unmount } = popover();
+    field.focus();
+    unmount();
+    expect(document.activeElement).toBe(field);
   });
 
   it('draws nothing while its element is not on the page', () => {
@@ -199,4 +261,11 @@ describe('ActionPopover', () => {
     expect(outer).not.toHaveBeenCalled();
     document.removeEventListener('pointerdown', outer);
   });
+});
+
+// docs/specs/004-interface-design/menus.md: Backspace on Complete deleted the element, and its action with it.
+it('holds the canvas shortcuts off while focus is on one of its buttons', () => {
+  anchor({ left: 100, right: 200, top: 100 });
+  popover();
+  expect(isInMenuSurface(screen.getAllByRole('button')[0]!)).toBe(true);
 });

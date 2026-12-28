@@ -44,6 +44,8 @@ export function useSeatCamera(input: {
   seatedOn: string | null;
   // Which of its seats (your seat claim's index): moving to another seat of the same table frames that seat.
   seatIndex?: number | null;
+  // The tab on screen: walking on to another arrives there with its own camera.
+  tabId?: string | undefined;
   poseStore: StateStore<AvatarPose>;
   elements: readonly Element[];
   mainRef: Ref<HTMLElement>;
@@ -66,7 +68,8 @@ export function useSeatCamera(input: {
   const stopRef = useRef<() => void>(() => {});
   useEffect(() => () => stopRef.current(), []);
 
-  const { active, seatedOn } = input;
+  const { active, seatedOn, tabId } = input;
+  const tabRef = useRef(tabId);
   const seatIndex = input.seatIndex ?? null;
   useEffect(() => {
     const l = latest.current;
@@ -78,6 +81,13 @@ export function useSeatCamera(input: {
       homeRef.current = null;
       movedRef.current = false;
     };
+    if (tabRef.current !== tabId) {
+      // The seat stayed on the tab you left: its way out would run over the new tab's arrival (3d-view.md "Arriving").
+      tabRef.current = tabId;
+      done();
+      inRef.current = null;
+      stopRef.current();
+    }
     if (!active) {
       // Leaving the mode frames the tab; nothing to put back.
       done();
@@ -167,5 +177,5 @@ export function useSeatCamera(input: {
       );
     }, SEAT_CAMERA.settleMs);
     return () => window.clearTimeout(timer);
-  }, [active, seatedOn, seatIndex, latest]);
+  }, [active, seatedOn, seatIndex, tabId, latest]);
 }

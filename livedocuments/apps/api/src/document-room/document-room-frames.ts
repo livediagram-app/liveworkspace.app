@@ -17,6 +17,7 @@ import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 import { FRAME_RULES, noteMultiplayer } from './document-room-presence';
 import { answerArticleHold } from './document-room-holds';
+import { frameCapFor, frameChars } from '@liveworkspace/api-kit/participant-pending';
 import { parseRoomFrame } from '@liveworkspace/api-kit/room-frame';
 
 // Max ops a single session may broadcast per 1s window. Far above any
@@ -45,13 +46,15 @@ export function webSocketMessage(
   const frame = parseRoomFrame(message);
   if (!frame) return;
   const msg = frame as ClientMessage;
-  // Per-session frame-rate cap (sliding 1s window). The decision is
-  // admitFrame in document-room-rules; this is the socket plumbing.
-  const decision = admitFrame(room.opRates.get(ws), Date.now(), OP_RATE_CAP);
-  room.opRates.set(ws, decision.rate);
-  if (!decision.admit) return;
   const session = room.readSession(ws);
   if (!session) return;
+  // Per-session frame-rate cap (sliding 1s window). The decision is
+  // admitFrame in document-room-rules; this is the socket plumbing.
+  // A Participant's content has a burst's worth more: a closing page sends its last change at once.
+  const cap = frameCapFor(OP_RATE_CAP, session.verifiedRole, msg);
+  const decision = admitFrame(room.opRates.get(ws), Date.now(), cap);
+  room.opRates.set(ws, decision.rate);
+  if (!decision.admit) return;
   if (msg.kind === 'grant') {
     room.state.waitUntil(room.renewGrant(ws, (msg as { grant?: unknown }).grant));
     return;
@@ -123,6 +126,7 @@ export function webSocketMessage(
     if (gate.kind === 'participant-content' || gate.kind === 'participant-article') {
       const writer = {
         ws,
+        chars: frameChars(message),
         presenceId: sender.id,
         documentId: session.documentId ?? null,
       };

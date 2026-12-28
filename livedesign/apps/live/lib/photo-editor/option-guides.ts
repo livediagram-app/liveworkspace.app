@@ -44,6 +44,10 @@ export const OPTION_GUIDES: Readonly<Record<string, OptionGuide>> = {
     presets: [0, 2, 5, 10, 25, 50],
   },
   style: { blurb: 'Whether the shape is free, held to a ratio or a fixed size.' },
+  ratioW: { blurb: 'How wide, to its height.', presets: [1, 2, 3, 4, 16] },
+  ratioH: { blurb: 'How high, to its width.', presets: [1, 2, 3, 5, 9] },
+  sizeW: { blurb: "The selection's width, in photo pixels.", presets: [16, 64, 256, 1024] },
+  sizeH: { blurb: "The selection's height, in photo pixels.", presets: [16, 64, 256, 1024] },
   gradientStyle: { blurb: 'The shape the colours spread out in.' },
   width: { blurb: 'How far from the pointer it looks for an edge.', presets: [5, 10, 20, 40, 80] },
   contrast: { blurb: 'How strong an edge must be to snap to.', presets: [5, 10, 25, 50, 75] },
@@ -272,7 +276,19 @@ export const TOOL_BLURBS: Readonly<Record<string, string>> = {
 export const OPTION_SECTIONS: readonly { title: string; keys: readonly string[] }[] = [
   {
     title: 'Selection',
-    keys: ['selection', 'style', 'feather', 'tolerance', 'width', 'contrast', 'frequency'],
+    keys: [
+      'selection',
+      'style',
+      'ratioW',
+      'ratioH',
+      'sizeW',
+      'sizeH',
+      'feather',
+      'tolerance',
+      'width',
+      'contrast',
+      'frequency',
+    ],
   },
   {
     title: 'Tip',

@@ -156,8 +156,8 @@ export function LowerProfile({
     <>
       {BARE_LEG_CLOTHING.has(clothing) ? (
         <>
-          <BareLeg x={mid ? 9 : 7} />
-          <BareLeg x={mid ? 6 : 8} lift={strideLift} />
+          <BareLeg x={mid ? 9 : 7} seated={seated} />
+          <BareLeg x={mid ? 6 : 8} lift={strideLift} seated={seated} />
         </>
       ) : (
         <>

@@ -38,6 +38,33 @@ function defaultsOf(specs: readonly ParamSpec[]): Record<string, unknown> {
   return Object.fromEntries(specs.map((p) => [p.key, structuredClone(p.default)]));
 }
 
+/** One number of a kernel. What is typed stands while it is typed: a field held to its number put a 0 where the minus
+ *  sign had been, so a negative one could not be typed. */
+export function KernelCell({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      aria-label={label}
+      value={draft ?? value}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        onChange(Math.round(Number(e.target.value) || 0));
+      }}
+      onBlur={() => setDraft(null)}
+      className="w-full rounded border border-slate-200 bg-white px-1 py-0.5 text-center text-xs tabular-nums dark:border-slate-700 dark:bg-slate-900"
+    />
+  );
+}
+
 function ParamControl({
   spec,
   value,
@@ -110,15 +137,11 @@ function ParamControl({
       return (
         <div className="grid grid-cols-5 gap-1" role="group" aria-label={spec.name}>
           {k.map((n, i) => (
-            <input
+            <KernelCell
               key={i}
-              type="number"
-              aria-label={`${spec.name} row ${Math.floor(i / 5) + 1} column ${(i % 5) + 1}`}
+              label={`${spec.name} row ${Math.floor(i / 5) + 1} column ${(i % 5) + 1}`}
               value={n}
-              onChange={(e) =>
-                onChange(k.map((m, j) => (j === i ? Math.round(Number(e.target.value) || 0) : m)))
-              }
-              className="w-full rounded border border-slate-200 bg-white px-1 py-0.5 text-center text-xs tabular-nums dark:border-slate-700 dark:bg-slate-900"
+              onChange={(v) => onChange(k.map((m, j) => (j === i ? v : m)))}
             />
           ))}
         </div>

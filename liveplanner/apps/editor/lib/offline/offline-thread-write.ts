@@ -1,0 +1,272 @@
+// An offline plan's comment threads as values (docs/specs/026-plan/items.md "Comments", "Offline projects"): what its
+// record holds, and one action put into it by the same pure writes the api applies (@liveplanner/project
+// applyThreadChange). The person holds the plan, so they are its Editor; another plan never reaches these threads, so a
+// thread here is on this plan's cards alone. Reads no page events, so the record's store may load it.
+//
+// A record written before threads holds each card's old single thread in the card's `fields.comments`: it is read as
+// the card's first thread (legacyThreadOf), and moved into `threads` by the next write to the record.
+
+import {
+  CARD_THREADS_MAX,
+  applyThreadChange,
+  createComment,
+  legacyThreadOf,
+  readThreadTitle,
+  startThread,
+  threadOnlyBy,
+  threadTitle,
+  threadsOnCard,
+  withoutLegacyThread,
+  type CardThread,
+  type Comment,
+  type ThreadChange,
+} from '@liveplanner/project';
+import {
+  commentsFieldsOf,
+  legacyCatalogue,
+  storedThreadField,
+  typeIn,
+  typesOf,
+  type Item,
+  type ItemCreate,
+  type ItemWrite,
+} from '@liveplanner/items';
+import { ApiError } from '../api/core';
+import type { ThreadAction, ThreadAnswer, ThreadWriter } from '../api/card-threads';
+import type { OfflineProjectRecord } from './offline-store';
+
+/** The record's threads: those it stores, and (a record from before threads) each card's old single thread. */
+export function recordThreads(
+  rec: Pick<OfflineProjectRecord, 'id' | 'items' | 'threads'>,
+): CardThread[] {
+  const stored = rec.threads ?? [];
+  const held = new Set(stored.map((t) => t.id));
+  const legacy = (rec.items ?? []).flatMap((item) => {
+    const t = legacyThreadOf(item, rec.id);
+    // Titled as the api titles a moved thread: its automatic title.
+    return t && !held.has(t.id) ? [{ ...t, title: threadTitle(t) }] : [];
+  });
+  return legacy.length ? [...stored, ...legacy] : stored;
+}
+
+/** The record with every old single thread moved into `threads` (the same record when it holds none). */
+export function migratedRecord(rec: OfflineProjectRecord): OfflineProjectRecord {
+  if (!(rec.items ?? []).some((i) => 'comments' in i.fields)) return rec;
+  return {
+    ...rec,
+    threads: recordThreads(rec),
+    items: (rec.items ?? []).map(withoutLegacyThread),
+  };
+}
+
+const STATUS: Record<string, number> = {
+  item_not_found: 404,
+  thread_not_found: 404,
+  comment_not_found: 404,
+  thread_on_card: 409,
+  threads_full: 413,
+  comments_full: 413,
+  thread_cards_full: 413,
+  title_too_long: 400,
+  forbidden: 403,
+  thread_has_others: 409,
+};
+
+const refused = (code: string) => new ApiError('thread write', STATUS[code] ?? 400, code);
+
+const commentOf = (
+  action: Extract<ThreadAction, { kind: 'start' | 'reply' }>,
+  who: ThreadWriter,
+  made: ThreadMade,
+): Comment => ({
+  ...createComment(
+    action.text,
+    { id: who.ownerId, name: who.by.name, color: who.by.color },
+    action.mentions,
+    action.label,
+  ),
+  id: made.commentId,
+  createdAt: made.at,
+});
+
+// The change an action makes to a thread that exists, or the refusal.
+function changeOf(
+  action: Exclude<ThreadAction, { kind: 'start' } | { kind: 'deleteThread' }>,
+  who: ThreadWriter,
+  thread: CardThread,
+  rec: OfflineProjectRecord,
+  made: ThreadMade,
+): ThreadChange {
+  switch (action.kind) {
+    case 'reply':
+      return {
+        kind: 'add',
+        comment: commentOf(action, who, made),
+      };
+    case 'edit': {
+      const target = thread.comments.find((c) => c.id === action.commentId);
+      // Only its author edits a comment, here as on the api.
+      if (target && target.authorId !== who.ownerId) throw refused('forbidden');
+      return {
+        kind: 'edit',
+        commentId: action.commentId,
+        text: action.text,
+        ...(action.mentions?.length ? { mentions: action.mentions } : {}),
+      };
+    }
+    case 'delete':
+      return { kind: 'remove', commentId: action.commentId };
+    case 'react':
+      return {
+        kind: 'react',
+        commentId: action.commentId,
+        emoji: action.emoji,
+        by: action.key,
+        name: who.by.name,
+        on: action.on,
+      };
+    case 'resolve':
+      return { kind: 'resolve', resolved: action.resolved, by: who.by.name };
+    case 'rename': {
+      const title = readThreadTitle(action.title);
+      if (title === null) throw refused('title_too_long');
+      return { kind: 'rename', title };
+    }
+    case 'addToCard': {
+      const item = (rec.items ?? []).find((i) => i.id === action.itemId);
+      if (!item) throw refused('item_not_found');
+      return { kind: 'addCard', card: { projectId: rec.id, itemId: item.id, key: item.key } };
+    }
+  }
+}
+
+/** What an action makes, chosen before it is written, so that it gives the very same content if it is made again. */
+export type ThreadMade = { threadId: string; commentId: string; at: number };
+
+/** The record with one thread action in it, as the api would answer it. Throws where the api refuses. */
+export function withThreadWrite(
+  stored: OfflineProjectRecord | undefined,
+  action: ThreadAction,
+  who: ThreadWriter,
+  made: ThreadMade,
+): { rec: OfflineProjectRecord; answer: ThreadAnswer } {
+  if (!stored || stored.trashedAt !== undefined)
+    throw new ApiError('thread write', 404, 'not_found');
+  const rec = migratedRecord(stored);
+  const threads = rec.threads ?? [];
+  const { at } = made;
+  if (action.kind === 'start') {
+    const item = (rec.items ?? []).find((i) => i.id === action.itemId);
+    if (!item) throw refused('item_not_found');
+    if (threadsOnCard(threads, rec.id, item.id).length >= CARD_THREADS_MAX)
+      throw refused('threads_full');
+    // In one of the card's type's Comments fields, as on the api (items.md "Comments").
+    if (action.field !== undefined) {
+      const types = typesOf(legacyCatalogue(rec.itemTypes ?? null, true));
+      if (!commentsFieldsOf(typeIn(types, item.type)).includes(action.field))
+        throw refused('field_invalid');
+    }
+    const comment = commentOf(action, who, made);
+    const thread = startThread({
+      id: made.threadId,
+      home: rec.id,
+      card: { projectId: rec.id, itemId: item.id, key: item.key },
+      comment,
+      ...storedThreadField(action.field),
+      ...(action.title ? { title: action.title } : {}),
+      now: at,
+    });
+    return {
+      rec: { ...rec, threads: [...threads, thread] },
+      answer: { thread, commentId: comment.id },
+    };
+  }
+  const thread = threads.find((t) => t.id === action.threadId);
+  if (!thread) throw refused('thread_not_found');
+  if (action.kind === 'deleteThread') {
+    // Only a thread made of this person's own comments, as on the api.
+    if (!threadOnlyBy(thread, who.ownerId)) throw refused('thread_has_others');
+    return {
+      rec: { ...rec, threads: threads.filter((t) => t.id !== thread.id) },
+      answer: { thread: null },
+    };
+  }
+  if (action.kind === 'addToCard') {
+    const onCard = threadsOnCard(threads, rec.id, action.itemId).length;
+    if (onCard >= CARD_THREADS_MAX) throw refused('threads_full');
+  }
+  const result = applyThreadChange(thread, changeOf(action, who, thread, rec, made), at);
+  if (!result.ok) {
+    // Nothing to write: the record is left as it was read.
+    if (result.reason === 'unchanged') return { rec: stored, answer: { unchanged: true } };
+    throw refused(result.reason);
+  }
+  const next = result.thread;
+  return {
+    rec: {
+      ...rec,
+      threads: next
+        ? threads.map((t) => (t.id === next.id ? next : t))
+        : threads.filter((t) => t.id !== thread.id),
+    },
+    answer: {
+      thread: next,
+      ...(action.kind === 'reply' && next ? { commentId: next.comments.at(-1)!.id } : {}),
+      ...(action.kind === 'edit' ? { commentId: action.commentId } : {}),
+    },
+  };
+}
+
+/** The record's threads after an item write on it: a card deleted for good comes off its threads (a thread on it
+ *  alone goes), and a card put back (an undo) goes back on the threads its create carried. */
+export function threadsAfterItemWrite(
+  threads: readonly CardThread[],
+  write: ItemWrite,
+  projectId: string,
+  made: readonly Item[],
+): CardThread[] {
+  if (write.kind === 'delete') {
+    return threads.flatMap((t) => {
+      const result = applyThreadChange(
+        t,
+        { kind: 'removeCard', projectId, itemId: write.id },
+        Date.now(),
+      );
+      if (!result.ok) return [t];
+      return result.thread ? [result.thread] : [];
+    });
+  }
+  // A merge adds the kept card to every thread the merged-away card is on (items.md "Merging cards").
+  if (write.kind === 'patches' && write.merge) {
+    const { keep, from } = write.merge;
+    const kept = made.find((m) => m.id === keep);
+    const card = { projectId, itemId: keep, key: kept?.key ?? null };
+    // The kept card's threads so far: one past its limit stays on the merged-away card alone.
+    let onKeep = threadsOnCard(threads, projectId, keep).length;
+    return threads.map((t) => {
+      if (!threadsOnCard([t], projectId, from).length) return t;
+      if (threadsOnCard([t], projectId, keep).length || onKeep >= CARD_THREADS_MAX) return t;
+      const result = applyThreadChange(t, { kind: 'addCard', card }, Date.now());
+      if (!result.ok || !result.thread) return t;
+      onKeep += 1;
+      return result.thread;
+    });
+  }
+  if (write.kind !== 'create') return [...threads];
+  let out = [...threads];
+  for (const create of write.creates as readonly ItemCreate[]) {
+    const item = made.find((m) => m.id === create.id);
+    if (!item || !create.threads?.length) continue;
+    const card = { projectId, itemId: item.id, key: item.key };
+    for (const raw of create.threads as CardThread[]) {
+      const held = out.find((t) => t.id === raw.id);
+      if (!held) {
+        out = [...out, { ...raw, home: projectId, cards: [card] }];
+        continue;
+      }
+      const result = applyThreadChange(held, { kind: 'addCard', card }, Date.now());
+      if (result.ok && result.thread) out = out.map((t) => (t.id === held.id ? result.thread! : t));
+    }
+  }
+  return out;
+}

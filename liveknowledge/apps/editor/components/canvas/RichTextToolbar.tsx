@@ -10,6 +10,8 @@
 // focus-preservation detail.
 
 import { AlignmentGrid } from '@/components/palette/palette-controls';
+import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import { SendWordsButton } from '@liveworkspace/workbench/components/send-to-plan/SendWordsButton';
 import { SendWordsToDiagramButton } from '@/components/send-to-diagram/SendWordsToDiagramButton';
 import { AlignIcon as AlignLinesIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
@@ -79,6 +81,7 @@ export function RichTextToolbar({
   element?: BoxedElement;
 }) {
   const toggles = runToggles('bold', 'italic', 'underline', 'strikethrough');
+  const sendReady = useSendReady(canSendHere);
   const appearance = useCanvasSurface();
   const yours = useDocumentColours();
   // Judged only while the colour picker is open, on the element as stored: the one handed to the editor is
@@ -141,6 +144,7 @@ export function RichTextToolbar({
         label="Alignment"
         description="Align the label inside the element."
         menuClassName="w-28 p-1.5"
+        menuRole="dialog"
         trigger={<AlignLinesIcon dir={alignX} />}
       >
         <AlignmentGrid alignX={alignX} alignY={alignY} onChange={onSetAlign} />
@@ -172,7 +176,7 @@ export function RichTextToolbar({
         />
       ) : null}
       {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the words picked, or the whole text. */}
-      {element ? (
+      {element && sendReady ? (
         <>
           {TOOLBAR_DIVIDER}
           <SendWordsButton

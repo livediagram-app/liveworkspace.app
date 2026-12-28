@@ -534,3 +534,71 @@ describe('fitPaintToTarget between elements with no body set', () => {
     expect(out.animation).toBe('pulse');
   });
 });
+
+describe('stock colours and scaled words', () => {
+  const box = (extra: object) => ({ ...createShape('square', 0, 0), ...extra }) as BoxedElement;
+  const paint = (source: BoxedElement, target: BoxedElement) =>
+    applyPaint(target, paintableBoxedFields(source)) as unknown as Record<string, unknown>;
+
+  it('paints a colour stored by name, over a hex or another name', () => {
+    const red = box({ penColour: 'red', penTextColour: 'blue' });
+    for (const target of [
+      box({ strokeColor: '#123456', textColor: '#654321' }),
+      box({ penColour: 'green' }),
+    ]) {
+      const next = paint(red, target);
+      expect(next).toMatchObject({ penColour: 'red', penTextColour: 'blue' });
+      expect(next).not.toHaveProperty('strokeColor');
+      expect(next).not.toHaveProperty('textColor');
+    }
+  });
+
+  it('takes a name away under a painted hex, and under a source on the default', () => {
+    const named = box({ penColour: 'green', penTextColour: 'green' });
+    expect(paint(box({ strokeColor: '#123456' }), named)).toMatchObject({ strokeColor: '#123456' });
+    const plain = paint(box({}), named);
+    expect(plain).not.toHaveProperty('penColour');
+    expect(plain).not.toHaveProperty('penTextColour');
+  });
+
+  it('gives a table the stock colour as a hex, Ink its default', () => {
+    const table = {
+      id: 't',
+      type: 'table',
+      x: 0,
+      y: 0,
+      width: 9,
+      height: 9,
+    } as unknown as BoxedElement;
+    const next = paint(box({ penColour: 'red', penTextColour: 'ink' }), table);
+    expect(next.strokeColor).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(next).not.toHaveProperty('penColour');
+    expect(next).not.toHaveProperty('textColor');
+  });
+
+  it('paints an arrow’s stock colours', () => {
+    const line = (extra: object) =>
+      ({
+        id: 'l',
+        type: 'arrow',
+        from: { kind: 'free', x: 0, y: 0 },
+        to: { kind: 'free', x: 9, y: 9 },
+        ...extra,
+      }) as ArrowElement;
+    const next = applyPaint(
+      line({ strokeColor: '#123456' }),
+      paintableArrowFields(line({ penColour: 'red', penTextColour: 'blue' })),
+    );
+    expect(next.penColour).toBe('red');
+    expect(next.penTextColour).toBe('blue');
+    expect(next.strokeColor).toBeUndefined();
+  });
+
+  it('draws the words at the source’s size: its scale with it, never the target’s', () => {
+    const big = { ...createText(0, 0), textSize: 48, textScale: 2 } as BoxedElement;
+    const own = { ...createText(0, 0), textSize: 14, textScale: 5 } as BoxedElement;
+    expect(paint(big, own)).toMatchObject({ textSize: 48, textScale: 2 });
+    expect(paint(box({ textSize: 20 }), own)).not.toHaveProperty('textScale');
+    expect(paint(big, createSticky(0, 0))).not.toHaveProperty('textScale');
+  });
+});

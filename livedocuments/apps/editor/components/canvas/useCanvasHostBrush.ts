@@ -1,5 +1,6 @@
 'use client';
 
+import { brushColours } from '@livedocuments/document';
 import {
   brushPageId,
   pageBrushPreview,
@@ -51,9 +52,7 @@ export function useCanvasHostBrush(): Pick<CanvasProps, 'onFormatPagePress' | 'f
       : formatSource
         ? {
             name: describeOne(formatSource),
-            fill: 'fillColor' in formatSource ? formatSource.fillColor : undefined,
-            stroke: 'strokeColor' in formatSource ? formatSource.strokeColor : undefined,
-            textColor: 'textColor' in formatSource ? formatSource.textColor : undefined,
+            ...brushColours(formatSource),
           }
         : null,
   };

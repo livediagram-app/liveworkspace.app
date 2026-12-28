@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useByValue } from '@liveworkspace/workbench/hooks/ui/useByValue';
 import { sameList } from '@liveworkspace/workbench/hooks/ui/usePageThumbnails';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
-import { previewUrlFor } from './usePhotoPreviewUrl';
+import { holdPreview, previewUrlFor } from './usePhotoPreviewUrl';
 
 const NONE: ReadonlyMap<string, string> = new Map();
 
@@ -53,6 +53,7 @@ export function usePhotoThumbHrefs(
   useEffect(() => {
     if (designId === null || wanted.length === 0) return;
     let live = true;
+    const releases = wanted.map(([, preview]) => holdPreview(preview));
     void load(wanted).then((all) => {
       if (!live) return;
       const next = new Map<string, string>();
@@ -64,6 +65,7 @@ export function usePhotoThumbHrefs(
     });
     return () => {
       live = false;
+      for (const release of releases) release();
     };
   }, [wanted, tabId, designId]);
   return hrefs;

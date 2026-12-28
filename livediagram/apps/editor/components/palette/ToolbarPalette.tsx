@@ -74,6 +74,7 @@ import { usePhoneSelectionModeSection } from '@liveworkspace/workbench/component
 import { QuickPick } from './QuickPick';
 import { quickPickable } from './quick-pick-use';
 import { useQuickPick, useQuickPickHand } from './useQuickPick';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 // The Toolbar layout's Palette (docs/specs/007-editor/toolbar-layout.md): one horizontal strip pinned to the
 // top centre of the canvas, the way Excalidraw's tool bar works. Selection
@@ -158,6 +159,8 @@ export function ToolbarPalette(props: Props) {
     canvasToolOptions,
     onCanvasToolChange,
     editorMode,
+    iconCatalogsLoaded,
+    brandIconsLoaded,
   } = usePaletteCatalogue({
     ...props,
     // A tile used from the More or Search popover closes it, so the canvas is clear to draw on.
@@ -323,7 +326,10 @@ export function ToolbarPalette(props: Props) {
   // (docs/specs/007-editor/toolbar-layout.md "More"); a desktop strip shows as many as fit, More the rest.
   // Icons shows the groups of the side it browses, so the strip follows the switch.
   const iconsSide = useIconsSide();
-  const allGroups = category ? catalogueStripGroups(category.id, iconsSide) : null;
+  // Read again as either catalogue lands, or a first visit's strip stayed empty.
+  const allGroups = readAt([iconCatalogsLoaded, brandIconsLoaded], () =>
+    category ? catalogueStripGroups(category.id, iconsSide) : null,
+  );
   const groups = allGroups && !swipe ? allGroups.slice(0, Math.floor(stripLimit)) : allGroups;
   // What the More popover shows: its own body, or what a group tile or an opener opened (strip-rail-items).
   const openers = useStripOpeners(more);

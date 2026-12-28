@@ -13,6 +13,7 @@ import type { seatSurface } from '@/lib/real-3d/seat-surface';
 import type { FigureMotion } from '@/lib/real-3d/figure-motion';
 import type { CharacterRig } from './character-rig';
 import { NO_DOOR_MOTION, type DoorMotion } from './door-motion';
+import { HungAway } from './hung-away';
 import { wallpaperMaterial } from './wallpaper-materials';
 import type { RoomWallpaper } from '@livehuddle/document';
 
@@ -138,6 +139,18 @@ export function disposeFades(group: THREE.Group): void {
     Map<THREE.Object3D, THREE.Material> | undefined) ?? [])
     (o as THREE.Mesh).material = base;
 }
+/**
+ * Draws a roof `lift` of the way off (0 on, 1 gone): risen and faded together, through the same shared copies a wall
+ * fades by, so it keeps the scene's shading and is truly see-through (an opaque material's program draws every pixel
+ * full, whatever opacity it is later given).
+ */
+export function poseRoof(group: THREE.Group, lift: number): void {
+  const t = lift * lift * (3 - 2 * lift);
+  group.position.z = ROOF_LIFT * t;
+  group.visible = lift < 1;
+  fadeGroup(group, 1 - t);
+}
+
 /** Higher than this (canvas px, risen), a surface over a sitter is a chair's back or a desk, never their seat. */
 export const SEAT_CAP = 70;
 /** How long a cut-down wall waits, out of your way, before it grows back (so a pan past it never flickers it). */
@@ -145,7 +158,7 @@ export const REGROW_DELAY_MS = 450;
 /** How long a roof takes to lift off and fade, or to settle back. */
 export const ROOF_MS = 380;
 /** How high a roof rises as it lifts off. */
-export const ROOF_LIFT = 60;
+const ROOF_LIFT = 60;
 
 export type StaticScene = {
   /** Each wall standing, and cut down: `cut` goes 0 (standing) to 1 (cut down) as it slides. */
@@ -161,8 +174,8 @@ export type StaticScene = {
       seen: number;
     }
   >;
-  /** Each roof: `lift` goes 0 (on) to 1 (lifted off and gone) as it eases, its own materials faded with it. */
-  roofs: Map<string, { group: THREE.Group; lift: number; mats: THREE.Material[] }>;
+  /** Each roof: `lift` goes 0 (on) to 1 (lifted off and gone) as it eases (poseRoof). */
+  roofs: Map<string, { group: THREE.Group; lift: number }>;
 };
 
 function geometryOf(b: MeshBuilder, glass = false): THREE.BufferGeometry {
@@ -251,11 +264,14 @@ export type SceneState = {
   pads: PadTop[];
   /** The doors in the doorways, opening as characters come (door-motion.ts). */
   doors: DoorMotion;
+  /** The pieces hidden with a wall that is cut down (hung-away.ts). */
+  away: HungAway;
 };
 
 export const emptySceneState = (): SceneState => ({
   pads: [],
   doors: NO_DOOR_MOTION,
+  away: new HungAway(),
   walls: new Map(),
   roofs: new Map(),
   lift: () => () => {},

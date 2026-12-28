@@ -59,7 +59,7 @@ current line in a note ([Rich-text notes](rich-text-notes.md)).
 `ToolbarDropdown` lives in `apps/editor/components/rich-text/ToolbarDropdown.tsx`,
 shared by both toolbars for the same reason: one menu behaviour (inline, not
 portalled; closes on outside pointerdown; never steals the editor's
-selection), not two copies to drift.
+selection; worked from the keyboard as [menus.md](../004-interface-design/menus.md#not-menus) says), not two copies to drift.
 
 ## Title and Caption
 

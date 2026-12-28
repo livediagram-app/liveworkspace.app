@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape } from '@liveworkspace/element-model/testing/elements';
 import { createLabelEditor } from './LabelEditor';
@@ -76,5 +76,70 @@ describe('LabelEditor and an input method', () => {
     expect(onCancel).not.toHaveBeenCalled();
     // No line break typed into the label either.
     expect(editor.textContent).toBe('かいし');
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/label-editor.md "The toolbar": the keyboard leaves the edit from the bar too.
+describe('LabelEditor toolbar by keyboard', () => {
+  const Bar = createLabelEditor({
+    Toolbar: () => (
+      <>
+        <button type="button">Bold</button>
+        <button type="button" aria-expanded={false}>
+          Colour
+        </button>
+      </>
+    ),
+    trackFormat: () => {},
+  });
+  const open = () => {
+    const onCommit = vi.fn();
+    render(
+      <>
+        <Bar
+          element={createShape('square', 0, 0)}
+          initialLabel="Start"
+          placeholder="Label"
+          textSize="md"
+          alignX="center"
+          alignY="middle"
+          padding="normal"
+          multiline
+          cursorAtEnd
+          onCommit={onCommit}
+          onCancel={vi.fn()}
+        />
+        <button type="button">Outside</button>
+      </>,
+    );
+    const button = (name: string) => screen.getByRole('button', { name });
+    // Focus moved by Tab, as the browser walks it.
+    const tab = (from: string, to: string) => {
+      act(() => button(from).focus());
+      fireEvent.keyDown(button(from), { key: 'Tab' });
+      act(() => button(to).focus());
+    };
+    return { onCommit, button, tab };
+  };
+
+  it('leaves on Escape, unless a panel of the bar is open to close first', () => {
+    const { onCommit, button } = open();
+    button('Colour').setAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(button('Colour'), { key: 'Escape' });
+    expect(onCommit).not.toHaveBeenCalled();
+    button('Colour').setAttribute('aria-expanded', 'false');
+    fireEvent.keyDown(button('Bold'), { key: 'Escape' });
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves on Tab past its end, never between its own controls or for focus a dialog took', () => {
+    const { onCommit, button, tab } = open();
+    tab('Bold', 'Colour');
+    expect(onCommit).not.toHaveBeenCalled();
+    // Focus taken without Tab: a dialog the bar opened.
+    act(() => button('Outside').focus());
+    expect(onCommit).not.toHaveBeenCalled();
+    tab('Colour', 'Outside');
+    expect(onCommit).toHaveBeenCalledTimes(1);
   });
 });

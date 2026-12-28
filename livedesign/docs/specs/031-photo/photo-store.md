@@ -78,7 +78,14 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
    photo" with **Retry**, and the tab's other edits wait with it (the tab stays editable).
 4. The **preview** is remade a moment (3 seconds) after the last commit to a photo: the composite scaled to fit
    2048 px, encoded, uploaded as a pending upload, and its blob id set on the photo (one tab edit that is not an
-   undo step).
+   undo step). It is made though the person has gone on to another page or tab, and again after their own undo or
+   redo of a photo, whose state may never have had one. A change of someone else's is previewed by their editor.
+   One still owed as the design closes is **remembered in this browser** (`livedesign:v2:owed-previews`: the design,
+   tab and page ids and the previews out of date; at most 40 pages, for 30 days), until a save has carried the new
+   one. The next time that tab is open for editing (an Editor, the tab loaded and not locked) it is made then, again
+   with no undo step. One owed as the tab is locked (while it is open,
+   or after the person has gone to another tab) waits for its unlock the same way. It is forgotten when the
+   page has another preview by then (someone else's), when the page or its tab has gone, and at sign-out.
 
 ## Live sync
 
@@ -86,13 +93,17 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
   **`photo` room ops**, one per changed photo: `{ kind: 'photo', tabId, pageId, ops }` with ops `{ op: 'size',
 width, height }`, `{ op: 'put', layer }` (a layer added or changed, whole), `{ op: 'remove', id }`, `{ op: 'order',
 ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', tabId, pageId, removed: true }`.
-  A frame is at most 200,000 characters; a larger change is several frames applied in order.
+  A frame is at most 200,000 characters; a larger change is several frames applied in order. A new group is put
+  before the layers in it, and removals come after the puts, so a layer is never without its group between frames and
+  one that left a removed group stays.
 - A receiver applies the ops to its photo by layer id: a change to a different layer than its own keeps both; the
   same layer, the incoming one replaces it (the later commit wins). An `order` keeps any layer it does not name in
   its place relative to its neighbours. A `put` for a layer whose photo is gone is dropped.
 - A receiver fetches the blobs a layer names as it needs to draw them (the photo in focus: every visible layer's
   tiles in view first; other photo pages: the preview only), from its memory cache (the last 512 MB of decoded
   tiles on a desktop, 128 MB on a phone), else the browser's HTTP cache, else the store.
+- The browser keeps the 12 previews used last ready to show again, and every one showing, or on its way, however many
+  pages or Contents rows that is.
 - The room refuses `photo` ops from a Participant or a Viewer (they are mutations, `MUTATION_OP_KINDS`).
 
 ## Undo

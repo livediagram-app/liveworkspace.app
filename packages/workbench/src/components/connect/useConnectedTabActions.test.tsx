@@ -63,6 +63,19 @@ describe('useConnectedTabActions', () => {
     expect(tabs().map((t) => t.id)).toEqual(['only', 'new']);
   });
 
+  it('keeps the start tab when a peer began to fill it while the file was connected', async () => {
+    const { hook, deps, tabs } = setup([
+      { id: 't1', name: 'Tab 1' },
+      { id: 'blank', name: 'Tab 2' },
+    ]);
+    deps.saveTab = vi.fn(async () =>
+      deps.commitTabs((ts) => ts.map((t) => (t.id === 'blank' ? { ...t, drawn: ['a box'] } : t))),
+    );
+    hook.rerender(deps);
+    await act(() => hook.result.current.addConnectedTab(made(), 'new', 'blank'));
+    expect(tabs().map((t) => t.id)).toEqual(['t1', 'blank', 'new']);
+  });
+
   it('adds nothing when the save fails', async () => {
     const { hook, tabs } = setup([{ id: 't1', name: 'Tab 1' }], {
       saveTab: vi.fn().mockRejectedValue(new Error('down')),
@@ -123,6 +136,29 @@ describe('useConnectedTabActions', () => {
     const kept = { id: 'c', name: 'Plan', targetName: 'Launch plan v2', connection: B };
     expect(deps.saveTab).toHaveBeenCalledWith(kept);
     expect(tabs()[0]).toEqual(kept);
+  });
+
+  it('connects again once for two presses, and again after', async () => {
+    let answer: (value: ConnectionMade) => void = () => {};
+    const client = {
+      makeConnection: vi.fn(() => new Promise<ConnectionMade>((resolve) => (answer = resolve))),
+      takeBackConnection: vi.fn(),
+    };
+    const { hook } = setup([{ id: 'c', name: 'Launch plan', connection: A }], { client });
+    await act(async () => {
+      const first = hook.result.current.connectAgainTab('c');
+      await hook.result.current.connectAgainTab('c');
+      answer(made({ connection: B }));
+      await first;
+    });
+    expect(client.makeConnection).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      const later = hook.result.current.connectAgainTab('c');
+      await Promise.resolve();
+      answer(made({ connection: B }));
+      await later;
+    });
+    expect(client.makeConnection).toHaveBeenCalledTimes(2);
   });
 
   it('says why Connect Again failed, and ignores a tab of content', async () => {

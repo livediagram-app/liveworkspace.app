@@ -174,7 +174,7 @@ does (no zones, no page breaks are new to it); adding or splitting a card is a p
   `OffscreenCanvas` (else a page canvas) 2D context's `measureText` in the block's CSS font, widths kept per font and
   text up to `MEASURE_CACHE_MAX` (20,000), the store and the cache key's `measureGeneration` moved on at each
   `document.fonts` `loadingdone`), and `estimateArticle`'s paragraphs, lists, headings and code wrap by
-  `wrapMeasured` (`packages/document/src/article-layout-measured.ts`): breaks at spaces and after a hyphen inside a
+  `wrapMeasured` (`../packages/article/src/article-lines.ts`): breaks at spaces and after a hyphen inside a
   word (not one starting or ending it), a word wider than the line broken at the last character that fits, the
   title's -0.01em tracking counted, each style stretch (bold, italic) measured in its own face, a line fitting while
   its width is within `FIT_SLACK_PX` (0.01) of the room. WebKit (`fitsWordByWord`: `AppleWebKit/` without `Chrome/`

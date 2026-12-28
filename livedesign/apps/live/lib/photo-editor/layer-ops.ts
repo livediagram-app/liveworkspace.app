@@ -3,6 +3,7 @@
 // layer via copy) composite on this thread and commit the new tiles with the stack change.
 import {
   addLayer,
+  ancestorIds,
   ADJUSTMENTS,
   compositePhoto,
   duplicateLayers,
@@ -12,6 +13,7 @@ import {
   hasEffects,
   moveLayer,
   newLayerId,
+  listedLayers,
   nextLayerName,
   PHOTO_MAX_GROUP_DEPTH,
   removeLayers,
@@ -45,6 +47,7 @@ import {
   commitNewLayer,
   layersFull,
   pixelsLocked,
+  settingsLocked,
   plainKeepSettings,
 } from './layer-pixels';
 export {
@@ -119,6 +122,11 @@ export function ungroupLayer(s: PhotoSession, id: string): void {
 
 export function duplicate(s: PhotoSession, ids: readonly string[]): string | null {
   if (!ids.length) return null;
+  // A stroke still being saved is not in the photo's tiles yet: the copy waits for it, or it would lack it.
+  if (s.saving) {
+    void s.settled().then(() => duplicate(s, ids));
+    return null;
+  }
   const { photo, copies } = duplicateLayers(s.photo, ids);
   const full = layersFull(s.photo, photo.layers.length - s.photo.layers.length);
   if (full) return full;
@@ -127,9 +135,16 @@ export function duplicate(s: PhotoSession, ids: readonly string[]): string | nul
   return null;
 }
 
-export function deleteLayers(s: PhotoSession, ids: readonly string[]): void {
-  if (!ids.length) return;
-  s.commitStack(removeLayers(s.photo, ids), ids.length > 1 ? 'Delete Layers' : 'Delete Layer');
+export function deleteLayers(s: PhotoSession, ids: readonly string[]): string | null {
+  if (!ids.length) return null;
+  const next = removeLayers(s.photo, ids);
+  if (!next.layers.length) return 'A photo keeps at least one layer: add another first.';
+  // A group goes with its layers, so one of theirs held by Lock All holds it too.
+  const left = new Set(next.layers.map((l) => l.id));
+  const locked = settingsLocked(s.photo.layers.find((l) => l.locks?.all && !left.has(l.id)));
+  if (locked) return locked;
+  s.commitStack(next, ids.length > 1 ? 'Delete Layers' : 'Delete Layer');
+  return null;
 }
 
 type ArrangeHow = 'forward' | 'backward' | 'front' | 'back';
@@ -161,9 +176,13 @@ export function arrangeLayer(s: PhotoSession, how: ArrangeHow): void {
 
 /** The layer above (`1`) or below (`-1`) the active one made active, the others let go. */
 export function stepActive(s: PhotoSession, by: 1 | -1): void {
-  const layers = s.photo.layers;
-  const i = layers.findIndex((l) => l.id === s.active);
-  const next = layers[i < 0 ? layers.length - 1 : i + by];
+  // As the list shows them: a folded group's layers are stepped over, and one of them active steps from its group.
+  const all = s.photo.layers;
+  const listed = listedLayers(all).map((r) => r.layer.id);
+  const from = [s.active, ...(s.active ? ancestorIds(all, s.active) : [])].find(
+    (id) => id && listed.includes(id),
+  );
+  const next = s.layer((from ? listed[listed.indexOf(from) - by] : listed[0]) ?? null);
   if (!next) return;
   s.chosen = new Set();
   s.choose(next.id, 'layer');
@@ -337,11 +356,14 @@ export function newFillLayer(s: PhotoSession, fill: FillLayer['fill']): string {
 }
 
 /** Create / Release Clipping Mask. */
-export function toggleClip(s: PhotoSession, id: string): void {
+export function toggleClip(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
-  if (!layer) return;
+  if (!layer) return null;
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   s.commitStack(
     setLayer(s.photo, id, { clip: layer.clip ? undefined : true }),
     layer.clip ? 'Release Clipping Mask' : 'Create Clipping Mask',
   );
+  return null;
 }

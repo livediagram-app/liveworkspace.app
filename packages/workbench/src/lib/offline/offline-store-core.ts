@@ -2,7 +2,19 @@
 // IndexedDB, never to the API. One record per item holds its meta and every tab body inline (offline items load
 // whole, with no lazy per-tab fetch). Every editor's lib/offline/offline-store.ts binds this once with its record
 // shape, its IndexedDB backend (whose database and store names stay the product's own), its id cache and its
-// item projections, and keeps its own extra writes (components, item types) beside it.
+// item projections, and keeps its own extra writes (components, item types) beside it. The last edits as the page goes
+// are kept beside the record until a write lands (./unsaved-edits).
+import {
+  dropThisBrowserPress,
+  keepThisBrowserPress,
+} from '@liveworkspace/explorer/this-browser-pressed';
+import { isLeaving, onLeaving } from './leaving';
+import {
+  createUnsavedEdits,
+  type OfflineMetaPatch,
+  type UnsavedChange,
+  type UnsavedConfig,
+} from './unsaved-edits';
 
 // The record fields the shared operations read.
 export type OfflineRecordBase<Tab> = {
@@ -43,6 +55,21 @@ export type OfflineStoreConfig<Rec, Tab, Item, Summary> = {
   trashedError: (id: string) => Error;
   // A write whose record is gone while this tab still lists the id.
   missingError: (id: string) => Error;
+  // How a tab, a delete and a metadata save go into the record, and where the last edits are kept as the page goes.
+  unsaved: UnsavedConfig<Rec, Tab>;
+  // Files a tab names that are stored apart from it (a photo's pixels). `onTheWay`: some are not stored yet, so the
+  // tab may not go into the record before them. `missing`: asked at the next read, null when every file a tab names is
+  // here, else how the tab goes in without them (null for not at all).
+  files?: {
+    onTheWay: (tab: Tab) => boolean;
+    missing: (
+      tab: Tab,
+      stored: Tab | undefined,
+    ) => Promise<((tab: Tab, stored: Tab | undefined) => Tab | null) | null>;
+  };
+  // How the product's own writes kept as the page goes (`park`) go into the record; loaded only when there are some.
+  // Undefined when none is wanted any more.
+  restoreExtra?: () => Promise<(rec: Rec, extra: unknown) => Rec | undefined>;
 };
 
 // ---------------------------------------------------------------------------
@@ -143,11 +170,12 @@ export function removeTab<Tab extends { id: string }, Rec extends OfflineRecordB
 
 export function createOfflineStore<
   Tab extends { id: string },
-  Rec extends OfflineRecordBase<Tab>,
+  Rec extends OfflineRecordBase<Tab> & { name: string },
   Item,
   Summary,
 >(config: OfflineStoreConfig<Rec, Tab, Item, Summary>) {
   const { backend } = config;
+  const unsaved = createUnsavedEdits<Tab, Rec>(config.unsaved);
 
   // Every mutation rewrites the WHOLE record after reading it, so two concurrent ops (two tab autosaves, or a tab
   // save racing a rename) could each read the same snapshot and the later put would silently drop the earlier
@@ -174,9 +202,13 @@ export function createOfflineStore<
   function offlineUpdateRecord(id: string, change: OfflineChange<Rec>): Promise<void> {
     // What the change left, for Offline's list.
     let after: ReturnType<OfflineChange<Rec>>;
+    let before: Rec | undefined;
     return backend()
-      .update(id, (rec) => (after = change(rec)))
-      .then(() => config.noteThisBrowser(id, after));
+      .update(id, (rec) => (after = change((before = rec))))
+      .then(() => {
+        if (after && after !== 'delete') unsaved.noteWrite(before, after);
+        config.noteThisBrowser(id, after);
+      });
   }
 
   // The editor's writes to a live record: `change` runs on it when it is writable. A missing record is a no-op
@@ -198,32 +230,179 @@ export function createOfflineStore<
     });
   }
 
+  // The last edits a closing page left go into the record before anything reads it. Nothing is asked of IndexedDB
+  // when there are none. A binned item keeps them for its restore; one that has gone takes them with it.
+  async function putBackUnsaved(id: string): Promise<void> {
+    if (!unsaved.has(id)) return;
+    await serializeOfflineWrite(async () => {
+      for (const { key, entry } of unsaved.entries(id)) {
+        const without = new Map<string, (tab: Tab, stored: Tab | undefined) => Tab | null>();
+        let later = false;
+        if (config.files) {
+          const rec = await backend().get(id);
+          for (const kept of entry.tabs) {
+            const stored = rec?.tabs.find((t) => t.id === kept.id);
+            const next = rec && unsaved.restore(rec, { ...entry, tabs: [kept], gone: [] });
+            const tab = next?.tabs.find((t) => t.id === kept.id);
+            const missing = tab && tab !== stored ? await config.files.missing(tab, stored) : null;
+            if (!tab || !missing) continue;
+            // Still being stored by this window: it waits for the next read.
+            if (config.files.onTheWay(tab)) {
+              later = true;
+              without.set(kept.id, () => null);
+            } else {
+              without.set(kept.id, missing);
+              console.warn(
+                '[offline-store] last edit left out: its files never reached this browser',
+                { all: missing(tab, stored) === null },
+              );
+            }
+          }
+        }
+        const extra = entry.extra === undefined ? undefined : await config.restoreExtra?.();
+        let binned = false;
+        await offlineUpdateRecord(id, (rec) => {
+          binned = rec?.trashedAt !== undefined;
+          if (!writable(rec)) return undefined;
+          const next = unsaved.restore(rec, entry, (t, stored) => {
+            const fit = without.get(t.id);
+            return fit ? fit(t, stored) : t;
+          });
+          return extra?.(next ?? rec, entry.extra) ?? next;
+        });
+        if (!binned && !later) unsaved.dropKey(key);
+      }
+    });
+  }
+
+  // Before a read: the read goes on whatever comes of it, and the entry waits for the next one.
+  const settleUnsaved = (id: string): Promise<void> =>
+    putBackUnsaved(id).catch((err: unknown) => {
+      console.warn('[offline-store] last edits not put back', { error: String(err) });
+    });
+
+  /** One tab's save (the autosave's). */
+  async function saveTab(id: string, tab: Tab, now: number): Promise<void> {
+    await unsaved.track(id, { tabs: [tab] }, now, () =>
+      writeLive(id, (rec) => config.unsaved.upsertTab(rec, tab, now)),
+    );
+    // What this page kept as it seemed to go ("Leave site?" answered with Stay) is older than this.
+    unsaved.dropMineBefore(id, now);
+  }
+
+  async function saveMeta<Patch extends OfflineMetaPatch>(
+    id: string,
+    patch: Patch,
+    now: number,
+  ): Promise<void> {
+    await unsaved.track(id, { meta: patch }, now, () =>
+      writeLive(id, (rec) => config.unsaved.applyMeta(rec, patch, now)),
+    );
+  }
+
+  /** What is unsaved as the page goes: kept at once, then written as any save, which a closing page may not live to
+   *  see land. Never awaited, never throws. */
+  function flush(id: string, change: UnsavedChange<Tab>, now: number): void {
+    const kept = unsaved.keep(id, change, now);
+    // A tab whose files are still on their way is not written before them: the next read puts it back once they are in.
+    const waits = new Set(kept ? change.tabs?.filter((t) => config.files?.onTheWay(t)) : []);
+    const writes = [
+      ...(change.tabs ?? [])
+        .filter((t) => !waits.has(t))
+        .map((t) =>
+          unsaved.track(id, { tabs: [t] }, now, () =>
+            writeLive(id, (rec) => config.unsaved.upsertTab(rec, t, now)),
+          ),
+        ),
+      ...(change.deletedIds ?? []).map((tabId) => deleteTab(id, tabId, now)),
+      ...(change.meta ? [saveMeta(id, change.meta, now)] : []),
+    ];
+    void Promise.all(writes).then(
+      () => {
+        if (kept && waits.size === 0) unsaved.dropKey(kept);
+      },
+      (err: unknown) => console.warn('[offline-store] last edits not saved', String(err)),
+    );
+  }
+
+  // The parts of items on their way, as kept by the page's going: each item's one entry.
+  const parkedParts = new Map<string, () => void>();
+
+  function parkParts(id: string): void {
+    parkedParts.get(id)?.();
+    parkedParts.delete(id);
+    const sent = unsaved.partsOnTheWay(id);
+    const key = sent && unsaved.keep(id, { parts: sent.parts }, sent.at);
+    if (key) parkedParts.set(id, () => unsaved.dropKey(key));
+  }
+  onLeaving(() => unsaved.onTheWayIds().forEach(parkParts));
+
+  /** One of the product's own parts, written whole: a deliberate press (a style, a setting, a component), so it goes at
+   *  once. Kept while the page is going until it has landed, as the last edits are. */
+  async function savePart(id: string, name: string, value: unknown, now: number): Promise<void> {
+    const write = unsaved.track(id, { parts: { [name]: value } }, now, async () => {
+      await writeLive(id, (rec) => config.unsaved.parts!.write(rec, name, value, now));
+      unsaved.notePart(id, name, value, now);
+    });
+    if (isLeaving()) parkParts(id);
+    try {
+      await write;
+    } finally {
+      if (parkedParts.has(id)) parkParts(id);
+    }
+  }
+
+  /** Keeps the product's own writes that are on their way, as the page goes; answers how to drop them once they have
+   *  landed. The writes themselves go on as they were. */
+  function park(id: string, extra: unknown, now: number): () => void {
+    const key = unsaved.keep(id, { extra }, now);
+    return () => {
+      if (key) unsaved.dropKey(key);
+    };
+  }
+
   // Live records only: a trashed one waits in the local Trash.
   async function listItems(): Promise<Summary[]> {
+    const left = unsaved.itemIds();
+    for (const id of left) await settleUnsaved(id);
     const recs = await backend().all();
+    // What an item deleted elsewhere left behind.
+    for (const id of left) if (!recs.some((r) => r.id === id)) unsaved.drop(id);
     return recs.filter((r) => r.trashedAt === undefined).map(config.toSummary);
   }
 
   // A trashed record reads as the deleted state, the local twin of the api's 410.
   async function loadItem(id: string): Promise<Item | null> {
+    await settleUnsaved(id);
     const rec = await backend().get(id);
     if (rec?.trashedAt !== undefined) throw config.trashedError(id);
+    if (rec) unsaved.noteRecord(rec);
     return rec ? config.toItem(rec) : null;
   }
 
   // The offline twin of the api's rowToTab: an item kept in this browser can still be on a retired scheme or carry
   // retired element fields.
   async function loadTab(id: string, tabId: string): Promise<Tab | null> {
+    await settleUnsaved(id);
     const rec = await backend().get(id);
     const tab = rec?.tabs.find((t) => t.id === tabId) ?? null;
+    if (rec && tab) unsaved.noteTab(rec, tab);
     return tab ? config.migrateTab(tab) : null;
+  }
+
+  // A whole record replaces whatever was unsaved under its id, and a delete of the one before it.
+  async function putRecord(rec: Rec): Promise<void> {
+    await backend().put(rec);
+    unsaved.drop(rec.id);
+    dropThisBrowserPress(config.unsaved.store, rec.id);
+    unsaved.noteRecord(rec, true);
+    config.rememberId(rec.id);
+    config.noteThisBrowser(rec.id, rec);
   }
 
   // A new record, kept and listed; answers it as the editor hydrates it.
   async function createRecord(rec: Rec): Promise<Item> {
-    await backend().put(rec);
-    config.rememberId(rec.id);
-    config.noteThisBrowser(rec.id, rec);
+    await putRecord(rec);
     return config.toItem(rec);
   }
 
@@ -237,11 +416,17 @@ export function createOfflineStore<
   // Serialized with the tab / meta writes so a queued save can't interleave with (or observe a half-applied)
   // delete.
   async function deleteItem(id: string): Promise<void> {
+    // Pressed: finished by the next Explorer to list it if this page closes first.
+    const done = keepThisBrowserPress(config.unsaved.store, id, {
+      gone: true,
+      at: Date.now(),
+    });
     await serializeOfflineWrite(async () => {
       await backend().delete(id);
+      unsaved.drop(id);
       config.forgetId(id);
       config.noteThisBrowser(id, 'delete');
-    });
+    }).finally(done);
   }
 
   // Sync Canvas's last step: remove the record only if it still matches what was uploaded, judged and done in one
@@ -251,6 +436,8 @@ export function createOfflineStore<
     id: string,
     unchanged: (rec: Rec) => boolean,
   ): Promise<OfflineDeleteOutcome<Rec>> {
+    // Another window may have closed on an edit since the upload was read: then the record differs, and is sent again.
+    await settleUnsaved(id);
     return serializeOfflineWrite(async () => {
       let found = { outcome: 'missing' } as OfflineDeleteOutcome<Rec>;
       await offlineUpdateRecord(id, (rec) => {
@@ -259,26 +446,29 @@ export function createOfflineStore<
         found = { outcome: same ? 'deleted' : 'changed', rec };
         return same ? 'delete' : undefined;
       });
-      if (found.outcome !== 'changed') config.forgetId(id);
+      if (found.outcome !== 'changed') {
+        unsaved.drop(id);
+        config.forgetId(id);
+      }
       return found;
     });
   }
 
   // The raw record: the Offline to Cloud conversion uploads the whole item, and "take offline" seeds one.
   async function offlineGetRecord(id: string): Promise<Rec | null> {
+    await settleUnsaved(id);
     return (await backend().get(id)) ?? null;
-  }
-
-  async function offlinePutRecord(rec: Rec): Promise<void> {
-    await backend().put(rec);
-    config.rememberId(rec.id);
-    config.noteThisBrowser(rec.id, rec);
   }
 
   return {
     serializeOfflineWrite,
     offlineUpdateRecord,
     writeLive,
+    saveTab,
+    saveMeta,
+    flush,
+    park,
+    savePart,
     listItems,
     loadItem,
     loadTab,
@@ -287,6 +477,6 @@ export function createOfflineStore<
     deleteItem,
     offlineDeleteIfUnchanged,
     offlineGetRecord,
-    offlinePutRecord,
+    offlinePutRecord: putRecord,
   };
 }

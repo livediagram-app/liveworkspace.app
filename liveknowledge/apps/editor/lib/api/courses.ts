@@ -324,6 +324,10 @@ export function courseFailureText(err: unknown): string {
       return 'Only the person named on this sign-off can sign it off.';
     case 'not_waiting':
       return 'That sign-off was already answered.';
+    case 'ai_off':
+      return 'AI is turned off for your account. Turn it back on in Settings › AI.';
+    case 'ask_unavailable':
+      return "Your AI key settings couldn't be reached just now. Try again in a moment.";
     default:
       return 'That didn’t work. Check your connection and try again.';
   }

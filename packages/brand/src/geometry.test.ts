@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brandLogoSvg } from './logo-svg';
 import { BRAND_FACES, brandMarkSvg } from './geometry';
+import { BRAND_APPS, type BrandApp } from './apps';
 import { prismPalettes } from './prism';
 
 const PRISM_PALETTES = prismPalettes('livediagram');
@@ -84,5 +85,11 @@ describe('brandLogoSvg', () => {
     const svg = brandLogoSvg('livediagram', 'light');
     expect(svg).toContain('url(#m-frontLeft)');
     expect(count(svg, 'xmlns=')).toBe(1);
+  });
+
+  // Inter's semi-bold sets "livedocuments" at 67 units a letter; the longer names were cut off at the box's edge.
+  it.each(Object.keys(BRAND_APPS) as BrandApp[])('leaves room for the whole of %s', (app) => {
+    const width = Number(/viewBox="0 0 (\d+) 270"/.exec(brandLogoSvg(app, 'light'))![1]);
+    expect((width - 294) / app.length).toBeGreaterThanOrEqual(67);
   });
 });

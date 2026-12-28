@@ -232,7 +232,7 @@ export class DesignRoom extends DurableObject<Env> {
   designId: string | null = null;
   schemaReady = false;
   designRowReady = false;
-  // The outbox's next push (null: nothing pending), the last one, and whether one is running now.
+  // The outbox's next push (null: nothing pending), and the last one.
   flushAt: number | null = null;
   // The next send to the other holders of its shared tabs (tab-shares.ts): on idle, not held to the outbox's once a
   // minute, since it is a call to another design rather than a push.
@@ -240,7 +240,6 @@ export class DesignRoom extends DurableObject<Env> {
     this.schemaReady ? sharesDueAt(this.state.storage.sql) : null,
   );
   lastFlushAt = 0;
-  draining = false;
   // Content writes so far (noteWrite), so route() can tell a request that wrote from one that didn't.
   writes = 0;
   // The next daily upkeep (persisted, so a wake keeps the day).

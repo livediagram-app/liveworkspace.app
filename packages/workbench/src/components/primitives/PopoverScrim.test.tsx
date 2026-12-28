@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { anyModalOpen, modalClosed, modalOpened } from '../../lib/modal-guard';
 import { PopoverScrim } from './PopoverScrim';
 
 afterEach(cleanup);
@@ -14,6 +15,28 @@ describe('PopoverScrim', () => {
       expect(scrim.className.split(' ')).toContain(c);
     expect(scrim.className).toMatch(/bg-slate-900\/\d+/);
     expect(scrim.className).toMatch(/dark:bg-slate-950\/\d+/);
+  });
+
+  it('stands the page’s keys down while it is up, and gives them back once it goes', () => {
+    const { unmount } = render(<PopoverScrim />);
+    expect(anyModalOpen()).toBe(true);
+    unmount();
+    expect(anyModalOpen()).toBe(false);
+  });
+
+  it('closes on Escape wherever the focus is, but not on one a control took or a dialog over it owns', () => {
+    const onClose = vi.fn();
+    render(<PopoverScrim onClose={onClose} />);
+    modalOpened();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    modalClosed();
+    const take = (e: KeyboardEvent) => e.preventDefault();
+    document.addEventListener('keydown', take, { once: true });
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    fireEvent.keyDown(document.body, { key: 'a' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("closes on a click and hands focus back to the popover's button", async () => {

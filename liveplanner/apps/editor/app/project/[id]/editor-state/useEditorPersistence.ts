@@ -37,7 +37,6 @@ export function useEditorPersistence(
   const { activeId, setActiveId, setIdentityPromptOpen, setSessionTabScope } = selectionSlice;
   const {
     applyRemoteOp,
-    applyRemoteTabs,
     countAppliedOp,
     hydrated,
     lastSavedNameRef,
@@ -269,13 +268,14 @@ export function useEditorPersistence(
     sessionShareCode,
     tabsRef,
     loadedTabIdsRef,
-    applyRemoteTabs,
+    applyRemoteOp,
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
     savedRevOf: tabRevisions.savedRevOf,
     catchUpRef: tabRevisions.catchUpRef,
     remoteOpJournalRef,
+    roomRef,
     setProjectName,
     lastSavedNameRef,
   });

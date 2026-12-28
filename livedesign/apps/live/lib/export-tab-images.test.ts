@@ -3,7 +3,7 @@ import type { Tab } from '@livedesign/design';
 
 vi.mock('./api/images', () => ({ apiFetchImageDataUrl: vi.fn() }));
 
-import { loadTabImages } from './export-tab-images';
+import { loadTabImages, tabImageKey } from './export-tab-images';
 
 // An image element's id is design data another editor chose, and an inline
 // (Offline Mode) id becomes the export SVG's href, so only a base64 raster
@@ -88,5 +88,23 @@ describe('loadTabImages loads a page’s picture', () => {
     const map = await loadTabImages(tab, { ownerId: 'o', designId: 'd', shareCode: null });
     expect([...map.keys()].sort()).toEqual(['bg', 'el']);
     expect(vi.mocked(apiFetchImageDataUrl)).toHaveBeenCalledTimes(2);
+  });
+});
+
+// docs/specs/007-editor/split-view.md "The other pane": the pane fetches a tab's pictures again when this key changes.
+describe('tabImageKey', () => {
+  const tab = (preview?: string) =>
+    ({
+      elements: [{ id: 'e', type: 'image', imageId: 'pic' }],
+      photos: {
+        'page-1': { width: 100, height: 100, layers: [], ...(preview ? { preview } : {}) },
+      },
+    }) as unknown as Tab;
+
+  it("follows a photo page's preview, as well as the pictures placed", () => {
+    const [a, b] = ['a', 'b'].map((c) => c.repeat(22));
+    expect(tabImageKey(tab())).toBe('pic');
+    expect(tabImageKey(tab(a))).not.toBe(tabImageKey(tab()));
+    expect(tabImageKey(tab(a))).not.toBe(tabImageKey(tab(b)));
   });
 });

@@ -23,9 +23,11 @@ import { findWalkRoute, type NavGrid } from '@livehuddle/avatar/pathing';
 import { fenceSegments, seatSolidSegments, type FenceSegment } from '@livehuddle/avatar/collision';
 import { avatarScale } from '@livehuddle/avatar/config';
 import { freeSpawnPoint, spawnBody, spawnHalfWidth } from '@livehuddle/avatar/spawn-point';
+import type { SeatFacing } from '@livehuddle/avatar/facing';
 import type { AvatarFacing } from '@livehuddle/avatar/walk';
 import type { AvatarReactionKind } from '@livehuddle/avatar/reactions';
 import { RECEPTIONIST_LOOK } from './receptionist-look';
+import { frontOfPiece, openBehindDesk } from './receptionist-spots';
 
 /** One leg of his day: he sets off at its start, strolls to its stop, then does the stop's thing. */
 export const RECEPTIONIST_LEG_MS = 16_000;
@@ -41,9 +43,8 @@ const POLYGON_DRAWS = 6;
 const RECEPTIONIST_TRIES = 12;
 /** How long a greeting keeps him by the pad once he gets there. */
 export const RECEPTIONIST_GREET_MS = 10_000;
-/** How far beside the pad's edge he stands, and how far in front of a piece. */
+/** How far beside the pad's edge he stands. */
 const BESIDE_PAD = 28;
-const BEFORE_PIECE = 18;
 /** How far inside a room's front wall he stops when he walks you into it. */
 const ROOM_FRONT = 36;
 /** How far his feet keep off his room's walls when he picks a floor spot. */
@@ -151,6 +152,22 @@ function reachable(world: Pick<ReceptionistWorld, 'area' | 'grid' | 'home'>, at:
 }
 
 /**
+ * Where he stands behind a desk in his area, or null when no spot there is within RECEPTIONIST_RADIUS of walking. A
+ * desk stands near its wall, so the spot may be nearer one than his area's inset (openBehindDesk keeps him inside).
+ */
+function behindDesk(
+  world: Pick<ReceptionistWorld, 'area' | 'grid' | 'home'>,
+  desk: Box & { chairFacing?: SeatFacing },
+): { at: Point; face: AvatarFacing } | null {
+  if (!inArea(world.area, middle(desk))) return null;
+  for (const spot of openBehindDesk(desk, world.grid)) {
+    const route = receptionistRoute(world.grid, world.home.at, spot.at);
+    if (route && routeLength(world.home.at, route) <= RECEPTIONIST_RADIUS) return spot;
+  }
+  return null;
+}
+
+/**
  * What the Receptionist walks round, as people do (docs/specs/008-canvas/receptionist.md "His day"): the walk's walls
  * and footprints (fenceSegments) and every seat's box (seatSolidSegments, docs/specs/009-elements/chair.md "Seats are
  * solid"). He never sits, so no seat is ever open to him.
@@ -239,15 +256,14 @@ export function receptionistWorld(
   const stops: ReceptionistStop[] = [];
   for (const el of elements) {
     if (el.type !== 'shape') continue;
-    const drink = drinkFrom(el.shape);
+    // Never the Food Truck: it opens by each viewer's own clock, and his day is the same on every screen.
+    const drink = el.shape === 'food-truck' ? null : drinkFrom(el.shape);
     const activity: ReceptionistActivity | undefined = drink ? 'drink' : PIECE_ACTIVITY[el.shape];
     if (!activity) continue;
-    // In front of the piece, facing it: below its box, across its middle.
-    const spot = { x: el.x + el.width / 2, y: el.y + el.height + BEFORE_PIECE };
-    if (!reachable(base, spot)) continue;
-    stops.push(
-      drink ? { at: spot, activity, face: 'up', drink } : { at: spot, activity, face: 'up' },
-    );
+    const spot = activity === 'desk' ? behindDesk(base, el) : null;
+    const { at, face } = spot ?? frontOfPiece(el);
+    if (!spot && !reachable(base, at)) continue;
+    stops.push(drink ? { at, activity, face, drink } : { at, activity, face });
   }
   const rooms: Point[] = [];
   for (const el of elements) {

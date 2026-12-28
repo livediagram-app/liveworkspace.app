@@ -1,5 +1,6 @@
 'use client';
 
+import type { TextAnimView } from './useTextAnimation';
 import { LiveTableFace } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
@@ -111,6 +112,8 @@ export type ElementFaceRouterProps = Pick<
   // recomputed per branch: several of them render the same label node.
   label: string;
   labelNode: ReactNode;
+  // The label's Text animation, for the layout that writes the words itself (an inline icon or a marker).
+  textAnim?: TextAnimView;
   // Where the label (and an inline icon) moves to clear the element's indicators
   // (docs/specs/008-canvas/element-indicators.md); absent or zero leaves it in place.
   contentInset?: ContentInset;
@@ -149,6 +152,7 @@ export function ElementFaceRouter(props: ElementFaceRouterProps) {
     onOpenElementSettings,
     label,
     labelNode,
+    textAnim,
     contentInset,
     textColor,
     textSize,
@@ -382,6 +386,7 @@ export function ElementFaceRouter(props: ElementFaceRouterProps) {
               iconStroke={textColor}
               isEditing={isEditing}
               editor={labelNode}
+              textAnim={textAnim}
               label={label}
               textColor={textColor}
               textSize={textSize}

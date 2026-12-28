@@ -1,16 +1,24 @@
 // The selection's state for the page toolbar (docs/specs/007-editor/article-pages.md "The page toolbar"):
 // which formats and block style it has, and whether its table has a header row. Re-exported from
 // article-commands.ts.
-import type { Mark } from 'prosemirror-model';
+import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, type EditorState } from 'prosemirror-state';
 import { isInTable } from 'prosemirror-tables';
-import type { ArticleAlign, ArticleListKind, ArticleParagraphStyle } from '@livedocuments/document';
+import {
+  articleAlignOf,
+  type ArticleAlign,
+  type ArticleListKind,
+  type ArticleParagraphStyle,
+} from '@livedocuments/document';
+import { readsRightToLeft } from '@liveworkspace/article/article-lines';
 import { CODE, LIST, PARAGRAPH, S, isTextBlock, selectedBlocks } from './article-block-commands';
 
 /** Which formats and block style the selection has, for the toolbar's pressed states. */
 export type ArticleSelectionState = {
   style: ArticleParagraphStyle | 'code' | 'list' | null;
   list: ArticleListKind | null;
+  // The side its text is drawn on: a block with no alignment set starts from its own side, so right-to-left text
+  // reads as right.
   align: ArticleAlign | null;
   marks: Set<string>;
   link: string | null;
@@ -21,6 +29,8 @@ export type ArticleSelectionState = {
   zoneId: string | null;
   // Text is selected (what a margin note goes on).
   hasText: boolean;
+  // Text is selected, or the caret is in some words (what a Send to takes, articleSendPick).
+  inWords: boolean;
   // The selection is in a table's cells (the Table menu shows), and that table has its header row on.
   inTable: boolean;
   tableHeader: boolean;
@@ -38,6 +48,7 @@ export function sameSelectionState(a: ArticleSelectionState, b: ArticleSelection
     a.inText === b.inText &&
     a.zoneId === b.zoneId &&
     a.hasText === b.hasText &&
+    a.inWords === b.inWords &&
     a.inTable === b.inTable &&
     a.tableHeader === b.tableHeader &&
     a.marks.size === b.marks.size &&
@@ -61,6 +72,13 @@ export function tableHasHeader(state: EditorState): boolean {
   }
   return false;
 }
+
+// 'left' is what a block with nothing set holds, and is drawn at the block's start (dir="auto"), as is an alignment this
+// release does not know.
+const drawnAlign = (block: PMNode): ArticleAlign => {
+  const align = articleAlignOf(block.attrs.align as string);
+  return align === 'left' && readsRightToLeft(block.textContent) ? 'right' : align;
+};
 
 export function selectionStateOf(state: EditorState): ArticleSelectionState {
   const blocks = selectedBlocks(state);
@@ -94,6 +112,7 @@ export function selectionStateOf(state: EditorState): ArticleSelectionState {
     });
     for (const [name, n] of counts) if (n === texts) marks.add(name);
   }
+  const hasText = !empty && state.doc.textBetween(from, to).trim() !== '';
   return {
     style: !first
       ? null
@@ -104,11 +123,11 @@ export function selectionStateOf(state: EditorState): ArticleSelectionState {
           : first.type === PARAGRAPH
             ? (first.attrs.style as ArticleParagraphStyle)
             : null,
-    hasText:
-      !state.selection.empty &&
-      state.doc.textBetween(state.selection.from, state.selection.to).trim() !== '',
+    hasText,
+    inWords:
+      hasText || (empty && $from.parent.isTextblock && $from.parent.textContent.trim() !== ''),
     list: first?.type === LIST ? (first.attrs.list as ArticleListKind) : null,
-    align: first && isTextBlock(first) ? (first.attrs.align as ArticleAlign) : null,
+    align: first && isTextBlock(first) ? drawnAlign(first) : null,
     marks,
     link,
     color,

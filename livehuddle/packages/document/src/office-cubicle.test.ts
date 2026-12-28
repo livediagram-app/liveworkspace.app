@@ -47,12 +47,16 @@ describe('the Cubicle Divider', () => {
       [24, 120],
       [24, 300],
       [40, 40],
+      [120, 60],
+      [500, 500],
     ] as const) {
       const parts = cubicleDividerParts(w, h);
       expect(parts.length, `${w}x${h}`).toBeGreaterThan(4);
       const r = reach(parts);
       expect(r.x, `${w}x${h}`).toBeLessThanOrEqual(w + 0.01);
       expect(r.y, `${w}x${h}`).toBeLessThanOrEqual(h + 0.01);
+      for (const p of parts)
+        if (p.tag === 'rect') expect(Math.min(p.x, p.y), `${w}x${h}`).toBeGreaterThanOrEqual(-0.01);
       // Its fabric and its aluminium both show.
       expect(parts.some((p) => p.tag === 'rect' && p.role === 'panel' && !p.fill)).toBe(true);
       expect(parts.some((p) => p.fill === CUBICLE_TONES.aluminium)).toBe(true);

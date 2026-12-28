@@ -125,6 +125,17 @@ describe('a table block in the editor', () => {
     expect(tableOf(state)).toBeUndefined();
   });
 
+  it('keeps the header row on when a column goes into a table of its header row alone', () => {
+    for (const name of ['colLeft', 'colRight'] as const) {
+      const one = stateOf(blocks(table(1, 2)));
+      const t = tableOf(
+        run(tableCommand(name), at(one, cellPos(one, 0, name === 'colLeft' ? 0 : 1))).state,
+      )!;
+      expect(t.cols).toHaveLength(3);
+      expect(t.header).toBe(true);
+    }
+  });
+
   it('deletes the table with its only row or its only column', () => {
     const oneRow = stateOf(blocks(table(1, 2, false)));
     expect(tableOf(run(tableCommand('deleteRow'), at(oneRow, cellPos(oneRow, 0, 0))).state)).toBe(

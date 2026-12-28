@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { RoomWallpaper } from '@livehuddle/document';
 import { wallpaperPixels } from '@/lib/real-3d/wallpaper-texture';
 import { ownNormals } from './scene-look';
+import { sharedMaterial } from './shared-materials';
 
 type Paper = Exclude<RoomWallpaper, 'none'>;
 
@@ -38,6 +39,6 @@ export function wallpaperMaterial(paper: Paper): THREE.MeshLambertMaterial {
       polygonOffsetUnits: -1,
     }),
   );
-  made.set(paper, m);
+  made.set(paper, sharedMaterial(m));
   return m;
 }

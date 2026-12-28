@@ -385,6 +385,30 @@ describe('re-inking a page', () => {
     }
   });
 
+  it('judges what is shown on what is drawn, never on a hidden layer’s card', () => {
+    const layers = [
+      { id: 'base', name: 'Base', visible: false },
+      { id: 'top', name: 'Top' },
+    ];
+    const els = [
+      shape('card', 'square', 0, 0, {
+        width: 300,
+        height: 300,
+        fillColor: '#ffffff',
+        layerId: 'base',
+      }),
+      { ...text('under', 20, 80, '#1e293b'), layerId: 'base' },
+      { ...text('shown', 20, 20, '#1e293b'), layerId: 'top' },
+    ] as Element[];
+    const out = withPageInkFor(tabOf(els, { layers }), 'p', { fill: FILLS.dark! });
+    expect(contrastRatio(byId(out.elements, 'shown').textColor, '#0f172a')).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    // What is hidden with the card still reads on it when the layer is shown.
+    const card = byId(out.elements, 'card').fillColor;
+    expect(contrastRatio(byId(out.elements, 'under').textColor, card)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('touches only the page whose fill changed', () => {
     const pages = [{ ...PAGE }, { id: 'q', orientation: 'portrait' as const }];
     const second = layOutPages(pages)[1]!.rect;
@@ -710,5 +734,42 @@ describe('re-inking cost', () => {
     const ms = cpuNowMs() - t0;
     // Measured 44 ms on an M-series Mac (every element re-inked, the worst case); the budget leaves room for a loaded CI runner.
     expect(ms).toBeLessThan(cpuBudgetMs(1500));
+  });
+});
+
+describe('a box the theme fills (Work Tracker 1729)', () => {
+  // An accent disc (the Bold preset) and a tick on it in near white: the disc's tone is the theme's, drawn per half, so
+  // neither is re-inked, on a dark fill or a pale one; a box with a fill of its own still is.
+  const disc = (preset: string): Element => ({
+    ...createShape('circle', at(40, 40).x, at(40, 40).y),
+    id: 'disc',
+    width: 60,
+    height: 60,
+    label: '',
+    colorPreset: preset,
+    strokeColor: undefined,
+  });
+  const tick: Element = {
+    ...createShape('icon', at(55, 55).x, at(55, 55).y),
+    id: 'tick',
+    width: 30,
+    height: 30,
+    iconId: 'check',
+    strokeColor: '#fbfcfd',
+  };
+  for (const preset of ['bold', 'solid', 'soft']) {
+    for (const [name, fill] of Object.entries(FILLS)) {
+      it(`leaves a ${preset} disc and its tick as they are on ${name}`, () => {
+        const tab = tabOf([disc(preset), tick]);
+        const out = pageInkFor(tab, 'p', fill ? { fill } : undefined);
+        expect(out.tab.elements).toEqual(tab.elements);
+      });
+    }
+  }
+
+  it('still re-inks what sits on a box with a fill of its own', () => {
+    const own = { ...disc('bold'), fillColor: '#ffffff' } as Element;
+    const out = pageInkFor(tabOf([own, tick]), 'p', undefined);
+    expect(byId(out.tab.elements, 'tick').strokeColor).not.toBe('#fbfcfd');
   });
 });

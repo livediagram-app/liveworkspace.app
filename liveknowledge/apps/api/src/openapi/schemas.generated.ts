@@ -559,15 +559,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "ArticleAlign": {
-    "enum": [
-      "left",
-      "center",
-      "right",
-      "justify"
-    ],
-    "type": "string"
-  },
   "ArticleBand": {
     "additionalProperties": false,
     "description": "A header or a footer: its left, centre and right parts, plain text with fields.",
@@ -683,7 +674,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "properties": {
       "align": {
-        "$ref": "#/components/schemas/ArticleAlign"
+        "$ref": "#/components/schemas/ArticleStoredAlign"
       },
       "checked": {
         "const": true,
@@ -889,7 +880,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "properties": {
       "align": {
-        "$ref": "#/components/schemas/ArticleAlign"
+        "$ref": "#/components/schemas/ArticleStoredAlign"
       },
       "id": {
         "type": "string"
@@ -1040,6 +1031,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "text"
     ],
     "type": "object"
+  },
+  "ArticleStoredAlign": {
+    "description": "An alignment as stored: left, center, right or justify. Another short token is one a later release added: kept as it is, and drawn from the block's start. Write one of the four: a create with an API token refuses any other.",
+    "pattern": "^[a-z][a-z-]{0,15}$",
+    "type": "string"
   },
   "ArticleStyle": {
     "additionalProperties": false,

@@ -455,6 +455,7 @@ function BoxedElementViewImpl({
             onOpenElementSettings={onOpenElementSettings}
             onDeleteRetired={onDeleteRetired}
             label={label}
+            textAnim={textAnim}
             labelNode={labelNode}
             contentInset={clearingInset()}
             textColor={textColor}

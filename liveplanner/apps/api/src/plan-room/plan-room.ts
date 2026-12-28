@@ -225,7 +225,7 @@ export class PlanRoom extends DurableObject<Env> {
   readonly planViews: PlanViews;
   // When the plan was purged (plan-room-purged.ts): null when it is not, undefined until read.
   purgedAt: number | null | undefined = undefined;
-  // The outbox's next push (null: nothing pending), the last one, and whether one is running now.
+  // The outbox's next push (null: nothing pending), and the last one.
   flushAt: number | null = null;
   // The next send to the other holders of its shared tabs (tab-shares.ts): on idle, not held to the outbox's once a
   // minute, since it is a call to another plan rather than a push.
@@ -233,7 +233,6 @@ export class PlanRoom extends DurableObject<Env> {
     this.schemaReady ? sharesDueAt(this.state.storage.sql) : null,
   );
   lastFlushAt = 0;
-  draining = false;
   // Where the plan stands at the index (plan-standing.ts): while it is archived or in the Trash, the repeats' and the
   // Automations' schedules read as empty and its rules hear nothing.
   readonly standing = new PlanStanding();

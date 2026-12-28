@@ -53,6 +53,9 @@ Slide Deck and Infographic share livedocuments' logo, so their names and lines t
 Plan and Knowledge Base carry on into the flows they always had, with the same selection: livediagram's selection
 of two or more shapes still opens Make Plan Cards' preview, everything else Send to Plan's picker.
 
+**Why a send failed is seen, not only read out.** Each picker's refusal sits at the end of what it scrolls, so it is
+brought into view as it appears.
+
 ### When a tile is out of reach
 
 A tile that cannot be used now stays in its place, greyed, and its line says why instead, so the dialog keeps its

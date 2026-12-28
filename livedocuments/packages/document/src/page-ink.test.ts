@@ -385,6 +385,30 @@ describe('re-inking a page', () => {
     }
   });
 
+  it('judges what is shown on what is drawn, never on a hidden layer’s card', () => {
+    const layers = [
+      { id: 'base', name: 'Base', visible: false },
+      { id: 'top', name: 'Top' },
+    ];
+    const els = [
+      shape('card', 'square', 0, 0, {
+        width: 300,
+        height: 300,
+        fillColor: '#ffffff',
+        layerId: 'base',
+      }),
+      { ...text('under', 20, 80, '#1e293b'), layerId: 'base' },
+      { ...text('shown', 20, 20, '#1e293b'), layerId: 'top' },
+    ] as Element[];
+    const out = withPageInkFor(tabOf(els, { layers }), 'p', { fill: FILLS.dark! });
+    expect(contrastRatio(byId(out.elements, 'shown').textColor, '#0f172a')).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    // What is hidden with the card still reads on it when the layer is shown.
+    const card = byId(out.elements, 'card').fillColor;
+    expect(contrastRatio(byId(out.elements, 'under').textColor, card)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('touches only the page whose fill changed', () => {
     const pages = [{ ...PAGE }, { id: 'q', orientation: 'portrait' as const }];
     const second = layOutPages(pages)[1]!.rect;

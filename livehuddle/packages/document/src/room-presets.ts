@@ -65,6 +65,14 @@ function presetPiece({ kind, x, y, facing, variant, width }: PresetPiece): Shape
   return { ...turned, x: made.x, y: made.y };
 }
 
+/** The line colour a room's pieces share: its own hex, or the stock colour it stores by name. */
+export function roomInk(room: ShapeElement): Pick<ShapeElement, 'strokeColor' | 'penColour'> {
+  return {
+    ...(room.strokeColor ? { strokeColor: room.strokeColor } : {}),
+    ...(room.penColour ? { penColour: room.penColour } : {}),
+  };
+}
+
 /**
  * The pieces a room preset places with its room, in canvas px from the room's top left, each in the room's stroke when
  * it has one (as its Door is), the Restroom's Room Sign last. A preset always lands at its own size (office.md "Room
@@ -73,7 +81,7 @@ function presetPiece({ kind, x, y, facing, variant, width }: PresetPiece): Shape
  */
 export function roomPresetCompanions(room: ShapeElement, variant?: string): ShapeElement[] {
   if (room.shape !== 'room' || !variant || !Object.hasOwn(ROOM_PRESET_LAYOUTS, variant)) return [];
-  const ink = room.strokeColor ? { strokeColor: room.strokeColor } : {};
+  const ink = roomInk(room);
   const pieces = ROOM_PRESET_LAYOUTS[variant]!.map((p) => {
     const made = presetPiece(p);
     return { ...made, x: room.x + p.x, y: room.y + p.y, ...ink };

@@ -40,10 +40,13 @@ function tabImageIds(tab: Pick<Tab, 'elements' | 'pages'>): string[] {
   );
 }
 
-/** Those ids sorted and joined: the key a tab's bitmaps are fetched on, so an edit that moves a
- *  shape, or one on another tab, does not fetch every photo again. */
-export function tabImageKey(tab: Pick<Tab, 'elements' | 'pages'>): string {
-  return tabImageIds(tab).sort().join(',');
+/** Those ids, and each photo page's preview, sorted and joined: the key a tab's bitmaps are fetched on, so an edit
+ *  that moves a shape, or one on another tab, does not fetch every photo again. */
+export function tabImageKey(tab: Pick<Tab, 'elements' | 'pages' | 'photos'>): string {
+  const previews = Object.entries(photosOf(tab)).flatMap(([pageId, p]) =>
+    p.preview ? [`${photoImageKey(pageId)}:${p.preview}`] : [],
+  );
+  return [...tabImageIds(tab), ...previews].sort().join(',');
 }
 
 // Identify + de-duplicate the image ids on a tab (tabImageIds), fetch + decode each once,

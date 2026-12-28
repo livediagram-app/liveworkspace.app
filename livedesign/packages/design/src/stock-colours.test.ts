@@ -9,7 +9,7 @@ import type {
 import { defaultStrokeColor } from './colors';
 import { PEN_INK, penColourHex } from '@liveworkspace/element-model/pen-colours';
 import { renderElementsToSvg, svgArrow, svgBoxed } from './svg-render';
-import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
+import { brushColours, resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { encodeStrokePoints } from '@liveworkspace/model-core/stroke-points';
 
 const shape = (over: Partial<ShapeElement> = {}): ShapeElement => ({
@@ -56,6 +56,22 @@ const arrow = (over: Partial<ArrowElement> = {}): ArrowElement => ({
   from: { kind: 'free', x: 0, y: 0 },
   to: { kind: 'free', x: 100, y: 0 },
   ...over,
+});
+
+// docs/specs/008-canvas/format-panel.md: the swatch is drawn from what the brush holds.
+describe('brushColours', () => {
+  it('gives a stock colour held by name as a colour, for the white swatch', () => {
+    expect(brushColours(shape({ penColour: 'red', penTextColour: 'blue' }))).toEqual({
+      fill: undefined,
+      stroke: penColourHex('red', 'light'),
+      textColor: penColourHex('blue', 'light'),
+    });
+    expect(brushColours(shape({ fillColor: '#abcdef', strokeColor: '#123456' }))).toEqual({
+      fill: '#abcdef',
+      stroke: '#123456',
+      textColor: undefined,
+    });
+  });
 });
 
 describe('resolveStockColours', () => {

@@ -280,7 +280,9 @@ Layout card is open. In screen px at any zoom; they take no presses.
     turned), any rotation baked into them;
   - a **shape** drawn by drag or placed from the palette: the twin is the same shape with its
     centre mapped; a vertical reflection negates its rotation, a horizontal one turns it to 180°
-    less its rotation (upside down for a symmetric shape), a turn adds the turn.
+    less its rotation (upside down for a symmetric shape), a turn adds the turn. A
+    pointer note's tip goes to its own mapped place, and a twin of a badge, a step or a pointer note is let go of the
+    element the drawing is attached to.
   - **Merged** (Merge Into One on): an area (a shape, a closed path, a closed stroke) is united
     with its twins, as Combine's Unite does, into one path (islands where they do not touch), in
     the drawn element's style; an open line (a path or a pencil stroke) and its twins become one

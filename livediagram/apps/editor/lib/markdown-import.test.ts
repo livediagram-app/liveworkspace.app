@@ -441,14 +441,16 @@ describe('markdown import node cap', () => {
   // linear, so four times the file costs about four times as much, never sixteen (measured
   // 2026-10-10: 2,000 nodes 7.5 ms, 40,000 nodes 38 ms with the cap, 157 ms without it). A growth
   // ratio on CPU time, as cleanInline's test above, so a busy machine cannot fail it.
+  // One round is about 0.6 s of CPU here and four times that on a busy CI runner, and a noisy one takes up to
+  // SETTLE_ROUNDS: more than the default 5 s, which timed out one round of twice these sizes (2026-12-28).
   it('reads four times the file past the cap for about four times the cost, never sixteen', () => {
     const ratio = growthOf(
       buildTabFromMarkdown,
-      listOf(MAX_MARKDOWN_IMPORT_NODES * 10),
-      listOf(MAX_MARKDOWN_IMPORT_NODES * 40),
+      listOf(MAX_MARKDOWN_IMPORT_NODES * 5),
+      listOf(MAX_MARKDOWN_IMPORT_NODES * 20),
     );
     expect(ratio).toBeLessThan(RATIO_CEILING);
-  });
+  }, 30_000);
 });
 
 // What real notes hold (docs/specs/020-import-export/markdown-import.md "What it parses"): each once lost words or

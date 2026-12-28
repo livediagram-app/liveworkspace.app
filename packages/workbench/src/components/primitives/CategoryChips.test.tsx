@@ -83,4 +83,18 @@ describe('CategoryChips', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Script\s*21$/ }));
     expect(onChoose).toHaveBeenCalledWith('script');
   });
+
+  it('brings the chosen chip into view, however far along the row it is', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const [left, right] = this.getAttribute('aria-pressed') ? [500, 580] : [0, 320];
+      return { left, right } as DOMRect;
+    });
+    render(
+      <CategoryChips chips={chips} value="script" onChoose={() => {}} ariaLabel="Categories" />,
+    );
+    expect(screen.getByRole('group', { name: 'Categories' }).scrollLeft).toBe(580 - (320 - 24));
+    vi.restoreAllMocks();
+  });
 });

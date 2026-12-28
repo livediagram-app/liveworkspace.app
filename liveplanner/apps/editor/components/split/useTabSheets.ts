@@ -5,6 +5,7 @@ import type { SheetRenderModel, Tab } from '@liveplanner/project';
 import { useSheetsBridgeContext } from '@/hooks/sheets/useSheetsBridge';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import type { SheetStore } from '@/components/sheets/sheet-store-client';
 
 type SheetsChunk = {
@@ -112,9 +113,8 @@ export function useTabSheets(tab: Tab | undefined): TabSheets | null {
   return useMemo(() => {
     if (!tab) return null;
     if (!store || !chunk) return { tab };
-    // `readKey` re-reads the cells once the sheets shown move on.
-    void readKey;
-    return chunk.drawing(tab, store);
+    // The cells read again once the sheets shown move on.
+    return readAt(readKey, () => chunk.drawing(tab, store));
   }, [tab, store, chunk, readKey]);
 }
 

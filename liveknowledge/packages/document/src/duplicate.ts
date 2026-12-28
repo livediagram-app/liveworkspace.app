@@ -4,6 +4,7 @@
 // factories; re-exported from ./index so the public surface is
 // unchanged.
 
+import { clearOfOriginal } from '@liveworkspace/element-model/arrow-copy';
 import {
   isBoxed,
   type ArrowElement,
@@ -153,7 +154,9 @@ export function duplicateElements(
     }
     // Spread the source so styling (stroke, ends, dash, arrowhead, curve,
     // label) survives the copy; only the id + endpoints are replaced.
-    newArrows.push({ ...el, id: idMap.get(el.id)!, from, to });
+    // Neither end moved and both ride other arrows: slid clear, unless the copy is to lie in place (no offset).
+    const ends = dx || dy ? clearOfOriginal({ from, to }, el) : { from, to };
+    newArrows.push({ ...el, id: idMap.get(el.id)!, ...ends });
   }
 
   // Element-to-element references on the BOXED copies, rewired last because

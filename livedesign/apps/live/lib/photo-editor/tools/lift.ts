@@ -8,22 +8,26 @@ import {
   createMask,
   maskBounds,
   transformRaster,
+  TiledRaster,
   translate,
   type Mask8,
   type Matrix,
   type PixelLayer,
   type Raster,
   type Rect,
-  type TiledRaster,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from '../session';
 import { cutFill, cutPixel } from '../layer-pixels';
-import { offsetOf } from './tool-context';
+import { offsetOf, targetOffset, type ToolOverlay } from './tool-context';
 
 export type Lifted = {
   layerId: string;
   // The lifted picture and where its top-left sat in the photo.
   raster: Raster;
+  // The same as it is shown on its way: without what a mask carried with it hides.
+  seen: Raster;
+  // The layer's own opacity, shown at it.
+  opacity: number;
   x: number;
   y: number;
   // The selection it was lifted by (photo px), carried with it; null for a whole layer.
@@ -90,8 +94,41 @@ export function lift(
     );
   }
   s.changed();
-  return { layerId: layer.id, raster: pic, x: rect.x, y: rect.y, selection, before };
+  return {
+    layerId: layer.id,
+    raster: pic,
+    seen: selection ? pic : masked(s, layer, pic, rect),
+    opacity: layer.opacity ?? 1,
+    x: rect.x,
+    y: rect.y,
+    selection,
+    before,
+  };
 }
+
+const carriesMask = (layer: PixelLayer): boolean => !!layer.mask && layer.mask.linked !== false;
+
+/** `pic` (at `rect` of the photo) through the layer's linked mask, as the canvas draws it; `pic` itself with none. */
+function masked(s: PhotoSession, layer: PixelLayer, pic: Raster, rect: Rect): Raster {
+  if (!carriesMask(layer) || layer.mask?.enabled === false) return pic;
+  const o = targetOffset(layer, 'mask');
+  const shows = s
+    .raster(layer.id, 'mask')
+    .readChannel({ ...rect, x: rect.x - o.x, y: rect.y - o.y });
+  const data = new Uint8ClampedArray(pic.data);
+  for (let i = 0; i < shows.length; i++) data[i * 4 + 3] = (data[i * 4 + 3]! * shows[i]!) / 255;
+  return { ...pic, data };
+}
+
+/** The floating pixels as the overlay draws them, moved by `matrix`. */
+export const floatOf = (t: Lifted, matrix: Matrix): ToolOverlay => ({
+  kind: 'float',
+  raster: t.seen,
+  opacity: t.opacity,
+  x: t.x,
+  y: t.y,
+  matrix,
+});
 
 /** A mask carried through `t` (photo px to photo px). */
 function transformMask(m: Mask8, t: Matrix): Mask8 | null {
@@ -116,8 +153,30 @@ function transformMask(m: Mask8, t: Matrix): Mask8 | null {
   return next;
 }
 
+/** A linked mask carried with its layer's picture through `t`: what it hides stays hidden. False when it hides
+ *  nothing. */
+function carryMask(s: PhotoSession, layer: PixelLayer, t: Matrix): boolean {
+  const raster = s.raster(layer.id, 'mask');
+  const b = raster.contentBounds();
+  if (!b) return false;
+  const o = targetOffset(layer, 'mask');
+  // By what it hides, so beyond its own tiles it stays white.
+  const hides = raster.readChannel(b);
+  for (let i = 0; i < hides.length; i++) hides[i] = 255 - hides[i]!;
+  const m = { x: b.x + o.x, y: b.y + o.y, width: b.width, height: b.height };
+  const moved = transformMask({ ...m, data: hides }, t);
+  const next = new TiledRaster(1, 255);
+  if (moved)
+    next.writeChannel(
+      { x: moved.x - o.x, y: moved.y - o.y, width: moved.width, height: moved.height },
+      moved.data.map((v) => 255 - v),
+    );
+  s.replacePixels(layer.id, 'mask', next);
+  return true;
+}
+
 /** The floating pixels put down through `matrix` (a transform of the photo's px, the identity where
- *  they were lifted), one edit; the selection goes with them. Selected pixels put down on a layer with locked
+ *  they were lifted), one edit; the selection goes with them, and a whole layer's linked mask with it. Selected pixels put down on a layer with locked
  *  transparency change its colour alone. */
 export function putDown(
   s: PhotoSession,
@@ -169,8 +228,12 @@ export function putDown(
         }
       : transformMask(lifted.selection, matrix);
   }
+  const carried = !lifted.selection && carriesMask(layer) && carryMask(s, layer, matrix);
   s.changed();
-  s.commitPixels(label, [{ layerId: layer.id, target: 'layer' }]);
+  s.commitPixels(label, [
+    { layerId: layer.id, target: 'layer' },
+    ...(carried ? [{ layerId: layer.id, target: 'mask' as const }] : []),
+  ]);
 }
 
 /** The lift undone: the layer as it was. */

@@ -15,10 +15,13 @@ import {
   type Tab,
 } from '@livedesign/design';
 import { htmlProps } from '@livedesign/ui';
+import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import { useImageSources } from '@/components/canvas/page-image-access';
+import { useComponentRegistry } from '@/hooks/ui/useComponentRegistry';
 import { renderTabToSvg } from '@/lib/export-tab';
 import { thumbImageHref, thumbImageIds } from '@/lib/thumb-images';
 import type { Hotspot } from '@/lib/prototype-player';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 // The prefix of the screen's gradient, pattern and clip ids, so none meets the canvas's own.
 const ID_PREFIX = 'lvd-proto';
@@ -61,8 +64,12 @@ export function PrototypeScreen({
     );
   }, [tab.elements, pages, page]);
   const source = useImageSources(imageIds);
-  const markup = useMemo(
-    () =>
+  // A share link plays as the design opens, before the icon catalogues and the component library are in: drawn again
+  // as each arrives.
+  const iconsLoaded = useIconCatalogs();
+  const library = useComponentRegistry();
+  const markup = useMemo(() => {
+    return readAt([iconsLoaded, library], () =>
       svgInner(
         renderTabToSvg(tab, {
           page,
@@ -71,8 +78,8 @@ export function PrototypeScreen({
           fontsFromPage: true,
         }),
       ),
-    [tab, page, source],
-  );
+    );
+  }, [tab, page, source, iconsLoaded, library]);
   const box = screenOnly ? pageScreenRect(page) : page.rect;
   return (
     <svg

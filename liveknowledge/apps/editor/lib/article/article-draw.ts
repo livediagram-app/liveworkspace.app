@@ -1,24 +1,52 @@
 // The writing's draw operations (article-snapshot.ts) painted: as SVG markup for the SVG export and for
 // rasterising, or straight onto a canvas, whose text then uses the page's own loaded web fonts.
+import type { ArticleTextRun } from '@liveworkspace/element-model/article-draw-ops';
 import type { ArticleDrawOp } from './article-snapshot';
 
 export { articleOpsToSvg } from '@liveknowledge/document';
 
-// A line of several styles: each stretch after the one before, measured in its own font, the whole set at its anchor.
-function drawRuns(ctx: CanvasRenderingContext2D, op: Extract<ArticleDrawOp, { k: 'text' }>): void {
-  const fontOf = (r: { weight: string; style: string }) =>
-    `${r.style} ${r.weight} ${op.size}px ${op.family}`;
+type TextOp = Extract<ArticleDrawOp, { k: 'text' }>;
+
+// A line's underline and strikethrough, across `w` px from `x`.
+function drawLines(
+  ctx: CanvasRenderingContext2D,
+  on: { underline?: boolean; strike?: boolean },
+  x: number,
+  y: number,
+  w: number,
+  size: number,
+): void {
+  const thick = Math.max(1, size / 16);
+  if (on.underline) ctx.fillRect(x, y + size * 0.12, w, thick);
+  if (on.strike) ctx.fillRect(x, y - size * 0.3, w, thick);
+}
+
+// Where a line `w` px wide starts, by its anchor.
+const leftOf = (op: TextOp, w: number) =>
+  op.anchor === 'end' ? op.x - w : op.anchor === 'middle' ? op.x - w / 2 : op.x;
+
+// A line of several styles: each stretch after the one before (leftwards in a right-to-left line), measured in its own
+// font, the whole set at its anchor.
+function drawRuns(ctx: CanvasRenderingContext2D, op: TextOp): void {
+  const sizeOf = (r: ArticleTextRun) => r.size ?? op.size;
+  const fontOf = (r: ArticleTextRun) =>
+    `${r.style} ${r.weight} ${sizeOf(r)}px ${r.family ?? op.family}`;
   const widths = op.runs!.map((r) => {
     ctx.font = fontOf(r);
     return ctx.measureText(r.text).width;
   });
   const total = widths.reduce((a, w) => a + w, 0);
-  let x = op.anchor === 'end' ? op.x - total : op.anchor === 'middle' ? op.x - total / 2 : op.x;
+  let x = leftOf(op, total) + (op.rtl ? total : 0);
   ctx.textAlign = 'left';
   op.runs!.forEach((r, i) => {
+    const w = widths[i]!;
+    if (op.rtl) x -= w;
+    const y = op.y - (r.rise ?? 0);
     ctx.font = fontOf(r);
-    ctx.fillText(r.text, x, op.y);
-    x += widths[i]!;
+    ctx.fillStyle = r.color ?? op.color;
+    ctx.fillText(r.text, x, y);
+    drawLines(ctx, r, x, y, w, sizeOf(r));
+    if (!op.rtl) x += w;
   });
 }
 
@@ -71,17 +99,12 @@ export function drawArticleOps(ctx: CanvasRenderingContext2D, ops: readonly Arti
       ctx.fillStyle = op.color;
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = op.anchor === 'end' ? 'right' : op.anchor === 'middle' ? 'center' : 'left';
+      ctx.direction = op.rtl ? 'rtl' : 'ltr';
       if (op.runs) drawRuns(ctx, op);
       else ctx.fillText(op.text, op.x, op.y);
-      if (op.underline || op.strike) {
+      if (!op.runs && (op.underline || op.strike)) {
         const w = ctx.measureText(op.text).width;
-        const x0 = op.anchor === 'end' ? op.x - w : op.anchor === 'middle' ? op.x - w / 2 : op.x;
-        ctx.fillRect(
-          x0,
-          op.underline ? op.y + op.size * 0.12 : op.y - op.size * 0.3,
-          w,
-          Math.max(1, op.size / 16),
-        );
+        drawLines(ctx, op, leftOf(op, w), op.y, w, op.size);
       }
     }
   }

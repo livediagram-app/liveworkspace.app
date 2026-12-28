@@ -5,7 +5,7 @@
 // walk which way and how far through the page's stick channel (@livehuddle/avatar/walk-stick); the knob and the run rim
 // are written straight onto the DOM, so a drag renders nothing. The cluster's row places it (CanvasChrome).
 
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { HoverCard, lucideGlyph } from '@liveworkspace/ui';
 import {
   lucideChevronDown,
@@ -45,6 +45,17 @@ export function WalkStick() {
   // The pointer that holds the stick and the pad's middle, measured once as it is pressed.
   const holdRef = useRef<{ id: number; cx: number; cy: number } | null>(null);
   const reduced = useReducedMotion();
+
+  // Taken away under the thumb (a small tablet turned on its side), the pad hears no lift: it lets go here, or the walk
+  // would keep the last push and walk on by itself.
+  useEffect(
+    () => () => {
+      if (!holdRef.current) return;
+      holdRef.current = null;
+      releaseStick();
+    },
+    [],
+  );
 
   const setKnob = (x: number, y: number, spring: boolean) => {
     const knob = knobRef.current;

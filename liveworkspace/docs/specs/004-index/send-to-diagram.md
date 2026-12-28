@@ -54,7 +54,8 @@ A centred dialog (a bottom sheet on a phone), with the shared illustrated header
 - **The words**, quoted, at most four lines with a fade (the full words are sent).
 - **Where**, as cards: **New Diagram** (chosen), **New Tab** in a diagram, and, when the place was sent before and the
   person can open that diagram, **Update** with its name (then chosen first). New Tab lists the person's diagrams they
-  may edit, most recent first, with a search; a diagram they can only view is not listed.
+  may edit, most recent first, with a search; a diagram they can only view is not listed, however many of their recent
+  ones those are. From the keyboard the cards are one Tab stop and the list another, the arrow keys moving in each.
 - **Kind**: **Auto** (chosen), **Flowchart**, **Sequence**, **Mind Map**, **Org Chart**, **Architecture**,
   **Timeline**, as cards. Auto lets the model choose; the others tell it what to draw and set the layout (flow down;
   lifelines and messages in order; mind map; tree; flow across with groups; flow across).

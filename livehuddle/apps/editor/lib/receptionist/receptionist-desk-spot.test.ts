@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { TEMPLATES } from '@livehuddle/templates';
 import { buildTemplatedTab } from '../template-builders';
 import { spaceWalls } from '../space-3d/space-3d-walls';
-import { BEHIND_DESK } from './receptionist-timeline';
+import { BEHIND_DESK } from './receptionist-spots';
 
 // How far behind his feet a wall may stand at the least, in canvas px: the 3D view draws him towards the camera there
 // (ReceptionistLayer), so a wall this far back never cuts through him.

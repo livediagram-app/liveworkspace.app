@@ -6,6 +6,7 @@
 // only draw a step and say what was pressed. Painted from the Connect list's ink (`--cp-*`, ConnectPicker), so the
 // wizard and the list it leads to are one surface. Each kind's picture is the shared work-art miniature in its app's
 // ramp (`.lw-work-art`, @liveworkspace/explorer/work-art.css, in every editor's globals).
+import { intoView } from '../../lib/into-view';
 import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark, type BrandStep } from '@liveworkspace/brand';
 import {
@@ -638,9 +639,11 @@ export function NameStep({
         ) : null}
       </div>
       {error ? (
-        <Callout tone="error" size="md" role="alert">
-          {error}
-        </Callout>
+        <div ref={intoView}>
+          <Callout tone="error" size="md" role="alert">
+            {error}
+          </Callout>
+        </div>
       ) : null}
     </form>
   );

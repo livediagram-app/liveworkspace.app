@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isLeaving, onLeaving } from '../../lib/offline/leaving';
 import { registerOpenEdit } from '../../lib/open-edit';
 import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 import type { AutosaveUnloadArgs } from './useAutosaveCore';
@@ -69,6 +70,19 @@ afterEach(() => {
   noteTabTooLarge(false);
   noteSignInLapsed(false);
   vi.restoreAllMocks();
+});
+
+// Each product's docs/specs/006-*/offline-mode.md "The last edits as the page goes".
+it('tells the Offline stores that the page is going, though the editor has gone already', () => {
+  const keep = vi.fn();
+  onLeaving(keep);
+  renderHook(() => useUnloadFlushCore(makeDeps(), args())).unmount();
+  expect(isLeaving()).toBe(false);
+  window.dispatchEvent(new Event('pagehide'));
+  expect(keep).toHaveBeenCalledOnce();
+  expect(isLeaving()).toBe(true);
+  window.dispatchEvent(new Event('pageshow'));
+  expect(isLeaving()).toBe(false);
 });
 
 describe('shouldWarnOnLeave', () => {
@@ -183,11 +197,14 @@ describe('useUnloadFlushCore', () => {
 
   it('commits a label still being typed, synchronously, before the flush reads the tabs', () => {
     const order: string[] = [];
-    const unregister = registerOpenEdit(() => order.push('commit'));
+    // As an open edit does, it closes with its commit.
+    const unregister = registerOpenEdit(() => {
+      unregister();
+      order.push('commit');
+    });
     const deps = makeDeps({ sendBeacon: vi.fn(() => order.push('send')) });
     renderHook(() => useUnloadFlushCore(deps, args()));
     window.dispatchEvent(new Event('pagehide'));
-    unregister();
     expect(order).toEqual(['commit', 'send']);
   });
 

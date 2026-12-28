@@ -162,8 +162,8 @@ export type AutosaveDeps<Tab, Prepared, R, J extends Journal, Writes, S> = {
   beforeTabPut?: (tabId: string) => Promise<unknown> | null;
   // A save's revision is told to the caller (noteTabRevision).
   notesRevisions?: boolean;
-  // Told once a tab's save landed (a sheet waiting on the tab to exist on the server).
-  noteTabSaved?: (itemId: string, tabId: string) => void;
+  // Told once a tab's save landed (a sheet waiting on the tab to exist on the server), with the tab it wrote.
+  noteTabSaved?: (itemId: string, tabId: string, tab: Tab) => void;
 };
 
 export type AutosaveOptions<Tab, R, J, Writes, S> = {
@@ -516,6 +516,20 @@ export function useAutosaveCore<
         for (const id of savedTabIds) if (!savedIds.has(id)) strayTabIdsRef.current.add(id);
       // The revision each tab PUT of this save wrote, for the last seen copy.
       const revs = new Map<string, number>();
+      // A tab stored beside a write that failed: the store and the room have it, so its baseline moves alone. Its folder
+      // is the metadata save's.
+      let someFailed = false;
+      const stored: Tab[] = [];
+      const moveStored = () => {
+        if (!someFailed || gen < baselineGenRef.current) return;
+        for (const t of stored.splice(0)) {
+          const now = deps.baseline.after(journal, mark, [t], itemName).tabs;
+          const saved = now.find((s) => s.id === t.id);
+          lastSavedTabsRef.current = lastSavedTabsRef.current.map((s) =>
+            s.id === t.id && saved ? { ...saved, folder: s.folder, folderColor: s.folderColor } : s,
+          );
+        }
+      };
       for (const t of [...changedTabs, ...resaveTabs]) {
         // Granular ops (realtime-conflict-resolution.md, Level 0), derived from the last state peers saw, so
         // concurrent different-element edits merge instead of the whole tab clobbering.
@@ -572,9 +586,11 @@ export function useAutosaveCore<
         );
         const write = queued.then((rev) => {
           if (rev !== null) revs.set(t.id, rev);
+          stored.push(t);
+          moveStored();
           if (!deps.notesRevisions) return;
           if (rev !== null) noteRevision(t.id, rev);
-          deps.noteTabSaved?.(itemId, t.id);
+          deps.noteTabSaved?.(itemId, t.id, t);
         });
         writes.push(write);
         if (!savedIds.has(t.id)) newTabWrites.push(write);
@@ -671,6 +687,8 @@ export function useAutosaveCore<
         })
         .catch((err: unknown) => {
           timing.cancel();
+          someFailed = true;
+          moveStored();
           // What was to be written again still is, and so is what this save held, undone since or not.
           for (const id of [...savedTabIds, ...deletedIds]) resaveTabIdsRef.current.add(id);
           if (writeMeta) resaveMetaRef.current = true;
@@ -718,7 +736,7 @@ export function useAutosaveCore<
         .finally(() => {
           savesInFlightRef.current--;
           // A save that landed keeps its window open a little longer (above).
-          if (!windowHeld) deps.baseline.close(journal);
+          if (!windowHeld) void Promise.allSettled(writes).then(() => deps.baseline.close(journal));
           if (undoneInFlightRef.current && savesInFlightRef.current === 0) {
             undoneInFlightRef.current = false;
             setResaveTick((t) => t + 1);

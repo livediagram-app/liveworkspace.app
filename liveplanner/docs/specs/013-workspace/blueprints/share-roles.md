@@ -331,7 +331,8 @@ lands in a new project, where no adder key matches it.
 - **E14** A Participant's Sheet `layout` or `title` write, or an item delete: 403.
 - **E15** A Participant edits an element an Editor added within its autosave window (not stored yet): refused
   `missing`; the sender re-hydrates.
-- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting sends another: refused, the sender re-hydrates.
+- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting (or `PARTICIPANT_PENDING_MAX_CHARS`, 64 of the largest frames)
+  sends another: refused, the sender re-hydrates. A closing page's burst of a whole change fits.
 - **E17** A Participant's card create carrying `votes`, a restored thread or a `key`: 403 (`isItemEditor`).
 - **E18** An Editor duplicates or pastes a Participant's sticky: the copy has no `addedBy` (`freshCopyFields`).
 - **E19** A Participant's dot or response naming another key: dropped.
@@ -347,7 +348,8 @@ lands in a new project, where no adder key matches it.
   (the rule keeps the stored value).
 - The collab key is the server's (`X-Verified-Collab-Key`, set on every path): no session can publish, answer or react
   under another's key, at any level. An Editor's whole-tab save can still write any key into the stored tab.
-- Rate: room frames ride `OP_RATE_CAP`; each drain of a tab's waiting ops is one read and one compare-and-swap.
+- Rate: room frames ride `OP_RATE_CAP`, and a Participant's content `PARTICIPANT_PENDING_MAX` more a second (`frameCapFor`), so a
+  closing page's burst is not cut; each drain of a tab's waiting ops is one read and one compare-and-swap.
 
 ### Ids a Viewer sees
 
@@ -464,7 +466,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | `TAB_CAS_MAX_ATTEMPTS`      | 8                                 | A bound on lost swaps         | 3 to 20             |
 | `ADDER_KEY_LENGTH`          | 32                                | 128 bits of hex (SR4)         | 16 to 64            |
 | `ANSWERS_FLUSH_MS`          | 1500                              | SR9                           | 250 to 10000        |
-| `PARTICIPANT_PENDING_MAX`   | 64                                | SR12                          | 8 to 512            |
+| `PARTICIPANT_PENDING_MAX`   | 512                               | SR12                          | 128 to 1,024        |
 | `HELD_BACK_NOTICE_MS`       | 4000                              | SR13                          | 1000 to 30000       |
 
 No new environment variable or binding.

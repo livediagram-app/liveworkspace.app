@@ -214,6 +214,15 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   const waveStartRef = useRef<number | null>(null);
   // Which reaction is playing and when it started (performance.now()).
   const reactionRef = useRef<{ kind: AvatarReactionKind; startedAt: number } | null>(null);
+  // Whether the last packet the room was sent has the character in motion, so the stop still has to be told.
+  const toldMotionRef = useRef(false);
+  // A Behaviour plays on the spot (avatar-mode.md "Actions"), so setting off ends it: a walk never slides through one.
+  const endReaction = () => {
+    if (!reactionRef.current) return;
+    reactionRef.current = null;
+    liftRef.current = 0;
+    show({ pose: null, lift: 0 });
+  };
   // Portals (docs/specs/009-elements/portal-element.md): the element the feet were on last frame (so a walk-in
   // fires once, on arrival), and the portal the character was just teleported
   // into — ignored until it steps off, so a portal doesn't ping-pong.
@@ -340,6 +349,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
       }
       standUp(samePiece === null);
     }
+    endReaction();
     // Routed round the walls and seats in the way (findWalkPath); with nothing in the way, the straight line it always
     // was. A press on a seat opens that one piece for this walk (chair.md "Seats are solid"): the route goes round the
     // rest to its side nearest the press, then steps in; when no way round comes near it, the walk goes as walks did
@@ -388,6 +398,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     aimRef.current = null;
     // Direct, never routed: a push is a stumble, not a walk somewhere.
     stopWalk();
+    endReaction();
     targetRef.current = {
       x: from.x + (dx / len) * AVATAR_SHOVE_DISTANCE,
       y: from.y + (dy / len) * AVATAR_SHOVE_DISTANCE,
@@ -510,6 +521,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // directions.
     onSteer: () => {
       stopWalk();
+      endReaction();
       aimRef.current = null;
       // An arrow key stands you up and walks on (docs/specs/009-elements/chair.md "Any movement stands you up"); keys
       // typed into a field never reach here (useAvatarKeys' isTypingTarget guard).
@@ -526,6 +538,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     heldRef,
     onSteer: () => {
       stopWalk();
+      endReaction();
       aimRef.current = null;
       standUp();
     },
@@ -560,6 +573,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     show,
     onPresence,
     seatFields,
+    toldMotionRef,
     wakeRef,
   });
 
@@ -584,6 +598,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     liftRef,
     waveStartRef,
     reactionRef,
+    toldMotionRef,
     seatedRef,
     setPos,
     drink,
@@ -628,6 +643,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     stopWalk();
     aimRef.current = null;
     heldRef.current = { ...NO_KEYS_HELD };
+    // A jump from a seat (the Directory's Go) leaves the seat behind (chair.md "Any movement stands you up").
+    if (seatedRef.current) unseat();
     posRef.current = point;
     setPos(point);
     arrivalRef.current = travel ? { at: point, when: performance.now() } : null;
@@ -636,7 +653,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // A jump on this tab is told to the room at once (portal-element.md "Travelling"): nothing else would until the
     // next step or heartbeat, so peers, and the call's hearing, kept the character where it left. Travel says
     // nothing here: the packet would carry the tab being left.
-    if (!travel && activeRef.current) publishIdle(point);
+    if (travel) toldMotionRef.current = false;
+    else if (activeRef.current) publishIdle(point);
   };
 
   // Carried with a seat, and arriving on a piece (useAvatarWalkArrivals.ts).

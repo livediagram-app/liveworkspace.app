@@ -104,4 +104,48 @@ describe('the writing as SVG', () => {
     ]);
     expect(svg).toContain('stroke-dasharray="1.5 3"');
   });
+
+  const line = {
+    k: 'text' as const,
+    x: 10,
+    y: 20,
+    text: 'x2 y',
+    family: 'Inter',
+    size: 16,
+    weight: '400',
+    style: 'normal',
+    color: '#000',
+  };
+
+  it('draws each stretch’s own format, the baseline back after a raised one', () => {
+    const svg = articleOpsToSvg([
+      {
+        ...line,
+        runs: [
+          {
+            text: 'x',
+            weight: '700',
+            style: 'normal',
+            color: '#f00',
+            underline: true,
+            strike: true,
+          },
+          { text: '2', weight: '400', style: 'italic', size: 12, rise: 6 },
+          { text: ' y', weight: '400', style: 'normal', family: 'Mono' },
+        ],
+      },
+    ]);
+    expect(svg).toContain(
+      '<tspan font-weight="700" fill="#f00" text-decoration="underline line-through">x</tspan>' +
+        '<tspan font-weight="400" font-style="italic" font-size="12" dy="-6">2</tspan>' +
+        '<tspan font-weight="400" font-family="Mono" dy="6"> y</tspan>',
+    );
+  });
+
+  it('says a right-to-left line’s direction in its text, and nothing of a left-to-right one’s', () => {
+    expect(articleOpsToSvg([{ ...line, text: 'שלום.', rtl: true, anchor: 'end' }])).toContain(
+      'text-anchor="end" xml:space="preserve">\u202bשלום.\u202c</text>',
+    );
+    expect(articleOpsToSvg([line])).not.toMatch(/[\u202b\u202c]/);
+  });
 });

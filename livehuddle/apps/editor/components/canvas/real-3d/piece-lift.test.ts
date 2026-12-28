@@ -28,7 +28,7 @@ function scene() {
     },
   };
   const positions = () => Array.from(geo.getAttribute('position').array as Float32Array);
-  return { group, lift: pieceLifter(group, built, grounding, mats), hidden, positions };
+  return { group, lift: pieceLifter(group, built, [grounding], mats), hidden, positions };
 }
 
 describe('pieceLifter', () => {
@@ -57,6 +57,22 @@ describe('pieceLifter', () => {
     expect(s.group.visible).toBe(true);
     s.lift('a');
     expect(s.group.visible).toBe(true);
+  });
+
+  // A piece's wall cut down as its moment plays, or as a clock's minute draws it again: each lifted it, and each puts
+  // it back when it is done, in either order.
+  it.each([
+    ['the first to lift it', 0],
+    ['the last to lift it', 1],
+  ])('stays lifted while another still holds it, whoever lets go first: %s', (_, first) => {
+    const s = scene();
+    const backs = [s.lift('a'), s.lift('a')];
+    backs[first]!();
+    expect(s.positions().slice(0, 9)).toEqual(Array(9).fill(0));
+    expect(s.hidden.has('a')).toBe(true);
+    backs[1 - first]!();
+    expect(s.positions()).toEqual(Array(18).fill(1));
+    expect(s.hidden.has('a')).toBe(false);
   });
 
   it('lifts nothing for a piece the geometry does not hold', () => {

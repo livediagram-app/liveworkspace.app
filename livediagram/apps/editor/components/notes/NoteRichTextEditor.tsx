@@ -8,6 +8,7 @@
 // Nothing is committed from here. The popover owns the note's lifecycle and
 // receives the current value through `onChange`.
 
+import { useImperativeHandle, type RefObject } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
 import { listStyleOfText } from '@liveworkspace/workbench/components/label-editor/block-type';
 import {
@@ -30,6 +31,7 @@ export function NoteRichTextEditor({
   onSubmit,
   onCancel,
   onBlur,
+  focusTextRef,
 }: {
   initialRuns: TextRun[];
   onChange: (plain: string, runs: TextRun[]) => void;
@@ -39,6 +41,8 @@ export function NoteRichTextEditor({
   onCancel?: () => void;
   // Focus left the text (after the runs are read back from it).
   onBlur?: () => void;
+  // Set to a call that puts focus back in the text, where its caret was.
+  focusTextRef?: RefObject<(() => void) | null>;
 }) {
   const {
     editorRef,
@@ -50,10 +54,13 @@ export function NoteRichTextEditor({
     applyList,
     applyHeading,
     applyLink,
+    focusText,
   } = useNoteRichTextSession({
     initialRuns,
     onChange,
   });
+
+  useImperativeHandle(focusTextRef, () => focusText);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -73,6 +80,7 @@ export function NoteRichTextEditor({
         }}
         onApplyHeading={applyHeading}
         onApplyLink={applyLink}
+        onLinkClosed={focusText}
       />
       <div
         ref={editorRef}

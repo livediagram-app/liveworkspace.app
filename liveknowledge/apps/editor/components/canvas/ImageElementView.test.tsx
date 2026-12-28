@@ -529,6 +529,31 @@ describe('the white under a picture', () => {
     );
   });
 
+  it("learns the size of a new picture afresh, never keeping the last one's bands", () => {
+    const load = (img: HTMLImageElement, width: number, height: number) => {
+      Object.defineProperty(img, 'naturalWidth', { value: width, configurable: true });
+      Object.defineProperty(img, 'naturalHeight', { value: height, configurable: true });
+      fireEvent.load(img);
+    };
+    const view = (imageId: string, src: string) => {
+      blob.state = { status: 'ready', src } as never;
+      return (
+        <ImageElementView
+          element={image({ imageId })}
+          ownerId="o"
+          documentId="d"
+          shareCode={null}
+        />
+      );
+    };
+    const { container, rerender } = render(view('x', 'blob:x'));
+    load(container.querySelector('img')!, 300, 300);
+    expect(bandsOf(box(container))).not.toBe('none');
+    rerender(view('y', 'blob:y'));
+    load(container.querySelector('img')!, 600, 300);
+    expect(bandsOf(box(container))).toBe('none');
+  });
+
   it('insets the white all round a cover picture, which fills the box', () => {
     ready();
     const frame = box(

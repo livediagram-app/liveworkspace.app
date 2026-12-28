@@ -151,3 +151,23 @@ describe('outfitTones', () => {
     expect(outfitTones('#facc15').lightShirt).toBe(true);
   });
 });
+
+// docs/specs/009-elements/chair.md: a sitter's legs are folded whichever way they face. A dress's long skirt hides the
+// fold in profile, so the bare legs are seen under the short one.
+it.each(['tee', 'skirt'] as const)('folds the legs of a sitter in profile (%s)', (clothing) => {
+  const legs = (seated: boolean) =>
+    pixels(
+      renderToStaticMarkup(
+        <AvatarSprite
+          facing="left"
+          config={{ gender: 'female', clothing, hair: 'short', size: 'regular' }}
+          walking={false}
+          stepFrame={0}
+          lift={0}
+          wave={null}
+          seated={seated}
+        />,
+      ),
+    );
+  expect(differing(legs(true), legs(false))).toBeGreaterThan(0);
+});

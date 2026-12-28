@@ -101,7 +101,9 @@ export function ConnectedTabCard({
           {copy.title}
         </h2>
         <p
-          role={state === 'opening' ? undefined : 'status'}
+          // Always the live region: one that gained the role with its words would not be read. The card is busy while it
+          // opens, so what comes of it is what is read.
+          role="status"
           className="mt-1.5 text-[13px] leading-relaxed text-slate-600 [overflow-wrap:anywhere] dark:text-slate-400"
         >
           {copy.line}

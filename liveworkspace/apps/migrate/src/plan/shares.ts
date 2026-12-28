@@ -6,7 +6,9 @@
 //   for case would collide: the first (oldest) keeps the code, the other is reported and not carried.
 // - A person the document was shared with sees every part in Shared with me. Each row needs a link row of its own
 //   item (shared_with.share_code), so a part that holds none of the old links gets one derived link per level,
-//   whose code nobody was ever sent.
+//   whose code nobody was ever sent. Someone it shared one tab with sees only the part holding that tab, through a
+//   link to that tab: never a wider one.
+// - A link to a tab the document no longer has opened nothing on the old site, so it is reported and not carried.
 import type { DatabaseSync, StatementSync } from 'node:sqlite';
 import type { MigrationRoomPayload, MovedParts } from '@liveworkspace/migration';
 import { sha256Hex } from '../ids.ts';
@@ -70,6 +72,8 @@ export function writeShares(
   const first = parts[0]!;
   // Each part's link codes, by level, for its Shared with me rows.
   const codesOf = new Map<string, Map<Level, string>>();
+  // What each code of this document opens: one tab, or the whole part (null).
+  const tabOfCode = new Map<string, string | null>();
   const writeLink = (
     part: MigrationRoomPayload,
     code: string,
@@ -117,7 +121,11 @@ export function writeShares(
     const old = String(l.code);
     const code = old.toUpperCase();
     const tabId = l.tab_id === null ? null : String(l.tab_id);
-    const part = (tabId && partOfTab.get(tabId)) || first;
+    const part = tabId ? partOfTab.get(tabId) : first;
+    if (!part) {
+      ctx.report.skip('share_link', old, 'its tab is gone');
+      continue;
+    }
     const taken = ctx.linkTargets.get(code);
     if (taken && (taken.code !== old || taken.id !== part.id)) {
       ctx.report.shareCodeCaseCollisions.push({ code: old, kept: taken.code, document: d.id });
@@ -125,11 +133,11 @@ export function writeShares(
       continue;
     }
     ctx.linkTargets.set(code, { app: part.app, id: part.id, code: old });
+    tabOfCode.set(code, tabId);
     const expiry = l.expiry !== null && EXPIRIES.has(String(l.expiry)) ? String(l.expiry) : 'never';
     writeLink(part, code, {
       level: levelOf(l.level, l.role),
-      // A tab link whose tab is gone from the part shares the whole part.
-      tabId: tabId && partOfTab.get(tabId) === part ? tabId : null,
+      tabId,
       expiry,
       expiresAt: l.expires_at === null ? null : Number(l.expires_at),
       createdAt: Number(l.created_at),
@@ -138,19 +146,24 @@ export function writeShares(
     ctx.report.add('shareLinks');
   }
 
-  const rows = shared.all(d.id) as Row[];
-  if (rows.length === 0) return;
-  const codeFor = (part: MigrationRoomPayload, level: Level, wanted: string | null): string => {
+  const codeFor = (
+    part: MigrationRoomPayload,
+    level: Level,
+    tabId: string | null,
+    wanted: string | null,
+  ): string => {
     if (wanted) {
-      const target = ctx.linkTargets.get(wanted.toUpperCase());
-      if (target?.id === part.id) return wanted.toUpperCase();
+      const code = wanted.toUpperCase();
+      if (ctx.linkTargets.get(code)?.id === part.id && tabOfCode.get(code) === tabId) return code;
     }
-    const known = codesOf.get(part.id)?.get(level);
+    const known = tabId === null ? codesOf.get(part.id)?.get(level) : undefined;
     if (known) return known;
-    const code = derivedShareCode(`${part.id}:${level}`);
+    const code = derivedShareCode(`${part.id}:${level}${tabId === null ? '' : `:${tabId}`}`);
+    if (tabOfCode.has(code)) return code;
+    tabOfCode.set(code, tabId);
     writeLink(part, code, {
       level,
-      tabId: null,
+      tabId,
       expiry: 'never',
       expiresAt: null,
       createdAt: d.createdAt,
@@ -159,13 +172,27 @@ export function writeShares(
     ctx.report.add('shareLinks.derived');
     return code;
   };
-  for (const r of rows) {
+  // One row a person: where two old ids are one person now (a guest folded into an account), the whole document
+  // stands before one tab of it, then the later visit.
+  const people = new Map<string, Row>();
+  for (const r of shared.all(d.id) as Row[]) {
     const person = ctx.owners.ownerOf(String(r.owner_id));
+    const kept = people.get(person);
+    const whole = (row: Row) => row.tab_id === null;
+    if (
+      !kept ||
+      (whole(r) === whole(kept) ? Number(r.last_seen) > Number(kept.last_seen) : whole(r))
+    )
+      people.set(person, r);
+  }
+  for (const [person, r] of people) {
     const level = levelOf(r.level, r.role);
     const lastSeen = Number(r.last_seen);
+    const tabId = r.tab_id === null ? null : String(r.tab_id);
     for (const part of parts) {
       if (person === part.ownerId) continue;
-      const code = codeFor(part, level, r.share_code === null ? null : String(r.share_code));
+      if (tabId !== null && partOfTab.get(tabId) !== part) continue;
+      const code = codeFor(part, level, tabId, r.share_code === null ? null : String(r.share_code));
       ctx.sql.index.row({
         table: 'shared_with',
         key: `${person}|${part.id}`,

@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import type { Element } from '@livehuddle/document';
 import type { MomentKind } from '@/lib/piece-moments';
+import { solidBothSides } from './figure-mark';
+import { ownNormals } from './scene-look';
 import { frameToCanvas, type PieceBox, type PieceFrame } from '@/lib/real-3d/piece-frame';
 
 /** A bit's place at time t (0..1 of the moment); returns its opacity (0 hides it). */
@@ -69,27 +71,42 @@ export const rand = (seed: number) => {
   return s - Math.floor(s);
 };
 
+/**
+ * A bit's glow. The Space's projection mirrors the scene (scene-look.ts ownNormals), so the outer faces of a ball or a
+ * box are its back ones there: drawn alone, so the glow is over the piece once and never twice as thick.
+ */
 export function glowMaterial(colour: number): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({
     color: colour,
+    side: THREE.BackSide,
     transparent: true,
     depthWrite: false,
     opacity: 1,
   });
 }
 
+/** A flat bit's glow (a ripple, a flash's ring): both sides, as one side alone faces away from the camera. */
+export function ringMaterial(colour: number): THREE.MeshBasicMaterial {
+  const m = glowMaterial(colour);
+  m.side = THREE.DoubleSide;
+  return m;
+}
+
+/** A thin lit part (a leaf, a note, a wing), lit on the side the camera sees. */
 export function litMaterial(colour: number): THREE.MeshLambertMaterial {
-  return new THREE.MeshLambertMaterial({
-    color: colour,
-    side: THREE.DoubleSide,
-    transparent: true,
-    opacity: 1,
-  });
+  return ownNormals(
+    new THREE.MeshLambertMaterial({
+      color: colour,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 1,
+    }),
+  );
 }
 
 /** A solid part (a ball, a can, a dart): lit, opaque, so it sorts like the pieces. */
 export function solidMaterial(colour: number): THREE.MeshLambertMaterial {
-  return new THREE.MeshLambertMaterial({ color: colour, opacity: 1 });
+  return solidBothSides(new THREE.MeshLambertMaterial({ color: colour, opacity: 1 }));
 }
 
 /**

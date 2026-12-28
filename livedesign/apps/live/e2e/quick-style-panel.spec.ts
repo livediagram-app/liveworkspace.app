@@ -120,8 +120,9 @@ test.describe('quick style bar', () => {
     await expect(swatches.nth(7)).toHaveAccessibleName('Ink');
     await expect(swatches.last()).toHaveAccessibleName('More colours, stroke');
     for (const box of await Promise.all((await swatches.all()).map((s) => s.boundingBox()))) {
-      expect(box!.width).toBeGreaterThanOrEqual(24);
-      expect(box!.height).toBeGreaterThanOrEqual(24);
+      // To a hundredth: at a fractional position the browser answers 23.99998 for 24.
+      expect(Math.round(box!.width * 100) / 100).toBeGreaterThanOrEqual(24);
+      expect(Math.round(box!.height * 100) / 100).toBeGreaterThanOrEqual(24);
     }
     // The Fill row's More colours is named for it.
     await expect(

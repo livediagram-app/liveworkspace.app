@@ -32,6 +32,7 @@ describe('a page background edit', () => {
   it('compares fills by value, a colour case aside', () => {
     expect(sameFill(gradient, { ...gradient })).toBe(true);
     expect(sameFill(gradient, { ...gradient, angle: 90 })).toBe(false);
+    expect(sameFill(gradient, { ...gradient, to: gradient.to.toUpperCase() })).toBe(true);
     expect(sameFill(solid, { kind: 'solid', color: '#E0F2FE' })).toBe(true);
     expect(sameFill(solid, gradient)).toBe(false);
     expect(sameFill(undefined, undefined)).toBe(true);

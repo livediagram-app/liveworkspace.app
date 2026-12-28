@@ -22,6 +22,7 @@ import {
 import { Button, DialogFooter, SparkleIcon } from '@liveplanner/ui';
 import type { AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { focusWhenReady } from '@liveworkspace/ui/focus-when-ready';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { WorkbenchAiSource } from '@liveworkspace/workbench/components/ai/WorkbenchAiSource';
 import type { AiSourceLine } from '@liveworkspace/settings-ui/ai-source';
@@ -128,7 +129,7 @@ export function DescribeFormDialog({
       setCreateSaid(null);
       setChosen(firstFormDraftTarget(options, drafted.draft, current).id);
       setChecking(drafted.draft);
-      requestAnimationFrame(() => heading.current?.focus());
+      focusWhenReady(() => heading.current);
     } catch (error) {
       if (mine !== asking.current) return;
       setKeyFailure(error instanceof FormDraftRefusal ? error.aiKey : null);
@@ -149,7 +150,7 @@ export function DescribeFormDialog({
 
   const back = () => {
     setChecking(null);
-    requestAnimationFrame(() => box.current?.focus());
+    focusWhenReady(() => box.current);
   };
 
   const create = () => {

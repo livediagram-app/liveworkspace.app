@@ -364,7 +364,8 @@ Image grants (`db/image-grants.ts`) come from edit collaborators only: a Partici
 - **E14** A Participant's article frame creates or removes an article: not writing, ignored.
 - **E15** A Participant writes past the end of an article's last page: its writing lands; an Editor that is not the
   writer and is in the room grows the pages (`grow: true`, `markArticleGrow`).
-- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting sends another: refused, the sender re-hydrates.
+- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting (or `PARTICIPANT_PENDING_MAX_CHARS`, 64 of the largest frames)
+  sends another: refused, the sender re-hydrates. A closing page's burst of a whole change fits.
 - **E17** A Participant empties a text box that sizes to its words: it stays, empty, rather than being removed (a
   remove would be refused).
 - **E18** A visitor reopens the document by its own address with no code: `openOwnAddress` asks the grant before it
@@ -384,7 +385,8 @@ Image grants (`db/image-grants.ts`) come from edit collaborators only: a Partici
   every stored field of every kind new values and checks only the listed ones land.
 - A Participant cannot place a picture, so it never mints an image grant: a document serves an image its owner does
   not own only through an edit collaborator's grant.
-- Rate: room frames ride `OP_RATE_CAP`; each drain of a tab's waiting changes is one read of the document's store and one compare-and-swap.
+- Rate: room frames ride `OP_RATE_CAP`, and a Participant's content `PARTICIPANT_PENDING_MAX` more a second (`frameCapFor`), so a
+  closing page's burst is not cut; each drain of a tab's waiting changes is one read of the document's store and one compare-and-swap.
 
 ### Ids a Viewer sees (Work Tracker 1451)
 
@@ -506,7 +508,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | `LEVEL_ORDER`             | `['edit', 'participate', 'view']`    | Spec's card order                   | fixed               |
 | `PARTICIPANT_TEXT_FIELDS` | text fields per element kind (above) | Spec: a Participant edits text only | grows with the spec |
 | `TAB_CAS_MAX_ATTEMPTS`    | 8                                    | The room's existing bound           | 3 to 20             |
-| `PARTICIPANT_PENDING_MAX` | 64                                   | SR12                                | 8 to 512            |
+| `PARTICIPANT_PENDING_MAX` | 512                                  | SR12                                | 128 to 1,024        |
 | `HELD_BACK_NOTICE_MS`     | 4000                                 | SR13                                | 1000 to 30000       |
 
 No new environment variable or binding.

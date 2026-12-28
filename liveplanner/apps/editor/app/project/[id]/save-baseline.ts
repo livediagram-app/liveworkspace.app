@@ -1,5 +1,6 @@
 import type { Tab } from '@liveplanner/project';
 import type { RoomOp } from '@liveplanner/api-schema';
+import { opAsSaved } from '@liveworkspace/workbench/lib/resync-own-saves';
 import { applyRoomOpToTabs } from './room-op-apply';
 
 // The autosave's baseline (`lastSavedTabsRef` + `lastSavedNameRef`) is the
@@ -74,14 +75,18 @@ export function baselineAfterSave(
 
 // A tab read from the api while these ops arrived, with each peer's element change since `mark` put on it: the copy may
 // have been read before the change was stored (resync-without-reload.md). An op it already holds changes nothing.
+// `saved` is the tab in the save baseline, which holds every one of them and what was saved here since: an element changed
+// again here after a peer's op, and saved, keeps that later change (opAsSaved).
 export function withElementOpsSince(
   entries: RemoteOpJournal['entries'],
   mark: number,
   tab: Tab,
+  saved: Tab | undefined,
 ): Tab {
   let tabs = [tab];
   for (const { n, op } of entries) {
-    if (n > mark && op.kind === 'el' && op.tabId === tab.id) tabs = applyRoomOpToTabs(tabs, op);
+    if (n <= mark || op.kind !== 'el' || op.tabId !== tab.id) continue;
+    tabs = applyRoomOpToTabs(tabs, { ...op, op: opAsSaved(op.op, saved?.elements) });
   }
   return tabs[0] ?? tab;
 }
