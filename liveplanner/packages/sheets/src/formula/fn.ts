@@ -26,6 +26,8 @@ export type FnDef =
       max: number;
       lazy?: false;
       volatile?: true;
+      // Which arguments are read one value at a time, the function answered for each when one is an array (overArrays).
+      each?: (i: number) => boolean;
       impl: (args: EvalValue[], f: Frame) => EvalValue;
     }
   | {
@@ -38,11 +40,18 @@ export type FnDef =
 
 export const MANY = Number.POSITIVE_INFINITY;
 
+// Argument positions, for overArrays: these ones, or every other one from `start`.
+export const only =
+  (...at: number[]) =>
+  (i: number) =>
+    at.includes(i);
+export const everyOther = (start: number) => (i: number) => i >= start && (i - start) % 2 === 0;
+
 export function fn(
   min: number,
   max: number,
   impl: (args: EvalValue[], f: Frame) => EvalValue,
-): FnDef {
+): Extract<FnDef, { lazy?: false }> {
   return { min, max, impl };
 }
 
@@ -60,6 +69,52 @@ export function volatileFn(
   impl: (args: EvalValue[], f: Frame) => EvalValue,
 ): FnDef {
   return { min, max, volatile: true, impl };
+}
+
+// A function of ranges and single values (COUNTIF, VLOOKUP, LARGE): where an argument `each` names is a range or an
+// array, it is answered for every value of it, as the scalar functions are (COUNTIF(A1:A5, A1:A5) is five counts).
+// The other arguments are read once and counted against the read budget for each answer; one `kept` stays a reference
+// (SUMIF's sum range, whose size follows the range tested).
+export function overArrays(
+  each: (i: number) => boolean,
+  def: Extract<FnDef, { lazy?: false }>,
+  kept: (i: number) => boolean = () => false,
+): FnDef {
+  return {
+    ...def,
+    each,
+    impl: (args, f) => {
+      const over: Value[] = [];
+      const at: number[] = [];
+      args.forEach((a, i) => {
+        if (!each(i) || a === null || !severalCells(a)) return;
+        over.push(deref(a, f));
+        at.push(i);
+      });
+      if (at.length === 0) return def.impl(args, f);
+      const failed = over.find(isError);
+      if (failed) return failed;
+      let reads = 0;
+      const held = args.map((a, i) => {
+        if (a === null || at.includes(i) || kept(i) || !severalCells(a)) return a;
+        const v = deref(a, f);
+        const d = dims(v);
+        reads += d.rows * d.cols;
+        return v;
+      });
+      return lift(over, (xs) => {
+        if (!f.spend(reads)) return err('#NUM!', 'This sheet is too large to recalculate at once');
+        const one = [...held];
+        at.forEach((i, k) => (one[i] = xs[k]!));
+        return deref(def.impl(one, f), f);
+      });
+    },
+  };
+}
+
+function severalCells(v: EvalValue): boolean {
+  if (isRef(v)) return rangeCells(v.ref) > 1;
+  return isArray(v) && (v.rows.length > 1 || (v.rows[0]?.length ?? 0) > 1);
 }
 
 function rangeCells(r: RangeRef): number {

@@ -50,11 +50,35 @@ function whenArray(cond: Value, then: Thunk, otherwise: Thunk | null, f: Frame):
   });
 }
 
-function caught(test: (v: Value) => boolean): FnDef {
-  return lazyFn(2, 2, ([value, fallback], f) => {
+// IFS over one row of its conditions and values.
+function firstTrue(xs: Scalar[]): Value {
+  for (let i = 0; i < xs.length; i += 2) {
+    const t = toBool(xs[i]!);
+    if (isError(t)) return t;
+    if (t) return xs[i + 1]!;
+  }
+  return err('#N/A', 'No condition was TRUE');
+}
+
+// SWITCH of one value: pairs of case and value, and perhaps a last value for no case.
+function switched(subject: Scalar, rest: Thunk[], f: Frame): EvalValue {
+  if (isError(subject)) return subject;
+  let i = 0;
+  for (; i + 1 < rest.length; i += 2) {
+    const c = scalarOf(deref(rest[i]!(), f));
+    if (isError(c)) return c;
+    if (typeof c === typeof subject && compareScalars(c, subject) === 0) return rest[i + 1]!();
+  }
+  return i < rest.length ? rest[i]!() : err('#N/A', 'No case matched');
+}
+
+// `min` 1: the fallback left out is a blank, as in Google Sheets (IFERROR(A1/B1)).
+function caught(min: 1 | 2, test: (v: Value) => boolean): FnDef {
+  return lazyFn(min, 2, ([value, fallback], f) => {
     const v = deref(value!(), f);
-    if (isArray(v)) return lift([v, deref(fallback!(), f)], ([x, y]) => (test(x!) ? y! : x!));
-    return test(v) ? fallback!() : v;
+    const other = () => (fallback ? fallback() : null);
+    if (isArray(v)) return lift([v, deref(other(), f)], ([x, y]) => (test(x!) ? y! : x!));
+    return test(v) ? other() : v;
   });
 }
 
@@ -70,22 +94,29 @@ export const LOGIC_FUNCTIONS: Record<string, FnDef> = {
   IFS: lazyFn(2, MANY, (args, f) => {
     if (args.length % 2 !== 0) return err('#N/A', 'IFS takes pairs of condition and value');
     for (let i = 0; i < args.length; i += 2) {
-      const t = toBool(deref(args[i]!(), f));
+      const c = deref(args[i]!(), f);
+      // An array of conditions answers one by one from here on, as IF does.
+      if (isArray(c)) return lift([c, ...args.slice(i + 1).map((a) => deref(a(), f))], firstTrue);
+      const t = toBool(c);
       if (isError(t)) return t;
       if (t) return args[i + 1]!();
     }
     return err('#N/A', 'No condition was TRUE');
   }),
   SWITCH: lazyFn(3, MANY, (args, f) => {
-    const subject = scalarOf(deref(args[0]!(), f));
-    if (isError(subject)) return subject;
-    let i = 1;
-    for (; i + 1 < args.length; i += 2) {
-      const c = scalarOf(deref(args[i]!(), f));
-      if (isError(c)) return c;
-      if (typeof c === typeof subject && compareScalars(c, subject) === 0) return args[i + 1]!();
-    }
-    return i < args.length ? args[i]!() : err('#N/A', 'No case matched');
+    const subject = deref(args[0]!(), f);
+    if (isArray(subject))
+      return lift([subject, ...args.slice(1).map((a) => deref(a(), f))], ([s, ...rest]) =>
+        deref(
+          switched(
+            s!,
+            rest.map((x) => () => x),
+            f,
+          ),
+          f,
+        ),
+      );
+    return switched(subject, args.slice(1), f);
   }),
   AND: fn(1, MANY, (args, f) => {
     const bs = boolsOf(args, f);
@@ -105,8 +136,8 @@ export const LOGIC_FUNCTIONS: Record<string, FnDef> = {
   }),
   TRUE: fn(0, 0, () => true),
   FALSE: fn(0, 0, () => false),
-  IFERROR: caught((v) => isError(v)),
-  IFNA: caught((v) => isError(v) && v.e === '#N/A'),
+  IFERROR: caught(1, (v) => isError(v)),
+  IFNA: caught(2, (v) => isError(v) && v.e === '#N/A'),
 };
 
 function is(test: (x: Scalar) => boolean): FnDef {
