@@ -1142,8 +1142,8 @@ board settings, for switching back.
   Responses row is told of responses as they arrive, by response number, as before.
 - **The board's Form strip**: a board on a Board tab that a form sends its responses to shows, leading its widgets
   (in the header, or in the band's controls card when the board fills its tab), one pill per such form, with no one
-  adding it: the clipboard glyph, the form's name, a dot (green while accepting, grey closed or unpublished, its state
-  read out), "3 responses · 1 new", **Copy Form Link** (an Editor's, once published; it reads "Copied") and **Open
+  adding it: the clipboard glyph, the form's name, a dot (green while accepting; grey while closed, by its
+  switch, its Close On or its Response Limit, paused for a used month, or unpublished; its state read out), "3 responses · 1 new", **Copy Form Link** (an Editor's, once published; it reads "Copied") and **Open
   Form** (opens the Form tab). It reads the count without marking anything seen (only opening the Form tab does), and
   refreshes as the Form tab's status bar does. It is not a stored widget: it comes and goes with the form's
   destination. A board published as a roadmap shows a Roadmap pill of the same shape after the Form pills
