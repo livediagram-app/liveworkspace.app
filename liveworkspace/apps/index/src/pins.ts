@@ -102,7 +102,12 @@ async function pin(ctx: PersonContext, itemId: string): Promise<Response> {
     // the Trash or Archived) still hold a place; they go first, and the pin is tried once more.
     const visible = await visiblePinRows(env, person, null);
     if (visible.some((r) => r.id === itemId)) return noContent();
-    const gone = stored.filter((p) => !visible.some((r) => r.id === p.item_id));
+    const unseen = stored.filter((p) => !visible.some((r) => r.id === p.item_id));
+    // The list reads by the token's teams: one joined since it was made is asked for before its pin is let go.
+    const reached = await Promise.all(
+      unseen.map((p) => reachesItem(env, person, p.item_id, { live: true })),
+    );
+    const gone = unseen.filter((_, i) => reached[i] !== true);
     if (gone.length > 0) {
       await db
         .prepare(

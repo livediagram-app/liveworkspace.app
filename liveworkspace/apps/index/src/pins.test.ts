@@ -155,6 +155,27 @@ describe('pins', () => {
     expect((await pin(ada.auth, made[PINS_MAX]!.id)).status).toBe(204);
     expect(await titles(ada.auth)).toEqual(['G0', 'G2', 'G3', 'G4', 'G5', 'G6']);
   });
+
+  it('never lets go of a pin in a team joined since the token was made', async () => {
+    const ada = await person('user_pg', { teams: [{ id: 'team_new' }] });
+    const team = await makeItem(ada.auth, { title: 'Team', teamId: 'team_new' });
+    const made = [team];
+    for (let k = 0; k < PINS_MAX; k++) made.push(await makeItem(ada.auth, { title: `N${k}` }));
+    for (const item of made.slice(0, PINS_MAX)) await pin(ada.auth, item.id);
+    // The same person on a token from before they joined, with accounts saying they are in the team now.
+    const older = await person('user_pg');
+    const stubbed = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input instanceof Request ? input.url : input).includes('/index/teams')
+        ? Response.json({ teams: [{ id: 'team_new', name: 'New', role: 'member' }] })
+        : stubbed(input, init)) as typeof fetch;
+    try {
+      expect((await pin(older.auth, made[PINS_MAX]!.id)).status).toBe(409);
+    } finally {
+      globalThis.fetch = stubbed;
+    }
+    expect(await titles(ada.auth)).toContain('Team');
+  });
 });
 
 describe("Home's layout", () => {

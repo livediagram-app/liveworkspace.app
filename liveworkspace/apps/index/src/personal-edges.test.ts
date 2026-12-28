@@ -112,6 +112,9 @@ describe('who reaches an item to hide it', () => {
         : stubbed(input, init)) as typeof fetch;
     try {
       expect(await status(ctx(joined, 'PUT', '/recent-hidden/t1'), handleRecentHidden)).toBe(204);
+      item('t2', { owner: 'user_bob', team: 'team9', archived: 5 });
+      const other: Person = { id: 'user_newer', kind: 'account', teams: [] };
+      expect(await status(ctx(other, 'PUT', '/recent-hidden/t2'), handleRecentHidden)).toBe(409);
     } finally {
       globalThis.fetch = stubbed;
     }
