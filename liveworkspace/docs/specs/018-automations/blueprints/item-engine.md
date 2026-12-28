@@ -356,8 +356,8 @@ interface ItemRoomKit {
 }
 ```
 
-`ItemMailer`: `sendToAddress(address, message, links)`, `sendToPerson(personId, message)`, `optOutDoor`,
-`optOutPage`. `ItemActionRunner = (action, ctx: ItemActionContext) => Promise<StepOutcome>`; the context holds the
+`ItemMailer`: `sendToAddress(address, message, links)`, `sendToPerson(personId, message)` (`false`: no address;
+`'unsent'`: the send was refused, which fails the step), `optOutDoor`, `optOutPage`. `ItemActionRunner = (action, ctx: ItemActionContext) => Promise<StepOutcome>`; the context holds the
 rule, the event, the tab, `fill(text)`, and `source` (`{ role: 'automation', rule, chain }`) for the events the app's
 own writes queue. `StepOutcome = { ok: true; text } | { ok: false; text; gone? }`.
 

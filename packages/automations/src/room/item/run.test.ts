@@ -496,7 +496,7 @@ describe('the shared steps', () => {
     });
   });
 
-  it('fail an email with nobody to send to, no address, no words, or no mailer', async () => {
+  it('fail an email with nobody to send to, no address, a send refused, no words, or no mailer', async () => {
     const reasons: (string | undefined)[] = [];
     const one = async (w: World, to: unknown, event = joined(), subject = 'Hi') => {
       w.rule({
@@ -511,11 +511,13 @@ describe('the shared steps', () => {
       { trigger: true },
       joined({ by: { id: 'nobody', name: 'A Guest', color: '' } }),
     );
+    await one(world(), { trigger: true }, joined({ by: { id: 'unsent', name: 'Kim', color: '' } }));
     await one(world(), { owner: true }, joined(), '{{tab.name}}');
     await one(world({ mail: null }), { owner: true });
     expect(reasons).toEqual([
       EMAIL_NOBODY,
       "Couldn't email whoever started it: no address to send to",
+      "Couldn't email whoever started it: the email could not be sent",
       EMAIL_EMPTY,
       EMAIL_NOT_SET_UP,
     ]);

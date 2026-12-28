@@ -200,6 +200,7 @@ async function emailOwner(
     rule: ctx.rule.name,
   });
   const name = ctx.outline.people.find((p) => p.id === owner)?.name ?? 'the page’s owner';
+  if (sent === 'unsent') return failed(`${name} could not be emailed`);
   return sent ? { ok: true, text: `Emailed ${name}` } : failed(`${name} has no address to email`);
 }
 

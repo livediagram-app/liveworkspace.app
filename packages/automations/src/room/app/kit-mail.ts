@@ -3,6 +3,7 @@
 // work on an item). A typed-in address gets the fixed words and its own unsubscribe link; the day's limit on those
 // and the unsubscribes are the engine's, kept in the item's SQLite. Null without email set up, so the step says
 // "Email isn't set up here".
+import { notSent } from '../automation-addresses';
 import type { ItemMailer, ItemMessage } from '../item/kit';
 import {
   itemAutomationAddressEmail,
@@ -31,6 +32,7 @@ export interface KitMailInput {
   itemUrl: string;
   // Where a person of the item gets mail: undefined for no verified address, or for someone who turned it off.
   addressOf(personId: string): Promise<string | undefined>;
+  // The app's sender: `false` or `{ sent: false }` for an email it could not send (it never throws for one).
   send(email: ItemRenderedEmail & { to: string; oneClick?: true }): Promise<unknown>;
 }
 
@@ -55,8 +57,11 @@ export function kitMail(input: KitMailInput | null): ItemMailer | null {
     sendToPerson: async (personId, message) => {
       const to = await input.addressOf(personId);
       if (!to) return false;
-      await input.send({ to, ...itemAutomationEmail(look, await about(message)) });
-      return true;
+      const answered = await input.send({
+        to,
+        ...itemAutomationEmail(look, await about(message)),
+      });
+      return notSent(answered) ? 'unsent' : true;
     },
   };
 }
