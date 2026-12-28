@@ -9,6 +9,7 @@ import {
   type TargetBoard,
 } from '@liveplanner/items';
 import type { AnswerValue } from './answers';
+import { targetFieldsOf } from './built-in-targets';
 import { ruleChoices, ruleHolds, ruleQuestions, shownQuestions } from './branching';
 import { columnForType, typeColumns } from './destination';
 import { TYPE_RULES_MAX } from './limits';
@@ -82,15 +83,15 @@ export function ruleTarget(
   return effectiveTarget({ ...q, goesTo: { to: 'field', fieldId } }, type);
 }
 
-// The fields of a rule's `type` that `q` could go to, each with the question already using it on that type.
+// The fields of a rule's `type` that `q` could go to (its built-ins among them), each with the question already using it on that type.
 export function ruleFieldChoices(
   rule: Pick<CardTypeRule, 'fields'>,
   q: FormQuestion,
   type: ItemTypeDef,
 ): { field: NonNullable<ResolvedTarget['field']>; takenBy?: string }[] {
   const fields = rule.fields ?? {};
-  return (type.custom ?? [])
-    .filter((f) => type.fields.includes(f.id) && fieldTakes(q, f))
+  return targetFieldsOf(type)
+    .filter((f) => fieldTakes(q, f))
     .map((field) => {
       const takenBy = Object.keys(fields).find((id) => id !== q.id && fields[id] === field.id);
       return takenBy ? { field, takenBy } : { field };
