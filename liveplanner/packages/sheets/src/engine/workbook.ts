@@ -12,7 +12,7 @@ import { cellKey, type Sheet } from '../sheet';
 import { CARD_FUNCTION_NAMES } from '../formula/registry';
 import { callsOf, type Node } from '../formula/ast';
 import { safeHyperlink } from '../hyperlink';
-import { quoteSheet, storedAst, type SheetHandle, type SheetsCtx } from '../formula/stored';
+import { storedAst, type SheetHandle, type SheetsCtx } from '../formula/stored';
 import type { StoredFormula } from '../sheet';
 import {
   dims,
@@ -29,6 +29,7 @@ import { evaluate } from './evaluate';
 import { FILLED, furthest, inputExtent, SpillExtents, type Extent } from './extent';
 import { deref } from '../formula/fn';
 import type { Frame, RangeRef } from './frame';
+import { circular } from './loops';
 import { maySpill } from './spill-shape';
 
 type WorkbookOptions = {
@@ -60,6 +61,12 @@ function localNow(): number {
   return serialFromMs(localMs(Date.now()));
 }
 
+// Thrown when a spill worked out only to see whether it fills a cell comes back to a formula still waiting for that
+// cell: whether it does is not known until that formula is done, so the spill is worked out after it.
+class Waiting extends Error {
+  override readonly name = 'FormulaWaiting';
+}
+
 type Claim = { sheetId: string; r1: number; c1: number; r2: number; c2: number };
 
 export class Workbook {
@@ -89,6 +96,12 @@ export class Workbook {
   private readonly ctxs = new Map<string, SheetsCtx>();
   private readonly computing = new Set<string>();
   private readonly stack: string[] = [];
+  // Formulas found in a loop while being worked out, with the error each shows whatever it makes of the others'.
+  private readonly loops = new Map<string, Value>();
+  // How far the stack reached where a spill began to be worked out only to see what it fills, and the spills that
+  // wait for a formula on the stack.
+  private probe = 0;
+  private readonly postponed = new Set<string>();
   private depth = 0;
   private reads = 0;
   // Set by every change; the next top-level read then starts a new recalculation pass with a fresh read budget.
@@ -303,6 +316,7 @@ export class Workbook {
     if (!this.newPass) return;
     this.newPass = false;
     this.reads = 0;
+    this.loops.clear();
     this.forgetOverBudget(null);
   }
 
@@ -423,7 +437,7 @@ export class Workbook {
           // stack cannot see whole: each of its restarted cells is a circular reference. Their
           // dependencies were noted before the restart, so an edit breaking the loop still reaches them.
           const loop = pending.splice(from);
-          const value = err('#REF!', `Circular reference: ${this.describeLoop(loop, e.id)}`);
+          const value = circular(this.sheets, loop, e.id);
           for (const cell of loop) this.vals.set(cell, value);
           continue;
         }
@@ -479,13 +493,27 @@ export class Workbook {
       const r0 = ix.rowPos.get(key.slice(0, colon));
       const c0 = ix.colPos.get(key.slice(colon + 1));
       if (r0 === undefined || c0 === undefined) continue;
-      if (r0 > r || c0 > c || this.computing.has(id)) {
-        all = false;
-        continue;
-      }
-      this.compute(id);
+      if (r0 > r || c0 > c || this.computing.has(id) || !this.workedOut(id)) all = false;
     }
     if (all && this.computing.size === 0) this.spillersReady.add(sheetId);
+  }
+
+  // Work out a formula only to see what it spills over; false when it waits for one on the stack (worked out later).
+  private workedOut(id: string): boolean {
+    if (this.postponed.has(id)) return false;
+    const probe = this.probe;
+    this.probe = this.stack.length;
+    try {
+      this.compute(id);
+      return true;
+    } catch (e) {
+      if (!(e instanceof Waiting)) throw e;
+      this.postponed.add(id);
+      this.dirtySpillers.add(id);
+      return false;
+    } finally {
+      this.probe = probe;
+    }
   }
 
   private compute(id: string): Value {
@@ -493,7 +521,12 @@ export class Workbook {
     if (known !== undefined) return known;
     if (this.computing.has(id)) {
       const from = this.stack.indexOf(id);
-      return err('#REF!', `Circular reference: ${this.describeLoop(this.stack.slice(from), id)}`);
+      if (from < this.probe) throw new Waiting();
+      const loop = this.stack.slice(from);
+      const error = circular(this.sheets, loop, id);
+      // Every formula of the loop shows it, IFERROR and COUNT included, whichever of them was read first.
+      for (const cell of loop) if (!this.loops.has(cell)) this.loops.set(cell, error);
+      return error;
     }
     if (this.depth >= DEPTH_MAX) throw new Deep(id);
     const bar = id.indexOf('|');
@@ -526,7 +559,9 @@ export class Workbook {
       this.depth -= weight;
       this.stack.pop();
       this.computing.delete(id);
+      if (this.stack.length === 0) this.postponed.clear();
     }
+    value = this.loops.get(id) ?? value;
     if (isArray(value)) value = this.claim(id, sheet, row, col, value);
     this.vals.set(id, value);
     if (this.reads > RECALC_READS_MAX) this.overBudget.add(id);
@@ -574,7 +609,9 @@ export class Workbook {
     this.spillExtents.unsettle(sheet.id);
     // Whatever read these cells as empty before the spill reached them reads again.
     readers.delete(id);
-    if (readers.size > 0) this.invalidate([...readers]);
+    // A spill over a cell its own formula reads, directly or through others, is a loop.
+    if (readers.size > 0 && this.invalidate([...readers]).has(id))
+      return circular(this.sheets, [id], id);
     return value;
   }
 
@@ -636,8 +673,8 @@ export class Workbook {
     };
   }
 
-  // Forget the given cells' values and, transitively, every value that read them.
-  private invalidate(ids: readonly string[]): void {
+  // Forget the given cells' values and, transitively, every value that read them; gives all of them.
+  private invalidate(ids: readonly string[]): ReadonlySet<string> {
     const queue = [...ids];
     const seen = new Set<string>();
     while (queue.length > 0) {
@@ -677,6 +714,7 @@ export class Workbook {
       }
       for (const x of readers) if (!seen.has(x)) queue.push(x);
     }
+    return seen;
   }
 
   private resetAll(): void {
@@ -735,27 +773,6 @@ export class Workbook {
   private namesSeveral(sheet: Sheet, name: string): boolean {
     const at = this.ctxFor(sheet.id).name?.(name);
     return !!at && (at.r1 !== at.r2 || at.c1 !== at.c2);
-  }
-
-  // A loop through other sheets names each cell's sheet ('Q3 Costs'!A1 → 'Sheet 1'!A1), else "A1 → A1" reads as a
-  // cell reading itself; a loop on one sheet keeps the short form (B2 → C2 → B2).
-  private describeLoop(path: string[], back: string): string {
-    const ids = [...path, back];
-    const sheetOf = (id: string) => id.slice(0, id.indexOf('|'));
-    const crossSheet = ids.some((id) => sheetOf(id) !== sheetOf(ids[0]!));
-    const names = ids.map((id) => {
-      const bar = id.indexOf('|');
-      const sheet = this.sheets.get(id.slice(0, bar));
-      const key = id.slice(bar + 1);
-      const colon = key.indexOf(':');
-      if (!sheet) return '?';
-      const ix = layoutIndex(sheet.layout);
-      const r = ix.rowPos.get(key.slice(0, colon));
-      const c = ix.colPos.get(key.slice(colon + 1));
-      if (r === undefined || c === undefined) return '?';
-      return crossSheet ? `${quoteSheet(sheet.title)}!${formatA1(r, c)}` : formatA1(r, c);
-    });
-    return names.join(' → ');
   }
 }
 
