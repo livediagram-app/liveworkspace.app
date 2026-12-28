@@ -6,12 +6,11 @@
 // argument hint inside a call, and the reason a formula cannot be saved.
 import { useEffect, useRef } from 'react';
 import { OVERLAY_MAX_WIDTH, onScreenTranslate, useKeepOnScreen } from '@liveplanner/ui';
-import { FUNCTION_DOCS, formatA1 } from '@liveplanner/sheets';
+import { FUNCTION_DOCS, fontPx, formatA1 } from '@liveplanner/sheets';
 import { argumentAt, argumentSlot, refSpans } from './formula-assist';
 import { useSheetController } from './sheet-controller';
 import { cellBox, mergeAt } from './sheet-geometry';
 import { cellColours, isLightColor, resolveFontStack } from '@liveplanner/project';
-import { fontPx } from './SheetCells';
 import type { FormulaInput } from './useFormulaInput';
 
 // The draft with each reference wrapped in its colour, for the overlay (and the formula bar).

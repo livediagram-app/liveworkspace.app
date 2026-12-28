@@ -2,19 +2,22 @@
 // The visible cells (docs/specs/029-sheets/sheet.md "The grid"): values drawn with their formats, aligned by kind,
 // errors in red; text running over empty neighbours; numbers too wide showing fewer decimals, then scientific, then
 // ####; merges, hidden lines and the frozen panes.
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   Workbook,
   cellKey,
+  fitNumber,
+  fontPx,
   parseA1,
   readTypedInput,
+  roughWidth,
   type CellFormat,
   type Sheet,
   type SheetLayout,
 } from '@liveplanner/sheets';
 import { planPalette } from '@/components/plan/plan-palette';
-import { SheetCells, fitNumber, fontPx, roughWidth } from './SheetCells';
+import { SheetCells } from './SheetCells';
 import { geometryOf, visibleWindow } from './sheet-geometry';
 
 const palette = planPalette('light');
@@ -100,6 +103,27 @@ function draw(
 }
 
 const textBox = (text: string) => screen.getByText<HTMLElement>(text);
+
+describe('a merged cell', () => {
+  const merges = (r2: number, c2: number) => [{ r1: 'r0', c1: 'c0', r2: `r${r2}`, c2: `c${c2}` }];
+
+  it('stays drawn when its own first cell is scrolled out of view or hidden', () => {
+    const wide = sheetOf({ A1: 'Title' }, {}, grid(40, 30, { merges: merges(0, 20) }));
+    draw(wide, { scroll: { top: 0, left: 900 } });
+    expect(textBox('Title').style.left).toBe('-900px');
+    cleanup();
+    draw(sheetOf({ A1: 'Down' }, {}, grid(10, 6, { merges: merges(2, 0), hiddenRows: ['r0'] })));
+    expect(textBox('Down').style.height).toBe('48px');
+  });
+
+  it('over the frozen edge moves with the pane it is drawn in', () => {
+    draw(sheetOf({ A1: 'Across' }, {}, grid(10, 30, { merges: merges(0, 3), frozenCols: 1 })), {
+      scroll: { top: 0, left: 100 },
+    });
+    const lefts = screen.getAllByText<HTMLElement>('Across').map((el) => el.style.left);
+    expect(lefts.sort()).toEqual(['-100px', '0px']);
+  });
+});
 
 describe('the helpers', () => {
   it('sizes fonts from the point size, else the base', () => {

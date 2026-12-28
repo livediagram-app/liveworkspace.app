@@ -7,13 +7,17 @@
 import { memo, type CSSProperties } from 'react';
 import { cellColours, isLightColor, resolveFontStack } from '@liveplanner/project';
 import {
+  CELL_PAD_PX,
+  RULE_ARROW_PX,
   cellKey,
   displayValue,
+  fitNumber,
+  fontPx,
   formatA1,
   formatRuleStyle,
   isPending,
-  numberText,
   rangeOptions,
+  roughWidth,
   ruleIndex,
   rulesAt,
   validationRuleAt,
@@ -26,46 +30,12 @@ import {
   type Value,
   type Workbook,
 } from '@liveplanner/sheets';
-import { RULE_ARROW_PX, ruleCellDraw } from './rules/sheet-rule-draw';
+import { ruleCellDraw } from './rules/sheet-rule-draw';
 import type { PlanPalette } from '@/components/plan/plan-palette';
 import { cellBox, mergeAt, type Geometry, type GridWindow } from './sheet-geometry';
 import { useSheetCellMarks } from './sheet-cell-marks';
 
-const CELL_PAD = 4;
-const BASE_PX = 13;
 const ERROR_INK = '#dc2626';
-
-export function fontPx(f: CellFormat | undefined): number {
-  return f?.fs ? Math.round((f.fs * 4) / 3) : BASE_PX;
-}
-
-// A rough text width (no layout pass per cell): average glyph advance of about 0.58em, digits a touch less.
-export function roughWidth(text: string, px: number): number {
-  let w = 0;
-  for (const ch of text) w += /[0-9.,]/.test(ch) ? 0.55 : ch === ' ' ? 0.28 : 0.6;
-  return w * px;
-}
-
-// A number that does not fit: fewer significant digits (Automatic), then scientific, then ####.
-export function fitNumber(
-  text: string,
-  value: number,
-  f: CellFormat | undefined,
-  width: number,
-  px: number,
-): string {
-  const room = width - CELL_PAD * 2;
-  if (roughWidth(text, px) <= room) return text;
-  if (!f?.nf || f.nf === 'auto') {
-    for (let digits = 10; digits >= 2; digits--) {
-      const t = numberText(Number(value.toPrecision(digits)));
-      if (roughWidth(t, px) <= room) return t;
-    }
-    const sci = value.toExponential(1).replace('e+', 'E+').replace('e-', 'E-');
-    if (roughWidth(sci, px) <= room) return sci;
-  }
-  return '#'.repeat(Math.max(1, Math.floor(room / (px * 0.6))));
-}
 
 function borderCss(b: Border | undefined): string | undefined {
   return b ? `${b.w}px ${b.s} ${b.c}` : undefined;
@@ -128,17 +98,28 @@ function RegionCells({ region, ...p }: CellsProps & { region: Region }) {
     },
   };
   const hasRules = !!sheet.layout.rules?.length;
-  for (let r = region.r1; r <= region.r2; r++) {
-    if (g.hiddenRow(r)) continue;
+  // A merge is drawn once a region, at the first of its cells there: its own first may be hidden, frozen or scrolled
+  // well out of view.
+  const mergesDrawn = new Set<string>();
+  for (let row = region.r1; row <= region.r2; row++) {
+    if (g.hiddenRow(row)) continue;
     // Each row's text runs right over empty cells; `width` is how far the current run reaches.
-    for (let c = region.c1; c <= region.c2; c++) {
-      if (g.hiddenCol(c)) continue;
-      const m = mergeAt(g, r, c);
-      if (m && (m.r1 !== r || m.c1 !== c)) continue;
+    for (let col = region.c1; col <= region.c2; col++) {
+      if (g.hiddenCol(col)) continue;
+      const m = mergeAt(g, row, col);
+      const r = m ? m.r1 : row;
+      const c = m ? m.c1 : col;
+      if (m) {
+        if (mergesDrawn.has(`${r},${c}`)) continue;
+        mergesDrawn.add(`${r},${c}`);
+      }
       const key = cellKey(rows[r]!, cols[c]!);
       const cell = sheet.cells.get(key);
       const value = workbook.value(sheet.id, r, c);
       const box = cellBox(g, r, c, scroll, m);
+      // A merge over the frozen edge moves with the pane it is drawn in.
+      if (m && row >= g.frozenRows) box.y = g.rows[r]! - scroll.top;
+      if (m && col >= g.frozenCols) box.x = g.cols[c]! - scroll.left;
       const shown = displayValue(value, cell?.format, locale);
       // A met format rule's style draws over the cell's own.
       const met = fIndex
@@ -189,7 +170,7 @@ function RegionCells({ region, ...p }: CellsProps & { region: Region }) {
       // Overflow: left-aligned text with empty cells to its right runs into them (not past the window).
       let width = box.w;
       if (text && wrap === 'o' && align === 'l' && !m && shown.kind === 'text') {
-        const need = roughWidth(text, px) + CELL_PAD * 2;
+        const need = roughWidth(text, px) + CELL_PAD_PX * 2;
         for (let k = c + 1; k <= region.c2 && width < need; k++) {
           if (g.hiddenCol(k)) continue;
           const next = workbook.value(sheet.id, r, k);

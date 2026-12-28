@@ -4,12 +4,12 @@
 import {
   cellKey,
   displayValue,
+  fontPx,
   validationRuleAt,
   SHEET_FREEZE_COLS_MAX,
   SHEET_FREEZE_ROWS_MAX,
 } from '@liveplanner/sheets';
 import { cellBox, hitTest, mergeAt, totalSize, type Hit } from './sheet-geometry';
-import { fontPx } from './SheetCells';
 import { ruleHitAt } from './rules/sheet-rule-draw';
 import { FILL_HANDLE_PX, fillHandleAt } from './SheetSelectionLayer';
 import { TOUCH_GRIP_HIT_PX } from './useSheetTouch';
@@ -32,6 +32,7 @@ export function sheetPointerHits(latest: { readonly current: SheetController }) 
     const reach = grip ? TOUCH_GRIP_HIT_PX : FILL_HANDLE_PX;
     const h = fillHandleAt(cc.geometry, cc.selectionNow(), cc.scroll);
     return (
+      !!h &&
       Math.abs(x - latest.current.geometry.headW - h.x) <= reach &&
       Math.abs(y - latest.current.geometry.headH - h.y) <= reach
     );

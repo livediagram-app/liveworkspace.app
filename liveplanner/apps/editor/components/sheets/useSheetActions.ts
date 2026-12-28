@@ -19,11 +19,11 @@ import {
   extendSelection,
   fillFromEdge,
   fillRange,
+  fitAxis,
   formatA1,
   formatRanges,
   freeze,
   hideAxis,
-  displayValue,
   cellEditText,
   insertAxis,
   mergeRange,
@@ -65,7 +65,6 @@ import {
 } from '@liveplanner/sheets';
 import { track } from '@/lib/telemetry';
 import { useSheetController, type SheetController } from './sheet-controller';
-import { fontPx, roughWidth } from './SheetCells';
 import { optionChange, sheetRuleActions } from './rules/sheet-rule-actions';
 
 export const SHIFT_LEFT_OUT =
@@ -327,28 +326,8 @@ export function useSheetActions() {
       },
       // Double-click a header edge: the widest (tallest) value of the lines, measured roughly from their text.
       autofit: (axis: 'r' | 'c', positions: number[]) => {
-        const ext = c.workbook.filled(c.sheet.id);
-        for (const p of positions) {
-          let best = axis === 'c' ? 24 : 18;
-          const n = axis === 'c' ? ext.rows : ext.cols;
-          for (let k = 0; k < n; k++) {
-            const [r, col] = axis === 'c' ? [k, p] : [p, k];
-            const rowId = c.sheet.layout.rows[r]!;
-            const colId = c.sheet.layout.cols[col]!;
-            const f = c.sheet.cells.get(cellKey(rowId, colId))?.format;
-            const v = c.workbook.value(c.sheet.id, r, col);
-            if (v === null) continue;
-            const px = fontPx(f);
-            // As the grid shows it: a date, a currency or a grouped number is wider than its bare number.
-            const { text } = displayValue(v, f, c.locale);
-            best = Math.max(
-              best,
-              axis === 'c' ? roughWidth(text, px) + 14 : Math.round(px * 1.3) + 8,
-            );
-          }
-          const w = resizeAxis(c.sheet, axis, [p], Math.min(2000, Math.ceil(best)));
-          if (w) c.write(w, axis === 'r' ? 'Rows' : 'Columns');
-        }
+        const w = fitAxis(c.workbook, c.sheet.id, axis, positions);
+        if (w) c.write(w, axis === 'r' ? 'Rows' : 'Columns');
       },
       // Dragged headers: lines from..to moved to before position `before`.
       moveAxis: (axis: 'r' | 'c', from: number, to: number, before: number) => {

@@ -5,7 +5,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cellBox, mergeAt } from './sheet-geometry';
-import { fontPx } from './SheetCells';
+import { fontPx } from '@liveplanner/sheets';
 import { makeSheet, renderSheet, type SheetHarness } from './sheet-ui-test-utils';
 import { SheetCellEditor } from './SheetCellEditor';
 import type { SheetActions } from './useSheetActions';
