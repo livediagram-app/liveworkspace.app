@@ -9,7 +9,7 @@
 
 import { DecimalInput } from '@liveworkspace/workbench/components/primitives/DecimalInput';
 import { type AutomationAction, type AutomationSetValue } from '@liveplanner/items';
-import { DateInput, TextInput } from '@liveplanner/ui';
+import { DateInput } from '@liveplanner/ui';
 import { fieldChangeFields, outlineFields, type AutomationOutline } from '../automation-outline';
 import { fieldPick, OWN_ACTION_FIELDS, startText, type Choice } from '../field-pick';
 import { fieldClass } from '../field-kinds';
