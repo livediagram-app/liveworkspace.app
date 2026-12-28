@@ -30,6 +30,9 @@ const INBOX_TABLES = [
   'collab_form_reads',
   'collab_forms',
   'collab_suggestions',
+  // Its updates (their people go with them), and its rules' notices and its cards' moves.
+  'item_updates',
+  'automation_notices',
 ] as const;
 
 /** The statements that archive `row` at `now`, in the order blueprints/archive.md lists them. The first writes only while
@@ -71,8 +74,14 @@ function archiveStatements(
     // Every person's Recent and Most Used rows, so moving it out starts fresh.
     byItem('opens'),
     byItem('use_days'),
-    // Its Inbox: threads, the people in them, actions, forms and who read them.
+    // Its Inbox: threads, the people in them, actions, forms and who read them, suggestions, updates and notices.
     ...INBOX_TABLES.map(byItem),
+    // The invitations to its calls.
+    db
+      .prepare(
+        `DELETE FROM item_call_invites WHERE call_id IN (SELECT id FROM item_calls WHERE item_id = ?) AND ${landed}`,
+      )
+      .bind(row.id, row.id, now),
     // A Space made by Call, put away by its owner, is kept when its call ends (item-calls.md "When a call ends").
     keepMadeSpace(db, row.id),
   ];
