@@ -71,6 +71,10 @@ naming another app gives nothing that app's own address would not.
 "Signed in" is the liveworkspace.app session cookie (same-origin writes only), or, on an app's address, an account's
 access token for that app. A token, a workbench session or a guest never answers a pairing or unpairs.
 
+The pairing page says "We couldn’t find this request" only when there is none for the person (a `404`). When the
+question could not be read (offline, the service failing), it says "Couldn’t open this request" with why, and **Try
+Again** asks for it again.
+
 The body and answer of each public route are the app's own (`<app>/packages/api-schema/src/workbench.ts`): its word
 for an item (`project`, `document`, `design`) as the item scope, and `<word>Id` for the item. `apps.ts` holds the
 four, taken from `APP_ITEMS[app].apiNoun` in `@liveworkspace/sites`. The store itself keeps the scope as `item` or
