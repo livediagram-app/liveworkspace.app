@@ -66,7 +66,7 @@ naming another app gives nothing that app's own address would not.
 | `POST /api/account/internal/workbench/session`     | an app's server (client credentials) | check a session (`lvw_`) for that app                 |
 | `POST /api/account/internal/workbench/rooms`       | an app's server                      | a workspace session joined an item's room             |
 | `POST /api/account/internal/workbench/token-rooms` | an app's server                      | an API token's room ticket opened an item's room      |
-| `POST /api/account/internal/allowance`             | an app's server                      | take from a sender's notification email allowance     |
+| `POST /api/account/internal/allowance`             | an app's server                      | take from a person's email allowance                  |
 
 "Signed in" is the liveworkspace.app session cookie (same-origin writes only), or, on an app's address, an account's
 access token for that app. A token, a workbench session or a guest never answers a pairing or unpairs.

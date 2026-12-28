@@ -2092,7 +2092,7 @@ provider's own introspection and remembered per isolate for five minutes):
 | `POST /api/account/internal/push`                | `{ notifications }` (up to 50) → 202 `{ accepted }`, sent after the answer ([push.md](push.md))                                                                    |
 | `POST /api/account/internal/workbench/session`   | `{ session }` → the workbench session for the client's app, or 404 `{ reason }`                                                                                    |
 | `POST /api/account/internal/workbench/rooms`     | `{ ownerId, sessionId, itemId }` → 204: a workspace session joined that item's room                                                                                |
-| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app                                                                                     |
+| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app (`outside-email`: over every app)                                                   |
 | `POST /api/account/internal/legacy-guests/claim` | `{ legacyId, signature, into }` → `{ merged }` ([above](#returning-guests-of-the-old-livediagramapp)); livediagram's client only                                   |
 
 An app's server reads the AI key that applies to the person it serves through `POST /internal/ai-key`, over its
