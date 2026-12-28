@@ -255,6 +255,53 @@ describe('rules over the owner’s total', () => {
     expect(fake.items.get(`${ME}:rules:item-1`)).toBe(3);
   });
 
+  describe('what landed while the owner’s total was asked', () => {
+    const meanwhile = (act: () => void) => {
+      const count = tier.count.bind(tier);
+      vi.spyOn(tier, 'count').mockImplementationOnce(async (...args) => {
+        act();
+        return count(...args);
+      });
+    };
+
+    it('stands when a rule is switched on: a save, a delete, a rule left with no step', async () => {
+      const w = proWorld();
+      rules(w, 3);
+      await tier.refresh();
+      for (const id of ['r1', 'r2', 'r3'])
+        await call(w, 'POST', `/${id}/toggle`, { enabled: false });
+      const { store } = w.engine;
+      meanwhile(() => store.update({ ...store.get('r1')!, name: 'Saved Meanwhile' }));
+      expect((await call(w, 'POST', '/r1/toggle', { enabled: true })).body['rule']).toMatchObject({
+        name: 'Saved Meanwhile',
+        enabled: true,
+      });
+      meanwhile(() => store.remove('r2'));
+      expect((await call(w, 'POST', '/r2/toggle', { enabled: true })).status).toBe(404);
+      meanwhile(() => store.update({ ...store.get('r3')!, steps: [] }));
+      expect((await call(w, 'POST', '/r3/toggle', { enabled: true })).status).toBe(400);
+      expect(store.get('r3')!.enabled).toBe(false);
+    });
+
+    it('keeps names apart when two are added or copied at once, and counts none that was refused', async () => {
+      const w = proWorld();
+      rules(w, 1);
+      await tier.refresh();
+      meanwhile(() => w.rule({ name: 'Weekly' }));
+      expect(await call(w, 'POST', '', body('Weekly'))).toMatchObject({
+        status: 409,
+        body: { error: 'automation_name_taken' },
+      });
+      await Promise.all(deferred);
+      expect(fake.items.get(`${ME}:rules:item-1`)).toBe(2);
+      meanwhile(() => w.rule({ name: 'Rule 0 copy' }));
+      const copy = await call(w, 'POST', '/r1/duplicate', {});
+      expect((copy.body['rule'] as { name: string }).name).not.toBe('Rule 0 copy');
+      meanwhile(() => w.engine.store.remove('r1'));
+      expect((await call(w, 'POST', '/r1/duplicate', {})).status).toBe(404);
+    });
+  });
+
   it('switches nothing on while the owner holds more than their tier, and does again at the limit', async () => {
     const w = proWorld({ [ME]: 'pro' });
     rules(w, 12);

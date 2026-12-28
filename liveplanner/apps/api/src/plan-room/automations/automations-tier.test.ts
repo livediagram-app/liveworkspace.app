@@ -137,6 +137,29 @@ describe('rules over the owner’s total', () => {
     expect(await copy.json()).toMatchObject({ limit: 'automationRules', max: 25 });
   });
 
+  it('keeps what landed while the total was asked: a save under a switch on, a name under an add', async () => {
+    await on();
+    const rule = await w.rule({ name: 'First' });
+    await w.call('POST', `/${rule.id}/toggle`, { enabled: false });
+    const { store } = room().automations;
+    const meanwhile = (act: () => void) => {
+      const count = room().tier.count.bind(room().tier);
+      vi.spyOn(room().tier, 'count').mockImplementationOnce(async (...args) => {
+        act();
+        return count(...args);
+      });
+    };
+    meanwhile(() => store.update({ ...store.get(rule.id)!, name: 'Saved Meanwhile' }));
+    const toggled = await w.call('POST', `/${rule.id}/toggle`, { enabled: true });
+    expect(await toggled.json()).toMatchObject({
+      rule: { name: 'Saved Meanwhile', enabled: true },
+    });
+    meanwhile(() => store.insert({ ...store.get(rule.id)!, id: 'other', name: 'Weekly' }));
+    expect((await add('Weekly')).status).toBe(409);
+    meanwhile(() => store.remove(rule.id));
+    expect((await w.call('POST', `/${rule.id}/duplicate`)).status).toBe(404);
+  });
+
   it('allows more on Pro, and counts each add and delete for the owner', async () => {
     await on({ [ME]: 'pro' });
     elsewhere(20);
