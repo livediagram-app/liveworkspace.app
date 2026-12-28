@@ -252,7 +252,7 @@ export function useSheetModel(
         ...(statusPhases ? { isDone: donePhase(statusPhases) } : {}),
       }),
     );
-  }, [usesCards, items, types, statusNames, statusPhases, store, day]); // oxlint-disable-line react/exhaustive-deps -- day says when a day-based value moves on
+  }, [usesCards, items, types, statusNames, statusPhases, store, day]);
 
   // TODAY and NOW move on once a minute while a Sheet is in view (formulas.md).
   useEffect(() => onMinute((now) => store.tick(now)), [store]);
