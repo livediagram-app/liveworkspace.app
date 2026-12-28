@@ -15,7 +15,6 @@ import {
   conditionFieldsOf,
   conditionKindOf,
   conditionTakesValue,
-  linkTypesOf,
   readFieldCondition,
   type ConditionKind,
   type FieldConditionOp,
@@ -26,6 +25,7 @@ import {
 } from '@liveplanner/items';
 import { CloseIcon, DateInput, Select, TextInput } from '@liveplanner/ui';
 import { DecimalInput } from '@liveworkspace/workbench/components/primitives/DecimalInput';
+import { ConditionCardPick } from './ConditionCardPick';
 import { ICON_BUTTON } from './ItemTypeFieldForms';
 
 type ConditionType = Pick<ItemTypeDef, 'fields' | 'custom' | 'fieldLabels'>;
@@ -35,12 +35,15 @@ export type ConditionChoices = {
   statuses: readonly { status: string; name: string }[];
   people: readonly ItemPerson[];
   cards?: ReadonlyMap<string, Item> | undefined;
+  // The plan's card types, for how its cards read in the picker.
+  types?: readonly ItemTypeDef[] | undefined;
 };
 
 /** Whether `c` is a whole condition (a value picked where its operator takes one). */
 export const conditionComplete = (c: FieldCondition): boolean => readFieldCondition(c) !== null;
 
-// The options a value is picked from, for a kind that picks from a list: id and name.
+// The options a value is picked from, for a kind that picks from a list: id and name (a card has its own picker,
+// ConditionCardPick).
 export function conditionOptions(
   type: ConditionType,
   field: string,
@@ -50,20 +53,6 @@ export function conditionOptions(
   if (kind === 'status') return choices.statuses.map((s) => ({ id: s.status, name: s.name }));
   if (kind === 'priority') return PRIORITIES.map((p) => ({ id: p, name: PRIORITY_LABELS[p] }));
   if (kind === 'person') return choices.people.map((p) => ({ id: p.id, name: p.name }));
-  if (kind === 'card') {
-    const def = type.custom?.find((c) => c.id === field);
-    // Another plan's cards are none of this plan's (item-types.md "Card fields across plans"): Is Empty only.
-    if (def?.linkPlan) return [];
-    const types = def ? new Set(linkTypesOf(def)) : null;
-    const out: { id: string; name: string }[] = [];
-    for (const it of choices.cards?.values() ?? []) {
-      if (types && types.size && !types.has(it.type)) continue;
-      const title = it.fields['title'];
-      out.push({ id: it.id, name: typeof title === 'string' && title ? title : 'Untitled' });
-      if (out.length >= 200) break;
-    }
-    return out;
-  }
   const options = type.custom?.find((c) => c.id === field)?.options ?? [];
   return options.map((o) => ({ id: o, name: o }));
 }
@@ -187,7 +176,18 @@ export function FieldConditionRow({
             ))}
           </Select>
         )}
-        {gone || !conditionTakesValue(value.op) ? null : (
+        {gone || !conditionTakesValue(value.op) ? null : kind === 'card' ? (
+          <ConditionCardPick
+            field={type.custom?.find((c) => c.id === value.field)}
+            value={typeof value.value === 'string' ? value.value : ''}
+            cards={choices.cards}
+            types={choices.types}
+            invalid={!complete}
+            hintId={complete ? undefined : hintId}
+            readOnly={readOnly}
+            onPick={setValue}
+          />
+        ) : (
           <ConditionValue
             kind={kind}
             op={value.op}
@@ -289,7 +289,7 @@ function ConditionValue({
         onChange={(e) => onChange(e.target.value)}
       >
         <option value="" disabled>
-          {kind === 'person' ? 'Pick a person' : kind === 'card' ? 'Pick a card' : 'Pick one'}
+          {kind === 'person' ? 'Pick a person' : 'Pick one'}
         </option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>
