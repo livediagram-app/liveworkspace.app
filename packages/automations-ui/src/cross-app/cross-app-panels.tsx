@@ -409,7 +409,7 @@ export function InboxNoticePanel({
             ...action,
             to: [
               ...ids
-                .slice(0, CROSS_APP_NOTICE_PEOPLE_MAX - values.length)
+                .slice(0, Math.max(0, CROSS_APP_NOTICE_PEOPLE_MAX - values.length))
                 .map((person) => ({ person })),
               ...values,
             ],
