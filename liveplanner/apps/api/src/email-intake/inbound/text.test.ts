@@ -14,6 +14,14 @@ describe('decodeEncodedWords', () => {
     expect(decodeEncodedWords('=?utf-8*en?Q?hi?=')).toBe('hi');
   });
 
+  it('puts back a character cut across two words, and reads raw text as UTF-8 or Latin-1', () => {
+    expect(decodeEncodedWords('=?UTF-8?Q?caf=C3?= =?utf-8?Q?=A9?=')).toBe('café');
+    expect(decodeEncodedWords('=?UTF-8?Q?=C3=A9?= =?iso-8859-1?Q?=E9?=')).toBe('éé');
+    expect(decodeEncodedWords('caf\xc3\xa9')).toBe('café');
+    expect(decodeEncodedWords('caf\xe9')).toBe('café');
+    expect(decodeEncodedWords('表 café')).toBe('表 café');
+  });
+
   it('leaves text that only looks like a word', () => {
     expect(decodeEncodedWords('a =? b')).toBe('a =? b');
     expect(decodeEncodedWords('=?utf-8?X?abc?=')).toBe('=?utf-8?X?abc?=');
@@ -21,6 +29,24 @@ describe('decodeEncodedWords', () => {
     expect(decodeEncodedWords('=?utf-8')).toBe('=?utf-8');
     expect(decodeEncodedWords('=?utf-8?B?####?=')).toBe('');
     expect(decodeEncodedWords('=?utf-8?B?A?=')).toBe('=?utf-8?B?A?=');
+  });
+});
+
+describe('htmlToText, as mail programs write it', () => {
+  it('drops comments whole, keeps cells apart and reads accents by name', () => {
+    expect(
+      htmlToText(
+        '<!--[if mso]><table><tr><td>96</td></tr></table><![endif]--><p>Hi</p><!-- a > b -->',
+      ),
+    ).toBe('Hi');
+    expect(htmlToText('Hi<!-- never closed <p>x</p>')).toBe('Hi');
+    expect(htmlToText('<tr><td>Name</td><td>Ada</td></tr><tr><th>Age</th><td>3</td></tr>')).toBe(
+      'Name Ada\nAge 3',
+    );
+    expect(htmlToText('Caf&eacute; &Eacute;t&eacute; &euro;5 &pound;3 &#146;')).toBe(
+      'Café Été €5 £3 ’',
+    );
+    expect(htmlToText('İİİİİİİİ<STYLE>p{}</Style><b>kept</b>')).toBe('İİİİİİİİkept');
   });
 });
 
