@@ -968,7 +968,8 @@ dragged, on a desktop (a mouse, pen or trackpad).
 - **Letting go** over the board puts the column where the gap is: one change to the board's set-up, so one undo
   step, sent live to everyone on the plan, the column settling from where it was let go into its place (the column
   move's glide, its shadow fading). Letting go where it started changes nothing (no write, no undo step).
-  It is announced: "Moved In Progress to position 3 of 5".
+  It is announced: "Moved In Progress to position 3 of 5". A column someone else adds, removes or moves while it is
+  carried changes nothing about where it was let go: it lands right after the column it was dropped beside.
 - **Cancelling**: **Escape**, letting go outside the board, or the pointer being lost (a cancelled pointer, the
   window losing focus) puts every column back where it was, gliding, with no write. Escape while a column is
   carried does nothing else (it does not also close a popover or leave a maximised board).
