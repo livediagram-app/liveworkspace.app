@@ -2,7 +2,7 @@
 // Linear export read and planned as the editor's Import dialog does (@liveplanner/items tracker-import), then written
 // through the api: into a new Board tab of a plan (the card type, the tab, then the cards in as few writes as the
 // request cap allows), or as a new plan (one create, the cards past its room after it). A preview writes nothing.
-import type { ApiClient } from '@liveworkspace/api-client';
+import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import {
   CLIENT_HEADER,
   type ChangesetRequest,
@@ -309,11 +309,12 @@ async function importIntoPlan(
       sourceName: plan.sourceName,
       now: Date.now(),
     });
-    // The cards land whole or not at all; a failure takes back the empty tab (an agent has no undo).
+    // The cards land whole or not at all; a refusal takes back the empty tab (an agent has no undo). No answer
+    // leaves the tab: the cards may have landed, and without it they would be on no board.
     try {
       await postImport(api, projectId, creates);
     } catch (err) {
-      await takeBack(api, tabPath(projectId, tabId), 'tab');
+      if (err instanceof ApiError) await takeBack(api, tabPath(projectId, tabId), 'tab');
       throw err;
     }
     return done(plan, projectId, tabId, false);

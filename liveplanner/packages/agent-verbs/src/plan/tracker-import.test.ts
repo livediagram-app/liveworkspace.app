@@ -289,6 +289,19 @@ describe('importTrackerBoard into a plan', () => {
     ).toMatchObject({ ok: false, code: 'items_full' });
   });
 
+  it('keeps the tab when the cards were sent and no answer came, as they may be on it', async () => {
+    const lost = planApi({
+      importAnswer: (record) => async (r) => {
+        await record({})(r);
+        throw new TypeError('fetch failed');
+      },
+    });
+    await expect(
+      importTrackerBoard(lost.api, { content: JIRA, projectId: D }, 'mcp'),
+    ).rejects.toThrow('fetch failed');
+    expect(lost.sent.filter((s) => s.method === 'DELETE')).toEqual([]);
+  });
+
   it('saves no card type when the plan already has it as the import leaves it', async () => {
     const first = planApi();
     await importTrackerBoard(first.api, { content: JIRA, projectId: D }, 'cli');
