@@ -791,7 +791,8 @@ whole Sheet.
   in the table's columns, as the import wrote them (a date field as a date). These writes are quiet: no undo step.
   A card trashed or gone leaves its row as it last was.
 - **Draft rows**: a cell edited in a table row (in the table's columns) makes the row a **draft**
-  (`cardTable.drafts`, seen by everyone, so no one's sync overwrites it): tinted in the focus colour with an edge, and
+  (`cardTable.drafts`, seen by everyone, so no one's sync overwrites it; a row's draft and its link are written for
+  that row alone, `cardRow`, so two people editing different rows at once both keep their edits): tinted in the focus colour with an edge, and
   in the row's cell of the table's **Controls** column (`cardTable.controls`, the column just past the table, 72 px; a
   table made before it gets one, the next column if empty on its rows, else one inserted) a ✓ **Save Card** (**Add
   Card** for a new row) and an ✕ **Cancel Changes**, 24 px icon buttons with tooltips. Every card row in view shows

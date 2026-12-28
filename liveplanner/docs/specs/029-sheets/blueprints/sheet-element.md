@@ -124,7 +124,7 @@ SheetLinkedChart.tsx     a chart with chartSource: reads sheetChartTable live fr
 card-table-sync.ts       card tables: pullChanges (cards to rows) and pushPlan (a write to patches, new cards, trash),
                          reading field names through items' resolveFields / resolveType
 useCardTableSync.ts      runs them while the Sheet is drawn: pull quietly (undoable: false), push via the
-                         controller's onWrote, linking a new row's card with a cardTable change
+                         controller's onWrote, linking a new row's card with a cardRow change
 SheetCardRows.tsx        a card table's draft tint, Open Card / Save / Cancel strip, and the active cell's dropdown
 card-field-options.ts    cardFieldChoice: a column's set values (Type, State, Priority, Assignee, choice) or a date
 SheetBordersPicker.tsx   the Borders menu: a 4 x 2 grid of drawn borders and drawn line swatches
@@ -345,7 +345,7 @@ non-top-left cell holds an input.
   set, keyed by sheet, table and row) is refused, so a second Save while one is on its way does nothing. A refused
   write keeps the row a draft, with the spec's toast.
 - `useCardTableSync` runs while the Sheet is drawn, for someone who may edit: pulls quietly (`undoable: false`),
-  pushes through the controller's `onWrote`, and links a new row's card with a `cardTable` change.
+  pushes through the controller's `onWrote`, and links a new row's card with a `cardRow` change.
 - Deleting rows or columns prunes the tables in the engine (`store-layout.ts`, `deleteRows` / `deleteCols`), and the
   inverse puts the deleted rows' links and drafts back into each table as it is at the undo
   (`store-inverse-delete.ts`), so Undo keeps links and drafts made since.
