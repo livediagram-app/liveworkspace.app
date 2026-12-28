@@ -1514,7 +1514,9 @@ place and the focus with it).
   caret, shown as violet chips. An action's panel shows a **Preview** on a real card of the plan, filled in. A pick
   the plan no longer has (a deleted column, Form tab, field, card type or person, or Link Cards' deleted card) stays
   shown, as "A column no longer here" (or "Someone No Longer Here" for a person, "A card no longer here" for a card),
-  picked, so the panel never hides what the rule holds or shows another choice in its place, and it can be unpicked.
+  picked, so the panel never hides what the rule holds or shows another choice in its place, and it can be unpicked. So
+  does a Create Card's Link Back In field, and a Column Over Limit limit between the ones offered. A number is typed
+  freely, decimals and a minus first.
 - To a screen reader each step card's button reads its kind and what it does ("Then", described by "Assign Ana
   Costa"), and a panel's **Change** reads "Change Trigger" or "Change Action", described by the current one, so the
   name heard holds the word on the button.

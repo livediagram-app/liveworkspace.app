@@ -133,7 +133,7 @@ export function CreateCardPanel({
           onChange={(copy) => onChange({ ...action, copy: copy as Copy[] })}
         />
       )}
-      {cardFields.length > 0 && !cardless ? (
+      {(cardFields.length > 0 || action.linkField) && !cardless ? (
         <PanelField
           label="Link Back In"
           hint="A Card field on the new card that points at this one."
@@ -147,6 +147,9 @@ export function CreateCardPanel({
               }
             >
               <option value="">No Link</option>
+              {action.linkField && !cardFields.some((f) => f.id === action.linkField) ? (
+                <option value={action.linkField}>A field no longer here</option>
+              ) : null}
               {cardFields.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.label}
