@@ -401,7 +401,10 @@ The five **default types** ([Item types](item-types.md#the-type-catalogue)), eac
 
 - **Create**: a type, fields (a title at least) and an optional place (`status`, and the item to sit after).
 - **Update**: a field patch: keys to set and keys to clear. Two people editing different fields never overwrite
-  each other; the same field resolves to the last write.
+  each other; the same field resolves to the last write. A **list** (the Checklist, Labels, a Multiple Choice field, and
+  the people, cards or pictures of a field that holds several) changed by two people in the editor at the same moment
+  keeps both changes: each one's added, removed, ticked and reworded entries, the later write's where both changed one
+  entry. A text field (Description, a Long Text) stays the last write's, whole.
 - **Move**: a new `status` and/or a new `rank`, given as "after this item" or "before this item" (or the top or
   end of a column), so a move needs no knowledge of other ranks.
 - **Move many**: several cards moved as one write (a group dragged on a board, a selection's Move To), each with its
