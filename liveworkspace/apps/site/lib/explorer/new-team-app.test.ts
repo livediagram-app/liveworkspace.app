@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGNED_IN_HINT_COOKIE } from '@livedocuments/api-schema';
 import { renewIdentity } from './new-team';
 import { resetAppSession } from './app-session';
-import { resetWorkspaceIdentity, workspaceIdentity } from './token';
+import { resetWorkspaceIdentity, teamsOfToken, workspaceIdentity } from './token';
 
 const jwt = (claims: object) => `h.${btoa(JSON.stringify(claims))}.s`;
 
@@ -35,5 +35,45 @@ describe('renewing the token after a team changes, on an app address', () => {
     const renewed = await renewIdentity();
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/auth/token')).toHaveLength(2);
     expect(renewed?.token).toContain(btoa(JSON.stringify({ sub: 'user_1', teams })));
+  });
+
+  it('two changes together end on the newest token, the second asked once the first is answered', async () => {
+    document.cookie = `${SIGNED_IN_HINT_COOKIE}=1; path=/`;
+    const answers: ((teams: string[]) => void)[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) =>
+            answers.push((ids) =>
+              resolve(
+                Response.json({
+                  signedIn: true,
+                  accessToken: jwt({
+                    sub: 'user_1',
+                    teams: ids.map((id) => ({ id, name: id })),
+                  }),
+                  expiresAt: Date.now() + 600_000,
+                  user: { id: 'user_1' },
+                }),
+              ),
+            ),
+          ),
+      ),
+    );
+    const first = renewIdentity();
+    const second = renewIdentity();
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    answers[0]!(['t1']);
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]!(['t1', 't2']);
+    const both = [
+      { id: 't1', name: 't1' },
+      { id: 't2', name: 't2' },
+    ];
+    // Whichever is shown last, it names both teams.
+    expect(teamsOfToken((await first)!.token)).toEqual(both);
+    expect(teamsOfToken((await second)!.token)).toEqual(both);
+    expect(teamsOfToken((await workspaceIdentity())!.token)).toEqual(both);
   });
 });
