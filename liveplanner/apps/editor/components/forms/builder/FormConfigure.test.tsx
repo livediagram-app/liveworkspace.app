@@ -87,7 +87,7 @@ describe('Configure Form', () => {
       destination: { tabId: 'b1', typeId: 'bug', status: 'new' },
       width: 'wide',
       confirmation: 'Thanks',
-    } as Partial<FormDefinition>);
+    });
     expect(screen.getByRole('dialog', { name: 'Configure Form' })).toBeTruthy();
     expect(tile('Responses Go To').textContent).toContain('Bugs');
     expect(tile('Taking Responses').textContent).toContain('Not published yet');

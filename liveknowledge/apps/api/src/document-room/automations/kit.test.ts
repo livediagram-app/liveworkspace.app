@@ -137,7 +137,7 @@ describe('email to a person', () => {
   it('fails the step, the page owner’s too, when the email could not be sent', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const send = () => Promise.reject(new Error('refused'));
-    const w = await started({ EMAIL: { send } } as unknown as Partial<Env>);
+    const w = await started({ EMAIL: { send } });
     people.addresses.set(ANA, 'ana@example.com');
     const mail = kitMail(w.room.requireEnv(), DOC)!;
     expect(await mail.sendToPerson(ANA, { subject: 'Hi', body: 'There', rule: 'R' })).toBe(
