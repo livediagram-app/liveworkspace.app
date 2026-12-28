@@ -69,7 +69,7 @@ describe('writeItem when the store is busy', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (_url: string, init: RequestInit) => {
-        const body = JSON.parse(String(init.body)) as { items: { id: string }[] };
+        const body = JSON.parse(init.body as string) as { items: { id: string }[] };
         sent.push(body.items.map((i) => i.id));
         return answers[sent.length - 1]!();
       }),

@@ -70,7 +70,7 @@ function show(planView: PlanViewRef) {
 const pastMidnight = () => act(() => void vi.advanceTimersByTime(20 * 60_000));
 
 it('Card Search keeps the cards whose formula matches today', () => {
-  show({ view: 'search', filters: [{ by: 'field', field: 'f-left', key: 'f:0' }] } as PlanViewRef);
+  show({ view: 'search', filters: [{ by: 'field', field: 'f-left', key: 'f:0' }] });
   expect(screen.queryByText('Paint')).toBeNull();
   pastMidnight();
   expect(screen.getByText('Paint')).toBeTruthy();
