@@ -53,11 +53,14 @@ const NAMED: Readonly<Record<string, string>> = {
 
 // The longest entity read: past this an `&` is plain text.
 const ENTITY_MAX = 10;
+const SEMICOLON = 59;
 
 function entityAt(html: string, at: number): { text: string; end: number } | null {
   // A bounded look ahead, so a run of `&` with no `;` stays linear.
-  const semi = html.slice(at, at + ENTITY_MAX + 1).indexOf(';') + at;
-  if (semi < at) return null;
+  const last = Math.min(at + ENTITY_MAX, html.length - 1);
+  let semi = at + 1;
+  while (semi <= last && html.charCodeAt(semi) !== SEMICOLON) semi++;
+  if (semi > last) return null;
   const name = html.slice(at + 1, semi);
   if (name.startsWith('#')) {
     const hex = name[1] === 'x' || name[1] === 'X';
@@ -93,6 +96,9 @@ export function htmlToText(html: string): string {
   // ASCII alone: `İ` lower-cases to two characters, which would move every index after it.
   const lower = html.replace(/[A-Z]/g, (c) => c.toLowerCase());
   let out = '';
+  // Whether `out` ends at a line break, kept as it grows: asked of `out` itself (endsWith), each block would read the
+  // whole text so far again.
+  let broken = false;
   let at = 0;
   while (at < html.length) {
     const c = html[at]!;
@@ -117,20 +123,28 @@ export function htmlToText(html: string): string {
         continue;
       }
       // One break between blocks, however many tags end and start there.
-      if (BLOCKS.has(name) && !out.endsWith('\n')) out += '\n';
+      if (BLOCKS.has(name) && !broken) {
+        out += '\n';
+        broken = true;
+      }
       // Cells beside each other on a row stay two words.
-      if (name === 'td' || name === 'th') out += ' ';
+      if (name === 'td' || name === 'th') {
+        out += ' ';
+        broken = false;
+      }
       continue;
     }
     if (c === '&') {
       const entity = entityAt(html, at);
       if (entity) {
         out += entity.text;
+        broken = entity.text === '\n';
         at = entity.end;
         continue;
       }
     }
     out += c === '\r' || c === '\n' || c === '\t' ? ' ' : c;
+    broken = false;
     at++;
   }
   return tidyLines(out);

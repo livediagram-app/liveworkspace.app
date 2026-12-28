@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // How pasted HTML is read into the writing: code's lines, Word's lists, to-dos and Google Docs' empty paragraphs.
 import { describe, expect, it } from 'vitest';
+import { cpuInputGrowthRatio, cpuRatioCeiling } from '@liveworkspace/vitest-config/cpu-time';
 import { isBlankLine, pastedCodeText, pastedTodo, wordListItem } from './article-paste-rules';
 
 const el = (html: string): Element => {
@@ -27,6 +28,15 @@ describe('pastedCodeText', () => {
     ['nothing', '<pre></pre>', ''],
   ])('keeps the lines of code written with %s', (_how, html, text) => {
     expect(pastedCodeText(el(html))).toBe(text);
+  });
+
+  it('reads long code in time that grows with its lines', () => {
+    const code = (n: number) => el(`<pre>${'<div>const x = 1;</div>'.repeat(n)}</pre>`);
+    const ceiling = cpuRatioCeiling(8);
+    const options = { scale: 4, ceiling };
+    expect(cpuInputGrowthRatio(pastedCodeText, code(4_000), code(16_000), options)).toBeLessThan(
+      ceiling,
+    );
   });
 });
 
