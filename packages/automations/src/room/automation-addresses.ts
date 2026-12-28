@@ -116,14 +116,15 @@ export interface AddressMailer<Mail> {
 // `{ sent: false }`, as the apps' sendEmail does for a refusal).
 export type AddressSends = { sent: string[]; failed: string[] };
 
-/** The claimed addresses emailed, one at a time, each with its own unsubscribe links. Never throws: an address whose
- *  send throws (or answers it was not sent) is listed as failed and the rest still go. */
-const notSent = (answered: unknown): boolean =>
+/** Whether what the app's sender answered says the email did not go. */
+export const notSent = (answered: unknown): boolean =>
   answered === false ||
   (typeof answered === 'object' &&
     answered !== null &&
     (answered as { sent?: unknown }).sent === false);
 
+/** The claimed addresses emailed, one at a time, each with its own unsubscribe links. Never throws: an address whose
+ *  send throws (or answers it was not sent) is listed as failed and the rest still go. */
 export async function sendToAddresses<Mail>(
   mailer: AddressMailer<Mail>,
   send: AddressClaim['send'],

@@ -134,6 +134,30 @@ describe('email to a person', () => {
     expect(box_.sent).toHaveLength(1);
   });
 
+  it('fails the step, the page owner’s too, when the email could not be sent', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const send = () => Promise.reject(new Error('refused'));
+    const w = await started({ EMAIL: { send } } as unknown as Partial<Env>);
+    people.addresses.set(ANA, 'ana@example.com');
+    const mail = kitMail(w.room.requireEnv(), DOC)!;
+    expect(await mail.sendToPerson(ANA, { subject: 'Hi', body: 'There', rule: 'R' })).toBe(
+      'unsent',
+    );
+    await w.send('PUT', `/api/documents/${DOC}/pages/t1/knowledge`, { owner: ANA });
+    const rule = await w.rule({
+      trigger: { kind: 'manual' },
+      steps: [{ kind: 'email_owner', subject: 'Hi', body: 'There' }],
+    });
+    const res = await w.send('POST', `/api/documents/${DOC}/automations/${rule.id}/run`, {
+      tab: 't1',
+    });
+    const { run } = await res.json<{ run: { result: string; reason: string } }>();
+    expect(run).toMatchObject({
+      result: 'failed',
+      reason: expect.stringContaining('could not be emailed'),
+    });
+  });
+
   it('is nobody’s without the EMAIL binding', async () => {
     const w = await started();
     expect(kitMail(w.room.requireEnv(), DOC)).toBeNull();

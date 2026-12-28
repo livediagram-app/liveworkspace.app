@@ -50,8 +50,9 @@ export interface ItemMailer {
     message: ItemMessage,
     links: ItemOptOutLinks,
   ) => Promise<unknown>;
-  // An account person, by id (they manage their own notifications): false when there is no address to send to.
-  sendToPerson: (personId: string, message: ItemMessage) => Promise<boolean>;
+  // An account person, by id (they manage their own notifications): false when there is no address to send to,
+  // 'unsent' when there is one and the email could not be sent.
+  sendToPerson: (personId: string, message: ItemMessage) => Promise<boolean | 'unsent'>;
 }
 
 // What a rule's own change is tagged with, so the events it queues obey the chain rules.
