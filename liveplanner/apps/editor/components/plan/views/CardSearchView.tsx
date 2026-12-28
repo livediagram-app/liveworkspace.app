@@ -7,6 +7,8 @@
 // (each with its count), so no pick ever leaves nothing. The filters are the view's own, saved with it, so everyone
 // sees the same search; someone who may only view sees them but cannot change them.
 import { useMemo } from 'react';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useToday } from '@/hooks/ui/useToday';
 import { cardRefIn } from '../card-ref';
 import {
   CARD_FIELDS,
@@ -61,9 +63,11 @@ export function CardSearchView({
     () => ({ all, ...(phases ? { isDone: donePhase(phases) } : {}) }),
     [all, phases],
   );
+  // A filter by a formula reading today() is worked out again each day.
+  const today = useToday();
   const matching = useMemo(
-    () => searchCards(items.values(), filters, types, statusNames, lookup),
-    [items, filters, types, statusNames, lookup],
+    () => readAt(today, () => searchCards(items.values(), filters, types, statusNames, lookup)),
+    [items, filters, types, statusNames, lookup, today],
   );
   const fields = useMemo(() => searchFields(matching, filters, types), [matching, filters, types]);
   const save = (next: CardSearchFilter[]) => {
