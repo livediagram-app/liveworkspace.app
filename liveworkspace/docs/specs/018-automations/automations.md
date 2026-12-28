@@ -265,7 +265,8 @@ Automation Rules are the **owner's**, over everything they own in every app (own
   `guest`). Where the service refuses the request itself the rule is added, held by the item's own 50, as runs go
   ahead uncounted. Owners over the limit keep every rule,
   running and editable. A guest's item holds at most Free's 25 itself.
-- **The fixed bounds** (50 rules an item, 1,000 runs an item a UTC day and the rest of the table) hold on every tier.
+- **The fixed bounds** (50 rules an item, however many are added at once; 1,000 runs an item a UTC day; the rest of the table) hold on
+  every tier.
   They are abuse bounds, never on the pricing page, and their refusals offer no upgrade.
   | Failed wakes in a row before they give up | 12 (tried again after 1, 2, 4 … minutes, an hour at most) |
   | Audit Trail | 2,000 runs and 500 No Matches, 30 days |

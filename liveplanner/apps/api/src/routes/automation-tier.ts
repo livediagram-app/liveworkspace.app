@@ -10,6 +10,7 @@ import type { AutomationsListResponse } from '@liveplanner/api-schema';
 import {
   listTier as sharedListTier,
   recountRules,
+  itemRulesFull,
   rulesAtLimit,
   rulesOverLimit,
   runsUsedBody,
@@ -25,4 +26,4 @@ export function listTier(store: AutomationStore, tier: PlanTier | null): ListTie
   return sharedListTier(store, tier);
 }
 
-export { recountRules, rulesAtLimit, rulesOverLimit, runsUsedBody, type RulesFull };
+export { itemRulesFull, recountRules, rulesAtLimit, rulesOverLimit, runsUsedBody, type RulesFull };

@@ -54,6 +54,13 @@ export function listTier(store: Limited, tier: ItemTier | null): AutomationsList
  *  (`owner`, worded as a tier's limit) or the item's own bound. */
 export type RulesFull = { used: number; max: number; owner: boolean };
 
+/** The item's own bound on the rules it holds now, or null while it has room. Read again after the owner's total was
+ *  asked, with nothing awaited before the rule goes in: two adds at once at the last place would both take it. */
+export const itemRulesFull = (store: Limited & { count(): number }): RulesFull | null => {
+  const used = store.count();
+  return used >= store.rulesMax ? { used, max: store.rulesMax, owner: false } : null;
+};
+
 type Counting = Pick<ItemTier, 'count' | 'recheck'>;
 type Told = Awaited<ReturnType<Counting['count']>>;
 

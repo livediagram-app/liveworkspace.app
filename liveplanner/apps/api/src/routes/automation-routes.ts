@@ -66,6 +66,7 @@ import { tierRefusal } from '../plan-room/tier/tier-refusal';
 import {
   listTier,
   recountRules,
+  itemRulesFull,
   rulesAtLimit,
   rulesOverLimit,
   runsUsedBody,
@@ -346,7 +347,8 @@ async function create(ctx: PlanRouteContext, g: Gated): Promise<Response> {
   const full = await rulesAtLimit(g.hook.store, g.tier, held, g.projectId);
   if (full) return rulesFull(g, full);
   // Checked again on the rules as they are after the ask: another add may have landed.
-  const taken = clash();
+  const filled = itemRulesFull(g.hook.store);
+  const taken = filled ? rulesFull(g, filled) : clash();
   if (taken) {
     recounted(g, held + 1);
     return taken;
@@ -440,10 +442,11 @@ async function duplicate(ctx: PlanRouteContext, g: Gated, read: AutomationRule):
   // The rules as they are after the ask, so the copy's name is free among any added meanwhile.
   const rules = g.hook.store.list();
   // A copy names the same snapshots, so it keeps no more; a token still may not make a rule that reverts.
-  const snapped = snapshotRefusal(g, held, rules);
-  if (snapped) {
+  const filled = itemRulesFull(g.hook.store);
+  const refused = filled ? rulesFull(g, filled) : snapshotRefusal(g, held, rules);
+  if (refused) {
     recounted(g, count + 1);
-    return snapped;
+    return refused;
   }
   const { paused: _paused, replaced: _replaced, ...rest } = held;
   const stamp = stampOf(g);
