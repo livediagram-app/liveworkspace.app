@@ -1,4 +1,4 @@
-# The phone's top row: logo, Apps and the Apps drawer
+# The phone's top row: the logo and the Apps drawer
 
 Every editor floats two cards across a phone's top: the menu card at the left (a hamburger that opens the Explorer
 panel, an app's mode switch), the palette strip beside it, and a corner card at the right with Call, Share, Copy,
@@ -11,22 +11,33 @@ were glyphs alone, and the palette strip scrolled after three tools. Owner, 2026
 On a phone (`PHONE_MEDIA_QUERY`: narrower than 640 px, or a touch screen under 500 px tall; the `phone:` variant), in
 every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge):
 
-1. **The menu card holds the app's logo and an Apps button.** The logo (the app's prism, `BrandMark`) takes the
-   hamburger's place and does what it did: it opens the Explorer panel (the menu card), and its accessible name stays
-   **Explorer**. Apps follows it: a 3 x 3 dots glyph, named **Apps**. An app's mode switch (livediagram's) leaves the
-   top row for the drawer (**The app's section**, below), so the card holds the logo and Apps alone. liveplanner's menu card keeps a maximised element's name
-   after them (`MenuNameSlot`), as it does today.
+1. **The menu card holds the app's logo alone, and the logo is Apps.** The logo (the app's prism, `BrandMark`) takes
+   the hamburger's place and opens the Apps drawer; its accessible name is **Apps** (with the Inbox's count, below).
+   There is no separate Apps button (Work Tracker 2023, Thomas 2026-12-28: "I want the logo which currently opens the
+   explorer panel to open the grid menu, and then not ever show the explorer panel on mobile. This means we can remove
+   the grid menu"). An app's mode switch (livediagram's) leaves the top row for the drawer (**The app's section**,
+   below), so the card holds the logo alone. liveplanner's menu card keeps a maximised element's name after it
+   (`MenuNameSlot`), as it does today.
 2. **The top-right corner card is not drawn.** Its actions move to the Apps drawer, and the palette strip takes its
    width: the corner card's room (`--corner-card-room`, `--corner-card-span`) is cleared and `CORNER_CARD_EVENT` sent,
    so the strip (and liveplanner's header band) re-measures in the same commit. liveknowledge's top row drops its
    right-hand actions slot the same way.
-3. **Apps opens the Apps drawer**, the shared `PhoneDrawer` ([phone-drawers.md](phone-drawers.md)): its handle, scrim,
-   Escape, focus kept inside and handed back to Apps when it closes.
-4. **Bigger targets.** The menu card and the palette strip grow from 36 px buttons in about 48 px cards to **44 px
+3. **The logo opens the Apps drawer**, the shared `PhoneDrawer` ([phone-drawers.md](phone-drawers.md)): its handle,
+   scrim, Escape, focus kept inside and handed back to the logo when it closes. Pressed, the logo wears the open look
+   (`aria-expanded`), as the hamburger does on a desktop.
+4. **No Explorer panel on a phone.** The panel never opens on a phone, from any control or request: the logo opens the
+   drawer instead, and the Rename command's and the Share legend's Team stop's requests to open it
+   (`useRenameCurrentRequest`) lapse there, as they do where a frame withholds the panel. Each editor withholds the
+   panel on a phone (`useExplorerPanelWithheld`, the hook that also closes one left open when a window narrows into a
+   phone), so it is neither mounted nor opened. The Explorer itself is the drawer's **Explorer** tile, straight to the
+   liveworkspace Explorer on the item's place, where the item is renamed, moved, shared and found. Nothing else lived
+   only in the phone's panel: tabs are the tab bar's, liveknowledge's pages its Pages drawer, History the footer's
+   Tools.
+5. **Bigger targets.** The menu card and the palette strip grow from 36 px buttons in about 48 px cards to **44 px
    buttons in 56 px cards**, 14 px corners, 6 px from the screen's sides and from each other. liveknowledge's top row is
    56 px on a phone already.
-5. **Desktop and tablet are unchanged**: from the phone breakpoint up the menu card has its hamburger, the logo its own
-   card, and the corner card its place.
+6. **Desktop and tablet are unchanged**: from the phone breakpoint up the menu card has its hamburger, which opens the
+   Explorer panel, the logo its own card (a link to the Explorer), and the corner card its place.
 
 The footer's Inbox bell stays as it is.
 
@@ -89,7 +100,7 @@ Share dialog, a toast) is not under the scrim.
 
 ## The unread dot
 
-While the Inbox has unread items, the Apps button wears an 8 px red dot at its top right, ringed in its own fill, and
+While the Inbox has unread items, the logo wears an 8 px red dot at its top right, ringed in the card's fill, and
 its accessible name carries the count: **Apps, 3 in Inbox**. The Inbox tile shows the count (`99+` past 99). The count is
 the one `useEditorInbox` already reads for the hamburger's badge, so nothing new is fetched.
 
@@ -103,7 +114,7 @@ offers it, Inbox when signed in, Feedback. A **guest**: Explorer, Copy Link, Fee
 ## Performance
 
 No new request: the drawer reads the corner card's own props (published to a module store by the same component that
-drew the card), the call store and the Inbox count the menu card already reads. The store tells the Apps button only
+drew the card), the call store and the Inbox count the menu card already reads. The store tells the logo only
 when what the drawer would show changes (a key of its tiles and words), not on every editor render; the open drawer
 alone listens to every change. The drawer renders only while open, through the `PhoneDrawer` already in every editor's
 bundle. On a desktop nothing is published and nothing new renders.
