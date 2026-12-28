@@ -457,7 +457,7 @@ describe('a Forum topic', () => {
     const card = within(replyCards()[0]!);
     let settle!: (res: Response) => void;
     const reacting = new Promise<Response>((resolve) => (settle = resolve));
-    answer = () => reacting as unknown as Response;
+    answer = () => reacting;
     fireEvent.click(card.getByRole('button', { name: 'Helpful, 0' }));
     await waitFor(() => expect(lastWrite()?.method).toBe('PUT'));
     fireEvent.click(card.getByRole('button', { name: 'Edit' }));
