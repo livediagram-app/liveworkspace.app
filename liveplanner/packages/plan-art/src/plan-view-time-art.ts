@@ -69,9 +69,10 @@ export function ganttArt({ rect, p, items, data, settings, title }: ViewArtInput
     ganttOrderRows(model.rows, settings.rowOrder),
     settings.swimlaneBy,
     settings.swimlaneField,
-    items,
+    data.items,
     data.types,
     data.statusNames,
+    donePhase(data.statusPhases),
   );
   const top0 = body.y + AXIS_H;
   const fits = (e: { top: number }, h: number) => top0 + e.top + h <= body.y + body.height;

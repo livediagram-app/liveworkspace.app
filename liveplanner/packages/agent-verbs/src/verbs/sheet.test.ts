@@ -76,6 +76,20 @@ describe('sheet ls and get', () => {
     expect(sheetGet.text!(out)).toEqual(out.csv!.split('\r\n').slice(0, -1));
   });
 
+  it('prints a long range whole with --csv, however many cells it holds', async () => {
+    const rows = Array.from({ length: 6_000 }, (_, i) => [i + 1]);
+    const { ctx } = ctxWith('', [
+      sheetJson({ id: 'sheet_long01', tabId: ONE, title: 'Long' }, rows),
+    ]);
+    const out = await sheetGet.run!(
+      ctx,
+      sheetGet.input.parse({ project: DOC_A, sheet: 'Long', csv: true }),
+    );
+    expect(out.note).toBeUndefined();
+    expect(sheetGet.text!(out)).toHaveLength(6_000);
+    expect(sheetGet.text!(out).at(-1)).toBe('6000');
+  });
+
   it('prints each cell, a formula with what it works out to', async () => {
     const { ctx } = ctxWith();
     const out = await sheetGet.run!(
@@ -118,6 +132,15 @@ describe('sheet set', () => {
     expect(sheetSet.text!(out)).toEqual(['~ sheet "Costs": set C1:D1']);
     expect(sheetSet.quiet!(out)).toEqual(['sheet_costs1']);
     expect(server.writes).toHaveLength(1);
+  });
+
+  it('says so when a CSV has more columns than a sheet', async () => {
+    const { ctx, notices } = ctxWith(Array.from({ length: 201 }, (_, i) => i).join(','));
+    await sheetSet.run!(
+      ctx,
+      sheetSet.input.parse({ project: DOC_A, sheet: 'Costs', at: 'A1', values: [], csv: '-' }),
+    );
+    expect(notices).toEqual(['the CSV was cut at 10,000 rows or 200 columns']);
   });
 
   it('writes the rows of a CSV from stdin', async () => {
@@ -201,12 +224,13 @@ describe('sheet rows and columns', () => {
 
   it('refuses a count that is not 1 to 1000, and a row that is not a number', async () => {
     const { ctx } = ctxWith();
-    await expect(
-      sheetInsertRows.run!(
-        ctx,
-        sheetInsertRows.input.parse({ project: DOC_A, sheet: 'Costs', where: '2', count: '0' }),
-      ),
-    ).rejects.toMatchObject({ code: 'usage' });
+    for (const count of ['0', '1001'])
+      await expect(
+        sheetInsertRows.run!(
+          ctx,
+          sheetInsertRows.input.parse({ project: DOC_A, sheet: 'Costs', where: '2', count }),
+        ),
+      ).rejects.toMatchObject({ code: 'usage' });
     await expect(
       sheetInsertRows.run!(
         ctx,

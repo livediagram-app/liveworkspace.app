@@ -169,12 +169,14 @@ export function previewCard(
   const fields = made.fields;
   const lines: PreviewLine[] = [];
   const toDescription: FormQuestion[] = [];
+  const answered = new Set<string>();
   let titleFrom: string | undefined;
   for (const q of questionsOf(form)) {
     const target = rule ? ruleTarget(q, rule, type) : effectiveTarget(q, type);
     if (target.to === 'title') titleFrom = q.id;
     else if (target.to === 'field' && target.field) {
       const kept = fields[target.field.id];
+      answered.add(target.field.id);
       lines.push({
         label: target.field.label || 'Untitled',
         value: kept === undefined ? '' : answerText(q, kept as AnswerValue),
@@ -190,6 +192,8 @@ export function previewCard(
   const fixed = form.destination?.fixed ?? {};
   for (const f of fixedFieldsOf(type)) {
     if (fixed[f.id] === undefined || fields[f.id] === undefined) continue;
+    // A field the rule maps an answer to is listed with its question above.
+    if (answered.has(f.id)) continue;
     lines.push({ label: f.label, value: fixedText(fields[f.id]) });
   }
   const person = FORM_PERSON(form.heading);

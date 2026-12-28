@@ -161,6 +161,71 @@ describe('archiving', () => {
     expect(inbox.actions).toEqual([]);
   });
 
+  it('takes its updates, notices and call invitations out of the Inbox, its owner’s included', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const now = Date.now();
+    const run = (sql: string, ...args: (string | number)[]) => h.db.sql.prepare(sql).run(...args);
+    run(
+      `INSERT INTO item_updates (item_id, update_id, app, tab_id, tab_name, kinds, actors, actor_count, count, first_at, latest_at)
+       VALUES (?, 'u1', 'liveplanner', 't1', 'Tab', '["edited"]', '[]', 1, 1, ?, ?)`,
+      item.id,
+      now,
+      now,
+    );
+    run(
+      `INSERT INTO item_update_people (person_id, item_id, update_id, latest_at) VALUES ('user_a', ?, 'u1', ?)`,
+      item.id,
+      now,
+    );
+    const moved = JSON.stringify({
+      card: { type: 'task', typeLabel: 'Task', title: 'Card' },
+      cardId: 'c1',
+      from: 'To do',
+      to: 'Done',
+    });
+    const notice = (id: string) =>
+      run(
+        `INSERT INTO automation_notices (id, person_id, app, item_id, rule, text, at)
+         VALUES (?, 'user_a', 'liveplanner', ?, '', ?, ?)`,
+        id,
+        item.id,
+        moved,
+        now,
+      );
+    notice('an:1');
+    notice('cn:1');
+    run(
+      `INSERT INTO item_calls (id, item_id, host_id, started_at, updated_at) VALUES ('ic1', ?, 'user_b', ?, ?)`,
+      item.id,
+      now,
+      now,
+    );
+    run(
+      `INSERT INTO item_call_invites (id, call_id, person_id, by_name, at) VALUES ('ci:1', 'ic1', 'user_a', 'Bob', ?)`,
+      now,
+    );
+    const listed = async () =>
+      Object.entries(await body<Record<string, unknown>>(await call('/inbox', { auth: ada.auth })))
+        .filter(([, rows]) => JSON.stringify(rows).includes(item.id))
+        .map(([key]) => key)
+        .sort();
+    expect(await listed()).toEqual(['calls', 'cardNotices', 'notices', 'updates']);
+
+    await archive(ada.auth, item.id);
+    for (const table of ['item_updates', 'item_update_people', 'automation_notices'])
+      expect(count(table, item.id), table).toBe(0);
+    expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM item_call_invites').get()).toEqual({ n: 0 });
+
+    // A notice written as it was put away is not listed either.
+    notice('an:2');
+    expect(await listed()).toEqual([]);
+    // Moved out, it starts fresh.
+    run('DELETE FROM automation_notices');
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { folderId: null } });
+    expect(await listed()).toEqual([]);
+  });
+
   it('records “To Archived” in its History, which stays its owner’s', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);

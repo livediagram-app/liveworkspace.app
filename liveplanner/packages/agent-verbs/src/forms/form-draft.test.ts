@@ -383,7 +383,7 @@ describe('setRespondsTo and the card type’s statuses', () => {
     expect(setup.addTypes).toEqual(['bug']);
   });
 
-  it('keeps the fields set automatically while the card type stays, and drops them with it', () => {
+  it('keeps the fields set automatically while the card type stays, and those another type has', () => {
     const fixed = { 'f-severity': { value: 'High' } };
     const form = { ...bugForm(), destination: { ...bugForm().destination!, fixed } };
     const same = formDraft(form);
@@ -425,5 +425,26 @@ describe('setRespondsTo by card type alone', () => {
     expect(setRespondsTo(d, { to: 'board', cardType: 'Bug' })).toBeNull();
     expect(d.newTabs).toHaveLength(1);
     expect(d.form.destination).toMatchObject({ tabId: d.newTabs[0]!.id, typeId: 'bug' });
+  });
+});
+
+describe('setRespondsTo and extra columns', () => {
+  it('keeps them on another sheet, and all of the sheet already named', () => {
+    const fixed = [{ id: 'x-1', header: 'Source', value: 'Web' }];
+    const sheet = { tabId: 'old', sheetId: 'sheet_old', fixed, columns: { '#': 'c1' } };
+    const d = formDraft({ ...bugForm(), sheet });
+    expect(setRespondsTo(d, { to: 'sheet', sheet: 'Budget' })).toBeNull();
+    expect(d.form.sheet).toEqual({ tabId: 'budget', sheetId: 'sheet_budget', fixed });
+    d.form = { ...d.form, sheet: { ...d.form.sheet!, columns: { '#': 'c9' } } };
+    setRespondsTo(d, { to: 'sheet', sheet: 'Budget' });
+    expect(d.form.sheet?.columns).toEqual({ '#': 'c9' });
+  });
+
+  it('keeps a value set automatically that the new card type has too', () => {
+    const fixed = { priority: { value: 'high' } };
+    const d = formDraft({ ...bugForm(), destination: { ...bugForm().destination!, fixed } });
+    d.types = d.types.map((t) => ({ ...t, fields: [...new Set([...t.fields, 'priority'])] }));
+    setRespondsTo(d, { to: 'board', board: 'Bugs', cardType: 'Task' });
+    expect(d.form.destination).toMatchObject({ typeId: 'task', fixed });
   });
 });

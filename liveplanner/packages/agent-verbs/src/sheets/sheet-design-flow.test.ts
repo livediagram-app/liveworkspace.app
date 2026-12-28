@@ -297,6 +297,43 @@ describe('a sheet’s charts through later changes', () => {
     expect(sent[1]!.operations).toEqual([{ op: 'rm', target: 'el-chart' }]);
   });
 
+  it('keeps a chart reading its cells through a deletion at its edge', async () => {
+    const { rows, cols } = sheetJson({
+      id: 'sheet_blank1',
+      tabId: ONE,
+      title: 'Sheet 1',
+    }).layout;
+    const range = { r1: rows[0]!, c1: cols[0]!, r2: rows[3]!, c2: cols[1]! };
+    const chart = {
+      ...CHART,
+      chartSource: { sheetId: 'sheet_blank1', range },
+      sheetAnchor: { x: 0, y: 0 },
+    };
+    const two = setup({ elements: [SHEET_EL, chart, { ...chart, id: 'el-chart-2' }] });
+    const both = await changeSheet(
+      two.api,
+      DOC_A,
+      { sheet: 'Sheet 1', changes: [{ op: 'delete_rows', rows: '4' }] },
+      'cli',
+    );
+    expect(both.applied[1]).toBe('kept 2 charts reading their cells');
+    const { api, sent } = setup({ elements: [SHEET_EL, chart] });
+    const result = await changeSheet(
+      api,
+      DOC_A,
+      { sheet: 'Sheet 1', changes: [{ op: 'delete_rows', rows: '4' }] },
+      'cli',
+    );
+    expect(result.applied).toEqual(['deleted row 4', 'kept a chart reading its cells']);
+    expect(sent[0]!.operations).toEqual([
+      {
+        op: 'set',
+        target: 'el-chart',
+        fields: { chartSource: { sheetId: 'sheet_blank1', range: { ...range, r2: rows[2] } } },
+      },
+    ]);
+  });
+
   it('clears only the charts reading a range, refuses a range it cannot read, and sends nothing with nothing to do', async () => {
     const { api, sent } = setup({ elements: [SHEET_EL, CHART] });
     const none = await changeSheet(

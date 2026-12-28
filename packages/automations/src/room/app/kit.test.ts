@@ -156,6 +156,13 @@ describe('a rule’s email', () => {
     expect(String(sent[0]!['html'])).toContain('Launch');
   });
 
+  it('says so when the app’s sender could not send it', async () => {
+    const unsent = kitMail({ ...input, send: async () => ({ sent: false }) })!;
+    expect(await unsent.sendToPerson('ana', message)).toBe('unsent');
+    const gone = kitMail({ ...input, send: async () => ({ sent: true }) })!;
+    expect(await gone.sendToPerson('ana', message)).toBe(true);
+  });
+
   it('goes to a typed-in address with its own unsubscribe', async () => {
     const mail = kitMail(input)!;
     await mail.sendToAddress('kim@example.com', message, {

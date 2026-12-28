@@ -152,11 +152,11 @@ describe('RepeatDialog', () => {
   it('edits a rule: Save, Stop Repeating, Cancel, and keeps a column no board shows', () => {
     const fns = dialog({
       every: 'weekday',
-      status: 'gone',
+      status: 'in-review~ab12',
       from: '2026-10-01',
       timeZone: 'Europe/London',
     });
-    expect(screen.getByRole('option', { name: 'gone' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'In Review' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Stop Repeating' }));
     expect(fns.onStop).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -165,7 +165,7 @@ describe('RepeatDialog', () => {
     // Saved again, it is stamped with this setter's day and zone.
     expect(fns.onSave).toHaveBeenCalledWith({
       every: 'weekday',
-      status: 'gone',
+      status: 'in-review~ab12',
       from: TODAY,
       timeZone: ZONE,
     });

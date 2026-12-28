@@ -42,6 +42,7 @@ export * from './write-caps';
 export * from './a1-io';
 export * from './chart-data';
 export * from './sheet-metrics';
+export * from './fit-text';
 export * from './fit-widths';
 export * from './sheet-starters';
 export * from './hyperlink';

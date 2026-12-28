@@ -2,6 +2,7 @@
 // what they show, and write rows of values at an A1 cell, by A1 and titles only, never row or column ids.
 import { formatRange, parseRangeText, type GridRange } from './address';
 import { appendAxis } from './commands-axis';
+import { overMerges } from './merge-guards';
 import { displayValue } from './number-format';
 import { cellKey } from './sheet';
 import { inputToEdit, readTypedInput } from './typed-input';
@@ -20,14 +21,20 @@ type AgentCell = { input: string; value: Scalar; display: string };
 type RangeRead =
   // `rest`, when the read was cut at the cells cap: the rows of the asked range it did not read, A1.
   | { ok: true; range: string; rows: AgentCell[][]; truncated: boolean; rest?: string }
-  | { ok: false; error: 'range_invalid' | 'sheet_not_found' };
+  // `past`: the range is one, wholly past the sheet's rows or columns.
+  | { ok: false; error: 'range_invalid' | 'sheet_not_found'; past?: true };
 
 function plainValue(v: Scalar): Scalar {
   return isError(v) ? `${v.e}` : v;
 }
 
-// A range (A1 text; the filled range when omitted), at most AGENT_READ_CELLS_MAX cells, row by row.
-export function readRange(wb: Workbook, sheetId: string, rangeText?: string): RangeRead {
+// A range (A1 text; the filled range when omitted), at most `cellsMax` cells, row by row.
+export function readRange(
+  wb: Workbook,
+  sheetId: string,
+  rangeText?: string,
+  cellsMax = AGENT_READ_CELLS_MAX,
+): RangeRead {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return { ok: false, error: 'sheet_not_found' };
   let range: GridRange | null;
@@ -43,8 +50,10 @@ export function readRange(wb: Workbook, sheetId: string, rangeText?: string): Ra
     r2: Math.min(range.r2, sheet.layout.rows.length - 1),
     c2: Math.min(range.c2, sheet.layout.cols.length - 1),
   };
+  if (range.r1 > range.r2 || range.c1 > range.c2)
+    return { ok: false, error: 'range_invalid', past: true };
   const width = range.c2 - range.c1 + 1;
-  const maxRows = Math.max(1, Math.floor(AGENT_READ_CELLS_MAX / width));
+  const maxRows = Math.max(1, Math.floor(cellsMax / width));
   const truncated = range.r2 - range.r1 + 1 > maxRows;
   const rest = truncated ? formatRange({ ...range, r1: range.r1 + maxRows }) : undefined;
   if (truncated) range = { ...range, r2: range.r1 + maxRows - 1 };
@@ -75,6 +84,8 @@ type RowsWrite =
       ok: false;
       error: 'range_invalid' | 'sheet_not_found' | 'formula_invalid';
       at?: string;
+      // range_invalid: a cell, past the most rows or columns a sheet has.
+      past?: true;
       why?: string;
       // formula_invalid: the value as it was given, so a refusal can quote it.
       input?: string;
@@ -93,6 +104,8 @@ export function writeRows(
   if (!sheet) return { ok: false, error: 'sheet_not_found' };
   const start = parseRangeText(at);
   if (!start) return { ok: false, error: 'range_invalid' };
+  if (start.r1 >= SHEET_ROWS_MAX || start.c1 >= SHEET_COLS_MAX)
+    return { ok: false, error: 'range_invalid', past: true };
   const width = Math.max(0, ...rows.map((r) => r.length));
   const needRows = Math.max(0, start.r1 + rows.length - sheet.layout.rows.length);
   const needCols = Math.max(0, start.c1 + width - sheet.layout.cols.length);
@@ -157,6 +170,9 @@ export function writeRows(
         ch.f = { nf: read.hint.nf, ...(read.hint.cur ? { cur: read.hint.cur } : {}) } as never;
       cells.push(ch);
     }
+  // A value for a cell a merge covers takes it apart, as a pasted block does (sheet.md "Formatting").
+  for (const range of overMerges(sheet.layout, cells, false).apart)
+    changes.push({ k: 'unmerge', range });
   const write: SheetWrite = changes.length
     ? { kind: 'layout', changes, cells }
     : { kind: 'cells', cells };

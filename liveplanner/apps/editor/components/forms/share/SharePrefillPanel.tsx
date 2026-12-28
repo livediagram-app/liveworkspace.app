@@ -34,7 +34,11 @@ export function SharePrefillPanel({
   onPicks: (next: PrefillPicks) => void;
 }) {
   const questions = useMemo(
-    () => form.sections.flatMap((s) => s.questions.map(({ other: _other, ...q }) => q)),
+    () =>
+      form.sections.flatMap((s) =>
+        // A content block asks nothing, so there is nothing to fill in.
+        s.questions.filter((q) => q.type !== 'content').map(({ other: _other, ...q }) => q),
+      ),
     [form],
   );
   const search = useMemo(() => {

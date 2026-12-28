@@ -175,10 +175,10 @@ describe('the card face', () => {
   });
 
   it('marks a due date late, soon or neither, and never late once done', () => {
-    expect(dueState(dayKey(-1), false)).toBe('late');
-    expect(dueState(dayKey(1), false)).toBe('soon');
-    expect(dueState(dayKey(10), false)).toBe('later');
-    expect(dueState(dayKey(-1), true)).toBe('later');
+    expect(dueState(dayKey(-1), false, new Date())).toBe('late');
+    expect(dueState(dayKey(1), false, new Date())).toBe('soon');
+    expect(dueState(dayKey(10), false, new Date())).toBe('later');
+    expect(dueState(dayKey(-1), true, new Date())).toBe('later');
     face(card({ due: dayKey(-3) }));
     expect(screen.getByText(/^Due .*, overdue$/)).toBeTruthy();
     // Its label is text, never an aria-label on a role-less span (prohibited there, and dropped by readers).

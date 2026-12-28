@@ -104,6 +104,9 @@ describe('sheet', () => {
     expect(nextSheetTitle(['sheet 1', 'Sheet 2'])).toBe('Sheet 3');
     expect(copyTitle('Budget', [])).toBe('Budget (copy)');
     expect(copyTitle('Budget', ['Budget (copy)'])).toBe('Budget (copy 2)');
+    const long = 'x'.repeat(60);
+    expect(copyTitle(long, [])).toBe(`${'x'.repeat(53)} (copy)`);
+    expect(copyTitle(long, [copyTitle(long, [])])).toBe(`${'x'.repeat(51)} (copy 2)`);
   });
   it('keeps an asked-for title unique', () => {
     expect(uniqueSheetTitle(' Budget ', [])).toBe('Budget');

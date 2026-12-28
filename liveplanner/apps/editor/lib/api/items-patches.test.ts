@@ -157,8 +157,8 @@ describe('writeItem patches refused part way', () => {
         const { items } = sentJson(init) as { items: { id: string }[] };
         if (call === 1) return Response.json({ items: items.map((i) => ({ id: i.id })), rev: 4 });
         return Response.json(
-          { error: 'item_busy', items: [{ id: items[0]!.id }], rev: 5 },
-          { status: 409 },
+          { error: 'field_required', items: [{ id: items[0]!.id }], rev: 5 },
+          { status: 400 },
         );
       }),
     );
@@ -166,7 +166,7 @@ describe('writeItem patches refused part way', () => {
       (e: unknown) => e,
     );
     expect(failure).toBeInstanceOf(ItemWritePartlyLanded);
-    expect(failure).toMatchObject({ code: 'item_busy', landed: { rev: 5 } });
+    expect(failure).toMatchObject({ code: 'field_required', landed: { rev: 5 } });
     expect(failure).toHaveProperty('landed.upserts.length', ITEM_BULK_MAX + 1);
   });
 
@@ -217,16 +217,36 @@ describe('writeItem patches refused part way', () => {
     });
   });
 
+  it('names the cards made before a later part was refused', async () => {
+    const creates = patches.map(({ id }) => ({ id, type: 'task', fields: { title: id } }));
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        call += 1;
+        const { items } = sentJson(init) as { items: { id: string }[] };
+        return call === 1
+          ? Response.json({ items: items.map((i) => ({ id: i.id })), rev: 4 })
+          : Response.json({ error: 'plan_full' }, { status: 413 });
+      }),
+    );
+    const failure = await writeItem(scope, { kind: 'create', creates }, by).catch(
+      (e: unknown) => e,
+    );
+    expect(failure).toMatchObject({ code: 'plan_full', landed: { rev: 4 } });
+    expect(failure).toHaveProperty('landed.upserts.length', ITEM_BULK_MAX);
+  });
+
   it('throws the plain refusal when nothing landed', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => Response.json({ error: 'item_busy' }, { status: 409 })),
+      vi.fn(async () => Response.json({ error: 'field_required' }, { status: 400 })),
     );
     const failure = await writeItem(scope, { kind: 'patches', patches }, by).catch(
       (e: unknown) => e,
     );
     expect(failure).not.toBeInstanceOf(ItemWritePartlyLanded);
-    expect(failure).toMatchObject({ code: 'item_busy' });
+    expect(failure).toMatchObject({ code: 'field_required' });
   });
 });
 

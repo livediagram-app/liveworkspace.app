@@ -106,6 +106,8 @@ describe('a step in another app at its target', () => {
 
   it('reads only a whole call, and never a Notify', () => {
     expect(readDoorCall(CALL)).toEqual(CALL);
+    const newIds = ['11111111-1111-8111-8111-111111111111'];
+    expect(readDoorCall({ ...CALL, newIds })).toEqual({ ...CALL, newIds });
     for (const bad of [
       null,
       { ...CALL, author: 3 },
@@ -116,6 +118,9 @@ describe('a step in another app at its target', () => {
       { ...CALL, chain: { id: 'c', hops: 1.5, rules: [] } },
       { ...CALL, chain: { id: 'c', hops: 1, rules: [3] } },
       { ...CALL, chain: null },
+      { ...CALL, newIds: 'x' },
+      { ...CALL, newIds: ['page-1'] },
+      { ...CALL, newIds: Array(5).fill(newIds[0]) },
       { ...CALL, step: { kind: 'inbox_notice', to: [], text: 'x' } },
       { ...CALL, step: { kind: 'nope' } },
       { ...CALL, step: { ...CALL.step, body: 'x'.repeat(70_000) } },

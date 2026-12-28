@@ -8,6 +8,7 @@ import type { BoxedElement } from '@liveplanner/project';
 import { placeNewSheet } from '@/lib/sheet-seeds';
 import { track } from '@/lib/telemetry';
 import { csvFileRefusal } from '@/components/sheets/sheet-csv';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 export function isSheetCsvFile(file: Pick<File, 'name' | 'type'>): boolean {
   return (
@@ -43,7 +44,7 @@ export function useSheetCsvDrop({
     if (blocked) return;
     const refused = csvFileRefusal(file);
     if (refused) return toast(refused);
-    void file.text().then((csv) => {
+    void readTextFile(file).then((csv) => {
       const planSheet = placeNewSheet({ title: csvFileTitle(file.name), csv });
       addBoxedAt(at.x, at.y, (x, y) => ({ ...createShape('plan-sheet', x, y), planSheet }));
       track('Element', 'Added', 'PlanSheet');

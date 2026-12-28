@@ -466,3 +466,47 @@ describe('edges', () => {
     expect(rules.find((r) => r.id === 'r-f')).not.toHaveProperty('fields');
   });
 });
+
+describe('built-in fields on a rule’s type', () => {
+  const ticket = base('ticket', 'Ticket', { fields: ['title', 'status', 'priority', 'due'] });
+  const urgency = {
+    id: 'q-urgent',
+    type: 'single' as const,
+    prompt: 'How urgent?',
+    options: ['Low', 'High'],
+  };
+  const rule: CardTypeRule = {
+    id: 'r-ticket',
+    questionId: 'q-urgent',
+    anyOf: ['High'],
+    typeId: 'ticket',
+    status: 'new',
+    fields: { 'q-urgent': 'priority' },
+  };
+  const f: FormDefinition = {
+    v: 1,
+    heading: 'Requests',
+    sections: [{ id: 's', title: '', questions: [urgency] }],
+    destination: { tabId: 'b', typeId: 'task', status: 'new', typeRules: [rule] },
+  };
+
+  it('are offered as the mapping table has them, kept on the stored form, and filled', () => {
+    expect(ruleFieldChoices({}, urgency, ticket).map((c) => c.field.id)).toEqual(['priority']);
+    expect(readForm(f)!.destination!.typeRules).toEqual([rule]);
+    const answers = new Map([['q-urgent', 'High']]);
+    const card = responseCard(f, 'form', answers, ticket, 1, false, 0, { rule, status: 'new' });
+    expect(card.fields['priority']).toBe('high');
+    expect(card.fields).not.toHaveProperty('description');
+  });
+
+  it('keep the answer over a value the default type sets automatically', () => {
+    const set = {
+      ...f,
+      destination: { ...f.destination!, fixed: { priority: { value: 'low' } } },
+    };
+    const made = (answers: Map<string, string>) =>
+      responseCard(set, 'form', answers, ticket, 1, false, 0, { rule, status: 'new' }).fields;
+    expect(made(new Map([['q-urgent', 'High']]))['priority']).toBe('high');
+    expect(made(new Map())['priority']).toBe('low');
+  });
+});

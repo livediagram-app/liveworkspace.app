@@ -52,6 +52,10 @@ describe('find, filter and render', () => {
     expect(b.v('B1')).toBe('grle');
     expect(replaceAll(b.wb, id, '42', '', { entireCell: true }).cells[0]!.i).toBeNull();
     expect(replaceAll(b.wb, id, 'x', 'y').count).toBe(0);
+    // Read as typed, with the format it is typed in; a cell with a format of its own keeps it.
+    expect(replaceAll(b.wb, id, '42', '42%').cells).toEqual([
+      expect.objectContaining({ i: { n: 0.42 }, f: { nf: 'percent' } }),
+    ]);
     expect(replaceAll(b.wb, id, '', 'y').count).toBe(0);
     expect(replaceAll(b.wb, 'nope', 'x', 'y').count).toBe(0);
     expect(replaceAll(b.wb, id, 'CONCAT', 'CONCAT(', { inFormulas: true }).count).toBe(0);

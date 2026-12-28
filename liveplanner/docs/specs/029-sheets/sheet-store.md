@@ -72,6 +72,9 @@ elements, its snapshots, its changesets or its room.
 - **Delete**: removes the sheet and its cells. **Delete when unreferenced** (the editor's, with its element) removes
   them now if nothing references the sheet, or else as soon as nothing does ([Deleting a sheet](#deleting-a-sheet)).
 - Every write answers with what is stored: the changed cells, the layout if it changed, and the sheet rev.
+- A write may name the sheet rev it was worked out at (`atRev`): it is stored only while the sheet is still at that rev,
+  else refused `sheet_busy` with nothing stored. The builder's form headers are written so, read and worked out again
+  each time.
 - A write the server could not take for now (no answer, a timeout, a rate limit, a server error, or `sheet_busy`: others
   were writing the same sheet at that moment) is kept, still
   shown and still ahead of the sheet's later writes, and sent again after a wait that doubles from half a second
@@ -204,7 +207,9 @@ Sheets follow the project's access ([Auth and guest access](../014-identity/auth
     [Plan tabs](../026-plan/plan-tabs.md#only-in-plan)).
   - CLI: `sheet ls <project>`, `sheet get <project> <sheet> [range]`, `sheet set <project> <sheet> <A1> <value…>` (or `--csv`
     from a file or stdin), `sheet add <project> [--tab] [--title] [--csv]`, `sheet insert-rows`, `sheet insert-cols`,
-    `sheet rm-rows`, `sheet rm-cols`.
+    `sheet rm-rows`, `sheet rm-cols`. `sheet get --csv` prints the whole range however long it is (`read_sheet` and
+    `sheet get` stop at the most one read answers with, and say where to read on); a CSV `sheet set` or `sheet add`
+    cuts to fit a sheet is said on stderr.
 - **A Sheet element always names its sheet.** A `plan-sheet` is only a frame over one sheet of the project's store,
   so an agent never writes one that frames nothing: `add_sheet` (CLI `sheet add`) makes the sheet and its Sheet
   together, and the `blank-spreadsheet` template (or any template with a Sheet) makes both when the tab is made. A
@@ -231,7 +236,10 @@ hold; …` with the same advice). A new plan holds no sheets, so a Sheet given a
   (`clear_charts`: every one of the sheet's, or those reading a range). Rows an agent inserts take the formats of the
   row above them, as a spreadsheet's do, so a table keeps its banding and number formats; columns take the look of the
   column left of them but not its number format. A chart sits at a px anchor, so when an agent's change inserts,
-  resizes or deletes rows or columns before it, the chart is moved back onto the cell it sat on. A format rule an
+  resizes or deletes rows or columns before it, the chart is moved back onto the cell it sat on; and the range it
+  reads follows a sort or a deletion at its edge as it does in the editor ([Charts](sheet.md#charts)), for Plan AI's
+  changes too. A range that lies wholly past the sheet is refused, never said as cleared, formatted or sorted. A
+  format rule an
   agent adds goes last unless it asks for `first` (the first rule met draws a cell).
 - **A design**: `add_sheet` and `change_sheet` take a sheet laid out as a template is
   ([Sheet templates](sheet.md#sheet-templates)): a heading and subtitle over the sheet's width, then blocks (tables
@@ -251,7 +259,8 @@ hold; …` with the same advice). A new plan holds no sheets, so a Sheet given a
   the project's caps first: one that would pass them is refused with nothing written. If a later part is still
   refused (the sheet busy, a person filling it meanwhile), the answer says how many cells of that change landed.
   `add_sheet` checks its first cells the same way before making the sheet, and deletes the sheet it made when
-  filling or placing it fails, so a failed call leaves no unplaced sheet spending the project's cells.
+  filling or placing it fails, so a failed call leaves no unplaced sheet spending the project's cells. A placing that never answered, or that
+  the server failed (a 5xx), may have landed, so it keeps the sheet.
 - A delete of rows or columns says which it deleted: as far as the sheet goes, and never the last one (a sheet keeps
   one row and one column, and the answer names the one it kept).
 

@@ -31,7 +31,7 @@ import { usePlan, type PlanContextValue } from '@/components/plan/PlanContext';
 import { OptionRows } from '@/components/plan/OptionRows';
 import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';
 import { cardFieldChoice } from './card-field-options';
-import { cellBox } from './sheet-geometry';
+import { cellBox, rangeBox, underFrozen } from './sheet-geometry';
 import { useSheetController, type SheetController } from './sheet-controller';
 import { cancelCardRow, saveCardRow } from './useCardTableSync';
 import { SheetCellSlot } from './SheetCellSlot';
@@ -90,18 +90,13 @@ function TableRows({
   const viewH = c.view.height - c.geometry.headH;
   // A box scrolled under the frozen rows or columns is hidden there, as its cell is.
   const g = c.geometry;
-  const frozenH = g.rows[g.frozenRows] ?? 0;
-  const frozenW = g.cols[g.frozenCols] ?? 0;
-  const underFrozen = (rp: number, cp: number, box: { x: number; y: number }) =>
-    (rp >= g.frozenRows && g.frozenRows > 0 && box.y < frozenH) ||
-    (cp >= g.frozenCols && g.frozenCols > 0 && box.x < frozenW);
   const opens = Object.entries(table.rows).flatMap(([r, itemId]) => {
     const rp = ix.rowPos.get(r);
     if (rp === undefined || c.geometry.hiddenRow(rp) || !plan.items.has(itemId)) return [];
     const box = cellBox(c.geometry, rp, titleCol, c.scroll);
     // Only the rows in view (all of them before the view is measured).
     const inView = c.view.height <= 0 || (box.y + box.h > 0 && box.y < viewH);
-    return inView && !underFrozen(rp, titleCol, box) ? [{ r, rp, itemId, box }] : [];
+    return inView && !underFrozen(g, rp, titleCol, box) ? [{ r, rp, itemId, box }] : [];
   });
   return (
     <>
@@ -127,65 +122,71 @@ function TableRows({
         const rp = ix.rowPos.get(r);
         if (rp === undefined || c.geometry.hiddenRow(rp)) return null;
         const a = cellBox(c.geometry, rp, first, c.scroll);
-        if (rp >= g.frozenRows && g.frozenRows > 0 && a.y < frozenH) return null;
+        if (underFrozen(g, rp, 0, a)) return null;
         const b = cellBox(c.geometry, rp, last, c.scroll);
+        const tint = rangeBox(g, { r1: rp, c1: first, r2: rp, c2: last }, c.scroll);
         const itemId = table.rows[r];
         const card = itemId && plan.items.has(itemId) ? itemId : null;
         // Save and Cancel sit in the row's Controls cell (the table's controls column), centred; a table without one
         // yet has them just past its last column.
         const ctlPos = table.controls ? ix.colPos.get(table.controls) : undefined;
         const ctl = ctlPos !== undefined ? cellBox(c.geometry, rp, ctlPos, c.scroll) : null;
+        const buttons = !underFrozen(g, rp, ctlPos ?? last, ctl ?? b);
         const left = ctl ? ctl.x + (ctl.w - STRIP_PX) / 2 : b.x + b.w + STRIP_GAP_PX;
         return (
           <div key={r}>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                left: a.x,
-                top: a.y,
-                width: b.x + b.w - a.x,
-                height: a.h,
-                backgroundColor: `color-mix(in srgb, ${c.palette.focus} 10%, transparent)`,
-                boxShadow: `inset 3px 0 0 ${c.palette.focus}`,
-              }}
-            />
-            <div
-              role="row"
-              aria-rowindex={rp + 1}
-              aria-label="Unsaved card row"
-              className="absolute z-[8]"
-              style={{ left, top: a.y + (a.h - 24) / 2 }}
-              onPointerDown={stop}
-              onDoubleClick={stop}
-            >
+            {tint ? (
               <div
-                role="gridcell"
-                aria-colindex={ctlPos !== undefined ? ctlPos + 1 : undefined}
-                className="flex items-center gap-1"
+                aria-hidden
+                className="pointer-events-none absolute"
+                style={{
+                  left: tint.x,
+                  top: a.y,
+                  width: tint.w,
+                  height: a.h,
+                  backgroundColor: `color-mix(in srgb, ${c.palette.focus} 10%, transparent)`,
+                  boxShadow: `inset 3px 0 0 ${c.palette.focus}`,
+                }}
+              />
+            ) : null}
+            {buttons ? (
+              <div
+                role="row"
+                aria-rowindex={rp + 1}
+                aria-label="Unsaved card row"
+                className="absolute z-[8]"
+                style={{ left, top: a.y + (a.h - 24) / 2 }}
+                onPointerDown={stop}
+                onDoubleClick={stop}
               >
-                <RowButton
-                  c={c}
-                  primary
-                  label={card ? 'Save Card' : 'Add Card'}
-                  onClick={() => {
-                    void saveCardRow(c, plan, table.id, r).then((ok) => ok && c.focusGrid());
-                  }}
+                <div
+                  role="gridcell"
+                  aria-colindex={ctlPos !== undefined ? ctlPos + 1 : undefined}
+                  className="flex items-center gap-1"
                 >
-                  <SaveGlyph />
-                </RowButton>
-                <RowButton
-                  c={c}
-                  label="Cancel Changes"
-                  onClick={() => {
-                    cancelCardRow(c, plan, table.id, r);
-                    c.focusGrid();
-                  }}
-                >
-                  <CancelGlyph />
-                </RowButton>
+                  <RowButton
+                    c={c}
+                    primary
+                    label={card ? 'Save Card' : 'Add Card'}
+                    onClick={() => {
+                      void saveCardRow(c, plan, table.id, r).then((ok) => ok && c.focusGrid());
+                    }}
+                  >
+                    <SaveGlyph />
+                  </RowButton>
+                  <RowButton
+                    c={c}
+                    label="Cancel Changes"
+                    onClick={() => {
+                      cancelCardRow(c, plan, table.id, r);
+                      c.focusGrid();
+                    }}
+                  >
+                    <CancelGlyph />
+                  </RowButton>
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         );
       })}
@@ -211,6 +212,7 @@ function ActiveCellChoice({ c, plan }: { c: SheetController; plan: PlanContextVa
   const choice = field ? cardFieldChoice(field, plan) : null;
   if (!table || !field || !choice) return null;
   const box = cellBox(c.geometry, r, col, c.scroll);
+  if (underFrozen(c.geometry, r, col, { x: box.x + box.w - 21, y: box.y })) return null;
   const value = c.workbook.value(c.sheet.id, r, col);
   const shown = displayValue(
     value,

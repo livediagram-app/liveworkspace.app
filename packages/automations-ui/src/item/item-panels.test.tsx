@@ -2,12 +2,14 @@
 // Each shared kind's panel on its own (blueprint item-ui.md "Panels"): its fields, what it hands back, and how it
 // shows a thing the rule names that the item no longer has, or an item with nothing to pick.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { CROSS_APP_NOTICE_PEOPLE_MAX } from '@liveworkspace/index-client';
 import { STEP_NAME_MAX } from '@liveworkspace/automations/item';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setFallbackAutomationsKit } from '../kit-context';
 import { RuleContextProvider } from '../rule-context';
 import { buildOutline } from './outline';
+import { InboxNoticePanel, KbPagePanel } from '../cross-app/cross-app-panels';
 import { AddTabPanel, ItemEmailPanel, summarisePanel } from './panels/action-panels';
 import {
   TabConditionPanel,
@@ -517,6 +519,16 @@ describe('the steps’ panels', () => {
       'Kai Park',
     ]);
     expect(select('To').getAttribute('aria-invalid')).toBe('true');
+    view.rerender(
+      <ItemEmailPanel
+        action={{ ...email, to: { person: '' } }}
+        onChange={onChange}
+        outline={outlineOf()}
+        {...base}
+        invalidPath="to.person"
+      />,
+    );
+    expect(select('To').getAttribute('aria-invalid')).toBe('true');
     // Typed-in addresses show their field, and stay as To changes nothing else.
     view.rerender(
       <ItemEmailPanel
@@ -529,6 +541,42 @@ describe('the steps’ panels', () => {
     expect(select('To').value).toBe('addresses');
     expect(document.body.textContent).toContain('a@example.test');
     expect(within(select('To')).queryByRole('group')).toBeNull();
+  });
+
+  it('a step in another app: its target marked with nothing picked, a Notify held to its most people', () => {
+    const page = {
+      kind: 'kb_page' as const,
+      target: { app: 'liveknowledge' as const, item: '', title: '' },
+      title: 'T',
+      body: 'B',
+    };
+    render(
+      <KbPagePanel
+        action={page}
+        onChange={vi.fn()}
+        outline={outlineOf()}
+        {...base}
+        invalidPath="target.item"
+      />,
+    );
+    const field = screen.getByText('No knowledgebase picked').closest('[aria-invalid]');
+    expect(field?.getAttribute('aria-invalid')).toBe('true');
+    cleanup();
+    const onChange = vi.fn();
+    const values = Array.from({ length: CROSS_APP_NOTICE_PEOPLE_MAX - 1 }, (_, i) => ({
+      value: `{{webhook.p${i}}}`,
+    }));
+    render(
+      <InboxNoticePanel
+        action={{ kind: 'inbox_notice', to: [{ person: 'p1' }, ...values], text: 'x' }}
+        onChange={onChange}
+        outline={outlineOf()}
+        {...base}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Kai Park' }));
+    const next = onChange.mock.lastCall?.[0] as { to: unknown[] };
+    expect(next.to).toHaveLength(CROSS_APP_NOTICE_PEOPLE_MAX);
   });
 
   it('Add a Tab from a Template: a template with its picture, and a name', () => {

@@ -5,7 +5,7 @@
 // same way; each passes its own chip (the Q&A board's Anonymous switch, the
 // Idea box's fixed Anonymous badge).
 
-import { useRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
+import { useRefusedComment, useUnsentComment } from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type ReactNode } from 'react';
 import type { CommentMention } from '@livediagram/document';
@@ -48,17 +48,25 @@ export function CollabComposer({
   onSubmit: (text: string, mentions: CommentMention[]) => boolean | void | Promise<boolean | void>;
 }) {
   const [draft, setDraft] = useState('');
+  // What is typed is kept for this thread when the field goes away before it is sent (useUnsentComment).
+  const words = useRef('');
+  const write = (next: string) => {
+    words.current = next;
+    setDraft(next);
+  };
   const fieldRef = useRef<HTMLInputElement>(null);
   const text = draft.trim();
   const left = maxLength - draft.length;
   const mention = useMentionAutocomplete({
     value: draft,
-    setValue: setDraft,
+    setValue: write,
     scope: mentionScope ?? NO_MENTIONS,
     fieldRef,
   });
+  useUnsentComment(fieldKey, words, mention.peek);
   useRefusedComment<CommentMention>(fieldKey, (refused) => {
-    setDraft((now) => (now.trim() ? `${refused.text} ${now}` : refused.text));
+    const now = words.current;
+    write(now.trim() ? `${refused.text} ${now}` : refused.text);
     mention.restore(refused.mentions);
   });
 
@@ -67,10 +75,10 @@ export function CollabComposer({
     const sent = draft;
     const taken = onSubmit(text, mentionScope ? mention.take(text) : []);
     if (taken === false) return;
-    setDraft('');
+    write('');
     if (taken instanceof Promise) {
       void taken.then((ok) => {
-        if (ok === false) setDraft((now) => (now === '' ? sent : now));
+        if (ok === false && words.current === '') write(sent);
       });
     }
   };
@@ -93,7 +101,7 @@ export function CollabComposer({
           ref={fieldRef}
           value={draft}
           onChange={(e) => {
-            setDraft(e.target.value);
+            write(e.target.value);
             mention.onType(e);
           }}
           {...(mentionScope ? mention.bind : {})}

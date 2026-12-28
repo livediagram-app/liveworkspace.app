@@ -537,6 +537,25 @@ describe('an app asking for notifications', () => {
     });
   });
 
+  it('leaves out a message too long to send, and keeps the device', async () => {
+    await registerDevice(db, 'user_bea', {
+      endpoint: endpoint('b1'),
+      ...(await subscriptionKeys()),
+      app: 'liveworkspace' as const,
+      label: 'Phone',
+    });
+    const none = vi.fn();
+    const long = note({ url: `https://www.liveplanner.app/project/${'a'.repeat(4000)}` });
+    expect(await deliverPush(env, 'liveplanner.app', [long], none)).toEqual({
+      sent: 0,
+      gone: 0,
+      failed: 0,
+      skipped: 1,
+    });
+    expect(none).not.toHaveBeenCalled();
+    expect(await listDevices(db, 'user_bea')).toHaveLength(1);
+  });
+
   it('holds the posts of one request to the cap, and counts a failed switch read as on', async () => {
     const keys = await subscriptionKeys();
     for (let i = 0; i < MAX_PUSH_DEVICES; i += 1)

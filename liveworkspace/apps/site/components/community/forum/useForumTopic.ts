@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { ForumPost, ForumReply, ForumTopic } from '@liveworkspace/community';
+import type { ForumPost, ForumReactions, ForumReply, ForumTopic } from '@liveworkspace/community';
 import type { ForumApi } from './forum-api';
 import type { ForumAccount } from './useForumAccount';
 
@@ -13,8 +13,10 @@ type ForumTopicState =
       status: 'ready';
       topic: ForumTopic;
       replies: ForumReply[];
-      /** Puts a post back as the service answered it (an edit, its reactions). */
+      /** Puts a post back as the service answered an edit of it. */
       replacePost: (post: ForumPost) => void;
+      /** Sets a post's reactions alone: its words may have been edited while the reaction was on its way. */
+      setReactions: (id: string, reactions: ForumReactions) => void;
       /** Adds the reader's new reply at the foot. */
       addReply: (reply: ForumReply) => void;
       /** Takes a deleted reply out (a deleted topic leaves the page instead). */
@@ -84,6 +86,18 @@ export function useForumTopic(
     },
     [setData],
   );
+  const setReactions = useCallback(
+    (postId: string, reactions: ForumReactions) =>
+      setData((before) =>
+        postId === before.topic.id
+          ? { ...before, topic: { ...before.topic, reactions } }
+          : {
+              ...before,
+              replies: before.replies.map((r) => (r.id === postId ? { ...r, reactions } : r)),
+            },
+      ),
+    [setData],
+  );
   const addReply = useCallback(
     (reply: ForumReply) => {
       setData((before) => ({ ...before, replies: [...before.replies, reply] }));
@@ -116,6 +130,7 @@ export function useForumTopic(
     topic: current.data.topic,
     replies: current.data.replies,
     replacePost,
+    setReactions,
     addReply,
     dropReply,
     setAnswer,

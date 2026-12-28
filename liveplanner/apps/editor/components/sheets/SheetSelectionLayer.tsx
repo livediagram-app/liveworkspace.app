@@ -7,9 +7,9 @@
 import { PeerMarkSpan, type PeerMark } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
 import { useEffect, useState } from 'react';
 import { IDENTITY_FILL, identityVars } from '@liveplanner/ui';
-import type { GridRange, Selection } from '@liveplanner/sheets';
+import { single, type GridRange, type Selection } from '@liveplanner/sheets';
 import type { PlanPalette } from '@/components/plan/plan-palette';
-import { cellBox, mergeAt, type Geometry } from './sheet-geometry';
+import { cellBox, mergeAt, rangeBox, underFrozen, type Geometry } from './sheet-geometry';
 import { FilterIcon } from './sheet-icons';
 import { SheetCellSlot } from './SheetCellSlot';
 
@@ -76,16 +76,12 @@ type Props = {
   onFilterButton: ((colId: string, at: { x: number; y: number }) => void) | null;
 };
 
-function rectOf(g: Geometry, range: GridRange, scroll: { top: number; left: number }) {
-  const a = cellBox(g, range.r1, range.c1, scroll);
-  const b = cellBox(g, range.r2, range.c2, scroll, mergeAt(g, range.r2, range.c2));
-  return { x: a.x, y: a.y, w: b.x + b.w - a.x, h: b.y + b.h - a.y };
-}
-
+// The bottom right of the last range; null while that corner is scrolled under the frozen rows or columns.
 export function fillHandleAt(g: Geometry, sel: Selection, scroll: { top: number; left: number }) {
   const range = sel.ranges[sel.ranges.length - 1]!;
-  const r = rectOf(g, range, scroll);
-  return { x: r.x + r.w, y: r.y + r.h };
+  const b = cellBox(g, range.r2, range.c2, scroll, mergeAt(g, range.r2, range.c2));
+  const at = { x: b.x + b.w, y: b.y + b.h };
+  return underFrozen(g, range.r2, range.c2, { x: at.x - 1, y: at.y - 1 }) ? null : at;
 }
 
 export function SheetSelectionLayer({
@@ -102,7 +98,8 @@ export function SheetSelectionLayer({
 }: Props) {
   const ink = quiet ? palette.muted : palette.focus;
   const ranges = selection.ranges.map((range, i) => {
-    const r = rectOf(g, range, scroll);
+    const r = rangeBox(g, range, scroll);
+    if (!r) return null;
     const one = range.r1 === range.r2 && range.c1 === range.c2;
     return (
       <div
@@ -123,23 +120,25 @@ export function SheetSelectionLayer({
     );
   });
   const activeMerge = mergeAt(g, selection.active.r, selection.active.c);
-  const a = cellBox(g, selection.active.r, selection.active.c, scroll, activeMerge);
+  const a = rangeBox(g, activeMerge ?? single(selection.active).ranges[0]!, scroll);
   const handle = fillHandleAt(g, selection, scroll);
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 4 }}>
       {ranges}
-      <div
-        className="pointer-events-none absolute"
-        style={{
-          left: a.x - 1,
-          top: a.y - 1,
-          width: a.w + 1,
-          height: a.h + 1,
-          border: `${quiet ? 1 : 2}px solid ${ink}`,
-          zIndex: 5,
-        }}
-      />
-      {showHandle ? (
+      {a ? (
+        <div
+          className="pointer-events-none absolute"
+          style={{
+            left: a.x - 1,
+            top: a.y - 1,
+            width: a.w + 1,
+            height: a.h + 1,
+            border: `${quiet ? 1 : 2}px solid ${ink}`,
+            zIndex: 5,
+          }}
+        />
+      ) : null}
+      {showHandle && handle ? (
         // Under a finger it is the selection's grip (useSheetTouch): drawn round and twice the size.
         <div
           data-sheet-fill-handle
@@ -158,8 +157,8 @@ export function SheetSelectionLayer({
       ) : null}
       {marquee
         ? (() => {
-            const r = rectOf(g, marquee.range, scroll);
-            return (
+            const r = rangeBox(g, marquee.range, scroll);
+            return r ? (
               <div
                 className="pointer-events-none absolute"
                 style={{
@@ -171,11 +170,12 @@ export function SheetSelectionLayer({
                   zIndex: 5,
                 }}
               />
-            );
+            ) : null;
           })()
         : null}
       {outlines.map((o, i) => {
-        const r = rectOf(g, o.range, scroll);
+        const r = rangeBox(g, o.range, scroll);
+        if (!r) return null;
         if (o.mark)
           return (
             <div
@@ -214,7 +214,10 @@ export function SheetSelectionLayer({
       })}
       {filter && onFilterButton
         ? filter.cols.map(({ c, colId, active }) => {
+            // A hidden column's button would sit on its neighbour's; one scrolled under the frozen lines, on theirs.
+            if (g.hiddenCol(c) || g.hiddenRow(filter.r)) return null;
             const box = cellBox(g, filter.r, c, scroll);
+            if (underFrozen(g, filter.r, c, { x: box.x + box.w - 18, y: box.y })) return null;
             return (
               <SheetCellSlot key={`f${colId}`} r={filter.r} c={c}>
                 <button

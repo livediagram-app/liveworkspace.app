@@ -134,8 +134,8 @@ function HowToSend({ url, example }: { url: string; example?: string | undefined
         <CopyField label="the header example" value={examples.header} />
         <span className={LABEL}>With a Signature</span>
         <p className={HINT}>
-          An HMAC-SHA256 of the exact body, keyed with the secret, as GitHub signs its webhooks. The
-          secret itself never travels.
+          An HMAC-SHA256 of the Unix time in seconds, a dot and the exact body, keyed with the
+          secret, with the time in X-Liveworkspace-Timestamp. The secret itself never travels.
         </p>
         <CopyField label="the signature example" value={examples.signature} />
       </AccordionSection>

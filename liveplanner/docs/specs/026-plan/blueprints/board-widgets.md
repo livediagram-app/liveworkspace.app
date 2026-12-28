@@ -404,10 +404,10 @@ canEditCards`, `write = plan.setBoardFilter(element.id, ·)`.
   chips' crosses and Clear, and the field draws no Add Filter.
 - **Taking a widget off**: `PlanBoardHeader` hands the trimmed filter with the widgets (`onWidgets(next, kept)`), one
   set-up write, so the second write never puts back the filter the first cleared.
-- **Phone and slot**: `shownQuick` still applies none there.
+- **Slot**: `shownQuick` applies none there. A phone applies it.
 - **Hides every card** (board-widgets.md "When the filter hides every card"): `usePlanBoardProjection` answers
   `hidesAll` (a filter narrows, the projection holds cards, and no column or lane shows one); `PlanBoardView` sets
-  `filterHidesAll` off a phone, a slot and loading; `PlanBoardGrid` draws `FilterEmptyHint` in the first open column's
+  `filterHidesAll` off a slot and loading; `PlanBoardGrid` draws `FilterEmptyHint` in the first open column's
   first open lane, before its Add Card row, with `onShowAll = showAll` only when `canFilter`. Built on
   `CompactEmptyState` and `noMatchTitle` with the board palette as its ink.
 - **Testing**: `board-filter.test.ts` (checks, read, from, resolve, key), `participant-content.board-filter.test.ts`
@@ -415,7 +415,7 @@ canEditCards`, `write = plan.setBoardFilter(element.id, ·)`.
   `plan-board-patch` cases, `useBoardFilter.test.tsx` (two clients over one store converge, a remount restores, typing
   debounced and flushed on unmount, Show All at once, a Viewer cannot change it), widget role tests (Viewer disabled,
   Participant presses), `PlanBoardView.filter-empty.test.tsx` (the hint for an Editor and a Participant with Show
-  All, a Viewer without it, per viewer, one card, never on an empty board, a phone or a slot),
+  All, a Viewer without it, per viewer, one card, never on an empty board, a slot, on a phone too),
   `PlanBoardView.filter.perf.test.tsx` (`ITEMS_MAX` cards: one projection, no widget recount, within the CPU budget),
   `useDrawnSetup.test.ts`, `kept-stat.test.ts`.
 

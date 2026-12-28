@@ -174,6 +174,8 @@ const edited = defineTrigger<ItemEdited & ItemPart>({
     'then nothing changed for that long; once per burst of edits, never for a rule’s own changes)',
   hears: [],
   tabbed: true,
+  // It fires when nobody has done anything for a while, for a burst that may be several people's.
+  personless: true,
   read: (value, path) => ({
     kind: 'edited',
     minutes: whole(value['minutes'], `${path}.minutes`, EDITED_MINUTES_MIN, EDITED_MINUTES_MAX),

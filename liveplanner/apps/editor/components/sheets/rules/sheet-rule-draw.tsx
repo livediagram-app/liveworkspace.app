@@ -6,10 +6,12 @@ import { bestInk } from '@liveplanner/project';
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideCheck, lucideChevronDown } from '@liveworkspace/icons/lucide';
 import {
+  RULE_ARROW_PX,
   checkboxValue,
   isArray,
   isError,
   optionFor,
+  roughWidth,
   scalarOf,
   valueInvalid,
   type RuleCtx,
@@ -27,8 +29,6 @@ const CHIP_PAD_Y = 4;
 // The arrow's room, and the pill's padding beside the text (8 left, 4 right, 4 gap) with slack for the rough width.
 const CHIP_ARROW_PX = 16;
 const CHIP_TEXT_ROOM_PX = 24;
-// The room an arrow dropdown keeps at its cell's right (as a card table's column does).
-export const RULE_ARROW_PX = 22;
 const INVALID_INK = '#dc2626';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -192,7 +192,9 @@ export function ruleCellDraw(opts: {
   }
   // A chip: the value on a pill in its option's colour, its ink black or white, whichever reads.
   const option =
-    rule.is === 'list' && v !== null && !isError(v) && v !== '' ? optionFor(rule, v) : null;
+    rule.is === 'list' && v !== null && !isError(v) && v !== ''
+      ? optionFor(rule, v, opts.ctx.locale)
+      : null;
   const fill = option?.c ?? palette.column;
   const ink = option?.c ? bestInk(fill, '#1f2937', '#ffffff') : opts.ink;
   const empty = v === null || v === '';
@@ -244,16 +246,9 @@ export function ruleHitAt(
     opts.box,
     x,
     y,
-    roughTextWidth(opts.shown, opts.px),
+    roughWidth(opts.shown, opts.px),
     opts.px,
     opts.active,
     opts.finger ?? false,
   );
-}
-
-// A rough text width, as SheetCells measures (no layout pass): about 0.58em a glyph.
-function roughTextWidth(text: string, px: number): number {
-  let w = 0;
-  for (const ch of text) w += /[0-9.,]/.test(ch) ? 0.55 : ch === ' ' ? 0.28 : 0.6;
-  return w * px;
 }

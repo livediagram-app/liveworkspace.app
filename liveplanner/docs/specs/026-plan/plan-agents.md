@@ -38,7 +38,8 @@ never told a change worked when it shows on no board.
   back, by the number.
 - A Person or Card field that holds several ([Holds Several](item-types.md#holds-several)) reads as a comma list
   (`"Sam Reed, Ana Diaz"`, `"#3 Website, #5 Launch"`); writes take a comma list or a JSON list of names or numbers
-  back, each resolved as one value is, and one value sets a list of one. `change_card_types` sets the switch with
+  back, each resolved as one value is, and one value sets a list of one. A card given with its title as it reads is one
+  value whatever commas the title holds (`"#3 Plan, build and test, #5 Launch"` is two cards). `change_card_types` sets the switch with
   `multiple` (a Person, Card or Image field only; any other kind is refused).
 - **Pictures** ([Image fields](item-types.md#image-fields), [Attachments](items.md#attachments)): `upload_image`
   (the CLI's `image add`) uploads a picture for the plan and answers its id; an `add` or a `set` then places it on an Image

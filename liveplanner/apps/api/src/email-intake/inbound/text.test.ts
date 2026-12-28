@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import {
+  cpuBudgetMs,
+  cpuInputGrowthRatio,
+  cpuLeastMsOf,
+  cpuRatioCeiling,
+} from '@liveworkspace/vitest-config/cpu-time';
 import { authResults, authenticationOf } from './authentication';
 import { htmlToText, tidyLines } from './html-text';
 import { stripQuotedReply } from './quoted';
@@ -14,6 +19,14 @@ describe('decodeEncodedWords', () => {
     expect(decodeEncodedWords('=?utf-8*en?Q?hi?=')).toBe('hi');
   });
 
+  it('puts back a character cut across two words, and reads raw text as UTF-8 or Latin-1', () => {
+    expect(decodeEncodedWords('=?UTF-8?Q?caf=C3?= =?utf-8?Q?=A9?=')).toBe('café');
+    expect(decodeEncodedWords('=?UTF-8?Q?=C3=A9?= =?iso-8859-1?Q?=E9?=')).toBe('éé');
+    expect(decodeEncodedWords('caf\xc3\xa9')).toBe('café');
+    expect(decodeEncodedWords('caf\xe9')).toBe('café');
+    expect(decodeEncodedWords('表 café')).toBe('表 café');
+  });
+
   it('leaves text that only looks like a word', () => {
     expect(decodeEncodedWords('a =? b')).toBe('a =? b');
     expect(decodeEncodedWords('=?utf-8?X?abc?=')).toBe('=?utf-8?X?abc?=');
@@ -21,6 +34,25 @@ describe('decodeEncodedWords', () => {
     expect(decodeEncodedWords('=?utf-8')).toBe('=?utf-8');
     expect(decodeEncodedWords('=?utf-8?B?####?=')).toBe('');
     expect(decodeEncodedWords('=?utf-8?B?A?=')).toBe('=?utf-8?B?A?=');
+  });
+});
+
+describe('htmlToText, as mail programs write it', () => {
+  it('drops comments whole, keeps cells apart and reads accents by name', () => {
+    expect(
+      htmlToText(
+        '<!--[if mso]><table><tr><td>96</td></tr></table><![endif]--><p>Hi</p><!-- a > b -->',
+      ),
+    ).toBe('Hi');
+    expect(htmlToText('Hi<!-- never closed <p>x</p>')).toBe('Hi');
+    expect(htmlToText('<tr><td>Name</td><td>Ada</td></tr><tr><th>Age</th><td>3</td></tr>')).toBe(
+      'Name Ada\nAge 3',
+    );
+    expect(htmlToText('Caf&eacute; &Eacute;t&eacute; &euro;5 &pound;3 &#146;')).toBe(
+      'Café Été €5 £3 ’',
+    );
+    expect(htmlToText('&constructor; &toString;')).toBe('&constructor; &toString;');
+    expect(htmlToText('İİİİİİİİ<STYLE>p{}</Style><b>kept</b>')).toBe('İİİİİİİİkept');
   });
 });
 
@@ -58,8 +90,17 @@ describe('htmlToText', () => {
   it('stays linear on hostile input', () => {
     const amps = '&'.repeat(200_000);
     const tags = '<'.repeat(100_000) + '>';
-    expect(cpuMsOf(() => htmlToText(amps))).toBeLessThan(cpuBudgetMs(50));
-    expect(cpuMsOf(() => htmlToText(tags))).toBeLessThan(cpuBudgetMs(50));
+    expect(cpuLeastMsOf(() => htmlToText(amps))).toBeLessThan(cpuBudgetMs(50));
+    expect(cpuLeastMsOf(() => htmlToText(tags))).toBeLessThan(cpuBudgetMs(50));
+  });
+
+  it('stays linear on a long message of ordinary paragraphs', () => {
+    const message = (n: number) => '<p>x &amp; y</p>'.repeat(n);
+    const ceiling = cpuRatioCeiling(8);
+    const options = { scale: 4, ceiling };
+    expect(cpuInputGrowthRatio(htmlToText, message(10_000), message(40_000), options)).toBeLessThan(
+      ceiling,
+    );
   });
 });
 
@@ -175,8 +216,8 @@ describe('stripQuotedReply', () => {
     const openers = 'On x wrote\n'.repeat(60_000);
     const quotes = '>\n'.repeat(64_000) + 'end';
     const spaces = ' '.repeat(100_000);
-    expect(cpuMsOf(() => stripQuotedReply(openers))).toBeLessThan(cpuBudgetMs(50));
-    expect(cpuMsOf(() => stripQuotedReply(quotes))).toBeLessThan(cpuBudgetMs(50));
-    expect(cpuMsOf(() => stripQuotedReply(spaces))).toBeLessThan(cpuBudgetMs(50));
+    expect(cpuLeastMsOf(() => stripQuotedReply(openers))).toBeLessThan(cpuBudgetMs(50));
+    expect(cpuLeastMsOf(() => stripQuotedReply(quotes))).toBeLessThan(cpuBudgetMs(50));
+    expect(cpuLeastMsOf(() => stripQuotedReply(spaces))).toBeLessThan(cpuBudgetMs(50));
   });
 });

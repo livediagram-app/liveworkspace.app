@@ -123,8 +123,9 @@ export function GanttView({
         items,
         types,
         plan?.statusNames,
+        donePhase(phases),
       ),
-    [ordered, settings.swimlaneBy, settings.swimlaneField, items, types, plan?.statusNames],
+    [ordered, settings.swimlaneBy, settings.swimlaneField, items, types, plan?.statusNames, phases],
   );
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const layout = ganttLayout(lanes, collapsed, ROW_H, LANE_H);
@@ -138,7 +139,9 @@ export function GanttView({
   // Every tick keeps its gridline; labels thin out so each has room (about TICK_LABEL_PX).
   const axisPx = Math.max(1, width - namesPx);
   const trackRef = useRef<HTMLDivElement>(null);
+  // An Editor sets the chart up (its row order, its names' width); a Participant too moves its cards' dates.
   const editable = !!plan?.canEdit;
+  const movesDates = !!plan?.canEditCards;
   // The viewer's own scale and window over the timeline (useGanttWindow).
   const timeline = useGanttWindow({
     model,
@@ -332,7 +335,7 @@ export function GanttView({
                 }}
                 {...openProps(plan, row.item.id)}
               >
-                {editable && row.mark === 'none' ? (
+                {movesDates && row.mark === 'none' ? (
                   <GanttDrawRow
                     row={row}
                     view={view}
@@ -352,7 +355,7 @@ export function GanttView({
                   model={view}
                   colour={colourOf(row)}
                   palette={palette}
-                  {...(editable ? { drag } : {})}
+                  {...(movesDates ? { drag } : {})}
                 />
                 {clashes.has(row.item.id) && shown.from !== undefined ? (
                   <GanttClashMark

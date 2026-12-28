@@ -6,6 +6,7 @@
 import { useMemo } from 'react';
 import {
   CARD_SEARCH_FILTERS_MAX,
+  donePhase,
   searchFields,
   searchFilterLabel,
   searchValues,
@@ -31,6 +32,7 @@ export function BoardFilterField({
   planItems,
   types,
   statusNames,
+  statusPhases,
   palette,
   quick,
   onQuick,
@@ -42,6 +44,8 @@ export function BoardFilterField({
   planItems: ReadonlyMap<string, Item>;
   types: readonly ItemTypeDef[];
   statusNames?: ReadonlyMap<string, string> | undefined;
+  // The plan's phases: the done rule a value worked out from children reads, as the board's rows do.
+  statusPhases?: ReadonlyMap<string, string> | undefined;
   palette: PlanPalette;
   quick: QuickFilter;
   onQuick: (q: QuickFilter) => void;
@@ -51,13 +55,17 @@ export function BoardFilterField({
   const filters = quick.filters ?? NO_FILTERS;
   const shown = useMemo(() => boardItems(projection), [projection]);
   const fields = useMemo(() => searchFields(shown, filters, types), [shown, filters, types]);
+  const lookup = useMemo(
+    () => ({ all: planItems, ...(statusPhases ? { isDone: donePhase(statusPhases) } : {}) }),
+    [planItems, statusPhases],
+  );
   const chips = useMemo(
     () =>
       filters.map((f) => {
-        const label = searchFilterLabel(f, planItems.values(), types, statusNames);
+        const label = searchFilterLabel(f, planItems.values(), types, statusNames, lookup);
         return { key: `${f.by}:${f.field ?? ''}:${f.key}`, field: label.field, value: label.value };
       }),
-    [filters, planItems, types, statusNames],
+    [filters, planItems, types, statusNames, lookup],
   );
   const setFilters = (next: readonly CardSearchFilter[]) => {
     const q: QuickFilter = { ...quick };
@@ -116,7 +124,9 @@ export function BoardFilterField({
               fields={fields.map((f) => ({ id: filterKey(f), label: f.label }))}
               valuesOf={(id) => {
                 const f = fields.find((x) => filterKey(x) === id);
-                return f ? searchValues(shown, f, types, statusNames, planItems.values()) : [];
+                return f
+                  ? searchValues(shown, f, types, statusNames, planItems.values(), lookup)
+                  : [];
               }}
               onPick={(id, key) => {
                 const f = fields.find((x) => filterKey(x) === id);

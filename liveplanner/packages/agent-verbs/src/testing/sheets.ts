@@ -55,11 +55,18 @@ export type SheetServer = {
 };
 
 // The sheet routes of one project (list, create, delete, write). `refuse` answers a write with that error instead
-// (a 400, or `status`), from the write after the first `refuseAfter` (every write when absent).
+// (a 400, or `status`), from the write after the first `refuseAfter` (every write when absent). `meanwhile`: someone
+// else's change, made as the write numbered so arrives (from 1). A write planned at another rev than the sheet's
+// (`atRev`) is refused `sheet_busy`, as the api refuses it.
 export function sheetServer(
   projectId: string,
   sheets: SheetJson[],
-  opts: { refuse?: string; status?: number; refuseAfter?: number } = {},
+  opts: {
+    refuse?: string;
+    status?: number;
+    refuseAfter?: number;
+    meanwhile?: (write: number, server: SheetServer) => void;
+  } = {},
 ): SheetServer {
   const server: SheetServer = { sheets, writes: [], creates: [], deletes: [], routes: {} };
   const base = `/projects/${projectId}/sheets`;
@@ -78,11 +85,14 @@ export function sheetServer(
   };
   const writes = async (r: Request) => {
     const sheetId = new URL(r.url).pathname.split('/').at(-2)!;
-    const body = (await r.json()) as { write: SheetWrite; wid?: string };
+    const body = (await r.json()) as { write: SheetWrite; wid?: string; atRev?: number };
     server.writes.push({ sheetId, ...body });
     if (opts.refuse && server.writes.length > (opts.refuseAfter ?? 0))
       return Response.json({ error: opts.refuse }, { status: opts.status ?? 400 });
+    opts.meanwhile?.(server.writes.length, server);
     const at = server.sheets.findIndex((s) => s.id === sheetId);
+    if (body.atRev !== undefined && body.atRev !== server.sheets[at]!.rev)
+      return Response.json({ error: 'sheet_busy' }, { status: 409 });
     const landed = applySheetWrite(sheetFromJson(server.sheets[at]!), body.write, {
       now: 0,
       by: NOBODY,

@@ -74,6 +74,7 @@ import {
   rulesFullWords,
 } from './tier/tier-words';
 import type { ListedRule, RuleBody, RuleStart } from './types';
+import { forgetTargets } from './cross-app/use-cross-target';
 import { readAutomations, useAutomations } from './use-automations';
 import { useCarriedRule } from './use-carried-rule';
 import { useBusyIds } from './useBusyIds';
@@ -112,7 +113,7 @@ export function AutomationsDialog({
   // Each opening reads the list again, so Last Run, This Week and Runs today are fresh (the list read for the footer's
   // dot, or by an earlier opening, keeps showing meanwhile). A read already under way is not repeated. `fresh` once this
   // opening's read settles: until then a rule the list lacks may be one made since, never yet called deleted. Kept as
-  // the scope it settled for, so a scope changed while open waits for its own read.
+  // the scope it settled for, so a changed scope waits for its own read. A target's lists are read afresh next time too.
   const [freshFor, setFreshFor] = useState<AutomationsScope | null>(null);
   const fresh = freshFor === scope;
   useEffect(() => {
@@ -122,6 +123,7 @@ export function AutomationsDialog({
     });
     return () => {
       live = false;
+      forgetTargets();
     };
   }, [client, scope]);
   // Refresh (beside the meter): the list and the open Audit Trail read again, one press at a time. It only reads, so

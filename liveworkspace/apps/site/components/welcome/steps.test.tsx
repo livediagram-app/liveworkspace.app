@@ -115,6 +115,36 @@ describe('Your AI', () => {
     expect(field.value).toBe('');
   });
 
+  it.each([
+    ['kept', true],
+    ['refused', false],
+  ])('waits on Continue for a key still being checked, then %s', async (_, taken) => {
+    let land: (answer: unknown) => void = () => {};
+    const request = vi.fn((_path: string, method?: string) =>
+      method === 'PUT' ? new Promise((resolve) => (land = resolve)) : Promise.resolve(answer()),
+    ) as unknown as SettingsRequest;
+    inStep(<AiStep request={request} />);
+    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
+    const field = await screen.findByLabelText('Anthropic API key');
+    fireEvent.change(field, { target: { value: 'sk-ant-x' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    let moved: boolean | null = null;
+    await act(async () => {
+      void ctx.run!().then((ok) => (moved = ok));
+    });
+    expect(moved).toBeNull();
+    await act(async () =>
+      land(
+        taken
+          ? answer({ provider: 'anthropic', hint: 'abcd' })
+          : { ok: false, status: 422, error: 'key_rejected' },
+      ),
+    );
+    expect(moved).toBe(taken);
+    // The one press sent the key, once.
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
   it('offers its two choices in the picture, each picking as its option does', async () => {
     inStep(<AiStep request={requestOf(() => answer())} />);
     const own = await screen.findByRole('radio', { name: /Your Own Key/ });

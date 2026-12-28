@@ -56,6 +56,9 @@ export async function feedEventsOf(
   );
   const catalogue = typesOf(parseTypes(plan.item_types));
   const types = new Map(catalogue.map((t) => [t.id, t]));
+  // The card types the options name that the plan still has: one deleted since drops out, and with none left every type
+  // shows, as the dialog says (calendar-feed.md "The options").
+  const picked = (feed.typeIds ?? []).filter((id) => types.has(id));
   const me = feed.mine ? await itemPersonId(feed.personId) : null;
   const base = appBaseUrl(env);
   const events: (FeedEvent & { order: number })[] = [];
@@ -67,7 +70,7 @@ export async function feedEventsOf(
     // The board the options name shows the card (Work Tracker 993: boards sharing a status each show it), else
     // every board does.
     // The card types the options name, when they name any: a type spans every board that shows it.
-    if (feed.typeIds !== null && !feed.typeIds.includes(item.type)) continue;
+    if (picked.length > 0 && !picked.includes(item.type)) continue;
     if (feed.boardId !== null && !places.shows(feed.boardId, status, item.type, catalogue))
       continue;
     if (me !== null) {

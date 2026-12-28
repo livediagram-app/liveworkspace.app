@@ -236,6 +236,8 @@ describe('dates', () => {
     ['=EDATE(A2, -13)', d(2024, 12, 31)],
     ['=EOMONTH(A1, 0)', d(2026, 10, 31)],
     ['=EOMONTH(A3, 12)', d(2025, 2, 28)],
+    // Two times on one day, the later first: whole days, so none.
+    ['=DATEDIF(DATE(2026,1,5)+0.75, DATE(2026,1,5)+0.25, "D")', 0],
     ['=DATEDIF(A3, A1, "Y")', 2],
     ['=DATEDIF(A3, A1, "M")', 31],
     ['=DATEDIF(A3, A1, "D")', d(2026, 10, 8) - d(2024, 2, 29)],

@@ -91,6 +91,8 @@ const addTypeQuestions = vi.fn();
 const addQuestionFields = vi.fn();
 const setDestinationType = vi.fn(() => true);
 const newResponsesBoard = vi.fn();
+const setResponsesTo = vi.fn();
+const keptSheet = vi.fn((): { tabId: string; sheetId: string } | null => null);
 
 function Harness({ start, tabs }: { start: FormDefinition; tabs: Tab[] }) {
   const [form, setForm] = useState(start);
@@ -101,7 +103,8 @@ function Harness({ start, tabs }: { start: FormDefinition; tabs: Tab[] }) {
     changeForm: (fn: (f: FormDefinition) => FormDefinition) => setForm((f) => fn(f)),
     addTypeQuestions,
     addQuestionFields,
-    setResponsesTo: vi.fn(),
+    setResponsesTo,
+    keptSheet,
     newResponsesSheet: vi.fn(),
     newResponsesBoard,
     newCardType: vi.fn(),
@@ -415,5 +418,44 @@ describe('what is typed', () => {
     expect(readNumber('3.5')).toBe(3.5);
     expect(readNumber(' ')).toBeNull();
     expect(readNumber('x')).toBeNull();
+  });
+});
+
+describe('Rows in a Sheet, pressed again', () => {
+  it('leaves the sheet chosen as it is', () => {
+    const sheetTab = (id: string): Tab => ({
+      id,
+      name: id,
+      kind: 'sheet',
+      elements: [
+        {
+          ...createShape('plan-sheet', 0, 0),
+          planSheet: { sheetId: `sheet_${id}`, title: id },
+        } as Tab['elements'][number],
+      ],
+    });
+    const start = formWith({ sheet: { tabId: 'two', sheetId: 'sheet_two' } });
+    render(<Harness start={start} tabs={[sheetTab('one'), sheetTab('two')]} />);
+    setResponsesTo.mockClear();
+    fireEvent.click(screen.getByRole('radio', { name: /Rows in a Sheet/ }));
+    expect(setResponsesTo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('radio', { name: /Cards on a Board/ }));
+    expect(setResponsesTo).toHaveBeenCalledWith({ kind: 'board' });
+    // From a board: the sheet it had, not the first; the first once that one is gone.
+    cleanup();
+    keptSheet.mockReturnValue({ tabId: 'two', sheetId: 'sheet_two' });
+    const { rerender } = render(
+      <Harness start={formWith()} tabs={[sheetTab('one'), sheetTab('two')]} />,
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Rows in a Sheet/ }));
+    expect(setResponsesTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'sheet', tabId: 'two', sheetId: 'sheet_two' }),
+    );
+    rerender(<Harness start={formWith()} tabs={[sheetTab('one')]} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Rows in a Sheet/ }));
+    expect(setResponsesTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'sheet', sheetId: 'sheet_one' }),
+    );
+    keptSheet.mockReturnValue(null);
   });
 });

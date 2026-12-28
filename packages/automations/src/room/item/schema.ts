@@ -12,6 +12,7 @@
 // a crash left open.
 import { AUTOMATION_QUEUE_MAX } from '../../limits';
 import { AUTOMATION_SCHEMA_STEPS, type AutomationSchemaStep } from '../automation-schema';
+import type { Sql } from '../sql';
 
 // The app's tables: its tabs, its tab link table, and the link's tab column.
 export interface ItemTabTables {
@@ -84,6 +85,17 @@ function queueSql(kind: string, tab: string, tabs: string): string {
         COALESCE((SELECT who FROM automation_writer WHERE until > ${NOW}), '{}')),
       ${NOW}
     WHERE ${hears(kind)} AND (SELECT COUNT(*) FROM automation_queue) < ${AUTOMATION_QUEUE_MAX};`;
+}
+
+/** The item's last save (`editedAt`) stamped as its last edit, when a rule that is on hears edits and none is stamped
+ *  yet: before a rule writes, so its own save is never read as an edit by Not Edited For. */
+export function stampLastSave(sql: Sql, editedAt: number | undefined): void {
+  if (editedAt === undefined) return;
+  sql.exec(
+    `INSERT INTO automation_edits (tab_id, at)
+       SELECT '', ? WHERE ${hears('edit')} AND NOT EXISTS (SELECT 1 FROM automation_edits)`,
+    editedAt,
+  );
 }
 
 /** The SQL triggers over the app's tables. Throws on a table name that is not a plain identifier. */

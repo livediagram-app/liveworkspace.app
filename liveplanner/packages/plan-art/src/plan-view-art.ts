@@ -336,7 +336,10 @@ function statusMixArt({ rect, p, items, data, title }: ViewArtInput): string {
 
 // Card Search: the matching cards, a row each (their number, type and title), as many as fit.
 function searchArt({ rect, p, items, data, settings, title }: ViewArtInput): string {
-  const cards = searchCards(items.values(), settings.filters ?? [], data.types, data.statusNames);
+  const cards = searchCards(items.values(), settings.filters ?? [], data.types, data.statusNames, {
+    all: data.items,
+    isDone: donePhase(data.statusPhases),
+  });
   const frame = viewFrame(rect, p, titled('Card Search', title), cards.length);
   if (cards.length === 0) return frame.markup + emptyBody(frame.body, p, 'No cards match.');
   return frame.markup + cardRows(frame.body, p, cards, data.types);

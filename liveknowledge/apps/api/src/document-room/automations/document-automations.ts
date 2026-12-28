@@ -36,14 +36,15 @@ export const newStanding = (room: DocumentRoom): ItemStandingKeeper =>
 
 /** Call `owe` (the review check, knowledge-work.ts) when a rule that is on comes to hear Review Due, so its first
  *  look marks the pages already due (review-events.ts) a minute after the rule is saved, not when the next review
- *  comes due. Once per change from heard nothing to heard: a sync that changes nothing owes nothing. */
+ *  comes due; and when the last such rule goes, so the look after it forgets where it stood. Once per change: a sync
+ *  that changes nothing owes nothing. */
 export function watchReviewRules(engine: ItemEngine, owe: () => void): void {
   let heard = false;
   const synced = engine.store.onSchedule;
   engine.store.onSchedule = () => {
     synced();
     const hears = engine.kinds.has(REVIEW_DUE_EVENT);
-    if (hears && !heard) owe();
+    if (hears !== heard) owe();
     heard = hears;
   };
 }

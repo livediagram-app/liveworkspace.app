@@ -51,6 +51,27 @@ describe('CommentThreadPopover', () => {
     expect(field.value).toBe('again\ntyped since');
   });
 
+  it('has the words typed and not posted when the thread is opened again, on that thread alone', async () => {
+    addAnchor('draft-a');
+    addAnchor('draft-b');
+    renderPopover('draft-a');
+    const field = () => screen.getByPlaceholderText<HTMLTextAreaElement>('Add a comment…');
+    fireEvent.change(field(), { target: { value: 'half a thought' } });
+    cleanup();
+    await act(async () => {});
+    renderPopover('draft-b');
+    expect(field().value).toBe('');
+    cleanup();
+    renderPopover('draft-a');
+    expect(field().value).toBe('half a thought');
+    // Posted, nothing of it is kept.
+    fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+    cleanup();
+    await act(async () => {});
+    renderPopover('draft-a');
+    expect(field().value).toBe('');
+  });
+
   // Focus fell to the page behind, where the next Backspace deleted the element and its thread with it.
   it('keeps focus inside when Resolve, Reopen or a deleted comment takes the pressed button away', () => {
     addAnchor('a');

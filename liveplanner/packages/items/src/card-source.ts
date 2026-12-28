@@ -2,8 +2,11 @@
 // live card (not archived, not in the Trash), and each field by the name the card panel gives it. Structural, so
 // neither package imports the other: the sheets engine takes any object of this shape.
 import { isArchived, isTrashed, statusLabel } from './board';
-import type { Item } from './item';
-import type { ItemTypeDef } from './item-types';
+import { linkedCard } from './board-model';
+import { cardRefTitle } from './card-prefix';
+import { itemTitle, type Item } from './item';
+import type { CustomFieldDef, ItemTypeDef } from './item-types';
+import { fieldCardIds, fieldPeople } from './several-values';
 import { typeIn } from './type-catalogue';
 import { hasResult } from './calculated-result';
 import { durationMinutes } from './duration-fields';
@@ -99,23 +102,52 @@ export function cardSourceOf(
 ): CardSourceShape {
   const all = [...items];
   const live = all.filter((i) => !isArchived(i) && !isTrashed(i)).sort((a, b) => a.key - b.key);
-  // Worked-out values (a Formula's Card fields read "#12 Title", a Rollup its children), made on first need.
+  // Worked-out values (a Formula's Card fields read "#12 Title", a Rollup its children) and the cards by id a Card
+  // field is read through, each made on first need.
   let calculated: CalculatedRead | undefined;
+  let byIdMade: ReadonlyMap<string, Item> | undefined;
+  const byId = () => (byIdMade ??= new Map(all.map((i) => [i.id, i])));
   const byKey = new Map(live.map((i) => [i.key, i]));
-  // Custom fields by label, across the catalogue (the first type naming a label wins).
+  // Custom fields by label: each type's own, and the first type's across the catalogue, for a card whose type has no
+  // field of that name.
   const custom = new Map<string, string>();
-  for (const t of types)
-    for (const f of t.custom ?? [])
-      if (!custom.has(f.label.toLowerCase())) custom.set(f.label.toLowerCase(), f.id);
-  const idOf = (name: string): string | undefined =>
-    builtInFieldOf(name) ?? custom.get(name.trim().toLowerCase());
+  const ownFields = new Map<string, Map<string, string>>();
+  for (const t of types) {
+    const own = new Map<string, string>();
+    for (const f of t.custom ?? []) {
+      const label = f.label.trim().toLowerCase();
+      if (!own.has(label)) own.set(label, f.id);
+      if (!custom.has(label)) custom.set(label, f.id);
+    }
+    ownFields.set(t.id, own);
+  }
+  const idOf = (name: string, typeId?: string): string | undefined => {
+    const builtIn = builtInFieldOf(name);
+    if (builtIn) return builtIn;
+    const label = name.trim().toLowerCase();
+    return (
+      (typeId !== undefined ? ownFields.get(typeId)?.get(label) : undefined) ?? custom.get(label)
+    );
+  };
+  // The cards a Card field links to, as a Formula reads them ("WI-12 Fix login"), joined by ", "; another plan's by
+  // id, as Export CSV writes them. Null when it links to none that is there.
+  const cardsText = (def: CustomFieldDef, v: unknown): string | null => {
+    const ids = fieldCardIds(def, v);
+    const names = def.linkPlan
+      ? ids
+      : ids.flatMap((id) => {
+          const card = linkedCard(byId(), id);
+          return card ? [cardRefTitle(card, itemTitle(card), types)] : [];
+        });
+    return names.join(', ') || null;
+  };
   return {
     version: opts.version ?? 0,
     cards: () => live,
     knowsField: (name) => idOf(name) !== undefined,
     fieldOf: (card, name) => {
-      const id = idOf(name);
       const item = byKey.get(card.key);
+      const id = idOf(name, item?.type);
       if (!id || !item) return undefined;
       if (id === '#key') return item.key;
       const type = typeIn(types, item.type);
@@ -124,7 +156,7 @@ export function cardSourceOf(
       // Lookup fields"): a day reads as a date, as a Date field does.
       const def = type.custom?.find((f) => f.id === id);
       if (def && hasResult(def) && type.fields.includes(id)) {
-        calculated ??= calculatedReaderOf(new Map(all.map((i) => [i.id, i])), types, opts.isDone);
+        calculated ??= calculatedReaderOf(byId(), types, opts.isDone);
         return asScalar(calculated(def, item));
       }
       const v = item.fields[id];
@@ -133,6 +165,14 @@ export function cardSourceOf(
       // A Date and Time as its UTC instant, a Date Range as its ISO 8601 interval, as Export CSV writes them.
       if (def?.kind === 'datetime') return instantIso(v) ?? null;
       if (def?.kind === 'daterange') return rangeIso(v) ?? null;
+      // Everyone a Person field names, and every card a Card field links to (item-types.md "Holds Several").
+      if (def?.kind === 'person')
+        return (
+          fieldPeople(def, v)
+            .map((p) => p.name)
+            .join(', ') || null
+        );
+      if (def?.kind === 'card') return cardsText(def, v);
       // A Risk as its level's name, "High" (item-types.md "Risk").
       if (def?.kind === 'risk') return riskLabel(v);
       if (id === 'status')

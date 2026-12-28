@@ -305,7 +305,9 @@ example }` feeds autocomplete, the hint card and the help article; a test checks
 - A call whose argument count is outside `min..max` evaluates to `#N/A` with the reason "Wrong number of
   arguments to SUM. Expected at least 1", which the editor shows on hover.
 - Scalar functions applied to an array argument broadcast (lift) element-wise, producing an array, unless the
-  parameter is in `arrayArgs` (aggregates take ranges as they are).
+  parameter is in `arrayArgs` (aggregates take ranges as they are). A function of ranges and single values is wrapped in
+  `overArrays(each, def)`: `each(i)` names its single-value arguments, the others are read once and counted against the
+  read budget for each answer, and `maySpill` looks at the `each` arguments alone.
 - `REGEX*`: compiled with `new RegExp(pattern, 'u')`. A regex cannot be interrupted, so two estimates are checked
   first, either over its budget → `#VALUE!`: the plain pass (`text.length * pattern.length` > `REGEX_WORK_MAX`), and
   the backtracking (`regex-cost.ts`: `regexWork(regexShape(pattern), text.length)` > `REGEX_BACKTRACK_MAX`), which
@@ -332,7 +334,10 @@ example }` feeds autocomplete, the hint card and the help article; a test checks
   at least one), so a chain of tall formulas restarts from its deepest cell before the call stack runs out.
 - **Spills**: a formula's array value claims the rectangle below and right; a claimed cell with its own input, or
   another formula's claim, makes the formula `#SPILL!` (reason names the blocker). Claims are tracked in a
-  `SpillMap` (cell → owner); a change to a cell inside a claim re-checks its owner.
+  `SpillMap` (cell → owner); a change to a cell inside a claim re-checks its owner. An empty cell read works out the
+  spillers above and left of it to see whether they fill it; one that comes back to a formula already on the stack is
+  put off (`postponed`) and worked out after it, never cached as a cycle. A claim whose readers lead back to its own
+  formula is a cycle: the claim is released and the formula reads `#REF!`.
 - **Budget**: each recalc counts cell reads, one counter for the whole recalculation (reset by the first read after a
   change, not by each top-level read; format rules and links evaluated by `evaluateAt` keep a budget of their own); past `RECALC_READS_MAX` it stops, marks unreached dirty cells
   `#NUM!` with reason `too_large`, and returns `{ truncated: true }` (the editor toasts the spec's line once). A
@@ -364,6 +369,7 @@ type LayoutChange =
   | { k: 'hide'; axis: 'r' | 'c'; ids: string[]; hidden: boolean }
   | { k: 'freeze'; rows?: number; cols?: number }
   | { k: 'cardTable'; id: string; table: CardTable | null } // a card table set whole, or removed
+  | { k: 'cardRow'; id: string; row: string; draft?: boolean; item?: string } // one row's draft and link; lands (`applied`) as the whole cardTable
   // Sheet Settings: each key given is set; a size of null is the default again. Sizes are integers within
   // [COLUMN_WIDTH_MIN | ROW_HEIGHT_MIN, AXIS_SIZE_MAX]; a seeded layout is held to the same.
   | {

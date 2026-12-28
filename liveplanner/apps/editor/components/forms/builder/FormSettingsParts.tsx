@@ -4,7 +4,7 @@
 // tile of Configure Form (FormConfigure, docs/specs/026-plan/configure.md): Taking Responses (Accepting Responses, the
 // link's switch once published, then Close On and Response Limit side by side), Layout (the form's Width, Narrow or
 // Wide) and Messages (the confirmation and closed messages).
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   DEFAULT_CLOSED_MESSAGE,
   DEFAULT_CONFIRMATION,
@@ -13,6 +13,8 @@ import {
 } from '@liveplanner/forms';
 import { instantValue, readInstant } from '@liveplanner/items';
 import { TextInput, SwitchRow } from '@liveplanner/ui';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import { DateTimeInput } from '@/components/plan/DateTimeInput';
 import { SettingsField } from '@/components/plan/settings-panel-parts';
 import { patchForm } from '@liveplanner/forms';
@@ -87,24 +89,10 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
           />
         </SettingsField>
         <SettingsField label="Response Limit">
-          <TextInput
-            compact
-            type="number"
-            inputMode="numeric"
-            className="w-full"
-            min={1}
-            max={FORM_RESPONSE_LIMIT_MAX}
-            placeholder="No limit"
-            defaultValue={form.limit ?? ''}
+          <ResponseLimit
             key={form.limit ?? 'none'}
-            onBlur={(e) => {
-              const raw = e.target.value.trim();
-              const n = Number(raw);
-              if (raw === '') set({ limit: undefined });
-              else if (Number.isInteger(n) && n >= 1 && n <= FORM_RESPONSE_LIMIT_MAX)
-                set({ limit: n });
-              else e.target.value = form.limit === undefined ? '' : String(form.limit);
-            }}
+            limit={form.limit}
+            onSave={(limit) => set({ limit })}
           />
         </SettingsField>
       </div>
@@ -114,6 +102,52 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+// The Response Limit's box: saved as it is left, and as it goes while still typed in (Escape closes the popover, and
+// a field that goes never hears that it was left). Emptied is no limit; a number it cannot take gives way.
+function ResponseLimit({
+  limit,
+  onSave,
+}: {
+  limit: number | undefined;
+  onSave: (limit: number | undefined) => void;
+}) {
+  // What is typed and not saved yet; null for nothing.
+  const typed = useRef<string | null>(null);
+  // Whether what was typed is a limit; one it takes is saved.
+  const save = (): boolean => {
+    const raw = typed.current?.trim();
+    typed.current = null;
+    if (raw === undefined) return true;
+    const n = Number(raw);
+    const ok = raw === '' || (Number.isInteger(n) && n >= 1 && n <= FORM_RESPONSE_LIMIT_MAX);
+    const next = raw === '' ? undefined : n;
+    if (ok && next !== limit) onSave(next);
+    return ok;
+  };
+  const saveRef = useLatest(save);
+  useEffect(() => () => void saveRef.current(), [saveRef]);
+  useSaveOnLeave(() => void save());
+  return (
+    <TextInput
+      compact
+      type="number"
+      inputMode="numeric"
+      className="w-full"
+      min={1}
+      max={FORM_RESPONSE_LIMIT_MAX}
+      placeholder="No limit"
+      defaultValue={limit ?? ''}
+      onChange={(e) => {
+        // A number box reads '' for what is no number ("12e"): that is not an emptied one.
+        typed.current = e.target.validity.badInput ? 'none' : e.target.value;
+      }}
+      onBlur={(e) => {
+        if (!save()) e.target.value = limit === undefined ? '' : String(limit);
+      }}
+    />
   );
 }
 

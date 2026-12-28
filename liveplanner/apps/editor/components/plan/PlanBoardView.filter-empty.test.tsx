@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // docs/specs/026-plan/board-widgets.md "When the filter hides every card" (Work Tracker 881): a board whose shared
 // filter hides every card it holds says so in its columns, with Show All for an Editor and a Participant; a Viewer
-// reads it without the button. Worked out for each viewer (Only Mine), never on a phone or in a Dashboard slot, and
+// reads it without the button. Worked out for each viewer (Only Mine), on a phone too, never in a Dashboard slot, and
 // never on a board that is really empty.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -131,12 +131,15 @@ describe('a filter hiding every card', () => {
     expect(hint()).toBeNull();
   });
 
-  it('never shows on a phone or in a Dashboard slot, where the filter stands down', () => {
+  it('shows on a phone, where the filter hides the cards as on a wider screen', () => {
     phone.on = true;
     draw(plan('editor'), board({ text: 'zzz' }));
-    expect(hint()).toBeNull();
-    cleanup();
-    phone.on = false;
+    expect(screen.queryByText('Card a')).toBeNull();
+    expect(hint()?.textContent).toContain('The board’s filter hides all 2 cards.');
+    expect(screen.getByRole('button', { name: 'Show All' })).not.toBeNull();
+  });
+
+  it('never shows in a Dashboard slot, where the filter stands down', () => {
     draw(plan('editor'), board({ text: 'zzz' }), (n) => (
       <DashboardContext.Provider value={{} as DashboardContextValue}>{n}</DashboardContext.Provider>
     ));

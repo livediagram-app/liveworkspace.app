@@ -3,7 +3,7 @@
 // "Privacy"), the read mocked: the capture band with the source and privacy lines, a picked photo read into the
 // checklist, a tick unticked, Add Card making the card, the run strip, the guest's sign-in nudge, No AI with no AI in
 // it, a Participant's photo not kept, and the phone's capture sheet and split Add Card.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, type ItemTypeDef } from '@liveplanner/items';
 import type { CardPhotoResponse } from '@liveplanner/api-schema';
@@ -159,6 +159,46 @@ describe('on a desktop', () => {
     expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(2);
   });
 
+  it.each([
+    [
+      'the Add Card button',
+      () => fireEvent.click(screen.getByRole('button', { name: 'Add Card' })),
+    ],
+    [
+      'Ctrl Enter in the box',
+      (box: HTMLElement) => fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true }),
+    ],
+  ])('waits for a value its field doesn’t take, said by %s', async (_, press) => {
+    const type: ItemTypeDef = {
+      ...TASK,
+      fields: [...TASK.fields, 'attachments', 'f-price'],
+      custom: [...TASK.custom!, { id: 'f-price', label: 'Price', kind: 'currency' }],
+    };
+    const { baseElement } = render(<CardPhotoDialog at={at()} types={[type]} onClose={() => {}} />);
+    pick(baseElement);
+    const typed = async (text: string) => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Price' }));
+      const box = screen.getByRole('textbox', { name: 'Price' });
+      box.focus();
+      fireEvent.change(box, { target: { value: text } });
+      return box;
+    };
+    const box = await typed('a lot');
+    if (_.startsWith('the')) fireEvent.blur(box);
+    await act(async () => void press(box));
+    expect(screen.getByText('Check Price: what you typed isn’t a value it takes.')).toBeTruthy();
+    expect(add).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+    fireEvent.blur(await typed('12.50'));
+    expect(screen.queryByText(/^Check Price/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Card' }));
+    await screen.findByText('Added “Office chair” to To Do.');
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ fields: expect.objectContaining({ 'f-price': 12.5 }) }),
+      expect.anything(),
+    );
+  });
+
   it('Add and Open closes the dialog before opening the card, so focus isn’t handed back behind its panel', async () => {
     const order: string[] = [];
     state.openItem = vi.fn(() => void order.push('open'));
@@ -171,6 +211,22 @@ describe('on a desktop', () => {
     expect(state.openItem).toHaveBeenCalledWith('card_1');
     // The board adds it without opening it: the dialog opens it once it has closed.
     expect(add).toHaveBeenCalledWith(expect.anything(), { open: false, after: null });
+  });
+
+  // card-from-photo.md "The checklist": Ctrl or ⌘ Enter anywhere adds the card, with the value being typed.
+  it.each([
+    ['Description', 'description', 'Oak desk.'],
+    ['Asset Tag', 'f-tag', 'LW-9'],
+  ])('Ctrl+Enter while %s is typed adds the card with it', async (label, key, words) => {
+    const { baseElement } = render(<CardPhotoDialog at={at()} types={[TASK]} onClose={() => {}} />);
+    pick(baseElement);
+    await screen.findByRole('checkbox', { name: 'Use the suggested Title' });
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
+    const box = document.activeElement as HTMLTextAreaElement;
+    box.value = words;
+    fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
+    await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
+    expect(add.mock.calls[0]![0]).toMatchObject({ fields: { [key]: words } });
   });
 
   it('Cancel uploads nothing', async () => {

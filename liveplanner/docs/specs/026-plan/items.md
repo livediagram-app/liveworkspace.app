@@ -401,7 +401,10 @@ The five **default types** ([Item types](item-types.md#the-type-catalogue)), eac
 
 - **Create**: a type, fields (a title at least) and an optional place (`status`, and the item to sit after).
 - **Update**: a field patch: keys to set and keys to clear. Two people editing different fields never overwrite
-  each other; the same field resolves to the last write.
+  each other; the same field resolves to the last write. A **list** (the Checklist, Labels, a Multiple Choice field, and
+  the people, cards or pictures of a field that holds several) changed by two people in the editor at the same moment
+  keeps both changes: each one's added, removed, ticked and reworded entries, the later write's where both changed one
+  entry. A text field (Description, a Long Text) stays the last write's, whole.
 - **Move**: a new `status` and/or a new `rank`, given as "after this item" or "before this item" (or the top or
   end of a column), so a move needs no knowledge of other ranks.
 - **Move many**: several cards moved as one write (a group dragged on a board, a selection's Move To), each with its
@@ -429,7 +432,8 @@ The five **default types** ([Item types](item-types.md#the-type-catalogue)), eac
 - **Busy**: writes racing for the same keys or revisions (a quick run of new cards, people dragging the same
   card) are retried by the api after a short, jittered pause; when its retries are spent it answers `item_busy`
   with nothing written, and the editor sends the write again (up to three times, the pause growing) before it
-  tells the person the change was not saved. A burst of new cards keeps every card.
+  tells the person the change was not saved. A change of many cards sends again only those that did not land. A
+  burst of new cards keeps every card.
 
 ## Card targets
 
@@ -538,7 +542,8 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
 - **In the item panel**: the ⋯ menu offers **Repeat** (an Editor's, on a plan in an account; **Edit Repeat** and
   **Stop Repeating** on a repeating card). It opens the **Repeat** dialog: **Every** (Day, Weekday, Week, Month),
   the week's days as toggles (Monday first) or the month's date, **Ends** (Never or On a date), **Lands In** (Starting
-  State, or one of the board's columns the card's type uses, as its Status picker offers), and **Cancel** and **Repeat** (**Save** when editing; Stop Repeating too).
+  State, or one of the board's columns the card's type uses, as its Status picker
+  offers; a chosen column no board shows any more keeps its place, by the name a state no board names reads as), and **Cancel** and **Repeat** (**Save** when editing; Stop Repeating too).
   The Details column then shows the rule in words with the next day ("Repeats every week on Mon and Thu · Next Thu
   5 Nov"), and for an Editor **Edit** and **Stop** beside it.
 - **Where it runs**: from the plan's Durable Object alarm, never a sweep over every plan, so a plan without a
@@ -616,7 +621,8 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
   Forever** (turning red on hover). Someone who may only view sees the rows without the buttons or Empty Trash.
   **Delete Forever** asks first in a confirm popover beside the button ("Delete #12 for good? This cannot be undone.",
   **Delete**), as the workspace Trash does; **Empty Trash** deletes every one at once, with no confirmation (the
-  button is in the Trash and says what it does), announced ("Trash emptied"), then the Trash panel closes.
+  button is in the Trash and says what it does), and the Trash panel closes. "Trash emptied" is announced
+  once the server has deleted the last of them, and not when one of them was not.
 - An empty Trash is a small popover (256 px) sized to its content: the small empty state (empty-states.md "Small"),
   the Trash glyph in the brand badge, **No cards in the Trash**, and one line, "Drag a card onto Trash to put it
   here.". No count and no Empty Trash.
@@ -771,7 +777,10 @@ sets or clears it afterwards.
   then resolves the thread, as one action, announced "Reply posted, thread resolved". If the reply fails nothing is
   resolved and the draft stays; with a blank box it is plain Resolve. A new thread or reply that could not be saved
   comes back to its own field to send again, on that card alone: with the panel closed or on another card by then, it
-  is there, its thread open, when that card is next opened. Your own comment offers **Edit**
+  is there, its thread open, when that card is next opened. **What is typed and not posted is kept the same way**: a
+  thread folded up, the composer switched to Ask AI, a phone's panel tab changed or the card closed has the words back
+  in the same field when it is next shown (its thread open), until the page is closed or reloaded; Cancel or Escape in
+  the starter lets them go. Your own comment offers **Edit**
   (in place: the text becomes a field, **Save** and **Cancel**, ⌘/Ctrl Enter saves, Escape cancels) and **Delete**; an
   Editor's row offers Delete on anyone's. Every comment takes **reactions**
   ([Comment reactions](../012-collaboration/comment-reactions.md)): **Add Reaction** in its row actions opens the
@@ -1367,7 +1376,8 @@ matches never moves the window.
   Both is off, saying so ("Together they hold 14 values; a card holds 12").
 - **What is picked to start**: the kept card's value, except where it is empty and the merged-away card's is not (that
   value then), and Keep Both for a list both cards fill. So a merge made without touching a row loses nothing either
-  side holds where the kept card had nothing.
+  side holds where the kept card had nothing. A row nobody has touched follows the cards while the view is open: a value a
+  teammate adds is picked as if it had been there from the start.
 - **Identical values are collapsed**: the fields both cards hold the same value in (or both leave empty) are not rows;
   a closed **{n} fields match** disclosure under the rows names them ("Parent, Estimate, Card Colour"), and opens to
   list them, each with its one value, read-only.

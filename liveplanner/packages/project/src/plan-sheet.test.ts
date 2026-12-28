@@ -108,6 +108,21 @@ describe('the static render', () => {
     expect(/<text[^>]*>North</.exec(arrow)?.[0]).toContain('text-anchor="end"');
   });
 
+  it('stops text at the cells it runs over, and draws each of its lines', () => {
+    const one = (cell: Partial<SheetRenderModel['cells'][number]>) =>
+      svgPlanSheet(
+        sheet,
+        { ...MODEL, cells: [{ r: 0, c: 0, text: 'Long', align: 'l', valign: 'm', ...cell }] },
+        'light',
+      );
+    const clip = (svg: string) =>
+      /<clipPath id="ps-e1-0-0"><rect [^>]*width="([\d.]+)"/.exec(svg)?.[1];
+    expect(clip(one({}))).toBe('100');
+    expect(clip(one({ runs: 2 }))).toBe('200');
+    const lines = one({ lines: ['First', 'Second'] });
+    expect(lines).toMatch(/<tspan [^>]*>First<\/tspan><tspan [^>]*>Second<\/tspan>/);
+  });
+
   it('leaves out the gridlines and the headers when the sheet hides them', () => {
     const shown = svgPlanSheet(sheet, MODEL, 'light');
     const hidden = svgPlanSheet(sheet, { ...MODEL, hideGrid: true, hideHeaders: true }, 'light');

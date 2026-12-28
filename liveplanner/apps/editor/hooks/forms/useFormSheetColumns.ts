@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { readForm, sameSheetColumns, type FormDefinition } from '@liveplanner/forms';
 import type { Tab } from '@liveplanner/project';
+import type { Sheet } from '@liveplanner/sheets';
 import type { SheetsBridge } from '@/hooks/sheets/useSheetsBridge';
 import {
   FORM_COLUMNS_SYNC_MS,
@@ -66,17 +67,20 @@ export function useFormSheetColumns({
         return;
       }
       const renamed = seen.current.get(tabId);
-      let plan = formColumnsSync({ ...now, sheet: at }, store.sheet(at.sheetId)!, renamed);
+      const planOn = (sheet: Sheet) => formColumnsSync({ ...now, sheet: at }, sheet, renamed);
+      let plan = planOn(store.sheet(at.sheetId)!);
       if (plan.write) {
-        // Something to write: planned again on the sheet as stored now, so a response's headers are found, not doubled.
-        await store.loadTab(at.tabId, true);
-        const fresh = store.sheet(at.sheetId);
-        if (cancelled || !fresh) return;
-        plan = formColumnsSync({ ...now, sheet: at }, fresh, renamed);
-        if (
-          plan.write &&
-          store.write(at.sheetId, plan.write, { undoable: false, unchecked: true })
-        ) {
+        // Something to write: planned again on the sheet as stored now, and again if another Editor or a response
+        // changes it first, so a header they gave it is found, not doubled.
+        let left = false;
+        const written = await store.writeAsStored(at.sheetId, (fresh) => {
+          left = cancelled;
+          if (left) return null;
+          plan = planOn(fresh);
+          return plan.write;
+        });
+        if (left) return;
+        if (!written) {
           console.warn('[forms] form.columns.refused');
           return;
         }

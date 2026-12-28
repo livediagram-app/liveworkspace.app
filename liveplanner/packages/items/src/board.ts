@@ -154,7 +154,9 @@ export function projectBoard(
   // The Filter widget's field chips, matched once for the whole board rather than per card.
   const chipped = quick?.filters?.length
     ? new Set(
-        cardsMatchingFilters(scoped, quick.filters, items, types, statusNames).map((i) => i.id),
+        cardsMatchingFilters(scoped, quick.filters, items, types, statusNames, isDone).map(
+          (i) => i.id,
+        ),
       )
     : null;
   const { by, lanes } = groups;

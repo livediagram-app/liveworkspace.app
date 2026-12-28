@@ -86,12 +86,7 @@ export const DOCUMENT_TEMPLATES: readonly Template[] = [
     'Tell Me When This Changes',
     'When someone has been editing and then stops for half an hour, email the owner.',
     { kind: 'edited', minutes: 30 },
-    [
-      toOwner(
-        '{{item.name}} changed',
-        '{{person}} has been changing {{tab.name}}. Have a look: {{tab.url}}',
-      ),
-    ],
+    [toOwner('{{item.name}} changed', '{{tab.name}} has been changed. Have a look: {{tab.url}}')],
     [],
   ),
   template(

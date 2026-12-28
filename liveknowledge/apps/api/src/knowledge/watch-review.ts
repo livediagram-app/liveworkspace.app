@@ -1,9 +1,9 @@
 // A watched page's review came due (docs/specs/030-knowledgebase/watching.md "Verification Lapsed"), from the review
 // check (knowledge-emails.ts runKnowledgeEmail): each page newly due is noted for its watchers once a verification
-// (`watch-review` marks, as Review Due rules keep `rule-review`); the first check marks the backlog without telling
-// anyone. Nobody is behind it.
+// (`watch-review` marks, as Review Due rules keep `rule-review`); the first check since
+// anyone watched marks the backlog without telling anyone. Nobody is behind it.
 import type { DocumentEnv } from '../types';
-import { marksOf, putMarks } from './email-marks';
+import { dropMark, marksOf, putMarks } from './email-marks';
 import { allWatches } from './page-watch';
 import { noteWatched } from './watch-notes';
 
@@ -11,7 +11,7 @@ const REVIEW_BASELINE = '';
 
 /**
  * The review check's part: each page newly due is noted for its watchers once a verification (`watch-review`
- * marks); the first check marks the backlog without telling anyone. Answers the next review's time, so the check
+ * marks); the first check since anyone watched marks the backlog without telling anyone. Answers the next review's time, so the check
  * wakes for it with email off too; null when nobody watches here.
  */
 export async function noteReviewsLapsed(
@@ -25,7 +25,11 @@ export async function noteReviewsLapsed(
   now: number,
 ): Promise<number | null> {
   const watches = await allWatches(env);
-  if (watches.length === 0) return null;
+  if (watches.length === 0) {
+    // Nobody watches now: what comes due until someone does is a backlog to them, so their first look is a first look.
+    await dropMark(env, 'watch-review', REVIEW_BASELINE);
+    return null;
+  }
   const told = await marksOf(env, 'watch-review');
   const baseline = !told.has(REVIEW_BASELINE);
   const fresh = pages.filter(

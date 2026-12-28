@@ -1395,8 +1395,9 @@ the rows on the page, the counts staying every app's.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept
   in the account's shared settings as `spaceLayouts` (`@liveworkspace/settings/space-layouts`): a map from the space
   (`personal`, or the team's id) to its three columns, bounded to 60 spaces and 16 widgets a column, the least
-  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A layout the account
-  would not keep stays on the page and says so. A guest's stay
+  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. The map is written
+  whole, one write at a time, so of two quick changes the newest is what stays. A layout the account would not keep
+  stays on the page and says so. A guest's stay
   in this browser. A card the space can no longer show (People once it isn't a team, the images with no gallery) is
   skipped, never a gap.
 
@@ -1952,14 +1953,15 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   their names from it, so the two never drift). `removeThisBrowserRecord(app, id)` opens that database at whatever
   version it is (never creating or upgrading it), deletes the one record in a single transaction, tells the app's open
   editor tabs on its channel (`{ kind: 'remove', id }`, as the editor's own delete does) so none keeps routing writes
-  to it, drops it from Offline's list (so every view hears it go) and its rows from the Inbox snapshot. It goes
+  to it, drops it from Offline's list (so every view hears it go) and its rows from the Inbox snapshot. The last edits a
+  closed editor page left on it (`<database>:unsaved:<item id>:…`) go with it. It goes
   for good, as the editor's Offline delete does; nothing goes to a trash. A page can close before that write lands (an
   IndexedDB write needs several events, and a closing page gets none), so a confirmed Delete, here or in the editor's
   panel, and the Rename of an archived item are first kept in localStorage (`<database>:pressed:<item id>`,
   `@liveworkspace/explorer/this-browser-pressed`) and dropped once they land. One left behind is finished as an
   Explorer next lists the app's items: a delete only where the record has not been saved since it was pressed, a rename
-  only where the name is still the one it replaced. The rename never moves the item's
-  time back. Where the record can't be removed that
+  only where the name is still the one it replaced. Each is read again at its turn, so one pressed since is what is
+  finished, never put back to the older. The rename never moves the item's time back. Where the record can't be removed that
   way (the database or store isn't there yet, an editor not opened since an upgrade renamed its store, or IndexedDB
   fails), Delete falls back to the hand-over: the page leaves a note for that one item in this tab's session storage
   (`markThisBrowserDeleteConfirmed`) and opens the item's address with `?convert=delete`, and the editor takes the

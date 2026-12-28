@@ -152,7 +152,7 @@ interface ResponseCard {
 // Description under their prompts (in form order; unanswered questions left out). A Preview's card (`preview`) is
 // made the same way, titled "Preview: …" (its title answer, else the form's heading). `number` is the response number
 // it takes; null (a preview of a form with no link to count it) marks it as no response. The fields the destination
-// sets automatically are filled last, so they win over any answer, their dates read from `at` (when it is made: the
+// sets automatically are filled last, so they win over any answer but one a rule maps, their dates read from `at` (when it is made: the
 // api's clock, never the respondent's). `chosen` is the card type rule chooseCardType picked (type-rules.ts) and its
 // column: its answers go where the rule maps them on `type`, and the card takes its column.
 export function responseCard(
@@ -219,7 +219,9 @@ export function responseCard(
       fields['description'] = cut(plain, ITEM_DESCRIPTION_MAX);
     }
   }
-  Object.assign(fields, fixedCardFields(form.destination?.fixed, type, at));
+  const set = fixedCardFields(form.destination?.fixed, type, at);
+  // The set values are the default type's: on a rule's type an answer the rule maps to the same field is kept.
+  for (const [id, v] of Object.entries(set)) if (!chosen || !(id in fields)) fields[id] = v;
   if (chosen) fields['status'] = chosen.status;
   else if (form.destination) fields['status'] = form.destination.status;
   if (number !== null) fields[FROM_FORM_FIELD] = fromFormValue(tabId, number);

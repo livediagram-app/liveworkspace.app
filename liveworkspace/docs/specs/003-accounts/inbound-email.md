@@ -26,11 +26,14 @@ What the mail makes is the app's. liveplanner is the one app that takes mail, so
 `readInboundMail(raw, options)` takes the message's bytes and answers one `InboundMail`:
 
 - **Who sent it**: the header `From:` address, lower-cased, and whether it is authenticated (below).
-- **Subject**: decoded (RFC 2047 encoded words in UTF-8 or Latin-1), whitespace collapsed.
-- **Text**: the first `text/plain` part, or, with none, the first `text/html` part as plain text (tags dropped, block
-  ends as line breaks, entities decoded). Quoted-printable and base64 bodies are decoded, and the part's charset
-  read through `TextDecoder` (UTF-8 when it names none or one the runtime lacks).
-- **Attachments**: every other part with a file name or `Content-Disposition: attachment` (inline pictures too), each
+- **Subject**: decoded (RFC 2047 encoded words in their charset, a character cut across two words put back together;
+  text written raw read as UTF-8, else as Latin-1), whitespace collapsed.
+- **Text**: the `text/plain` part, or, with none or an empty one, the `text/html` part as plain text (tags and
+  comments dropped, block ends as line breaks, table cells a space apart, entities decoded). A message written around
+  a picture comes in several such parts, and every one is kept, in order; of a `multipart/alternative` one is.
+  Quoted-printable and base64 bodies are decoded, and the part's charset read through `TextDecoder` (UTF-8 when it names none or one the runtime lacks).
+- **Attachments**: every other part with a file name or `Content-Disposition: attachment`, and every picture (inline,
+  or one with no name), each
   with its name (RFC 2231 and RFC 2047 names decoded), its declared type and its decoded bytes.
 - **Limits**: at most `INBOUND_PARTS_MAX` (50) parts and a nesting depth of `INBOUND_DEPTH_MAX` (8); parts past those
   are left out, never an error. The app checks the message's size before reading it.

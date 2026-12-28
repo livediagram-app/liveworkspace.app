@@ -184,7 +184,7 @@ selectElement, attach }`, made in `useEditorState` and provided by `EditorView` 
   per project (`sheetStoreFor(deps)`), `useSyncExternalStore`-subscribed. State per sheet: the confirmed sheet, the
   pending writes (by write id) and the view (confirmed with the pending laid over it, `rebase`); per-tab load status
   (`idle | loading | ready | error`); one `Workbook` per tab. Actions: `loadTab(tabId)`, `create(create, seed?,
-{ onRefused })`, `write(sheetId, write, { undoable })`, `writeAll(edits, { undoable })` (several writes, possibly to several sheets, as one change: all checked first, one undo step), `remove(sheetId)`, `receive(op)`, `resync()`, `settle()`.
+{ onRefused })`, `write(sheetId, write, { undoable })`, `writeAll(edits, { undoable })` (several writes, possibly to several sheets, as one change: all checked first, one undo step), `writeAsStored(sheetId, plan)` (a write planned from the sheet read then, sent with its `atRev`, and read and planned again on a transient failure or `sheet_busy`; no undo step, shown once stored), `remove(sheetId)`, `receive(op)`, `resync()`, `settle()`.
   - Optimistic: `write` splits the change with `splitWrite` (at most `SHEET_WRITE_CELLS_MAX` cells and
     `SHEET_WRITE_BYTES_MAX` bytes a part), validates each part against the sheet as the parts before it leave it,
     applies the whole change locally, pushes one undo step (`inverseSheetWrite` from the pre-write sheet), and sends

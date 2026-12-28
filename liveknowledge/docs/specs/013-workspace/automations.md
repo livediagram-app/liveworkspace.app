@@ -64,7 +64,8 @@ starts for neither those nor their replies.
   next review comes due) whether the Knowledgebase Reviews emails are on or not, and only while a rule that is on
   hears it. A page is told of once for each verification (`knowledge_email_marks` kind `rule-review`, keyed by the
   page, holding its `verifiedAt`); the first check after this shipped, or after the first such rule, marks every page
-  already due without starting a rule, so a new rule never fires for a backlog.
+  already due without starting a rule, so a new rule never fires for a backlog. The same holds for the first check after a time with
+  no such rule on.
 - **Page Owner Changed** is heard from Page Health's owner change and from Verify when it gives an ownerless page its
   verifier as owner. A page's first owner set by the save that makes it is Page Added's, not this.
 - **Pages Disagree** runs once per pair (a pair known before is never new). Its page is the one whose save or verify
@@ -141,7 +142,9 @@ Create a Card in a Plan, Write a Page in a Knowledgebase, Post in a Space, Add a
 acts as the rule's author, with their rights alone, through the target app's own door; lost access pauses the rule,
 and a chain stops after 3 hops or on a rule it already ran. Their values are this knowledgebase's own, as every step's.
 
-**As a target**, a knowledgebase takes **Write a Page in a Knowledgebase**: a page under a chosen parent (or at the top), its title and Markdown body the rule's, its Owner the author, Never Verified, marked **Written by a Rule** (its hover card: the rule and its item, as the author). The page's banner says "Written by the rule <rule> in <item>. Never verified." with **Mark Verified**.
+**As a target**, a knowledgebase takes **Write a Page in a Knowledgebase**: a page under a chosen parent (or at the top), its title and Markdown body the rule's, its Owner the author, Never Verified, marked **Written by a Rule** (its hover card: the rule and its item, as the author). The page's banner says "Written by the rule <rule> in <item>. Never verified." with **Mark Verified**. A
+person's own write-up comes through the same door, and sent again after a lost answer it is answered with the page
+already written ([Pressing it again](../../../../liveworkspace/docs/specs/004-index/write-up.md#pressing-it-again)); a rule's step always writes a page.
 
 **Starter: Review Due, Add a Card for the Owner**: Review Due, then Create a Card in a Plan titled `Review {{tab.name}}`, assigned to the Page Owner, due in 7 days, linked back to the page, skipped while an open card already links to it.
 

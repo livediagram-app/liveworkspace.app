@@ -347,6 +347,39 @@ describe('the summary', () => {
     expect(await seen(ada.auth)).toEqual(['Retro, 23 Nov', 'Retro, 23 Nov']);
   });
 
+  it('names one page for the same attempt, so a summary sent again is not a second page', async () => {
+    const { ada, doc } = await world();
+    const space = await spaceFor(ada.auth);
+    await start(ada.auth, doc.id);
+    const kb = await makeItem(ada.auth, { app: 'liveknowledge', title: 'Wiki' });
+    h.appAnswer = (c) =>
+      c.url.endsWith('/automation-step')
+        ? Response.json({ ok: true, text: 'Wrote it', link: 'https://www.liveknowledge.app/k/p1' })
+        : new Response(null, { status: 200 });
+    const ids = async (over: Record<string, unknown> = {}) => {
+      h.appCalls = [];
+      const res = await call(`/items/${space.id}/call/summary`, {
+        method: 'POST',
+        auth: ada.auth,
+        body: {
+          knowledgebase: kb.id,
+          title: 'T',
+          body: 'B',
+          attempt: 'attempt-0123456789',
+          ...over,
+        },
+      });
+      expect(res.status).toBe(201);
+      const door = h.appCalls.find((c) => c.url.endsWith('/automation-step'))!;
+      return (door.body as { newIds?: string[] }).newIds;
+    };
+    const first = await ids();
+    expect(first).toHaveLength(4);
+    expect(await ids()).toEqual(first);
+    expect(await ids({ body: 'B2' })).not.toEqual(first);
+    expect(await ids({ attempt: undefined })).toBeUndefined();
+  });
+
   it('is the host alone, to a knowledgebase, and a refusal is 422 with its reason', async () => {
     const { ada, ben, doc } = await world();
     const kb = await makeItem(ada.auth, { app: 'liveknowledge', title: 'Wiki' });

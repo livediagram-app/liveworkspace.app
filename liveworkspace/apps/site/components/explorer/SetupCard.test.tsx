@@ -20,6 +20,8 @@ const store = vi.hoisted(() => ({
   patches: [] as Record<string, unknown>[],
   gate: null as Promise<void> | null,
   refuse: false,
+  // Held before a write is answered.
+  hold: null as Promise<void> | null,
 }));
 vi.mock('@/lib/app-settings', () => ({
   settingsStore: {
@@ -31,6 +33,7 @@ vi.mock('@/lib/app-settings', () => ({
     rememberShared: () => {},
     patchShared: async (patch: Record<string, unknown>) => {
       store.patches.push(patch);
+      await store.hold;
       if (store.refuse) return { ok: false, error: 'offline' };
       return { ok: true, data: { all: { ...store.all, ...patch } } };
     },
@@ -51,6 +54,7 @@ afterEach(() => {
   store.patches = [];
   store.gate = null;
   store.refuse = false;
+  store.hold = null;
   localStorage.clear();
 });
 
@@ -194,6 +198,29 @@ describe('on the first paint', () => {
     await act(async () => open());
     await waitFor(() => expect(result.current.heroHidden).toBe(true));
     expect(result.current.setup).toBeNull();
+  });
+
+  it('sends a second layout save only once the first is answered, so the newest is what stays', async () => {
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account'));
+    await waitFor(() => expect(result.current.spaceLayouts?.layouts).not.toBeNull());
+    let answer = () => {};
+    store.hold = new Promise((resolve) => (answer = resolve));
+    const saves: Promise<boolean>[] = [];
+    const save = (space: string) =>
+      act(async () => void saves.push(result.current.spaceLayouts!.save(space, [['trash'], []])));
+    await save('personal');
+    await save('team_1');
+    await save('team_2');
+    expect(store.patches).toHaveLength(1);
+    await act(async () => answer());
+    expect(await Promise.all(saves)).toEqual([true, true, true]);
+    // The one overtaken while waiting is never sent: the last holds every space's.
+    expect(store.patches).toHaveLength(2);
+    expect(Object.keys(store.patches[1]!.spaceLayouts as object).sort()).toEqual([
+      'personal',
+      'team_1',
+      'team_2',
+    ]);
   });
 
   it('says whether a space’s layout was kept', async () => {

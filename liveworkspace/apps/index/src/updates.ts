@@ -156,7 +156,7 @@ export function updatesQuery(
       FROM item_update_people p
       JOIN item_updates u ON u.item_id = p.item_id AND u.update_id = p.update_id
       JOIN items i ON i.id = u.item_id
-      WHERE p.person_id = ? AND p.latest_at >= ? AND i.trashed_at IS NULL ${app ? 'AND u.app = ?' : ''}
+      WHERE p.person_id = ? AND p.latest_at >= ? AND i.trashed_at IS NULL AND i.archived_at IS NULL ${app ? 'AND u.app = ?' : ''}
         AND ${reachable}
       ORDER BY p.latest_at DESC LIMIT ?`,
     args: [personId, now - INBOX_UPDATES_MS, ...(app ? [app] : []), ...reachArgs, limit],

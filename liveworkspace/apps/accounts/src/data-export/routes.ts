@@ -140,7 +140,10 @@ export async function handleDataExport(
     if (typeof team === 'string' && !admin) return error(403, 'not_team_admin');
     // One at a time per person, whichever scope: their own and every team's they administer.
     const views = await service.status(
-      admin && !keys.includes(`team:${admin.id}`) ? [...keys, `team:${admin.id}`] : keys,
+      // At most one call's worth, a team past the listed ones in the last one's place.
+      admin && !keys.includes(`team:${admin.id}`)
+        ? [...keys.slice(0, EXPORT_STATUS_KEYS_MAX - 1), `team:${admin.id}`]
+        : keys,
     );
     if (Object.values(views).some((v) => v?.status === 'running' && v.requestedBy === actor.id)) {
       return error(409, 'export_running');

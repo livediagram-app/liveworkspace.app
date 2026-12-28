@@ -467,7 +467,7 @@ Where each is set, so a setting lives with what it changes, never in one central
     same as in the card panel, "+2" for the rest); then a footer of **pills**: the start date ("From 1 Oct"), the
     due date, the estimate, checklist progress ("2/5", green when complete), comments and votes, with the
     assignee's avatar at the end.
-  - **Due date pill**: "Due 10 Oct" (as the start pill reads "From 8 Oct"), red once past (unless the card is done), amber when due within two days, otherwise quiet.
+  - **Due date pill**: "Due 10 Oct" (as the start pill reads "From 8 Oct"), red once past (unless the card is done), amber when due within two days, otherwise quiet. On a board left open it changes by itself at local midnight, as Age does.
   - **Age pill** (when the type's Display places Age, [Card display](item-types.md#card-display)): how long the card has
     sat in its column, "4d", quiet under a week, amber from 7 days, red from 14; never on a card in a done column.
   - The fields are Number, Type, Assignee, Priority, Labels, Estimate, Start Date, Due Date, Votes, Checklist,
@@ -594,7 +594,10 @@ In Plan mode:
 - **Drag a card onto another board** to move its item into that board's column (and row, setting the row's
   field) where it lands, with the same placeholder. The item now has that column's status, so a board without
   that column lists it under "Not on this board".
-- **Drag a card off the board** onto the canvas to leave a Plan card there; the item stays on the board too.
+- **Drag a card off the board** onto the canvas to leave a Plan card there; the item stays on the board too. Only
+  an Editor leaves one (it is a new element, [Share roles](../013-workspace/share-roles.md)), and only from a board
+  standing on a canvas: off a board that fills its tab, is maximised or is in a Dashboard's slot, or by a Participant,
+  letting go outside does nothing.
   **Drag a Plan card onto a board** to move its item to the end of the cell it lands on; the Plan card goes
   away. It lands by the same rule as a card dropped there from a board: it takes the row's field, an
   [All Cards](#all-cards) board keeps the card's own status outside a status row (its one column's status is never
@@ -798,6 +801,9 @@ In Plan mode:
       card inside the panel (the breadcrumb, a Parent's Open, a Linked as row) replaces the address and adds no
       entry. A card opened by its address, an Inbox row or an Actions board link replaces the address too: that
       entry is already the card's.
+    - **Closing saves what is being typed.** However the card closes (Escape and Back with the focus still in a field
+      too), the field is left first, so a number, link, email or phone number typed there is saved as it is on
+      leaving the field, never dropped.
     - **Copy Card Link** in the ⋯ menu copies the card's address, for every role: `/project/<plan id>` with the share
       code it was opened with (`?s=<code>`, so someone on the same share link can follow it), then
       `#t=<tab>&item=<card id>`. The menu closes and a toast says "Link to “Fix login” copied"; a copy the browser
@@ -934,6 +940,7 @@ In Plan mode:
   card that moved glides from where it was to where it now sits (260 ms, easing out) instead of jumping, so
   everyone sees where a card went. A card that appears or goes does not glide; the card being dragged does not
   (it is under the pointer); a change moving more than 40 cards at once (a filter, a swimlane change) snaps.
+  A card drawn in several rows ([Holds Several](item-types.md#holds-several)) glides in each from its place there.
 - Positions are read within the board (layout units), so panning or zooming the canvas never reads as a move.
   Reduced motion snaps. The measuring runs only when the board's arrangement of cards changes.
 
@@ -961,7 +968,8 @@ dragged, on a desktop (a mouse, pen or trackpad).
 - **Letting go** over the board puts the column where the gap is: one change to the board's set-up, so one undo
   step, sent live to everyone on the plan, the column settling from where it was let go into its place (the column
   move's glide, its shadow fading). Letting go where it started changes nothing (no write, no undo step).
-  It is announced: "Moved In Progress to position 3 of 5".
+  It is announced: "Moved In Progress to position 3 of 5". A column someone else adds, removes or moves while it is
+  carried changes nothing about where it was let go: it lands right after the column it was dropped beside.
 - **Cancelling**: **Escape**, letting go outside the board, or the pointer being lost (a cancelled pointer, the
   window losing focus) puts every column back where it was, gliding, with no write. Escape while a column is
   carried does nothing else (it does not also close a popover or leave a maximised board).
@@ -1138,7 +1146,9 @@ box:
   lighter by its place among that stage's statuses, so two stints (In Progress, In Review) always read apart.
 - **What it waits on**: an amber box: the open cards blocking it ("WI-131 Sync resolver", each opening it), AI
   questions still waiting for an answer (each pointing the composer at its thread), required fields left empty ("Salary
-  Band is empty") and a due day gone ("Due 3 days ago"). Nothing waiting, no box.
+  Band is empty") and a due day gone ("Due 3 days ago"). A blocker in the Trash or archived is not waited
+  on, nor a required field on a tab the card does not show ([Card conditions](card-conditions.md)). Nothing waiting, no
+  box.
 - **Composer**: pinned at the foot: this person's disc, the comment box and **Comment**, which starts a thread in the
   type's first Comments field (or replies, as above). Above it a **Comment / Ask AI** switch (arrow keys move between
   the two): Ask AI is the AI's own question box ([Plan AI](plan-ai.md)), which sends "About WI-142: …" on the tab's
@@ -1419,7 +1429,7 @@ A board's cards go out to a CSV file from a **Board tab's** Export dialog (its *
 [Export](plan-tabs.md#export)) and come in through the [Import dialog](plan-tabs.md#the-import-dialog)'s **CSV** row
 (its Into This Tab row on a Board tab), or a CSV dropped on that dialog. The files are read and written by the Sheet's CSV reader and writer
 ([CSV](../029-sheets/sheet.md#csv)): RFC 4180 quoting both ways, a comma (or a tab, when the first line holds one; a semicolon when it holds semicolons
-and no comma).
+and no comma), and a file read in the encoding it was saved in, so its accents and currency signs are kept.
 A download is safe to open: a field a spreadsheet would run as a formula is made inert with a leading `'` (the
 Sheet's rule); a phone number as typed (`+44 20 7946 0958`) is written as quoted text with no `'`, as it holds no
 formula.
@@ -1531,9 +1541,10 @@ some card types, an Editor is offered, optionally, to tidy those away too, as de
   never hides which card is which.
 - **No collapsed columns** on a phone: no Collapse Column, and a column collapsed on a wider screen shows open (it is
   collapsed again there).
-- **The header has no widgets and no card type chips** on a phone: the title, taking the room up to the header's controls (beside widgets
-  it keeps to 40% of the header), then the controls. The quick filter the widgets set
-  stands down with them, so a filter set on a wider screen never hides cards with nothing on screen saying so.
+- **The header has no card type chips** on a phone: the title, taking the room up to the header's controls (beside widgets
+  it keeps to 40% of the header), the widgets, then the controls. The widgets work there without their **+** and
+  **Edit Widgets**, and the board's filter applies as on a wider screen: when it hides every card, the board says so
+  ([When the filter hides every card](board-widgets.md#when-the-filter-hides-every-card)).
 - A board that scrolls on its own (maximised, filling its tab, or in a Dashboard slot) shows one column a screen (see
   "Five slots across"); covering the canvas, its body ends 8.5 rem (and the home indicator's safe area) past its last
   cards, so they scroll up clear of the bottom controls that run across a phone's screen.

@@ -1062,10 +1062,20 @@ session, whose catch-up holds only its own tab's ops, can still replay past othe
     then merges the answer. A failed write refetches the store and toasts "Couldn’t save the change to “Fix login”".
     A write naming a card (or a neighbour) an earlier write still on its way names (`itemIdsNamedBy`) is sent once that
     one is answered, or joins the queue behind it (offline-changes.md "Sending them").
+  - **Lists changed at once** (`hooks/plan/list-merge.ts`, items.md "Changing items"): a patch still sets a list whole,
+    and the api keeps the last. `ListEdits` keeps each list a patch sets with the value it was made on, until the write
+    is answered. The answer's card rev more than one past the rev it was made at means a change landed just before it;
+    once that change's room op is heard (within 10 s), what it did to the list is laid back (`mergedList`) as one more
+    quiet write, no undo step. Only the editor whose write landed second does this, so two never answer each other.
+    No request for any other write; a write that sets no list is not remembered.
   - A read crossing a write never takes the written card away (a card added and opened at once would blink out,
     and its panel close with its address): the writes still on their way are laid back over the copy read, as the
     waiting ones are, and a copy older than an answer or room op that landed while it was asked for (its `rev`
     below `serverRevRef`, which moved during the read) is dropped and read again (`items.refetch.stale`).
+  - Every change (a write, an answer, a room op, a load) moves `storeRef` at once and is worked out from it
+    (`changeStore`), so a write made before the last change is drawn keeps that change.
+  - A read keeps a held copy newer by `rev` (`refetchedItemStore`), except of a card made later than it: deleted and
+    put back meanwhile, whose revs started again.
   - A big change draws as a transition (plan-board.md "A big board's first draw"): a load, an own create, an answer
     or a room op touching `BIG_ITEMS_CHANGE` (200) items or more sets the store inside `startTransition`
     (`bigStoreChange`), so React builds the board between frames rather than in the change's task; `storeRef` moves

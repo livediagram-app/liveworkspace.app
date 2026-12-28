@@ -83,8 +83,8 @@ header; they are not in the palette.
 - **Not in a Dashboard slot**: a board shown in a slot draws no widgets (and no filter they set narrows it), for
   anyone, so a small slot keeps its room for the cards; maximised from the slot they are its own again
   ([Dashboard tab](plan-tabs.md#dashboard-tab) "A board in a slot is simplified").
-- **Not on a phone**: below 640 px the header shows no widgets and their narrowing stands down
-  ([Plan board](plan-board.md#on-a-phone)).
+- **On a phone** (below 640 px) the widgets show and work, the board's filter with them, without the **+** and
+  **Edit Widgets**: arranging them is a wider screen's job ([Plan board](plan-board.md#on-a-phone)).
 - The zone ends in a **+** (for someone who may edit, tooltip-free, named "Add a widget") that opens the widget
   gallery below it, then, while the board has widgets, **Edit Widgets** (a pencil, with a tooltip, drawn as large as the **+**) that puts the zone
   in edit mode (see **Remove**).
@@ -166,7 +166,7 @@ or a reload: a team in a standup looks at the same slice.
   whose changes are shared again. The plan's **owner** is never a guest here, account or not: the owner of a This
   Browser plan who shares it live changes the board's filter for everyone, as any Editor does. Saving, renaming and deleting a saved filter stay the set-up changes of roles that
   may change the board, as they were.
-- **Where it stands down**: on a phone and in a Dashboard slot, where widgets are not shown, the board shows every
+- **Where it stands down**: in a Dashboard slot, where widgets are not shown, the board shows every
   card (as before): nothing on screen would say why cards are missing.
 - **Saved filters** stay as they are: applying one sets the board's filter for everyone.
 
@@ -183,7 +183,8 @@ board's filter hides every card the board holds, the board says so in its column
   pause, even when only words were left). A **Viewer** reads the hint without the button.
 - **Per viewer**: worked out from the filter as it applies to this viewer, so Only Mine or Due Soon can hide every card
   for one person and none for another.
-- **Never**: on a phone or in a Dashboard slot (the filter stands down there), on a board that really holds no cards
+- **On a phone** too, where the filter applies as it does on a wider screen.
+- **Never**: in a Dashboard slot (the filter stands down there), on a board that really holds no cards
   (its own empty state shows), while cards are loading, or while the filter leaves at least one card.
 
 ## The Filter widget
@@ -208,7 +209,7 @@ board's filter hides every card the board holds, the board says so in its column
 A team that opens the same slice every standup ("My Bugs", "Due This Week") saves it once, on the board.
 
 - **Where**: after the Filter field, in the Filter widget, each **saved filter** is a chip of its own, its name and a
-  small bookmark glyph, in the order saved. They show to everyone who sees the board's widgets (not on a phone, nor in
+  small bookmark glyph, in the order saved. They show to everyone who sees the board's widgets (not in
   a Dashboard slot, where widgets stand down).
 - **Applying**: pressing a chip replaces the board's filter with the saved one (its words, field chips, Only
   Mine and widget narrowings) for everyone on the board and shows it pressed; pressing it again clears the board's
@@ -400,7 +401,7 @@ at the header's end. Its frame (header, rail, list) is shared with [Add Field](i
   cross, the rail and the tiles in turn.
 - **Share roles**: only someone who may change the board (an Editor) has the **+**, and so the gallery; a Participant
   and a Viewer see and read every widget, field widgets included, and never see Remove.
-- **Not on a phone**: the gallery hangs from the zone's **+**, and a phone shows no widgets (see "The header").
+- **Not on a phone**: the gallery hangs from the zone's **+**, which a phone does not show (see "The header").
 
 ## Defaults
 

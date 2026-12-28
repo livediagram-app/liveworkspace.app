@@ -6,6 +6,7 @@
 // fills the screen and the review rises in a bottom sheet, with Add Card a split button whose camera half adds and
 // takes another. Loaded on the first press (CardPhotoButton), never with the board.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { isComposingKey } from '@liveplanner/ui';
 import { ASK_BUILT_IN_PER_PERSON_PER_DAY } from '@liveworkspace/ask';
 import { askAiView, useAskAiChoice } from '@liveworkspace/ask/composer';
@@ -17,6 +18,7 @@ import {
   useEditorAiScope,
 } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
 import { blobToDataUrl } from '@liveworkspace/workbench/lib/blob-data-url';
 import { applyCardTypeChanges, type ItemTypeDef } from '@liveplanner/items';
@@ -225,12 +227,19 @@ export function CardPhotoDialog({
     plan?.openItem(id);
   };
 
-  // Ctrl or ⌘ Enter anywhere in the review adds the card.
+  // Ctrl or ⌘ Enter anywhere in the review adds the card, with what is being typed: a value's field gives it up when it
+  // is left, so it is left first, drawn, and the add read again with it. A refused add leaves the caret where it was.
+  const latestAdd = useLatest(add);
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (isComposingKey(e)) return;
     if (r.step === 'review' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
-      void add(e.shiftKey);
+      const field = document.activeElement;
+      flushSync(() => {
+        if (field instanceof HTMLElement) field.blur();
+      });
+      void latestAdd.current(e.shiftKey);
+      if (field instanceof HTMLElement && field.isConnected) field.focus({ preventScroll: true });
     }
   };
 

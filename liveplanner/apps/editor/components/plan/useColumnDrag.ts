@@ -27,6 +27,7 @@ import {
   COLUMN_DRAG_SCALE,
   clampColumnOffset,
   columnDropIndex,
+  columnPlaceNow,
   columnShift,
   pastColumnDragStart,
   type ColumnSpan,
@@ -57,6 +58,8 @@ type Press = {
 
 type Carry = {
   from: number;
+  // The board's columns as it was picked up, which `from` and `to` count.
+  ids: readonly string[];
   // Each column's parts, in the board's column order.
   parts: HTMLElement[][];
   spans: ColumnSpan[];
@@ -131,8 +134,12 @@ export function useColumnDrag(opts: ColumnDragOptions): {
     // The click a let-go makes on the head goes nowhere.
     swallowNextClick();
     if (!restore && carry.to !== carry.from) {
-      optsRef.current.onDrop(press.columnId, carry.to, at);
-      return;
+      const { columnIds, onDrop } = optsRef.current;
+      const to = columnPlaceNow(carry.ids, columnIds, press.columnId, carry.to);
+      if (to >= 0 && to !== columnIds.indexOf(press.columnId)) {
+        onDrop(press.columnId, to, at);
+        return;
+      }
     }
     if (!prefersReducedMotion()) playColumnMove(at, press.columnId);
   }, []);
@@ -246,6 +253,7 @@ function pickUp(o: ColumnDragOptions, columnId: string): Carry | null {
   );
   return {
     from,
+    ids: o.columnIds,
     parts,
     spans,
     gridWidth,

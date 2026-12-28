@@ -198,6 +198,9 @@ describe('the events', () => {
 
   it('shows only the card types picked, across every board', async () => {
     const { env } = await arrange();
+    const catalogue = defaultCatalogue();
+    const types = [...catalogue.types, { ...catalogue.types[0]!, id: 'bug', label: 'Bug' }];
+    await setPlanItemTypes(env, 'P', { ...catalogue, types });
     const due = iso(TODAY);
     await insertItems(env, 'P', [
       card('a', 1, { title: 'A task', status: 'b1-todo', due }),
@@ -205,9 +208,12 @@ describe('the events', () => {
     ]);
     const titles = async (feed: CalendarFeed) =>
       (await feedEventsOf(env, 'P', feed, NOW))?.events.map((e) => e.summary);
-    expect(await titles({ ...ALL, typeIds: ['bug'] })).toEqual(['#2 A bug']);
-    expect(await titles({ ...ALL, typeIds: ['bug', 'task'] })).toEqual(['T-1 A task', '#2 A bug']);
-    expect(await titles(ALL)).toEqual(['T-1 A task', '#2 A bug']);
+    expect(await titles({ ...ALL, typeIds: ['bug'] })).toEqual(['B-2 A bug']);
+    expect(await titles({ ...ALL, typeIds: ['bug', 'task'] })).toEqual(['T-1 A task', 'B-2 A bug']);
+    expect(await titles(ALL)).toEqual(['T-1 A task', 'B-2 A bug']);
+    // A picked type deleted since drops out; with none left, every type shows.
+    expect(await titles({ ...ALL, typeIds: ['deleted', 'bug'] })).toEqual(['B-2 A bug']);
+    expect(await titles({ ...ALL, typeIds: ['deleted'] })).toEqual(['T-1 A task', 'B-2 A bug']);
   });
 
   // A feed made before card types keeps its one board until its options are next saved.

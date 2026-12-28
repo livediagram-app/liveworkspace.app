@@ -325,7 +325,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     - **Edited** in the panel with a date-and-time box (`datetime-local`), read in the viewer's zone; a whole value
       saves at once, as a [date field](../004-interface-design/date-fields.md) does, and emptying it clears it.
     - **Past due**: on the card, a Date and Time whose moment has passed draws in red, as an overdue Due does
-      (to the minute, never by the day).
+      (to the minute, never by the day), by itself on a board left open.
     - Sorts by its moment (earliest first), and lays no swimlanes.
   - <a id="date-range-fields"></a>**Date Range** is a start and an end in one field: an event's days, a trip, a
     sprint. Its ends are days (`YYYY-MM-DD`). **Date and Time Range** is its own field type in Add Field (stored as a
@@ -397,7 +397,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       plan with writes. The bar is a `slider` (its accessible name the field's, its value "40%"): ← and → (or ↓
       and ↑) step 1, Page Up and Page Down 10, Home and End go to 0 and 100, each press one change. Typing in the
       box sets it on Enter or leaving the box, rounded to a whole number and held to 0 to 100 (150 reads 100, -5
-      reads 0); emptying the box clears the field, and Escape puts the box back as it was. With no value the track
+      reads 0); emptying the box clears the field, and Escape puts the box back as it was (a second one closes the card). With no value the track
       is empty, the thumb sits faded at 0 and the box is blank; pressing the track or typing sets one. Someone who
       may only view sees the bar and the number, with no thumb and no box to type in ("None" with no value).
     - **On the card** (where the type's Display places it) it is a chip of a short thin bar (32 px wide, 4 px tall,
@@ -430,7 +430,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     "2h30m", "90m", "1.5h", "2:30" (hours and minutes), "2 hours 30 minutes", and a bare number as minutes ("45"),
     ignoring case and spaces, rounded to a whole minute (`parseDuration`). Up to 99,999 hours
     (`DURATION_MINUTES_MAX`); a negative or unreadable one is refused. In the panel, Enter or leaving the box saves it
-    (shown back as it reads), Escape puts the box back, emptying it clears the field, and text that is no duration
+    (shown back as it reads), Escape puts the box back (a second one closes the card), emptying it clears the field, and text that is no duration
     puts the box back and says "Write a duration like 2h 30m, 90m or 1.5h". Its placeholder is "2h 30m".
   - **Reading it** (`durationText`): hours and minutes, the zeros left out: "2h 30m", "45m", "3h", "0m". Hours past a
     day stay hours ("26h 15m"; a working day's length differs by team, so there are no days), grouped as the
@@ -556,7 +556,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     api, the MCP tools and the CLI alike. In the editor every way of making a card (Add Card, a palette card, New
     Card, New {Type}, a Gantt chart's Add Card, a card table's new row, Duplicate) first asks for what is missing in
     a **New {Type}** dialog: its title and each missing required field, with the card panel's own controls, and
-    **Create** (waiting until every one has a value) and **Cancel** (nothing is made). Import CSV skips a row
+    **Create** (waiting until every one has a value, the one being typed included) and **Cancel** (nothing is made). Import CSV skips a row
     without one, and says how many it skipped for that ("skipped 2 rows missing a required field"). A form whose
     card type has a required field it does not ask, as a required question in a section every response sees, cannot
     be published ([Forms](../030-forms/forms.md#publishing-and-the-form-link)).
@@ -964,7 +964,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     is empty on a card, the card shows no value, so a new card reads blank rather than 0 (a Checkbox, ticked or not,
     and Number and Type always have a value).
   - **Dates**: a date less a date is the whole days between them (a number); a date plus or less a number is a date;
-    dates compare earliest first. `today()` is the reader's day (the api's and the agents' in UTC).
+    dates compare earliest first. `today()` is the reader's day (the api's and the agents' in UTC); on a
+    plan left open its value, and a board filtered, sorted or laned by it, move on at local midnight.
   - **Text** compares ignoring case (`Stage = "won"` matches "Won"); `+` on text is an error ("Join text with
     concat()").
   - **The result** (`result`, Number when absent) decides how the value reads, sorts and exports:
@@ -1068,7 +1069,8 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     card's value is worked out once, however many paths reach it.
   - **Filters**: a board lays swimlanes by a Formula, a Rollup or a Lookup whose result is a Number, Percent, Date,
     Text or Checkbox (a row per value, ordered as that kind's rows are; Currency, like a Currency field, lays none),
-    and Card Search filters by one the same way. Its rows are read-only, as a Created row is: a card dropped into one
+    and Card Search and a board's Filter filter by one the same way, each value the one the card shows: worked out
+    from every card of the plan (archived children, cards of a type the view does not list) and the boards' done rule. Its rows are read-only, as a Created row is: a card dropped into one
     keeps its value (only a drop's column move applies), and no empty row is offered to drop into.
   - **Where it reads**: everywhere a Formula does: the card face, the panel, Sort Cards (a Number, Currency, Percent
     or Date result), swimlanes and Card Search (above), Export CSV (its value as a field of its result kind exports),

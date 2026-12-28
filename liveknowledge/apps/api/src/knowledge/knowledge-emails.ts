@@ -29,8 +29,6 @@ import { itemReaders } from '../person/push';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { claimMark, dropMark, marksOf, putMarks, reserveEmails } from './email-marks';
 import { REMIND_OWNERS_GAP_MS, REVIEW_EMAIL_GAP_MS } from './knowledge-review-timing';
-import { REVIEW_DUE_EVENT } from '@liveknowledge/document/automations';
-import { hearsKnowledge } from '../document-room/automations/knowledge-events';
 import { queueReviewsDue } from '../document-room/automations/review-events';
 import type { Work } from './knowledge-work';
 import { noteReviewsLapsed } from './watch-review';
@@ -200,10 +198,7 @@ export async function runKnowledgeEmail(
     // on or not (review-events.ts, watch-work.ts); the work wakes again at the soonest of the answers.
     const document = await getDocument(env, documentId);
     const pages = document ? pagesOf(document, now) : [];
-    const rules =
-      document && hearsKnowledge(env, REVIEW_DUE_EVENT)
-        ? await queueReviewsDue(env, pages, now)
-        : null;
+    const rules = document ? await queueReviewsDue(env, pages, now) : null;
     const watchers = document ? await noteReviewsLapsed(env, pages, now) : null;
     const emails = await runReviewEmails(env, documentId, now);
     const next = [rules, watchers, emails].filter((at): at is number => at !== null);

@@ -252,6 +252,7 @@ export function world(
       },
       sendToPerson: (personId, mail) => {
         if (personId === 'nobody') return Promise.resolve(false);
+        if (personId === 'unsent') return Promise.resolve('unsent' as const);
         w.mailed.push({ to: personId, mail });
         return Promise.resolve(true);
       },

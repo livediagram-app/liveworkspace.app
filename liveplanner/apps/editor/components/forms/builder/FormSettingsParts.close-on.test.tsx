@@ -50,3 +50,34 @@ describe('Close On', () => {
     expect(none.className).toContain('invisible');
   });
 });
+
+describe('Response Limit', () => {
+  const type = (value: string) => {
+    const changeForm = show(undefined);
+    const box = screen.getByPlaceholderText('No limit');
+    fireEvent.change(box, { target: { value } });
+    return { changeForm, box };
+  };
+  const limitOf = (changeForm: ReturnType<typeof show>) =>
+    (changeForm.mock.calls[0]![0] as (f: object) => { limit?: number })({}).limit;
+
+  it('is saved as its popover closes while it is typed in, as Escape does', () => {
+    const { changeForm } = type('40');
+    expect(changeForm).not.toHaveBeenCalled();
+    cleanup();
+    expect(changeForm).toHaveBeenCalledOnce();
+    expect(limitOf(changeForm)).toBe(40);
+  });
+
+  it('is saved once as it is left, and one it cannot take gives way', () => {
+    const { changeForm, box } = type('40');
+    fireEvent.blur(box);
+    cleanup();
+    expect(changeForm).toHaveBeenCalledOnce();
+    const bad = type('0');
+    fireEvent.blur(bad.box);
+    expect((bad.box as HTMLInputElement).value).toBe('');
+    cleanup();
+    expect(bad.changeForm).not.toHaveBeenCalled();
+  });
+});

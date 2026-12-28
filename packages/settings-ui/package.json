@@ -16,7 +16,8 @@
     "./extension-links": "./src/account-panels/extension/extension-links.ts",
     "./brand-kit": "./src/brand-kit/index.ts",
     "./square-logo": "./src/square-logo/index.ts",
-    "./welcome": "./src/welcome.ts"
+    "./welcome": "./src/welcome.ts",
+    "./write-line": "./src/write-line.ts"
   },
   "scripts": {
     "lint": "oxlint",

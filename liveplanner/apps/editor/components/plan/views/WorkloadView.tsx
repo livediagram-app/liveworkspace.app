@@ -17,6 +17,8 @@ import {
   measureNumber,
   viewMeasureOf,
 } from '@liveplanner/items';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useToday } from '@/hooks/ui/useToday';
 import { PersonDisc } from '../PersonDisc';
 import { PHASE_COLOURS, PhaseLegend, ViewFrame, viewState } from './view-frame';
 import { workloadLayout } from './view-layout';
@@ -46,18 +48,22 @@ export function WorkloadView({
   // Only the cards in the chosen statuses, when the view names some.
   const statuses = settings.statuses;
   const counted = useMemo(() => cardsInStatuses(items, statuses), [items, statuses]);
+  // Bars by a formula reading today() are worked out again each day.
+  const today = useToday();
   const model = useMemo(
     () =>
-      breakdownModel(
-        counted.values(),
-        phases,
-        { by, field },
-        types,
-        statusNames,
-        everyCard,
-        measureId,
+      readAt(today, () =>
+        breakdownModel(
+          counted.values(),
+          phases,
+          { by, field },
+          types,
+          statusNames,
+          everyCard,
+          measureId,
+        ),
       ),
-    [counted, phases, by, field, types, statusNames, everyCard, measureId],
+    [counted, phases, by, field, types, statusNames, everyCard, measureId, today],
   );
   const amount = (n: number) => (measure ? measureCountLabel(n, measure) : plural(n, 'card'));
   // People get a disc, and their empty row a dashed one: the Assignee or a Person field.

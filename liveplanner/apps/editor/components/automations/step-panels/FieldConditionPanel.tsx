@@ -3,6 +3,7 @@
 // The Field condition (docs/specs/026-plan/automations.md "Conditions"): a field of the card, how it compares (by
 // what the field holds), and what with: text, a number, a day (a fixed day or today shifted), or nothing for empty.
 
+import { DecimalInput } from '@liveworkspace/workbench/components/primitives/DecimalInput';
 import {
   AUTOMATION_FIELD_OP_WORDS,
   type AutomationCondition,
@@ -21,6 +22,13 @@ type FieldCondition = AutomationCondition & { kind: 'field' };
 
 const isDay = (v: unknown): v is AutomationDay =>
   typeof v === 'object' && v !== null && !Array.isArray(v) && ('today' in v || 'day' in v);
+
+// A number the condition holds, written as text by an agent or not; undefined while there is none yet.
+const numberOf = (v: unknown): number | undefined => {
+  if (typeof v === 'number') return v;
+  const n = typeof v === 'string' && v.trim() ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : undefined;
+};
 
 export function FieldConditionPanel({
   condition,
@@ -111,20 +119,23 @@ export function FieldConditionPanel({
         )
       ) : (
         <PanelField label="Value">
-          {(id) => (
-            <TextInput
-              compact
-              id={id}
-              type={cls === 'number' ? 'number' : 'text'}
-              value={typeof value === 'string' || typeof value === 'number' ? String(value) : ''}
-              onChange={(e) =>
-                onChange({
-                  ...condition,
-                  value: cls === 'number' ? Number(e.target.value) || 0 : e.target.value,
-                })
-              }
-            />
-          )}
+          {(id) =>
+            cls === 'number' ? (
+              <DecimalInput
+                compact
+                id={id}
+                value={numberOf(value)}
+                onValue={(n) => onChange({ ...condition, value: n ?? 0 })}
+              />
+            ) : (
+              <TextInput
+                compact
+                id={id}
+                value={typeof value === 'string' || typeof value === 'number' ? String(value) : ''}
+                onChange={(e) => onChange({ ...condition, value: e.target.value })}
+              />
+            )
+          }
         </PanelField>
       )}
     </div>

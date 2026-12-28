@@ -100,6 +100,11 @@ const refuse = (code: string, message: string): SheetRefusal => ({ ok: false, co
 const badRange = (text: string) =>
   refuse('range_invalid', `"${text}" is not a cell or range in A1 form ("B4", "A1:D20").`);
 
+// A range wholly past the sheet, which a change would touch nothing of: refused, never said as done.
+const isPast = (sheet: Sheet, g: GridRange) =>
+  g.r1 >= sheet.layout.rows.length || g.c1 >= sheet.layout.cols.length;
+const pastSheet = (g: GridRange) => refuse('range_invalid', `${formatRange(g)} is past the sheet.`);
+
 const ALIGN = { left: 'l', center: 'c', right: 'r' } as const;
 const VALIGN = { top: 't', middle: 'm', bottom: 'b' } as const;
 const WRAP = { overflow: 'o', wrap: 'w', clip: 'c' } as const;
@@ -231,7 +236,12 @@ export function buildSheetChange(
               'formula_invalid',
               `The formula in ${made.at}${quoted(String(made.input))} cannot be read: ${made.why}. Nothing of this set was written.`,
             )
-          : badRange(change.at);
+          : made.past
+            ? refuse(
+                'range_invalid',
+                `${change.at} is past the 10,000 rows and 200 columns a sheet can have. Nothing of this set was written.`,
+              )
+            : badRange(change.at);
       // A value a Reject rule refuses is refused here, naming the cell and what its rule allows (data-validation.md
       // "Agents"); the api would refuse it too.
       const check = validateWrite(sheet, writeForRules(sheet.layout, made.write), {
@@ -254,6 +264,7 @@ export function buildSheetChange(
     case 'clear': {
       const range = parseRangeText(change.range);
       if (!range) return badRange(change.range);
+      if (isPast(sheet, range)) return pastSheet(range);
       const what = change.what ?? 'all';
       return {
         ok: true,
@@ -264,6 +275,7 @@ export function buildSheetChange(
     case 'format': {
       const range = parseRangeText(change.range);
       if (!range) return badRange(change.range);
+      if (isPast(sheet, range)) return pastSheet(range);
       const patch = formatPatchOf(change.format);
       if (!patch) {
         const bad = badFormatsOf(change.format);
@@ -376,6 +388,7 @@ export function buildSheetChange(
       }
       const range: GridRange | null = parseRangeText(change.range);
       if (!range) return badRange(change.range);
+      if (isPast(sheet, range)) return pastSheet(range);
       if (col < range.c1 || col > range.c2)
         return refuse(
           'range_invalid',
@@ -419,14 +432,23 @@ export function buildSheetChange(
     case 'freeze': {
       if (change.rows === undefined && change.cols === undefined)
         return refuse('write_invalid', 'Freeze names rows, cols or both (0 unfreezes).');
-      const parts = [
-        change.rows !== undefined ? plural(change.rows, 'row') : null,
-        change.cols !== undefined ? plural(change.cols, 'column') : null,
+      // 0 unfreezes, and is said so.
+      const froze = [
+        change.rows ? plural(change.rows, 'row') : null,
+        change.cols ? plural(change.cols, 'column') : null,
+      ].filter(Boolean);
+      const unfroze = [
+        change.rows === 0 ? 'rows' : null,
+        change.cols === 0 ? 'columns' : null,
+      ].filter(Boolean);
+      const said = [
+        froze.length ? `froze ${froze.join(' and ')}` : null,
+        unfroze.length ? `unfroze the ${unfroze.join(' and ')}` : null,
       ].filter(Boolean);
       return {
         ok: true,
         writes: [freeze(change.rows, change.cols)],
-        line: `froze ${parts.join(' and ')}`,
+        line: said.join(', '),
       };
     }
   }

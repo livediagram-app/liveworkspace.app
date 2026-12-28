@@ -37,6 +37,7 @@
     "./testing/suites/workbench-open": "./src/testing/suites/workbench-open.ts",
     "./testing/suites/workbench-pair": "./src/testing/suites/workbench-pair.ts",
     "./transport": "./src/transport.ts",
+    "./unsent-fields": "./src/unsent-fields.ts",
     "./version": "./src/version.ts"
   },
   "scripts": {

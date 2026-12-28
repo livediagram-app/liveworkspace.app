@@ -115,8 +115,9 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   field stays clear and a minus typed first stays, a number past its range is held at the end, and leaving the field
   shows the saved number again.
 - **Incoming Webhook** calls prove the rule's secret one of two ways ([the call](#an-incoming-webhook-call)).
-- **Scheduled**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind them: Who Did It reads
-  nothing, and the builder leaves it out.
+- **Scheduled**, **Edited, Then Quiet**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind
+  them (a burst of edits may be several people's): Who Did It reads nothing, an email can't go to whoever started the
+  rule, and the builder leaves both out.
 - liveplanner keeps its own time triggers (Due In, Overdue, Card Stuck) and does not offer Tab Added, Tab Removed,
   Edited, Then Quiet, Not Edited For, Someone Joined or Access Requested yet: its rules are about cards.
 
@@ -264,7 +265,8 @@ Automation Rules are the **owner's**, over everything they own in every app (own
   `guest`). Where the service refuses the request itself the rule is added, held by the item's own 50, as runs go
   ahead uncounted. Owners over the limit keep every rule,
   running and editable. A guest's item holds at most Free's 25 itself.
-- **The fixed bounds** (50 rules an item, 1,000 runs an item a UTC day and the rest of the table) hold on every tier.
+- **The fixed bounds** (50 rules an item, however many are added at once; 1,000 runs an item a UTC day; the rest of the table) hold on
+  every tier.
   They are abuse bounds, never on the pricing page, and their refusals offer no upgrade.
   | Failed wakes in a row before they give up | 12 (tried again after 1, 2, 4 … minutes, an hour at most) |
   | Audit Trail | 2,000 runs and 500 No Matches, 30 days |
@@ -314,7 +316,8 @@ Automation Rules are the **owner's**, over everything they own in every app (own
 
 - **Summarise with AI** (above) and **Describe a Rule**: type what you want ("every Friday at 5, snapshot this and
   email me") and the builder opens on a drafted rule, nothing saved until **Save Rule**. The model sees the item's
-  tab names and the app's trigger and step kinds, never its content, people or connections.
+  tab names and the app's trigger and step kinds, never its content, people or connections. What it can't know is
+  left to pick: a connection, a snapshot, and where a step in another app goes (its target and anything inside it).
 - Workers AI, the same model and timeouts as liveplanner's, through the app's own `AI` binding. Without the binding
   both answer "AI isn't set up here" and nothing else changes.
 - Summarise sends the item's text views (outline; pages and articles as Markdown), cut to the model's window, and

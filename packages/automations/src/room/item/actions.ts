@@ -172,6 +172,7 @@ async function sendEmail(
     'owner' in to ? ctx.outline.ownerId : 'trigger' in to ? ctx.event.by?.id : to.person;
   if (!personId) return failed(EMAIL_NOBODY);
   const sent = await mailer.sendToPerson(personId, message);
+  if (sent === 'unsent') return failed(`Couldn't email ${words}: the email could not be sent`);
   return sent ? ok(`Emailed ${words}`) : failed(`Couldn't email ${words}: no address to send to`);
 }
 

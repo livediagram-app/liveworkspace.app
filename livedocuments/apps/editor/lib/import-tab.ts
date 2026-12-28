@@ -33,6 +33,7 @@ import {
   TAB_SCHEMA_VERSION,
   type ExportedTabEnvelope,
 } from '@livedocuments/document';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 type ImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
@@ -143,7 +144,7 @@ export function pickTabFile(
         return;
       }
       try {
-        const text = await file.text();
+        const text = await readTextFile(file);
         finish({ name: file.name, text, file });
       } catch {
         finish(null);

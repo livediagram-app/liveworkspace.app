@@ -347,6 +347,17 @@ describe('long and arrow dropdowns', () => {
     fireEvent.keyDown(search, { key: 'Enter' });
     expect(at(h, 1, 2)?.input).toEqual({ s: 'Option 10' });
   });
+  it('an option that is a number lands as a number, picked from the list', async () => {
+    const rates: ValidationRule = { ...LIST, opts: [{ v: '10' }, { v: '100' }] };
+    const h = await mount({ layout: { rules: [rates] } });
+    const p = cellPoint(1, 2);
+    fireEvent.pointerDown(h.viewport, { button: 0, ...p });
+    fireEvent.pointerUp(window, p);
+    fireEvent.keyDown(h.grid, { key: 'ArrowDown', altKey: true });
+    const list = await screen.findByRole('dialog', { name: 'Options for C2' });
+    fireEvent.click(within(list).getByText('100'));
+    expect(at(h, 1, 2)?.input).toEqual({ n: 100 });
+  });
   it('a press on the left of an Arrow dropdown cell just selects it', async () => {
     const h = await mount({ layout: { rules: [MANY] } });
     const p = cellPoint(1, 2);

@@ -4,14 +4,14 @@
 // kind of send or a changed ask names another. The app's door then makes it, fills it when the earlier try never did,
 // or leaves it as the person has it (packages/index-app import-item.ts).
 
-import type { App } from '@liveworkspace/index-client';
+import { ATTEMPT_NAMES_MAX, type App } from '@liveworkspace/index-client';
 import { loadItem } from './access';
 import type { Person } from './auth';
 import type { Env } from './env';
 import { getItemRow } from './rows';
 
 // An item the person has since put away, or begun something else in, is not handed back: the next id is tried.
-const NAMES_MAX = 4;
+const NAMES_MAX = ATTEMPT_NAMES_MAX;
 
 /** What an attempt's item, or tab, is known by: a UUID from everything named. */
 export async function attemptId(parts: readonly unknown[]): Promise<string> {
@@ -22,6 +22,20 @@ export async function attemptId(parts: readonly unknown[]): Promise<string> {
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
   const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
+/** The ids an attempt's page may be made under in a knowledgebase there already, in turn, for its door to choose from
+ *  (`newIds`): what `makeOnce` does for a new item, whose rows the index holds. None when no attempt was named. */
+export async function attemptPageIds(
+  person: Person,
+  attempt: string | undefined,
+  ask: readonly unknown[],
+): Promise<{ newIds?: string[] }> {
+  if (!attempt) return {};
+  const names = Array.from({ length: NAMES_MAX }, (_, n) =>
+    attemptId(['liveknowledge', person.id, attempt, n, ...ask]),
+  );
+  return { newIds: await Promise.all(names) };
 }
 
 type AppAnswer = { ok: true; body: Record<string, unknown> } | { ok: false; error: string };

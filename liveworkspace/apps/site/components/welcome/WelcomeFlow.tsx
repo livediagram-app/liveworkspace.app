@@ -249,8 +249,12 @@ export function Flow({
   const [resumed, setResumed] = useState(boot.resumed);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const left = useRef(false);
   // Back from where it left for brings the page as it was: its buttons are let go (busy-buttons.md).
-  usePageRestore(() => setLeaving(false));
+  usePageRestore(() => {
+    left.current = false;
+    setLeaving(false);
+  });
   const [toolsLive, setToolsLive] = useState(false);
   // Pro: whether it is on offer (the person on Free), so Continue says Not Now.
   const [proOffered, setProOffered] = useState(true);
@@ -349,6 +353,9 @@ export function Flow({
 
   // Where the flow is now, for the browser's Back and Forward and the 10-minute memory.
   const here = useRef(screen);
+  // Whether the person is still on this render's screen: a step's own work (a team being made, an invitation joined)
+  // that lands after they moved on or left is kept, without pulling them back.
+  const stayed = () => here.current === screen && !left.current;
   const go = useCallback(
     (to: Screen, before: ((s: OnboardingState) => Move)[] = [], push = true) => {
       apply([...before, (s) => arrive(s, to)]);
@@ -410,6 +417,7 @@ export function Flow({
 
   // Leaving the flow for good (Finish later, Skip to my work, a team joined): nothing to come back to.
   const leaveFor = (href: string) => {
+    left.current = true;
     setLeaving(true);
     forgetWelcome();
     window.location.assign(safeDestination(href));
@@ -421,6 +429,7 @@ export function Flow({
     const ok = continueRun.current ? await continueRun.current().catch(() => false) : true;
     setBusy(false);
     if (!ok) return;
+    if (!stayed()) return apply([(s) => complete(s, screen)]);
     // Start is the last step: its choice opens straight away, with no finish screen between (owner, 2026-12-12).
     if (screen === 'start') {
       if (!startTemplate) return;
@@ -459,6 +468,7 @@ export function Flow({
     ONBOARDING_TELEMETRY.pick('Team.Joined');
     setJoinedIds((ids) => [...ids, invitationId]);
     setMessage(`Joined ${teamName}.`);
+    if (!stayed()) return apply([joinTeam]);
     go(screen === 'invited' ? 'you' : nextScreen(screen, false), [joinTeam]);
   };
   const onJoin = async (joinedHere?: { invitationId: string; teamName: string }) => {

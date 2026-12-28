@@ -103,6 +103,13 @@ describe('BoardWidgetView', () => {
     expect(c.onQuick).toHaveBeenCalledWith({ mine: 'sam' });
   });
 
+  it('turning Only Mine off keeps the other narrowings pressed', () => {
+    const c = ctx({ quick: { mine: 'sam', text: 'pay', type: 'task', priority: 'high' } });
+    draw('mine', c);
+    fireEvent.click(screen.getByRole('button', { name: /Only Mine/ }));
+    expect(c.onQuick).toHaveBeenCalledWith({ text: 'pay', type: 'task', priority: 'high' });
+  });
+
   it('reads plainly when there is nothing to show', () => {
     const empty = ctx({ items: [], setup: presetSetup('blank') });
     draw('people', empty);

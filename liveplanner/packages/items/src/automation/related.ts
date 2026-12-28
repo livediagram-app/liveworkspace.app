@@ -10,7 +10,7 @@ import { childIndexOf, childrenOf } from '../calculated-fields';
 import type { Item } from '../item';
 import { linkedCardIds } from '../several-values';
 import { typeIn } from '../type-catalogue';
-import { holds, type ConditionContext } from './conditions';
+import { cardsReader, holds, type ConditionContext } from './conditions';
 import { AUTOMATION_BRANCH_CARDS_MAX, type AutomationRelated } from './types';
 
 export interface RelatedCards {
@@ -58,7 +58,8 @@ function candidates(
       return childrenOf(card, childIndexOf(items, types));
     case 'saved_filter': {
       const c = { kind: 'saved_filter' as const, tab: related.tab, filter: related.filter };
-      return items.filter((it) => holds(c, { ...ctx, card: it }).ok);
+      const cards = ctx.cards ?? cardsReader(items);
+      return items.filter((it) => holds(c, { ...ctx, cards, card: it }).ok);
     }
   }
 }

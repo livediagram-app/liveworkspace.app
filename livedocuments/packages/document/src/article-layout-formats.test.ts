@@ -83,6 +83,20 @@ describe('the writing estimated across pages', () => {
     expect(words.filter((t) => t.startsWith('Line'))).toHaveLength(90);
   });
 
+  it.each([
+    ['under its header', true],
+    ['with no header', false],
+  ])('starts a first row taller than a page where the table stands, %s', (_name, header) => {
+    const cell = (text: string) => ({ id: `r${n++}`, cells: [[{ text }]] });
+    const rows = [...(header ? [cell('Head')] : []), cell(lines(60))];
+    const { pages, on } = estimate([
+      { id: 't', type: 'table', header, cols: [{ id: 'c', w: 1 }], rows } as ArticleBlock,
+    ]);
+    expect(pages).toHaveLength(2);
+    expect(on(0, 'text').map((o) => o.text)).toContain('Line 0');
+    expect(on(1, 'text').map((o) => o.text)).not.toContain('Head');
+  });
+
   it('numbers its footnotes and sets each note at the foot of its page, taking room from the writing', () => {
     const note = (fn: string): ArticleRun => ({ text: '*', fn });
     const filler = Array.from({ length: 40 }, (_, i) => p(`Filler ${i}`));

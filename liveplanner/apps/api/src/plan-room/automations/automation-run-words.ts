@@ -14,6 +14,7 @@ import {
   timeTriggerWords,
   waitWords,
   type AutomationEvent,
+  type AutomationOutline,
   type AutomationRule,
   type AutomationStepLine,
   type Item,
@@ -88,8 +89,29 @@ export const relatedFailure = (
   `Failed on ${related.map((r) => refOf(r.card, types)).join(', ')}: ${related[0]!.failed!}`;
 
 // Whether a rule's steps read the plan's cards: a branch's related cards, or a Link Cards (the card it links, and a
-// Blocked By loop).
-export const readsCards = (rule: AutomationRule): boolean =>
+// Blocked By loop); or a condition's saved filter on a Calculated field, worked out from
+// other cards.
+export const readsCards = (rule: AutomationRule, outline: AutomationOutline): boolean =>
+  [rule, ...rule.steps].some(
+    (s) =>
+      'conditions' in s &&
+      s.conditions.some(
+        (c) =>
+          c.kind === 'saved_filter' &&
+          outline.savedFilters.some(
+            (f) =>
+              f.tab === c.tab &&
+              f.filter.id === c.filter &&
+              f.filter.filters?.some(
+                (x) =>
+                  x.by === 'field' &&
+                  outline.types.some((t) =>
+                    t.custom?.some((d) => d.id === x.field && d.kind === 'calculated'),
+                  ),
+              ),
+          ),
+      ),
+  ) ||
   rule.steps.some(
     (s) =>
       s.kind === 'for' ||

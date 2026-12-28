@@ -62,7 +62,9 @@ PageWatchScope | null, through: { tab, name } | null, watchers: number, section:
 - **The review check**: `runKnowledgeEmail`'s `review-email` work also runs `noteReviewsLapsed(env, pages, now)`
   (`knowledge/watch-review.ts`), which notes `review_due` for each page newly due (a `watch-review` mark a page, holding the
   `verifiedAt` told of, as `rule-review` does) when the knowledgebase has a watch, and answers the next review's
-  time so the work wakes for it with email off too.
+  time so the work wakes for it with email off too. The first check since anyone watched marks what is already due and
+  tells nobody (the `watch-review` mark with key '', dropped by a check while nobody watches); a watch started owes
+  that check a minute later (`REVIEWS_OWED`), so it does not wait for the next review.
 - **The push** (`knowledge/watch-work.ts`, work `watch` / `inbox`): reads the updates of the last `INBOX_UPDATES_MS`,
   newest first, at most `UPDATES_PUSH_MAX`; the watches and the tree (a trashed page's place is its `page_trash`
   parent); for each update its `people`: the watchers covering its page whose watch began at or before its

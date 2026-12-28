@@ -51,6 +51,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useFillsTab } from '@/hooks/plan/plan-cover-store';
 import { useSheetZoom } from '@/hooks/sheets/sheet-zoom';
 import { planBoardFontStyle } from '@/lib/plan-font';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 const RADIUS = 12;
 
@@ -349,7 +350,7 @@ function SheetParts({
     // Past the cap, refused unread (sheet.md "CSV").
     const refused = csvFileRefusal(f);
     if (refused) return c.toast(refused);
-    const text = await f.text();
+    const text = await readTextFile(f);
     if (c.sheet.cells.size === 0) importCsvText(c, text, 'replace');
     else setImportText(text);
   };

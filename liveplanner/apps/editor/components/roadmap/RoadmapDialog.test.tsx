@@ -114,6 +114,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((yes) => {
+    resolve = yes;
+  });
+  return { promise, resolve };
+}
+
 describe('Not published', () => {
   it('starts with triage columns hidden, every type, Description and voting, and publishes them', async () => {
     await open({});
@@ -290,6 +299,58 @@ describe('Published', () => {
     await waitFor(() => expect(client.saveRoadmap).toHaveBeenCalled());
     expect(client.saveRoadmap.mock.calls[0]![2]).toMatchObject({ voting: false });
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'Roadmap');
+  });
+
+  it('saves two quick changes in turn, the first’s answer never putting back the second', async () => {
+    await open({ roadmaps: [live()] });
+    const first = deferred<{ roadmap: PublishedRoadmap }>();
+    const second = deferred<{ roadmap: PublishedRoadmap }>();
+    client.saveRoadmap.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    const voting = screen.getByRole('switch', { name: /Voting/ });
+    fireEvent.click(voting);
+    fireEvent.click(chip('Labels'));
+    expect(client.saveRoadmap).toHaveBeenCalledTimes(1);
+    first.resolve({ roadmap: live({ voting: false }) });
+    await waitFor(() => expect(client.saveRoadmap).toHaveBeenCalledTimes(2));
+    expect(chip('Labels').getAttribute('aria-checked')).toBe('true');
+    const sent = client.saveRoadmap.mock.calls[1]![2] as RoadmapSettings;
+    expect(sent.voting).toBe(false);
+    expect(sent.fields).toContain('labels');
+    second.resolve({ roadmap: live(sent) });
+    await waitFor(() => expect(track).toHaveBeenCalledTimes(2));
+    expect(chip('Labels').getAttribute('aria-checked')).toBe('true');
+    expect(voting.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('saves a change without a column, type or form that has gone since, which the api would refuse', async () => {
+    const gone = live({
+      columns: ['todo', 'removed'],
+      types: ['bug', 'deleted'],
+      ideas: { status: 'removed' },
+    });
+    await open({ roadmaps: [gone] });
+    client.saveRoadmap.mockResolvedValue({ roadmap: live() });
+    fireEvent.click(screen.getByRole('switch', { name: /Voting/ }));
+    await waitFor(() =>
+      expect(client.saveRoadmap).toHaveBeenCalledWith(SCOPE, 'b1', {
+        ...DEFAULTS,
+        columns: ['todo'],
+        types: ['bug'],
+        voting: false,
+        ideas: null,
+      }),
+    );
+    cleanup();
+    client.saveRoadmap.mockClear();
+    await open({ roadmaps: [live({ formCode: 'f-gone', ideas: null })] });
+    fireEvent.click(screen.getByRole('switch', { name: /Voting/ }));
+    await waitFor(() =>
+      expect(client.saveRoadmap).toHaveBeenCalledWith(
+        SCOPE,
+        'b1',
+        expect.objectContaining({ formCode: null }),
+      ),
+    );
   });
 
   it('puts a change back when its save fails', async () => {

@@ -68,7 +68,11 @@ export async function saveTypes(api: ApiClient, d: FormDraft): Promise<'saved' |
 // (a template's head under its title, Contacts' on row 4), the form's remembered columns honoured, and the headers it
 // lacks written on that row after its last header (bold), never over one, so the columns answers already fill keep
 // their meaning. A question still reading "Untitled Question" gets no column, as in the builder. A new sheet also
-// freezes its header row and takes its tab's name, so it reads as the form's before anyone answers.
+// freezes its header row and takes its tab's name, so it reads as the form's before anyone answers. An Editor with the
+// project open keeps the same headers, so each write lands only on the sheet it was planned on; one that has moved on is
+// read and planned again, so what someone else typed meanwhile is found, never written over.
+const HEADER_TRIES = 5;
+
 async function syncSheetHeaders(
   api: ApiClient,
   d: FormDraft,
@@ -76,14 +80,26 @@ async function syncSheetHeaders(
   fresh: { title: string } | null,
   client: Client,
 ): Promise<void> {
-  const sheet = fresh ? null : await sheetById(api, d.world.projectId, sheetId);
-  const { changes, added } = headerChanges(d.form, sheet);
-  // A new sheet's plan already freezes its header row: it always lacks the # and Submitted headers.
-  if (fresh) changes.push({ op: 'rename', title: fresh.title });
-  if (!changes.length) return;
-  const done = await changeSheet(api, d.world.projectId, { sheet: sheetId, changes }, client);
-  // The sheet engine answers a refusal rather than throwing: a miss all the same.
-  if (done.refusal) throw new Error(done.refusal.message);
+  const added: string[] = [];
+  for (let left = HEADER_TRIES; ; left--) {
+    const sheet = await sheetById(api, d.world.projectId, sheetId);
+    if (!sheet) throw new Error('no such sheet');
+    const plan = headerChanges(d.form, sheet, added);
+    if (fresh && sheet.title !== fresh.title)
+      plan.changes.push({ op: 'rename', title: fresh.title });
+    if (!plan.changes.length) break;
+    const done = await changeSheet(
+      api,
+      d.world.projectId,
+      { sheet: sheetId, changes: plan.changes, atRev: sheet.rev },
+      client,
+    );
+    // The headers come first, one change each: those that landed are this form's, whatever stopped the rest.
+    added.push(...plan.added.slice(0, done.applied.length));
+    if (!done.refusal) break;
+    // The sheet engine answers a refusal rather than throwing: a miss all the same.
+    if (done.refusal.code !== 'sheet_busy' || left <= 1) throw new Error(done.refusal.message);
+  }
   if (added.length && !fresh)
     d.lines.push(
       `added the sheet's column${added.length === 1 ? '' : 's'} ${added.map((m) => `"${m}"`).join(', ')}`,
@@ -95,7 +111,7 @@ async function sheetById(
   api: ApiClient,
   projectId: string,
   sheetId: string,
-): Promise<Pick<Sheet, 'layout' | 'cells'> | null> {
+): Promise<Sheet | null> {
   const found = (await readSheets(api, projectId)).find((s) => s.id === sheetId);
   return found ? sheetFromJson(found) : null;
 }
@@ -103,16 +119,19 @@ async function sheetById(
 // The changes that give `sheet` (null: a new, empty sheet) the form's headers, from the plan the builder makes: each
 // header cell a `set` by A1 (as text: a set reads text as typed, so "2024" would be a number and "=Score" a formula,
 // and a response, which finds its column by a text header, would then add a second column; a leading ' keeps it
-// text), the new ones bold and fitted, and the freeze a sheet given its first headers gets. `added`: the new headers.
+// text), the new ones bold and fitted, and the freeze a sheet given its first headers gets. `added`: the new headers. `mine`: headers an
+// earlier try wrote before the sheet moved on, which still want their look.
 export function headerChanges(
   form: Pick<FormDefinition, 'sections' | 'sheet'>,
   sheet: Pick<Sheet, 'layout' | 'cells'> | null,
+  mine: readonly string[] = [],
 ): { changes: SheetChange[]; added: string[] } {
   const layout = sheet?.layout ?? { rows: [], cols: [] };
+  const texts = sheet ? topRowTexts(sheet) : new Map<string, Map<string, string>>();
   const plan = sheetColumnPlan({
     form,
     layout,
-    rowTexts: sheet ? topRowTexts(sheet) : new Map(),
+    rowTexts: texts,
     columns: form.sheet?.columns,
     namedOnly: true,
   });
@@ -122,18 +141,21 @@ export function headerChanges(
   const row = plan.headerIndex + 1;
   const changes: SheetChange[] = [];
   const added: string[] = [];
-  const bold: string[] = [];
+  const bold: number[] = [];
+  texts.get(layout.rows[plan.headerIndex] ?? '')?.forEach((text, col) => {
+    if (mine.includes(text)) bold.push(layout.cols.indexOf(col));
+  });
   // Given no renamed wording, the plan writes only the headers the sheet lacks: each one text, new and bold.
   for (const cell of plan.cells) {
     const header = (cell.i as { s: string }).s;
-    const col = columnLetters(cols.indexOf(cell.c));
-    changes.push({ op: 'set', at: `${col}${row}`, rows: [[`'${header}`]] });
+    const col = cols.indexOf(cell.c);
+    changes.push({ op: 'set', at: `${columnLetters(col)}${row}`, rows: [[`'${header}`]] });
     added.push(header);
     bold.push(col);
   }
   if (bold.length) {
-    const from = bold[0]!;
-    const to = bold[bold.length - 1]!;
+    const from = columnLetters(Math.min(...bold));
+    const to = columnLetters(Math.max(...bold));
     changes.push({ op: 'format', range: `${from}${row}:${to}${row}`, format: { bold: true } });
     // Widths fitted to the headers, so a long question never runs over the column beside it.
     changes.push({ op: 'resize', cols: `${from}:${to}`, fit: true });

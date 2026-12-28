@@ -61,6 +61,7 @@ function Harness({ canEdit, start = START }: { canEdit: boolean; start?: FormDef
     addTypeQuestions: vi.fn(),
     addQuestionFields: vi.fn(),
     setResponsesTo: vi.fn(),
+    keptSheet: vi.fn(() => null),
     newResponsesSheet: vi.fn(),
     changeForm: (fn) => setForm((f) => fn(f)),
     renameForm: (name) => setForm((f) => ({ ...f, heading: name })),
@@ -148,6 +149,30 @@ describe('an Editor', () => {
     expect(questionsOf(latest)[2]!.goesTo).toBeUndefined();
     fireEvent.click(screen.getByRole('button', { name: /^Delete question/ }));
     expect(questionsOf(latest)).toHaveLength(2);
+  });
+
+  // Unmounted by React, a field never hears it was left, so what it saves on leaving went with the question.
+  it('keeps a number typed in a question’s settings as a press on the page, or Escape, lets go of it', () => {
+    const start: FormDefinition = {
+      ...START,
+      sections: [
+        { id: 's-1', title: '', questions: [{ id: 'q-n', type: 'number', prompt: 'Guests' }] },
+      ],
+    };
+    const { container } = render(<Harness canEdit start={start} />);
+    const type = (value: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Edit question: Guests' }));
+      const field = screen.getByLabelText<HTMLInputElement>('Maximum');
+      act(() => field.focus());
+      fireEvent.change(field, { target: { value } });
+      return field;
+    };
+    type('8');
+    fireEvent.pointerDown(container.querySelector('[data-flip-root]')!);
+    expect(screen.queryByLabelText('Maximum')).toBeNull();
+    expect(questionsOf(latest)[0]!.max).toBe(8);
+    fireEvent.keyDown(type('9'), { key: 'Escape' });
+    expect(questionsOf(latest)[0]!.max).toBe(9);
   });
 
   it('locks the questions until responses have somewhere to go', () => {

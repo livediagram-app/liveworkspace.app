@@ -307,18 +307,28 @@ export function usePlanItemWrites(
   // Every trashed item deleted for good: a few requests at a time (never hundreds at once), one event.
   // Quiet: emptying the Trash cannot be undone (docs/specs/026-plan/items.md), and one undo step per card
   // would crowd the shared history.
-  const emptyTrash = useCallback(() => {
+  // Answers whether every one of them is gone, once the server has said so for the last.
+  const emptyTrash = useCallback(async () => {
     const ids = [...planItems.items.values()].filter(isTrashed).map((it) => it.id);
-    if (ids.length === 0) return;
+    if (ids.length === 0) return true;
     setOpenItemId((open) => (open && ids.includes(open) ? null : open));
     track('Plan', 'Deleted', 'Trash');
-    void (async () => {
-      for (let i = 0; i < ids.length; i += EMPTY_TRASH_BATCH)
-        await Promise.all(
-          ids.slice(i, i + EMPTY_TRASH_BATCH).map((id) => writeQuiet({ kind: 'delete', id })),
-        );
-    })();
-  }, [planItems.items, writeQuiet, setOpenItemId]);
+    let all = true;
+    for (let i = 0; i < ids.length; i += EMPTY_TRASH_BATCH) {
+      const landed = await Promise.all(
+        ids
+          .slice(i, i + EMPTY_TRASH_BATCH)
+          // Read as each batch goes: one restored meanwhile (a teammate's, or this person's) is kept.
+          .filter((id) => {
+            const now = latest.current.items.get(id);
+            return !!now && isTrashed(now);
+          })
+          .map((id) => writeQuiet({ kind: 'delete', id })),
+      );
+      all &&= landed.every(Boolean);
+    }
+    return all;
+  }, [planItems.items, writeQuiet, setOpenItemId, latest]);
 
   return {
     addItem,

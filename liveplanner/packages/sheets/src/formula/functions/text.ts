@@ -16,9 +16,20 @@ import {
   opt,
   scalarFn,
   textArg,
+  tooBig,
   type FnDef,
 } from '../fn';
-import { err, isError, toNumber, toText, type Scalar, type Value } from '../values';
+import {
+  dims,
+  err,
+  isArray,
+  isError,
+  scalarOf,
+  toNumber,
+  toText,
+  type Scalar,
+  type Value,
+} from '../values';
 
 function bounded(text: string): Value {
   return text.length > TEXT_RESULT_MAX
@@ -248,42 +259,31 @@ export const TEXT_FUNCTIONS: Record<string, FnDef> = {
   UNICHAR: textFn(1, 1, 0, (_t, [n]) => charOf(n!)),
   UNICODE: textFn(1, 1, 1, ([t]) => codeOf(t!)),
   SPLIT: fn(2, 4, (args, f) => {
-    const text = textArg(args[0]!, f);
+    const source = deref(args[0]!, f);
+    const column = columnOf(source);
+    const text = column ? '' : toText(source);
     const delim = textArg(args[1]!, f);
     const each = opt(args, 2, f, boolArg, true);
     const dropEmpty = opt(args, 3, f, boolArg, true);
     for (const x of [text, delim, each, dropEmpty]) if (isError(x)) return x;
-    if (delim === '') return text;
-    let parts: string[];
-    if (each) {
-      const set = new Set([...(delim as string)]);
-      parts = [];
-      let cur = '';
-      for (const ch of text as string) {
-        if (set.has(ch)) {
-          parts.push(cur);
-          cur = '';
-        } else cur += ch;
-      }
-      parts.push(cur);
-    } else {
-      parts = (text as string).split(delim as string);
-    }
-    if (dropEmpty) parts = parts.filter((p) => p !== '');
-    if (parts.length === 0) return '';
-    // A part that reads as a number is one, as in Google Sheets: SPLIT("3,4", ",") sums to 7, not 0.
-    return { rows: [parts.map(splitPart)] };
+    const partsOf = (t: string) =>
+      splitParts(t, delim as string, each as boolean, dropEmpty as boolean);
+    if (!column) return delim === '' ? text : { rows: [partsOf(text as string)] };
+    return eachRow(column, partsOf);
   }),
   REGEXMATCH: textFn(2, 2, 2, ([t, p]) => {
     const re = regex(p!, t!);
     return re instanceof RegExp ? re.test(t!) : re;
   }),
-  REGEXEXTRACT: textFn(2, 2, 2, ([t, p]) => {
-    const re = regex(p!, t!);
-    if (!(re instanceof RegExp)) return re;
-    const m = re.exec(t!);
-    if (!m) return err('#N/A', 'The pattern did not match');
-    return m.length > 1 ? (m[1] ?? '') : m[0];
+  REGEXEXTRACT: fn(2, 2, (args, f) => {
+    const source = deref(args[0]!, f);
+    const pattern = deref(args[1]!, f);
+    const column = isArray(pattern) ? null : columnOf(source);
+    if (!column) return lift([source, pattern], ([t, p]) => extracted(t!, p!));
+    return eachRow(column, (t) => {
+      const v = extracted(t, pattern as Scalar);
+      return isArray(v) ? v.rows[0]!.map(scalarOf) : [v];
+    });
   }),
   REGEXREPLACE: textFn(3, 3, 3, ([t, p, by]) => {
     const re = regex(p!, t!, 'gu');
@@ -298,6 +298,63 @@ export const TEXT_FUNCTIONS: Record<string, FnDef> = {
 // A part written as an ISO date, YYYY-MM-DD, with or without a time after it. Only this form: `26/10/2026` or
 // `Oct 26` reads differently by locale, so it stays text (formulas.md "Text").
 const ISO_DATE_PART = /^\d{4}-\d{2}-\d{2}(?:[ T]|$)/;
+
+// A value that is a column of several cells, as its rows.
+function columnOf(v: Value): Value[][] | null {
+  return isArray(v) && v.rows.length > 1 && dims(v).cols === 1 ? v.rows : null;
+}
+
+// A row of cells for each text of a column, the shorter ones blank to the widest.
+function eachRow(column: Value[][], cellsOf: (text: string) => Scalar[]): Value {
+  const rows: Scalar[][] = [];
+  let cols = 1;
+  for (const row of column) {
+    const t = toText(row[0]!);
+    const cells = isError(t) ? [t] : cellsOf(t);
+    cols = Math.max(cols, cells.length);
+    rows.push(cells);
+  }
+  if (tooBig(rows.length, cols)) return err('#NUM!', 'The result is too large');
+  return {
+    rows: rows.map((r) => [...r, ...Array.from({ length: cols - r.length }, () => null)]),
+  };
+}
+
+// What a pattern finds in a text: the whole match, its one group, or a row of its several groups, as Google Sheets
+// gives them a cell each.
+function extracted(text: Scalar, pattern: Scalar): Value {
+  const ts = texts([text, pattern]);
+  if (!Array.isArray(ts)) return ts;
+  const re = regex(ts[1]!, ts[0]!);
+  if (!(re instanceof RegExp)) return re;
+  const m = re.exec(ts[0]!);
+  if (!m) return err('#N/A', 'The pattern did not match');
+  if (m.length < 3) return m.length > 1 ? (m[1] ?? '') : m[0];
+  return { rows: [m.slice(1).map((g) => g ?? '')] };
+}
+
+// A text's parts, each as it reads; a text with nothing between its delimiters is one empty text.
+function splitParts(text: string, delim: string, each: boolean, dropEmpty: boolean): Scalar[] {
+  if (delim === '') return [text];
+  let parts: string[];
+  if (each) {
+    const set = new Set([...delim]);
+    parts = [];
+    let cur = '';
+    for (const ch of text) {
+      if (set.has(ch)) {
+        parts.push(cur);
+        cur = '';
+      } else cur += ch;
+    }
+    parts.push(cur);
+  } else {
+    parts = text.split(delim);
+  }
+  if (dropEmpty) parts = parts.filter((p) => p !== '');
+  // A part that reads as a number is one, as in Google Sheets: SPLIT("3,4", ",") sums to 7, not 0.
+  return parts.length === 0 ? [''] : parts.map(splitPart);
+}
 
 // One part of a SPLIT: a number (or a percentage) when it reads as one, a date when written as an ISO date, else the
 // text. A blank part stays text.

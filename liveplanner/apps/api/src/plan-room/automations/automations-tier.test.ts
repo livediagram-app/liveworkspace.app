@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AutomationRule, AutomationRun } from '@liveplanner/items';
+import { AUTOMATION_RULES_MAX, type AutomationRule, type AutomationRun } from '@liveplanner/items';
 import type { AutomationErrorBody, AutomationsListResponse } from '@liveplanner/api-schema';
 import { endRepeatWorld, OWNER } from '../test-repeat-world';
 import {
@@ -135,6 +135,50 @@ describe('rules over the owner’s total', () => {
     const copy = await w.call('POST', `/${first!.id}/duplicate`);
     expect(copy.status).toBe(409);
     expect(await copy.json()).toMatchObject({ limit: 'automationRules', max: 25 });
+  });
+
+  it('keeps what landed while the total was asked: a save under a switch on, a name under an add', async () => {
+    await on();
+    const rule = await w.rule({ name: 'First' });
+    await w.call('POST', `/${rule.id}/toggle`, { enabled: false });
+    const { store } = room().automations;
+    const meanwhile = (act: () => void) => {
+      const count = room().tier.count.bind(room().tier);
+      vi.spyOn(room().tier, 'count').mockImplementationOnce(async (...args) => {
+        act();
+        return count(...args);
+      });
+    };
+    meanwhile(() => store.update({ ...store.get(rule.id)!, name: 'Saved Meanwhile' }));
+    const toggled = await w.call('POST', `/${rule.id}/toggle`, { enabled: true });
+    expect(await toggled.json()).toMatchObject({
+      rule: { name: 'Saved Meanwhile', enabled: true },
+    });
+    meanwhile(() => store.insert({ ...store.get(rule.id)!, id: 'other', name: 'Weekly' }));
+    expect((await add('Weekly')).status).toBe(409);
+    meanwhile(() => store.remove(rule.id));
+    expect((await w.call('POST', `/${rule.id}/duplicate`)).status).toBe(404);
+  });
+
+  it('takes the last place once, however many are added or copied at once', async () => {
+    await on({ [ME]: 'pro' });
+    const rule = await w.rule({ name: 'First' });
+    const { store } = room().automations;
+    const land = (id: string) => store.insert({ ...store.get(rule.id)!, id, name: id });
+    for (let i = 1; i < AUTOMATION_RULES_MAX - 1; i += 1) land(`held-${i}`);
+    const meanwhile = (id: string) => {
+      const count = room().tier.count.bind(room().tier);
+      vi.spyOn(room().tier, 'count').mockImplementationOnce(async (...args) => {
+        land(id);
+        return count(...args);
+      });
+    };
+    meanwhile('landed');
+    expect((await add('Last')).status).toBe(409);
+    store.remove('held-1');
+    meanwhile('again');
+    expect((await w.call('POST', `/${rule.id}/duplicate`)).status).toBe(409);
+    expect(store.count()).toBe(AUTOMATION_RULES_MAX);
   });
 
   it('allows more on Pro, and counts each add and delete for the owner', async () => {

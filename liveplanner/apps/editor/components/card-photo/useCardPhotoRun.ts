@@ -27,8 +27,10 @@ import {
 } from './card-photo-copies';
 import {
   changeRow,
+  markRow,
   reviewCleared,
   reviewOf,
+  reviewProblem,
   reviewTitle,
   suggestionsSaid,
   switchType,
@@ -105,6 +107,9 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   const [run, setRun] = useState<RunCard[]>([]);
   const [added, setAdded] = useState<string | null>(null);
   const reading = useRef<AbortController | null>(null);
+  // The photo being made ready is the latest chosen: a later one, Change Photo or a closed dialog drops it, unsent.
+  const chosen = useRef(0);
+  const gone = useRef(false);
   // A read was sent for the photo in the review, and no card has been added from it yet (Closed's count).
   const readOpen = useRef(false);
   const urls = useRef<string[]>([]);
@@ -115,7 +120,9 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   useEffect(() => {
     track('Plan', 'Opened', 'CardFromPhoto');
     const made = urls.current;
+    gone.current = false;
     return () => {
+      gone.current = true;
       reading.current?.abort();
       for (const url of made) URL.revokeObjectURL(url);
     };
@@ -205,12 +212,14 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
       setAdded(null);
       setAddSaid(null);
       setPreparing(true);
-      const made = await photoCopies(
-        file,
-        await d.codec(),
-        d.toDataUrl,
-        (d.now ?? (() => new Date()))(),
+      const turn = ++chosen.current;
+      const now = (d.now ?? (() => new Date()))();
+      const made = await d.codec().then(
+        (codec) => photoCopies(file, codec, d.toDataUrl, now),
+        // The code that opens a photo didn't arrive (no connection).
+        () => ({ ok: false as const, said: PHOTO_NOT_SENT }),
       );
+      if (gone.current || chosen.current !== turn) return;
       setPreparing(false);
       if (!made.ok) {
         setBandSaid(made.said);
@@ -245,6 +254,8 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   const changePhoto = useCallback(() => {
     reading.current?.abort();
     reading.current = null;
+    chosen.current += 1;
+    setPreparing(false);
     setCopies(null);
     setPreview(null);
     setReview(null);
@@ -264,16 +275,27 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   );
 
   const toggle = useCallback((key: string) => setReview((r) => (r ? toggleRow(r, key) : r)), []);
-  const change = useCallback(
-    (key: string, value: unknown) => setReview((r) => (r ? changeRow(r, key, value) : r)),
-    [],
-  );
+  // A change answers what the last press said: its words go.
+  const change = useCallback((key: string, value: unknown) => {
+    setAddSaid(null);
+    setReview((r) => (r ? changeRow(r, key, value) : r));
+  }, []);
+  const mark = useCallback((key: string, wrong: boolean) => {
+    setAddSaid(null);
+    setReview((r) => (r ? markRow(r, key, wrong) : r));
+  }, []);
 
   /** Add Card (`open`: Add and Open). Answers the new card's id, or null when it wasn't added (said). */
   const add = useCallback(
     async (open: boolean): Promise<string | null> => {
       const d = depsRef.current;
       if (!review || adding || addingNow.current || !reviewTitle(review)) return null;
+      // A value typed that its field doesn't take: the card would be added without it.
+      const problem = reviewProblem(review);
+      if (problem) {
+        setAddSaid(problem);
+        return null;
+      }
       const keeping = keep && home.kind !== 'none' && !!copies;
       if (keeping && !d.online()) {
         setAddSaid(PHOTO_OFFLINE_ADD);
@@ -317,6 +339,7 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   /** The dialog closes: a read whose photo became no card is counted. */
   const close = useCallback(() => {
     reading.current?.abort();
+    chosen.current += 1;
     if (readOpen.current) track('Plan', 'Closed', 'CardFromPhoto');
     readOpen.current = false;
   }, []);
@@ -347,6 +370,7 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
     pickType,
     toggle,
     change,
+    mark,
     add,
     close,
   };

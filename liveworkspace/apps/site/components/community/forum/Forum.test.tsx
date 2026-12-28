@@ -449,6 +449,33 @@ describe('a Forum topic', () => {
     expect(h.telemetry.reacted).toHaveBeenCalledWith('helpful');
   });
 
+  it('keeps an edit saved while a reaction was on its way', async () => {
+    h.account = signedIn('Bo');
+    answer = read(topic(), [reply('r1', { own: true })]);
+    render(<ForumTopicPage />, { wrapper });
+    await screen.findByText('Reply r1');
+    const card = within(replyCards()[0]!);
+    let settle!: (res: Response) => void;
+    const reacting = new Promise<Response>((resolve) => (settle = resolve));
+    answer = () => reacting;
+    fireEvent.click(card.getByRole('button', { name: 'Helpful, 0' }));
+    await waitFor(() => expect(lastWrite()?.method).toBe('PUT'));
+    fireEvent.click(card.getByRole('button', { name: 'Edit' }));
+    fireEvent.change(card.getByLabelText('Your Reply', { selector: 'textarea[aria-label]' }), {
+      target: { value: 'Better words.' },
+    });
+    answer = () => Response.json({ post: reply('r1', { own: true, body: 'Better words.' }) });
+    fireEvent.click(card.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Better words.');
+    settle(
+      Response.json({
+        reactions: { counts: { helpful: 1, thanks: 0, celebrate: 0 }, mine: ['helpful'] },
+      }),
+    );
+    await card.findByRole('button', { name: 'Take Back Helpful, 1' });
+    expect(screen.getByText('Better words.')).toBeTruthy();
+  });
+
   it('puts a reaction back when the service refuses it', async () => {
     h.account = signedIn('Cy');
     answer = read(topic(), []);
@@ -475,7 +502,11 @@ describe('a Forum topic', () => {
         { status: 201 },
       );
     fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+    // Held while it posts, so no word typed on the way is lost, then free for the next.
+    const field = screen.getByLabelText<HTMLTextAreaElement>('Your Reply');
+    expect(field.readOnly).toBe(true);
     await screen.findByText('Hold Alt and drag.', { selector: 'p' });
+    await waitFor(() => expect(field.readOnly).toBe(false));
     expect(lastWrite()).toMatchObject({
       url: `${API}/forum/topics/top1/replies`,
       method: 'POST',
@@ -500,6 +531,7 @@ describe('a Forum topic', () => {
         post: reply('r1', { own: true, body: 'Better words.', editedAt: T0 + 5000 }),
       });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect((field as HTMLTextAreaElement).readOnly).toBe(true);
     await screen.findByText('Better words.');
     expect(screen.getByText('edited')).toBeTruthy();
     expect(lastWrite()).toMatchObject({

@@ -3,30 +3,41 @@
 import { MANY, arrayArg, flatValues, fn, numArg, numFn, numbersOf, opt, type FnDef } from '../fn';
 import { err, isError } from '../values';
 
+// What 1 a period grows to after `nper` periods, ((1 + rate)^nper - 1) / rate. A rate near nothing is worked through
+// logarithms: `1 + rate` keeps too few of its digits there, and RATE never settled on a loan with no interest.
+function annuity(rate: number, nper: number): number {
+  if (rate === 0) return nper;
+  if (Math.abs(rate) < 1e-5) return Math.expm1(nper * Math.log1p(rate)) / rate;
+  return ((1 + rate) ** nper - 1) / rate;
+}
+
 function pmt(rate: number, nper: number, pv: number, fv: number, type: number): number {
   if (rate === 0) return -(pv + fv) / nper;
   const pow = (1 + rate) ** nper;
-  return (-rate * (pv * pow + fv)) / ((1 + rate * type) * (pow - 1));
+  return -(pv * pow + fv) / ((1 + rate * type) * annuity(rate, nper));
 }
 
 function fv(rate: number, nper: number, payment: number, pv: number, type: number): number {
   if (rate === 0) return -(pv + payment * nper);
   const pow = (1 + rate) ** nper;
-  return -(pv * pow + (payment * (1 + rate * type) * (pow - 1)) / rate);
+  return -(pv * pow + payment * (1 + rate * type) * annuity(rate, nper));
 }
+
+// A root of nothing is 0, never the last digits' noise (-8e-17 drew as -0.00%).
+const settled = (x: number) => (Math.abs(x) < 1e-12 ? 0 : x);
 
 // Newton's method from `guess`, up to 100 steps; null when it does not settle.
 function solve(f: (x: number) => number, guess: number): number | null {
   let x = guess;
   for (let i = 0; i < 100; i++) {
     const y = f(x);
-    if (Math.abs(y) < 1e-10) return x;
+    if (Math.abs(y) < 1e-10) return settled(x);
     const h = 1e-7 * Math.max(1, Math.abs(x));
     const d = (f(x + h) - y) / h;
     if (d === 0 || !Number.isFinite(d)) return null;
     const next = x - y / d;
     if (!Number.isFinite(next)) return null;
-    if (Math.abs(next - x) < 1e-12) return next;
+    if (Math.abs(next - x) < 1e-12) return settled(next);
     x = next;
   }
   return null;
@@ -51,7 +62,7 @@ export const FINANCE_FUNCTIONS: Record<string, FnDef> = {
     const t = type ? 1 : 0;
     if (rate === 0) return -(f + payment! * nper!);
     const pow = (1 + rate!) ** nper!;
-    return -(f + (payment! * (1 + rate! * t) * (pow - 1)) / rate!) / pow;
+    return -(f + payment! * (1 + rate! * t) * annuity(rate!, nper!)) / pow;
   }),
   NPER: numFn(3, 5, ([rate, payment, pv, f = 0, type = 0]) => {
     const t = type ? 1 : 0;

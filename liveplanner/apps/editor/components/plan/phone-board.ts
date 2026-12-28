@@ -1,5 +1,5 @@
 // How a board is drawn for where it is (docs/specs/026-plan/plan-board.md "On a phone", "Maximised board"): on a phone
-// its cards are Minimal and its widgets stand aside, and a board that scrolls on its own (maximised, filling its tab
+// its cards are Minimal, and a board that scrolls on its own (maximised, filling its tab
 // or in a Dashboard slot) shows one column a screen, snapping each to the centre, its empty space taking a finger as a
 // scroll (down natively; across only through the board's own swipe, phone-swipe.ts), and a tap on a column's empty
 // space gliding that column to the centre. Pure but for the tap's scroll.
@@ -111,10 +111,10 @@ export function boardLook(
   };
 }
 
-// The quick filter the board applies: none on a phone, where the widgets that set it are not shown, so a filter set on
-// a wider screen never hides cards with nothing on screen to say so.
-export function shownQuick(quick: QuickFilter, phone: boolean): QuickFilter {
-  return phone ? NO_QUICK : quick;
+// The quick filter the board applies: none on a simplified board (a Dashboard slot), where the widgets that set it are
+// not shown, so a filter never hides cards with nothing on screen to say so. A phone shows the widgets, so it applies.
+export function shownQuick(quick: QuickFilter, simplified: boolean): QuickFilter {
+  return simplified ? NO_QUICK : quick;
 }
 
 // How long a finger holds a card still, on a phone board that shows one column a screen, before it may carry it

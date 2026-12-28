@@ -1,5 +1,6 @@
 // The models behind the Due and Start Calendars, Workload by Person, Status Breakdown and Priority by Status
 // (docs/specs/026-plan/plan-views.md "Visualisations"), each over the project's live cards. Pure.
+import { donePhase } from './calculated-fields';
 import type { Item, ItemPerson } from './item';
 import { PRIORITIES, isPriority, type Priority } from './fields';
 import { laneGroups, namedStatus, statusLabel, type SwimlaneBy } from './board';
@@ -103,7 +104,15 @@ export function breakdownModel(
 ): { rows: BreakdownRow[]; max: number; total: number } {
   const cards = liveCards(items);
   const all = everyCard ?? new Map(cards.map((c) => [c.id, c]));
-  const groups = laneGroups(grouping.by, grouping.field, cards, all, types, statusNames);
+  const groups = laneGroups(
+    grouping.by,
+    grouping.field,
+    cards,
+    all,
+    types,
+    statusNames,
+    donePhase(phases),
+  );
   const rows = new Map<string, BreakdownRow>(
     groups.lanes.map((l) => [
       l.key,

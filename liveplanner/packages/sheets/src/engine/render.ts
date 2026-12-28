@@ -10,11 +10,17 @@ import { sheetFromJson, type SheetJson } from '../sheet-json';
 import { checkboxValue, optionFor, validationRuleAt } from '../rules/validation';
 import { formatRuleStyle } from '../rules/format-rules';
 import { isArray, isError, scalarOf } from '../formula/values';
+import { filteredRowsOf } from '../filter';
+import { CELL_PAD_PX, RULE_ARROW_PX, fitNumber, fontPx, wrapText } from '../fit-text';
 
 type RenderCell = {
   r: number; // index into the model's rows
   c: number; // index into the model's columns
   text: string;
+  // The lines the text is drawn in, when more than one: its own line breaks, and its words wrapped.
+  lines?: string[];
+  // How many columns its text runs over, when more than its own: empty neighbours to its right.
+  runs?: number;
   align: 'l' | 'c' | 'r';
   valign: 't' | 'm' | 'b';
   error?: true;
@@ -80,23 +86,34 @@ export function renderWindow(
   if (!sheet) return undefined;
   const { layout } = sheet;
   const ix = layoutIndex(layout);
-  const rows = visible(layout.rows, ix.hiddenRows, (id) => rowHeight(layout, id), window.height);
+  // Rows hidden by someone and rows the filter leaves out: the grid draws neither.
+  const hiddenRows = layout.filter
+    ? new Set([...ix.hiddenRows, ...filteredRowsOf(wb, sheetId)])
+    : ix.hiddenRows;
+  const rows = visible(layout.rows, hiddenRows, (id) => rowHeight(layout, id), window.height);
   const cols = visible(layout.cols, ix.hiddenCols, (id) => colWidth(layout, id), window.width);
-  const rowAt = new Map(rows.map((r, i) => [r, i]));
-  const colAt = new Map(cols.map((c, i) => [c, i]));
-  const covered = new Set<string>();
-  const spans = new Map<string, { rowSpan: number; colSpan: number }>();
+  // Each merge over the lines it shows, drawn at the first of them: its own first may be hidden.
+  type Merge = { r: number; c: number; rowSpan: number; colSpan: number };
+  const covered = new Map<string, Merge>();
   for (const m of layout.merges ?? []) {
     const p = posRangeOf(layout, m);
     if (!p) continue;
-    spans.set(`${p.r1},${p.c1}`, { rowSpan: p.r2 - p.r1 + 1, colSpan: p.c2 - p.c1 + 1 });
-    for (let r = p.r1; r <= p.r2; r++)
-      for (let c = p.c1; c <= p.c2; c++) if (r !== p.r1 || c !== p.c1) covered.add(`${r},${c}`);
+    const rs = rows.filter((r) => r >= p.r1 && r <= p.r2);
+    const cs = cols.filter((c) => c >= p.c1 && c <= p.c2);
+    const merge = { r: p.r1, c: p.c1, rowSpan: rs.length, colSpan: cs.length };
+    for (const r of rs) for (const c of cs) covered.set(`${r},${c}`, merge);
   }
+  const drawn = new Set<Merge>();
   const cells: RenderCell[] = [];
-  for (const r of rows)
-    for (const c of cols) {
-      if (covered.has(`${r},${c}`)) continue;
+  for (const [i, row] of rows.entries())
+    for (const [j, col] of cols.entries()) {
+      const span = covered.get(`${row},${col}`);
+      if (span) {
+        if (drawn.has(span)) continue;
+        drawn.add(span);
+      }
+      const r = span?.r ?? row;
+      const c = span?.c ?? col;
       const cell = sheet.cells.get(cellKey(layout.rows[r]!, layout.cols[c]!));
       const value = wb.value(sheetId, r, c);
       const own: CellFormat = cell?.format ?? {};
@@ -120,15 +137,23 @@ export function renderWindow(
         scalar !== '' &&
         !isError(scalar)
       ) {
-        const color = rule.is === 'list' ? optionFor(rule, scalar)?.c : undefined;
+        const color = rule.is === 'list' ? optionFor(rule, scalar, locale)?.c : undefined;
         chip = color ? { color } : {};
       }
       const arrow = (rule?.is === 'list' || rule?.is === 'range') && rule.show === 'arrow';
-      const span = spans.get(`${r},${c}`);
+      const px = fontPx(f);
+      let width = 0;
+      for (let k = j; k < j + (span?.colSpan ?? 1); k++)
+        width += colWidth(layout, layout.cols[cols[k]!]!);
+      if (shown.kind === 'number' && typeof value === 'number')
+        shown = {
+          ...shown,
+          text: fitNumber(shown.text, value, f, width - (arrow ? RULE_ARROW_PX : 0), px),
+        };
       if (!shown.text && !arrow && !f.bg && !f.bt && !f.br && !f.bb && !f.bl) continue;
       const out: RenderCell = {
-        r: rowAt.get(r)!,
-        c: colAt.get(c)!,
+        r: i,
+        c: j,
         text: shown.text,
         align: f.ha ?? shown.align,
         valign: f.va ?? 'm',
@@ -151,6 +176,24 @@ export function renderWindow(
       if (f.ff) out.font = f.ff;
       if (f.fs) out.size = f.fs;
       if (f.wr) out.wrap = f.wr;
+      if (shown.kind !== 'number' && !chip) {
+        const lines =
+          f.wr === 'w'
+            ? wrapText(shown.text, width - CELL_PAD_PX * 2 - (arrow ? RULE_ARROW_PX : 0), px)
+            : shown.text.split('\n');
+        if (lines.length > 1) out.lines = lines;
+      }
+      // As the grid draws it: left-aligned text runs over the empty cells to its right, and stops at a filled one.
+      if (shown.kind === 'text' && out.align === 'l' && (f.wr ?? 'o') === 'o' && !span && !chip) {
+        let runs = 1;
+        while (
+          j + runs < cols.length &&
+          !covered.has(`${row},${cols[j + runs]!}`) &&
+          wb.value(sheetId, r, cols[j + runs]!) === null
+        )
+          runs++;
+        if (runs > 1) out.runs = runs;
+      }
       if (span) {
         out.rowSpan = span.rowSpan;
         out.colSpan = span.colSpan;
@@ -170,8 +213,9 @@ export function renderWindow(
     rowHeights: rows.map((r) => rowHeight(layout, layout.rows[r]!)),
     colLabels: cols.map((c) => columnLetters(c)),
     rowLabels: rows.map((r) => String(r + 1)),
-    frozenRows: Math.min(layout.frozenRows ?? 0, rows.length),
-    frozenCols: Math.min(layout.frozenCols ?? 0, cols.length),
+    // The frozen lines it shows, hidden ones left out.
+    frozenRows: rows.filter((r) => r < (layout.frozenRows ?? 0)).length,
+    frozenCols: cols.filter((c) => c < (layout.frozenCols ?? 0)).length,
     cells,
     ...(layout.showGrid === false ? { hideGrid: true as const } : {}),
     ...(layout.showHeaders === false ? { hideHeaders: true as const } : {}),
@@ -181,10 +225,11 @@ export function renderWindow(
 // The grid a sheet's cells fill, in px (docs/specs/029-sheets/sheet.md "Exports and images"): its visible rows and
 // columns through the last that holds an input, a fill, a border or a merge, and one more of each so the grid reads
 // as going on; null for a sheet with nothing in it. `filled` (Workbook.filled) takes in its
-// spilled cells too. A Sheet tab's image grows its Sheet to this, as the tab shows it.
+// spilled cells too, and `leftOut` (filteredRowsOf) leaves out the rows a filter hides. A Sheet tab's image grows its Sheet to this, as the tab shows it.
 export function sheetContentSize(
   sheet: Sheet,
   filled?: { rows: number; cols: number },
+  leftOut?: ReadonlySet<string>,
 ): { width: number; height: number } | null {
   const { layout } = sheet;
   const ix = layoutIndex(layout);
@@ -221,7 +266,12 @@ export function sheetContentSize(
   };
   return {
     width: span(layout.cols, ix.hiddenCols, lastCol, (id) => colWidth(layout, id)),
-    height: span(layout.rows, ix.hiddenRows, lastRow, (id) => rowHeight(layout, id)),
+    height: span(
+      layout.rows,
+      leftOut?.size ? new Set([...ix.hiddenRows, ...leftOut]) : ix.hiddenRows,
+      lastRow,
+      (id) => rowHeight(layout, id),
+    ),
   };
 }
 

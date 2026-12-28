@@ -5,7 +5,8 @@
 // store's caps before the sheet is made, and a sheet whose filling or placing then fails is deleted, so a failed
 // call leaves no unplaced sheet holding cells of the project's budget and a retry starts clean.
 import { defaultTabOf, tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
-import { ApiError, type ApiClient } from '@liveworkspace/api-client';
+import type { ApiClient } from '@liveworkspace/api-client';
+import { refusedOutright } from '@liveworkspace/agent-verbs/api-refusal';
 import {
   CLIENT_HEADER,
   type ChangesetRequest,
@@ -251,7 +252,7 @@ async function spillsOf(
 }
 
 // Fills the made sheet with its first cells, then places its element. A failure deletes the sheet, except a
-// placing request that never answered: its element may have landed, and a frame with no sheet is worse.
+// placing request that never answered, or that the server failed (a 5xx): its element may have landed, and a frame with no sheet is worse.
 async function fillAndPlace(
   api: ApiClient,
   projectId: string,
@@ -303,7 +304,7 @@ async function fillAndPlace(
       body: JSON.stringify(body),
     });
   } catch (err) {
-    if (err instanceof ApiError) await deleteUnplaced(api, projectId, made.id);
+    if (refusedOutright(err)) await deleteUnplaced(api, projectId, made.id);
     throw err;
   }
   return {

@@ -69,6 +69,49 @@ describe('a rule on its trigger', () => {
     // A plan with no card types gives no prefix: the run keeps no ref and reads #N.
     expect((await runs())[0]!.card).not.toHaveProperty('ref');
   });
+
+  // A saved filter on a value worked out from other cards (spec "Conditions", Matches a Saved Filter): the run reads
+  // the plan's cards for it, as the board does.
+  it('holds a saved filter on a Count Done by the cards and done columns of the plan', async () => {
+    const task: ItemTypeDef = {
+      id: 'task',
+      label: 'Task',
+      newTitle: 'New task',
+      glyph: 'task',
+      color: '#2563eb',
+      fields: ['title', 'status', 'labels', 'f-parent', 'f-done'],
+      custom: [
+        { id: 'f-parent', label: 'Parent', kind: 'card', linkType: 'task' },
+        {
+          id: 'f-done',
+          label: 'Finished',
+          kind: 'calculated',
+          calculation: 'rollup',
+          aggregate: 'countDone',
+        },
+      ],
+    };
+    const put = await w.send('PUT', '/api/projects/A/item-types', {
+      itemTypes: { version: defaultCatalogue().version, types: [task] },
+    });
+    expect(put.status).toBeLessThan(300);
+    const db = plan().db;
+    const { data } = db.prepare("SELECT data FROM tabs WHERE id = 't1'").get() as { data: string };
+    const tab = JSON.parse(data) as { elements: { planBoard: Record<string, unknown> }[] };
+    tab.elements[0]!.planBoard['savedFilters'] = [
+      { id: 'f1', name: 'One Finished', filters: [{ by: 'field', field: 'f-done', key: 'f:1' }] },
+    ];
+    db.prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'").run(JSON.stringify(tab));
+    await w.rule({ conditions: [{ kind: 'saved_filter', tab: 't1', filter: 'f1' }] });
+    const parent = await w.make('A', { title: 'Parent' });
+    const first = await w.make('A', { title: 'One', 'f-parent': parent.id });
+    await w.make('A', { title: 'Two', 'f-parent': parent.id });
+    await move(first.id, 'done');
+    await move(parent.id, 'done');
+    await room().alarm();
+    expect((await card(parent.id)).fields['labels']).toEqual(['shipped']);
+    expect((await card(first.id)).fields['labels']).toBeUndefined();
+  });
 });
 
 describe('runs, limits and loops', () => {

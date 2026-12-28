@@ -23,7 +23,7 @@ kept: roles may repeat), so a kit written by an older or newer client never brea
 **Logos are small pictures kept inline.** The kit editor fits an uploaded logo (PNG, JPEG, WebP or SVG) inside 480 by
 240 pixels and encodes it as WebP (PNG where the browser can't), lowering the quality until it fits the 15 000
 characters (about 11 KB), so the kit reads in one request and draws the same in every app, in Settings, on the team
-page and on a page, with no gallery grant. A document that wears a logo gets its own copy through the app's image
+page and on a page, with no gallery grant. A wide wordmark is kept too, however low it is inside the box. A document that wears a logo gets its own copy through the app's image
 upload when it is applied ([livedocuments brand-kit.md](../../../../livedocuments/docs/specs/011-theme/brand-kit.md#the-logo)).
 
 ## Who may do what

@@ -10,6 +10,7 @@
 // the index answers as no access. Every answer after that is the app's handler's; a throw is a failure, never a 500.
 
 import {
+  ATTEMPT_NAMES_MAX,
   isCrossAppKind,
   ITEM_GRANT_HEADER,
   type AutomationStepAnswer,
@@ -17,6 +18,7 @@ import {
   type AutomationTargetDescription,
   type GrantClaims,
 } from '@liveworkspace/index-client';
+import { isAttemptId } from './import-item';
 import { badRequest, bodyOf, json } from './internal-doors';
 
 // The handler gets the author's grant, checked: an app runs the step through its own route as them with it.
@@ -61,7 +63,7 @@ export const grantWrites = (
 /** The door call as the index sends it, or null. The step's own fields are the handler's to read. */
 export function readDoorCall(body: unknown): AutomationStepDoorCall | null {
   if (!isRecord(body) || !text(body['author'], 200)) return null;
-  const { rule, from, chain, step } = body;
+  const { rule, from, chain, step, newIds } = body;
   if (!isRecord(rule) || !text(rule['id'], 200) || !text(rule['name'], 200)) return null;
   if (!text(rule['app'], 40) || !text(rule['item'], 200)) return null;
   if (!isRecord(from) || !text(from['title'], 200) || !text(from['url'], 2048)) return null;
@@ -70,6 +72,11 @@ export function readDoorCall(body: unknown): AutomationStepDoorCall | null {
   if (!isRecord(step) || !isCrossAppKind(step['kind']) || step['kind'] === 'inbox_notice')
     return null;
   if (JSON.stringify(step).length > STEP_BYTES_MAX) return null;
+  if (
+    newIds !== undefined &&
+    (!Array.isArray(newIds) || newIds.length > ATTEMPT_NAMES_MAX || !newIds.every(isAttemptId))
+  )
+    return null;
   return body as unknown as AutomationStepDoorCall;
 }
 

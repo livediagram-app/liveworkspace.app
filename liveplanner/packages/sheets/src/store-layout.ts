@@ -44,6 +44,9 @@ export type LayoutChange =
     }
   // A card table set (whole) or removed (null), by id.
   | { k: 'cardTable'; id: string; table: CardTable | null }
+  // One row of a card table: made a draft or no longer one, and linked to a card. Laid over the table as it stands, so
+  // two people's edits to different rows both keep theirs.
+  | { k: 'cardRow'; id: string; row: string; draft?: boolean; item?: string }
   // A named range set (its cells) or removed (null), by name (case aside).
   | { k: 'name'; name: string; range: IdRange | null }
   // A validation rule set (in place, else appended) or removed (null), by id (data-validation.md).
@@ -418,6 +421,26 @@ export function applyLayoutChange(layout: SheetLayout, ch: LayoutChange): SheetL
       const rest = (layout.cardTables ?? []).filter((t) => t.id !== ch.id);
       const next = ch.table ? [...rest, ch.table] : rest;
       return clean({ ...layout, cardTables: next.length ? next : undefined });
+    }
+    case 'cardRow': {
+      const table = layout.cardTables?.find((t) => t.id === ch.id);
+      if (!table || !layoutIndex(layout).rowPos.has(ch.row)) return layout;
+      const { drafts: was = [], ...rest } = table;
+      const others = was.filter((r) => r !== ch.row);
+      const drafts =
+        ch.draft === undefined
+          ? was
+          : ch.draft
+            ? others.length < was.length
+              ? was
+              : [...was, ch.row]
+            : others;
+      const next: CardTable = {
+        ...rest,
+        ...(ch.item === undefined ? {} : { rows: { ...table.rows, [ch.row]: ch.item } }),
+        ...(drafts.length ? { drafts } : {}),
+      };
+      return { ...layout, cardTables: layout.cardTables!.map((t) => (t === table ? next : t)) };
     }
     case 'options':
       return clean({

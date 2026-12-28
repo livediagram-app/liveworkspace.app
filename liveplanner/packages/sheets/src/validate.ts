@@ -277,6 +277,14 @@ function layoutChangeProblem(ch: LayoutChange, layout: SheetLayout): Validation 
       const others = (layout.cardTables ?? []).filter((t) => t.id !== ch.id).length;
       return others < CARD_TABLES_MAX && isCardTable(ch.table, ch.id) ? OK : no('write_invalid');
     }
+    case 'cardRow': {
+      if (typeof ch.id !== 'string' || !isAxisId(ch.id) || !isAxisId(ch.row))
+        return no('write_invalid');
+      if (ch.draft !== undefined && typeof ch.draft !== 'boolean') return no('write_invalid');
+      if (ch.item !== undefined && !shortText(ch.item, 64)) return no('write_invalid');
+      const table = applyLayoutChange(layout, ch).cardTables?.find((t) => t.id === ch.id);
+      return !table || isCardTable(table, ch.id) ? OK : no('write_invalid');
+    }
     case 'options': {
       const flag = (v: unknown) => v === undefined || typeof v === 'boolean';
       const size = (v: unknown, min: number) =>
@@ -521,6 +529,35 @@ export function validateSheetCreate(sheet: Sheet): Validation {
         )))
   )
     return no('write_invalid');
+  // Its lines' sizes, hidden and frozen lines, merges and filter, each of the shape everyone who opens it reads.
+  const lines = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(isAxisId));
+  const sizes = (v: unknown) =>
+    v === undefined ||
+    (typeof v === 'object' &&
+      v !== null &&
+      !Array.isArray(v) &&
+      Object.entries(v).every(([id, px]) => isAxisId(id) && Number.isFinite(px)));
+  const count = (v: unknown) => v === undefined || (Number.isInteger(v) && (v as number) >= 0);
+  if (
+    !lines(layout.hiddenRows) ||
+    !lines(layout.hiddenCols) ||
+    !sizes(layout.rowSize) ||
+    !sizes(layout.colSize) ||
+    !count(layout.frozenRows) ||
+    !count(layout.frozenCols)
+  )
+    return no('write_invalid');
+  if (
+    layout.merges !== undefined &&
+    (!Array.isArray(layout.merges) || !layout.merges.every(idRangeOk))
+  )
+    return no('merge_invalid');
+  if (
+    layout.filter !== undefined &&
+    (layout.filter === null ||
+      !layoutChangeProblem({ k: 'filter', filter: layout.filter }, layout).ok)
+  )
+    return no('filter_invalid');
   // The look a seed carries (Sheet Settings), held to what a write may set.
   if (
     !layoutChangeProblem(

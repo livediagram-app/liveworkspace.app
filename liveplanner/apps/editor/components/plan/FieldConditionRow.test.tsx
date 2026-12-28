@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ITEM_TYPES, type FieldCondition, type Item, type ItemTypeDef } from '@liveplanner/items';
+import {
+  ITEM_TYPES,
+  TRASH_STATUS,
+  type FieldCondition,
+  type Item,
+  type ItemTypeDef,
+} from '@liveplanner/items';
 import {
   FieldConditionRow,
   conditionComplete,
@@ -22,7 +28,7 @@ const TYPE: ItemTypeDef = {
     { id: 'f-size', label: 'Size', kind: 'choice', options: ['S', 'M', 'L'] },
     { id: 'f-tags', label: 'Tags', kind: 'multichoice', options: ['a', 'b'] },
     { id: 'f-owner', label: 'Owner', kind: 'person' },
-    { id: 'f-spec', label: 'Spec', kind: 'link', linkType: 'task' },
+    { id: 'f-spec', label: 'Spec', kind: 'card', linkType: 'task' },
     { id: 'f-cost', label: 'Cost', kind: 'currency' },
   ],
 };
@@ -51,7 +57,7 @@ const CHOICES: ConditionChoices = {
   ]),
 };
 
-function row(value: FieldCondition, type: ItemTypeDef = TYPE) {
+function row(value: FieldCondition, type: ItemTypeDef = TYPE, choices = CHOICES) {
   const onChange = vi.fn<(c: FieldCondition) => void>();
   render(
     <FieldConditionRow
@@ -60,7 +66,7 @@ function row(value: FieldCondition, type: ItemTypeDef = TYPE) {
       onChange={onChange}
       onRemove={() => {}}
       label="Rule 1"
-      choices={CHOICES}
+      choices={choices}
     />,
   );
   return { onChange, group: screen.getByRole('group', { name: 'Rule 1' }) };
@@ -139,7 +145,7 @@ describe('the condition row', () => {
     });
   });
 
-  it('picks a person, a card of the field’s type and a state from lists', () => {
+  it('picks a person and a state from lists', () => {
     const person = row({ field: 'f-owner', op: 'includes', value: '' });
     const people = within(person.group).getByRole('combobox', { name: 'Value' });
     expect(
@@ -153,14 +159,47 @@ describe('the condition row', () => {
       op: 'includes',
       value: 'u1',
     });
-    expect(conditionOptions(TYPE, 'f-spec', 'card', CHOICES)).toEqual([
-      { id: 'c1', name: 'Spike' },
-      { id: 'c3', name: 'Untitled' },
-    ]);
     expect(conditionOptions(TYPE, 'status', 'status', CHOICES)).toEqual([
       { id: 'todo', name: 'To Do' },
       { id: 'done', name: 'Done' },
     ]);
+  });
+
+  it('finds any live card of the field’s type by a search, never one in the Trash', () => {
+    const many = Array.from({ length: 260 }, (_, i) => cardOf(`m${i}`, 'task', `Filler ${i}`));
+    const trashed = cardOf('gone', 'task', 'Spike two');
+    trashed.fields['status'] = TRASH_STATUS;
+    const cards = new Map([...many, trashed].map((c) => [c.id, c]));
+    CHOICES.cards!.forEach((c) => cards.set(c.id, c));
+    const { onChange, group } = row({ field: 'f-spec', op: 'includes', value: '' }, TYPE, {
+      ...CHOICES,
+      cards,
+      types: ITEM_TYPES,
+    });
+    fireEvent.click(within(group).getByRole('button', { name: 'Pick a Card' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).queryByRole('button', { name: /A note/ })).toBeNull();
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Search cards' }), {
+      target: { value: 'spike' },
+    });
+    const list = within(dialog).getByRole('list', { name: 'Cards in this plan' });
+    expect(within(list).getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(within(list).getByRole('button', { name: /^Spike, / }));
+    expect(onChange).toHaveBeenLastCalledWith({ field: 'f-spec', op: 'includes', value: 'c1' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it.each([
+    ['c1', 'Card: Spike. Change'],
+    ['c3', 'Card: Untitled. Change'],
+    ['binned', 'Card: Old (in the Trash). Change'],
+    ['deleted', 'Card: A card no longer here. Change'],
+  ])('names the card a condition holds: %s', (value, name) => {
+    const binned = cardOf('binned', 'task', 'Old');
+    binned.fields['status'] = TRASH_STATUS;
+    const cards = new Map(CHOICES.cards).set('binned', binned);
+    const { group } = row({ field: 'f-spec', op: 'includes', value }, TYPE, { ...CHOICES, cards });
+    expect(within(group).getByRole('button', { name })).toBeTruthy();
   });
 
   it('says a condition whose field is gone is ignored, and knows a whole one', () => {

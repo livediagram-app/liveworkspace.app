@@ -78,7 +78,8 @@ whatever opens inside it, its settings scrolling within.
   preview; on a phone it rises as a sheet.
 - **The footer**: **Publish Roadmap** when not published; **Unpublish** (behind a confirm: "Unpublish this roadmap?
   Its link stops working at once. Publishing again makes a new link.") and **Done** when published. A published
-  roadmap's settings save as they change, the link kept.
+  roadmap's settings save as they change, the link kept: one save at a time, the newest last, so quick changes never
+  undo each other, and Unpublish after them all.
 
 While it reads, skeletons in the dialog's own shape; when the read fails, "Couldn't load your roadmap." with **Try
 Again**. When a write fails, the dialog stays as it was and says "Couldn't save. Try again."
@@ -129,6 +130,9 @@ Again**. When a write fails, the dialog stays as it was and says "Couldn't save.
   - **None**: no Suggest an Idea.
 
   A roadmap published before 2026-12-07 keeps what it had (its form, or None) until the owner picks On This Page.
+
+A column, a card type or a form that has gone since a roadmap was published is no longer picked when the dialog opens,
+and the next change saves without it. New ideas whose column has gone read as **None**.
 
 An **All Cards** board or an archive board has no columns to choose, so it cannot be published (the dialog says "This
 board has no columns to publish.").

@@ -1,45 +1,28 @@
 // Which formulas may spill (blueprint sheets-engine.md "Spills"): read statically from the tree, so an empty cell
 // knows which formulas above and to its left to work out before it can say it is empty. A formula of an
-// aggregate (SUM of a range) never spills; a range on its own, an array function, or a scalar function lifted
-// over a range may.
+// aggregate (SUM of a range) never spills; a range on its own, an array function, or a function lifted over a
+// range (a scalar one, or COUNTIF over a range of criteria) may.
 import type { Node } from '../formula/ast';
+import { FUNCTIONS } from '../formula/registry';
 import type { StoredRef } from '../sheet';
 
 const SCALAR_RESULT = new Set([
   'SUM',
-  'SUMIF',
-  'SUMIFS',
   'SUMPRODUCT',
   'PRODUCT',
   'AVERAGE',
-  'AVERAGEIF',
-  'AVERAGEIFS',
   'MEDIAN',
   'MODE',
   'MIN',
   'MAX',
-  'MINIFS',
-  'MAXIFS',
   'COUNT',
   'COUNTA',
   'COUNTBLANK',
-  'COUNTIF',
-  'COUNTIFS',
-  'LARGE',
-  'SMALL',
-  'RANK',
-  'PERCENTILE',
-  'QUARTILE',
   'STDEV',
   'STDEV.P',
   'VAR',
   'VAR.P',
   'CORREL',
-  'VLOOKUP',
-  'HLOOKUP',
-  'MATCH',
-  'XMATCH',
-  'LOOKUP',
   'CONCAT',
   'CONCATENATE',
   'TEXTJOIN',
@@ -53,14 +36,8 @@ const SCALAR_RESULT = new Set([
   'COLUMNS',
   'ISFORMULA',
   'TYPE',
-  'CARDCOUNT',
-  'CARDSUM',
-  'CARD',
   'GCD',
   'LCM',
-  'NETWORKDAYS',
-  'WORKDAY',
-  'COUNTIFS',
 ]);
 
 const ARRAY_RESULT = new Set([
@@ -72,10 +49,18 @@ const ARRAY_RESULT = new Set([
   'TRANSPOSE',
   'ARRAYFORMULA',
   'SPLIT',
+  'REGEXEXTRACT',
+  'XLOOKUP',
   'CARDS',
   'OFFSET',
   'INDIRECT',
 ]);
+
+// The arguments a function is answered for one value at a time, when it reads its others whole (overArrays).
+function eachOf(name: string): ((i: number) => boolean) | undefined {
+  const def = FUNCTIONS[name];
+  return def && !def.lazy ? def.each : undefined;
+}
 
 function refIsRange(ref: StoredRef | undefined): boolean {
   if (!ref) return false;
@@ -113,7 +98,10 @@ export function maySpill(
     case 'call':
       if (SCALAR_RESULT.has(node.name)) return false;
       if (ARRAY_RESULT.has(node.name)) return true;
-      return node.args.some((a) => a !== null && maySpill(a, refs, several));
+      // COUNTIF and its like spill over an array of criteria, never over the range they read.
+      return node.args.some(
+        (a, i) => a !== null && (eachOf(node.name)?.(i) ?? true) && maySpill(a, refs, several),
+      );
     default:
       return false;
   }

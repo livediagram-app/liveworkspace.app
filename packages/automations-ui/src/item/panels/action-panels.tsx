@@ -68,7 +68,7 @@ export function ItemEmailPanel({
             <PanelSelect
               id={id}
               value={key}
-              aria-invalid={invalidPath === 'to' || undefined}
+              aria-invalid={invalidPath === 'to' || invalidPath === 'to.person' || undefined}
               onChange={(e) => onChange({ ...action, to: toOf(e.target.value, to) })}
             >
               <option value="owner">The Owner</option>

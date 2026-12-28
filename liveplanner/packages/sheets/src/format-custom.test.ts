@@ -52,6 +52,21 @@ describe('a custom format code', () => {
     expect(draw(0.125, '0.00')).toBe('0.13');
     expect(draw(1234567.891, '#,##0.00')).toBe('1,234,567.89');
   });
+  it('draws fractions, and keeps a place for a "?" with no digit', () => {
+    const draw = (v: number, nc: string) => displayValue(v, { nf: 'custom', nc }, 'en-GB').text;
+    expect(draw(2.5, '# ?/?')).toBe('2 1/2');
+    expect(draw(0.5, '# ?/?')).toBe('1/2');
+    expect(draw(-1.25, '# ?/?')).toBe('-1 1/4');
+    expect(draw(3, '# ?/?')).toBe('3');
+    expect(draw(0.999, '# ?/?')).toBe('1');
+    expect(draw(0.375, '# ?/8')).toBe('3/8');
+    expect(draw(1.07, '0 #/100" in"')).toBe('1 7/100 in');
+    expect(draw(3.14159, '# ???/???')).toBe('3  16/113');
+    expect(draw(1.5, '?/?')).toBe('3/2');
+    expect(draw(2.5, '?/??')).toBe('5/2 ');
+    expect(draw(1.5, '0.??')).toBe('1.5 ');
+    expect(draw(7, '??0')).toBe('  7');
+  });
   it('is a format key a write may set', () => {
     expect(validFormat({ nf: 'custom', nc: '0.00' })).toBe(true);
     expect(validFormatPatch({ nc: '"open' })).toBe(false);

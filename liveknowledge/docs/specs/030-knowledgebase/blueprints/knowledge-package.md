@@ -802,7 +802,7 @@ sent from a deployed Worker.
   `KnowledgeIndexEvents.onTrust` tells the room once a write, which owes the row at now plus
   `REVIEW_CHECK_DELAY_MS` (one minute) and wakes its alarm. The schema step owes it at once for a room that
   already holds a verified page. A change of the Review Period owes it too: `setKnowledgeSettings` calls the
-  room's `REVIEW_PERIOD_CHANGED`, the same one row and wake. Never on a write's own path: the email is the
+  room's `REVIEWS_OWED`, the same one row and wake. Never on a write's own path: the email is the
   alarm's.
 - **Remind the Owners** (`remindOwners`): `unavailable` with email off; `nothing_due`; `no_owners`; else
   `claimMark('remind', 'owners', now, now - REMIND_OWNERS_GAP_MS)` (one statement: two presses send once), or
@@ -863,7 +863,7 @@ Spec: [Verification](../verification.md) "The Review Period". Built 2026-11-20.
 - **The write** (`setKnowledgeSettings`, `document-content.ts`): `UPDATE document SET knowledge_settings, saved_at`
   on a started document. One row, whatever the knowledgebase holds: O(1). No tab, `page_trust` row,
   `knowledge_pages` row or passage is touched, and nothing is marked for the index (`trust_hash` does not hold the
-  period). The last save moves, so the Drive file follows. It then calls `env.REVIEW_PERIOD_CHANGED`, which the
+  period). The last save moves, so the Drive file follows. It then calls `env.REVIEWS_OWED`, which the
   room binds to the function that owes its review check.
 - **Routes** (`routes/knowledge-settings-routes.ts`):
 

@@ -178,7 +178,7 @@ and on every request, never more than their token reaches.
 - **Its messages**, on the workbench vocabulary below, each checked against the bound origin and the parent window:
   `liveplanner:inbox-focus` `{ cardId, focus }` to the page; `liveplanner:card-ready` `{ cardId, role }` once the card
   is drawn; `liveplanner:card-gone` `{ cardId, reason: 'deleted' | 'no-access' }` when it can't be; `liveplanner:card-acted`
-  `{ cardId, verb: 'reply' | 'resolve' | 'edit' }` when the reader acts in it; `liveplanner:card-keys` `{ key }` for an
+  `{ cardId, verb: 'reply' | 'resolve' | 'edit' }` when the reader acts in it (never for a teammate's reply or resolve arriving while it is open); `liveplanner:card-keys` `{ key }` for an
   Inbox key (`j`, `k`, `e`, `h`, `u`, `Enter`, `Escape`) pressed while no field of the card has the keyboard. `r` is
   the card's own: it puts the keyboard in the reply box. R pressed in the Inbox's list sends `liveplanner:inbox-reply`
   to the page, which puts the caret in the same reply box. A theme change in the Inbox is sent as `liveplanner:theme`
