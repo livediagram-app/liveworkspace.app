@@ -135,8 +135,10 @@ the Trash), whatever board they are on, as a [plan view](../026-plan/plan-views.
   `"Assignee"`, `"Priority"`, `"Estimate"`, `"Due"`, `"Start"`, `"Labels"`, `"Type"`, `"Number"`, or a custom
   field's name. `fields` in `CARDS` is one text of names separated by commas (`"Number, Title, State"`).
 - A **value** matches as a criterion does in `COUNTIF` (`"Done"`, `">3"`, `"<>"`, `"*login*"`).
-- Values read as: State by its column name, Assignee by the person's name, Labels joined with `, `, dates as date
-  numbers, Type by the card type's name, Number as the number, a Date and Time as its UTC instant's text
+- Where two card types each have a field of that name, each card reads its own type's.
+- Values read as: State by its column name, Assignee and a Person field by the person's name, a Card field by its
+  card's number and title (`WI-12 Fix login`; a card of another plan by its id, and a deleted or archived one as
+  blank), several people, cards or Labels joined with `, `, dates as date numbers, Type by the card type's name, Number as the number, a Date and Time as its UTC instant's text
   (`2026-10-31T17:00:00Z`) and a Date Range as its ISO 8601 interval (`2026-10-31/2026-11-02`), as Export CSV
   writes them.
 - An unknown field is `#NAME?` (hovering names it); a card number no card has is `#N/A`.
