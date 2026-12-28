@@ -5,6 +5,7 @@ import type { ItemEvent, ItemPart, ItemRun } from '../../item';
 import {
   AUTOMATION_AI_PER_DAY,
   AUTOMATION_FAILURES_TO_PAUSE,
+  AUTOMATION_QUEUE_MAX,
   AUTOMATION_RUNS_PER_DAY,
   AUTOMATION_WAITING_RUNS_MAX,
 } from '../../limits';
@@ -913,6 +914,21 @@ describe('a wake', () => {
     expect(w.engine.schedule.dropped).toBe(0);
     await w.settled();
     expect(w.events.map((e) => e.type)).toContain('AutomationQueueFull');
+  });
+
+  it('logs a burst of tabs past the queue’s room once, and none for tabs that fit', async () => {
+    const w = world();
+    w.rule({ trigger: { kind: 'tab_added' } });
+    const now = Date.now();
+    const bursts = () => runs(w).filter((r) => r.reason === QUEUE_FULL);
+    for (let i = 0; i < 40; i += 1) w.addTab(`fits-${i}`);
+    await wake(w, now);
+    expect(bursts()).toEqual([]);
+    for (let i = 0; i < AUTOMATION_QUEUE_MAX; i += 1) w.addTab(`t${i}`);
+    await wake(w, now + ITEM_MORE_MS);
+    expect(bursts()).toHaveLength(1);
+    await wake(w, now + 2 * ITEM_MORE_MS);
+    expect(bursts()).toHaveLength(1);
   });
 
   it('stops at its wall-time cap, and drops a queue row it cannot read', async () => {

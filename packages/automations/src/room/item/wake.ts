@@ -114,6 +114,8 @@ async function wakeOnce(
 ): Promise<void> {
   // What the SQL triggers queued or pushed back since the alarm was armed.
   schedule.poll(now);
+  // Before this wake's own settles and times fill what room there is.
+  schedule.noticeTabBurst();
   const timeDue = schedule.timeDue(now);
   // A run a Wait held whose time is up goes on in this wake.
   if (timeDue) runWaits(deps, schedule, now);
