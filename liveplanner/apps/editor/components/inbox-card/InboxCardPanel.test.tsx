@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, type CardPanelLayout, type Item, type ItemTypeDef } from '@liveplanner/items';
 import type { InboxCardFocus } from '@liveplanner/api-schema';
+import type { CardThread } from '@liveplanner/project';
 import { PlanProvider, type PlanContextValue } from '@/components/plan/PlanContext';
 import { CardThreadsProvider } from '@/components/plan/threads/CardThreadsContext';
-import { contextOf, fakeThreads, thread } from '@/components/plan/threads/thread-test-kit';
+import { comment, contextOf, fakeThreads, thread } from '@/components/plan/threads/thread-test-kit';
 import { InboxCardPanel, type InboxCardEvents } from './InboxCardPanel';
 
 // liveworkspace/docs/specs/004-index/inbox-reading.md "A Plan card's row: the whole card, in place" and
@@ -91,14 +92,17 @@ function show(
     onGone: vi.fn(),
     onActed: vi.fn(),
   };
-  render(
+  const drawn = (threads = fake.threads) => (
     <PlanProvider value={plan}>
-      <CardThreadsProvider value={contextOf(fake.threads, { canComment: opts.canComment ?? true })}>
+      <CardThreadsProvider value={contextOf(threads, { canComment: opts.canComment ?? true })}>
         <InboxCardPanel cardId="card-1" focus={focus} events={events} onOpenCard={vi.fn()} />
       </CardThreadsProvider>
-    </PlanProvider>,
+    </PlanProvider>
   );
-  return { events, threads: fake.threads, plan };
+  const { rerender } = render(drawn());
+  // The plan's threads as someone else's write leaves them.
+  const threadsBecome = (next: CardThread[]) => rerender(drawn(fakeThreads(next).threads));
+  return { events, threads: fake.threads, plan, threadsBecome };
 }
 
 describe('the Inbox’s card', () => {
@@ -135,6 +139,24 @@ describe('the Inbox’s card', () => {
     expect(await screen.findByText(/Replying to/)).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Reply to Storage plan' })).toBeTruthy();
     expect(events.onReady).toHaveBeenCalledWith('card-1', true, true);
+  });
+
+  // docs/specs/013-workspace/workbench-embeds.md "Its messages": `card-acted` when the reader acts in it.
+  it('tells the Inbox of the reader’s own reply, never of a teammate’s reply or resolve', async () => {
+    const { events, threadsBecome } = show({ kind: 'thread', threadId: 'th-a' });
+    const theirs = thread('th-a', {
+      title: 'Storage plan',
+      comments: [comment('th-a-c1'), comment('th-a-c2')],
+    });
+    threadsBecome([theirs]);
+    threadsBecome([{ ...theirs, resolved: true, resolvedBy: 'Ada King' }]);
+    threadsBecome([theirs]);
+    expect(events.onActed).not.toHaveBeenCalled();
+    const box = await screen.findByRole('textbox', { name: 'Reply to Storage plan' });
+    fireEvent.change(box, { target: { value: 'On it' } });
+    fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
+    await waitFor(() => expect(events.onActed).toHaveBeenCalledWith('card-1', 'reply'));
+    expect(events.onActed).toHaveBeenCalledTimes(1);
   });
 
   it('opens a due row on Due, ringed and tagged', () => {
