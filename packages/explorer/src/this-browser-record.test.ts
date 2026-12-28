@@ -85,6 +85,17 @@ describe('removeThisBrowserRecord', () => {
     expect(readInboxSnapshot('livedocuments')!.rows.actions.map((r) => r.itemId)).toEqual(['b']);
   });
 
+  it("takes with it the last edits a closed editor page left on the item, and no other item's", async () => {
+    const idb = new IDBFactory();
+    await seed(idb, ['a', 'ab']);
+    localStorage.setItem(`${DB}:unsaved:a:5-x`, '{}');
+    localStorage.setItem(`${DB}:unsaved:ab:5-x`, '{}');
+    await removeThisBrowserRecord('livedocuments', 'a', { indexedDB: idb, tell: vi.fn() });
+    expect(localStorage.getItem(`${DB}:unsaved:a:5-x`)).toBeNull();
+    expect(localStorage.getItem(`${DB}:unsaved:ab:5-x`)).toBe('{}');
+    localStorage.removeItem(`${DB}:unsaved:ab:5-x`);
+  });
+
   it('never makes the database where there is none, and answers unreachable', async () => {
     const idb = new IDBFactory();
     const tell = vi.fn();
