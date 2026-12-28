@@ -39,6 +39,7 @@ import {
 } from './import/plan-file-copy';
 import type { ProjectFileSummary } from '@liveplanner/project';
 import { Callout } from '@liveworkspace/ui/callout';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 type ImportTabDialogProps = {
   // The active tab's name — shown in the warning so it's clear which
@@ -176,7 +177,7 @@ export function ImportTabDialog({
       setDropError(file.name.endsWith(PLAN_FILE_EXTENSION) ? PLAN_TOO_BIG : TRACKER_TOO_BIG);
       return;
     }
-    const text = await file.text();
+    const text = await readTextFile(file);
     const route = await routeImportDrop(
       text,
       file.name,
