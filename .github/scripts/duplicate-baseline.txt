@@ -197,7 +197,6 @@ livedesign/packages/design/src/legacy-stroke-points.ts	livesite/packages/design/
 livedesign/packages/design/src/page-content.ts	livesite/packages/design/src/page-content.ts
 livedesign/packages/design/src/page-default-background.ts	livesite/packages/design/src/page-default-background.ts
 livedesign/packages/design/src/page-image.ts	livesite/packages/design/src/page-image.ts
-livedesign/packages/design/src/page-ink.ts	livesite/packages/design/src/page-ink.ts
 livedesign/packages/design/src/page-link.ts	livesite/packages/design/src/page-link.ts
 livedesign/packages/design/src/page-theme-fills.ts	livesite/packages/design/src/page-theme-fills.ts
 livedesign/packages/design/src/page-theme-follow.ts	livesite/packages/design/src/page-theme-follow.ts
