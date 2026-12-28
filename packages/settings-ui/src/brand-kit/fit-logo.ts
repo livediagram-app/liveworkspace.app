@@ -55,7 +55,9 @@ export async function fitLogo<P extends LogoPicture>(
   }
   let size = fitWithin(picture.width, picture.height);
   if (!size.width) throw new LogoError('logo_unreadable');
-  while (Math.min(size.width, size.height) >= Math.min(MIN_SIDE, picture.width, picture.height)) {
+  // A wide wordmark is under MIN_SIDE high in the box itself: it is tried there, and goes no smaller.
+  const least = Math.min(MIN_SIDE, size.width, size.height);
+  while (Math.min(size.width, size.height) >= least) {
     for (const quality of QUALITIES) {
       const webp = codec.encode(picture, size.width, size.height, 'image/webp', quality);
       // A browser that can't write WebP answers PNG: then the PNG is what is tried, once per size.
