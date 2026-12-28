@@ -21,9 +21,8 @@ import {
 import { pieceControlProps } from '@/lib/piece-control';
 import { sendPieceDelta, usePieceEditor, useTimerTakePart } from '@/lib/timer-piece-controls';
 import { useMicHolder } from '@/lib/gathering/mic-holders';
-import { deviceTimeAfter, useRoomClockOffset } from '@/lib/gathering/use-room-clock';
+import { deviceTimeAfter, useRoomClockOffset, useRoomNow } from '@/lib/gathering/use-room-clock';
 import { useWaitUntil } from '@/lib/gathering/use-wait-until';
-import { useMinuteNow } from '@/lib/minute-clock';
 import { useGameSeats } from '@/lib/table-games/table-game-scene';
 import { selfSeat } from '@/lib/table-games/game-seats';
 import { track } from '@/lib/telemetry';
@@ -247,12 +246,11 @@ function GardenBedFace({ element }: { element: ShapeElement }) {
   const watered = useWaitUntil(
     lastWater > 0 ? deviceTimeAfter(lastWater, WATER_GAP_MS, offset) : 0,
   );
-  // Wilting is a week's matter: the shared minute clock is fine enough to look again by. The room's time itself is
-  // read, since a watering inside this minute is ahead of the minute's start.
-  useMinuteNow();
+  // Wilting is a week's matter: the shared minute clock is fine enough to look again by.
+  const now = useRoomNow(garden);
   if (!garden) return null;
   const stage = GARDEN_STAGE_NAMES[gardenStage(garden.minutes)];
-  const wilted = garden.lastVisit > 0 && gardenWilted(garden.lastVisit, roomNow());
+  const wilted = garden.lastVisit > 0 && gardenWilted(garden.lastVisit, now);
   const water = () => {
     const at = roomNow();
     if (sendPieceDelta(element.id, { do: 'garden-water', id: newId(), at }))

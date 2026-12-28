@@ -206,6 +206,37 @@ describe('useConnectedPreview', () => {
     await waitFor(() => expect(client.openConnection).toHaveBeenCalledTimes(2));
   });
 
+  // Each of these ends while the page is still open: given access, the index back in reach, the server well again.
+  it.each<
+    [string, string, () => { g: () => Promise<string | null>; client: ReturnType<typeof clientOf> }]
+  >([
+    [
+      'locked',
+      'locked',
+      () => ({ g: grant, client: clientOf(new IndexError(403, 'connection_locked')) }),
+    ],
+    ['with no grant', 'none', () => ({ g: () => Promise.resolve(null), client: clientOf() })],
+    [
+      'on a server error',
+      'none',
+      () => {
+        vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 503 }));
+        return { g: grant, client: clientOf() };
+      },
+    ],
+  ])('asks again when the tab is opened again after it was %s', async (_when, state, arrange) => {
+    const { g, client } = arrange();
+    const first = renderHook(() =>
+      useConnectedPreview({ connection: connection(), grant: g, offline: false, client }),
+    );
+    await waitFor(() => expect(first.result.current).toEqual({ state }));
+    first.unmount();
+    const again = renderHook(() =>
+      useConnectedPreview({ connection: connection(), grant, offline: false, client: clientOf() }),
+    );
+    await waitFor(() => expect(again.result.current.state).toBe('ready'));
+  });
+
   it('lets the oldest go past the cap, revoking its picture', async () => {
     const client = clientOf();
     for (let i = 0; i <= CONNECTED_PREVIEW_CACHE_MAX; i++) {

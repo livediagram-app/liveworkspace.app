@@ -33,7 +33,7 @@ export type BlurCopyRequest = {
   sigma: number;
 };
 
-/** The copy as a JPEG, or why it could not be made (the page then makes it itself). */
+/** The copy, or why it could not be made (the page then makes it itself). */
 export type BlurCopyResponse = { id: number; blob: Blob } | { id: number; failed: string };
 
 // The copy's long side bounds, in px (livedocuments' D255, livedesign's D198).
@@ -42,6 +42,9 @@ export const BLUR_COPY_MAX = 1024;
 // The copy's blur in its own px aimed for: enough to look smooth when the copy is drawn up to the page.
 const BLUR_COPY_SIGMA = 3;
 export const BLUR_JPEG_QUALITY = 0.86;
+
+/** What the copy is saved as: a JPEG, or, holding clear pixels a JPEG would turn black, a PNG. */
+export type BlurCopyType = 'image/jpeg' | 'image/png';
 
 /** Three box widths whose passes together blur as a Gaussian of `sigma` (as radii: a box is 2r + 1 wide). */
 export function boxRadiiForSigma(sigma: number): [number, number, number] {
@@ -110,6 +113,33 @@ export function boxBlurRgba(data: Uint8ClampedArray, w: number, h: number, sigma
     boxPass(data, tmp, w, h, r, true);
     boxPass(tmp, data, w, h, r, false);
   }
+}
+
+/** Whether any of the picture is see-through (a logo with no background). */
+export function seeThrough(data: Uint8ClampedArray): boolean {
+  for (let i = 3; i < data.length; i += 4) if (data[i]! < 255) return true;
+  return false;
+}
+
+/** `boxBlurRgba` for a see-through picture: each pixel weighs by how solid it is, so the black a clear pixel holds
+ *  never darkens the edges beside it. */
+export function boxBlurSeeThrough(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  sigma: number,
+): void {
+  const weigh = (by: (alpha: number) => number) => {
+    for (let i = 0; i < data.length; i += 4) {
+      const k = by(data[i + 3]!);
+      data[i] = data[i]! * k;
+      data[i + 1] = data[i + 1]! * k;
+      data[i + 2] = data[i + 2]! * k;
+    }
+  };
+  weigh((alpha) => alpha / 255);
+  boxBlurRgba(data, w, h, sigma);
+  weigh((alpha) => (alpha === 0 ? 0 : 255 / alpha));
 }
 
 /** The copy's size and its own blur, for a picture of `natural` size covering a page of `page` size, blurred by

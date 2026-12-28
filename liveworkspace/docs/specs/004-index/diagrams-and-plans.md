@@ -137,13 +137,13 @@ ones a person drew (make-plan-cards.md "Changes to the plan").
 
 ## Who may
 
-| Who                                         | Make Plan Cards             | View As Diagram                     | Apply a diagram's edit |
-| ------------------------------------------- | --------------------------- | ----------------------------------- | ---------------------- |
-| Editor of the plan (whole plan)             | Yes                         | Yes, with a connected tab           | Yes                    |
-| Participant or Viewer of the whole plan     | No (the plan is not listed) | Yes, the diagram opens in a new tab | No (refused, 403)      |
-| A link to one tab of the plan               | No (the plan is not listed) | No (refused, 403)                   | No (refused, 403)      |
-| Reader of the diagram (any level)           | Yes, into a plan they edit  | n/a                                 | Needs Edit on the plan |
-| Guest, API token, Offline, embed, Community | No                          | No                                  | No                     |
+| Who                                         | Make Plan Cards                | View As Diagram                     | Apply a diagram's edit |
+| ------------------------------------------- | ------------------------------ | ----------------------------------- | ---------------------- |
+| Editor of the plan (whole plan)             | Yes                            | Yes, with a connected tab           | Yes                    |
+| Participant or Viewer of the whole plan     | No (the plan cannot be picked) | Yes, the diagram opens in a new tab | No (refused, 403)      |
+| A link to one tab of the plan               | No (the plan cannot be picked) | No (refused, 403)                   | No (refused, 403)      |
+| Reader of the diagram (any level)           | Yes, into a plan they edit     | n/a                                 | Needs Edit on the plan |
+| Guest, API token, Offline, embed, Community | No                             | No                                  | No                     |
 
 A diagram drawn from a plan is the maker's own item: who else reads it is the diagram's own sharing, as for any file
 someone makes from what they can read. Its live redraws stop the moment its maker can no longer read the whole plan.

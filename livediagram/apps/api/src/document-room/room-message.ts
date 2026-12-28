@@ -14,6 +14,7 @@ import { storedTabName } from './room-content-state';
 import { notePollEnded, relayPollAnswer } from './room-qa-poll';
 import { frameRules, relaySessionOf } from './room-sockets';
 import type { DocumentRoom } from './document-room';
+import { frameCapFor, frameChars } from '@liveworkspace/api-kit/participant-pending';
 import { parseRoomFrame } from '@liveworkspace/api-kit/room-frame';
 
 // One inbound frame and what it asks of the room (document-room.ts webSocketMessage): the hello, a sync, a
@@ -45,13 +46,15 @@ export function roomMessage(
   const frame = parseRoomFrame(message);
   if (!frame) return;
   const msg = frame as ClientMessage;
-  // Per-session frame-rate cap (sliding 1s window). The decision is
-  // admitFrame in document-room-rules; this is the socket plumbing.
-  const decision = admitFrame(room.opRates.get(ws), Date.now(), OP_RATE_CAP);
-  room.opRates.set(ws, decision.rate);
-  if (!decision.admit) return;
   const session = room.readSession(ws);
   if (!session) return;
+  // Per-session frame-rate cap (sliding 1s window). The decision is
+  // admitFrame in document-room-rules; this is the socket plumbing.
+  // A Participant's content has a burst's worth more: a closing page sends its last change at once.
+  const cap = frameCapFor(OP_RATE_CAP, session.verifiedRole, msg);
+  const decision = admitFrame(room.opRates.get(ws), Date.now(), cap);
+  room.opRates.set(ws, decision.rate);
+  if (!decision.admit) return;
   if (msg.kind === 'grant') {
     room.state.waitUntil(room.renewGrant(ws, (msg as { grant?: unknown }).grant));
     return;
@@ -135,6 +138,7 @@ export function roomMessage(
       void room.participantWrites.applyContentOp(
         {
           ws,
+          chars: frameChars(message),
           presenceId: sender.id,
           documentId: session.documentId ?? null,
           adderKey: session.adderKey ?? null,

@@ -46,7 +46,7 @@ function setup(opts: { headers: Record<string, string> | null }) {
       loadTab: async () => null,
       saveTab: async () => {},
       deleteTab: async () => {},
-      saveMeta: async () => {},
+      flush: () => {},
       recordOpen: async () => {},
     },
     unloadHeaders: () => opts.headers,

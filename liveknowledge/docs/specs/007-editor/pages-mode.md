@@ -350,13 +350,16 @@ fill twice changes nothing the second time.
 
 - **What an element sits on** (its ground): the topmost card under its centre (a filled shape, a
   closed filled path or sketch, a sticky note or a link card drawn below it) in that card's fill,
-  as re-inked in the same pass; else the page. A page is measured as: a solid's colour; the plain
+  as re-inked in the same pass; else the page. A card on a hidden layer is not drawn, so it is the ground only of what
+  is hidden with it. A page is measured as: a solid's colour; the plain
   paper as white, the paper as printed and exported; a picture's tone under its overlay ("Image
   backgrounds"); a gradient, for text and lines, at its **worst point under the element** (the
   colours the gradient runs through across the element's span along its angle), because every
   glyph must read where it sits, and, for a card's fill, at its mean under the element, because an
   area is seen as a whole. An element over a picture, a video or a widget that paints its own
-  surface has no known ground and is left as it is.
+  surface has no known ground and is left as it is. So is a box filled by one of the theme's presets (Bold, Solid or
+  Soft) with no fill of its own, and what sits on it: the theme draws its colours for each half, so its tone is not
+  known when re-inking.
 - **Floors and targets** (contrast ratios, WCAG 2.2):
 
   | What                                                                                                                                                                                                                             | Measured against                        | Floor  | Target |
@@ -1014,6 +1017,11 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
     labelled box), never onto a plain one of the same kind such as Title Page's accent rule: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
+  - **What was fastened to it goes too**: the link, note, comments and assigned action of a text, picture or shape
+    that carries over go to the element that takes its content, and a cut-out picture keeps its original to restore.
+    One fastened to a placeholder left as its layout made it, whose words stay behind, goes to the new layout's
+    element of the same kind that reads the same (a linked "Continue" button to the next "Continue"), or from an
+    empty picture place to a free one; with no such element it goes with the rest of the page.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
     only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
@@ -1043,7 +1051,8 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     - **Placed**: the layout last placed from this gallery while it stays open (Surprise Me's
       roll, or a press where the gallery stays) keeps a brand backing, a 2 px brand edge and a
       **Placed** badge with a tick at the preview's corner in place of Use, and is scrolled into
-      view; it carries `aria-current`.
+      view; it carries `aria-current`. An undo that takes the layout off the page takes the mark
+      with it, and a redo brings it back.
     - Under reduced motion nothing moves (no lift, no slide, no press shrink), and the changes
       are instant. The lift, shadow, edge and glow move by transform and opacity alone (the shadow
       is drawn once and faded, never animated), so pointing across the grid stays cheap. Dark mode

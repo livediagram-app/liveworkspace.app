@@ -22,9 +22,10 @@ import { lucideGlyph, Tooltip, TrashIcon } from '@liveknowledge/ui';
 import type { ArticleZoneAlign, ArticleZoneWrap, PageRect } from '@liveknowledge/document';
 
 const I = (g: Parameters<typeof lucideGlyph>[0]) => lucideGlyph(g, 16);
-// A grip's keyboard step, canvas px, and its focus ring.
+// A grip's keyboard step, canvas px, and its focus ring and finger's reach.
 const GRIP_KEY_STEP = 8;
-const GRIP_FOCUS = 'rounded-full focus-visible:outline-2 focus-visible:outline-brand-600';
+const GRIP_FOCUS =
+  'touch-none touch-target rounded-full focus-visible:outline-2 focus-visible:outline-brand-600';
 const Inline = I(lucideRows2);
 const WrapLeft = I(lucidePanelLeft);
 const WrapRight = I(lucidePanelRight);
@@ -103,7 +104,7 @@ export function ZoneBar({
               e.stopPropagation();
               onMoveStep(by);
             }}
-            className="flex h-7 w-6 cursor-grab touch-none items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="relative flex h-7 w-6 cursor-grab touch-none touch-target-packed items-center justify-center rounded-md text-slate-400 transition focus-visible:outline-2 focus-visible:outline-brand-600 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <Grip />
           </button>
@@ -181,7 +182,7 @@ function Choice({
         aria-label={label}
         aria-pressed={pressed}
         onClick={onPress}
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition focus-visible:outline-2 focus-visible:outline-brand-600 ${
+        className={`relative flex h-7 w-7 touch-target-packed items-center justify-center rounded-md transition focus-visible:outline-2 focus-visible:outline-brand-600 ${
           pressed
             ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
             : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -322,6 +323,8 @@ export function ZoneResizeGrips({
       <div
         role="separator"
         aria-label="Drawing size"
+        aria-valuenow={Math.round(rect.width)}
+        aria-valuetext={`${Math.round(rect.width)} by ${Math.round(rect.height)}`}
         tabIndex={0}
         onKeyDown={(e) => keyed(e, { x: true, y: true })}
         className={`pointer-events-auto absolute flex cursor-nwse-resize items-center justify-center ${GRIP_FOCUS}`}

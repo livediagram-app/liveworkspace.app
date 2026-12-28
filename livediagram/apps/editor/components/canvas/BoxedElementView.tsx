@@ -297,6 +297,7 @@ function BoxedElementViewImpl(raw: BoxedElementViewProps) {
     mindFit,
     indicators,
     labelNode,
+    textAnim,
   } = useBoxedLabel(props, { label, textSize, alignX, alignY, textColor, cornerPx });
 
   // Palette-icon drop target (docs/specs/008-canvas/canvas-and-palette.md inline icons) — see
@@ -479,6 +480,7 @@ function BoxedElementViewImpl(raw: BoxedElementViewProps) {
             onOpenElementSettings={onOpenElementSettings}
             onToggleReveal={onToggleReveal}
             label={label}
+            textAnim={textAnim}
             labelNode={
               dataLabelShown && !isEditing ? (
                 // A data-linked shape's name laid out above its label line (docs/specs/009-elements/data-links.md).

@@ -6,9 +6,11 @@ import {
   PAGE_IMAGE_BLUR_MAX,
   blurCopyPlan,
   boxBlurRgba,
+  boxBlurSeeThrough,
   boxRadiiForSigma,
   pageImageBlurSigma,
   parsePageImageBlur,
+  seeThrough,
 } from './image-blur';
 
 // docs/specs/007-editor/pages-mode.md "Image backgrounds", Blur.
@@ -82,6 +84,23 @@ describe('a blur too slight to move a pixel', () => {
     boxBlurRgba(data, 2, 1, 0);
     boxBlurRgba(data, 0, 0, 4);
     expect(Array.from(data)).toEqual([10, 20, 30, 255, 200, 100, 50, 255]);
+  });
+});
+
+describe('a see-through picture', () => {
+  it('blurs without its clear pixels darkening what is beside them', () => {
+    // A white mark in the middle of clear black.
+    const data = new Uint8ClampedArray(9 * 4);
+    data.set([255, 255, 255, 255], 4 * 4);
+    expect(seeThrough(data)).toBe(true);
+    boxBlurSeeThrough(data, 9, 1, 1.5);
+    const mid = data.subarray(4 * 4, 5 * 4);
+    expect(mid[3]).toBeLessThan(255);
+    expect(mid[3]).toBeGreaterThan(0);
+    // Still white, where a plain blur leaves it grey.
+    expect(mid[0]).toBeGreaterThan(245);
+    expect(Array.from(data.subarray(0, 4))).toEqual([0, 0, 0, 0]);
+    expect(seeThrough(new Uint8ClampedArray([1, 2, 3, 255]))).toBe(false);
   });
 });
 

@@ -44,10 +44,16 @@ header:
 7. **Translate** ▸ a list of languages, the browser's own first: English, Spanish, French, German, Italian,
    Portuguese, Dutch, Polish, Swedish, Turkish, Ukrainian, Arabic, Hindi, Japanese, Korean and Chinese (Simplified).
 
-A choice with a ▸ opens its list in place of the menu, with Back at its top. Under the rows, the shared source line
-(`AiSource`, [ai-keys.md](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md) "The source line") says which
-AI answers; on built-in AI its second line says "Counts toward your 30 built-in AI questions a day.", or with Pro on
-"Uses 1 AI credit".
+A choice with a ▸ opens its list in place of the menu, with Back at its top. **The keyboard** is a menu's
+([menus.md](../004-interface-design/menus.md) "Keyboard"), the prompt being the stop above the first row: the focus
+starts there, Down and Up walk on from it, a list opened in place focuses its first choice, and Left or Back returns to
+the row that opened it. While AI writes, and when it fails, the focus stays in the card. No key pressed in the menu or
+the card ever reaches the page behind.
+
+Under the rows, the shared source line (`AiSource`,
+[ai-keys.md](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md) "The source line") says which AI answers; on
+built-in AI its second line says "Counts toward your 30 built-in AI questions a day.", or with Pro on "Uses 1 AI
+credit".
 
 ## The suggestion
 

@@ -44,3 +44,10 @@ export function tableHeaderColours(
   const behind = opaqueHex(fill) ?? base;
   return { fill, ink: readableInk(el.headerTextColor ?? text, behind) };
 }
+
+/** A zebra table's banded row: the grid stroke at a faint alpha (ZEBRA_TINT, text-contrast.ts), in any colour a table
+ *  takes (a name, `#rgb`, an alpha of its own), as the exported table washes it. */
+export function zebraBandFill(stroke: string): string {
+  const hex = normaliseHex(stroke);
+  return hex ? `${hex}11` : `color-mix(in srgb, ${stroke} 7%, transparent)`;
+}

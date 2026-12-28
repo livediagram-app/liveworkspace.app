@@ -30,7 +30,6 @@ import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { selfSeat } from '@/lib/table-games/game-seats';
 import { useGameSeats } from '@/lib/table-games/table-game-scene';
-import { useMinuteNow } from '@/lib/minute-clock';
 import { track } from '@/lib/telemetry';
 import {
   checkedKing,
@@ -42,7 +41,7 @@ import {
   resigningSide,
   squareLabel,
 } from '@/lib/gathering/gathering-logic';
-import { useRoomClockOffset } from '@/lib/gathering/use-room-clock';
+import { useRoomNow } from '@/lib/gathering/use-room-clock';
 import { signingKeyOf } from '../collab/useNoteSigner';
 import { chessHeroArt } from './gathering-hero-art';
 import { BoardPiece } from './board-piece-art';
@@ -91,11 +90,8 @@ export default function ChessBoardDialog({
 
   // Cached by game object (board-game.ts), so a render reads it without a replay.
   const squares = game ? boardSquares(game) : [];
-  // New Game's ten idle minutes: looked at again on the shared minute clock, by the room's time itself, since a move
-  // inside this minute is ahead of the minute's start.
-  useMinuteNow();
-  useRoomClockOffset();
-  const now = roomNow();
+  // New Game's ten idle minutes, looked at again on the shared minute clock and at each move.
+  const now = useRoomNow(game);
   if (!game) return null;
   const mine = movingSide(game, seat, key);
   const resignSide = resigningSide(game, seat, key);

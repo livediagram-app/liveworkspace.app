@@ -14,6 +14,7 @@ import {
   matchesQuery,
   startingCategory,
   surprisePick,
+  tileStep,
   type GalleryLayout,
 } from './layout-gallery-filter';
 
@@ -153,5 +154,27 @@ describe('surprisePick', () => {
   it('lands on the only layout shown, and on nothing when none is', () => {
     expect(surprisePick([all[0]!], 'one' as PageLayoutId, 0.5)).toBe('one');
     expect(surprisePick([], null, 0.5)).toBeNull();
+  });
+});
+
+describe('the arrow keys over the tiles', () => {
+  // Two sections, three across: 0 1 2 / 3, then 4 5 6 / 7 8.
+  const step = (key: string, at: number) => tileStep(key, at, [4, 5], 3);
+
+  it('keeps to the column from one section to the next', () => {
+    expect(step('ArrowDown', 3)).toBe(4);
+    expect(step('ArrowUp', 4)).toBe(3);
+    expect(step('ArrowDown', 1)).toBe(3);
+    expect(step('ArrowUp', 6)).toBe(3);
+    expect(step('ArrowDown', 6)).toBe(8);
+  });
+
+  it('stays put below the last row and leaves at the top and the left', () => {
+    expect(step('ArrowDown', 7)).toBeNull();
+    expect(step('ArrowRight', 8)).toBeNull();
+    expect(step('ArrowUp', 2)).toBe('edge');
+    expect(step('ArrowLeft', 4)).toBe('edge');
+    expect(step('ArrowLeft', 5)).toBe(4);
+    expect(step('Tab', 5)).toBeNull();
   });
 });

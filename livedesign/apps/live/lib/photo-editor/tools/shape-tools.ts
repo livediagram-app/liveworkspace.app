@@ -1,24 +1,27 @@
 // The Shape tools (docs/specs/031-photo/photo-tools.md "Shapes"): Rectangle, Ellipse and Line, a
-// drag drawn into a new pixel layer (or the active one with Draw Into Active Layer), filled with the
+// drag drawn within the selection into the active pixel layer or its mask (or a new layer), filled with the
 // foreground colour and stroked with the background's. Shift keeps the shape, Alt draws from the
 // centre.
 import {
   blendOnto,
   colourRaster,
+  combineMasks,
   ellipseMasks,
   lineMask,
+  lumaByte,
+  maskBounds,
   rectangleMasks,
   type Mask8,
+  type PhotoLayer,
 } from '@livedesign/photo-engine';
 import {
   alphaLocked,
   newPixelLayer,
-  pixelsRefused,
+  paintTarget,
   rgbOf,
   targetOffset,
   type PhotoPoint,
   type ToolCtx,
-  refuseNoPixels,
 } from './tool-context';
 import type { ToolHandler } from './tool-handler';
 
@@ -114,30 +117,33 @@ export function shapeTool(kind: ShapeKind, ctx: ToolCtx): ToolHandler {
         return;
       }
       // A line takes the foreground colour; a box fills with it and strokes with the background's.
-      const { fill, stroke } = masksOf(ctx, kind, a, b);
-      if (!fill && !stroke) return;
       const s = ctx.session;
-      const active = s.layer(s.active);
-      // Into the active pixel layer; a layer of its own only when Draw Into Active Layer is off.
-      if (o.intoActive && active?.layerKind !== 'pixel') {
-        refuseNoPixels(ctx, active);
-        return;
-      }
-      const into =
-        o.intoActive && active?.layerKind === 'pixel'
-          ? active
-          : newPixelLayer(ctx, SHAPE_NAMES[kind]);
-      if (!into) return;
-      const refused = pixelsRefused(into, 'layer');
-      if (refused) {
-        ctx.toast(refused);
-        return;
-      }
-      const raster = s.raster(into.id);
-      const at = targetOffset(into, 'layer');
+      const sel = s.selection;
+      // Within the selection, as every tool; one drawn wholly outside it draws nothing.
+      const within = (m: Mask8 | null) => {
+        const kept = m && sel ? combineMasks(sel, m, 'intersect') : m;
+        return kept && maskBounds(kept) ? kept : null;
+      };
+      const masks = masksOf(ctx, kind, a, b);
+      const fill = within(masks.fill);
+      const stroke = within(masks.stroke);
+      if (!fill && !stroke) return;
+      // Into the active pixel layer, or its mask when that is the target; a layer of its own only when Draw Into
+      // Active Layer is off.
+      const made = o.intoActive ? null : newPixelLayer(ctx, SHAPE_NAMES[kind]);
+      const t = o.intoActive
+        ? paintTarget(ctx)
+        : made && { layer: made as PhotoLayer, target: 'layer' as const };
+      if (!t) return;
+      const { layer: into, target } = t;
+      const raster = s.raster(into.id, target);
+      const at = targetOffset(into, target);
       const paint = (m: Mask8 | null, hex: string) => {
         if (!m) return;
         const rect = { x: m.x, y: m.y, width: m.width, height: m.height };
+        // On a mask, the colour's grey: black hides, white shows.
+        const rgb = rgbOf(hex);
+        const grey = lumaByte(...rgb);
         const local = {
           x: rect.x - at.x,
           y: rect.y - at.y,
@@ -146,7 +152,8 @@ export function shapeTool(kind: ShapeKind, ctx: ToolCtx): ToolHandler {
         };
         const dst = raster.read(local);
         const before = alphaLocked(into) ? dst.data.slice() : null;
-        blendOnto(dst, rect, colourRaster(rect, rgbOf(hex)), rect, 'normal', 1, m);
+        const src = colourRaster(rect, target === 'mask' ? [grey, grey, grey] : rgb);
+        blendOnto(dst, rect, src, rect, 'normal', 1, m);
         // Locked transparency keeps each pixel's alpha.
         if (before) for (let i = 3; i < dst.data.length; i += 4) dst.data[i] = before[i]!;
         raster.write(dst, local.x, local.y);
@@ -154,7 +161,7 @@ export function shapeTool(kind: ShapeKind, ctx: ToolCtx): ToolHandler {
       paint(fill, st.foreground);
       paint(stroke, st.background);
       s.changed();
-      s.commitPixels(SHAPE_NAMES[kind], [{ layerId: into.id, target: 'layer' }]);
+      s.commitPixels(SHAPE_NAMES[kind], [{ layerId: into.id, target }]);
     },
     key(key) {
       if (key !== 'Escape' || !start) return false;

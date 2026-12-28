@@ -53,13 +53,18 @@ export function normaliseShares(shares: readonly number[]): number[] {
   const given = shares.map((w) => (finitePositive(w) ? w : fill));
   const total = given.reduce((sum, w) => sum + w, 0);
   let out = given.map((w) => w / total);
-  // Lift the narrow columns to the minimum, taking the room from the rest in proportion.
-  const narrow = out.filter((w) => w < min).length;
-  if (narrow > 0) {
-    const room = 1 - narrow * min;
-    const wide = out.reduce((sum, w) => sum + (w >= min ? w : 0), 0);
-    // Some column is at least the minimum (the shares sum to 1), so `wide` is never 0.
-    out = out.map((w) => (w < min ? min : (w / wide) * room));
+  // Lift the narrow columns to the minimum, taking the room from the rest in proportion. Giving that room can leave
+  // another column under the minimum, so again until none is.
+  const lifted = new Set<number>();
+  for (;;) {
+    const before = lifted.size;
+    out.forEach((w, i) => {
+      if (w < min) lifted.add(i);
+    });
+    if (lifted.size === before) break;
+    const room = 1 - lifted.size * min;
+    const wide = out.reduce((sum, w, i) => sum + (lifted.has(i) ? 0 : w), 0);
+    out = out.map((w, i) => (lifted.has(i) ? min : (w / wide) * room));
   }
   return out.map((w) => Math.round(w * 10_000) / 10_000);
 }

@@ -109,8 +109,9 @@ once a document is open.
   A refused element change is answered with the change that puts the sender's screen back; refused writing
   reloads the sender's copy of the tab.
 - **A Participant's save is stored or says it is not.** The room answers every element change it dealt with, a refused
-  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
-  the room lets one session have waiting). With the connection down, or a change left unanswered, the save fails, is
+  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`).
+  A page that closes sends everything still unsaved at once and hears no answer, so the room takes a whole change in one
+  burst: 512 changes from one session may wait (`PARTICIPANT_PENDING_MAX`), written together. With the connection down, or a change left unanswered, the save fails, is
   shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser.
 - **Peers take only what a Participant changed.** The room relays a Participant's update as the fields it changed,
   never the stored element whole, so an Editor's change that has not been saved yet is never undone by it. Its

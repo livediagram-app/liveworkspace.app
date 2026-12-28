@@ -58,8 +58,9 @@ page reload threw all of it away, and with it any edit not yet autosaved:
 exactly the worry the issue raised.
 
 `useRoomResync` re-fetches the loaded tabs from the api and merges them through
-`applyRemoteTabs`, the same path a peer's edit takes, which preserves undo/redo
-rather than clearing it.
+`applyRemoteOp`, the same path a peer's edit takes, which preserves undo/redo
+rather than clearing it. Each undo and redo step takes what the resync brought as it is restored, under the same rules
+as the screen below, so Undo takes back only the person's own edits and never what others changed during the gap.
 
 Three details it has to get right:
 
@@ -91,12 +92,16 @@ Three details it has to get right:
   that could not be read are read again after 2 seconds, then 4, 8 and so on up to a minute, until they are
   (`useResyncRetry` in `@liveworkspace/workbench`).
 - **A peer's change that lands during the read is kept.** The copy may have been read before it was stored, so each
-  element op that arrived since the read began goes onto it (`withElementOpsSince`, `save-baseline.ts`).
+  element op that arrived since the read began goes onto it (`withElementOpsSince`, `save-baseline.ts`). An element changed again here
+  after such an op, and saved, keeps that later change: the element goes on as the save baseline has it (`opAsSaved`).
 - **A peer's whole-tab op keeps unsaved edits the same way** (`keepUnsavedEdits`). A change of more than 20 elements at
   once (a paste, a tidy, a theme) goes out as the whole tab, which replaced everything on the receiver's screen and
   save baseline: what they had edited and not saved yet was gone, and never saved.
 - **A refused autosave reads one tab this way too**
   ([A save over a newer copy](../006-document/delta-saves.md#a-save-over-a-newer-copy)).
+- **A save from here that nobody answered is this editor's own work.** Its connection dropped after it was stored: the
+  copy read holds it, the save baseline does not, and it must not read as someone else's change
+  ([A save nobody answered](../006-document/delta-saves.md#a-save-nobody-answered)).
 - **A copy older than this editor's own save is not applied.** A save from here
   can land between a tab's fetch and the apply. The baseline then already holds
   the edit, so the fetched pre-save copy looks unedited: it would replace the

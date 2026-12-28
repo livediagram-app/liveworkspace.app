@@ -213,7 +213,9 @@ export function elementResourceOptions<M extends string>(
       icon: <ActionMenuIcon />,
       on: !!action,
       detail: 'Work assigned to someone',
-      inline: true,
+      // Assigning is a dialog, drawn inside this one. An action it already has opens its card beside the element, which
+      // would sit behind this one, over an empty screen.
+      inline: !action,
       state: action ? `${ACTION_STATE[action.status ?? ''] ?? ''}${action.name}` : 'No action yet',
       run: () => onAssignAction(id),
     });

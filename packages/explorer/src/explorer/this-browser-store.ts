@@ -1,7 +1,7 @@
 // Offline's list and folders as the app last wrote them on its own origin, read through
 // useSyncExternalStore so a reader re-renders only when the stored list changes. ThisBrowser.tsx re-exports the hooks.
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { App } from '@liveworkspace/index-client';
 import {
   parseThisBrowserStore,
@@ -10,6 +10,7 @@ import {
   type ThisBrowserFolder,
   type ThisBrowserItem,
 } from '../this-browser';
+import { finishThisBrowserPresses } from '../this-browser-record';
 
 // The list as the app last wrote it, per app, parsed again only when its stored text changes: one stable array per
 // change, so a reader re-renders only when the list does.
@@ -46,6 +47,10 @@ const folderSnapshot = (app: App) => snapshotOf(app).folders;
 /** The app's Offline list on its own origin (every item, live and trashed, newest change first), heard as it
  *  changes in this tab or another. Empty for no app, and while prerendered. */
 export function useThisBrowserList(app: App | null): readonly ThisBrowserItem[] {
+  // A delete or rename the last page closed on is finished before the list is acted on again.
+  useEffect(() => {
+    if (app) void finishThisBrowserPresses(app);
+  }, [app]);
   const subscribe = useCallback(
     (onChange: () => void) => (app ? subscribeThisBrowser(app, onChange) : () => {}),
     [app],

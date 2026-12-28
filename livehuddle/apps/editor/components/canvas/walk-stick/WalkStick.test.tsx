@@ -192,4 +192,20 @@ describe('WalkStick', () => {
     const hint = document.getElementById(pad.getAttribute('aria-describedby') ?? '');
     expect(hint?.textContent).toBe(WALK_STICK_HINT.description);
   });
+
+  // A small tablet turned on its side moves the stick from the corner to beside the dial: a fresh pad, the held one gone.
+  it('taken away under the thumb, it lets go', () => {
+    const view = render(<WalkStick />);
+    const pad = view.container.querySelector<HTMLElement>('[data-walk-stick]')!;
+    act(() => {
+      fireEvent.pointerDown(pad, { pointerId: 1, clientX: 64, clientY: 64, button: 0 });
+    });
+    view.unmount();
+    expect(heard.at(-1)).toEqual({ kind: 'release' });
+  });
+
+  it('taken away at rest, it says nothing', () => {
+    render(<WalkStick />).unmount();
+    expect(heard).toEqual([]);
+  });
 });

@@ -24,13 +24,13 @@ const FUNCTION_TYPES = new Set([
 const RENDER_NAME = /^(?:[A-Z]|use[A-Z0-9])/;
 const NO_MEMO = 'use no memo';
 
-const nameOf = (node: unknown): string | undefined =>
+export const nameOf = (node: unknown): string | undefined =>
   node && typeof node === 'object' && (node as AstNode).type === 'Identifier'
     ? ((node as AstNode).name as string)
     : undefined;
 
 // The callee's own name: `useMemo(...)` or `React.useMemo(...)`.
-function calleeName(call: AstNode): string | undefined {
+export function calleeName(call: AstNode): string | undefined {
   const callee = call.callee as AstNode;
   return callee.type === 'MemberExpression' ? nameOf(callee.property) : nameOf(callee);
 }
@@ -70,10 +70,10 @@ function saysNoMemo(block: unknown): boolean {
   return false;
 }
 
-/** True when `call` (a bare `.get()`) runs while a component or hook renders, outside a 'use no memo' file or
+/** True when `node` (a bare `.get()`, say) runs while a component or hook renders, outside a 'use no memo' file or
  *  function: in its body, or in a `useMemo` it computes, but not in a handler, an effect or another callback. */
-export function storeGetInRender(call: AstNode): boolean {
-  let at = call.parent;
+export function runsInRender(node: AstNode): boolean {
+  let at = node.parent;
   while (at) {
     if (FUNCTION_TYPES.has(at.type)) {
       const holder = at.parent;

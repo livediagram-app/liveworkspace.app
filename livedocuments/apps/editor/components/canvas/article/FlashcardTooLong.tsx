@@ -11,6 +11,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { GIF_OMIT_ATTR } from '@/lib/gif-export/gif-omit';
 import { useCardOverflow } from '@/lib/flashcard-overflow-store';
 import { CARD_SPLIT_REASON, type CardSplit } from '@/lib/flashcard-split';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 export function FlashcardTooLong({
   page,
@@ -23,8 +24,8 @@ export function FlashcardTooLong({
   split?: CardSplit | undefined;
 }) {
   // Read again whenever the first block past the foot changes.
-  useCardOverflow(page.flow);
-  const state = split?.state(page.id) ?? 'fits';
+  const past = useCardOverflow(page.flow);
+  const state = readAt(past, () => split?.state(page.id) ?? 'fits');
   const onSplit = split && state !== 'fits' ? () => split.run(page.id) : undefined;
   const reason = state === 'ready' || state === 'fits' ? null : CARD_SPLIT_REASON[state];
   // The pages' clip (PageClip) cuts everything off at the card's edge, so the marker, below the foot, is drawn in

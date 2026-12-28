@@ -37,6 +37,19 @@ describe('the header row repeated on later pages', () => {
     expect(repeatBreaks({ columnHeight: 100, firstTop: 0, rowHeights: [10, 200, 10] })).toEqual([
       2,
     ]);
+    // Drawn across three pages, its end 10 down the third: the row under it goes on there, and the next breaks are
+    // counted from that page.
+    const splitEnd = new Map([[1, { pages: 2, foot: 10 }]]);
+    const tall = { columnHeight: 100, firstTop: 0, splitEnd };
+    expect(repeatBreaks({ ...tall, rowHeights: [10, 200, 10] })).toEqual([]);
+    expect(repeatBreaks({ ...tall, rowHeights: [10, 200, 60, 60] })).toEqual([3]);
+    expect(
+      repeatBreaks({
+        ...tall,
+        rowHeights: [10, 200, 60],
+        heightAt: (page) => (page === 2 ? 50 : undefined),
+      }),
+    ).toEqual([2]);
     expect(repeatBreaks({ columnHeight: 100, firstTop: 0, rowHeights: [] })).toEqual([]);
     // Within the slack it stays.
     expect(
@@ -203,6 +216,23 @@ describe('a header row kept with the row under it', () => {
     expect(dispatched[1]).toEqual(new Map([['t', ['r3']]]));
   });
 
+  it('reads where a row taller than a page ends from its parts', () => {
+    vi.stubGlobal('getComputedStyle', (el: { style: object }) => el.style);
+    // Root at 100, pages 100 high: the row's last part ends 20 down its page.
+    const parts = [
+      { height: 90, bottom: 200 },
+      { height: 20, bottom: 120 },
+    ];
+    const rows = { tag: 'TABLE', rows: [10, 110, 30], firstTop: 100 } as const;
+    expect(
+      measureRepeats(fakeView([{ ...rows, rows: [...rows.rows], parts }]) as never, 100, 1),
+    ).toBe(false);
+    // Drawn in one part (not laid out yet), the row after it starts a page, as measured.
+    const whole = fakeView([{ ...rows, rows: [...rows.rows] }]);
+    whole.dispatch = () => {};
+    expect(measureRepeats(whole as never, 100, 1)).toBe(true);
+  });
+
   it('keeps a table that is the first block where it is', () => {
     vi.stubGlobal('getComputedStyle', (el: { style: object }) => el.style);
     const view = fakeView([{ tag: 'TABLE', rows: [10, 30, 30], firstTop: 100 }]);
@@ -219,7 +249,14 @@ describe('a header row kept with the row under it', () => {
 // Just enough of a laid-out article for measureRepeats: blocks with client rects, a table's rows with heights.
 function fakeView(
   blocks: (
-    { tag: 'P'; rects: { bottom: number }[] } | { tag: 'TABLE'; rows: number[]; firstTop: number }
+    | { tag: 'P'; rects: { bottom: number }[] }
+    | {
+        tag: 'TABLE';
+        rows: number[];
+        firstTop: number;
+        // The second row's client rects (its parts across pages).
+        parts?: { height: number; bottom: number }[];
+      }
   )[],
 ) {
   // Typed wide so the loop below can link each block to the one before it.
@@ -234,6 +271,7 @@ function fakeView(
       offsetHeight: h,
       dataset: { rowId: `r${r + 1}` },
       getBoundingClientRect: () => ({ top: b.firstTop, left: 0 }),
+      getClientRects: () => (r === 1 && b.parts) || [{ height: h, bottom: b.firstTop + h }],
     }));
     return {
       previousElementSibling: noSibling,

@@ -4,6 +4,7 @@
 // menus and the host sit far apart in the tree, and one editor runs per page. An app offers it by handing the host a
 // summariser (its own AI route) and, here, a way to capture its selection; without both no entry shows.
 import type { KnowledgeSendPicture, KnowledgeSendSelection } from '@liveworkspace/index-client';
+import { tellSendReady } from '../send-to-plan/send-ready';
 
 /** What the selection's capture gives: the items as the model and the fallback read them, and its picture. */
 export type KnowledgeCapture = {
@@ -77,8 +78,10 @@ export function sendWordsToKnowledge(words: KnowledgeWords): void {
 /** The host's subscription for words; answers the unsubscribe. */
 export function onSendWordsToKnowledge(listener: (words: KnowledgeWords) => void): () => void {
   wordsListeners.add(listener);
+  tellSendReady();
   return () => {
     wordsListeners.delete(listener);
+    tellSendReady();
   };
 }
 

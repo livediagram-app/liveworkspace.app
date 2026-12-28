@@ -245,6 +245,26 @@ npm run build</pre></div></div># then wait</li><li>Pick one<table><tr><th>Plan</
     );
   });
 
+  it('runs a cell spanning rows to the end of its row group at most, as rowspan 0 asks', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Rota_3.html': page(
+          `<table><thead><tr><th rowspan="9">Team</th><th>Day</th></tr></thead>
+           <tbody><tr><td rowspan="0">Ops</td><td>Mon</td></tr><tr><td>Tue</td></tr></tbody>
+           <tfoot><tr><td>All</td><td>Wed</td></tr></tfoot></table>`,
+        ),
+      }),
+    );
+    expect(plan.pages[0]!.markdown.split('\n')).toEqual([
+      '| Team | Day |',
+      '| --- | --- |',
+      '| Ops | Mon |',
+      '|  | Tue |',
+      '| All | Wed |',
+    ]);
+  });
+
   it('puts each cell under its own heading when one spans columns or rows', async () => {
     const plan = await planImport(
       'confluence',

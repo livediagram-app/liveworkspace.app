@@ -12,6 +12,7 @@ import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { usePlan } from '@/components/plan/PlanContext';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useTabSheets } from './useTabSheets';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 type TabSvg = {
   markup: string;
@@ -50,24 +51,25 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
 
   return useMemo(() => {
     if (!drawn) return null;
-    // `iconsReady` re-renders once the glyph catalogues land, so icons replace their placeholders.
-    void iconsReady;
     const seen = tabAsSeen(drawn.tab, appearance);
-    const markup = renderTabDrawingSvg(seen, {
-      pattern: false,
-      ...(drawn.sheets ? { sheets: drawn.sheets } : {}),
-      // Each card with its comment count, which its threads hold (docs/specs/026-plan/items.md "Comments").
-      ...(plan
-        ? {
-            items: threadStore ? itemsWithCounts(plan.items, threadStore.counts()) : plan.items,
-            itemTypes: plan.types,
-            // The plan-wide done columns, for the blocked badge (docs/specs/026-plan/item-types.md "Blocked By").
-            itemsDone: donePhase(plan.statusPhases),
-            statusNames: plan.statusNames,
-            viewerId: plan.self?.id,
-          }
-        : {}),
-    });
+    // Drawn again once the glyph catalogues land, so icons replace their placeholders.
+    const markup = readAt(iconsReady, () =>
+      renderTabDrawingSvg(seen, {
+        pattern: false,
+        ...(drawn.sheets ? { sheets: drawn.sheets } : {}),
+        // Each card with its comment count, which its threads hold (docs/specs/026-plan/items.md "Comments").
+        ...(plan
+          ? {
+              items: threadStore ? itemsWithCounts(plan.items, threadStore.counts()) : plan.items,
+              itemTypes: plan.types,
+              // The plan-wide done columns, for the blocked badge (docs/specs/026-plan/item-types.md "Blocked By").
+              itemsDone: donePhase(plan.statusPhases),
+              statusNames: plan.statusNames,
+              viewerId: plan.self?.id,
+            }
+          : {}),
+      }),
+    );
     return {
       markup,
       ...svgFrameOf(markup),

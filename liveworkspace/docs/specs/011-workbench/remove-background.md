@@ -158,8 +158,9 @@ Every failure leaves the picture as it was and shows its sentence in the bar wit
 They follow Change Image: offered wherever the picker opens. So a guest Editor may use it (the work is local; the
 cut-out goes to their gallery as any upload of theirs does), a locked image takes it (a lock holds an image's place,
 not its picture), and an embed, whose uploads are off, does not offer it. The
-server keeps the rule as it keeps any picture change: a Viewer's or a Participant's write of `imageId` or
-`originalImageId` is refused.
+server keeps the rule as it keeps any picture change: a Viewer's write of `imageId` or `originalImageId` is refused,
+and so is a Participant's, except where Participants swap pictures (livediagram, livedesign): there the original goes
+with the old picture, and is never changed on its own.
 
 ## The field
 

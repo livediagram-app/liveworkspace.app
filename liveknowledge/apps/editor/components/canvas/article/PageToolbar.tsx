@@ -56,9 +56,9 @@ import {
 import { articleCountsOf } from '@/lib/article/article-word-count';
 import { selectNextLongSentence } from '@/lib/article/article-long-sentences';
 import { track } from '@/lib/telemetry';
-import { articleSendPick } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
 import { useArticleSendPress } from '@liveworkspace/workbench/components/send-to-plan/article-send-press';
 import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import {
   sendArticleWords,
@@ -72,7 +72,8 @@ import {
   type TableCommandName,
 } from '@/lib/article/article-table-commands';
 import { NO_NOTE_IN_TABLE } from '@/lib/page-notes/reading-pick';
-import { Button, Divider, LinkField, ToolbarPopover } from './page-toolbar-menus';
+import { Button, Divider, LinkField } from './page-toolbar-menus';
+import { ToolbarPopover } from '@liveworkspace/workbench/components/canvas/article/ToolbarPopover';
 import { TablePanel } from './page-toolbar-table';
 import { usePageToolbarPlacement } from '@liveworkspace/workbench/components/canvas/article/page-toolbar-placement';
 import { useShownArticle } from './page-toolbar-presence';
@@ -179,6 +180,8 @@ export function PageToolbar({
   // Send to Plan's words, read as a press on the bar starts: a tap may clear them before its click lands.
   const sendPress = useArticleSendPress(() => shown?.handle.state() ?? null);
 
+  const sendReady = useSendReady(canSendHere);
+  const drawReady = useSendReady(canSendDiagramHere);
   if (!shown || phoneIdle) return null;
   const { handle, selection } = shown;
   const run = (command: Parameters<typeof handle.run>[0], event?: keyof typeof FORMAT_EVENT) => {
@@ -190,6 +193,7 @@ export function PageToolbar({
     setOpen(null);
     handle.focus();
   };
+  const leave = () => setOpen(null);
   const choose = (fn: () => void) => {
     fn();
     setOpen(null);
@@ -319,7 +323,9 @@ export function PageToolbar({
         description="Link the selected words to a web address."
         keys="Mod-k"
         anchor="link"
-        pressed={open === 'link' || selection.marks.has('link')}
+        popup="dialog"
+        expanded={open === 'link'}
+        pressed={selection.marks.has('link')}
         onPress={() => toggleOpen('link')}
       >
         <LinkIcon />
@@ -396,23 +402,23 @@ export function PageToolbar({
       >
         <ActionIcon />
       </Button>
-      {canSendHere() ? (
+      {sendReady ? (
         <>
           <Divider />
           <Button
             label="Send to Plan"
             description="Make a card in liveplanner from the words picked, or this paragraph or item."
-            disabled={!articleSendPick(handle.state())}
+            disabled={!selection.inWords}
             why="Put the caret in some words first."
             onPress={() => sendArticleWords(sendPress.pick(), handle.flow)}
           >
             <SendToPlanMenuIcon size={16} />
           </Button>
-          {canSendDiagramHere() ? (
+          {drawReady ? (
             <Button
               label="Send to Diagram"
               description="AI draws the words picked, or this paragraph or item, as a diagram in livediagram."
-              disabled={!articleSendPick(handle.state())}
+              disabled={!selection.inWords}
               why="Put the caret in some words first."
               onPress={() => sendArticleWordsToDiagram(sendPress.pick(), { flow: handle.flow })}
             >
@@ -428,7 +434,14 @@ export function PageToolbar({
     <>
       {dock ? createPortal(controls, dock) : <Portal>{controls}</Portal>}
       {open === 'style' ? (
-        <ToolbarPopover anchor="style" menu onClose={close} label="Text Style" width={210}>
+        <ToolbarPopover
+          anchor="style"
+          menu
+          onClose={close}
+          onLeave={leave}
+          label="Text Style"
+          width={210}
+        >
           <StylePanel
             selection={selection}
             onStyle={(style) => choose(() => run(setBlockStyle(style), 'block'))}
@@ -436,7 +449,14 @@ export function PageToolbar({
         </ToolbarPopover>
       ) : null}
       {open === 'list' ? (
-        <ToolbarPopover anchor="list" menu onClose={close} label="Lists" width={230}>
+        <ToolbarPopover
+          anchor="list"
+          menu
+          onClose={close}
+          onLeave={leave}
+          label="Lists"
+          width={230}
+        >
           <ListPanel
             selection={selection}
             onList={(list) => choose(() => run(toggleList(list), 'block'))}
@@ -445,7 +465,14 @@ export function PageToolbar({
         </ToolbarPopover>
       ) : null}
       {open === 'align' ? (
-        <ToolbarPopover anchor="align" menu onClose={close} label="Alignment" width={210}>
+        <ToolbarPopover
+          anchor="align"
+          menu
+          onClose={close}
+          onLeave={leave}
+          label="Alignment"
+          width={210}
+        >
           <AlignPanel
             selection={selection}
             onAlign={(align) => choose(() => run(setAlign(align)))}
@@ -453,7 +480,7 @@ export function PageToolbar({
         </ToolbarPopover>
       ) : null}
       {open === 'colour' ? (
-        <ToolbarPopover anchor="colour" onClose={close} label="Colour">
+        <ToolbarPopover anchor="colour" onClose={close} onLeave={leave} label="Colour">
           <ColourPanel
             selection={selection}
             accent={accent}
@@ -463,7 +490,7 @@ export function PageToolbar({
         </ToolbarPopover>
       ) : null}
       {open === 'link' ? (
-        <ToolbarPopover anchor="link" onClose={close} label="Link">
+        <ToolbarPopover anchor="link" onClose={close} onLeave={leave} label="Link">
           <LinkField
             initial={selection.link ?? ''}
             onApply={(href) => {
@@ -483,7 +510,14 @@ export function PageToolbar({
         </ToolbarPopover>
       ) : null}
       {open === 'table' ? (
-        <ToolbarPopover anchor="table" menu onClose={close} label="Table" width={236}>
+        <ToolbarPopover
+          anchor="table"
+          menu
+          onClose={close}
+          onLeave={leave}
+          label="Table"
+          width={236}
+        >
           <TablePanel
             header={selection.tableHeader}
             blockedOf={(name) => tableCommandBlock(handle.state(), name)}
@@ -492,7 +526,14 @@ export function PageToolbar({
         </ToolbarPopover>
       ) : null}
       {open === 'more' ? (
-        <ToolbarPopover anchor="more" menu onClose={close} label="More Formatting" width={272}>
+        <ToolbarPopover
+          anchor="more"
+          menu
+          onClose={close}
+          onLeave={leave}
+          label="More Formatting"
+          width={272}
+        >
           <MorePanel
             selection={selection}
             // Read only while the menu is open, from the writing as typed: never on the typing path.

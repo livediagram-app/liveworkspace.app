@@ -15,8 +15,7 @@ import {
 } from '@livedesign/photo-engine';
 import { photoWorkers } from './photo-worker-client';
 import type { PhotoSession } from './session';
-import { shakeLock } from './lock-shake';
-import { mixPixels } from './layer-pixels';
+import { mixPixels, targetLocked } from './layer-pixels';
 
 export type FillContents =
   'foreground' | 'background' | 'colour' | 'black' | 'grey' | 'white' | 'content-aware';
@@ -44,10 +43,8 @@ export function target(s: PhotoSession): { layer: PhotoLayer; target: 'layer' | 
   if (t === 'layer' && layer.layerKind !== 'pixel')
     return 'Choose a pixel layer, or rasterize this one.';
   if (layer.visible === false) return `${layer.name} is hidden. Show it to change it.`;
-  if (t === 'layer' && (layer.locks?.pixels || layer.locks?.all)) {
-    shakeLock(layer.id);
-    return `${layer.name} is locked.`;
-  }
+  const locked = targetLocked(layer, t);
+  if (locked) return locked;
   return { layer, target: t };
 }
 

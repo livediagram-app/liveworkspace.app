@@ -58,11 +58,13 @@ export function CurvesEditor({
       role="img"
       aria-label={`Curve with ${sorted.length} points`}
       onPointerDown={(e) => {
-        if (e.target !== ref.current || sorted.length >= MAX_POINTS) return;
+        if (e.target !== ref.current) return;
         const { v } = toValue(e);
-        const next = [...sorted, v].sort((a, b) => a[0] - b[0]);
+        if (sorted.length >= MAX_POINTS && !sorted.some((p) => p[0] === v[0])) return;
+        // One point per input: a press over or under one takes that one there, never a second beside it.
+        const next = [...sorted.filter((p) => p[0] !== v[0]), v].sort((a, b) => a[0] - b[0]);
         onChange(next);
-        setDragging(next.findIndex((p) => p === v));
+        setDragging(next.indexOf(v));
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
@@ -83,6 +85,7 @@ export function CurvesEditor({
         onChange(next);
       }}
       onPointerUp={() => setDragging(null)}
+      onPointerCancel={() => setDragging(null)}
     >
       {[1, 2, 3].map((i) => (
         <g key={i} stroke="currentColor" className="text-slate-200 dark:text-slate-700">

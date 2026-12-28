@@ -17,25 +17,43 @@ import {
   articleTopMarginPx,
   resolveArticleStyle,
 } from './article-style';
+import type { ArticleRun } from '@liveworkspace/article/article-flow';
 import type { ArticleTableBlock } from '@liveworkspace/article/article-table';
 import { articleTocEntries, tocDepthOf } from '@liveworkspace/article/article-toc';
+import { hexToRgb } from '@liveworkspace/element-model/colour-math';
 import { isLightColor } from './colors';
 import { resolveFontStack } from '@liveworkspace/model-core/fonts';
 import { legibleOn, pageFillTone } from './page-content';
 import type { LaidOutPage } from './page';
 import {
-  CHAR_EM,
   MONO,
-  setOf,
-  runsText,
-  charStyles,
+  drawnWidth,
+  estimatedWidth,
+  partsOf,
+  readsRightToLeft,
   segmentsOf,
+  styledText,
+  withTabsOpen,
   wrapEstimated,
+  wrapMeasured,
+  type ArticleTextMeasure,
+  type Segment,
   type Style,
-} from './article-layout-set';
-import { wrapMeasured, type ArticleTextMeasure } from './article-layout-measured';
-export { BOLD_EM, wrapEstimated } from './article-layout-set';
-export { wrapMeasured, type ArticleTextMeasure } from './article-layout-measured';
+} from '@liveworkspace/article/article-lines';
+import {
+  articleLineOps,
+  articleSegmentFont,
+  articleSegmentSize,
+  type ArticleLineType,
+} from '@liveworkspace/element-model/article-line-ops';
+import { setOf } from './article-layout-set';
+export {
+  BOLD_EM,
+  estimatedWidth,
+  wrapEstimated,
+  wrapMeasured,
+  type ArticleTextMeasure,
+} from '@liveworkspace/article/article-lines';
 
 type EstimatedArticle = {
   // Each page's operations, by page id.
@@ -54,12 +72,31 @@ export const ARTICLE_ESTIMATE_PAGES_MAX = 30;
 // Where an added page sits: far above the canvas, clear of every element.
 const ADDED_PAGE_Y = -1_000_000;
 
+// A footnote's type (app/article-pages.css .article-footnotes), as a share of the body's.
+const NOTE_SCALE = 13 / 16;
+type EstimatedNote = { n: number; text: string; lines: string[]; height: number };
+// A block's words with each character's style, and its footnotes by where their numbers stand in them.
+type BlockWords = {
+  text: string;
+  styles: Style[];
+  notes: { at: number; note: EstimatedNote }[];
+};
+
+// A colour thinned to `alpha`, as rgba(): the PNG renderer reads no color-mix.
+function rgbaOf(hex: string, alpha: number): string {
+  const c = hexToRgb(hex);
+  return c ? `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})` : `rgba(15, 23, 42, ${alpha / 2})`;
+}
+
 // A table cell's padding (app/article-pages.css), and a contents entry's indent a level.
 const CELL_PAD_X = 10;
 const CELL_PAD_Y = 6;
 const TOC_INDENT = 20;
 // The title's letter spacing (app/article-pages.css .article-title), in em.
 const TITLE_TRACKING_EM = -0.01;
+// A zone's margins (app/article-pages.css .article-zone), in lines.
+const ZONE_ABOVE = 0.4;
+const ZONE_BELOW = 0.6;
 
 // The article `flow`'s writing set on its pages (`pages`, every laid-out page of the tab, in order), in the tab
 // theme's accent `accent`. A contents block's page numbers come from a first pass that sets the writing once to
@@ -71,11 +108,13 @@ export function estimateArticle(
   pages: readonly LaidOutPage[],
   accent: string,
   measure?: ArticleTextMeasure,
+  // Whether to draw each page's header, footer and page number: not where the caller draws them itself.
+  bands = true,
 ): EstimatedArticle {
-  const first = layoutOnce(tab, flow, pages, accent, null, measure);
+  const first = layoutOnce(tab, flow, pages, accent, null, measure, bands);
   const doc = articlesOf(tab)[flow];
   if (!doc?.blocks.some((b) => b.type === 'toc')) return first.estimate;
-  return layoutOnce(tab, flow, pages, accent, first.headingPages, measure).estimate;
+  return layoutOnce(tab, flow, pages, accent, first.headingPages, measure, bands).estimate;
 }
 
 function layoutOnce(
@@ -85,6 +124,7 @@ function layoutOnce(
   accent: string,
   tocPages: ReadonlyMap<string, number> | null,
   measure: ArticleTextMeasure | undefined,
+  bands: boolean,
 ): { estimate: EstimatedArticle; headingPages: Map<string, number> } {
   const headingPages = new Map<string, number>();
   const ops = new Map<string, ArticleDrawOp[]>();
@@ -121,6 +161,10 @@ function layoutOnce(
   let at = 0;
   let y = own[0]!.rect.y + top;
   let first = true;
+  // The space the block before left under it, in lines: the stylesheet's margins collapse, so a block's own space above
+  // adds only what it asks past that (the larger of the two stands between them, as in the browser).
+  let below = 0;
+  const gap = (above: number) => Math.max(0, above - below) * line;
   let overflows = false;
   const page = () => own[at]!;
   const inkOf = (p: LaidOutPage) => {
@@ -135,17 +179,79 @@ function layoutOnce(
       rule: dark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(15, 23, 42, 0.16)',
       code: dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.05)',
       accent: a,
+      header: rgbaOf(a, 0.09),
     };
   };
-  const push = (op: ArticleDrawOp) => {
-    const list = ops.get(page().id) ?? [];
-    list.push(op);
-    ops.set(page().id, list);
+  const pushOn = (p: LaidOutPage, op: ArticleDrawOp) => {
+    const list = ops.get(p.id);
+    if (list) list.push(op);
+    else ops.set(p.id, [op]);
   };
+  const push = (op: ArticleDrawOp) => pushOn(page(), op);
+  // The footnotes at each page's foot, by its place: numbered through the writing, taking room from it.
+  let footnotes = 0;
+  const feet = new Map<number, { height: number; notes: EstimatedNote[] }>();
+  const footTop = () => {
+    const p = page();
+    return p.rect.y + p.rect.height - margin - (feet.get(at)?.height ?? 0);
+  };
+  const notePx = size * NOTE_SCALE;
+  const noteHead = 0.5 * line + 1 + 0.4 * notePx;
+  const noteOf = (n: number, note: string, width: number): EstimatedNote => {
+    const { text, styles } = styledText([{ text: note }], false, false);
+    // The number and its gap before the text, the Remove button's room after it.
+    const lines = linesOf(text, styles, width - 3.35 * notePx, noteType, 0);
+    return { n, text, lines, height: lines.length * notePx * leading + 0.2 * notePx };
+  };
+  // Room for `h` more px on this page and the notes that land with them, else the next page; false past the last.
+  const roomWith = (h: number, notes: readonly EstimatedNote[]): boolean => {
+    if (notes.length === 0) return room(h);
+    const height = notes.reduce((sum, n) => sum + n.height, 0);
+    if (!room(h + height + (feet.has(at) ? 0 : noteHead))) return false;
+    const foot = feet.get(at) ?? { height: noteHead, notes: [] };
+    feet.set(at, { height: foot.height + height, notes: [...foot.notes, ...notes] });
+    return true;
+  };
+  // A block's words: its footnotes numbered on from the last, each with where its number stands in the text.
+  const wordsOf = (
+    runs: readonly ArticleRun[],
+    bold: boolean,
+    italic: boolean,
+    width: number,
+  ): BlockWords => {
+    const notes: { at: number; note: EstimatedNote }[] = [];
+    const set = styledText(runs, bold, italic, (note, from) => {
+      footnotes += 1;
+      notes.push({ at: from, note: noteOf(footnotes, note, width) });
+      return footnotes;
+    });
+    return { ...set, notes };
+  };
+  const linesOf = (
+    text: string,
+    styles: readonly Style[],
+    width: number,
+    type: ArticleLineType,
+    tracking: number,
+  ): string[] =>
+    measure
+      ? wrapMeasured(
+          text,
+          styles,
+          width,
+          { fontOf: (sg) => articleSegmentFont(sg, type), px: type.px, tracking },
+          measure,
+        )
+      : // Wrapped as bold when every word of it is (a bold line runs wider).
+        wrapEstimated(text, width, type.px, styles.length > 0 && styles.every((sg) => sg.b));
+  const widthIn = (type: ArticleLineType) => (sg: Segment) =>
+    measure
+      ? measure(sg.text, articleSegmentFont(sg, type))
+      : drawnWidth(sg.text, articleSegmentSize(sg, type.px), sg.b);
+  const noteType: ArticleLineType = { px: notePx, weight: '400', family: body, mono: MONO };
   // Room for `h` more px on this page, else the next page; false past the last.
   const room = (h: number): boolean => {
-    const p = page();
-    if (y + h <= p.rect.y + p.rect.height - margin) return true;
+    if (y + h <= footTop()) return true;
     if (!nextPage()) {
       overflows = true;
       return false;
@@ -155,7 +261,7 @@ function layoutOnce(
     first = true;
     return true;
   };
-  for (const b of doc.blocks) {
+  for (const [bi, b] of doc.blocks.entries()) {
     if (overflows) break;
     if (b.type === 'pageBreak') {
       if (!nextPage()) {
@@ -168,21 +274,23 @@ function layoutOnce(
       continue;
     }
     if (b.type === 'table') {
-      if (!first) y += 0.5 * line;
+      if (!first) y += gap(0.4);
       if (!placeTable(b)) break;
-      y += ARTICLE_PARAGRAPH_SPACE[style.paragraphSpacing] * line;
+      below = 0.8;
+      y += below * line;
       first = false;
       continue;
     }
     if (b.type === 'toc') {
-      if (!first) y += line;
+      if (!first) y += gap(0.4);
       if (!placeToc(tocDepthOf(b))) break;
-      y += ARTICLE_PARAGRAPH_SPACE[style.paragraphSpacing] * line;
+      below = 1;
+      y += below * line;
       first = false;
       continue;
     }
     const set = setOf(b, ARTICLE_PARAGRAPH_SPACE[style.paragraphSpacing], style.rules);
-    if (!first) y += set.above * line;
+    if (!first && b.type !== 'zone') y += gap(set.above);
     const p = page();
     const ink = inkOf(p);
     const width = p.rect.width - margin * 2;
@@ -200,152 +308,217 @@ function layoutOnce(
         width: 1,
       });
       y += pad * 2;
+      below = 0;
       first = false;
       continue;
     }
     if (b.type === 'zone') {
       // A zone keeps its room in the writing (its elements are drawn as elements).
+      if (!first) y += gap(ZONE_ABOVE);
       if (!room(b.height)) break;
-      y += b.height + 0.6 * line;
+      below = ZONE_BELOW;
+      y += b.height + below * line;
       first = false;
       continue;
     }
     const px = size * set.scale;
     const lh = px * (set.leading ?? leading);
-    const text = b.type === 'code' ? b.text : runsText(b.runs);
-    // Wrapped as bold when every word of it is (a bold line runs wider).
-    const bold =
-      set.weight !== '400' || (b.type !== 'code' && b.runs.length > 0 && b.runs.every((r) => r.b));
-    const styles =
-      b.type === 'code'
-        ? Array.from(text, () => ({ b: false, i: false }))
-        : charStyles(b.runs, set.weight !== '400', !!set.italic);
-    const lineWidth = width - set.indent * (b.type === 'code' ? 2 : 1);
-    const face = b.type === 'code' ? MONO : set.heading ? headingFace : body;
-    const lines = measure
-      ? wrapMeasured(
-          text,
-          styles,
-          lineWidth,
-          {
-            fontOf: (sg) =>
-              `${sg.i ? 'italic ' : ''}${sg.b ? (set.weight === '400' ? '700' : set.weight) : '400'} ${px}px ${face}`,
-            px,
-            tracking: b.type === 'paragraph' && b.style === 'title' ? TITLE_TRACKING_EM : 0,
-          },
-          measure,
-        )
-      : wrapEstimated(text, lineWidth, px, bold);
-    let cursor = 0;
-    const color =
-      set.heading && style.accentHeadings ? ink.accent : set.muted ? ink.muted : ink.text;
+    const code = b.type === 'code';
+    const words: BlockWords = code
+      ? { ...styledText([{ text: withTabsOpen(b.text) }], false, false), notes: [] }
+      : wordsOf(b.runs, set.weight !== '400', !!set.italic, width);
+    const { text, styles } = words;
+    const lineWidth = width - set.indent * (code ? 2 : 1);
+    const type: ArticleLineType = {
+      px,
+      weight: set.weight,
+      family: code ? MONO : set.heading ? headingFace : body,
+      mono: MONO,
+    };
+    const title = b.type === 'paragraph' && b.style === 'title';
+    const lines = linesOf(text, styles, lineWidth, type, title ? TITLE_TRACKING_EM : 0);
+    const done = b.type === 'list' && b.list === 'todo' && !!b.checked;
+    const quote = b.type === 'paragraph' && b.style === 'quote';
+    // A block starts at its indent from the side its words start from, as `dir="auto"` reads them; code never turns.
+    const rtl = !code && readsRightToLeft(text);
     const align = b.type === 'paragraph' || b.type === 'list' ? (b.align ?? 'left') : 'left';
+    const lineLeft = margin + (rtl ? 0 : set.indent);
+    const lineRight = lineLeft + lineWidth;
+    const end = align === 'right' || (align !== 'center' && rtl);
     const anchor: 'start' | 'middle' | 'end' =
-      align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start';
+      align === 'center' ? 'middle' : end ? 'end' : 'start';
     // From the page's left edge, so a line that breaks onto the next page lands on it.
-    const dx = margin + (align === 'center' ? width / 2 : align === 'right' ? width : set.indent);
-    if (b.type === 'code' && room(lines.length * lh + 20))
-      push({
-        k: 'rect',
-        x: page().rect.x + margin,
-        y,
-        w: width,
-        h: lines.length * lh + 20,
-        fill: ink.code,
-        r: 6,
-      });
+    const dx = align === 'center' ? (lineLeft + lineRight) / 2 : end ? lineRight : lineLeft;
     // A heading keeps with what follows it (the stylesheet's break-after: avoid): with no room for it and a line
     // after it, it starts the next page.
     if (set.heading && !room(lines.length * lh + set.below * line + line)) break;
-    const codePad = b.type === 'code' ? 10 : 0;
-    lines.forEach((t, i) => {
-      if (!room(lh) || overflows) return;
-      const baseline = y + codePad + (lh - px) / 2 + px * 0.8;
-      const x = page().rect.x + dx;
-      if (i === 0 && set.heading) headingPages.set(b.id, at + 1);
+    // Every line placed first, so what is drawn behind or beside them (code's panel, a quote's bar) follows them
+    // onto each page they reach.
+    const pad = code ? 10 : 0;
+    const placed: { at: number; y: number; cut: ReturnType<typeof segmentsOf> }[] = [];
+    let cursor = 0;
+    for (const [i, t] of lines.entries()) {
+      const cut = segmentsOf(text, styles, t, cursor);
+      const notes = words.notes.flatMap((n) => (n.at >= cursor && n.at < cut.end ? [n.note] : []));
+      cursor = cut.end;
+      if (!roomWith(lh + (i === 0 ? pad : 0) + (i === lines.length - 1 ? pad : 0), notes)) break;
+      if (i === 0) y += pad;
+      placed.push({ at, y, cut });
+      y += lh;
+    }
+    const whole = !overflows;
+    if (whole) y += pad;
+    for (const part of partsOf(placed)) {
+      const p = own[part[0]!.at]!;
+      const from = part[0]!.y - (part[0] === placed[0] ? pad : 0);
+      const to = part.at(-1)!.y + lh + (whole && part.at(-1) === placed.at(-1) ? pad : 0);
+      const left = p.rect.x + margin;
+      if (code)
+        pushOn(p, {
+          k: 'rect',
+          x: left,
+          y: from,
+          w: width,
+          h: to - from,
+          fill: inkOf(p).code,
+          r: 8,
+        });
+      if (quote)
+        pushOn(p, {
+          k: 'rect',
+          x: rtl ? left + width - 3 : left,
+          y: from,
+          w: 3,
+          h: to - from,
+          fill: inkOf(p).accent,
+        });
+    }
+    placed.forEach((l, i) => {
+      const p = own[l.at]!;
+      const ink = inkOf(p);
+      const baseline = l.y + (lh - px) / 2 + px * 0.8;
+      if (i === 0 && set.heading) headingPages.set(b.id, l.at + 1);
       if (i === 0 && b.type === 'list') {
+        // In the gutter before the item's words, on the side they start from, however they are aligned.
+        const start = p.rect.x + (rtl ? lineRight : lineLeft);
         const marker = markers.get(b.id) ?? '';
         if (b.list === 'todo')
-          push({
+          pushOn(p, {
             k: 'check',
-            x: x - 24,
-            y: baseline - px * 0.8,
-            size: px,
+            x: rtl ? start + 8 : start - 24,
+            y: l.y + (lh - 16) / 2,
+            size: 16,
             stroke: ink.accent,
-            done: !!b.checked,
+            done,
           });
         else if (marker)
-          push({
+          pushOn(p, {
             k: 'text',
-            x: x - 8,
+            x: rtl ? start + 6 : start - 6,
             y: baseline,
             text: marker,
             family: body,
             size: px,
             weight: '400',
             style: 'normal',
-            color: ink.text,
-            anchor: 'end',
+            color: ink.accent,
+            anchor: rtl ? 'start' : 'end',
+            ...(rtl ? { rtl: true as const } : {}),
           });
       }
-      // The line in its runs' styles: one text, its stretches following each other, so the renderer spaces them.
-      const cut = segmentsOf(text, styles, t, cursor);
-      cursor = cut.end;
-      const weightOf = (sg: Style) => (sg.b ? (set.weight === '400' ? '700' : set.weight) : '400');
-      const one = cut.segments.length <= 1 ? (cut.segments[0] ?? { b: false, i: false }) : null;
-      push({
-        k: 'text',
-        x,
+      for (const op of articleLineOps(l.cut.segments, {
+        ...type,
+        x: p.rect.x + dx,
         y: baseline,
-        text: t,
-        family: face,
-        size: px,
-        weight: one ? weightOf(one) : '400',
-        style: one?.i ? 'italic' : 'normal',
-        color: b.type === 'paragraph' && b.style === 'quote' ? ink.text : color,
         anchor,
-        ...(one
-          ? {}
-          : {
-              runs: cut.segments.map((sg) => ({
-                text: sg.text,
-                weight: weightOf(sg),
-                style: sg.i ? 'italic' : 'normal',
-              })),
-            }),
-      });
-      y += lh;
+        rtl,
+        color:
+          set.heading && style.accentHeadings
+            ? ink.accent
+            : set.muted || done
+              ? ink.muted
+              : ink.text,
+        accent: ink.accent,
+        codeFill: ink.code,
+        strike: done,
+        widthOf: widthIn(type),
+      }))
+        pushOn(p, op);
     });
-    const end = page().rect.x + margin;
-    if (b.type === 'paragraph' && b.style === 'quote')
-      push({
-        k: 'rect',
-        x: end,
-        y: y - lines.length * lh,
-        w: 3,
-        h: lines.length * lh,
-        fill: ink.accent,
-      });
-    if (set.ruled)
+    if (overflows) break;
+    if (set.ruled) {
+      // The rule under a title or a heading: its room, then the line.
+      y += 0.18 * px;
+      const left = page().rect.x + margin;
       push({
         k: 'line',
-        x1: end,
-        y1: y + 2,
-        x2: end + width,
-        y2: y + 2,
-        stroke: ink.accent,
+        x1: left,
+        y1: y + 0.75,
+        x2: left + width,
+        y2: y + 0.75,
+        stroke: inkOf(page()).accent,
         width: 1.5,
       });
-    y += codePad * 2 + set.below * line;
+      y += 1.5;
+    }
+    // The last item of a list run keeps a paragraph's space under it (app/article-pages.css), the others a quarter line.
+    const next = doc.blocks[bi + 1];
+    below =
+      b.type === 'list' && next && next.type !== 'list'
+        ? ARTICLE_PARAGRAPH_SPACE[style.paragraphSpacing]
+        : set.below;
+    y += below * line;
     first = false;
+  }
+  // Each page's footnotes at its foot, under their rule.
+  for (const [index, foot] of feet) {
+    const p = own[index]!;
+    const ink = inkOf(p);
+    const left = p.rect.x + margin;
+    const width = p.rect.width - margin * 2;
+    let ny = p.rect.y + p.rect.height - margin - foot.height + 0.5 * line;
+    pushOn(p, {
+      k: 'line',
+      x1: left,
+      y1: ny + 0.5,
+      x2: left + width / 3,
+      y2: ny + 0.5,
+      stroke: ink.rule,
+      width: 1,
+    });
+    ny += 1 + 0.4 * notePx;
+    for (const note of foot.notes) {
+      const rtl = readsRightToLeft(note.text);
+      const words = (text: string, inset: number, ref: boolean, baseline: number) =>
+        articleLineOps([{ text, b: false, i: false }], {
+          ...noteType,
+          weight: ref ? '600' : '400',
+          x: rtl ? left + width - inset : left + inset,
+          y: baseline,
+          anchor: rtl ? 'end' : 'start',
+          rtl,
+          color: ink.muted,
+          accent: ink.accent,
+          codeFill: ink.code,
+          widthOf: widthIn(noteType),
+        });
+      const base = ny + (notePx * leading - notePx) / 2 + notePx * 0.8;
+      for (const op of words(String(note.n), 0, true, base)) pushOn(p, op);
+      note.lines.forEach((text, i) => {
+        if (!text) return;
+        for (const op of words(text, 1.55 * notePx, false, base + i * notePx * leading))
+          pushOn(p, op);
+      });
+      ny += note.height;
+    }
   }
   // Each page's header and footer (and page number), as the page draws them (the document's name unknown here).
   const date = bandDate();
-  own.slice(0, at + 1).forEach((p, index) => {
-    const bands = articleBandsFor(doc.style, style.pageNumbers, index, at + 1, '', date);
-    if (!bands) return;
+  (!bands ? [] : own.slice(0, at + 1)).forEach((p, index) => {
+    const shown = articleBandsFor(doc.style, style.pageNumbers, index, at + 1, '', date);
+    if (!shown) return;
     const ink = inkOf(p);
-    const place = (band: typeof bands.header, baseline: number) => {
+    const place = (band: typeof shown.header, baseline: number) => {
       if (!band) return;
       const parts = [
         ['left', p.rect.x + margin, 'start'],
@@ -371,10 +544,18 @@ function layoutOnce(
         ops.set(p.id, list);
       }
     };
-    place(bands.header, p.rect.y + top - ARTICLE_HEADER_BAND_PX / 2 + 4);
-    place(bands.footer, p.rect.y + p.rect.height - margin / 2 + 4);
+    place(shown.header, p.rect.y + top - ARTICLE_HEADER_BAND_PX / 2 + 4);
+    place(shown.footer, p.rect.y + p.rect.height - margin / 2 + 4);
   });
-  return { estimate: { ops, pagesUsed: at + 1, added, overflows }, headingPages };
+  return {
+    estimate: {
+      ops,
+      pagesUsed: at + 1,
+      added,
+      overflows,
+    },
+    headingPages,
+  };
 
   // A table set row by row, each row as tall as its tallest cell, moving whole to the next page; a header row
   // keeps with the row after it and is set again at the top of every page the table continues onto. False past
@@ -387,69 +568,92 @@ function layoutOnce(
       lefts.push(acc * width);
       acc += c.w;
     }
+    const typeOf = (bold: boolean): ArticleLineType => ({
+      px: size,
+      weight: bold ? '650' : '400',
+      family: body,
+      mono: MONO,
+    });
     const rows = t.rows.map((row, r) => {
       const bold = !!t.header && r === 0;
       const cells = row.cells.map((cell, c) => {
-        const text = runsText(cell);
-        const cellWidth = width * t.cols[c]!.w - CELL_PAD_X * 2;
         // Measured in the face the cell is drawn in (a header row 650, a bold run 700), as the body is.
-        return measure
-          ? wrapMeasured(
-              text,
-              charStyles(cell, bold, false),
-              cellWidth,
-              {
-                fontOf: (sg) => `${sg.b ? (bold ? '650' : '700') : '400'} ${size}px ${body}`,
-                px: size,
-                tracking: 0,
-              },
-              measure,
-            )
-          : wrapEstimated(
-              text,
-              cellWidth,
-              size,
-              bold || (cell.length > 0 && cell.every((run) => run.b)),
-            );
+        const words = wordsOf(cell, bold, false, width);
+        const cellWidth = width * t.cols[c]!.w - CELL_PAD_X * 2;
+        let from = 0;
+        const lines = linesOf(words.text, words.styles, cellWidth, typeOf(bold), 0).map((text) => {
+          const cut = segmentsOf(words.text, words.styles, text, from);
+          from = cut.end;
+          return cut.segments;
+        });
+        return { lines, rtl: readsRightToLeft(words.text), notes: words.notes.map((n) => n.note) };
       });
-      return { cells, bold, h: Math.max(1, ...cells.map((l) => l.length)) * line + CELL_PAD_Y * 2 };
+      const lines = Math.max(1, ...cells.map((c) => c.lines.length));
+      return {
+        cells,
+        bold,
+        lines,
+        h: lines * line + CELL_PAD_Y * 2,
+        notes: cells.flatMap((c) => c.notes),
+      };
     });
-    const draw = (r: (typeof rows)[number]) => {
+    // A row's lines from `from` up to `to`: all of them, but where a row taller than a page breaks inside.
+    const draw = (r: (typeof rows)[number], from = 0, to = r.lines) => {
       const p = page();
       const ink = inkOf(p);
       const x0 = p.rect.x + margin;
-      if (r.bold) push({ k: 'rect', x: x0, y, w: width, h: r.h, fill: ink.code });
-      r.cells.forEach((cellLines, c) => {
-        cellLines.forEach((text, k) => {
-          if (!text) return;
-          push({
-            k: 'text',
-            x: x0 + lefts[c]! + CELL_PAD_X,
+      const h = (to - from) * line + CELL_PAD_Y * 2;
+      if (r.bold) push({ k: 'rect', x: x0, y, w: width, h, fill: ink.header });
+      r.cells.forEach((cell, c) => {
+        const left = x0 + lefts[c]! + CELL_PAD_X;
+        const right = x0 + (lefts[c + 1] ?? width) - CELL_PAD_X;
+        cell.lines.slice(from, to).forEach((segments, k) => {
+          if (segments.length === 0) return;
+          for (const op of articleLineOps(segments, {
+            ...typeOf(r.bold),
+            x: cell.rtl ? right : left,
             y: y + CELL_PAD_Y + k * line + (line - size) / 2 + size * 0.8,
-            text,
-            family: body,
-            size,
-            weight: r.bold ? '650' : '400',
-            style: 'normal',
-            color: ink.text,
-          });
+            anchor: cell.rtl ? 'end' : 'start',
+            rtl: cell.rtl,
+            color: r.bold && style.accentHeadings ? ink.accent : ink.text,
+            accent: ink.accent,
+            codeFill: ink.code,
+            widthOf: widthIn(typeOf(r.bold)),
+          }))
+            push(op);
         });
       });
       // The hairlines: above and below the row, and either side of every cell.
       const rule = (x1: number, y1: number, x2: number, y2: number) =>
         push({ k: 'line', x1, y1, x2, y2, stroke: ink.rule, width: 1 });
       rule(x0, y, x0 + width, y);
-      rule(x0, y + r.h, x0 + width, y + r.h);
-      for (const left of [...lefts, width]) rule(x0 + left, y, x0 + left, y + r.h);
-      y += r.h;
+      rule(x0, y + h, x0 + width, y + h);
+      for (const left of [...lefts, width]) rule(x0 + left, y, x0 + left, y + h);
+      y += h;
     };
+    const pageRoom = page().rect.height - margin - top;
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i]!;
-      const keep = i === 0 && row.bold && rows[1] ? rows[1].h : 0;
+      // A header row keeps with the row after it, unless that one is taller than a page can hold.
+      const next = i === 0 && row.bold && rows[1] ? rows[1].h : 0;
+      const keep = row.h + next <= pageRoom ? next : 0;
+      const head = t.header && i > 0 ? rows[0]! : undefined;
       const was = at;
-      if (!room(row.h + keep)) return false;
-      if (at !== was && t.header && i > 0) draw(rows[0]!);
-      draw(row);
+      if (!roomWith(row.h + keep, row.notes)) return false;
+      if (at !== was && head) draw(head);
+      if (y + row.h <= footTop()) {
+        draw(row);
+        continue;
+      }
+      // Taller than a page: it breaks inside, between its lines.
+      let from = 0;
+      while (from < row.lines) {
+        const fits = Math.floor((footTop() - y - CELL_PAD_Y * 2) / line);
+        const to = Math.min(row.lines, from + Math.max(1, fits));
+        draw(row, from, to);
+        from = to;
+        if (from < row.lines && !room(pageRoom)) return false;
+      }
     }
     return true;
   }
@@ -484,7 +688,7 @@ function layoutOnce(
           ? 0
           : (measure
               ? measure(String(n), `400 ${size}px ${body}`)
-              : String(n).length * size * CHAR_EM) + 8;
+              : estimatedWidth(String(n), size, false)) + 8;
       const avail = right - x - numberW - 16;
       const font = `400 ${size}px ${body}`;
       // The entry's first line only: measured where there is a browser, so a leader starts where the text ends.
@@ -492,13 +696,13 @@ function layoutOnce(
         (measure
           ? wrapMeasured(
               entry.text,
-              charStyles([{ text: entry.text }], false, false),
+              styledText([{ text: entry.text }], false, false).styles,
               avail,
               { fontOf: () => font, px: size, tracking: 0 },
               measure,
             )
           : wrapEstimated(entry.text, avail, size, false))[0] ?? '';
-      const textW = measure ? measure(text, font) : text.length * size * CHAR_EM;
+      const textW = measure ? measure(text, font) : estimatedWidth(text, size, false);
       const baseline = y + (line - size) / 2 + size * 0.8;
       push({
         k: 'text',

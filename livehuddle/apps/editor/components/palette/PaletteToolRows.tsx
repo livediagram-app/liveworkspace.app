@@ -59,8 +59,9 @@ function PaletteToolRow({
       ref={rowRef}
       id={id}
       type="button"
-      role="option"
-      aria-selected={highlighted}
+      // An option of the list a search box walks (`id`); anywhere else a plain button, pressed while armed.
+      role={id ? 'option' : undefined}
+      aria-selected={id ? highlighted : undefined}
       onClick={onClick}
       // Rows drag onto the canvas exactly like the tile they stand for: shapes, sticky notes, icons and
       // stickers alike, including the rows a search turns up (the Toolbar strip's More popover).
@@ -73,7 +74,7 @@ function PaletteToolRow({
       // the element landed, on the drop AND on a cancelled drag.
       onDragEnd={() => setPaletteDragPreview(null)}
       aria-label={def.label}
-      aria-pressed={armed}
+      aria-pressed={id ? undefined : armed}
       data-dock-item={anchor}
       aria-expanded={expanded}
       className={`flex w-full items-center gap-2.5 rounded-lg border py-1.5 pl-2 pr-2 text-left transition ${

@@ -11,7 +11,8 @@ import {
   withPinnedPrefixes,
   type ItemTypeCatalogue,
 } from '@liveplanner/items';
-import { isOfflineId, offlineSaveItemTypes } from '../offline/offline-store';
+import { isOfflineId } from '../offline/offline-store';
+import { offlineWriteItemTypes } from '../offline/offline-writes';
 import { API_BASE, apiFetch, apiHeaders, expectOk } from './core';
 
 // `adopt`: the server's word after Sync Plan moved the plan in place (docs/specs/026-plan/item-types.md "Storage and
@@ -51,7 +52,7 @@ export async function saveItemTypes(
       if (!checked.ok) throw new Error(`item types refused: ${checked.reason}`);
       stored = checked.catalogue;
     }
-    await offlineSaveItemTypes(scope.projectId, stored, Date.now());
+    await offlineWriteItemTypes(scope.projectId, stored);
     // Only this editor writes an offline project: its revision is only ever the next one.
     return { itemTypes: stored, itemTypesRev: expectedRev + 1 };
   }

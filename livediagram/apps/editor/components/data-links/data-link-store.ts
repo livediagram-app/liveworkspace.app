@@ -95,10 +95,22 @@ export class DataLinkStore {
   }
 
   private notifyAll() {
-    this.version++;
+    this.held = null;
     for (const l of this.all) l();
   }
-  version = 0;
+
+  // What the hosts' parts read together (useDataLinkMeta): one object until any of it changes, so it can be a
+  // subscription's snapshot.
+  private held: DataLinkMeta | null = null;
+  meta(): DataLinkMeta {
+    return (this.held ??= {
+      store: this,
+      actions: this.actions,
+      summary: this.summary,
+      cardFor: this.cardFor,
+      dialogOpen: this.dialogOpen,
+    });
+  }
 
   subscribe(id: string, l: Listener): () => void {
     let set = this.byId.get(id);
@@ -132,25 +144,27 @@ export function useDataLinkView(id: string | null): DataLinkView | undefined {
   );
 }
 
-/** The host's actions, summary and open card, re-rendering when any of them change. */
-export function useDataLinkMeta(): {
+type DataLinkMeta = {
   store: DataLinkStore | null;
   actions: DataLinkActions | null;
   summary: DataLinkSummary;
   cardFor: string | null;
   dialogOpen: boolean;
-} {
+};
+const NO_META: DataLinkMeta = {
+  store: null,
+  actions: null,
+  summary: null,
+  cardFor: null,
+  dialogOpen: false,
+};
+
+/** The host's actions, summary and open card, re-rendering when any of them change. */
+export function useDataLinkMeta(): DataLinkMeta {
   const store = useContext(DataLinkStoreContext);
-  useSyncExternalStore(
+  return useSyncExternalStore(
     store ? (l) => store.subscribeAll(l) : noop,
-    () => store?.version ?? 0,
-    () => 0,
+    () => store?.meta() ?? NO_META,
+    () => NO_META,
   );
-  return {
-    store,
-    actions: store?.actions ?? null,
-    summary: store?.summary ?? null,
-    cardFor: store?.cardFor ?? null,
-    dialogOpen: store?.dialogOpen ?? false,
-  };
 }

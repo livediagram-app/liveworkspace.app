@@ -6,7 +6,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { readThisBrowser, writeThisBrowser } from './this-browser';
 import { readInboxSnapshot, writeInboxSnapshot } from './this-browser-inbox';
-import { removeThisBrowserRecord, renameThisBrowserRecord } from './this-browser-record';
+import { keepThisBrowserPress, thisBrowserPresses } from './this-browser-pressed';
+import {
+  finishThisBrowserPresses,
+  removeThisBrowserRecord,
+  renameThisBrowserRecord,
+} from './this-browser-record';
 
 const { db: DB, store: STORE } = APP_ITEMS.livedocuments.offlineStore;
 
@@ -145,5 +150,91 @@ describe('removeThisBrowserRecord', () => {
       expect(APP_ITEMS[app].offlineStore.db).toBe(`${app}-offline`);
       expect(APP_ITEMS[app].offlineStore.store).toMatch(/^[a-z]+$/);
     }
+  });
+});
+
+// one-explorer.md "Take Offline, Sync and Delete": a page closed before its write landed.
+describe('a press the page closed on', () => {
+  const press = async (over: Record<string, unknown> = {}) => {
+    localStorage.clear();
+    const idb = new IDBFactory();
+    await seed(idb, ['a', 'b']);
+    if (Object.keys(over).length) await put(idb, { ...(await record(idb, 'a')), ...over });
+    writeThisBrowser('livedocuments', [item('a'), item('b')]);
+    return idb;
+  };
+  const put = (idb: IDBFactory, rec: Record<string, unknown>) =>
+    new Promise<void>((resolve) => {
+      const req = idb.open(DB);
+      req.onsuccess = () => {
+        const tx = req.result.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(rec);
+        tx.oncomplete = () => {
+          req.result.close();
+          resolve();
+        };
+      };
+    });
+  // A database that never answers: the page goes before its write lands.
+  const closing = { open: () => ({}) } as unknown as IDBFactory;
+
+  it('is a delete finished by the next listing, and told as any', async () => {
+    const idb = await press({ savedAt: 5 });
+    void removeThisBrowserRecord('livedocuments', 'a', { indexedDB: closing, tell: vi.fn() });
+    expect(thisBrowserPresses(DB)).toHaveLength(1);
+    const tell = vi.fn();
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb, tell });
+    expect(await keys(idb)).toEqual(['b']);
+    expect(readThisBrowser('livedocuments').map((i) => i.id)).toEqual(['b']);
+    expect(tell).toHaveBeenCalledWith(DB, { kind: 'remove', id: 'a' });
+    expect(thisBrowserPresses(DB)).toEqual([]);
+  });
+
+  it('is a rename finished by the next listing', async () => {
+    const idb = await press();
+    void renameThisBrowserRecord('livedocuments', 'a', 'New', { indexedDB: closing });
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb });
+    expect((await record(idb, 'a'))?.name).toBe('New');
+    expect(readThisBrowser('livedocuments').find((i) => i.id === 'a')?.title).toBe('New');
+    expect(thisBrowserPresses(DB)).toEqual([]);
+  });
+
+  it('renames an item edited since without moving its times back', async () => {
+    const idb = await press({ savedAt: 9 });
+    writeThisBrowser('livedocuments', [{ ...item('a'), updatedAt: 9 }, item('b')]);
+    keepThisBrowserPress(DB, 'a', { name: 'New', from: 'a', at: 8 });
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb });
+    expect(await record(idb, 'a')).toMatchObject({ name: 'New', savedAt: 9 });
+    const listed = readThisBrowser('livedocuments').find((i) => i.id === 'a');
+    expect(listed).toMatchObject({ title: 'New', updatedAt: 9 });
+  });
+
+  it('never goes over a record saved, or a name given, since', async () => {
+    const idb = await press({ savedAt: 9 });
+    keepThisBrowserPress(DB, 'a', { gone: true, at: 8 });
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb });
+    expect(await keys(idb)).toEqual(['a', 'b']);
+    keepThisBrowserPress(DB, 'a', { name: 'New', from: 'older', at: 8 });
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb });
+    expect((await record(idb, 'a'))?.name).toBe('a');
+    expect(thisBrowserPresses(DB)).toEqual([]);
+  });
+
+  it('is dropped as its write lands, and waits where the store can’t be reached', async () => {
+    const idb = await press();
+    await removeThisBrowserRecord('livedocuments', 'b', { indexedDB: idb, tell: vi.fn() });
+    expect(thisBrowserPresses(DB)).toEqual([]);
+    keepThisBrowserPress(DB, 'a', { gone: true, at: 8 });
+    await finishThisBrowserPresses('livedocuments', { indexedDB: new IDBFactory() });
+    expect(thisBrowserPresses(DB)).toHaveLength(1);
+  });
+
+  it('leaves alone what it can’t read', () => {
+    localStorage.clear();
+    localStorage.setItem(`${DB}:pressed:a`, '{"at":1}');
+    localStorage.setItem(`${DB}:pressed:b`, 'x');
+    localStorage.setItem('other', 'x');
+    expect(thisBrowserPresses(DB)).toEqual([]);
+    expect(Object.keys(localStorage)).toEqual(['other']);
   });
 });

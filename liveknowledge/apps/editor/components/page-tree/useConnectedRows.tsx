@@ -93,8 +93,8 @@ export function useConnectedRows(): {
       const connection = connectionOf(tab);
       if (!store || !connection) return null;
       const held = store.stateOf(connection.id);
-      const state =
-        held.kind === 'ready' || held.kind === 'broken' ? held : await store.resolve(connection.id);
+      // A row that opened nothing is asked again: its file may be back out of the Trash.
+      const state = held.kind === 'ready' ? held : await store.resolve(connection.id);
       return { state, app: connection.app };
     },
     [chrome, store],

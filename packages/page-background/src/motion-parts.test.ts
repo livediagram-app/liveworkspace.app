@@ -43,6 +43,24 @@ describe('motionParts', () => {
   });
 });
 
+describe('a loop with no jump where it starts again', () => {
+  const parts = PAGE_MOTIONS.flatMap((motion) =>
+    flat(motionParts(motion, { w: 1920, h: 1080 }, paint)).map((part) => ({ motion, part })),
+  );
+
+  it('gives every wave an outline that meets itself a slide along', () => {
+    const waves = parts.filter(({ part }) => part.type === 'wave');
+    expect(new Set(waves.map((w) => w.motion))).toEqual(new Set(['ribbons', 'waves', 'threads']));
+    for (const { motion, part } of waves)
+      if (part.type === 'wave') expect(part.periods % 2, motion).toBe(0);
+  });
+
+  it('drifts the stars there and back, never snapping the sky', () => {
+    const sky = parts.find(({ motion, part }) => motion === 'starfield' && part.type === 'group');
+    expect(sky?.part.type === 'group' && sky.part.anim?.name).toBe('sweep');
+  });
+});
+
 describe('the fourth page', () => {
   const parts = (motion: (typeof PAGE_MOTIONS)[number]) =>
     flat(motionParts(motion, { w: 1920, h: 1080 }, paint));

@@ -6,6 +6,7 @@ import {
   layOutPages,
   mapElement,
   newLogoPage,
+  pointerTipOf,
   symmetryMaps,
   symmetryTwins,
   encodeStrokePoints,
@@ -13,6 +14,7 @@ import {
   type FreehandElement,
   type MirroredPage,
   type MirrorSettings,
+  type ShapeElement,
 } from './index';
 
 const [laid] = layOutPages([newLogoPage('l')]);
@@ -73,6 +75,40 @@ describe('symmetry', () => {
     expect(quarter.rotation).toBe(90);
     // Half round brings it back to no turn written as 180.
     expect((twins[1] as { rotation?: number }).rotation).toBe(180);
+  });
+
+  it('takes a pointer note’s tip to its mapped place, let go of what it held', () => {
+    const note = {
+      ...square,
+      shape: 'pointer-note',
+      width: 60,
+      height: 40,
+      pointerTip: { x: -20, y: 90 },
+      attachedTo: 'host',
+      attachAt: 'top-left',
+    } as BoxedElement;
+    const tipOf = (el: BoxedElement) => {
+      const t = pointerTipOf(el as ShapeElement);
+      const c = centre(el);
+      const a = (((el as { rotation?: number }).rotation ?? 0) * Math.PI) / 180;
+      const [dx, dy] = [el.x + t.x - c.x, el.y + t.y - c.y];
+      return {
+        x: c.x + dx * Math.cos(a) - dy * Math.sin(a),
+        y: c.y + dx * Math.sin(a) + dy * Math.cos(a),
+      };
+    };
+    const tip = tipOf(note);
+    const [v, h, half] = symmetryTwins(note, on({ axis: 'both' }));
+    expect(tipOf(v!).x).toBeCloseTo(2 * cx - tip.x);
+    expect(tipOf(v!).y).toBeCloseTo(tip.y);
+    expect(tipOf(h!).x).toBeCloseTo(tip.x);
+    expect(tipOf(h!).y).toBeCloseTo(2 * cy - tip.y);
+    expect(tipOf(half!).x).toBeCloseTo(2 * cx - tip.x);
+    expect(tipOf(half!).y).toBeCloseTo(2 * cy - tip.y);
+    for (const twin of [v, h, half]) {
+      expect(twin).not.toHaveProperty('attachedTo');
+      expect(twin).not.toHaveProperty('attachAt');
+    }
   });
 
   it('maps a stroke point by point, both ways for Both', () => {

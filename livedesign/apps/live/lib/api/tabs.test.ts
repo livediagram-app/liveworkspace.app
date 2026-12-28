@@ -10,7 +10,7 @@ vi.mock('../offline/offline-store', async (importOriginal) => ({
   isOfflineIdSync: vi.fn(() => false),
   offlineSaveTab: vi.fn(async () => {}),
   offlineDeleteTab: vi.fn(async () => {}),
-  offlineSaveDesignMeta: vi.fn(async () => {}),
+  offlineFlushDesign: vi.fn(),
 }));
 
 // flushDesignSavesBeacon is the beforeunload flush (docs/specs/006-design/per-tab-storage.md), now a pure
@@ -52,7 +52,7 @@ describe('flushDesignSavesBeacon', () => {
     name: 'My diagram',
   };
 
-  it('flushes an offline rename / reorder to IndexedDB, not just its tabs', () => {
+  it('keeps an offline rename / reorder in this browser, not just its tabs', () => {
     vi.mocked(offlineStore.isOfflineIdSync).mockReturnValueOnce(true);
     flushDesignSavesBeacon({
       ...base,
@@ -61,14 +61,18 @@ describe('flushDesignSavesBeacon', () => {
       deletedIds: [],
       tabs: [makeTab('t1', { folder: 'f' }), makeTab('t2')],
     });
-    expect(offlineStore.offlineSaveDesignMeta).toHaveBeenCalledWith(
+    expect(offlineStore.offlineFlushDesign).toHaveBeenCalledWith(
       'diag-1',
       {
-        name: 'My diagram',
-        tabs: [
-          { id: 't1', folder: 'f', folderColor: null },
-          { id: 't2', folder: undefined },
-        ],
+        tabs: [],
+        deletedIds: [],
+        meta: {
+          name: 'My diagram',
+          tabs: [
+            { id: 't1', folder: 'f', folderColor: null },
+            { id: 't2', folder: undefined },
+          ],
+        },
       },
       expect.any(Number),
     );

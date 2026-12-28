@@ -12,6 +12,7 @@
 // arm behind your own body never shows through. A few draws of one character a frame.
 
 import * as THREE from 'three';
+import { sharedMaterial } from './shared-materials';
 
 /** The tint and strength of the twin: a deep teal, half see-through, readable on a wall, a lift or a bookcase. */
 const SILHOUETTE_COLOUR = 0x0f766e;
@@ -26,22 +27,24 @@ const TWIN = 'selfSilhouette';
 let shared: THREE.MeshBasicMaterial | null = null;
 /** The twin's material: flat, blended, behind what is drawn. Opaque in three's sense so it sorts by renderOrder. */
 export function silhouetteMaterial(): THREE.MeshBasicMaterial {
-  shared ??= new THREE.MeshBasicMaterial({
-    color: SILHOUETTE_COLOUR,
-    opacity: SILHOUETTE_OPACITY,
-    depthFunc: THREE.GreaterDepth,
-    depthWrite: false,
-    // transparent stays false, so the twin sorts with the opaque pieces by renderOrder; CustomBlending still blends.
-    blending: THREE.CustomBlending,
-    blendSrc: THREE.SrcAlphaFactor,
-    blendDst: THREE.OneMinusSrcAlphaFactor,
-    side: THREE.DoubleSide,
-    // Pulled toward the camera, so only something clearly in front shows it: a shoe dipped into a pad's top or a
-    // rug's pile is not you being hidden.
-    polygonOffset: true,
-    polygonOffsetFactor: 0,
-    polygonOffsetUnits: SILHOUETTE_OFFSET_UNITS,
-  });
+  shared ??= sharedMaterial(
+    new THREE.MeshBasicMaterial({
+      color: SILHOUETTE_COLOUR,
+      opacity: SILHOUETTE_OPACITY,
+      depthFunc: THREE.GreaterDepth,
+      depthWrite: false,
+      // transparent stays false, so the twin sorts with the opaque pieces by renderOrder; CustomBlending still blends.
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      side: THREE.DoubleSide,
+      // Pulled toward the camera, so only something clearly in front shows it: a shoe dipped into a pad's top or a
+      // rug's pile is not you being hidden.
+      polygonOffset: true,
+      polygonOffsetFactor: 0,
+      polygonOffsetUnits: SILHOUETTE_OFFSET_UNITS,
+    }),
+  );
   return shared;
 }
 

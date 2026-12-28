@@ -134,7 +134,7 @@ describe('an undo during a hold', () => {
       result.current.commit(() => [tabWith([para('a', 'Mine, changed'), para('b', 'Sam')])]),
     );
     act(() =>
-      result.current.applyRemote(() => [
+      result.current.tick(() => [
         tabWith([para('a', 'Mine, changed'), para('b', 'Sam typing here')]),
       ]),
     );

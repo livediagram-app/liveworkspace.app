@@ -32,6 +32,11 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  # A checkout whose connection stalls gives up after a minute and tries again (docs/ci.md "A stalled checkout").
+  GIT_HTTP_LOW_SPEED_LIMIT: '1'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
+
 jobs:
   resolve:
     name: What to ship

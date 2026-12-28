@@ -106,6 +106,7 @@ async function room(onSwap?: (db: SqliteD1) => Promise<void>): Promise<Room> {
 
 const senders = Array.from({ length: OPS }, (_, i) => ({
   ws: { id: i } as unknown as WebSocket,
+  chars: 200,
   presenceId: `p${i}`,
   documentId: 'A',
   adderKey: ME,

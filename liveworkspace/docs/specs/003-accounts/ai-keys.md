@@ -185,7 +185,7 @@ source beside built-in AI and a key: the person's choice to have no AI at all.
 - **Every app hides every AI feature.** One flag in the page, `useAiEnabled()` (`@liveworkspace/settings-ui/ai-enabled`),
   drives every AI entry point in every app: Ask AI in the footer's Tools and in Search, Describe a Plan, Describe a
   Form, Describe a Rule and the Automations AI actions, Describe a Page, the AI text tools, Draw with AI, the photo
-  reader, the model AI, liveknowledge's Ask, Draft a Page, Describe to Set Up and Describe the Structure, and their
+  reader, the model AI, liveknowledge's Ask, Draft a Page, Describe to Set Up, Describe the Structure and its courses' Draft for Me, and their
   menu items, buttons, shortcuts and AI-only empty states. Each app's spec names its own. An editor starts the flag
   for a signed-in person as it opens (`useAiSourceScope`), and liveworkspace.app's Explorer Search does for its Ask AI
   mode.
@@ -305,6 +305,9 @@ person follows [Which key wins](#which-key-wins), and says which AI it runs on.
   built-in AI. A call on a key counts toward none of them; the per-network rate limits that keep a server up still
   apply. With Pro on, where AI credits pay, the credits are the limit and these caps only abuse ceilings
   ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
+- **Room to think.** A call on a key may write at least `KEYED_MIN_TOKENS` (4,000 tokens), whatever smaller ceiling the
+  feature sets for built-in AI: the providers' models think first, and the thinking counts against the ceiling. The
+  key's owner pays for what is written, not for the ceiling.
 - **A key that fails says so.** A call on a key the provider refuses (`bad-key`, `no-credit`,
   `model-unavailable`) or that will not open is answered `ai_key_failed` with `aiKey: { source, provider, kind }`
   and the kind's fixed words, never the provider's. It never falls back to built-in AI. Other failures on a key (busy,

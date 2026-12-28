@@ -642,3 +642,34 @@ describe('useAutosave and the name', () => {
     ]);
   });
 });
+
+describe('useAutosave and a save that lands beside one that fails', () => {
+  it('tells the room of an undo of what landed', async () => {
+    const { refs, useSubject } = setup();
+    const send = vi.fn();
+    refs.roomRef.current = {
+      send,
+      sequence: (op: unknown) => {
+        send({ kind: 'op', op });
+        return Promise.resolve(true);
+      },
+      cursor: () => null,
+    } as unknown as Room;
+    apiSaveDocumentMeta.mockRejectedValueOnce(new Error('dropped'));
+    const { rerender } = renderHook(
+      ({ tabs, name }) => useSubject(tabs, 0, () => {}, undefined, undefined, undefined, name),
+      { initialProps: { tabs: [tab('mine')], name: 'Renamed' } },
+    );
+    const labels = () =>
+      (
+        send.mock.calls as [{ op: { kind: string; op?: { element: { label: string } } } }][]
+      ).flatMap(([msg]) => (msg.op.kind === 'el' ? [msg.op.op!.element.label] : []));
+    await act(async () => vi.advanceTimersByTimeAsync(600));
+    expect(labels()).toEqual(['mine']);
+    // The rename failed; the box is put back as it was before it is tried again.
+    rerender({ tabs: [tab('saved')], name: 'Renamed' });
+    await act(async () => vi.advanceTimersByTimeAsync(10_000));
+    expect(labels()).toEqual(['mine', 'saved']);
+    expect(refs.lastSavedTabsRef.current[0]!.elements[0]).toMatchObject({ label: 'saved' });
+  });
+});

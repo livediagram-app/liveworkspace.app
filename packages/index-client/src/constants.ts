@@ -174,6 +174,11 @@ export { TRASH_RETENTION_MS } from '@liveworkspace/api-schema/trash';
 // An item with nothing in it (its summary's `hasContent` is false, or it never pushed one) and unchanged this long
 // is moved to the Trash by the index's daily empty clean-up, with the reason `empty`.
 export const EMPTY_ITEM_STALE_MS = 30 * 24 * 60 * 60 * 1000;
+// What a `hasContent: false` was judged by (`contentRule`). livedesign and liveplanner first counted elements alone, so
+// a design holding only a photo or a model, and a plan holding only a Dashboard's notes, read as empty: the clean-up
+// takes theirs only with this rule named, and the Trash keeps what it took before for a person to decide.
+export const CONTENT_RULE = 2;
+export const CONTENT_RULE_APPS = ['livedesign', 'liveplanner'] as const;
 // Opens are recorded at most once a minute per person and item.
 export const OPEN_DEBOUNCE_MS = 60 * 1000;
 // Most Used counts how many times a person opened an item over this window of UTC days; older days are pruned, so an

@@ -5,8 +5,9 @@
 // the keyboard, Surprise Me and tiles.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { layOutPages, newSlidePage } from '@livedocuments/document';
+import { createShape, layOutPages, newSlidePage } from '@livedocuments/document';
 import { SLIDE_LAYOUTS } from '@livedocuments/templates';
+import { EditorContext } from '@/app/document/[id]/EditorContext';
 import { LayoutGallery } from './LayoutGallery';
 
 afterEach(() => cleanup());
@@ -173,6 +174,28 @@ describe('LayoutGallery', () => {
     const other = tiles().find((t) => t.getAttribute('data-layout-tile') !== first)!;
     fireEvent.click(other);
     expect(placed()).toEqual([other]);
+  });
+
+  it('takes the Placed mark away with the layout on an undo', () => {
+    const page = { ...newSlidePage('s', 'slide'), x: 0, y: 0 };
+    const [laid] = layOutPages([page]);
+    const show = (ids: string[]) => {
+      const elements = ids.map((id) => ({ ...createShape('square', 40, 40), id }));
+      const activeTab = { id: 't', name: 'T', pages: [page], elements };
+      return (
+        <EditorContext.Provider value={{ tabs: [], activeTab } as never}>
+          <LayoutGallery page={laid!} onApply={vi.fn()} onPreview={vi.fn()} />
+        </EditorContext.Provider>
+      );
+    };
+    const { rerender } = render(show(['mine']));
+    const marked = () =>
+      document.querySelectorAll('[data-layout-tile][aria-current="true"]').length;
+    fireEvent.click(screen.getByRole('button', { name: /Surprise Me/ }));
+    rerender(show(['laid-1', 'laid-2']));
+    expect(marked()).toBe(1);
+    rerender(show(['mine']));
+    expect(marked()).toBe(0);
   });
 });
 

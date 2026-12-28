@@ -122,7 +122,36 @@ describe('receptionistPad and receptionistWorld', () => {
     ]);
     expect(world.stops[0]).toMatchObject({ at: { x: 230, y: 78 }, face: 'up' });
     expect(world.stops[0]!.drink).toBeTruthy();
-    expect(world.stops.every((s) => s.face === 'up')).toBe(true);
+    expect(world.stops.slice(0, 4).every((s) => s.face === 'up')).toBe(true);
+    // Behind the counter, facing the room, not in front of it as a visitor stands.
+    expect(world.stops[4]!.face).toBe('down');
+    expect(world.stops[4]!.at.y).toBeLessThan(200);
+  });
+
+  it.each([
+    ['e', { x: 182, y: 30 }, 'right'],
+    ['s', { x: 230, y: -18 }, 'down'],
+    ['w', { x: 278, y: 30 }, 'left'],
+  ])('stands at the front of a shelf turned to %s', (chairFacing, at, face) => {
+    const shelf = { ...shape('shelf', 'bookshelf', 200, 0), chairFacing } as Element;
+    expect(receptionistWorld([pad, shelf], null)!.stops).toEqual([
+      { at, activity: 'browse', face },
+    ]);
+  });
+
+  it("stands behind the counter of a desk with its back to his room's wall", () => {
+    const room = shape('room', 'room', -200, -200, 700, 700);
+    const desk = shape('desk', 'reception-desk', 160, -120, 160, 112);
+    const all = [room, pad, desk];
+    const stop = receptionistWorld(all, gridFor(all))!.stops[0]!;
+    expect(stop).toMatchObject({ activity: 'desk', face: 'down' });
+    const [counter] = officeFootprints(desk as never);
+    expect(stop.at.y).toBeLessThan(counter!.y);
+    expect(stop.at.y).toBeGreaterThan(roomInterior(room).y);
+  });
+
+  it("takes no drink from a Food Truck, open by each viewer's own clock", () => {
+    expect(receptionistWorld([pad, shape('truck', 'food-truck', 200, 0)], null)!.stops).toEqual([]);
   });
 
   it('keeps to his room, inset from its walls, and finds the other rooms', () => {

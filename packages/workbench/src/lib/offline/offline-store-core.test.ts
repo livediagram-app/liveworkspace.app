@@ -52,6 +52,7 @@ function store() {
     migrateTab: (tab) => ({ ...tab, name: tab.name.trim() }),
     trashedError: (id) => new Error(`trashed ${id}`),
     missingError: (id) => new Error(`missing ${id}`),
+    unsaved: { store: 'test', upsertTab: upsertTabWith, removeTab, applyMeta },
   });
   return { s, db, ids, heard };
 }

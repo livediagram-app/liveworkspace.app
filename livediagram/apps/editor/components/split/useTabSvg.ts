@@ -8,6 +8,7 @@ import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useExportArt } from '@/hooks/ui/useExportArt';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 type TabSvg = {
   markup: string;
@@ -36,10 +37,13 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
   return useMemo(() => {
     if (!deferredTab) return null;
     const seen = tabAsSeen(deferredTab, appearance);
-    const markup = renderTabToSvg(seen, {
-      pattern: false,
-      images: art.images,
-    });
+    // Drawn again once the glyph catalogues land, so icons replace their placeholders.
+    const markup = readAt(art.iconsReady, () =>
+      renderTabToSvg(seen, {
+        pattern: false,
+        images: art.images,
+      }),
+    );
     return {
       markup,
       ...svgFrameOf(markup),

@@ -300,7 +300,7 @@ export function itemTabWrites<Env, Tab extends WritableTab, Stats extends { elem
     expected: ItemTabVersion,
     nextData: string,
     // The tab `nextData` serialises, as the caller built it: its stats and references are read from it, not parsed
-    // again. Its element count is also the tab's element_count.
+    // again.
     nextBody: ItemTabData<Tab>,
   ): Promise<boolean> {
     assertFits(tabId, nextData, 'swapTabData');
@@ -311,7 +311,7 @@ export function itemTabWrites<Env, Tab extends WritableTab, Stats extends { elem
         .prepare(
           'UPDATE tabs SET data = ?, updated_at = ?, element_count = ?, rev = rev + 1 WHERE id = ? AND rev = ? AND updated_at = ?',
         )
-        .bind(nextData, now, nextStats.elementCount, tabId, expected.rev, expected.updatedAt),
+        .bind(nextData, now, drawnCount(nextBody as Tab), tabId, expected.rev, expected.updatedAt),
       // Only if the swap above won: then the tab is at the next revision, written now.
       statsStatement(env, tabId, nextStats, now, expected.rev + 1),
       // Add only, so harmless when the swap lost: the references are a superset, which keeps bytes.

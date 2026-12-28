@@ -101,10 +101,8 @@ describe('the multi-selection toolbar', () => {
   });
 
   it('shows the read-only toolbar only while Send To is offered', () => {
-    expect(multiToolbarActs(false)).toBe(true);
-    expect(multiToolbarActs(true)).toBe(false);
-    const off = onSendTo(() => {});
-    expect(multiToolbarActs(true)).toBe(true);
-    off();
+    expect(multiToolbarActs(false, false)).toBe(true);
+    expect(multiToolbarActs(true, false)).toBe(false);
+    expect(multiToolbarActs(true, true)).toBe(true);
   });
 });

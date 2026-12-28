@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createTabCalls } from './tab-calls';
 import { TabStaleError } from './tab-stale';
+import type { TabDraftRecord } from './tab-drafts';
 
 // "A save over a newer copy" (each product's docs/specs/006-*/delta-saves.md), over a stand-in api that keeps one tab
 // and refuses as the real one does.
@@ -14,6 +15,10 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
   const store = { rev: 4, elements: stored };
   const sent: string[] = [];
   const reads = { fail: false };
+  // The next write's network: `drop` stores it and loses the answer; `until` holds it before it is stored.
+  const net: { drop?: boolean; until?: Promise<void> } = {};
+  const bodies: string[] = [];
+  const drafts = new Map<string, TabDraftRecord>();
   const headerOf = (init: RequestInit, name: string) => new Headers(init.headers).get(name);
   const apiFetch = vi.fn(async (url: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
@@ -22,6 +27,11 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
       if (reads.fail) return new Response(null, { status: 500 });
       return Response.json({ tab: { id: 't1', name: 'Board', ...store } });
     }
+    const { drop, until } = net;
+    net.drop = false;
+    net.until = undefined;
+    bodies.push(init.body as string);
+    if (until) await until;
     const over = headerOf(init, 'X-Tab-Base-Rev');
     if (url.endsWith('/delta')) {
       return Response.json({ error: 'delta_refused', reason: 'stale_base' }, { status: 409 });
@@ -31,6 +41,7 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
     }
     store.elements = (JSON.parse(init.body as string) as Tab).elements;
     store.rev++;
+    if (drop) throw new TypeError('the connection dropped');
     return Response.json({ tab: { ...store } });
   });
   const calls = createTabCalls<Tab, null, unknown>({
@@ -56,7 +67,7 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
       loadTab: async () => null,
       saveTab: async () => {},
       deleteTab: async () => {},
-      saveMeta: async () => {},
+      flush: () => {},
       recordOpen: async () => {},
     },
     unloadHeaders: () => ({}),
@@ -66,6 +77,11 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
         after
           .filter((e) => JSON.stringify(e) !== JSON.stringify(before.find((b) => b.id === e.id)))
           .map((e) => ({ kind: 'update', element: e })),
+    },
+    drafts: {
+      read: async (key) => drafts.get(key),
+      write: (key, record) => void drafts.set(key, record),
+      remove: (key) => void drafts.delete(key),
     },
   });
   // Someone else's save, unheard here.
@@ -89,7 +105,7 @@ function setup(stored: El[], opts: { readFails?: boolean } = {}) {
       name: 'Doc',
       tabs: [t],
     });
-  return { calls, store, sent, theirs, load, save, flush };
+  return { calls, store, sent, theirs, load, save, flush, net, bodies, drafts };
 }
 
 const big = (label: string) => [
@@ -173,5 +189,90 @@ describe('the unload flush over a newer copy', () => {
     await new Promise((done) => setTimeout(done, 0));
     expect(store.elements).toEqual([el('b', 'theirs')]);
     expect(sent).toEqual(['PUT', 'GET']);
+  });
+});
+
+describe('a save nobody answered', () => {
+  it('comes with the copy read back after the next save is refused, until that copy is on screen', async () => {
+    const { store, load, save, net } = setup([el('a', 'a')]);
+    await load();
+    net.drop = true;
+    const first = tab(el('a', 'a'), el('n', 'new'));
+    await expect(save(first, { refuseStale: true })).rejects.toThrow('dropped');
+    expect(store.rev).toBe(5);
+    const next = tab(el('a', 'a'), el('n', 'newer'));
+    await expect(save(next, { refuseStale: true })).rejects.toThrow(TabStaleError);
+    const read = await load({ hold: false });
+    expect(read!.unanswered).toEqual([first]);
+    read!.hold!();
+    await expect(save(next, { refuseStale: true })).resolves.toBe(6);
+    expect((await load({ hold: false }))!.unanswered).toBeUndefined();
+  });
+});
+
+describe('the unload flush behind a save still out', () => {
+  const both = tab(el('a', 'saving'), el('b', 'last'));
+  it('is stored whichever of the two lands first', async () => {
+    for (const saveFirst of [true, false]) {
+      const { store, load, save, flush, net, sent } = setup([el('a', 'a'), el('b', 'b')]);
+      await load();
+      sent.length = 0;
+      let release!: () => void;
+      net.until = new Promise((resolve) => (release = resolve));
+      const out = save(tab(el('a', 'saving'), el('b', 'b')), { refuseStale: true });
+      await vi.waitFor(() => expect(net.until).toBeUndefined());
+      if (saveFirst) {
+        // The flush leaves while the save is out, and reaches the api after it.
+        let arrive!: () => void;
+        net.until = new Promise((resolve) => (arrive = resolve));
+        flush(both);
+        release();
+        await out;
+        arrive();
+      } else {
+        flush(both);
+        await vi.waitFor(() => expect(store.rev).toBe(5));
+        release();
+        await expect(out).rejects.toThrow(TabStaleError);
+      }
+      await vi.waitFor(() => expect(store.elements).toEqual(both.elements));
+      // At once: never refused for the save it follows, which a closed page could not answer.
+      expect(sent).toEqual(['PUT', 'PUT']);
+    }
+  });
+
+  it("goes as a delta over that save's copy when the tab is past the keepalive budget", async () => {
+    const huge = (label: string, last: string) => [
+      ...big(label),
+      ...Array.from({ length: 100 }, (_, i) => el(`h${i}`, 'y'.repeat(800))),
+      el('z', last),
+    ];
+    const { load, save, flush, net, bodies } = setup(huge('a', 'z'));
+    await load();
+    net.until = new Promise(() => {});
+    void save(tab(...huge('saving', 'z')), { refuseStale: true });
+    await vi.waitFor(() => expect(net.until).toBeUndefined());
+    flush(tab(...huge('saving', 'last')));
+    const delta = JSON.parse(bodies[1]!) as { baseRev: number; ops: { element: El }[] };
+    expect(delta.baseRev).toBe(5);
+    expect(delta.ops.map((op) => op.element)).toEqual([el('z', 'last')]);
+  });
+
+  it('leaves a draft that comes back over the save it was behind, and not over anyone else', async () => {
+    for (const theirsToo of [false, true]) {
+      const { calls, store, load, save, flush, net, drafts, theirs } = setup([el('a', 'a')]);
+      await load();
+      net.drop = true;
+      await expect(save(tab(el('a', 'one')), { refuseStale: true })).rejects.toThrow('dropped');
+      // The page closes with one more edit, whose flush never arrives.
+      net.until = new Promise(() => {});
+      flush(tab(el('a', 'two')));
+      expect([...drafts.values()][0]).toMatchObject({ baseRev: 4, own: [expect.any(String)] });
+      expect(store).toMatchObject({ rev: 5, elements: [el('a', 'one')] });
+      if (theirsToo) theirs(el('a', 'one'), el('b', 'theirs'));
+      await load({ draft: true });
+      const back = calls.takeDraftReplay('me', 'd1', 't1');
+      expect(back?.elements ?? null).toEqual(theirsToo ? null : [el('a', 'two')]);
+    }
   });
 });

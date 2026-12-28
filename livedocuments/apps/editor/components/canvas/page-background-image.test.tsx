@@ -147,6 +147,21 @@ describe('the Image category', () => {
     expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'PageBackgroundImage');
   });
 
+  it('keeps the blur when the picture is replaced, in the preview and the pick', async () => {
+    const { onBackground, onPreview } = show({
+      fill: { ...picture, blur: 0.4 },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Replace Image' }));
+    act(() => pane.props!.onPreview!(result));
+    expect(onPreview.mock.lastCall![0]).toMatchObject({
+      fill: { preview: result.thumbnail, blur: 0.4 },
+    });
+    await act(async () => pane.props!.onPicked({ id: 'img-2' } as PickedImage, result));
+    expect(onBackground.mock.lastCall![0]).toMatchObject({
+      fill: { imageId: 'img-2', blur: 0.4 },
+    });
+  });
+
   it('changes the overlay, its tint from the theme accent, and the position, one edit each', () => {
     const { onBackground, onPreview } = show({ fill: picture });
     fireEvent.pointerEnter(radio('Dark'));

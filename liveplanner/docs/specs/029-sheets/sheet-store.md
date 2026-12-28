@@ -101,6 +101,17 @@ element naming its **start** (`start`, a template start's id: `budget-planner`, 
   loads it, adding no chart, so the chart is never added twice.
 - `start` counts as nothing referenced: the sheet is referenced by its `sheetId` once made.
 
+## A sheet not made yet
+
+A Sheet is saved with its tab at once, and its sheet is made when it first draws, once the sheet chunk and the tab's
+sheets have loaded. A page that goes between the two would leave a Sheet naming no sheet ("no longer in this plan").
+
+- As the page goes, what each such Sheet was placed or pasted with (its title, its start, a dropped file's rows, a
+  pasted sheet's cells) is kept in this browser (`liveplanner:sheets-to-make`, `apps/editor/lib/sheets-to-make.ts`).
+- When the Sheet next draws in this browser with no sheet behind it, its sheet is made from that and it is no longer
+  kept. One nothing asks for in 7 days is forgotten.
+- Another browser opening the project in between has nothing to make it from, and shows it as gone, as before.
+
 ## Deleting a sheet
 
 A sheet is **referenced** by every element in its project that names it: a Sheet element showing it

@@ -197,6 +197,7 @@ describe('ConnectPicker', () => {
     fireEvent.keyDown(find, { key: 'Escape' });
     fireEvent.change(find, { target: { value: 'plan' } });
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(document.activeElement).toBe(find);
     expect(row('doc1')).not.toBeNull();
   });
 

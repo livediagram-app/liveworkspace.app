@@ -127,7 +127,8 @@ export function pageTidyEdits({
   };
   // Remembered per page while its own elements stay as they are, so a pan or a zoom (which
   // re-renders every title bar) and an edit on another page rerun no tidy (3 to 8 ms a page).
-  const canTidy = (pageId: string): boolean => {
+  // `_at`: the version of `tidyAnswers` the caller read, named so the React Compiler asks again as an answer lands.
+  const canTidy = (pageId: string, _at?: number): boolean => {
     const pages = JSON.stringify(current);
     const ids = elementIdsOnPage(elements, laidOut, pageId);
     const on = elements.filter((el) => ids.has(el.id));

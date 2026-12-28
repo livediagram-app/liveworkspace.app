@@ -22,13 +22,11 @@ export type PictureDiscProps = GlyphDiscProps & {
 const PICTURE_FAILURES_MAX = 500;
 const failed = new Set<string>();
 const failedListeners = new Set<() => void>();
-let failedVersion = 0;
 
 function markFailed(url: string) {
   if (failed.has(url)) return;
   failed.add(url);
   if (failed.size > PICTURE_FAILURES_MAX) failed.delete(failed.values().next().value as string);
-  failedVersion++;
   for (const listener of failedListeners) listener();
 }
 
@@ -38,12 +36,10 @@ const subscribeFailed = (listener: () => void) => {
     failedListeners.delete(listener);
   };
 };
-const failedSnapshot = () => failedVersion;
 
 /** For tests: forget which pictures failed. */
 export function resetPictureFailures() {
   failed.clear();
-  failedVersion++;
 }
 
 // The size asked of Google when the disc's size is set by its classes (a breakpoint disc).
@@ -57,9 +53,10 @@ export function PictureDisc({
   className = '',
   ...disc
 }: PictureDiscProps) {
-  useSyncExternalStore(subscribeFailed, failedSnapshot, failedSnapshot);
   const url = profilePictureOf(pictureUrl);
-  const shown = url && !failed.has(url) ? url : null;
+  // What the subscription returns: read beside it, the React Compiler keeps the answer from before the failure.
+  const read = () => (url && !failed.has(url) ? url : null);
+  const shown = useSyncExternalStore(subscribeFailed, read, read);
   // Which URL has loaded: a new URL starts again from the initials.
   const [loaded, setLoaded] = useState<string | null>(null);
   const isLoaded = shown !== null && loaded === shown;

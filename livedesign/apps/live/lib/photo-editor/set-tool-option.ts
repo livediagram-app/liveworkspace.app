@@ -2,6 +2,7 @@
 // options flyout"): the person's own options take it, a crop's ratio reshapes the box in hand, and a text tool's look
 // also changes the text layer being typed (or the text layer in hand).
 import { setLayer, type TextSpec } from '@livedesign/photo-engine';
+import { settingsLocked } from './layer-pixels';
 import { photoTools, type ToolOptions } from './tool-state';
 import { reshapeCrop } from './tools/crop-tool';
 import type { ToolCtx } from './tools/tool-context';
@@ -31,6 +32,8 @@ export function setToolOption(
   const s = ctx.session;
   const layer = s.layer(typing ?? s.active);
   if (layer?.layerKind !== 'text') return;
+  const locked = settingsLocked(layer);
+  if (locked) return ctx.toast(locked);
   const patch: Partial<TextSpec> =
     field === 'italic' ? (value ? { italic: true } : { italic: undefined }) : { [field]: value };
   s.commitStack(

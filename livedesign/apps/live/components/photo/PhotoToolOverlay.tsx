@@ -10,7 +10,6 @@ import {
   boxCorners,
   boxFromReadout,
   chain,
-  IDENTITY,
   maskOutline,
   translate,
   type Mask8,
@@ -53,6 +52,7 @@ function FloatingPixels({
   raster,
   x,
   y,
+  opacity,
   matrix,
   photo,
   page,
@@ -60,7 +60,8 @@ function FloatingPixels({
   raster: Raster;
   x: number;
   y: number;
-  matrix?: Matrix;
+  opacity: number;
+  matrix: Matrix;
   photo: Size;
   page: Size;
 }) {
@@ -77,7 +78,7 @@ function FloatingPixels({
     );
   }, [raster]);
   // Photo px to page px, after the lift's place and the transform.
-  const m = chain(translate(x, y), matrix ?? IDENTITY);
+  const m = chain(translate(x, y), matrix);
   const sx = page.width / photo.width;
   const sy = page.height / photo.height;
   // A CSS matrix3d (column-major) of the 3 x 3 homography, scaled onto the page.
@@ -86,7 +87,7 @@ function FloatingPixels({
     <canvas
       ref={ref}
       className="pointer-events-none absolute left-0 top-0"
-      style={{ transform: css, transformOrigin: '0 0', imageRendering: 'auto' }}
+      style={{ opacity, transform: css, transformOrigin: '0 0', imageRendering: 'auto' }}
     />
   );
 }
@@ -174,7 +175,7 @@ function Shapes({ o, photo }: { o: ToolOverlay; photo: Size }) {
 
 /** The transform box round floating pixels: its edges and eight handles. */
 function TransformBox({ o, perPx }: { o: Extract<ToolOverlay, { kind: 'float' }>; perPx: number }) {
-  const m = chain(translate(o.x, o.y), o.matrix ?? IDENTITY);
+  const m = chain(translate(o.x, o.y), o.matrix);
   const c = boxCorners(m, o.raster.width, o.raster.height);
   const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
     x: (a.x + b.x) / 2,
@@ -236,6 +237,7 @@ export function PhotoToolOverlay({
           raster={o.raster}
           x={o.x}
           y={o.y}
+          opacity={o.opacity}
           matrix={o.matrix}
           photo={photo}
           page={page}

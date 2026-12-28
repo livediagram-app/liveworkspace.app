@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import { reactCompiled } from '@liveworkspace/vitest-config/react-compiled';
 
 // Components render under jsdom with React's automatic JSX runtime, as the apps' Next builds compile them.
 export default defineConfig({
+  plugins: [reactCompiled()],
   oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'jsdom',

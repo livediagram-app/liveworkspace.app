@@ -175,7 +175,7 @@ server.
   read back only for that reader, and every load drops the copies any other reader left,
   so a browser holds one reader's copies at most (a second account empties the rest on the next load).
 - **Cleared on sign-out.** Signing out, and deleting the account, empties the store before
-  the sign-out hop. A sign-out in another app, which cannot reach this store, empties it at
+  the sign-out hop, and forgets the photo previews still owed ([Photo store](../031-photo/photo-store.md)). A sign-out in another app, which cannot reach this store, empties it at
   this app's next load, the moment its first token answer finds the signed-in hint outlived
   its session (liveworkspace's accounts.md "A hint that outlived its session").
 - **Lost access forgets.** A load that ends on not found, on the deleted card or behind a
@@ -483,6 +483,9 @@ the Explorer's Offline view and the Share dialog gate).
 - **One conversion per design at a time.** A second Sync Design or Take Offline
   of a design while one runs (a second menu, or the Share gate) does nothing; the
   guard lives with the conversion, not with the menu that started it, which closes.
+  While one runs the browser asks before the page closes (`@liveworkspace/workbench/lib/offline/one-conversion`): the new
+  copy is written before the old one is removed, so a page that went between the two would leave both. A phone may not
+  ask; a Sync left that way is finished by choosing it again, which writes over the same item.
 - On success the **local copy is removed** from IndexedDB so there's one source
   of truth; the design is now a cloud design (Share / Teams reappear). The
   id is unchanged, so the route stays the same: from the Share dialog the editor
@@ -583,7 +586,8 @@ target:
   answer for never grows the branch.
 - Offline ids are client-generated (`crypto.randomUUID`) and registered in a
   local index; `isOfflineId` reads it. The `beforeunload` beacon flush cannot
-  await, so it uses the synchronous `isOfflineIdSync` off the loaded cache.
+  await, so it uses the synchronous `isOfflineIdSync` off the loaded cache. What it
+  does with them is "The last edits as the page goes" below.
 - **Listing is the exception that is not a dispatch.** The Explorer shows both
   sets at once, so it MERGES the api list with the local one, and still returns
   the offline rows when the cloud fetch fails.
@@ -597,6 +601,38 @@ target:
 
 This keeps the change contained to the persistence seam plus UI gating, rather
 than threading a mode flag through the editor.
+
+### The last edits as the page goes
+
+An IndexedDB write needs several events to land (open, read, write, commit), and a page that is closing gets none. So
+the unload flush (`beforeunload`, `pagehide`) first keeps what is unsaved in localStorage, which is done when the call
+returns, and only then starts the write (`@liveworkspace/workbench/lib/offline/unsaved-edits`, one copy for every
+editor):
+
+- **What is kept**: each changed tab, a deleted tab, a rename, the tab order, under
+  `<the offline database's name>:unsaved:<design id>:<when>`. Only what changed in a tab: its unchanged elements are kept
+  as their ids, since an offline tab carries its pictures inside it. The design's own stored form is unchanged.
+- **Put back** before the design is next read (opened, listed, synced or exported), in one step with the write chain, and
+  then dropped. It is dropped at once when a write of its own lands.
+- **Never over a newer copy.** Each part is kept with the content it was made over (as a hash), and goes in only where
+  the record still holds that. A tab another browser tab has saved since stays as it is, and so does one whose own
+  write landed after all. Two browser tabs closed with an edit to the same tab leave the later one's.
+- **Goes with the design**: deleted for good, or synced to the server. Like the design itself it is not cleared at sign-out,
+  and in the Trash it waits for a restore.
+- **Not covered**: a change of more than 2 million characters (a large picture added in the last second), or a browser
+  whose localStorage is full or blocked. The IndexedDB write is then all there is, as it was before.
+- **Photo and model pixels** are stored apart from the tab ([Photo store](../031-photo/photo-store.md)). A tab naming
+  pixels that are still on their way is not written before them; the kept edit goes in at the next read once this
+  browser holds them. Pixels that never arrived (painted or placed in the last moments, still being encoded) are left
+  out, never named by a tab that has no such picture: the tab's photos and models stay as they last stood, all of them,
+  and its other last edits (a text, a move, a rename) still go in. The whole tab stays as it last stood where those
+  edits would not agree with the older pictures: a photo or model page was made, deleted, moved among the others or
+  resized (what is on the pages after it moves with it), or an element is gone (Rasterize Into Layer takes it into a
+  layer, and it would be in neither place).
+- **A component's main** is saved apart from the tabs, as it is made or changed. One on its way as the page goes, or
+  saved because it goes, is kept the same way, each main by its own content (`savePart` in
+  `@liveworkspace/workbench/lib/offline/offline-store-core`), so an instance never comes back naming a main that is not
+  there.
 
 ## Marketing ([Marketing site](../019-marketing/marketing-site.md), /23)
 

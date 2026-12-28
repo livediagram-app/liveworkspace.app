@@ -318,6 +318,10 @@ export function readPastedHtml(html: string): PastedCell[][] | null {
   const body = html.slice(start, end < 0 ? undefined : end);
   const rows: PastedCell[][] = [];
   const pendingRowSpans: Map<number, number>[] = [];
+  // Columns a `rowspan="0"` cell covers to the end of its row group, by the row it stands in.
+  const toGroupEnd = new Map<number, number>();
+  const covered = (r: number, c: number) =>
+    pendingRowSpans[r]?.has(c) || r > (toGroupEnd.get(c) ?? r);
   let row: PastedCell[] | null = null;
   let cell: {
     text: string;
@@ -346,13 +350,15 @@ export function readPastedHtml(html: string): PastedCell[][] | null {
       .trim();
     const format = formatFromStyle(cell.styles.join(';'), cell.tags);
     const ri = rows.length;
-    while (pendingRowSpans[ri]?.has(row.length)) row.push({ text: '' });
+    while (covered(ri, row.length)) row.push({ text: '' });
     row.push(format ? { text, format } : { text });
     for (let k = 1; k < cell.colspan; k++) row.push({ text: '' });
     for (let k = 1; k < cell.rowspan; k++) {
       const m = (pendingRowSpans[ri + k] ??= new Map());
       for (let j = 0; j < cell.colspan; j++) m.set(row.length - cell.colspan + j, 1);
     }
+    if (cell.rowspan === 0)
+      for (let j = 0; j < cell.colspan; j++) toGroupEnd.set(row.length - cell.colspan + j, ri);
     cell = null;
   };
   const lastQuote = { '"': body.lastIndexOf('"'), "'": body.lastIndexOf("'") };
@@ -363,7 +369,12 @@ export function readPastedHtml(html: string): PastedCell[][] | null {
     const name = m.name.toLowerCase();
     const closing = m.closing;
     const attrs = m.attrs;
-    if (name === 'tr' && !closing) {
+    if (name === 'thead' || name === 'tbody' || name === 'tfoot') {
+      finishCell();
+      // No cell runs down past its row group.
+      pendingRowSpans.length = 0;
+      toGroupEnd.clear();
+    } else if (name === 'tr' && !closing) {
       finishCell();
       row = [];
       rows.push(row);
@@ -379,6 +390,7 @@ export function readPastedHtml(html: string): PastedCell[][] | null {
       const span = (n: string) => {
         const v = attr(n);
         const x = Number(v?.[2] ?? v?.[3] ?? v?.[4] ?? 1);
+        if (x === 0 && n === 'rowspan') return 0;
         return Number.isInteger(x) && x > 0 ? Math.min(x, 200) : 1;
       };
       cell = {

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createMask } from '@livedesign/photo-engine';
+import { PopoverScrim } from '@liveworkspace/workbench/components/primitives/PopoverScrim';
 import { photoPress } from '@/lib/photo-editor/photo-pointer';
 import { DEFAULT_OPTIONS, photoTools, TOOL_GROUPS } from '@/lib/photo-editor/tool-state';
 import { photoView } from './photo-view-test-utils';
@@ -47,6 +49,19 @@ describe('matchesKeys', () => {
     expect(matchesKeys(e('n', { metaKey: true }), 'Mod+Shift+N')).toBe(false);
     expect(matchesKeys(e('Backspace', { altKey: true }), 'Backspace')).toBe(false);
     expect(matchesKeys(e('Backspace'), 'Backspace')).toBe(true);
+  });
+
+  it('knows a letter by its place when a Mac’s Option makes it type something else', () => {
+    const at = (key: string, code: string) => ({
+      ...e(key, { metaKey: true, altKey: true }),
+      code,
+    });
+    expect(matchesKeys(at('©', 'KeyG'), 'Mod+Alt+G')).toBe(true);
+    expect(matchesKeys(at('ƒ', 'KeyF'), 'Mod+Alt+F')).toBe(true);
+    expect(matchesKeys(at('Ω', 'KeyZ'), 'Mod+Alt+Z')).toBe(true);
+    expect(matchesKeys(at('©', 'KeyG'), 'Mod+Alt+F')).toBe(false);
+    // A letter that did arrive is itself, wherever its key sits (W on a French layout is where Z is).
+    expect(matchesKeys(at('w', 'KeyZ'), 'Mod+Alt+Z')).toBe(false);
   });
 
   it('knows the bracket keys by their place, whatever Shift or Alt makes them type', () => {
@@ -183,6 +198,19 @@ describe('the photo keys', () => {
     menu.remove();
     press('b');
     expect(photoTools.get().tool).toBe('brush');
+  });
+
+  it('leave every key to a panel standing over the dimmed page (the Explorer)', () => {
+    const { view } = photoView();
+    renderHook(() => usePhotoShortcuts(view));
+    press('v');
+    const { unmount } = render(createElement(PopoverScrim));
+    press('Escape');
+    press('b');
+    expect(photoTools.get().tool).toBe('move');
+    unmount();
+    press('Escape');
+    expect(photoTools.get().tool).toBeNull();
   });
 
   it('still act while a hidden menu stays mounted (the header’s site switcher)', () => {

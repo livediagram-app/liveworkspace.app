@@ -69,8 +69,10 @@ function marquee(ellipse: boolean, ctx: ToolCtx): ToolHandler {
     } else if (o.style === 'ratio' || (p.shift && mode === 'new')) {
       const rw = o.style === 'ratio' ? o.ratioW : 1;
       const rh = o.style === 'ratio' ? o.ratioH : 1;
-      const w = Math.abs(p.x - start!.x);
+      // The larger of what the drag spans either way, so one mostly down is no sliver.
+      const w = Math.max(Math.abs(p.x - start!.x), (Math.abs(p.y - start!.y) * rw) / rh);
       const h = (w * rh) / rw;
+      x1 = start!.x + Math.sign(p.x - start!.x || 1) * w;
       y1 = start!.y + Math.sign(p.y - start!.y || 1) * h;
     }
     let x0 = start!.x;
@@ -361,6 +363,9 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
   let again = false;
   // The stroke has ended: its last cut lands, then Auto-Enhance smooths the edge.
   let ended = false;
+  // The selection as the stroke began, for a cancel, and which stroke a cut was made for.
+  let was: Mask8 | null = null;
+  let stroke = 0;
   const dab = (p: PhotoPoint) => {
     const r = ctx.state().options.quick.size / 2;
     const m = ellipseMask(p.x - r, p.y - r, p.x + r, p.y + r, false);
@@ -390,11 +395,12 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
     again = false;
     const s = ctx.session;
     const raster = pic;
+    const mine = stroke;
     void photoWorkers()
       .run({ kind: 'quick-select', raster, current: s.selection, painted, subtract })
       .result.then((res) => {
         busy = false;
-        if (res.kind === 'selection') {
+        if (res.kind === 'selection' && mine === stroke) {
           s.selection = res.selection;
           s.changed();
         }
@@ -413,6 +419,7 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
       pic = samplePicture(ctx, ctx.state().options.quick.sampleAll);
       painted = null;
       ended = false;
+      was = ctx.session.selection;
       dab(p);
       run();
       return true;
@@ -425,6 +432,16 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
     up() {
       ended = true;
       run();
+    },
+    cancel() {
+      // Cut short: the selection as it was, and a cut still running for this stroke is not taken.
+      if (!pic || ended) return;
+      stroke++;
+      pic = null;
+      painted = null;
+      again = false;
+      ctx.session.selection = was;
+      ctx.session.changed();
     },
   };
 }

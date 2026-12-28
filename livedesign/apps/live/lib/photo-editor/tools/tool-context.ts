@@ -18,7 +18,7 @@ import {
 import type { PhotoSession } from '../session';
 import { rasterizeText } from '../text-raster';
 import type { PhotoToolState } from '../tool-state';
-import { layersFull, pixelsLocked } from '../layer-pixels';
+import { layersFull, targetLocked } from '../layer-pixels';
 
 /** A pointer on the photo: photo px (fractional), its pressure and keys. */
 export type PhotoPoint = {
@@ -44,7 +44,7 @@ export type ToolOverlay =
     }
   | { kind: 'line'; from: { x: number; y: number }; to: { x: number; y: number } }
   | { kind: 'crop'; x: number; y: number; width: number; height: number; angle: number }
-  | { kind: 'float'; raster: Raster; x: number; y: number; matrix?: Matrix }
+  | { kind: 'float'; raster: Raster; opacity: number; x: number; y: number; matrix: Matrix }
   | { kind: 'source'; x: number; y: number }
   // The Eyedropper's ring: the colour it would take over the one held.
   | { kind: 'ring'; x: number; y: number; colour: string; was: string }
@@ -102,7 +102,7 @@ export function pixelsRefused(
 ): string | null {
   if (!layer) return null;
   if (layer.visible === false) return `${layer.name} is hidden. Show it to paint on it.`;
-  return target === 'layer' ? pixelsLocked(layer) : null;
+  return targetLocked(layer, target);
 }
 
 // What a layer that holds no pixels is, for the refusal that names it.

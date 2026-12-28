@@ -6,6 +6,7 @@ import {
   createShape,
   layOutPages,
   pagesOf,
+  withArticlePageCount,
   type ArticleZoneBlock,
   type Tab,
 } from '@livedocuments/document';
@@ -156,6 +157,16 @@ describe('zones settled for an absent writer', () => {
     hook.result.current!.onLayout({ ...laidOut, pagesNeeded: 3 });
     const settled = (tickTabs.mock.calls.at(-1)![0] as (ts: Tab[]) => Tab[])([grown])[0]!;
     expect((articlesOf(settled).a!.blocks[1] as ArticleZoneBlock).at?.page).toBe('a2');
+  });
+
+  it('keeps a page another editor added since the layout was measured', () => {
+    const tab = tabWith();
+    const { hook, tickTabs, ticked } = setup(tab);
+    hook.result.current!.onLayout({ ...laidOut, pagesNeeded: 3 });
+    expect(tickTabs).toHaveBeenCalledTimes(1);
+    // Two more of its pages arrived before the tick ran.
+    const more = withArticlePageCount(tab, 'a', 4);
+    expect(pagesOf(ticked(more)).map((p) => p.id)).toEqual(pagesOf(more).map((p) => p.id));
   });
 
   it('counts an article that arrives after the tab (a template applied to it) as loading then', () => {

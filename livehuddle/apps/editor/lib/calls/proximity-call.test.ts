@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook } from '@testing-library/react';
 import { CallsApiError } from '@/lib/api/calls';
 import {
   callMedia,
@@ -17,6 +18,8 @@ import {
   setCallLevels,
   setCallMaximised,
   setCallsMode,
+  handSpeaking,
+  useCallHands,
 } from './calls-store';
 import {
   CALLS_CHECK_MS,
@@ -1430,6 +1433,12 @@ describe('ProximityCall with a stage', () => {
   const letSpeak = (from: string, on: boolean) =>
     receiveLetSpeak(from, { kind: 'avatar-let-speak', tabId: 't1', targetId: 'me', on });
   const hands = (sent: CallSignal[]) => sent.filter((x) => x.kind === 'avatar-hand');
+  // What the canvas draws for a peer's hand: let speak now, or only raised.
+  const hand = (id: string) => {
+    const { result, unmount } = renderHook(() => handSpeaking(useCallHands(), id));
+    unmount();
+    return result.current;
+  };
 
   it('raises a hand as the audience, is let speak by the stage, heard by the tab, and Done lowers it', async () => {
     setCallLevels([
@@ -1558,6 +1567,26 @@ describe('ProximityCall with a stage', () => {
     noteLetSpeak('a', true);
     receiveCallOp('a', { kind: 'avatar-hand', tabId: 't1', raised: true, letSpeak: 'p-me' });
     expect(callSelf()).toMatchObject({ handsUp: 1, heard: new Set(['a']) });
+    call.stop();
+  });
+
+  it('says who is let speak now: a hand is only raised again once whoever let it steps off the stage', async () => {
+    setCallLevels([
+      { id: 'host', role: 'participate' },
+      { id: 'a', role: 'participate' },
+    ]);
+    const { call } = makeCall();
+    await call.start();
+    const open = stageAt({ stageSpeakers: 'take-part' });
+    const at = (hostY: number): [string, number, number][] => [
+      ['host', 600, hostY],
+      ['a', 300, 600],
+    ];
+    call.update(hallScene({ x: 320, y: 600 }, at(120), open));
+    receiveCallOp('a', { kind: 'avatar-hand', tabId: 't1', raised: true, letSpeak: 'host' });
+    expect(hand('a')).toBe(true);
+    call.update(hallScene({ x: 320, y: 600 }, at(600), open));
+    expect(hand('a')).toBe(false);
     call.stop();
   });
 

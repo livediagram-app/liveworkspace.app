@@ -201,19 +201,26 @@ function list(el: Element, depth: number): string[] {
 // text's backslashes are escaped already (escapeText), and a code span's are literal and must stay one.
 const cellMarkdown = (markdown: string): string => markdown.split('|').join('\\|');
 
-// A cell's `colspan` or `rowspan`, held to what a table can be.
-const spanOf = (cell: Element, name: 'colspan' | 'rowspan', most: number): number =>
-  Math.min(most, Math.max(1, Number.parseInt(cell.getAttribute(name) ?? '1', 10) || 1));
+// A cell's `colspan` or `rowspan`, held to what a table can be. A `rowspan` of 0 runs to the end of its row group.
+const spanOf = (cell: Element, name: 'colspan' | 'rowspan', most: number): number => {
+  const given = Number.parseInt(cell.getAttribute(name) ?? '1', 10);
+  if (given === 0 && name === 'rowspan') return Infinity;
+  return Math.min(most, Math.max(1, given || 1));
+};
 
 /** The table's rows, each cell under the column it stands in: one that spans columns or rows leaves the others it
  *  covers empty, so no cell after it moves under another heading. */
 function gridOf(el: Element): string[][] {
   // How many more rows each column is covered for by a cell above.
-  const covered: number[] = [];
+  let covered: number[] = [];
+  let group: Element | null = null;
   return [...el.querySelectorAll('tr')]
     .filter((row) => row.closest('table') === el)
     .map((row) => {
       const cells: string[] = [];
+      // No cell runs down past its thead, tbody or tfoot.
+      if (row.parentElement !== group) covered = [];
+      group = row.parentElement;
       const under = covered.map((rows) => rows > 0);
       covered.forEach((rows, column) => (covered[column] = Math.max(0, rows - 1)));
       let column = 0;

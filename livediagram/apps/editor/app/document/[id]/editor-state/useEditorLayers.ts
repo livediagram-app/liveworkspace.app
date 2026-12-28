@@ -131,7 +131,7 @@ export function useEditorLayers({
     undoHistory,
     redoHistory,
     beforeStep: importUndoView.beforeStep,
-    set: { setSelectedId, setEditingId, setFormatSourceId },
+    set: { setSelectedId, setEditingId },
   });
   const { tick, undo, redo, canUndo, canRedo } = editorHistory;
   // --- Placement helpers ---------------------------------------------------

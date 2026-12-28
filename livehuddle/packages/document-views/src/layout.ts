@@ -70,10 +70,8 @@ function exactLayout(model: ViewModel, options: LayoutOptions, origin: Origin) {
 function withOrigin(header: string, origin: Origin): string {
   const [x, y] = [Math.round(origin.x), Math.round(origin.y)];
   if (x === 0 && y === 0) return header;
-  return header.replace(
-    / · rev \d+$/,
-    (rev) => ` · origin ${x},${y}: stored = shown + origin${rev}`,
-  );
+  const rev = / · rev \d+$/.exec(header)?.[0] ?? '';
+  return `${header.slice(0, header.length - rev.length)} · origin ${x},${y}: stored = shown + origin${rev}`;
 }
 
 export function layoutView(model: ViewModel, options: LayoutOptions = {}): ViewResult<LayoutView> {

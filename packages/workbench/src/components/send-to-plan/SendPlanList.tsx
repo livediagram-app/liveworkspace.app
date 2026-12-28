@@ -68,6 +68,8 @@ export function SendPlanList({
   creating: boolean;
 }) {
   const [naming, setNaming] = useState<string | null>(null);
+  // Escape in the name goes back to New Plan, not to nothing.
+  const [left, setLeft] = useState(false);
 
   const create = (typed: string) => {
     const name = typed.trim();
@@ -175,8 +177,12 @@ export function SendPlanList({
         <button
           type="button"
           data-plan-row=""
+          autoFocus={left}
           disabled={creating}
-          onClick={() => setNaming(newName)}
+          onClick={() => {
+            setLeft(false);
+            setNaming(newName);
+          }}
           className={`${ROW} ${ROW_IDLE} font-medium text-brand-700 disabled:cursor-default disabled:opacity-60 dark:text-brand-200`}
         >
           <PlusGlyph aria-hidden />
@@ -201,6 +207,7 @@ export function SendPlanList({
               }
               if (e.key === 'Escape') {
                 e.stopPropagation();
+                setLeft(true);
                 setNaming(null);
               } else if (e.key === 'Enter') {
                 // Enter makes the plan; it never sends the card the dialog's form holds.
@@ -225,7 +232,8 @@ export function SendPlanList({
           </Button>
         </div>
       )}
-      <div className="max-h-64 min-h-24 overflow-y-auto sm:max-h-72">{list}</div>
+      {/* Room inside the scroll box for a row's focus ring, which it would cut. */}
+      <div className="-m-1 max-h-64 min-h-24 overflow-y-auto p-1 sm:max-h-72">{list}</div>
     </div>
   );
 }

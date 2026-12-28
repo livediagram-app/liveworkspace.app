@@ -131,6 +131,7 @@ describe('filterPaintedFields', () => {
       'arrowheadShape',
       'arrowheadSize',
       'arrowheadStartShape',
+      'penColour',
       'routeBehind',
       'strokeColor',
       'strokeStyle',

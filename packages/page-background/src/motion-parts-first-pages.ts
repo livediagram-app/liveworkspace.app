@@ -86,6 +86,7 @@ type WaveSpec = Omit<MotionWave, 'type' | 'w' | 'h' | 'anim'> & {
 };
 
 function wave({ w, h }: MotionSize, s: WaveSpec): MotionWave {
+  // An even number of periods, so the outline meets itself where the loop starts again.
   return {
     type: 'wave',
     w,
@@ -107,7 +108,7 @@ export function Ribbons(s: MotionSize, p: MotionPaint): MotionNode[] {
     wave(s, {
       amp: h * 0.1,
       base: h * 0.5,
-      periods: 3,
+      periods: 4,
       color: p.b,
       a: 0.35,
       dur: 24,
@@ -133,7 +134,7 @@ export function Waves(s: MotionSize, p: MotionPaint): MotionNode[] {
     wave(s, {
       amp: h * 0.035,
       base: h * 0.72,
-      periods: 3,
+      periods: 2,
       color: p.hi,
       a: 0.12,
       dur: 22,
@@ -149,7 +150,7 @@ export function Waves(s: MotionSize, p: MotionPaint): MotionNode[] {
       delay: -9,
       reverse: true,
     }),
-    wave(s, { amp: h * 0.03, base: h * 0.86, periods: 3, color: p.lo, a: 0.7, dur: 12, delay: 0 }),
+    wave(s, { amp: h * 0.03, base: h * 0.86, periods: 4, color: p.lo, a: 0.7, dur: 12, delay: 0 }),
   ];
 }
 
@@ -204,7 +205,8 @@ export function Starfield({ w, h }: MotionSize, p: MotionPaint): MotionNode[] {
       fill: { kind: 'glow', color: p.b, a: 0.5 },
       anim: { name: 'wander', d: 40, x: -w * 0.2, y: h * 0.1 },
     }),
-    { type: 'group', anim: { name: 'slide-x-neg', d: 90, x: -w * 0.05 }, children: stars },
+    // There and back: the sky has no seam to loop across.
+    { type: 'group', anim: { name: 'sweep', d: 90, x: -w * 0.05 }, children: stars },
   ];
 }
 

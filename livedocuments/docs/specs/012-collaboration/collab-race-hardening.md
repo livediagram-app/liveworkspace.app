@@ -140,9 +140,10 @@ its sender did not know whose id sorts before its own, so every screen and the s
 page a peer changed that was removed here comes back: a change wins over a concurrent removal. An agent's page
 change (`pagesRoomOps`, [Pages for agents](../024-agents/pages-for-agents.md)) sends its steps too.
 
-Residual: two people changing the same page at once (its background, its name) still keep the later change. Two
-article writers whose writing each adds an overflow page at once keep both pages until the next lay-out drops the one
-left empty.
+A page an article grows onto takes its id from the article and the page before it, so two editors whose writing reaches
+past the same last page at once add one page, not two.
+
+Residual: two people changing the same page at once (its background, its name) still keep the later change.
 
 ### At the page cap
 

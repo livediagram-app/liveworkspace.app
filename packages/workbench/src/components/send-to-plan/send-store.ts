@@ -4,6 +4,7 @@
 // source-changed relay is: one editor runs per page, and the chips sit far apart in the tree (an element's indicators,
 // a thread's header).
 import { useSyncExternalStore } from 'react';
+import { tellSendReady } from './send-ready';
 import type { PlanSend, PlanSendKind, ShareAccess } from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
 import { onSourceChanged } from '../sheet-links/sheet-link-signal';
@@ -56,6 +57,7 @@ export function setSendSource(
   source = id ? { id, share, reader } : null;
   sends = [];
   tell();
+  tellSendReady();
   if (!id) return;
   stopListening = onSourceChanged((signal) => {
     if (signal.cards && signal.cards.length > 0) void refreshSends();

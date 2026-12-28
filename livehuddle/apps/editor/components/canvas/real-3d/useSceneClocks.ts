@@ -22,11 +22,18 @@ export function useSceneClocks(
     if (!clocks.length) return;
     const st = staticRef.current;
     let drawn: (() => void) | null = null;
+    // Drawn on their own only once a minute has passed: until then the pieces' own geometry shows them.
+    let ticked = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // A Clock whose wall is cut down goes with it, hands and all (hung-away.ts).
+    const seen = () => clocks.filter((el) => !st.away.ids.has(el.id));
     const draw = () => {
       drawn?.();
-      const restore = clocks.map((el) => st.lift(el.id));
-      const group = buildGroup(piecesMesh(clocks, elements), e.mats);
+      drawn = null;
+      const up = seen();
+      if (!up.length) return;
+      const restore = up.map((el) => st.lift(el.id));
+      const group = buildGroup(piecesMesh(up, elements), e.mats);
       e.scene.add(group.group);
       drawn = () => {
         e.scene.remove(group.group);
@@ -37,6 +44,7 @@ export function useSceneClocks(
     const next = () => {
       timer = setTimeout(
         () => {
+          ticked = true;
           draw();
           next();
         },
@@ -44,7 +52,17 @@ export function useSceneClocks(
       );
     };
     next();
+    let up = '';
+    const unfollow = st.away.follow(() => {
+      const now = seen()
+        .map((el) => el.id)
+        .join('|');
+      if (now === up) return;
+      up = now;
+      if (ticked) draw();
+    });
     return () => {
+      unfollow();
       clearTimeout(timer);
       drawn?.();
     };

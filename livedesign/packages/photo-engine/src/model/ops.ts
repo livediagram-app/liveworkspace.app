@@ -16,15 +16,23 @@ export function diffPhoto(before: Photo | undefined, after: Photo): PhotoOp[] {
     ops.push({ op: 'size', width: after.width, height: after.height });
   const was = new Map((before?.layers ?? []).map((l) => [l.id, l]));
   const now = new Set(after.layers.map((l) => l.id));
-  for (const l of before?.layers ?? []) if (!now.has(l.id)) ops.push({ op: 'remove', id: l.id });
+  const puts: (PhotoOp & { op: 'put' })[] = [];
   after.layers.forEach((l, i) => {
     const prev = was.get(l.id);
     if (prev && same(prev, l)) return;
-    ops.push({ op: 'put', layer: l, after: i > 0 ? after.layers[i - 1]!.id : null });
+    puts.push({ op: 'put', layer: l, after: i > 0 ? after.layers[i - 1]!.id : null });
   });
+  // A new group goes ahead of its layers (outermost first), though it sits above them: a big change is several frames,
+  // and a layer that arrives in one before its group is not in it. The order at the end puts it where it sits.
+  const isNewGroup = (p: PhotoOp & { op: 'put' }) =>
+    p.layer.layerKind === 'group' && !was.has(p.layer.id);
+  const newGroups = puts.filter(isNewGroup).reverse();
+  ops.push(...newGroups, ...puts.filter((p) => !isNewGroup(p)));
+  // Removed last: a removed group takes its layers with it, so those that left it (Ungroup) go first.
+  for (const l of before?.layers ?? []) if (!now.has(l.id)) ops.push({ op: 'remove', id: l.id });
   const beforeOrder = (before?.layers ?? []).map((l) => l.id).filter((id) => now.has(id));
   const afterOrder = after.layers.map((l) => l.id).filter((id) => was.has(id));
-  if (beforeOrder.join() !== afterOrder.join())
+  if (newGroups.length > 0 || beforeOrder.join() !== afterOrder.join())
     ops.push({ op: 'order', ids: after.layers.map((l) => l.id) });
   if ((before?.preview ?? null) !== (after.preview ?? null))
     ops.push({ op: 'preview', blob: after.preview ?? null });

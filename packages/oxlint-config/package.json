@@ -8,6 +8,7 @@
     "./disable-reason": "./disable-reason.ts",
     "./native-title": "./native-title.ts",
     "./raw-svg": "./raw-svg.ts",
+    "./dropped-subscription": "./dropped-subscription.ts",
     "./store-get-in-render": "./store-get-in-render.ts"
   },
   "dependencies": {

@@ -4,11 +4,11 @@
 // Two ways that used to lose it, both told as Saved:
 //   - the socket down, the room object still there: the ops waited in the room client's outbox, in memory and bounded,
 //     gone with a reload. Now the save fails, is told, and is retried as any failed save is.
-//   - a large change (seventy stickies moved at once) sent as one burst: the room takes only so many waiting writes
-//     from one socket (`PARTICIPANT_PENDING_MAX`, 64) and refused the rest. Now it goes in steps, each once the room
-//     has answered for the one before.
+//   - a large change (hundreds of stickies moved at once) sent as one burst: the room takes only so many waiting writes
+//     from one socket (`PARTICIPANT_PENDING_MAX`, 512) and refuses the rest. So it goes in steps, each once the room
+//     has answered for the one before. Only a closing page, which hears no answer, sends the lot at once.
 
-/** The most ops one step holds: half of what the room lets one socket have waiting. Safe range: 1 to 60. */
+/** The most ops one step holds: few enough that a closing page's burst still fits beside a step. Safe range: 1 to 64. */
 export const PARTICIPANT_STEP_MAX = 32;
 // How long a save waits for a room still connecting (a page just opened, a blip) before it fails. Safe range: 0 to
 // 10 s; longer keeps "Saving" up over a connection that is gone.

@@ -9,7 +9,7 @@ import { verifySharePassword } from '../../index/src/password-hash.ts';
 import { mediaGuestOwnerSync } from '../src/ids.ts';
 import type { R2Entry } from '../src/plan/files.ts';
 import { bundleKeys, verify, verifyQueries } from '../src/verify.ts';
-import { clerkCsv, DAY, GUEST_A, NOW, newDatabases, put } from './fixture.ts';
+import { clerkCsv, DAY, GUEST_A, GUEST_B, NOW, newDatabases, put } from './fixture.ts';
 import { all, planScenario, recordApplied, runSql, tempDir } from './helpers.ts';
 import { scenario } from './scenario.ts';
 
@@ -84,6 +84,99 @@ describe('plan, old accounts merged into one', () => {
     expect(report.skipped.items).toContainEqual(
       expect.objectContaining({ what: 'team_member', id: 'm7' }),
     );
+  });
+});
+
+describe('plan, someone shared one tab with', () => {
+  it('gives them that tab and nothing wider, and carries no link to a tab that is gone', async () => {
+    const snapshot = scenario();
+    const share = (owner: string, code: string | null, tab: string | null, seen: number) =>
+      put(snapshot, 'shared_with', {
+        owner_id: owner,
+        document_id: 'doc-mixed',
+        role: 'view',
+        level: 'view',
+        last_seen: seen,
+        share_code: code,
+        tab_id: tab,
+      });
+    share('user_bo', 'MIXEDTAB234567', 'tb', NOW - DAY);
+    share('user_gone', null, 'deleted-tab', NOW - DAY);
+    put(snapshot, 'share_links', {
+      code: 'DEADTAB2345678',
+      document_id: 'doc-mixed',
+      role: 'view',
+      tab_id: 'deleted-tab',
+      created_at: NOW - 5 * DAY,
+    });
+    const { outDir, manifest } = await planScenario(snapshot);
+    const dbs = seedNewSide();
+    runSql(outDir, manifest, dbs);
+    const reach = (person: string) =>
+      all(
+        dbs.index,
+        `SELECT i.app, l.tab_id FROM shared_with s JOIN items i ON i.id = s.item_id
+         JOIN share_links l ON l.code = s.share_code WHERE s.person_id = ?`,
+        person,
+      );
+    expect(reach('user_newbo').filter((r) => r.app !== 'livediagram')).toEqual([
+      { app: 'liveplanner', tab_id: 'tb' },
+    ]);
+    expect(reach('user_gone')).toEqual([]);
+    expect(all(dbs.index, "SELECT 1 FROM share_links WHERE code = 'DEADTAB2345678'")).toEqual([]);
+  });
+});
+
+describe('plan, a guest folded into an account that both used', () => {
+  it('keeps the later open and visit, and the settings of the account', async () => {
+    const snapshot = scenario();
+    const open = (owner: string, at: number) =>
+      put(snapshot, 'document_opens', {
+        owner_id: owner,
+        document_id: 'doc-diagram',
+        last_opened_at: at,
+        last_open_day: Math.floor(at / DAY),
+      });
+    open(GUEST_B, NOW - 60 * DAY);
+    open('user_cy', NOW - 3 * DAY);
+    snapshot.exec('DELETE FROM user_preferences');
+    const prefs = (owner: string, value: object, at: number) =>
+      put(snapshot, 'user_preferences', {
+        owner_id: owner,
+        prefs: JSON.stringify(value),
+        updated_at: at,
+      });
+    prefs(GUEST_B, { notifyDocumentJoin: true, planTourSeen: true }, NOW - 60 * DAY);
+    prefs('user_cy', { notifyDocumentJoin: false }, NOW - 3 * DAY);
+    for (const [owner, seen] of [
+      [GUEST_B, 60],
+      ['user_cy', 3],
+    ] as const)
+      put(snapshot, 'shared_with', {
+        owner_id: owner,
+        document_id: 'doc-diagram',
+        role: 'view',
+        last_seen: NOW - seen * DAY,
+        share_code: null,
+      });
+    const { outDir, manifest } = await planScenario(snapshot);
+    const dbs = seedNewSide();
+    runSql(outDir, manifest, dbs);
+    const of = "WHERE person_id = 'user_cy' AND item_id = 'doc-diagram'";
+    expect(all(dbs.index, `SELECT last_opened_at FROM opens ${of}`)).toEqual([
+      { last_opened_at: NOW - 3 * DAY },
+    ]);
+    expect(all(dbs.index, `SELECT last_seen FROM shared_with ${of}`)).toEqual([
+      { last_seen: NOW - 3 * DAY },
+    ]);
+    const settings = Object.fromEntries(
+      all<{ scope: string; prefs: string }>(
+        dbs.accounts,
+        "SELECT scope, prefs FROM settings WHERE owner_id = 'user_cy'",
+      ).map((r) => [r.scope, JSON.parse(r.prefs) as Record<string, unknown>]),
+    );
+    expect(settings['livediagram.app']).toMatchObject({ notifyDocumentJoin: false });
+    expect(settings['liveplanner.app']).toMatchObject({ planTourSeen: true });
   });
 });
 

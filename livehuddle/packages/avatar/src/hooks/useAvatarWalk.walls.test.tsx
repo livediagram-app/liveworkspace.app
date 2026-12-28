@@ -12,6 +12,7 @@ import {
 } from '../collision';
 
 import { DEFAULT_AVATAR_CONFIG } from '../config';
+import { seatPoints } from '../seats';
 import type { AvatarPoint } from '../walk';
 import { FENCE_SETTLE_MS, useAvatarWalk } from './useAvatarWalk';
 
@@ -137,8 +138,14 @@ describe('useAvatarWalk walls moved onto a character', () => {
   it('leaves a seated character on its seat', () => {
     vi.useFakeTimers();
     const { result, rerender } = standAt({ x: 300, y: 200 });
+    // A chair whose seat is the spot stood on.
+    const chair = { id: 'chair', type: 'shape', shape: 'chair', x: 0, y: 0, width: 60, height: 60 };
+    const seat = seatPoints({ ...chair, shape: 'chair' })[0]!;
+    chair.x = 300 - seat.x;
+    chair.y = 200 - seat.y;
     act(() => result.current.sitOn('chair', { x: 300, y: 200 }, 'down'));
-    rerender({ elements: [roomAt(285)] });
+    // A wall inside a standing body's reach of the seat, outside a sitter's.
+    rerender({ elements: [roomAt(282), chair] });
     act(() => {
       vi.advanceTimersByTime(FENCE_SETTLE_MS);
     });

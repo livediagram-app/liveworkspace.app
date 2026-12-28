@@ -1,6 +1,6 @@
 // The page picture Blur's worker side (docs/specs/007-editor/pages-mode.md "Image backgrounds", Blur, in livedocuments
 // and livedesign): it fetches the picture, decodes it, draws it small on an OffscreenCanvas, blurs it and encodes the
-// JPEG, all off the main thread, so letting go of a stronger Blur on a large picture never holds the editor (it took up
+// copy, all off the main thread, so letting go of a stronger Blur on a large picture never holds the editor (it took up
 // to about 130 ms there). Each editor's own worker entry (lib/page-image-blur.worker.ts) calls serveBlurCopies, so the
 // bundler sees the worker beside the code that starts it.
 import {
@@ -11,7 +11,7 @@ import {
 } from './image-blur';
 import { paintBlurredCopy } from './image-blur-paint';
 
-/** One copy: the picture at `src` fetched and blurred for `page` by `sigma`, as a JPEG. */
+/** One copy: the picture at `src` fetched and blurred for `page` by `sigma`, as a JPEG (a PNG when it is see-through). */
 export async function makeBlurCopy({
   src,
   page,
@@ -25,8 +25,8 @@ export async function makeBlurCopy({
     const canvas = new OffscreenCanvas(plan.width, plan.height);
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('no 2d context');
-    paintBlurredCopy(ctx, bitmap, plan);
-    return await canvas.convertToBlob({ type: 'image/jpeg', quality: BLUR_JPEG_QUALITY });
+    const type = paintBlurredCopy(ctx, bitmap, plan);
+    return await canvas.convertToBlob({ type, quality: BLUR_JPEG_QUALITY });
   } finally {
     bitmap.close();
   }
@@ -38,7 +38,7 @@ export type BlurWorkerScope = {
   addEventListener: (type: 'message', fn: (e: MessageEvent<BlurCopyRequest>) => void) => void;
 };
 
-/** Answers every copy asked of this worker: the JPEG, or why it failed. */
+/** Answers every copy asked of this worker: the copy, or why it failed. */
 export function serveBlurCopies(scope: BlurWorkerScope): void {
   scope.addEventListener('message', ({ data }) => {
     void makeBlurCopy(data).then(

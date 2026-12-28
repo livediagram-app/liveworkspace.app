@@ -54,7 +54,8 @@ hold a tab at one time of day or one weather in [Space Settings](../011-theme/sp
   by day. Each Window's outside face glows warm, so a
   building at night shows its lit windows. Still no light is added to the scene: the glow is drawn, so a hundred lamps
   cost three draws.
-- **Slow by nature**: the light is worked out again at most every 20 seconds, and never wakes the frame loop.
+- **Slow by nature**: the light is worked out again at most every 20 seconds, and never wakes the frame loop. A change of the
+  tab's own setting draws at once, whoever makes it.
 - **Always Daylight** (Settings > Appearance > Spaces, `alwaysDaylight`, off by default, synced with your
   preferences): keeps every Space in the Day look whatever the hour, a tab's fixed time of day too, for anyone who
   prefers it. Weather still comes and goes. Turning it on or off changes the light within a moment, with no reload.
@@ -78,7 +79,8 @@ hold a tab at one time of day or one weather in [Space Settings](../011-theme/sp
 - **Snow**: small white flakes drift down slowly, swaying, outdoors only as rain is. Snow does not settle.
 - **Only round the view**: drops and flakes fall in a field about 5,400 canvas px across round the middle of the view
   (your character when walking), so their cost never grows with the board.
-- **Reduced motion**: no weather at all, no rain, snow or drifting shadows; the light still follows the clock.
+- **Reduced motion**: no weather at all, no rain, snow or drifting shadows, from the moment it is turned on; the light still
+  follows the clock.
 
 ## Window views
 

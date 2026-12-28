@@ -10,6 +10,7 @@
 import { useEffect } from 'react';
 import { setLayer } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
+import { settingsLocked } from '@/lib/photo-editor/layer-pixels';
 import { PHOTO_ACTIONS, runPhotoAction } from '@/lib/photo-editor/photo-actions';
 import {
   GROUP_KEYS,
@@ -67,7 +68,9 @@ export function matchesKeys(
   };
   const mod = e.metaKey || e.ctrlKey;
   if (mod !== want.mod || e.shiftKey !== want.shift || e.altKey !== want.alt) return false;
-  const code = KEY_CODES[key];
+  // A Mac's Option composes a letter into another character (⌥G is ©): then the key's place says which it was.
+  const composed = want.alt && /^[A-Z]$/.test(key) && !/^[a-z]$/i.test(e.key);
+  const code = composed ? `Key${key}` : KEY_CODES[key];
   return e.key.toLowerCase() === key.toLowerCase() || (!!code && e.code === code);
 }
 
@@ -162,6 +165,8 @@ export function usePhotoShortcuts(photo: PhotoEditorView | null): void {
         const layer = s?.layer(s.active);
         if (!s || !layer) return;
         e.preventDefault();
+        const locked = settingsLocked(layer);
+        if (locked) return photo.toast(locked);
         const opacity = e.key === '0' ? 1 : Number(e.key) / 10;
         s.commitStack(
           setLayer(s.photo, layer.id, { opacity: opacity === 1 ? undefined : opacity }),

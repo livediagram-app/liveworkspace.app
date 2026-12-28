@@ -9,9 +9,23 @@
 // once, over anything on the page (one undo step brings it back); hovering or focusing a tile
 // previews it on the page where the host shows one. The title bar's Layout popover and a phone's
 // sheet.
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { lucideDices } from '@liveworkspace/icons/lucide';
-import { pageKindOf, type LaidOutPage } from '@livedocuments/document';
+import {
+  elementIdsOnPage,
+  layOutPages,
+  pageKindOf,
+  pagesOf,
+  type LaidOutPage,
+} from '@livedocuments/document';
 import {
   layoutCatalogueFor,
   warmLayoutPlaceholders,
@@ -24,6 +38,7 @@ import { CategoryChips } from '@liveworkspace/workbench/components/primitives/Ca
 import { CategoryRail } from '@liveworkspace/workbench/components/primitives/CategoryRail';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
+import { EditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { LayoutTile } from './LayoutTile';
 import {
@@ -31,7 +46,9 @@ import {
   gallerySections,
   startingCategory,
   surprisePick,
+  tileStep,
 } from './layout-gallery-filter';
+import { usePlacedLayout } from '@liveworkspace/workbench/components/canvas/layout-gallery/usePlacedLayout';
 import { useTileWidth } from '@liveworkspace/workbench/components/canvas/layout-gallery/useTileWidth';
 
 const DicesIcon = lucideGlyph(lucideDices, 15);
@@ -95,8 +112,13 @@ export function LayoutGallery({
   const [query, setQuery] = useState('');
   const [rolling, setRolling] = useState(false);
   // The layout last placed from here while the gallery stays open (Surprise Me, or a press where
-  // the host keeps it): its tile shows as Placed.
-  const [placed, setPlaced] = useState<PageLayoutId | null>(null);
+  // the host keeps it), while it is on the page: its tile shows as Placed.
+  const tab = useContext(EditorContext)?.activeTab;
+  const onPage = useMemo(
+    () => (tab ? [...elementIdsOnPage(tab.elements, layOutPages(pagesOf(tab)), page.id)] : null),
+    [tab, page.id],
+  );
+  const [placed, setPlaced] = usePlacedLayout<PageLayoutId>(onPage);
   const lastSurprise = useRef<PageLayoutId | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => prefetchWhenIdle([warmPlaceholders]), []);
@@ -121,7 +143,7 @@ export function LayoutGallery({
       setPlaced(id);
       latestApply.current(id);
     },
-    [latestApply],
+    [latestApply, setPlaced],
   );
   const preview = useCallback(
     (id: PageLayoutId | null, how?: LayoutPreviewAsk) => latestPreview.current(id, how),
@@ -147,28 +169,18 @@ export function LayoutGallery({
     const tile = document.activeElement as HTMLButtonElement;
     const at = list.indexOf(tile);
     if (at < 0) return;
-    const column = Array.prototype.indexOf.call(tile.parentElement?.children ?? [], tile) % cols;
-    let next: number | null = null;
-    if (e.key === 'ArrowRight') next = Math.min(list.length - 1, at + 1);
-    else if (e.key === 'ArrowDown') next = Math.min(list.length - 1, at + cols);
-    else if (e.key === 'ArrowLeft') {
-      if (column === 0 && rail && !searching) {
-        e.preventDefault();
-        toChosenCategory();
-        return;
-      }
-      next = Math.max(0, at - 1);
-    } else if (e.key === 'ArrowUp') {
-      if (at < cols) {
-        e.preventDefault();
-        root.current?.querySelector<HTMLInputElement>('input')?.focus();
-        return;
-      }
-      next = at - cols;
-    }
-    if (next === null) return;
+    const step = tileStep(
+      e.key,
+      at,
+      sections.map((s) => s.layouts.length),
+      cols,
+    );
+    if (step === null) return;
     e.preventDefault();
-    list[next]?.focus();
+    if (step !== 'edge') list[step]?.focus();
+    else if (e.key === 'ArrowUp') root.current?.querySelector<HTMLInputElement>('input')?.focus();
+    else if (rail && !searching) toChosenCategory();
+    else list[at - 1]?.focus();
   };
   const surprise = () => {
     const id = surprisePick(

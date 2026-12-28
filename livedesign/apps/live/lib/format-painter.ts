@@ -22,25 +22,28 @@
 
 import {
   animationSectionOf,
-  bodyAnimationSetOf,
-  carriesWords,
-  hasRichFormatting,
-  normalizeRuns,
-  shapeAnimationsFor,
-  supportsAccentEdge,
   type AnimationSpeed,
   type ArrowElement,
+  bodyAnimationSetOf,
   type BorderRadius,
   type BorderStroke,
   type BorderStyle,
-  type QuickSwatchSlot,
   type BoxedElement,
+  carriesWords,
   type ElementShadow,
   type Finish,
+  hasRichFormatting,
   type IconAnimation,
   type IconSize,
   type IconWeight,
+  INK_PEN_COLOUR,
+  normalizeRuns,
+  penColourHex,
+  type PenColourName,
+  type QuickSwatchSlot,
   type RunBoolKey,
+  shapeAnimationsFor,
+  supportsAccentEdge,
   type TextAnimation,
   type TextRun,
 } from '@livedesign/design';
@@ -147,6 +150,9 @@ export function paintableBoxedFields(source: BoxedElement): Partial<BoxedElement
     iconAnimationRepeat?: boolean;
     iconSize?: IconSize;
     iconWeight?: IconWeight;
+    penColour?: PenColourName;
+    penTextColour?: PenColourName;
+    textScale?: number;
   };
   // Effective whole-label formatting: a uniform richText run wins over
   // the (often unset) element-level flag, otherwise the element field.
@@ -167,6 +173,10 @@ export function paintableBoxedFields(source: BoxedElement): Partial<BoxedElement
     textStrikethrough: uniformRunValue(rt, 'strikethrough') ?? source.textStrikethrough,
     font: ext.font,
     padding: source.padding,
+    // A stock colour is stored by its name, and a scaled text's scale beside its size; applyPaint lands them.
+    penColour: ext.penColour,
+    penTextColour: ext.penTextColour,
+    textScale: ext.textScale,
   };
   // Border presets. Carried so painting a styled border onto another
   // shape actually copies the border, not just the stroke colour.
@@ -213,6 +223,7 @@ export function paintableBoxedFields(source: BoxedElement): Partial<BoxedElement
 export function paintableArrowFields(source: ArrowElement): Partial<ArrowElement> {
   return {
     strokeColor: source.strokeColor,
+    penColour: source.penColour,
     strokeSwatch: source.strokeSwatch,
     strokeWidth: source.strokeWidth,
     strokeStyle: source.strokeStyle,
@@ -238,6 +249,7 @@ export function paintableArrowFields(source: ArrowElement): Partial<ArrowElement
     // switches + size + colour + font as boxed labels, and the
     // caption plate behind the label.
     textColor: source.textColor,
+    penTextColour: source.penTextColour,
     textSize: source.textSize,
     textBold: source.textBold,
     textItalic: source.textItalic,
@@ -261,6 +273,16 @@ const RUN_OVERRIDES: readonly (readonly [string, RunBoolKey | 'color' | 'size'])
   ['textColor', 'color'],
   ['textSize', 'size'],
 ];
+
+// Each colour's stock name (a standard colour chosen by name), with the kinds that store one: the name draws only
+// while no hex stands beside it.
+const NAMED_COLOURS = [
+  ['strokeColor', 'penColour', new Set<string>(['shape', 'freehand', 'path', 'arrow'])],
+  ['textColor', 'penTextColour', new Set<string>(['shape', 'text', 'sticky', 'arrow'])],
+] as const;
+
+// The kinds whose words draw at a scale of their own (`textScale`).
+const SCALED_KINDS: ReadonlySet<string> = new Set(['text', 'shape']);
 
 const PRESET_COLOURS = ['fillColor', 'strokeColor', 'textColor'] as const;
 const SWATCH_BINDINGS = [
@@ -322,6 +344,24 @@ export function applyPaint<T extends BoxedElement | ArrowElement>(
   for (const [field, value] of Object.entries(painted)) {
     if (value === undefined) delete next[field];
     else next[field] = value;
+  }
+
+  // A stock colour travels with its colour: by name where the target stores one, else as its light-paper hex (Ink,
+  // the canvas's own drawing colour, leaves the default). A hex painted over a name takes the name away.
+  for (const [colour, name, kinds] of NAMED_COLOURS) {
+    if (!(colour in painted)) continue;
+    const stock = painted[name] as PenColourName | undefined;
+    delete next[name];
+    if (stock === undefined || painted[colour] !== undefined) continue;
+    if (kinds.has(target.type)) next[name] = stock;
+    else if (stock !== INK_PEN_COLOUR) next[colour] = penColourHex(stock, 'light');
+  }
+
+  // The words draw at the source's size: its scale with it, and never the target's own.
+  if ('textSize' in painted) {
+    delete next.textScale;
+    if (painted.textScale !== undefined && SCALED_KINDS.has(target.type))
+      next.textScale = painted.textScale;
   }
 
   // The binding re-derives all three colours on a theme change, so it is

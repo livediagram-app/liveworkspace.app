@@ -221,12 +221,24 @@ export function angleOf(m: Matrix): number {
   return Math.atan2(b.y - a.y, b.x - a.x);
 }
 
-/** The box as the options bar shows it: its centre, size (px) and angle (degrees). */
-export function boxReadout(
-  m: Matrix,
-  w: number,
-  h: number,
-): { x: number; y: number; width: number; height: number; angle: number } {
+export type BoxReadout = { x: number; y: number; width: number; height: number; angle: number };
+
+/** The mirror a flipped box carries, in the picture's own px, across or down, whichever leaves the box turned the
+ *  least; null when it is not flipped. Undone first, the box reads as the one its picture is mirrored in. */
+function mirrorOf(m: Matrix, w: number, h: number): Matrix | null {
+  const [nw, ne, , sw] = boxCorners(m, w, h);
+  const cross = (ne!.x - nw!.x) * (sw!.y - nw!.y) - (ne!.y - nw!.y) * (sw!.x - nw!.x);
+  if (cross >= 0) return null;
+  const across = chain(translate(-w, 0), scale(-1, 1));
+  const down = chain(translate(0, -h), scale(1, -1));
+  return Math.abs(angleOf(chain(across, m))) <= Math.abs(angleOf(chain(down, m))) ? across : down;
+}
+
+/** The box as the options bar shows it: its top-left, size (px) and angle (degrees). A flipped box reads as it
+ *  stands, not as half a turn from its own far corner. */
+export function boxReadout(m0: Matrix, w: number, h: number): BoxReadout {
+  const mirror = mirrorOf(m0, w, h);
+  const m = mirror ? chain(mirror, m0) : m0;
   const [nw, ne, , sw] = boxCorners(m, w, h);
   return {
     x: nw!.x,
@@ -249,4 +261,32 @@ export function boxFromReadout(
     rotate((r.angle * Math.PI) / 180),
     translate(r.x, r.y),
   );
+}
+
+/** The box with some of its readout typed anew: moved, sized and turned about its top-left, its flip, skew and
+ *  distortion kept. */
+export function boxWithReadout(
+  m0: Matrix,
+  w: number,
+  h: number,
+  patch: Partial<BoxReadout>,
+): Matrix {
+  const mirror = mirrorOf(m0, w, h);
+  const m = mirror ? chain(mirror, m0) : m0;
+  const now = boxReadout(m, w, h);
+  const next = { ...now, ...patch };
+  const size = scale(next.width / (now.width || 1), next.height / (now.height || 1));
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+  const flat = !m[6] && !m[7];
+  const box = chain(
+    // Sized in the picture's own px, along its own sides; one seen in perspective, along the box's.
+    ...(flat ? [size] : []),
+    m,
+    translate(-now.x, -now.y),
+    rotate(-rad(now.angle)),
+    ...(flat ? [] : [size]),
+    rotate(rad(next.angle)),
+    translate(next.x, next.y),
+  );
+  return mirror ? chain(mirror, box) : box;
 }

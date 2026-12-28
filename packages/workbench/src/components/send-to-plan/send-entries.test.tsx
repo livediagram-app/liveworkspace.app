@@ -13,6 +13,8 @@ import { onSendToPlan, setSendHere, type SendRequest } from './send-to-plan-entr
 import { canSendElements, sendAllStickies, sendElements } from './send-menu-item';
 import { SendWordsButton } from './SendWordsButton';
 import { ThreadSendToPlan } from './ThreadSendToPlan';
+import { SendToButton } from '../send-to/SendToButton';
+import { onSendTo } from '../send-to/send-to-entry';
 import { PRESS_HOLD_MS } from './press-hold';
 
 const sent = (ref: string, kind: PlanSend['kind'] = 'element'): PlanSend => ({
@@ -41,6 +43,32 @@ afterEach(() => {
   stop();
   setSendSource(null);
   setSendHere(null);
+});
+
+// A button is often drawn before the host is up; without the subscription nothing draws it again.
+describe('an entry drawn before the host', () => {
+  it('appears once the host is up, and goes when the session can no longer send', () => {
+    const { container } = render(
+      <>
+        <ThreadSendToPlan elementId="e1" words="Ship it" />
+        <SendToButton ask={() => ({ elements: [] })} className="" />
+      </>,
+    );
+    const shown = () => container.querySelectorAll('button').length;
+    expect(shown()).toBe(0);
+    act(up);
+    expect(shown()).toBe(1);
+    let off = () => {};
+    act(() => {
+      off = onSendTo(() => {});
+    });
+    expect(shown()).toBe(2);
+    act(() => {
+      off();
+      setSendHere(null);
+    });
+    expect(shown()).toBe(0);
+  });
 });
 
 describe("a selection's Send to Plan", () => {

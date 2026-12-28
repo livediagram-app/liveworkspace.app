@@ -13,7 +13,7 @@ import {
   type TextSpec,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from '../session';
-import { layersFull } from '../layer-ops';
+import { layersFull, settingsLocked } from '../layer-pixels';
 import { textBox } from '../text-raster';
 import type { ToolCtx } from './tool-context';
 import type { ToolHandler } from './tool-handler';
@@ -104,7 +104,12 @@ export function textTool(ctx: ToolCtx): ToolHandler {
         s.active = hit.id;
         s.target = 'layer';
         s.changed();
-        if (hit.locks?.position || hit.locks?.all) {
+        const locked = settingsLocked(hit);
+        if (locked) {
+          ctx.toast(locked);
+          return false;
+        }
+        if (hit.locks?.position) {
           ctx.editText?.(hit.id);
           return false;
         }

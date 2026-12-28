@@ -43,6 +43,8 @@ function run<T>(
       new Promise<T | undefined>((resolve, reject) => {
         const tx = db.transaction(STORE, mode);
         const req = body(tx.objectStore(STORE));
+        // Committed without waiting to hear of it: the page may be going.
+        if (mode === 'readwrite') tx.commit?.();
         tx.oncomplete = () => resolve(req ? req.result : undefined);
         const fail = () => reject(tx.error ?? new Error('photo blobs: transaction failed'));
         tx.onerror = fail;

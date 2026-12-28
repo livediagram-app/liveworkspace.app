@@ -25,6 +25,10 @@
       out (a message, a packet, a customer); `pv-spin` turns a group round
       --pv-origin by --pv-turn.
 
+      A shape the story grows or routes in is hidden at rest the same way, so
+      `pv-show` holds it opaque underneath the move. Every other shape builds
+      up to its own opacity: a translucent tint stays translucent.
+
       --pv-at sets when a story beat starts; --pv-dur how long it takes.
 
    CSS px in an SVG transform are the drawing's own units, so the offsets in
@@ -53,8 +57,14 @@
   }
 
   /* 2. Story beats. */
+  .preview-motion svg [opacity='0']:is(.pv-grow-x, .pv-grow-y, .pv-route) {
+    --pv-reveal: pv-show;
+  }
+
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-new {
-    animation: pv-build 420ms cubic-bezier(0.2, 0.8, 0.3, 1.25) var(--pv-at, 900ms) both;
+    animation:
+      pv-show 1ms both,
+      pv-build 420ms cubic-bezier(0.2, 0.8, 0.3, 1.25) var(--pv-at, 900ms) both;
   }
 
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-arrive {
@@ -70,7 +80,9 @@
 
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-grow-x {
     transform-origin: left center;
-    animation: pv-grow-x 600ms cubic-bezier(0.3, 0.7, 0.2, 1) var(--pv-at, 600ms) both;
+    animation:
+      var(--pv-reveal, none) 1ms both,
+      pv-grow-x 600ms cubic-bezier(0.3, 0.7, 0.2, 1) var(--pv-at, 600ms) both;
   }
 
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-pulse {
@@ -86,15 +98,17 @@
 
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-grow-y {
     transform-origin: center bottom;
-    animation: pv-grow-y var(--pv-dur, 600ms) cubic-bezier(0.3, 0.7, 0.2, 1) var(--pv-at, 600ms)
-      both;
+    animation:
+      var(--pv-reveal, none) 1ms both,
+      pv-grow-y var(--pv-dur, 600ms) cubic-bezier(0.3, 0.7, 0.2, 1) var(--pv-at, 600ms) both;
   }
 
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-route {
     animation:
+      var(--pv-reveal, none) 1ms both,
       pv-build 420ms cubic-bezier(0.2, 0.8, 0.3, 1.25) both,
       pv-route var(--pv-dur, 1200ms) cubic-bezier(0.4, 0, 0.2, 1) var(--pv-at, 900ms) forwards;
-    animation-delay: calc((var(--pv-i, 0) + var(--pv-j, 0)) * 45ms), var(--pv-at, 900ms);
+    animation-delay: 0s, calc((var(--pv-i, 0) + var(--pv-j, 0)) * 45ms), var(--pv-at, 900ms);
   }
 
   .preview-motion-host:is(:hover, :focus-visible) .preview-motion svg .pv-leave {
@@ -188,7 +202,6 @@
     transform: scale(0.4);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -197,6 +210,10 @@
   from {
     opacity: 0;
   }
+}
+
+@keyframes pv-show {
+  from,
   to {
     opacity: 1;
   }

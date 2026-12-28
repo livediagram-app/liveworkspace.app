@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { wakeSceneFrames } from './frame-end';
+import { ownNormals } from './scene-look';
 
 /** The longest side of a poster's texture, in px. */
 export const POSTER_TEXTURE_EDGE = 1024;
@@ -189,13 +190,17 @@ export function createPosterPictures(
           geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
           geo.setAttribute('uv', new THREE.BufferAttribute(coverUvs(1, 1), 2));
           geo.setIndex([0, 1, 2, 0, 2, 3]);
-          const mat = new THREE.MeshLambertMaterial({
-            color: 0xffffff,
-            side: THREE.DoubleSide,
-            polygonOffset: true,
-            polygonOffsetFactor: -2,
-            polygonOffsetUnits: -2,
-          });
+          // Lit on the side the camera sees, as its frame is: the scene's mirrored projection turned its normal into
+          // the wall, so a picture was lit as if from behind.
+          const mat = ownNormals(
+            new THREE.MeshLambertMaterial({
+              color: 0xffffff,
+              side: THREE.DoubleSide,
+              polygonOffset: true,
+              polygonOffsetFactor: -2,
+              polygonOffsetUnits: -2,
+            }),
+          );
           const mesh = new THREE.Mesh(geo, mat);
           mesh.visible = false;
           mesh.frustumCulled = false;

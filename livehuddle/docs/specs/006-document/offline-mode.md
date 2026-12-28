@@ -477,6 +477,9 @@ dialog's gate.
 - **One conversion per document at a time.** A second Sync Space or Take Offline
   of a document while one runs (a second menu, or the Share gate) does nothing; the
   guard lives with the conversion, not with the menu that started it, which closes.
+  While one runs the browser asks before the page closes (`@liveworkspace/workbench/lib/offline/one-conversion`): the new
+  copy is written before the old one is removed, so a page that went between the two would leave both. A phone may not
+  ask; a Sync left that way is finished by choosing it again, which writes over the same item.
 - On success the **local copy is removed** from IndexedDB so there's one source
   of truth; the document is now a cloud document (Share / Teams reappear). The
   id is unchanged, so the route stays the same: from the Share dialog the editor
@@ -569,7 +572,8 @@ target:
   never grows the branch.
 - Offline ids are client-generated (`crypto.randomUUID`) and registered in a
   local index; `isOfflineId` reads it. The `beforeunload` beacon flush cannot
-  await, so it uses the synchronous `isOfflineIdSync` off the loaded cache.
+  await, so it uses the synchronous `isOfflineIdSync` off the loaded cache. What it
+  does with them is "The last edits as the page goes" below.
 - **Listing is the exception that is not a dispatch.** The Explorer shows both
   sets at once, so it MERGES the api list with the local one, and still returns
   the offline rows when the cloud fetch fails.
@@ -583,6 +587,26 @@ target:
 
 This keeps the change contained to the persistence seam plus UI gating, rather
 than threading a mode flag through the editor.
+
+### The last edits as the page goes
+
+An IndexedDB write needs several events to land (open, read, write, commit), and a page that is closing gets none. So
+the unload flush (`beforeunload`, `pagehide`) first keeps what is unsaved in localStorage, which is done when the call
+returns, and only then starts the write (`@liveworkspace/workbench/lib/offline/unsaved-edits`, one copy for every
+editor):
+
+- **What is kept**: each changed tab, a deleted tab, a rename, the tab order, under
+  `<the offline database's name>:unsaved:<document id>:<when>`. Only what changed in a tab: its unchanged elements are kept
+  as their ids, since an offline tab carries its pictures inside it. The document's own stored form is unchanged.
+- **Put back** before the document is next read (opened, listed, synced or exported), in one step with the write chain, and
+  then dropped. It is dropped at once when a write of its own lands.
+- **Never over a newer copy.** Each part is kept with the content it was made over (as a hash), and goes in only where
+  the record still holds that. A tab another browser tab has saved since stays as it is, and so does one whose own
+  write landed after all. Two browser tabs closed with an edit to the same tab leave the later one's.
+- **Goes with the document**: deleted for good, or synced to the server. Like the document itself it is not cleared at sign-out,
+  and in the Trash it waits for a restore.
+- **Not covered**: a change of more than 2 million characters (a large picture added in the last second), or a browser
+  whose localStorage is full or blocked. The IndexedDB write is then all there is, as it was before.
 
 ## Marketing ([Marketing site](../019-marketing/marketing-site.md), /23)
 

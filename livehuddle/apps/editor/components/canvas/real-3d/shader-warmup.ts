@@ -171,21 +171,22 @@ export function laterMaterials(): { group: THREE.Group; dispose: () => void } {
   const picture = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   picture.colorSpace = THREE.NoColorSpace;
   const materials: THREE.Material[] = [
-    // A moment's glow and its lit parts (moment-fx.ts).
-    new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
-    new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true }),
+    // A moment's glows (its solids', its rings') and its thin lit parts; a pat's heart too (moment-fx-kit.ts,
+    // office-dog.ts).
+    new THREE.MeshBasicMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }),
+    ownNormals(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true })),
     // A poster's picture (poster-pictures.ts).
-    new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: picture }),
+    ownNormals(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: picture })),
     // A desk's lit screen (desk-screens.ts).
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
     // An idle Screen's logo (idle-screens.ts).
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: picture }),
-    // A figure's props and a dog's heart (character-rig.ts, office-dog.ts, status-props.ts).
-    new THREE.MeshLambertMaterial(),
-    new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }),
-    // A dog's coat, lit on the side the camera sees (office-dog.ts).
+    // A dog's coat and a figure's thin props, lit on the side the camera sees (office-dog.ts, character-rig.ts,
+    // status-props.ts).
     ownNormals(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide })),
-    // A figure's own parts, marked for the ink pass, and what it holds, both on both sides (figure-mark.ts).
+    // A figure's own parts, marked for the ink pass, and what it holds and a moment's solid parts, both on both sides
+    // (figure-mark.ts).
     markFigure(new THREE.MeshLambertMaterial()),
     solidBothSides(new THREE.MeshLambertMaterial()),
     solidBothSides(new THREE.MeshBasicMaterial()),

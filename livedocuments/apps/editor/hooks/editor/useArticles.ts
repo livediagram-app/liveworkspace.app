@@ -270,10 +270,16 @@ export function useArticles(deps: {
         from: own.length,
         to: count,
       });
+      // The tab may hold more pages by now than were measured (another editor's, added at this moment): those stay
+      // until a layout has measured them, so this only ever adds to them.
+      const absentCount = (x: Tab) => {
+        const now = pagesOf(x).filter((p) => p.flow === flow).length;
+        return now === own.length ? count : Math.max(count, now);
+      };
       d.tickTabs((ts) => {
         const out = ts.map((x) =>
           x.id === tabId && x.locked !== true && articlesOf(x)[flow]
-            ? withArticlePageCount(x, flow, count)
+            ? withArticlePageCount(x, flow, absentCount(x))
             : x,
         );
         return out.every((x, i) => x === ts[i]) ? ts : out;

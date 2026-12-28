@@ -196,6 +196,15 @@ export function useRichTextRuns({
     repaint();
   }, [version]);
 
+  // Back to typing from a control beside the text (a toolbar button, its link field), at the caret or selection it had.
+  const focusText = () => {
+    const el = editorRef.current;
+    if (!el) return;
+    el.focus();
+    const at = selectionRef.current;
+    if (at) selectRange(offsetsToDomRange(el, at.start, at.end));
+  };
+
   // Keep the toolbar active-state in sync as the caret / selection moves.
   const onSelectionChange = useEffectEvent(() => {
     const el = editorRef.current;
@@ -232,6 +241,7 @@ export function useRichTextRuns({
     syncFromDom,
     currentRuns,
     placeCaretAtEnd,
+    focusText,
     ...actions,
   };
 }

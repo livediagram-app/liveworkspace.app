@@ -33,6 +33,8 @@ export function MeetingInviteDialog({
     else next.add(id);
     setPicked(next);
   };
+  // Those picked and still there to ask: someone may join another meeting, or leave, while the picker is open.
+  const chosen = people.filter((p) => picked.has(p.id)).map((p) => p.id);
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="sm" phoneSheet>
       <HeroDialogHeader
@@ -76,7 +78,7 @@ export function MeetingInviteDialog({
         <Button variant="secondary" onClick={onClose}>
           Cancel
         </Button>
-        <Button disabled={picked.size === 0} onClick={() => onSend([...picked])}>
+        <Button disabled={chosen.length === 0} onClick={() => onSend(chosen)}>
           Send Invites
         </Button>
       </DialogFooter>

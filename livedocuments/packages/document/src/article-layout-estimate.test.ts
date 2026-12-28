@@ -150,7 +150,7 @@ describe('an article estimated', () => {
   });
 
   it('keeps a heading with what follows it, starting the next page rather than ending one', () => {
-    const fill = Array.from({ length: 20 }, (_, i) => p(`Line ${i + 1}`));
+    const fill = Array.from({ length: 21 }, (_, i) => p(`Line ${i + 1}`));
     const tab = article([...fill, p('Next quarter', 'h1'), p('After it')], { pages: 2 });
     const est = estimateArticle(tab, 'f', laid(tab), '#000000');
     expect(texts(est.ops, 'a1')).not.toContain('Next quarter');

@@ -3,12 +3,16 @@ import {
   DISABLE_REASON_MESSAGES,
   directiveProblem,
 } from '@liveworkspace/oxlint-config/disable-reason';
+import {
+  DROPPED_SUBSCRIPTION_MESSAGE,
+  isDroppedSubscription,
+} from '@liveworkspace/oxlint-config/dropped-subscription';
 import { NATIVE_TITLE } from '@liveworkspace/oxlint-config/native-title';
 import { RAW_ICON_SVG } from '@liveworkspace/oxlint-config/raw-svg';
 import {
   fileSaysNoMemo,
   isBareGet,
-  storeGetInRender,
+  runsInRender,
   STORE_GET_IN_RENDER_MESSAGE,
   type AstNode,
 } from '@liveworkspace/oxlint-config/store-get-in-render';
@@ -52,8 +56,25 @@ const noStoreGetInRender = defineRule({
       },
       CallExpression: (node) => {
         const call = node as unknown as AstNode;
-        if (!skip && isBareGet(call) && storeGetInRender(call))
+        if (!skip && isBareGet(call) && runsInRender(call))
           context.report({ node, messageId: 'render' });
+      },
+    };
+  },
+});
+
+// A subscription whose value is dropped while a component or hook renders (./dropped-subscription.ts).
+const noDroppedSubscription = defineRule({
+  meta: { type: 'problem', messages: { dropped: DROPPED_SUBSCRIPTION_MESSAGE } },
+  create: (context) => {
+    let skip = false;
+    return {
+      Program: (program) => {
+        skip = fileSaysNoMemo(program as unknown as AstNode);
+      },
+      ExpressionStatement: (node) => {
+        if (!skip && isDroppedSubscription(node as unknown as AstNode))
+          context.report({ node, messageId: 'dropped' });
       },
     };
   },
@@ -63,6 +84,7 @@ export default definePlugin({
   meta: { name: 'liveworkspace' },
   rules: {
     'disable-reason': disableReason,
+    'no-dropped-subscription': noDroppedSubscription,
     'no-native-title': restrict(NATIVE_TITLE),
     'no-raw-icon-svg': restrict(RAW_ICON_SVG),
     'no-store-get-in-render': noStoreGetInRender,

@@ -168,8 +168,8 @@ A full-window layer over the canvas (under app dialogs), in the product's surfac
   ring in their colour and the talking bars on the name chip; a muted microphone shows a struck mic on the chip; a camera
   that is off shows the avatar; a camera starting shows the shared starting spinner.
 - **Large calls**: past 9 tiles (6 on a phone) the grid pages: **‹ 1 of 3 ›** under it. The active speaker is never
-  hidden: when they are off the shown page, they take the page's last tile until they stop. Only the shown page's
-  cameras are received, on the small layer; nothing off the page is.
+  hidden: when they are off the shown page, they take the page's last tile until they stop. The shown page's
+  cameras are received first, then the others' while there is room, nine in all, on the small layer.
 - **A shared screen takes the main stage**: the screen fills the main area (contained, letterboxed), the sharer named
   over it, and the tiles move to a strip at the right (below on a phone), scrolling.
 - **The item, pinned** (a call about an item, Work Tracker 1937, [Calls from other

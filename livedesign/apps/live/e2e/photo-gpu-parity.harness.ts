@@ -97,6 +97,33 @@ function bands(): Uint8Array {
   return g;
 }
 
+// Greys a level apart, a few pixels each: one level of luma is all a Gradient Map's dither moves.
+function greys(): Raster {
+  const r = createRaster(W, H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      r.data.set(
+        Array<number>(3)
+          .fill(90 + ((x + y) >> 3))
+          .concat(255),
+        (y * W + x) * 4,
+      );
+  return r;
+}
+
+// A map whose colour jumps from one level of luma to the next, dithered or not: any pixel nudged another way shows.
+const stripes = (dither: boolean) =>
+  adjustment('j', 'gradient-map', {
+    dither,
+    gradient: {
+      colours: Array.from({ length: 24 }, (_, i) => ({
+        at: (88 + i) / 255,
+        colour: i % 2 ? '#ffffff' : '#000000',
+      })),
+      opacities: [{ at: 0, opacity: 1 }],
+    },
+  });
+
 // Each adjustment's settings, moved off its defaults so it does something.
 const TURNED: Partial<Record<AdjustmentId, (p: Record<string, unknown>) => void>> = {
   brightness: (p) => Object.assign(p, { brightness: 40, contrast: 30 }),
@@ -199,6 +226,12 @@ function scenarios(): Scenario[] {
       rasters: { a: pattern(1) },
     },
   ];
+  for (const dither of [false, true])
+    out.push({
+      name: `gradient map ${dither ? 'dithered' : 'plain'}`,
+      layers: [px('a'), stripes(dither)],
+      rasters: { a: greys() },
+    });
   for (const mode of BLEND_MODES)
     if (mode !== 'dissolve' && mode !== 'pass-through')
       out.push({
@@ -269,6 +302,7 @@ declare global {
     hasWebGl2: () => boolean;
     runParity: () => ParityResult[];
     runViews: () => ParityResult[];
+    dithered: () => number;
   }
 }
 
@@ -288,6 +322,16 @@ window.runParity = () => {
   });
 };
 
+/** How many pixels of the screen's picture Dither changes, so its agreement above is not two plain ones agreeing. */
+window.dithered = () => {
+  const gl = new GlCompositor(canvasOf(W, H));
+  const whole = { x: 0, y: 0, width: W, height: H };
+  const [plain, dithered] = [false, true].map((on) =>
+    draw(gl, { name: '', layers: [px('a'), stripes(on)], rasters: { a: greys() } }, whole, W, H),
+  );
+  return plain!.reduce((n, v, i) => n + (i % 4 === 0 && v !== dithered![i] ? 1 : 0), 0);
+};
+
 // Part of the photo, drawn 1:1 (a page partly off screen) and zoomed in past hard edges.
 window.runViews = () => {
   const s: Scenario = {
@@ -295,10 +339,16 @@ window.runViews = () => {
     layers: [px('a'), px('b'), px('c', { blend: 'multiply' })],
     rasters: { a: pattern(1), b: partly(2), c: partly(3) },
   };
+  // Dither goes by the pixel's place in the photo, so a part of it holds the same pattern as the whole.
+  const map: Scenario = { ...s, layers: [px('a'), stripes(true)], rasters: { a: greys() } };
+  const part = { view: { x: 11, y: 7, width: 30, height: 20 }, w: 30, h: 20 };
+  const close = { view: { x: 13, y: 9, width: 16, height: 12 }, w: 64, h: 48 };
   return [
-    { name: 'sub-rect', view: { x: 10, y: 6, width: 30, height: 20 }, w: 30, h: 20 },
-    { name: 'zoomed', view: { x: 12, y: 8, width: 16, height: 12 }, w: 64, h: 48 },
-  ].map((v) => {
+    { name: 'sub-rect', s, view: { x: 10, y: 6, width: 30, height: 20 }, w: 30, h: 20 },
+    { name: 'zoomed', s, view: { x: 12, y: 8, width: 16, height: 12 }, w: 64, h: 48 },
+    { name: 'dithered sub-rect', s: map, ...part },
+    { name: 'dithered zoomed', s: map, ...close },
+  ].map(({ s, ...v }) => {
     const gl = new GlCompositor(canvasOf(v.w, v.h));
     const cpu = compositePhoto(
       { width: W, height: H, layers: s.layers },

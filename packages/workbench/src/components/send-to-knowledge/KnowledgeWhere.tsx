@@ -95,7 +95,7 @@ export function KnowledgebasePicker({
   picked: { id: string; title: string } | null;
   onPick: (kb: { id: string; title: string }) => void;
 }) {
-  const items = list.state === 'ready' ? list.items.filter((i) => i.access === 'edit') : [];
+  const items = list.state === 'ready' ? list.items : [];
   const held =
     picked && !query && list.state === 'ready' && !items.some((i) => i.id === picked.id)
       ? picked
@@ -160,7 +160,8 @@ export function KnowledgebasePicker({
           size="row"
         />
       </div>
-      <div className="max-h-56 min-h-24 overflow-y-auto">{body}</div>
+      {/* Room inside the scroll box for a row's focus ring, which it would cut. */}
+      <div className="-m-1 max-h-56 min-h-24 overflow-y-auto p-1">{body}</div>
     </div>
   );
 }
@@ -301,7 +302,7 @@ function ExistingPages({
           size="row"
         />
       </div>
-      <div className="max-h-52 min-h-20 overflow-y-auto">
+      <div className="-m-1 max-h-52 min-h-20 overflow-y-auto p-1">
         {tree.length === 0 ? (
           <p className={PLACEHOLDER}>No pages yet. Make one with New Page.</p>
         ) : shown.length === 0 ? (

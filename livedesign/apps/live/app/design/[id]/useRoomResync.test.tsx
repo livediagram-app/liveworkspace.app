@@ -36,7 +36,7 @@ function setUp(shareCode: string | null, names = { shown: 'Doc', saved: 'Doc' })
       sessionShareCode: shareCode,
       tabsRef: { current: screen },
       loadedTabIdsRef: { current: new Set(['a']) },
-      applyRemoteTabs: (updater) => {
+      applyRemoteOp: (updater) => {
         screen = updater(screen);
       },
       lastSavedTabsRef: lastSaved,

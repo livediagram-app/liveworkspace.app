@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // A logo page's controls beside its cog (docs/specs/007-editor/logo-pages.md "Beside the cog").
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { EditorContext } from '@/app/design/[id]/EditorContext';
@@ -37,11 +37,16 @@ const tools = (over: Partial<LogoToolsView> = {}) =>
     ...over,
   }) as unknown as LogoToolsView;
 
-function show(t: LogoToolsView, canTidyUp = false) {
-  const ctx = { canTidyUp: () => canTidyUp, tidyUpSelected: vi.fn() };
+function show(
+  t: LogoToolsView,
+  canTidyUp: boolean | (() => boolean) = false,
+  store = createSelectionStore(),
+) {
+  const can = typeof canTidyUp === 'function' ? canTidyUp : () => canTidyUp;
+  const ctx = { canTidyUp: can, tidyUpSelected: vi.fn() };
   const wrap = ({ children }: { children: ReactNode }) => (
     <EditorContext.Provider value={ctx as never}>
-      <SelectionStoreProvider store={createSelectionStore()}>{children}</SelectionStoreProvider>
+      <SelectionStoreProvider store={store}>{children}</SelectionStoreProvider>
     </EditorContext.Provider>
   );
   render(<LogoTitleBar pageId="p" tools={t} />, { wrapper: wrap });
@@ -73,6 +78,17 @@ describe('LogoTitleBar', () => {
     const ctx = show(tools(), true);
     fireEvent.click(screen.getByRole('button', { name: /^Tidy:/ }));
     expect(ctx.tidyUpSelected).toHaveBeenCalled();
+  });
+
+  it('offers Tidy as a hand-drawn line is selected, and takes it back as it is let go', () => {
+    const store = createSelectionStore();
+    show(tools(), () => store.get().selectedId === 'line', store);
+    const tidy = () => screen.queryByRole('button', { name: /^Tidy:/ });
+    expect(tidy()).toBeNull();
+    act(() => store.setSelectedId('line'));
+    expect(tidy()).toBeTruthy();
+    act(() => store.setSelectedId('box'));
+    expect(tidy()).toBeNull();
   });
 
   it('never offers Tidy on a phone (pages-mode.md "Beside the cog"), keeping Mirror and Guides', () => {

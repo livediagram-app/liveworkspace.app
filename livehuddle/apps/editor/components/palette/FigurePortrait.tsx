@@ -67,10 +67,12 @@ export function FigurePortrait({
     () => portraitUrl(key),
     () => undefined,
   );
+  // Asked for again when a picture that failed is forgotten (figure-portraits.ts, a lost context that came back).
+  const missing = url === undefined;
   // The request is the key's; the latest one is what the effect asks for.
   const ask = useEffectEvent((m: Portraits) => m.requestPortrait(req));
   useEffect(() => {
-    if (portraitUrl(key) !== undefined) return;
+    if (!missing || portraitUrl(key) !== undefined) return;
     let live = true;
     loadPortraits().then(
       (m) => {
@@ -81,7 +83,7 @@ export function FigurePortrait({
     return () => {
       live = false;
     };
-  }, [key]);
+  }, [key, missing]);
   if (url === PORTRAIT_FAILED) return <>{fallback}</>;
   return (
     <span

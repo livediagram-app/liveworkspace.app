@@ -2,6 +2,7 @@ import {
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
   flushAfterWrite,
+  ItemDb,
   type ItemHeadSync,
   nextOutboxFlushAt,
   outboxDueAt,
@@ -18,6 +19,7 @@ import { hasDocumentSchema, migrateDocumentSchema } from './document-schema';
 import { documentShares } from './tab-shares';
 import { restoreRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
+import type { DocumentEnv } from '../types';
 
 // The document room's content state (document-room.ts): its schema and row, the outbox's and the shared tabs'
 // schedules, and the daily upkeep. Each function takes the room it acts for.
@@ -96,11 +98,25 @@ export function ensureSchema(room: DocumentRoom): void {
   }
 }
 
+// The env a drain runs with: the room's, over a database whose writes note nothing, as the drain's own bookkeeping (the
+// outbox delete, a share's sent mark) is no edit. A handle of its own rather than a flag held across the drain's awaits,
+// so a request that writes while a push is out is still noted: counted as its person's edit, and pushed next.
+function drainEnvOf(room: DocumentRoom): DocumentEnv | undefined {
+  const env = room.roomEnv;
+  if (!env) return undefined;
+  const { storage } = room.state;
+  const db = new ItemDb(storage.sql, {
+    transaction: (fn) => storage.transactionSync(fn),
+    ensureSchema: () => ensureSchema(room),
+    onWrite: () => {},
+  });
+  return { ...env, DOCUMENT_DB: db.asD1() };
+}
+
 // A content write happened: push to the index and the media service on idle, at most once a minute
-// (document-outbox.ts), and send a shared tab's holders their copy on idle. Writes the drain itself makes (its
-// outbox delete) schedule nothing.
+// (document-outbox.ts), and send a shared tab's holders their copy on idle. Writes the drains themselves
+// make go through drainEnvOf and never reach here.
 export function noteWrite(room: DocumentRoom): void {
-  if (room.draining) return;
   room.writes++;
   if (room.maintenanceAt === null) {
     room.maintenanceAt = Date.now() + MAINTENANCE_EVERY_MS;
@@ -119,11 +135,10 @@ export function noteWrite(room: DocumentRoom): void {
 }
 
 export async function drainIndex(room: DocumentRoom): Promise<void> {
-  const env = room.roomEnv;
+  const env = drainEnvOf(room);
   const documentId = room.documentId;
   room.flushAt = null;
   if (!env || !documentId || !room.schemaReady) return;
-  room.draining = true;
   try {
     const { keys, pushes, more } = await drainOutbox(env, documentId);
     room.lastFlushAt = Date.now();
@@ -134,8 +149,6 @@ export async function drainIndex(room: DocumentRoom): Promise<void> {
     // The drain itself failed (a read, say): a push that fails is counted on its keys instead.
     console.warn('[document-outbox] push failed', { documentId, error: String(error) });
     room.flushAt = Date.now() + FLUSH_RETRY_MS;
-  } finally {
-    room.draining = false;
   }
   // Anything written while the push was in flight goes next time; a key that failed, when its wait is over.
   if (room.flushAt === null) room.flushAt = indexFlushAt(room);
@@ -143,23 +156,18 @@ export async function drainIndex(room: DocumentRoom): Promise<void> {
 
 // Send the other holders of its shared tabs what they are owed (tab-shares.ts). A failure keeps it for later.
 export async function drainShares(room: DocumentRoom): Promise<void> {
-  const env = room.roomEnv;
+  const env = drainEnvOf(room);
   const documentId = room.documentId;
   if (!env || !documentId || !room.schemaReady) {
     room.shares.clear();
     return;
   }
-  room.draining = true;
-  try {
-    const done = await room.shares.send(() =>
-      documentShares.drain(env, documentId, (to, messages) =>
-        documentRoom(env, to).receiveShares(documentId, messages),
-      ),
-    );
-    if (done && done.sent > 0) console.debug('[tab-shares] sent', { documentId, sent: done.sent });
-  } finally {
-    room.draining = false;
-  }
+  const done = await room.shares.send(() =>
+    documentShares.drain(env, documentId, (to, messages) =>
+      documentRoom(env, to).receiveShares(documentId, messages),
+    ),
+  );
+  if (done && done.sent > 0) console.debug('[tab-shares] sent', { documentId, sent: done.sent });
   if (room.flushAt === null) room.flushAt = indexFlushAt(room);
 }
 

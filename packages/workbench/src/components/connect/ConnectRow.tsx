@@ -86,7 +86,7 @@ export function ConnectRow({
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-[13px] font-medium text-[var(--cp-text)]">
-              {item.title}
+              {item.title || 'Untitled'}
             </span>
             <span
               id={state.kind === 'blocked' ? reasonId : undefined}

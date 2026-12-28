@@ -88,7 +88,8 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 - **A table splits between its rows**: a row that does not fit at the foot of a page moves to the next
   page whole, and a table with a header row repeats that row at the top of every page it continues
   on. A header row is never left alone at a page's foot: when the first row under it does not fit
-  there, the whole table starts the next page, with or without notes. A row taller than a whole page breaks inside, between its lines. Above a page's footnotes the
+  there, the whole table starts the next page, with or without notes. A row taller than a whole page breaks inside, between its lines. The row under it
+  goes on below where it ends. Above a page's footnotes the
   notes' top is the foot (see "Footnotes"). A contents block splits
   between its entries.
 - **Page numbers** sit centred in the bottom margin of each page of an article ("2"), in small
@@ -111,7 +112,14 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 | `toc`       | `depth`: 1, 2 or 3 (default 3, Heading 1 to Heading 3)              | "Contents", then one line per heading with its page number        |
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
-- `align`: left (default), centre, right, justify; on paragraphs and list items.
+- `align`: left (default), centre, right, justify; on paragraphs and list items. `left` means the block's start, so
+  nothing yet says "on the left" for a right-to-left block. Adding that takes two releases: this one keeps an `align` it
+  does not know (a lower-case word of up to 16 letters and hyphens; anything else is dropped) through a load, an edit, a
+  merge, a copy and the API, and draws it as the block's start, writing no new value itself; a later one adds the value
+  and its button, once no client that would drop it is left. Whoever writes a new one hears of a mistake: a create with
+  an API token (`POST /api/documents`), the one door an agent or a script can send an `align` through, refuses any value
+  but the four with a 400 naming the block, unless that block is already stored with it. Agents otherwise write articles
+  as Markdown, which has no alignment, and an editor's saves carry what they hold.
 - **Direction**: each paragraph, list item, table cell, footnote and contents line reads its direction from its own first strong letter (`dir="auto"`),
   so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
   default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
@@ -153,7 +161,7 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 ### Text formatting (runs)
 
 Bold, italic, underline, strikethrough, inline code, superscript, subscript, a **link** (an
-http, https or mailto address), a **text colour** and a **highlight** (each a hex colour from the
+http, https or mailto address, any other kind being refused with a line saying so; with no words selected and the caret in no link, the address is written as the link), a **text colour** and a **highlight** (each a hex colour from the
 [colour picker](../004-interface-design/colour-picker.md)), a line break inside a block (Shift+Enter), and a
 footnote's reference (see "Footnotes"). Code blocks keep plain text; a block turned into Code,
 or Code into text, keeps its line breaks.
@@ -294,7 +302,8 @@ or Code into text, keeps its line breaks.
     **No highlight**, then the soft standard colours; each with Custom colours and **Add a custom colour** (four coloured dots));
   - **Link**;
   - **Lists** (a menu: bulleted, numbered, to-do; indent and outdent);
-  - **Alignment** (a menu: left, centre, right, justify);
+  - **Alignment** (a menu: left, centre, right, justify), showing the side the text is drawn on: a right-to-left
+    paragraph with no alignment set shows right;
   - **More Formatting** (a menu: **Strikethrough**, **Inline Code**, **Superscript**, **Subscript**,
     **Clear Formatting**, **Article Style**, which opens the page panel on Style, and at its foot the article's
     **Word Count**);
@@ -341,6 +350,10 @@ or Code into text, keeps its line breaks.
   - It is read only while the menu is open (as it opens, and again as the selection moves), so
     typing with the menu shut never counts and a long article types as fast with it as without. A
     flashcard's menu has it too (a card's length is its speaking time's).
+- **Its menus** open under their buttons, or above them where only above has room, and scroll past the room they have,
+  so every entry is in reach low on a screen, on a phone and above a phone's keyboard. Opened from the keyboard they
+  have a menu's keys and focus ([Menus](../004-interface-design/menus.md)); opened by a press they leave the caret in
+  the writing.
 - **Narrow**: when the toolbar is wider than the canvas, it scrolls sideways.
 - **On a phone** the toolbar is a bar fixed along the top of the canvas, across it (its controls
   scroll sideways), in the Toolbar strip's place: the strip (its menu and palette) stands aside
@@ -397,7 +410,7 @@ laid out with it, holding ordinary canvas elements that move with it.
   default the text width x 240 px) with grips on its bottom edge (taller or shorter), its right
   edge (wider or narrower, up to the text width, a wrapped zone two thirds of it) and its
   bottom-right corner (both); it grows to keep its elements inside it with 24 px to spare, and never
-  shrinks past them. It is never taller than a page's text area, by its grips or by growing. Each grip is a focus stop: the arrow keys grow or shrink the zone a step
+  shrinks past them. It is never taller than a page's text area, by its grips or by growing. On a touch screen each grip takes a finger within 44 px, as the bar's controls do. Each grip is a focus stop: the arrow keys grow or shrink the zone a step
   (Shift: ten steps), one edit each; Escape during a grip drag puts the zone back as it was.
 - **An object in the writing connects to nothing**: no quick-connect pluses show on an element of
   an article page that is not a drawing element.
@@ -463,7 +476,8 @@ of runs (every text format, links and line breaks), never another block.
   **Shift+Tab** to the one before; Tab in the last cell adds a row and moves into it, for someone who
   may reshape (otherwise it stays). **Enter** is a line break in the cell. The arrow keys move through
   the text and across cell edges; **Up** and **Down** on a cell's first or last line move to the cell
-  above or below, and past the first or last row out of the table. **Backspace** at the start of a cell and **Delete** at its end do
+  above or below, and past the first or last row out of the table. A table that starts or ends the writing has a place
+  to write before or after it there. **Backspace** at the start of a cell and **Delete** at its end do
   nothing, so cells never run together. A drag across cells selects whole cells (shown tinted);
   Backspace or Delete then empties them, and a copy of them pastes into another table from the
   cell the caret is in.
@@ -490,8 +504,10 @@ of runs (every text format, links and line breaks), never another block.
   widths are not brought over: the columns share the width equally. Its rows and cells come in order, each cell's text with its bold, italic,
   underline, strikethrough and links (the formatting the writing keeps from any paste), several
   paragraphs in one cell joined by line breaks. A first row of header cells (`th`, a `thead`, a
-  Markdown header line) turns the header row on. A merged cell is read as one cell, the rows padded
-  so every row has as many cells as the widest. Rows past 500 and columns past 20 are left out.
+  Markdown header line) turns the header row on. A merged cell is read as one cell, the cells it covered left empty
+  (`rowspan="0"` covers the rest of its row group, and no span passes its group, as a browser draws them)
+  and the rows padded so every row has as many cells as the widest. A caption becomes a paragraph above the table
+  (left out when the table goes into another table's cells). Rows past 500 and columns past 20 are left out.
   Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's, the table growing
   up to its most rows and columns and its header row staying on or off as it was; anything else goes into the caret's cell as its text, several blocks joined by line breaks.
 - **Big tables stay bounded**: a table's stored size is at most 150,000 characters

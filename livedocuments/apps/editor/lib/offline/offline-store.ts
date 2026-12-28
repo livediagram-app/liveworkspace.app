@@ -30,6 +30,7 @@ import {
 } from './offline-ids';
 import { offlineDocumentStats } from './offline-stats';
 import { noteThisBrowser } from './this-browser';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import {
   applyMeta as applyMetaShared,
   createOfflineStore,
@@ -208,6 +209,13 @@ const store = createOfflineStore<
   migrateTab: (tab) => migrateStoredTab(tab),
   trashedError: (id) => new DocumentTrashedError(id),
   missingError: (id) => new OfflineDocumentMissingError(id),
+  // The last edits as the page goes (offline-mode.md), in localStorage under the store's own name.
+  unsaved: {
+    store: APP_ITEMS.livedocuments.offlineStore.db,
+    upsertTab,
+    removeTab,
+    applyMeta,
+  },
 });
 
 export const serializeOfflineWrite = store.serializeOfflineWrite;
@@ -215,10 +223,6 @@ export const serializeOfflineWrite = store.serializeOfflineWrite;
 // Read-modify-write one record in a single transaction. Callers run it inside serializeOfflineWrite.
 export const offlineUpdateRecord: (id: string, change: OfflineRecordChange) => Promise<void> =
   store.offlineUpdateRecord;
-
-// The editor's writes to a live record: a no-op once this tab forgot the id, OfflineDocumentMissingError while it
-// still lists it.
-const writeLive = store.writeLive;
 
 // Live records only: a trashed one waits in the local Trash.
 export const offlineListDocuments = store.listItems;
@@ -262,7 +266,7 @@ export async function offlineSaveDocumentMeta(
   },
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => applyMeta(rec, patch, now));
+  await store.saveMeta(id, patch, now);
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
@@ -272,10 +276,13 @@ export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise
   // copy behind a 1-tab offline ghost (the local analog of the server's
   // old create-on-first-write bug). Records are only ever created by
   // offlineCreateDocument / offlinePutRecord.
-  await writeLive(id, (rec) => upsertTab(rec, tab, now));
+  await store.saveTab(id, tab, now);
 }
 
 export const offlineDeleteTab = store.deleteTab;
+
+// What is unsaved as the page goes (offline-mode.md "The last edits as the page goes"): kept at once, then written.
+export const offlineFlushDocument = store.flush;
 
 export const offlineDeleteDocument = store.deleteItem;
 

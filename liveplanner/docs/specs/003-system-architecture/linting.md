@@ -78,6 +78,11 @@ is the whole of what the repo enforces.
     reader never sees the store change (the Quick Style bar never showed, Work Tracker 946). It subscribes instead (the
     store's own hook, `useSyncExternalStore`), reads in a handler or an effect, or its function or file says
     `'use no memo'` with the reason. Tests render uncompiled and are exempt;
+  - `liveworkspace/no-dropped-subscription`: no subscription whose value is thrown away while a component or a hook
+    renders: a value hook called as a statement (`useSyncExternalStore(...)`, `useIconCatalogs()`, `useNow()`; the list
+    is in `dropped-subscription.ts`), or `void version;` naming a dependency. It re-renders, and the React Compiler
+    keeps what is read beside it. What to write instead is in [React state and effects](react-state-and-effects.md)
+    "The React Compiler". A name that starts with `_` (a field left out of a spread) and tests are exempt;
   - `liveworkspace/disable-reason`: every disable directive names its rule and says why (see
     [Disable directives](#disable-directives)).
 - **No `console.log` in shipped code** (`eslint/no-console`, `info`, `warn`, `error` and `debug` allowed): a trace

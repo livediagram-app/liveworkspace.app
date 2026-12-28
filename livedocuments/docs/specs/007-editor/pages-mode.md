@@ -511,7 +511,8 @@ fill twice changes nothing the second time.
 
 - **What an element sits on** (its ground): the topmost card under its centre (a filled shape, a
   closed filled path or sketch, a sticky note or a link card drawn below it) in that card's fill,
-  as re-inked in the same pass; else the page. A page is measured as: a solid's colour; the plain
+  as re-inked in the same pass; else the page. A card on a hidden layer is not drawn, so it is the ground only of what
+  is hidden with it. A page is measured as: a solid's colour; the plain
   paper as white, the paper as printed and exported; a picture's tone under its overlay ("Image
   backgrounds"); a gradient, for text and lines, at its **worst point under the element** (the
   colours the gradient runs through across the element's span along its angle), because every
@@ -717,7 +718,7 @@ An infographic, slide or article page can be painted with a picture:
   paper at the sheet's sides). The overlay, the pattern and the ink are worked out as for a sharp picture (the tone
   is the same). Replacing the picture keeps the blur, as it keeps the overlay.
   - **On the canvas** the sheet paints a blurred copy of the picture, made once in the browser per picture and
-    blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG), never a CSS blur
+    blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG, or as a PNG when the picture is see-through, so the paper shows through it as it does sharp), never a CSS blur
     filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a worker), so letting go of
     a stronger Blur on a large picture never pauses the editor (no task over 50 ms); a browser that cannot (no
     OffscreenCanvas) or a picture the worker cannot fetch makes it on the page as before. The last eight copies are kept; the sheet shows the picture's tone
@@ -1145,6 +1146,11 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
     labelled box), never onto a plain one of the same kind such as a word-less card: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
+  - **What was fastened to it goes too**: the link, note, comments and assigned action of a text, picture or shape
+    that carries over go to the element that takes its content, and a cut-out picture keeps its original to restore.
+    One fastened to a placeholder left as its layout made it, whose words stay behind, goes to the new layout's
+    element of the same kind that reads the same (a linked "Continue" button to the next "Continue"), or from an
+    empty picture place to a free one; with no such element it goes with the rest of the page.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
     only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
@@ -1178,11 +1184,13 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
   - **The keyboard and a screen reader** move through both: the side list is a navigation landmark named
     "Layout categories", its categories buttons; Up and Down move between them (Home and End to its ends)
     and Enter or Space chooses one; Right moves into the tiles. In the tiles the arrow keys walk the grid,
+    Up and Down keeping to the column across a search's sections (a shorter row gives its last tile),
     Left from a row's first tile goes back to the chosen category, and Up from the top row goes to the
     search. Focusing a tile previews it on the page as hovering does.
   - **On a phone** the side list would take the tiles' width, so it becomes a row of category chips
     across the top under the search, one chosen, that scrolls sideways (a mouse wheel scrolls it too, and
-    an edge with more chips past it fades out, so none is hidden without a sign).
+    an edge with more chips past it fades out, so none is hidden without a sign), the chosen one in
+    view however far along the row it is.
   - The layouts in **large tiles**, as many columns as the gallery's width holds at 156 px each (a
     tall page's at 112 px), never fewer than two: each tile is the layout's preview, its name and,
     where the gallery is wide (the card from 520 px, the popover and the dialog), its one-line
@@ -1197,7 +1205,8 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     - **Placed**: the layout last placed from this gallery while it stays open (Surprise Me's
       roll, or a press where the gallery stays) keeps a brand backing, a 2 px brand edge and a
       **Placed** badge with a tick at the preview's corner in place of Use, and is scrolled into
-      view; it carries `aria-current`.
+      view; it carries `aria-current`. An undo that takes the layout off the page takes the mark
+      with it, and a redo brings it back.
     - Under reduced motion nothing moves (no lift, no slide, no press shrink), and the changes
       are instant. The lift, shadow, edge and glow move by transform and opacity alone (the shadow
       is drawn once and faded, never animated), so pointing across the grid stays cheap. Dark mode

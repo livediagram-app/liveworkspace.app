@@ -37,7 +37,7 @@ store](photo-store.md).
   shows at one canvas px per pixel; a larger one is scaled down, never up). It offers no paper size and no
   orientation: its panel's Page tab offers **Image Size** and **Canvas Size** instead ([Changing the size](#changing-the-size)).
   Its size is stored on the page as `size: 'photo'` with its `fit` sides (the sheet's sides in canvas px, whole
-  numbers); a stored photo page whose photo is missing is read as an empty, transparent 1920 x 1080 photo.
+  numbers from 1, never held to a Fit to Content page's least); a stored photo page whose photo is missing is read as an empty, transparent 1920 x 1080 photo.
 - **The label** reads `<name or Page n> · <width> x <height> · Photo`.
 - **Background**: a photo page has no page background, pattern or motion: the photo is its background. Where the
   photo is transparent the page shows the **transparency checkerboard** (8 screen px squares, slate-100 and white
@@ -307,7 +307,8 @@ View items of the command palette).
 
 ## Changing the size
 
-All on the active photo, each one edit:
+All on the active photo, each one edit. Each lets the selection go, as its undo and another person's change of the size
+do: the pixels it was over are elsewhere.
 
 - **Image Size…** (dialog): width and height, **Keep Proportions** (a switch, on by default), **Units**
   (**Pixels** or **Percent**), and **Resample**: **Bicubic** (the default, best for photos), **Bilinear**, **Nearest Neighbour** (hard edges, for
@@ -322,7 +323,8 @@ All on the active photo, each one edit:
   layer together. A text layer stays upright and editable: its box moves so its centre stays on the same part of
   the picture. A gradient fill layer's gradient turns and flips with the photo, its stops over the same parts of the
   picture. A shadow's angle is the light's, and stays.
-- **Crop to Selection** crops to the selection's bounds; **Trim Transparent** crops to the composite's
+- **Crop to Selection** crops to the selection's bounds, as far as they lie on the photo (a selection wholly off it
+  is refused); **Trim Transparent** crops to the composite's
   non-transparent bounds. The **Crop** tool ([Photo tools](photo-tools.md) "Crop") is the hands-on way.
 - A size past the pixel cap is refused, with a toast: "Photos can be up to 8192 px on a side." (4096 on a phone).
 
@@ -451,7 +453,7 @@ a Participant or a Viewer.
   never in PSD: the boxes whose centre is on the page and the arrows with an end on it, drawn alone over the
   full-size composite (never over the photo's preview, or its checkerboard while it has none).
 - **Opening a PSD**: a .psd file is accepted wherever a picture starts a photo (Open a Picture's Upload, a drop, a
-  paste). Its layers come in as pixel layers with their names, opacity, blend modes, visibility, masks, clipping and
+  paste). Its layers come in as pixel layers with their names, opacity (Fill Opacity taken in with it), blend modes, visibility, masks, clipping and
   groups; text and effects as their pixels. A mask that hides everything outside its own box hides what the layer (or
   the group's layers) holds past the photo's edges too, so moving it never uncovers any. A PSD in 16 or 32 bits per channel, CMYK, or past the pixel cap is
   refused with a toast naming why.
@@ -478,6 +480,8 @@ a Participant or a Viewer.
   photo holds up to 100 layers."; **Photo pages**: at most 10 a tab (photos are heavy).
 - **Memory**: only the photo page in focus holds its layers' pixels; every other photo page shows its preview. A
   phone holds at most one photo's pixels at a time.
+  On the graphics card, an adjustment's table goes when its layer does; pictures go, the longest undrawn first, once
+  past a budget.
 - **Undo** covers the last 50 photo edits of this session ([Photo store](photo-store.md) "Undo").
 
 ## Telemetry

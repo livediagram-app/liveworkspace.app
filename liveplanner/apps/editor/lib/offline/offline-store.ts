@@ -38,6 +38,7 @@ import {
 } from './offline-ids';
 import { offlineProjectStats } from './offline-stats';
 import { noteThisBrowser } from './this-browser';
+import { APP_ITEMS } from '@liveworkspace/sites';
 import {
   applyMeta as applyMetaShared,
   createOfflineStore,
@@ -235,6 +236,20 @@ const store = createOfflineStore<
   migrateTab: (tab) => migrateStoredTab(tab),
   trashedError: (id) => new ProjectTrashedError(id),
   missingError: (id) => new OfflineProjectMissingError(id),
+  // The last edits as the page goes (offline-mode.md), in localStorage under the store's own name.
+  unsaved: {
+    store: APP_ITEMS.liveplanner.offlineStore.db,
+    upsertTab,
+    removeTab,
+    applyMeta,
+    // The starter rules asked for, the record's one part saved alone.
+    parts: {
+      read: (rec) => rec.starterRules,
+      write: (rec, _part, ask) => ({ ...rec, starterRules: ask as StarterRulesAsk }),
+    },
+  },
+  // The card and sheet writes a closing page left (offline-writes.ts).
+  restoreExtra: async () => (await import('./offline-writes-restore')).restoreWrites,
 });
 
 export const serializeOfflineWrite = store.serializeOfflineWrite;
@@ -297,7 +312,7 @@ export async function offlineSaveProjectMeta(
   patch: { name?: string; tabs?: { id: string; folder?: string; folderColor?: string | null }[] },
   now: number,
 ): Promise<void> {
-  await writeLive(id, (rec) => applyMeta(rec, patch, now));
+  await store.saveMeta(id, patch, now);
 }
 
 // An offline project's type catalogue (docs/specs/026-plan/item-types.md "Storage and sync"), already
@@ -316,7 +331,7 @@ export async function offlineSaveStarterRules(
   id: string,
   starterRules: StarterRulesAsk,
 ): Promise<void> {
-  await writeLive(id, (rec) => ({ ...rec, starterRules }));
+  await store.savePart(id, 'starterRules', starterRules, Date.now());
 }
 
 export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise<void> {
@@ -326,10 +341,14 @@ export async function offlineSaveTab(id: string, tab: Tab, now: number): Promise
   // copy behind a 1-tab offline ghost (the local analog of the server's
   // old create-on-first-write bug). Records are only ever created by
   // offlineCreateProject / offlinePutRecord.
-  await writeLive(id, (rec) => upsertTab(rec, tab, now));
+  await store.saveTab(id, tab, now);
 }
 
 export const offlineDeleteTab = store.deleteTab;
+
+// What is unsaved as the page goes (offline-mode.md "The last edits as the page goes"): kept at once, then written.
+export const offlineFlushProject = store.flush;
+export const offlineParkWrites = store.park;
 
 export const offlineDeleteProject = store.deleteItem;
 

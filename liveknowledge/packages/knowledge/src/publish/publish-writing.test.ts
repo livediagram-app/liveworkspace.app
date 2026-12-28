@@ -249,3 +249,11 @@ describe('a standfirst', () => {
     );
   });
 });
+
+describe('an alignment this release does not know', () => {
+  it('is drawn from the block’s start, its value never in the page', () => {
+    const { html } = publishedWriting([p([t('Plain')], { align: 'line-left' })], none);
+    expect(html).toContain('Plain');
+    expect(html).not.toMatch(/line-left|text-align/);
+  });
+});

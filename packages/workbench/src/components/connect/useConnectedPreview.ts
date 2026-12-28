@@ -50,7 +50,8 @@ async function ask(
   client: Pick<IndexClient, 'openConnection'>,
 ): Promise<Settled> {
   const held = await grant();
-  if (!held) return NONE;
+  // Out of reach, or refused just now: a failure, so not kept.
+  if (!held) throw new Error('no grant');
   const open = await client.openConnection(connectionId, held).catch((err: unknown) => {
     if (err instanceof IndexError && err.code === CONNECTION_LOCKED) return null;
     throw err;
@@ -67,6 +68,8 @@ async function ask(
     open.via === 'item' ? await withPreviewReader(url.toString(), headers) : url,
     { headers },
   );
+  // No picture is an answer; a server that could not say is a failure.
+  if (!res.ok && (res.status >= 500 || res.status === 429)) throw new Error('no picture just now');
   if (!res.ok) return NONE;
   const blob = await res.blob();
   if (blob.size === 0) return NONE;
@@ -91,7 +94,8 @@ function load(
     pending = ask(connectionId, appearance, grant, client).then(
       (entry) => {
         inflight.delete(key);
-        keep(key, entry);
+        // Locked is not kept either: the reader may be given access while the page is open, so coming back asks again.
+        if (entry.state !== 'locked') keep(key, entry);
         return entry;
       },
       // A failure is not kept: the next page to ask tries again.

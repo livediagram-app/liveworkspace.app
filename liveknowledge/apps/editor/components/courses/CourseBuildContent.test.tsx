@@ -4,6 +4,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { BuilderQuestion, CourseResponse } from '@liveknowledge/api-schema';
 import type { AskSession } from '@/components/ask/useAskSession';
 import { chromeValue, renderInEditor, settleRead } from '@/components/ask/test-chrome';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import * as api from '@/lib/api/courses';
 import { CoursesView } from './CoursesView';
 import { Content } from './CourseBuildContent';
@@ -128,5 +129,22 @@ describe('removing a page', () => {
         'Page p2 leaves the course with its question and',
       ),
     );
+  });
+});
+
+// liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI": every AI way in is hidden, and back with AI.
+describe('Draft for Me with No AI on', () => {
+  it('is gone from a page with no questions and from one with some, and is back with AI', () => {
+    showContent();
+    const draft = () => screen.queryByRole('button', { name: /Draft for Me/ });
+    expect(draft()).toBeTruthy();
+    act(() => setAiOff(true));
+    expect(draft()).toBeNull();
+    expect(screen.getByRole('button', { name: /Write a Question/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Page p2' }));
+    expect(screen.getByText('Add to This Page')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Draft \d More/ })).toBeNull();
+    act(() => setAiOff(false));
+    expect(screen.getByRole('button', { name: /Draft \d More/ })).toBeTruthy();
   });
 });

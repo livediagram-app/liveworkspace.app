@@ -158,6 +158,17 @@ describe('a press cut short', () => {
     expect(h.overlays.at(-1)).toEqual({ kind: 'none' });
   });
 
+  it('puts back the selection Quick Select began with, whenever its cut lands', async () => {
+    const h = half();
+    h.state.options.quick = { ...h.state.options.quick, size: 6 };
+    const { t } = draw(h, 'quick-select', [5, 5], [7, 5]);
+    await new Promise((r) => setTimeout(r, 20));
+    t.cancel!();
+    expect(h.s.selection).toBeNull();
+    await new Promise((r) => setTimeout(r, 40));
+    expect(h.s.selection).toBeNull();
+  });
+
   it('takes away an Alt drag’s copy, and puts dragged words back', () => {
     const h = half();
     h.state.options.move = { ...h.state.options.move, autoSelect: false };
@@ -189,6 +200,48 @@ describe('a press cut short', () => {
     draw(w, 'text', [15, 15], [40, 30]).t.cancel!();
     expect((w.s.layer('t') as TextLayer).text.at).toEqual({ x: 10, y: 10 });
     expect([w.checkpoints, w.cancels, w.ends]).toEqual([1, 1, 0]);
+  });
+});
+
+describe('a shape', () => {
+  const green = (h: Harness) => {
+    h.state.options.shape = { ...h.state.options.shape, intoActive: true, fill: true };
+    h.state.foreground = '#00ff00';
+  };
+  const shape = (h: Harness, ...pts: [[number, number], [number, number]]) =>
+    draw(h, 'rectangle', ...pts).t.up!(at(...pts[1]));
+
+  it('is drawn within the selection', () => {
+    const h = half();
+    green(h);
+    h.s.selection = createMask({ x: 0, y: 0, width: 8, height: 12 }, 255);
+    shape(h, [4, 2], [20, 10]);
+    expect(h.s.raster('a').sample(6, 6, 1)).toBe(255);
+    expect(h.s.raster('a').sample(10, 6, 0)).toBe(255);
+    expect(h.s.raster('a').sample(16, 6, 3)).toBe(0);
+  });
+
+  it('drawn wholly outside the selection makes no edit', async () => {
+    const h = half();
+    green(h);
+    h.s.selection = createMask({ x: 0, y: 0, width: 4, height: 4 }, 255);
+    shape(h, [10, 2], [20, 10]);
+    h.state.options.shape = { ...h.state.options.shape, intoActive: false };
+    shape(h, [10, 2], [20, 10]);
+    await h.s.settled();
+    expect(h.commits).toEqual([]);
+  });
+
+  it('is drawn in grey on a mask that is the target, the picture left alone', async () => {
+    const h = half();
+    green(h);
+    h.state.foreground = '#000000';
+    addMask(h.s, 'a', 'reveal');
+    shape(h, [4, 2], [8, 10]);
+    await h.s.settled();
+    expect(h.s.raster('a', 'mask').sample(6, 6)).toBe(0);
+    expect(h.s.raster('a', 'mask').sample(10, 6)).toBe(255);
+    expect(h.s.raster('a').sample(6, 6, 0)).toBe(255);
   });
 });
 

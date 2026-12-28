@@ -71,6 +71,9 @@ that agree to a second agree on the Receptionist.
   | The open floor                                              | Stands and looks round the room, calmly                |
   | His pad                                                     | Waits beside it (every fourth leg, and when none fits) |
 
+  At a piece he stands in front of it as it is turned, facing it. A desk with no room behind it that he can walk to has
+  him in front of it instead. A Food Truck is no stop of his, open or shut: it opens by each viewer's own clock.
+
   He is the front desk, not a guest: no dance, spin, cheer or jumping jacks (the owner, 2026-11-27: "Receptionist
   shouldn't dance and act stupid").
 

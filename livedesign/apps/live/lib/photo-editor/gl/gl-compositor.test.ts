@@ -1,4 +1,4 @@
-import { PHOTO_TILE } from '@livedesign/photo-engine';
+import { PHOTO_TILE, type Photo } from '@livedesign/photo-engine';
 import { describe, expect, it } from 'vitest';
 import { GlCompositor } from './gl-compositor';
 
@@ -61,5 +61,29 @@ describe('the memory the tile textures take', () => {
     tiles.evict();
     expect(deleted).toEqual([made[0]]);
     expect(tiles.tileBytes).toBeCloseTo(COLOUR * 2);
+  });
+
+  it('gives back an adjustment’s table once its layer is gone from the photo, and keeps the rest', () => {
+    const { canvas, deleted } = standIn();
+    const c = new GlCompositor(canvas, COLOUR * 10);
+    const tables = (c as unknown as { tables: Map<string, { tex: object }> }).tables;
+    const [kept, gone] = [{ kept: true }, { gone: true }];
+    tables.set('kept', { tex: kept });
+    tables.set('gone', { tex: gone });
+    const photo = {
+      width: 4,
+      height: 4,
+      layers: [{ id: 'kept', layerKind: 'adjustment', visible: false }],
+    } as unknown as Photo;
+    c.render(
+      photo,
+      { layer: () => undefined, mask: () => undefined },
+      { x: 0, y: 0, width: 4, height: 4 },
+      4,
+      4,
+    );
+    expect([...tables.keys()]).toEqual(['kept']);
+    expect(deleted).toContain(gone);
+    expect(deleted).not.toContain(kept);
   });
 });

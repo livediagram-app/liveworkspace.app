@@ -8,6 +8,7 @@ import {
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
   flushAfterWrite,
+  ItemDb,
   nextOutboxFlushAt,
   outboxDueAt,
 } from '@liveworkspace/index-app';
@@ -38,6 +39,7 @@ import {
 } from './community-post';
 import { drainOutbox } from './plan-outbox';
 import type { PlanRoom } from './plan-room';
+import type { PlanEnv } from '../types';
 import { closeSockets } from './plan-room-sockets';
 import { leaveRoadmapGauge, syncPlanRoadmaps } from '../roadmap/roadmap-gauge';
 
@@ -100,10 +102,24 @@ export function ensureSchema(room: PlanRoom): void {
   }
 }
 
-// A content write happened: push to the index on idle, at most once a minute (plan-outbox.ts). Writes the drain
-// itself makes (its outbox delete) schedule nothing.
+// The env a drain runs with: the room's, over a database whose writes note nothing, as the drain's own bookkeeping (the
+// outbox delete, a share's sent mark) is no edit. A handle of its own rather than a flag held across the drain's awaits,
+// so a request that writes while a push is out is still noted: counted as its person's edit, and pushed next.
+function drainEnvOf(room: PlanRoom): PlanEnv | undefined {
+  const env = room.roomEnv;
+  if (!env) return undefined;
+  const { storage } = room.state;
+  const db = new ItemDb(storage.sql, {
+    transaction: (fn) => storage.transactionSync(fn),
+    ensureSchema: () => ensureSchema(room),
+    onWrite: () => {},
+  });
+  return { ...env, PLAN_DB: db.asD1() };
+}
+
+// A content write happened: push to the index on idle, at most once a minute (plan-outbox.ts). Writes the drains
+// themselves make go through drainEnvOf and never reach here.
 export function noteWrite(room: PlanRoom): void {
-  if (room.draining) return;
   room.writes++;
   if (room.maintenanceAt === null) {
     room.maintenanceAt = Date.now() + MAINTENANCE_EVERY_MS;
@@ -131,31 +147,25 @@ export async function drain(room: PlanRoom): Promise<void> {
 
 // Send the other holders of its shared tabs what they are owed (tab-shares.ts). A failure keeps it for later.
 export async function drainShares(room: PlanRoom): Promise<void> {
-  const env = room.roomEnv;
+  const env = drainEnvOf(room);
   const planId = room.planId;
   if (!env || !planId || !room.schemaReady) {
     room.shares.clear();
     return;
   }
-  room.draining = true;
-  try {
-    const done = await room.shares.send(() =>
-      planShares.drain(env, planId, (to, messages) =>
-        planRoom(env, to).receiveShares(planId, messages),
-      ),
-    );
-    if (done && done.sent > 0) console.debug('[tab-shares] sent', { planId, sent: done.sent });
-  } finally {
-    room.draining = false;
-  }
+  const done = await room.shares.send(() =>
+    planShares.drain(env, planId, (to, messages) =>
+      planRoom(env, to).receiveShares(planId, messages),
+    ),
+  );
+  if (done && done.sent > 0) console.debug('[tab-shares] sent', { planId, sent: done.sent });
 }
 
 export async function drainIndex(room: PlanRoom): Promise<void> {
-  const env = room.roomEnv;
+  const env = drainEnvOf(room);
   const planId = room.planId;
   room.flushAt = null;
   if (!env || !planId || !room.schemaReady) return;
-  room.draining = true;
   try {
     const { keys, pushes, more } = await drainOutbox(env, planId);
     room.lastFlushAt = Date.now();
@@ -166,8 +176,6 @@ export async function drainIndex(room: PlanRoom): Promise<void> {
     // The drain itself failed (a read, say): a push that fails is counted on its keys instead.
     console.warn('[plan-outbox] push failed', { planId, error: String(error) });
     room.flushAt = Date.now() + FLUSH_RETRY_MS;
-  } finally {
-    room.draining = false;
   }
   // Anything written while the push was in flight goes next time; a key that failed, when its wait is over.
   if (room.flushAt === null)

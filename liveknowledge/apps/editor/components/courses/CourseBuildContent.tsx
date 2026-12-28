@@ -7,6 +7,7 @@ import {
   type QuestionStyle,
 } from '@liveknowledge/api-schema';
 import { Button } from '@liveknowledge/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import type { AskSession } from '@/components/ask/useAskSession';
 import { useKnowledgePeople } from '@/components/knowledge/usePageKnowledge';
 import { useToast } from '@/hooks/ui/useToast';
@@ -52,6 +53,8 @@ export function Content({
 }) {
   const { who, documentId } = session;
   const toast = useToast();
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): no Draft for Me, and back with AI.
+  const aiEnabled = useAiEnabled();
   const courseId = data.course.id;
   const { people } = useKnowledgePeople();
   const [picking, setPicking] = useState(false);
@@ -388,7 +391,7 @@ export function Content({
                     drafting={drafting}
                     canDraft={!busy}
                     onWrite={() => setGallery(true)}
-                    onDraft={draftForMe}
+                    onDraft={aiEnabled ? draftForMe : undefined}
                     onConfirmReading={() =>
                       run(() => apiChangeStep(who, documentId, courseId, step.id, 'read'), setData)
                     }
@@ -400,7 +403,7 @@ export function Content({
                     drafting={drafting}
                     busy={busy}
                     onWrite={() => setGallery(true)}
-                    onDraft={draftForMe}
+                    onDraft={aiEnabled ? draftForMe : undefined}
                   />
                 )}
               </>

@@ -18,7 +18,7 @@
 
 import { useEffect } from 'react';
 import { isInMenuSurface, isPressableControl } from '@liveknowledge/ui';
-import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { anyModalOpen, modalOwnsKey } from '@liveworkspace/workbench/lib/modal-guard';
 import { drawingZoneEditing } from '@/lib/page-surface/drawing-zone-store';
 import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import {
@@ -101,7 +101,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // toggles aren't text inputs, so without this gate `R` dropped a
       // rectangle (and Backspace deleted the selection) on the canvas
       // BEHIND the modal.
-      if (anyModalOpen()) return;
+      if (modalOwnsKey(e)) return;
       // While focus is inside a menu of either kind the canvas stands down: an arrow there never
       // nudges, Delete never deletes (docs/specs/004-interface-design/menus.md).
       if (isInMenuSurface(e.target)) return;

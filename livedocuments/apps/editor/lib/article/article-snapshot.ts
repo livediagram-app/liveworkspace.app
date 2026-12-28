@@ -153,7 +153,9 @@ export function snapshotWriting(
         });
       }
     }
-    if (inTable && edge(cs.borderRightWidth, cs.borderRightColor, cs.borderRightStyle)) {
+    // A right-to-left quote's bar is on its right (article-pages.md "Direction").
+    const barred = inTable || el.classList.contains('article-quote');
+    if (barred && edge(cs.borderRightWidth, cs.borderRightColor, cs.borderRightStyle)) {
       for (const r of rects) {
         const a = toCanvas(r.right, r.top);
         const b = toCanvas(r.right, r.bottom);

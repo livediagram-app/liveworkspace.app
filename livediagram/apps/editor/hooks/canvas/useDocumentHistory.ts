@@ -175,8 +175,8 @@ export function historyReset(h: History, tabs: Tab[] | ((prev: Tab[]) => Tab[]))
   return { ...clearedStacks<Tab[]>(), present: next };
 }
 
-// Replace the present with content from elsewhere (a resync's fetched tabs, a Q&A board's own
-// write) WITHOUT touching the undo / redo stacks. A peer's op goes through historyApplyRemoteOp
+// Replace the present with content from elsewhere (a Q&A board's own write) WITHOUT touching the
+// undo / redo stacks. A peer's op, and what a resync brings, go through historyApplyRemoteOp
 // instead, so undo never brings back what a peer changed.
 export function historyApplyRemote(h: History, tabs: Tab[] | ((prev: Tab[]) => Tab[])): History {
   const next = typeof tabs === 'function' ? tabs(h.present) : tabs;
@@ -260,7 +260,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
   // Replace the present tab list with `tabs` and CLEAR history. For
   // genuine context switches (hydrating on mount, opening a different
   // document, loading a tab) where prior undo states no longer apply.
-  // Remote peer merges use `applyRemote` instead, to keep history.
+  // Remote peer merges use `applyRemoteOp` instead, to keep history.
   // Stable identity (setHistory never changes): the per-tab load effect
   // (usePerTabLoad) reaches this through resetTabs, and a fresh function
   // every render once made that effect refetch a failed tab on every

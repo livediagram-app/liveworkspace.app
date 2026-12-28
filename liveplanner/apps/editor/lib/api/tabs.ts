@@ -23,7 +23,7 @@ import {
   isOfflineIdSync,
   offlineDeleteTab,
   offlineLoadTab,
-  offlineSaveProjectMeta,
+  offlineFlushProject,
   offlineSaveTab,
 } from '../offline/offline-store';
 import { offlineRecordOpen } from '../offline/offline-opens';
@@ -86,7 +86,7 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     loadTab: (id, tabId) => offlineLoadTab(id, tabId),
     saveTab: (id, tab, now) => offlineSaveTab(id, tab, now),
     deleteTab: (id, tabId, now) => offlineDeleteTab(id, tabId, now),
-    saveMeta: (id, patch, now) => offlineSaveProjectMeta(id, patch, now),
+    flush: (id, change, now) => offlineFlushProject(id, change, now),
     recordOpen: (id, now) => offlineRecordOpen(id, now),
   },
   // An open of the plan is the index's to record, beside the tab read; never a workbench frame's, whose session the
@@ -118,7 +118,7 @@ export const apiLoadTabRevisioned = (
   tabId: string,
   shareCode: string | null,
   opts: { open?: boolean; hold?: boolean } = {},
-): Promise<{ tab: Tab; rev: number; hold?: () => void } | null> =>
+): Promise<{ tab: Tab; rev: number; hold?: () => void; unanswered?: readonly Tab[] } | null> =>
   calls.loadTabRevisioned(ownerId, projectId, tabId, shareCode, { ...opts, draft: true });
 
 // A draft a load put back, once, for the editor to put on screen as an unsaved edit; and every draft put back or

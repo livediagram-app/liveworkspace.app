@@ -6,6 +6,7 @@ import type {
   InboxResponse,
   Item,
 } from '@liveworkspace/index-client';
+import { CONTENT_RULE } from '@liveworkspace/index-client';
 import { describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import { sweep, sweepEmpty } from './purge';
@@ -432,6 +433,7 @@ describe('the daily purge', () => {
 
 describe('the empty clean-up', () => {
   const DAY = 24 * 60 * 60 * 1000;
+  const EMPTY = { hasContent: false, contentRule: CONTENT_RULE };
   const stamp = (id: string, summary: unknown, updatedAt: number) =>
     h.db.sql
       .prepare('UPDATE items SET summary = ?, updated_at = ? WHERE id = ?')
@@ -450,13 +452,13 @@ describe('the empty clean-up', () => {
     const recent = await makeItem(ada.auth, { title: 'Emptied yesterday' });
     const unknown = await makeItem(ada.auth, { title: 'Pushed without the flag' });
     const deleted = await makeItem(ada.auth, { title: 'Deleted' });
-    stamp(emptyPlan.id, { elements: 0, empty: true, hasContent: false }, old);
+    stamp(emptyPlan.id, { elements: 0, empty: true, ...EMPTY }, old);
     stamp(neverWritten.id, {}, old);
-    stamp(teamEmpty.id, { hasContent: false }, old);
+    stamp(teamEmpty.id, EMPTY, old);
     stamp(full.id, { elements: 3, empty: true, hasContent: true }, old);
-    stamp(recent.id, { hasContent: false }, now - DAY);
+    stamp(recent.id, EMPTY, now - DAY);
     stamp(unknown.id, { elements: 0 }, old);
-    stamp(deleted.id, { hasContent: false }, old);
+    stamp(deleted.id, EMPTY, old);
     h.db.sql
       .prepare("UPDATE items SET trashed_at = ?, trash_reason = 'deleted' WHERE id = ?")
       .run(now - 2 * DAY, deleted.id);
@@ -484,7 +486,7 @@ describe('the empty clean-up', () => {
     const ada = await person('user_a');
     const now = Date.now();
     const item = await makeItem(ada.auth);
-    stamp(item.id, { hasContent: false }, now - 31 * DAY);
+    stamp(item.id, EMPTY, now - 31 * DAY);
     expect(await sweepEmpty(h.db.env, now)).toBe(1);
     expect(
       (await call(`/items/${item.id}/restore`, { method: 'POST', auth: ada.auth })).status,
@@ -493,7 +495,7 @@ describe('the empty clean-up', () => {
     expect(await sweepEmpty(h.db.env, now + 60 * DAY)).toBe(0);
     // Saved again (still empty), then left for another 30 days.
     await asApp(`/app/items/${item.id}/summary`, {
-      summary: { hasContent: false },
+      summary: EMPTY,
       updatedAt: now + 2 * DAY,
     });
     expect(await sweepEmpty(h.db.env, now + 20 * DAY)).toBe(0);
@@ -506,7 +508,7 @@ describe('the empty clean-up', () => {
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) {
       const item = await makeItem(ada.auth);
-      stamp(item.id, { hasContent: false }, now - (40 - i) * DAY);
+      stamp(item.id, EMPTY, now - (40 - i) * DAY);
       ids.push(item.id);
     }
     expect(await sweepEmpty(h.db.env, now, 2)).toBe(2);
@@ -516,6 +518,38 @@ describe('the empty clean-up', () => {
         .all()
         .map((r) => r.id),
     ).toEqual(ids.slice(0, 2));
+  });
+
+  it('leaves a design or a plan judged by its elements alone, in place or already in the Trash', async () => {
+    const ada = await person('user_a');
+    const now = Date.now();
+    const made = async (app: 'livedesign' | 'liveplanner' | 'livediagram') => {
+      const item = await makeItem(ada.auth, { app });
+      stamp(item.id, { hasContent: false }, now - 100 * DAY);
+      return item;
+    };
+    const [design, plan, diagram] = [
+      await made('livedesign'),
+      await made('liveplanner'),
+      await made('livediagram'),
+    ];
+    const trash = (id: string, reason: string) =>
+      h.db.sql
+        .prepare('UPDATE items SET trashed_at = ?, trash_reason = ? WHERE id = ?')
+        .run(now - 90 * DAY, reason, id);
+    const swept = await made('livedesign');
+    trash(swept.id, 'empty');
+    const binned = await made('livedesign');
+    trash(binned.id, 'deleted');
+
+    expect(await sweep(h.db.env, now)).toMatchObject({ emptied: 1, purged: 1 });
+    expect(rowOf(diagram.id)).toMatchObject({ trash_reason: 'empty' });
+    for (const item of [design, plan]) expect(rowOf(item.id)).toMatchObject({ trashed_at: null });
+    expect(rowOf(swept.id)).toMatchObject({ trash_reason: 'empty' });
+    expect(rowOf(binned.id)).toBeUndefined();
+    // Saved again under the rule, and still empty: it goes like any other.
+    stamp(design.id, EMPTY, now - 31 * DAY);
+    expect(await sweepEmpty(h.db.env, now)).toBe(1);
   });
 
   it('reads the partial index, not every item', () => {

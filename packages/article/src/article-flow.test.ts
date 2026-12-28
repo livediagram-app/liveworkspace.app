@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  articleAlignOf,
   articleListMarkers,
   articlesOf,
   MAX_ARTICLE_BLOCK_TEXT,
@@ -9,6 +10,7 @@ import {
   parseArticleFlow,
   parseArticleStyle,
   withFreshArticleBlockIds,
+  wrongAlignIn,
 } from './article-flow';
 import type { ArticleBlock } from './article-flow';
 
@@ -278,4 +280,48 @@ describe('parseArticleFlow: a suggestion stored before suggestions were retired'
 it('cuts a code block past its length before an emoji it cannot hold whole', () => {
   const text = 'x'.repeat(MAX_ARTICLE_BLOCK_TEXT - 1);
   expect(parseArticleBlock({ id: 'a', type: 'code', text: `${text}🚀` })).toMatchObject({ text });
+});
+
+// docs/specs/007-editor/article-pages.md "Blocks": an alignment a later release adds is kept, never drawn as one.
+describe('an alignment this release does not know', () => {
+  const block = (align: unknown) => ({ id: 'a', type: 'paragraph', align, runs: [] });
+
+  it('is kept as it is on a paragraph and a list item, and drawn from the block’s start', () => {
+    expect(parseArticleBlock(block('line-left'))).toMatchObject({ align: 'line-left' });
+    expect(parseArticleBlock({ ...block('end'), type: 'list', list: 'bullet' })).toMatchObject({
+      align: 'end',
+    });
+    expect(articleAlignOf('line-left')).toBe('left');
+    expect(articleAlignOf(undefined)).toBe('left');
+    expect(articleAlignOf('justify')).toBe('justify');
+  });
+
+  it.each([
+    ['left, the default', 'left'],
+    ['too long', 'a'.repeat(17)],
+    ['no word', 'x"onload=1'],
+    ['capitals', 'Center'],
+    ['empty', ''],
+    ['a list', ['center']],
+    ['a number', 3],
+  ])('drops %s', (_, align) => {
+    expect(parseArticleBlock(block(align))).not.toHaveProperty('align');
+  });
+
+  it('is told to whoever writes it, but not where the stored tab holds it already', () => {
+    const tab = (align: unknown) => ({ articles: { f: { blocks: [block(align)] } } });
+    expect(wrongAlignIn(tab('centre'))).toBe(
+      'article f, block a: align "centre" is not one of left, center, right, justify',
+    );
+    expect(wrongAlignIn(tab('center'))).toBeNull();
+    expect(wrongAlignIn(tab(undefined))).toBeNull();
+    expect(wrongAlignIn({ articles: { f: null, g: { blocks: [null, 3] } } })).toBeNull();
+    expect(wrongAlignIn({})).toBeNull();
+    expect(wrongAlignIn(tab('line-left'), tab('line-left'))).toBeNull();
+    expect(wrongAlignIn(tab('centre'), tab('line-left'))).toContain('"centre"');
+    // A zone's own align is another setting.
+    expect(
+      wrongAlignIn({ articles: { f: { blocks: [{ id: 'z', type: 'zone', align: 'centre' }] } } }),
+    ).toBeNull();
+  });
 });

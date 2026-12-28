@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { readInboundMail } from './';
 
 const enc = new TextEncoder();
@@ -122,8 +122,7 @@ describe('readInboundMail', () => {
         '\r\n',
       ),
     );
-    // Warmed on a small message first, so the budget is the work's and not the first compile's.
-    readInboundMail(raw.subarray(0, 4096), opts);
-    expect(cpuMsOf(() => readInboundMail(raw, opts))).toBeLessThan(cpuBudgetMs(50));
+    // The least of a few runs: one sample also counts the compiler and the collector.
+    expect(cpuLeastMsOf(() => readInboundMail(raw, opts))).toBeLessThan(cpuBudgetMs(50));
   });
 });

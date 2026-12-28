@@ -20,6 +20,7 @@ import {
   isOfflineId,
   isOfflineIdSync,
   offlineLoadDocument,
+  offlineFlushDocument,
   offlineSaveDocumentMeta,
 } from '../offline/offline-store';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -185,7 +186,7 @@ function saveDeckOnUnload(
   shareCode: string | null,
 ): void {
   if (isOfflineIdSync(id)) {
-    void offlineSaveDocumentMeta(id, { presentation }, Date.now());
+    offlineFlushDocument(id, { meta: { presentation } }, Date.now());
     return;
   }
   const headers = unloadHeaders(ownerId, id, shareCode);

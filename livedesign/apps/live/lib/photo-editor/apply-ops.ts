@@ -20,10 +20,9 @@ import {
   type TiledRaster,
 } from '@livedesign/photo-engine';
 import { extentOf } from './layer-ops';
-import { mixByAlpha } from './layer-pixels';
+import { mixByAlpha, targetLocked } from './layer-pixels';
 import { photoWorkers, type PhotoTaskHandle } from './photo-worker-client';
 import type { PhotoSession } from './session';
-import { shakeLock } from './lock-shake';
 
 export type Applying = {
   layerId: string;
@@ -40,7 +39,8 @@ export type Applying = {
   haze?: [number, number, number];
 };
 
-const intersect = (a: Rect, b: Rect): Rect | null => {
+/** Where two boxes overlap, or null. */
+export const intersect = (a: Rect, b: Rect): Rect | null => {
   const x = Math.max(a.x, b.x);
   const y = Math.max(a.y, b.y);
   const x1 = Math.min(a.x + a.width, b.x + b.width);
@@ -69,10 +69,8 @@ export function startApplying(s: PhotoSession): Applying | string {
   const target = s.target === 'mask' && layer.mask ? 'mask' : 'layer';
   if (target === 'layer' && layer.layerKind !== 'pixel') return 'rasterize';
   if (layer.visible === false) return `${layer.name} is hidden. Show it to change it.`;
-  if (target === 'layer' && (layer.locks?.pixels || layer.locks?.all)) {
-    shakeLock(layer.id);
-    return `${layer.name} is locked.`;
-  }
+  const locked = targetLocked(layer, target);
+  if (locked) return locked;
   const photo = { x: 0, y: 0, width: s.photo.width, height: s.photo.height };
   const extent = target === 'layer' ? extentOf(s, layer) : null;
   // The photo, and whatever of the layer lies past its edges.
@@ -165,7 +163,7 @@ export function adjustArea(
   const pic = source(a, rect);
   // Auto adjustments read the whole area's histogram, so the preview matches OK.
   const histogram = histogramOf(source(a, a.area), 4);
-  applyForm(pic, adjustmentForm(adjustment, histogram));
+  applyForm(pic, adjustmentForm(adjustment, histogram), rect);
   s.restorePixels(a.layerId, a.target, a.before.clone());
   writeBack(s, a, rect, pic);
   s.changed();

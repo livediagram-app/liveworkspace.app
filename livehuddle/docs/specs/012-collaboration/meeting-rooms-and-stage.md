@@ -136,7 +136,7 @@ A stage's audience asks to speak by raising a hand, and the stage lets them.
   hand.
 - **Whoever let you speak must still be able to.** Each browser checks the person who pressed Let Speak is an Editor
   or speaks from a stage now; once neither is true (a Participant who let you speak steps off the stage), you are
-  the audience again, with your hand still raised. The check follows the person, not their connection: when whoever
+  the audience again, with your hand still raised, and everyone sees the amber hand (**Let Speak**) again. The check follows the person, not their connection: when whoever
   let you speak reconnects (a dropped network, a sleeping laptop), they come back as the same person and you keep
   speaking, in every browser and in the room's own check.
 - **Heard, not seen.** Someone let speak reaches the whole tab's ears, never its screens: their camera and screen

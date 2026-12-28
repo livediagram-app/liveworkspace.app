@@ -19,6 +19,9 @@ import { createListeners } from './listeners';
 // every window-listener hook adds plumbing without adding safety.
 
 let openModals = 0;
+// Panels standing over the dimmed page (PopoverScrim: the Explorer). Kept apart from the dialogs: a tour does not
+// step aside for one, but no key reaches the page behind it.
+let scrims = 0;
 const listeners = createListeners();
 
 export function modalOpened(): void {
@@ -32,8 +35,27 @@ export function modalClosed(): void {
   listeners.notify();
 }
 
+// Whether something stands over the page, so its window listeners stand down: a dialog, or a panel over the dimmed page.
 export function anyModalOpen(): boolean {
-  return openModals > 0;
+  return openModals > 0 || scrims > 0;
+}
+
+// One panel over the dimmed page, from when it shows until the returned call.
+export function pageDimmed(): () => void {
+  scrims++;
+  let shown = true;
+  return () => {
+    if (shown) scrims--;
+    shown = false;
+  };
+}
+
+// Whether a key belongs to what stands over the page rather than to the page: every key while a dialog is open; all
+// but the search chords (Cmd/Ctrl+K, Cmd/Ctrl+.) over a dimmed page, since search opens above the panel.
+export function modalOwnsKey(e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey'>): boolean {
+  if (openModals > 0) return true;
+  if (scrims === 0) return false;
+  return !((e.metaKey || e.ctrlKey) && (e.key === '.' || e.key.toLowerCase() === 'k'));
 }
 
 // How many modal dialogs are open now (stacked ones each count).

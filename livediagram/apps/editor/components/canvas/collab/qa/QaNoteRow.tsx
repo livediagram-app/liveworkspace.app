@@ -17,6 +17,7 @@ import {
   VotePill,
   relTime,
 } from './qa-parts';
+import { useRelativeNow } from '@liveworkspace/workbench/lib/relative-now';
 
 type QaRowActions = {
   onDiscuss: () => void;
@@ -38,6 +39,7 @@ export const QaNoteRow = forwardRef<
     actions?: QaRowActions;
   }
 >(function QaNoteRow({ note, rank, maxVotes, mine, fresh, textColor, onVote, actions }, ref) {
+  const now = useRelativeNow();
   const votes = note.voters.length;
   const top = rank === 0 && votes > 0;
   const heat = maxVotes > 0 ? votes / maxVotes : 0;
@@ -76,7 +78,7 @@ export const QaNoteRow = forwardRef<
         <div className="flex min-w-0 items-center gap-1.5 text-[10px]">
           <AuthorChip author={note.author} textColor={textColor} size={14} />
           <span className="shrink-0 opacity-40" style={{ color: textColor }}>
-            · {relTime(note.at)}
+            · {relTime(note.at, now)}
           </span>
         </div>
       </div>

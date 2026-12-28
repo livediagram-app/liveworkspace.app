@@ -11,6 +11,7 @@ import type { App } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { dropThisBrowserItem, putThisBrowserItem, readThisBrowser } from './this-browser';
 import { dropInboxItem } from './this-browser-inbox';
+import { keepThisBrowserPress, thisBrowserPresses } from './this-browser-pressed';
 
 export type ThisBrowserRecordRemoval = 'removed' | 'unreachable';
 
@@ -96,8 +97,19 @@ export async function removeThisBrowserRecord(
     timeoutMs = THIS_BROWSER_REMOVE_TIMEOUT_MS,
   }: Deps = {},
 ): Promise<ThisBrowserRecordRemoval> {
+  const done = keepThisBrowserPress(APP_ITEMS[app].offlineStore.db, id, {
+    gone: true,
+    at: Date.now(),
+  });
   const deleted = await inStore(app, idb, timeoutMs, (store) => store.delete(id));
+  done();
   if (!deleted) return 'unreachable';
+  forgetRemoved(app, id, tell);
+  return 'removed';
+}
+
+/** The record is gone: the open editor tabs hear it, and it leaves Offline's list and the Inbox snapshot. */
+function forgetRemoved(app: App, id: string, tell: NonNullable<Deps['tell']>): void {
   try {
     tell(APP_ITEMS[app].offlineStore.db, { kind: 'remove', id });
   } catch {
@@ -105,7 +117,6 @@ export async function removeThisBrowserRecord(
   }
   dropThisBrowserItem(app, id);
   dropInboxItem(app, id);
-  return 'removed';
 }
 
 export type ThisBrowserRecordRename = 'renamed' | 'unreachable' | 'missing';
@@ -124,6 +135,12 @@ export async function renameThisBrowserRecord(
   }: Omit<Deps, 'tell'> & { now?: () => number } = {},
 ): Promise<ThisBrowserRecordRename> {
   const at = now();
+  const item = readThisBrowser(app).find((i) => i.id === id);
+  const done = keepThisBrowserPress(APP_ITEMS[app].offlineStore.db, id, {
+    name: title,
+    from: item?.title ?? '',
+    at,
+  });
   let found = false;
   const written = await inStore(app, idb, timeoutMs, (store) => {
     const get = store.get(id);
@@ -134,9 +151,55 @@ export async function renameThisBrowserRecord(
       store.put({ ...rec, name: title, savedAt: at });
     };
   });
+  done();
   if (!written) return 'unreachable';
   if (!found) return 'missing';
-  const item = readThisBrowser(app).find((i) => i.id === id);
-  if (item) putThisBrowserItem(app, { ...item, title, updatedAt: at });
+  noteRenamed(app, id, title, at);
   return 'renamed';
+}
+
+function noteRenamed(app: App, id: string, title: string, at: number): void {
+  const item = readThisBrowser(app).find((i) => i.id === id);
+  if (item) putThisBrowserItem(app, { ...item, title, updatedAt: Math.max(item.updatedAt, at) });
+}
+
+/** Finishes the deletes and renames a page closed on before they landed: never over a record saved, or a name given,
+ *  since. Nothing is asked of IndexedDB when there are none. Never throws. */
+export async function finishThisBrowserPresses(
+  app: App,
+  {
+    indexedDB: idb = globalThis.indexedDB,
+    tell = broadcast,
+    timeoutMs = THIS_BROWSER_REMOVE_TIMEOUT_MS,
+  }: Deps = {},
+): Promise<void> {
+  const { db } = APP_ITEMS[app].offlineStore;
+  for (const { id, press } of thisBrowserPresses(db)) {
+    const done = keepThisBrowserPress(db, id, press);
+    let did = false;
+    const written = await inStore(app, idb, timeoutMs, (store) => {
+      const get = store.get(id);
+      get.onsuccess = () => {
+        const rec = get.result as { name?: unknown; savedAt?: unknown } | undefined;
+        if ('gone' in press) {
+          did = !rec || !(Number(rec.savedAt) > press.at);
+          if (rec && did) store.delete(id);
+        } else if (rec && rec.name === press.from) {
+          did = true;
+          // Edited since under its old name: the record's time never moves back.
+          store.put({
+            ...rec,
+            name: press.name,
+            savedAt: Math.max(Number(rec.savedAt) || 0, press.at),
+          });
+        }
+      };
+    });
+    // Not reached: it waits for the next listing.
+    if (!written) continue;
+    done();
+    if (!did) continue;
+    if ('gone' in press) forgetRemoved(app, id, tell);
+    else noteRenamed(app, id, press.name, press.at);
+  }
 }

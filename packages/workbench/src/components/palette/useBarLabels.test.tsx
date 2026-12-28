@@ -42,16 +42,18 @@ function Strip({
   bare,
   keyName = 'a',
   enabled = true,
+  scale = 1,
   onLabels,
 }: {
   named: number;
   bare: number;
   keyName?: string;
   enabled?: boolean;
+  scale?: number;
   onLabels: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const labels = useBarLabels(ref, { enabled, categoriesKey: keyName, scale: 1 });
+  const labels = useBarLabels(ref, { enabled, categoriesKey: keyName, scale });
   onLabels(labels);
   return (
     <div
@@ -103,6 +105,17 @@ describe('the category bar’s names', () => {
     const view = render(<Strip named={1300} bare={500} onLabels={(on) => seen.push(on)} />);
     expect(seen.at(-1)).toBe(false);
     view.rerender(<Strip named={900} bare={500} keyName="b" onLabels={(on) => seen.push(on)} />);
+    act(() => fire());
+    expect(seen.at(-1)).toBe(true);
+  });
+
+  it('measures the names afresh at another UI scale', () => {
+    const seen: boolean[] = [];
+    const view = render(
+      <Strip named={1300} bare={650} scale={1.3} onLabels={(on) => seen.push(on)} />,
+    );
+    expect(seen.at(-1)).toBe(false);
+    view.rerender(<Strip named={1000} bare={500} scale={1} onLabels={(on) => seen.push(on)} />);
     act(() => fire());
     expect(seen.at(-1)).toBe(true);
   });

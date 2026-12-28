@@ -13,7 +13,6 @@ import {
   type TableElement,
   plural,
 } from '@livedesign/design';
-import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import { nearestCssBorderStyle } from '@liveworkspace/workbench/components/canvas/border-css';
 import {
   TableAxisMenuPortal,
@@ -30,6 +29,7 @@ import { useTableAnimation } from '@/components/canvas/useTableAnimation';
 import { useTableCellSelection } from '@/components/canvas/useTableCellSelection';
 import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 
 // Build a CSS grid-template track list: an explicit `Npx` for each pinned
 // size, `minmax(0, 1fr)` for the rest, so unpinned tracks share the
@@ -114,7 +114,7 @@ export function TableView({
   // that column / row; on touch (no hover) they stay visible.
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  const isMobile = isMobileViewportSync();
+  const isMobile = useIsMobileViewport();
   const editorRef = useRef<HTMLDivElement>(null);
   const initialTextRef = useRef('');
   const typeToEditRef = useRef(false);
@@ -342,6 +342,7 @@ export function TableView({
     textStarts: tableAnim.textStarts,
     rows,
     cols,
+    cellsOnly,
     showControls,
     selectedCell,
     previewStyle: cellPreview,

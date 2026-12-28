@@ -25,7 +25,8 @@ A click-to-place tool, armed from its tile like any drawing tool (`PendingDraw` 
 - **Click** places a corner. After the first, the walls placed so far and a rubber-band wall from the last corner
   to the pointer are previewed at the room's real wall thickness. In the 3D view the preview lies on the scene's floor,
   under the corners as they were pressed (QA 2026-11-29: it was drawn on the flat plan, far from them), and so does a
-  piece's draw-to-size box.
+  piece's draw-to-size box. It stays under them as the camera turns, tilts, pans or zooms between clicks, placed again
+  with each view the scene draws, as the snap guides are.
 - **Every wall snaps to 45 degrees.** A corner is placed along the nearest of the eight directions (0, 45, 90, ...
   315 degrees) from the previous corner, at the pointer's distance along it. Holding **Cmd / Ctrl** places the
   corner freely, the same override every snap on the canvas uses ([Snap override](../008-canvas/snap-override.md)).

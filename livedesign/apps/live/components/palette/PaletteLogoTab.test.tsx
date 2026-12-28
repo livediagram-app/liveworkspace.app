@@ -73,15 +73,15 @@ describe('PaletteLogoTab', () => {
   it('offers the Pen, the Pencil and the three markers', () => {
     show(editor());
     for (const name of ['Pen', 'Freehand Pencil', 'Marker 1', 'Marker 2', 'Marker 3'])
-      expect(screen.getByRole('option', { name })).toBeTruthy();
-    fireEvent.click(screen.getByRole('option', { name: 'Pen' }));
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Pen' }));
     expect(actions.beginPath).toHaveBeenCalled();
   });
 
   it('picks a marker up for one stroke, from the live pen', () => {
     const ctx = editor();
     show(ctx);
-    fireEvent.click(screen.getByRole('option', { name: 'Marker 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Marker 2' }));
     expect(ctx.beginDraw).toHaveBeenCalledWith({
       type: 'freehand',
       variant: 'whiteboard',
@@ -103,10 +103,10 @@ describe('PaletteLogoTab', () => {
       penId: 'third',
       once: true,
     });
-    expect(screen.getByRole('option', { name: 'Marker 3' }).getAttribute('aria-pressed')).toBe(
+    expect(screen.getByRole('button', { name: 'Marker 3' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
-    expect(screen.getByRole('option', { name: 'Marker 2' }).getAttribute('aria-pressed')).toBe(
+    expect(screen.getByRole('button', { name: 'Marker 2' }).getAttribute('aria-pressed')).toBe(
       'false',
     );
     (alike.markerPens.prefs.pens as { colour: string | null }[])[2]!.colour = 'red';
@@ -120,7 +120,7 @@ describe('PaletteLogoTab', () => {
       width: 4,
       once: true,
     });
-    const row = screen.getByRole('option', { name: 'Marker 2' });
+    const row = screen.getByRole('button', { name: 'Marker 2' });
     expect(row.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(row);
     expect(row.getAttribute('aria-expanded')).toBe('true');
@@ -130,7 +130,7 @@ describe('PaletteLogoTab', () => {
   it('offers the Fill tool after the markers and picks it up in the soft Blue until a colour is picked', () => {
     const ctx = editor();
     show(ctx);
-    const fill = screen.getByRole('option', { name: 'Fill' });
+    const fill = screen.getByRole('button', { name: 'Fill' });
     expect(fill.querySelector('[data-fill-bar]')!.getAttribute('stroke')).toBe(
       defaultFill('light'),
     );
@@ -142,7 +142,7 @@ describe('PaletteLogoTab', () => {
   it('opens a held Fill tool’s colour picker, whose pick is remembered and re-arms it', () => {
     const ctx = editor();
     show(ctx, { type: 'fill', fill: '#dbeafe' });
-    const fill = screen.getByRole('option', { name: 'Fill' });
+    const fill = screen.getByRole('button', { name: 'Fill' });
     expect(fill.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(fill);
     expect(fill.getAttribute('aria-expanded')).toBe('true');
@@ -164,13 +164,13 @@ describe('PaletteLogoTab', () => {
     localStorage.setItem(FILL_CHOICE_KEY, '#123456');
     const ctx = editor();
     show(ctx);
-    fireEvent.click(screen.getByRole('option', { name: 'Fill' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fill' }));
     expect(ctx.beginDraw).toHaveBeenCalledWith({ type: 'fill', fill: '#123456' });
   });
 
   it('has no Fill row outside an editor, and its tile picks up only where the editor can', () => {
     render(<Tab pendingDraw={null} />);
-    expect(screen.queryByRole('option', { name: 'Fill' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Fill' })).toBeNull();
     expect(tileHandler(fillToolTile('#123456'), actions, null)()).toBeUndefined();
     const beginFill = vi.fn();
     tileHandler(fillToolTile('#123456'), { ...actions, beginFill }, null)();
@@ -179,6 +179,6 @@ describe('PaletteLogoTab', () => {
 
   it('draws the catalogue’s Fill tile once, as its own row', () => {
     show(editor(), null, [fillToolTile('#123456')]);
-    expect(screen.getAllByRole('option', { name: 'Fill' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Fill' })).toHaveLength(1);
   });
 });

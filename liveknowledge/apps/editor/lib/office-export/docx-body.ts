@@ -3,7 +3,13 @@
 // the numbering definitions, and drawn zones as inline or floating pictures. Collects the relationships (links and
 // images) and the numbered runs the other parts need. Pure string building.
 
-import type { ArticleAlign, ArticleRun, ArticleTableBlock } from '@liveknowledge/document';
+import {
+  articleAlignOf,
+  type ArticleAlign,
+  type ArticleRun,
+  type ArticleStoredAlign,
+  type ArticleTableBlock,
+} from '@liveknowledge/document';
 import { REL, XML_DECL, xmlText, type OoxmlRel } from '@liveworkspace/office-files/ooxml';
 import { readsRightToLeft, runReadsRightToLeft } from '@liveworkspace/office-files/text-direction';
 import {
@@ -97,8 +103,10 @@ const JC: Readonly<Record<ArticleAlign, string>> = {
 
 /** A block's alignment. A right-to-left one starts at the right, so right is its default; what Word calls right there
  *  is the end of the line. */
-const jcOf = (align: ArticleAlign | undefined, rtl: boolean): string =>
-  !align || align === 'left' || (rtl && align === 'right') ? '' : `<w:jc w:val="${JC[align]}"/>`;
+const jcOf = (stored: ArticleStoredAlign | undefined, rtl: boolean): string => {
+  const align = articleAlignOf(stored);
+  return align === 'left' || (rtl && align === 'right') ? '' : `<w:jc w:val="${JC[align]}"/>`;
+};
 
 const textOf = (runs: readonly ArticleRun[]): string => runs.map((r) => r.text).join('');
 

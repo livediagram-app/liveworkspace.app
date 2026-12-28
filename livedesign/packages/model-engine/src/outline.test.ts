@@ -96,6 +96,26 @@ describe('flattenPath', () => {
 });
 
 describe('outlineFromPaths', () => {
+  it('cuts the curves of a path drawn small as finely as the same path drawn large', () => {
+    const disc = (r: number) => {
+      const k = r * 0.5523;
+      return `M0 ${-r} C${k} ${-r} ${r} ${-k} ${r} 0 S${k} ${r} 0 ${r} S${-r} ${k} ${-r} 0 S${-k} ${-r} 0 ${-r} Z`;
+    };
+    // How far the ring strays inside the true circle, as a share of its radius: at each edge's middle.
+    const flat = (r: number) => {
+      const ring = outlineFromPaths([{ d: disc(r) }])!.outline.contours[0]!;
+      return Math.max(
+        ...ring.map(([x, y], i) => {
+          const [u, v] = ring[(i + 1) % ring.length]!;
+          return 1 - 2 * Math.hypot((x + u) / 2 - 0.5, (y + v) / 2 - 0.5);
+        }),
+      );
+    };
+    expect(flat(100)).toBeLessThan(0.005);
+    expect(flat(12)).toBeLessThan(0.005);
+    expect(flat(0.5)).toBeLessThan(0.005);
+  });
+
   it('fits the drawing in the unit square, y up, with its aspect', () => {
     const r = outlineFromPaths([{ d: 'M0 0 H20 V10 H0 Z' }], 'evenodd')!;
     expect(r.aspect).toBe(2);

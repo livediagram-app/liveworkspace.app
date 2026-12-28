@@ -8,11 +8,13 @@ import {
   articleMarginPx,
   articleTopMarginPx,
   articlesOf,
+  pageIsDark,
   pagesOf,
   resolveArticleStyle,
   type LaidOutPage,
   type Tab,
 } from '@livedocuments/document';
+import { estimatedWidth } from '@liveworkspace/article/article-lines';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { articleHandleOf } from './article-editor-store';
 import { estimatedBars, estimatedPageOps } from './article-estimate-cache';
@@ -42,23 +44,41 @@ export function pageWriting(tab: Tab, page: LaidOutPage): PageWriting | null {
     x >= r.x - 1 && x <= r.x + r.width + 1 && y >= r.y - 1 && y <= r.y + r.height + 1;
   const ops = snap.filter((op) => (op.k === 'line' ? on(op.x1, op.y1) : on(op.x, op.y)));
   const own = pagesOf(tab).filter((p) => p.flow === page.flow);
-  ops.push(...bandOps(pageBandLayout(doc.style, own, page, bandDocumentName()), r));
+  ops.push(
+    ...bandOps(pageBandLayout(doc.style, own, page, bandDocumentName()), r, pageIsDark(page)),
+  );
   return { ops, fonts: pageWritingFonts(tab, page) };
 }
 
-// The type's middle to its baseline, for 12 px type.
+// The bands' type, and its middle to its baseline.
+const BAND_PX = 12;
 const BAND_BASELINE = 4;
+// The bands' ink on a light page and on a dark one, each past 4.5:1 there (PageBands' PAGE_BAND_INK; the plain paper
+// exports as in light).
+const BAND_INK = { light: 'rgb(71 85 105)', dark: 'rgba(255, 255, 255, 0.55)' };
 
 /** A page's header and footer as text operations at the page's place on the canvas: each part one line,
- *  cut with an ellipsis to its third of the width (the centre to the room the sides leave it). */
-export function bandOps(layout: PageBandLayout | null, r: LaidOutPage['rect']): ArticleDrawOp[] {
+ *  cut with an ellipsis to its third of the width (the centre to the room the sides leave it), in the ink of its paper. */
+export function bandOps(
+  layout: PageBandLayout | null,
+  r: LaidOutPage['rect'],
+  dark = false,
+): ArticleDrawOp[] {
   if (!layout) return [];
   const ops: ArticleDrawOp[] = [];
   const width = layout.right - layout.left;
-  // About 6.2 px a character in 12 px type: a part longer than its share is cut short.
+  // A part longer than its share is cut short at the last whole character that fits (a Chinese, Japanese or Korean one
+  // twice a letter's width).
   const fit = (text: string, room: number) => {
-    const max = Math.max(1, Math.floor(room / 6.2));
-    return text.length > max ? `${cutText(text, Math.max(0, max - 1)).trimEnd()}…` : text;
+    if (estimatedWidth(text, BAND_PX, false) <= room) return text;
+    let left = room - estimatedWidth('…', BAND_PX, false);
+    let kept = 0;
+    for (const ch of text) {
+      left -= estimatedWidth(ch, BAND_PX, false);
+      if (left < 0) break;
+      kept += ch.length;
+    }
+    return `${cutText(text, kept).trimEnd()}…`;
   };
   for (const line of [layout.header, layout.footer]) {
     if (!line) continue;
@@ -77,10 +97,10 @@ export function bandOps(layout: PageBandLayout | null, r: LaidOutPage['rect']): 
         y,
         text: fit(text, width / 3 - 8),
         family: layout.font,
-        size: 12,
+        size: BAND_PX,
         weight: '400',
         style: 'normal',
-        color: 'rgb(71 85 105)',
+        color: dark ? BAND_INK.dark : BAND_INK.light,
         anchor,
       });
     }

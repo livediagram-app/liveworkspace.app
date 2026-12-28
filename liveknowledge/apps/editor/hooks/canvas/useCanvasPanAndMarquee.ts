@@ -46,6 +46,10 @@ import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 //     decide pan vs marquee when the canvas tool is otherwise
 //     "select" (mirrors Figma / Excalidraw's hold-space-to-pan).
 
+/** Whether an event is the gesture's own pointer's. One with no id (a synthetic mouse event) is taken as its own. */
+const isOwnPointer = (e: PointerEvent, pointerId: number | undefined): boolean =>
+  pointerId === undefined || e.pointerId === undefined || e.pointerId === pointerId;
+
 type PanState = {
   startClientX: number;
   startClientY: number;
@@ -55,6 +59,9 @@ type PanState = {
   // What a press that never moved does instead of deselecting: selects an element too big to drag on a
   // phone (docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)").
   onTap?: () => void;
+  // The pointer that started the pan: only its moves pan and only its release or cancel ends it, never another finger
+  // resting on a panel. Unset follows any pointer.
+  pointerId?: number;
 };
 
 type MarqueeState = {
@@ -62,6 +69,8 @@ type MarqueeState = {
   startY: number;
   currentX: number;
   currentY: number;
+  // The pointer that sweeps it, as a pan's.
+  pointerId?: number;
 };
 
 type Deps = {
@@ -191,14 +200,18 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       rafId = null;
       if (pending) depsRef.current.setViewportOffset(pending);
     };
+    // A second finger made it a pinch, which owns the view from there
+    // (livediagram/docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)"): the pan ends, never a tap,
+    // and never writes the view it had worked out before the pinch.
+    const endedByPinch = () => {
+      if (!depsRef.current.isPinchingRef?.current) return false;
+      setPan(null);
+      return true;
+    };
     const onMove = (e: PointerEvent) => {
+      if (endedByPinch()) return;
+      if (!isOwnPointer(e, pan.pointerId)) return;
       const d = depsRef.current;
-      // Pinch zoom is active — let the pinch hook own viewportOffset.
-      // A second finger turned the press into a pinch, so its release is never a tap.
-      if (d.isPinchingRef?.current) {
-        pan.movedRef.current = true;
-        return;
-      }
       // The click-vs-pan judgment is a HAND-motion question, so it uses
       // raw screen px (like the marquee's click test below) — judging
       // the zoom-divided delta made jitter read as a pan at low zoom
@@ -215,7 +228,9 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       pending = { x: pan.startOffsetX + dx, y: pan.startOffsetY + dy };
       if (rafId === null) rafId = requestAnimationFrame(flush);
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (endedByPinch()) return;
+      if (!isOwnPointer(e, pan.pointerId)) return;
       // Land on the final pointer position even if it arrived in the
       // same frame as a pending rAF (which the cleanup cancels).
       if (pending) depsRef.current.setViewportOffset(pending);
@@ -224,7 +239,8 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
     // A pointer the system took back (a touch interrupted) ends with `pointercancel` and no `pointerup`: the pan
     // stops where it got to and is no tap, rather than following a pointer with no button held.
-    const onCancel = () => {
+    const onCancel = (e: PointerEvent) => {
+      if (!isOwnPointer(e, pan.pointerId)) return;
       if (pending) depsRef.current.setViewportOffset(pending);
       setPan(null);
     };
@@ -256,11 +272,21 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       const pos = pending;
       if (pos) marqueeStore.set((m) => (m ? { ...m, currentX: pos.x, currentY: pos.y } : null));
     };
+    // A pinch ends the marquee too, with the selection as it was.
+    const endedByPinch = () => {
+      if (!depsRef.current.isPinchingRef?.current) return false;
+      setMarquee(null);
+      return true;
+    };
     const onMove = (e: PointerEvent) => {
+      if (endedByPinch()) return;
+      if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
       pending = { x: e.clientX, y: e.clientY };
       if (rafId === null) rafId = requestAnimationFrame(flush);
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (endedByPinch()) return;
+      if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
       const base = marqueeStore.get();
       if (!base) return;
       // Land on the final pointer position even if it's still pending
@@ -332,7 +358,10 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       setMarquee(null);
     };
     // Taken back by the system (`pointercancel`): the marquee ends there and the selection stays as it was.
-    const onCancel = () => setMarquee(null);
+    const onCancel = (e: PointerEvent) => {
+      if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
+      setMarquee(null);
+    };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);

@@ -94,12 +94,30 @@ describe('the Rectangle and Ellipse Select', () => {
     expect(bounds(h.s.selection)).toEqual({ x: 16, y: 17, width: 8, height: 6 });
     h.s.selection = null;
     h.state.options.select = { ...h.state.options.select, style: 'ratio', ratioW: 2, ratioH: 1 };
-    drag(h, 'rect-select', [0, 0], [10, 30]);
+    drag(h, 'rect-select', [0, 0], [10, 3]);
     expect(bounds(h.s.selection)).toEqual({ x: 0, y: 0, width: 10, height: 5 });
     h.s.selection = null;
     h.state.options.select = { ...h.state.options.select, style: 'size', sizeW: 6, sizeH: 3 };
     drag(h, 'rect-select', [4, 4], [30, 30]);
     expect(bounds(h.s.selection)).toEqual({ x: 4, y: 4, width: 6, height: 3 });
+  });
+
+  it('a square or a ratio follows the drag whichever way it goes further', () => {
+    const h = hard(blank());
+    const t = toolHandler('rect-select', h.ctx);
+    t.down(at(2, 2));
+    t.move?.(at(3, 12, { shift: true }));
+    t.up?.(at(3, 12, { shift: true }));
+    expect(bounds(h.s.selection)).toEqual({ x: 2, y: 2, width: 10, height: 10 });
+    h.s.selection = null;
+    h.state.options.select = {
+      ...h.state.options.select,
+      style: 'ratio',
+      ratioW: 1,
+      ratioH: 2,
+    };
+    drag(h, 'rect-select', [2, 2], [2, 14]);
+    expect(bounds(h.s.selection)).toEqual({ x: 2, y: 2, width: 6, height: 12 });
   });
 
   it('moves the selection when pressed inside it, and nudges it with the arrows', () => {

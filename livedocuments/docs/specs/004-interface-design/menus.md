@@ -80,11 +80,15 @@ There is one Tab stop: focus lives on one item at a time and the arrow keys move
   and Down Arrow or Up Arrow opens its presets.
 - Opening never takes focus from a live text edit: a menu opened beside a label being edited
   leaves the caret where it is.
-- While focus is inside a menu of either kind the canvas's shortcuts stand down: an arrow in a menu
-  never nudges the selection, and Delete, Escape or Tab in one never deletes, deselects or walks
+- While focus is inside a menu of either kind (the page toolbar's colours, link field and AI panel
+  included) the canvas's shortcuts stand down: an arrow in a menu never turns the page or nudges
+  the selection, and Delete, Escape or Tab in one never deletes, deselects or walks
   the canvas. Undo and redo (Cmd+Z, Cmd+Shift+Z, Cmd+Y) are the document's, not the canvas's, so they
   still run with focus on a menu row, and the menu stays open showing the undone state (Contents
   Options' Stack Pages flips back under it); a text field in a menu keeps its own undo.
+- The popovers that hang off an element (its comments, its action) hold the canvas's shortcuts off in the
+  same way: Delete or Backspace on one of their buttons never deletes the element, and what was being
+  typed there stays.
 
 ## Control menus
 
@@ -226,6 +230,17 @@ keep one stack for this (`../packages/ui/src/popover-stack.ts`).
 Listbox dropdowns (the palette and canvas-tool pickers, the rich-text toolbar's dropdowns, the
 Explorer filter chips), dialog popovers (Settings, presence, infographic pages), mention suggestions
 and toolbars follow their own patterns and are out of scope.
+
+A palette dropdown (the selection mode, the Sheet toolbar's category) is a listbox its trigger opens. Enter, Space, Down
+Arrow or Up Arrow on the trigger opens it with focus on the current option; the arrow keys, Home and End move between
+options (by position in a tile grid), and Enter or Space picks the focused one and returns focus to the trigger. Escape
+closes the list alone and returns focus to the trigger; Tab closes it and moves on from the trigger. A pointer opening it
+leaves focus where it was.
+
+A rich-text toolbar's dropdown (block type, alignment) works the same way, and its open menu never touches the caret or
+the selection in the text being edited. Opened by a pointer, focus stays in the text, and Escape there closes the menu
+alone; the next Escape is the text's. A choice that changes the text ends with focus in the text and its selection as it
+was. Block type is a listbox; the alignment grid is a small dialog of toggles the arrow keys walk by position.
 
 ## Telemetry
 

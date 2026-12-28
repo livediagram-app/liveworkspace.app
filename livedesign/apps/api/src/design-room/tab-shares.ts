@@ -6,7 +6,7 @@
 
 import { createTabShares, indexScopeLookup } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@livedesign/api-schema';
-import type { Tab } from '@livedesign/design';
+import { drawnCount, drawnCountOfData, type Tab } from '@livedesign/design';
 import { photoBlobIdsOf } from '@livedesign/photo-engine';
 import { modelBlobIdsOf } from '@livedesign/model-engine';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
@@ -65,7 +65,7 @@ export const designShares = createTabShares<DesignEnv>({
     const { stats } = tabStatsOfData(tab.data);
     return [
       env.DESIGN_DB.prepare('UPDATE tabs SET element_count = ? WHERE id = ?').bind(
-        stats.elementCount,
+        drawnCountOfData(tab.data, drawnCount),
         tab.id,
       ),
       tabStatsStatement(env, tab.id, stats, now),

@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FLUSH_RETRY_MS, recordItemEditor } from '@liveworkspace/index-app';
 import type { Element } from '@livedesign/design';
-import { deleteTabRow, upsertTab } from '../db/tabs';
+import { deleteTabRow, swapTabData, upsertTab } from '../db/tabs';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { ACCOUNTS_ENV, fakeAccounts } from '../test-accounts';
+import { designShares } from './tab-shares';
 import {
   DRAIN_TABS,
   drainOutbox,
@@ -12,6 +13,7 @@ import {
   DESIGN_OUTBOX,
 } from './design-outbox';
 import {
+  CONTENT_RULE,
   IndexError,
   type AppEvent,
   type CollabPush,
@@ -228,13 +230,71 @@ describe('readContentSummary', () => {
     await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [] }, 0);
     expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(false);
   });
+
+  // docs/specs/013-workspace/empty-design-cleanup.md: neither is an element, and the clean-up must never take them.
+  it.each([
+    ['a photo', { photos: { p1: { width: 1, height: 1, layers: [{ id: 'l' }] } } }],
+    ['a model', { models: { p1: { parts: [{ id: 'a' }] } } }],
+  ])('counts %s alone as content, with something to draw', async (_name, held) => {
+    const db = design();
+    await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [], ...held } as never, 0);
+    const read = async () => (await readContentSummary(db.env, 'P')).summary;
+    expect(await read()).toMatchObject({ hasContent: true, firstTabCount: 1 });
+    // A tab stored before they were counted is read for them.
+    db.sql.exec('UPDATE tabs SET element_count = 0');
+    expect((await read()).hasContent).toBe(true);
+  });
+
+  it('is empty with a photo or a model holding nothing, or one malformed', async () => {
+    const db = design();
+    const blank = { photos: { p1: { layers: [] }, p2: 'x' }, models: { p3: { parts: [] } } };
+    await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [], ...blank } as never, 0);
+    expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(false);
+  });
+
+  it('counts a component library as content', async () => {
+    const db = design();
+    await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [] }, 0);
+    db.sql.exec(`INSERT INTO components (id, data, updated_at) VALUES ('c', '{}', 1)`);
+    expect((await readContentSummary(db.env, 'P')).summary.hasContent).toBe(true);
+  });
+
+  it('keeps the count when another holder of a shared tab or a Participant writes it', async () => {
+    const db = design();
+    const photos = { p1: { layers: [{ id: 'l' }] } };
+    await upsertTab(db.env, 'P', { id: 't', name: 'T', elements: [], photos } as never, 0);
+    const count = () => db.sql.prepare('SELECT element_count AS n FROM tabs').get()!.n;
+    const data = JSON.stringify({ elements: [], photos });
+    const { rev, updated_at: updatedAt } = db.sql
+      .prepare('SELECT rev, updated_at FROM tabs')
+      .get() as { rev: number; updated_at: number };
+    expect(
+      await swapTabData(db.env, 'P', 't', { rev, updatedAt }, data, JSON.parse(data) as never),
+    ).toBe(true);
+    expect(count()).toBe(1);
+    await designShares.receive(db.env, 'P', 'Q', [
+      {
+        kind: 'body',
+        tabId: 't',
+        name: 'T',
+        data,
+        updatedAt: Date.now() + 60_000,
+        members: ['Q'],
+      },
+    ]);
+    expect(count()).toBe(1);
+  });
 });
 
 // The index's daily empty clean-up reads `hasContent` (liveworkspace/apps/index/src/purge.ts sweepEmpty).
 describe('itemSummaryOf', () => {
   it('tells the index whether any tab holds anything', () => {
     const blank = { firstTabCount: null, tabCounts: {}, stats: null, hasContent: false };
-    expect(itemSummaryOf(blank)).toMatchObject({ empty: true, hasContent: false });
+    expect(itemSummaryOf(blank)).toMatchObject({
+      empty: true,
+      hasContent: false,
+      contentRule: CONTENT_RULE,
+    });
     expect(itemSummaryOf({ ...blank, firstTabCount: 0, hasContent: true })).toMatchObject({
       empty: true,
       hasContent: true,

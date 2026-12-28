@@ -7,6 +7,7 @@
 import { useState, type MouseEvent } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { canSendHere, sendFromHere } from './send-to-plan-entry';
+import { useSendReady } from './send-ready';
 import { SendToPlanMenuIcon } from './send-menu-item';
 import { pressHold } from './press-hold';
 
@@ -36,7 +37,7 @@ export function SendWordsButton({
   className: string;
 }) {
   const press = usePickedOnPress();
-  if (!canSendHere()) return null;
+  if (!useSendReady(canSendHere)) return null;
   return (
     <HoverCard title="Send to Plan" description="Make a card in liveplanner from the words picked.">
       <button

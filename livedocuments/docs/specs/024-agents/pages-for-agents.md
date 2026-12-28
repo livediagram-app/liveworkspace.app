@@ -366,8 +366,9 @@ Where a line breaks is measured by the editor, so the server never sets an artic
   for up to four lay-outs, then stops. The grow waits until the page's web fonts are in, so a
   lay-out measured in a fallback font never adds a page the real type does not need. Any other time the writer settles, as today, so two devices
   measuring type a line apart never take turns adding and removing a page.
-- Two editors growing it at once each send their pages; the `tab-meta` patch is the last one's, whole, so the row
-  never holds both sets, and the next lay-out settles what is left.
+- Two editors growing it at once add the same pages: a page an article grows onto takes its id from the article and the
+  page before it, so the merged row holds each once. A page another editor added since the lay-out was measured stays
+  until a lay-out has measured it.
 - A locked page holds the article as it is: nothing is grown.
 
 ## Reading: the `pages` view

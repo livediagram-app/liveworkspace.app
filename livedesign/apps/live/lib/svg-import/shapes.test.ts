@@ -94,7 +94,8 @@ describe('shapeContours', () => {
 
   it('draws lines, polylines and polygons', () => {
     expect(shape('line', { x1: '0', y1: '0', x2: '5', y2: '5' })![0]!.closed).toBe(false);
-    expect(shape('line', { x1: '1', y1: '1', x2: '1', y2: '1' })).toEqual([]);
+    // A line of no length is kept: its round or square cap paints a dot.
+    expect(shape('line', { x1: '1', y1: '1', x2: '1', y2: '1' })![0]!.segments).toHaveLength(1);
     const [pl] = shape('polyline', { points: '0,0 10,0 10,10 3' })!;
     expect(pl!.segments).toHaveLength(2);
     expect(pl!.closed).toBe(false);

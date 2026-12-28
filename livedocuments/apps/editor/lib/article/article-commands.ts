@@ -63,11 +63,20 @@ function setAttrMark(type: MarkType, attrs: Record<string, unknown> | null): Com
 export function setLink(href: string | null): Command {
   return (state, dispatch) => {
     if (href !== null && !isSafeArticleHref(href)) return false;
-    // A link on a caret with no selection spans the link the caret is in, if any.
+    // At a caret: the link the caret is in, or, in no link, the address itself is written as one.
     const { empty, $from } = state.selection;
     if (empty) {
       const range = markRange($from, S.marks.link);
-      if (!range) return false;
+      if (!range) {
+        if (!href || !$from.parent.type.allowsMarkType(S.marks.link)) return false;
+        const link = S.marks.link.create({ href });
+        const marks = link.addToSet(state.storedMarks ?? $from.marks());
+        const words = S.text(href.replace(/^mailto:/i, ''), marks);
+        dispatch?.(
+          state.tr.insert($from.pos, words).removeStoredMark(S.marks.link).scrollIntoView(),
+        );
+        return true;
+      }
       if (dispatch) {
         const tr = state.tr.removeMark(range.from, range.to, S.marks.link);
         if (href) tr.addMark(range.from, range.to, S.marks.link.create({ href }));

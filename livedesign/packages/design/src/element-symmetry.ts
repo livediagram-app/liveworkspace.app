@@ -16,6 +16,12 @@ import {
   pathWorldAnchors,
 } from '@liveworkspace/element-model/path-element';
 import type { PathAnchor } from '@liveworkspace/element-model/path-geometry';
+import { detachChip } from '@liveworkspace/element-model/attachment';
+import {
+  isPointerNote,
+  pointerTipOf,
+  withPointerTip,
+} from '@liveworkspace/element-model/pointer-note';
 import type { LaidOutPage, PageRect } from './page';
 import { MIRROR_AXIS_TOLERANCE } from './element-mirror';
 import type { GuideLine } from './logo-page';
@@ -204,12 +210,25 @@ export function mapElement<T extends BoxedElement>(el: T, m: SymmetryMap): T {
   if (el.type === 'path') return mapPath(el, m) as T;
   const c = mapPoint(m, { x: el.x + el.width / 2, y: el.y + el.height / 2 });
   const turned = ((m.turn((el as { rotation?: number }).rotation ?? 0) % 360) + 360) % 360;
-  return {
+  // A twin is let go of a host it did not come with: still attached, a badge or a pointer note would settle back onto
+  // the original's place.
+  const twin = detachChip({
     ...el,
     x: c.x - el.width / 2,
     y: c.y - el.height / 2,
     ...(turned === 0 ? { rotation: undefined } : { rotation: turned }),
-  };
+  });
+  if (!isPointerNote(el)) return twin;
+  // A pointer note's tip is mapped where it is drawn (its note's turn applied), then kept relative to the twin's box.
+  const from = pointerTipOf(el);
+  const drawn = rotated(
+    { x: el.x + from.x, y: el.y + from.y },
+    el.x + el.width / 2,
+    el.y + el.height / 2,
+    (el as { rotation?: number }).rotation ?? 0,
+  );
+  const tip = rotated(mapPoint(m, drawn), c.x, c.y, -turned);
+  return withPointerTip(twin, { x: tip.x - twin.x, y: tip.y - twin.y });
 }
 
 /** The lines a page's mirror is drawn as: a centre line per reflection, and for a radial mirror a

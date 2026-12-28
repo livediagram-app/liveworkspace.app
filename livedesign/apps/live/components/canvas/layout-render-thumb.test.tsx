@@ -42,6 +42,21 @@ describe('logo layout tiles', () => {
     expect(tile.querySelector('svg')).not.toBeNull();
   });
 
+  it('is drawn again when the tab takes another drawing style', () => {
+    const tile = (finish?: Tab['finish']) => (
+      <LayoutRenderThumb
+        layout={LOGO_LAYOUTS[0]!.id}
+        page={page!}
+        width={100}
+        tab={{ ...tab, ...(finish ? { finish } : {}) }}
+      />
+    );
+    const { container, rerender } = render(tile());
+    const clean = container.innerHTML;
+    rerender(tile('sketch'));
+    expect(container.innerHTML).not.toBe(clean);
+  });
+
   it('fall back to the wireframe outside an editor', () => {
     const { container } = render(<LayoutThumb layout={LOGO_LAYOUTS[0]!.id} page={page!} />);
     expect(container.querySelector('[data-layout-render-thumb]')).toBeNull();

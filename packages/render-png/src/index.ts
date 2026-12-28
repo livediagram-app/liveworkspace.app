@@ -9,6 +9,7 @@
 // Regular alone would draw regular.
 
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
+import { bothDecorations } from './decorations';
 import { statedSize } from './stated-size';
 import { uprightPictures } from './upright';
 
@@ -49,7 +50,7 @@ export function createPngRenderer(loaders: PngLoaders): {
   let fonts: Promise<Uint8Array[]> | null = null;
   return {
     async renderPng(given, scale = 1, maxSide, extraFonts = []) {
-      const svg = uprightPictures(given);
+      const svg = bothDecorations(uprightPictures(given));
       await ensureWasm(loaders.wasm);
       if (!fonts) {
         const loading = Promise.all([loaders.font(), loaders.bold()]).then((all) =>

@@ -257,7 +257,7 @@ The choices themselves:
   - **Point**: the right arm straight out ahead, the index finger pointing, for about two and a half seconds: "look
     there" while presenting.
 
-  A Behaviour performance plays **on the spot**: starting one drops any walk in progress (sliding through a routine reads as a bug) and pressing again restarts it rather than queueing. Peers see it: the presence packet carries the **kind plus how far into it the sender is**, and each receiver derives the pose with the same pure `reactionPose` function: a kind and a clock on the wire rather than a pose. A receiver that does not know a kind (an older client meeting Clap) draws the character standing, never an error: `reactionPose` answers the standing pose for any unknown kind.
+  A Behaviour performance plays **on the spot**: starting one drops any walk in progress (sliding through a routine reads as a bug) and pressing again restarts it rather than queueing. Setting off again (a click, an arrow, the stick, a push from a peer) ends it at once and walks, the hello wave on arriving included. Peers see it: the presence packet carries the **kind plus how far into it the sender is**, and each receiver derives the pose with the same pure `reactionPose` function: a kind and a clock on the wire rather than a pose. A receiver that does not know a kind (an older client meeting Clap) draws the character standing, never an error: `reactionPose` answers the standing pose for any unknown kind.
 
   A raised hand is presence, like a drink: `handUp: true` on the packet while it is up (absent otherwise, so a lean packet stays lean and an older client ignores it), parsed as exactly `true`. Raising or lowering it is sent at once as an idle packet; the heartbeat keeps it for a newcomer.
 
@@ -472,7 +472,7 @@ for as long as the mode is on, for every role, and come back the moment it ends:
     runs. The 3D figure blends from its walk to its run with the pace, as it does for Shift.
   - **Letting go** stops the character where it stands, and the knob springs back to the middle (it goes straight
     back with reduced motion). A drag that comes back inside the dead zone stops the character too, the stick still
-    held.
+    held. A stick taken away under the thumb (a small tablet turned on its side moves it) lets go too.
   - **Only its own drag**: only a press that starts on the pad steers. The stick holds its own press (its pointer
     captured, `touch-action: none`), so neither the canvas nor a pinch counts its finger: a tap elsewhere still walks
     there, a finger's drag on the canvas still pans, and two fingers still pinch, all with your thumb on the stick.
@@ -738,7 +738,8 @@ the pointer).
     piece, or another seat at the same table) settles and frames its own view from that zoom (Work Tracker 1608).
   - **Other cameras win too**, and the seat camera skips: a table game's seat (its own camera, the Ping-Pong Table's
     and the Chess Table's), and following someone
-    ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). A seat you stand in (a Podium, a Treadmill, a
+    ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). Going to another tab from a seat has no way
+    out: the new tab's own arrival plays whole. A seat you stand in (a Podium, a Treadmill, a
     Standing Desk) is no sit.
   - It is your view only: nothing is sent, and nobody else's view moves. Reduced motion makes both changes land at
     once, still with no flicker. The same in 2D and Real 3D (both are the one view's zoom).
@@ -790,6 +791,7 @@ the pointer).
   tab's character) keeps their cursor, so Participants and Viewers, who always walk, still see an Editor at work. The
   cursor layer reads who walks there as a by-value key (`walkerKey`, `lib/presence-rows.ts`), so a step re-renders
   no cursor.
+- **The end of a move is told as it happens.** The first still frame after a walk, a hop, a flag or a Behaviour goes out like the moving ones, so a peer never holds the last stride or the last pose until the next heartbeat. A tab that goes out of sight mid-move says at once that its character stands where it is (a hidden tab draws no frames and sends no heartbeat), so nobody is left hung in the air or walking on the spot for everyone; back in view, the move picks up.
 - **A character standing still repeats itself, but only to someone who can see it.** A walk is published as it goes; a character standing still republishes an idle snapshot every three seconds (`AVATAR_HEARTBEAT_MS`), so whoever arrives after it stopped still sees it, the worst case being a presenter standing still while they talk. The heartbeat is skipped while you are alone in the room (the roster holds nobody else) and while the tab is hidden, because each beat wakes the room's Durable Object: a lone walker left in Avatar mode cost about 480 requests and 3,600 GB-s of room time every 8 hours, and kept the room from ever hibernating. One beat goes out at once when someone joins (the roster grows, whether or not the tab is visible) and when the tab comes back into view with someone in the room, so a newcomer still sees a character that is standing still, even after the room hibernated and forgot it. A socket that reconnects (a new presence id the room knows nothing of) says the character's latest place again at once, at rest, hidden tab or not, so a walker who stepped away from the tab neither vanishes for everyone nor drops out of the call's hearing check. `useAvatarWalk` takes the roster's size as `peers`; an editor that does not know it leaves it unset and keeps the plain heartbeat.
 - Peers' characters are **scoped to the tab** they were published on and are drawn with **their own presence colour on the shirt plus a small name chip** above the head, so a room of walkers stays legible. Your own character has no chip (you know who you are).
 - **Seated neighbours' chips never cover each other** (Work Tracker #597). People sitting side by side (a sofa, a
@@ -995,7 +997,7 @@ rather than a form of its own (owner, 2026-11-06: "it isn't consistent looking w
 
 - An `avatar-say` presence op: `{ kind: 'avatar-say', tabId, id, text, x, y }`, where `id` is the bubble's random id, `text` the message and `x, y` the canvas point the bubble starts from (the speaker's head). It is **presence**: unordered, never logged, never replayed to a late joiner (a message is about the moment), never written to the document or D1.
 - The room relays it from an Editor or a Participant only, and drops one whose `text` is not a string of at most 300 characters. It relays its own checked copy (trimmed and clamped, with only the fields above), never the op as sent, so a field the shape lacks reaches nobody. A receiver parses it field by field, re-applies the 50-word and 300-character limits, ignores one for another tab, ignores repeats of an id it has seen, and draws the text as **plain text**, never markup.
-- A screen reader hears a peer's message through a polite live region ("Sam says: hello!"); your own is not repeated back to you.
+- A screen reader hears a peer's message through a polite live region ("Sam says: hello!"), every one of several said at once, and the same words said again; your own is not repeated back to you.
 
 ### Motion
 

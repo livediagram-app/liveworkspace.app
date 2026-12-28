@@ -75,6 +75,8 @@ export function NumberField({
   unit: string;
 }) {
   'use no memo'; // It reads the mutable photo session as it renders (PhotoSession).
+  // What is typed stands while it is typed: a percent worked to whole pixels never rewrites it, and it may be empty.
+  const [draft, setDraft] = useState<string | null>(null);
   return (
     <label className={LABEL}>
       {label}
@@ -83,8 +85,12 @@ export function NumberField({
           type="number"
           compact
           aria-label={label}
-          value={Number.isFinite(value) ? Math.round(value * 100) / 100 : ''}
-          onChange={(e) => onChange(Number(e.target.value))}
+          value={draft ?? (Number.isFinite(value) ? Math.round(value * 100) / 100 : '')}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            onChange(Number(e.target.value));
+          }}
+          onBlur={() => setDraft(null)}
           className="w-24 tabular-nums"
         />
         <span className="w-6 text-xs text-slate-500 dark:text-slate-400">{unit}</span>

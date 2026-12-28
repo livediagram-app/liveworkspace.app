@@ -50,10 +50,18 @@ export function rugDrawnToSize(el: { shape: string; variant?: unknown }): boolea
   return el.shape === 'rug' && pieceVariant(el) !== 'oval';
 }
 
-/** A patterned rug's parts in its own px (0..width, 0..height); none for the Oval. */
+/**
+ * A patterned rug's parts in its own px (0..width, 0..height); none for the Oval. A rug smaller than its borders leaves
+ * out the parts it has no room for: a negative width or radius is an error to the browser.
+ */
 export function rugParts(width: number, height: number, variant: unknown): FurniturePart[] {
-  const w = Math.max(8, width);
-  const h = Math.max(8, height);
+  const parts = wovenParts(Math.max(8, width), Math.max(8, height), variant);
+  return parts.filter((p) =>
+    p.tag === 'path' ? p.d !== '' : p.tag === 'rect' ? p.w > 0 && p.h > 0 : p.rx > 0 && p.ry > 0,
+  );
+}
+
+function wovenParts(w: number, h: number, variant: unknown): FurniturePart[] {
   const type = pieceVariant({ shape: 'rug', variant });
   switch (type) {
     case 'round':
@@ -117,7 +125,7 @@ function runnerRug(w: number, h: number): FurniturePart[] {
   const n = repeats(run, 30);
   const step = run / n;
   let d = '';
-  for (let i = 0; i < n; i++)
+  for (let i = 0; run > 0 && i < n; i++)
     d += diamond(band + 12 + step * (i + 0.5), h / 2, Math.min(9, step / 3), Math.min(12, h / 4));
   if (d) parts.push(path('dye', d, DYE.crimson));
   return parts;
@@ -149,7 +157,7 @@ function persianRug(w: number, h: number): FurniturePart[] {
   const cx = w / 2;
   const cy = h / 2;
   const inner = { x: 22, y: 22, w: w - 44, h: h - 44 };
-  const s = Math.min(inner.w, inner.h) * 0.3;
+  const s = Math.max(0, Math.min(inner.w, inner.h) * 0.3);
   const spandrels =
     `M${r2(inner.x)} ${r2(inner.y)}h${r2(s)}A${r2(s)} ${r2(s)} 0 0 1 ${r2(inner.x)} ${r2(inner.y + s)}Z` +
     `M${r2(inner.x + inner.w)} ${r2(inner.y)}v${r2(s)}A${r2(s)} ${r2(s)} 0 0 1 ${r2(inner.x + inner.w - s)} ${r2(inner.y)}Z` +
