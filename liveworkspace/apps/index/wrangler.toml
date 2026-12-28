@@ -104,6 +104,19 @@ name = "KIT_RUN_LIMITER"
 namespace_id = "1110"
 simple = { limit = 10, period = 60 }
 
+# Offline pointer writes (src/offline-pointers.ts, one-explorer-contracts.md "Offline pointers"), per owner. An app sends
+# one about two seconds after its Offline list settles and once a day; over it: 429 with Retry-After (60, the period).
+[[ratelimits]]
+name = "OFFLINE_POINTER_LIMITER"
+namespace_id = "1115"
+simple = { limit = 30, period = 60 }
+
+# Offline pointers (src/offline-pointers.ts, one-explorer-contracts.md "Offline pointers"): per browser per app, the
+# ids, titles and dates of what the app keeps Offline, never content, each kept 45 days from its last write. No id: the
+# first deploy provisions the namespace (wrangler's automatic provisioning) and keeps it bound from then on.
+[[kv_namespaces]]
+binding = "OFFLINE_POINTERS"
+
 # The Google Drive mirror's service, which the change signal goes through (src/drive.ts). Without it
 # the index sends no signal and nothing else changes.
 [[services]]
@@ -189,6 +202,14 @@ simple = { limit = 60, period = 60 }
 name = "KIT_RUN_LIMITER"
 namespace_id = "2110"
 simple = { limit = 10, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "OFFLINE_POINTER_LIMITER"
+namespace_id = "2115"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.kv_namespaces]]
+binding = "OFFLINE_POINTERS"
 
 # The Google Drive mirror on staging (liveworkspace/docs/specs/005-drive/drive.md).
 [[env.staging.services]]

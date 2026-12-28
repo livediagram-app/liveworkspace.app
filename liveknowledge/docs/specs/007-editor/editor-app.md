@@ -136,7 +136,7 @@ Two words, two owners, and the naming is deliberate: **Appearance** is yours, a 
 
 ## Header actions
 
-The open document has no header bar. Its actions are the top-right corner card's (`EditorCornerActions` in `../packages/workbench/src/components/chrome/`, [Toolbar layout](toolbar-layout.md)): Share (owner), Copy (visitor), and Sign in or the account control. While the session loads, that control's place holds a skeleton of its size, and its name takes one width signed in or not, so Share and the rest never move when it arrives ([site.md "The account control while it loads"](../../../../liveworkspace/docs/specs/010-site/site.md#the-account-control-while-it-loads)). The document is named and renamed in the Explorer panel's Current card, also from the search's Rename command ([one-explorer.md "Rename from the search"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)), and its visibility badge is the Explorer's.
+The open document has no header bar. Its actions are the top-right corner card's (`EditorCornerActions` in `../packages/workbench/src/components/chrome/`, [Toolbar layout](toolbar-layout.md)): Share (owner), Copy (visitor), and Sign in or the account control. While the session loads, that control's place holds a skeleton of its size, and its name takes one width signed in or not, so Share and the rest never move when it arrives ([site.md "The account control while it loads"](../../../../liveworkspace/docs/specs/010-site/site.md#the-account-control-while-it-loads)). The document is named and renamed in the Explorer panel's Current card, also from the search's Rename command ([one-explorer.md "Rename from the search"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12)), and its visibility badge is the Explorer's.
 
 **Share shows who can see the document** (owner, 2026-11-19; `ShareVisibilityButton` in the workbench, the same in every
 app: livediagram's [editor-app.md "Header actions"](../../../../livediagram/docs/specs/007-editor/editor-app.md#header-actions)).
@@ -326,6 +326,10 @@ Escape, its close or a Done slides out the same way, and only then tells its hos
 after the exit, which ends on `transitionend` or a timeout should that never come). A sheet that asks before
 closing (unsaved changes) asks first and springs back, so nothing slides away under the question.
 Outside taps and Escape close it as before. A section's flyout opens in place inside it.
+A sheet that is a whole surface rather than a menu may ask to open **full** (`BottomSheet` `full`; liveknowledge's
+Pages sheet alone, Work Tracker 2020): it rests at the height a sheet dragged up fills (`SHEET_FULL_HEIGHT`, below the
+top bar and the notch), so a drag up does nothing and a drag down past 80px (or a flick) closes it from there. With the
+on-screen keyboard up it fits the visible band above the keyboard. Every other sheet keeps the 60% above.
 
 **The tab menu's sheet dims what is behind it.** The tab menu stands for the whole tab, as Layers, Tools or Share
 stand for a panel, so its sheet has the same dim scrim over the canvas as every phone drawer (`BottomSheet`

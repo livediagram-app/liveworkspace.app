@@ -4,6 +4,7 @@
 // Outside React, as the Find bar's highlights are: the writing's plugin (lib/article/article-suggestion-plugin.ts)
 // reads it and reports what it found, the page's chrome draws from it. Nothing here is stored.
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
+import type { SuggestionRefusal } from '@/lib/knowledge-ask/suggestions-api';
 
 export type SuggestionMark = Pick<
   KnowledgeSuggestion,
@@ -27,6 +28,8 @@ export type SuggestionsViewState = {
   pushed: number;
   /** Suggestions being accepted (`accept:<id>`) or dismissed (`dismiss:<id>`) here. */
   busy: ReadonlySet<string>;
+  /** A suggestion's last Accept or Dismiss here, refused, by its id: said on its card (Work Tracker 2022). */
+  refused: ReadonlyMap<string, SuggestionRefusal>;
 };
 
 const EMPTY: SuggestionsViewState = {
@@ -39,6 +42,7 @@ const EMPTY: SuggestionsViewState = {
   asked: null,
   pushed: 0,
   busy: new Set(),
+  refused: new Map(),
 };
 
 let state: SuggestionsViewState = EMPTY;
@@ -115,6 +119,14 @@ export const suggestionsView = {
     if (on) busy.add(key);
     else busy.delete(key);
     set({ busy });
+  },
+  /** A suggestion's Accept or Dismiss refused (its words), or tried again (null). */
+  setRefused(id: string, refusal: SuggestionRefusal | null): void {
+    if (!refusal && !state.refused.has(id)) return;
+    const refused = new Map(state.refused);
+    if (refusal) refused.set(id, refusal);
+    else refused.delete(id);
+    set({ refused });
   },
   ask(id: string | null): void {
     set({ asked: id });

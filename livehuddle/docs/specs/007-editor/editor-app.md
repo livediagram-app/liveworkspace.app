@@ -136,7 +136,7 @@ Two words, two owners, and the naming is deliberate: **Appearance** is yours, a 
 
 ## Header actions
 
-The open space has no header bar. Its actions are the top-right corner card's (`EditorCornerActions` in `../packages/workbench/src/components/chrome/`, [Toolbar layout](toolbar-layout.md)): Share (owner), Copy (visitor), and Sign in or the account control. While the session loads, that control's place holds a skeleton of its size, and its name takes one width signed in or not, so Share and the rest never move when it arrives ([site.md "The account control while it loads"](../../../../liveworkspace/docs/specs/010-site/site.md#the-account-control-while-it-loads)). The space is named and renamed in the Explorer panel's Current card, also from the search's Rename command ([one-explorer.md "Rename from the search"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)), and its visibility badge is the Explorer's.
+The open space has no header bar. Its actions are the top-right corner card's (`EditorCornerActions` in `../packages/workbench/src/components/chrome/`, [Toolbar layout](toolbar-layout.md)): Share (owner), Copy (visitor), and Sign in or the account control. While the session loads, that control's place holds a skeleton of its size, and its name takes one width signed in or not, so Share and the rest never move when it arrives ([site.md "The account control while it loads"](../../../../liveworkspace/docs/specs/010-site/site.md#the-account-control-while-it-loads)). The space is named and renamed in the Explorer panel's Current card, also from the search's Rename command ([one-explorer.md "Rename from the search"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12)), and its visibility badge is the Explorer's.
 
 **Share shows who can see the space** (owner, 2026-11-19; `ShareVisibilityButton` in the workbench, the same in every
 app: livediagram's [editor-app.md "Header actions"](../../../../livediagram/docs/specs/007-editor/editor-app.md#header-actions)).
@@ -381,7 +381,10 @@ desktop, where it is the usual centred card (`Dialog`'s `phoneSheet`).
 **A sheet is the default** (owner, 2026-11-23): every dialog rises as a bottom sheet on a phone unless it says
 otherwise (`phoneSheet`, on by default in the shared `Dialog`), and a hero header runs its band up under the
 sheet's grab handle by itself. Only the few top-level dialogs that are a screen of their own stay full screen
-there: Share, Automations, Settings, Version History and Search.
+there: Share, Automations, Settings, Version History and Search. A dialog that is a whole screen of work
+(the rule builder, Feedback, Import People) rises as a tall sheet (`phoneSheet="tall"`), already as tall as a sheet grows: its
+handle has nowhere to take it up, so a drag up does nothing, and one drag down closes it, before a drag up or after
+(`useSheetDrag`'s `atFull`).
 
 **A dialog stays above the on-screen keyboard.** A touch screen's keyboard shrinks the visual
 viewport, not the window a fixed layer and `vh` measure against, so a dialog centred in the window

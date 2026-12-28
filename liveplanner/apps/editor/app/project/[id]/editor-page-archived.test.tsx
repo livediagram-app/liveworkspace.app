@@ -73,6 +73,7 @@ beforeEach(() => {
     ...window.location,
     pathname: '/project/p1',
     origin: 'https://liveplanner.app',
+    host: 'liveplanner.app',
     assign,
   });
 });
@@ -83,13 +84,16 @@ afterEach(() => {
 });
 
 describe('the editor at an archived plan', () => {
-  it('shows the archived card for one this browser holds archived, and Change Folder asks to move it', () => {
+  it('shows the archived card for one this browser holds archived, and Change Folder moves it on the action page', () => {
     writeThisBrowser('liveplanner', [plan('p1', 5)]);
     render(<LivePage />);
     expect(document.title).toContain('Plan Archived');
     expect(screen.queryByText('the editor')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Change Folder' }));
-    expect(assign).toHaveBeenCalledWith('https://liveplanner.app/explorer/offline?move=p1');
+    expect(assign).toHaveBeenCalledWith(
+      'https://liveplanner.app/offline-action?do=move&id=p1&return=' +
+        encodeURIComponent('https://www.liveworkspace.app/explorer/offline'),
+    );
   });
 
   it('shows it for one the index refused as archived', () => {

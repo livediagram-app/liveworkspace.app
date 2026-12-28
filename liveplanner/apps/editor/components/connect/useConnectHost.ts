@@ -4,7 +4,6 @@
 // props that hold wherever it is drawn: Start Planning's Connect File (useConnectStart) and the tab bar's Connect a
 // File (useConnectFileDialog). Signed in, the plan on the server, and a session that may change its tabs: never a
 // Participant's or a Viewer's, a tab-scoped link's, an embed's or a workbench's. Undefined everywhere else.
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import type { ConnectFilePanelProps } from '@liveworkspace/workbench/components/connect/ConnectFilePanel';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { useIsOfflineProject } from '@/hooks/persistence/useIsOfflineProject';
@@ -53,7 +52,7 @@ export function useConnectHost(): ConnectHost | undefined {
     onConnected: connectedTabs.showConnected,
     onGoTo: connectedTabs.goTo,
     // Nothing recent: the Explorer, where every file is.
-    onOpenExplorer: () => window.location.assign(carryToExplorer('/explorer')),
+    onOpenExplorer: () => window.location.assign('/explorer'),
     activeTabId: activeTab.id,
     tabCount: tabs.length,
   };

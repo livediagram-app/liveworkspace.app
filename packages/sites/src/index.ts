@@ -220,9 +220,10 @@ export type AppItems = {
   itemPath: string;
   // Where the app makes one: `${url}${newPath}` (`?folder=`, `?team=` and `?template=` ride on it).
   newPath: string;
-  // The app's view of what is kept only in this browser (its offline items), when it has one: Offline in the
-  // Explorer on the app's own address, `/explorer/offline`, which alone can read the app's list. The app's old
-  // `/offline` page only redirects there.
+  // Offline in the Explorer, when the app keeps items there: `/explorer/offline`, which the app's router sends to
+  // liveworkspace.app (no app serves an Explorer page), where the app's Offline pointers are listed
+  // (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app"). The app's old `/offline` page
+  // only redirects there.
   offlinePath: string | null;
   // Whether the app's editor runs Take Offline and Sync when the Explorer on the app's address hands one over, at
   // the item's own address (`<itemPath><id>?convert=take-offline|sync&item=<id>`, @liveworkspace/explorer/this-browser

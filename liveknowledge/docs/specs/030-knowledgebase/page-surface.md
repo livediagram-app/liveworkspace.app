@@ -320,7 +320,8 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
 - **The label filter.** The page tree can show only the pages carrying one or more labels:
   - **Filter by Label** (a tag icon) stands at the right of the tree's Pages heading (under the sidebar's view switch,
     which has no heading, at the right of the quick filters' row: sidebar-views.md "Pages"), where the knowledgebase
-    has labels, with a tooltip. It opens a menu of the labels (most used first), each with a tick, to add or take away;
+    has labels, with a tooltip. In the phone's Pages sheet it stands inside the Search field at its right-hand end
+    (knowledgebases-and-pages.md "On a phone the tree is a sheet"), with no row of its own. It opens a menu of the labels (most used first), each with a tick, to add or take away;
     pressing a page's label pill sets the filter to that label alone.
   - While a filter is on, a bar under the heading says **Labelled** and shows each label of it as a pill with a
     remove button ("Remove the Filter <name>"), then **Clear**. The filter button shows how many labels it holds.

@@ -31,8 +31,8 @@ export function ThisBrowserSpaceRow({
 }) {
   const { view, navigate, expansion } = useExplorer();
   const { live, folders, holds, trashed, readable } = useThisBrowserSpace();
-  // A carried copy (liveworkspace.app, one-explorer.md "Offline comes along"): the row leads to the app's Offline
-  // view, with no menu, folders or drops of its own here.
+  // The pointers on liveworkspace.app (one-explorer.md "Offline on liveworkspace.app"): the row leads to Offline,
+  // with no menu, folders or drops of its own (the folders are the app's).
   const elsewhere = Boolean(useHostExtras().thisBrowser?.elsewhere);
   const menu = useRowMenu({ disabled: elsewhere });
   const onView = view.kind === 'offline';

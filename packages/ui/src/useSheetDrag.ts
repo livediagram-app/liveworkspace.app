@@ -19,6 +19,8 @@ import { prefersReducedMotion } from './motion-preference';
 // SHEET_EXIT_MIN_MS to SHEET_EXIT_MAX_MS (quicker after a faster flick), or fades out over SHEET_EXIT_FADE_MS under
 // reduced motion; only then is `onDismiss` called, once, on the sheet's `transitionend` or a timeout should that never
 // come. A `beforeDismiss` that answers false (unsaved changes to ask about) keeps it open: it springs back.
+// A sheet that rests at full height already (`atFull`: BottomSheet's `full`) has nowhere to grow: a drag up does
+// nothing, and a drag down from rest closes it, never a second drag first to bring it back to rest.
 export const SHEET_DISMISS_PX = 80;
 export const SHEET_SNAP_PX = 48;
 const FLICK_PX_PER_MS = 0.5;
@@ -109,6 +111,7 @@ export function useSheetDrag(
   onDismiss: () => void,
   open = true,
   beforeDismiss?: () => boolean,
+  atFull = false,
 ): SheetDrag {
   // Where the press began (read by the handlers), and the drag as drawn (read by render).
   const start = useRef<{ y: number; t: number } | null>(null);
@@ -177,7 +180,8 @@ export function useSheetDrag(
   let style: CSSProperties;
   if (exit) style = exitStyle(exit, expanded);
   else if (live) {
-    const { dy } = live;
+    // At full height only down counts: up is held where it rests.
+    const dy = atFull ? Math.max(0, live.dy) : live.dy;
     const height = Math.min(live.max, Math.max(live.height / 2, live.height - dy));
     style =
       expanded || dy < 0
@@ -225,7 +229,7 @@ export function useSheetDrag(
       onPointerUp: (e) => {
         const at = start.current;
         if (!at) return;
-        const moved = e.clientY - at.y;
+        const moved = atFull ? Math.max(0, e.clientY - at.y) : e.clientY - at.y;
         const speed = moved / Math.max(1, e.timeStamp - at.t);
         const outcome = sheetRelease(expanded, moved, speed);
         const height = live?.height ?? 0;

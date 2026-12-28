@@ -61,7 +61,12 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-// Listens only while mounted, and only reads on a viewport event: nothing runs per frame at rest.
-export function useVisualViewportBand(): VisualViewportBand | null {
-  return useSyncExternalStore(subscribe, snapshot, () => null);
+const noSubscribe = () => () => {};
+const none = () => null;
+
+// Listens only while mounted, and only reads on a viewport event: nothing runs per frame at rest. `enabled` false (a
+// host that only sometimes cares, BottomSheet unless `full`) listens to nothing and is always null, so it never
+// re-renders for the keyboard.
+export function useVisualViewportBand(enabled = true): VisualViewportBand | null {
+  return useSyncExternalStore(enabled ? subscribe : noSubscribe, enabled ? snapshot : none, none);
 }

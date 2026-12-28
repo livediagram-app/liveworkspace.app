@@ -284,7 +284,13 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
 - **Phone:** no sidebar. `PageTreeSheet`'s Pages button stands under the menu box, for every role (the fork's strip,
   whose row it rode in on an Editor's phone, is not a page's bar any more:
   [page surface blueprint](page-surface.md) "The formatting bar"); it opens the same `PageTree` in the shared
-  `BottomSheet`, which closes when a page is chosen or added.
+  `BottomSheet`, which closes when a page is chosen or added. The sheet asks for `full` (Work Tracker 2020): it rests
+  at `SHEET_FULL_HEIGHT`, its drag up is a no-op (`useSheetDrag`'s `atFull`) and a drag down closes it; with the
+  keyboard up it docks on the visible band (`useVisualViewportBand`, read only by a full sheet). Its head is the
+  knowledgebase's menu, then `SearchField` with `LabelFilterButton` (`inField`) as its `trailing` slot, then
+  `PagesQuickFilters` on a row of its own where it has chips, then `LabelFilterBar`. It takes no `views`: the phone has
+  Pages alone ([sidebar-views.md](../sidebar-views.md) "On a phone"), so `PageTreeSheetHost` no longer calls
+  `useSidebarViews` and the sheet never reads or writes the view kept for the desktop.
 - **The bottom bar** (`components/chrome/BottomBar.tsx`, in place of `TabBar.tsx`) keeps Tools, Settings and the
   appearance, and still draws the canvas right-click menu (`TabMenu`), which keeps the current page's Import,
   Export, Lock, Clear and Add to Document. Its Rename asks the tree to rename the page in its row. The tab folder
@@ -318,7 +324,7 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
 
 - **Order:** `SIDEBAR_VIEWS` lists Pages, Recent; an unknown or unavailable kept view (`'for-you'`, kept before Work
   Tracker 1893 removed For You) reads as Pages through `isSidebarView`, so nothing kept can leave the sidebar empty.
-- **No Pages heading under the switch:** with the switch (`switching`), `PageTreeSidebar` and `PageTreeSheet` hand
+- **No Pages heading under the switch:** with the switch (`switching`), `PageTreeSidebar` hands
   `LabelFilterHeading` the quick filters as its `lead` (`PagesQuickFilters` `inline`) in place of the heading's text;
   with no chips and no Filter by Label the row is not drawn. Without the switch the heading and the chips under it are
   as before.

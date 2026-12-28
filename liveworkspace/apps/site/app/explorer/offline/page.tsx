@@ -1,5 +1,5 @@
-// A retired Explorer address, kept so links already out there land somewhere real: ExplorerShell (the layout)
-// replaces it with the app's own view of what it keeps in this browser (lib/explorer/host.ts).
+// Offline's own view: ExplorerShell (the layout) renders it from the address, listing what each app keeps Offline
+// from the pointers it sends (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app").
 export default function Page() {
   return null;
 }

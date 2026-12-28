@@ -38,12 +38,12 @@ import { appOrigin, workspaceHref } from './page-app';
 
 export const LAST_APP_KEY = 'liveworkspace:explorer-app';
 
-/** The app a site's address belongs to: its origin, with or without `www.`, live or on its local port. */
+/** The app a site's address belongs to: its origin, with or without `www.` or `staging.`, live or on its local port. */
 export function appOfUrl(url: string | null | undefined): AppName | null {
   if (!url) return null;
   let host: string;
   try {
-    host = new URL(url).host.replace(/^www\./, '');
+    host = new URL(url).host.replace(/^(?:www|staging)\./, '');
   } catch {
     return null;
   }
@@ -59,8 +59,8 @@ export function appOfUrl(url: string | null | undefined): AppName | null {
 export type Arrival = {
   // The app whose logo the header shows, whose items the lists open filtered to, and whose kind New makes.
   app: AppName | null;
-  // How it was decided: `?from=` or the referrer; `host` on an app's own address.
-  via: 'from' | 'referrer' | 'host' | null;
+  // How it was decided: `?from=` or the referrer.
+  via: 'from' | 'referrer' | null;
 };
 
 /** `?from=<app>` (set by the apps' links and redirects), then the referrer. Anyone else is in no app: on
@@ -130,14 +130,6 @@ export function newItemHref(app: App, placement: Placement | null, variant?: str
  *  where its start opens on that category before anything is made. */
 export function startHref(app: App, query: string): string {
   return `${appUrl(app)}${APP_ITEMS[app].newPath}?${query}`;
-}
-
-/** The app's view of what it keeps only in this browser: Offline in the Explorer on the app's address
- *  (`offlinePath`, `/explorer/offline`), which can read the app's list (one-explorer.md "Offline"). Null for an
- *  app that keeps nothing there. */
-export function offlineHref(app: App): string | null {
-  const path = APP_ITEMS[app].offlinePath;
-  return path ? `${appUrl(app)}${path}` : null;
 }
 
 // Each view's Help article, in the app's own help centre (every app's has the Explorer's articles).
@@ -310,9 +302,8 @@ export function keepFrom(href: string, app: AppName | null): string {
 }
 
 /** The app every move inside the Explorer keeps on its address as `?from=` (Work Tracker 1681): the app the person
- *  came from, unless the page is on that app's own address, which already names it. */
-export const keptApp = (arrived: Arrival): AppName | null =>
-  arrived.via === 'host' ? null : arrived.app;
+ *  came from. */
+export const keptApp = (arrived: Arrival): AppName | null => arrived.app;
 
 /** A retired address's successor, keeping `?from=` so the Explorer still knows the app. */
 export function retiredTarget(view: RetiredView, search: string): string {

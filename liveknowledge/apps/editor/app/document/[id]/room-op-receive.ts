@@ -1,5 +1,4 @@
 import { keepUnsavedEdits } from './rebase-local-edits';
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { parseArticleCaret, parseArticleHold } from '@liveknowledge/api-schema';
@@ -192,7 +191,7 @@ export function receiveRoomOp(
     if (effect === 'leave') {
       // The Explorer says why we arrived, rather than landing without a word. The note rides in the address:
       // the Explorer is liveworkspace's, on another origin (liveworkspace/docs/specs/010-site/site.md "Addresses handed over").
-      window.location.assign(carryToExplorer('/explorer?ended=revoked'));
+      window.location.assign('/explorer?ended=revoked');
     } else if (effect === 'reload') window.location.reload();
   } else if (op.kind === 'page-saved') {
     // A peer saved a page's draft (docs/specs/030-knowledgebase/editing.md "Save"): whoever is editing it is told who.

@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BottomSheet } from './BottomSheet';
+import { SHEET_FULL_HEIGHT } from '@liveworkspace/ui';
+import { BottomSheet, fullSheetBandStyle } from './BottomSheet';
 
 // docs/specs/007-editor/editor-app.md "Menus are bottom sheets on a phone": a host closing the sheet from inside (a
 // pick made) sets `closing`, and it slides out as a swipe would before onClose.
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('BottomSheet', () => {
@@ -66,5 +68,66 @@ describe('BottomSheet', () => {
     });
     expect(onClose).toHaveBeenCalledOnce();
     document.removeEventListener('pointerdown', under);
+  });
+
+  // Work Tracker 2020: a whole surface (liveknowledge's Pages sheet) may open at full height; every other sheet keeps
+  // a menu's 60%.
+  it('keeps a menu’s height by default, and opens full height when asked', () => {
+    const sheetEl = () => document.querySelector<HTMLElement>('[data-bottom-sheet]')!;
+    const body = () => sheetEl().lastElementChild as HTMLElement;
+    const { rerender } = render(
+      <BottomSheet onClose={() => {}} zClassName="z-50">
+        <p>Body</p>
+      </BottomSheet>,
+    );
+    expect(sheetEl().className).toContain('max-h-[60dvh]');
+    expect(sheetEl().style.height).toBe('');
+    expect(sheetEl().hasAttribute('data-bottom-sheet-full')).toBe(false);
+    expect(body().className).not.toContain('flex-1');
+    rerender(
+      <BottomSheet onClose={() => {}} zClassName="z-50" full>
+        <p>Body</p>
+      </BottomSheet>,
+    );
+    expect(sheetEl().className).not.toContain('max-h-');
+    expect(sheetEl().style.height).toBe(SHEET_FULL_HEIGHT);
+    expect(sheetEl().style.paddingBottom).toContain('safe-area-inset-bottom');
+    expect(sheetEl().hasAttribute('data-bottom-sheet-full')).toBe(true);
+    expect(body().className).toContain('flex-1');
+  });
+
+  it('fits a full sheet above the on-screen keyboard, keeping the field typed in on screen', () => {
+    const scrollIntoView = vi.fn();
+    const was = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    vi.stubGlobal('visualViewport', {
+      width: window.innerWidth,
+      height: 400,
+      offsetTop: 0,
+      offsetLeft: 0,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    render(
+      <BottomSheet onClose={() => {}} zClassName="z-50" full>
+        <input aria-label="Page name" autoFocus />
+      </BottomSheet>,
+    );
+    const el = document.querySelector<HTMLElement>('[data-bottom-sheet]')!;
+    expect(el.style.height).toContain('400px');
+    expect(el.style.paddingBottom).toBe('0px');
+    expect(el.style.bottom).toBe(`${window.innerHeight - 400}px`);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    HTMLElement.prototype.scrollIntoView = was;
+  });
+
+  it('places a full sheet on the band’s foot, and leaves it be with the whole window in view', () => {
+    expect(fullSheetBandStyle(null, 844)).toBeNull();
+    expect(fullSheetBandStyle({ top: 0, left: 0, width: 390, height: 500 }, 844)).toEqual({
+      bottom: 344,
+      height: 'max(0px, calc(500px - 3.5rem - env(safe-area-inset-top, 0px)))',
+      paddingBottom: 0,
+    });
+    expect(fullSheetBandStyle({ top: 400, left: 0, width: 390, height: 500 }, 844)?.bottom).toBe(0);
   });
 });

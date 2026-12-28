@@ -58,6 +58,10 @@ export type Person = {
   // Set when an app's server (or accounts) acts for a guest: only `POST /items/:id/grant` answers them, for a live
   // embed's ticket and session (one-explorer-contracts.md "Reaching the index").
   grantOnly?: true;
+  // The browser the person's own token came from (one-explorer-contracts.md "Offline pointers"): a guest's id (one per
+  // browser), else the accounts session the access token was minted under (`sid`). Absent for a token with no session
+  // and whenever a service acts for the person.
+  browser?: string;
 };
 
 // Whether a grant-only caller's request is the one route it may make: `POST /items/:id/grant`.
@@ -98,10 +102,12 @@ async function personOf(request: Request, env: Env): Promise<Person | null> {
   if (!verify) return null;
   const claims = await verify(token);
   if (!claims) return null;
-  if (claims.kind === 'guest') return { id: claims.guestId, kind: 'guest', teams: [] };
+  if (claims.kind === 'guest')
+    return { id: claims.guestId, kind: 'guest', teams: [], browser: claims.guestId };
   return {
     id: claims.userId,
     kind: 'account',
+    ...(claims.sessionId ? { browser: claims.sessionId } : {}),
     teams: (claims.teams ?? []).map((team) => team.id),
     teamNames: Object.fromEntries(
       (claims.teams ?? []).flatMap((team) => (team.name ? [[team.id, team.name]] : [])),

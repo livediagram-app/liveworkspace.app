@@ -1,9 +1,9 @@
-// Offline: what an app keeps only in this browser (its offline items), for the Explorer served on that app's own
-// address (liveworkspace/docs/specs/004-index/one-explorer.md "The Explorer on each app's address"). The index never sees these, and
-// they live in the app's own storage, which only a page on the app's origin can read. So the app keeps a small list
-// of them in localStorage under one shared key (`liveworkspace:this-browser:<app>`): id, title and the few dates the
-// Explorer sorts and groups by, never their content. The Explorer page, on the same origin, reads it and hears each
-// change; liveworkspace.app can't read it and keeps its link into the app instead.
+// Offline: what an app keeps only in this browser (its offline items), for the editor's Explorer panel and the app's
+// own pages. The index never sees these, and they live in the app's own storage, which only a page on the app's origin
+// can read. So the app keeps a small list of them in localStorage under one shared key
+// (`liveworkspace:this-browser:<app>`): id, title and the few dates the Explorer sorts and groups by, never their
+// content. liveworkspace.app can't read it: the app sends it pointers to the same items instead
+// (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app").
 //
 // Plain TypeScript, no React: the apps' offline stores import it to write the list.
 
@@ -15,8 +15,6 @@ import { VISIBILITY_TONE } from './visibility-tones';
 export * from './this-browser-inbox';
 // Offline's folders, kept in the same list (this-browser-folders.ts).
 export * from './this-browser-folders';
-// Offline carried to liveworkspace.app's Explorer in a door's fragment (this-browser-carry.ts).
-export * from './this-browser-carry';
 
 export type ThisBrowserItem = {
   id: string;

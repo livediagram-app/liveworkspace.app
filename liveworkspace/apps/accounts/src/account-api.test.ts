@@ -1168,6 +1168,8 @@ describe("the account API, for the Explorer on an app's address (by the app's be
     expect(body).toMatchObject({ token: 'ws-token', kind: 'account', sub: 'user_ada' });
     expect(signed[0]).toMatchObject({
       sub: 'user_ada',
+      // The bearer's session, so the token names the same browser.
+      sid: 's-here',
       azp: 'liveworkspace.app',
       email: 'ada@example.com',
       email_verified: true,

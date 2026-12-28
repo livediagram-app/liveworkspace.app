@@ -99,6 +99,8 @@ describe("liveworkspace.app's own token", () => {
       email: 'ada@example.com',
       teams: [],
     });
+    // The session it was minted for, as an app's access token names it.
+    expect(claims.sid).toEqual(expect.any(String));
     expect(claims.kind).toBeUndefined();
     expect((claims.exp as number) - (claims.iat as number)).toBe(WORKSPACE_TOKEN_TTL_SECONDS);
   });
