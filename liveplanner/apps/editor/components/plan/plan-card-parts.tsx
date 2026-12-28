@@ -16,6 +16,7 @@ import {
 import { contrastRatio, isLightColor } from '@liveplanner/project';
 import { CommentIcon, Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { lucideLink } from '@liveworkspace/icons/lucide';
+import { useToday } from '@/hooks/ui/useToday';
 import { useFieldThreadCount } from '@/hooks/plan/thread-store';
 import { useThreadStore } from './threads/CardThreadsContext';
 import { PRIORITY_COLOURS, chipInkOn, type PlanPalette } from './plan-palette';
@@ -38,10 +39,10 @@ export const tint = (colour: string, pct = 14) =>
 export { checklistProgress } from '@liveplanner/items';
 
 // Where a due date stands: past (and not done), within DUE_SOON_DAYS, or neither.
-export function dueState(due: string, done: boolean): 'late' | 'soon' | 'later' {
+export function dueState(due: string, done: boolean, now: Date): 'late' | 'soon' | 'later' {
   if (done) return 'later';
-  if (due < dayKey()) return 'late';
-  return due <= dayKey(DUE_SOON_DAYS) ? 'soon' : 'later';
+  if (due < dayKey(0, now)) return 'late';
+  return due <= dayKey(DUE_SOON_DAYS, now) ? 'soon' : 'later';
 }
 
 // A footer pill: an icon and a value on a soft fill, or tinted in a colour that means something.
@@ -93,7 +94,8 @@ export function DuePill({
   // The type's name for Due (docs/specs/026-plan/item-types.md "Edit Field": Built-in fields), else Due.
   name?: string;
 }) {
-  const state = dueState(due, done);
+  // Its colour moves on at midnight, on a board left open (useToday).
+  const state = dueState(due, done, useToday());
   const tone = state === 'late' ? LATE_COLOUR : state === 'soon' ? SOON_COLOUR : undefined;
   return (
     <MetaPill

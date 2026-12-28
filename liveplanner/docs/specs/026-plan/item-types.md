@@ -325,7 +325,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     - **Edited** in the panel with a date-and-time box (`datetime-local`), read in the viewer's zone; a whole value
       saves at once, as a [date field](../004-interface-design/date-fields.md) does, and emptying it clears it.
     - **Past due**: on the card, a Date and Time whose moment has passed draws in red, as an overdue Due does
-      (to the minute, never by the day).
+      (to the minute, never by the day), by itself on a board left open.
     - Sorts by its moment (earliest first), and lays no swimlanes.
   - <a id="date-range-fields"></a>**Date Range** is a start and an end in one field: an event's days, a trip, a
     sprint. Its ends are days (`YYYY-MM-DD`). **Date and Time Range** is its own field type in Add Field (stored as a
@@ -964,7 +964,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     is empty on a card, the card shows no value, so a new card reads blank rather than 0 (a Checkbox, ticked or not,
     and Number and Type always have a value).
   - **Dates**: a date less a date is the whole days between them (a number); a date plus or less a number is a date;
-    dates compare earliest first. `today()` is the reader's day (the api's and the agents' in UTC).
+    dates compare earliest first. `today()` is the reader's day (the api's and the agents' in UTC); on a
+    plan left open its value, and a board filtered, sorted or laned by it, move on at local midnight.
   - **Text** compares ignoring case (`Stage = "won"` matches "Won"); `+` on text is an error ("Join text with
     concat()").
   - **The result** (`result`, Number when absent) decides how the value reads, sorts and exports:

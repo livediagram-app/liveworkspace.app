@@ -48,6 +48,7 @@ import {
 import { useCardPullRequests } from './pull-request-store';
 import { PullRequestMarks, PullRequestPill } from './PullRequestPill';
 import { RunningTimerPill } from './time/TimerReadouts';
+import { useDayStamp } from '@/hooks/ui/useToday';
 import { PLAN_HEADING_STYLE, planTextPx } from '@/lib/plan-font';
 import type { PlanCardPresence } from './PlanContext';
 import { usePlanCard } from './PlanCardContext';
@@ -185,13 +186,15 @@ export function PlanCardFace({
     for (const card of linkedCards) if (card) m.set(card.id, card);
     return m;
   }, [linkedCards]);
+  // A formula reading today() is worked out again each day.
+  const day = useDayStamp(calcDefs.length > 0);
   const outcomes = usePlanItemsSelect(
     (all) =>
       plan && calcDefs.length
         ? calcDefs.map((def) => calculatedFieldOutcome({ ...plan, items: all }, def, item, type))
         : NO_OUTCOMES,
     sameOutcomes,
-    [item, type, plan?.types, plan?.statusPhases],
+    [item, type, plan?.types, plan?.statusPhases, day],
   );
   const reads = !!plan && !edit && hasBlocksFields(plan.types);
   // Its links into other plans (item-types.md "Card fields across plans"), read while it shows: a blocker there
