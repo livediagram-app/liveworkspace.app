@@ -262,6 +262,7 @@ export function PlanBoardView({
     interactive,
     canEdit,
     canEditCards,
+    onCanvas: !filled && !maximised && !simplified,
   });
 
   // This person's selected cards here (docs/specs/026-plan/plan-board.md "Several cards at once"): an Editor's or a
