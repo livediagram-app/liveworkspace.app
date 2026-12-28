@@ -7,6 +7,7 @@
 import type { ItemTier } from '@liveworkspace/subscription';
 import { LEGACY_AUTOMATION_LIMITS, type AutomationLimits } from '../automation-store';
 import { automationLimitsOf } from '../tier';
+import { AUTOMATION_QUEUE_MAX } from '../../limits';
 import { nextMoment, type AutomationTimed } from '../../schedule';
 import {
   ITEM_EDIT_EVENT,
@@ -87,6 +88,21 @@ export class ItemSchedule extends AutomationSchedule<ItemEvent> {
     this.settleAt =
       typeof row['settle'] === 'number' ? Math.max(row['settle'], this.retryAt) : null;
     if (row['queued'] && this.at === null) this.at = now;
+  }
+
+  /** A burst of tabs past the queue's room, counted as one dropped: the SQL triggers leave no count of what they had
+   *  no room for, but the queue then stands full with a tab's trigger its newest. */
+  noticeTabBurst(): void {
+    if (this.dropped > 0 || !this.fed()) return;
+    const full = this.itemSql()
+      .exec(
+        `SELECT 1 FROM automation_queue
+          WHERE id = (SELECT MAX(id) FROM automation_queue) AND event LIKE '{"id":"tab_%'
+            AND (SELECT COUNT(*) FROM automation_queue) >= ?`,
+        AUTOMATION_QUEUE_MAX,
+      )
+      .toArray();
+    if (full.length > 0) this.dropped = 1;
   }
 
   override restoreTimes(): void {

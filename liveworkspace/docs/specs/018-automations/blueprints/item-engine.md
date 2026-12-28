@@ -388,6 +388,8 @@ queue has room) when a rule hears it straight.
 `runItemAutomations(engine, now)`: due Waits go on, due settles queue their event (a fired settle's row is deleted,
 so only a later starting event fires it again), due times queue theirs (a moment under 24 hours late runs once; an
 older one is skipped and said on the Audit Trail; a kind with `due` runs once per key through `automation_fired`),
+and tabs added or removed past the queue's room are said once on the Audit Trail, as any burst is (the SQL triggers
+leave no count, so a wake that finds the queue full with a tab's trigger its newest takes it for one);
 then `runItemWake` runs up to `ITEM_EVENTS_PER_WAKE` (25) events against the rules that hear them, for at most
 `ITEM_WAKE_MS` (60 s). A wake never throws. A failed one (`AutomationWakeFailed`) is held off 1, 2, 4 … minutes, an
 hour at most, through `automation_wake` (engine.md "Behaviour kept from liveplanner"), and nothing runs before the
