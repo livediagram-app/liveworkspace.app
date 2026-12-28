@@ -134,6 +134,19 @@ describe('PercentSlider', () => {
     expect(escaped).not.toHaveBeenCalled();
   });
 
+  it('keeps an Escape that puts typing back from closing the card, and lets the next one go', () => {
+    panel(40);
+    const closes = vi.fn();
+    document.addEventListener('keydown', closes);
+    fireEvent.change(box(), { target: { value: '7' } });
+    fireEvent.keyDown(box(), { key: 'Escape' });
+    expect(box().value).toBe('40');
+    expect(closes).not.toHaveBeenCalled();
+    fireEvent.keyDown(box(), { key: 'Escape' });
+    expect(closes).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', closes);
+  });
+
   it('puts back text that is no number, and saves nothing unchanged', () => {
     const onSave = panel(40);
     fireEvent.change(box(), { target: { value: 'lots' } });

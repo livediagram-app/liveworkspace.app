@@ -801,6 +801,9 @@ In Plan mode:
       card inside the panel (the breadcrumb, a Parent's Open, a Linked as row) replaces the address and adds no
       entry. A card opened by its address, an Inbox row or an Actions board link replaces the address too: that
       entry is already the card's.
+    - **Closing saves what is being typed.** However the card closes (Escape and Back with the focus still in a field
+      too), the field is left first, so a number, link, email or phone number typed there is saved as it is on
+      leaving the field, never dropped.
     - **Copy Card Link** in the ⋯ menu copies the card's address, for every role: `/project/<plan id>` with the share
       code it was opened with (`?s=<code>`, so someone on the same share link can follow it), then
       `#t=<tab>&item=<card id>`. The menu closes and a toast says "Link to “Fix login” copied"; a copy the browser

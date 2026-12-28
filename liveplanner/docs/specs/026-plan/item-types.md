@@ -397,7 +397,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       plan with writes. The bar is a `slider` (its accessible name the field's, its value "40%"): ← and → (or ↓
       and ↑) step 1, Page Up and Page Down 10, Home and End go to 0 and 100, each press one change. Typing in the
       box sets it on Enter or leaving the box, rounded to a whole number and held to 0 to 100 (150 reads 100, -5
-      reads 0); emptying the box clears the field, and Escape puts the box back as it was. With no value the track
+      reads 0); emptying the box clears the field, and Escape puts the box back as it was (a second one closes the card). With no value the track
       is empty, the thumb sits faded at 0 and the box is blank; pressing the track or typing sets one. Someone who
       may only view sees the bar and the number, with no thumb and no box to type in ("None" with no value).
     - **On the card** (where the type's Display places it) it is a chip of a short thin bar (32 px wide, 4 px tall,
@@ -430,7 +430,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     "2h30m", "90m", "1.5h", "2:30" (hours and minutes), "2 hours 30 minutes", and a bare number as minutes ("45"),
     ignoring case and spaces, rounded to a whole minute (`parseDuration`). Up to 99,999 hours
     (`DURATION_MINUTES_MAX`); a negative or unreadable one is refused. In the panel, Enter or leaving the box saves it
-    (shown back as it reads), Escape puts the box back, emptying it clears the field, and text that is no duration
+    (shown back as it reads), Escape puts the box back (a second one closes the card), emptying it clears the field, and text that is no duration
     puts the box back and says "Write a duration like 2h 30m, 90m or 1.5h". Its placeholder is "2h 30m".
   - **Reading it** (`durationText`): hours and minutes, the zeros left out: "2h 30m", "45m", "3h", "0m". Hours past a
     day stay hours ("26h 15m"; a working day's length differs by team, so there are no days), grouped as the
