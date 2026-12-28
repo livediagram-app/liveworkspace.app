@@ -75,6 +75,9 @@ Spec "Trying again". No table: the item's id is the record.
 - **livediagram**: the drawn tab is `attemptFirstTabId(newId)`, never the first in the bar. A plan's drawing found
   again is redrawn from the board as it is now, unless its tab was saved since it was made. `newTabId` (a new tab in
   an existing diagram) is answered undrawn when the diagram holds it (`hasTab`).
+- **A page in a knowledgebase there already** (a write-up, a call's summary): `attemptPageIds(person, attempt, ask)`
+  names the same `NAMES_MAX` ids and sends them all as `newIds`, for the knowledgebase's step door to choose from, as
+  its rows are not the index's to read ([Write It Up](../write-up.md)).
 
 ## The fragment
 
