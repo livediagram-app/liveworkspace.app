@@ -40,6 +40,11 @@ A value is one of:
   loop, and hovering says "Circular reference: B2 → C2 → B2" (each cell with its sheet when the loop runs through
   another sheet: "Circular reference: 'Sheet 1'!A1 → 'Q3 Costs'!A1 → 'Sheet 1'!A1"). There is no iterative
   calculation.
+  - Every formula of the loop shows it whatever it makes of the others' errors (`=IFERROR(B1, 0)` with B1 reading it,
+    `=COUNT(A:A)` in column A), and whichever is worked out first. One that only asks where a cell is (`ROW(A3)` in
+    A3) does not read it.
+  - A spill that fills a cell its own formula reads, directly or through others, is a loop too: the spilling formula
+    shows `#REF!` and fills nothing.
 
 ## What a typed input becomes
 
