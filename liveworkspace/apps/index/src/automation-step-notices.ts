@@ -102,7 +102,8 @@ export function noticesQuery(
   return {
     sql: `SELECT n.id, n.app, n.item_id, i.title AS item_title, i.team_id AS item_team_id, n.rule, n.text, n.at
       FROM automation_notices n JOIN items i ON i.id = n.item_id
-      WHERE n.person_id = ? AND n.at >= ? AND n.id NOT LIKE 'cn:%' AND i.trashed_at IS NULL AND ${reachable}
+      WHERE n.person_id = ? AND n.at >= ? AND n.id NOT LIKE 'cn:%' AND i.trashed_at IS NULL
+        AND i.archived_at IS NULL AND ${reachable}
       ORDER BY n.at DESC LIMIT ${AUTOMATION_NOTICES_READ_MAX}`,
     args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000, ...reachArgs],
   };
