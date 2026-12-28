@@ -1145,7 +1145,9 @@ box:
   lighter by its place among that stage's statuses, so two stints (In Progress, In Review) always read apart.
 - **What it waits on**: an amber box: the open cards blocking it ("WI-131 Sync resolver", each opening it), AI
   questions still waiting for an answer (each pointing the composer at its thread), required fields left empty ("Salary
-  Band is empty") and a due day gone ("Due 3 days ago"). Nothing waiting, no box.
+  Band is empty") and a due day gone ("Due 3 days ago"). A blocker in the Trash or archived is not waited
+  on, nor a required field on a tab the card does not show ([Card conditions](card-conditions.md)). Nothing waiting, no
+  box.
 - **Composer**: pinned at the foot: this person's disc, the comment box and **Comment**, which starts a thread in the
   type's first Comments field (or replies, as above). Above it a **Comment / Ask AI** switch (arrow keys move between
   the two): Ask AI is the AI's own question box ([Plan AI](plan-ai.md)), which sends "About WI-142: …" on the tab's
