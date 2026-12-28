@@ -66,7 +66,7 @@ naming another app gives nothing that app's own address would not.
 | `POST /api/account/internal/workbench/session`     | an app's server (client credentials) | check a session (`lvw_`) for that app                 |
 | `POST /api/account/internal/workbench/rooms`       | an app's server                      | a workspace session joined an item's room             |
 | `POST /api/account/internal/workbench/token-rooms` | an app's server                      | an API token's room ticket opened an item's room      |
-| `POST /api/account/internal/allowance`             | an app's server                      | take from a sender's notification email allowance     |
+| `POST /api/account/internal/allowance`             | an app's server                      | take from a person's email allowance                  |
 
 "Signed in" is the liveworkspace.app session cookie (same-origin writes only), or, on an app's address, an account's
 access token for that app. A token, a workbench session or a guest never answers a pairing or unpairs.
@@ -103,7 +103,7 @@ wb_tickets          (ticket_hash PK, app, token_id, pairing_id → wb_pairings O
 wb_sessions         (id PK, secret_hash UNIQUE, app, token_id, pairing_id → wb_pairings ON DELETE CASCADE, scope,
                      item_id, folder_id, tab_id, origin, role, created_at, expires_at)
 wb_session_rooms    (session_id → wb_sessions ON DELETE CASCADE, item_id)
-wb_quota            (kind, at, until)   -- the notification email allowance, `<app>:notify-email`
+wb_quota            (kind, at, until)   -- allowances: `<app>:notify-email`, `every-app:outside-email`, `accounts:team-invite`
 wb_token_rooms      (token_id, app, item_id, until, PK (token_id, app, item_id))  -- a token's rooms, below
 wb_meta             (key, value)        -- whose store it is
 ```

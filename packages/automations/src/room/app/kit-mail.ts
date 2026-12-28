@@ -3,6 +3,7 @@
 // work on an item). A typed-in address gets the fixed words and its own unsubscribe link; the day's limit on those
 // and the unsubscribes are the engine's, kept in the item's SQLite. Null without email set up, so the step says
 // "Email isn't set up here".
+import type { SenderAllowance } from '@liveworkspace/index-app';
 import { notSent } from '../automation-addresses';
 import type { ItemMailer, ItemMessage } from '../item/kit';
 import {
@@ -30,6 +31,8 @@ export interface KitMailInput {
   // The item's name now, and the link that opens it.
   itemName(): Promise<string>;
   itemUrl: string;
+  // The owner's allowance at accounts (index-app accountsAllowance).
+  allowance: SenderAllowance;
   // Where a person of the item gets mail: undefined for no verified address, or for someone who turned it off.
   addressOf(personId: string): Promise<string | undefined>;
   // The app's sender: `false` or `{ sent: false }` for an email it could not send (it never throws for one).
@@ -47,6 +50,7 @@ export function kitMail(input: KitMailInput | null): ItemMailer | null {
     url: input.itemUrl,
   });
   return {
+    allowance: input.allowance,
     optOutDoor: (token) => optOutDoorUrl(baseUrl, itemId, token),
     optOutPage: (token) => optOutPageUrl(baseUrl, itemId, token),
     sendToAddress: async (address, message, links) =>

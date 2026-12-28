@@ -5,6 +5,8 @@
 // tells someone about work on a Space): the same opt-out liveplanner's rule emails read. Null without the EMAIL
 // binding, so the step says "Email isn't set up here".
 import { kitMail as itemKitMail, type ItemMailer } from '@liveworkspace/automations/room';
+import { accountsAllowance } from '@liveworkspace/index-app';
+import { accountCredentials } from '../../auth/accounts';
 import { appBaseUrl, emailEnabled, sendEmail } from '../../email/client';
 import { automationEmailLook } from '../../email/email-shell';
 import { notifyRecipients } from '../../liveworkspace/notify';
@@ -20,6 +22,7 @@ export function kitMail(env: DocumentEnv, documentId: string): ItemMailer | null
     itemId: documentId,
     itemName: async () => (await readDocumentMeta(env, documentId))?.name ?? '',
     itemUrl: documentUrl(env, documentId),
+    allowance: accountsAllowance(accountCredentials(env)),
     addressOf: async (personId) =>
       (await notifyRecipients(env, [personId], 'notifyActionAssigned')).get(personId),
     send: (email) => sendEmail(env, email),

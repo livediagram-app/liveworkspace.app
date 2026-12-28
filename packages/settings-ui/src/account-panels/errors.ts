@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   email_invalid: 'That doesn’t look like an email address.',
   already_invited: 'That address is already in the team, or invited.',
   member_limit_reached: 'A team can have up to 200 members and invitations.',
+  invite_limit_reached:
+    'You’ve sent all the invitation emails you can in a day (1,000). Try again tomorrow.',
   team_limit_reached: 'You can be in up to 50 teams.',
   token_limit_reached: `You can have up to ${MAX_API_TOKENS_PER_ACCOUNT} tokens. Revoke one to make another.`,
   last_admin: 'A team needs an admin. Make someone else an admin first.',

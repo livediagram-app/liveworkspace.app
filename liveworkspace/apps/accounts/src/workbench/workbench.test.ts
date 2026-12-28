@@ -653,6 +653,22 @@ describe('the allowance', () => {
     expect(await (await take(PLANNER, 2)).json()).toEqual({ taken: 2 });
     expect(await (await take(PLANNER, 2)).json()).toEqual({ taken: 1 });
     expect(await (await take(DIAGRAM, 2)).json()).toEqual({ taken: 2 });
+    // A rule's emails to typed-in addresses count over every app together.
+    const outside = (basic: string) =>
+      call('/internal/allowance', {
+        method: 'POST',
+        basic,
+        app: null,
+        body: {
+          personId: 'user_ada',
+          kind: 'outside-email',
+          max: 3,
+          windowMs: 3_600_000,
+          count: 2,
+        },
+      });
+    expect(await (await outside(PLANNER)).json()).toEqual({ taken: 2 });
+    expect(await (await outside(DIAGRAM)).json()).toEqual({ taken: 1 });
     const bad = await call('/internal/allowance', {
       method: 'POST',
       basic: PLANNER,

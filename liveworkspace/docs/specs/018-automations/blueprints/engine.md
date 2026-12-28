@@ -223,6 +223,9 @@ dashboard's emitter scan reads them.
   `{ sent: false }`, as an app's sendEmail does for a refusal) is listed as failed, and it answers `{ sent, failed }`
   for the step's line.
 - `claimAddresses` is synchronous, and throws (claiming nothing) when the day's count cannot be read.
+- `withinOwnersDay` then asks the kit's `mail.allowance` (index-app `accountsAllowance`, kind `outside-email`, 200 in 24
+  hours) once for the step's addresses, under the item's owner, and answers those to send and how many were held. No
+  owner, or an allowance that fails, sends none. What is held stays counted against the item.
 - Log lines keep their tags: `[automations] paused`, `queue.full`, `waits.due`, `sends`, `sends.failed`,
   `ai.failed`, `email.failed`.
 - A wake that fails as a whole (automation-wake.ts): `wakeFailed(sql, schedule, now)` bumps `automation_wake` and

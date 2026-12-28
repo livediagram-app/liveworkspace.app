@@ -272,10 +272,15 @@ Automation Rules are the **owner's**, over everything they own in every app (own
   | Messages through connections per rule | 5 |
   | AI asks per item a day | 100 |
   | Emails to typed-in addresses per item a day | 50 |
+  | Emails to typed-in addresses per owner in any 24 hours | 200 |
   | Waits per rule; runs held waiting | 3; 500 |
   | Incoming Webhook: body, calls per rule | 16 KB; 60 a minute |
   | Kept snapshots (named by rules) | 5 |
 
+- **The person's day.** Emails to typed-in addresses (liveplanner's Email fields' too) also count against the item's
+  owner: 200 in any 24 hours over everything they own, in every app together, so making more items never makes a bulk
+  mailer. What it holds back is left out of the step and the run ends **Skipped**, saying so. The count is kept at
+  accounts; when it can't be read, nothing is sent.
 - A run's id is a hash of its trigger and its rule, claimed before anything is done, so a retry never runs a rule
   twice for one trigger.
 - A rule never hears its own change. A rule's change starts other rules only when the rule says so (**Let this

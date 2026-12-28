@@ -159,6 +159,8 @@ export interface World {
   // What the kit was asked.
   taken: { name: string; author: AutomationPerson }[];
   reverted: string[];
+  // How many more emails to typed-in addresses the owner's day holds, over everything they own.
+  ownersDay: number;
   mailed: { to: string; mail: ItemMessage; links?: ItemOptOutLinks }[];
   posted: AutomationMessage<ItemSendSubject>[];
   events: TelemetryWireEvent[];
@@ -201,6 +203,7 @@ export function world(
     state,
     taken: [],
     reverted: [],
+    ownersDay: 200,
     mailed: [],
     posted: [],
     events: [],
@@ -240,6 +243,7 @@ export function world(
       return Promise.resolve({ id, name });
     },
     mail: {
+      allowance: ({ count }) => Promise.resolve(Math.min(count, w.ownersDay)),
       optOutDoor: (token) => `https://app.example/optout/${token}`,
       optOutPage: (token) => `https://app.example/unsubscribe/${token}`,
       sendToAddress: (to, mail, links) => {

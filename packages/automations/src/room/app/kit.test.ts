@@ -118,6 +118,7 @@ describe('a rule’s email', () => {
     itemName: async () => 'Launch',
     itemUrl: 'https://app.example/document/d1',
     addressOf: async (personId) => (personId === 'ana' ? 'ana@example.com' : undefined),
+    allowance: async ({ count }) => count,
     send: async (email) => void sent.push(email),
   };
   const message = { subject: 'Hello', body: 'Body', rule: 'Weekly' };

@@ -5,7 +5,9 @@ import {
   addressEmailsToday,
   claimAddresses,
   optOutAddress,
+  OUTSIDE_EMAIL_KIND,
   sendToAddresses,
+  withinOwnersDay,
 } from './automation-addresses';
 import { rowsOf, testSql } from './test-sql';
 
@@ -115,5 +117,40 @@ describe('emailing the claimed addresses', () => {
     });
     expect(warn).toHaveBeenCalledOnce();
     expect(JSON.stringify(warn.mock.calls)).not.toContain('a@x.example');
+  });
+});
+
+describe('the owner’s day, over everything they own', () => {
+  const send = ['a', 'b', 'c'].map((n) => ({ address: `${n}@x.example`, token: n }));
+
+  it('asks accounts for the whole step once, under the owner, and sends what it gives', async () => {
+    const allowance = vi.fn(async () => 2);
+    expect(await withinOwnersDay(allowance, 'user_ana', send, NOW)).toEqual({
+      send: send.slice(0, 2),
+      held: 1,
+    });
+    expect(allowance.mock.calls).toEqual([
+      [
+        {
+          personId: 'user_ana',
+          kind: OUTSIDE_EMAIL_KIND,
+          max: 200,
+          windowMs: DAY,
+          now: NOW,
+          count: 3,
+        },
+      ],
+    ]);
+  });
+
+  it('sends none when accounts cannot answer or nobody owns the item, and asks nothing for no addresses', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const down = vi.fn(async () => Promise.reject(new Error('down')));
+    expect(await withinOwnersDay(down, 'user_ana', send, NOW)).toEqual({ send: [], held: 3 });
+    const full = vi.fn(async () => 3);
+    expect(await withinOwnersDay(full, '', send, NOW)).toEqual({ send: [], held: 3 });
+    expect(await withinOwnersDay(full, 'user_ana', [], NOW)).toEqual({ send: [], held: 0 });
+    expect(full).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 });

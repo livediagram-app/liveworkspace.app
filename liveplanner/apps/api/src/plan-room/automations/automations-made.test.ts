@@ -14,6 +14,12 @@ import { endRepeatWorld } from '../test-repeat-world';
 import { automationWorld, type AutomationWorld } from './test-automation-world';
 import type { AutomationsAi } from '../../types';
 
+// The owner's day of emails to typed-in addresses, as accounts would answer it: room for all of them.
+vi.mock('@liveworkspace/index-app', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/index-app')>()),
+  accountsAllowance: () => async (asked: { count: number }) => asked.count,
+}));
+
 // A rule's steps build on each other (docs/specs/026-plan/automations.md "Steps build on each other", Work Tracker
 // 1905) and Send Email to an Email field of the card with `{{card.comments}}` (spec "An Email field of the card",
 // "Values", Work Tracker 1914), end to end through the real worker and the plan's room.
