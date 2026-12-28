@@ -198,6 +198,8 @@ export function AiStep({ request }: { request: SettingsRequest }) {
   const [provider, setProvider] = useState<string>('anthropic');
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
+  // A key being checked (Save, or Enter in the field), which Continue waits for rather than leaving its refusal behind.
+  const checking = useRef<Promise<boolean> | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A refusal comes into view above the phone's fixed bar (its scroll margin clears it), so it is never read half-hidden.
   const refusal = useRef<HTMLParagraphElement>(null);
@@ -229,8 +231,16 @@ export function AiStep({ request }: { request: SettingsRequest }) {
   const chosen = providers.find((p) => p.id === provider) ?? providers[0];
   const providerName = chosen ? (PROVIDER_NAMES[chosen.id] ?? chosen.label) : 'Your provider';
 
-  const send = async (): Promise<boolean> => {
-    if (!chosen || !key.trim() || busy) return false;
+  const send = (): Promise<boolean> => {
+    if (checking.current) return checking.current;
+    const run = check().finally(() => {
+      checking.current = null;
+    });
+    checking.current = run;
+    return run;
+  };
+  const check = async (): Promise<boolean> => {
+    if (!chosen || !key.trim()) return false;
     setBusy(true);
     setError(null);
     const body = { provider: chosen.id, model: chosen.defaultModel, key: key.trim() };
@@ -267,14 +277,15 @@ export function AiStep({ request }: { request: SettingsRequest }) {
     return true;
   };
 
-  // Continue with a key typed saves it first; with Built-in, or a key already kept, it just moves on.
+  // Continue with a key typed saves it first, and with one still being checked waits for the answer; with Built-in, or a
+  // key already kept, it just moves on.
   useContinue(async () => {
     if (!(await saveOff(choice === 'off'))) return false;
     const report = () =>
       ONBOARDING_TELEMETRY.pick(
         choice === 'own' ? 'Ai.OwnKey' : choice === 'off' ? 'Ai.Off' : 'Ai.BuiltIn',
       );
-    if (choice !== 'own' || saved || !key.trim()) {
+    if (choice !== 'own' || saved || !(key.trim() || checking.current)) {
       report();
       return true;
     }
