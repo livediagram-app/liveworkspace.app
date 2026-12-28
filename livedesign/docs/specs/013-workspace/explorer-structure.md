@@ -7,8 +7,9 @@ served at livedesign's own `/explorer` by livedesign's router ([one-explorer.md]
 "The Explorer on each app's address"): the address bar keeps livedesign's name, it asks the index as livedesign's
 session and wears livedesign's colours. What is livedesign's own reaches it through the sites registry
 (`@liveworkspace/sites` `APP_ITEMS.livedesign`): its addresses, its Image Gallery (`imagesPath`, `/explorer/images`),
-and its Offline view (`offlinePath`, `/explorer/offline`; the editor at a design's own address runs Take Offline
-and Sync handed over from it, `offlineConversions`). `/offline`, the old Offline page, only redirects there. Teams are made
+and its Offline action page (`/offline-action`; the editor at a design's own address runs Take Offline and Sync
+handed over from it, `offlineConversions`). Every `/explorer/*` on livedesign's address, Offline's view included,
+redirects to liveworkspace.app, and `/offline`, the old Offline page, goes to liveworkspace.app's Offline. Teams are made
 and run over liveworkspace's account API through the router (`/api/workspace/account`). Signed in, the header has a **Settings** button beside Appearance that opens
 livedesign's settings in place, and any `?settings=` address opens them here too. A workbench's
 workspace frame keeps its own copy of the Explorer (`apps/live/app/embed/workbench/ExplorerHost.tsx`).
@@ -93,16 +94,19 @@ The retired `/explorer/activity` opens the Inbox, and the retired `/explorer/tim
 | --------- | --------------------------------- | ----------------------- | -------------------------- |
 | My Work   | `/explorer/all`, the My Work root | The root folders        | None                       |
 | Each team | `/explorer/team?id=<id>`          | The team's root folders | Member count, when above 1 |
-| Offline   | `/explorer/offline`               | Its local root folders  | Designs in this browser    |
+| Offline   | `/explorer/offline`               | None                    | Designs kept Offline       |
 | Invites   | `/explorer/invites`               | None                    | Pending invites            |
 | New Team  | The team dialog, then the team    | None                    | None                       |
 
-- **Offline** is a Space of its own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-a-space) "Offline, a Space"). It shows only
-  while this browser holds at least one live offline design or one local folder, or while its view is the current
-  one (so the highlighted row never vanishes under the reader). It has local folders (New Folder, Rename, Move to
-  Folder, Delete Folder, nesting as My Work's do), each at `/explorer/offline?folder=<id>`; its view shows the
-  folders as cards, then the designs. Sync Design of a design in a local folder offers the My Work folder of the same
-  name. Its designs are the reader's own ([designs kept Offline](#offline-designs)).
+- **Offline** is a Space of its own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on
+  liveworkspace.app"). liveworkspace.app can't read this browser's storage for livedesign, so the editor sends the
+  index a pointer to each design it keeps Offline once its first change is saved (`OfflinePointerBoot`: its id, title
+  and last change, never content, at most 50, kept 45 days from the last send), and the Space lists them, flat (the
+  local folders stay in the editor's Explorer panel), with their count, shown while it holds one. One sent from
+  another of the person's browsers shows as **Offline on another browser** and can't be opened. **Sync Design**
+  (signed in), **Delete** (asked first), **Move to Folder** and **Archive** run on livedesign's action page
+  (`/offline-action?do=…&id=…&return=…`), which does the one thing in this browser's storage and goes straight back.
+  Its designs are the reader's own ([designs kept Offline](#offline-designs)).
 - **The My Work root** lists its root folders, then its root designs, newest first. A team's root does the
   same for the team. The old Unsorted, Generated and Dynamic addresses still answer: `/explorer/unsorted` and
   `/explorer/dynamic` open the My Work root, `/explorer/generated` opens Search results filtered by

@@ -425,7 +425,11 @@ to the Terms of Use and Privacy Policy." ([sign-in.md](../003-accounts/sign-in.m
 [subscription.md "The terms before payment"](../019-subscription/subscription.md#what-people-see)).
 
 The privacy policy's Cookies and local storage section names the cookie choice and carries the same **Cookie
-settings** button as the footer (Work Tracker 1946).
+settings** button as the footer (Work Tracker 1946). Its **Offline files** part (owner, 2026-12-28) says, in plain
+words, what an app sends for an item kept Offline: its id, title, last change, app and kind, never its content
+(one-explorer.md "Offline on liveworkspace.app"); why (so the Explorer on liveworkspace.app, another site, can list
+it); where it is kept (Cloudflare, with the index, under the person's guest or account id and their browser); that
+it expires 45 days after the last visit to that app; and that deleting, syncing or archiving the item removes it.
 
 ### Security reporting (`/.well-known/security.txt`)
 
@@ -894,12 +898,13 @@ built once here. It is shown here and, through each switched-on app's router, at
   page hands the Explorer `createTeamsHost({ fetch: accountFetch })` over this origin's `/api/account/teams…`, and
   after a team is made, joined, left or deleted it asks for a fresh workspace token, whose `teams` claim names
   them (`lib/explorer/new-team.ts` `renewIdentity`).
-- **Offline.** What a browser keeps belongs to the app's origin, which this one can't read: it shows the copy the
-  app's last door carried in the address's fragment (one-explorer.md "Offline comes along", Work Tracker 2018), kept
-  in this origin's localStorage, read-only, and Offline shows only as a Space while that copy holds something (owner,
-  2026-11-25). `/explorer/offline`, and an open item's door naming an item the copy holds, leave for the app's own
-  offline view (`offlinePath`). On the app's address the Explorer lists
-  it itself, as a Space (below).
+- **Offline.** What a browser keeps belongs to the app's origin, which this one can't read: each app sends the index
+  a pointer to each item it keeps Offline (id, title and last change, never content, kept 45 days from the last
+  send), and the Explorer here lists them (`GET /offline-pointers`) as Offline: the Space with its count, a flat
+  `/explorer/offline`, and Home's Continue and Recent, each opening in its app. One from another of the person's
+  browsers shows as **Offline on another browser** and can't be opened. Sync, Delete, Move and Archive go to the
+  app's `/offline-action` page and come straight back (one-explorer.md "Offline on liveworkspace.app"). An app's
+  `/explorer/*` redirects here; the app's editor panel lists its own Offline items itself.
 - **Addresses handed over.** `?settings=<category>` (every notification email's unsubscribe link, the old
   `/account/settings` and `/account/tokens`, a Search result) opens the Settings panel here, in place, once the
   page knows who is here (`settingsOpening` in `lib/explorer/host.ts`): `notifications`, `profile` (or `account`),

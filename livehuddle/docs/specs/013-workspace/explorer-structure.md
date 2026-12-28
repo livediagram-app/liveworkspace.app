@@ -70,32 +70,33 @@ so the editor's per-frame churn never re-renders it.
 ## Offline
 
 Canvases kept only in this browser ([Offline Mode](../006-document/offline-mode.md)) never reach the index, so none of
-the index's lists holds them. They are the Explorer's **Offline** view, in the page (`/explorer/offline`) and the
-editor's panel alike: every one, newest first, read from this browser alone, each opening in the editor. For a
+the index's lists holds them. They are the **Offline** view of the editor's Explorer panel and, by pointers, of the
+Explorer on liveworkspace.app: every one, newest first, each opening in the editor. For a
 signed-in person each row has **Sync Space**, which moves it to the account and so into the Explorer; in the panel
 each row has **Delete**, which removes it for good after a confirmation, since nothing else holds it. With none, the
-view says so. Its local folders show first, as folder cards, then the canvases.
+view says so. In the panel its local folders show first, as folder cards, then the canvases.
 
-- **The Explorer on livehuddle's address** reads them too: the editor's offline store keeps a small list of them
-  (id, title and dates, never content) in the shared `localStorage` key the Explorer reads
-  (`apps/editor/lib/offline/this-browser.ts`, `@liveworkspace/explorer/this-browser`). **Offline** is a
-  Space in its sidebar ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-a-space) "Offline, a Space"): in the Spaces group after My Work and the
-  teams, with their count, shown while it holds a canvas or a local folder, opening the Explorer's own Offline
-  view (`/explorer/offline`, a local folder at `/explorer/offline?folder=<id>`), each canvas opening in the editor.
-  It has local folders of its own (New Folder, and on each folder Rename, New Subfolder, Move Folder and Delete Folder), and Sync of a canvas in one
-  offers the My Work folder of the same name; Home's Most Used and Recent shows the ones opened, each a card
-  like the rest with the Offline badge, its menu (Open, Sync Space) and its drag (the Trash or a folder,
-  [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Offline on Home"). On
-  liveworkspace.app, which cannot read this browser's storage for livehuddle, Offline is never a Space: a quiet row after the Library links to `/explorer/offline` here.
+- **The Explorer on liveworkspace.app** can't read this browser's storage for livehuddle, so the editor sends the
+  index a pointer to each space it keeps Offline once its first change is saved (`OfflinePointerBoot`: its id, title
+  and last change, never content, at most 50, kept 45 days from the last send;
+  [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"). The Explorer lists them as
+  Offline: the Space with its count, `/explorer/offline` (flat: the local folders stay in the editor's panel) and
+  Home's Continue and Recent, each with the Offline pill, opening in the editor here. One sent from another of the
+  person's browsers shows as **Offline on another browser** and can't be opened. **Sync Space** (signed in),
+  **Delete** (asked first), **Move to Folder** and **Archive** there run on livehuddle's action page
+  (`/offline-action?do=…&id=…&return=…`), which does the one thing in this browser's storage and goes straight back.
+  Each space's menu there has **Take Offline**, handed over to the editor at the space's own address
+  (`/document/<id>?convert=take-offline&item=<id>`), which checks the space is the person's to move, asks them to
+  confirm, and runs the move (`apps/editor/components/dialogs/ConversionHandoff.tsx` over
+  `apps/editor/hooks/persistence/useConversionHandoff.ts` and the shared `@liveworkspace/explorer/conversion-handoff`).
+- **No Explorer page here.** Every `/explorer/*` on livehuddle's address, Offline's view included, redirects to
+  liveworkspace.app, its query kept ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp) "One Explorer, on
+  liveworkspace.app"). `/offline`, the old Offline page, goes to liveworkspace.app's Offline; a `?convert=` it
+  carries goes to the space's editor (`@liveworkspace/explorer/offline-redirect`).
 - **The editor's Explorer panel** has Offline as a view of its own: a rail entry, last among the spaces, with
   the count, shown only while it holds something, opening its pane in place (`apps/editor/hooks/persistence/useThisBrowserHost.ts`,
   the panel's `thisBrowser`). Each canvas opens in the editor; signed in, each row has **Sync Space**; each row has
   **Delete**, which asks first.
-- **`/offline`**, the old Offline page, only redirects to `/explorer/offline`, its query kept
-  (`@liveworkspace/explorer/offline-redirect`). Take Offline, Sync and Delete asked by an address run in the editor at the
-  canvas's own address (`/document/<id>?convert=take-offline|sync|delete&item=<id>`, `apps/editor/components/dialogs/ConversionHandoff.tsx`
-  over `apps/editor/hooks/persistence/useConversionHandoff.ts`), which checks the canvas is the person's to move and
-  asks them to confirm.
 
 The document is [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md); the calls and types are in
 [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Items". The Explorer that shows

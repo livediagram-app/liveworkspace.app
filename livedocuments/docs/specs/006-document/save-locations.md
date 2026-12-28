@@ -23,8 +23,9 @@ A document kept Offline says what it is on the document itself: the editor heade
 | A signed-in person | **livedocuments** |
 
 Why a guest starts local: [Auth + guest access → Guest documents start local](../014-identity/auth-and-guest-access.md#guest-documents-start-local).
-A document kept Offline is still in the shared Explorer: its Offline row and view, and Most Used and Recent, list this
-browser's documents beside the index's ([liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md),
+A document kept Offline is still in the shared Explorer on liveworkspace.app: the editor sends the index a pointer to it (id,
+title and last change, never content), and Offline, Home's Continue and Recent list it beside the index's
+([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp),
 [Offline Mode → Offline badge + Explorer](offline-mode.md#offline-badge--explorer)).
 
 - One function answers it: `defaultSaveLocationFor({ signedIn })` in
