@@ -29,9 +29,15 @@ describe('pickTabFile', () => {
     });
   });
 
+  it('reads a file saved in Windows-1252 with its accents and currency signs', async () => {
+    const bytes = Uint8Array.from('Caf\xe9 \xa35', (c) => c.charCodeAt(0));
+    choose(new File([bytes], 'notes.txt', { type: 'text/plain' }));
+    await expect(pickTabFile('.txt')).resolves.toMatchObject({ text: 'Café £5' });
+  });
+
   it('refuses a file past the limit without reading it', async () => {
     const file = new File(['x'.repeat(101)], 'huge.csv', { type: 'text/csv' });
-    const read = vi.spyOn(file, 'text');
+    const read = vi.spyOn(file, 'arrayBuffer');
     choose(file);
     const picked = await pickTabFile('.csv', { maxBytes: 100 });
     expect(picked).toMatchObject({ name: 'huge.csv', text: '', tooBig: true });
