@@ -826,6 +826,16 @@ export const THEMES_CHOSEN = chart(
   { typeIn: (t) => !isNonThemePick(t) },
 );
 
+// Style's Shuffle (livesite/docs/specs/030-site/theme-studio.md): a press rolls fresh looks into the presets grid; a
+// look picked from it counts in Themes Chosen.
+export const STYLE_SHUFFLES = chart(
+  'UI',
+  'Used',
+  'Style Shuffles',
+  'Shuffle pressed in Style, rolling fresh looks into its grid without changing the site.',
+  { types: ['SiteStyleShuffle'] },
+);
+
 export const CANVAS_STYLES_PICKED = chart(
   'Canvas',
   'Changed',
@@ -881,6 +891,7 @@ export const LOOK_AND_FEEL: MetricStack = {
     TEMPLATES_USED,
     TEMPLATE_EXAMPLES,
     THEMES_CHOSEN,
+    STYLE_SHUFFLES,
     CANVAS_STYLES_PICKED,
     CANVAS_CONTROLS_TWEAKED,
     CUSTOM_SWATCHES,

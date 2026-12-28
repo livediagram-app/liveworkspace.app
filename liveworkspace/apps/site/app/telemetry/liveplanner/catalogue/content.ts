@@ -694,6 +694,15 @@ export const PLANS_IMPORTED = chart(
   { types: ['Liveplanner'] },
 );
 
+// A livesites Contact form sent to a plan (docs/specs/015-api/api.md "Site contact cards"): one card per message.
+export const SITE_CONTACT_CARDS = chart(
+  'Plan',
+  'Created',
+  'Contact Form Cards',
+  'A card made in a plan by a message sent from a livesites Contact form.',
+  { types: ['SiteContactCard'] },
+);
+
 export const EXPORT_AND_IMPORT: MetricStack = {
   stack: true,
   title: 'Export & Import',
@@ -1806,6 +1815,7 @@ export const FORMS: MetricStack = {
     FORMS_SYNCED_TO_SHARE,
     ANIMATED_BACKGROUNDS,
     FORM_RESPONSES,
+    SITE_CONTACT_CARDS,
     FORM_REPORTS,
   ],
 };
