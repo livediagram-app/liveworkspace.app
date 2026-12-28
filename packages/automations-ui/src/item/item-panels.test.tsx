@@ -2,6 +2,7 @@
 // Each shared kind's panel on its own (blueprint item-ui.md "Panels"): its fields, what it hands back, and how it
 // shows a thing the rule names that the item no longer has, or an item with nothing to pick.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { CROSS_APP_NOTICE_PEOPLE_MAX } from '@liveworkspace/index-client';
 import { STEP_NAME_MAX } from '@liveworkspace/automations/item';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -542,7 +543,7 @@ describe('the steps’ panels', () => {
     expect(within(select('To')).queryByRole('group')).toBeNull();
   });
 
-  it('a step in another app: its target marked with nothing picked, a Notify held to 20 people', () => {
+  it('a step in another app: its target marked with nothing picked, a Notify held to its most people', () => {
     const page = {
       kind: 'kb_page' as const,
       target: { app: 'liveknowledge' as const, item: '', title: '' },
@@ -562,7 +563,9 @@ describe('the steps’ panels', () => {
     expect(field?.getAttribute('aria-invalid')).toBe('true');
     cleanup();
     const onChange = vi.fn();
-    const values = Array.from({ length: 19 }, (_, i) => ({ value: `{{webhook.p${i}}}` }));
+    const values = Array.from({ length: CROSS_APP_NOTICE_PEOPLE_MAX - 1 }, (_, i) => ({
+      value: `{{webhook.p${i}}}`,
+    }));
     render(
       <InboxNoticePanel
         action={{ kind: 'inbox_notice', to: [{ person: 'p1' }, ...values], text: 'x' }}
@@ -571,9 +574,9 @@ describe('the steps’ panels', () => {
         {...base}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Ana Costa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kai Park' }));
     const next = onChange.mock.lastCall?.[0] as { to: unknown[] };
-    expect(next.to).toHaveLength(20);
+    expect(next.to).toHaveLength(CROSS_APP_NOTICE_PEOPLE_MAX);
   });
 
   it('Add a Tab from a Template: a template with its picture, and a name', () => {
