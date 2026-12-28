@@ -315,10 +315,17 @@ export function usePlanItemWrites(
     void (async () => {
       for (let i = 0; i < ids.length; i += EMPTY_TRASH_BATCH)
         await Promise.all(
-          ids.slice(i, i + EMPTY_TRASH_BATCH).map((id) => writeQuiet({ kind: 'delete', id })),
+          ids
+            .slice(i, i + EMPTY_TRASH_BATCH)
+            // Read as each batch goes: one restored meanwhile (a teammate's, or this person's) is kept.
+            .filter((id) => {
+              const now = latest.current.items.get(id);
+              return !!now && isTrashed(now);
+            })
+            .map((id) => writeQuiet({ kind: 'delete', id })),
         );
     })();
-  }, [planItems.items, writeQuiet, setOpenItemId]);
+  }, [planItems.items, writeQuiet, setOpenItemId, latest]);
 
   return {
     addItem,
