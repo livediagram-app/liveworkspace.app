@@ -100,6 +100,19 @@ describe('useItemArrival', () => {
     expect(getItem).not.toHaveBeenCalled();
   });
 
+  // On liveworkspace.app Offline's list is the pointers, read from the index: the lookup waits for them.
+  it('waits for Offline’s list to be read, then opens Offline for one it holds', async () => {
+    const getItem = vi.fn();
+    const { result, rerender, props, replace } = setup({ client: { getItem }, localReady: false });
+    expect(result.current.pending).toBe(true);
+    expect(getItem).not.toHaveBeenCalled();
+    const local = [{ id: 'd1', title: 'L' } as unknown as ThisBrowserItem];
+    rerender({ ...props, local, localReady: true });
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(replace).toHaveBeenCalledWith('/explorer/offline');
+    expect(getItem).not.toHaveBeenCalled();
+  });
+
   it("stays where it was, dropping `?item=`, for an item the index can't answer", async () => {
     window.history.replaceState(null, '', '/explorer?item=gone&from=livediagram');
     const getItem = vi.fn().mockRejectedValue(new Error('404'));

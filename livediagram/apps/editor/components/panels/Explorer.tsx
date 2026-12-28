@@ -1,7 +1,6 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo } from 'react';
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { trackOrganise } from '@/lib/explorer-organise';
 import { track } from '@/lib/telemetry';
 import {
@@ -223,7 +222,7 @@ function ExplorerImpl({
           }
           // The whole Explorer, on this address (@liveworkspace/workbench/lib/explorer-href.ts), on the same view. A full load: the editor
           // serves no /explorer page; the router answers it with liveworkspace's.
-          onOpenExplorer={(view) => window.location.assign(carryToExplorer(explorerPath(view)))}
+          onOpenExplorer={(view) => window.location.assign(explorerPath(view))}
           onOpenItem={(href) => go(href)}
           renderThumbnail={renderDocumentThumbnail}
           drive={drive}

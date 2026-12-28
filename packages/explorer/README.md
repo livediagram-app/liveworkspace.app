@@ -115,22 +115,22 @@ box of its own.
 
 Views (`ExplorerView`) and their addresses under `basePath`. A list view's `q` is its filter lens, written as `?q=`:
 
-| View                                  | Address                         | Shows                                                                            |
-| ------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
-| `{ kind: 'home' }`                    | `/explorer` or `/explorer/home` | The hero, then the dashboard: Continue, Pinned and four movable widgets          |
-| `{ kind: 'all', q? }`                 | `/explorer/all`                 | My Work: your root folders and your items that are in no folder                  |
-| `{ kind: 'recent', q? }`              | `/explorer/recent`              | By last opened                                                                   |
-| `{ kind: 'shared', q? }`              | `/explorer/shared`              | Shared With Me: items reached through a link                                     |
-| `{ kind: 'trash' }`                   | `/explorer/trash`               | The Trash, grouped by owner: Restore, Delete permanently, Empty Trash            |
-| `{ kind: 'archived' }`                | `/explorer/archived`            | Archived: closed documents, out of every other list; Change Folder moves one out |
-| `{ kind: 'inbox' }`                   | `/explorer/inbox`               | `GET /inbox`: actions, cards, forms and threads, each linking to its app         |
-| `{ kind: 'invites' }`                 | `/explorer/invites`             | The team invitations waiting for you, each with Accept and Decline               |
-| `{ kind: 'gallery' }`                 | `/explorer/images`              | The Image Gallery, from the host's `gallery`                                     |
-| `{ kind: 'shape-libraries' }`         | `/explorer/shape-libraries`     | Shape Libraries, from the host's `shapeLibraries`                                |
-| `{ kind: 'search', q }`               | `/explorer/search?q=`           | Everything you can open, narrowed by the lens (`view=search`)                    |
-| `{ kind: 'folder', id, q? }`          | `/explorer/folder?id=`          | A folder                                                                         |
-| `{ kind: 'team', id, folderId?, q? }` | `/explorer/team?id=[&folder=]`  | A team's card over its library; or a folder                                      |
-| `{ kind: 'offline', folder?, q? }`    | `/explorer/offline?folder=`     | Offline: the host's items kept only here, at its root or a local folder          |
+| View                                  | Address                         | Shows                                                                                             |
+| ------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `{ kind: 'home' }`                    | `/explorer` or `/explorer/home` | The hero, then the dashboard: Continue, Pinned and four movable widgets                           |
+| `{ kind: 'all', q? }`                 | `/explorer/all`                 | My Work: your root folders and your items that are in no folder                                   |
+| `{ kind: 'recent', q? }`              | `/explorer/recent`              | By last opened                                                                                    |
+| `{ kind: 'shared', q? }`              | `/explorer/shared`              | Shared With Me: items reached through a link                                                      |
+| `{ kind: 'trash' }`                   | `/explorer/trash`               | The Trash, grouped by owner: Restore, Delete permanently, Empty Trash                             |
+| `{ kind: 'archived' }`                | `/explorer/archived`            | Archived: closed documents, out of every other list; Change Folder moves one out                  |
+| `{ kind: 'inbox' }`                   | `/explorer/inbox`               | `GET /inbox`: actions, cards, forms and threads, each linking to its app                          |
+| `{ kind: 'invites' }`                 | `/explorer/invites`             | The team invitations waiting for you, each with Accept and Decline                                |
+| `{ kind: 'gallery' }`                 | `/explorer/images`              | The Image Gallery, from the host's `gallery`                                                      |
+| `{ kind: 'shape-libraries' }`         | `/explorer/shape-libraries`     | Shape Libraries, from the host's `shapeLibraries`                                                 |
+| `{ kind: 'search', q }`               | `/explorer/search?q=`           | Everything you can open, narrowed by the lens (`view=search`)                                     |
+| `{ kind: 'folder', id, q? }`          | `/explorer/folder?id=`          | A folder                                                                                          |
+| `{ kind: 'team', id, folderId?, q? }` | `/explorer/team?id=[&folder=]`  | A team's card over its library; or a folder                                                       |
+| `{ kind: 'offline', folder?, q? }`    | `/explorer/offline?folder=`     | Offline: the host's items kept only here (on liveworkspace.app, the pointers the apps send, flat) |
 
 There is no Unsorted view: My Work's root, and a team's, list the items in no folder (the index's `view=unsorted`).
 The old `/explorer/unsorted` reads as My Work, and the Explorer page replaces it with `/explorer/all`.

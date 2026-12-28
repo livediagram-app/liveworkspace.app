@@ -5,7 +5,6 @@ vi.mock('./token', () => ({ workspaceToken: async () => 'tok' }));
 
 import {
   COMMUNITY_SHARE_APPS,
-  communityShareAppsHere,
   communityShareOf,
   handOverFor,
   loadTabsOf,
@@ -192,7 +191,7 @@ describe('the Community tab on liveworkspace.app', () => {
     expect(host.helpHrefFor!({ ...canvas, app: 'nope' } as never)).toBeUndefined();
   });
 
-  it('lists the apps with a Community tab, and on an app’s own address only that app', () => {
+  it('lists the apps with a Community tab', () => {
     expect(COMMUNITY_SHARE_APPS).toEqual([
       'livediagram',
       'liveplanner',
@@ -201,17 +200,5 @@ describe('the Community tab on liveworkspace.app', () => {
       'livehuddle',
       'liveknowledge',
     ]);
-    expect(communityShareAppsHere(null)).toEqual([
-      'livediagram',
-      'liveplanner',
-      'livedocuments',
-      'livedesign',
-      'livehuddle',
-      'liveknowledge',
-    ]);
-    expect(communityShareAppsHere('livehuddle')).toEqual(['livehuddle']);
-    expect(communityShareAppsHere('livedocuments')).toEqual(['livedocuments']);
-    expect(communityShareAppsHere('livedesign')).toEqual(['livedesign']);
-    expect(communityShareAppsHere('liveplanner')).toEqual(['liveplanner']);
   });
 });

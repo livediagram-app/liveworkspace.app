@@ -85,7 +85,14 @@ export async function handleBearer(
       return error(401, 'signed_out');
     }
     const { exp } = decodeJwt(token);
-    return workspaceTokenFor(env, auth, person, typeof exp === 'number' ? exp : undefined);
+    return workspaceTokenFor(
+      env,
+      auth,
+      person,
+      typeof exp === 'number' ? exp : undefined,
+      Date.now(),
+      bearerSessionId(token),
+    );
   }
   const ai = await aiKeyRoutes(request, env, actor, parts, waitUntil);
   if (ai) return ai;

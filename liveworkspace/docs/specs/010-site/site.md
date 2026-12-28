@@ -425,7 +425,11 @@ to the Terms of Use and Privacy Policy." ([sign-in.md](../003-accounts/sign-in.m
 [subscription.md "The terms before payment"](../019-subscription/subscription.md#what-people-see)).
 
 The privacy policy's Cookies and local storage section names the cookie choice and carries the same **Cookie
-settings** button as the footer (Work Tracker 1946).
+settings** button as the footer (Work Tracker 1946). Its **Offline files** part (owner, 2026-12-28) says, in plain
+words, what an app sends for an item kept Offline: its id, title, last change, app and kind, never its content
+(one-explorer.md "Offline on liveworkspace.app"); why (so the Explorer on liveworkspace.app, another site, can list
+it); where it is kept (Cloudflare, with the index, under the person's guest or account id and their browser); that
+it expires 45 days after the last visit to that app; and that deleting, syncing or archiving the item removes it.
 
 ### Security reporting (`/.well-known/security.txt`)
 
@@ -738,7 +742,7 @@ history answer, so the page does no sums over the days for them. The catalogue i
 ### The Explorer (`/explorer/…`)
 
 Every app's work, in one place: the shared Explorer (`@liveworkspace/explorer`, [one-explorer.md](../004-index/one-explorer.md)),
-built once here. It is shown here and, through each switched-on app's router, at that app's own `/explorer`
+built once here and shown only here: an app's `/explorer/…` redirects here
 ([below](#on-an-apps-own-address)). A link from elsewhere comes here with `?from=<app>` (`explorerUrl` in
 `@liveworkspace/sites`). Its parts are `components/explorer/` and `lib/explorer/`.
 
@@ -800,12 +804,9 @@ built once here. It is shown here and, through each switched-on app's router, at
   Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
   opens the Settings panel ([below](#settings)) in a dialog over the Explorer, without leaving the page: filtered to
-  the app the person came from (All one click away), or on All from no app. On an app's address it shows for a
-  guest too, named for the app ("liveplanner Settings"), and opens that app's settings as kept in this browser
-  ([Settings](#settings), "A guest"); the account menu's **Settings**, signed in or as a guest, opens the same
-  panel the bar does. On liveworkspace.app a guest
-  sees no Settings: a guest's settings live in each app's own storage on the app's address, which this origin
-  can't read, and the platform keeps no device settings of its own beyond Appearance, already on the bar. Its code,
+  the app the person came from (All one click away), or on All from no app. The account menu's **Settings** opens the same
+  panel the bar does. A guest sees no Settings: a guest's settings live in each app's own storage, which this
+  origin can't read, and the platform keeps no device settings of its own beyond Appearance, already on the bar. Its code,
   and the app's catalogue, are fetched when the button is pointed at. The toasts stand above the bar.
 - **Search.** The bar's Search, Cmd/Ctrl+K or Cmd/Ctrl+., the header's search box and Home's hero search box all
   open the one Search panel (`@liveworkspace/explorer/search-panel`, loaded only when first opened; Work Tracker
@@ -894,80 +895,44 @@ built once here. It is shown here and, through each switched-on app's router, at
   page hands the Explorer `createTeamsHost({ fetch: accountFetch })` over this origin's `/api/account/teams…`, and
   after a team is made, joined, left or deleted it asks for a fresh workspace token, whose `teams` claim names
   them (`lib/explorer/new-team.ts` `renewIdentity`).
-- **Offline.** What a browser keeps belongs to the app's origin, which this one can't read: it shows the copy the
-  app's last door carried in the address's fragment (one-explorer.md "Offline comes along", Work Tracker 2018), kept
-  in this origin's localStorage, read-only, and Offline shows only as a Space while that copy holds something (owner,
-  2026-11-25). `/explorer/offline`, and an open item's door naming an item the copy holds, leave for the app's own
-  offline view (`offlinePath`). On the app's address the Explorer lists
-  it itself, as a Space (below).
+- **Offline.** What a browser keeps belongs to the app's origin, which this one can't read: each app sends the index
+  a pointer to each item it keeps Offline (id, title and last change, never content, kept 45 days from the last
+  send), and the Explorer here lists them (`GET /offline-pointers`) as Offline: the Space with its count, a flat
+  `/explorer/offline`, and Home's Continue and Recent, each opening in its app. One from another of the person's
+  browsers shows as **Offline on another browser** and can't be opened. Sync, Delete, Move and Archive go to the
+  app's `/offline-action` page and come straight back (one-explorer.md "Offline on liveworkspace.app"). An app's
+  `/explorer/*` redirects here; the app's editor panel lists its own Offline items itself.
 - **Addresses handed over.** `?settings=<category>` (every notification email's unsubscribe link, the old
   `/account/settings` and `/account/tokens`, a Search result) opens the Settings panel here, in place, once the
   page knows who is here (`settingsOpening` in `lib/explorer/host.ts`): `notifications`, `profile` (or `account`),
   `tokens`, `data`, `privacy` and `accessibility` open All on that Account category (an old `webhooks` opens Profile), `all` opens All, an app's name
   (`liveplanner`) that app's side, `teams` goes to the Invites, and anything else (an editor's own category) the
   side of the app the person came from. It works on a move inside the Explorer too, not only on arrival. Signed
-  out, an Account category asks them to sign in and come back to the same address; on an app's address a guest's
-  app side opens as the guest's panel. `?settings=` is dropped from the address as the panel closes.
+  out, it asks them to sign in and come back to the same address. `?settings=` is dropped from the address as the panel closes.
   `?ended=revoked` says, once, in a warning toast, that the link a plan was open through was revoked. `?ended=archived` says, once, that the item open there was archived by its owner, so it is no longer open to them (an editor whose item was archived elsewhere, one-explorer.md "Archived from elsewhere while open"). `?trashed=<id>&title=` offers Undo
   for an item just moved to the Trash, on whichever view the address names (an editor's delete names the folder the item was in; undo-not-confirm.md "Where the open item's delete lands"). Each is dropped from the address once read. `?item=<id>` (an editor's door
   from an open item) opens the place that holds the item, with it marked, and the address becomes that place's
   ([one-explorer.md](../004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item").
 - **Retired addresses.** `/explorer/profile` goes to notification settings, `/explorer/activity` to the Inbox,
-  `/explorer/generated` to a search for items made by AI, `/explorer/unsorted` and `/explorer/dynamic` to My Work (`/explorer/all`; there is no Unsorted view, since My Work's root already lists what is in no folder), `/explorer/tags` to Home, and `/explorer/offline` to the app's offline view (on an app's
-  address, Offline's own view).
+  `/explorer/generated` to a search for items made by AI, `/explorer/unsorted` and `/explorer/dynamic` to My Work (`/explorer/all`; there is no Unsorted view, since My Work's root already lists what is in no folder), `/explorer/tags` to Home, and `/explorer/offline` is Offline's own view (no longer
+  retired: the pointers list it here).
 
 #### On an app's own address
 
-The same page, served by the app's router at `<app>.app/explorer/…` with the address unchanged
-(`@liveworkspace/sites/workspace-proxy`, [one-explorer.md](../004-index/one-explorer.md#the-explorer-on-each-apps-address)).
-`lib/explorer/page-app.ts` reads the app from the page's own host (a static page sees no request), or locally from
-the `liveworkspace-app` meta an app's E2E stack adds ([one-explorer.md](../004-index/one-explorer.md#the-explorer-on-each-apps-address)), and with it:
+No longer served there (owner, 2026-12-28: "we should never show the explorer on the individual apps except
+liveworkspace"). An app's router answers every `/explorer/…` with a `302` to the same page here, `?from=<app>` added
+and the query kept, Offline's view included (`explorerRedirect` in `@liveworkspace/sites/workspace-proxy`,
+[one-explorer.md](../004-index/one-explorer.md#one-explorer-on-liveworkspaceapp)), so the Explorer always reads as
+liveworkspace.app's session or guest. What an app keeps Offline shows here from the pointers it sends
+([one-explorer.md](../004-index/one-explorer.md#offline-on-liveworkspaceapp)); the Inbox's Offline rows stay in the
+editor's own Inbox, their snapshot being on the app's origin. `lib/explorer/page-app.ts` still reads the app from a
+page's host for the pages that are still served under an app's address (the Community, the signed sign-in pages).
 
 - **Links to other apps follow the page's environment** (Work Tracker 1446). Every link the Explorer builds to an app
-  (an item, New, a template, a share link, an Inbox row, a source) goes to that app's own origin when the page is on
-  it, and otherwise to `siteUrlHere(site)` (`@liveworkspace/sites`): the app's `staging.` origin from a staging page
-  (`staging.liveworkspace.app` has no app of its own), its live address from production and from a local run. The
-  environment is read from the page's host, never fixed in the code.
-- **Who it reads as** (`lib/explorer/app-session.ts`, `lib/explorer/token.ts`): the app's access token from the
-  app's `POST /api/auth/token`, one request in flight at a time (it rotates the refresh cookie), else the app's
-  guest token under `<app>:v2:guest-token`. The site's own session is not asked on these pages.
-- **Account calls** go to `/api/workspace/account/…` with that token (`accountFetch`); the accounts Worker
-  checks it against its own keys (`apps/accounts/src/bearer.ts`): names for anyone; for an account, settings (the
-  `all` scope and each app's, read and patched, for the Settings panel), and
-  its teams, read and run (making, renaming, inviting, roles, the join link, leaving, deleting, answering an
-  invitation); nothing else.
-- **Signing in.** The app's silent sign-in script is inlined in the Explorer's layout, one per switched-on app
-  behind a check of the host (`lib/explorer/silent.ts`), and the page's first token answer lets it ask again when the
-  app's hint outlived its session (`retrySilentSignIn`, liveworkspace/docs/specs/003-accounts/accounts.md "A hint that
-  outlived its session"); Sign In and Sign Out are the app's
-  (`components/explorer/AppAccountControl.tsx`). Teams are run here as on liveworkspace.app; after a change the
-  page asks the app for a fresh token (`renewIdentity`), which names them. A change made while an ask is still out
-  asks again, on an app's address once that one is answered, and only the newest answer is kept.
-- **Links** to the app's items, New, previews, the Library and Import from use the page's own origin
-  (`appOrigin`); share links are always the app's public site. The Settings panel opens here in place (the bottom
-  bar, the account menu, `?settings=`). Its Profile's Name and Colour is set in place there, over the app's token
-  (`/api/workspace/account/profile`), and its Sign-in Methods, Where You're Signed In, API Tokens and Your
-  Data draw in place too, over the same token ([Settings](#settings), "On an app's address"), never a link to
-  liveworkspace.app. Its search opens Profile and API Tokens in place as well.
-- **Offline** comes from the app's list in localStorage (`@liveworkspace/explorer/this-browser`), heard as it
-  changes.
-- **The Inbox's Offline rows** come from the app's snapshot in localStorage
-  (`liveworkspace:this-browser-inbox:<app>`, [one-explorer.md](../004-index/one-explorer.md#the-explorer-on-each-apps-address)),
-  listed only when it names the person reading (`lib/explorer/inbox.tsx` `localInboxHost`) and heard as it changes.
-  Each opens in the app's editor on this origin, like any of the app's items. On liveworkspace.app there are none:
-  the snapshot is on the app's origin.
-- **Telemetry** goes to liveworkspace.app's `/api/telemetry`, always for the app (the service takes a page's
-  events only for its own origin).
-- **Assets** load from `/_liveworkspace/…` on the same origin, which the router also forwards.
-
-**The hop's cost.** Measured locally against the dev servers (liveplanner's router at :3200, the site at :3000,
-medians of 30 interleaved requests and 12 warm page loads): the HTML's time to first byte is 22 ms through the
-router against 19 ms direct, and a full load 140 ms against 109 ms, the difference being the dev server's
-uncached chunks each taking the extra hop (about 3.5 ms each). In production the hop is one request from the app's
-router to liveworkspace.app inside Cloudflare's network, on the HTML and RSC payloads only: the assets are
-content-hashed, cached by the browser for a year after the first visit and at the edge before it. If that hop shows
-up in the timings, the routers can reach the site through a service binding instead (`routeToWorkspace`'s `fetch`
-option), which removes the public round trip.
+  (an item, New, a template, a share link, an Inbox row, a source) goes to `siteUrlHere(site)` (`@liveworkspace/sites`):
+  the app's `staging.` origin from a staging page (`staging.liveworkspace.app` has no app of its own), its live
+  address from production and from a local run. The environment is read from the page's host, never fixed in the
+  code.
 
 Its styles are in their own stylesheet, `app/explorer/explorer.css`, so the other pages don't carry them. The
 pages are `noindex`. Cmd/Ctrl+K and Cmd/Ctrl+. open the Search panel (`useSearchShortcut` from
@@ -1482,7 +1447,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   since the servers read it on each AI call and an open app reads No AI again on focus
   ([ai-keys.md "No AI"](../003-accounts/ai-keys.md#no-ai)). The signed-in footer says so: "Saved to your account as
   you change them. Your AI choice applies in every app at once; the rest, the next time each app opens."
-- **On an app's address** (the Explorer there) the panel is the same, over `/api/workspace/account/settings…` with
+- **On an app's address** (the Explorer there until 2026-12-28, which now redirects to liveworkspace.app; the panel keeps this mode for any page drawn there) the panel is the same, over `/api/workspace/account/settings…` with
   the app's token; its Profile header is the app's session's, its Name and Colour is set in place over the same
   token (`/api/workspace/account/profile`), and so are its Sign-in Methods, Where You're Signed In, API Tokens
   and Your Data: the same panels as here, from `@liveworkspace/settings-ui/account-panels`, each its own
@@ -1490,7 +1455,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   liveworkspace.app (before 8 November 2026 these five were **Manage** and **Open** links to
   `/explorer?settings=profile|tokens|webhooks|data` there). The same holds in every editor's own Settings for a
   signed-in account; a self-hosted editor without liveworkspace accounts shows none of them.
-- **A guest** (on an app's address only) gets the app's side alone: no switch, no All, no Account section and no
+- **A guest** (on an app's address only; the Explorer here offers a guest no Settings) gets the app's side alone: no switch, no All, no Account section and no
   tokens, but a **Profile** category first, the guest's header card and the way to sign in ([Profile](#settings)). The settings are the ones the app's editor keeps for a guest in this browser, read and written
   by a device store (`createDeviceSettingsStore` in `@liveworkspace/settings-ui`) under the editor's own key and
   shape: one flat JSON object at `<app>:user-preferences:v1` (`DEVICE_PREFERENCES` in

@@ -1,7 +1,6 @@
 'use client';
 
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { OpenIcon, PlusIcon } from '@/components/primitives/explorer-icons';
 import { useState, type ReactNode } from 'react';
 import { EllipsisTriggerButton } from '@liveworkspace/workbench/components/primitives/EllipsisTriggerButton';
@@ -63,7 +62,7 @@ export function ExplorerHeaderMenu({
           icon={<OpenIcon />}
           label="Open Explorer"
           onClick={run(() => {
-            assignAppLocation(carryToExplorer(explorerItemHref(itemId)));
+            assignAppLocation(explorerItemHref(itemId));
           })}
         />,
       ],

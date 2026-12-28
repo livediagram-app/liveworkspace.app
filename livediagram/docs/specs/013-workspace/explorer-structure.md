@@ -1,11 +1,12 @@
 # Explorer structure
 
 The Explorer is liveworkspace's: the shared package [`@liveworkspace/explorer`](../../../../packages/explorer/README.md),
-built once by liveworkspace.app and shown at livediagram's own address. livediagram's router answers `/explorer/*` by
-fetching the same page from liveworkspace.app, with the address bar unchanged (`livediagram.app/explorer/recent`), so
-the person's session, Offline's canvases and livediagram's colours come along
-([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "The Explorer on each app's address"). The editor
-serves no `/explorer` page of its own; its links to it go through `explorerHref` (`../packages/workbench/src/lib/explorer-href.ts`).
+built once and shown on liveworkspace.app alone ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp) "One Explorer, on liveworkspace.app"). livediagram's router answers every `/explorer`, `/explorer/*`
+and `/explorer.txt` with a `302` to the same page there, `?from=livediagram` added so it opens in livediagram's colours, Offline's
+view included ([router-app.md](../016-platform/router-app.md) "The Explorer on livediagram.app"). Canvases kept Offline show
+there from the pointers the editor sends ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"), and its Sync, Delete, Move and Archive come back to livediagram's
+`/offline-action` page. The editor serves no `/explorer` page of its own; its links to it go through `explorerHref`
+(`../packages/workbench/src/lib/explorer-href.ts`) and the redirect, and it keeps its own Explorer panel.
 
 **From an open canvas.** The editor's doors to the Explorer from an open canvas, the header's logo (`apps/editor/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/editor/components/panels/ExplorerHeaderMenu.tsx`), pass only the canvas's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the canvas marked: its My Work folder or My Work, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the canvas. Every other door (a page with no canvas, a trashed canvas's card) opens the Explorer as before.
 
@@ -62,7 +63,7 @@ The editor's floating Explorer panel is the package's `ExplorerPanel`, with the 
 page, inside the editor's movable panel, which docks in a corner or opens as the menu button's popover
 (`apps/editor/components/panels/Explorer.tsx`). The open canvas shows on top, read once from the index when the
 panel opens (the package's `useOpenItem`), or from Offline's list for a canvas kept only in this browser, with
-the Offline pill and Offline's menu ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address) "The Explorer on each app's address": the editors' panel). On a desktop or tablet the popover is up to 54rem (its rail 13rem, its preview cards four across)
+the Offline pill and Offline's menu ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12) "The Explorer on each app's address": the editors' panel). On a desktop or tablet the popover is up to 54rem (its rail 13rem, its preview cards four across)
 wide and 45rem tall, inside the window, over a dimmed scrim on every screen size (a press on it closes the panel and
 focus goes back to the menu button); on a phone it stays the sheet. Every list is one request a page, loaded only once its section is chosen. It is wrapped in `React.memo`
 so the editor's per-frame churn never re-renders it.
@@ -70,32 +71,33 @@ so the editor's per-frame churn never re-renders it.
 ## Offline
 
 Canvases kept only in this browser ([Offline Mode](../006-document/offline-mode.md)) never reach the index, so none of
-the index's lists holds them. They are the Explorer's **Offline** view, in the page (`/explorer/offline`) and the
-editor's panel alike: every one, newest first, read from this browser alone, each opening in the editor. For a
+the index's lists holds them. They are the **Offline** view of the editor's Explorer panel and, by pointers, of the
+Explorer on liveworkspace.app: every one, newest first, each opening in the editor. For a
 signed-in person each row has **Sync Canvas**, which moves it to the account and so into the Explorer; in the panel
 each row has **Delete**, which removes it for good after a confirmation, since nothing else holds it. With none, the
-view says so. Its local folders show first, as folder cards, then the canvases.
+view says so. In the panel its local folders show first, as folder cards, then the canvases.
 
-- **The Explorer on livediagram's address** reads them too: the editor's offline store keeps a small list of them
-  (id, title and dates, never content) in the shared `localStorage` key the Explorer reads
-  (`apps/editor/lib/offline/this-browser.ts`, `@liveworkspace/explorer/this-browser`). **Offline** is a
-  Space in its sidebar ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-a-space) "Offline, a Space"): in the Spaces group after My Work and the
-  teams, with their count, shown while it holds a canvas or a local folder, opening the Explorer's own Offline
-  view (`/explorer/offline`, a local folder at `/explorer/offline?folder=<id>`), each canvas opening in the editor.
-  It has local folders of its own (New Folder, and on each folder Rename, New Subfolder, Move Folder and Delete Folder), and Sync of a canvas in one
-  offers the My Work folder of the same name; Home's Most Used and Recent shows the ones opened, each a card
-  like the rest with the Offline badge, its menu (Open, Sync Canvas) and its drag (the Trash or a folder,
-  [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Offline on Home"). On
-  liveworkspace.app, which cannot read this browser's storage for livediagram, Offline is never a Space: a quiet row after the Library links to `/explorer/offline` here.
+- **The Explorer on liveworkspace.app** can't read this browser's storage for livediagram, so the editor sends the
+  index a pointer to each canvas it keeps Offline once its first change is saved (`OfflinePointerBoot`: its id, title
+  and last change, never content, at most 50, kept 45 days from the last send;
+  [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"). The Explorer lists them as
+  Offline: the Space with its count, `/explorer/offline` (flat: the local folders stay in the editor's panel) and
+  Home's Continue and Recent, each with the Offline pill, opening in the editor here. One sent from another of the
+  person's browsers shows as **Offline on another browser** and can't be opened. **Sync Canvas** (signed in),
+  **Delete** (asked first), **Move to Folder** and **Archive** there run on livediagram's action page
+  (`/offline-action?do=…&id=…&return=…`), which does the one thing in this browser's storage and goes straight back.
+  Each canvas's menu there has **Take Offline**, handed over to the editor at the canvas's own address
+  (`/document/<id>?convert=take-offline&item=<id>`), which checks the canvas is the person's to move, asks them to
+  confirm, and runs the move (`apps/editor/components/dialogs/ConversionHandoff.tsx` over
+  `apps/editor/hooks/persistence/useConversionHandoff.ts` and the shared `@liveworkspace/explorer/conversion-handoff`).
+- **No Explorer page here.** Every `/explorer/*` on livediagram's address, Offline's view included, redirects to
+  liveworkspace.app, its query kept ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp) "One Explorer, on
+  liveworkspace.app"). `/offline`, the old Offline page, goes to liveworkspace.app's Offline; a `?convert=` it
+  carries goes to the canvas's editor (`@liveworkspace/explorer/offline-redirect`).
 - **The editor's Explorer panel** has Offline as a view of its own: a rail entry, last among the spaces, with
   the count, shown only while it holds something, opening its pane in place (`apps/editor/hooks/persistence/useThisBrowserHost.ts`,
   the panel's `thisBrowser`). Each canvas opens in the editor; signed in, each row has **Sync Canvas**; each row has
   **Delete**, which asks first.
-- **`/offline`**, the old Offline page, only redirects to `/explorer/offline`, its query kept
-  (`@liveworkspace/explorer/offline-redirect`). Take Offline, Sync and Delete asked by an address run in the editor at the
-  canvas's own address (`/document/<id>?convert=take-offline|sync|delete&item=<id>`, `apps/editor/components/dialogs/ConversionHandoff.tsx`
-  over `apps/editor/hooks/persistence/useConversionHandoff.ts`), which checks the canvas is the person's to move and
-  asks them to confirm.
 
 The document is [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md); the calls and types are in
 [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Items". The Explorer that shows

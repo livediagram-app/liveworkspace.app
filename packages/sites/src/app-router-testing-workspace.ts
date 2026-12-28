@@ -74,31 +74,33 @@ export function describeWorkspaceRoutes(facts: AppRouterFacts, harness: AppRoute
       }
     });
 
-    it('still serves Offline from this address, its offline files being this address’s own', async () => {
+    it('sends Offline and its payloads there too: no Explorer page stays on this address', async () => {
       const fetchMock = vi.fn((_req: Request) => Promise.resolve(page()));
       vi.stubGlobal('fetch', fetchMock);
       try {
-        const res = await router.fetch(new Request(`${site}/explorer/offline`), makeEnv().env);
-        expect(res.status).toBe(200);
-        expect(res.headers.get('Cache-Control')).toBe('no-store');
-        expect(fetchMock.mock.lastCall![0].url).toBe(
-          'https://www.liveworkspace.app/explorer/offline',
-        );
+        for (const [path, to] of [
+          ['/explorer/offline', `/explorer/offline?from=${app}`],
+          ['/explorer/offline?item=i1', `/explorer/offline?item=i1&from=${app}`],
+          ['/explorer/recent.txt?_rsc=x', `/explorer/recent.txt?_rsc=x&from=${app}`],
+        ] as const) {
+          const res = await router.fetch(new Request(`${site}${path}`), makeEnv().env);
+          expect(res.status).toBe(302);
+          expect(res.headers.get('Location')).toBe(`https://www.liveworkspace.app${to}`);
+        }
+        expect(fetchMock).not.toHaveBeenCalled();
       } finally {
         vi.unstubAllGlobals();
       }
     });
 
-    it("goes to the origin named (local dev, staging), with the page's payloads and the account reads", async () => {
+    it("goes to the origin named (local dev, staging), with liveworkspace.app's pages and the account reads", async () => {
       const fetchMock = vi.fn((_req: Request) => Promise.resolve(new Response('ok')));
       vi.stubGlobal('fetch', fetchMock);
       try {
         const { env, api } = makeEnv();
         const local = { ...env, WORKSPACE_ORIGIN: 'http://localhost:3000' };
-        await router.fetch(new Request(`${site}/explorer/recent.txt?_rsc=x`), local);
-        expect(fetchMock.mock.calls[0]![0].url).toBe(
-          'http://localhost:3000/explorer/recent.txt?_rsc=x',
-        );
+        await router.fetch(new Request(`${site}/consent?sig=s`), local);
+        expect(fetchMock.mock.calls[0]![0].url).toBe('http://localhost:3000/consent?sig=s');
         await router.fetch(
           new Request(`${site}/api/workspace/account/people?ids=u1`, {
             headers: { Authorization: 'Bearer t', Cookie: 'refresh=secret' },
@@ -145,7 +147,7 @@ export function describeWorkspaceRoutes(facts: AppRouterFacts, harness: AppRoute
       );
       vi.stubGlobal('fetch', fetchMock);
       try {
-        const res = await dispatch('/explorer/offline/', makeEnv().env);
+        const res = await dispatch('/consent/?sig=s', makeEnv().env);
         expect(res.status).toBe(307);
         expect(res.headers.get('Location')).toBe('/explorer/offline');
       } finally {
@@ -158,13 +160,13 @@ export function describeWorkspaceRoutes(facts: AppRouterFacts, harness: AppRoute
       vi.stubGlobal('fetch', fetchMock);
       try {
         const { env } = makeEnv();
-        const self = await router.fetch(new Request(`${site}/explorer/offline`), {
+        const self = await router.fetch(new Request(`${site}/consent?sig=s`), {
           ...env,
           WORKSPACE_ORIGIN: `${site}`,
         });
         expect(self.status).toBe(508);
         const again = await router.fetch(
-          new Request(`${site}/explorer/offline`, {
+          new Request(`${site}/consent?sig=s`, {
             headers: { 'X-Liveworkspace-Proxy': app },
           }),
           env,

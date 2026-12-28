@@ -1,7 +1,6 @@
 'use client';
 
 import { explorerLibrary } from '@/lib/explorer-library-host';
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import {
   EXPLORER_POPOVER_HEIGHT,
@@ -223,7 +222,7 @@ function ExplorerImpl({
               : go(newPlanHref(placement))
           }
           // The whole Explorer, on this address (@liveworkspace/workbench/lib/explorer-href.ts), on the same view.
-          onOpenExplorer={(view) => window.location.assign(carryToExplorer(explorerPath(view)))}
+          onOpenExplorer={(view) => window.location.assign(explorerPath(view))}
           onOpenItem={(href) => go(href)}
           renderThumbnail={renderPlanThumbnail}
           drive={drive}

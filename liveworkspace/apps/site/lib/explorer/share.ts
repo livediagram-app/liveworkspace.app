@@ -95,13 +95,6 @@ export const COMMUNITY_SHARE_APPS: readonly AppName[] = APP_NAMES.filter(
   (app) => APP_ITEMS[app].share.communityPath !== null && isCommunityApp(APP_ITEMS[app].site),
 );
 
-/** The apps the Explorer here can offer the Community tab for: on an app's own address only that app (its token is
- *  that app's alone), on liveworkspace.app every app with one. */
-export function communityShareAppsHere(here: AppName | null): readonly AppName[] {
-  if (!here) return COMMUNITY_SHARE_APPS;
-  return COMMUNITY_SHARE_APPS.includes(here) ? [here] : [];
-}
-
 /** The person the Explorer asks as, for the Community tab: its `sub` and the name its listings show. A guest
  *  (`guest: true`) gets the tab on their own items too, to see that sharing needs an account and sign in from it. */
 type ShareAccount = { id: string; name: string | null; guest?: boolean };

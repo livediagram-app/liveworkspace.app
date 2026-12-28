@@ -27,24 +27,28 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   its menu, the folder dialogs.
 - `packages/explorer/src/explorer/this-browser-space/useSyncPlaces.ts`: applies the page's sync-place notes once the item is in the
   account.
-- `packages/explorer/src/this-browser-carry.ts` (Work Tracker 2018, one-explorer.md "Offline comes along"): the
-  fragment's payload (`OFFLINE_CARRY_PARAM` `lw-offline`, `encodeOfflineCarry`, `decodeOfflineCarry`: version 1,
-  `OFFLINE_CARRY_MAX` 100 live items, titles at `OFFLINE_CARRY_TITLE_MAX` 200, ids at most 200 characters, anything
-  else refused whole), `explorerDoorHref(app, href, here, list)` (an open item's door for an Offline item to
-  `/explorer/offline?item=`, any other Explorer door with the fragment; Offline's own links, other sites and other
-  apps' Explorers unchanged), `takeOfflineCarry` (the fragment read and dropped from the address) and liveworkspace.app's
-  copy (`liveworkspace:offline-copy:<app>`: `writeOfflineCopy`, `readOfflineCopy`, `subscribeOfflineCopy`; the site's `useOfflineCopy` reads it).
-- `packages/workbench/src/components/providers/OfflineCarryBoot.tsx` and `src/lib/offline-carry.ts`: every editor's
-  root layout mounts `<OfflineCarryBoot app="…" />`, which listens for `click` and `auxclick` in the capture phase and
-  rewrites a followed Explorer link's `href` through `explorerDoorHref` just before the browser follows it, putting it
-  back after; `carryToExplorer(href)` does the same for an editor's own move to the Explorer, which every one of them
-  goes through (`offline-carry-doors.test.ts` fails for a bare one).
-- `liveworkspace/apps/site/components/explorer/useExplorerThisBrowser.ts`: on liveworkspace.app, the app's copy as a
-  read-only `ThisBrowserHost` (`elsewhere: true`, items opening on the app's own address); `explorer-landing.ts` takes
-  the fragment first (only with `?from=` naming the app and the referrer that app's origin) and leaves for the app's
-  `/explorer/offline?item=` for an id the copy holds; `ExplorerShell` sends a move to Offline's view there too.
-- `ThisBrowserHost.elsewhere`: the item menu offers Open and Open Containing Folder alone, items don't drag, and the
-  Space's row has no menu, folders or drops.
+- Offline on liveworkspace.app (one-explorer.md "Offline on liveworkspace.app", contracts "Offline pointers"):
+  - `packages/index-client/src/offline-pointers.ts`: the wire types and limits (`OFFLINE_POINTERS_MAX` 50,
+    `OFFLINE_POINTER_TITLE_MAX` 200, `OFFLINE_POINTERS_TTL_SECONDS` 45 days, `offlinePointerKey`), and the client's
+    `listOfflinePointers` and `putOfflinePointers`.
+  - `liveworkspace/apps/index/src/offline-pointers.ts`: `GET /offline-pointers` and `PUT /offline-pointers/<app>` over
+    the `OFFLINE_POINTERS` KV namespace, limited by `OFFLINE_POINTER_LIMITER`; the browser is `Person.browser`
+    (`auth.ts`: the guest id, else the token's `sid`).
+  - `packages/workbench/src/lib/offline-pointers.ts` and `components/providers/OfflinePointerBoot.tsx`: the app's
+    writer, mounted once in every editor's root layout (`<OfflinePointerBoot app="…" />`): hears the Offline list,
+    sends the whole list two seconds after it settles, and once a day on a visit, skipping an unchanged one
+    (`liveworkspace:offline-pointers:<app>`).
+  - `packages/explorer/src/offline-action.ts`: the action page's address (`offlineActionHref`, `readOfflineAction`,
+    `safeOfflineReturn`, `fromWorkspace`), shared by liveworkspace.app (which builds it) and the apps (which read it).
+  - `packages/workbench/src/components/offline-action/OfflineActionPage.tsx`: the action page's run and its few
+    states, with the app's own Delete and Sync handed in; each app's `app/offline-action/page.tsx` mounts it.
+  - `liveworkspace/apps/site/lib/explorer/offline-pointers.ts` (`useOfflinePointers`) and
+    `components/explorer/useExplorerThisBrowser.ts`: the pointers as liveworkspace.app's `ThisBrowserHost`
+    (`elsewhere: true`, `appOf`, `unavailable` for another browser's, and each verb as the action page's address).
+- `ThisBrowserHost.elsewhere`: the host can't write the list (liveworkspace.app): no folders, New Folder or drops, items
+  don't drag, the Space's row has no menu, and each verb goes through the host (`remove`, `syncHref`, `archive`,
+  `move`) rather than the list. `appOf` names an item's own app (its mark, kind and picture); `unavailable` says why
+  one can't be opened (another browser's), and its row, card and menu are disabled with that reason.
 
 ## Order
 
@@ -53,8 +57,8 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
 3. The view: back bar, New Folder, folder cards, the shared empty state for an empty folder and an empty root.
 4. Move to Folder for live items; Sync keeping its place (in place, then the page's notes).
 5. Home's tile; the panel's rail order (the rail since retired: the panel is a mini dashboard, explorer-panel.md).
-6. Offline comes along (Work Tracker 2018): the payload and door rewrite, the editors' boot, liveworkspace.app's copy
-   and its read-only host.
+6. Offline on liveworkspace.app: the contract and its client, the index's routes and KV namespace, the token's
+   browser, the apps' writer, the action page, liveworkspace.app's host, and the old fragment carry removed.
 
 ## Tests
 
@@ -62,8 +66,12 @@ Visibility at 0 and 1 items and with a folder only; folder create, rename, delet
 cycles refused; item moves (menu, drop); version 1 read and rewritten as 2; publish keeping folders; Sync's place
 (same-name folder, root, the page's note applied and expired); Home's tile; the phone drawer showing the row; an empty folder and an empty root drawing the shared empty
 state (New with the host's create, New Subfolder alone without it, Delete Folder and Go to My Work as quiet links).
-Offline comes along: the payload's round trip, its caps and every refusal (another app, a bad version, a bad id, not
-JSON); each door's rewrite (an Offline item's door, Home, an absolute liveworkspace.app door, Offline's own link left,
-another site left, an existing fragment kept); the boot rewriting a clicked link and leaving a non-Explorer link;
-the landing taking the copy only from the app's referrer and dropping the fragment; the read-only host's menu; and
-livediagram's E2E: a guest makes a mind map, follows the editor's Explorer door and finds it there.
+Offline on liveworkspace.app: the index's routes (no token, a token with no browser, an unknown app, the owner and
+browser from the token whatever the body says, more than 50 refused, bad items refused, a title cut, the TTL set on
+every write, an empty list deleting, the rate limit, this browser's read by key, another's listed and marked, a
+duplicate id hidden, no binding); the writer (an untouched item left out, the first change sent, a rename, a removal,
+the debounce, unchanged within a day skipped, a day later sent again, another person or browser sent at once, no
+token or no browser skipped, a failure retried at the next change); the action page (each of the four, `do` and
+`return` refused, a return to another site falling back, the referrer deciding whether it asks, an item not kept
+here); and liveworkspace.app's host (an item opening in its app, another browser's disabled with its reason, each verb's
+address).

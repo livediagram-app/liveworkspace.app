@@ -39,4 +39,5 @@ export * from './item-agent';
 export * from './setting-change';
 export * from './inbox-keys';
 export * from './home-dash';
+export * from './offline-pointers';
 export * from './space-dash';

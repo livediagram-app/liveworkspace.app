@@ -64,6 +64,9 @@ export async function workspaceToken(
         payload: {
           ...base,
           sub: user.id,
+          // The session, as every app's access token names it: the browser an Offline pointer came from
+          // (accounts.md "liveworkspace.app's own token").
+          sid: session.session.id,
           email: user.email,
           email_verified: user.emailVerified,
           teams: await teamsClaim(env.AUTH_DB, user.id),
@@ -114,6 +117,8 @@ export async function workspaceTokenFor(
   account: { userId: string; email?: string | null; emailVerified?: boolean },
   bearerExp: number | undefined,
   now = Date.now(),
+  // The bearer's session (its `sid`), carried over so the token names the same browser.
+  sid: string | null = null,
 ): Promise<Response> {
   const iat = Math.floor(now / 1000);
   const exp = Math.min(iat + WORKSPACE_TOKEN_TTL_SECONDS, bearerExp ?? Infinity);
@@ -127,6 +132,7 @@ export async function workspaceTokenFor(
         iat,
         exp,
         sub: account.userId,
+        ...(sid ? { sid } : {}),
         ...(account.email
           ? { email: account.email, email_verified: account.emailVerified === true }
           : {}),

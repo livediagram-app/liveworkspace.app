@@ -23,8 +23,9 @@ canvas. A project kept Offline says what it is on the project itself: the editor
 | A signed-in person | **liveplanner** |
 
 Why a guest starts local: [Auth + guest access → Guest projects start local](../014-identity/auth-and-guest-access.md#guest-projects-start-local).
-A project kept Offline is still in the shared Explorer: its Offline row and view, and Most Used and Recent, list this
-browser's projects beside the index's ([liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md),
+A project kept Offline is still in the shared Explorer on liveworkspace.app: the editor sends the index a pointer to it (id,
+title and last change, never content), and Offline, Home's Continue and Recent list it beside the index's
+([one-explorer.md "Offline on liveworkspace.app"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp),
 [Offline Mode → Offline badge + Explorer](offline-mode.md#offline-badge--explorer)).
 
 - One function answers it: `defaultSaveLocationFor({ signedIn })` in

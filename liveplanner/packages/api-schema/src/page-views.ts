@@ -22,8 +22,12 @@ export const LIVE_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
   'get-started',
   'join',
   'new',
-  // /offline, the old This Browser page: a redirect to /explorer/offline (docs/specs/013-workspace/explorer-structure.md).
+  // /offline, the old Offline page: a conversion an older link asks for goes to the item, anything else to
+  // /explorer/offline, which the router sends to liveworkspace.app (liveworkspace/docs/specs/004-index/one-explorer.md).
   'offline',
+  // /offline-action, where the Explorer on liveworkspace.app sends an Offline item's Sync, Delete, Move and Archive
+  // (one-explorer.md "Offline on liveworkspace.app").
+  'offline-action',
   // A public roadmap's page, /roadmap/<plan id>/<code> (docs/specs/026-plan/public-roadmap.md).
   'roadmap',
   'sign-in',

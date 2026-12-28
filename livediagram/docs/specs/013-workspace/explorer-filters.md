@@ -51,8 +51,9 @@ Which apps' items a list holds is the header's **Which apps** switch (one-explor
   as one flat list, newest first. Folder rows step aside while the lens is set and return when it is cleared. A row
   from a subfolder names its folder.
 - The old Generated view's address, `/explorer/generated`, opens Search results filtered by `made-by:ai`.
-- **Offline** (`/explorer/offline`) takes the lens too: the chip row (and Filter This List) narrow the canvases kept only in
-  this browser at the level shown, and its local folders there by name. The index never sees them, so the Explorer matches them itself (`thisBrowserSubject`, `compileLens`):
+- **Offline** (`/explorer/offline`) takes the lens too: the chip row (and Filter This List) narrow what is kept Offline
+  (on liveworkspace.app, the pointers the apps send; in the editor's panel, this browser's list and its local folders by
+  name). The index's lists never hold them, so the Explorer matches them itself (`thisBrowserSubject`, `compileLens`):
   the words against the name, Edited against the last change, Opens in against this app, People as the reader's
   own and Space as My Work (a Space token is inert here, as on any scoped view). Template, Made by AI and Mode are
   not kept in this browser's list, so the chip row offers no chip for them there; a typed token for one still reads,

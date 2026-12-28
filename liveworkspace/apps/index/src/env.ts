@@ -61,6 +61,11 @@ export interface Env {
   CONNECTION_OPEN_LIMITER?: RateLimit;
   // Starting a project kit (kits.ts), 10 a minute per person, a Retry included. Absent (tests, local), not limited.
   KIT_RUN_LIMITER?: RateLimit;
+  // Offline pointers (offline-pointers.ts, one-explorer-contracts.md "Offline pointers"): one entry per browser per app,
+  // kept 45 days from its last write. Absent (a self-hosted index without it): none listed, nothing written.
+  OFFLINE_POINTERS?: KVNamespace;
+  // Their writes, 30 a minute per owner. Absent (tests, local), not limited.
+  OFFLINE_POINTER_LIMITER?: RateLimit;
   // Where each app's internal routes live (copy, purge, revoke).
   APP_ORIGIN_LIVEDIAGRAM?: string;
   APP_ORIGIN_LIVEPLANNER?: string;

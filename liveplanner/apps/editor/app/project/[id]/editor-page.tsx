@@ -1,6 +1,5 @@
 'use client';
 
-import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ReactNode } from 'react';
 import { setSessionSharePassword } from '@/lib/api-client';
@@ -174,9 +173,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
         }
         onCreateNew={() => window.location.assign(`${window.location.origin}/new`)}
         onOpenExplorer={
-          appChrome
-            ? () => window.location.assign(carryToExplorer('/explorer'))
-            : workspaceFrame?.back
+          appChrome ? () => window.location.assign('/explorer') : workspaceFrame?.back
         }
       />
     );
@@ -261,7 +258,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
           // (liveworkspace/docs/specs/004-index/request-access.md "On screen").
           requestAccess={state.accountUserId && archivedId ? { itemId: archivedId } : null}
           onCreateNew={() => window.location.assign(`${window.location.origin}/new`)}
-          onOpenExplorer={() => window.location.assign(carryToExplorer('/explorer'))}
+          onOpenExplorer={() => window.location.assign('/explorer')}
         />
       </StatusShell>
     );

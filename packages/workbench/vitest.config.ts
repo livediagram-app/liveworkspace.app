@@ -294,6 +294,11 @@ const HELD_AT_100 = [
   // one copy (each editor's 008-canvas drag-preview.md "Dropping into a container", Work Tracker 1967).
   'src/lib/container-drop-preview.ts',
   'src/components/canvas/ContainerHoldOverlay.tsx',
+  // Offline on liveworkspace.app (liveworkspace/docs/specs/004-index/one-explorer.md): the pointers every editor sends,
+  // the boot that sends them and the action page the Explorer's Offline verbs go through.
+  'src/lib/offline-pointers.ts',
+  'src/components/providers/OfflinePointerBoot.tsx',
+  'src/components/offline-action/OfflineActionPage.tsx',
 ];
 
 export default defineProject({
