@@ -32,9 +32,10 @@ source item's room ── POST /app/items/:source/automation-steps ──▶ ind
   name), so a target counts days as the rule does: a card's `dueDays` from the day the rule fired there.
 - `AutomationStepAnswer = { ok: true, text, link? } | { ok: false, code, reason }`, `code` one of `no_access`,
   `loop`, `chain_long`, `capped`, `target_gone`, `invalid`, `failed`, `unavailable`.
-- `AutomationStepDoorCall = { author, rule, from, chain, step }` with the grant in `X-Index-Grant`: what the index
+- `AutomationStepDoorCall = { author, rule, from, chain, step, newIds? }` with the grant in `X-Index-Grant`: what the index
   sends the target, `rule.timeZone` passed on when the push named one the index reads as a zone (a target without
   it counts days in UTC).
+  `newIds` is a person's own attempt at a page (the index's `write-up.md` "Pressed again"), never a rule's: a rule runs once.
 - `AutomationTargetDescription`: what a target offers the picker: a plan's `boards` (id, name, columns), a
   knowledgebase's `pages` (id, name, parent), a document's `templates` (id, name), a Space's `tabs` (id, name).
 - Constants: `CROSS_APP_HOPS_MAX` 3, `CROSS_APP_RULE_DAY_MAX` 100, `CROSS_APP_AUTHOR_DAY_MAX` 500,

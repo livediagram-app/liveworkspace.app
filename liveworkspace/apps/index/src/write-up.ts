@@ -12,6 +12,7 @@ import {
 } from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
+import { attemptPageIds } from './attempts';
 import type { Person } from './auth';
 import { takeTargetedStep } from './automation-steps';
 import { isDelegate } from './connections';
@@ -71,6 +72,13 @@ async function writeUp(ctx: RouteContext, itemId: string): Promise<Response> {
       app: item.row.app,
       sourceId: itemId,
       ruleKey: `${item.row.app}:${itemId}:write-up`,
+      ...(await attemptPageIds(person, ask.attempt, [
+        'write-up',
+        itemId,
+        kb.id,
+        ask.title,
+        ask.body,
+      ])),
     },
     {
       kind: 'kb_page',

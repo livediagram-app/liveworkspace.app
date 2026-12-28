@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UNOWNED_PAGE } from '@liveknowledge/knowledge';
 import type { AutomationStepDoorCall } from '@liveworkspace/index-client';
 import type { DocumentGrant } from '../../index-service';
+import { trashPage } from '../page-trash';
 import { ANA, DOC, box, identityOf, roomWorld, type RoomWorld } from './test-automation-world';
 
 // Write a Page in a Knowledgebase, a rule's step from another app (docs/specs/013-workspace/automations.md "Steps in
@@ -82,5 +83,52 @@ describe('Write a Page in a Knowledgebase', () => {
         grant(),
       ),
     ).toMatchObject({ ok: false, code: 'invalid' });
+  });
+
+  // Write It Up and a call's summary pressed again after their answer was lost (liveworkspace write-up.md "Pressing it
+  // again").
+  describe('an attempt named', () => {
+    const newIds = ['11111111-1111-8111-8111-111111111111', '22222222-2222-8222-8222-222222222222'];
+    const again = () => ({ ...call(), newIds });
+    const pages = (w: RoomWorld) =>
+      w
+        .rows(
+          'SELECT t.id FROM tabs t JOIN document_tabs d ON d.tab_id = t.id WHERE t.name = ?',
+          'Search shipped',
+        )
+        .map((r) => String(r['id']));
+
+    it('writes one page however often it is tried, two tries at once among them', async () => {
+      const w = await started();
+      const [first, second] = await Promise.all([
+        w.room.automationStep(DOC, again(), grant()),
+        w.room.automationStep(DOC, again(), grant()),
+      ]);
+      expect(first).toMatchObject({ ok: true, text: 'Wrote “Search shipped” in “Handbook”' });
+      expect(second).toEqual(first);
+      expect(await w.room.automationStep(DOC, again(), grant())).toEqual(first);
+      expect(pages(w)).toEqual([newIds[0]]);
+      expect(pageData(w, 'Search shipped')?.knowledge?.['owner']).toBe(ANA);
+    });
+
+    it('writes a new page when the one it made is in the Trash, and another with no attempt', async () => {
+      const w = await started();
+      await w.room.automationStep(DOC, again(), grant());
+      expect(
+        await trashPage(w.room.requireEnv(), DOC, newIds[0]!, { id: ANA, name: 'Ana' }),
+      ).not.toBeNull();
+      const answer = await w.room.automationStep(DOC, again(), grant());
+      expect(answer).toMatchObject({ ok: true, link: expect.stringContaining(newIds[1]!) });
+      expect(pages(w)).toEqual([newIds[1]]);
+      await w.room.automationStep(DOC, call(), grant());
+      expect(pages(w)).toHaveLength(2);
+    });
+
+    it('answers no access, never the page, to someone who may no longer write there', async () => {
+      const w = await started();
+      await w.room.automationStep(DOC, again(), grant());
+      const answer = await w.room.automationStep(DOC, again(), grant('view'));
+      expect(answer).toEqual({ ok: false, code: 'no_access', reason: '' });
+    });
   });
 });

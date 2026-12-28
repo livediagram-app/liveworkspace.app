@@ -49,6 +49,7 @@ describe('writeUpToKnowledgebase', () => {
       knowledgebase: 'kb1',
       title: 'Untitled',
       body: 'B',
+      attempt: expect.any(String),
     });
     expect(t.success).toHaveBeenCalledWith('Written up in Wiki', expect.anything());
     (t.success.mock.calls[0]![1] as { action: { onSelect: () => void } }).action.onSelect();
@@ -68,6 +69,26 @@ describe('writeUpToKnowledgebase', () => {
     expect(t.error).toHaveBeenLastCalledWith(
       'It couldn’t be written up. Check you can edit that knowledgebase.',
     );
+  });
+
+  it('names the same attempt when pressed again after no page, and a new one once it is written', async () => {
+    writeUp.mockReset();
+    const page = { title: 'Again', body: 'B' };
+    const press = (body = 'B') =>
+      writeUpToKnowledgebase(toast(), 'P1', kb, { ...page, body }).then(
+        () => (writeUp.mock.calls.at(-1)![1] as { attempt: string }).attempt,
+      );
+    writeUp.mockRejectedValueOnce(new Error('offline'));
+    const first = await press();
+    // The knowledgebase too slow to say it wrote the page reads as a refusal.
+    writeUp.mockRejectedValueOnce(
+      new IndexError(422, 'write_up_refused', null, null, null, { code: 'unavailable' }),
+    );
+    expect(await press()).toBe(first);
+    writeUp.mockResolvedValue({ page: { title: 'Again', link: 'https://k/p1' } });
+    expect(await press('Other words')).not.toBe(first);
+    expect(await press()).toBe(first);
+    expect(await press()).not.toBe(first);
   });
 
   it('ends a page with where it came from', () => {
