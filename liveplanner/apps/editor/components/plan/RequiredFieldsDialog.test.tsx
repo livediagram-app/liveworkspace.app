@@ -63,7 +63,9 @@ describe('New {Type}', () => {
     const onDone = open();
     expect(screen.getByRole('dialog', { name: 'New Bug' })).toBeTruthy();
     const create = screen.getByRole<HTMLButtonElement>('button', { name: 'Create' });
-    expect(create.disabled).toBe(true);
+    expect(create.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(create);
+    expect(onDone).not.toHaveBeenCalled();
     expect(screen.getByText('Fill in Severity, Area, Epic')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Severity/ }));
     fireEvent.click(screen.getByRole('option', { name: 'S2' }));
@@ -72,7 +74,7 @@ describe('New {Type}', () => {
     fireEvent.blur(area);
     fireEvent.click(screen.getByRole('button', { name: /^Epic/ }));
     fireEvent.click(screen.getByRole('option', { name: /Checkout/ }));
-    expect(create.disabled).toBe(false);
+    expect(create.getAttribute('aria-disabled')).toBeNull();
     // A title is needed too.
     const title = screen.getByLabelText(/^Title/);
     fireEvent.change(title, { target: { value: '  ' } });
@@ -86,6 +88,15 @@ describe('New {Type}', () => {
       'f-area': 'Payments',
       'f-epic': 'item-epic',
     });
+  });
+
+  it('creates with the last value typed on one press, without leaving its box first', () => {
+    const onDone = open([bug.custom![1]!]);
+    const area = screen.getByLabelText<HTMLInputElement>(/^Area/);
+    area.focus();
+    fireEvent.change(area, { target: { value: 'Payments' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(onDone).toHaveBeenCalledWith({ title: 'Crash', priority: 'high', 'f-area': 'Payments' });
   });
 
   it('marks every field required and makes nothing on Cancel', () => {

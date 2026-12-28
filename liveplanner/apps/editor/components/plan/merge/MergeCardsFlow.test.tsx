@@ -236,6 +236,36 @@ describe('the merge view', () => {
     expect(plan.context.announce).toHaveBeenCalledWith(`Merged ${ref(from)} into ${ref(keep)}`);
   });
 
+  it('carries over what a teammate adds to the merged-away card while the view is open', async () => {
+    const before = card('lone2', { title: 'Login', status: 'todo', labels: ['web'] });
+    const other = card('twin2', { title: 'Login', status: 'todo', labels: ['ios'] });
+    const open = { from: 'lone2', keep: 'twin2' };
+    const view = render(
+      <MergeCardsFlow
+        plan={sliceOf(open, [
+          {
+            ...before,
+            fields: {
+              title: 'Login',
+              status: 'todo',
+            },
+          },
+          other,
+        ])}
+      />,
+    );
+    await screen.findByRole('button', { name: 'Merge Cards' });
+    const later = sliceOf(open, [before, other]);
+    view.rerender(<MergeCardsFlow plan={later} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Merge Cards' }));
+    await vi.waitFor(() => expect(later.context.mergeItems).toHaveBeenCalled());
+    const [, patches] = later.context.mergeItems.mock.calls[0] as unknown as [
+      unknown,
+      { id: string; patch: { set?: Item['fields'] } }[],
+    ];
+    expect(patches.find((p) => p.id === 'twin2')?.patch.set?.['labels']).toEqual(['ios', 'web']);
+  });
+
   it('stays open when the write is refused', async () => {
     const plan = sliceOf({ from: 'from', keep: 'keep' });
     plan.context.mergeItems.mockResolvedValueOnce(false);

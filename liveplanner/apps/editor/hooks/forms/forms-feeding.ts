@@ -6,6 +6,7 @@
 import type { Tab } from '@liveplanner/project';
 import { boardShowsType } from '@liveplanner/items';
 import { planBoardsOf } from '@/components/forms/form-destination';
+import type { FormFeedingBoard } from '@/components/forms/form-board-context';
 
 type Target = { typeId: string; status: string; tabId?: string | undefined };
 
@@ -33,12 +34,17 @@ function feeding(tabs: readonly Tab[], tabId: string): Tab[] {
 }
 
 /** The Form tabs whose responses show on `tabId` (a board that shows their cards, or their sheet), each with its
- *  heading. The board's Form strip reads it. */
-export function formsFeeding(
-  tabs: readonly Tab[],
-  tabId: string,
-): { tabId: string; heading: string }[] {
-  return feeding(tabs, tabId).map((t) => ({ tabId: t.id, heading: t.form!.heading }));
+ *  heading and the settings that close it (Close On, Response Limit). The board's Form strip reads it. */
+export function formsFeeding(tabs: readonly Tab[], tabId: string): FormFeedingBoard[] {
+  return feeding(tabs, tabId).map((t) => {
+    const { heading, closesAt, limit } = t.form!;
+    return {
+      tabId: t.id,
+      heading,
+      ...(closesAt !== undefined ? { closesAt } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+    };
+  });
 }
 
 // A Form tab's own: deleting it deletes its form link (docs/specs/030-forms/forms.md "Publishing and the form link"),

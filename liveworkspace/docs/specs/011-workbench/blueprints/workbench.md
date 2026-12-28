@@ -118,6 +118,9 @@ id's first 8 characters, never the secret).
 then the token and the teams in parallel: the level is `view` for a read-only token, the expiry the earlier of the
 session's and the token's. A workspace session notes at most 500 rooms.
 
+The kind is stored as `<app>:<kind>`, except `outside-email` (`EVERY_APP_KINDS`), stored as `every-app:outside-email` so
+every app draws on one count. A caller in accounts can ask for `whole`: all of `count` or none.
+
 `takeQuota`: drops this kind's uses older than the window, then inserts as many of `count` as fit under `max`, each
 row with `until = at + windowMs`, and answers how many.
 

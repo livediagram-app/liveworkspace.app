@@ -19,6 +19,9 @@ const projectArg = z.string().describe('A name, id prefix or liveplanner URL');
 const sheetArg = z.string().describe('The sheet, by title or id');
 const LS_HINT = 'list the sheets with: liveplanner sheet ls <project>';
 
+// A CSV longer or wider than a sheet, said on stderr once its rows are written.
+const CSV_CUT = 'the CSV was cut at 10,000 rows or 200 columns';
+
 const refusal = (code: string, message: string) =>
   new VerbRefusal({ status: code === 'sheet_not_found' ? 404 : 400, code, message, hint: LS_HINT });
 
@@ -130,6 +133,7 @@ export const sheetGet = defineVerb({
     const read = await readSheet(ctx.api, project.id, {
       sheet: input.sheet,
       ...(input.range ? { range: input.range } : {}),
+      ...(input.csv ? { whole: true } : {}),
     });
     if (!read.ok) throw refusal(read.code, read.message);
     return {
@@ -181,8 +185,8 @@ export const sheetSet = defineVerb({
   }),
   output: changeOutput,
   run: async (ctx, input) => {
-    const rows =
-      input.csv !== undefined ? parseCsv(await ctx.readInput(input.csv)).rows : [input.values];
+    const parsed = input.csv !== undefined ? parseCsv(await ctx.readInput(input.csv)) : null;
+    const rows = parsed?.rows ?? [input.values];
     if (!rows.length || rows.every((r) => r.length === 0))
       throw new VerbRefusal({
         status: 400,
@@ -190,7 +194,11 @@ export const sheetSet = defineVerb({
         message: 'nothing to write: give values after the cell, or --csv <file>',
         hint: 'for example: liveplanner sheet set Budget Costs B2 1200 =B2*12',
       });
-    return changeVia(ctx, input.project, input.sheet, [{ op: 'set', at: input.at, rows }]);
+    const out = await changeVia(ctx, input.project, input.sheet, [
+      { op: 'set', at: input.at, rows },
+    ]);
+    if (parsed?.truncated) ctx.notice(CSV_CUT);
+    return out;
   },
   text: changeText,
   quiet: ({ sheetId }) => [sheetId],
@@ -263,7 +271,7 @@ export const sheetAdd = defineVerb({
       'cli',
     );
     if (!result.ok) throw refusal(result.code, result.message);
-    if (result.truncated) ctx.notice('the CSV was cut at 10,000 rows or 200 columns');
+    if (result.truncated) ctx.notice(CSV_CUT);
     const { tabId, sheetId, elementId, title, filled, laidOut } = result;
     return { tabId, sheetId, elementId, title, filled, ...(laidOut ? { laidOut } : {}) };
   },
@@ -356,7 +364,7 @@ function axisVerb(
         ...rest
       } = input as { project: string; sheet: string; where: string };
       const count = (rest as { count?: string }).count;
-      if (count !== undefined && !/^[1-9][0-9]{0,3}$/.test(count))
+      if (count !== undefined && (!/^[1-9][0-9]{0,3}$/.test(count) || Number(count) > 1000))
         throw new VerbRefusal({
           status: 400,
           code: 'usage',
@@ -376,7 +384,7 @@ function axisVerb(
 }
 
 const side = (after?: boolean) => (after ? 'after' : 'before');
-const count = (c?: string) => (c ? Math.min(1000, Number(c)) : 1);
+const count = (c?: string) => (c ? Number(c) : 1);
 
 export const sheetInsertRows = axisVerb(
   'sheet.insert-rows',

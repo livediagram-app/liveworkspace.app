@@ -2,6 +2,7 @@
 // PlanBoardView: the projection into columns and rows, whether the board is a busy one, the statuses a column can be
 // made for, and what the header's widgets count.
 import { useMemo } from 'react';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import {
   donePhase,
   isQuickFilterEmpty,
@@ -29,6 +30,8 @@ export function usePlanBoardProjection(
   statusNames: ReadonlyMap<string, string> | undefined,
   // The plan's phases, whose done rule the cards' own Count Done and Children Done read.
   statusPhases: ReadonlyMap<string, string> | undefined,
+  // Today: a filter, a sort or swimlanes by a formula reading today() are worked out again each day.
+  today: number,
 ) {
   const planDone = useMemo(
     () => (statusPhases ? donePhase(statusPhases) : undefined),
@@ -37,16 +40,19 @@ export function usePlanBoardProjection(
   // The board's cards before the quick filter: what the header's widgets count, and the projection itself while
   // nothing narrows the board (the usual case: one projection, not two).
   const unfiltered = useMemo(
-    () => (setup ? projectBoard(setup, items, undefined, types, statusNames, planDone) : null),
-    [setup, items, types, statusNames, planDone],
+    () =>
+      setup
+        ? readAt(today, () => projectBoard(setup, items, undefined, types, statusNames, planDone))
+        : null,
+    [setup, items, types, statusNames, planDone, today],
   );
   const quickOn = !isQuickFilterEmpty(applied);
   const projection = useMemo(
     () =>
       setup && quickOn
-        ? projectBoard(setup, items, applied, types, statusNames, planDone)
+        ? readAt(today, () => projectBoard(setup, items, applied, types, statusNames, planDone))
         : unfiltered,
-    [setup, items, applied, types, statusNames, planDone, quickOn, unfiltered],
+    [setup, items, applied, types, statusNames, planDone, today, quickOn, unfiltered],
   );
   const busy = (projection?.total ?? 0) > PLAN_BUSY_CARDS;
   // The statuses a column can be made for: the boards', any a card is in and the card types' Default States

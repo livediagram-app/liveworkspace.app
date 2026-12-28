@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import {
   CARD_SEARCH_FILTERS_MAX,
   findCards,
+  donePhase,
   searchCards,
   searchFields,
   searchFilterLabel,
@@ -28,7 +29,10 @@ import type { PlanContextValue } from './PlanContext';
 const filterKey = (f: { by: SwimlaneBy; field?: string | undefined }) =>
   f.by === 'field' ? `field:${f.field}` : f.by;
 
-type Plan = Pick<PlanContextValue, 'items' | 'types' | 'statusNames'>;
+type Plan = Pick<PlanContextValue, 'items' | 'types' | 'statusNames' | 'statusPhases'>;
+
+// What the filters' values are worked out from: every card and the boards' done columns, as the cards show them.
+const lookupOf = (plan: Plan) => ({ all: plan.items, isDone: donePhase(plan.statusPhases) });
 
 export type CardSearch = {
   query: string;
@@ -49,7 +53,7 @@ export function useCardSearch(
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<readonly CardSearchFilter[]>([]);
   const filtered = filters.length
-    ? searchCards(live, filters, plan.types, plan.statusNames)
+    ? searchCards(live, filters, plan.types, plan.statusNames, lookupOf(plan))
     : [...live];
   const found = findCards(filtered, {
     query,
@@ -89,7 +93,13 @@ export function CardSearchControls({
         onQuery={setQuery}
         onKeyDown={(e) => e.stopPropagation()}
         chips={filters.map((f) => {
-          const label = searchFilterLabel(f, plan.items.values(), plan.types, plan.statusNames);
+          const label = searchFilterLabel(
+            f,
+            plan.items.values(),
+            plan.types,
+            plan.statusNames,
+            lookupOf(plan),
+          );
           return {
             key: `${f.by}:${f.field ?? ''}:${f.key}`,
             field: label.field,
@@ -108,7 +118,9 @@ export function CardSearchControls({
               fields={filterFields.map((f) => ({ id: filterKey(f), label: f.label }))}
               valuesOf={(id) => {
                 const f = filterFields.find((x) => filterKey(x) === id);
-                return f ? searchValues(found, f, plan.types, plan.statusNames, [...live]) : [];
+                return f
+                  ? searchValues(found, f, plan.types, plan.statusNames, live, lookupOf(plan))
+                  : [];
               }}
               onPick={(id, key) => {
                 const f = filterFields.find((x) => filterKey(x) === id);

@@ -5,6 +5,7 @@
 // each tab, tab delete, name, tab order, deck and part of the product's own is judged alone, by content, so a copy
 // saved since (by another window, or by the flush's own write landing after all) is never overwritten. Only what
 // changed is kept, since an Offline tab carries its pictures inside it.
+import { unsavedEditsKey } from '@liveworkspace/explorer/this-browser-pressed';
 import { debugLog } from '../debug-log';
 import { readLocalStorageSafe, removeLocalStorageSafe, safeJson } from '../local-storage-safe';
 
@@ -182,7 +183,7 @@ const HELD_ITEMS = 4;
 export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike & { tabs: Tab[] }>(
   config: UnsavedConfig<Rec, Tab>,
 ) {
-  const prefix = `${config.store}:unsaved:`;
+  const prefix = unsavedEditsKey(config.store);
   const metaKeys = config.metaTabKeys ?? ['folder', 'folderColor'];
   const held = new Map<string, Held<Tab, Rec>>();
   // Writes this window has sent and not heard land: the record may hold any of them.
@@ -362,7 +363,7 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
         debugLog('[offline-store] last edits too large to keep', { chars: text.length });
         return null;
       }
-      const key = `${prefix}${id}:${at}-${Math.random().toString(36).slice(2, 8)}`;
+      const key = `${unsavedEditsKey(config.store, id)}${at}-${Math.random().toString(36).slice(2, 8)}`;
       window.localStorage.setItem(key, text);
       // The product's own writes are dropped as they land, not by a tab's save landing.
       if (change.extra === undefined && !change.parts)
@@ -387,7 +388,7 @@ export function createUnsavedEdits<Tab extends TabLike, Rec extends RecordLike &
 
   // Every entry's key here, of one item or of all.
   function keys(id?: string): string[] {
-    const start = id === undefined ? prefix : `${prefix}${id}:`;
+    const start = unsavedEditsKey(config.store, id);
     const out: string[] = [];
     try {
       for (let i = 0; i < window.localStorage.length; i++) {

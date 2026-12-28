@@ -153,6 +153,22 @@ describe('applySheetChanges', () => {
     expect(none.lines.at(-1)!.text).toMatch(/charts weren’t placed/);
   });
 
+  it('keeps a chart reading its cells when the row at its edge is deleted', () => {
+    const { rows, cols } = sheetOf(ROWS).layout;
+    const range = { r1: rows[0]!, c1: cols[0]!, r2: rows[2]!, c2: cols[1]! };
+    const chart = {
+      id: 'ch1',
+      type: 'shape',
+      chartSource: { sheetId: 'sh1', range },
+      sheetAnchor: { x: 0, y: 0 },
+    } as unknown as Element;
+    const s = sink();
+    expect(run([{ op: 'delete_rows', rows: '3' }], s, { elements: [chart] }).steps).toBe(2);
+    expect(s.commitElements.mock.calls[0]![0]([chart])).toEqual([
+      { ...chart, chartSource: { sheetId: 'sh1', range: { ...range, r2: rows[1] } } },
+    ]);
+  });
+
   it('takes the sheet’s charts off with clear_charts', () => {
     const chart = {
       id: 'ch1',

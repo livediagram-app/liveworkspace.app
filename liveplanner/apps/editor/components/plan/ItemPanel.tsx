@@ -17,7 +17,6 @@ import { markResponseOpened } from '@/components/forms/fresh-responses';
 import { useTitleFocus } from './use-title-focus';
 import {
   BUILT_IN_FIELD_IDS,
-  blockerIdsOf,
   cardPanelLayoutOf,
   checklistProgress,
   commentsFieldsOf,
@@ -30,6 +29,7 @@ import {
   isFlagged,
   itemTitle,
   ITEM_TITLE_MAX,
+  openBlockerCardsOf,
   requiredCustomFieldsOf,
   tabsOf,
   tabShown,
@@ -627,12 +627,12 @@ function ItemPanelContent({
     statusNames,
     doneOf,
   };
-  const blockers = blockerIdsOf(item, type).flatMap((id) => {
-    const card = items.get(id);
-    return card && !doneOf(card)
-      ? [{ itemId: id, text: `${cardRefIn(types)(card)} ${itemTitle(card)}` }]
-      : [];
-  });
+  const blockers = openBlockerCardsOf(
+    item,
+    type,
+    items,
+    (st) => phases.get(st ?? '') === 'done',
+  ).map((card) => ({ itemId: card.id, text: `${cardRefIn(types)(card)} ${itemTitle(card)}` }));
   const files = fileChipsOf(item, type);
   const attachmentsTab = tabOf('attachments');
   const pullRequests = <PullRequestCards item={item} type={type} now={now} />;
@@ -758,7 +758,7 @@ function ItemPanelContent({
           onMode={setComposerMode}
           canAsk={canAsk}
           replyTo={replyTo}
-          onReplyDone={() => setReplyTo(null)}
+          onReplyDone={(to) => setReplyTo((now) => (now === to ? null : now))}
           placeholder={placeholder}
         />
       ),

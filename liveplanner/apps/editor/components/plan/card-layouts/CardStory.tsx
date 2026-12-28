@@ -9,6 +9,7 @@ import {
   itemStatusSince,
   itemTitle,
   pullRequestText,
+  statusLabel,
   threadsInField,
   typeIn,
   type ItemHistoryChange,
@@ -101,7 +102,7 @@ export default function CardStory({ parts }: { parts: CardParts }) {
   const inboxFocus = useInboxFocus();
   const moved = movedMark(
     inboxFocus,
-    spans.map((sp) => ({ status: sp.status, name: words.statusNames.get(sp.status) ?? sp.status })),
+    spans.map((sp) => ({ status: sp.status, name: statusLabel(sp.status, words.statusNames) })),
     parts.now,
     (st) => words.statusNames.get(st),
   );

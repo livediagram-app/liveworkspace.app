@@ -118,3 +118,57 @@ describe('cardSourceOf, times and ranges', () => {
     expect(src.fieldOf({ key: 2 }, 'When')).toBeNull();
   });
 });
+
+describe('cardSourceOf, people and cards', () => {
+  const several = [
+    { id: 'f-crew', label: 'Crew', kind: 'person' as const, multiple: true },
+    { id: 'f-lead', label: 'Lead', kind: 'person' as const },
+    { id: 'f-needs', label: 'Needs', kind: 'card' as const, linkType: 'task', multiple: true },
+    { id: 'f-far', label: 'Elsewhere', kind: 'card' as const, linkType: 'x', linkPlan: 'plan2' },
+  ];
+  const types = [{ ...ITEM_TYPES.find((t) => t.id === 'task')!, custom: several }];
+  const src = cardSourceOf(
+    [
+      item(1, {
+        title: 'A',
+        'f-crew': [person, { id: 'q', name: 'Kim', color: '#111111' }],
+        'f-lead': person,
+        'f-needs': ['i2xxxxx', 'i3xxxxx', 'gone'],
+        'f-far': 'far1',
+      }),
+      item(2, { title: 'B' }),
+      item(3, { title: 'C', archived: true }),
+      item(4, { title: 'D', 'f-needs': ['i3xxxxx'], 'f-crew': [] }),
+    ],
+    types,
+  );
+  it('reads everyone a Person field names', () => {
+    expect(src.fieldOf({ key: 1 }, 'Crew')).toBe('Sam, Kim');
+    expect(src.fieldOf({ key: 1 }, 'Lead')).toBe('Sam');
+    expect(src.fieldOf({ key: 4 }, 'Crew')).toBeNull();
+  });
+  it('names the cards a Card field links to, never their ids', () => {
+    const needs = src.fieldOf({ key: 1 }, 'Needs');
+    expect(needs).toMatch(/^\S+2 B$/);
+    expect(src.fieldOf({ key: 1 }, 'Elsewhere')).toBe('far1');
+    expect(src.fieldOf({ key: 4 }, 'Needs')).toBeNull();
+  });
+});
+
+describe('cardSourceOf, a field name two card types share', () => {
+  it("reads each card's own type's field", () => {
+    const base = ITEM_TYPES[0];
+    const typed = (id: string, field: string) => ({
+      ...base,
+      id,
+      label: id,
+      custom: [{ id: field, label: 'Cost', kind: 'number' as const }],
+    });
+    const src = cardSourceOf(
+      [item(1, { 'f-a': 3 }, 'one'), item(2, { 'f-b': 4 }, 'two')],
+      [typed('one', 'f-a'), typed('two', 'f-b')],
+    );
+    expect(src.fieldOf({ key: 1 }, 'Cost')).toBe(3);
+    expect(src.fieldOf({ key: 2 }, 'Cost')).toBe(4);
+  });
+});

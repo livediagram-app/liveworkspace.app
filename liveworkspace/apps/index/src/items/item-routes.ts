@@ -457,7 +457,9 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     },
   );
   if (!copied.ok) {
-    await env.INDEX_DB.prepare('DELETE FROM items WHERE id = ?').bind(row.id).run();
+    // The app may have written the copy, or still be writing it, when its answer was lost: the tombstone has it dropped
+    // by the frequent cron, once any write is over, so no content is kept that nobody can open.
+    await purgeRows(env, [row]);
     console.warn('[index] copy failed', { app: from.app, error: copied.error });
     return fail(502, 'copy_failed');
   }

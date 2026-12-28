@@ -51,6 +51,8 @@ export type SheetWriteRequest = {
   sendId?: string;
   undo?: boolean;
   unchecked?: boolean;
+  /** Worked out from the sheet at this rev: stored only while it is still that one, else refused `sheet_busy`. */
+  atRev?: number;
 };
 
 // The write as it landed, the sheet's new rev, and the stored state of every cell it touched (a cell with no `i`

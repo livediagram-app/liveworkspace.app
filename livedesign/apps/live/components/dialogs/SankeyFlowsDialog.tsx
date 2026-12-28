@@ -46,6 +46,7 @@ import {
   type SankeyDraftRow,
 } from '@liveworkspace/workbench/lib/sankey-flow-rows';
 import { Callout } from '@liveworkspace/ui/callout';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 type Tab = 'table' | 'text';
 const TABS: readonly Tab[] = ['table', 'text'];
@@ -115,7 +116,7 @@ export function SankeyFlowsDialog({
   };
 
   const importFile = (file: File) => {
-    void file.text().then((content) => {
+    void readTextFile(file).then((content) => {
       const parsed = parseSankeyText(content);
       if (parsed.flows.length === 0) {
         setImportNote(`No flows found in ${file.name}. Each row needs a From, a To and an amount.`);

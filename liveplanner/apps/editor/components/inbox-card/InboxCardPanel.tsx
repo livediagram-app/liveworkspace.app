@@ -7,15 +7,19 @@
 // with the field ringed, or the status track with the move marked. Everything in it writes the real card, as far as
 // the person's level allows: a Viewer reads, under a View Only line. Drawn by the card page (InboxCardView) and by
 // liveplanner's own Inbox, in-process, for the plan its editor has open.
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { TRASH_STATUS, threadFieldOn, typeIn, type Item } from '@liveplanner/items';
 import type { CardActedVerb, CardGoneReason, InboxCardFocus } from '@liveplanner/api-schema';
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideEye } from '@liveworkspace/icons/lucide';
 import { ItemPanelEmbedded } from '@/components/plan/ItemPanel';
 import { itemPanelProps, useItemPanelReads } from '@/components/plan/item-panel-wiring';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { usePlan, type PlanContextValue } from '@/components/plan/PlanContext';
-import { useCardThreadsContext } from '@/components/plan/threads/CardThreadsContext';
+import {
+  CardThreadsProvider,
+  useCardThreadsContext,
+} from '@/components/plan/threads/CardThreadsContext';
 import { InboxFocusProvider, focusField } from '@/components/plan/inbox-focus';
 import type { ReplyTo } from '@/components/plan/card-layouts/CardComposer';
 import { InboxCardGone, InboxCardLoading } from './inbox-card-states';
@@ -84,19 +88,20 @@ function InboxCardBody({
   // Whether the card is here to draw: what the effects below wait on, never the card's every edit.
   const present = item !== undefined;
 
+  const canComment = !!threadsCtx?.canComment;
   const said = useRef<string | null>(null);
   const tell = useEffectEvent(() => {
-    const key = `${cardId}:${gone ?? (item ? 'ready' : 'loading')}:${plan.canEditCards}`;
+    const key = `${cardId}:${gone ?? (item ? 'ready' : 'loading')}:${plan.canEditCards}:${canComment}`;
     if (said.current === key) return;
     if (gone) {
       said.current = key;
       events.onGone?.(cardId, gone);
     } else if (item) {
       said.current = key;
-      events.onReady?.(cardId, plan.canEditCards, !!threadsCtx?.canComment);
+      events.onReady?.(cardId, plan.canEditCards, canComment);
     }
   });
-  useEffect(() => tell(), [cardId, gone, present, plan.canEditCards]);
+  useEffect(() => tell(), [cardId, gone, present, plan.canEditCards, canComment]);
 
   // A thread the row is about: opened in its list (CardThreads expands and scrolls to it), even when resolved.
   const threadId = focus.kind === 'thread' ? focus.threadId : null;
@@ -105,22 +110,27 @@ function InboxCardBody({
     if (threadId && present) focusThread(threadId);
   }, [threadId, present]);
 
-  // What the person does here, told once a moment: a reply or a resolve on the row's thread, any edit of the card.
-  const threads = item ? (threadsCtx?.threads.threadsOf(item.id) ?? []) : [];
-  const thread = threadId ? threads.find((t) => t.id === threadId) : undefined;
-  const replies = thread?.comments.length ?? 0;
-  const resolved = !!thread?.resolved;
-  const threadHere = thread !== undefined;
-  const seen = useRef<{ replies: number; resolved: boolean } | null>(null);
-  const acted = useEffectEvent((verb: CardActedVerb) => events.onActed?.(cardId, verb));
-  useEffect(() => {
-    if (!threadHere) return;
-    const was = seen.current;
-    seen.current = { replies, resolved };
-    if (!was) return;
-    if (resolved && !was.resolved) acted('resolve');
-    else if (replies > was.replies) acted('reply');
-  }, [threadHere, replies, resolved]);
+  // What the person does here: a reply or a resolve on the row's thread, told once it has landed, and any edit of the
+  // card (below). Read from their own write, never from the thread changing, which a teammate's reply does too.
+  const eventsRef = useLatest(events);
+  const ownThreads = useMemo(() => {
+    if (!threadsCtx || !threadId) return threadsCtx;
+    const { threads } = threadsCtx;
+    const act: typeof threads.act = async (action) => {
+      const answer = await threads.act(action);
+      if (answer && 'threadId' in action && action.threadId === threadId) {
+        const verb: CardActedVerb | null =
+          action.kind === 'reply'
+            ? 'reply'
+            : action.kind === 'resolve' && action.resolved
+              ? 'resolve'
+              : null;
+        if (verb) eventsRef.current.onActed?.(cardId, verb);
+      }
+      return answer;
+    };
+    return { ...threadsCtx, threads: { ...threads, act } };
+  }, [threadsCtx, threadId, cardId, eventsRef]);
 
   // The marked part brought into view once the card is drawn.
   const root = useRef<HTMLDivElement>(null);
@@ -152,30 +162,32 @@ function InboxCardBody({
   const panel = itemPanelProps(plan, item, reads, noClose);
   return (
     <div ref={root} data-inbox-card={item.id} className="flex min-h-0 flex-1 flex-col">
-      {plan.canEditCards ? null : <ViewOnlyLine canComment={!!threadsCtx?.canComment} />}
-      <InboxFocusProvider focus={focus}>
-        <ItemPanelEmbedded
-          // A new row on the same card opens it afresh where that row points.
-          key={`${item.id}|${focusKey}`}
-          {...panel}
-          onSave={(field, value) => {
-            events.onActed?.(cardId, 'edit');
-            return panel.onSave(field, value);
-          }}
-          onPatch={(patch) => {
-            events.onActed?.(cardId, 'edit');
-            panel.onPatch?.(patch);
-          }}
-          onOpenItem={(id) => onOpenCard(id)}
-          // A type's editor and a field's offer open dialogs of the full editor, which the Inbox doesn't have.
-          onEditType={undefined}
-          onOfferField={undefined}
-          ownLayout
-          composer
-          openOn={openOn}
-          replyTo={replyTo}
-        />
-      </InboxFocusProvider>
+      {plan.canEditCards ? null : <ViewOnlyLine canComment={canComment} />}
+      <CardThreadsProvider value={ownThreads}>
+        <InboxFocusProvider focus={focus}>
+          <ItemPanelEmbedded
+            // A new row on the same card opens it afresh where that row points.
+            key={`${item.id}|${focusKey}`}
+            {...panel}
+            onSave={(field, value) => {
+              events.onActed?.(cardId, 'edit');
+              return panel.onSave(field, value);
+            }}
+            onPatch={(patch) => {
+              events.onActed?.(cardId, 'edit');
+              panel.onPatch?.(patch);
+            }}
+            onOpenItem={(id) => onOpenCard(id)}
+            // A type's editor and a field's offer open dialogs of the full editor, which the Inbox doesn't have.
+            onEditType={undefined}
+            onOfferField={undefined}
+            ownLayout
+            composer
+            openOn={openOn}
+            replyTo={replyTo}
+          />
+        </InboxFocusProvider>
+      </CardThreadsProvider>
     </div>
   );
 }

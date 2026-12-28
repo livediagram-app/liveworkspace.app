@@ -47,6 +47,14 @@ describe('formMetricShown', () => {
     expect(shown('status', { form: { ...form, closesAt: NOW - 1 } }).hero).toBe('Closed');
     expect(shown('status', { form: { ...form, limit: 42 } }).hero).toBe('Closed');
     expect(shown('status', { form: { ...form, limit: 43 } }).hero).toBe('Accepting');
+    // The limit counts responses received, which a deleted one does not lower.
+    const deleted = { form: { ...form, limit: 43 }, link: link({ received: 43 }) };
+    expect(shown('status', deleted).hero).toBe('Closed');
+    expect(shown('limit', deleted)).toMatchObject({
+      hero: '43 / 43',
+      line: 'The limit is reached',
+    });
+    expect(shown('responses', deleted).hero).toBe('42');
   });
 
   it('measures against the limit, when there is one', () => {

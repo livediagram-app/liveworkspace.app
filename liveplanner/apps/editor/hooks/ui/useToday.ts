@@ -55,6 +55,12 @@ export function useToday(): Date {
   return useMemo(() => new Date(instant), [instant]);
 }
 
+// The same day tick for a reading that only sometimes turns on the day (a card's worked-out values): the day's stamp
+// while `on`, else 0 and no listener, so a board of plain cards adds none.
+export function useDayStamp(on: boolean): number {
+  return useSyncExternalStore(on ? subscribe : noSubscribe, on ? getSeen : getOff, getOff);
+}
+
 // The clock to the minute, for a reading that turns at a time of day (a timed Due going overdue on the Gantt chart;
 // plan-views.md "Times and ranges"); 0 while off. One interval for every reader while any is on, none otherwise, so a
 // chart with no timed dates never ticks.
@@ -79,10 +85,21 @@ function subscribeMinute(listener: () => void): () => void {
   };
 }
 
+// The same minute told to something that redraws only when it has news (a sheet's TODAY and NOW).
+export const onMinute = (tell: (now: number) => void): (() => void) =>
+  subscribeMinute(() => tell(minute));
+
 const noSubscribe = () => () => {};
 const getMinute = () => minute;
 const getOff = () => 0;
 
 export function useMinute(on: boolean): number {
   return useSyncExternalStore(on ? subscribeMinute : noSubscribe, on ? getMinute : getOff, getOff);
+}
+
+// Whether `test` holds now, asked again each minute while `on` (false while off): a pill that turns red at its moment
+// redraws when its answer changes, never on a tick that leaves it.
+export function useMinuteTest(on: boolean, test: (now: number) => boolean): boolean {
+  const read = () => on && test(Date.now());
+  return useSyncExternalStore(on ? subscribeMinute : noSubscribe, read, read);
 }

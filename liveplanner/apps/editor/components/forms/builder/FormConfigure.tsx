@@ -25,6 +25,7 @@ import { formConfigureHeroArt } from '@/components/plan/configure/configure-hero
 import { trackSetup } from '@/components/plan/track-board-setup';
 import { requestFormTourRelaunch } from '@/lib/form-tour';
 import { takeOpenOn } from '@/lib/settings-open-on';
+import { formDestinationOf } from '../form-destination';
 import { DestinationPicker } from './DestinationPicker';
 import { FormLayoutSettings, FormMessages, FormTakingResponses } from './FormSettingsParts';
 import { FormPresetArt } from './FormPresetArt';
@@ -101,7 +102,9 @@ export function FormConfigure({
         title="Responses Go To"
         icon={<ResponsesIcon />}
         summary={
-          tabs.find((t) => t.id === (form.sheet?.tabId ?? form.destination?.tabId))?.name ??
+          // Where they show now, else the tab they were last seen on (a board whose content is not here yet).
+          formDestinationOf(form, tabs, b.types, null).destTab?.name ??
+          tabs.find((t) => t.id === form.destination?.tabId)?.name ??
           'Not chosen yet'
         }
         width={480}

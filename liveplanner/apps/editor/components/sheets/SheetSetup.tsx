@@ -152,7 +152,7 @@ export function SheetSetup({
     [plan?.items, boardStatuses],
   );
   const search = useCardSearch(
-    plan ?? { items: new Map(), types: [], statusNames: new Map() },
+    plan ?? { items: new Map(), types: [], statusNames: new Map(), statusPhases: new Map() },
     live,
     { boardStatuses },
   );

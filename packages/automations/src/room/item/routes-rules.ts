@@ -15,7 +15,14 @@ import {
   type ItemRuleBody,
 } from '../../item';
 import { tierRefusal } from '@liveworkspace/subscription';
-import { listTier, recountRules, rulesAtLimit, rulesOverLimit, type RulesFull } from '../tier';
+import {
+  itemRulesFull,
+  listTier,
+  recountRules,
+  rulesAtLimit,
+  rulesOverLimit,
+  type RulesFull,
+} from '../tier';
 import { freeRuleName, ruleNameTaken } from '../../validate';
 import { runsToday } from '../automation-log';
 import { replacedVersion } from '../automation-store';
@@ -101,13 +108,25 @@ export async function createRule(g: Gated): Promise<Response> {
   const picked = picksAConnection(g, body, new Set());
   if (picked) return picked;
   const { store } = g.deps;
-  const rules = store.list();
-  if (ruleNameTaken(body.name, rules))
-    return refuse(409, 'automation_name_taken', { path: 'name' });
-  if (snapshotsFull([...rules, body])) return refuse(409, 'automation_snapshots_full');
+  const clash = () => {
+    const rules = store.list();
+    if (ruleNameTaken(body.name, rules))
+      return refuse(409, 'automation_name_taken', { path: 'name' });
+    return snapshotsFull([...rules, body]) ? refuse(409, 'automation_snapshots_full') : null;
+  };
+  const refused = clash();
+  if (refused) return refused;
   // Asked last: a growing count is recorded once taken.
-  const full = await rulesAtLimit(store, g.deps.tier ?? null, rules.length, g.deps.kit.itemId);
+  const count = store.count();
+  const full = await rulesAtLimit(store, g.deps.tier ?? null, count, g.deps.kit.itemId);
   if (full) return rulesFull(g, full);
+  // Checked again on the rules as they are after the ask: another add may have landed.
+  const filled = itemRulesFull(store);
+  const taken = filled ? rulesFull(g, filled) : clash();
+  if (taken) {
+    recounted(g, count + 1);
+    return taken;
+  }
   const stamp = stampOf(g);
   const rule: ItemRule = {
     ...body,
@@ -117,7 +136,7 @@ export async function createRule(g: Gated): Promise<Response> {
     edited: stamp,
   };
   store.insert(rule);
-  recounted(g, rules.length + 1);
+  recounted(g, count + 1);
   console.info('[automations] rule.made', { trigger: rule.trigger.kind, enabled: rule.enabled });
   return answerRule(g, rule, 201);
 }
@@ -155,10 +174,25 @@ export function removeRule(g: Gated, held: ItemRule): Promise<Response> {
   return Promise.resolve(noContent());
 }
 
+// Why a rule may not be on: no step, or something still to pick.
+function cannotRun(g: Gated, rule: ItemRule): Response | null {
+  if (!ruleHasStep(rule))
+    return refuse(400, 'automation_invalid', {
+      path: 'steps',
+      message: 'a rule needs a step to be on',
+    });
+  if (ruleLeftToPick(rule, g.deps.kit.kinds))
+    return refuse(400, 'automation_invalid', {
+      path: 'steps',
+      message: 'pick what the rule still needs before turning it on',
+    });
+  return null;
+}
+
 export async function toggleRule(g: Gated, read: ItemRule): Promise<Response> {
   const raw = await readBody(g.request);
   if (raw instanceof Response) return raw;
-  const held = g.deps.store.get(read.id);
+  let held = g.deps.store.get(read.id);
   if (!held) return notFoundRule();
   const enabled = raw['enabled'];
   if (typeof enabled !== 'boolean')
@@ -166,21 +200,18 @@ export async function toggleRule(g: Gated, read: ItemRule): Promise<Response> {
       path: 'enabled',
       message: 'enabled must be true or false',
     });
-  if (enabled && !ruleHasStep(held))
-    return refuse(400, 'automation_invalid', {
-      path: 'steps',
-      message: 'a rule needs a step to be on',
-    });
-  if (enabled && ruleLeftToPick(held, g.deps.kit.kinds))
-    return refuse(400, 'automation_invalid', {
-      path: 'steps',
-      message: 'pick what the rule still needs before turning it on',
-    });
+  const refused = enabled ? cannotRun(g, held) : null;
+  if (refused) return refused;
   // An item over its tier's rules (it kept them when its tier dropped) switches nothing on until it is back within it.
   if (enabled && !held.enabled) {
     const count = g.deps.store.count();
     const full = await rulesOverLimit(g.deps.store, g.deps.tier ?? null, count, g.deps.kit.itemId);
     if (full) return rulesFull(g, full);
+    // The rule as it is after the ask: a save that landed meanwhile stands.
+    held = g.deps.store.get(read.id);
+    if (!held) return notFoundRule();
+    const changed = cannotRun(g, held);
+    if (changed) return changed;
   }
   const { paused: _paused, ...rest } = held;
   const rule: ItemRule = enabled ? { ...rest, enabled } : { ...held, enabled };
@@ -190,14 +221,24 @@ export async function toggleRule(g: Gated, read: ItemRule): Promise<Response> {
   return answerRule(g, rule);
 }
 
-export async function duplicateRule(g: Gated, held: ItemRule): Promise<Response> {
+export async function duplicateRule(g: Gated, read: ItemRule): Promise<Response> {
   // The copy is a new rule: a token's names no connection, as its add would not.
-  const refused = needsAPerson(g, held) ?? picksAConnection(g, held, new Set());
+  const mayNot = (rule: ItemRule) => needsAPerson(g, rule) ?? picksAConnection(g, rule, new Set());
+  const refused = mayNot(read);
   if (refused) return refused;
   const { store } = g.deps;
-  const rules = store.list();
-  const full = await rulesAtLimit(store, g.deps.tier ?? null, rules.length, g.deps.kit.itemId);
+  const count = store.count();
+  const full = await rulesAtLimit(store, g.deps.tier ?? null, count, g.deps.kit.itemId);
   if (full) return rulesFull(g, full);
+  // The rule and the names as they are after the ask, as liveplanner's.
+  const held = store.get(read.id);
+  const filled = itemRulesFull(store);
+  const changed = !held ? notFoundRule() : filled ? rulesFull(g, filled) : mayNot(held);
+  if (!held || changed) {
+    recounted(g, count + 1);
+    return changed!;
+  }
+  const rules = store.list();
   const { paused: _paused, replaced: _replaced, ...rest } = held;
   const stamp = stampOf(g);
   const rule: ItemRule = {
@@ -209,7 +250,7 @@ export async function duplicateRule(g: Gated, held: ItemRule): Promise<Response>
     edited: stamp,
   };
   store.insert(rule);
-  recounted(g, rules.length + 1);
+  recounted(g, count + 1);
   return answerRule(g, rule, 201);
 }
 

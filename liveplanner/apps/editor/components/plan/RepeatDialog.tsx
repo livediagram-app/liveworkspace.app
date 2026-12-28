@@ -9,6 +9,7 @@ import {
   REPEAT_EVERY,
   mondayFirst,
   ordinal,
+  statusLabel,
   weekdayWord,
   type RepeatEvery,
   type RepeatRule,
@@ -76,10 +77,10 @@ export function RepeatDialog({
     const next = draftRule(draft, today, timeZone);
     if (next) onSave(next);
   };
-  // A rule naming a column no board shows any more still offers it, so Save keeps it.
+  // A rule naming a column no board shows any more still offers it, by the name a status keeps, so Save keeps it.
   const columns =
     draft.status && !statuses.some((s) => s.status === draft.status)
-      ? [...statuses, { status: draft.status, name: draft.status }]
+      ? [...statuses, { status: draft.status, name: statusLabel(draft.status) }]
       : statuses;
   return (
     <PlanModal art={repeatHeroArt} title="Repeat" help="planCards" onClose={onClose}>

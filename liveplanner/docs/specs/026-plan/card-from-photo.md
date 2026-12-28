@@ -117,6 +117,9 @@ The review is a small card form, every value the person's to change.
   date, the label chips). A changed value loses its tick and its wash: it is the person's now, not a suggestion.
 - **A row the AI left empty** reads "Not in the photo" in the quiet colour, and is changed the same way; it has no
   tick until it holds a value.
+- **A value the field doesn't take** (words in a number field) is said under the row, which keeps what it held, and
+  **Add Card waits**: pressing it says "Check Price: what you typed isn't a value it takes." above Add Card and adds
+  nothing, until the value is typed again, emptied, or left as it was with Escape.
 - **The card type chip**: the column's default type, switchable to any type the board takes. Switching keeps the
   title, the description and the labels, keeps a field's value where the new type has a field of the same name and
   kind, and leaves the new type's other fields empty. It asks the AI nothing again (Decision 7). A type picked during a

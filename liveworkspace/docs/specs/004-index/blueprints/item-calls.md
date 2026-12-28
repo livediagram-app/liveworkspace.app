@@ -39,7 +39,7 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
 | `ItemCallAsk`     | `{space?: id}`: the start's body, the person's Calls Space when they chose one                                                                                                  |
 | `SpaceCall`       | `{id, item: {app, id, title, link}, host: boolean, chosen: boolean (held in a Calls Space: End Call), live, names, startedAt, summary, summaryDefault: {id, title} \| null}`    |
 | `CallPeoplePush`  | `{people: number, names: string[]}`: livehuddle's room's push                                                                                                                   |
-| `CallSummaryAsk`  | `{knowledgebase: id, title, body}`                                                                                                                                              |
+| `CallSummaryAsk`  | `{knowledgebase: id, title, body, attempt?}`                                                                                                                                    |
 | `CallInviteAsk`   | `{people: id[]}` (1 to `ITEM_CALL_INVITES_MAX`)                                                                                                                                 |
 | `InboxCallInvite` | `{id, app, itemId, itemTitle, itemTeamId, byName, at, live}`, in `InboxResponse.calls`                                                                                          |
 
@@ -159,7 +159,7 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   item; `{teamId, people}` from `approvalCandidates`.
 - `POST /items/:space/call/summary`: the host alone (`host_id`), limiter; the knowledgebase `loadItem(edit)` as the
   host through the cross-app step (`takeTargetedStep` in automation-steps.ts, factored out of `pushAutomationStep`)
-  with a `kb_page` step `{target, title, body}`, rule `{id: 'call-summary', name: 'Meeting Summary'}`, from `{title:
+  with a `kb_page` step `{target, title, body}` and an attempt's `newIds` ([write-up.md](write-up.md) "Pressed again"), rule `{id: 'call-summary', name: 'Meeting Summary'}`, from `{title:
 <item title>, url: <the item's address>}`. On `ok`, the row keeps the page's link and title, and the item is told.
 - `POST /items/:space/call/invite`: an account in the call's Space at `participate` or above (a Viewer of the Space
   `403`, Work Tracker 1458) who reaches the item; limiter; each

@@ -225,7 +225,8 @@ outside it).
     **Create Partnerships**, which makes that one team part of the import (the check runs again).
   - **Send Email Invitations:** on, each person added gets the team invitation email, as from Invite People. Off, no
     email is sent, now or as a reminder: each person sees the invitation in the Explorer's Invites when they sign in
-    (or sign up) with that address, and it closes after 28 days like any invitation.
+    (or sign up) with that address, and it closes after 28 days like any invitation. With it on, the import's emails count against the person's
+    [day of invitations](accounts.md#invitations) (1,000), and one with more than they have left is refused whole.
 - **Checks**, made by accounts for every row before anything is saved, and made again on import:
   - the Email Address is there and valid ("Email Address isn't valid");
   - the Team is named, and is one of the organisation's teams by name, ignoring case and surrounding spaces ("No

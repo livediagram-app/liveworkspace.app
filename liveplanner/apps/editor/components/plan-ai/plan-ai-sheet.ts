@@ -5,22 +5,15 @@
 // can't be made stops the rest and says why; the ones before it are made. Pure but for `sink`.
 import {
   buildSheetChange,
-  chartsCleared,
-  chartsFollowing,
+  chartsAfter,
   sheetChange,
   sheetChartElements,
+  type ChartStep,
   type SheetChartEl,
-  type SheetChartOut,
 } from '@liveplanner/agent-verbs/assist';
 import type { Element } from '@liveplanner/project';
 import type { PlanAiChange } from '@liveplanner/items';
-import {
-  applySheetWrite,
-  NOBODY,
-  Workbook,
-  type GridRange,
-  type SheetWrite,
-} from '@liveplanner/sheets';
+import { applySheetWrite, NOBODY, Workbook, type SheetWrite } from '@liveplanner/sheets';
 import { forPeople, unreadableChange, type PlanAiApplied, type PlanAiLine } from './plan-ai-lines';
 
 type Frame = { x: number; y: number; width: number; height: number };
@@ -60,8 +53,8 @@ export function applySheetChanges(input: {
   const before = wb.sheet(sheetId);
   if (!before) return { lines: [{ text: 'That sheet isn’t open any more.', ok: false }], steps: 0 };
   const writes: { sheetId: string; write: SheetWrite }[] = [];
-  const charts: SheetChartOut[] = [];
-  const cleared: (GridRange | null)[] = [];
+  // What the changes do that the sheet's charts answer to.
+  const did: ChartStep[] = [];
   const lines: PlanAiLine[] = [];
   for (const raw of input.changes) {
     const parsed = sheetChange.safeParse(asSheetChange(raw));
@@ -82,12 +75,20 @@ export function applySheetChanges(input: {
     }
     for (const write of built.writes) {
       const sheet = wb.sheet(sheetId)!;
-      wb.updateSheet(applySheetWrite(sheet, write, { now: Date.now(), by: NOBODY }).sheet);
+      const next = applySheetWrite(sheet, write, { now: Date.now(), by: NOBODY }).sheet;
+      wb.updateSheet(next);
+      if (write.kind === 'layout')
+        did.push({
+          did: 'layout',
+          before: sheet.layout,
+          after: next.layout,
+          changes: write.changes,
+        });
       writes.push({ sheetId, write });
     }
     lines.push({ text: sentence(built.line), ok: true });
-    charts.push(...(built.charts ?? []));
-    if (built.clearCharts !== undefined) cleared.push(built.clearCharts);
+    if (built.charts?.length) did.push({ did: 'add', charts: built.charts });
+    if (built.clearCharts !== undefined) did.push({ did: 'clear', range: built.clearCharts });
   }
 
   let steps = 0;
@@ -97,26 +98,23 @@ export function applySheetChanges(input: {
       return { lines: [...lines.filter((l) => !l.ok), { text: refused, ok: false }], steps };
     steps++;
   }
-  const after = wb.sheet(sheetId)!.layout;
   const els = input.elements as unknown as SheetChartEl[];
-  const removed = new Set(cleared.flatMap((range) => chartsCleared(els, sheetId, after, range)));
-  const moved = chartsFollowing(els, sheetId, before.layout, after).filter(
-    (m) => !removed.has(m.id),
-  );
-  const added = input.frame ? sheetChartElements(wb, input.frame, sheetId, charts) : [];
-  if (charts.length && !input.frame)
+  const charts = chartsAfter(els, sheetId, before.layout, did);
+  const added = input.frame ? sheetChartElements(wb, input.frame, sheetId, charts.added) : [];
+  if (charts.added.length && !input.frame)
     lines.push({
       text: 'No Sheet on this tab shows the sheet, so its charts weren’t placed.',
       ok: false,
     });
-  if (removed.size || moved.length || added.length) {
-    const anchors = new Map(moved.map((m) => [m.id, m.sheetAnchor]));
+  if (charts.removed.length || charts.changed.length || added.length) {
+    const removed = new Set(charts.removed);
+    const changed = new Map(charts.changed.map(({ id, ...fields }) => [id, fields]));
     sink.commitElements((current) => [
       ...current
         .filter((el) => !removed.has(el.id))
         .map((el) => {
-          const anchor = anchors.get(el.id);
-          return anchor ? ({ ...el, sheetAnchor: anchor } as Element) : el;
+          const fields = changed.get(el.id);
+          return fields ? ({ ...el, ...fields } as Element) : el;
         }),
       ...(added as Element[]),
     ]);

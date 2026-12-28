@@ -8,6 +8,8 @@
 // accessible name and Open's tooltip, and the count stands alone ("0", the pill named "Request Form, 0 responses"), so
 // the count and the buttons stay whole. Beside the board's Roadmap button on a phone (public-roadmap.md "On the board"),
 // Copy Form Link is left to the Form tab's Share Form, so Open Form and the count still fit.
+import { closedBySettings } from '@liveplanner/forms';
+import { useNow } from '@liveworkspace/workbench/hooks/ui/useNow';
 import { CheckIcon, lucideGlyph, useCopiedFlash } from '@liveplanner/ui';
 import { lucideClipboardList, lucideCopy, lucideExternalLink } from '@liveworkspace/icons/lucide';
 import { useFormLink } from '@/hooks/forms/useFormLink';
@@ -21,6 +23,9 @@ import {
 } from '@/components/plan/widgets/BoardStripPill';
 import { useRoadmapOnBoard } from '@/components/roadmap/RoadmapContext';
 import { useFormBoard, type FormBoardValue, type FormFeedingBoard } from './form-board-context';
+
+// How often the clock is read for a Close On to pass.
+const NOW_TICK_MS = 60_000;
 
 const FormIcon = lucideGlyph(lucideClipboardList, 14);
 const CopyIcon = lucideGlyph(lucideCopy, 13);
@@ -76,8 +81,14 @@ function FormPill({
   const responses = link.link?.responses ?? 0;
   const unseen = link.link?.unseen ?? 0;
   const counted = `${responses} ${responses === 1 ? 'response' : 'responses'}`;
-  const state = !live ? 'Not Published' : live.open ? 'Accepting' : 'Closed';
-  const dot = live?.open ? STRIP_LIVE_DOT : palette.muted;
+  // Switched on, yet past its Close On or at its Response Limit, it is closed, as the Form tab's own bar says; with its
+  // owner's month of responses used, paused. The clock is read once a minute, while there is a Close On to pass.
+  const now = useNow(form.closesAt !== undefined && !!live?.open, NOW_TICK_MS);
+  const closed =
+    !live?.open || !!closedBySettings(form, { responses: link.link?.received ?? responses, now });
+  const paused = !closed && !!link.link?.month?.full;
+  const state = !live ? 'Not Published' : closed ? 'Closed' : paused ? 'Paused' : 'Accepting';
+  const dot = closed || paused ? palette.muted : STRIP_LIVE_DOT;
   const url = live?.code ? formUrlFor(window.location.origin, live.code) : null;
   return (
     <BoardStripPill

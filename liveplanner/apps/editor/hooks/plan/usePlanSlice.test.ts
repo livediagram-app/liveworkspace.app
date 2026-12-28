@@ -517,7 +517,7 @@ describe('usePlanSlice emptyTrash', () => {
         announce: () => {},
       }),
     );
-    await act(async () => result.current.context.emptyTrash());
+    await act(async () => void (await result.current.context.emptyTrash()));
     expect(write).not.toHaveBeenCalled();
     expect(writeQuiet.mock.calls.map((c) => (c as unknown as [{ id: string }])[0].id)).toEqual([
       'a',

@@ -251,6 +251,39 @@ describe('the look options', () => {
   });
 });
 
+describe('a new sheet’s lines, merges and filter', () => {
+  const at = { r1: R(0), c1: C(0), r2: R(1), c2: C(1) };
+  it.each([
+    [{ hiddenRows: 'x' }, 'write_invalid'],
+    [{ hiddenCols: [1] }, 'write_invalid'],
+    [{ rowSize: { [R(0)]: 'tall' } }, 'write_invalid'],
+    [{ colSize: null }, 'write_invalid'],
+    [{ frozenRows: 'x' }, 'write_invalid'],
+    [{ frozenCols: -1 }, 'write_invalid'],
+    [{ merges: {} }, 'merge_invalid'],
+    [{ merges: [{ r1: 1 }] }, 'merge_invalid'],
+    [{ filter: null }, 'filter_invalid'],
+    [{ filter: { ...at } }, 'filter_invalid'],
+  ])('refuses %j', (layout, error) => {
+    const s = base();
+    expect(
+      validateSheetCreate({ ...s, layout: { ...s.layout, ...(layout as object) } }),
+    ).toMatchObject({ error });
+  });
+  it('takes them well formed', () => {
+    const s = base();
+    const layout = {
+      ...s.layout,
+      hiddenRows: [R(2)],
+      rowSize: { [R(0)]: 40 },
+      frozenRows: 1,
+      merges: [at],
+      filter: { ...at, conds: { [C(0)]: { values: ['a'] } } },
+    };
+    expect(validateSheetCreate({ ...s, layout })).toEqual({ ok: true });
+  });
+});
+
 describe('card tables', () => {
   const table = (over: Record<string, unknown> = {}) => ({
     id: 'tbl1',
@@ -262,6 +295,23 @@ describe('card tables', () => {
   });
   const set = (t: unknown, id = 'tbl1') =>
     v({ kind: 'layout', changes: [{ k: 'cardTable', id, table: t }] });
+  it('takes one row of a table, and refuses a malformed one', () => {
+    const s = base();
+    s.layout = { ...s.layout, cardTables: [table()] as never };
+    const row = (over: object) =>
+      v({ kind: 'layout', changes: [{ k: 'cardRow', id: 'tbl1', row: R(2), ...over }] }, s);
+    expect(row({ draft: true })).toEqual({ ok: true });
+    expect(row({ draft: false, item: 'item-2' })).toEqual({ ok: true });
+    expect(row({ id: 'gone00', draft: true })).toEqual({ ok: true });
+    for (const bad of [
+      { row: 'BAD' },
+      { id: 1 },
+      { draft: 1 },
+      { item: '' },
+      { item: 'x'.repeat(65) },
+    ])
+      expect(row(bad)).toMatchObject({ error: 'write_invalid' });
+  });
   it('takes a whole table or its removal, and refuses a malformed one', () => {
     expect(set(table())).toEqual({ ok: true });
     expect(set(table({ drafts: [R(2)] }))).toEqual({ ok: true });

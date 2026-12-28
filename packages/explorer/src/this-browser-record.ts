@@ -11,7 +11,12 @@ import type { App } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { dropThisBrowserItem, putThisBrowserItem, readThisBrowser } from './this-browser';
 import { dropInboxItem } from './this-browser-inbox';
-import { keepThisBrowserPress, thisBrowserPresses } from './this-browser-pressed';
+import {
+  dropUnsavedEdits,
+  keepThisBrowserPress,
+  thisBrowserPress,
+  thisBrowserPresses,
+} from './this-browser-pressed';
 
 export type ThisBrowserRecordRemoval = 'removed' | 'unreachable';
 
@@ -108,8 +113,10 @@ export async function removeThisBrowserRecord(
   return 'removed';
 }
 
-/** The record is gone: the open editor tabs hear it, and it leaves Offline's list and the Inbox snapshot. */
+/** The record is gone: the open editor tabs hear it, what a closed one left unsaved goes with it, and it leaves
+ *  Offline's list and the Inbox snapshot. */
 function forgetRemoved(app: App, id: string, tell: NonNullable<Deps['tell']>): void {
+  dropUnsavedEdits(APP_ITEMS[app].offlineStore.db, id);
   try {
     tell(APP_ITEMS[app].offlineStore.db, { kind: 'remove', id });
   } catch {
@@ -174,7 +181,10 @@ export async function finishThisBrowserPresses(
   }: Deps = {},
 ): Promise<void> {
   const { db } = APP_ITEMS[app].offlineStore;
-  for (const { id, press } of thisBrowserPresses(db)) {
+  for (const { id } of thisBrowserPresses(db)) {
+    // Read again at its turn: a write before it took a while, and one pressed again since is finished as it is now.
+    const press = thisBrowserPress(db, id);
+    if (!press) continue;
     const done = keepThisBrowserPress(db, id, press);
     let did = false;
     const written = await inStore(app, idb, timeoutMs, (store) => {

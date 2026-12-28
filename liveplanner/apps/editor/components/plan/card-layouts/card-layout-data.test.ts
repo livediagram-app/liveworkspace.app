@@ -187,6 +187,35 @@ describe('the strip of days', () => {
     const strip = dateStripOf('2026-10-01', '2027-01-30', now)!;
     expect(strip.days).toHaveLength(21);
   });
+
+  // The range starts two weeks back, on the far side of a clock change in most zones (run in London and New York).
+  it.each(['Europe/London', 'America/New_York', 'Australia/Sydney'])(
+    'marks today and the due day on a long range across a clock change in %s',
+    (zone) => {
+      const before = process.env['TZ'];
+      process.env['TZ'] = zone;
+      try {
+        for (const [month, d] of [
+          [4, 3],
+          [11, 3],
+          [3, 12],
+          [10, 8],
+        ] as const) {
+          const at = new Date(2026, month - 1, d).getTime();
+          const day = (n: number) => {
+            const x = new Date(2026, month - 1, d + n);
+            return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+          };
+          const strip = dateStripOf(day(-40), day(4), at)!;
+          expect(strip.days.filter((x) => x.today)).toHaveLength(1);
+          expect(strip.days.filter((x) => x.due)).toHaveLength(1);
+        }
+      } finally {
+        if (before === undefined) delete process.env['TZ'];
+        else process.env['TZ'] = before;
+      }
+    },
+  );
 });
 
 describe('one-tap answers', () => {
@@ -308,6 +337,36 @@ describe('what it waits on', () => {
       { kind: 'field', field: 'f-band', text: 'Salary Band is empty' },
       { kind: 'late', text: 'Due 3 days ago' },
     ]);
+  });
+
+  it('leaves out a blocker in the Trash or archived, and a required field on a tab the card does not show', () => {
+    const item = card('c1', { status: 'doing', 'f-bb': ['c9', 'c8'] });
+    const hiding: ItemTypeDef = {
+      ...type,
+      tabs: [
+        {
+          id: 't-pay',
+          label: 'Pay',
+          fields: [BAND.id],
+          showWhen: { field: 'title', op: 'contains', value: 'hire' },
+        },
+      ],
+    };
+    expect(
+      waitsOnOf({
+        item,
+        type: hiding,
+        items: new Map([
+          ['c9', card('c9', { title: 'Gone', status: 'trash' })],
+          ['c8', card('c8', { title: 'Old', status: 'doing', archived: true })],
+        ]),
+        phases: PHASES,
+        threads: [],
+        refOf: (c) => `WI-${c.key}`,
+        titleOf: (c) => itemTitle(c),
+        now: day(2026, 12, 15),
+      }),
+    ).toEqual([]);
   });
 
   it('waits on nothing when nothing stands in the way', () => {

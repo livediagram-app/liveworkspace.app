@@ -152,7 +152,11 @@ export const FUNCTION_DOCS: Readonly<Record<string, FunctionDoc>> = {
   NOT: D('value', 'The opposite of TRUE or FALSE', '=NOT(B2>0)'),
   TRUE: D('', 'TRUE', '=TRUE()'),
   FALSE: D('', 'FALSE', '=FALSE()'),
-  IFERROR: D('value, if_error', 'The value, or another when it is an error', '=IFERROR(A2/B2, 0)'),
+  IFERROR: D(
+    'value, [if_error]',
+    'The value, or another (or a blank) when it is an error',
+    '=IFERROR(A2/B2, 0)',
+  ),
   IFNA: D(
     'value, if_na',
     'The value, or another when it is #N/A',
@@ -339,7 +343,7 @@ export const FUNCTION_DOCS: Readonly<Record<string, FunctionDoc>> = {
   ),
   SORT: D(
     'range, [column], [ascending], [column2, ascending2, …]',
-    'A range sorted by its columns',
+    'A range sorted by its columns, by number, or by cells beside it',
     '=SORT(A2:C20, 3, FALSE)',
   ),
   SORTBY: D(

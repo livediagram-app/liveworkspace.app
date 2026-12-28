@@ -383,6 +383,22 @@ describe('agents and CSV', () => {
     });
   });
 
+  it('reads a card given with its title whole, whatever commas the title holds', () => {
+    const e3 = item({ title: 'Fix, then ship, 701' }, { type: 'epic', key: 703 });
+    const known = { ...naming, items: [...naming.items, e3] };
+    const related = (value: unknown) => {
+      const r = resolveFields({ Related: value }, story, known);
+      return r.ok ? r.fields['f-related'] : r.message;
+    };
+    expect(related('#703 Fix, then ship, 701, #702 Search')).toEqual([e3.id, e2.id]);
+    expect(related('#702 Search, #703 Fix, then ship, 701')).toEqual([e2.id, e3.id]);
+    // Its number alone, or part of its title, is the card, and what follows is read as its own card.
+    expect(related('#703, #701, #702')).toEqual([e3.id, e1.id, e2.id]);
+    expect(related('#703 Fix, #701')).toEqual([e3.id, e1.id]);
+    expect(related('#703 Fix, then sail')).toMatch(/No item "then sail"/);
+    expect(related(['#703 Fix, then ship, 701', '#702'])).toEqual([e3.id, e2.id]);
+  });
+
   // docs/specs/026-plan/plan-agents.md "Clearing a field": [], null and "" clear a field that holds several.
   it('clears a Person, Card or Multiple Choice field given [], null or ""', () => {
     const tagged: ItemTypeDef = {

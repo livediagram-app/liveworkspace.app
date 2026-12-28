@@ -374,7 +374,7 @@ export class DocumentRoom extends DurableObject<Env> {
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
           SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
-          REVIEW_PERIOD_CHANGED: oweReviewCheck,
+          REVIEWS_OWED: oweReviewCheck,
           WATCH_OWED: oweWatch,
           COURSES_OWED: oweCourses,
           SOURCES_OWED: (key: string, dueAt: number) => oweSources(this, key, dueAt),

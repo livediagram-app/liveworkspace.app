@@ -45,6 +45,22 @@ export function columnDropIndex(spans: readonly ColumnSpan[], from: number, dx: 
   return to;
 }
 
+// The place `to` among the columns picked up (`ids`) as the board's columns stand now, someone else having added,
+// removed or moved one meanwhile: right after the column it was let go beside, or the nearest one before that still
+// there; the first place when none is. -1 when the carried column itself is gone.
+export function columnPlaceNow(
+  ids: readonly string[],
+  now: readonly string[],
+  columnId: string,
+  to: number,
+): number {
+  if (!now.includes(columnId)) return -1;
+  const others = now.filter((id) => id !== columnId);
+  const before = ids.filter((id) => id !== columnId).slice(0, to);
+  const beside = before.findLast((id) => others.includes(id));
+  return beside === undefined ? 0 : others.indexOf(beside) + 1;
+}
+
 // How far column `j` steps aside while the column at `from` would land at `to`: the carried column's width and one
 // gap, toward the place it left.
 export function columnShift(j: number, from: number, to: number, room: number): number {

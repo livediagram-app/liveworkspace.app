@@ -238,6 +238,9 @@ describe('a tab shared between items', () => {
     withTab(w, 'A');
     withTab(w, 'B', '{}', 'own');
     await w.link('B', 't1', 'A');
+    // B's own word that it joined, which A already knew.
+    await w.drain('B');
+    expect(w.owed('A')).toBe(0);
     await w.save('A', '{"v":"edited in A"}');
     expect(w.dataOf('B')).toBe('{"v":"from A"}');
     await w.drain('A');
@@ -251,6 +254,28 @@ describe('a tab shared between items', () => {
     await w.drain('B');
     expect(w.dataOf('A')).toBe('{"v":"edited in B"}');
     expect(w.owed('A')).toBe(0);
+  });
+
+  it('a link whose last step never arrived still keeps both items in step', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'C', '{}', 'own');
+    await w.link('C', 't1', 'A');
+    await w.drain('C');
+    const b = withTab(w, 'B', '{}', 'own');
+    // B took its copy, and A wrote the tab before the step that tells it (which failed) could run.
+    const copy = (await shares.copyOf(w.get('A').db, 'A', 't1'))!;
+    expect(await shares.take(b.db, 'B', 't1', copy)).toBe(true);
+    await w.save('A', '{"v":"edited in A"}');
+    await w.drain('A');
+    expect(w.holders('A')).toEqual(['C']);
+    await w.drain('B', 'A');
+    expect(w.holders('A')).toEqual(['B', 'C']);
+    expect(w.holders('C')).toEqual(['A', 'B']);
+    expect(w.dataOf('B')).toBe('{"v":"edited in A"}');
+    await w.save('A', '{"v":"again in A"}');
+    await w.drain('A', 'B', 'C');
+    expect(w.dataOf('B')).toBe('{"v":"again in A"}');
   });
 
   it('keeps the later of two writes in every item', async () => {

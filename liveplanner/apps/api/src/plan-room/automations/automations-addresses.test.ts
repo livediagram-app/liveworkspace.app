@@ -4,6 +4,14 @@ import { endRepeatWorld } from '../test-repeat-world';
 import { automationWorld, type AutomationWorld, type Caller } from './test-automation-world';
 import { ADDRESS_COUNT_UNREAD } from './automation-writes';
 
+// The owner's day of emails to typed-in addresses, as accounts would answer it: `ownersDay` left.
+const accounts = vi.hoisted(() => ({ ownersDay: 200 }));
+vi.mock('@liveworkspace/index-app', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/index-app')>()),
+  accountsAllowance: () => async (asked: { count: number }) =>
+    Math.min(asked.count, accounts.ownersDay),
+}));
+
 // Send Email to typed-in addresses (docs/specs/026-plan/automations.md "Typed-in addresses"): an Editor's to add,
 // 1 to 10 checked addresses, each email with a one-click unsubscribe, at most 50 a plan a UTC day, a count that will
 // not read sending nothing.
@@ -30,6 +38,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'info').mockImplementation(() => {});
   vi.spyOn(console, 'debug').mockImplementation(() => {});
   sent.length = 0;
+  accounts.ownersDay = 200;
   w = await automationWorld();
 });
 afterEach(() => {
@@ -203,6 +212,17 @@ describe('emailing typed-in addresses', () => {
     expect(
       (await w.items('A')).find((i) => i.fields['title'] === 'Ship it')?.fields['flagged'],
     ).toBe(true);
+  });
+
+  it('holds back what the owner’s day over all their plans has no room for, and says so', async () => {
+    accounts.ownersDay = 1;
+    await w.rule({ steps: [emailStep(['a@example.com', 'b@example.com'])] as never });
+    const run = await moveOne();
+    expect(sent.map((m) => m.to)).toEqual(['a@example.com']);
+    expect(run.result).toBe('skipped');
+    expect(run.reason).toBe(
+      "Emailed 1 of 2 addresses: the owner's 200 emails a day to typed-in addresses, over everything they own, are spent",
+    );
   });
 
   it('near the limit, sends what fits and says how many went', async () => {

@@ -26,6 +26,27 @@ export function newAttempt(mint: () => string = () => crypto.randomUUID()): Atte
   };
 }
 
+/** The attempts of a one-press ask with no dialog of its own to hold one (Write It Up, a call's Send Summary): one id for
+ *  each thing asked, the same until that ask is made. A failure keeps it, a refusal too: the index answers a page its
+ *  app was too slow to say it wrote as a refusal. Changed words are another ask, with an id of their own. */
+export type AskAttempts = {
+  id: (ask: readonly string[]) => string;
+  done: (ask: readonly string[]) => void;
+};
+
+export function newAskAttempts(mint: () => string = () => crypto.randomUUID()): AskAttempts {
+  const held = new Map<string, string>();
+  return {
+    id: (ask) => {
+      const key = JSON.stringify(ask);
+      const id = held.get(key) ?? mint();
+      held.set(key, id);
+      return id;
+    },
+    done: (ask) => void held.delete(JSON.stringify(ask)),
+  };
+}
+
 /** Whether a failed ask may still have made its item: no answer came, or the index could not say. A refusal made none. */
 export const maybeMade = (err: unknown): boolean =>
   !(err instanceof IndexError) || err.status < 400 || err.status >= 500;

@@ -31,7 +31,8 @@ export async function reachesItem(
   if (person.app && person.app !== row.app) return false;
   if (!driveReaches(person, row)) return false;
   if (directAccess(row, person)) return isArchived(row) ? 'archived' : true;
-  if (row.team_id && (await inTeamNow(env, person, row.team_id))) return true;
+  if (row.team_id && (await inTeamNow(env, person, row.team_id)))
+    return isArchived(row) ? 'archived' : true;
   if (row.trashed_at !== null) return false;
   const link = await env.INDEX_DB.prepare(
     `SELECT 1 AS reached FROM shared_with sw

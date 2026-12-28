@@ -133,6 +133,40 @@ export function cellBox(
   return { x, y, w: g.cols[c2 + 1]! - x0, h: g.rows[r2 + 1]! - y0 };
 }
 
+// Whether a cell's box has scrolled under the frozen rows or columns, where nothing of it is drawn.
+export function underFrozen(
+  g: Geometry,
+  r: number,
+  c: number,
+  box: { x: number; y: number },
+): boolean {
+  return (
+    (r >= g.frozenRows && g.frozenRows > 0 && box.y < g.frozenHeight) ||
+    (c >= g.frozenCols && g.frozenCols > 0 && box.x < g.frozenWidth)
+  );
+}
+
+// A range's box as the panes show it: what of it has scrolled under the frozen rows and columns is cut off. Null when
+// that leaves nothing.
+export function rangeBox(
+  g: Geometry,
+  range: GridRange,
+  scroll: { top: number; left: number },
+): { x: number; y: number; w: number; h: number } | null {
+  const a = cellBox(g, range.r1, range.c1, scroll);
+  const m = mergeAt(g, range.r2, range.c2);
+  // Measured from its own cell, not from a merge's first, which may be in the other pane.
+  const b = cellBox(g, range.r2, range.c2, scroll, m);
+  const cut = (from: number, to: number, frozen: number, at: number, end: number, edge: number) => {
+    const lo = frozen > 0 && from >= frozen ? Math.max(at, edge) : at;
+    const hi = frozen > 0 && to >= frozen ? Math.max(end, edge) : end;
+    return [lo, hi - lo] as const;
+  };
+  const [x, w] = cut(range.c1, range.c2, g.frozenCols, a.x, b.x + b.w, g.frozenWidth);
+  const [y, h] = cut(range.r1, range.r2, g.frozenRows, a.y, b.y + b.h, g.frozenHeight);
+  return w <= 0 || h <= 0 ? null : { x, y, w, h };
+}
+
 export type Hit =
   | { kind: 'cell'; r: number; c: number }
   | { kind: 'col'; c: number; edge: boolean }

@@ -576,6 +576,14 @@ describe('Wrap Up', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send Summary' }));
     await flush();
     expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/couldn’t be sent/));
+    // Sent again it is the same attempt, so a page the first one wrote unheard is found.
+    fireEvent.click(screen.getByRole('button', { name: 'Send Summary' }));
+    await flush();
+    const [first, second] = client.sendCallSummary.mock.calls
+      .slice(-2)
+      .map((c) => (c[1] as { attempt?: string }).attempt);
+    expect(first).toMatch(/^[\w-]{16,64}$/);
+    expect(second).toBe(first);
   });
 
   it('reads on past a page of knowledgebases that may only be viewed', async () => {

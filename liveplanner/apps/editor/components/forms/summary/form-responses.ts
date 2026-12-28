@@ -1,5 +1,5 @@
 // A board form's responses, read back from the project's cards (docs/specs/030-forms/forms.md "The Summary"): every
-// card a response to this Form tab made (`fromForm`), oldest first, each read where its answers went. Pure.
+// card a response to this Form tab made (`fromForm`) and not in the Trash, oldest first, each read where its answers went. Pure.
 import {
   FROM_FORM_FIELD,
   cardAnswers,
@@ -7,7 +7,7 @@ import {
   type FormDefinition,
   type ResponseAnswers,
 } from '@liveplanner/forms';
-import type { Item, ItemTypeDef } from '@liveplanner/items';
+import { isTrashed, type Item, type ItemTypeDef } from '@liveplanner/items';
 
 export function cardResponses(
   form: FormDefinition,
@@ -20,7 +20,8 @@ export function cardResponses(
   const found: { number: number; answers: ResponseAnswers }[] = [];
   for (const item of items) {
     const from = readFromForm(item.fields[FROM_FORM_FIELD]);
-    if (!from || from.tabId !== tabId) continue;
+    // One in the Trash has left it, as it leaves the response count.
+    if (!from || from.tabId !== tabId || isTrashed(item)) continue;
     // A card of a rule's type was made by that rule: its answers went where the rule maps them.
     const rule = rules.find((r) => r.typeId === item.type);
     found.push({

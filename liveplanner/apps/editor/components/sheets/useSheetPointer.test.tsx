@@ -219,6 +219,27 @@ describe('headers', () => {
   });
 });
 
+describe('headers of several lines', () => {
+  it('a plain click on one of several selected headers, or with the whole sheet selected, selects it alone', async () => {
+    const h = await mountGrid({ rows: 5, cols: 6 });
+    drag(h, colHead(1), colHead(3));
+    drag(h, colHead(2), colHead(2));
+    expect(sel(h).ranges).toEqual([{ r1: 0, c1: 2, r2: 4, c2: 2 }]);
+    down(h, { clientX: 10, clientY: 10 });
+    drag(h, rowHead(3), rowHead(3));
+    expect(sel(h).ranges).toEqual([{ r1: 3, c1: 0, r2: 3, c2: 5 }]);
+  });
+
+  it('a press on an edge that never moves sizes nothing; a double-click fits every selected line', async () => {
+    const h = await mountGrid({ rows: 5, cols: 6 });
+    drag(h, colHead(1), colHead(3));
+    drag(h, colHead(2, 98), colHead(2, 98));
+    expect(h.called('resize')).toEqual([]);
+    fireEvent.doubleClick(h.viewport, colHead(2, 98));
+    expect(h.called('autofit')).toEqual([['c', [1, 2, 3]]]);
+  });
+});
+
 describe('the fill handle', () => {
   const handle = (r: number, c: number): Pt => ({
     clientX: ROW_HEADER_PX + (c + 1) * 100,

@@ -16,6 +16,7 @@ import {
 } from './board';
 import { PRIORITY_LABELS, isPriority } from './fields';
 import { riskLabel } from './risk-fields';
+import type { IsDoneStatus } from './calculated-fields';
 import type { Item } from './item';
 import { ITEM_TYPES, LEGACY_PARENT_GROUPING, type ItemTypeDef } from './item-types';
 
@@ -67,21 +68,31 @@ const GROUPING_LABELS: Partial<Record<SwimlaneBy, string>> = {
 const sameField = (a: { by: SwimlaneBy; field?: string | undefined }, b: typeof a) =>
   a.by === b.by && (a.by !== 'field' || a.field === b.field);
 
+// What a filter's values are worked out from, beyond the cards it narrows: every card of the plan (a linked card, a
+// Rollup's children, whatever type or archived) and the boards' done rule (Children Done, Count Done), so a value here
+// is the one the card shows. Without them the live cards given are all it reads, and none are done.
+export interface CardLookup {
+  all?: ReadonlyMap<string, Item> | undefined;
+  isDone?: IsDoneStatus | undefined;
+}
+
 // The cards matching every filter.
 export function searchCards(
   items: Iterable<Item>,
   filters: readonly CardSearchFilter[],
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   statusNames?: ReadonlyMap<string, string>,
+  lookup: CardLookup = {},
 ): Item[] {
   const cards = liveCards(items);
   if (filters.length === 0) return cards;
   return cardsMatchingFilters(
     cards,
     filters,
-    new Map(cards.map((c) => [c.id, c])),
+    lookup.all ?? new Map(cards.map((c) => [c.id, c])),
     types,
     statusNames,
+    lookup.isDone,
   );
 }
 
@@ -129,8 +140,9 @@ export function searchValues(
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   statusNames?: ReadonlyMap<string, string>,
   items: Iterable<Item> = matching,
+  lookup: CardLookup = {},
 ): { key: string; label: string; count: number }[] {
-  const all = new Map(liveCards(items).map((c) => [c.id, c]));
+  const all = lookup.all ?? new Map(liveCards(items).map((c) => [c.id, c]));
   const groups = laneGroups(
     field.by,
     field.field,
@@ -138,7 +150,7 @@ export function searchValues(
     all,
     types,
     statusNames,
-    undefined,
+    lookup.isDone,
     true,
   );
   const counts = new Map<string, number>();
@@ -155,13 +167,14 @@ export function searchFilterLabel(
   items: Iterable<Item>,
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   statusNames?: ReadonlyMap<string, string>,
+  lookup: CardLookup = {},
 ): { field: string; value: string } {
   const field =
     filter.by === 'field'
       ? (laneFieldsOf(types, true).find((f) => f.id === filter.field)?.label ?? filter.field ?? '')
       : (GROUPING_LABELS[filter.by] ?? filter.by);
   const cards = liveCards(items);
-  const value = searchValues(cards, filter, types, statusNames, cards).find(
+  const value = searchValues(cards, filter, types, statusNames, cards, lookup).find(
     (v) => v.key === filter.key,
   );
   return { field, value: value?.label ?? keyLabel(filter, types, statusNames) };

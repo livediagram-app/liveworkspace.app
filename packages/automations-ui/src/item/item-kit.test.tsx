@@ -426,6 +426,8 @@ describe('building a rule', () => {
     render(<Screen client={client} />);
     await screen.findByText('Nightly Snapshot');
     await blankRule();
+    fireEvent.click(document.querySelector('[data-change-step]')!);
+    fireEvent.click(tile('tab_added'));
     for (const name of ['Tab', 'Who Did It', 'Day of Week']) {
       fireEvent.click(screen.getByRole('button', { name: /Add Condition/ }));
       fireEvent.click(screen.getByRole('menuitem', { name }));

@@ -32,6 +32,8 @@ export type ReviewRow = {
   used: boolean;
   // The AI's value was unticked or changed (Plan · Cleared · CardFromPhotoSuggestion).
   cleared: boolean;
+  // What the person typed last isn't a value the field takes: said under it, and Add Card waits for it.
+  wrong?: boolean;
 };
 
 export type Review = { typeId: string; rows: ReviewRow[] };
@@ -83,9 +85,22 @@ export function toggleRow(review: Review, key: string): Review {
   return {
     ...review,
     rows: review.rows.map((r) =>
-      r.key === key && r.suggested ? { ...r, used: !r.used, cleared: r.used || r.cleared } : r,
+      r.key === key && r.suggested
+        ? { ...r, used: !r.used, cleared: r.used || r.cleared, wrong: false }
+        : r,
     ),
   };
+}
+
+/** Marks a row whose typed value the field doesn't take, or takes the mark off (left as it was). */
+export function markRow(review: Review, key: string, wrong: boolean): Review {
+  return { ...review, rows: review.rows.map((r) => (r.key === key ? { ...r, wrong } : r)) };
+}
+
+/** What holds the add back: the first value the field doesn't take, in words; null when nothing does. */
+export function reviewProblem(review: Review): string | null {
+  const wrong = review.rows.find((r) => r.wrong);
+  return wrong ? `Check ${wrong.name}: what you typed isn’t a value it takes.` : null;
 }
 
 /** The person's own value for a row: no longer a suggestion; used while it holds one. */
@@ -100,6 +115,7 @@ export function changeRow(review: Review, key: string, value: unknown): Review {
             used: !empty(value),
             cleared: r.cleared || r.suggested,
             suggested: false,
+            wrong: false,
           }
         : r,
     ),

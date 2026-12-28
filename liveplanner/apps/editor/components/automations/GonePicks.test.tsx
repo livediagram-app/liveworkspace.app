@@ -13,6 +13,7 @@ import type {
 } from '@liveplanner/items';
 import { newRuleBody, type RulePart } from './rule-draft';
 import { StepPanel } from '@liveworkspace/automations-ui/StepPanel';
+import { SavedFilterSelect } from './step-panels/SavedFilterConditionPanel';
 import { outline } from './test-fixtures';
 
 afterEach(cleanup);
@@ -127,6 +128,87 @@ describe('a pick the plan no longer has', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'A column no longer here' }));
     expect(latest.conditions[0]).toEqual({ kind: 'column', statuses: [] });
+  });
+});
+
+describe('a pick outside the select’s own choices', () => {
+  it('shows Column Over Limit’s limit when it falls between the steps offered', () => {
+    const column = outline().columns[0]!.status;
+    render(
+      <Panel
+        body={withTrigger({ kind: 'column_limit', status: column, limit: 35 })}
+        part={TRIGGER}
+      />,
+    );
+    expect(select('Limit').selectedOptions[0]!.textContent).toBe('35 Cards');
+  });
+
+  it('keeps Create Card’s Link Back In field once the card type lost it, so it can be unpicked', () => {
+    render(
+      <Panel
+        body={{
+          ...newRuleBody('R', 'UTC'),
+          steps: [
+            {
+              kind: 'create_card',
+              type: outline().types[0]!.id,
+              title: 'Follow up',
+              linkField: 'f-gone',
+            },
+          ],
+        }}
+        part={{ part: 'step', index: 0 }}
+      />,
+    );
+    expect(select('Link Back In').selectedOptions[0]!.textContent).toBe('A field no longer here');
+    fireEvent.change(select('Link Back In'), { target: { value: '' } });
+    expect(latest.steps[0]).not.toHaveProperty('linkField');
+  });
+
+  it('takes a decimal typed digit by digit into a number Set Field sets', () => {
+    render(
+      <Panel
+        body={{
+          ...newRuleBody('R', 'UTC'),
+          steps: [{ kind: 'set_field', field: 'estimate', value: { number: 3 } }],
+        }}
+        part={{ part: 'step', index: 0 }}
+      />,
+    );
+    const number = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Number' });
+    for (const value of ['0', '0.0']) fireEvent.change(number, { target: { value } });
+    expect(number.value).toBe('0.0');
+    fireEvent.change(number, { target: { value: '0.05' } });
+    expect(latest.steps[0]).toMatchObject({ value: { number: 0.05 } });
+  });
+
+  it('takes a decimal typed digit by digit into a number condition', () => {
+    render(
+      <Panel
+        body={withCondition({ kind: 'field', field: 'estimate', op: 'less_than', value: 3 })}
+        part={CONDITION}
+      />,
+    );
+    const number = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Value' });
+    for (const value of ['0', '0.0']) fireEvent.change(number, { target: { value } });
+    expect(number.value).toBe('0.0');
+    fireEvent.change(number, { target: { value: '0.05' } });
+    expect(latest.conditions[0]).toMatchObject({ value: 0.05 });
+  });
+
+  it('asks for a saved filter while none is picked, rather than showing the first', () => {
+    const plan = outline();
+    const board = { ...plan.boards[0]!, filters: [{ id: 'f1', name: 'Mine' }] } as never;
+    render(
+      <SavedFilterSelect
+        tab=""
+        filter=""
+        outline={{ ...plan, boards: [board] }}
+        hint=""
+        onPick={() => {}}
+      />,
+    );
+    expect(select('Saved Filter').selectedOptions[0]!.textContent).toBe('Pick a filter');
   });
 });
 

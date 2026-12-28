@@ -12,6 +12,7 @@ import {
   isEmail,
   isUrl,
   optionFor,
+  pickedOption,
   rangeOptions,
   ruleLine,
   ruleMessage,
@@ -161,6 +162,33 @@ describe('what each rule allows', () => {
   });
 });
 
+describe('a dropdown whose options are numbers', () => {
+  const RATE = rule({
+    is: 'list',
+    opts: [{ v: '1' }, { v: '2' }, { v: '007' }, { v: '12%' }, { v: 'TRUE' }, { v: 'Two' }],
+  });
+  const x = { locale: 'en-GB', layout: base().layout };
+  it('keeps a number a number and TRUE true, typed or picked, so formulas count them', () => {
+    expect(inputForRule(RATE, { n: 2 })).toEqual({ n: 2 });
+    expect(inputForRule(RATE, { b: true })).toEqual({ b: true });
+    expect(pickedOption(RATE, '2', x)).toEqual({ i: { n: 2 } });
+    expect(pickedOption(RATE, 'TRUE', x)).toEqual({ i: { b: true } });
+    expect(pickedOption(RATE, 'Two', x)).toEqual({ i: { s: 'Two' } });
+    // A Plain Text cell keeps its characters.
+    expect(pickedOption(RATE, '2', x, { nf: 'text' })).toEqual({ i: { s: '2' } });
+  });
+  it('takes an option typed as written, though it reads as another number', () => {
+    expect(scalarAllowed(RATE, 7, x)).toBe(true);
+    expect(inputForRule(RATE, { n: 7 })).toEqual({ s: '007' });
+    expect(scalarAllowed(RATE, 0.12, x)).toBe(true);
+    expect(inputForRule(RATE, { n: 0.12 })).toEqual({ s: '12%' });
+    expect(scalarAllowed(RATE, 3, x)).toBe(false);
+    const comma = rule({ is: 'list', opts: [{ v: '1,5' }] });
+    expect(optionFor(comma, 1.5, 'de')?.v).toBe('1,5');
+    expect(optionFor(comma, 1.5)).toBeNull();
+  });
+});
+
 describe('a dropdown from a range', () => {
   const b = book(
     { A1: 'Red', A2: 'Green', A3: 'red', A4: '', A5: '12', B1: '=A1' },
@@ -180,6 +208,23 @@ describe('a dropdown from a range', () => {
     expect(scalarAllowed(r, 'Blue', { locale: 'en-GB', layout, rangeValues })).toBe(false);
     expect(scalarAllowed(r, 'Blue', { locale: 'en-GB', layout })).toBe(true);
     expect(ruleLine(r, { locale: 'en-GB', layout })).toBe('Choose one of the values in A1:A5');
+  });
+  it('a pick is the value the range holds, in its format when the cell has none', () => {
+    const c = book({ A1: '=1/3', A2: '£5', A3: 'TRUE', A4: 'Red' }, { rows: 10, cols: 4 });
+    const id = c.sheets[0]!.id;
+    const layout = c.sheets[0]!.layout;
+    const x = { locale: 'en-GB', layout, rangeValues: () => rangeOptions(c.wb, id, r) };
+    const shown = rangeOptions(c.wb, id, r).map((o) => o.shown);
+    expect(pickedOption(r, shown[0]!, x)).toEqual({ i: { n: 1 / 3 } });
+    expect(pickedOption(r, 'TRUE', x)).toEqual({ i: { b: true } });
+    expect(pickedOption(r, 'Red', x)).toEqual({ i: { s: 'Red' } });
+    const five = { ...x, rangeValues: () => [{ value: 5, shown: '£5.00' }] };
+    expect(pickedOption(r, '£5.00', five)).toEqual({
+      i: { n: 5 },
+      f: { nf: 'currency', cur: '£' },
+    });
+    expect(pickedOption(r, '£5.00', five, { nf: 'number' })).toEqual({ i: { n: 5 } });
+    expect(pickedOption(r, 'Gone', five)).toEqual({ i: { s: 'Gone' } });
   });
   it('offers nothing when its range is gone', () => {
     expect(rangeOptions(b.wb, b.sheets[0]!.id, { ...r, src: undefined })).toEqual([]);

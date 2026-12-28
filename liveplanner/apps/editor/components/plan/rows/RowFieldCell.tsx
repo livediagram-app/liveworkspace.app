@@ -28,6 +28,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { Tooltip } from '@liveplanner/ui';
+import { useDayStamp, useToday } from '@/hooks/ui/useToday';
 import { LATE_COLOUR, PrioritySignal, SOON_COLOUR, dueState } from '../plan-card-parts';
 import { PersonDisc } from '../PersonDisc';
 import { dayKey } from '../day-label';
@@ -106,7 +107,13 @@ function DayText({
   due: boolean;
   palette: PlanPalette;
 }) {
-  const state = !due ? 'later' : !done && day === dayKey() ? 'late' : dueState(day, done);
+  // Its colour moves on at midnight, on a board left open (useToday).
+  const now = useToday();
+  const state = !due
+    ? 'later'
+    : !done && day === dayKey(0, now)
+      ? 'late'
+      : dueState(day, done, now);
   const colour = state === 'late' ? LATE_COLOUR : state === 'soon' ? SOON_COLOUR : palette.muted;
   return (
     <span
@@ -188,10 +195,13 @@ export function rowFieldText(
 // A value read from other cards, picked from the plan's cards so the row redraws when theirs change
 // (blueprints/plan-board.md "Card redraws").
 function ReadCell({ field, item, ctx }: { field: string; item: Item; ctx: RowFieldContext }) {
+  // A formula reading today() is worked out again each day.
+  const day = useDayStamp(customRowField(field, item, ctx.types)?.kind === 'calculated');
   const text = usePlanItemsSelect((all) => rowFieldText(field, item, ctx, all), Object.is, [
     field,
     item,
     ctx,
+    day,
   ]);
   return text ? <Quiet text={text} palette={ctx.palette} /> : null;
 }

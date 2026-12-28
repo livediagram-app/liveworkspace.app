@@ -101,6 +101,49 @@ describe('applySheetWrite', () => {
     ).toBeUndefined();
   });
 
+  it('changes one row of a card table, keeping what someone else did to another at the same moment', () => {
+    const table = {
+      id: 'tbl1',
+      head: R(0),
+      cols: [{ c: C(0), field: 'Title' }],
+      rows: { [R(1)]: 'i1' },
+      type: 'task',
+    };
+    const row = (change: object): SheetWrite => ({
+      kind: 'layout',
+      changes: [{ k: 'cardRow', id: 'tbl1', ...change } as never],
+    });
+    let s = applySheetWrite(
+      base(),
+      { kind: 'layout', changes: [{ k: 'cardTable', id: 'tbl1', table }] },
+      ctx,
+    ).sheet;
+    // Two people, each having seen no draft yet.
+    const one = applySheetWrite(s, row({ row: R(1), draft: true }), ctx);
+    const two = applySheetWrite(one.sheet, row({ row: R(2), draft: true }), ctx);
+    expect(two.sheet.layout.cardTables![0]!.drafts).toEqual([R(1), R(2)]);
+    // It lands as the whole table, which every open page reads.
+    expect(two.applied).toEqual({
+      kind: 'layout',
+      changes: [{ k: 'cardTable', id: 'tbl1', table: { ...table, drafts: [R(1), R(2)] } }],
+    });
+    // Marked again, nothing doubles; saved, the row is linked and no draft.
+    s = applySheetWrite(two.sheet, row({ row: R(2), draft: true }), ctx).sheet;
+    s = applySheetWrite(s, row({ row: R(2), draft: false, item: 'i2' }), ctx).sheet;
+    expect(s.layout.cardTables).toEqual([
+      { ...table, rows: { [R(1)]: 'i1', [R(2)]: 'i2' }, drafts: [R(1)] },
+    ]);
+    s = roundTrip(s, row({ row: R(1), draft: false })).sheet;
+    expect(s.layout.cardTables![0]!.drafts).toBeUndefined();
+    // A row or a table gone since changes nothing.
+    expect(applySheetWrite(s, row({ row: 'gone00', draft: true }), ctx).sheet.layout).toBe(
+      s.layout,
+    );
+    const none = base();
+    const r = roundTrip(none, row({ row: R(1), draft: true }));
+    expect(r.sheet.layout).toEqual(none.layout);
+  });
+
   it("sets the sheet's look and default sizes, and undoes it", () => {
     const s = base();
     const w: SheetWrite = {

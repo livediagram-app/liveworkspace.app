@@ -241,6 +241,35 @@ describe('rows to cards', () => {
     expect(out).toEqual({ kind: 'patch', id: 'i1', patch: { clear: ['f-rev'] } });
   });
 
+  it('adds a card to a cell of linked cards whose titles hold commas', () => {
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const related = {
+      ...task,
+      fields: [...task.fields, 'f-rel'],
+      custom: [
+        ...(task.custom ?? []),
+        { id: 'f-rel', label: 'Related', kind: 'card' as const, multiple: true },
+      ],
+    };
+    const p = {
+      ...plan([
+        card(1, { title: 'Write', status: 'todo', 'f-rel': ['i2'] }),
+        card(2, { title: 'Ship, then rest', status: 'done' }),
+        card(3, { title: 'Test', status: 'todo' }),
+      ]),
+      types: ITEM_TYPES.map((t) => (t.id === 'task' ? related : t)),
+    };
+    const base = sheetOf({ '1,0': 1, '1,1': 'Write', '1,2': 'To Do', '1,4': 'Task' });
+    const cols = table.cols.map((c) => (c.field === 'Due' ? { ...c, field: 'Related' } : c));
+    const before = { ...base, layout: { ...base.layout, cardTables: [{ ...table, cols }] } };
+    const shown = pullChanges(before, p).find((x) => x.r === R[1] && x.c === C[3])!.i as {
+      s: string;
+    };
+    expect(shown.s).toContain('Ship, then rest');
+    const out = save(before, [{ r: R[1]!, c: C[3]!, i: { s: `${shown.s}, #3` } }], R[1]!, p);
+    expect(out).toEqual({ kind: 'patch', id: 'i1', patch: { set: { 'f-rel': ['i2', 'i3'] } } });
+  });
+
   it("keeps a card's title and state when their cells are cleared", () => {
     const before = sheetOf({
       '1,0': 1,

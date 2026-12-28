@@ -32,6 +32,7 @@ function planWith(items: Item[], over: Partial<PlanContextValue> = {}): PlanCont
     types: ITEM_TYPES,
     status: 'ready',
     canEdit: true,
+    canEditCards: true,
     openItem: vi.fn(),
     statusNames: new Map([
       ['todo', 'To do'],
@@ -80,7 +81,7 @@ describe('plan views', () => {
     draw('gantt', planWith([], { status: 'loading' }));
     expect(screen.getByText('Loading cards…')).toBeTruthy();
     cleanup();
-    draw('gantt', planWith([]));
+    draw('gantt', planWith([], { canEditCards: false }));
     expect(screen.getByText('No cards of these types yet.')).toBeTruthy();
     cleanup();
     draw('workload', undefined);
@@ -269,7 +270,7 @@ describe('drawing dates on the Gantt', () => {
 
   it('offers no drawing to someone who may not edit', () => {
     const p = item({ title: 'Undated' }, 'project');
-    draw('gantt', planWith([p], { canEdit: false }));
+    draw('gantt', planWith([p], { canEdit: false, canEditCards: false }));
     expect(document.querySelector('[data-gantt-draw]')).toBeNull();
   });
 });
@@ -365,7 +366,7 @@ describe('the Gantt rows', () => {
 
   it('offers no separator to someone who may not edit', () => {
     const p = item({ title: 'Launch', start: '2026-10-01' }, 'project');
-    draw('gantt', planWith([p], { canEdit: false }));
+    draw('gantt', planWith([p], { canEdit: false, canEditCards: false }));
     expect(screen.queryByRole('separator')).toBeNull();
   });
 });

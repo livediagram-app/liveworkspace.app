@@ -327,6 +327,24 @@ describe('push', () => {
     expect(edited).not.toBe(before);
   });
 
+  it('names what a tab it makes comes out without', async () => {
+    const { h, io, path } = await pulled();
+    edit(io, path, (f) =>
+      f.document.tabs.push({
+        id: 'fresh',
+        name: 'Fresh',
+        elements: [],
+        theme: 'forest',
+        font: 'serif',
+      }),
+    );
+    const { code, err } = await cli(['push', path], h.route, io);
+    expect([code, err]).toEqual([
+      0,
+      'not pushed: theme, font of tab "Fresh", which is made from its name and elements\n',
+    ]);
+  });
+
   it('records a tab it created, so the next push leaves it alone', async () => {
     const { h, io, path } = await pulled();
     edit(io, path, (f) => f.document.tabs.push({ id: 'fresh', name: 'Fresh', elements: [] }));

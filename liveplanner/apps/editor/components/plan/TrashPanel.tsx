@@ -107,8 +107,10 @@ export function TrashPanel({
                 className={`gap-1.5 px-2 text-[12px] font-medium text-slate-600 dark:text-slate-300 ${DANGER_HOVER}`}
                 // At once, no confirm: pressing Empty Trash in the Trash is the intent (items.md "Trash").
                 onClick={() => {
-                  plan.emptyTrash();
-                  plan.announce('Trash emptied');
+                  // Said once they are gone; a card the server keeps says so itself and stays in the Trash.
+                  void plan.emptyTrash().then((all) => {
+                    if (all) plan.announce('Trash emptied');
+                  });
                   // Nothing left to show: the panel closes.
                   onPopoverClose();
                 }}

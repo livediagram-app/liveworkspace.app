@@ -244,9 +244,13 @@ export function applySheetWrite(sheet: Sheet, write: SheetWrite, ctx: ApplyConte
   }
   let layout = sheet.layout;
   const derived: CellChange[] = [];
+  const landedChanges: LayoutChange[] = [];
   for (const ch of write.changes) {
     const before = layout;
     layout = applyLayoutChange(layout, ch);
+    // A row's change lands as the whole table it leaves, so everyone who hears it holds the same one.
+    const table = ch.k === 'cardRow' ? layout.cardTables?.find((t) => t.id === ch.id) : undefined;
+    landedChanges.push(table ? { k: 'cardTable', id: table.id, table } : ch);
     if ((ch.k === 'deleteRows' || ch.k === 'deleteCols') && layout !== before) {
       const rows = ch.k === 'deleteRows';
       const had = new Set(rows ? before.rows : before.cols);
@@ -283,7 +287,7 @@ export function applySheetWrite(sheet: Sheet, write: SheetWrite, ctx: ApplyConte
     sheet: next,
     applied: {
       kind: 'layout',
-      changes: write.changes,
+      changes: landedChanges,
       ...(landedCells.length ? { cells: landedCells } : {}),
     },
     touched: [...touched],
@@ -411,6 +415,10 @@ function inverseLayout(before: SheetLayout, ch: LayoutChange, now: SheetLayout):
           table: before.cardTables?.find((t) => t.id === ch.id) ?? null,
         },
       ];
+    case 'cardRow': {
+      const table = before.cardTables?.find((t) => t.id === ch.id);
+      return table ? [{ k: 'cardTable', id: ch.id, table }] : [];
+    }
     case 'options':
       return [
         {

@@ -47,6 +47,7 @@ import {
 } from '@livediagram/document';
 import type { ImportImageReport } from './import-images';
 import type { BoardSceneReport } from '@livediagram/board-scene/report';
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 
 type ImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
@@ -126,7 +127,7 @@ async function readPicked(file: File, opts: PickOptions): Promise<PickedTabFile>
   if (opts.maxBytes !== undefined && file.size > opts.maxBytes)
     return { name: file.name, text: '', file, tooBig: true };
   if (opts.binary) return { name: file.name, text: '', file };
-  return { name: file.name, text: await file.text(), file };
+  return { name: file.name, text: await readTextFile(file), file };
 }
 
 export async function pickTabFile(

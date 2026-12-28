@@ -209,6 +209,12 @@ describe('reading a sheet', () => {
       ok: false,
       code: 'range_invalid',
     });
+    expect(await readSheet(api, DOC_A, { sheet: 'Costs', range: 'A9000:B9001' })).toMatchObject({
+      code: 'range_invalid',
+      message: expect.stringMatching(
+        /^A9000:B9001 is past the sheet: it has \d+ rows and \d+ columns\.$/,
+      ),
+    });
     expect(await readSheet(api, DOC_A, { sheet: 'Budget' })).toMatchObject({
       code: 'sheet_not_found',
     });
@@ -414,6 +420,20 @@ describe('changing a sheet', () => {
     expect(r.cells.map((c) => c.value)).toEqual(['Item', 'Cost', 'Power', 300, 'Rent', 1200]);
   });
 
+  it('refuses a cell past the most a sheet can have, rather than say it wrote there', async () => {
+    const { api } = setup();
+    const { refusal } = await changeSheet(
+      api,
+      DOC_A,
+      { sheet: 'Costs', changes: [{ op: 'set', at: 'A10001', rows: [['x']] }] },
+      'mcp',
+    );
+    expect(refusal).toMatchObject({
+      code: 'range_invalid',
+      message: expect.stringContaining('A10001 is past the 10,000 rows'),
+    });
+  });
+
   it('refuses a formula it cannot read, naming the cell, before writing anything', async () => {
     const { api, server } = setup();
     const result = await changeSheet(
@@ -477,6 +497,22 @@ describe('changing a sheet', () => {
     );
     expect(partly.applied).toEqual(['froze 1 column']);
     expect(partly.refusal?.code).toBe('range_invalid');
+  });
+
+  it('says a freeze of 0 unfroze', async () => {
+    const { api } = setup();
+    const freeze = async (rows?: number, cols?: number) =>
+      (
+        await changeSheet(
+          api,
+          DOC_A,
+          { sheet: 'Costs', changes: [{ op: 'freeze', rows, cols }] },
+          'mcp',
+        )
+      ).applied;
+    expect(await freeze(0, 0)).toEqual(['unfroze the rows and columns']);
+    expect(await freeze(0, 2)).toEqual(['froze 2 columns, unfroze the rows']);
+    expect(await freeze(1, 0)).toEqual(['froze 1 row, unfroze the columns']);
   });
 
   it('lets an api failure that is not a refusal throw', async () => {
@@ -596,6 +632,10 @@ describe('changing a sheet', () => {
     [{ op: 'sort', by: '?' }, 'range_invalid'],
     [{ op: 'sort', by: 'A', range: 'B1:C3' }, 'range_invalid'],
     [{ op: 'freeze' }, 'write_invalid'],
+    // Wholly past the sheet: nothing would change, so nothing is said to have.
+    [{ op: 'clear', range: 'A9000:B9001' }, 'range_invalid'],
+    [{ op: 'format', range: 'GQ1', format: { bold: true } }, 'range_invalid'],
+    [{ op: 'sort', by: 'A', range: 'A9000:B9001' }, 'range_invalid'],
   ] as const)('refuses %o with %s', async (change, code) => {
     const twin = sheetJson({ id: 'sheet_notes2', tabId: ONE, title: 'Notes 2' });
     const { api } = setup([costs(), twin]);
@@ -829,6 +869,24 @@ describe('changes larger than one write', () => {
     cells: Array.from({ length: cells }, (_, i) => ({ r: `r${i}`, c: 'c0' })),
   });
 
+  it('inserts rows whose copied formats take more than one write', async () => {
+    const { api } = setup();
+    const result = await changeSheet(
+      api,
+      DOC_A,
+      {
+        sheet: 'Costs',
+        changes: [
+          { op: 'format', range: 'A1:J1', format: { bold: true } },
+          { op: 'insert_rows', at: 1, count: 700, side: 'after' },
+        ],
+      },
+      'mcp',
+    );
+    expect(result.refusal).toBeUndefined();
+    expect(result.applied[1]).toBe('inserted 700 rows after row 1');
+  });
+
   it('refuses a change that would pass the project’s cells, before writing any part', async () => {
     const { api, server } = setup([costs(), crowded(PROJECT_CELLS_MAX - 10)]);
     const result = await changeSheet(
@@ -916,6 +974,15 @@ describe('changes larger than one write', () => {
       throw new TypeError('network down');
     };
     await expect(addSheet(api, DOC_A, { rows: [['a']] }, 'mcp')).rejects.toThrow('network down');
+    expect(server.creates).toHaveLength(1);
+    expect(server.deletes).toEqual([]);
+  });
+
+  it('add_sheet keeps the sheet it made when the server failed as it was placed, for the same reason', async () => {
+    const { api, server } = setup();
+    server.routes[`/projects/${DOC_A}/tabs/${ONE}/changesets`] = () =>
+      new Response('bad gateway', { status: 502 });
+    await expect(addSheet(api, DOC_A, { rows: [['a']] }, 'mcp')).rejects.toThrow();
     expect(server.creates).toHaveLength(1);
     expect(server.deletes).toEqual([]);
   });

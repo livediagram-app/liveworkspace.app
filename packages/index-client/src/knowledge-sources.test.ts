@@ -121,6 +121,12 @@ describe('knowledge source contract', () => {
     expect(long?.question.length).toBe(ASK_CITATION_QUESTION_MAX);
     expect(long?.elementIds).toEqual([]);
   });
+
+  it('cuts a long question between characters, so a landing never shows half an emoji', () => {
+    const question = `${'q'.repeat(ASK_CITATION_QUESTION_MAX - 1)}😀 and more`;
+    const hash = knowledgePlaceHash({ tabId: 't1' }, { question, from: 'kb' });
+    expect(askCitationOf(hash)?.question).toBe('q'.repeat(ASK_CITATION_QUESTION_MAX - 1));
+  });
 });
 
 describe('createKnowledgeSourcesClient', () => {

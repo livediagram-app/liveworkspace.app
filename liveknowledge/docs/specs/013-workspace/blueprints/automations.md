@@ -209,7 +209,8 @@ synchronous stretch as its write.
 
 - A person's revert is silent (`silently`), as a rule's. The snapshots door's `kept` is `keptSnapshots(env)`.
 - **Review Due's baseline.** The first check after a rule comes to hear it marks every page already due
-  (`knowledge_email_marks`, kind `rule-review`, a baseline key `''`) and queues nothing, so a backlog never fires; a
+  (`knowledge_email_marks`, kind `rule-review`, a baseline key `''`) and queues nothing, so a backlog never fires (the
+  check owed when the last such rule goes drops the key, so the next rule's first check is a baseline again); a
   review queues once, its mark the page's verified time. The check runs whether review emails are on or off.
 - **Comment Added** hears the margin notes' threads (the collab watch). The comments at a page's foot
   (`page_threads`) are not heard yet.

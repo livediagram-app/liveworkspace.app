@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@liveworkspace/api-client';
-import { createApiRefusal, createDeleteRefusal, namedDeleteRefusal } from './api-refusal';
+import {
+  createApiRefusal,
+  createDeleteRefusal,
+  namedDeleteRefusal,
+  refusedOutright,
+} from './api-refusal';
 import { VerbRefusal } from './define';
 import { TEST_PRODUCT, WORDED_PRODUCT } from './testing/product';
 
@@ -154,5 +159,13 @@ describe('namedDeleteRefusal', () => {
     const read = new Response('{}', { status: 403 });
     await read.text();
     expect(await namedDeleteRefusal(read)).toBeNull();
+  });
+});
+
+describe('refusedOutright', () => {
+  it('is a refusal alone: a server’s failure or no answer may have made it', () => {
+    expect(refusedOutright(new ApiError(409, '{}'))).toBe(true);
+    expect(refusedOutright(new ApiError(502, ''))).toBe(false);
+    expect(refusedOutright(new TypeError('fetch failed'))).toBe(false);
   });
 });

@@ -3,10 +3,11 @@
 // next review comes due), whether those emails are on or not, and only while a rule that is on hears it. A page is
 // told of once a verification (`knowledge_email_marks` kind `rule-review`, keyed by the page, holding the
 // `verifiedAt` told of); the first check marks every page already due without starting a rule (the `rule-review`
-// key '' holds when that was), so a new rule never fires for a backlog. Nobody is behind it.
+// key '' holds when that was, and goes while no rule hears
+// it), so a new rule never fires for a backlog. Nobody is behind it.
 import { REVIEW_DUE_EVENT } from '@liveknowledge/document/automations';
 import { queueEvent } from '@liveworkspace/automations/room';
-import { marksOf, putMarks } from '../../knowledge/email-marks';
+import { dropMark, marksOf, putMarks } from '../../knowledge/email-marks';
 import type { DocumentEnv } from '../../types';
 import { hearsKnowledge } from './knowledge-events';
 
@@ -28,7 +29,11 @@ export async function queueReviewsDue(
   pages: readonly ReviewPage[],
   now: number,
 ): Promise<number | null> {
-  if (!hearsKnowledge(env, REVIEW_DUE_EVENT)) return null;
+  if (!hearsKnowledge(env, REVIEW_DUE_EVENT)) {
+    // No rule hears it now: what comes due until one does is a backlog to the next, so its first look is a first look.
+    await dropMark(env, RULE_REVIEW_MARK, BASELINE_KEY);
+    return null;
+  }
   const told = await marksOf(env, RULE_REVIEW_MARK);
   const baseline = !told.has(BASELINE_KEY);
   const fresh = pages.filter(

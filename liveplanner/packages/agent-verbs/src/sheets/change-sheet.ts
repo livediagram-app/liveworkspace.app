@@ -16,8 +16,8 @@ import {
   type TabResponse,
 } from '@liveplanner/api-schema';
 import { tabPath } from '../verbs/shared';
-import { sheetChartElements, type SheetChartOut } from './sheet-charts';
-import { chartsCleared, chartsFollowing, type SheetChartEl } from './sheet-chart-follow';
+import { sheetChartElements } from './sheet-charts';
+import { chartsAfter, type ChartStep, type SheetChartEl } from './sheet-chart-follow';
 import { darkCanvas } from './sheet-design';
 import {
   applySheetWrite,
@@ -25,7 +25,6 @@ import {
   NOBODY,
   splitWrite,
   writesCapsProblem,
-  type GridRange,
   type Rand,
   type Sheet,
   type SheetLayout,
@@ -45,21 +44,28 @@ interface SheetChangesResult {
   refusal?: { code: string; message: string };
 }
 
-// What applying changes answers: the lines, the revision, a refusal, and the charts they put over the cells.
-type Applied = Omit<SheetChangesResult, 'sheetId' | 'title'> & {
-  charts: SheetChartOut[];
-  clear: (GridRange | null)[];
-};
+// What applying changes answers: the lines, the revision, a refusal, and what they did that the sheet's charts answer to.
+type Applied = Omit<SheetChangesResult, 'sheetId' | 'title'> & { steps: ChartStep[] };
 
-// One write through the api, and the sheet after it as stored.
+// The layout changes of writes, in order.
+const layoutChanges = (writes: readonly SheetWrite[]) =>
+  writes.flatMap((w) => (w.kind === 'layout' ? w.changes : []));
+
+// One write through the api, and the sheet after it as stored. `guarded`: stored only while the sheet is still the one
+// it was worked out from (`atRev`), else refused `sheet_busy`.
 export async function sendSheetWrite(
   api: ApiClient,
   projectId: string,
   sheet: Sheet,
   write: SheetWrite,
   client: 'mcp' | 'cli',
+  guarded = false,
 ): Promise<Sheet> {
-  const body: SheetWriteRequest = { write, wid: crypto.randomUUID() };
+  const body: SheetWriteRequest = {
+    write,
+    wid: crypto.randomUUID(),
+    ...(guarded ? { atRev: sheet.rev } : {}),
+  };
   const answer = await api.json<SheetWriteResponse>(sheetWritesPath(projectId, sheet.id), {
     method: 'POST',
     headers: { [CLIENT_HEADER]: client },
@@ -106,10 +112,10 @@ async function applySheetChanges(
   projectCells: number,
   rand: Rand = Math.random,
   context: SheetChangeContext = {},
+  guarded = false,
 ): Promise<Applied> {
   const applied: string[] = [];
-  const charts: SheetChartOut[] = [];
-  const clear: (GridRange | null)[] = [];
+  const steps: ChartStep[] = [];
   let rev: number | null = null;
   let cells = projectCells;
   for (const change of changes) {
@@ -120,15 +126,26 @@ async function applySheetChanges(
       .map((s) => s.title);
     const built = buildSheetChange(wb, sheetId, change, others, rand, context);
     if (!built.ok)
-      return { applied, rev, charts, clear, refusal: { code: built.code, message: built.message } };
+      return { applied, rev, steps, refusal: { code: built.code, message: built.message } };
     const over = capsRefusal(sheet, built.writes, cells);
-    if (over) return { applied, rev, charts, clear, refusal: over };
+    if (over) return { applied, rev, steps, refusal: over };
     const parts = built.writes.flatMap((w) => splitWrite(w));
     let next = sheet;
     let sent = 0;
+    const landed = (parts: readonly SheetWrite[]) => {
+      wb.updateSheet(next);
+      rev = next.rev;
+      if (next.layout !== sheet.layout)
+        steps.push({
+          did: 'layout',
+          before: sheet.layout,
+          after: next.layout,
+          changes: layoutChanges(parts),
+        });
+    };
     try {
       for (const part of parts) {
-        next = await sendSheetWrite(api, projectId, next, part, client);
+        next = await sendSheetWrite(api, projectId, next, part, client, guarded);
         sent++;
       }
     } catch (err) {
@@ -136,62 +153,52 @@ async function applySheetChanges(
       if (!refusal && applied.length === 0 && sent === 0) throw err;
       if (sent > 0) {
         // Some parts landed: the sheet holds them, so say so rather than report nothing applied.
-        wb.updateSheet(next);
-        rev = next.rev;
+        landed(parts.slice(0, sent));
         applied.push(partlyLine(built.line, parts, sent));
       }
-      return { applied, rev, charts, clear, refusal: refusal ?? PART_WAY };
+      return { applied, rev, steps, refusal: refusal ?? PART_WAY };
     }
     if (next !== sheet) {
       cells += next.cells.size - sheet.cells.size;
-      wb.updateSheet(next);
-      rev = next.rev;
+      landed(parts);
     }
     applied.push(built.line);
-    charts.push(...(built.charts ?? []));
-    if (built.clearCharts !== undefined) clear.push(built.clearCharts);
+    if (built.charts?.length) steps.push({ did: 'add', charts: built.charts });
+    if (built.clearCharts !== undefined) steps.push({ did: 'clear', range: built.clearCharts });
   }
-  return { applied, rev, charts, clear };
+  return { applied, rev, steps };
 }
 
-// What changes did to the sheet's charts on its tab, in one changeset: the charts `clear_charts` took removed, those
-// a resize, insert or delete left over other cells moved back onto their cells (sheet-chart-follow.ts), and the charts
-// changes made added over the Sheet element, each with its first read. The lines it adds to the answer; none when
-// nothing changed. New charts on a tab with no Sheet framing the sheet are not placed, and that is said.
+// What changes did to the sheet's charts on its tab, in one changeset (sheet-chart-follow.ts): the charts `clear_charts`
+// took removed, those a resize, insert or delete left over other cells moved back onto their cells, those whose cells a
+// sort or a deletion moved reading them where they are now, and the charts changes made added over the Sheet element,
+// each with its first read. The lines it adds to the answer; none when nothing changed. New charts on a tab with no
+// Sheet framing the sheet are not placed, and that is said.
 async function updateSheetCharts(
   api: ApiClient,
   projectId: string,
   tab: TabRecord,
   wb: Workbook,
   sheetId: string,
-  change: {
-    add: readonly SheetChartOut[];
-    clear: readonly (GridRange | null)[];
-    before: SheetLayout;
-  },
+  before: SheetLayout,
+  steps: readonly ChartStep[],
   client: 'mcp' | 'cli',
 ): Promise<string[]> {
-  const layout = wb.sheet(sheetId)!.layout;
   const els = tab.elements as unknown as SheetChartEl[];
-  const removed = new Set(
-    change.clear.flatMap((range) => chartsCleared(els, sheetId, layout, range)),
-  );
-  const moved = chartsFollowing(els, sheetId, change.before, layout).filter(
-    (m) => !removed.has(m.id),
-  );
+  const { removed, changed, added: made } = chartsAfter(els, sheetId, before, steps);
   const frame = tab.elements.find(
     (el) =>
       el.type === 'shape' &&
       el.shape === 'plan-sheet' &&
       (el as { planSheet?: { sheetId?: string } }).planSheet?.sheetId === sheetId,
   ) as { x: number; y: number; width: number; height: number } | undefined;
-  const added = frame ? sheetChartElements(wb, frame, sheetId, change.add) : [];
+  const added = frame ? sheetChartElements(wb, frame, sheetId, made) : [];
   const lines: string[] = [];
-  if (change.add.length && !frame)
+  if (made.length && !frame)
     lines.push('no Sheet on its tab frames the sheet, so its charts were not placed');
   const operations = [
-    ...[...removed].map((target) => ({ op: 'rm', target })),
-    ...moved.map((m) => ({ op: 'set', target: m.id, fields: { sheetAnchor: m.sheetAnchor } })),
+    ...removed.map((target) => ({ op: 'rm', target })),
+    ...changed.map(({ id, ...fields }) => ({ op: 'set', target: id, fields })),
     ...added.map((element) => ({ op: 'add', element })),
   ];
   if (operations.length === 0) return lines;
@@ -206,11 +213,15 @@ async function updateSheetCharts(
     body: JSON.stringify(body),
   });
   const count = (n: number, verb: string) => `${verb} ${n === 1 ? 'a chart' : `${n} charts`}`;
-  if (removed.size) lines.push(count(removed.size, 'removed'));
+  const moved = changed.filter((c) => c.sheetAnchor);
+  if (removed.length) lines.push(count(removed.length, 'removed'));
   if (moved.length)
     lines.push(
       `${count(moved.length, 'moved')} back onto the cells ${moved.length === 1 ? 'it sits' : 'they sit'} on`,
     );
+  const relinked = changed.filter((c) => c.chartSource).length;
+  if (relinked)
+    lines.push(`${count(relinked, 'kept')} reading ${relinked === 1 ? 'its' : 'their'} cells`);
   if (added.length) lines.push(count(added.length, 'placed'));
   return lines;
 }
@@ -221,16 +232,19 @@ const TOUCHES_CHARTS: ReadonlySet<SheetChange['op']> = new Set([
   'chart',
   'clear_charts',
   'resize',
+  'sort',
   'insert_rows',
   'insert_cols',
   'delete_rows',
   'delete_cols',
 ]);
 
+// `atRev`: the rev the changes were worked out at. A sheet that has moved on since, before them or between them, is
+// refused `sheet_busy`, for the caller to work them out again (a form's headers, forms/form-write.ts).
 export async function changeSheet(
   api: ApiClient,
   projectId: string,
-  input: { sheet: string; changes: readonly SheetChange[] },
+  input: { sheet: string; changes: readonly SheetChange[]; atRev?: number },
   client: 'mcp' | 'cli',
 ): Promise<SheetChangesResult> {
   const sheets = await readSheets(api, projectId);
@@ -240,13 +254,22 @@ export async function changeSheet(
     return { sheetId: '', title: input.sheet, applied: [], rev: null, refusal: { code, message } };
   }
   const { id, tabId } = found.sheet;
+  const guarded = input.atRev !== undefined;
+  if (guarded && found.sheet.rev !== input.atRev)
+    return {
+      sheetId: id,
+      title: found.sheet.title,
+      applied: [],
+      rev: null,
+      refusal: { code: 'sheet_busy', message: SHEET_REFUSAL_WORDS.sheet_busy },
+    };
   const wb = await workbookFor(api, projectId, sheets, tabId);
   const before = wb.sheet(id)!.layout;
   // A design is tinted for its tab's canvas, and charts are on the tab: read it only when a change needs it.
   const needsTab = input.changes.some((c) => TOUCHES_CHARTS.has(c.op));
   const tab = needsTab ? (await api.json<TabResponse>(tabPath(projectId, tabId))).tab : null;
   const dark = darkCanvas(tab?.backgroundColor);
-  const { charts, clear, ...result } = await applySheetChanges(
+  const { steps, ...result } = await applySheetChanges(
     api,
     projectId,
     wb,
@@ -256,18 +279,11 @@ export async function changeSheet(
     projectCellCount(sheets),
     Math.random,
     { dark },
+    guarded,
   );
   if (tab) {
     try {
-      const lines = await updateSheetCharts(
-        api,
-        projectId,
-        tab,
-        wb,
-        id,
-        { add: charts, clear, before },
-        client,
-      );
+      const lines = await updateSheetCharts(api, projectId, tab, wb, id, before, steps, client);
       result.applied.push(...lines);
     } catch (err) {
       // The cells have landed by now, so any failure is said beside them.

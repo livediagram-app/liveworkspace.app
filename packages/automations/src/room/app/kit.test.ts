@@ -118,6 +118,7 @@ describe('a rule’s email', () => {
     itemName: async () => 'Launch',
     itemUrl: 'https://app.example/document/d1',
     addressOf: async (personId) => (personId === 'ana' ? 'ana@example.com' : undefined),
+    allowance: async ({ count }) => count,
     send: async (email) => void sent.push(email),
   };
   const message = { subject: 'Hello', body: 'Body', rule: 'Weekly' };
@@ -153,6 +154,13 @@ describe('a rule’s email', () => {
       unsubscribeUrl: 'https://app.example/profile',
     });
     expect(String(sent[0]!['html'])).toContain('Launch');
+  });
+
+  it('says so when the app’s sender could not send it', async () => {
+    const unsent = kitMail({ ...input, send: async () => ({ sent: false }) })!;
+    expect(await unsent.sendToPerson('ana', message)).toBe('unsent');
+    const gone = kitMail({ ...input, send: async () => ({ sent: true }) })!;
+    expect(await gone.sendToPerson('ana', message)).toBe(true);
   });
 
   it('goes to a typed-in address with its own unsubscribe', async () => {

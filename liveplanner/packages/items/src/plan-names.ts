@@ -2,7 +2,7 @@
 // writes ("In Progress", "Bug", "Severity", "Sam", "#12") resolved to what items store (a status id, a type id, a
 // custom field id, a person, an item id). Unknown names are refused with what is there, never stored.
 import { withArticle } from './indefinite-article';
-import { isItemPerson, itemAssignee, type Item, type ItemPerson } from './item';
+import { isItemPerson, itemAssignee, itemTitle, type Item, type ItemPerson } from './item';
 import { isAssistantId } from './assistant';
 import { isIdentityPersonId } from './person';
 import { itemStampPerson } from './card-stamps';
@@ -313,6 +313,30 @@ function severalParts(value: unknown): unknown[] {
     .filter((p) => p !== '' && p !== null && p !== undefined);
 }
 
+// The cards of a comma list as they are read ("WI-12 Fix, then ship, WI-13 Test"): a card given with its title is one
+// part whatever commas the title holds. A list's items stay as given.
+function cardParts(value: unknown, items: readonly Item[]): unknown[] {
+  if (typeof value !== 'string') return severalParts(value);
+  const pieces = value.split(',');
+  const out: string[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i]!.trim();
+    const linked = resolveItem(piece, items);
+    const title = linked.ok ? itemTitle(linked.item).trim() : '';
+    const commas = title.split(',').length - 1;
+    const whole = commas
+      ? pieces
+          .slice(i, i + commas + 1)
+          .join(',')
+          .trim()
+      : piece;
+    const titled = commas > 0 && whole.replace(/^\S+\s+/, '') === title;
+    if (titled) i += commas;
+    if (piece) out.push(titled ? whole : piece);
+  }
+  return out;
+}
+
 // Whether a value for a field that holds several values says "none": [], null, "" or ", " (docs/specs/026-plan/
 // plan-agents.md "Clearing a field"). A Person or Card field holding several, and a Multiple Choice, hold several.
 function blankSeveral(field: CustomFieldDef, value: unknown): boolean {
@@ -570,7 +594,8 @@ function severalNamed(
   value: unknown,
   naming: FieldNaming,
 ): Named<{ value: unknown }> {
-  const parts = severalParts(value);
+  const parts =
+    field.kind === 'card' && !field.linkPlan ? cardParts(value, naming.items) : severalParts(value);
   if (parts.length > FIELD_VALUES_MAX)
     return refuse('value_invalid', `${field.label} holds up to ${FIELD_VALUES_MAX}.`);
   if (field.kind === 'person') {

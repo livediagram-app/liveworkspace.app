@@ -195,6 +195,13 @@ the way, which replaces the closed row with a fresh invitation. The resend is co
 (`Email·Sent·TeamInvite`, and `Team·Changed·Invite`) and written to the audit log as `team_invite_sent`, with
 `detail.resent` `'1'`.
 
+**A person's day of invitations.** An invitation carries its sender's and its team's names to any address typed in, so
+one person sends at most **1,000 invitation emails in any 24 hours** (`INVITE_EMAILS_PER_DAY`, `src/teams/invite-day.ts`):
+inviting, resending and Import From CSV with its emails on all count, over every team and organisation. The count is
+in the person's own store, not on the teams, so deleting a team gives nothing back. Past it they answer
+`429 invite_limit_reached` and nothing is saved; an import is taken whole or refused whole, and one with emails off
+counts nothing. 1,000 is the largest import, so that still goes in one press.
+
 An invitation turned down is `declined`. It grants nothing and counts toward nothing, but stays on
 the team's list so the admins can see the answer, until an admin clears it or invites the address
 again, which replaces it with a fresh invitation.
@@ -2086,7 +2093,7 @@ provider's own introspection and remembered per isolate for five minutes):
 | `POST /api/account/internal/push`                | `{ notifications }` (up to 50) → 202 `{ accepted }`, sent after the answer ([push.md](push.md))                                                                    |
 | `POST /api/account/internal/workbench/session`   | `{ session }` → the workbench session for the client's app, or 404 `{ reason }`                                                                                    |
 | `POST /api/account/internal/workbench/rooms`     | `{ ownerId, sessionId, itemId }` → 204: a workspace session joined that item's room                                                                                |
-| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app                                                                                     |
+| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app (`outside-email`: over every app)                                                   |
 | `POST /api/account/internal/legacy-guests/claim` | `{ legacyId, signature, into }` → `{ merged }` ([above](#returning-guests-of-the-old-livediagramapp)); livediagram's client only                                   |
 
 An app's server reads the AI key that applies to the person it serves through `POST /internal/ai-key`, over its

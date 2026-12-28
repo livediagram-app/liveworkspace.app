@@ -280,14 +280,14 @@ inputs (`readRowInputs`, one indexed read) and, when they make a total (`isTotal
 `TABLE_GAP_ROWS` (256) rows between the header and the total (`usedSheetRows`, one `EXISTS` read), and with no empty
 row the row above the total's inputs (`readRowInputs`, `aboveInputs`) give `table`; plans, and stores through
 `storeSheetWrite(ctx, projectId, sheetId, { write, unchecked: true }, by, null, { atRev })`, the route's write path
-factored out: `atRev` makes it answer `sheet_moved` (409) rather than apply a plan to a sheet that changed since it
+factored out: `atRev` makes it answer `sheet_busy` (409) rather than apply a plan to a sheet that changed since it
 was read, and the row is planned again (`SHEET_WRITE_RETRIES`); a stored answer whose `applied` cells are fewer than
 planned is `busy`. The builder's sync: `useFormSheetColumns` (`hooks/forms/useFormSheetColumns.ts`, run by the
 editor state for the active Form tab when the session may edit structure) waits `FORM_COLUMNS_SYNC_MS` (800 ms) after
 the form last changed, loads the sheet's tab in the sheet store (fetched lazily, as `makeFormSheet`), and when
 `sheetHeadersWrite` (with `namedOnly`: a question whose prompt is blank, still reading "Untitled Question", is left
 out of `sheetHeaders`, so it claims and remembers no column; the api's `responseRowWrite` plans without it and still
-places such answers) finds work reloads the tab and plans again, then writes it (`undoable: false, unchecked: true`)
+places such answers) finds work plans again on the sheet as stored and writes it with the store's `writeAsStored`
 and saves the new `columns` with `changeFormQuietly`; it keeps the headers it last saw per form (`renamed`). The sheet store retries a create refused `tab_not_found` (`CREATE_TAB_RETRIES` 4, `CREATE_TAB_RETRY_MS` 800 ms
 a step), for a sheet on a tab not saved yet. Live: `sheetsOf(tabs)`, `setResponsesTo`, `newResponsesSheet`
 (a new Sheet tab, its sheet made through `makeSheet` so the form stays open; `placeNewSheet` and opened where nothing can make it), `DestinationPicker` (`SheetDestination` / `BoardDestination`),

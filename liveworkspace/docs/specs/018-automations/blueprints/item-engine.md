@@ -310,7 +310,8 @@ with no rule on pays one probe of an empty table per tab write and nothing else.
 
 Edits are stamped only while a rule that is on hears them, so a rule write that leaves none hearing empties
 `automation_edits`: Not Edited For then reads the outline's `editedAt` (the item's last save) until an edit is stamped
-again, never a stamp older than edits nobody heard. Archiving an item leaves the stamps as they are.
+again, never a stamp older than edits nobody heard. That last save is stamped (as `''`) before a run's first step
+when nothing is stamped yet (`stampLastSave`), so what a rule itself saves is never read as an edit. Archiving an item leaves the stamps as they are.
 
 `automation_writer` is how a write says who makes it. `markItemWriter(sql, { who?, own?, silent? })` opens a window
 (60 seconds at most, so a crash never leaves it open); the triggers merge `who` (`by`, `role`, `rule`, `chain`) into
@@ -361,8 +362,8 @@ interface ItemRoomKit {
 }
 ```
 
-`ItemMailer`: `sendToAddress(address, message, links)`, `sendToPerson(personId, message)`, `optOutDoor`,
-`optOutPage`. `ItemActionRunner = (action, ctx: ItemActionContext) => Promise<StepOutcome>`; the context holds the
+`ItemMailer`: `sendToAddress(address, message, links)`, `sendToPerson(personId, message)` (`false`: no address;
+`'unsent'`: the send was refused, which fails the step), `optOutDoor`, `optOutPage`. `ItemActionRunner = (action, ctx: ItemActionContext) => Promise<StepOutcome>`; the context holds the
 rule, the event, the tab, `fill(text)`, and `source` (`{ role: 'automation', rule, chain }`) for the events the app's
 own writes queue. `StepOutcome = { ok: true; text } | { ok: false; text; gone? }`.
 
@@ -392,6 +393,8 @@ queue has room) when a rule hears it straight.
 `runItemAutomations(engine, now)`: due Waits go on, due settles queue their event (a fired settle's row is deleted,
 so only a later starting event fires it again), due times queue theirs (a moment under 24 hours late runs once; an
 older one is skipped and said on the Audit Trail; a kind with `due` runs once per key through `automation_fired`),
+and tabs added or removed past the queue's room are said once on the Audit Trail, as any burst is (the SQL triggers
+leave no count, so a wake that finds the queue full with a tab's trigger its newest takes it for one);
 then `runItemWake` runs up to `ITEM_EVENTS_PER_WAKE` (25) events against the rules that hear them, for at most
 `ITEM_WAKE_MS` (60 s). A wake never throws. A failed one (`AutomationWakeFailed`) is held off 1, 2, 4 … minutes, an
 hour at most, through `automation_wake` (engine.md "Behaviour kept from liveplanner"), and nothing runs before the

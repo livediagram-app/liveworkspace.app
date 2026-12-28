@@ -122,7 +122,7 @@ export function LabelsMenu({
   const q = text.trim().toLowerCase();
   const all = labelUsage(planItems).map((u) => u.label);
   const shown = q ? all.filter((l) => l.toLowerCase().includes(q)) : all;
-  const exact = all.some((l) => l.toLowerCase() === q);
+  const exact = all.find((l) => l.toLowerCase() === q);
   const carried = selectionLabels(selected);
   const chip = (l: string) => (
     <span
@@ -144,8 +144,8 @@ export function LabelsMenu({
           onKeyDown={(e) => {
             e.stopPropagation();
             if (isComposingKey(e)) return;
-            if (e.key === 'Enter' && text.trim())
-              onAdd(shown[0] && !exact ? text.trim() : (shown[0] ?? text.trim()));
+            // The label typed, as the plan spells it, never another that holds it and is used more.
+            if (e.key === 'Enter' && text.trim()) onAdd(exact ?? text.trim());
           }}
         />
       </div>

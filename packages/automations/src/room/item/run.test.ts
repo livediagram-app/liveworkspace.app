@@ -5,6 +5,7 @@ import { defineItemKinds, type ItemEvent, type ItemPart, type ItemRun } from '..
 import {
   AUTOMATION_AI_PER_DAY,
   AUTOMATION_FAILURES_TO_PAUSE,
+  AUTOMATION_QUEUE_MAX,
   AUTOMATION_RUNS_PER_DAY,
   AUTOMATION_WAITING_RUNS_MAX,
 } from '../../limits';
@@ -551,7 +552,7 @@ describe('the shared steps', () => {
     });
   });
 
-  it('fail an email with nobody to send to, no address, no words, or no mailer', async () => {
+  it('fail an email with nobody to send to, no address, a send refused, no words, or no mailer', async () => {
     const reasons: (string | undefined)[] = [];
     const one = async (w: World, to: unknown, event = joined(), subject = 'Hi') => {
       w.rule({
@@ -566,11 +567,13 @@ describe('the shared steps', () => {
       { trigger: true },
       joined({ by: { id: 'nobody', name: 'A Guest', color: '' } }),
     );
+    await one(world(), { trigger: true }, joined({ by: { id: 'unsent', name: 'Kim', color: '' } }));
     await one(world(), { owner: true }, joined(), '{{tab.name}}');
     await one(world({ mail: null }), { owner: true });
     expect(reasons).toEqual([
       EMAIL_NOBODY,
       "Couldn't email whoever started it: no address to send to",
+      "Couldn't email whoever started it: the email could not be sent",
       EMAIL_EMPTY,
       EMAIL_NOT_SET_UP,
     ]);
@@ -622,6 +625,30 @@ describe('the shared steps', () => {
     w.sql.exec("UPDATE automation_email_days SET sent = 'x'");
     const [third] = await fire(w);
     expect(third).toMatchObject({ result: 'failed', reason: EMAIL_COUNT_FAILED });
+  });
+
+  it('email typed-in addresses only while the owner’s day, over everything they own, has room', async () => {
+    const w = world();
+    w.ownersDay = 1;
+    w.rule({
+      trigger: { kind: 'joined' },
+      steps: [
+        {
+          kind: 'email',
+          to: { addresses: ['a@example.com', 'b@example.com'] },
+          subject: 'S',
+          body: 'B',
+        },
+      ],
+    });
+    const [run] = await fire(w);
+    expect(run).toMatchObject({
+      result: 'skipped',
+      reason:
+        "The owner's items have sent all the emails to typed-in addresses they can today (200)",
+    });
+    expect(texts(run!)[1]).toBe("Emailed a@example.com (1 left out by today's limit)");
+    expect(w.mailed.map((m) => m.to)).toEqual(['a@example.com']);
   });
 
   it('name typed-in addresses that could not be sent to, and fail the step only when none went', async () => {
@@ -942,6 +969,21 @@ describe('a wake', () => {
     expect(w.engine.schedule.dropped).toBe(0);
     await w.settled();
     expect(w.events.map((e) => e.type)).toContain('AutomationQueueFull');
+  });
+
+  it('logs a burst of tabs past the queue’s room once, and none for tabs that fit', async () => {
+    const w = world();
+    w.rule({ trigger: { kind: 'tab_added' } });
+    const now = Date.now();
+    const bursts = () => runs(w).filter((r) => r.reason === QUEUE_FULL);
+    for (let i = 0; i < 40; i += 1) w.addTab(`fits-${i}`);
+    await wake(w, now);
+    expect(bursts()).toEqual([]);
+    for (let i = 0; i < AUTOMATION_QUEUE_MAX; i += 1) w.addTab(`t${i}`);
+    await wake(w, now + ITEM_MORE_MS);
+    expect(bursts()).toHaveLength(1);
+    await wake(w, now + 2 * ITEM_MORE_MS);
+    expect(bursts()).toHaveLength(1);
   });
 
   it('stops at its wall-time cap, and drops a queue row it cannot read', async () => {

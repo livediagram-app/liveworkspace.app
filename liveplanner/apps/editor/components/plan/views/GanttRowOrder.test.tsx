@@ -171,3 +171,20 @@ describe('reordering Gantt rows', () => {
     expect(order.indexOf('item-gamma')).toBe(order.indexOf(neighbour) - 1);
   });
 });
+
+describe('who moves what on a Gantt', () => {
+  const dateHandles = () => document.querySelectorAll('[data-gantt-handle]').length;
+
+  it('a Participant drags dates, but not rows or the names column', () => {
+    chart({}, { canEdit: false, canEditCards: true });
+    expect(dateHandles()).toBeGreaterThan(0);
+    expect(grip('item-alpha')).toBeNull();
+    expect(screen.queryByRole('separator')).toBeNull();
+  });
+
+  it('a Viewer drags neither', () => {
+    chart({}, { canEdit: false, canEditCards: false });
+    expect(dateHandles()).toBe(0);
+    expect(grip('item-alpha')).toBeNull();
+  });
+});

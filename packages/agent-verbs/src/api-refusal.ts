@@ -10,6 +10,11 @@ export interface ApiRefusal {
   message: string;
 }
 
+/** Whether the api said no, so what was asked for was not made. A 5xx, like no answer at all, says nothing of that: the
+ *  write may have landed before it (@liveworkspace/index-client maybeMade draws the same line). */
+export const refusedOutright = (err: unknown): boolean =>
+  err instanceof ApiError && err.status < 500;
+
 // Archived's refusals (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), by the index's code:
 // an archived file opens and changes for nobody until it is moved out (the MCP's unarchive_<noun>, the CLI's
 // unarchive, or the Explorer's Change Folder); a teammate edits a team's file but only its maker puts it away; a

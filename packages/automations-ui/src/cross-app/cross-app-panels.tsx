@@ -28,6 +28,10 @@ type Props<Step> = ActionPanelProps<Step, unknown>;
 
 const GONE = 'No longer there';
 
+// A refusal names the target's own part (`target.item`: nothing picked), so the field is marked for any of them.
+const targetAtFault = (invalidPath: string | null): boolean =>
+  invalidPath === 'target' || !!invalidPath?.startsWith('target.');
+
 /** The people a Notify may pick: the item's (an item kit's outline) or the plan's (liveplanner's). */
 function outlinePeople(outline: unknown): readonly { id: string; name: string }[] {
   const o = outline as { item?: { people?: unknown }; people?: unknown } | null;
@@ -70,7 +74,7 @@ export function PlanCardPanel({ action, onChange, outline, invalidPath }: Props<
         target={action.target}
         apps={['liveplanner']}
         noun="plan"
-        invalid={invalidPath === 'target'}
+        invalid={targetAtFault(invalidPath)}
         onChange={(target) => set({ target, board: '', column: '' })}
       >
         {(target) => {
@@ -209,7 +213,7 @@ export function KbPagePanel({ action, onChange, outline, invalidPath }: Props<Kb
         target={action.target}
         apps={['liveknowledge']}
         noun="knowledgebase"
-        invalid={invalidPath === 'target'}
+        invalid={targetAtFault(invalidPath)}
         onChange={(target) => {
           const { parent: _drop, ...rest } = action;
           onChange({ ...rest, target });
@@ -281,7 +285,7 @@ export function SpacePostPanel({ action, onChange, outline, invalidPath }: Props
         target={action.target}
         apps={['livehuddle']}
         noun="Space"
-        invalid={invalidPath === 'target'}
+        invalid={targetAtFault(invalidPath)}
         onChange={(target) => onChange({ ...action, target, spaceTab: '' })}
       >
         {(target) => {
@@ -333,7 +337,7 @@ export function DocTabPanel({ action, onChange, outline, invalidPath }: Props<Do
         target={action.target}
         apps={['livedocuments', 'livediagram']}
         noun="document"
-        invalid={invalidPath === 'target'}
+        invalid={targetAtFault(invalidPath)}
         onChange={(target) => onChange({ ...action, target, docTemplate: '' })}
       >
         {(target) => {
@@ -404,7 +408,9 @@ export function InboxNoticePanel({
           onChange({
             ...action,
             to: [
-              ...ids.slice(0, CROSS_APP_NOTICE_PEOPLE_MAX).map((person) => ({ person })),
+              ...ids
+                .slice(0, Math.max(0, CROSS_APP_NOTICE_PEOPLE_MAX - values.length))
+                .map((person) => ({ person })),
               ...values,
             ],
           })

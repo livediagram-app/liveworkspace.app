@@ -112,6 +112,38 @@ describe('FormBoardStrip', () => {
     await waitFor(() => expect(copy.innerHTML).not.toBe(glyph));
   });
 
+  it('reads Closed past its Close On or at its Response Limit, Paused once the month is used', async () => {
+    const said = async (form: Partial<FormBoardValue['forms'][number]>, link: object = {}) => {
+      vi.mocked(fetch).mockImplementation(async () =>
+        Response.json({
+          link: { code: 'AbCdEfGhIjKlMnOpQrStU1', open: true, createdAt: 1 },
+          responses: 3,
+          // One was deleted since: the limit counts what was received.
+          received: 4,
+          unseen: 0,
+          suspendedAt: null,
+          canPublish: true,
+          ...link,
+        }),
+      );
+      const { container, unmount } = render(
+        <FormBoardContext.Provider
+          value={value({ forms: [{ tabId: 'f1', heading: 'Bug Report', ...form }] })}
+        >
+          <FormBoardStrip palette={palette} />
+        </FormBoardContext.Provider>,
+      );
+      await screen.findByRole('group', { name: 'Bug Report, 3 responses' });
+      const text = container.textContent;
+      unmount();
+      return text;
+    };
+    expect(await said({ limit: 5 })).toContain('Accepting');
+    expect(await said({ limit: 4 })).toContain('Closed');
+    expect(await said({ closesAt: Date.now() - 1000 })).toContain('Closed');
+    expect(await said({}, { month: { limit: 100, full: true } })).toContain('Paused');
+  });
+
   // Work Tracker 1288: at 390 px the pill ran on under the top-right corner card. It now gives way inside the header:
   // nothing in it holds its width (no shrink-0 on the strip or the pill), the name truncates first and on a phone
   // leaves sight, and the glyph, dot and buttons never shrink.

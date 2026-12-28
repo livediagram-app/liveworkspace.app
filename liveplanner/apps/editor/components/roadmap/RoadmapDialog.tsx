@@ -9,7 +9,13 @@
 // own (one change to the plan's card types), never as an offer. Opened from a board's Roadmap pill it starts on that
 // board (`startBoardId`), and every change to its list of published roadmaps goes back to the pills (`onRoadmaps`).
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { PublishedRoadmap, RoadmapSettings, RoadmapsResponse } from '@liveplanner/api-schema';
+import type {
+  PublishedRoadmap,
+  RoadmapBoard,
+  RoadmapForm,
+  RoadmapSettings,
+  RoadmapsResponse,
+} from '@liveplanner/api-schema';
 import { Button, ConfirmPopover, useMediaQuery } from '@liveplanner/ui';
 import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -19,6 +25,7 @@ import { apiPublishForm } from '@/lib/api/forms';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { typeShowsVotes, withInheritance, withVotesShown } from '@liveplanner/items';
 import type { ItemTypesSlice } from '@/hooks/plan/useItemTypes';
+import { createLatestSaves } from '@/lib/latest-saves';
 import { track } from '@/lib/telemetry';
 import { readRoadmaps, saveRoadmap, unpublishRoadmap } from './roadmap-client';
 import { RoadmapLimitReached } from './roadmap-limit';
@@ -31,7 +38,7 @@ import {
   type RoadmapHolder,
 } from '@/components/tier/tier-words';
 import { RoadmapLimit } from './RoadmapLimit';
-import { defaultRoadmapSettings, settingsReady } from './roadmap-defaults';
+import { defaultRoadmapSettings, formFits, settingsReady } from './roadmap-defaults';
 import type { RoadmapScope } from './roadmap-gate';
 import { roadmapHeroArt } from './RoadmapHeroArt';
 import { RoadmapSettingsForm } from './RoadmapSettingsForm';
@@ -43,16 +50,27 @@ import { useRoadmapPreview } from './use-roadmap-preview';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
-const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
-  title: r.title,
-  columns: r.columns,
-  types: r.types,
-  fields: r.fields,
-  voting: r.voting,
-  formCode: r.formCode,
-  ...(r.intro ? { intro: r.intro } : {}),
-  ideas: r.ideas ?? null,
-});
+// A published roadmap's settings as the dialog edits and saves them: a column, a card type or a form the board or the
+// plan has lost since drops out, as it has on the page, or the api would refuse every later change.
+const settingsOf = (
+  r: PublishedRoadmap,
+  board: RoadmapBoard,
+  forms: readonly RoadmapForm[],
+): RoadmapSettings => {
+  const onBoard = (status: string) => board.columns.some((c) => c.status === status);
+  const columns = r.columns.filter(onBoard);
+  const form = forms.find((f) => f.code === r.formCode);
+  return {
+    title: r.title,
+    columns,
+    types: r.types.filter((id) => board.types.some((t) => t.id === id)),
+    fields: r.fields,
+    voting: r.voting,
+    formCode: form && formFits(form, columns) ? form.code : null,
+    ...(r.intro ? { intro: r.intro } : {}),
+    ideas: r.ideas && onBoard(r.ideas.status) ? r.ideas : null,
+  };
+};
 
 // "Project", "Project and Bug", "Project, Bug and Task".
 // The footer's buttons from md: sized to their words, not the dialog's width.
@@ -94,6 +112,7 @@ export function RoadmapDialog({
   const [draft, setDraft] = useState<RoadmapSettings | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [saves] = useState(() => createLatestSaves<PublishedRoadmap>());
   const [confirming, setConfirming] = useState<HTMLElement | null>(null);
   // With Pro on (spec "Tiers"): the plan's owner as the read named it, a publish their tier refused (in the refusal's
   // own numbers), and Publish This One Instead waiting on its confirm.
@@ -173,7 +192,7 @@ export function RoadmapDialog({
   const published = board ? (data?.roadmaps.find((r) => r.boardId === board.id) ?? null) : null;
   const settings: RoadmapSettings | null = board
     ? published
-      ? settingsOf(published)
+      ? settingsOf(published, board, data?.forms ?? [])
       : draft && boardId === board.id
         ? draft
         : defaultRoadmapSettings(board)
@@ -265,6 +284,7 @@ export function RoadmapDialog({
     setBusy(true);
     setSaveFailed(false);
     try {
+      await saves.settled(other.boardId);
       await unpublishRoadmap(scope, other.boardId);
       track('Plan', 'Ended', 'Roadmap');
       setData((d) =>
@@ -282,7 +302,7 @@ export function RoadmapDialog({
   }
 
   // Before publishing a change only moves the draft; once published it saves at once, keeping the link, and goes
-  // back if the save fails.
+  // back if the save fails. Two quick changes save in turn, the newest last (latest-saves.ts).
   async function change(next: RoadmapSettings) {
     if (!board) return;
     setSaveFailed(false);
@@ -292,18 +312,19 @@ export function RoadmapDialog({
       return;
     }
     if (!settingsReady(next)) return;
-    const before = published;
     putRoadmap({ ...published, ...next });
-    try {
+    const ran = await saves.save(board.id, published, async () => {
       const { roadmap } = await saveRoadmap(scope, board.id, next);
       track('Plan', 'Changed', 'Roadmap');
-      putRoadmap(roadmap);
-    } catch {
-      putRoadmap(before);
-      // The preview's heading goes back with the field, not left on the title that did not save.
-      setTyped(null);
-      setSaveFailed(true);
-    }
+      return roadmap;
+    });
+    // One that joined a save already going is answered with it.
+    if (!ran) return;
+    putRoadmap(ran.kept);
+    if (!ran.failed) return;
+    // The preview's heading goes back with the field, not left on the title that did not save.
+    setTyped(null);
+    setSaveFailed(true);
   }
 
   async function unpublish() {
@@ -312,9 +333,11 @@ export function RoadmapDialog({
     setBusy(true);
     setSaveFailed(false);
     try {
+      // A change still saving lands first: after the page came down it would put it out again.
+      await saves.settled(board.id);
       await unpublishRoadmap(scope, board.id);
       track('Plan', 'Ended', 'Roadmap');
-      setDraft(published ? settingsOf(published) : null);
+      setDraft(published ? settingsOf(published, board, data?.forms ?? []) : null);
       setBoardId(board.id);
       setData((d) =>
         d ? { ...d, roadmaps: d.roadmaps.filter((r) => r.boardId !== board.id) } : d,
@@ -334,9 +357,9 @@ export function RoadmapDialog({
   // Makes the form and answers its code, or null (the problem is shown).
   async function makeForm(): Promise<string | null> {
     if (!board || !settings || !newForm || !hidden || !data || making.current) return null;
-    making.current = true;
     const typeId = settings.types[0] ?? board.types[0]?.id;
     if (!typeId) return null;
+    making.current = true;
     let code: string | null = null;
     setMakingForm(true);
     setFormProblem(null);

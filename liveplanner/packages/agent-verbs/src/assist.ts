@@ -12,8 +12,8 @@ export {
   type SheetChangeContext,
 } from './sheets/sheet-change-build';
 export { darkCanvas } from './sheets/sheet-design';
-export { sheetChartElements, type SheetChartOut } from './sheets/sheet-charts';
-export { chartsCleared, chartsFollowing, type SheetChartEl } from './sheets/sheet-chart-follow';
+export { sheetChartElements } from './sheets/sheet-charts';
+export { chartsAfter, type ChartStep, type SheetChartEl } from './sheets/sheet-chart-follow';
 export { draftOf, type FormDraft } from './forms/form-draft';
 export { applyFormChanges, type FormChange } from './forms/form-changes';
 export type { FormWorld } from './forms/form-world';

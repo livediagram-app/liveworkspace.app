@@ -14,6 +14,7 @@ import {
   ITEM_LABELS_MAX,
   ITEM_WRITE_RETRIES,
   AUTOMATION_ADDRESS_EMAILS_PER_DAY,
+  AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY,
   AUTOMATION_COLOR,
   AUTOMATION_PERSON_ID,
   addressWords,
@@ -53,6 +54,7 @@ import {
   type CommentMention,
 } from '@liveplanner/project';
 import { isAccountId } from '@liveworkspace/auth-client';
+import { accountsAllowance } from '@liveworkspace/index-app';
 import {
   getItemStoreHead,
   fieldsGrowth,
@@ -69,11 +71,17 @@ import { notifyRecipients } from '../../person/notify';
 import { emailEnabled, sendEmail } from '../../email/client';
 import { automationEmail } from '../../email/templates';
 import type { PlanEnv } from '../../types';
+import { accountCredentials } from '../../auth/accounts';
 import { SYSTEM_ACTOR, insertThread, writeThread } from '../card-thread-store';
 import type { AutomationPlan } from './automation-plan';
 import type { HistorySource } from './automation-queue';
 import type { Sql } from './automation-store';
-import { claimAddresses, sendToAddresses, type AddressClaim } from './automation-addresses';
+import {
+  claimAddresses,
+  sendToAddresses,
+  withinOwnersDay,
+  type AddressClaim,
+} from './automation-addresses';
 import { cardUrl } from './automation-plan';
 
 export interface WriteDeps {
@@ -102,6 +110,7 @@ type WriteOutcome =
 // Spec "Typed-in addresses": the Audit Trail's words when the day's limit, or a count that would not read, held an
 // email back.
 const ADDRESSES_SPENT = `the plan's ${AUTOMATION_ADDRESS_EMAILS_PER_DAY} emails a day to typed-in addresses are spent`;
+const OWNER_DAY_SPENT = `the owner's ${AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY} emails a day to typed-in addresses, over everything they own, are spent`;
 export const ADDRESS_COUNT_UNREAD = "Not emailed: today's email count couldn't be read";
 
 // The rule's write as a card write would be refused, in words.
@@ -468,7 +477,7 @@ async function applyThreads(
       continue;
     }
     if (email.addresses) {
-      const held = emailAddresses(deps, plan, rule, card, email, email.addresses, url, notes);
+      const held = await emailAddresses(deps, plan, rule, card, email, email.addresses, url, notes);
       skipped ??= held;
       continue;
     }
@@ -488,7 +497,7 @@ async function applyThreads(
 // An email to typed-in addresses: claimed on the room's SQLite now (so the Audit Trail can say what went), sent in
 // the background. Answers the reason when the day's limit, or a count that would not read, held any back; an
 // address that unsubscribed is a note, and the others still get theirs. Email off: nothing claimed, nothing sent.
-function emailAddresses(
+async function emailAddresses(
   deps: WriteDeps,
   plan: AutomationPlan,
   rule: AutomationRule,
@@ -497,7 +506,7 @@ function emailAddresses(
   addresses: readonly string[],
   url: string,
   notes: AutomationStepLine[],
-): string | undefined {
+): Promise<string | undefined> {
   if (!emailEnabled(deps.env)) return undefined;
   let claim: AddressClaim;
   try {
@@ -514,7 +523,13 @@ function emailAddresses(
       ok: true,
       text: `Not emailed: ${addressWords(claim.unsubscribed)} unsubscribed`,
     });
-  if (claim.send.length)
+  const day = await withinOwnersDay(
+    accountsAllowance(accountCredentials(deps.env)),
+    plan.ownerId,
+    claim.send,
+    Date.now(),
+  );
+  if (day.send.length)
     deps.defer(
       sendToAddresses(
         deps.env,
@@ -528,16 +543,17 @@ function emailAddresses(
           cardUrl: url,
           ...(email.field ? { why: 'field' as const } : {}),
         },
-        claim.send,
+        day.send,
       ).catch((error: unknown) =>
         console.warn('[automations] email.failed', { error: String(error) }),
       ),
     );
-  if (!claim.capped) return undefined;
+  if (!claim.capped && !day.held) return undefined;
   const wanted = claim.send.length + claim.capped;
-  const reason = claim.send.length
-    ? `Emailed ${claim.send.length} of ${wanted} addresses: ${ADDRESSES_SPENT}`
-    : `Not emailed: ${ADDRESSES_SPENT}`;
+  const spent = claim.capped ? ADDRESSES_SPENT : OWNER_DAY_SPENT;
+  const reason = day.send.length
+    ? `Emailed ${day.send.length} of ${wanted} addresses: ${spent}`
+    : `Not emailed: ${spent}`;
   notes.push({ kind: 'action', ok: false, text: reason });
   return reason;
 }

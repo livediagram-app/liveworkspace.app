@@ -125,7 +125,14 @@ export type AutomationStepDoorCall = {
   from: { title: string; url: string };
   chain: CrossAppChain;
   step: CrossAppTargetedStep;
+  // A person's own attempt at a new page (Write It Up, a call's summary), never a rule's: the ids it may be made under,
+  // in turn. A page standing under one is the attempt's, answered rather than written again; one put in the Trash is
+  // passed over for the next. The index makes them (its attempts.ts), so only the same person's same ask names them.
+  newIds?: string[];
 };
+
+// The ids one attempt names, at most.
+export const ATTEMPT_NAMES_MAX = 4;
 
 export const CROSS_APP_REFUSALS = [
   // The author cannot edit the target (or it is gone, in the Trash, archived): the rule pauses.

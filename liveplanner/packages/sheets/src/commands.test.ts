@@ -160,6 +160,14 @@ describe('clearing and formatting', () => {
     expect(fmt(b, 'A1')).toEqual({ bt: border, bl: border, bb: border, br: border });
     run(b, borderRange(b.wb, id, range, 'none', border));
     expect(fmt(b, 'A1')).toBeUndefined();
+    // A line on the edge that the cell beside it holds goes with None; that cell's own others stay.
+    run(b, borderRange(b.wb, id, range, 'all', border));
+    run(b, borderRange(b.wb, id, { r1: 1, c1: 1, r2: 1, c2: 1 }, 'none', border));
+    expect(fmt(b, 'A2')).toEqual({ bt: border, bb: border, bl: border });
+    expect(fmt(b, 'B1')).toEqual({ bt: border, bl: border, br: border });
+    run(b, borderRange(b.wb, id, { r1: 0, c1: 0, r2: 0, c2: 0 }, 'none', border));
+    expect(fmt(b, 'A2')).toEqual({ bb: border, bl: border });
+    expect(fmt(b, 'B1')).toEqual({ bt: border, br: border });
     for (const mode of ['all', 'top', 'bottom', 'left', 'right'] as const)
       expect(borderRange(b.wb, id, range, mode, border)?.kind).toBe('cells');
     expect(borderRange(b.wb, 'nope', range, 'all', border)).toBeNull();
@@ -203,6 +211,16 @@ describe('fill', () => {
     expect(b.v('D3')).toBe('Sat');
     run(b, fillRange(b.wb, id, { r1: 4, c1: 5, r2: 4, c2: 5 }, { r1: 4, c1: 4, r2: 4, c2: 5 }));
     expect(b.v('E5')).toBe('Tue');
+  });
+  it('steps the first of each month by months, however the dates are drawn', () => {
+    const b = book({ A1: '2026-01-01', A2: '2026-02-01' });
+    const id = b.sheets[0]!.id;
+    run(
+      b,
+      formatRanges(b.wb, id, [{ r1: 0, c1: 0, r2: 1, c2: 0 }], { nf: 'custom', nc: 'mmm yyyy' }),
+    );
+    run(b, fillRange(b.wb, id, { r1: 0, c1: 0, r2: 1, c2: 0 }, { r1: 0, c1: 0, r2: 3, c2: 0 }));
+    expect(b.v('A4')).toBe((b.v('A1') as number) + 90);
   });
   it('copies with Ctrl, fills Ctrl+D and Ctrl+R, and clears when dragged back', () => {
     const b = book({ A1: '1', B1: '=A1+1' });

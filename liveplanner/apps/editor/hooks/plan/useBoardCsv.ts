@@ -3,6 +3,7 @@
 // A board's Download CSV and Import CSV… (docs/specs/026-plan/plan-board.md "CSV"): the rows come from
 // @liveplanner/items (board-csv.ts), the CSV text from the Sheet's reader and writer, and the board publishes both
 // actions for its Board tab's tab menu (board-csv-registry.ts).
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 import {
   ITEMS_MAX,
   boardCsvImport,
@@ -98,7 +99,7 @@ export function useBoardCsv(elementId: string, setup: PlanBoardSetup | null): vo
           onImportCsvFile: (file) =>
             void importFile({
               tooBig: file.size > BOARD_CSV_MAX_BYTES,
-              text: () => file.text(),
+              text: () => readTextFile(file),
             }),
         }
       : undefined,

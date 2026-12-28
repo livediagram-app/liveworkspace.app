@@ -21,7 +21,9 @@ export function useFormBoardValue(input: {
   const feeding = formsFeeding(tabs, activeTabId);
   // Keyed on what the strip shows, so a tab edit elsewhere does not redraw every board header: while the key holds,
   // the array taken when it last changed stands (adjusted during render, so the change shows in this render).
-  const key = feeding.map((f) => `${f.tabId}:${f.heading}`).join('|');
+  const key = feeding
+    .map((f) => `${f.tabId}:${f.heading}:${f.closesAt ?? ''}:${f.limit ?? ''}`)
+    .join('|');
   const [held, setHeld] = useState({ key, forms: feeding });
   if (held.key !== key) setHeld({ key, forms: feeding });
   const forms = held.key === key ? held.forms : feeding;

@@ -9,7 +9,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { answerWithoutMarkers } from '@liveworkspace/ask';
 import { askSender } from '@liveworkspace/ask/ui';
-import { ITEM_CALL_SUMMARY_MAX, type Item, type SpaceCall } from '@liveworkspace/index-client';
+import {
+  ITEM_CALL_SUMMARY_MAX,
+  newAskAttempts,
+  type Item,
+  type SpaceCall,
+} from '@liveworkspace/index-client';
 import { Button } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -31,6 +36,10 @@ import {
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 type Kbs = { state: 'loading' } | { state: 'ready'; items: Item[] } | { state: 'failed' };
+
+// Sent again after no answer, the same summary finds the page an unheard try wrote, the dialog closed in between or not
+// (attempt.ts).
+const attempts = newAskAttempts();
 
 const FIELD =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
@@ -138,12 +147,15 @@ export function WrapUpDialog({
   const sendSummary = async () => {
     if (!kb || sending) return;
     setSending(true);
+    const asked = [spaceId, call.id, kb, title.trim(), body];
     try {
       const { summary } = await indexClient.sendCallSummary(spaceId, {
         knowledgebase: kb,
         title: title.trim(),
         body,
+        attempt: attempts.id(asked),
       });
+      attempts.done(asked);
       track('UI', 'Created', 'CallSummary');
       setSent(summary);
       onSent();

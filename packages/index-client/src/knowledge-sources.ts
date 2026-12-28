@@ -142,7 +142,7 @@ export function knowledgePlaceHash(place: KnowledgePlace, citation?: AskCitation
   if (more.length) hash.set('els', more.map(encodeURIComponent).join(','));
   if (place.cardId) hash.set('item', place.cardId);
   if (citation) {
-    hash.set('ask', citation.question.slice(0, ASK_CITATION_QUESTION_MAX));
+    hash.set('ask', cutText(citation.question, ASK_CITATION_QUESTION_MAX));
     hash.set('from', citation.from);
   }
   return `#${hash.toString()}`;

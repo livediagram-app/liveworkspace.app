@@ -99,6 +99,8 @@ shareable as it is, and the device's own setting applies through System.
 The site is static, so the control asks the accounts API (`GET /api/auth/get-session`, on this
 origin, with the session cookie) once the page is up. Until it hears, the control's place holds its skeleton
 ([The account control while it loads](#the-account-control-while-it-loads)), so the bar doesn't jump. The sign-in pages leave it out: they are the sign-in.
+No answer (offline, or the accounts service failing) is not a "no": it asks again after 1 and 4 seconds, still
+waiting, before it shows Sign in, and once more when the connection or the reader comes back to the page.
 
 The menu is one component, `AccountMenu` in `@liveworkspace/account-menu` (`packages/account-menu`), signed in or
 as Guest (its `guest` prop: where Sign in and Create account go, and Settings where a guest has some), and
@@ -952,7 +954,8 @@ the `liveworkspace-app` meta an app's E2E stack adds ([one-explorer.md](../004-i
   app's hint outlived its session (`retrySilentSignIn`, liveworkspace/docs/specs/003-accounts/accounts.md "A hint that
   outlived its session"); Sign In and Sign Out are the app's
   (`components/explorer/AppAccountControl.tsx`). Teams are run here as on liveworkspace.app; after a change the
-  page asks the app for a fresh token (`renewIdentity`), which names them.
+  page asks the app for a fresh token (`renewIdentity`), which names them. A change made while an ask is still out
+  asks again, on an app's address once that one is answered, and only the newest answer is kept.
 - **Links** to the app's items, New, previews, the Library and Import from use the page's own origin
   (`appOrigin`); share links are always the app's public site. The Settings panel opens here in place (the bottom
   bar, the account menu, `?settings=`). Its Profile's Name and Colour is set in place there, over the app's token

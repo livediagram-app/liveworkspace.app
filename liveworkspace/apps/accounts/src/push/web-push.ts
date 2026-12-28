@@ -32,8 +32,11 @@ function concat(...parts: Uint8Array[]): Uint8Array {
 
 // A P-256 public key in the uncompressed form (0x04, x, y): 65 bytes.
 const POINT_LENGTH = 65;
-// The record size this Worker writes: one record holds any payload it sends (MAX_PUSH_PAYLOAD_BYTES).
+// The record size this Worker writes: a message is one record.
 const RECORD_SIZE = 4096;
+/** The longest payload one record holds: push services take about 4 KB of body, so what is left after the header, the
+ *  delimiter and the tag. */
+export const MAX_PUSH_PAYLOAD_BYTES = RECORD_SIZE - 86 - 1 - 16;
 
 async function hkdf(
   salt: Uint8Array,
@@ -65,7 +68,8 @@ interface EncryptOverrides {
 /**
  * Encrypts `payload` for one subscription as an `aes128gcm` body (RFC 8291 section 3.4): a fresh ECDH key pair and
  * salt every message, the shared secret mixed with the subscription's auth secret, one record, delimiter 0x02.
- * Null when the subscription's keys are not a P-256 point and a 16-byte secret.
+ * Null when the subscription's keys are not a P-256 point and a 16-byte secret, or the payload is past
+ * MAX_PUSH_PAYLOAD_BYTES.
  */
 export async function encryptPayload(
   keys: SubscriptionKeys,
@@ -76,8 +80,7 @@ export async function encryptPayload(
   const authSecret = fromBase64Url(keys.auth);
   if (!uaPublic || uaPublic.length !== POINT_LENGTH || uaPublic[0] !== 4) return null;
   if (!authSecret || authSecret.length !== 16) return null;
-  // One record: the payload, its delimiter and the tag. Push services take about 4 KB of body, header included.
-  if (payload.length + 1 + 16 + 86 > RECORD_SIZE) return null;
+  if (payload.length > MAX_PUSH_PAYLOAD_BYTES) return null;
 
   let receiver: CryptoKey;
   try {

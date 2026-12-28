@@ -147,6 +147,23 @@ describe('Not Edited For', () => {
     expect(queued(w.sql)[0]).toMatchObject({ id: `t:${rule.id}:${at(9, 8)}` });
   });
 
+  it('never reads a rule’s own save as an edit, its own steps’ or another rule’s', async () => {
+    const w = world();
+    w.addTab('t1');
+    const rule = stale(w);
+    w.outline.editedAt = at(1, 0);
+    expect(await time(w, at(4, 9))).toBe(1);
+    vi.setSystemTime(at(4, 9));
+    await runItemAutomations(w.engine, at(4, 9));
+    // What the step wrote is the item's last save now.
+    w.outline.editedAt = at(4, 9);
+    expect(await time(w, at(6, 9))).toBe(0);
+    expect(await time(w, at(7, 9))).toBe(0);
+    expect(rowsOf(w.sql, 'SELECT id FROM automation_fired')).toEqual([
+      { id: `t:${rule.id}:${at(1, 0)}` },
+    ]);
+  });
+
   it('keeps the stretch of an item archived and brought back', async () => {
     const w = world();
     w.addTab('t1');

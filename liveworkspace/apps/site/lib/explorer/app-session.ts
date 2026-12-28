@@ -53,6 +53,9 @@ const RENEW_BEFORE_MS = 60_000;
 let account: AppAccount | null = null;
 let accountPending: Promise<AppAccountAnswer> | null = null;
 let answered = false;
+// An ask a team change overtook, still on its way: the next one waits for it, since each answer rotates the refresh
+// token and the same one sent twice is answered with the first one's claims.
+let overtaken: Promise<unknown> | null = null;
 
 function cookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
@@ -184,8 +187,14 @@ export function appAccountAnswer(now = Date.now()): Promise<AppAccountAnswer> {
     account = null;
     return answer(null);
   }
-  accountPending ??= askToken().then((asked) => {
+  if (accountPending) return accountPending;
+  const asking: Promise<AppAccountAnswer> = (
+    overtaken ? overtaken.then(askToken) : askToken()
+  ).then((asked) => {
+    // Overtaken: its answer is from before the change, so nothing is kept of it.
+    if (accountPending !== asking) return asked;
     accountPending = null;
+    overtaken = null;
     // No answer in time says nothing about the session: nothing kept, and no silent sign-in on it.
     if (!asked.reached) return asked;
     const found = asked.account;
@@ -201,7 +210,8 @@ export function appAccountAnswer(now = Date.now()): Promise<AppAccountAnswer> {
     }
     return asked;
   });
-  return accountPending;
+  accountPending = asking;
+  return asking;
 }
 
 // Who hears the account change in place (a colour just picked in Settings › Profile): the header's avatar and the
@@ -229,6 +239,7 @@ export function setAppAccountColour(colour: string | null) {
 /** Asks the app for a fresh token next time (a team made since the last one, which the new token names). */
 export function forgetAppAccount() {
   account = null;
+  overtaken = accountPending ?? overtaken;
   accountPending = null;
 }
 
@@ -273,6 +284,7 @@ export function appGuestTokens(app: AppName): GuestTokens {
 export function resetAppSession() {
   account = null;
   accountPending = null;
+  overtaken = null;
   answered = false;
   guestTokens.clear();
 }

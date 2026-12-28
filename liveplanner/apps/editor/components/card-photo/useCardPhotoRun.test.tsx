@@ -88,6 +88,15 @@ afterEach(() => vi.restoreAllMocks());
 
 const start = (over: Partial<PhotoRunDeps> = {}) => renderHook(() => useCardPhotoRun(depsOf(over)));
 
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((yes) => {
+    resolve = yes;
+  });
+  return { promise, resolve };
+}
+
 describe('a run', () => {
   it('reads a photo into the review, adds the card with the photo, and starts the next', async () => {
     const { result } = start();
@@ -126,6 +135,42 @@ describe('a run', () => {
       'Plan·Used·CardFromPhoto',
       'Plan·Created·CardFromPhoto',
     ]);
+  });
+
+  // card-from-photo.md "The flow": the read is dropped when the photo changes or the dialog closes, one not sent yet too.
+  it.each([
+    ['the dialog closes', (r: ReturnType<typeof start>) => r.result.current.close()],
+    ['the dialog goes away', (r: ReturnType<typeof start>) => r.unmount()],
+    ['Change Photo is pressed', (r: ReturnType<typeof start>) => r.result.current.changePhoto()],
+  ])('sends nothing when %s while the photo is made ready', async (_when, leave) => {
+    const codec = deferred<ReturnType<typeof fakeCodec>['codec']>();
+    const hook = start({ codec: () => codec.promise });
+    let chosen: Promise<void> = Promise.resolve();
+    act(() => void (chosen = hook.result.current.choose(photo())));
+    act(() => leave(hook));
+    codec.resolve(fakeCodec().codec);
+    await act(() => chosen);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('keeps the later of two photos chosen quickly, and says when a photo can’t be opened offline', async () => {
+    const slow = deferred<ReturnType<typeof fakeCodec>['codec']>();
+    const codec = vi
+      .fn<PhotoRunDeps['codec']>()
+      .mockReturnValueOnce(slow.promise)
+      .mockResolvedValueOnce(fakeCodec().codec)
+      .mockRejectedValueOnce(new Error('chunk'));
+    const { result } = start({ codec });
+    let first: Promise<void> = Promise.resolve();
+    act(() => void (first = result.current.choose(photo())));
+    await act(() => result.current.choose(photo()));
+    slow.resolve(fakeCodec().codec);
+    await act(() => first);
+    expect(send).toHaveBeenCalledTimes(1);
+    act(() => result.current.changePhoto());
+    await act(() => result.current.choose(photo()));
+    expect(result.current.preparing).toBe(false);
+    expect(result.current.bandSaid).toBe(PHOTO_NOT_SENT);
   });
 
   it('counts an unticked suggestion once, and a read closed with no card', async () => {

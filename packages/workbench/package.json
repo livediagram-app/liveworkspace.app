@@ -321,6 +321,7 @@
     "./components/primitives/AnimatedHeightBox": "./src/components/primitives/AnimatedHeightBox.tsx",
     "./components/primitives/BottomSheet": "./src/components/primitives/BottomSheet.tsx",
     "./components/primitives/NumberDraftInput": "./src/components/primitives/NumberDraftInput.tsx",
+    "./components/primitives/DecimalInput": "./src/components/primitives/DecimalInput.tsx",
     "./components/primitives/ChartReadout": "./src/components/primitives/ChartReadout.tsx",
     "./components/primitives/ChevronIcon": "./src/components/primitives/ChevronIcon.tsx",
     "./components/primitives/ConfirmPopover": "./src/components/primitives/ConfirmPopover.tsx",

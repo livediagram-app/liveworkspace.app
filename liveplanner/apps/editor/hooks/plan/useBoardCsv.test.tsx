@@ -191,12 +191,21 @@ describe('useBoardCsv', () => {
     expect(pickTabFile).not.toHaveBeenCalled();
   });
 
+  it('reads a file in hand saved in Windows-1252 with its accents and currency signs', async () => {
+    const plan = planOf();
+    renderHook(() => useBoardCsv('b11', setup), { wrapper: wrap(plan) });
+    const bytes = Uint8Array.from('Title\nCaf\xe9 \xa35\n', (c) => c.charCodeAt(0));
+    boardCsvEntryOf('b11')!.onImportCsvFile(new File([bytes], 'cards.csv'));
+    await vi.waitFor(() => expect(plan.addItems).toHaveBeenCalled());
+    expect(JSON.stringify(vi.mocked(plan.addItems!).mock.calls)).toContain('Café £5');
+  });
+
   it('refuses a file in hand past the limit without reading it', async () => {
     const plan = planOf();
     renderHook(() => useBoardCsv('b10', setup), { wrapper: wrap(plan) });
     const big = new File(['x'], 'big.csv');
     Object.defineProperty(big, 'size', { value: BOARD_CSV_MAX_BYTES + 1 });
-    const read = vi.spyOn(big, 'text');
+    const read = vi.spyOn(big, 'arrayBuffer');
     boardCsvEntryOf('b10')!.onImportCsvFile(big);
     await vi.waitFor(() => expect(plan.notify).toHaveBeenCalledWith(BOARD_CSV_TOO_BIG));
     expect(read).not.toHaveBeenCalled();

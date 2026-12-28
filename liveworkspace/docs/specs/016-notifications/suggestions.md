@@ -76,7 +76,8 @@ While a dialog is open over the page it waits, undrawn, and shows again when the
   the newest of the item's team, or for an item of the person's own their newest, always one they can edit; none means
   the suggestion is not shown. The page is written as the
   person, never verified, and ends "From <title> (<app>): <link>". A toast says "Written up in <knowledgebase>" with
-  **Open Page**; a refusal says why.
+  **Open Page**; a refusal says why. Pressed again after an answer was lost, the page the first press wrote is the one
+  answered ([Pressing it again](../004-index/write-up.md#pressing-it-again)).
 - Connecting goes through Connect File, one connection per item, at View.
 
 ## Telemetry

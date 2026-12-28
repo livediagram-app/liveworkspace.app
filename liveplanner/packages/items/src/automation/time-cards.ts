@@ -14,7 +14,7 @@ import type { Item } from '../item';
 import { itemStatus } from '../item';
 import { dayKey, dayNumber } from '../plan-view-dates';
 import { addDays, localDay } from '../repeat-dates';
-import { allHold, type ConditionContext } from './conditions';
+import { allHold, cardsReader, type ConditionContext } from './conditions';
 import type { AutomationTimeTrigger } from './schedule';
 import { AUTOMATION_TIME_CARDS_MAX, type AutomationCondition } from './types';
 
@@ -60,6 +60,7 @@ export function timeCards(
       : t.kind === 'stuck'
         ? `k:${rule.id}:${card.id}:${card.updatedAt}`
         : `d:${rule.id}:${card.id}:${dayKey(due!)}`;
+  const cards = cardsReader(items);
   const hits: { card: Item; due: number | undefined; eventId: string }[] = [];
   for (const card of items) {
     if (isTrashed(card) || isArchived(card)) continue;
@@ -76,7 +77,7 @@ export function timeCards(
       continue;
     const id = eventId(card, due);
     if (ctx.fired?.has(id)) continue;
-    if (!allHold(rule.conditions, { ...ctx, card, now: moment }).ok) continue;
+    if (!allHold(rule.conditions, { ...ctx, cards, card, now: moment }).ok) continue;
     hits.push({ card, due, eventId: id });
   }
   hits.sort(
@@ -84,8 +85,8 @@ export function timeCards(
       (a.due ?? Number.MAX_SAFE_INTEGER) - (b.due ?? Number.MAX_SAFE_INTEGER) ||
       a.card.key - b.card.key,
   );
-  const cards = hits
+  const taken = hits
     .slice(0, AUTOMATION_TIME_CARDS_MAX)
     .map(({ card, eventId }) => ({ card, eventId }));
-  return { cards, matched: hits.length };
+  return { cards: taken, matched: hits.length };
 }

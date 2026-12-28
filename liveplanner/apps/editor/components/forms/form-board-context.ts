@@ -5,7 +5,13 @@
 // for an export, a test), where no strip is drawn.
 import { createContext, useContext } from 'react';
 
-export type FormFeedingBoard = { tabId: string; heading: string };
+export type FormFeedingBoard = {
+  tabId: string;
+  heading: string;
+  // The form's own Settings that close it whatever its switch says (closedBySettings); absent when unset.
+  closesAt?: number;
+  limit?: number;
+};
 
 export type FormBoardValue = {
   // The forms whose responses go to the open tab, in tab order.

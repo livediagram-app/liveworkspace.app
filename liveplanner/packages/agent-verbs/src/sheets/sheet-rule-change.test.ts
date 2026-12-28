@@ -124,6 +124,10 @@ describe('validation rules for agents', () => {
       const r = run(c);
       return r.ok ? null : r.code;
     };
+    expect(run({ op: 'validate', range: 'A1:A5000', rule: { type: 'checkbox' } })).toMatchObject({
+      code: 'range_invalid',
+      message: expect.stringMatching(/^"A1:A5000" reaches past the sheet: it has \d+ rows/),
+    });
     expect(code({ op: 'validate', range: 'Z99', rule: { type: 'checkbox' } })).toBe(
       'range_invalid',
     );

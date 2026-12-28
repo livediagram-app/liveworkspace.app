@@ -192,7 +192,8 @@ export type PlanContextValue = {
   // any came off (docs/specs/026-plan/item-types.md "Edit Field": Filters on the field).
   removeFieldFilters?: (targets: readonly FieldRetypeTarget[]) => boolean;
   restoreItem: (itemId: string) => void;
-  emptyTrash: () => void;
+  // Every trashed card deleted for good, answering whether all of them were.
+  emptyTrash: () => Promise<boolean>;
   // Merging cards (docs/specs/026-plan/items.md "Merging cards"): opens Merge Into… on a card (its picker), or the
   // merge view straight away when the card to keep is named (the selection bar's two). An Editor's; absent outside
   // the editor's own slice, or where merging is not offered (a link confined to one tab).

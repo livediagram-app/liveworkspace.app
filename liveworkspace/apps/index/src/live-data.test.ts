@@ -133,6 +133,33 @@ describe('reading live data', () => {
     expect(list.boards.map((b) => b.id)).toEqual(['tab-2']);
   });
 
+  it('leaves no watch behind for a read a tab-scoped link refuses', async () => {
+    const { ada, plan } = await setup();
+    const { bo } = await linkVisitor(ada.auth, plan.id, { level: 'view', tabId: 'tab-2' });
+    const doc = await makeItem(bo.auth, { app: 'livedocuments', title: 'Notes' });
+    const res = await call(`/items/${doc.id}/grant`, { method: 'POST', auth: bo.auth });
+    const { grant } = await body<{ grant: string }>(res);
+    const watched = (input: Record<string, unknown>) =>
+      readData(
+        bo.auth,
+        plan.id,
+        { ...input, watch: { itemId: doc.id } },
+        { 'X-Index-Grant': grant },
+      );
+    h.appCalls = [];
+    expect((await watched(BOARD)).status).toBe(404);
+    expect((await watched({ kind: 'metric', metric: 'count' })).status).toBe(404);
+    expect(doorCalls().filter((c) => c.method === 'POST')).toEqual([]);
+    planApp((c) =>
+      c.method === 'POST' && c.url.endsWith('/plan-data')
+        ? Response.json({ ...COUNTS, tabId: 'tab-2' })
+        : undefined,
+    );
+    const own = { ...BOARD, boardId: 'tab-2' };
+    expect((await watched(own)).status).toBe(200);
+    expect(doorCalls().at(-1)!.body).toEqual({ ...own, watcher: doc.id });
+  });
+
   it('refuses a malformed ask before reading anything', async () => {
     const { ada, plan } = await setup();
     const res = await readData(ada.auth, plan.id, { kind: 'board', boardId: 'tab-1', by: 'x' });

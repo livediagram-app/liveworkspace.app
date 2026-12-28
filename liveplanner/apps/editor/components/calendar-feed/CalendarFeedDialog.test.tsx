@@ -64,6 +64,17 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
 describe('Off', () => {
   it('makes the link with the options chosen, and shows it once to copy or hand on', async () => {
     await open({ feed: null, types: TYPES });
@@ -159,6 +170,19 @@ describe('On', () => {
     expect(screen.getByText(/Anyone with this link can see the titles and dates/)).toBeTruthy();
   });
 
+  it('saves without a picked type the plan has since deleted, which the api would refuse', async () => {
+    const feed = { ...FEED, typeIds: ['deleted', 'feature'] };
+    await open({ feed, types: TYPES });
+    client.changeCalendarFeed.mockResolvedValue({ feed: { ...FEED, typeIds: ['feature'] } });
+    fireEvent.click(screen.getByRole('switch', { name: /Only My Cards/ }));
+    await waitFor(() =>
+      expect(client.changeCalendarFeed).toHaveBeenCalledWith(
+        SCOPE,
+        expect.objectContaining({ typeIds: ['feature'], mine: true }),
+      ),
+    );
+  });
+
   it('saves a changed option at once, keeping the link', async () => {
     await open({ feed: FEED, types: TYPES });
     client.changeCalendarFeed.mockResolvedValue({ feed: { ...FEED, mine: true } });
@@ -172,6 +196,31 @@ describe('On', () => {
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'CalendarFeedOptions');
     expect(client.issueCalendarFeed).not.toHaveBeenCalled();
     expect(stateOf()).toBe('on');
+  });
+
+  it('saves two quick changes in turn, and Turn Off after them', async () => {
+    await open({ feed: FEED, types: TYPES });
+    const first = deferred<{ feed: typeof FEED }>();
+    const sent: string[] = [];
+    client.changeCalendarFeed.mockImplementation((_scope, next: typeof FEED) => {
+      sent.push(`${next.mine} ${next.includeDone}`);
+      return sent.length === 1 ? first.promise : Promise.resolve({ feed: { ...FEED, ...next } });
+    });
+    client.turnOffCalendarFeed.mockImplementation(async () => void sent.push('off'));
+    const mine = screen.getByRole('switch', { name: /Only My Cards/ });
+    const done = screen.getByRole('switch', { name: /Include Done Cards/ });
+    fireEvent.click(mine);
+    fireEvent.click(done);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn Off' }));
+    confirmIn('Turn Off');
+    expect(sent).toEqual(['true false']);
+    first.reject(new Error('500'));
+    await waitFor(() => expect(sent).toEqual(['true false', 'true true', 'off']));
+    await waitFor(() => expect(stateOf()).toBe('off'));
+    // The first change's failure put nothing back: the second carried it.
+    expect(mine.getAttribute('aria-checked')).toBe('true');
+    expect(done.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('puts an option back when its save fails, and says so', async () => {

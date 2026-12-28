@@ -194,10 +194,17 @@ export function checkQuotaInput(max: number, windowMs: number, count: number): v
 }
 
 // Takes up to `count` uses of `kind`, at most `max` in any `windowMs`, and answers how many it took; none are written
-// past the cap.
+// past the cap. With `whole`, all of them or none.
 export function takeQuotaUses(
   sql: SqlExec,
-  input: { kind: string; max: number; windowMs: number; now: number; count: number },
+  input: {
+    kind: string;
+    max: number;
+    windowMs: number;
+    now: number;
+    count: number;
+    whole?: boolean;
+  },
 ): number {
   const { kind, max, windowMs, now, count } = input;
   sql.exec('DELETE FROM wb_quota WHERE kind = ? AND at <= ?', kind, now - windowMs);
@@ -205,7 +212,7 @@ export function takeQuotaUses(
     firstOf(sql, 'SELECT COUNT(*) AS n FROM wb_quota WHERE kind = ?', kind)?.n ?? 0,
   );
   const taken = Math.max(0, Math.min(count, max - used));
-  if (taken === 0) return 0;
+  if (taken === 0 || (input.whole && taken < count)) return 0;
   sql.exec(
     `INSERT INTO wb_quota (kind, at, until)
      WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)

@@ -377,7 +377,8 @@ Feed//EN`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME:<name> · livep
 - `CalendarFeedOptions` gains `typeIds: string[] | null` (null: every type). `boardId` stays, read-only: a feed made
   with one keeps filtering by it until its options are next saved, which writes `boardId: null`.
 - Plan schema V36 adds `calendar_feeds.type_ids TEXT` (a JSON array, or NULL), asking `PRAGMA table_info` first.
-- `feedEventsOf` drops a card whose `item.type` is not in `typeIds` when set; `boardId` as before when set.
+- `feedEventsOf` drops a card whose `item.type` is not in `typeIds` when set (ids the catalogue no longer has left
+  out first; none left reads as null); `boardId` as before when set.
 - `GET` answers `types: CalendarFeedType[]` (`{ id, name }`, the plan's catalogue order) in place of `boards`.
 - Body: `typeIds` null or 1 to 50 distinct ids of the plan's types, else 400 `calendar_feed_invalid`.
 - Dialog: What It Shows leads with **Card Types**, the shared `FilterChip` (`@liveworkspace/explorer`), first option

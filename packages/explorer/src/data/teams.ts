@@ -454,6 +454,8 @@ const MESSAGES: Record<string, string> = {
   email_unverified: 'Sign in with the invited address to answer this.',
   not_found: 'That’s no longer there. It may have changed elsewhere.',
   resend_too_soon: 'This invitation was just sent. Try again in a few minutes.',
+  invite_limit_reached:
+    'That’s more invitation emails than one person can send in a day (1,000). Try again tomorrow, or import with Send Email Invitations off.',
   invite_not_found: 'That invitation is no longer open. Invite the address again.',
   rate_limited: 'Too many tries just now. Wait a minute and try again.',
   signed_out: 'You’ve been signed out. Sign in again to carry on.',

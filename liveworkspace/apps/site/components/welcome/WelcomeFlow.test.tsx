@@ -266,6 +266,48 @@ describe('resuming', () => {
   });
 });
 
+describe('moving on while a step is still saving', () => {
+  const create = () => {
+    let answer: () => void = () => {};
+    const made = new Promise<void>((resolve) => (answer = resolve));
+    setup({ status: 'open', step: 'team', skipped: [], done: ['you'] });
+    const routed = fetch;
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (init?.method !== 'POST' || !input.endsWith('/teams')) return routed(input, init);
+      await made;
+      return Response.json({ id: 't2', name: 'Harbour' });
+    });
+    return () => act(async () => answer());
+  };
+  const name = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /Yes, make a team/ }));
+    fireEvent.change(screen.getByLabelText('Team Name'), { target: { value: 'Harbour' } });
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
+    press('Continue');
+  };
+
+  it('keeps the person where they went, and the team they made', async () => {
+    const answer = create();
+    render(<WelcomeFlow />);
+    await name();
+    press('Back');
+    await waitFor(() => expect(window.location.search).toBe('?step=tools'));
+    await answer();
+    await waitFor(() => expect(patches.at(-1)).toMatchObject({ done: ['you', 'team'] }));
+    expect(window.location.search).toBe('?step=tools');
+  });
+
+  it('leaves the setup for later once Finish Later is pressed', async () => {
+    const answer = create();
+    render(<WelcomeFlow />);
+    await name();
+    press('Finish Later');
+    await answer();
+    await waitFor(() => expect(patches.at(-1)).toMatchObject({ done: ['you', 'team'] }));
+    expect(patches.at(-1)).toMatchObject({ status: 'later' });
+  });
+});
+
 describe('an invitation', () => {
   it('opens before the steps and joins in one press, landing in the team', async () => {
     const accepted: string[] = [];

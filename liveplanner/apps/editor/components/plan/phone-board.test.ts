@@ -146,7 +146,7 @@ describe('boardLook', () => {
 });
 
 describe('shownQuick', () => {
-  it('drops the quick filter on a phone, whose widgets that set it are hidden', () => {
+  it('drops the quick filter on a slot board, whose widgets that set it are hidden', () => {
     const quick = { text: 'bug', mine: 'me' };
     expect(shownQuick(quick, false)).toBe(quick);
     expect(shownQuick(quick, true)).toEqual({});

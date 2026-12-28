@@ -516,7 +516,7 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
 - **`PUT /pins/:itemId`** `{replace?}` → 204: pins the item last. Already pinned: 204, nothing changes. 404 for an
   item the person doesn't reach or one in the Trash (the same answer as a missing one), 409 `archived` for one in
   their Archived. With six pinned already and no `replace`: the stored pins the person can no longer open (a team
-  left, a lapsed link, the Trash, Archived) are dropped first, and only if all six still open is it 409 `pins_full`
+  left, a lapsed link, the Trash, Archived; a team the token does not list is asked of accounts) are dropped first, and only if all six still open is it 409 `pins_full`
   (`{error, pins: [ids]}`), so hidden pins never block a new one. `replace` (an item pinned now) unpins that one and
   puts this one in its place, both in one batch; a `replace` not pinned is appended when there is room, and 409
   `pins_full` when there is none. Any item the person can open can be pinned, whatever their level.

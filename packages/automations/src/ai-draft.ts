@@ -5,9 +5,17 @@
 // then the app's own check. The most a reply can do is put an unsaved, off rule in front of the person who asked.
 // What the model is told of the item, and how names in its reply go back to ids, are each app's. Pure.
 
+import {
+  CROSS_APP_BODY_MAX,
+  CROSS_APP_KIND_APPS,
+  CROSS_APP_TITLE_MAX,
+  isCrossAppKind,
+  type CrossAppKind,
+  type CrossAppTargetedStep,
+} from '@liveworkspace/index-client';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { dropForeignLinks, type AiRequest } from './ai';
-import { AUTOMATION_ACTIONS_MAX, AUTOMATION_NAME_MAX } from './limits';
+import { AUTOMATION_ACTIONS_MAX, AUTOMATION_NAME_MAX, AUTOMATION_TEXT_MAX } from './limits';
 import type { AutomationTemplatePickAt } from './templates';
 import type { AutomationKind, AutomationRuleBody } from './types';
 import { freeRuleName } from './validate';
@@ -114,8 +122,62 @@ export interface AiDraftKit<Body extends AutomationRuleBody> {
 
 export type AiDraftOutcome<Body extends AutomationRuleBody = AutomationRuleBody> =
   | { off: true }
-  | { body: Body; picks: AutomationTemplatePickAt<'webhook'>[] }
+  | { body: Body; picks: AutomationTemplatePickAt<'webhook' | 'target'>[] }
   | { refused: { path: string; message: string } };
+
+// What a step in another app names there (a plan and its board, a page's parent, a Space's tab, a template, a person)
+// is never the model's to know: it is held under this while the check reads the rest, and goes back to empty after.
+const ELSEWHERE_HOLE = 'draft-elsewhere';
+// Each kind's field that names something inside its target.
+const ELSEWHERE_FIELDS: Readonly<Record<CrossAppTargetedStep['kind'], readonly string[]>> = {
+  plan_card: ['board', 'column'],
+  kb_page: [],
+  space_post: ['spaceTab'],
+  doc_tab: ['docTemplate'],
+};
+const ELSEWHERE_TEXTS: readonly (readonly [string, number, boolean])[] = [
+  ['title', CROSS_APP_TITLE_MAX, false],
+  ['name', CROSS_APP_TITLE_MAX, false],
+  ['description', AUTOMATION_TEXT_MAX, true],
+  ['text', AUTOMATION_TEXT_MAX, true],
+  ['body', CROSS_APP_BODY_MAX, true],
+];
+
+const isValue = (v: unknown): boolean => typeof v === 'string' && v.includes('{{');
+
+// A drafted step in another app, in place: its texts cleaned, what it names there held for the person to pick.
+function holdElsewhere(step: Obj, own: string): void {
+  for (const [key, max, lines] of ELSEWHERE_TEXTS)
+    if (key in step) step[key] = draftText(step[key], own, max, lines);
+  const kind = step['kind'] as CrossAppKind;
+  if (kind === 'inbox_notice') {
+    const to = Array.isArray(step['to']) ? step['to'] : [];
+    const values = to.filter((r: unknown) => isObj(r) && isValue(r['value']));
+    step['to'] = values.length ? values : [{ person: ELSEWHERE_HOLE }];
+    return;
+  }
+  const apps: readonly unknown[] = CROSS_APP_KIND_APPS[kind];
+  const target = isObj(step['target']) ? step['target'] : {};
+  step['target'] = {
+    app: apps.includes(target['app']) ? target['app'] : apps[0],
+    item: ELSEWHERE_HOLE,
+    title: '',
+  };
+  for (const field of ELSEWHERE_FIELDS[kind]) step[field] = ELSEWHERE_HOLE;
+  delete step['parent'];
+  if (!isValue(step['assignee'])) delete step['assignee'];
+}
+
+// The same step once read, its holes empty: as a step just added in the builder.
+function freeElsewhere(step: AutomationKind): AutomationKind {
+  if (!isCrossAppKind(step.kind)) return step;
+  const s: Obj = { ...step };
+  if (s['kind'] === 'inbox_notice')
+    s['to'] = (s['to'] as Obj[]).filter((r) => r['person'] !== ELSEWHERE_HOLE);
+  else s['target'] = { ...(s['target'] as Obj), item: '' };
+  for (const [key, v] of Object.entries(s)) if (v === ELSEWHERE_HOLE) s[key] = '';
+  return s as unknown as AutomationKind;
+}
 
 // A connection placeholder the check reads as an id; a draft's message steps go back to '' (a pick) after it.
 const WEBHOOK_HOLE = 'draft-webhook';
@@ -148,7 +210,7 @@ export function readAiDraft<Body extends AutomationRuleBody>(
   const steps = Array.isArray(raw['steps'])
     ? raw['steps'].slice(0, AI_DRAFT_STEPS_READ_MAX)
     : raw['steps'];
-  const picks: AutomationTemplatePickAt<'webhook'>[] = [];
+  const picks: AutomationTemplatePickAt<'webhook' | 'target'>[] = [];
   const own = ctx.prompt;
   const written: Obj = {
     name: draftText(raw['name'], own, AUTOMATION_NAME_MAX),
@@ -160,6 +222,11 @@ export function readAiDraft<Body extends AutomationRuleBody>(
   if (Array.isArray(named['steps']))
     named['steps'].forEach((s: unknown, i: number) => {
       if (!isObj(s)) return;
+      if (isCrossAppKind(s['kind'])) {
+        holdElsewhere(s, own);
+        if (s['kind'] !== 'inbox_notice') picks.push({ path: `steps.${i}`, pick: 'target' });
+        return;
+      }
       kit.cleanStep?.(s, own);
       if (s['kind'] === 'notify') {
         s['webhook'] = WEBHOOK_HOLE;
@@ -174,7 +241,9 @@ export function readAiDraft<Body extends AutomationRuleBody>(
   const out = {
     ...body,
     name: freeRuleName(body.name, ctx.rules),
-    steps: body.steps.map((s: AutomationKind) => (s.kind === 'notify' ? { ...s, webhook: '' } : s)),
+    steps: body.steps.map((s: AutomationKind) =>
+      s.kind === 'notify' ? { ...s, webhook: '' } : freeElsewhere(s),
+    ),
   } as Body;
   return { body: out, picks };
 }

@@ -120,15 +120,25 @@ describe('values and recalculation', () => {
   it('blocks a spill past the grid', () => {
     expect(book({ A1: '=SEQUENCE(100)' }).v('A1')).toMatchObject({ e: '#SPILL!' });
   });
-  it('re-works volatile cells on any change and on tick', () => {
+  it('re-works volatile cells on any change, and the clock alone on tick', () => {
     let n = 0;
-    const b = book({ A1: '=RAND()', B1: '1' }, { rand: () => ++n / 10 });
+    const clock = { now: 46000.5, rand: () => ++n / 10 };
+    const cells = { A1: '=RAND()', B1: '1', C1: '=TODAY()', D1: '=C1+1', E1: '=NOW()' };
+    const b = book(cells, clock);
     expect(b.v('A1')).toBe(0.1);
     expect(b.v('A1')).toBe(0.1);
     b.set('B1', '2');
     expect(b.v('A1')).toBe(0.2);
+    expect([b.v('D1'), b.v('E1')]).toEqual([46001, 46000.5]);
+    clock.now = 46001.25;
+    expect(b.wb.tick()).toBe(true);
+    expect(b.v('A1')).toBe(0.2);
+    expect([b.v('D1'), b.v('E1')]).toEqual([46002, 46001.25]);
+    // The formula gone, there is nothing for the clock to move.
+    b.set('C1', '');
+    b.set('E1', '');
     b.wb.tick();
-    expect(b.v('A1')).toBe(0.3);
+    expect(b.wb.tick()).toBe(false);
   });
   it('knows extents, formulas and card use', () => {
     const b = book({ C5: '1', A1: '=CARDCOUNT()' });

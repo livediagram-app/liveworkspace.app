@@ -103,6 +103,8 @@ export function EditorAnchoredPopovers() {
             const thread = target.commentThread;
             return (
               <CommentThreadPopover
+                // Its own per thread, so words typed on one never land on the next one opened.
+                key={target.id}
                 elementId={target.id}
                 thread={thread}
                 onAddComment={(text, mentions) =>

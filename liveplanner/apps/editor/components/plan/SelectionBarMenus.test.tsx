@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CustomFieldDef } from '@liveplanner/items';
-import { SetFieldMenu, fieldValueOf } from './SelectionBarMenus';
+import type { CustomFieldDef, Item } from '@liveplanner/items';
+import { LabelsMenu, SetFieldMenu, fieldValueOf } from './SelectionBarMenus';
 import type { SetFieldKind } from './board-selection-edits';
 
 // docs/specs/026-plan/plan-board.md "Several cards at once": Set Field's value, as the field keeps it.
@@ -74,5 +74,25 @@ describe('SetFieldMenu', () => {
       expect.stringContaining('Set Field'),
       'Clear',
     ]);
+  });
+});
+
+describe('LabelsMenu', () => {
+  const card = (id: string, labels: string[]) =>
+    ({ id, type: 'task', key: 1, rev: 1, fields: { labels } }) as unknown as Item;
+
+  // A label that holds the typed one and is used more is listed first; Enter took that one.
+  it('adds the label typed on Enter, as the plan spells it', () => {
+    const onAdd = vi.fn();
+    const items = [card('a', ['bugfix']), card('b', ['bugfix']), card('c', ['Bug'])];
+    render(<LabelsMenu planItems={items} selected={[]} onAdd={onAdd} onRemove={() => {}} />);
+    const box = screen.getByLabelText('Find or create a label');
+    const enter = (text: string) => {
+      fireEvent.change(box, { target: { value: text } });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      return onAdd.mock.lastCall![0] as string;
+    };
+    expect(enter('bug')).toBe('Bug');
+    expect(enter(' bugs ')).toBe('bugs');
   });
 });

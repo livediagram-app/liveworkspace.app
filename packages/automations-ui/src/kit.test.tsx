@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AutomationsTarget } from './AutomationsContext';
 import { AutomationsDialog } from './AutomationsDialog';
+import { readTarget } from './cross-app/use-cross-target';
 import { AutomationRefusal } from './automations-client';
 import type { AutomationsView } from './kit';
 import { AutomationsKitProvider, useAutomationsScreen } from './kit-context';
@@ -57,6 +58,17 @@ function Screen({
     </AutomationsKitProvider>
   );
 }
+
+it('reads what a step in another app may pick afresh each time the screen opens', async () => {
+  const target = { automationTarget: vi.fn(async () => ({ app: 'liveplanner' }) as never) };
+  const view = render(<Screen client={fakeClient()} />);
+  await readTarget(target, 'p1');
+  await readTarget(target, 'p1');
+  expect(target.automationTarget).toHaveBeenCalledTimes(1);
+  view.unmount();
+  await readTarget(target, 'p1');
+  expect(target.automationTarget).toHaveBeenCalledTimes(2);
+});
 
 const cards = () => [...document.querySelectorAll<HTMLElement>('[data-step-card]')];
 const tile = (key: string) => document.querySelector<HTMLElement>(`[data-picker-tile="${key}"]`)!;

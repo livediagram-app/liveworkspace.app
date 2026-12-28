@@ -489,11 +489,12 @@ export class WorkbenchCore {
     windowMs: number;
     now: number;
     count?: number;
+    whole?: boolean;
   }): Promise<number> {
-    const { personId, kind, max, windowMs, now, count = 1 } = input;
+    const { personId, kind, max, windowMs, now, count = 1, whole = false } = input;
     checkQuotaInput(max, windowMs, count);
     this.#ensure(personId);
-    const taken = takeQuotaUses(this.#sql, { kind, max, windowMs, now, count });
+    const taken = takeQuotaUses(this.#sql, { kind, max, windowMs, now, count, whole });
     if (taken === 0) return 0;
     await this.#schedule();
     return taken;

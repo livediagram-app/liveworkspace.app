@@ -35,7 +35,7 @@ export function usePlanTabConversion({
   useEffect(() => {
     if (!convertible || tried.current.has(activeTab.id)) return;
     tried.current.add(activeTab.id);
-    const next = convertPlanTab(activeTab, createTab, () => crypto.randomUUID());
+    const next = convertPlanTab(activeTab, createTab);
     if (!next) return;
     const [self, ...made] = next;
     commitTabs((ts) => {

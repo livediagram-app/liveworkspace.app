@@ -111,10 +111,11 @@ describe('a picked import file within its cap', () => {
       '<mxCell id="a" value="A" vertex="1" parent="1"><mxGeometry x="0" y="0" width="80" height="40" as="geometry"/></mxCell>' +
       '</root></mxGraphModel></diagram></mxfile>';
     const file = new File([xml], 'p.drawio');
-    const text = vi.spyOn(file, 'text');
+    const read = vi.spyOn(file, 'arrayBuffer');
     choose(file);
     expect((await api.importIntoActiveTab('drawio')).status).not.toBe('error');
-    expect(text).not.toHaveBeenCalled();
+    // Once, as the bytes the importer takes: never as text too.
+    expect(read).toHaveBeenCalledOnce();
     expect(deps.commitTabs).toHaveBeenCalledOnce();
   });
 });

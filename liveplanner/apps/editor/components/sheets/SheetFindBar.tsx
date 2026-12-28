@@ -156,12 +156,13 @@ export function SheetFindBar() {
               // A match only in a value worked out by a formula has nothing typed to replace: on to the next one.
               if (!one) return step(1);
               c.write({ kind: 'cells', cells: [one] }, 'Replace');
-              // On to the next match: in the list as it will be once this one no longer matches, at the same place.
-              const rest = matches.filter((x) => x !== m);
-              if (!rest.length) return setAt(null);
-              const k = at! % rest.length;
+              // On to the match after it, as the cells now stand: this one may match still (1 for 10).
+              const now = findMatches(c.workbook, c.sheet.id, query, opts);
+              if (!now.length) return setAt(null);
+              const next = now.findIndex((x) => x.r > m.r || (x.r === m.r && x.c > m.c));
+              const k = Math.max(0, next);
               setAt(k);
-              actions.goTo({ r1: rest[k]!.r, c1: rest[k]!.c, r2: rest[k]!.r, c2: rest[k]!.c });
+              actions.goTo({ r1: now[k]!.r, c1: now[k]!.c, r2: now[k]!.r, c2: now[k]!.c });
             }}
           >
             Replace

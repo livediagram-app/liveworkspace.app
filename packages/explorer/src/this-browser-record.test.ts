@@ -85,6 +85,17 @@ describe('removeThisBrowserRecord', () => {
     expect(readInboxSnapshot('livedocuments')!.rows.actions.map((r) => r.itemId)).toEqual(['b']);
   });
 
+  it("takes with it the last edits a closed editor page left on the item, and no other item's", async () => {
+    const idb = new IDBFactory();
+    await seed(idb, ['a', 'ab']);
+    localStorage.setItem(`${DB}:unsaved:a:5-x`, '{}');
+    localStorage.setItem(`${DB}:unsaved:ab:5-x`, '{}');
+    await removeThisBrowserRecord('livedocuments', 'a', { indexedDB: idb, tell: vi.fn() });
+    expect(localStorage.getItem(`${DB}:unsaved:a:5-x`)).toBeNull();
+    expect(localStorage.getItem(`${DB}:unsaved:ab:5-x`)).toBe('{}');
+    localStorage.removeItem(`${DB}:unsaved:ab:5-x`);
+  });
+
   it('never makes the database where there is none, and answers unreachable', async () => {
     const idb = new IDBFactory();
     const tell = vi.fn();
@@ -227,6 +238,21 @@ describe('a press the page closed on', () => {
     keepThisBrowserPress(DB, 'a', { gone: true, at: 8 });
     await finishThisBrowserPresses('livedocuments', { indexedDB: new IDBFactory() });
     expect(thisBrowserPresses(DB)).toHaveLength(1);
+  });
+
+  it('is finished as it stands at its turn, never put back over one pressed since', async () => {
+    const idb = await press({ savedAt: 5 });
+    for (const id of ['a', 'b'])
+      keepThisBrowserPress(DB, id, { name: `${id} renamed`, from: id, at: 8 });
+    const finishing = finishThisBrowserPresses('livedocuments', { indexedDB: idb, tell: vi.fn() });
+    // Both are deleted while the first one's write is on its way.
+    for (const id of ['a', 'b']) keepThisBrowserPress(DB, id, { gone: true, at: 9 });
+    await finishing;
+    expect(thisBrowserPresses(DB).map((p) => p.press)).not.toContainEqual(
+      expect.objectContaining({ name: expect.anything() }),
+    );
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb, tell: vi.fn() });
+    expect(await keys(idb)).toEqual([]);
   });
 
   it('leaves alone what it can’t read', () => {

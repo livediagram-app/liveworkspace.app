@@ -127,6 +127,79 @@ function isDateSection(section: string): boolean {
   return /[dmyhs]|am\/pm|a\/p/i.test(bare) && !/[0#?]/.test(bare.replace(/\.0+/g, ''));
 }
 
+/** Whether a code draws a number as a date or a time (`mmm yyyy`), never as digits. */
+export const isDateCode = (code: string): boolean => isDateSection(splitSections(code)[0]!);
+
+// Where a fraction's slash is (`# ?/?`, `#/8`): a `/` with a placeholder before it and a placeholder or a digit after.
+function slashAt(toks: readonly Tok[]): number {
+  return toks.findIndex((t, i) => {
+    const next = toks[i + 1];
+    return (
+      t.k === 'lit' &&
+      t.v === '/' &&
+      toks[i - 1]?.k === 'ph' &&
+      (next?.k === 'ph' || (next?.k === 'lit' && /^[1-9]$/.test(next.v)))
+    );
+  });
+}
+
+// Digits over their placeholders: as many as it has, and for each left over a 0 for "0", a space for "?" and nothing
+// for "#".
+function padded(digits: string, places: readonly Tok[], end = false): string {
+  let pad = '';
+  places.slice(0, Math.max(0, places.length - digits.length)).forEach((t) => {
+    if (t.k === 'ph') pad += t.v === '0' ? '0' : t.v === '?' ? ' ' : '';
+  });
+  return end ? digits + pad : pad + digits;
+}
+
+const FRACTION_DIGITS_MAX = 4;
+
+// A number as a fraction (`# ?/?` shows 0.5 as `1/2`, `# ?/8` 0.375 as `3/8`), as Excel and Google Sheets draw it:
+// the nearest one its denominator's digits can say, the whole part apart when the code leaves a place for it.
+function formatFraction(n: number, toks: readonly Tok[], slash: number): string {
+  let numFrom = slash;
+  while (toks[numFrom - 1]?.k === 'ph') numFrom--;
+  let denTo = slash + 1;
+  let fixed = '';
+  if (toks[denTo]?.k === 'ph') {
+    while (toks[denTo]?.k === 'ph') denTo++;
+  } else
+    for (let t = toks[denTo]; t && 'v' in t && /^\d$/.test(t.v); t = toks[++denTo]) fixed += t.v;
+  const wholePlaces = toks.slice(0, numFrom).filter((t) => t.k === 'ph');
+  const abs = Math.abs(n);
+  let whole = wholePlaces.length ? Math.floor(abs) : 0;
+  const part = abs - whole;
+  let den = Number(fixed) || 1;
+  let num = Math.round(part * den);
+  if (!fixed) {
+    const most = 10 ** Math.min(denTo - slash - 1, FRACTION_DIGITS_MAX) - 1;
+    let off = Math.abs(part - num);
+    for (let d = 2; d <= most && off > 1e-12; d++) {
+      const m = Math.round(part * d);
+      const miss = Math.abs(part - m / d);
+      if (miss < off - 1e-12) [num, den, off] = [m, d, miss];
+    }
+  }
+  if (wholePlaces.length && num === den) [whole, num] = [whole + 1, 0];
+  const lits = (from: number, to: number) =>
+    toks
+      .slice(from, to)
+      .map((t) => (t.k === 'lit' ? t.v : t.k === 'pct' ? '%' : ''))
+      .join('');
+  // A whole number says no fraction, as Excel leaves its place blank.
+  if (wholePlaces.length && num === 0)
+    return `${padded(String(whole), wholePlaces)}${lits(denTo, toks.length)}`;
+  const firstPh = toks.findIndex((t) => t.k === 'ph');
+  const digits = whole > 0 ? String(whole) : '';
+  const lead = wholePlaces.length ? padded(digits, wholePlaces) : '';
+  // The gap between the whole and its fraction goes with a whole that is not shown.
+  const gap = lead ? lits(firstPh, numFrom) : '';
+  const top = padded(String(num), toks.slice(numFrom, slash));
+  const bottom = fixed || padded(String(den), toks.slice(slash + 1, denTo), true);
+  return `${lits(0, firstPh)}${lead}${gap}${top}/${bottom}${lits(denTo, toks.length)}`;
+}
+
 function group(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -182,7 +255,7 @@ function formatNumberSection(n: number, toks: Tok[]): string {
     const fracMax = fracPh.length;
     const fracMin = (() => {
       let k = fracPh.length;
-      while (k > 0 && fracPh[k - 1]!.v === '#') k--;
+      while (k > 0 && fracPh[k - 1]!.v !== '0') k--;
       return k;
     })();
     const fixed = decimalFixed(Math.abs(value), fracMax);
@@ -191,11 +264,23 @@ function formatNumberSection(n: number, toks: Tok[]): string {
     const minInt = intPh.filter((t) => t.k === 'ph' && t.v === '0').length;
     if (intPart === '0' && minInt === 0) intPart = '';
     intPart = intPart!.padStart(minInt, '0');
+    // A "?" with no digit keeps its place as a space, so decimals line up down a column, as in Excel.
+    const blanks = intPh.slice(0, Math.max(0, intPh.length - intPart.length));
     if (grouping) intPart = group(intPart);
+    if (!spliced)
+      intPart =
+        padded(
+          '',
+          blanks.filter((t) => t.v === '?'),
+        ) + intPart;
     if (spliced)
       intPart = spliceDigits(intPart.replace(/,/g, ''), toks.slice(firstPh, lastIntPh + 1));
     body = dotAt >= 0 && (frac.length > 0 || fracPh.length > 0) ? `${intPart}.${frac}` : intPart;
     if (dotAt >= 0 && frac.length === 0 && fracMin === 0) body = `${intPart}.`;
+    body += padded(
+      '',
+      fracPh.slice(frac.length).filter((t) => t.v === '?'),
+    );
   }
   // Literals before the first placeholder lead; the rest follow.
   let prefix = '';
@@ -395,7 +480,8 @@ export function formatCodeText(value: number | string, code: string): string {
     return toks
       .map((t) => (t.k === 'at' ? numberText(first ? value : n) : t.k === 'lit' ? t.v : ''))
       .join('');
-  const text = formatNumberSection(n, toks);
+  const slash = slashAt(toks);
+  const text = slash > 0 ? formatFraction(n, toks, slash) : formatNumberSection(n, toks);
   // One section for every number: a negative keeps its minus.
   return value < 0 && first ? `-${text}` : text;
 }

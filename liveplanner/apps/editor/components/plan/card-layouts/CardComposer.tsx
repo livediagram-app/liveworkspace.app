@@ -39,7 +39,8 @@ export function CardComposer({
   // Whether Plan AI can be asked here (a Board tab, AI on, signed in).
   canAsk: boolean;
   replyTo: ReplyTo;
-  onReplyDone: () => void;
+  // The reply to this target is over (sent, or let go); one picked since stays.
+  onReplyDone: (to: ReplyTo) => void;
   placeholder?: string;
 }) {
   const ctx = useCardThreadsContext();
@@ -93,7 +94,7 @@ export function CardComposer({
     return sending.then((ok) => {
       if (ok === false) return false;
       ctx.announce(replyTo ? 'Reply sent' : 'Comment added');
-      onReplyDone();
+      onReplyDone(replyTo);
       return ok;
     });
   };
@@ -137,7 +138,7 @@ export function CardComposer({
                 </span>
                 <button
                   type="button"
-                  onClick={onReplyDone}
+                  onClick={() => onReplyDone(replyTo)}
                   className="shrink-0 cursor-pointer rounded px-1 font-medium text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 dark:text-brand-300 dark:hover:bg-brand-500/10"
                 >
                   New Thread Instead

@@ -101,6 +101,40 @@ describe("the header's session", () => {
   });
 });
 
+describe('no answer from the accounts service', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const ada = { ok: true, status: 200, data: { user: { name: 'Ada' } } };
+
+  it.each([0, 503])('is not signed out: a %i is asked again', async (status) => {
+    call.mockResolvedValueOnce({ ok: false, status, data: {} }).mockResolvedValue(ada);
+    const { session, shown } = await mount();
+    expect(shown()).toEqual({ state: 'checking' });
+    await act(() => vi.advanceTimersByTimeAsync(session.SESSION_RETRY_MS[0]!));
+    expect(shown()).toMatchObject({ state: 'in', name: 'Ada' });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads as signed out past the last try, and asks again when the connection is back', async () => {
+    call.mockResolvedValue({ ok: false, status: 0, data: {} });
+    const { shown } = await mount();
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(shown()).toEqual({ state: 'out' });
+    expect(call).toHaveBeenCalledTimes(3);
+    call.mockResolvedValue(ada);
+    await act(async () => void window.dispatchEvent(new Event('online')));
+    expect(shown()).toMatchObject({ state: 'in', name: 'Ada' });
+    await act(async () => void window.dispatchEvent(new Event('online')));
+    expect(call).toHaveBeenCalledTimes(4);
+  });
+
+  it('takes a refusal as signed out at once', async () => {
+    call.mockResolvedValue({ ok: false, status: 401, data: {} });
+    const { shown } = await mount();
+    expect(shown()).toEqual({ state: 'out' });
+  });
+});
+
 describe('signing out', () => {
   afterEach(() => vi.unstubAllGlobals());
 

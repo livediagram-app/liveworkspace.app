@@ -51,6 +51,11 @@ const LIMITS = [
   500,
 ];
 
+// A limit between the steps (an agent sets any from 1 to 500) is offered beside them, so the select reads what the
+// rule holds rather than its first choice.
+const limitChoices = (held: number): readonly number[] =>
+  LIMITS.includes(held) ? LIMITS : [...LIMITS, held].sort((a, b) => a - b);
+
 const GONE_COLUMN = 'A column no longer here';
 
 // A single pick the plan no longer has (a deleted column or Form tab) stays listed, so the select shows what the rule
@@ -274,7 +279,7 @@ export function TriggerPanel({
                 value={String(trigger.limit)}
                 onChange={(e) => onChange({ ...trigger, limit: Number(e.target.value) })}
               >
-                {LIMITS.map((n) => (
+                {limitChoices(trigger.limit).map((n) => (
                   <option key={n} value={n}>
                     {n === 1 ? '1 Card' : `${n} Cards`}
                   </option>

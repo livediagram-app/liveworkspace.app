@@ -96,7 +96,7 @@ function setup() {
       await tick();
       await tick();
     });
-  return { result, items, steps, writeQuiet, dropUndo, add, settle };
+  return { result, items, steps, write, writeQuiet, dropUndo, add, settle };
 }
 
 afterEach(() => vi.clearAllMocks());
@@ -158,6 +158,27 @@ describe('a card just made, closed untouched', () => {
       void s.result.current.context.patchItem('n1', { set: { title: 'Launch plan' } });
     });
     await s.settle();
+    expect(s.writeQuiet).not.toHaveBeenCalled();
+  });
+
+  it('leaves the field being typed in first, so what it saves on leaving it is kept', async () => {
+    const s = setup();
+    await s.add('n1');
+    // A Number box saves as it is left; Escape and Back close the panel with the focus still in it.
+    const box = document.createElement('input');
+    document.body.append(box);
+    box.addEventListener(
+      'blur',
+      () => void s.result.current.context.patchItem('n1', { set: { cf1: Number(box.value) } }),
+    );
+    box.focus();
+    box.value = '12';
+    act(() => s.result.current.closeItem());
+    box.remove();
+    await s.settle();
+    expect(s.write).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'patch', patch: { set: { cf1: 12 } } }),
+    );
     expect(s.writeQuiet).not.toHaveBeenCalled();
   });
 

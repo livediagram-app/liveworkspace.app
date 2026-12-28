@@ -4,7 +4,11 @@
 // "Comments"): the list of comments, the composer with @-mentions, and the Resolve / Reopen control. Every
 // thread surface composes them, `comfortable` (a feed: larger text, the composer beside your own avatar) or
 // `compact` (the canvas's comment popover).
-import { useRefusedComment, withRefusedWords } from '@liveworkspace/workbench/lib/refused-comments';
+import {
+  useRefusedComment,
+  useUnsentComment,
+  withRefusedWords,
+} from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type RefObject } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
@@ -164,18 +168,25 @@ export function CommentComposer({
   className?: string;
 }) {
   const [draft, setDraft] = useState('');
+  // What is typed is kept for this thread when the field goes away before it is sent (useUnsentComment).
+  const words = useRef('');
+  const write = (next: string) => {
+    words.current = next;
+    setDraft(next);
+  };
   const [focused, setFocused] = useState(false);
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const ref = fieldRef ?? ownRef;
   const mentionScope = useMentionScope();
   const mention = useMentionAutocomplete({
     value: draft,
-    setValue: setDraft,
+    setValue: write,
     scope: mentionScope,
     fieldRef: ref,
   });
+  useUnsentComment(fieldKey, words, mention.peek);
   useRefusedComment<CommentMention>(fieldKey, (refused) => {
-    setDraft((now) => withRefusedWords(refused.text, now));
+    write(withRefusedWords(refused.text, words.current));
     mention.restore(refused.mentions);
   });
   const comfortable = density === 'comfortable';
@@ -185,7 +196,7 @@ export function CommentComposer({
     const text = draft.trim();
     if (!text) return;
     onAddComment(text, mention.take(text));
-    setDraft('');
+    write('');
   };
   return (
     <footer
@@ -218,7 +229,7 @@ export function CommentComposer({
           ref={ref}
           value={draft}
           onChange={(e) => {
-            setDraft(e.target.value);
+            write(e.target.value);
             mention.onType(e);
           }}
           {...mention.bind}

@@ -83,7 +83,15 @@ export function replaceAll(
     if (read.kind === 'invalid') continue;
     const { r, c } = splitCellKey(key);
     const i: CellInput | null = read.kind === 'clear' ? null : read.input;
-    cells.push({ r, c, i });
+    // Read as typed, it takes the format it is typed in (5 to 5%) when the cell's own is Automatic.
+    const hint = read.kind === 'value' ? read.hint : undefined;
+    const plain = !cell.format?.nf || cell.format.nf === 'auto';
+    cells.push({
+      r,
+      c,
+      i,
+      ...(hint && plain ? { f: { nf: hint.nf, ...(hint.cur ? { cur: hint.cur } : {}) } } : {}),
+    });
   }
   return { cells, count: cells.length };
 }

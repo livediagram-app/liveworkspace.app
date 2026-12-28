@@ -92,16 +92,19 @@ const draw = (value = plan(), opts: { dashboard?: boolean; setup?: PlanBoardSetu
     ) : (
       children
     );
-  render(
-    <SelectionStoreProvider store={createSelectionStore()}>
-      <PlanProvider value={value}>
-        {wrap(<PlanBoardView element={element(opts.setup)} />)}
-      </PlanProvider>
-    </SelectionStoreProvider>,
+  const store = createSelectionStore();
+  const view = (setup = opts.setup) => (
+    <SelectionStoreProvider store={store}>
+      <PlanProvider value={value}>{wrap(<PlanBoardView element={element(setup)} />)}</PlanProvider>
+    </SelectionStoreProvider>
   );
+  const { rerender } = render(view());
   layOut();
+  redraw = (setup) => rerender(view(setup));
   return value;
 };
+// The board as someone else's change to its set-up leaves it.
+let redraw: (setup: PlanBoardSetup) => void = () => {};
 
 // jsdom lays nothing out: each column 200 px wide with 12 px between, the board a 1400 by 600 box at the origin.
 const WIDTH = 200;
@@ -163,6 +166,23 @@ describe('dragging a column head', () => {
     pointer('pointermove', 1000 - PITCH - 10);
     pointer('pointerup', 1000 - PITCH - 10);
     expect(written(value)).toEqual([[...IDS.slice(0, last - 1), IDS[last], IDS[last - 1]]]);
+  });
+
+  it('lands beside the column it was let go by when someone else adds or removes one meanwhile', () => {
+    const extra = { ...KANBAN.columns[0]!, id: 'c-new', name: 'New', status: 'new~1' };
+    const value = draw();
+    press(head(NAMES[0]!), 100);
+    pointer('pointermove', 100 + PITCH * 2 + 10);
+    redraw({ ...KANBAN, columns: [extra, ...KANBAN.columns] });
+    pointer('pointerup', 100 + PITCH * 2 + 10);
+    expect(written(value)).toEqual([['c-new', IDS[1], IDS[2], IDS[0], ...IDS.slice(3)]]);
+    redraw(KANBAN);
+    vi.mocked(value.updateBoard).mockClear();
+    press(head(NAMES[0]!), 100);
+    pointer('pointermove', 100 + PITCH * 2 + 10);
+    redraw({ ...KANBAN, columns: KANBAN.columns.filter((c) => c.id !== IDS[1]) });
+    pointer('pointerup', 100 + PITCH * 2 + 10);
+    expect(written(value)).toEqual([[IDS[2], IDS[0], ...IDS.slice(3)]]);
   });
 
   it('stays a press under 4 px, and writes nothing let go where it started', () => {

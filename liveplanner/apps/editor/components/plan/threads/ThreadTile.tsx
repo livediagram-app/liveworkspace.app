@@ -185,6 +185,7 @@ export function ThreadTile({
   // and keeps the draft; a reply that lands clears it even if the resolve then fails.
   const replyAndResolve = (draft: ComposerDraft) => {
     const mentions = draft.mentions();
+    draft.sending();
     void threads
       .act({
         kind: 'reply',

@@ -242,7 +242,8 @@ livehuddle's **Wrap Up**, the host's alone, asks where the meeting goes
   host (the "Write a Page in a Knowledgebase" step of [Automations](../018-automations/automations.md) "Steps in other
   apps"): never verified, its Owner the host, stamped as written from the call. The default is a knowledgebase
   connected to the item ([Connected tabs](./connected-tabs.md), either way), else the newest knowledgebase of the
-  item's team the host can edit, else none, and the host picks one.
+  item's team the host can edit, else none, and the host picks one. Sent again after its answer was lost, the same
+  summary answers with the page it already wrote ([Write It Up](./write-up.md#pressing-it-again)).
 - **The actions** go to a plan through [Send to Plan](./send-to-plan.md): the Space's stickies, one card each. A card
   sent from a call's Space carries, under its line back to the sticky, a second line back to the item: "Discussed on a
   call about <item title> (<app>): <link>".

@@ -50,24 +50,23 @@ export function controlsColumnWrite(sheet: Sheet, table: CardTable): SheetWrite 
   return { kind: 'layout', changes };
 }
 
-// Set a card table whole, quietly (its links and drafts are bookkeeping, not an edit to undo).
-function setTable(c: SheetController, table: CardTable) {
+// Set one row of a card table, quietly (its link and draft are bookkeeping, not an edit to undo): that row alone, so
+// a row someone else edits or saves at the same moment keeps its own.
+function setRow(
+  c: SheetController,
+  id: string,
+  row: string,
+  change: { draft: boolean; item?: string },
+) {
   c.store.write(
     c.sheet.id,
-    { kind: 'layout', changes: [{ k: 'cardTable', id: table.id, table }] },
+    { kind: 'layout', changes: [{ k: 'cardRow', id, row, ...change }] },
     { undoable: false },
   );
 }
 
 const tableOf = (c: SheetController, id: string) =>
   c.store.sheet(c.sheet.id)?.layout.cardTables?.find((t) => t.id === id);
-
-const withoutDraft = (t: CardTable, r: string): CardTable => {
-  const drafts = (t.drafts ?? []).filter((x) => x !== r);
-  const rest = { ...t };
-  delete rest.drafts;
-  return drafts.length ? { ...rest, drafts } : rest;
-};
 
 // Rows whose Save is on its way: a second press waits for the first (no second card for one row).
 const saving = new Set<string>();
@@ -120,12 +119,8 @@ export async function saveCardRow(
     c.toast('That row could not be saved to its card. Its edits are kept: try Save again.');
     return false;
   }
-  // The table as it is now (a pull or another save may have changed it while the write was out).
   ownDrafts.delete(key);
-  const table = tableOf(c, tableId);
-  if (!table) return true;
-  const next = withoutDraft(table, r);
-  setTable(c, link ? { ...next, rows: { ...next.rows, [r]: link } } : next);
+  if (tableOf(c, tableId)) setRow(c, tableId, r, { draft: false, ...(link ? { item: link } : {}) });
   return true;
 }
 
@@ -141,7 +136,7 @@ export function cancelCardRow(
   const id = table.rows[r];
   const linked = !!id && plan.items.has(id);
   ownDrafts.delete(draftKey(c, tableId, r));
-  setTable(c, withoutDraft(table, r));
+  setRow(c, tableId, r, { draft: false });
   if (!linked) {
     const cells: CellChange[] = table.cols.map((col) => ({ r, c: col.c, i: null }));
     c.store.write(c.sheet.id, { kind: 'cells', cells }, { undoable: false });
@@ -226,7 +221,7 @@ export function useCardTableSync(
         const table = tableOf(c, d.tableId);
         if (!table || table.drafts?.includes(d.row)) continue;
         ownDrafts.add(draftKey(c, d.tableId, d.row));
-        setTable(c, { ...table, drafts: [...(table.drafts ?? []), d.row] });
+        setRow(c, d.tableId, d.row, { draft: true });
       }
     });
     return () => setPush(null);

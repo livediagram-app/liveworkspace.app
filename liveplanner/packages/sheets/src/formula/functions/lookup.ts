@@ -9,6 +9,8 @@ import {
   boolArg,
   deref,
   fn,
+  only,
+  overArrays,
   intArg,
   lazyFn,
   opt,
@@ -84,7 +86,7 @@ function row(a: ValueArray, i: number): Scalar[] {
   return (a.rows[i] ?? []).map((x) => scalarOf(x));
 }
 
-function vhLookup(vertical: boolean): FnDef {
+function vhLookup(vertical: boolean) {
   return fn(3, 4, (args, f) => {
     const key = scalarArg(args[0]!, f);
     if (isError(key)) return key;
@@ -161,77 +163,90 @@ function ownRef(f: Frame): RangeRef {
 }
 
 export const LOOKUP_FUNCTIONS: Record<string, FnDef> = {
-  VLOOKUP: vhLookup(true),
-  HLOOKUP: vhLookup(false),
-  LOOKUP: fn(2, 3, (args, f) => {
-    const key = scalarArg(args[0]!, f);
-    if (isError(key)) return key;
-    const keys = arrayArg(args[1]!, f);
-    // A table wider than it is tall is searched along its first row, else down its first column, as in Excel.
-    const d0 = dims(keys);
-    const line =
-      lineOf(keys) ??
-      (d0.cols > d0.rows
-        ? { list: row(keys, 0), vertical: false }
-        : { list: column(keys, 0), vertical: true });
-    const i = sortedIndex(line.list, key);
-    if (i < 0) return err('#N/A', 'No match was found');
-    if (args[2] === undefined || args[2] === null) {
-      const d = dims(keys);
-      return scalarOf(
-        (line.vertical ? keys.rows[i]![d.cols - 1] : keys.rows[d.rows - 1]![i]) ?? null,
-      );
-    }
-    const result = lineOf(arrayArg(args[2], f));
-    // A blank result cell is its answer (null), not a miss: only a result line too short to reach the match is #N/A.
-    return result && i < result.list.length ? result.list[i]! : err('#N/A');
-  }),
-  MATCH: fn(2, 3, (args, f) => {
-    const key = scalarArg(args[0]!, f);
-    if (isError(key)) return key;
-    const line = lineOf(arrayArg(args[1]!, f));
-    if (!line) return err('#N/A', 'MATCH needs one row or one column');
-    const type = opt(args, 2, f, intArg, 1);
-    if (isError(type)) return type;
-    const i = type === 0 ? exactIndex(line.list, key) : sortedIndex(line.list, key, type < 0);
-    return i < 0 ? err('#N/A', 'No match was found') : i + 1;
-  }),
-  XMATCH: fn(2, 4, (args, f) => {
-    const key = scalarArg(args[0]!, f);
-    if (isError(key)) return key;
-    const line = lineOf(arrayArg(args[1]!, f));
-    if (!line) return err('#N/A', 'XMATCH needs one row or one column');
-    const modes = matchModes(opt(args, 2, f, intArg, 0), opt(args, 3, f, intArg, 1));
-    if (isError(modes)) return modes;
-    const i = matchIn(line.list, key, modes.mode, modes.search);
-    return i < 0 ? err('#N/A', 'No match was found') : i + 1;
-  }),
-  XLOOKUP: fn(3, 6, (args, f) => {
-    const key = scalarArg(args[0]!, f);
-    if (isError(key)) return key;
-    const keys = arrayArg(args[1]!, f);
-    const line = lineOf(keys);
-    if (!line) return err('#VALUE!', 'The lookup range must be one row or one column');
-    const results = arrayArg(args[2]!, f);
-    const modes = matchModes(opt(args, 4, f, intArg, 0), opt(args, 5, f, intArg, 1));
-    if (isError(modes)) return modes;
-    const i = matchIn(line.list, key, modes.mode, modes.search);
-    if (i < 0) {
-      const missing = args[3];
-      return missing !== undefined && missing !== null
-        ? deref(missing, f)
-        : err('#N/A', 'No match was found');
-    }
-    const d = dims(results);
-    if (line.vertical) {
-      if (d.rows !== line.list.length) return err('#VALUE!', 'The ranges must be the same length');
-      return d.cols === 1 ? scalarOf(results.rows[i]![0]!) : { rows: [results.rows[i]!] };
-    }
-    if (d.cols !== line.list.length) return err('#VALUE!', 'The ranges must be the same length');
-    return d.rows === 1
-      ? scalarOf(results.rows[0]![i]!)
-      : { rows: results.rows.map((r) => [r[i]!]) };
-  }),
+  VLOOKUP: overArrays(only(0, 2), vhLookup(true)),
+  HLOOKUP: overArrays(only(0, 2), vhLookup(false)),
+  LOOKUP: overArrays(
+    only(0),
+    fn(2, 3, (args, f) => {
+      const key = scalarArg(args[0]!, f);
+      if (isError(key)) return key;
+      const keys = arrayArg(args[1]!, f);
+      // A table wider than it is tall is searched along its first row, else down its first column, as in Excel.
+      const d0 = dims(keys);
+      const line =
+        lineOf(keys) ??
+        (d0.cols > d0.rows
+          ? { list: row(keys, 0), vertical: false }
+          : { list: column(keys, 0), vertical: true });
+      const i = sortedIndex(line.list, key);
+      if (i < 0) return err('#N/A', 'No match was found');
+      if (args[2] === undefined || args[2] === null) {
+        const d = dims(keys);
+        return scalarOf(
+          (line.vertical ? keys.rows[i]![d.cols - 1] : keys.rows[d.rows - 1]![i]) ?? null,
+        );
+      }
+      const result = lineOf(arrayArg(args[2], f));
+      // A blank result cell is its answer (null), not a miss: only a result line too short to reach the match is #N/A.
+      return result && i < result.list.length ? result.list[i]! : err('#N/A');
+    }),
+  ),
+  MATCH: overArrays(
+    only(0),
+    fn(2, 3, (args, f) => {
+      const key = scalarArg(args[0]!, f);
+      if (isError(key)) return key;
+      const line = lineOf(arrayArg(args[1]!, f));
+      if (!line) return err('#N/A', 'MATCH needs one row or one column');
+      const type = opt(args, 2, f, intArg, 1);
+      if (isError(type)) return type;
+      const i = type === 0 ? exactIndex(line.list, key) : sortedIndex(line.list, key, type < 0);
+      return i < 0 ? err('#N/A', 'No match was found') : i + 1;
+    }),
+  ),
+  XMATCH: overArrays(
+    only(0),
+    fn(2, 4, (args, f) => {
+      const key = scalarArg(args[0]!, f);
+      if (isError(key)) return key;
+      const line = lineOf(arrayArg(args[1]!, f));
+      if (!line) return err('#N/A', 'XMATCH needs one row or one column');
+      const modes = matchModes(opt(args, 2, f, intArg, 0), opt(args, 3, f, intArg, 1));
+      if (isError(modes)) return modes;
+      const i = matchIn(line.list, key, modes.mode, modes.search);
+      return i < 0 ? err('#N/A', 'No match was found') : i + 1;
+    }),
+  ),
+  XLOOKUP: overArrays(
+    only(0),
+    fn(3, 6, (args, f) => {
+      const key = scalarArg(args[0]!, f);
+      if (isError(key)) return key;
+      const keys = arrayArg(args[1]!, f);
+      const line = lineOf(keys);
+      if (!line) return err('#VALUE!', 'The lookup range must be one row or one column');
+      const results = arrayArg(args[2]!, f);
+      const modes = matchModes(opt(args, 4, f, intArg, 0), opt(args, 5, f, intArg, 1));
+      if (isError(modes)) return modes;
+      const i = matchIn(line.list, key, modes.mode, modes.search);
+      if (i < 0) {
+        const missing = args[3];
+        return missing !== undefined && missing !== null
+          ? deref(missing, f)
+          : err('#N/A', 'No match was found');
+      }
+      const d = dims(results);
+      if (line.vertical) {
+        if (d.rows !== line.list.length)
+          return err('#VALUE!', 'The ranges must be the same length');
+        return d.cols === 1 ? scalarOf(results.rows[i]![0]!) : { rows: [results.rows[i]!] };
+      }
+      if (d.cols !== line.list.length) return err('#VALUE!', 'The ranges must be the same length');
+      return d.rows === 1
+        ? scalarOf(results.rows[0]![i]!)
+        : { rows: results.rows.map((r) => [r[i]!]) };
+    }),
+  ),
   INDEX: fn(1, 3, (args, f) => {
     const r = intArg(args[1] ?? 0, f);
     const c = opt(args, 2, f, intArg, 0);

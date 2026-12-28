@@ -7,6 +7,7 @@
 import {
   keepRefusedComment,
   useRefusedComment,
+  useUnsentComment,
   withRefusedWords,
 } from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
@@ -154,6 +155,8 @@ export interface ComposerDraft {
   text: string;
   mentions: () => CommentMention[];
   clear: () => void;
+  /** The text is on its way: a field that goes away meanwhile keeps nothing of it. */
+  sending: () => void;
   /** Sent and refused: the words are still in the field, or, its field gone meanwhile, kept for its thread. */
   refused: () => void;
 }
@@ -170,6 +173,18 @@ function useIsOpen(): () => boolean {
 
 /** What sending a comment answers: nothing where it can't be refused here, or a promise of `false` when it was. */
 export type CommentSent = void | Promise<unknown>;
+
+// The composer's quieter action, drawn with the draft (its own component, so what it does to the field on a press is
+// handed on as handlers are).
+function DraftAction({
+  action,
+  draft,
+}: {
+  action: (draft: ComposerDraft) => React.ReactNode;
+  draft: ComposerDraft;
+}) {
+  return action(draft);
+}
 
 export function CommentComposer({
   onAddComment,
@@ -215,19 +230,27 @@ export function CommentComposer({
   rail?: boolean;
 }) {
   const [draft, setDraft] = useState('');
+  // What is typed is kept for this thread when the field goes away before it is sent (useUnsentComment).
+  const words = useRef('');
+  const write = (next: string) => {
+    words.current = next;
+    setDraft(next);
+  };
   const [focused, setFocused] = useState(false);
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const ref = fieldRef ?? ownRef;
   const mentionScope = useMentionScope();
   const mention = useMentionAutocomplete({
     value: draft,
-    setValue: setDraft,
+    setValue: write,
     scope: mentionScope,
     fieldRef: ref,
   });
+  useUnsentComment(fieldKey, words, mention.peek);
   useRefusedComment<CommentMention>(fieldKey, (refused) => {
-    setDraft((now) => withRefusedWords(refused.text, now));
-    onDraft?.(withRefusedWords(refused.text, draft));
+    const back = withRefusedWords(refused.text, words.current);
+    write(back);
+    onDraft?.(back);
     mention.restore(refused.mentions);
   });
   const isOpen = useIsOpen();
@@ -236,12 +259,17 @@ export function CommentComposer({
   const { picture: ownPicture } = useOwnPicture();
   // Grows with its text up to COMPOSER_MAX_PX, then scrolls (useAutoHeight).
   useAutoHeight(ref, draft, COMPOSER_MAX);
+  // Cancelled, the words go: nothing of them is kept.
+  const cancel = () => {
+    words.current = '';
+    onCancel?.();
+  };
   const submit = () => {
     const text = draft.trim();
     if (!text) return;
     const mentions = mention.take(text);
     const sent = onAddComment(text, mentions);
-    setDraft('');
+    write('');
     onDraft?.('');
     // A cell's add answers its comment's id, not a promise: its own refusals come back by `fieldKey`.
     if (!(sent instanceof Promise)) return;
@@ -251,7 +279,7 @@ export function CommentComposer({
       if (ok !== false) return;
       if (fieldKey !== undefined) keepRefusedComment(fieldKey, { text, mentions });
       else {
-        setDraft((now) => withRefusedWords(text, now));
+        write(withRefusedWords(text, words.current));
         mention.restore(mentions);
       }
     });
@@ -291,7 +319,7 @@ export function CommentComposer({
           ref={ref}
           value={draft}
           onChange={(e) => {
-            setDraft(e.target.value);
+            write(e.target.value);
             onDraft?.(e.target.value);
             mention.onType(e);
           }}
@@ -305,7 +333,7 @@ export function CommentComposer({
             if (onCancel && e.key === 'Escape') {
               e.preventDefault();
               e.stopPropagation();
-              onCancel();
+              cancel();
               return;
             }
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -331,12 +359,18 @@ export function CommentComposer({
             {focused ? sendShortcutLabel() : ''}
           </p>
           <span className="flex items-center gap-1.5">
-            {typeof secondary === 'function'
-              ? secondary({
+            {typeof secondary === 'function' ? (
+              <DraftAction
+                action={secondary}
+                draft={{
                   text: draft.trim(),
                   mentions: () => mention.peek(draft.trim()),
+                  sending: () => {
+                    words.current = '';
+                  },
                   refused: () => {
-                    if (fieldKey !== undefined && !isOpen())
+                    if (isOpen()) words.current ||= draft;
+                    else if (fieldKey !== undefined)
                       keepRefusedComment(fieldKey, {
                         text: draft.trim(),
                         mentions: mention.peek(draft.trim()),
@@ -344,16 +378,19 @@ export function CommentComposer({
                   },
                   clear: () => {
                     mention.take(draft.trim());
-                    setDraft('');
+                    write('');
                     onDraft?.('');
                   },
-                })
-              : secondary}
+                }}
+              />
+            ) : (
+              secondary
+            )}
             {onCancel ? (
               <Button
                 size="xs"
                 variant="ghost"
-                onClick={onCancel}
+                onClick={cancel}
                 className="px-3 py-1 text-[11px] pointer-coarse:py-2"
               >
                 Cancel

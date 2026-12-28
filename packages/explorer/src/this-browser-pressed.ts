@@ -48,6 +48,40 @@ export function dropThisBrowserPress(db: string, id: string): void {
   }
 }
 
+/** Where an editor keeps the last edits of `id` as its page goes (@liveworkspace/workbench/lib/offline/unsaved-edits):
+ *  the start of their keys in localStorage; every item's without an id. */
+export const unsavedEditsKey = (db: string, id?: string): string =>
+  id === undefined ? `${db}:unsaved:` : `${db}:unsaved:${id}:`;
+
+/** Forgets the last edits a closed page left on `id`: the item has been deleted for good. */
+export function dropUnsavedEdits(db: string, id: string): void {
+  try {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith(unsavedEditsKey(db, id))) localStorage.removeItem(key);
+  } catch {
+    // Blocked: nothing was kept.
+  }
+}
+
+/** The press kept on `id`, or null; one that can't be read is dropped. */
+export function thisBrowserPress(db: string, id: string): ThisBrowserPress | null {
+  const key = pressKey(db, id);
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return null;
+    try {
+      const press: unknown = JSON.parse(raw);
+      if (isPress(press)) return press;
+    } catch {
+      // Not ours to read: dropped below.
+    }
+    localStorage.removeItem(key);
+  } catch {
+    // Blocked: nothing was kept.
+  }
+  return null;
+}
+
 /** The presses closed pages left on `db`'s items (and any whose write is still on its way). */
 export function thisBrowserPresses(db: string): { id: string; press: ThisBrowserPress }[] {
   const prefix = db + PART;
@@ -55,14 +89,9 @@ export function thisBrowserPresses(db: string): { id: string; press: ThisBrowser
     return Object.keys(localStorage)
       .filter((key) => key.startsWith(prefix))
       .flatMap((key) => {
-        try {
-          const press: unknown = JSON.parse(localStorage.getItem(key) ?? '');
-          if (isPress(press)) return [{ id: key.slice(prefix.length), press }];
-        } catch {
-          // Not ours to read: dropped below.
-        }
-        localStorage.removeItem(key);
-        return [];
+        const id = key.slice(prefix.length);
+        const press = thisBrowserPress(db, id);
+        return press ? [{ id, press }] : [];
       });
   } catch {
     return [];

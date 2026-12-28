@@ -12,6 +12,7 @@ import {
   columnForType,
   destinationType,
   fieldTakes,
+  fixedKeptFor,
   formStarter,
   isBuiltInTargetId,
   newFieldFor,
@@ -19,6 +20,7 @@ import {
   setTarget,
   starterBaseType,
   targetFieldsOf,
+  withSheet,
   type FormDefinition,
   type FormQuestion,
 } from '@liveplanner/forms';
@@ -166,8 +168,8 @@ export function setRespondsTo(
       sheet = { tabId: tab.id, sheetId, name: tab.name };
       d.sheets.push(sheet);
     }
-    // Switching keeps the board settings, for switching back.
-    d.form = { ...d.form, sheet: { tabId: sheet.tabId, sheetId: sheet.sheetId } };
+    // Switching keeps the board settings, for switching back, and another sheet the extra columns.
+    d.form = withSheet(d.form, sheet);
     d.lines.push(`responses go to the sheet "${sheet.name}", a row each`);
     return null;
   }
@@ -237,9 +239,9 @@ export function setRespondsTo(
     d.changedBoards.set(board.elementId, taking);
   }
   const { sheet: _sheet, ...rest } = d.form;
-  // Fields set automatically stay while the card type does (they name its fields).
+  // Fields set automatically stay while the card type does; another type keeps those it has with the same value.
   const was = d.form.destination;
-  const fixed = was?.typeId === type.id ? was.fixed : undefined;
+  const fixed = was?.typeId === type.id ? was.fixed : fixedKeptFor(was?.fixed, type);
   // Card type rules stay (each names its own type and column, judged against every board); readForm drops one on
   // the new default type (forms.md "Choosing the card type by an answer").
   const typeRules = was?.typeRules;

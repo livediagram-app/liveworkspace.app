@@ -209,6 +209,21 @@ describe('importCsvText', () => {
     expect([value(store, 0, 0), value(store, 3, 2)]).toEqual(['keep', 7]);
   });
 
+  it('inserts on the rows a filter shows, never into one it leaves out', async () => {
+    const store = await makeStore();
+    ['Kind', 'a', 'b', 'a'].forEach((v, r) => type(store, r, 0, v));
+    type(store, 2, 1, 'unseen');
+    const { rows, cols } = store.sheet(ID)!.layout;
+    const box = { r1: rows[0]!, c1: cols[0]!, r2: rows[3]!, c2: cols[0]! };
+    store.write(ID, {
+      kind: 'layout',
+      changes: [{ k: 'filter', filter: { ...box, conds: { [cols[0]!]: { values: ['a'] } } } }],
+    });
+    const { c } = controller(store, single({ r: 1, c: 1 }));
+    importCsvText(c, 'x\ny', 'insert');
+    expect([1, 2, 3].map((r) => value(store, r, 1))).toEqual(['x', 'unseen', 'y']);
+  });
+
   it('writes nothing for an empty file, tracks nothing, and says there was nothing to import', async () => {
     const store = await makeStore();
     const { c, kinds, toast } = controller(store, single({ r: 0, c: 0 }));

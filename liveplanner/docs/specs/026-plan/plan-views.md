@@ -191,7 +191,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   children done filled solid. One with only a due date is a milestone diamond on that day; only a start, a
   hollow diamond there. Neither: the row's timeline is empty. A start after the due date is drawn from the earlier date
   to the later one (the item panel says **Starts after it is due**).
-- **Drawing dates** (to someone who may edit): on a card with neither date, its row's timeline draws them (no
+- **Drawing dates** (to someone who may edit cards: an Editor or a Participant): on a card with neither date, its row's timeline draws them (no
   words say so; the dashed week under the pointer does). A card of a type whose panel does not offer Start or Due
   can still be drawn: the dates are stored on the card (any card may carry any built-in field) and drive its bar. Under the pointer a dashed week shows from the day it is over; a
   click gives the project that week (start on the day, due six days later), and a drag gives the days it spans
@@ -218,7 +218,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   [Blocked By](item-types.md#blocked-by)).
 - A project not done whose due date has passed draws its bar or diamond in red (its edge; red wins over a
   project's Colour).
-- **Dragging dates** (to someone who may edit): each end of a bar is a handle. Dragged sideways it moves that
+- **Dragging dates** (to someone who may edit cards: an Editor or a Participant): each end of a bar is a handle. Dragged sideways it moves that
   end's date (the start or the due date, whichever the end shows) by whole days, never past the other end; a
   diamond drags its one date the same way. The bar's body, between its ends, drags the whole bar: both dates
   move by the same days, so its length stays. While dragging, the bar or diamond follows the pointer and a label
@@ -237,7 +237,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   the plan as it is then, so a collaborator's edit in between is respected; if nothing clashes any more it does
   nothing. Only someone who may edit cards (an Editor or a Participant) drags, so only they see the offer; a Viewer
   sees the clashes, never the offer. Telemetry: `Plan` · `Changed` · `GanttMoveFollowing`. The handles
-  show a resize cursor and a grip on hover, the bar's body a grab cursor; a person who may not edit gets
+  show a resize cursor and a grip on hover, the bar's body a grab cursor; a person who may not edit cards gets
   none of them.
 - **Scale**: the chart shows a window of time at one of three scales, picked in its header: **Month** (35 days),
   **Quarter** (91 days) or **Year** (365 days). It opens on the smallest scale that holds every project's dates
@@ -247,7 +247,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 - **Scrolling the timeline**: **‹** and **›** in the header step the window a third of its length earlier or
   later; a sideways scroll (a trackpad swipe, or Shift with the wheel) over the timeline moves it day by day;
   and dragging the timeline pans it, from the axis (the dates strip) or anywhere below it but a bar's handles,
-  a bar's body and a row that draws dates (to someone who may edit; to anyone else, from anywhere). A press that
+  a bar's body and a row that draws dates (to someone who may edit cards; to anyone else, from anywhere). A press that
   moves no more than 3 px still opens the card under it; a pan's release opens nothing. **Today** brings today back into view, a quarter of the way
   in, at the current scale. Changing the scale keeps the window's middle where it was.
 - The scale and the window are the viewer's own, like the Due Calendar's month: never saved, never sent to
@@ -292,7 +292,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 
 #### Row order
 
-- Someone who may edit can **drag a row to a new place**. Hovering a row's name (or focusing it) shows a six-dot
+- An Editor can **drag a row to a new place**. Hovering a row's name (or focusing it) shows a six-dot
   grip at its left edge (a grab cursor, named **Drag to Reorder** for screen readers, no tooltip). Dragging the grip lifts the row: the name row
   and its timeline row follow the pointer up and down, and a line marks the gap it would drop into. Letting go
   places it there as one change, synced and undone like any element edit; letting go where it started, or

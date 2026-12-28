@@ -236,6 +236,13 @@ describe('a logo', () => {
     expect(encode).toHaveBeenCalledWith(picture, 480, 120, 'image/webp', 0.92);
   });
 
+  it('keeps a wide wordmark, however low it is in the box', async () => {
+    const wide = { width: 4800, height: 300 };
+    const encode = vi.fn(() => LOGO);
+    expect(await fitLogo(new Blob(), { decode: async () => wide, encode })).toBe(LOGO);
+    expect(encode).toHaveBeenCalledWith(wide, 480, 30, 'image/webp', 0.92);
+  });
+
   it('lowers its quality, then its size, until it fits', async () => {
     const big = `data:image/webp;base64,${'A'.repeat(20_000)}`;
     const encode = vi.fn((_: unknown, width: number) => (width > 300 ? big : LOGO));

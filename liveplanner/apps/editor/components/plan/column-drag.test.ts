@@ -6,6 +6,7 @@ import {
   columnEdgeMessage,
   columnMoveKey,
   columnMovedMessage,
+  columnPlaceNow,
   columnShift,
   pastColumnDragStart,
 } from './column-drag';
@@ -94,5 +95,20 @@ describe('the keyboard and what is said', () => {
     expect(columnMovedMessage('In Progress', 2, 5)).toBe('Moved In Progress to position 3 of 5');
     expect(columnEdgeMessage('To Do', -1)).toBe('To Do is already the first column');
     expect(columnEdgeMessage('Done', 1)).toBe('Done is already the last column');
+  });
+});
+
+describe('where it lands when the columns changed while it was carried', () => {
+  const ids = ['a', 'b', 'c', 'd'];
+  it.each([
+    ['nothing changed', ids, 'a', 2, 2],
+    ['nothing changed, to the first place', ids, 'd', 0, 0],
+    ['one added before', ['n', 'a', 'b', 'c', 'd'], 'a', 2, 3],
+    ['one removed before the gap', ['a', 'c', 'd'], 'a', 2, 1],
+    ['the one beside it removed', ['a', 'b', 'd'], 'a', 2, 1],
+    ['every one before it removed', ['a', 'd'], 'a', 2, 0],
+    ['the carried one removed', ['b', 'c', 'd'], 'a', 2, -1],
+  ])('%s', (_what, now, id, to, place) => {
+    expect(columnPlaceNow(ids, now, id, to)).toBe(place);
   });
 });

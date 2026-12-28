@@ -1,6 +1,7 @@
 // The Gantt Chart's model (docs/specs/026-plan/plan-views.md "Gantt Chart"): a row per live card of the chart's
 // card types (Project by default) with its dates, its children's progress, and the time axis they sit on. Pure; the editor
 // draws it with the row fractions this gives.
+import type { IsDoneStatus } from './calculated-fields';
 import type { Item, ItemFieldValue } from './item';
 import { dayKey, dayParts, MONTH_SHORT, monthStart, todayNumber } from './plan-view-dates';
 import { dayLabel } from './card-text';
@@ -260,6 +261,8 @@ export function ganttLanes(
   items: ReadonlyMap<string, Item>,
   types?: readonly ItemTypeDef[],
   statusNames?: ReadonlyMap<string, string>,
+  // The boards' done rule, for a lane by a field worked out from it (Count Done).
+  isDone?: IsDoneStatus,
 ): GanttLane[] {
   if (!swimlaneBy || swimlaneBy === 'none') return [{ lane: null, rows: [...rows] }];
   const groups = laneGroups(
@@ -269,6 +272,7 @@ export function ganttLanes(
     items,
     types,
     statusNames,
+    isDone,
   );
   if (groups.by === 'none') return [{ lane: null, rows: [...rows] }];
   return groups.lanes

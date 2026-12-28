@@ -5,7 +5,11 @@
 // AUTOMATION_ADDRESS_EMAILS_PER_DAY for the UTC day, as many as fit, and each gets its unguessable unsubscribe token
 // (made the first time it is emailed). A count that cannot be read throws, and the caller sends nothing: a fault
 // never lifts the limit. The app's unsubscribe door marks a token's address unsubscribed, for good.
-import { AUTOMATION_ADDRESS_EMAILS_PER_DAY } from '../limits';
+import type { SenderAllowance } from '@liveworkspace/index-app';
+import {
+  AUTOMATION_ADDRESS_EMAILS_PER_DAY,
+  AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY,
+} from '../limits';
 import type { Sql } from './sql';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -87,6 +91,36 @@ export function claimAddresses(
   return { send, unsubscribed, capped: wanted.length - taken.length };
 }
 
+// The allowance's kind at accounts, which counts it across every app (workbench/internal.ts EVERY_APP_KINDS).
+export const OUTSIDE_EMAIL_KIND = 'outside-email';
+
+/** The claimed addresses the item's owner still has room for today, over everything they own in every app, and how many
+ *  were held back. An allowance that can't be reached, or an item with no owner, sends none: a fault never lifts the
+ *  limit. What is held back stays counted against the item. */
+export async function withinOwnersDay(
+  allowance: SenderAllowance,
+  ownerId: string,
+  send: AddressClaim['send'],
+  now: number,
+): Promise<{ send: AddressClaim['send']; held: number }> {
+  if (send.length === 0) return { send, held: 0 };
+  let taken = 0;
+  try {
+    if (ownerId)
+      taken = await allowance({
+        personId: ownerId,
+        kind: OUTSIDE_EMAIL_KIND,
+        max: AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY,
+        windowMs: DAY_MS,
+        now,
+        count: send.length,
+      });
+  } catch (error) {
+    console.warn('[automations] email.owner_day_failed', { error: String(error) });
+  }
+  return { send: send.slice(0, taken), held: send.length - Math.min(taken, send.length) };
+}
+
 /** The unsubscribe door's write: the token's address stops getting this item's rule emails. False for a token the
  *  item never made. Unsubscribing twice keeps the first moment. */
 export function optOutAddress(sql: Sql, token: string, now: number): boolean {
@@ -116,14 +150,15 @@ export interface AddressMailer<Mail> {
 // `{ sent: false }`, as the apps' sendEmail does for a refusal).
 export type AddressSends = { sent: string[]; failed: string[] };
 
-/** The claimed addresses emailed, one at a time, each with its own unsubscribe links. Never throws: an address whose
- *  send throws (or answers it was not sent) is listed as failed and the rest still go. */
-const notSent = (answered: unknown): boolean =>
+/** Whether what the app's sender answered says the email did not go. */
+export const notSent = (answered: unknown): boolean =>
   answered === false ||
   (typeof answered === 'object' &&
     answered !== null &&
     (answered as { sent?: unknown }).sent === false);
 
+/** The claimed addresses emailed, one at a time, each with its own unsubscribe links. Never throws: an address whose
+ *  send throws (or answers it was not sent) is listed as failed and the rest still go. */
 export async function sendToAddresses<Mail>(
   mailer: AddressMailer<Mail>,
   send: AddressClaim['send'],

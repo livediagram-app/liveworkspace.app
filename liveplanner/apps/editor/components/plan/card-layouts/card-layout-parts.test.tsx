@@ -406,7 +406,7 @@ describe('the time parts', () => {
 
   it('draws the time bar, folded on a phone, and nothing without a status', () => {
     const spans = [
-      { status: 'todo', from: 0, to: 2 * 86_400_000, current: false },
+      { status: 'in-review~ab12', from: 0, to: 2 * 86_400_000, current: false },
       { status: 'doing', from: 2 * 86_400_000, to: 6 * 86_400_000, current: true },
     ];
     const names = new Map([['doing', 'In Progress']]);
@@ -414,9 +414,9 @@ describe('the time parts', () => {
       <TimeBar spans={spans} names={names} colourOf={() => '#000'} compact={false} />,
     );
     expect(screen.getByRole('listitem', { name: /^In Progress: \d+ days, now$/ })).toBeTruthy();
-    expect(screen.getByText('todo')).toBeTruthy();
+    expect(screen.getByText('In Review')).toBeTruthy();
     rerender(<TimeBar spans={spans} names={names} colourOf={() => '#000'} compact />);
-    expect(screen.queryByText('todo')).toBeNull();
+    expect(screen.queryByText('In Review')).toBeNull();
     rerender(<TimeBar spans={[]} names={names} colourOf={() => '#000'} compact />);
     expect(container.innerHTML).toBe('');
   });

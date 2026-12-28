@@ -319,6 +319,23 @@ describe('a review that came due', () => {
     expect(rows).toEqual([{ kinds: '["review_due"]', actors: '[]', count: 1 }]);
   });
 
+  it('tells a new watcher nothing of a review that came due while nobody watched', async () => {
+    const { kit } = await watchedKit();
+    expect(await noteReviewsLapsed(env(kit), [], NOW)).toBeNull();
+    kit.db.sql.exec('DELETE FROM page_watchers');
+    expect(await noteReviewsLapsed(env(kit), due, NOW + 1)).toBeNull();
+    kit.db.sql.exec(
+      "INSERT INTO page_watchers (tab, person, scope, at) VALUES ('holidays', 'user_n', 'page', 0)",
+    );
+    const noted = () =>
+      kit.db.sql.prepare('SELECT COUNT(*) AS n FROM watch_updates').get() as { n: number };
+    await noteReviewsLapsed(env(kit), due, NOW + 2);
+    expect(noted().n).toBe(0);
+    // The next verification to lapse is theirs to hear of.
+    await noteReviewsLapsed(env(kit), [{ ...due[0]!, verifiedAt: 9 }], NOW + 3);
+    expect(noted().n).toBe(1);
+  });
+
   it('asks nothing while nobody watches', async () => {
     const kit = await knowledgeKit();
     expect(await noteReviewsLapsed(kit.db.env as never, due, NOW)).toBeNull();

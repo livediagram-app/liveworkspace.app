@@ -120,16 +120,25 @@ export function ungroupLayer(s: PhotoSession, id: string): void {
   s.commitStack(ungroup(s.photo, id), 'Ungroup');
 }
 
-export function duplicate(s: PhotoSession, ids: readonly string[]): string | null {
+/** Copies layers; why not, when the photo is full. A copy that waits for a stroke may find it full only then: `say`
+ *  hears that. */
+export function duplicate(
+  s: PhotoSession,
+  ids: readonly string[],
+  say?: (refused: string) => void,
+): string | null {
   if (!ids.length) return null;
-  // A stroke still being saved is not in the photo's tiles yet: the copy waits for it, or it would lack it.
-  if (s.saving) {
-    void s.settled().then(() => duplicate(s, ids));
-    return null;
-  }
   const { photo, copies } = duplicateLayers(s.photo, ids);
   const full = layersFull(s.photo, photo.layers.length - s.photo.layers.length);
   if (full) return full;
+  // A stroke still being saved is not in the photo's tiles yet: the copy waits for it, or it would lack it.
+  if (s.saving) {
+    void s.settled().then(() => {
+      const refused = duplicate(s, ids, say);
+      if (refused) say?.(refused);
+    });
+    return null;
+  }
   s.commitStack(photo, 'Duplicate Layer');
   s.active = copies.at(-1) ?? s.active;
   return null;

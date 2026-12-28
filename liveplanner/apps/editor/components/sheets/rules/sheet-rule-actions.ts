@@ -5,12 +5,16 @@ import {
   clipFromRange,
   idRangeOf,
   makeAxisIds,
+  cellKey,
   pasteClip,
+  pickedOption,
+  rangeOptions,
   removeValidation,
   setValidationRule,
   shownRanges,
   toggleCheckboxes,
   validationRuleAt,
+  type CellChange,
   type FormatRule,
   type GridRange,
   type RuleSettings,
@@ -21,6 +25,29 @@ import type { RuleAnchor } from './useSheetRulesState';
 function primary(c: SheetController): GridRange {
   const ranges = c.selectionNow().ranges;
   return ranges[ranges.length - 1]!;
+}
+
+// The cell change that puts a dropdown's option (as listed) in a cell; null when the cell is gone or has no dropdown.
+export function optionChange(
+  c: SheetController,
+  at: { r: number; c: number },
+  text: string,
+): CellChange | null {
+  const { layout } = c.sheet;
+  const r = layout.rows[at.r];
+  const col = layout.cols[at.c];
+  const rule = validationRuleAt(layout, at.r, at.c);
+  if (!r || !col || !rule || (rule.is !== 'list' && rule.is !== 'range')) return null;
+  const ctx = {
+    locale: c.locale,
+    layout,
+    rangeValues: () => rangeOptions(c.workbook, c.sheet.id, rule),
+  };
+  return {
+    r,
+    c: col,
+    ...pickedOption(rule, text, ctx, c.sheet.cells.get(cellKey(r, col))?.format),
+  };
 }
 
 export function sheetRuleActions(c: SheetController) {
@@ -48,10 +75,8 @@ export function sheetRuleActions(c: SheetController) {
       const col = layout().cols[at.c];
       c.rules.setDropdown(null);
       if (!r || !col) return false;
-      const ok = c.write(
-        { kind: 'cells', cells: [{ r, c: col, i: value === null ? null : { s: value } }] },
-        'Cell',
-      );
+      const change = value === null ? { r, c: col, i: null } : optionChange(c, at, value);
+      const ok = !!change && c.write({ kind: 'cells', cells: [change] }, 'Cell');
       c.focusGrid();
       return ok;
     },

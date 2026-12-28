@@ -8,6 +8,8 @@ import {
   finite,
   flatValues,
   fn,
+  only,
+  overArrays,
   numArg,
   numFn,
   opt,
@@ -227,87 +229,104 @@ export const DATE_FUNCTIONS: Record<string, FnDef> = {
   ISOWEEKNUM: dateFn(1, 1, ([s]) => isoWeek(s!)),
   EDATE: dateFn(2, 2, ([s, m]) => addMonths(s!, m!, false)),
   EOMONTH: dateFn(2, 2, ([s, m]) => addMonths(s!, m!, true)),
-  DATEDIF: fn(3, 3, (args, f) => {
-    const a = dateArg(args[0]!, f);
-    const b = dateArg(args[1]!, f);
-    if (typeof a !== 'number') return a;
-    if (typeof b !== 'number') return b;
-    const unit = textArg(args[2]!, f);
-    if (isError(unit)) return unit;
-    if (b < a) return err('#NUM!', 'The start date is after the end date');
-    const pa = dateFromSerial(a);
-    const pb = dateFromSerial(b);
-    let months = (pb.y - pa.y) * 12 + (pb.m - pa.m);
-    if (pb.d < pa.d) months -= 1;
-    switch (unit.toUpperCase()) {
-      case 'Y':
-        return Math.floor(months / 12);
-      case 'M':
-        return months;
-      case 'D':
-        return Math.floor(b) - Math.floor(a);
-      case 'MD': {
-        // The days left after the whole months, counted from the start moved on by those months (a month end
-        // clamps: 31 January plus a month is 28 February), never negative as Excel's can be.
-        const moved = addMonths(Math.floor(a), months, false);
-        return typeof moved === 'number' ? Math.floor(b) - moved : moved;
+  DATEDIF: overArrays(
+    only(0, 1, 2),
+    fn(3, 3, (args, f) => {
+      const a = dateArg(args[0]!, f);
+      const b = dateArg(args[1]!, f);
+      if (typeof a !== 'number') return a;
+      if (typeof b !== 'number') return b;
+      const unit = textArg(args[2]!, f);
+      if (isError(unit)) return unit;
+      // Whole days: two times on one day are no days apart, whichever comes first.
+      if (Math.floor(b) < Math.floor(a))
+        return err('#NUM!', 'The start date is after the end date');
+      const pa = dateFromSerial(a);
+      const pb = dateFromSerial(b);
+      let months = (pb.y - pa.y) * 12 + (pb.m - pa.m);
+      if (pb.d < pa.d) months -= 1;
+      switch (unit.toUpperCase()) {
+        case 'Y':
+          return Math.floor(months / 12);
+        case 'M':
+          return months;
+        case 'D':
+          return Math.floor(b) - Math.floor(a);
+        case 'MD': {
+          // The days left after the whole months, counted from the start moved on by those months (a month end
+          // clamps: 31 January plus a month is 28 February), never negative as Excel's can be.
+          const moved = addMonths(Math.floor(a), months, false);
+          return typeof moved === 'number' ? Math.floor(b) - moved : moved;
+        }
+        case 'YM':
+          return months % 12;
+        case 'YD': {
+          let start = serialFromDate(pb.y, pa.m, pa.d);
+          if (start > b) start = serialFromDate(pb.y - 1, pa.m, pa.d);
+          return Math.floor(b) - start;
+        }
+        default:
+          return err('#NUM!', `"${unit}" is not a DATEDIF unit`);
       }
-      case 'YM':
-        return months % 12;
-      case 'YD': {
-        let start = serialFromDate(pb.y, pa.m, pa.d);
-        if (start > b) start = serialFromDate(pb.y - 1, pa.m, pa.d);
-        return Math.floor(b) - start;
+    }),
+  ),
+  DAYS: overArrays(
+    only(0, 1),
+    fn(2, 2, (args, f) => {
+      const e = dateArg(args[0]!, f);
+      const s = dateArg(args[1]!, f);
+      if (typeof e !== 'number') return e;
+      if (typeof s !== 'number') return s;
+      return Math.floor(e) - Math.floor(s);
+    }),
+  ),
+  NETWORKDAYS: overArrays(
+    only(0, 1),
+    fn(2, 3, (args, f) => {
+      const a = dateArg(args[0]!, f);
+      const b = dateArg(args[1]!, f);
+      if (typeof a !== 'number') return a;
+      if (typeof b !== 'number') return b;
+      const hol = holidaysOf(args, 2, f);
+      if (!(hol instanceof Set)) return hol;
+      const [s, e, sign] =
+        a <= b ? [Math.floor(a), Math.floor(b), 1] : [Math.floor(b), Math.floor(a), -1];
+      if (e - s > 400_000) return err('#NUM!');
+      let n = 0;
+      for (let d = s; d <= e; d++) if (!isWeekend(d) && !hol.has(d)) n++;
+      return n * sign;
+    }),
+  ),
+  WORKDAY: overArrays(
+    only(0, 1),
+    fn(2, 3, (args, f) => {
+      const a = dateArg(args[0]!, f);
+      const days = numArg(args[1]!, f);
+      if (typeof a !== 'number') return a;
+      if (isError(days)) return days;
+      const hol = holidaysOf(args, 2, f);
+      if (!(hol instanceof Set)) return hol;
+      let d = Math.floor(a);
+      let left = Math.trunc(days);
+      const step = left < 0 ? -1 : 1;
+      if (Math.abs(left) > 300_000) return err('#NUM!');
+      while (left !== 0) {
+        d += step;
+        if (!isWeekend(d) && !hol.has(d)) left -= step;
       }
-      default:
-        return err('#NUM!', `"${unit}" is not a DATEDIF unit`);
-    }
-  }),
-  DAYS: fn(2, 2, (args, f) => {
-    const e = dateArg(args[0]!, f);
-    const s = dateArg(args[1]!, f);
-    if (typeof e !== 'number') return e;
-    if (typeof s !== 'number') return s;
-    return Math.floor(e) - Math.floor(s);
-  }),
-  NETWORKDAYS: fn(2, 3, (args, f) => {
-    const a = dateArg(args[0]!, f);
-    const b = dateArg(args[1]!, f);
-    if (typeof a !== 'number') return a;
-    if (typeof b !== 'number') return b;
-    const hol = holidaysOf(args, 2, f);
-    if (!(hol instanceof Set)) return hol;
-    const [s, e, sign] =
-      a <= b ? [Math.floor(a), Math.floor(b), 1] : [Math.floor(b), Math.floor(a), -1];
-    if (e - s > 400_000) return err('#NUM!');
-    let n = 0;
-    for (let d = s; d <= e; d++) if (!isWeekend(d) && !hol.has(d)) n++;
-    return n * sign;
-  }),
-  WORKDAY: fn(2, 3, (args, f) => {
-    const a = dateArg(args[0]!, f);
-    const days = numArg(args[1]!, f);
-    if (typeof a !== 'number') return a;
-    if (isError(days)) return days;
-    const hol = holidaysOf(args, 2, f);
-    if (!(hol instanceof Set)) return hol;
-    let d = Math.floor(a);
-    let left = Math.trunc(days);
-    const step = left < 0 ? -1 : 1;
-    if (Math.abs(left) > 300_000) return err('#NUM!');
-    while (left !== 0) {
-      d += step;
-      if (!isWeekend(d) && !hol.has(d)) left -= step;
-    }
-    return checkSerial(d);
-  }),
-  YEARFRAC: fn(2, 3, (args, f) => {
-    const a = dateArg(args[0]!, f);
-    const b = dateArg(args[1]!, f);
-    if (typeof a !== 'number') return a;
-    if (typeof b !== 'number') return b;
-    const basis = opt(args, 2, f, numArg, 0);
-    if (isError(basis)) return basis;
-    return yearFrac(Math.floor(a), Math.floor(b), Math.trunc(basis));
-  }),
+      return checkSerial(d);
+    }),
+  ),
+  YEARFRAC: overArrays(
+    only(0, 1),
+    fn(2, 3, (args, f) => {
+      const a = dateArg(args[0]!, f);
+      const b = dateArg(args[1]!, f);
+      if (typeof a !== 'number') return a;
+      if (typeof b !== 'number') return b;
+      const basis = opt(args, 2, f, numArg, 0);
+      if (isError(basis)) return basis;
+      return yearFrac(Math.floor(a), Math.floor(b), Math.trunc(basis));
+    }),
+  ),
 };

@@ -68,7 +68,7 @@ export function plannedWrites(
     const entry = entries.get(sheetId);
     if (!entry) return 'write_invalid';
     // What is typed or pasted takes its cell's rule: `done` is saved as the option `Done` (data-validation.md).
-    const write = checked ? writeForRules(entry.view.layout, asMade) : asMade;
+    const write = checked ? writeForRules(entry.view.layout, asMade, deps.locale) : asMade;
     const parts = splitWrite(write);
     let state = states.get(sheetId) ?? entry.view;
     // A Dropdown from a Range's options are worked out here, from the tab's workbook (the api cannot).

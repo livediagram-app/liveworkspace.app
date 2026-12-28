@@ -65,6 +65,77 @@ describe('cards moving on a board', () => {
     expect(card('a').style.transform).toBe('');
   });
 
+  // docs/specs/026-plan/item-types.md "Holds Several": a card in two rows is drawn in each.
+  it('leaves a card in two rows still when neither copy moved, and glides one from its own place', () => {
+    const at = new Map([
+      ['r1', { x: 0, y: 0 }],
+      ['r2', { x: 0, y: 500 }],
+      ['r3', { x: 0, y: 900 }],
+    ]);
+    const Rows = ({ rows, signature }: { rows: string[]; signature: string }) => {
+      const body = useRef<HTMLDivElement>(null);
+      usePlanCardFlip(body, signature, null);
+      return (
+        <div ref={body}>
+          {rows.map((row) => (
+            <div key={row} data-plan-lane={row}>
+              <div
+                data-plan-card="a"
+                ref={(node) => {
+                  if (!node) return;
+                  Object.defineProperties(node, {
+                    offsetParent: { configurable: true, get: () => body.current },
+                    offsetLeft: { configurable: true, get: () => at.get(row)!.x },
+                    offsetTop: { configurable: true, get: () => at.get(row)!.y },
+                  });
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      );
+    };
+    const glides = () =>
+      [...document.querySelectorAll('[data-plan-card="a"]')].map((n) =>
+        n.classList.contains('plan-card-flip'),
+      );
+    const { rerender } = render(<Rows rows={['r1', 'r2']} signature="1" />);
+    rerender(<Rows rows={['r1', 'r2']} signature="2" />);
+    expect(glides()).toEqual([false, false]);
+    at.set('r2', { x: 0, y: 400 });
+    rerender(<Rows rows={['r1', 'r2']} signature="3" />);
+    expect(glides()).toEqual([false, true]);
+  });
+
+  it('glides a card from the row it left to the one it joined', () => {
+    const at = { x: 0, y: 0 };
+    const Row = ({ row }: { row: string }) => {
+      const body = useRef<HTMLDivElement>(null);
+      usePlanCardFlip(body, row, null);
+      return (
+        <div ref={body}>
+          <div data-plan-lane={row}>
+            <div
+              data-plan-card="a"
+              ref={(node) => {
+                if (!node) return;
+                Object.defineProperties(node, {
+                  offsetParent: { configurable: true, get: () => body.current },
+                  offsetLeft: { configurable: true, get: () => at.x },
+                  offsetTop: { configurable: true, get: () => at.y },
+                });
+              }}
+            />
+          </div>
+        </div>
+      );
+    };
+    const { rerender } = render(<Row row="r1" />);
+    at.y = 500;
+    rerender(<Row row="r2" />);
+    expect(card('a').classList.contains('plan-card-flip')).toBe(true);
+  });
+
   // A busy board's run built after the last change (PlanCardRun): its cards' places are learnt as they are built.
   it('glides a card built after the last change once its place was remembered', () => {
     places.set('a', { x: 0, y: 0 }).set('b', { x: 0, y: 100 });

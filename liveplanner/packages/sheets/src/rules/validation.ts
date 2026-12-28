@@ -4,6 +4,7 @@
 import { formatRange } from '../address';
 import { layoutIndex, posRangeOf } from '../layout';
 import type { SheetWrite } from '../store';
+import { parsePlainNumber, readLiteralInput } from '../input';
 import { displayValue } from '../number-format';
 import { isError, isArray, numberText, scalarOf, type Scalar, type Value } from '../formula/values';
 import {
@@ -69,13 +70,46 @@ function scalarText(v: Exclude<Scalar, null>): string {
   return v;
 }
 
-// A Dropdown's option matching a value, case aside (a number or true/false by its text).
+// The options that read as a number when typed (`12%`, `007`, `1/2`), by that number, read once per rule and locale: a
+// chip is drawn for every cell in view.
+const TYPED_OPTIONS = new WeakMap<
+  ValidationRule,
+  { locale: string; byNumber: ReadonlyMap<number, DropdownOption> }
+>();
+function optionTypedAs(rule: ValidationRule, n: number, locale: string): DropdownOption | null {
+  let known = TYPED_OPTIONS.get(rule);
+  if (!known || known.locale !== locale) {
+    const byNumber = new Map<number, DropdownOption>();
+    for (const o of rule.opts ?? []) {
+      const read = readLiteralInput(o.v, locale);
+      if (read.kind === 'value' && 'n' in read.input && !byNumber.has(read.input.n))
+        byNumber.set(read.input.n, o);
+    }
+    TYPED_OPTIONS.set(rule, (known = { locale, byNumber }));
+  }
+  return known.byNumber.get(n) ?? null;
+}
+
+// A Dropdown's option matching a value, case aside: a number or true/false by its text, else a number by what the
+// option's text reads as when typed in `locale` (`12%` typed is 0.12, and is that option).
 export function optionFor(
   rule: ValidationRule,
   v: Exclude<Scalar, null> | string,
+  locale = 'en-GB',
 ): DropdownOption | null {
   const text = scalarText(v).trim().toLowerCase();
-  return rule.opts?.find((o) => o.v.trim().toLowerCase() === text) ?? null;
+  return (
+    rule.opts?.find((o) => o.v.trim().toLowerCase() === text) ??
+    (typeof v === 'number' ? optionTypedAs(rule, v, locale) : null)
+  );
+}
+
+// What a Dropdown's option is held as (data-validation.md "Where values are checked"): one that is a number as written
+// (`5`, never `007` or `12%`) as that number and TRUE or FALSE as true/false, so formulas count them; else its text.
+function optionValue(text: string): CellInput {
+  if (text === 'TRUE' || text === 'FALSE') return { b: text === 'TRUE' };
+  const n = parsePlainNumber(text);
+  return n !== null && numberText(n) === text.trim() ? { n } : { s: text };
 }
 
 function inRange(n: number, a: number, b: number): boolean {
@@ -140,7 +174,7 @@ export function scalarAllowed(
   if (isError(v)) return true;
   switch (rule.is) {
     case 'list':
-      return optionFor(rule, v) !== null;
+      return optionFor(rule, v, ctx.locale) !== null;
     case 'range': {
       // The api cannot work a range's values out: it lets them through, and the editor checks.
       if (!ctx.rangeValues) return true;
@@ -225,11 +259,12 @@ export function valueInvalid(
 }
 
 // What a typed input becomes under a rule: a dropdown's option in its own spelling; a checkbox's 1 or 0 as TRUE or
-// FALSE (data-validation.md "Where values are checked").
-export function inputForRule(rule: ValidationRule, input: CellInput): CellInput {
+// FALSE (data-validation.md "Where values are checked"). A number or true/false that is the option stays one.
+export function inputForRule(rule: ValidationRule, input: CellInput, locale = 'en-GB'): CellInput {
   if (rule.is === 'list' && ('s' in input || 'n' in input || 'b' in input)) {
-    const o = optionFor(rule, inputScalar(input) ?? '');
-    return o && !('s' in input && input.s === o.v) ? { s: o.v } : input;
+    const o = optionFor(rule, inputScalar(input) ?? '', locale);
+    if (!o || ('s' in input && input.s === o.v)) return input;
+    return !('s' in input) && !('s' in optionValue(o.v)) ? input : { s: o.v };
   }
   if (rule.is === 'check' && 'n' in input && (input.n === 1 || input.n === 0))
     return { b: input.n === 1 };
@@ -329,9 +364,32 @@ export function rangeOptions(wb: Workbook, sheetId: string, rule: ValidationRule
   return out;
 }
 
+// The cell change a pick from a dropdown's option list makes (`text`, the option as listed), into a cell formatted
+// `format`: the value the option is (a range's number or date, `5` as a number), so formulas read it as one, with the
+// format it shows in when the cell has none; its text in a Plain Text cell.
+export function pickedOption(
+  rule: ValidationRule,
+  text: string,
+  ctx: RuleCtx,
+  format?: CellFormat,
+): { i: CellInput; f?: CellFormat } {
+  if (format?.nf === 'text') return { i: { s: text } };
+  if (rule.is !== 'range') return { i: optionValue(text) };
+  const v = ctx.rangeValues?.(rule).find((o) => o.shown === text)?.value;
+  if (typeof v === 'boolean') return { i: { b: v } };
+  if (typeof v !== 'number') return { i: { s: text } };
+  const plain = !format?.nf || format.nf === 'auto';
+  const read = plain ? readLiteralInput(text, ctx.locale) : null;
+  const hint = read?.kind === 'value' ? read.hint : undefined;
+  return {
+    i: { n: v },
+    ...(hint ? { f: { nf: hint.nf, ...(hint.cur ? { cur: hint.cur } : {}) } } : {}),
+  };
+}
+
 // A cells write with each input as its cell's rule takes it (a dropdown option in its own spelling, a checkbox's 1 or
 // 0 as TRUE or FALSE). The same write when no rule changes anything.
-export function writeForRules(layout: SheetLayout, write: SheetWrite): SheetWrite {
+export function writeForRules(layout: SheetLayout, write: SheetWrite, locale?: string): SheetWrite {
   if (write.kind === 'title' || !write.cells?.length || !layout.rules?.length) return write;
   const ix = layoutIndex(layout);
   let changed = false;
@@ -341,7 +399,7 @@ export function writeForRules(layout: SheetLayout, write: SheetWrite): SheetWrit
     const c = ix.colPos.get(ch.c);
     const rule = r === undefined || c === undefined ? null : validationRuleAt(layout, r, c);
     if (!rule) return ch;
-    const i = inputForRule(rule, ch.i);
+    const i = inputForRule(rule, ch.i, locale);
     if (i === ch.i) return ch;
     changed = true;
     return { ...ch, i };

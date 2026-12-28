@@ -64,9 +64,12 @@ export function DurationInput({
             e.preventDefault();
             commit(e.currentTarget);
           } else if (e.key === 'Escape') {
-            e.currentTarget.value = shown;
             setProblem(null);
+            // Nothing typed: the Escape goes on to close the card, as a date box's does.
+            if (e.currentTarget.value === shown) return;
+            e.currentTarget.value = shown;
             e.stopPropagation();
+            e.nativeEvent.stopImmediatePropagation();
           }
         }}
       />

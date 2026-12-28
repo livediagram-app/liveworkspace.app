@@ -355,7 +355,8 @@ inset, as the menu box's mode tile does), and to its right the chosen category's
 
 - A click selects a cell; a drag, or Shift and a click, selects a range; Ctrl (⌘ on Apple devices) and a click or
   drag adds another range to the selection.
-- A column header click selects the column, a row header click the row; a drag across headers selects several;
+- A column header click selects the column, a row header click the row (that one alone, when several, or the whole
+  sheet, were selected); a drag across headers selects several;
   the corner selects the whole sheet.
 - The selection is drawn as a tinted range with a brand border, the active cell unshaded, with a **fill handle**
   (a small square) at the selection's bottom right. The column letters and row numbers it crosses are tinted, in
@@ -497,9 +498,10 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 
 - Dragging the fill handle extends the selection down, up, left or right and fills the new cells:
   - one number, text or formula is copied (a formula's relative references shift);
-  - two or more numbers or dates are continued as a series by their step (`1, 2` → `3, 4`; Mondays → Mondays);
+  - two or more numbers or dates are continued as a series by their step (`1, 2` → `3, 4`; Mondays → Mondays; the
+    first of each month → the first of the next, however the dates are drawn);
   - text ending in a number continues the number (`Item 1` → `Item 2`); month and day names continue (`Jan` →
-    `Feb`).
+    `Feb`; `Apr, May` → `Jun`). Names, like numbers, that don't keep one step are repeated.
   - Holding Ctrl (⌥ on Apple devices) while dragging copies instead of continuing a series.
 - Double-clicking the fill handle fills down as far as the column beside it is filled.
 - Dragging the fill handle back into the selection clears the cells it leaves.
@@ -507,7 +509,9 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 ### Rows and columns
 
 - A header's edge is dragged to resize (a column at least 24 px, a row at least 18 px); double-clicking it fits
-  the widest (or tallest) value. Several selected headers resize together.
+  the widest (or tallest) value: the longest of a value's lines across, all of them down (wrapped ones too), with room
+  for a dropdown's chip or arrow; a cell merged over several columns (or rows) is left out. Several selected headers
+  resize together, in one undo step.
 - A header's menu (right-click, a long press on a touch screen, or the menu key): **Insert 1 Above / Below** (rows) or **Left / Right**
   (columns), as many as selected; **Delete**; **Clear**; **Hide**; **Resize…**; and on a column **Sort A to Z**,
   **Sort Z to A**. Hidden rows and columns show a small double arrow on the headers either side (**Show Column C**,
@@ -561,7 +565,7 @@ view gets the header and **Copy** alone.
   offers draws in the UI face), font size (any whole size from 6 to 96 points, 10 by default; the toolbar's Font Size is a number between − and +, worn in the Sheet's own colours as the Font button beside it is
   that step through 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 36, 48 and 72, and takes a typed size, kept within the
   limits; folded into More it is a menu of those sizes), horizontal alignment, vertical alignment (top, middle,
-  bottom; middle when unset), wrap (overflow, wrap, clip), a border on each side (thin, medium, thick, dashed or dotted, in a colour) and,
+  bottom; middle when unset), wrap (overflow, wrap, clip), a border on each side (thin, medium, thick, dashed or dotted, in a colour; None clears the lines round the range too, whichever cell holds them) and,
   for the Custom number format, its format code.
 - Colours are picked from the one [colour picker](../004-interface-design/colour-picker.md): the toolbar's quick rows draw its swatch and follow its keyboard, and their last button (four coloured dots, as Quick Style's More colours) opens it in full (Theme Palette,
   Standard Colours, Custom Colours).
@@ -594,7 +598,9 @@ view gets the header and **Copy** alone.
   negative, zero, text; an empty one hides its values, so `;;;` hides everything, text too; a negative drawn by a
   section of its own shows only the signs that section writes, so `0;0` shows -5 as `5`). Literal text between digit
   placeholders stays among the digits (`000-000` shows `123-456`, `(000) 000-0000` a phone number), and `General`
-  draws the number beside a colour or a literal (`[Red]General`, `General" kg"`), as in Excel. Numbers round half away from zero,
+  draws the number beside a colour or a literal (`[Red]General`, `General" kg"`), as in Excel. A `/` between digit
+  placeholders is a fraction, the nearest its denominator's digits can say (`# ?/?` shows 2.5 as `2 1/2`; `# ?/8` counts
+  eighths). Numbers round half away from zero,
   as `ROUND` does (`1.005` in `0.00` is `1.01`). A code up to 64 characters (`FORMAT_CODE_MAX`); one that cannot be read is not applied ("That
   format code can't be read"). A custom code is drawn the same in every locale, as `TEXT` writes it.
 - Number formats are drawn in the viewer's locale (separators, date order), so two people may see `1,234.50` and
@@ -603,7 +609,7 @@ view gets the header and **Copy** alone.
   it under Date, Time and Date Time.
 - **Merge Cells** joins a range into one cell, keeping the top-left input (others are cleared, after asking if
   they hold anything). A merged cell is selected, typed into and formatted as one: a fill, Ctrl+Enter or one pasted
-  cell over it writes its top-left cell only, and a pasted or cut block with a value for a cell it covers unmerges it,
+  cell over it writes its top-left cell only, and a pasted or cut block (an agent's `set` too) with a value for a cell it covers unmerges it,
   so no value is ever left where nobody sees it. **Merge Across** merges each row
   of the range on its own.
 
@@ -683,7 +689,7 @@ coloured in one theme reads in the other (`@liveplanner/project` `cellColours`):
 - What acts on a selection passes over the rows the filter leaves out, so nothing changes in a cell nobody can see:
   Delete and Clear, formats and borders, Paint Format, Ctrl+Enter, Space on checkboxes, fill, Delete Rows, Hide Rows
   and Insert Rows (as many as are shown). A copy takes the rows shown, and a paste lands on the rows shown, one after
-  another. A cut takes every row in its range, since its cells move; one that would land on a filled cell in a row left
+  another, as **Insert at Selection** of a CSV does. A cut takes every row in its range, since its cells move; one that would land on a filled cell in a row left
   out is refused with "The cut cells would land on rows the filter leaves out: turn the filter off to paste them here",
   and Insert Cells and Delete Cells that reach such a row with "The filter leaves out some of the rows this would move:
   turn the filter off to insert or delete cells here". Rows hidden by hand are part of a selection, as in Google Sheets.
@@ -788,7 +794,8 @@ whole Sheet.
   in the table's columns, as the import wrote them (a date field as a date). These writes are quiet: no undo step.
   A card trashed or gone leaves its row as it last was.
 - **Draft rows**: a cell edited in a table row (in the table's columns) makes the row a **draft**
-  (`cardTable.drafts`, seen by everyone, so no one's sync overwrites it): tinted in the focus colour with an edge, and
+  (`cardTable.drafts`, seen by everyone, so no one's sync overwrites it; a row's draft and its link are written for
+  that row alone, `cardRow`, so two people editing different rows at once both keep their edits): tinted in the focus colour with an edge, and
   in the row's cell of the table's **Controls** column (`cardTable.controls`, the column just past the table, 72 px; a
   table made before it gets one, the next column if empty on its rows, else one inserted) a ✓ **Save Card** (**Add
   Card** for a new row) and an ✕ **Cancel Changes**, 24 px icon buttons with tooltips. Every card row in view shows
@@ -1005,7 +1012,7 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
 ## Copying a Sheet element
 
 - Duplicating or copying and pasting a Sheet element makes a **new sheet** with a copy of its cells, formats,
-  rows, columns, freeze, merges and filter, titled `Sheet 1 (copy)` (or the next free title on its tab). The two
+  rows, columns, freeze, merges and filter, titled `Sheet 1 (copy)` (or the next free title on its tab, a long title cut to fit). The two
   are independent from then on.
 - A paste into another project carries the cells on the clipboard; past the clipboard's limit (the sheet store's
   write limit), the paste is refused ("This sheet is too big to paste into another project; download it as CSV
@@ -1021,7 +1028,9 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
   the decimal mark is a comma, so `Tea;3,50` and a header like `Amount, EUR` stay semicolon lines; a quoted comma,
   semicolon or tab is the field's, never a separator, and a reading that leaves a quote outside RFC 4180's quoting
   has cut a quoted field apart, so it is never the separator), else comma-separated; on a sheet with filled cells it asks
-  first: **Replace Sheet**, **Insert at Selection** or **Cancel**. Values are read as if typed; the grid grows to fit,
+  first: **Replace Sheet**, **Insert at Selection** or **Cancel**. The file is read in the encoding it was saved in
+  (UTF-8, UTF-16 with its byte order mark, else Windows-1252, as a spreadsheet on Windows saves one), so its accents and
+  currency signs survive; every import that reads a CSV does the same. Values are read as if typed; the grid grows to fit,
   up to its limit (past it: "Imported the first 10,000 rows").
 - **Refused before it is read**: a file past 8 MB, picked, dropped on the Import dialog or dropped on the canvas, is
   refused unread ("<name> is too large for a sheet"), as a board's Import CSV refuses one past its 5 MB; it was read
@@ -1044,7 +1053,9 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
 
 - Images, thumbnails, PDFs, slides and api or MCP renders draw the Sheet element as in other modes: header, column
   and row headers, and the cells that fit its frame from the top left (after frozen rows and columns), with values
-  worked out from the sheet store.
+  worked out from the sheet store, as the grid draws them: hidden rows and columns and the rows a filter leaves out are
+  not there, a merged cell shows over the lines it covers that are, text runs over empty cells only and wraps where it
+  is set to, and a number too wide for its column shows fewer digits or `####`, never a number cut short.
 - Card functions ([Formulas](formulas.md#plan-cards)) in an export read the project's items, as boards do. A preview
   of one named tab (the picture a link confined to that tab gets, cached for every reader of the tab) reads only the
   items that tab shows ([Items](../026-plan/items.md) "Who may do what"), so it never tells a tab-scoped visitor more

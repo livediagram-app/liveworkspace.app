@@ -144,15 +144,16 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
 
   // A name still waiting when the page goes (or the panel closes) is sent on the way out, so nothing typed is lost.
   useEffect(() => {
-    const leave = () => {
+    const send = (closing?: true) => {
       if (pending.current === null) return;
       const clean = cleanProfileName(pending.current);
       pending.current = null;
       // Against the newest name on its way, not the stored one: typing the old name back must still undo it.
       const settled = sending.current.count > 0 ? sending.current.newest : stored.current;
       if (clean === settled) return;
-      hostRef.current.saveOnLeave?.({ name: clean });
+      hostRef.current.saveOnLeave?.({ name: clean }, ...(closing ? [closing] : []));
     };
+    const leave = () => send();
     // Hidden (a phone may never run the page again): saved as the pause would have.
     const hide = () => {
       if (document.visibilityState === 'hidden' && pending.current !== null)
@@ -164,7 +165,7 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
       window.removeEventListener('pagehide', leave);
       document.removeEventListener('visibilitychange', hide);
       if (timer.current) clearTimeout(timer.current);
-      leave();
+      send(true);
     };
   }, []);
 

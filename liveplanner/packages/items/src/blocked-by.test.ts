@@ -12,6 +12,7 @@ import {
   blockingLoopMessage,
   hasBlocksFields,
   isBlocksField,
+  openBlockerCardsOf,
   openBlockersOf,
 } from './blocked-by';
 import { ITEM_TYPES, type CustomFieldDef, type ItemTypeDef } from './item-types';
@@ -66,6 +67,16 @@ describe('Blocks fields', () => {
     expect(blocksFieldsOf({ ...TASK, fields: BASE.fields })).toEqual([]);
     expect(hasBlocksFields(TYPES)).toBe(true);
     expect(hasBlocksFields(ITEM_TYPES)).toBe(false);
+  });
+
+  it("lists one card's open blockers: live, not done and there", () => {
+    const open = card('Open');
+    const finished = card('Finished', [], { status: 'done' });
+    const binned = card('Binned', [], { status: TRASH_STATUS });
+    const away = card('Away', [], { [ARCHIVED_FIELD]: true });
+    const all = [open, finished, binned, away];
+    const waits = card('Waits', [...all.map((c) => c.id), 'gone']);
+    expect(openBlockerCardsOf(waits, TASK, map([waits, ...all]), done)).toEqual([open]);
   });
 
   it('reads every blocker id once, never the card itself', () => {

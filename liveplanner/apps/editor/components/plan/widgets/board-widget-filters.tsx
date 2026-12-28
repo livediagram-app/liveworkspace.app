@@ -38,16 +38,11 @@ export function mineWidget(ctx: WidgetContext): React.JSX.Element {
         color: on ? palette.focus : palette.muted,
         backgroundColor: on ? `${palette.focus}1f` : undefined,
       }}
-      onClick={() =>
-        ctx.onQuick(
-          on
-            ? {
-                text: ctx.quick.text,
-                ...(ctx.quick.filters ? { filters: ctx.quick.filters } : {}),
-              }
-            : { ...ctx.quick, mine: ctx.canFilterMine ?? undefined },
-        )
-      }
+      onClick={() => {
+        // Turned off, it takes off its own narrowing and leaves the others pressed.
+        const { mine: _off, ...rest } = ctx.quick;
+        ctx.onQuick(on ? rest : { ...rest, mine: ctx.canFilterMine ?? undefined });
+      }}
     >
       <Lead kind="mine" color="currentColor" />
       Only Mine

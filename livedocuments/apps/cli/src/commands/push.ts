@@ -5,6 +5,7 @@
 // follow the tabs that landed.
 
 import { sameHost } from '@liveworkspace/cli-kit/hosts';
+import { unsentFields } from '@liveworkspace/cli-kit/unsent-fields';
 import {
   submitChangeset,
   VerbRefusal,
@@ -57,10 +58,16 @@ async function planOf(ctx: VerbContext, file: PullFile, onServer: Set<string>): 
     const hashes = await tabHashes(tab);
     const was = pulled[tab.id];
     const create = !was || !onServer.has(tab.id);
-    if (was && hashes.settingsHash !== was.settingsHash)
+    if (was && !create && hashes.settingsHash !== was.settingsHash)
       ctx.notice(`not pushed: the name, writing, theme or background of tab ${quoted(tab.name)}`);
     if (create && holdsWriting(tab))
       ctx.notice(`not pushed: the writing of tab ${quoted(tab.name)}, which is made without it`);
+    // A tab made here takes its name and elements alone: the rest of what the file sets on it is named.
+    const left = create ? unsentFields(tab, ['articles']) : [];
+    if (left.length > 0)
+      ctx.notice(
+        `not pushed: ${left.join(', ')} of tab ${quoted(tab.name)}, which is made from its name and elements`,
+      );
     if (create || hashes.hash !== was.hash) plans.push({ tab, create, hashes });
   }
   const inFile = new Set(file.document.tabs.map((t) => t.id));

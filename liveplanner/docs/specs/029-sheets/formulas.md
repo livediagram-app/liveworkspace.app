@@ -40,6 +40,11 @@ A value is one of:
   loop, and hovering says "Circular reference: B2 → C2 → B2" (each cell with its sheet when the loop runs through
   another sheet: "Circular reference: 'Sheet 1'!A1 → 'Q3 Costs'!A1 → 'Sheet 1'!A1"). There is no iterative
   calculation.
+  - Every formula of the loop shows it whatever it makes of the others' errors (`=IFERROR(B1, 0)` with B1 reading it,
+    `=COUNT(A:A)` in column A), and whichever is worked out first. One that only asks where a cell is (`ROW(A3)` in
+    A3) does not read it.
+  - A spill that fills a cell its own formula reads, directly or through others, is a loop too: the spilling formula
+    shows `#REF!` and fills nothing.
 
 ## What a typed input becomes
 
@@ -130,8 +135,10 @@ the Trash), whatever board they are on, as a [plan view](../026-plan/plan-views.
   `"Assignee"`, `"Priority"`, `"Estimate"`, `"Due"`, `"Start"`, `"Labels"`, `"Type"`, `"Number"`, or a custom
   field's name. `fields` in `CARDS` is one text of names separated by commas (`"Number, Title, State"`).
 - A **value** matches as a criterion does in `COUNTIF` (`"Done"`, `">3"`, `"<>"`, `"*login*"`).
-- Values read as: State by its column name, Assignee by the person's name, Labels joined with `, `, dates as date
-  numbers, Type by the card type's name, Number as the number, a Date and Time as its UTC instant's text
+- Where two card types each have a field of that name, each card reads its own type's.
+- Values read as: State by its column name, Assignee and a Person field by the person's name, a Card field by its
+  card's number and title (`WI-12 Fix login`; a card of another plan by its id, and a deleted or archived one as
+  blank), several people, cards or Labels joined with `, `, dates as date numbers, Type by the card type's name, Number as the number, a Date and Time as its UTC instant's text
   (`2026-10-31T17:00:00Z`) and a Date Range as its ISO 8601 interval (`2026-10-31/2026-11-02`), as Export CSV
   writes them.
 - An unknown field is `#NAME?` (hovering names it); a card number no card has is `#N/A`.
@@ -166,6 +173,13 @@ In order of precedence, highest first; same as Google Sheets:
 - A formula whose value is an array (`=A1:A5*2`, `=FILTER(…)`, `=SORT(…)`, `=SEQUENCE(5)`, `=CARDS(…)`) **spills**:
   its first value shows in its cell and the rest fill the cells below and to the right. Spilled cells are drawn
   as values with no input of their own; selecting one shows the formula greyed in the bar.
+- A function that takes one value answers for each value of an array, one with a range beside it too: `COUNTIF`,
+  `SUMIF` and their like over their criteria, `VLOOKUP`, `HLOOKUP`, `LOOKUP`, `XLOOKUP`, `MATCH`, `XMATCH` over their key (and
+  `VLOOKUP`'s and `HLOOKUP`'s index), `LARGE`, `SMALL`, `RANK`, `PERCENTILE`, `QUARTILE`, `IFS`, `SWITCH`, the date
+  functions and the card functions' values. So `=SUMPRODUCT(1/COUNTIF(A1:A9, A1:A9))` counts the different values,
+  `=SUM(LARGE(B1:B9, {1, 2}))` adds the two largest, and `=ARRAYFORMULA(VLOOKUP(A2:A9, D:E, 2, FALSE))` fills eight
+  cells down. `ARRAYFORMULA` is never needed, only allowed. An answer never reads the first value and drops the rest.
+- `SPLIT` and `REGEXEXTRACT` of a column give a row of cells for each of its texts, the shorter ones blank to the widest.
 - A spill blocked by a cell with an input shows `#SPILL!` in the formula's cell ("The result would overwrite
   B3"); emptying the blocker lets it spill.
 - A reference to a spilling cell reads the value shown in it, its first; followed by `#` (`=SUM(B2#)`) it reads the
@@ -220,7 +234,7 @@ optional. Each behaves as its Google Sheets namesake; where Sheets and Excel dif
 
 **Date and time**: `TODAY`, `NOW`, `DATE`, `TIME`, `DATEVALUE`, `TIMEVALUE`, `YEAR`, `MONTH`, `DAY`, `HOUR`,
 `MINUTE`, `SECOND`, `WEEKDAY`, `WEEKNUM`, `ISOWEEKNUM`, `EDATE`, `EOMONTH`, `DATEDIF`, `DAYS`, `NETWORKDAYS`,
-`WORKDAY`, `YEARFRAC`.
+`WORKDAY`, `YEARFRAC`. `DATEDIF` counts whole days, so two times on one day are 0 apart, whichever comes first.
 
 **Arrays**: `FILTER`, `SORT`, `SORTBY`, `UNIQUE`, `SEQUENCE`, `TRANSPOSE`, `ARRAYFORMULA`.
 
@@ -264,6 +278,11 @@ optional. Each behaves as its Google Sheets namesake; where Sheets and Excel dif
     under a link shows its address and "⌘Click to open" (Ctrl+Click elsewhere). The cell menu offers **Open Link** for
     the active cell's link, for every role: opening changes nothing, and it is the way in on a touch screen.
   - Telemetry: `Sheet / Opened / Hyperlink`, never the address.
+- `IFERROR(value)` without a second argument is a blank for an error, as in Google Sheets (`IFNA` needs both).
+- `REGEXEXTRACT` with several groups in its pattern gives each a cell, across (`REGEXEXTRACT("12:30", "(\d+):(\d+)")` is
+  12 and 30, as text); with one group, that group; with none, the whole match.
+- `SORT` takes a column to sort by as its number in the range or as cells beside it, as many as the range has rows
+  (`SORT(A2:B9, D2:D9, FALSE)`).
 - `REGEX…` functions take JavaScript regular expressions. A regular expression cannot be stopped once it runs, so
   its cost is bounded before it starts: a pattern whose repeats could backtrack for more than a moment on the cell's
   text (a repeat of a repeat such as `(a+)+`, or three or more open-ended repeats side by side on long text) answers

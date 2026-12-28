@@ -658,14 +658,18 @@ function layoutOnce(
       y += h;
     };
     const pageRoom = page().rect.height - margin - top;
+    const oneLine = line + CELL_PAD_Y * 2;
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i]!;
-      // A header row keeps with the row after it, unless that one is taller than a page can hold.
+      // A header row keeps with the row after it, or with that one's first line where it is taller than a page can hold.
       const next = i === 0 && row.bold && rows[1] ? rows[1].h : 0;
-      const keep = row.h + next <= pageRoom ? next : 0;
+      const keep = row.h + next <= pageRoom ? next : oneLine;
+      // One taller than a page with no row of the table's own above it breaks where it stands, as in the editor
+      // (article-table-repeat.ts): moved on, it left a page with a header alone, or nothing at all.
+      const stays = row.h > pageRoom && i === (t.header ? 1 : 0);
       const head = t.header && i > 0 ? rows[0]! : undefined;
       const was = at;
-      if (!roomWith(row.h + keep, row.notes)) return false;
+      if (!roomWith(stays ? oneLine : row.h + keep, row.notes)) return false;
       if (at !== was && head) draw(head);
       if (continuous || y + row.h <= footTop()) {
         draw(row);

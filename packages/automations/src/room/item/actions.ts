@@ -15,9 +15,12 @@ import {
   type ItemRevertSnapshot,
   type ItemTakeSnapshot,
 } from '../../item';
-import { AUTOMATION_ADDRESS_EMAILS_PER_DAY } from '../../limits';
+import {
+  AUTOMATION_ADDRESS_EMAILS_PER_DAY,
+  AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY,
+} from '../../limits';
 import { AUTOMATION_COLOR, AUTOMATION_PERSON_ID, type AutomationPerson } from '../../types';
-import { claimAddresses, sendToAddresses } from '../automation-addresses';
+import { claimAddresses, sendToAddresses, withinOwnersDay } from '../automation-addresses';
 import type { ItemActionContext, ItemDeps, ItemRoomKit, SnapshotDone, StepOutcome } from './kit';
 import { withItemWriter } from './writer';
 
@@ -48,6 +51,8 @@ type SharedRunner = (
 
 const ok = (text: string): StepOutcome => ({ ok: true, text });
 const failed = (text: string): StepOutcome => ({ ok: false, text });
+
+const OWNER_DAY_SPENT = `The owner's items have sent all the emails to typed-in addresses they can today (${AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY})`;
 
 /** Who a rule's change is by, for a step that writes as someone: Automation, with the rule's name beside it. */
 export const automationAuthor = (ctx: {
@@ -130,6 +135,7 @@ async function sendEmail(
     } catch {
       return failed(EMAIL_COUNT_FAILED);
     }
+    const day = await withinOwnersDay(mailer.allowance, ctx.outline.ownerId, claim.send, ctx.now);
     const sends = await sendToAddresses(
       {
         optOutDoor: mailer.optOutDoor,
@@ -137,13 +143,14 @@ async function sendEmail(
         compose: (links) => links,
         send: (address, links) => mailer.sendToAddress(address, message, links),
       },
-      claim.send,
+      day.send,
     );
     if (claim.capped > 0) run.cap(addressCapWords(kit.itemWord));
+    else if (day.held > 0) run.cap(OWNER_DAY_SPENT);
     const notes = [
       ...(sends.failed.length ? [`couldn't send to ${addressWords(sends.failed)}`] : []),
       ...(claim.unsubscribed.length ? [`${claim.unsubscribed.length} unsubscribed`] : []),
-      ...(claim.capped ? [`${claim.capped} left out by today's limit`] : []),
+      ...(claim.capped + day.held ? [`${claim.capped + day.held} left out by today's limit`] : []),
     ];
     const sent = sends.sent.length ? `Emailed ${addressWords(sends.sent)}` : 'Emailed nobody';
     const text = notes.length ? `${sent} (${notes.join(', ')})` : sent;
@@ -165,6 +172,7 @@ async function sendEmail(
     'owner' in to ? ctx.outline.ownerId : 'trigger' in to ? ctx.event.by?.id : to.person;
   if (!personId) return failed(EMAIL_NOBODY);
   const sent = await mailer.sendToPerson(personId, message);
+  if (sent === 'unsent') return failed(`Couldn't email ${words}: the email could not be sent`);
   return sent ? ok(`Emailed ${words}`) : failed(`Couldn't email ${words}: no address to send to`);
 }
 

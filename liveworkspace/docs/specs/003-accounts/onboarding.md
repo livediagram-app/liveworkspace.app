@@ -165,6 +165,9 @@ is not one of the seven steps, like Welcome.
 The dock's actions: **Back** (a text button, hidden on the first step), **Skip**, and the step's main action
 (**Continue**, **No Thanks** on Assistant and CLI until something is connected, **Open <template>** on Start).
 Skip moves on without saving that step's choices and marks the step skipped; the finish names it.
+A step still saving as the person moves on or leaves (a team being made, an invitation being joined) counts as done once
+it lands, and they stay where they went. On Your AI, Continue waits for a key still being checked: refused, the person
+stays on the step and reads why.
 
 ### Saved as you go
 
