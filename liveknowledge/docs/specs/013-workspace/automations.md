@@ -64,7 +64,8 @@ starts for neither those nor their replies.
   next review comes due) whether the Knowledgebase Reviews emails are on or not, and only while a rule that is on
   hears it. A page is told of once for each verification (`knowledge_email_marks` kind `rule-review`, keyed by the
   page, holding its `verifiedAt`); the first check after this shipped, or after the first such rule, marks every page
-  already due without starting a rule, so a new rule never fires for a backlog.
+  already due without starting a rule, so a new rule never fires for a backlog. The same holds for the first check after a time with
+  no such rule on.
 - **Page Owner Changed** is heard from Page Health's owner change and from Verify when it gives an ownerless page its
   verifier as owner. A page's first owner set by the save that makes it is Page Added's, not this.
 - **Pages Disagree** runs once per pair (a pair known before is never new). Its page is the one whose save or verify
