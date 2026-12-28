@@ -3,6 +3,7 @@
 // The parts about time (docs/specs/026-plan/plan-board.md "The card layouts"): the strip of days from start to due,
 // the bar of time in each status the card has been through, what it waits on, and who else has it open.
 import { Callout } from '@liveworkspace/ui/callout';
+import { statusLabel } from '@liveplanner/items';
 import { PersonDisc } from '../PersonDisc';
 import type { PlanCardPresence } from '../PlanContext';
 import {
@@ -81,7 +82,7 @@ export function TimeBar({
     >
       {spans.map((s, i) => {
         const days = daysText(daysBetween(s.from, s.to));
-        const name = names.get(s.status) ?? s.status;
+        const name = statusLabel(s.status, names);
         const grow = Math.max(1, s.to - s.from) / total;
         return (
           <li
