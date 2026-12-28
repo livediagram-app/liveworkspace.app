@@ -18,7 +18,13 @@ import { readNotifySettings, type NotifySettings } from '../notify.ts';
 import type { SettingsApp } from '../settings.ts';
 import { cleanText } from '@liveworkspace/api-kit/typed-text';
 import { devicesOf, settleDevices, type DeviceTarget } from './devices.ts';
-import { encryptPayload, vapidAuthorization, vapidSigningKey, type VapidKeys } from './web-push.ts';
+import {
+  encryptPayload,
+  MAX_PUSH_PAYLOAD_BYTES,
+  vapidAuthorization,
+  vapidSigningKey,
+  type VapidKeys,
+} from './web-push.ts';
 
 // The most pushes one request sends, across all its people and their devices: 50 notifications to people with ten
 // devices each would be 500 posts, far past any real comment; the rest are dropped and logged.
@@ -176,7 +182,14 @@ export async function deliverPush(
     // One VAPID token per push service a run reaches, not one per post.
     const tokens = new Map<string, Promise<string>>();
     await pool(posts, PUSH_SEND_CONCURRENCY, async ({ device, message }) => {
-      const record = await encryptPayload(device, encoder.encode(JSON.stringify(message)));
+      const payload = encoder.encode(JSON.stringify(message));
+      // Too long for any device to be sent: the message is left out, the device is not gone.
+      if (payload.length > MAX_PUSH_PAYLOAD_BYTES) {
+        summary.skipped += 1;
+        console.warn('[push] too_long', { bytes: payload.length });
+        return;
+      }
+      const record = await encryptPayload(device, payload);
       if (!record) {
         gone.add(device.id);
         return;
