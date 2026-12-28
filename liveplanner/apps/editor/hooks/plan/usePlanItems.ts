@@ -554,6 +554,12 @@ export function usePlanItems(opts: {
         return { ok: true, made: answer.upserts };
       } catch (err) {
         inFlightRef.current.delete(seq);
+        // Deleted by someone else first: gone, as asked.
+        if (
+          write.kind === 'delete' &&
+          (err as { code?: unknown } | null)?.code === 'item_not_found'
+        )
+          return { ok: true, made: [] };
         console.warn('[items] items.write.failed', { kind: write.kind, error: String(err) });
         // ItemWritePartlyLanded carries what landed before the failure.
         const landed = (err as { landed?: ItemWriteAnswer } | null)?.landed ?? null;

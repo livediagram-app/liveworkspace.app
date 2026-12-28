@@ -36,6 +36,37 @@ beforeEach(() => {
   api.writeItem.mockResolvedValue({ upserts: [], removed: [], rev: 2 });
 });
 
+describe('usePlanItems delete', () => {
+  it('counts a card someone else deleted first as deleted, with no failure shown', async () => {
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      usePlanItems({
+        projectId: 'doc',
+        ready: true,
+        ownerId: 'owner-me',
+        name: 'Me',
+        color: '#2563eb',
+        shareCode: null,
+        tabScope: null,
+        pushUndo: vi.fn(),
+        onError,
+      }),
+    );
+    await waitFor(() => expect(result.current.items.size).toBe(1));
+    api.writeItem.mockRejectedValueOnce(
+      Object.assign(new Error('gone'), { status: 404, code: 'item_not_found' }),
+    );
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.writeQuiet({ kind: 'delete', id: 'item-one' });
+    });
+    expect(ok).toBe(true);
+    expect(result.current.items.size).toBe(0);
+    expect(onError).not.toHaveBeenCalled();
+    expect(api.fetchItems).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('usePlanItems undo', () => {
   it('sends a move’s undo and redo marked as an undo, the move itself not', async () => {
     const steps: ItemUndoStep[] = [];
