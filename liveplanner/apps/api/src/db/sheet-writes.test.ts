@@ -80,7 +80,9 @@ describe('cellWriteStatements', () => {
     }));
     cellWriteStatements(env, 'd1', 'sheetA00', 'w', cells);
     insertSheetStatements(env, 'd1', { ...sheetOf(1, 1), cells }, 1);
-    const sizes = bound.map((v) => (typeof v === 'string' ? Buffer.byteLength(v) : 0));
+    const sizes = bound.map((v) =>
+      typeof v === 'string' ? new TextEncoder().encode(v).length : 0,
+    );
     expect(Math.max(...sizes)).toBeLessThan(2_000_000);
   });
 });

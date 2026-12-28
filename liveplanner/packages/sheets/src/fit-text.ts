@@ -123,7 +123,7 @@ export function fitAxis(
       }
     }
     const size = Math.min(FIT_MAX_PX, Math.ceil(best));
-    sizes.set(size, [...(sizes.get(size) ?? []), ids[p]!]);
+    sizes.set(size, [...(sizes.get(size) ?? []), ids[p]]);
   }
   if (sizes.size === 0) return null;
   return {
