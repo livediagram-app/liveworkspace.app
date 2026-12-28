@@ -10,12 +10,9 @@
 // every item, New and template back to its own app (lib/explorer/host.ts). The Settings panel opens over it in place
 // (`?settings=`, the bar, the account menu).
 //
-// The same page is also served under each app's own address (`liveplanner.app/explorer/…`, through the app's router;
-// lib/explorer/page-app.ts). There it is that app's Explorer: it asks as the app's session, shows the app's items kept
-// only in this browser (Offline) and keeps its links on the app's address: every setting, the profile and API
-// tokens too, is edited in its Settings panel in place. Where the app supplies them (the sites registry), it also offers the
-// app's Take Offline, Sync and Delete (lib/explorer/offline-moves.tsx). Teams are made and run in place, here and
-// there alike, over liveworkspace's account API (createTeamsHost with accountFetch).
+// No app serves it: an app's `/explorer/…` redirects here (one-explorer.md "One Explorer, on liveworkspace.app"), and
+// what an app keeps Offline is listed from the pointers it sends (lib/explorer/offline-pointers.ts). Teams are made
+// and run in place, over liveworkspace's account API (createTeamsHost with accountFetch).
 //
 // Under it all, the bottom bar the apps' Explorers had (ExplorerBottomBar.tsx): Search, which opens the Search panel
 // (loaded only when first wanted), Google Drive's sync icon (the Explorer draws the bar through its `footer`, handing it
@@ -60,12 +57,11 @@ import { BrandMark } from '@livediagram/ui';
 import { APP_NAMES, isAppName, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
-import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
+import { workspaceHref } from '@/lib/explorer/page-app';
 import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
 import { SetupCard } from './SetupCard';
 import { DRIVE_SETTINGS_PARAM, explorerDrive } from '@/lib/drive/client';
 import { withCloudSyncOpen } from '@liveworkspace/drive/client';
-import { appSignInHref, appSignUpHref } from '@/lib/explorer/app-session';
 import {
   ENDED_PARAM,
   helpHrefFor,
@@ -87,13 +83,13 @@ import {
   workspaceToken,
   type WorkspaceIdentity,
 } from '@/lib/explorer/token';
-import { inboxActionsFor, inboxHost, localInboxHost } from '@/lib/explorer/inbox';
+import { inboxActions, inboxHost, inboxHostFor } from '@/lib/explorer/inbox';
 import { everyAppLibrary, libraryHosts } from '@/lib/explorer/library';
 import { importsHost } from '@/lib/explorer/imports';
 import { trackExplorerDailyReturn } from '@/lib/explorer/daily-return';
 import { renewIdentity } from '@/lib/explorer/new-team';
 import { useExplorerSettings } from '@/lib/explorer/settings';
-import { communityShareAppsHere, shareHostFor } from '@/lib/explorer/share';
+import { COMMUNITY_SHARE_APPS, shareHostFor } from '@/lib/explorer/share';
 import { useCommunityAppsOn } from '@/lib/explorer/community-apps';
 import {
   setExplorerSender,
@@ -172,9 +168,6 @@ export function ExplorerShell() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const session = useSession();
-  // The app whose address this is, or null on liveworkspace.app (and while prerendered).
-  const host = useSyncExternalStore(noSubscribe, pageApp, () => null);
-
   // Decided once per visit, and kept on every later move inside the Explorer as `?from=`. Null while prerendered.
   const landed = useSyncExternalStore(noSubscribe, landingNow, () => null);
   const stay = landed && landed.leave === null ? landed : null;
@@ -235,9 +228,7 @@ export function ExplorerShell() {
     } catch {
       return;
     }
-    const here = pageApp()
-      ? window.location.href
-      : window.location.pathname + window.location.search;
+    const here = window.location.pathname + window.location.search;
     window.location.assign(workspaceHref(welcomeHref(here)));
   }, [welcomeDue, accountSub]);
   const identityKind = identity?.kind ?? null;
@@ -314,13 +305,9 @@ export function ExplorerShell() {
     [signedIn, router],
   );
   // Signing in comes back here: through the app's own sign-in on its address.
-  const explorerSignInHref = host
-    ? appSignInHref(pathname || '/explorer')
-    : signInHref(pathname || '/explorer');
+  const explorerSignInHref = signInHref(pathname || '/explorer');
   // Making an account comes back here the same way (Invites offers it beside Sign In).
-  const explorerSignUpHref = host
-    ? appSignUpHref(pathname || '/explorer')
-    : signUpHref(pathname || '/explorer');
+  const explorerSignUpHref = signUpHref(pathname || '/explorer');
   // After a change to the person's teams the renewed token lists them as they now are.
   useEffect(() => {
     identityRenewed.add(setIdentity);
@@ -339,11 +326,10 @@ export function ExplorerShell() {
     }),
     [loaded, app, onFirstRun, signedIn, explorerSignInHref],
   );
-  // The Community tab, for the apps with one that this page can offer it for (APP_ITEMS[app].share.communityPath),
+  // The Community tab, for the apps with one (APP_ITEMS[app].share.communityPath),
   // for an account and for a guest (who sees Sign In to Share). Each app is asked whether its Community is on the
   // first time one of its items is shared.
-  const communityApps = useMemo(() => communityShareAppsHere(host), [host]);
-  const communityOn = useCommunityAppsOn(communityApps, !!identity);
+  const communityOn = useCommunityAppsOn(COMMUNITY_SHARE_APPS, !!identity);
   const accountName = session.state === 'in' ? session.name : null;
   const share = useMemo(
     () =>
@@ -355,21 +341,17 @@ export function ExplorerShell() {
       ),
     [app, signedIn, identity, accountName, communityOn, explorerSignInHref],
   );
-  // On the app's address, its Offline rows too, for the person reading (lib/explorer/inbox.tsx).
+  // The Inbox for the person reading (lib/explorer/inbox.tsx).
   const viewerId = identity?.sub ?? null;
   const inbox = useMemo(
     () =>
-      localInboxHost(
-        { ...inboxHost, onTelemetry: trackInbox, actions: inboxActionsFor(host, signedIn) },
-        host,
-        viewerId,
-      ),
-    [host, viewerId, signedIn],
+      inboxHostFor({ ...inboxHost, onTelemetry: trackInbox, actions: inboxActions() }, viewerId),
+    [viewerId],
   );
-  // Offline: the app's own list on its address; on liveworkspace.app, which can't read it, the pointers the apps send
+  // Offline: this origin can't read what an app keeps in its own storage, so the pointers the apps send
   // (one-explorer.md "Offline on liveworkspace.app").
-  const pointers = useOfflinePointers(client, host ? null : (identity?.sub ?? null));
-  const { thisBrowser, itemMenu } = useExplorerThisBrowser(host, signedIn, pointers.items);
+  const pointers = useOfflinePointers(client, viewerId);
+  const thisBrowser = useExplorerThisBrowser(signedIn, pointers.items);
 
   // An editor's door from an open item: the place that holds it, then the item marked there (useItemArrival).
   const viewer = useMemo(
@@ -392,7 +374,7 @@ export function ExplorerShell() {
     client,
     // Offline's items, the pointers' once read: a door from an Offline item opens Offline.
     local: thisBrowser ? thisBrowser.items : NO_LOCAL,
-    localReady: Boolean(host) || pointers.loaded,
+    localReady: pointers.loaded,
     view,
     replace: replaceTo,
   });
@@ -428,14 +410,13 @@ export function ExplorerShell() {
   const {
     settingsAt,
     settingsSection,
-    guestSettingsApp,
     hasSettings,
     openSettings,
     prepareSettings,
     settingsControl,
     shownSettings,
     closeSettings,
-  } = useExplorerSettingsPanel({ arrived, host, identity, signedIn, ready, searchParams, router });
+  } = useExplorerSettingsPanel({ arrived, identity, signedIn, ready, searchParams, router });
   const header = useCallback(
     ({ search, scope }: { search: ReactNode; scope: ReactNode }) => (
       <ExplorerHeader app={arrived.app} search={search} scope={scope} settings={settingsControl} />
@@ -492,7 +473,7 @@ export function ExplorerShell() {
             // In no app the hero offers every app's kinds over the dots, and New every app's (newApps); in an app
             // that app's, though the lists hold every app's items either way.
             inApp={arrived.app !== null}
-            {...(host ? {} : { newApps: APP_NAMES })}
+            newApps={APP_NAMES}
             renderThumbnail={renderPreview}
             drive={drive}
             prefetchThumbnail={prefetchPreview}
@@ -526,7 +507,6 @@ export function ExplorerShell() {
             walkthroughs={library.walkthroughs}
             spaces={library.spaces}
             imports={imports}
-            itemMenu={itemMenu}
             homeCard={
               settings.setup ? (
                 <SetupCard
@@ -565,14 +545,6 @@ export function ExplorerShell() {
               initialScope={shownSettings.scope}
               initialCategoryId={shownSettings.categoryId}
               initialSectionId={settingsAt ? null : settingsSection}
-              onClose={closeSettings}
-            />
-          </Suspense>
-        ) : shownSettings && guestSettingsApp && identity ? (
-          <Suspense fallback={null}>
-            <SiteSettingsDialog
-              app={guestSettingsApp}
-              guest={{ ownerId: identity.sub, signInHref: explorerSignInHref }}
               onClose={closeSettings}
             />
           </Suspense>

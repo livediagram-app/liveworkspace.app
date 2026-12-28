@@ -4,20 +4,12 @@
 // read what an app keeps in its own storage, the pointers each app sends (one-explorer.md "Offline on
 // liveworkspace.app"): every app's at once, each opening in its app, another browser's shown but not opened, and each
 // verb (Sync, Delete, Move, Archive) a visit to the app's action page, which does it on the app's storage and comes
-// back. Under an app's address (an older router still serving the page there) the app's own list, read here.
+// back.
 import { useMemo } from 'react';
-import { useThisBrowserList, type ThisBrowserHost } from '@liveworkspace/explorer';
+import type { ThisBrowserHost } from '@liveworkspace/explorer';
 import type { ThisBrowserItem } from '@liveworkspace/explorer/this-browser';
 import { offlineActionHref, type OfflineAction } from '@liveworkspace/explorer/offline-action';
 import type { App, ListedOfflinePointer } from '@liveworkspace/index-client';
-import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
-import {
-  offlineCreate,
-  offlineHandOver,
-  offlineItemMenu,
-  offlineRemove,
-  offlineSyncHref,
-} from '@/lib/explorer/offline-moves';
 import { appItemHref } from '@/lib/explorer/host';
 import { appOrigin } from '@/lib/explorer/page-app';
 
@@ -66,35 +58,14 @@ export function pointerHost(
   };
 }
 
+/** Offline in the Explorer: the pointers as its host, back to the page as it is. */
 export function useExplorerThisBrowser(
-  host: AppName | null,
   signedIn: boolean,
-  // On liveworkspace.app: the pointers the apps sent (lib/explorer/offline-pointers.ts).
+  // The pointers the apps sent (lib/explorer/offline-pointers.ts).
   pointers: readonly ListedOfflinePointer[],
-) {
-  // Offline on the app's own address: the app's list, read here and heard as it changes.
-  const local = useThisBrowserList(host);
-  const syncHref = useMemo(() => offlineSyncHref(host, signedIn), [host, signedIn]);
-  const handOverHref = useMemo(() => offlineHandOver(host), [host]);
-  const remove = useMemo(() => offlineRemove(host), [host]);
-  const create = useMemo(() => offlineCreate(host), [host]);
-  const thisBrowser: ThisBrowserHost | null = useMemo(
-    () =>
-      host
-        ? {
-            items: local,
-            itemHref: (item) => `${APP_ITEMS[host].itemPath}${encodeURIComponent(item.id)}`,
-            helpHref: HELP_HREF,
-            ...(syncHref ? { syncHref } : {}),
-            ...(handOverHref ? { handOverHref } : {}),
-            ...(remove ? { remove } : {}),
-            ...(create ? { create } : {}),
-          }
-        : pointerHost(pointers, signedIn, () => window.location.href),
-    [host, local, syncHref, handOverHref, remove, create, pointers, signedIn],
+): ThisBrowserHost | null {
+  return useMemo(
+    () => pointerHost(pointers, signedIn, () => window.location.href),
+    [pointers, signedIn],
   );
-  // Take Offline on the app's own items, handed to the item in the app's editor.
-  const itemMenu = useMemo(() => offlineItemMenu(host), [host]);
-
-  return { thisBrowser, itemMenu };
 }

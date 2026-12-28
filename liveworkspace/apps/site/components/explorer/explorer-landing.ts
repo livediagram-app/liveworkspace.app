@@ -4,7 +4,6 @@
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { ITEM_PARAM } from '@liveworkspace/explorer';
 import type { AppName } from '@liveworkspace/sites';
-import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
 import {
   arrival,
   arrivalNotice,
@@ -51,20 +50,14 @@ export type Landing =
       strip: boolean;
     };
 
-// A successor on liveworkspace.app, in full from an app's address; the Explorer's own stay where they are.
-const onWorkspace = (target: string) =>
-  target.startsWith('/explorer') ? target : workspaceHref(target);
-
 function readLanding(): Landing {
   const search = window.location.search;
-  // On an app's address the page is that app's, whatever the address says.
-  const host = pageApp();
-  const found: Arrival = host ? { app: host, via: 'host' } : arrival(search, document.referrer);
+  const found: Arrival = arrival(search, document.referrer);
   const lastApp = readLastApp();
   // A retired address gives way to its successor. Offline is a view here like any other: the pointers the apps send
   // list it (one-explorer.md "Offline on liveworkspace.app").
   const retired = retiredView(window.location.pathname);
-  if (retired) return { leave: onWorkspace(retiredTarget(retired, search)) };
+  if (retired) return { leave: retiredTarget(retired, search) };
   const params = new URLSearchParams(search);
   // `?settings=teams`: teams are run in the Explorer, the Invites beside them. Every other `?settings=` opens the
   // Settings panel in place, once the page knows who is here (ExplorerShell).

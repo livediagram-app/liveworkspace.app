@@ -59,8 +59,8 @@ export function appOfUrl(url: string | null | undefined): AppName | null {
 export type Arrival = {
   // The app whose logo the header shows, whose items the lists open filtered to, and whose kind New makes.
   app: AppName | null;
-  // How it was decided: `?from=` or the referrer; `host` on an app's own address.
-  via: 'from' | 'referrer' | 'host' | null;
+  // How it was decided: `?from=` or the referrer.
+  via: 'from' | 'referrer' | null;
 };
 
 /** `?from=<app>` (set by the apps' links and redirects), then the referrer. Anyone else is in no app: on
@@ -302,9 +302,8 @@ export function keepFrom(href: string, app: AppName | null): string {
 }
 
 /** The app every move inside the Explorer keeps on its address as `?from=` (Work Tracker 1681): the app the person
- *  came from, unless the page is on that app's own address, which already names it. */
-export const keptApp = (arrived: Arrival): AppName | null =>
-  arrived.via === 'host' ? null : arrived.app;
+ *  came from. */
+export const keptApp = (arrived: Arrival): AppName | null => arrived.app;
 
 /** A retired address's successor, keeping `?from=` so the Explorer still knows the app. */
 export function retiredTarget(view: RetiredView, search: string): string {

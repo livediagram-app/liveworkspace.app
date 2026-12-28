@@ -179,10 +179,9 @@ describe('addresses the Explorer used to have', () => {
     expect(keepFrom('/explorers', 'liveplanner')).toBe('/explorers');
   });
 
-  it('keeps the app the person came from, but not on the app’s own address', () => {
+  it('keeps the app the person came from', () => {
     expect(keptApp({ app: 'liveplanner', via: 'from' })).toBe('liveplanner');
     expect(keptApp({ app: 'livediagram', via: 'referrer' })).toBe('livediagram');
-    expect(keptApp({ app: 'livedesign', via: 'host' })).toBeNull();
     expect(keptApp({ app: null, via: null })).toBeNull();
   });
 

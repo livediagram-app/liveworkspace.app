@@ -1,14 +1,13 @@
 'use client';
 
 // The Explorer's Settings panel (liveworkspace/docs/specs/010-site/site.md "The Explorer"): where it opens in place
-// over the Explorer (the bottom bar, the account menu, `?settings=`), for an account or, on an app's address, for a
-// guest, and the address dropping `?settings=` as it closes. ExplorerShell draws the panel; this decides it.
+// over the Explorer (the bottom bar, the account menu, `?settings=`), for an account, and the address dropping
+// `?settings=` as it closes. ExplorerShell draws the panel; this decides it.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { useRouter, useSearchParams } from 'next/navigation';
 import { siteOfApp, type AppName } from '@liveworkspace/sites';
 import { preloadSettingsPanel } from '@liveworkspace/settings-ui';
 import { signInHref } from '@/lib/accounts';
-import { appSignInHref } from '@/lib/explorer/app-session';
 import {
   EXPORT_LINK_PARAM,
   keepFrom,
@@ -34,7 +33,6 @@ const appIdOf = (app: AppName) => siteOfApp(app).id as AppId;
 
 export function useExplorerSettingsPanel({
   arrived,
-  host,
   identity,
   signedIn,
   ready,
@@ -42,7 +40,6 @@ export function useExplorerSettingsPanel({
   router,
 }: {
   arrived: Arrival;
-  host: AppName | null;
   identity: WorkspaceIdentity | null;
   signedIn: boolean;
   ready: boolean;
@@ -54,11 +51,9 @@ export function useExplorerSettingsPanel({
   // All from no app. Never a page of its own, and never another address.
   const [settingsAt, setSettingsAt] = useState<PanelOpening | null>(null);
   const settingsApp: AppId | null = arrived.app ? appIdOf(arrived.app) : null;
-  // A guest's settings, on an app's address only: the app's, as its editor keeps them in this browser (this origin's
-  // storage). liveworkspace.app can't read them, and keeps no device settings of its own beyond Appearance, which is
-  // on the bar already, so a guest there gets no Settings.
-  const guestSettingsApp: AppId | null = host && identity?.kind === 'guest' ? appIdOf(host) : null;
-  const hasSettings = signedIn || guestSettingsApp !== null;
+  // A guest gets no Settings: their app's settings live in the app's own storage, which liveworkspace.app can't read,
+  // and its own device settings are Appearance alone, on the bar already.
+  const hasSettings = signedIn;
   const openSettings = useCallback(
     () => setSettingsAt({ app: settingsApp, scope: null, categoryId: null }),
     [settingsApp],
@@ -74,8 +69,8 @@ export function useExplorerSettingsPanel({
   );
   // `?settings=<section>` (an email's link, the old /account/settings, a Search result, an editor's account menu): the
   // panel opens in place on that section once the page knows who is here, on arrival or on a move inside the
-  // Explorer, and the address drops it as the panel closes. An Account section needs an account: a guest signs in and
-  // comes back to the same address; on an app's address a guest's app side is the guest's own panel.
+  // Explorer, and the address drops it as the panel closes. It needs an account: a guest signs in and comes back to the
+  // same address.
   const settingsParam = searchParams.get(SETTINGS_PARAM);
   // `&section=cloud-sync`: a section of that category to scroll to (Cloud Sync's way back from Google).
   const settingsSection = searchParams.get(SECTION_PARAM);
@@ -92,17 +87,15 @@ export function useExplorerSettingsPanel({
         scope: asked.scope,
         categoryId: asked.categoryId,
       };
-    return host && asked.scope === 'app'
-      ? { app: appIdOf(host), scope: 'app', categoryId: null }
-      : null;
-  }, [asked, identity, host]);
+    return null;
+  }, [asked, identity]);
   useEffect(() => {
     if (asked === 'teams') router.replace(keepFrom('/explorer/invites', keptApp(arrived)));
     else if (asked && !askedFor) {
       const here = window.location.pathname + window.location.search;
-      window.location.assign(host ? appSignInHref(here) : signInHref(here));
+      window.location.assign(signInHref(here));
     }
-  }, [asked, askedFor, host, router, arrived]);
+  }, [asked, askedFor, router, arrived]);
   const shownSettings = settingsAt ?? askedFor;
   const closeSettings = useCallback(() => {
     setSettingsAt(null);
@@ -117,7 +110,6 @@ export function useExplorerSettingsPanel({
   return {
     settingsAt,
     settingsSection,
-    guestSettingsApp,
     hasSettings,
     openSettings,
     prepareSettings,

@@ -83,27 +83,12 @@ describe('the pointers as Offline', () => {
   });
 });
 
-describe('useExplorerThisBrowser on liveworkspace.app', () => {
+describe('useExplorerThisBrowser', () => {
   it('is the pointers’ host, back to the page as it is', () => {
     window.history.replaceState(null, '', '/explorer/offline?from=livediagram');
-    const { result } = renderHook(() => useExplorerThisBrowser(null, true, [pointer({})]));
-    const host = result.current.thisBrowser!;
+    const { result } = renderHook(() => useExplorerThisBrowser(true, [pointer({})]));
+    const host = result.current!;
     const sync = new URL(host.syncHref!(host.items[0]!));
     expect(sync.searchParams.get('return')).toBe(window.location.href);
-    expect(result.current.itemMenu).toBeUndefined();
-  });
-});
-
-describe('useExplorerThisBrowser under an app’s address', () => {
-  it('is the app’s own list, opened on its own address', () => {
-    const { result } = renderHook(() =>
-      useExplorerThisBrowser('livediagram', false, [pointer({})]),
-    );
-    const host = result.current.thisBrowser!;
-    expect(host.items).toEqual([]);
-    expect(host.elsewhere).toBeUndefined();
-    expect(
-      host.itemHref({ ...pointer({}), createdAt: 1, lastOpenedAt: null, trashedAt: null }),
-    ).toBe('/document/d1');
   });
 });
