@@ -38,7 +38,11 @@ function dispositionOf(part: MimePart): { attachment: boolean; name: string | un
   const { main, params } = headerParams(part.headers.get('content-disposition') ?? '');
   const name = params['filename'] ?? part.params['name'];
   return {
-    attachment: main === 'attachment' || name !== undefined || part.type === 'message/rfc822',
+    attachment:
+      main === 'attachment' ||
+      name !== undefined ||
+      part.type === 'message/rfc822' ||
+      part.type.startsWith('image/'),
     name: name === undefined ? undefined : decodeEncodedWords(name),
   };
 }

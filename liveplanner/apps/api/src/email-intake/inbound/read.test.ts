@@ -51,6 +51,15 @@ describe('readInboundMail', () => {
       after,
       '--m--',
     ];
+    const unnamed = read(
+      [
+        AUTH,
+        ...pieces('text/plain', 'Before', 'After').filter(
+          (l) => !l.startsWith('Content-Disposition'),
+        ),
+      ].map((l) => l.replace('; name=shot.png', '')),
+    );
+    expect(unnamed.attachments.map((a) => [a.name, a.type])).toEqual([['attachment', 'image/png']]);
     const plain = read([AUTH, 'From: ada@example.com', ...pieces('text/plain', 'Before', 'After')]);
     expect(plain.text).toBe('Before\nAfter');
     expect(plain.attachments.map((a) => a.name)).toEqual(['shot.png']);
