@@ -8,7 +8,7 @@ import { LazyExplorer } from '@/components/panels/LazyExplorer';
 import type { RenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import type { CanvasChromeProps } from './CanvasChrome';
 import { usePaletteChrome } from './usePaletteChrome';
-import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
+import { useExplorerPanelWithheld } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
 // The Explorer popover and the palette's theme tint, lifted out of CanvasChrome: the stable handler
 // bundles for the memo'd Explorer and its element. livehuddle has no corner panels (the Map, the last,
@@ -79,9 +79,12 @@ export function useCanvasChromePanels({
   const explorerOpen = activeDockPanel === 'explorer';
   const [explorerOpened, setExplorerOpened] = useState(explorerOpen);
   if (explorerOpen && !explorerOpened) setExplorerOpened(true);
-  // Withheld (a phone held sideways), an open Explorer closes.
-  const explorerHidden = !!props.explorerHidden;
-  useWithheldExplorerCloses(explorerHidden, explorerOpen, closeDockPanel);
+  // Withheld (a phone, upright or held sideways: phone-apps-drawer.md), an open Explorer closes.
+  const explorerHidden = useExplorerPanelWithheld(
+    !!props.explorerHidden,
+    explorerOpen,
+    closeDockPanel,
+  );
   // History in the footer's Tools, there from the start (ItemToolsHost), the Explorer or not.
   const explorerEl = (
     <>

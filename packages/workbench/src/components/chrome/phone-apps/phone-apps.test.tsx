@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// A phone's top row (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md): the logo and Apps in the menu card
-// in place of the hamburger, the corner card gone with its actions in the Apps drawer, per role, and the desktop as it
-// was.
+// A phone's top row (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md): the logo alone in the menu card in
+// place of the hamburger, named Apps and opening the Apps drawer (no Explorer panel, Work Tracker 2023), the corner card
+// gone with its actions in the drawer, per role, and the desktop as it was.
 import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { explorerItemHrefHere } from '@liveworkspace/account-menu/explorer-item';
 import type { ReactNode } from 'react';
@@ -160,15 +160,26 @@ describe('on a desktop', () => {
 describe('on a phone', () => {
   beforeEach(() => phone(true));
 
-  it('puts the logo (opening the Explorer panel) and Apps in the menu card, and draws no corner card', () => {
+  it('puts the logo alone in the menu card, named Apps, opening the drawer and never the Explorer panel', async () => {
     document.documentElement.style.setProperty('--corner-card-room', '120px');
     const onToggle = vi.fn();
-    const { container } = editor({ onToggle });
-    const logo = screen.getByRole('button', { name: 'Explorer' });
+    const { container } = editor({ onToggle, count: 0 });
+    // One button, the logo: no Explorer button and no separate 3 x 3 Apps button.
+    const logo = screen.getByRole('button', { name: 'Apps' });
     expect(logo.hasAttribute('data-phone-logo')).toBe(true);
     expect(logo.querySelector('svg')).not.toBeNull();
+    expect(container.querySelectorAll('[data-phone-apps-button]')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Explorer/ })).toBeNull();
+    expect(logo.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(logo.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(logo);
-    expect(onToggle).toHaveBeenCalledWith(logo);
+    await screen.findByRole('dialog', { name: 'Offsite Planning' });
+    expect(logo.getAttribute('aria-expanded')).toBe('true');
+    expect(onToggle).not.toHaveBeenCalled();
+    // Pressed again, it closes the drawer; the panel is never asked for.
+    fireEvent.click(logo);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onToggle).not.toHaveBeenCalled();
     expect(screen.queryByTestId('hamburger-badge')).toBeNull();
     expect(container.querySelector('[data-corner-actions]')).toBeNull();
     expect(screen.queryByText('Account control')).toBeNull();

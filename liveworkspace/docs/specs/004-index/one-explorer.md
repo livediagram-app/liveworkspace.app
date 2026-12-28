@@ -2124,7 +2124,10 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
   dashboards' gallery (`home/AddWidgetDialog.tsx`): "Add more to the panel. It lands at the top of the right column.
   This Item widgets follow whatever you have open." Done saves, Cancel or Escape drops the changes, Reset puts the
   default in the draft. Pressing Edit Widgets moves focus to the first arranging control; leaving puts it back.
-- **On a phone** the panel is the sheet it always was, the widgets in one column. Edit folds each card to its bar,
+- **No panel on a phone.** A phone opens no Explorer panel at all: its logo opens the Apps drawer, whose Explorer tile
+  goes to the Explorer page ([phone-apps-drawer.md](../011-workbench/phone-apps-drawer.md) "The rule", Work Tracker
+  2023). The panel's sheet form (`popoverSheet`, which a phone drew before) keeps its layout: the widgets in one
+  column, and Edit folds each card to its bar,
   named by the widget, so the whole list fits ("Press and hold a grip to drag"), with Add Widget under the list, and
   Reset and Done; Add Widget rises as its own sheet. Every control there is at least 44 px.
 - **Each person's own.** Kept per person in this browser, as a guest's Home layout is (`ui/storage`, under its own
@@ -2190,8 +2193,8 @@ through the package's `useOpenItem`.
   none) and clears it once the card took it (`onRenameCurrentHandled`), so the field opens once per command, including
   when the panel's code is still loading. A request the panel closes on before the card shows is dropped, never kept
   for a later opening. Someone who may not rename the item gets the panel open on its card and no field. The command
-  is left out where the panel cannot open: in Zen mode and in a workspace frame, where an app has them (on a phone held sideways, which
-  withholds the panel, it opens nothing).
+  is left out where the panel cannot open: in Zen mode and in a workspace frame, where an app has them (on a phone, upright or held sideways,
+  which withholds the panel, it opens nothing).
 
 #### Opening on the Explorer
 

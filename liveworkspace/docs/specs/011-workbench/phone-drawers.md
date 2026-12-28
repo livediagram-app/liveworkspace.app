@@ -43,7 +43,7 @@ sheet of its own on a phone:
 | liveknowledge | Collaborate                                                             |
 | livehuddle    | The Timer's length (on the Timer piece, through `PopoverOrSheet`)       |
 
-Already sheets on a phone, and left as they are: the Explorer (a sheet down from its button), Contents (its own bottom
+Already sheets on a phone, and left as they are: Contents (its own bottom
 sheet), livedesign's Photo panel (a sheet off the rail's Layers button), the title-bar popovers (Guides, Mirror,
 Background, Layouts: `TitlePopoverButton`'s sheet), Tools and Learn.
 

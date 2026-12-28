@@ -19,7 +19,7 @@ import type { RenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor
 import type { CanvasChromeProps } from './CanvasChrome';
 import { useCloseEmptiedTrash } from './TrashClusterButton';
 import { stripSegmentGone, type SessionStripTools } from './SessionClusterStrip';
-import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
+import { useExplorerPanelWithheld } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
 // Plan's UI loads only when it is drawn (docs/specs/026-plan/plan-mode.md "Cost"), so a project without
 // Plan pays nothing for it.
@@ -190,9 +190,12 @@ export function useCanvasChromePanels({
   const explorerOpen = activeDockPanel === 'explorer';
   const [explorerOpened, setExplorerOpened] = useState(explorerOpen);
   if (explorerOpen && !explorerOpened) setExplorerOpened(true);
-  // Withheld (the workbench frame, a phone held sideways), an open Explorer closes.
-  const explorerHidden = !!props.explorerHidden;
-  useWithheldExplorerCloses(explorerHidden, explorerOpen, closeDockPanel);
+  // Withheld (the workbench frame, a phone held sideways, or any phone: phone-apps-drawer.md), an open Explorer closes.
+  const explorerHidden = useExplorerPanelWithheld(
+    !!props.explorerHidden,
+    explorerOpen,
+    closeDockPanel,
+  );
   // History in the footer's Tools, there from the start (ItemToolsHost), the Explorer or not.
   const explorerEl = (
     <>
