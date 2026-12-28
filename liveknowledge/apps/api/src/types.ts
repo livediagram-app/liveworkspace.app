@@ -197,9 +197,9 @@ export type DocumentEnv = Env &
     KNOWLEDGE_DB?: D1Database;
     ROOM_PEOPLE?: () => ReadonlySet<string>;
     SNAPSHOT_REVERTED?: (generation: number) => void;
-    // The knowledgebase's Review Period changed (document-content.ts setKnowledgeSettings): the room owes its
-    // review check, since the next review to wait for moved.
-    REVIEW_PERIOD_CHANGED?: () => void;
+    // The room owes its review check soon: the Review Period changed (document-content.ts setKnowledgeSettings), so
+    // the next review to wait for moved, or someone started watching (watch-review.ts).
+    REVIEWS_OWED?: () => void;
     // The room owes its watchers' work (docs/specs/030-knowledgebase/watching.md; knowledge/watch-work.ts) at `dueAt`:
     // `inbox` the updates' push, `daily` the reach check and the digests. Absent outside a room.
     WATCH_OWED?: (key: 'inbox' | 'daily', dueAt: number) => void;

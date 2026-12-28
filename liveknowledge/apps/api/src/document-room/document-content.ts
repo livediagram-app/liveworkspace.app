@@ -265,7 +265,7 @@ export async function setKnowledgeSettings(
   if ((res.meta.changes ?? 0) === 0) return false;
   if (then.length > 0) await env.DOCUMENT_DB.batch([...then]);
   // The next review to wait for moved (knowledge-emails.ts): the room looks again.
-  env.REVIEW_PERIOD_CHANGED?.();
+  env.REVIEWS_OWED?.();
   return true;
 }
 

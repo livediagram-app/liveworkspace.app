@@ -115,7 +115,11 @@ export async function handlePageWatch(
     console.info('[watch] change', { documentId: document.id, tabId: tab, scope: change.scope });
     // Who each update is for moved: the push again, and the daily check owed while there is a watch.
     ctx.env.WATCH_OWED?.('inbox', now + WATCH_PUSH_DELAY_MS);
-    if (change.scope !== null) ctx.env.WATCH_OWED?.('daily', now + DAY_MS);
+    if (change.scope !== null) {
+      ctx.env.WATCH_OWED?.('daily', now + DAY_MS);
+      // A first watch's first look marks what is already due soon, not when the next review comes due.
+      ctx.env.REVIEWS_OWED?.();
+    }
   }
   return json(await answerOf(ctx, seen, tab, person));
 }

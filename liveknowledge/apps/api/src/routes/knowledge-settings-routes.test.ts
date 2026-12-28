@@ -174,7 +174,7 @@ describe('PUT knowledge-settings', () => {
   it('moves the last save, so the Drive file follows, and owes the room its review check', async () => {
     const kit = await knowledgeKit({}, undefined, SUGGESTS);
     const owed = vi.fn();
-    kit.db.env.REVIEW_PERIOD_CHANGED = owed;
+    kit.db.env.REVIEWS_OWED = owed;
     const savedAt = () =>
       (
         kit.db.sql.prepare("SELECT saved_at AS at FROM document WHERE id = 'kb'").get() as {
