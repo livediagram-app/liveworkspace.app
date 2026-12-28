@@ -31,6 +31,9 @@ const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length >= 1 && value.length <= ID_MAX;
 // An allowance's kind: a short word of the app's own.
 const KIND = /^[a-z][a-z0-9-]{0,39}$/;
+// The kinds counted across every app together: a rule's emails to addresses outside its item, so one person's daily
+// limit is one, not one an app (018-automations "The person's day").
+const EVERY_APP_KINDS: ReadonlySet<string> = new Set(['outside-email']);
 
 async function readBody(request: Request): Promise<Record<string, unknown>> {
   const body: unknown = await request.json().catch(() => ({}));
@@ -123,7 +126,7 @@ export async function handleWorkbenchInternal(
     return kept ? new Response(null, { status: 204 }) : error(409, 'token_rooms_full');
   }
 
-  // The sender's allowance, kept per app in their store: `<app>:<kind>`.
+  // The sender's allowance, kept per app in their store: `<app>:<kind>` (`every-app:<kind>` for EVERY_APP_KINDS).
   const { personId, kind, max, windowMs, count } = body;
   if (typeof personId !== 'string' || !(USER_ID.test(personId) || GUEST_ID.test(personId)))
     return error(400, 'invalid_person');
@@ -143,7 +146,7 @@ export async function handleWorkbenchInternal(
     return error(400, 'invalid_count');
   const taken = await workbenchStoreOf(ns, personId).takeQuota({
     personId,
-    kind: `${app}:${kind}`,
+    kind: `${EVERY_APP_KINDS.has(kind) ? 'every-app' : app}:${kind}`,
     max,
     windowMs,
     now,

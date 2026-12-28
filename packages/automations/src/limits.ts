@@ -32,3 +32,6 @@ export const AUTOMATION_WAITING_RUNS_MAX = 500;
 // outside people fit in it many times over, while an item can never be turned into a bulk mailer.
 export const AUTOMATION_EMAIL_ADDRESSES_MAX = 10;
 export const AUTOMATION_ADDRESS_EMAILS_PER_DAY = 50;
+// The same emails over everything one person owns, in every app, in any 24 hours: an item's 50 alone would let one
+// account make a hundred items and send thousands. Four items at their limit fit in it.
+export const AUTOMATION_ADDRESS_EMAILS_PER_OWNER_PER_DAY = 200;

@@ -6,6 +6,12 @@ import type { Env } from '../../types';
 import { RULE_TABS_MAX, TEMPLATE_GONE, tabLimitWords } from '@liveworkspace/automations/room';
 import { box, suggestionBox, DOC, roomWorld, type RoomWorld } from './test-automation-world';
 
+// The owner's day of emails to typed-in addresses, as accounts would answer it: room for all of them.
+vi.mock('@liveworkspace/index-app', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@liveworkspace/index-app')>()),
+  accountsAllowance: () => async (asked: { count: number }) => asked.count,
+}));
+
 // A Space's rules run end to end in its real room, on its alarm (docs/specs/013-workspace/automations.md; blueprint
 // automations.md "The engine in the room", "The kit"): the time and visit triggers, the shared steps through this
 // app's kit (snapshots, tabs, Suggestion Boxes, email, AI), and the Incoming Webhook door. On node:sqlite here; the same paths run on workerd in

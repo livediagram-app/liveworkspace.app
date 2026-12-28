@@ -5,6 +5,7 @@
 // creation included, so a team is never half imported; a team whose batch fails is reported and the others still go.
 // Each person becomes an invited member of their team, exactly as an invitation from Invite People makes them.
 
+import { inviteDaySpent } from '../teams/invite-day.ts';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   type Actor,
@@ -437,6 +438,8 @@ export async function importPeople(
   organisationId: string,
   rawRows: unknown,
   options: ImportOptions,
+  // Takes the import's emails from the person's day (teams/invite-day.ts): false refuses it before anything is saved.
+  takeEmails: (count: number) => Promise<boolean>,
   now = Date.now(),
 ): Promise<Result<ImportReport | (ImportDone & { invitations: ImportedInvitation[] })>> {
   const standing = await organisationStanding(db, organisationId, actor.id);
@@ -449,6 +452,10 @@ export async function importPeople(
   const context = await readContext(db, organisationId, rows);
   const report = planImport(rows, context, options);
   if (options.check) return ok(report);
+  if (options.sendEmails) {
+    const emails = report.rows.filter((r) => r.outcome === 'add').length;
+    if (emails > 0 && !(await takeEmails(emails))) return inviteDaySpent();
+  }
 
   // The rows to write, by team, in the order the file first names each.
   const ids = new Map(context.teams.map((t) => [teamKey(t.name)!, t.id]));
