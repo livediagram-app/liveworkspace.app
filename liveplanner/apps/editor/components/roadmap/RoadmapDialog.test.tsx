@@ -313,6 +313,37 @@ describe('Published', () => {
     expect(voting.getAttribute('aria-checked')).toBe('false');
   });
 
+  it('saves a change without a column, type or form that has gone since, which the api would refuse', async () => {
+    const gone = live({
+      columns: ['todo', 'removed'],
+      types: ['bug', 'deleted'],
+      ideas: { status: 'removed' },
+    });
+    await open({ roadmaps: [gone] });
+    client.saveRoadmap.mockResolvedValue({ roadmap: live() });
+    fireEvent.click(screen.getByRole('switch', { name: /Voting/ }));
+    await waitFor(() =>
+      expect(client.saveRoadmap).toHaveBeenCalledWith(SCOPE, 'b1', {
+        ...DEFAULTS,
+        columns: ['todo'],
+        types: ['bug'],
+        voting: false,
+        ideas: null,
+      }),
+    );
+    cleanup();
+    client.saveRoadmap.mockClear();
+    await open({ roadmaps: [live({ formCode: 'f-gone', ideas: null })] });
+    fireEvent.click(screen.getByRole('switch', { name: /Voting/ }));
+    await waitFor(() =>
+      expect(client.saveRoadmap).toHaveBeenCalledWith(
+        SCOPE,
+        'b1',
+        expect.objectContaining({ formCode: null }),
+      ),
+    );
+  });
+
   it('puts a change back when its save fails', async () => {
     await open({ roadmaps: [live()] });
     client.saveRoadmap.mockRejectedValue(new Error('no'));

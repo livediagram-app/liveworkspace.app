@@ -131,6 +131,9 @@ Again**. When a write fails, the dialog stays as it was and says "Couldn't save.
 
   A roadmap published before 2026-12-07 keeps what it had (its form, or None) until the owner picks On This Page.
 
+A column, a card type or a form that has gone since a roadmap was published is no longer picked when the dialog opens,
+and the next change saves without it. New ideas whose column has gone read as **None**.
+
 An **All Cards** board or an archive board has no columns to choose, so it cannot be published (the dialog says "This
 board has no columns to publish.").
 

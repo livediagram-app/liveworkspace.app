@@ -9,7 +9,13 @@
 // own (one change to the plan's card types), never as an offer. Opened from a board's Roadmap pill it starts on that
 // board (`startBoardId`), and every change to its list of published roadmaps goes back to the pills (`onRoadmaps`).
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { PublishedRoadmap, RoadmapSettings, RoadmapsResponse } from '@liveplanner/api-schema';
+import type {
+  PublishedRoadmap,
+  RoadmapBoard,
+  RoadmapForm,
+  RoadmapSettings,
+  RoadmapsResponse,
+} from '@liveplanner/api-schema';
 import { Button, ConfirmPopover, useMediaQuery } from '@liveplanner/ui';
 import { ToolFooter, ToolFooterButton } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -32,7 +38,7 @@ import {
   type RoadmapHolder,
 } from '@/components/tier/tier-words';
 import { RoadmapLimit } from './RoadmapLimit';
-import { defaultRoadmapSettings, settingsReady } from './roadmap-defaults';
+import { defaultRoadmapSettings, formFits, settingsReady } from './roadmap-defaults';
 import type { RoadmapScope } from './roadmap-gate';
 import { roadmapHeroArt } from './RoadmapHeroArt';
 import { RoadmapSettingsForm } from './RoadmapSettingsForm';
@@ -44,16 +50,27 @@ import { useRoadmapPreview } from './use-roadmap-preview';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
-const settingsOf = (r: PublishedRoadmap): RoadmapSettings => ({
-  title: r.title,
-  columns: r.columns,
-  types: r.types,
-  fields: r.fields,
-  voting: r.voting,
-  formCode: r.formCode,
-  ...(r.intro ? { intro: r.intro } : {}),
-  ideas: r.ideas ?? null,
-});
+// A published roadmap's settings as the dialog edits and saves them: a column, a card type or a form the board or the
+// plan has lost since drops out, as it has on the page, or the api would refuse every later change.
+const settingsOf = (
+  r: PublishedRoadmap,
+  board: RoadmapBoard,
+  forms: readonly RoadmapForm[],
+): RoadmapSettings => {
+  const onBoard = (status: string) => board.columns.some((c) => c.status === status);
+  const columns = r.columns.filter(onBoard);
+  const form = forms.find((f) => f.code === r.formCode);
+  return {
+    title: r.title,
+    columns,
+    types: r.types.filter((id) => board.types.some((t) => t.id === id)),
+    fields: r.fields,
+    voting: r.voting,
+    formCode: form && formFits(form, columns) ? form.code : null,
+    ...(r.intro ? { intro: r.intro } : {}),
+    ideas: r.ideas && onBoard(r.ideas.status) ? r.ideas : null,
+  };
+};
 
 // "Project", "Project and Bug", "Project, Bug and Task".
 // The footer's buttons from md: sized to their words, not the dialog's width.
@@ -175,7 +192,7 @@ export function RoadmapDialog({
   const published = board ? (data?.roadmaps.find((r) => r.boardId === board.id) ?? null) : null;
   const settings: RoadmapSettings | null = board
     ? published
-      ? settingsOf(published)
+      ? settingsOf(published, board, data?.forms ?? [])
       : draft && boardId === board.id
         ? draft
         : defaultRoadmapSettings(board)
@@ -320,7 +337,7 @@ export function RoadmapDialog({
       await saves.settled(board.id);
       await unpublishRoadmap(scope, board.id);
       track('Plan', 'Ended', 'Roadmap');
-      setDraft(published ? settingsOf(published) : null);
+      setDraft(published ? settingsOf(published, board, data?.forms ?? []) : null);
       setBoardId(board.id);
       setData((d) =>
         d ? { ...d, roadmaps: d.roadmaps.filter((r) => r.boardId !== board.id) } : d,
