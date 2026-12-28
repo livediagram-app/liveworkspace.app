@@ -758,7 +758,7 @@ function ItemPanelContent({
           onMode={setComposerMode}
           canAsk={canAsk}
           replyTo={replyTo}
-          onReplyDone={() => setReplyTo(null)}
+          onReplyDone={(to) => setReplyTo((now) => (now === to ? null : now))}
           placeholder={placeholder}
         />
       ),
