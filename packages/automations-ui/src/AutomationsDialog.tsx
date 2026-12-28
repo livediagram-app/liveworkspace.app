@@ -74,6 +74,7 @@ import {
   rulesFullWords,
 } from './tier/tier-words';
 import type { ListedRule, RuleBody, RuleStart } from './types';
+import { forgetTargets } from './cross-app/use-cross-target';
 import { readAutomations, useAutomations } from './use-automations';
 import { useCarriedRule } from './use-carried-rule';
 import { useBusyIds } from './useBusyIds';
@@ -124,6 +125,9 @@ export function AutomationsDialog({
       live = false;
     };
   }, [client, scope]);
+  // What a step's target offers is kept while the screen is open: the next opening reads it afresh, so a board or a
+  // tab added there since is offered.
+  useEffect(() => forgetTargets, []);
   // Refresh (beside the meter): the list and the open Audit Trail read again, one press at a time. It only reads, so
   // a rule open in the builder keeps its unsaved changes (the builder reads its rule once, as it mounts).
   const runsReload = useRef<RunLogReload | null>(null);
