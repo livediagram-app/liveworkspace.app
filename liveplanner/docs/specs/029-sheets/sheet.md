@@ -498,7 +498,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 
 - Dragging the fill handle extends the selection down, up, left or right and fills the new cells:
   - one number, text or formula is copied (a formula's relative references shift);
-  - two or more numbers or dates are continued as a series by their step (`1, 2` → `3, 4`; Mondays → Mondays);
+  - two or more numbers or dates are continued as a series by their step (`1, 2` → `3, 4`; Mondays → Mondays; the
+    first of each month → the first of the next, however the dates are drawn);
   - text ending in a number continues the number (`Item 1` → `Item 2`); month and day names continue (`Jan` →
     `Feb`; `Apr, May` → `Jun`). Names, like numbers, that don't keep one step are repeated.
   - Holding Ctrl (⌥ on Apple devices) while dragging copies instead of continuing a series.
@@ -564,7 +565,7 @@ view gets the header and **Copy** alone.
   offers draws in the UI face), font size (any whole size from 6 to 96 points, 10 by default; the toolbar's Font Size is a number between − and +, worn in the Sheet's own colours as the Font button beside it is
   that step through 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 36, 48 and 72, and takes a typed size, kept within the
   limits; folded into More it is a menu of those sizes), horizontal alignment, vertical alignment (top, middle,
-  bottom; middle when unset), wrap (overflow, wrap, clip), a border on each side (thin, medium, thick, dashed or dotted, in a colour) and,
+  bottom; middle when unset), wrap (overflow, wrap, clip), a border on each side (thin, medium, thick, dashed or dotted, in a colour; None clears the lines round the range too, whichever cell holds them) and,
   for the Custom number format, its format code.
 - Colours are picked from the one [colour picker](../004-interface-design/colour-picker.md): the toolbar's quick rows draw its swatch and follow its keyboard, and their last button (four coloured dots, as Quick Style's More colours) opens it in full (Theme Palette,
   Standard Colours, Custom Colours).
@@ -597,7 +598,9 @@ view gets the header and **Copy** alone.
   negative, zero, text; an empty one hides its values, so `;;;` hides everything, text too; a negative drawn by a
   section of its own shows only the signs that section writes, so `0;0` shows -5 as `5`). Literal text between digit
   placeholders stays among the digits (`000-000` shows `123-456`, `(000) 000-0000` a phone number), and `General`
-  draws the number beside a colour or a literal (`[Red]General`, `General" kg"`), as in Excel. Numbers round half away from zero,
+  draws the number beside a colour or a literal (`[Red]General`, `General" kg"`), as in Excel. A `/` between digit
+  placeholders is a fraction, the nearest its denominator's digits can say (`# ?/?` shows 2.5 as `2 1/2`; `# ?/8` counts
+  eighths). Numbers round half away from zero,
   as `ROUND` does (`1.005` in `0.00` is `1.01`). A code up to 64 characters (`FORMAT_CODE_MAX`); one that cannot be read is not applied ("That
   format code can't be read"). A custom code is drawn the same in every locale, as `TEXT` writes it.
 - Number formats are drawn in the viewer's locale (separators, date order), so two people may see `1,234.50` and
@@ -1009,7 +1012,7 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
 ## Copying a Sheet element
 
 - Duplicating or copying and pasting a Sheet element makes a **new sheet** with a copy of its cells, formats,
-  rows, columns, freeze, merges and filter, titled `Sheet 1 (copy)` (or the next free title on its tab). The two
+  rows, columns, freeze, merges and filter, titled `Sheet 1 (copy)` (or the next free title on its tab, a long title cut to fit). The two
   are independent from then on.
 - A paste into another project carries the cells on the clipboard; past the clipboard's limit (the sheet store's
   write limit), the paste is refused ("This sheet is too big to paste into another project; download it as CSV

@@ -1,17 +1,30 @@
 // What the toolbar, the menus and the keys do to cells (docs/specs/029-sheets/sheet.md "Editing", "Formatting",
 // "Fill"), as pure builders from the selection to a write. The editor sends what these return; nothing here sends.
 import type { CellPos, GridRange } from './address';
+import { isDateCode } from './format-codes';
 import { fillSeries } from './fill';
 import { formatReplacing, type FormatPatch } from './format';
 import { layoutIndex, posRangeOf } from './layout';
 import { SHEET_CELLS_MAX, SHEET_WRITE_BYTES_MAX, SHEET_WRITE_CELLS_MAX } from './limits';
-import { cellKey, splitCellKey, type Border, type Cell, type IdRange, type Sheet } from './sheet';
+import {
+  cellKey,
+  splitCellKey,
+  type Border,
+  type Cell,
+  type CellFormat,
+  type IdRange,
+  type Sheet,
+} from './sheet';
 import { overMerges } from './merge-guards';
 import { shiftForCopy } from './formula/stored';
 import { readTypedInput, type TypedRead } from './typed-input';
 import type { CellChange, SheetWrite } from './store';
 import { NONE_LEFT_OUT, shownRanges, shownRows, type LeftOut } from './shown-rows';
 import type { Workbook } from './engine/workbook';
+
+// Whether a cell's number is drawn as a day: Date, Date Time, or a Custom code of date parts.
+const drawsDate = (f: CellFormat | undefined): boolean =>
+  f?.nf === 'date' || f?.nf === 'datetime' || (f?.nf === 'custom' && !!f.nc && isDateCode(f.nc));
 
 export type Edit = { sheetId: string; write: SheetWrite };
 
@@ -226,6 +239,24 @@ export function borderRange(
       }
       if (Object.keys(f).length) cells.push({ ...ids, f });
     }
+  if (mode === 'none') {
+    // A line on the range's edge may be the neighbour's own side: it goes too, or None would leave it drawn.
+    const drop = (r: number, c: number, side: 'bt' | 'bb' | 'bl' | 'br') => {
+      const ids = idsAt(sheet, r, c);
+      if (ids && sheet.cells.get(cellKey(ids.r, ids.c))?.format?.[side])
+        cells.push({ ...ids, f: { [side]: null } });
+    };
+    const first = rows[0];
+    if (first !== undefined)
+      for (let c = g.c1; c <= g.c2; c++) {
+        drop(first - 1, c, 'bb');
+        drop(rows[rows.length - 1]! + 1, c, 'bt');
+      }
+    for (const r of rows) {
+      drop(r, g.c1 - 1, 'br');
+      drop(r, g.c2 + 1, 'bl');
+    }
+  }
   return { kind: 'cells', cells };
 }
 
@@ -339,7 +370,7 @@ export function fillRange(
     const srcCells = from.map((p) => cellAt(at(p)));
     const literal = srcCells.map((x) => (x?.input && !('f' in x.input) ? x.input : undefined));
     const allLiteral = srcCells.every((x) => !x?.input || !('f' in x.input));
-    const dateLike = srcCells.every((x) => x?.format?.nf === 'date');
+    const dateLike = srcCells.every((x) => drawsDate(x?.format));
     const series =
       allLiteral && !exact ? fillSeries(literal, to.length, copy, dateLike, backward) : null;
     for (const [k, p] of to.entries()) {
