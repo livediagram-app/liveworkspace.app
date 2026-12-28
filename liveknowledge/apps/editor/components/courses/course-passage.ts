@@ -29,19 +29,23 @@ export function findPassage(root: HTMLElement, passage: string): Range | null {
   const nodes: Text[] = [];
   const at: { node: Text; offset: number }[] = [];
   let text = '';
+  // Whether `text` ends at a space, kept as it grows: asked of `text` itself, each word would read the page so far again.
+  let spaced = false;
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const t = n as Text;
     nodes.push(t);
     for (let i = 0; i < t.data.length; i++) {
       const c = even(t.data[i]!);
       // Runs of space count once, so a line break in the page still matches a space in the passage.
-      if (c === ' ' && text.endsWith(' ')) continue;
+      if (c === ' ' && spaced) continue;
       text += c;
+      spaced = c === ' ';
       at.push({ node: t, offset: i });
     }
     // Blocks meet without a space in the DOM; give them one.
-    if (!text.endsWith(' ')) {
+    if (!spaced) {
       text += ' ';
+      spaced = true;
       at.push({ node: t, offset: t.data.length });
     }
   }

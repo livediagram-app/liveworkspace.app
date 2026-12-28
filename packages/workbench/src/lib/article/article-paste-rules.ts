@@ -12,10 +12,14 @@ const isCodeLine = (el: Element): boolean =>
 /** A pasted code block's text, its lines kept however the page wrote them: line breaks, `<br>`s, or an element a line. */
 export function pastedCodeText(pre: Element): string {
   let out = '';
+  // Whether `out` ends at a line break, kept as it grows: asked of `out` itself, each line would read all before it.
+  let broken = false;
   // The line ended with an element: what comes next starts another.
   let due = false;
   const add = (text: string) => {
     if (due) out += '\n';
+    if (text) broken = text.endsWith('\n');
+    else if (due) broken = true;
     due = false;
     out += text;
   };
@@ -35,10 +39,10 @@ export function pastedCodeText(pre: Element): string {
           add(closes ? '' : '\n');
           due = closes;
         } else if (isCodeLine(el)) {
-          if (out && !out.endsWith('\n')) due = true;
-          const before = out;
+          if (out && !broken) due = true;
+          const before = out.length;
           read(el);
-          if (out !== before && !out.endsWith('\n')) due = true;
+          if (out.length > before && !broken) due = true;
         } else read(el);
       }
     });
