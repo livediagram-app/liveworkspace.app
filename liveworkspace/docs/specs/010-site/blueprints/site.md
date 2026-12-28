@@ -17,7 +17,8 @@ Derived from [site.md](../site.md) and [site-switcher.md](../site-switcher.md). 
 ### Who is signed in (`lib/session.ts`)
 
 One `GET /api/auth/get-session` per page load, however many parts ask (`useSession`): `checking`, then `out` or `in
-{ name, fullName, colour, picture, email, joined }`. The Explorer on an app's own address skips it: there the app's
+{ name, fullName, colour, picture, email, joined }`. A network failure or a 5xx is asked again (`SESSION_RETRY_MS`)
+before it reads as `out`, then once more on `online` or when the page is looked at again. The Explorer on an app's own address skips it: there the app's
 session is the one that counts (`components/explorer/AppAccountControl.tsx`). A colour picked in Settings repaints the
 avatar at once (`setSessionColour`). `signOut` resolves false when the API refused. `AppAccountControl` wraps the
 control in a positioned box with `SignedOutHereNotice` (`@liveworkspace/account-menu`) named by `pageApp()`, so after a
