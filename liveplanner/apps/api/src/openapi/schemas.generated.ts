@@ -10658,6 +10658,33 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "draft": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "k": {
+            "const": "cardRow",
+            "type": "string"
+          },
+          "row": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "k",
+          "id",
+          "row"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
           "k": {
             "const": "name",
             "type": "string"
