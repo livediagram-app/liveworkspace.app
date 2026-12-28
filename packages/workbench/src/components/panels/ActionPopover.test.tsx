@@ -132,6 +132,17 @@ describe('ActionPopover', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
+  it('leaves focus where the person has put it by the time it closes', () => {
+    anchor({ left: 100, right: 200, top: 100 });
+    const badge = document.body.appendChild(document.createElement('button'));
+    const field = document.body.appendChild(document.createElement('input'));
+    badge.focus();
+    const { unmount } = popover();
+    field.focus();
+    unmount();
+    expect(document.activeElement).toBe(field);
+  });
+
   it('draws nothing while its element is not on the page', () => {
     popover();
     expect(screen.queryByRole('dialog')).toBeNull();
