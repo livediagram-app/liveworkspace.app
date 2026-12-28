@@ -824,6 +824,9 @@ next time the project is opened:
 - A tab with anything else on it (a shape, a note, a free card) is left as it is. A Viewer or Participant sees an old
   tab as it is; it converts when an Editor opens it.
 
+Two Editors who open the same old tab at the same moment both convert it. The new tabs, rows and slots take ids worked
+out from the old tab's and its elements', so both make the very same ones and the plan ends with one of each.
+
 ## Share roles
 
 | Role        | Board and Sheet tabs                 | Dashboard tab                                                   |
