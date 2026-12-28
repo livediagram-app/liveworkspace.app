@@ -121,4 +121,24 @@ describe('Review Due', () => {
     expect(runs).toHaveLength(1);
     expect(JSON.stringify(runs[0])).toContain('t1');
   });
+
+  it('starts nothing for what came due while no rule heard it', async () => {
+    const w = await started();
+    await verify(w, 't1');
+    const first = await w.rule({ trigger: { kind: 'review_due' } });
+    const now = Date.now();
+    vi.useFakeTimers({ now: now + DAY, toFake: ['Date'] });
+    await w.alarm();
+    const off = await w.send('POST', `${BASE}/automations/${first.id}/toggle`, { enabled: false });
+    expect(off.status).toBe(200);
+    vi.setSystemTime(now + 2 * DAY);
+    await w.alarm();
+    // Due while the rule was off, then a rule again: the page is a backlog to it.
+    vi.setSystemTime(now + 91 * DAY);
+    await w.rule({ name: 'Second', trigger: { kind: 'review_due' } });
+    vi.setSystemTime(now + 92 * DAY);
+    await w.alarm();
+    await w.alarm();
+    expect(w.runs()).toEqual([]);
+  });
 });
