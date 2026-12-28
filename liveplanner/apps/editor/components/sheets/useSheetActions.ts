@@ -66,7 +66,7 @@ import {
 import { track } from '@/lib/telemetry';
 import { useSheetController, type SheetController } from './sheet-controller';
 import { fontPx, roughWidth } from './SheetCells';
-import { sheetRuleActions } from './rules/sheet-rule-actions';
+import { optionChange, sheetRuleActions } from './rules/sheet-rule-actions';
 
 export const SHIFT_LEFT_OUT =
   'The filter leaves out some of the rows this would move: turn the filter off to insert or delete cells here';
@@ -97,7 +97,7 @@ export function inputTextAt(c: SheetController, r: number, col: number): string 
 function ruleRefusal(c: SheetController, write: SheetWrite): string | null {
   const layout = c.sheet.layout;
   if (!layout.rules?.length) return null;
-  const check = validateWrite(c.sheet, writeForRules(layout, write), {
+  const check = validateWrite(c.sheet, writeForRules(layout, write, c.locale), {
     locale: c.locale,
     rangeValues: (rule) => rangeOptions(c.workbook, c.sheet.id, rule),
   });
@@ -143,16 +143,20 @@ export function useSheetActions() {
       commitEdit: (move: Dir | 'none', all = false, draft?: string): EditResult => {
         const e = c.editing && draft !== undefined ? { ...c.editing, draft } : c.editing;
         if (!e) return { ok: true };
-        const result = all
-          ? typeIntoRanges(
-              c.workbook,
-              c.sheet.id,
-              { r: e.r, c: e.c },
-              ranges(),
-              e.draft,
-              c.filtered,
-            )
-          : typeInto(c.workbook, c.sheet.id, { r: e.r, c: e.c }, e.draft);
+        const option =
+          draft !== undefined && !all ? optionChange(c, { r: e.r, c: e.c }, draft) : null;
+        const result = option
+          ? { ok: true as const, write: { kind: 'cells' as const, cells: [option] } }
+          : all
+            ? typeIntoRanges(
+                c.workbook,
+                c.sheet.id,
+                { r: e.r, c: e.c },
+                ranges(),
+                e.draft,
+                c.filtered,
+              )
+            : typeInto(c.workbook, c.sheet.id, { r: e.r, c: e.c }, e.draft);
         if (result && !result.ok) {
           const reason = result.read.reason;
           return {

@@ -120,7 +120,7 @@ export function renderWindow(
         scalar !== '' &&
         !isError(scalar)
       ) {
-        const color = rule.is === 'list' ? optionFor(rule, scalar)?.c : undefined;
+        const color = rule.is === 'list' ? optionFor(rule, scalar, locale)?.c : undefined;
         chip = color ? { color } : {};
       }
       const arrow = (rule?.is === 'list' || rule?.is === 'range') && rule.show === 'arrow';
