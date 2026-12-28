@@ -147,6 +147,18 @@ describe('the find bar', () => {
     expect(track).toHaveBeenCalledWith('Sheet', 'Changed', 'Replace');
   });
 
+  it('moves on from a match that matches still once replaced, never replacing it again', () => {
+    show(h, 'replace');
+    type('apple');
+    fireEvent.change(screen.getByLabelText('Replace with'), { target: { value: 'apples' } });
+    for (let i = 0; i < 4; i++) fireEvent.click(btn('Replace'));
+    expect([h.value('A1'), h.value('B2'), h.value('A4')]).toEqual([
+      'apples',
+      'apples pie',
+      'apples',
+    ]);
+  });
+
   it('replaces the last match from the end of the list, wrapping to the start', () => {
     show(h, 'replace');
     type('apple');

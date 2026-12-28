@@ -7,11 +7,16 @@
 import { lazy, Suspense, useState } from 'react';
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideChevronDown } from '@liveworkspace/icons/lucide';
-import { cellKey, displayValue, formatA1, validationRuleAt } from '@liveplanner/sheets';
-import { cellBox, mergeAt } from '../sheet-geometry';
+import {
+  RULE_ARROW_PX,
+  cellKey,
+  displayValue,
+  formatA1,
+  validationRuleAt,
+} from '@liveplanner/sheets';
+import { cellBox, mergeAt, underFrozen } from '../sheet-geometry';
 import { useSheetController } from '../sheet-controller';
 import type { SheetActions } from '../useSheetActions';
-import { RULE_ARROW_PX } from './sheet-rule-draw';
 import { SheetDropdownList } from './SheetDropdownList';
 import { SheetCellSlot } from '../SheetCellSlot';
 
@@ -45,7 +50,8 @@ export function SheetRuleLayer({ actions }: { actions: SheetActions }) {
     !c.editing &&
     rule &&
     (rule.is === 'list' || rule.is === 'range') &&
-    rule.show === 'plain';
+    rule.show === 'plain' &&
+    !underFrozen(g, active.r, active.c, { x: box.x + box.w - RULE_ARROW_PX, y: box.y });
   const open = c.rules.dropdown;
   const openRule = open ? validationRuleAt(c.sheet.layout, open.r, open.c) : null;
   const openBox = open ? cellBox(g, open.r, open.c, c.scroll, mergeAt(g, open.r, open.c)) : null;

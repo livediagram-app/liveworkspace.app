@@ -196,6 +196,34 @@ describe('the selection layer', () => {
     expect(screen.getByText('Bo')).toBeTruthy();
   });
 
+  it('draws nothing over the frozen rows and columns a selection has scrolled under', () => {
+    const frozen = geometryOf(grid(20, 10, { frozenRows: 1, frozenCols: 1 }));
+    const scroll = { top: 48, left: 300 };
+    const under = draw({ geometry: frozen, scroll, selection: sel(2, 2, 2, 3), showHandle: true });
+    expect(boxes(under.container)).toEqual([]);
+    under.unmount();
+    // From a frozen column to one scrolled past it: the part that shows, never a box turned inside out.
+    const across = draw({ geometry: frozen, scroll, selection: sel(0, 0, 0, 2) });
+    const box = boxes(across.container).find((s) => s.zIndex === '4')!;
+    expect([box.left, box.width]).toEqual(['0px', '100px']);
+    expect(fillHandleAt(frozen, sel(2, 2), scroll)).toBeNull();
+  });
+
+  it('leaves out the filter button of a hidden column, which sat on its neighbour’s', () => {
+    draw({
+      geometry: geometryOf(grid(5, 3, { hiddenCols: ['c1'] })),
+      filter: {
+        r: 0,
+        cols: [0, 1, 2].map((c) => ({ c, colId: `c${c}`, active: false })),
+      },
+      onFilterButton: vi.fn(),
+    });
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Filter column 1',
+      'Filter column 3',
+    ]);
+  });
+
   it('puts a filter button on each column of the filter header, opening its menu below', () => {
     const onFilterButton = vi.fn();
     const outside = vi.fn();
