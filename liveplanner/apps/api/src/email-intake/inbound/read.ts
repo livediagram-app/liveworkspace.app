@@ -57,24 +57,43 @@ function plainText(text: string): string {
     .trim();
 }
 
+type Texts = { plain: string[]; html: string[] };
+
+const isAttachment = (part: MimePart) => dispositionOf(part).attachment;
+
+// The message's text parts, in order. One typed around a picture comes in pieces, each its own part, and every piece
+// is kept; an alternative says one thing several ways, so the first way of each kind is.
+function textsOf(part: MimePart): Texts {
+  if (part.children.length === 0) {
+    if (part.type.startsWith('multipart/') || isAttachment(part)) return { plain: [], html: [] };
+    return {
+      plain: part.type === 'text/plain' ? [bodyText(part)] : [],
+      html: part.type === 'text/html' ? [bodyText(part)] : [],
+    };
+  }
+  const each = part.children.map(textsOf);
+  if (part.type === 'multipart/alternative')
+    return {
+      plain: each.find((t) => t.plain.length > 0)?.plain ?? [],
+      html: each.find((t) => t.html.length > 0)?.html ?? [],
+    };
+  return { plain: each.flatMap((t) => t.plain), html: each.flatMap((t) => t.html) };
+}
+
+const joined = (pieces: readonly string[], read: (piece: string) => string): string =>
+  pieces
+    .map(read)
+    .filter((piece) => piece !== '')
+    .join('\n');
+
 /** The message's bytes, read. */
 export function readInboundMail(raw: Uint8Array, opts: ReadOptions): InboundMail {
   const root = parseMime(byteString(raw));
   const from = addressOf(decodeEncodedWords(root.headers.get('from') ?? ''));
   const subject = collapse(decodeEncodedWords(root.headers.get('subject') ?? ''));
-  let plain: string | null = null;
-  let html: string | null = null;
   const attachments: InboundAttachment[] = [];
   for (const part of leavesOf(root)) {
     const disposition = dispositionOf(part);
-    if (!disposition.attachment && part.type === 'text/plain' && plain === null) {
-      plain = bodyText(part);
-      continue;
-    }
-    if (!disposition.attachment && part.type === 'text/html' && html === null) {
-      html = bodyText(part);
-      continue;
-    }
     if (!disposition.attachment) continue;
     attachments.push({
       name: disposition.name?.trim() || 'attachment',
@@ -82,7 +101,9 @@ export function readInboundMail(raw: Uint8Array, opts: ReadOptions): InboundMail
       bytes: bytesOf(decodeBody(part.raw, part.headers.get('content-transfer-encoding'))),
     });
   }
-  const text = plain !== null ? plainText(plain) : html !== null ? htmlToText(html) : '';
+  const texts = textsOf(root);
+  // A plain part some senders leave empty says nothing: the HTML does.
+  const text = joined(texts.plain, plainText) || joined(texts.html, htmlToText);
   const authentication = authenticationOf(root.headers.get('authentication-results'), {
     trusted: opts.trustedAuthServIds,
     from,
