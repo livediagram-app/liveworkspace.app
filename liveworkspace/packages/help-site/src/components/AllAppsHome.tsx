@@ -1,4 +1,4 @@
-import { APP_ORDER, helpUrl, type AppId } from '@liveworkspace/help-registry';
+import { LISTED_APP_ORDER, helpUrl, type AppId } from '@liveworkspace/help-registry';
 import { APP_SITES } from '@liveworkspace/sites';
 import { appBandStyle, BAND_CLASS, BAND_INK_CLASS } from '../lib/app-palette';
 import type { HelpHomeLayout } from '../lib/home';
@@ -47,8 +47,8 @@ export function PickAnApp({ counts }: { counts: Partial<Record<AppId, number>> }
       {/* Three across (two from sm); an app left alone on the last row is centred under the others, as the Explorer's
           All Apps tiles are, rather than left at the row's start. */}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {APP_ORDER.map((app, i) => (
-          <li key={app} className={lastAlone(i, APP_ORDER.length)}>
+        {LISTED_APP_ORDER.map((app, i) => (
+          <li key={app} className={lastAlone(i, LISTED_APP_ORDER.length)}>
             <SiteLink
               href={`${helpUrl(app)}/`}
               data-pick-app={app}

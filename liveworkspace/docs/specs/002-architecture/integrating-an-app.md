@@ -272,6 +272,24 @@ person sees lists it.
   A list that draws something per app (the front door's window onto its work, the Explorer hero's pictures) carries
   the app's own drawing; until it has one, the Explorer hero leaves it out.
 
+### Held in production only
+
+An app can also be held in **production alone** (owner, 2026-12-28: "in production where I also need to be able to
+deploy, I just don't want any links to it from liveworkspace or the app switcher"): it deploys to both environments
+and runs in full on its own address in each, but only staging (and a local stack) lists it. Production's builds hold
+it out of every list above, exactly as a held app is held.
+
+- **In code:** its site id is in `HELD_IN_PRODUCTION` (`@liveworkspace/sites`). Every build reads the environment it
+  is for from `NEXT_PUBLIC_DEPLOY_ENV`, set by `deploy-group.mjs` (`staging` or `production`; unset in a local stack
+  and a fork's deploy, which list it). Its row stays in `APP_SITES`, so everything that makes it work (token
+  audiences, routing, the Drive's Open, its own brand on its own pages) is unchanged; every list a person sees reads
+  `LISTED_APP_SITES` (and `LISTED_APP_NAMES`) instead, which leave it out in production. The lists that keep their
+  own rows (the welcome's apps, the MCP consent's, the Start a Project kits, the Community's menus, the help centre's
+  Pick an App, other products' Together cards and the create-beside menu) filter through `isListedApp`.
+- **Launch** in production is one line: its id leaves `HELD_IN_PRODUCTION`. As every site and Worker that lists apps
+  depends on `@liveworkspace/sites`, that change rebuilds and redeploys each of them.
+- **Today:** livesite, until its production launch.
+
 **liveknowledge** (`liveknowledge.app`, port block 3600, its item a **Knowledgebase**, its index kind
 `knowledgebase`) was registered listed, never held, by
 [liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md):
@@ -291,7 +309,7 @@ Explorer hero pictures in the same change. It was forked from livedesign, so its
 until its launch change lifted the hold and folded it into the one MCP and the one CLI. It is a help scope of its own
 ([help-centre.md](../017-help/help-centre.md#livesite)).
 
-No app is held today. **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
+No app is held in both environments today; livesite is held in production only ([above](#held-in-production-only)). **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and
 launched with Work Tracker #189: its row is in `APP_SITES`. Its telemetry was held until its dashboard was built

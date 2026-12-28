@@ -16,7 +16,7 @@
 
 import { BrandMark, type BrandApp } from '@liveworkspace/brand';
 import {
-  APP_SITES,
+  LISTED_APP_SITES,
   PLATFORM_SITE,
   SITES,
   siteHrefFrom,
@@ -191,7 +191,7 @@ export function SiteSwitcher({
             onPick={onPick}
           />
           <div className="grid content-start gap-px p-1.5 min-[360px]:max-sm:grid-cols-2 sm:order-first sm:border-r sm:border-slate-200 sm:dark:border-slate-700">
-            {APP_SITES.map((site) => (
+            {LISTED_APP_SITES.map((site) => (
               <SiteRow
                 key={site.id}
                 app={app}

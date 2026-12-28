@@ -4,7 +4,13 @@
 // check is a route the service serves anyway, picked to be cheap (no database read where one can be avoided, or one
 // the edge caches).
 
-import { APP_SITES, LOCAL_PORTS, PLATFORM_SITE, possessive, type Site } from '@liveworkspace/sites';
+import {
+  listedAppSitesIn,
+  LOCAL_PORTS,
+  PLATFORM_SITE,
+  possessive,
+  type Site,
+} from '@liveworkspace/sites';
 
 // How a check is made and what counts as up.
 //  - `read`: the page can read the answer (this origin, or a CORS `*` route), so its status code must be one of
@@ -278,9 +284,10 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
   return { id: g, site, title: site.name, blurb: `${site.pitch}.`, services };
 }
 
-/** Every group the page shows: liveworkspace first, then each app in the shared order. */
+/** Every group the page shows: liveworkspace first, then each app listed in `env` in the shared order (an app held in
+ *  production has no group there, and is neither shown nor checked). */
 export function statusGroups(env: StatusEnvironment): ServiceGroup[] {
-  return [platformGroup(env), ...APP_SITES.map((site) => appGroup(site, env))];
+  return [platformGroup(env), ...listedAppSitesIn(env).map((site) => appGroup(site, env))];
 }
 
 /** Every service on the page, flattened, in page order. */

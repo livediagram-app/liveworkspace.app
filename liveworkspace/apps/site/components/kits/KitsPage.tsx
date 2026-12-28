@@ -7,7 +7,6 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   createIndexClient,
   kitById,
-  KITS,
   type IndexClient,
   type KitId,
   type Level,
@@ -19,7 +18,7 @@ import { signInHref } from '@/lib/accounts';
 import { useTelemetryConsent } from '@/lib/explorer/settings';
 import { workspaceToken } from '@/lib/explorer/token';
 import { useSession } from '@/lib/session';
-import { KitCards } from './KitCards';
+import { KitCards, KITS } from './KitCards';
 import { KitRunCard } from './KitRunCard';
 import { KitSetup } from './KitSetup';
 import { madeParts, removedToast } from './kit-words';

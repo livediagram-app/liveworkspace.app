@@ -2,7 +2,12 @@
 
 import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { APP_ORDER, isAppId, type AppId, type HelpScope } from '@liveworkspace/help-registry';
+import {
+  LISTED_APP_ORDER,
+  isAppId,
+  type AppId,
+  type HelpScope,
+} from '@liveworkspace/help-registry';
 import { switchHref, withQuery } from '@liveworkspace/help-registry/hrefs';
 import { useClickOutside, useMenu, useMenuButton } from '@liveworkspace/ui';
 import { useHelpClient } from '../client';
@@ -43,7 +48,7 @@ const guides = (n: number | undefined) =>
 function AllAppsMark({ cell }: { cell: number }) {
   return (
     <span aria-hidden className="grid shrink-0 grid-cols-2 gap-0.5">
-      {APP_ORDER.slice(0, 4).map((a) => (
+      {LISTED_APP_ORDER.slice(0, 4).map((a) => (
         <AppMark key={a} app={a} size={cell} />
       ))}
     </span>
@@ -175,7 +180,7 @@ export function AppSwitch({
             />
             {row('all')}
             {heading('Apps')}
-            {APP_ORDER.map((a) => row(a))}
+            {LISTED_APP_ORDER.map((a) => row(a))}
           </div>
         </>
       )}

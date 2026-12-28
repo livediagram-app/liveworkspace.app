@@ -8,11 +8,11 @@
 
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark, type BrandApp } from '@liveworkspace/brand';
-import { PLATFORM_SITE } from '@liveworkspace/sites';
+import { isListedApp, PLATFORM_SITE, type SiteId } from '@liveworkspace/sites';
 import { useOrbitFollow, type Ring } from './art/orbit';
 
-/** The seven apps, in the welcome's order (the step bar's colours and the Start step's row). */
-export const WELCOME_APPS: readonly BrandApp[] = [
+/** Every app, in the welcome's order: where the welcome may send someone (destinations.ts). */
+export const ALL_WELCOME_APPS: readonly BrandApp[] = [
   'livediagram',
   'liveplanner',
   'livedocuments',
@@ -21,6 +21,12 @@ export const WELCOME_APPS: readonly BrandApp[] = [
   'liveknowledge',
   'livesite',
 ];
+
+/** The apps the welcome shows (the step bar's colours and the Start step's row): every listed one, so an app held in
+ *  this build's environment (HELD_IN_PRODUCTION) is left out. */
+export const WELCOME_APPS: readonly BrandApp[] = ALL_WELCOME_APPS.filter((app) =>
+  isListedApp(`${app}.app` as SiteId),
+);
 
 /** An app's lit colour, light and dark: its prism's `vivid` stop. */
 export function appGlow(app: BrandApp): { light: string; dark: string } {

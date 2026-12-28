@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import {
-  COMMUNITY_APPS,
+  LISTED_COMMUNITY_APPS,
   FORUM_CATEGORIES,
   FORUM_SORTS,
   forumAppLabel,
@@ -88,7 +88,7 @@ export function ForumFilterSheet({
             ))}
           </ChipGroup>
           <ChipGroup label="App">
-            {[null, ...COMMUNITY_APPS].map((a) => (
+            {[null, ...LISTED_COMMUNITY_APPS].map((a) => (
               <button
                 key={a ?? 'all'}
                 type="button"

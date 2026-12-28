@@ -9,6 +9,7 @@
 import { intoView } from '../../lib/into-view';
 import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark, type BrandStep } from '@liveworkspace/brand';
+import { isListedApp } from '@liveworkspace/sites';
 import {
   BESIDE_KIND_IDS,
   BESIDE_KINDS,
@@ -182,7 +183,8 @@ export function DoorsStep({
   const connectLineId = useId();
   // The two others behind the suggestion: the first kinds of the gallery that are of other apps.
   const behind = BESIDE_KIND_IDS.map((id) => BESIDE_KINDS[id])
-    .filter((k) => k.app !== suggested.app)
+    // An app held in this build's environment (HELD_IN_PRODUCTION) is not offered.
+    .filter((k) => k.app !== suggested.app && isListedApp(k.app))
     .slice(0, 2);
   return (
     <>
@@ -371,7 +373,9 @@ export function GalleryStep({
   const suggestedId = useId();
   const everyId = useId();
   const suggestionLineId = useId();
-  const others = BESIDE_KIND_IDS.filter((id) => id !== suggested.id).map((id) => BESIDE_KINDS[id]);
+  const others = BESIDE_KIND_IDS.filter((id) => id !== suggested.id)
+    .map((id) => BESIDE_KINDS[id])
+    .filter((k) => isListedApp(k.app));
   return (
     <div onKeyDown={moveChoiceFocus} className="flex flex-col gap-4">
       <section aria-labelledby={suggestedId} className="flex flex-col gap-1.5">

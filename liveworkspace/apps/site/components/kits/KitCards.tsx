@@ -5,7 +5,12 @@
 // its title and tick, its line, and a foot of its parts' app logos and how many files; the parts' names are read out.
 // Four across from lg, two by two from sm, and on a phone a row that swipes, with dots marking the chosen kit.
 import type { KeyboardEvent } from 'react';
-import { KITS, type KitId } from '@liveworkspace/index-client';
+import { KITS as ALL_KITS, type KitId } from '@liveworkspace/index-client';
+import { isListedApp } from '@liveworkspace/sites';
+
+// The kits the page offers: each whose every part's app is listed in this build's environment, so a kit that makes
+// something in an app held there (Website Build's livesite Site, in production) is not offered.
+export const KITS = ALL_KITS.filter((kit) => kit.parts.every((part) => isListedApp(part.app)));
 import { BrandMark } from '@liveworkspace/brand';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideCheck } from '@liveworkspace/icons/lucide';

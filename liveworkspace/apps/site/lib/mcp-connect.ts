@@ -5,6 +5,7 @@ import { ONE_MCP_ORIGIN } from '@liveworkspace/api-schema/mcp-origin';
 import { appSchemeRedirectUrl } from '@liveworkspace/api-kit/oauth';
 import { accountApi } from './account-api';
 import type { DeviceSessionClient } from './mcp-device-session';
+import { isListedApp } from '@liveworkspace/sites';
 
 /** The apps the one MCP reaches, as their site ids and MCP names (livehuddle has no MCP). */
 export const MCP_APPS = [
@@ -17,6 +18,10 @@ export const MCP_APPS = [
 ] as const;
 
 export type McpApp = (typeof MCP_APPS)[number]['app'];
+
+/** The apps the consent lists and ticks: those listed in this build's environment (an app held in production is
+ *  neither shown nor granted there; a CLI still gets every app). */
+export const LISTED_MCP_APPS = MCP_APPS.filter((a) => isListedApp(a.site));
 
 /** The MCP this page trusts, from the page's own host, never from its address's query. */
 export function mcpOrigin(location: { hostname: string; protocol: string }): string {
