@@ -64,6 +64,17 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
 describe('Off', () => {
   it('makes the link with the options chosen, and shows it once to copy or hand on', async () => {
     await open({ feed: null, types: TYPES });
@@ -189,7 +200,7 @@ describe('On', () => {
 
   it('saves two quick changes in turn, and Turn Off after them', async () => {
     await open({ feed: FEED, types: TYPES });
-    const first = Promise.withResolvers<{ feed: typeof FEED }>();
+    const first = deferred<{ feed: typeof FEED }>();
     const sent: string[] = [];
     client.changeCalendarFeed.mockImplementation((_scope, next: typeof FEED) => {
       sent.push(`${next.mine} ${next.includeDone}`);

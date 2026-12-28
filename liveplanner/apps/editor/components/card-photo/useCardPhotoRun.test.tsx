@@ -88,6 +88,15 @@ afterEach(() => vi.restoreAllMocks());
 
 const start = (over: Partial<PhotoRunDeps> = {}) => renderHook(() => useCardPhotoRun(depsOf(over)));
 
+// A promise answered by hand.
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((yes) => {
+    resolve = yes;
+  });
+  return { promise, resolve };
+}
+
 describe('a run', () => {
   it('reads a photo into the review, adds the card with the photo, and starts the next', async () => {
     const { result } = start();
@@ -134,7 +143,7 @@ describe('a run', () => {
     ['the dialog goes away', (r: ReturnType<typeof start>) => r.unmount()],
     ['Change Photo is pressed', (r: ReturnType<typeof start>) => r.result.current.changePhoto()],
   ])('sends nothing when %s while the photo is made ready', async (_when, leave) => {
-    const codec = Promise.withResolvers<ReturnType<typeof fakeCodec>['codec']>();
+    const codec = deferred<ReturnType<typeof fakeCodec>['codec']>();
     const hook = start({ codec: () => codec.promise });
     let chosen: Promise<void> = Promise.resolve();
     act(() => void (chosen = hook.result.current.choose(photo())));
@@ -145,7 +154,7 @@ describe('a run', () => {
   });
 
   it('keeps the later of two photos chosen quickly, and says when a photo can’t be opened offline', async () => {
-    const slow = Promise.withResolvers<ReturnType<typeof fakeCodec>['codec']>();
+    const slow = deferred<ReturnType<typeof fakeCodec>['codec']>();
     const codec = vi
       .fn<PhotoRunDeps['codec']>()
       .mockReturnValueOnce(slow.promise)
