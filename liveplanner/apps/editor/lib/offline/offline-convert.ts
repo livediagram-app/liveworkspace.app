@@ -11,6 +11,11 @@ import { fetchCloudThreads } from '../api/card-threads';
 import { apiLoadProject, apiLoadTab } from '@/lib/api-client';
 import { PROJECT_CONVERSION_HEADER } from '@liveplanner/api-schema';
 import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import {
+  ConversionInProgressError,
+  conversionInProgress,
+  oneConversion,
+} from '@liveworkspace/workbench/lib/offline/one-conversion';
 import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { offlineDeleteProject, offlinePutRecord, type OfflineProjectRecord } from './offline-store';
@@ -22,38 +27,12 @@ import {
   type OfflineSyncResult,
 } from './offline-sync';
 
-// One conversion per project at a time, in this tab: two overlapping ones (a second menu, or the
-// Share gate beside a menu) would each upload, or each delete, behind the other's back. Kept here
-// rather than in the menu that starts it, which unmounts when it closes and forgets.
-const converting = new Set<string>();
-
-// Thrown by a conversion started while another of the same project runs. Callers stay quiet: the
-// first one reports for both.
-export class ConversionInProgressError extends Error {
-  constructor() {
-    super('offline conversion already running');
-    this.name = 'ConversionInProgressError';
-  }
-}
-
-export function conversionInProgress(projectId: string): boolean {
-  return converting.has(projectId);
-}
-
-async function oneAtATime<T>(projectId: string, run: () => Promise<T>): Promise<T> {
-  if (converting.has(projectId)) throw new ConversionInProgressError();
-  converting.add(projectId);
-  try {
-    return await run();
-  } finally {
-    converting.delete(projectId);
-  }
-}
+export { ConversionInProgressError, conversionInProgress };
 
 // Offline → Cloud ("Sync Project"), in ./offline-sync. Returns the (unchanged) project id, for an editor
 // syncing in place.
 export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneAtATime(offlineId, () => syncOfflineProject(offlineId, ownerId));
+  return oneConversion(offlineId, () => syncOfflineProject(offlineId, ownerId));
 }
 
 // Cloud → Offline ("Take offline"). Downloads the whole project, writes it to
@@ -68,7 +47,7 @@ export function takeCloudOffline(
   // Whether the editor it is open in still has a save of it on the way.
   saving: () => boolean = () => false,
 ): Promise<void> {
-  return oneAtATime(projectId, () =>
+  return oneConversion(projectId, () =>
     downloadAndRemoveCloudCopy(projectId, ownerId, shareCode, saving),
   );
 }
