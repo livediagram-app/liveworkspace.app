@@ -10,10 +10,11 @@ import {
   isBuiltInFixedId,
   submittedDay,
   withFixed,
+  withSheet,
   withSheetFixed,
 } from './fixed';
 import { readForm } from './read';
-import type { FixedValue, FormDefinition } from './model';
+import type { FixedValue, FormDefinition, SheetFixedColumn } from './model';
 
 // Fields set automatically (docs/specs/030-forms/forms.md "Filled in automatically").
 
@@ -316,5 +317,24 @@ describe('readForm keeps set values', () => {
     expect(
       read({ sheet: { tabId: 't', sheetId: 'AAAAAAAAAAA1', fixed: 'x' } })?.sheet?.fixed,
     ).toBeUndefined();
+  });
+});
+
+describe('withSheet', () => {
+  const extra: SheetFixedColumn = { id: 'x-1', header: 'Source', value: 'Web' };
+  const at = { tabId: 'budget', sheetId: 'sheet_budget' };
+  const f: FormDefinition = {
+    v: 1,
+    heading: 'F',
+    sections: [],
+    sheet: { ...at, fixed: [extra], columns: { '#': 'c1' } },
+  };
+
+  it('leaves the sheet already named as it is, and keeps the extra columns alone on another', () => {
+    expect(withSheet(f, at)).toBe(f);
+    const to = { tabId: 'budget', sheetId: 'sheet_two' };
+    expect(withSheet(f, to).sheet).toEqual({ ...to, fixed: [extra] });
+    const { sheet: _none, ...board } = f;
+    expect(withSheet(board, to).sheet).toEqual(to);
   });
 });

@@ -200,6 +200,20 @@ export function withFixed(
   };
 }
 
+// `form` with its responses sent to `to` as rows. The sheet it already names keeps all it holds; another keeps the
+// extra columns (each finds its column by its header there) and forgets the old sheet's columns, whose ids are its own.
+export function withSheet(
+  form: FormDefinition,
+  to: { tabId: string; sheetId: string },
+): FormDefinition {
+  const was = form.sheet;
+  if (was && was.tabId === to.tabId && was.sheetId === to.sheetId) return form;
+  return {
+    ...form,
+    sheet: { tabId: to.tabId, sheetId: to.sheetId, ...(was?.fixed ? { fixed: was.fixed } : {}) },
+  };
+}
+
 // `form` with its sheet's extra columns `columns` (none: the key goes). The same form without a sheet.
 export function withSheetFixed(
   form: FormDefinition,

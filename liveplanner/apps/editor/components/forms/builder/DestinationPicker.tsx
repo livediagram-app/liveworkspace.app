@@ -75,6 +75,8 @@ export function DestinationPicker({ tabs }: { tabs: readonly Tab[] }) {
           name="Rows in a Sheet"
           detail="A row per response, a column per question"
           onPick={() => {
+            // Pressed again, the sheet chosen stays.
+            if (toSheet) return;
             const first = sheets[0];
             if (first) b.actions.setResponsesTo({ kind: 'sheet', ...first });
             else b.actions.newResponsesSheet();
