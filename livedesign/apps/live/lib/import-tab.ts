@@ -22,6 +22,7 @@ export type ImportOutcome =
 // when we bump the schema we add a `migrate(version, tab)` branch in
 // parseImportedTab that walks old shapes forward.
 
+import { readTextFile } from '@liveworkspace/model-core/read-text-file';
 import {
   isValidElement,
   migrateIncomingElements,
@@ -140,7 +141,7 @@ export function pickTabFile(
         return;
       }
       try {
-        const text = await file.text();
+        const text = await readTextFile(file);
         finish({ name: file.name, text, file });
       } catch {
         finish(null);
