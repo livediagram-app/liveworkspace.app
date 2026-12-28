@@ -81,11 +81,14 @@ type TokenOptions = {
   // The account's address, verified unless `emailVerified: false` (a share's email domains read it).
   email?: string;
   emailVerified?: boolean;
+  // The accounts session the token was minted under (`sid`).
+  sid?: string;
 };
 
 export function token(sub: string, options: TokenOptions = {}): Promise<string> {
   const claims: Record<string, unknown> = {};
   if (options.guest) claims.kind = 'guest';
+  if (options.sid) claims.sid = options.sid;
   if (options.email) {
     claims.email = options.email;
     claims.email_verified = options.emailVerified ?? true;

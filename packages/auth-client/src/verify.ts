@@ -44,6 +44,9 @@ export interface AccountClaims {
   // minted before teams were in it. Up to 15 minutes old, so an app reads it as a sign its own copy may
   // be behind, never as who may see what (liveworkspace/docs/specs/003-accounts/accounts.md "Teams").
   teams: TeamClaim[] | null;
+  // The accounts session the token was minted under (its `sid`), one per sign-in in one browser and the same on every
+  // app's token and liveworkspace.app's own; absent from a token that names none (an API token's, an older one).
+  sessionId?: string;
 }
 
 // A guest token (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Guests"): signed with the same keys and
@@ -64,6 +67,10 @@ function readAccount(payload: JWTPayload): AccountClaims | null {
     emailVerified: payload.email_verified === true,
     scopes: typeof payload.scope === 'string' ? payload.scope.split(' ').filter(Boolean) : [],
     teams: readTeamsClaim(payload.teams),
+    // Only a token that names one carries it.
+    ...(typeof payload.sid === 'string' && payload.sid.length > 0
+      ? { sessionId: payload.sid }
+      : {}),
   };
 }
 
