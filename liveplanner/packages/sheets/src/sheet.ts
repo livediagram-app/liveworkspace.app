@@ -279,13 +279,13 @@ export function uniqueSheetTitle(wanted: string, taken: readonly string[]): stri
   }
 }
 
-// A copy's title: "<title> (copy)", then "(copy 2)", ... kept unique among `taken`.
+// A copy's title: "<title> (copy)", then "(copy 2)", ... kept unique among `taken`, a long title cut so the whole
+// stays in the title limit (the api refuses a longer one, and the copy with it).
 export function copyTitle(title: string, taken: readonly string[]): string {
   const lower = new Set(taken.map((t) => t.toLowerCase()));
-  const first = `${title} (copy)`;
-  if (!lower.has(first.toLowerCase())) return first;
-  for (let n = 2; ; n++) {
-    const t = `${title} (copy ${n})`;
+  for (let n = 1; ; n++) {
+    const suffix = n === 1 ? ' (copy)' : ` (copy ${n})`;
+    const t = `${cutText(title, SHEET_TITLE_MAX - suffix.length).trimEnd()}${suffix}`;
     if (!lower.has(t.toLowerCase())) return t;
   }
 }
