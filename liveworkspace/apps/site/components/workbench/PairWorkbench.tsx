@@ -8,7 +8,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { APP_ITEMS, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { Button } from '@liveworkspace/ui';
-import { accountApi } from '@/lib/account-api';
+import { accountApi, errorMessage } from '@/lib/account-api';
 import { signInHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
 import { JoinShell } from '../teams/JoinPage';
@@ -33,6 +33,8 @@ type Answer = 'approve' | 'decline';
 type Step =
   | { kind: 'pending'; request: PairingRequest; working: Answer | null; failed: boolean }
   | { kind: 'missing' }
+  // The question could not be read (offline, the service down): said as that, with Try Again.
+  | { kind: 'unread'; error: string }
   | { kind: 'allowed'; request: PairingRequest }
   | { kind: 'declined'; request: PairingRequest }
   | { kind: 'expired'; request: PairingRequest | null }
@@ -114,21 +116,26 @@ export function PairWorkbench() {
   );
   const session = useSession();
   const [step, setStep] = useState<Step | null>(null);
+  // Each Try Again is another read.
+  const [reads, setReads] = useState(0);
   const signedIn = session.state === 'in';
 
-  // The page's one read, once the session is known to be in.
+  // The page's one read, once the session is known to be in, and again on Try Again.
   useEffect(() => {
     if (!signedIn || !code) return;
     let live = true;
     void accountApi<{ request: PairingRequest }>(
       `/workbench/pairing-requests/${encodeURIComponent(code)}`,
     ).then((result) => {
-      if (live) setStep(result.ok ? stepOf(result.data.request) : { kind: 'missing' });
+      if (!live) return;
+      if (result.ok) setStep(stepOf(result.data.request));
+      else if (result.status === 404) setStep({ kind: 'missing' });
+      else setStep({ kind: 'unread', error: result.error });
     });
     return () => {
       live = false;
     };
-  }, [signedIn, code]);
+  }, [signedIn, code, reads]);
 
   const answer = async (request: PairingRequest, choice: Answer) => {
     if (!code) return;
@@ -179,6 +186,25 @@ export function PairWorkbench() {
     switch (step.kind) {
       case 'missing':
         return <Missing />;
+      case 'unread':
+        return (
+          <div className="text-center">
+            <Heading state="unread">Couldn’t open this request</Heading>
+            <p className={BODY}>{errorMessage(step.error)}</p>
+            <div className="mt-8 flex justify-center">
+              <Button
+                variant="none"
+                onClick={() => {
+                  setStep(null);
+                  setReads((n) => n + 1);
+                }}
+                className={`${BUTTON.primary} relative touch-target-y px-6 py-2.5`}
+              >
+                Try Again
+              </Button>
+            </div>
+          </div>
+        );
       case 'allowed':
         return (
           <Message
