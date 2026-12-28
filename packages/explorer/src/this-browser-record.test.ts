@@ -240,6 +240,21 @@ describe('a press the page closed on', () => {
     expect(thisBrowserPresses(DB)).toHaveLength(1);
   });
 
+  it('is finished as it stands at its turn, never put back over one pressed since', async () => {
+    const idb = await press({ savedAt: 5 });
+    for (const id of ['a', 'b'])
+      keepThisBrowserPress(DB, id, { name: `${id} renamed`, from: id, at: 8 });
+    const finishing = finishThisBrowserPresses('livedocuments', { indexedDB: idb, tell: vi.fn() });
+    // Both are deleted while the first one's write is on its way.
+    for (const id of ['a', 'b']) keepThisBrowserPress(DB, id, { gone: true, at: 9 });
+    await finishing;
+    expect(thisBrowserPresses(DB).map((p) => p.press)).not.toContainEqual(
+      expect.objectContaining({ name: expect.anything() }),
+    );
+    await finishThisBrowserPresses('livedocuments', { indexedDB: idb, tell: vi.fn() });
+    expect(await keys(idb)).toEqual([]);
+  });
+
   it('leaves alone what it can’t read', () => {
     localStorage.clear();
     localStorage.setItem(`${DB}:pressed:a`, '{"at":1}');
