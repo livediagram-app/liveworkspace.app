@@ -25,6 +25,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { CloseIcon, DateInput, Select, TextInput } from '@liveplanner/ui';
+import { DecimalInput } from '@liveworkspace/workbench/components/primitives/DecimalInput';
 import { ICON_BUTTON } from './ItemTypeFieldForms';
 
 type ConditionType = Pick<ItemTypeDef, 'fields' | 'custom' | 'fieldLabels'>;
@@ -299,19 +300,16 @@ function ConditionValue({
     );
   if (op === 'eq' || op === 'ne' || op === 'gt' || op === 'lt')
     return (
-      <TextInput
+      <DecimalInput
         compact
-        type="number"
+        optional
         aria-label="Value"
         className="w-24"
         invalid={invalid}
         hintId={hintId}
         readOnly={readOnly}
-        value={typeof value === 'number' ? String(value) : ''}
-        onChange={(e) => {
-          const n = e.target.value === '' ? undefined : Number(e.target.value);
-          onChange(n !== undefined && Number.isFinite(n) ? n : undefined);
-        }}
+        value={typeof value === 'number' ? value : undefined}
+        onValue={onChange}
       />
     );
   if (op === 'before' || op === 'after')

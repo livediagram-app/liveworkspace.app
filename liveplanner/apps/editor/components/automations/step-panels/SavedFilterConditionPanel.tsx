@@ -45,8 +45,10 @@ export function SavedFilterSelect({
             onPick(nextTab, nextFilter);
           }}
         >
-          {filter && !boards.some((b) => b.filters.some((f) => f.id === filter)) ? (
-            <option value={`${tab}\u0000${filter}`}>A filter no longer here</option>
+          {!boards.some((b) => b.filters.some((f) => f.id === filter)) ? (
+            <option value={`${tab}\u0000${filter}`}>
+              {filter ? 'A filter no longer here' : 'Pick a filter'}
+            </option>
           ) : null}
           {boards.map((b) => (
             <optgroup key={`${b.tabId}-${b.title}`} label={`${b.title} (${b.tabName})`}>

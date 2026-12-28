@@ -7,6 +7,7 @@
 // Checkbox to Yes or No. Set Field leaves out Flagged and Checklist, which Flag, Unflag and Add a Checklist set, and
 // both leave out the fields no write changes.
 
+import { DecimalInput } from '@liveworkspace/workbench/components/primitives/DecimalInput';
 import { type AutomationAction, type AutomationSetValue } from '@liveplanner/items';
 import { DateInput, TextInput } from '@liveplanner/ui';
 import { fieldChangeFields, outlineFields, type AutomationOutline } from '../automation-outline';
@@ -214,14 +215,11 @@ export function FieldActionPanel({
       {'number' in value ? (
         <PanelField label="Number">
           {(id) => (
-            <TextInput
+            <DecimalInput
               compact
               id={id}
-              type="number"
-              value={String(value.number)}
-              onChange={(e) =>
-                onChange({ ...action, value: { number: Number(e.target.value) || 0 } })
-              }
+              value={value.number}
+              onValue={(number) => onChange({ ...action, value: { number: number ?? 0 } })}
             />
           )}
         </PanelField>
