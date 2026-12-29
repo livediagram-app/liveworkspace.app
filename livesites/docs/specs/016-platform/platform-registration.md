@@ -228,7 +228,13 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
   `corepack pnpm keys install --env staging` (and `production`).
 - **Google:** `application/vnd.livesites+json` (`.livesites`) added to the Google Cloud project's Drive UI MIME types,
   and the new domain among the Google sign-in origins.
-- **Any third-party keys** the fork carries over (Turnstile), added for the new domain.
+- **Any third-party keys** the fork carries over, added for the new domain.
+- **Forms Turnstile widget** ([Hosting](../040-publishing/hosting.md) "The person check"): one widget in the
+  Cloudflare dashboard (Turnstile, Managed) whose hostnames are `www.livesites.app` and `staging.livesites.app` only.
+  No custom domain is ever added to it, since every check is made on the app's host, and local development uses
+  Cloudflare's test keys, so `localhost` isn't needed. Its site key goes in `TURNSTILE_SITE_KEY` in
+  `apps/api/wrangler.toml` (top-level and `[env.staging.vars]`), and its secret on the api as
+  `TURNSTILE_SECRET_KEY` (`wrangler secret put`, production and staging). Until then every form post is refused.
 - **Moderation:** `MODERATION_TOKEN` on the api (`wrangler secret put`, production and staging), and `ABUSE_EMAIL`
   (a var) where reports should arrive.
 - **Production**, when staging is right: Deploy Production (docs/ci.md "Deploys"), then the accounts client and

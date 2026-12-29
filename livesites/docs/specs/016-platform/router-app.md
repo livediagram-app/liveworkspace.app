@@ -75,6 +75,8 @@ forwards `/live/<name>` and everything under it to the host Worker, path and que
 binding (`livesites-host`, `livesites-host-staging` on staging; `HOST_ORIGIN`, `http://127.0.0.1:3820`, in the local
 env). The host strips the prefix itself, since the same Worker serves custom domains at their root.
 
+- `/live/_check/*` goes to the host too: the person check's page and its two files ([Hosting](../040-publishing/hosting.md)
+  "The person check"), on the app's host so the one Turnstile widget never lists a site's domain.
 - `<name>` is matched by the name's shape (`FREE_NAME` in `@livesites/api-schema/publish`): lower-case letters,
   digits and hyphens. `/live/_next/*` starts with `_`, which no name can, so the editor's assets still reach the editor.
 - It is the product's own step, `ownRoutes` in `createAppRouter`'s config (`@liveworkspace/sites/app-router`): asked

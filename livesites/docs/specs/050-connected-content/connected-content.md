@@ -300,8 +300,8 @@ name.
 - **Spam**: a hidden honeypot field (liveplanner's `website`, dropped silently when filled), and a time trap: the
   form's small script stamps when the page loaded, and the host refuses a post made less than 3 seconds after it
   ("That was quick. Wait a moment and send it again."). A post with no stamp (the script didn't run) is held to the
-  honeypot and liveplanner's own limits (60 a minute per network, 500 answers an hour per form). Turnstile is not
-  used: the platform has none configured.
+  honeypot and liveplanner's own limits (60 a minute per network, 500 answers an hour per form). Every post then
+  passes the person check on livesites's own check page ([Hosting](../040-publishing/hosting.md) "The person check").
 - **Success and errors**, in the theme: the form's own confirmation ("Thanks, we'll be in touch") replaces the form;
   an error says what happened ("This form isn't taking answers right now.") and keeps the answers typed. With the
   script, without leaving the page; without it, the host answers by sending the visitor back to the page at the

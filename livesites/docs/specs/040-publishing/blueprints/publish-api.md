@@ -206,8 +206,12 @@ and still never verified, so a domain that went Live or was replaced during the 
 | `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                   |
 | `MODERATION_TOKEN`      | secret         | owner only                                                             |
 | `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                               |
-| `TURNSTILE_SITE_KEY`    | var            | the forms Turnstile widget's site key, written into the form script    |
+| `TURNSTILE_SITE_KEY`    | var            | the forms widget's site key, for the host's check page                 |
 | `TURNSTILE_SECRET_KEY`  | secret         | owner only, that widget's secret; unset refuses every form post        |
+
+The forms Turnstile widget lists only `www.livesites.app` and `staging.livesites.app` (the check page is always on
+the app's host, [Hosting](../hosting.md) "The person check"), and `verifyChallenge` accepts a token only for the host
+of `APP_BASE_URL`; Cloudflare's test keys need no hostname.
 
 ## Tests
 

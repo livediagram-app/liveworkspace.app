@@ -112,10 +112,10 @@ Every answer carries:
 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';
 upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a published page carries no inline style
   or script ([Publishing](publishing.md) "Pages"). A section that embeds another app's content (connected content)
-  widens `frame-src` to that app's origin only, from the build's manifest. A page with a form (a Form or Contact
-  section) widens `script-src` and `frame-src` to `https://challenges.cloudflare.com` alone, for its Turnstile check
-  ("The person check" below): the build marks that page's file (`challenge` in its R2 metadata) and the host widens
-  that page's policy only, so every other page keeps no third party.
+  widens `frame-src` to that app's origin only, from the build's manifest. On a custom domain `form-action` also
+  names the app's own origin (`https://www.livesites.app`, staging `https://staging.livesites.app`), since a form's
+  post is sent on there for the person check ("The person check" below) and the browser holds a form's redirect to
+  `form-action` too. No site page loads anything from Cloudflare.
 - On a free address the policy also starts with `sandbox allow-scripts allow-forms allow-popups
 allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-to-custom-protocols` (no `allow-same-origin`).
   A free address shares the editor's origin, so the sandbox gives everything it answers (the site's pages, the host's own
@@ -187,48 +187,66 @@ a site"), served by the host, whatever the site's build holds at that path. The 
 A connected form posts to its own site's address, `POST /_form/<code>` ([Connected content](../050-connected-content/connected-content.md)
 "Forms"). The host takes it only for a code the live build lists (`/_host/forms.json`, which it never serves), checks
 the honeypot, the time trap and the person check ("The person check"), and passes the answers on to liveplanner's public response route with the visitor's
-address, so the site stays static and its Content Security Policy keeps `form-action 'self'` and `connect-src 'self'`.
-A script's post gets liveplanner's answer as JSON; a plain post is sent back to the page at the form's success or
-error message. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
+address, so the site stays static and its Content Security Policy keeps `connect-src 'self'` and a `form-action` of
+its own address and the app's (the check page). The visitor is sent back to the page at the form's success or error
+message. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
 
 ## The person check
 
-Every post to `/_form/<code>` and `/_contact/<section id>` must carry a Cloudflare Turnstile token
-(`cf-turnstile-response`) that the livesites api checks with Siteverify (`TURNSTILE_SECRET_KEY`, a secret) before
-anything is passed on (Thomas, 2026-12-29, security review decision A). The honeypot, the time trap and the per-network
-and per-site limits stay, in front of it. The check passes only when Siteverify says `success`, the token's `action`
-is the form's (`contact` for a Contact form, `form` for a Form section), its `cdata` is the site's id, and its
-`hostname` is one of the site's own addresses (the app's host for a free address, the site's custom domain while it is
-its primary address), so a token made anywhere else, or for another site, is refused. With no secret set the check
-fails closed: nothing is passed on. A token is redeemed once: a second post needs a new one.
+Every Form and Contact answer must pass a Cloudflare Turnstile check that the livesites api makes with Siteverify
+(`TURNSTILE_SECRET_KEY`, a secret) before anything is passed on (Thomas, 2026-12-29, security review decision A). The
+honeypot, the time trap and the per-network and per-site limits stay, in front of it. The check happens in one place
+only, livesites's own **check page** on the app's host, never on a site's address (Thomas, 2026-12-29, option A: "send
+every custom-domain form through the 'One More Step' page on www.livesites.app, so only our own two hostnames are
+needed"). So the one Turnstile widget lists `www.livesites.app` and `staging.livesites.app` and nothing else, however
+many custom domains there are.
 
-- **The widget.** The build writes the site key (`TURNSTILE_SITE_KEY`, a var of the api's, public) and the site's id
-  into the one form script, and `/_host/challenge.json` (never served) for the host. On a custom domain the form
-  script loads `https://challenges.cloudflare.com/turnstile/v0/api.js` and renders one widget in each form, in
-  `interaction-only` appearance (it shows only when Cloudflare asks the visitor to do something), puts its token on
-  the post, and resets it after every answer so a retry gets a fresh one.
-- **On a free address Turnstile can't run in the page.** The page's sandbox (no `allow-same-origin`, "Headers") is
-  inherited by every frame in it, and Turnstile's challenge frame does not complete inside it (checked in Chromium:
-  the widget renders no frame and never answers a token, while the same page unsandboxed does). Dropping the sandbox
-  would hand the editor's origin to every site's pages, so instead the form script posts the form plainly there (no
-  fetch), with the page it is on (`_back`), and the host answers a post with no token with its own **check page**:
-  "One More Step", the livesites mark, the Turnstile widget and a Send button, the visitor's answers carried as
-  hidden fields (escaped, never drawn). The page is the host's alone (no site content, no inline script or style:
-  `/_host/challenge.js` and `/_host/host.css`), so it is served without the sandbox, under `default-src 'none';
-script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self';
-img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`. When the widget answers, the
-  page posts the answers again with the token, and the visitor is sent back to their page at the form's sent or
-  failed message. A plain post from a custom domain with no token (script off) gets the same page.
+The check passes only when Siteverify says `success`, the token's `action` is the form's (`contact` for a Contact
+form, `form` for a Form section), its `cdata` is the site's id, and its `hostname` is the app's own host (the host of
+the api's `APP_BASE_URL`: `www.livesites.app`, staging `staging.livesites.app`), so a token made anywhere else, or for
+another site, is refused. With no secret set the check fails closed: nothing is passed on. A token is redeemed once.
+
+- **One path, every address.** The form script, which every form page carries, posts the form plainly (no fetch),
+  with the page it is on (`_back`), on a free address and a custom domain alike; with no script the browser posts it
+  the same way. (A free address's page couldn't run Turnstile anyway: its sandbox, "Headers", is inherited by every
+  frame in it, and Turnstile's challenge frame does not complete inside it.) The host checks the post as before (a
+  form the live build names, the honeypot, the time trap, some answers), then keeps the answers for the check: it
+  stores them in `SITES_KV` under `check:<id>` (a random 128-bit id, base64url), for 10 minutes, with the site, its
+  build, the form, the site's address as the visitor knows it, and the page to come back to, and answers `303` to
+  `<app origin>/live/_check/<id>`. No answer ever rides in a URL. At most 5 checks a minute are kept per network
+  (`CHECK_RATE_LIMITER` on the host); past that the post is sent back at the form's failed message. A script's post
+  (`Accept: application/json`) can't be checked and gets the refusal as JSON, status 403.
+- **The check page**, `GET /live/_check/<id>` on the app's host (the router forwards `/live/_check/*` to the host,
+  [Router](../016-platform/router-app.md) "Published sites"): the livesites mark, "One More Step", one line naming the
+  site's address ("Confirm you're a person to send your message to harbour.example.", "your answers" for a Form
+  section), the widget and a Send button, in light and dark, fitting a phone. No site content: the address is the
+  only thing of the site's on it, escaped. Its files are the host's own (`/live/_check/host.css`,
+  `/live/_check/check.js`), so it is served without the sandbox, `no-store` and `noindex`, under `default-src 'none';
+img-src 'self' data:; style-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src
+https://challenges.cloudflare.com; connect-src 'self'; base-uri 'none'; form-action 'self' <the site's origin>;
+frame-ancestors 'none'`. An id that is unknown, used or out of time gets "This Step Has Expired" and "Go back to
+  the page and send it again." (410).
+- **Send.** When the widget answers, the page posts its token to its own address. The host takes the kept answers
+  and deletes them before anything else, so each is used once (KV is not atomic: two posts racing could both read
+  them, but each needs its own token). It checks the site is still live and that the page to come back to is still
+  the site's own: an `http(s)` address whose host's `host:` record names the same site, a custom domain at its root
+  or the free address `/live/<name>/...` on the app's host. Anything else is never redirected to (the visitor gets
+  the expired page). Then the token is checked and the answers passed on (below), and the visitor is sent back
+  (`303`) to their page at the form's sent or failed message (`#form-sent-<section id>`, `#form-error-<section id>`).
 - **What the visitor reads** when the check fails: "We couldn't check this was sent by a person. Try again." (a
-  script's post gets it as `{ ok: false, message }`, status 403).
+  script's post gets it as `{ ok: false, message }`, status 403); after the check page, the form's failed message.
 - **Who checks.** A Contact form's token goes to the api with the answers (`POST /api/site-contact`, `challenge`),
   which checks it itself, since that door is public. A Form section's token is checked by the host through the api's
   `POST /api/site-challenge` (`{ siteId, token, action }`, over the `API` binding, with the visitor's address, limited
   per network as contact posts are) before the answers go to liveplanner; only the api holds the secret.
+- **The site key.** The build writes the site key (`TURNSTILE_SITE_KEY`, a var of the api's, public) to
+  `/_host/challenge.json` (never served) for the check page, and tells the form script a check is on. A build with
+  no key sends in place, and its posts are refused.
 - **Locally**, `.dev.vars.example` sets Cloudflare's documented test keys (`1x00000000000000000000AA`, whose widget
-  always passes, and the secret `1x0000000000000000000000000000000AA`): their Siteverify answers carry
-  `metadata.result_with_testing_key`, a fixed hostname and no action, so with a testing key only `success` is read.
-  A deployed api with no secret refuses every post.
+  always passes on any hostname, and the secret `1x0000000000000000000000000000000AA`): their Siteverify answers
+  carry `metadata.result_with_testing_key`, a fixed hostname and no action, so with a testing key only `success` is
+  read. The host's `APP_ORIGIN` (`http://localhost:3700`, the router, in `.dev.vars.example`) names where the check
+  page is; deployed, it is `https://<APP_HOST>`. A deployed api with no secret refuses every post.
 
 ## Contact answers
 
@@ -237,14 +255,14 @@ site's address, `POST /_contact/<section id>`. The build writes `/_host/contact.
 fields (id, label, kind) and where its answers go, so a post can choose nothing itself. The host takes a post only for
 a section that file names, at most 64 KB, with the honeypot and the time trap a Form section's has, and passes
 `{ siteId, sectionId, answers, challenge }` (each field's first value by field id, trimmed, at most 10,000 characters,
-at most 50 fields, the form's own `_`-prefixed parts and the Turnstile token never among them; `challenge` the token)
-to the livesites api's `POST /api/site-contact` over the `API` binding with the visitor's network. The api checks the
+at most 50 fields, the form's own `_`-prefixed parts and the Turnstile token never among them; `challenge` the token,
+once the check page has one) to the livesites api's `POST /api/site-contact` over the `API` binding with the visitor's network. The api checks the
 token ("The person check"), reads the live build's `contact.json` again, keeps only the answers to the fields it names, limits posts per network
 and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the site owner's verified account email
 (`EMAIL`, Reply-To the visitor) or asks liveplanner's internal `POST /api/internal/site-contact` for one card with
 livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`), with each answer by its field's label
-(`answers: [{ label, value }]`) so the card fills the fields its type has of the same names. Nothing is kept by livesites. A script's
-post gets `{ ok }` or `{ ok: false, message }` as JSON; a plain post is sent back to the page at the form's sent or
+(`answers: [{ label, value }]`) so the card fills the fields its type has of the same names. Nothing is kept by livesites beyond
+the 10 minutes the check page holds the answers. The visitor is sent back to the page at the form's sent or
 failed message (its `Referer`'s path on the same host, and never one that starts `//`, else the home page) (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
 script a Form section's does.
 

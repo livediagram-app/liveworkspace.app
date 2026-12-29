@@ -24,7 +24,9 @@ On every address, whatever the tier:
 - A link to `javascript:`, `data:` or `vbscript:` is dropped from the build and the check names it.
 - Every form post (a Form or Contact section's) needs a Cloudflare Turnstile token the api checks, beside the
   honeypot, the time trap and the limits ([Hosting](hosting.md) "The person check"), so a script can't fill a site's
-  form, or its owner's inbox or plan, by posting straight to it.
+  form, or its owner's inbox or plan, by posting straight to it. The check is made on livesites's own check page on
+  the app's host, never on a site's address, so the token can only come from there; the page a visitor is sent back
+  to afterwards is always the site's own address, read from what the host kept, never from the request.
 
 ## Names that look like someone else's
 
