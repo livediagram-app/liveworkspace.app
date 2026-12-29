@@ -153,6 +153,11 @@ export const BARBER_SITE: SiteTemplate = {
                 text: 'By Rab',
               },
               {
+                image: { art: 'rings', alt: 'Hot towels rolled and steaming in the cabinet' },
+                title: 'Towels on',
+                text: 'Every cut',
+              },
+              {
                 image: {
                   art: 'portrait',
                   alt: 'A longer textured crop with a low taper at the neck',
@@ -161,9 +166,17 @@ export const BARBER_SITE: SiteTemplate = {
                 text: 'By Leila',
               },
               {
-                image: { art: 'rings', alt: 'Hot towels rolled and steaming in the cabinet' },
-                title: 'Towels on',
-                text: 'Every cut',
+                image: { art: 'grid', alt: 'Clippers, guards and combs laid out on a cream towel' },
+                title: 'Laid out for the day',
+                text: 'Cleaned between every cut',
+              },
+              {
+                image: {
+                  art: 'arches',
+                  alt: 'Five red leather chairs in a row on a Saturday morning',
+                },
+                title: 'Saturday, 9am',
+                text: 'Five chairs, five barbers',
               },
             ],
           },
@@ -225,7 +238,7 @@ export const BARBER_SITE: SiteTemplate = {
               { icon: 'phone', title: 'Phone', text: '01632 960 552' },
             ],
             image: {
-              art: 'arches',
+              art: 'stripes',
               alt: 'The Sharp & Low shopfront at dusk, the barber’s pole lit in the window',
             },
             fields: [
