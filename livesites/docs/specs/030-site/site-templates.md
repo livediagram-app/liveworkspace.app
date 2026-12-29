@@ -14,7 +14,7 @@ in and edit something to make it theirs without having to build from scratch mos
 app to build a website and cater for as many as you can. Each template should be incredibly high quality".
 
 So the six templates (a bakery, a software product, an architect, a conference, a journal and a personal site) grow
-to fifty-five, in ten categories named for who the site is for, and Start a Site's list is filtered by category and
+to sixty-four, in ten categories named for who the site is for, and Start a Site's list is filtered by category and
 searched by name and use.
 
 Thomas, 2026-12-29: "The fieldwork template is awful, giant text and poor layouts, improve it and review other
