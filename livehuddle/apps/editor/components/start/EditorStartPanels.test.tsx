@@ -13,12 +13,17 @@ vi.mock('@/app/document/[id]/EditorContext', () => ({ useEditorContext: () => ct
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@/lib/meeting/meeting-actions', () => ({ startMeeting: vi.fn() }));
 vi.mock('@/components/start/useTemplatePickMove', () => ({ useTemplatePickMove: () => vi.fn() }));
-// The template start is loaded on demand (next/dynamic): stand in for it so the test reads only whether it shows.
-vi.mock('next/dynamic', () => ({
-  default: () =>
-    function TemplateStart({ mode }: { mode: string }) {
-      return <section aria-label={`Start ${mode}`} />;
-    },
+// The template start is loaded on demand (a lazy panel): stand in for it so the test reads only whether it shows, and
+// count its code being fetched ahead (per-tab-storage.md "No blank gap before the start").
+const preloadStart = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('@liveworkspace/ui/lazy-panel', () => ({
+  lazyPanel: () =>
+    Object.assign(
+      function TemplateStart({ mode }: { mode: string }) {
+        return <section aria-label={`Start ${mode}`} />;
+      },
+      { preload: preloadStart },
+    ),
 }));
 vi.mock('@liveworkspace/workbench/components/start/StartAgainTray', () => ({
   StartAgainTray: () => null,
@@ -27,7 +32,10 @@ vi.mock('@/components/canvas/EmptyCanvasBanner', () => ({
   EmptyCanvasBanner: () => <section aria-label="Empty canvas" />,
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  preloadStart.mockClear();
+});
 
 // The editor as it stands on the active tab: `loaded` and `errored` as the per-tab load leaves them.
 function editorOn(tab: {
@@ -105,5 +113,23 @@ describe('EditorStartPanels on a lazily loaded tab', () => {
     ctx = editorOn({ loaded: false, elements: 2 });
     render(<EditorStartPanels />);
     expect(screen.queryByRole('region', { name: 'Start workshop' })).toBeNull();
+  });
+});
+
+describe('EditorStartPanels while a tab loads', () => {
+  it('fetches the start’s code for an Editor, so the loader hands straight over to it', () => {
+    ctx = editorOn({ loaded: false, elements: 0 });
+    render(<EditorStartPanels />);
+    expect(screen.queryByRole('region', { name: 'Start workshop' })).toBeNull();
+    expect(preloadStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches nothing for a Viewer, who gets no start, nor once the tab has loaded', () => {
+    ctx = editorOn({ loaded: false, elements: 0, readOnly: true });
+    render(<EditorStartPanels />);
+    cleanup();
+    ctx = editorOn({ loaded: true, elements: 3 });
+    render(<EditorStartPanels />);
+    expect(preloadStart).not.toHaveBeenCalled();
   });
 });

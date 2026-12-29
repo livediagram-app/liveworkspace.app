@@ -23,7 +23,8 @@ Scope, by file:
 | `packages/explorer/src/explorer/audit/AuditLog.tsx`                                                                    | the Audit Log section: the disclosure, the filters, the rows by day, Show More, Export CSV and every state                                                                 |
 | `packages/explorer/src/explorer/audit/useAuditLog.ts`                                                                  | the paged read (`teamAudit`), keyed on the filters; `streamAuditCsv` follows `X-Next-Cursor` and hands each file on (`exportAuditCsv` joins them)                          |
 | `packages/explorer/src/explorer/audit/csv-sink.ts`                                                                     | `pickCsvSink`: the save picker (File System Access API) as a file written a chunk at a time; none elsewhere                                                                |
-| `packages/explorer/src/explorer/audit/rows.ts`                                                                         | `auditSentence`, `auditDetail`, `auditGroups`, `dayRange`: what a row says, the Event groups and the range                                                                 |
+| `packages/explorer/src/explorer/audit/rows.ts`                                                                         | `auditSentence`, `auditDetail`, `auditGroups`, `dayRange`, `auditFileId`: what a row says, the Event groups, the range and the file it opens                               |
+| `packages/explorer/src/explorer/audit/useAuditFiles.ts`                                                                | `useAuditFiles`: the loaded rows' documents in one `lookupItems` a page, so a name links only to what the reader can open                                                  |
 
 ## Domain and naming
 
@@ -144,6 +145,14 @@ row of four from `sm:`. Day bands use `MEDIUM_DATE`, row times `TIME`, both in t
 UTC. Dark mode follows the Explorer's slate classes. The Help link is the team article's help centre with
 `collaboration/teams/audit-log/`.
 
+A row's file link (Work Tracker 2028): `auditFileId` (rows.ts) names the document a row's bold word is, for the kinds
+whose target is the document's title (`AUDIT_FILE_TYPES`), else null. `useAuditFiles` (useAuditFiles.ts) looks up
+the loaded rows' documents not asked about yet, `ITEM_LOOKUP_IDS_MAX` ids a `lookupItems` call, and keeps each
+answer by id (the item, or null for one left out) across filters and pages, so Show More and a filter change ask only
+for new ids; a failed call leaves its ids unasked, plain text, and asked again with the next page. `AuditRow`
+draws a found, untrashed item as the Explorer's `Link` to `itemHref(item)` (an archived one opens its dialog, as
+elsewhere), a trashed one plain with "In the Trash", and a null one plain with "No longer available".
+
 `useAuditLog` keys the read on the filters' values: a change aborts the read in flight and any Show More, and a
 page answered for an older filter is never shown. `exportAuditCsv` reads `teamAuditCsv` until `nextCursor` is null
 or `AUDIT_EXPORT_FILES_MAX` files, keeps the first file's header and drops each later one's (its first line),
@@ -169,7 +178,7 @@ placeholder list is `aria-busy`. Export CSV is `busy` while it runs (it keeps fo
 | `liveworkspace/apps/accounts/src/account-api.test.ts`     | `POST /api/account/index/people`: the key only, unknown ids left out, at most 100                                                                                                                                                                                                                                                                |
 | `packages/index-client/src/client.test.ts`                | `teamAudit`, `teamAuditCsv` and its refusals                                                                                                                                                                                                                                                                                                     |
 | `liveworkspace/packages/platform-kit/src/csv.test.ts`     | quoting, formula-safety, CRLF                                                                                                                                                                                                                                                                                                                    |
-| `packages/explorer/src/explorer/audit/audit-log.test.tsx` | admins only (a member sees no section); closed until opened; every filter sent; Show More and its failure; empty, no match, 403 and 503; Export CSV across files, the cap and a failure                                                                                                                                                          |
+| `packages/explorer/src/explorer/audit/audit-log.test.tsx` | admins only (a member sees no section); closed until opened; every filter sent; Show More and its failure; empty, no match, 403 and 503; Export CSV across files, the cap and a failure; a file name that opens, one gone and one in the Trash, one lookup a page                                                                                |
 | `packages/explorer/src/explorer/audit/rows.test.ts`       | every kind's sentence and detail, deleted and unnamed people, the day range                                                                                                                                                                                                                                                                      |
 
 ## Constants and configuration

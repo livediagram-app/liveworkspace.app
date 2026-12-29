@@ -13,6 +13,7 @@ export {
 export {
   accountsFetch,
   accountsRefused,
+  AUTH_NOT_READY,
   authorizeUrl,
   createPkcePair,
   exchangeCode,
@@ -24,6 +25,8 @@ export {
   signOutEverywhere,
   TOKEN_REQUEST_TIMEOUT_MS,
   TokenRequestError,
+  UNUSED_RETRY_MS,
+  withUnusedRetry,
   type AuthorizeUrlOptions,
   type ClientCredentials,
   type GuestHandoffOptions,

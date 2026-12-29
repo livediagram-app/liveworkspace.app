@@ -1,6 +1,7 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { usePreloadWhileLoading } from '@liveworkspace/workbench/components/start/usePreloadWhileLoading';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { StartAgainTray } from '@liveworkspace/workbench/components/start/StartAgainTray';
 import { startClosedKey } from '@/components/start/start-closed-key';
@@ -12,17 +13,24 @@ import { track } from '@/lib/telemetry';
 
 // The empty-canvas card a Participant or Viewer sees on an empty tab (liveworkspace/docs/specs/011-workbench/
 // first-edit.md): loaded only when one is shown, never on an Editor's first load.
-const EmptyCanvasBanner = dynamic(
+const EmptyCanvasBanner = lazyPanel(
+  'EmptyCanvasBanner',
   () => import('@/components/canvas/EmptyCanvasBanner').then((m) => m.EmptyCanvasBanner),
-  { ssr: false },
+  { onFail: 'throw' },
 );
 
 // The template start (docs/specs/007-editor/start-diagramming.md) carries every template's preview: loaded the first
 // time an empty tab offers it, never on the editor's first load.
-const StartFromTemplates = dynamic(
+const StartFromTemplates = lazyPanel(
+  'StartFromTemplates',
   () => import('@/components/start/StartFromTemplates').then((m) => m.StartFromTemplates),
-  { ssr: false },
+  { onFail: 'throw' },
 );
+
+// What an empty tab shows once it lands, fetched while the active tab loads (per-tab-storage.md "No blank gap before
+// the start"), so the tab loader hands straight over to it.
+const EDITOR_START = [StartFromTemplates];
+const VIEWER_START = [EmptyCanvasBanner];
 
 // What an empty tab shows in the canvas's place: its template start. Always mounted, so the template-pick handoff
 // (useTemplatePickMove) keeps watching the tab.
@@ -34,6 +42,9 @@ export function EditorStartPanels() {
   const tabId = useEditorChrome((s) => s.activeTab.id);
   const tabName = useEditorChrome((s) => s.activeTab.name);
   const tabHasContent = useEditorChrome((s) => s.activeTab.elements.length > 0);
+  const tabLoading = useEditorChrome((s) => s.activeTabLoadState === 'loading');
+  const readOnly = useEditorChrome((s) => s.isReadOnly);
+  usePreloadWhileLoading(tabLoading, readOnly ? VIEWER_START : EDITOR_START);
   // An editor's empty tab: its template start (docs/specs/007-editor/start-diagramming.md). A template picked from it
   // on a document /new just made goes to its default folder (docs/specs/013-workspace/default-folders.md "A template
   // picked after creation").

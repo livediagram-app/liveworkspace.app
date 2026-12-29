@@ -1,7 +1,8 @@
 'use client';
 
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { usePreloadWhileLoading } from '@liveworkspace/workbench/components/start/usePreloadWhileLoading';
 import { useEffect, useEffectEvent } from 'react';
-import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { ExampleContentTray } from '@/components/start/ExampleContentTray';
@@ -22,17 +23,26 @@ import { useToast } from '@/hooks/ui/useToast';
 
 // The empty-canvas card a Participant or Viewer sees on an empty tab (liveworkspace/docs/specs/011-workbench/
 // first-edit.md): loaded only when one is shown, never on an Editor's first load.
-const EmptyCanvasBanner = dynamic(
+const EmptyCanvasBanner = lazyPanel(
+  'EmptyCanvasBanner',
   () => import('@/components/canvas/EmptyCanvasBanner').then((m) => m.EmptyCanvasBanner),
-  { ssr: false },
+  { onFail: 'throw' },
 );
 
 // The start (docs/specs/030-knowledgebase/describe-to-set-up.md "The start screen") carries every template's preview:
 // loaded the first time a new knowledgebase offers it, never on the editor's first load.
-const StartFromTemplates = dynamic(
+const StartFromTemplates = lazyPanel(
+  'StartFromTemplates',
   () => import('@/components/start/StartFromTemplates').then((m) => m.StartFromTemplates),
-  { ssr: false },
+  { onFail: 'throw' },
 );
+
+// What an untouched knowledgebase shows once it lands, fetched while the active tab loads (per-tab-storage.md "No blank gap before
+// the start"): its start while /new's offer stands, else the
+// empty-canvas card a Participant or Viewer sees), so the tab loader hands straight over to it.
+const NEW_START = [StartFromTemplates];
+const VIEWER_START = [EmptyCanvasBanner];
+const NO_START: [] = [];
 
 // What a new knowledgebase shows over its first page: its start screen, while /new's offer stands and the page is
 // untouched.
@@ -97,6 +107,9 @@ export function EditorStartPanels() {
   const emptyCard = useEditorChrome(emptyCardShownOf);
   const tabName = useEditorChrome((s) => s.activeTab.name);
   const offered = useKnowledgebaseStartOffered(tabId);
+  const tabLoading = useEditorChrome((s) => s.activeTabLoadState === 'loading');
+  const readOnly = useEditorChrome((s) => s.isReadOnly);
+  usePreloadWhileLoading(tabLoading, offered ? NEW_START : readOnly ? VIEWER_START : NO_START);
   const setup = useSetupOffered();
   const editor = useEditorChrome((s) => s.can.editPages && !s.isStructureReadOnly);
   // A structure asked for by link (`/new?structure=<id>`), waiting for the start to pick it.

@@ -81,9 +81,22 @@ canvas is gone", and worse, if the user starts adding elements to the
 blank canvas the autosave persists the empty-plus-new tab and **wipes
 the real server row**. So while the active tab's content is outstanding:
 
-- **Loading**: an opaque, pointer-capturing overlay covers the canvas
-  (palette included) with a spinner. The header + TabBar stay live, so the
-  user can still switch tabs or navigate away.
+- **Loading**: a pointer-capturing overlay covers the canvas (palette included)
+  from the first frame and, once the wait has lasted 250 ms
+  (`TAB_LOAD_SKELETON_DELAY_MS`), fades in a skeleton shaped like the tab's
+  content: a faint dotted canvas with a placeholder artboard, its heading, lines and picture blocked out, never a spinner (Work Tracker 2026). A tab that loads
+  within those 250 ms shows nothing at all, so a quick load never flashes.
+  The placeholders breathe gently; under reduced motion they are still and
+  appear without the fade. The overlay reads "Loading tab…" to a screen
+  reader (`role="status"`, `aria-busy`). The header + TabBar stay live, so
+  the user can still switch tabs or navigate away. The skeleton is the
+  workbench's one `TabLoadSkeleton`, each editor naming its shape.
+- **No blank gap before the start**: while the active tab loads, the editor
+  fetches the code of the template start (`StartFromTemplates`) and the empty-canvas card
+  (`usePreloadWhileLoading`), so an empty tab goes from the skeleton
+  straight to its start in the same frame, rather than to a blank canvas
+  while that code arrives. The download is the start's own chunk, fetched
+  once a session, and only once a tab has had to load.
 - **Error**: if the fetch _fails_ the same overlay shows a "couldn't load
   this tab" card with a **Retry** that re-issues the fetch. Both network /
   5xx **and a 404** take this path: a legitimately-empty tab returns 200
@@ -96,7 +109,7 @@ the real server row**. So while the active tab's content is outstanding:
   Retry instead means a wrong 404 can never wipe content.
 
 The overlay is **pointer-only**: it cannot block `window` keydown or
-`design` paste, so the spinner alone is not the edit lock. The actual
+`design` paste, so the overlay alone is not the edit lock. The actual
 guard is that the active tab's load state feeds the editor's single
 `editsBlocked` gate (alongside locked-tab and view-only), so EVERY
 commit-based mutator (shape shortcuts, paste, AI apply, import,
@@ -115,7 +128,7 @@ locally (add / duplicate / import) is treated as already-loaded: its
 content is authoritative in memory and there is nothing to fetch, so it
 never flashes a loader and drops straight into the per-tab template
 picker. A tab whose elements a realtime peer already delivered likewise
-renders immediately rather than showing a spinner over real content.
+renders immediately rather than showing a skeleton over real content.
 
 ### Saving
 

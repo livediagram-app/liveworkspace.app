@@ -1,6 +1,7 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { usePreloadWhileLoading } from '@liveworkspace/workbench/components/start/usePreloadWhileLoading';
 import type { EditorMode } from '@livediagram/document';
 import type { TemplateKind } from '@livediagram/templates';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
@@ -17,10 +18,16 @@ import { useReplayState } from '@/lib/replay/replay-store';
 
 // The template starts (docs/specs/007-editor/start-diagramming.md) carry every template's preview: loaded the first time
 // an empty tab offers one, never on the editor's first load.
-const StartFromTemplates = dynamic(
+const StartFromTemplates = lazyPanel(
+  'StartFromTemplates',
   () => import('@/components/start/StartFromTemplates').then((m) => m.StartFromTemplates),
-  { ssr: false },
+  { onFail: 'throw' },
 );
+
+// What an empty tab shows once it lands, fetched while the active tab loads (per-tab-storage.md "No blank gap before
+// the start"), so the tab loader hands straight over to it.
+const EDITOR_START = [StartFromTemplates];
+const NO_START: [] = [];
 
 // What an empty tab shows in the canvas's place: an editor's template start, or the empty-canvas card. Always mounted, so the template-pick handoff
 // (useTemplatePickMove) keeps watching the tab.
@@ -32,6 +39,10 @@ export function EditorStartPanels() {
   // A tab whose content has not landed is an empty placeholder: it shows the tab loader (or its error card), never a
   // start or the empty-canvas card (docs/specs/006-document/per-tab-storage.md "No start over a loading tab").
   const tabReady = ctx.activeTabLoadState === 'ready';
+  usePreloadWhileLoading(
+    ctx.activeTabLoadState === 'loading',
+    isReadOnly ? NO_START : EDITOR_START,
+  );
   // Empty-canvas hint (docs/specs/007-editor/new-document-route.md "The empty-canvas hint"): a card in the middle of
   // the canvas while the active tab has no elements. Not dismissible: it goes once there's content. The sign-in nudge
   // sits at the bottom, clear of it, so the two show together.

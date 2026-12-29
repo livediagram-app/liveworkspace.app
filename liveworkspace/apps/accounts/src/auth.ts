@@ -76,18 +76,80 @@ function build(env: Env, googleRedirectURI?: string) {
 
 export type Auth = ReturnType<typeof build>;
 
-// `env` is the same object for the life of an isolate, so the instance (plugin setup,
-// schema, resource seeding) is built once per isolate rather than once per request.
-let cached: { env: Env; auth: Auth } | null = null;
+// The instances an isolate keeps (liveworkspace/docs/specs/003-accounts/accounts.md "The sign-in instance in each
+// isolate"). Better Auth starts its setup (its plugins, and the token resources it seeds in D1) the moment it is
+// built, as one promise every later call awaits. The Workers runtime ties that setup's I/O to the request that built
+// it, so a setup whose request ended first can never settle, and every request that awaited it failed with "This
+// promise was created by a request that has since ended" until the isolate was recycled (Work Tracker 2037). So an
+// instance is kept only once its setup has settled, and a request that finds none builds its own and settles it
+// itself. `env` is the same object for the life of an isolate, so the instance is built once per isolate rather than
+// once per request.
+let settled: { env: Env; auth: Auth } | null = null;
 
-export function getAuth(env: Env): Auth {
+/** A setup that rejected: the request answers 503 `auth_not_ready` (index.ts) before Better Auth read anything it
+ *  carries, and nothing is kept. */
+export class AuthSetupError extends Error {
+  constructor(cause: unknown) {
+    super('Better Auth setup failed', { cause });
+    this.name = 'AuthSetupError';
+  }
+}
+
+function checkSecret(env: Env): void {
   // Without a secret Better Auth falls back to its public default (its isProduction is false on Workers) and
   // encrypts the first JWKS key with it; once the real secret is set, every signJWT throws.
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
     throw new Error('BETTER_AUTH_SECRET is missing or shorter than 32 characters');
   }
-  if (cached?.env !== env) cached = { env, auth: build(env) };
-  return cached.auth;
+}
+
+// Builds an instance and waits for its setup inside the request that asked.
+async function settledBuild(make: () => Auth): Promise<Auth> {
+  const auth = make();
+  try {
+    await auth.$context;
+  } catch (err) {
+    throw new AuthSetupError(err);
+  }
+  return auth;
+}
+
+/** The instance whose setup has settled, built and settled inside this request when the isolate has none yet. Every
+ *  request that needs Better Auth awaits this first (index.ts serve). */
+export async function settleAuth(env: Env): Promise<Auth> {
+  checkSecret(env);
+  if (settled?.env === env) return settled.auth;
+  const auth = await settledBuild(() => build(env));
+  // Two requests that started together each settled one; the first kept stays.
+  if (settled?.env !== env) settled = { env, auth };
+  return settled.auth;
+}
+
+/** The settled instance, for code a request reaches after `settleAuth`. With none settled (a test, or code outside a
+ *  request), an instance of its own that is never kept, so no other request awaits its setup. */
+export function getAuth(env: Env): Auth {
+  checkSecret(env);
+  return settled?.env === env ? settled.auth : build(env);
+}
+
+// The runtime's own words for a request that awaited a promise, or used I/O, another request made.
+export const CROSS_REQUEST_ERROR =
+  /created by a request that has since ended|on behalf of a different request/i;
+
+function isCrossRequestError(err: unknown): boolean {
+  for (let current = err, depth = 0; current instanceof Error && depth < 5; depth++) {
+    if (CROSS_REQUEST_ERROR.test(current.message)) return true;
+    current = current.cause;
+  }
+  return false;
+}
+
+/** A request that failed the cross-request way: every kept instance goes, and the next request builds afresh. */
+export function forgetAuthAfter(err: unknown): void {
+  if (!isCrossRequestError(err)) return;
+  console.warn('[accounts] cross-request failure; rebuilding Better Auth');
+  settled = null;
+  googleSettled = null;
 }
 
 /** Every app's origins in this environment, a held app's too: where the sign-in pages may call from (handoff.ts). */
@@ -96,16 +158,20 @@ export function allAppOrigins(environment: AppEnvironment): string[] {
 }
 
 // Google on an app's address (GOOGLE_ON_APP_ORIGINS): the same instance but for where Google sends the browser back,
-// the app's own /api/workspace/auth/callback/google, which its router brings here. One per app origin, built on first
-// use in an isolate, at most a dozen.
-let googleCached: { env: Env; byOrigin: Map<string, Auth> } | null = null;
+// the app's own /api/workspace/auth/callback/google, which its router brings here. One per app origin, at most a dozen,
+// each kept once its setup settled, as `settleAuth` keeps its own.
+let googleSettled: { env: Env; byOrigin: Map<string, Auth> } | null = null;
 
-export function getGoogleAuthFor(env: Env, appOrigin: string): Auth {
-  if (googleCached?.env !== env) googleCached = { env, byOrigin: new Map() };
-  let auth = googleCached.byOrigin.get(appOrigin);
-  if (!auth) {
-    auth = build(env, `${appOrigin}${ACCOUNTS_ON_APP_PATH}/callback/google`);
-    googleCached.byOrigin.set(appOrigin, auth);
-  }
+export async function settleGoogleAuth(env: Env, appOrigin: string): Promise<Auth> {
+  checkSecret(env);
+  const kept = googleSettled?.env === env ? googleSettled.byOrigin.get(appOrigin) : undefined;
+  if (kept) return kept;
+  const auth = await settledBuild(() =>
+    build(env, `${appOrigin}${ACCOUNTS_ON_APP_PATH}/callback/google`),
+  );
+  if (googleSettled?.env !== env) googleSettled = { env, byOrigin: new Map() };
+  const first = googleSettled.byOrigin.get(appOrigin);
+  if (first) return first;
+  googleSettled.byOrigin.set(appOrigin, auth);
   return auth;
 }

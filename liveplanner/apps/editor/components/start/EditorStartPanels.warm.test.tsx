@@ -9,39 +9,38 @@ import type { Tab } from '@liveplanner/project';
 afterEach(cleanup);
 
 const ctx = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
+// The lazy panels whose code was fetched ahead.
+const preloaded = vi.hoisted((): string[] => []);
 vi.mock('@/app/project/[id]/EditorContext', () => ({ useEditorContext: () => ctx.current }));
 vi.mock('@/app/project/[id]/useSelectTab', () => ({ useSelectTab: () => vi.fn() }));
 vi.mock('@/components/start/useTemplatePickMove', () => ({ useTemplatePickMove: () => vi.fn() }));
 vi.mock('@/hooks/persistence/useIsOfflineProject', () => ({ useIsOfflineProject: () => false }));
 // Only the Dashboard page draws here (a Viewer sees no Start Planning; no Form tab): it names what it was handed.
-// The empty-canvas card, loaded the same way, is drawn for real (it takes a tab's name, not the tab).
-vi.mock('next/dynamic', async () => {
+vi.mock('next/dynamic', () => ({
+  default: () =>
+    function Page(props: { tab?: Tab; standIns?: readonly Tab[] }) {
+      return (
+        <p>
+          Page {props.tab?.id} with {props.standIns?.map((t) => t.name).join(', ')}
+        </p>
+      );
+    },
+}));
+// The empty-canvas card, a lazy panel as Start Planning is, is drawn for real (it takes a tab's name, not the tab);
+// Start Planning stands in as a page that names itself.
+vi.mock('@liveworkspace/ui/lazy-panel', async () => {
   const { EmptyCanvasBanner } = await vi.importActual<
     typeof import('@/components/canvas/EmptyCanvasBanner')
   >('@/components/canvas/EmptyCanvasBanner');
+  const StartPlanning = () => <p>Page Start Planning</p>;
   return {
-    default: () =>
-      function Page(props: {
-        tab?: Tab;
-        standIns?: readonly Tab[];
-        tabId?: string;
-        tabName?: string;
-        participant?: boolean;
-      }) {
-        if (props.tabName !== undefined && !props.tab)
-          return (
-            <EmptyCanvasBanner
-              tabId={props.tabId!}
-              tabName={props.tabName}
-              participant={!!props.participant}
-            />
-          );
-        return (
-          <p>
-            Page {props.tab?.id} with {props.standIns?.map((t) => t.name).join(', ')}
-          </p>
-        );
-      },
+    lazyPanel: (name: string) =>
+      Object.assign(name === 'EmptyCanvasBanner' ? EmptyCanvasBanner : StartPlanning, {
+        preload: () => {
+          preloaded.push(name);
+          return Promise.resolve();
+        },
+      }),
   };
 });
 
@@ -162,5 +161,33 @@ describe('EditorStartPanels, an empty tab', () => {
       mount({ hydrated: true, activeTab: empty, tabs: [empty], activeTabLoadState });
       expect(screen.queryByRole('region', { name: /is empty/ }), activeTabLoadState).toBeNull();
     }
+  });
+});
+
+// per-tab-storage.md "No blank gap before the start": while the tab loads, the code of what it shows once it lands is
+// fetched, by role.
+describe('EditorStartPanels while a tab loads', () => {
+  const empty = { id: 'e1', name: 'Board', kind: 'board', elements: [] } as unknown as Tab;
+  const loading = {
+    hydrated: true,
+    activeTab: empty,
+    tabs: [empty],
+    activeTabLoadState: 'loading',
+  };
+
+  it('fetches Start Planning for an Editor and the empty-canvas card for a Viewer', () => {
+    preloaded.length = 0;
+    mount({ ...loading, isReadOnly: false, can: { level: 'edit' } });
+    expect(preloaded).toEqual(['PlanBoardPicker']);
+    cleanup();
+    preloaded.length = 0;
+    mount(loading);
+    expect(preloaded).toEqual(['EmptyCanvasBanner']);
+  });
+
+  it('fetches nothing for a tab already loaded', () => {
+    preloaded.length = 0;
+    mount({ hydrated: true, activeTab: empty, tabs: [empty] });
+    expect(preloaded).toEqual([]);
   });
 });

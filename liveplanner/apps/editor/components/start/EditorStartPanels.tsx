@@ -1,6 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { usePreloadWhileLoading } from '@liveworkspace/workbench/components/start/usePreloadWhileLoading';
 import { useMemo, useState } from 'react';
 import type { SessionKindId } from '@liveplanner/items';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
@@ -18,15 +20,17 @@ import { BLANK_SHEET_CHOICE } from '@/lib/sheet-seeds';
 
 // The empty-canvas card a Participant or Viewer sees on an empty tab (liveworkspace/docs/specs/011-workbench/
 // first-edit.md): loaded only when one is shown, never on an Editor's first load.
-const EmptyCanvasBanner = dynamic(
+const EmptyCanvasBanner = lazyPanel(
+  'EmptyCanvasBanner',
   () => import('@/components/canvas/EmptyCanvasBanner').then((m) => m.EmptyCanvasBanner),
-  { ssr: false },
+  { onFail: 'throw' },
 );
 
 // Plan's UI loads only when it is drawn (docs/specs/026-plan/plan-mode.md "Cost").
-const PlanBoardPicker = dynamic(
+const PlanBoardPicker = lazyPanel(
+  'PlanBoardPicker',
   () => import('@/components/plan/PlanBoardPicker').then((m) => m.PlanBoardPicker),
-  { ssr: false },
+  { onFail: 'throw' },
 );
 // A Form tab's page (docs/specs/030-forms/forms.md), fetched only when one is opened.
 const FormPage = dynamic(() => import('@/components/forms/FormPage').then((m) => m.FormPage), {
@@ -64,6 +68,12 @@ const DescribeFormHost = dynamic(
   { ssr: false },
 );
 
+// What an empty tab shows once it lands (Start Planning, or a Participant's or Viewer's empty-canvas card), fetched
+// while the active tab loads (per-tab-storage.md "No blank gap before the start"), so the tab loader hands straight
+// over to it.
+const EDITOR_START = [PlanBoardPicker];
+const VIEWER_START = [EmptyCanvasBanner];
+
 // What an empty or page-kind tab shows in the canvas's place: a Dashboard or Form tab's page, or an empty tab's Start
 // Planning (docs/specs/026-plan/plan-mode.md "Starting a board"). Always mounted, so the template-pick note
 // (useTemplatePickMove) keeps watching the tab.
@@ -81,6 +91,10 @@ export function EditorStartPanels() {
     renameTab,
   } = ctx;
   const selectTab = useSelectTab();
+  usePreloadWhileLoading(
+    ctx.activeTabLoadState === 'loading',
+    isReadOnly ? VIEWER_START : EDITOR_START,
+  );
   // Describe a Plan open over Start Planning; it stays while the board it made takes the tab, until it closes.
   const [describing, setDescribing] = useState(false);
   // Describe a Form open over Start Planning; it stays while the form it made takes the tab, until it closes.

@@ -10,6 +10,9 @@ import { EditorStartPanels } from './EditorStartPanels';
 // the start as the × does; a template with content leaves the start to go with the emptiness.
 
 const chooseTemplate = vi.fn(async (_kind: TemplateKind) => {});
+// The active tab's load and the person's role, as each test sets them; and the lazy panels whose code was fetched.
+const tab = vi.hoisted(() => ({ loadState: 'ready', readOnly: false }));
+const preloaded = vi.hoisted((): string[] => []);
 
 vi.mock('@/app/design/[id]/EditorContext', () => ({
   useEditorContext: () => ({
@@ -17,11 +20,12 @@ vi.mock('@/app/design/[id]/EditorContext', () => ({
     zenMode: false,
     embedMode: false,
     pendingDraw: null,
-    isReadOnly: false,
+    isReadOnly: tab.readOnly,
     activeTabConnected: false,
-    activeTabLoadState: 'ready',
+    activeTabLoadState: tab.loadState,
     editorMode: { mode: 'pages' },
     designId: 'd1',
+    can: { level: tab.readOnly ? 'view' : 'edit' },
     activeTab: { id: 't1', name: 'Tab 1', elements: [] },
     chooseTemplate,
   }),
@@ -33,23 +37,34 @@ vi.mock('@/components/start/useTemplatePickMove', () => ({
 
 vi.mock('@/components/start/StartAgainTray', () => ({ StartAgainTray: () => null }));
 
-// The start itself is loaded lazily (next/dynamic); a stand-in exposes its onTemplate.
-vi.mock('next/dynamic', () => ({
-  default: () =>
-    function Start(props: { onTemplate: (kind: TemplateKind) => void }): ReactNode {
-      return (
-        <>
-          <button onClick={() => props.onTemplate('blank-logo')}>Blank Logo</button>
-          <button onClick={() => props.onTemplate('logo-design')}>Logo Design</button>
-        </>
-      );
-    },
+// The start itself is loaded lazily (a lazy panel); a stand-in exposes its onTemplate.
+vi.mock('@liveworkspace/ui/lazy-panel', () => ({
+  lazyPanel: (name: string) =>
+    Object.assign(
+      function Start(props: { onTemplate: (kind: TemplateKind) => void }): ReactNode {
+        return (
+          <>
+            <button onClick={() => props.onTemplate('blank-logo')}>Blank Logo</button>
+            <button onClick={() => props.onTemplate('logo-design')}>Logo Design</button>
+          </>
+        );
+      },
+      {
+        preload: () => {
+          preloaded.push(name);
+          return Promise.resolve();
+        },
+      },
+    ),
 }));
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
   chooseTemplate.mockClear();
+  preloaded.length = 0;
+  tab.loadState = 'ready';
+  tab.readOnly = false;
 });
 
 describe('EditorStartPanels picking a template', () => {
@@ -65,5 +80,27 @@ describe('EditorStartPanels picking a template', () => {
     fireEvent.click(screen.getByText('Logo Design'));
     expect(emptyCardDismissed('t1:pages')).toBe(false);
     expect(chooseTemplate).toHaveBeenCalledWith('logo-design');
+  });
+});
+
+// per-tab-storage.md "No blank gap before the start": while the tab loads, the code of what it shows once it lands is
+// fetched, by role.
+describe('EditorStartPanels while a tab loads', () => {
+  it('fetches the template start for an Editor', () => {
+    tab.loadState = 'loading';
+    render(<EditorStartPanels />);
+    expect(preloaded).toEqual(['StartFromTemplates']);
+  });
+
+  it('fetches the empty-canvas card for a Participant or Viewer', () => {
+    tab.loadState = 'loading';
+    tab.readOnly = true;
+    render(<EditorStartPanels />);
+    expect(preloaded).toEqual(['EmptyCanvasBanner']);
+  });
+
+  it('fetches nothing once the tab has loaded', () => {
+    render(<EditorStartPanels />);
+    expect(preloaded).toEqual([]);
   });
 });
