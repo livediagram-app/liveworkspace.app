@@ -905,6 +905,8 @@
     "./components/dialogs/tab-style/LooksHome": "./src/components/dialogs/tab-style/LooksHome.tsx",
     "./components/dialogs/tab-style/TabStyleDialog": "./src/components/dialogs/tab-style/TabStyleDialog.tsx",
     "./components/dialogs/tab-style/TabStyleModal": "./src/components/dialogs/tab-style/TabStyleModal.tsx",
+    "./components/dialogs/tab-style/TabStylePopover": "./src/components/dialogs/tab-style/TabStylePopover.tsx",
+    "./components/dialogs/tab-style/StyleCard": "./src/components/dialogs/tab-style/StyleCard.tsx",
     "./components/dialogs/tab-style/TextPanel": "./src/components/dialogs/tab-style/TextPanel.tsx",
     "./components/dialogs/tab-style/tab-style-fonts": "./src/components/dialogs/tab-style/tab-style-fonts.ts",
     "./components/dialogs/tab-style/tab-style-profile": "./src/components/dialogs/tab-style/tab-style-profile.ts",
