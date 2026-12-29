@@ -94,10 +94,10 @@ export const TUTOR_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.wall',
+          variant: 'logos.badges',
           content: {
             eyebrow: 'What I teach',
-            heading: 'Subjects',
+            heading: 'From KS3 to Further Maths',
             items: [
               { title: 'GCSE Maths' },
               { title: 'A-level Maths' },
