@@ -255,6 +255,7 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   bgFocus: 'background position',
   bgOverlay: 'overlay',
   bgOverlayOpacity: 'overlay strength',
+  bgOpacity: 'picture opacity',
 };
 export function propWord(key: keyof NodeProps): string {
   return WORDS[key] ?? String(key).replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`);

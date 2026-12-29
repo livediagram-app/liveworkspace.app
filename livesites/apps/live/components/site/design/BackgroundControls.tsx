@@ -14,6 +14,7 @@ import { ColourField, Field, PictureChoice } from './fields';
 import { FitGlyph } from './glyphs';
 import { ImageField } from './ImageField';
 import { LiveText } from './LiveText';
+import { OpacityField } from './OpacityField';
 import { StepSlider, stepReadout } from './StepSlider';
 
 type Show = BgMedia | FillKind;
@@ -238,6 +239,7 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
               />
             </Field>
           ) : null}
+          <OpacityField editor={editor} k="bgOpacity" label="Picture Opacity" />
           <Field label="Fit" k="bgFit" editor={editor} inside>
             <PictureChoice
               inside="Fit"

@@ -1,8 +1,8 @@
 'use client';
 // The Design panel's settings for one node at one breakpoint (site-editor.md "Right panel"): only those that apply to
-// its type, in plain-word groups: Content, Link, Image and Frame, Layout, Colour, Visibility. Every field has one
-// shape (fields.tsx); a choice that is visual is picked by its picture. Colours are the site's palette roles, sizes
-// its text styles and space steps, so a site stays on its theme.
+// its type, in plain-word groups: Content, Link, Image and Frame, Layout, Colour, Visibility (with Opacity). Every
+// field has one shape (fields.tsx); a choice that is visual is picked by its picture. Colours are the site's palette
+// roles, sizes its text styles and space steps, so a site stays on its theme.
 import {
   autoLink,
   textStyleUses,
@@ -21,6 +21,7 @@ import { LayoutControls } from './LayoutControls';
 import { LinkField } from './LinkField';
 import { LogoControls } from './LogoControls';
 import { LiveText } from './LiveText';
+import { OpacityField } from './OpacityField';
 import { TextStylePicker } from './TextStylePicker';
 
 export { StepSlider } from './StepSlider';
@@ -188,6 +189,7 @@ export function NodeControls({
           checked={p.hidden !== true}
           onChange={(show) => set({ hidden: bp === 'desktop' ? (show ? undefined : true) : !show })}
         />
+        <OpacityField editor={editor} k="opacity" label="Opacity" />
       </PanelSection>
     </>
   );
