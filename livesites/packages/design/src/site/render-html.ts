@@ -31,11 +31,17 @@ export type RenderOptions = {
    *  an `<h2>`, styled the same. A page gives it to its first section after the header (renderSitePage). Default
    *  true, for a section drawn on its own. */
   h1?: boolean;
+  /** The page's heading outline so far, shared by its sections (renderSitePage), so no heading level is skipped on the
+   *  way down and the page keeps one `<h1>`. Absent: the section's own. */
+  outline?: Outline;
   /** What each connected section draws, by section id (docs/specs/050-connected-content). Absent draws its skeleton. */
   connected?: Readonly<Record<string, ConnectedState>>;
   /** The post or docs page being drawn: an Articles section's article on its post page, or a Docs section's page. */
   item?: { sectionId: string; itemId: string };
 };
+
+/** A page's headings so far: the last level written, and whether its `<h1>` is. */
+export type Outline = { last: number; h1: boolean };
 
 const ESC: Record<string, string> = {
   '&': '&amp;',
@@ -97,12 +103,31 @@ type Ctx = {
   pages: Map<string, SitePage>;
   /** How many `<h1>`s this section may still write: one page, one `<h1>`. */
   h1Left: number;
+  /** The page's heading outline (RenderOptions.outline, else this section's own). */
+  outline: Outline;
+  /** The level each heading style was first written at in this section (headingLevel). */
+  levels: Map<number, number>;
   /** A published Contact section being drawn: its id, whether its form is drawn yet, and whether a node is inside it
    *  (contact.ts). */
   contact?: { sid: string; drawn: boolean; inside: boolean };
   /** The header being drawn's buttons hidden from its row at Tablet or Phone, drawn again at its menu's foot. */
   menuButtons?: string;
+  /** The section being drawn's figure slots (FIGURE_SLOTS): their words wear a heading's look but are not headings. */
+  figure?: readonly string[];
 };
+
+/** The slots whose words are figures, not headings (site-model.md "A page has one `<h1>`"): a stat's number, a plan's
+ *  price, a contact detail set large, a quote and a numbered row's number wear a heading's style for their size, but
+ *  are drawn as a `<p>` so the page's outline holds only its headings. By slot name, so a site saved before keeps its
+ *  look and gains it. */
+const FIGURE_SLOTS: Partial<Record<SiteSection['kind'], readonly string[]>> = {
+  stats: ['Item Title'],
+  pricing: ['Item Meta'],
+  contact: ['Item Text'],
+  testimonials: ['Item Text'],
+};
+const isFigure = (node: SiteNode, ctx: Ctx) =>
+  node.name === 'Number' || (!!node.name && !!ctx.figure?.includes(node.name));
 
 /** A header's buttons hidden from its row at a smaller width, for the foot of its phone menu (section-library.md "A
  *  header's hidden button is in its menu"): each a plain copy in its own style, shown (`ls-ma-t`, `ls-ma-p`) only at
@@ -241,6 +266,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
   const bg = () => backdropHtml(node, escapeHtml, safeSrc);
   switch (node.type) {
     case 'section': {
+      if (section) ctx.figure = FIGURE_SLOTS[section.kind];
       const tag =
         section?.kind === 'header' ? 'header' : section?.kind === 'footer' ? 'footer' : 'section';
       const width = p.width && p.width !== 'normal' ? ` ls-w-${p.width}` : '';
@@ -303,11 +329,8 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
     }
     case 'text': {
       const style = p.textStyle ?? 'body';
-      let tag = TEXT_TAG[style] ?? 'p';
-      if (tag === 'h1') {
-        if (ctx.h1Left > 0) ctx.h1Left -= 1;
-        else tag = 'h2';
-      }
+      let tag = isFigure(node, ctx) ? 'p' : (TEXT_TAG[style] ?? 'p');
+      if (tag !== 'p') tag = `h${headingLevel(Number(tag[1]), ctx)}`;
       // A Rise heading's words each rise on their own (animation.md); its name is still the whole heading.
       const words = risesByWord(node)
         ? ` aria-label="${escapeHtml(p.text ?? '')}">${riseWordsHtml(p.text ?? '', wordsHtml)}`
@@ -454,12 +477,35 @@ export function sectionRoot(site: Pick<Site, 'components'>, section: SiteSection
 }
 
 function ctxOf(site: Site, options: RenderOptions): Ctx {
+  const noH1 = options.h1 === false;
   return {
     site,
     options,
     pages: new Map(site.pages.map((p) => [p.id, p])),
-    h1Left: options.h1 === false ? 0 : 1,
+    h1Left: noH1 ? 0 : 1,
+    outline: options.outline ?? { last: noH1 ? 1 : 0, h1: noH1 },
+    levels: new Map(),
   };
+}
+
+/** The level a heading in style level `wanted` is written at (site-model.md "A page has one `<h1>`"): the first of the
+ *  section that may hold the page's `<h1>` is it, whatever its style; any other Display or Heading 1 is an `<h2>`; and
+ *  none is ever more than one level under the heading before it, so the outline skips none. The look is the style's. */
+function headingLevel(wanted: number, ctx: Ctx): number {
+  const o = ctx.outline;
+  // A style keeps the level it was first written at in this section, so sibling headings (every plan's name) match.
+  const kept = ctx.levels.get(wanted);
+  let level = kept ?? wanted;
+  if (kept === undefined && ctx.h1Left > 0) {
+    ctx.h1Left = 0;
+    level = 1;
+  } else if (level === 1) level = 2;
+  level = Math.min(level, o.last + 1);
+  if (level === 1 && o.h1) level = 2;
+  if (level === 1) o.h1 = true;
+  if (kept === undefined) ctx.levels.set(wanted, level);
+  o.last = level;
+  return level;
 }
 
 /** One section as HTML. */

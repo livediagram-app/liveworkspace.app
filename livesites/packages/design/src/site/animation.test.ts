@@ -146,12 +146,13 @@ describe('rendering', () => {
       textStyle: 'h2',
       anim: { effect: 'rise' },
     });
+    // The page's only heading, so its <h1> (site-model.md "A page has one <h1>").
     const { html } = renderSitePage(
       siteWith({ id: 'r1', type: 'section', props: {}, children: [heading] }),
       'home',
     );
     expect(html).toContain(
-      'data-anim="rise" data-anim-each aria-label="Bread worth\nthe wait"><span class="ls-w">Bread</span> <span class="ls-w">worth</span>\n<span class="ls-w">the</span> <span class="ls-w">wait</span></h2>',
+      'data-anim="rise" data-anim-each aria-label="Bread worth\nthe wait"><span class="ls-w">Bread</span> <span class="ls-w">worth</span>\n<span class="ls-w">the</span> <span class="ls-w">wait</span></h1>',
     );
     expect(animNodeRules(heading)).toContain('.n-h>:nth-child(4){--ls-a-i:3}');
     // Rise on body words, or on anything else, is the node rising whole.

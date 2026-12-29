@@ -253,8 +253,14 @@ editor shows is what publishes (`site/render-page.ts`):
 - `renderSitePage(site, pageId, options?)` returns `{ html, css, fonts, title, description }`: the page's body
   (header, its sections, footer) inside one root element (`.ls-site`, a size container), the CSS for the theme and
   every node (overrides as container queries, each repeated declaration block written once by `compactNodeCss`),
-  the font families the theme uses, and the page's title and description. A page has one `<h1>`: the first Display
-  or Heading 1 text of its first section after the header; any other renders as `<h2>`, styled the same.
+  the font families the theme uses, and the page's title and description. A page has one `<h1>`: the first heading of its first section after the header (its Display or Heading 1, else
+  whatever its first heading's style), or, when that section has none, the page's first heading; any other Display or
+  Heading 1 renders as `<h2>`, styled the same. No heading is ever more than one level under the heading before it, so
+  the outline skips none (a level is lowered, its look kept). The header's and footer's words never take the `<h1>`.
+  Words that wear a heading's style for their size but are not headings are drawn as a `<p>` in the same look: a
+  stat's figure, a plan's price, a contact detail set large, a quote, and a numbered row's number (Thomas, 2026-12-29:
+  "Stats figures and Pricing 'Price' placeholders must not be headings"). Every page of every template keeps this
+  outline (`heading-outline.test.ts`).
 - **Fonts are self-hosted.** A published site serves its theme's font files from its own host, never from Google, for
   speed (no third-party connection before first paint) and privacy (no visitor's address sent to Google). The editor's
   frames and Theme Studio's previews may load the same families from Google Fonts (`fontsHref`), as they are not a

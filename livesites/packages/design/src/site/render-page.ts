@@ -236,7 +236,15 @@ export function renderSitePage(
   const first = post
     ? undefined
     : sections.find((s) => s.pageId !== SITE_HEADER && s.pageId !== SITE_FOOTER);
-  const drawn = sections.map((s) => renderSectionHtml(site, s, { ...opts, h1: s === first }));
+  // One outline for the whole page, so its sections' headings never skip a level and it keeps one `<h1>` (a post's is
+  // its title, drawn in postHtml).
+  const outline = post ? { last: 1, h1: true } : { last: 0, h1: false };
+  // The header and footer keep their own, under the page's `<h1>`: their words never take it.
+  const drawn = sections.map((s) =>
+    s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER
+      ? renderSectionHtml(site, s, { ...opts, h1: false })
+      : renderSectionHtml(site, s, { ...opts, h1: s === first, outline }),
+  );
   if (post) {
     const at = sections.findIndex((s) => s.pageId !== SITE_HEADER);
     drawn.splice(
