@@ -16,11 +16,57 @@ import {
 } from './concept';
 import { conceptDiscInk, conceptRamp } from './concept-ramp';
 import type { BoxedElement } from './element';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { r2, xmlEscape } from './svg-render-primitives';
-import { line as webLine, label as webLabel } from './svg-render-web';
+import { line as webLine, label as webLabel, lineChars } from './svg-render-web';
 import { svgTimeline } from './svg-render-timeline';
 
 type Shape = BoxedElement & { type: 'shape' };
+
+const NOTE_LEADING = 1.25;
+/** The smallest a stage's note is drawn: below it, its second line is cut with an ellipsis instead. */
+const NOTE_MIN_PX = 10;
+
+/** Words broken at spaces into lines of at most `max` characters (a longer word is cut there). */
+function wrapWords(text: string, max: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const w = word.length > max ? cutText(word, max) : word;
+    if (!line) line = w;
+    else if (line.length + 1 + w.length <= max) line += ` ${w}`;
+    else {
+      lines.push(line);
+      line = w;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** A chevron stage's note in its slot (concept-graphics.md "Chevrons"): on one line at its size if it fits, else over
+ *  two (where the slot is tall enough), shrinking toward the smallest size only once two lines at the size cannot
+ *  hold it, and only then with its second line cut by an ellipsis. */
+export function noteLines(
+  text: string,
+  width: number,
+  height: number,
+  px: number,
+): { lines: string[]; px: number } {
+  const most = (at: number) => (height >= at * NOTE_LEADING * 2 ? 2 : 1);
+  for (let at = px; at >= NOTE_MIN_PX; at -= 1) {
+    const lines = wrapWords(text, lineChars(width, at));
+    if (lines.length <= most(at)) return { lines, px: at };
+  }
+  const at = Math.min(px, NOTE_MIN_PX);
+  const max = lineChars(width, at);
+  const count = most(at);
+  const lines = wrapWords(text, max);
+  const kept = lines.slice(0, count);
+  const rest = lines.slice(count - 1).join(' ');
+  kept[count - 1] = `${cutText(rest, Math.max(1, max - 1)).trimEnd()}…`;
+  return { lines: kept, px: at };
+}
 
 export function svgConcept(
   el: Shape,
@@ -209,18 +255,23 @@ export function svgConcept(
               fontFamily,
             },
           );
-        if (st.note && row.note)
-          out += webLine(
-            el,
-            row.note,
-            st.note,
-            conceptFitPx(row.note, st.note.width, l.notePx),
-            o.labelColor,
-            {
-              opacity: 0.7,
-              fontFamily,
-            },
-          );
+        if (st.note && row.note) {
+          const fit = noteLines(row.note, st.note.width, st.note.height, l.notePx);
+          const lh = fit.px * NOTE_LEADING;
+          const top = st.note.y + (st.note.height - lh * fit.lines.length) / 2;
+          out += fit.lines
+            .map((text, k) =>
+              webLine(
+                el,
+                text,
+                { ...st.note!, y: top + k * lh, height: lh },
+                fit.px,
+                o.labelColor,
+                { opacity: 0.7, fontFamily },
+              ),
+            )
+            .join('');
+        }
         return out;
       })
       .join('');

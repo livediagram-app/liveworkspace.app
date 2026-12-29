@@ -107,7 +107,9 @@ export matches the editor. Text re-wraps and re-sizes with the element; it never
 - **Chevrons.** Stages share the width, each a chevron whose point reaches into the next one's notch (the first has a
   flat left side), with a small gap between them. The point's depth follows the stage height, never more than a
   third of a stage's width. Labels are centred in the stage's body; with any note, the chevrons take the top 62% of
-  the height and each note sits under its stage.
+  the height and each note sits under its stage. A note too long for one line wraps over two at its size; only when
+  two lines cannot hold it does it shrink, to 10 px at the least, and only then is its second line cut with an
+  ellipsis (Thomas, 2026-12-29). The site editor's canvas and the published page draw it the same way.
 
 ### Timeline
 
