@@ -5,11 +5,13 @@ import { useRef } from 'react';
 import { configureWorkbench, resetWorkbenchForTests } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
 import {
+  asDiagramsGallery,
   asShapesGallery,
   CategoryBarButtons,
   GALLERY_FLYOUT_PX,
   HOVER_CLOSE_MS,
   HOVER_OPEN_MS,
+  PREVIEW_GALLERY_FLYOUT_PX,
   useCategoryBar,
 } from './CategoryBar';
 import { CategoryBarFlyout } from './CategoryBarFlyout';
@@ -564,5 +566,19 @@ describe('an editor’s own arrangement', () => {
     ).toBe(GALLERY_FLYOUT_PX);
     const icons = { id: 'icons', label: 'Icons', tiles: null };
     expect(asShapesGallery(icons)).toBe(icons);
+  });
+
+  // Work Trackers 1922 and 1955: Diagrams (Concepts) is a gallery of previews, at the preview gallery's width.
+  it('makes the Concepts category its gallery of previews, wider, and leaves the rest', () => {
+    const concepts = { id: 'concepts', label: 'Concepts', tiles: [] as string[] };
+    expect(asDiagramsGallery(concepts)).toEqual({
+      id: 'concepts',
+      label: 'Concepts',
+      tiles: null,
+      width: PREVIEW_GALLERY_FLYOUT_PX,
+    });
+    expect(PREVIEW_GALLERY_FLYOUT_PX).toBeGreaterThan(GALLERY_FLYOUT_PX);
+    const shapes = { id: 'shapes', label: 'Shapes', tiles: null };
+    expect(asDiagramsGallery(shapes)).toBe(shapes);
   });
 });
