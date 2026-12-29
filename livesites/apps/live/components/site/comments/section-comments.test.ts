@@ -75,12 +75,28 @@ describe('share roles', () => {
   it("gives an Editor's section menu the comment first, then the section's verbs", () => {
     expect(rows({ canEdit: true, canComment: true, canRead: true, hasThread: false })).toEqual([
       'Add Comment',
-      'Move Up',
-      'Move Down',
       'Duplicate',
       'Swap Layout',
       'Delete',
     ]);
+  });
+  it('leaves out a move past either end of the page, never a greyed one', () => {
+    const base = site();
+    const three = {
+      ...base,
+      sections: [...base.sections, { ...section, id: 's-two' }, { ...section, id: 's-three' }],
+    };
+    const facts = { canEdit: true, canComment: false, canRead: true, hasThread: false };
+    const keys = (id: string) =>
+      sectionMenuRows(
+        three,
+        three.sections.find((s) => s.id === id)!,
+        facts,
+      ).map((r) => r.key);
+    expect(keys(section.id)).toEqual(['down', 'duplicate', 'swap', 'delete']);
+    expect(keys('s-two')).toEqual(['up', 'down', 'duplicate', 'swap', 'delete']);
+    expect(keys('s-three')).toEqual(['up', 'duplicate', 'swap', 'delete']);
+    expect(sectionMenuRows(three, section, facts).every((r) => !r.disabled)).toBe(true);
   });
   it("gives a Participant's the comment alone, View Comments once it has a thread", () => {
     expect(rows({ canEdit: false, canComment: true, canRead: true, hasThread: false })).toEqual([

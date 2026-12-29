@@ -2,7 +2,7 @@
 // The section menu (docs/specs/030-site/section-comments.md "On the canvas"): a right-click on a section, or a long
 // press on a touch screen, opens it beside the pointer (a bottom sheet on a phone), headed by the section's kind.
 // Add Comment, or View Comments on a section with a thread, for anyone who may comment; then an Editor's section
-// verbs, the toolbar's own. A Viewer's holds View Comments on a section with a thread, and nothing opens without.
+// verbs, the toolbar's own (a move past either end left out, Delete last under its own rule). A Viewer's holds View Comments on a section with a thread, and nothing opens without.
 import { Fragment, type ReactNode } from 'react';
 import {
   ContextMenu,
@@ -51,8 +51,9 @@ export function sectionMenuRows(
   if (!isChromeSlot(section.pageId)) {
     const siblings = sectionsOf(site, section.pageId);
     const at = siblings.indexOf(section);
-    rows.push({ key: 'up', label: 'Move Up', disabled: at <= 0 });
-    rows.push({ key: 'down', label: 'Move Down', disabled: at < 0 || at >= siblings.length - 1 });
+    // A move past either end is left out, as an Items row's menu leaves it (never a greyed verb that cannot run).
+    if (at > 0) rows.push({ key: 'up', label: 'Move Up' });
+    if (at >= 0 && at < siblings.length - 1) rows.push({ key: 'down', label: 'Move Down' });
     rows.push({ key: 'duplicate', label: 'Duplicate' });
   }
   rows.push({ key: 'swap', label: 'Swap Layout' });
@@ -113,8 +114,10 @@ export function SectionMenu() {
       <MenuHeader title={kindLabel(section.kind)} />
       {rows.map((row, i) => (
         <Fragment key={row.key}>
-          {/* The conversation first, then the section's own verbs. */}
-          {i > 0 && rows[i - 1]!.key === 'comment' ? <ContextMenuDivider /> : null}
+          {/* The conversation first, then the section's own verbs, Delete last under its own rule. */}
+          {i > 0 && (rows[i - 1]!.key === 'comment' || row.key === 'delete') ? (
+            <ContextMenuDivider />
+          ) : null}
           <MenuActionRow
             plain
             label={row.label}

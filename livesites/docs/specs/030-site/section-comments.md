@@ -78,7 +78,8 @@ come back (an Undo), the thread is on it again.
   Viewer has no toolbar.
 - **Right-click** on a section (a long press on a touch screen) selects it and opens the **section menu**, headed by
   the section's kind: **Add Comment** (or **View Comments** when it has a thread) for an Editor and a Participant,
-  then an Editor's Move Up, Move Down, Duplicate, Swap Layout and Delete. A Viewer's offers **View Comments** on a
+  then an Editor's Move Up, Move Down (each left out at its end of the page, never shown greyed), Duplicate, Swap
+  Layout and, under its own rule, Delete. A Viewer's offers **View Comments** on a
   section with a thread, and nothing opens on one without.
 - **C** on a site tab, for an Editor or a Participant: with a section selected, opens its thread (a new one when it
   has none); with nothing selected, starts **comment mode**: the pointer becomes a comment cursor, a pill at the top
