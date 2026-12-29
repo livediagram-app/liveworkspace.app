@@ -16,7 +16,13 @@ import {
   type SiteNode,
   type SiteSection,
 } from '@livesites/design/site';
-import { findNode, isContactForm, replaceSection, sectionRoot } from '@livesites/design/site';
+import {
+  contactFields,
+  findNode,
+  isContactForm,
+  replaceSection,
+  sectionRoot,
+} from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
 import { SitePanel } from './site-ui';
@@ -144,6 +150,13 @@ export function SiteDesignPanel() {
       {node === root && isContactForm(site, section) ? (
         <ContactSendTo
           section={section}
+          form={{
+            siteName: site.settings.name,
+            fields: contactFields(sectionRoot(site, section)).map(({ label, kind }) => ({
+              label,
+              kind,
+            })),
+          }}
           onChange={(sendTo) =>
             commit((s) => {
               const now = s.sections.find((x) => x.id === section.id);

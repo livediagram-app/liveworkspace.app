@@ -1,6 +1,6 @@
 // Connected content's doors from the editor (docs/specs/050-connected-content/blueprints/editor.md): the person's
 // items of a kind, a plan's forms, a site's pages, one source read for drawing, an article's cover and a wireframe
-// page's elements, each through `/api/connected/*` with the person's own token. A refusal rejects with a
+// page's elements, and a plan made for a Contact form's answers, each through `/api/connected/*` with the person's own token. A refusal rejects with a
 // ConnectedError whose message is the api's own words, fit to show.
 import type {
   ConnectedContent,
@@ -12,6 +12,7 @@ import type {
   SlotField,
   SourceRef,
 } from '@liveworkspace/connected-content';
+import type { ContactPlanAnswer, ContactPlanRequest } from '@livesites/api-schema';
 import { shownUrl } from '@liveworkspace/workbench/lib/image-display';
 import { API_BASE, apiFetch, apiHeaders } from './core';
 
@@ -111,6 +112,10 @@ export const connectedApi = {
       body: { source },
       ...(signal ? { signal } : {}),
     }).then((b) => b.content),
+  /** A plan made for a Contact form's answers, as the signed-in person (section-library.md "A plan made for the
+   *  answers"). */
+  contactPlan: (ownerId: string, body: ContactPlanRequest) =>
+    call<ContactPlanAnswer>(ownerId, 'contact-plan', { method: 'POST', body }),
   wireframe: (ownerId: string, designId: string, pageId: string, signal?: AbortSignal) =>
     call<{ elements: unknown[] }>(
       ownerId,
