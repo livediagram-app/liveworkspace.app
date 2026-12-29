@@ -123,8 +123,8 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
             items: [
               {
                 icon: 'star',
-                title: 'Juniors, under-7s to under-16s',
-                text: 'Twelve mixed and boys’ teams in the South Durham Youth League.',
+                title: 'Juniors',
+                text: 'Under-7s to under-16s: twelve mixed and boys’ teams in the South Durham Youth League.',
                 image: { art: 'stripes', alt: 'An under-9s training session with cones and bibs' },
               },
               {
@@ -135,18 +135,13 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
               },
               {
                 icon: 'users',
-                title: 'Men’s and women’s',
-                text: 'Saturday and Sunday sides at open-age level.',
+                title: 'Men’s, women’s and ability',
+                text: 'Saturday and Sunday sides at open-age level, and a Sunday session for players with learning or physical disabilities.',
               },
               {
                 icon: 'clock',
                 title: 'Walking football',
                 text: 'Over-50s, Tuesday mornings. No running, plenty of tea.',
-              },
-              {
-                icon: 'shield',
-                title: 'Ability football',
-                text: 'A Sunday session for players with learning or physical disabilities.',
               },
             ],
           },
