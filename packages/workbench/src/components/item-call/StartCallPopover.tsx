@@ -3,11 +3,12 @@
 // The Start a Call popover (liveworkspace/docs/specs/004-index/item-calls.md "The Start a Call popover", Work Tracker
 // 1470): Call asks where to meet before anything starts. Under Call from `sm` up, a sheet on a phone (and from the Apps
 // drawer's tile, which has no Call to sit under). Share's look: the hero band (the meeting art), the shared buttons.
-// One choice, A New Space, A New Meeting (Work Tracker 1937) or one of the person's Spaces, preselected from Settings ›
-// Calls and changed for this call alone; Start Call opens the call's tab in its own press, Cancel (Escape, a press outside) starts nothing.
+// One choice, A New Meeting (Work Tracker 1937; the default and first since Work Tracker 2032), A New Space or one of
+// the person's Spaces, preselected from Settings › Calls and changed for this call alone; Start Call opens the call's tab in its own press, Cancel (Escape, a press outside) starts nothing.
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   CALL_SPACE_MEETING,
+  isCallPlaceChosen,
   readCallPlace,
   type CallPlace,
   type Item,
@@ -150,8 +151,15 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
   const formRef = useRef<HTMLFormElement>(null);
   const { starting } = useCallChooser();
   const start = useStartCall();
-  // The person's Calls Open In as it stands now (null: A New Space for Each Call; CALL_SPACE_MEETING: A New Meeting).
-  const setting = useMemo(() => readCallPlace(workbench.readPreferences()), []);
+  // The person's Calls Open In as it stands now (null: A New Space for Each Call; CALL_SPACE_MEETING: A New Meeting,
+  // also the default when they never chose), and its badge: Your Choice once they picked it, else Default.
+  const { setting, settingBadge } = useMemo(() => {
+    const prefs = workbench.readPreferences();
+    return {
+      setting: readCallPlace(prefs),
+      settingBadge: isCallPlaceChosen(prefs) ? 'Your Choice' : 'Default',
+    };
+  }, []);
   // The setting's Space, when it names one.
   const settingSpace = setting === CALL_SPACE_MEETING ? null : setting;
   const [load, setLoad] = useState<Load>(() =>
@@ -315,23 +323,6 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
           data-start-call-list=""
         >
           <Row
-            rowId="new"
-            checked={chosen === null}
-            onSelect={() => setPicked(null)}
-            label="A New Space"
-            picture={
-              <span
-                aria-hidden
-                className={`${THUMB} bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200`}
-              >
-                <PlusGlyph />
-              </span>
-            }
-            name="A New Space"
-            detail={`Made for this call, named after the ${noun}`}
-            badge={setting === null ? <SettingBadge>Default</SettingBadge> : null}
-          />
-          <Row
             rowId="meeting"
             checked={chosen === CALL_SPACE_MEETING}
             onSelect={() => setPicked(CALL_SPACE_MEETING)}
@@ -346,7 +337,26 @@ function StartCallChooser({ source, anchor }: { source: CallSource; anchor: HTML
             }
             name="A New Meeting"
             detail={`A plain video call, the ${noun} pinned large`}
-            badge={setting === CALL_SPACE_MEETING ? <SettingBadge>Your Choice</SettingBadge> : null}
+            badge={
+              setting === CALL_SPACE_MEETING ? <SettingBadge>{settingBadge}</SettingBadge> : null
+            }
+          />
+          <Row
+            rowId="new"
+            checked={chosen === null}
+            onSelect={() => setPicked(null)}
+            label="A New Space"
+            picture={
+              <span
+                aria-hidden
+                className={`${THUMB} bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200`}
+              >
+                <PlusGlyph />
+              </span>
+            }
+            name="A New Space"
+            detail={`Made for this call, named after the ${noun}`}
+            badge={setting === null ? <SettingBadge>Your Choice</SettingBadge> : null}
           />
           {settingRow}
           {load.state === 'loading'

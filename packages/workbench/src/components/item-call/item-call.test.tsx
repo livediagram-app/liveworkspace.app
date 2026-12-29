@@ -157,22 +157,33 @@ describe('Call', () => {
     // Closed once the tab is open.
     expect(screen.queryByRole('heading', { name: 'Start a Call' })).toBeNull();
     await flush();
-    // No Calls Space chosen: nothing sent beside the item, as before the setting.
-    expect(startItemCall).toHaveBeenCalledWith('D1', { code: 'link1' }, null, expect.any(String));
+    // Never chosen: A New Meeting, the default (Work Tracker 2032).
+    expect(startItemCall).toHaveBeenCalledWith(
+      'D1',
+      { code: 'link1' },
+      '@meeting',
+      expect.any(String),
+    );
     expect(tab.location.href).toBe(ENTRY);
     expect(tab.opener).toBeNull();
     expect(track).toHaveBeenCalledWith('UI', 'Started', 'ItemCall');
     expect(toastWarning).not.toHaveBeenCalled();
   });
 
-  it('preselects A New Space, marked Default, when no Calls Space is set', async () => {
+  // Work Tracker 2032: a new account, or one that never chose, gets A New Meeting, the default.
+  it('preselects A New Meeting, marked Default, when nothing was ever chosen', async () => {
     listItems.mockResolvedValue({ items: [space('lh_a', 'Studio')] });
     render(<Editor />);
     await flush();
     fireEvent.click(screen.getByRole('button', { name: 'Call' }));
-    expect((await radio('A New Space')).checked).toBe(true);
+    expect((await radio('A New Meeting')).checked).toBe(true);
+    expect((await radio('A New Space')).checked).toBe(false);
     expect((await radio('Studio')).checked).toBe(false);
-    expect(screen.getByText('Default')).toBeTruthy();
+    const badge = await screen.findByText('Default');
+    expect(badge.closest('[data-start-call-row]')?.getAttribute('data-start-call-row')).toBe(
+      'meeting',
+    );
+    expect(screen.queryByText('Your Choice')).toBeNull();
     expect(screen.getByText('Your Space')).toBeTruthy();
     expect(listItems).toHaveBeenCalledWith({ app: 'livehuddle', view: 'all', limit: 200 });
   });
@@ -232,7 +243,7 @@ describe('Call', () => {
       expect.any(String),
     );
 
-    // A New Space over a set Calls Space sends none, so the index makes a Space as the default does.
+    // A New Space over a set Calls Space sends none, so the index makes a new Space.
     open.mockReturnValue(fakeTab(true) as unknown as Window);
     fireEvent.click(await screen.findByRole('button', { name: 'Call' }));
     expect((await radio('Daily Room')).checked).toBe(true);
@@ -248,19 +259,25 @@ describe('Call', () => {
     expect(prefs.current).toEqual({ callSpace: 'lh_room' });
   });
 
-  // A New Meeting (item-calls.md "The Start a Call popover", Work Tracker 1937): under A New Space, preselected from
-  // the setting, and chosen for one call alone.
-  it('lists A New Meeting under A New Space, and starts a new Meeting for this call only', async () => {
+  // A New Meeting (item-calls.md "The Start a Call popover", Work Tracker 1937): first, above A New Space (Work
+  // Tracker 2032), preselected from the setting, and chosen for one call alone. An account that chose A New Space
+  // ('') keeps it.
+  it('keeps A New Space for an account that chose it, and starts a new Meeting for this call only', async () => {
+    prefs.current = { callSpace: '' };
     listItems.mockResolvedValue({ items: [space('lh_a', 'Studio')] });
     const open = vi.spyOn(window, 'open').mockReturnValue(fakeTab(true) as unknown as Window);
     startItemCall.mockResolvedValue({ call: meeting({ people: 0 }), started: true });
     render(<Editor />);
     await flush();
     fireEvent.click(screen.getByRole('button', { name: 'Call' }));
+    expect((await radio('A New Space')).checked).toBe(true);
     const rows = [...document.querySelectorAll('[data-start-call-row]')].map((r) =>
       r.getAttribute('data-start-call-row'),
     );
-    expect(rows.slice(0, 2)).toEqual(['new', 'meeting']);
+    expect(rows.slice(0, 2)).toEqual(['meeting', 'new']);
+    const badge = await screen.findByText('Your Choice');
+    expect(badge.closest('[data-start-call-row]')?.getAttribute('data-start-call-row')).toBe('new');
+    expect(screen.queryByText('Default')).toBeNull();
     expect((await radio('A New Meeting')).checked).toBe(false);
     expect(screen.getByText(/A plain video call, the \w+ pinned large/)).toBeTruthy();
     fireEvent.click(await radio('A New Meeting'));
@@ -273,7 +290,7 @@ describe('Call', () => {
       '@meeting',
       expect.any(String),
     );
-    expect(prefs.current).toEqual({});
+    expect(prefs.current).toEqual({ callSpace: '' });
     open.mockRestore();
   });
 
@@ -446,7 +463,7 @@ describe('Call', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Call' }));
     const find = await screen.findByRole('searchbox', { name: 'Find a Space' });
     const names = screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'));
-    expect(names.slice(0, 3)).toEqual(['A New Space', 'A New Meeting', 'Room 6']);
+    expect(names.slice(0, 3)).toEqual(['A New Meeting', 'A New Space', 'Room 6']);
     fireEvent.change(find, { target: { value: 'zzz' } });
     expect(await screen.findByText('No Space is called that.')).toBeTruthy();
     expect((await radio('Room 6')).checked).toBe(true);
