@@ -40,10 +40,11 @@ A site on a custom domain is not held to this: the domain itself shows whose it 
 
 ## Reporting a site
 
-- Every published page has a small **Report** link at the very end of its footer, in the footer's own muted colour
-  and size, after the site's own footer content: "Made with livesites · Report". A Pro owner may turn it off (**Show
-  "Made with livesites"** in the Publish panel, taking effect at the next publish; with Pro off, everyone may); a Free
-  owner may not.
+- Every published page has a small **Report** link at the very end of its footer, in the theme's muted colour
+  and size, after the site's own footer content: "Built with livesites · Report" ([Section library](../030-site/section-library.md)
+  "Built with livesites"). A Pro owner may turn it off (**Show "Built with livesites"** in the Publish panel or the
+  footer's Design panel, taking effect at the next publish; with Pro off, everyone may); a Free owner may not, and
+  the api builds it in from the owner's plan whatever the setting says.
 - Every address answers `/.well-known/report` (a free address under its own path, `/live/<name>/.well-known/report`)
   with the **Report This Site** page, whether or not the link is shown,
   so a report never depends on the site's own footer ([Hosting](hosting.md) "The Report path").

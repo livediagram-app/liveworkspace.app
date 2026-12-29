@@ -271,15 +271,21 @@ editor and no one else. Its links stay inside the preview, and its forms send no
 ## The Publish panel
 
 The **Publish** button sits at the top right of the editor beside Share
-([Site editor](../004-interface-design/site-editor.md) "The chrome"). **Its fill says the site is live** (Thomas,
-2026-12-28: "why does the publish icon have a colored background even when it isn't published"): filled in the brand
-colour once the site is published, and before that (never published, kept offline, or a guest's) a plain corner action
-in Share's tone, with the same padding and gaps as Share and Sign In beside it. On a phone it sits at the top beside the brand
+([Site editor](../004-interface-design/site-editor.md) "The chrome"). **Its fill says where the site stands**
+(Thomas, 2026-12-29: "If nothing is published the Publish Button in the top right has no background, if its published
+and up to date, its green, if published but out of date, its orange"): a plain corner action in Share's tone before
+the site is live (never published, unpublished, held, kept offline, or a guest's), with the same padding and gaps as
+Share and Sign In beside it; **green** (emerald 700, white label) while live and up to date; **amber** (amber 700,
+white label) while live with changes not published. Both fills hold 4.5:1 for the label in light and dark. The tone
+is the overview chip's (`statusTone`, one source), the fill eases between them (`duration-short`, none under reduced
+motion), and its hover card says the state in words first, so colour is never the only sign: "Not published yet.",
+"Live, up to date.", "3 changes not published."; its name adds the changes ("Publish, 3 changes to publish"). On a phone it sits at the top beside the brand
 pill. Its globe is drawn as Share's glyph is, with no icon slot, and its label is trimmed to the cap band
 (`text-optical-centre`), so glyph and label centre in the pill as one chip; where the corner card is compact, and
 on a phone, the label is not drawn at all (the button's name still says Publish and the changes waiting), so the globe
-alone centres in the square ([Optical alignment](../004-interface-design/optical-alignment.md)). The bottom strip says where the site is live and how many changes are waiting: "Live at
-livesites.app/live/harbour-and-hearth · 3 changes to publish". Clicking that line opens the panel too.
+alone centres in the square ([Optical alignment](../004-interface-design/optical-alignment.md)). Nothing else in the
+editor repeats the state: the Pages sidebar's foot no longer carries a Publish line (Thomas, 2026-12-29: "I don't like
+the Not Published bit at the bottom of the left sidebar, remove").
 
 The panel is a sheet from the right on desktop and tablet (460 pixels wide) and a bottom sheet on a phone, titled
 **Publish &lt;site name&gt;** (Thomas, 2026-12-29: "publish screen is rubbish and doesn't offer me the pro custom
@@ -293,14 +299,14 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    is on the web. The picture is the top of the home page as the frame draws it now (the Pages panel's own
    `TopOfPage`, so it follows every edit with no request), 16 by 10, in a rounded frame. Beside it a state chip and one line:
 
-   | State              | Chip (colour)                    | Line                                                       |
-   | ------------------ | -------------------------------- | ---------------------------------------------------------- |
-   | Never published    | **Not Published** (slate)        | "Not on the web yet."                                      |
-   | Live, up to date   | **Live** (green)                 | "Published 2 hours ago by Thomas" (who, when it is known)  |
-   | Live, with changes | **Changes Not Published** (cyan) | "3 changes since it was published 2 hours ago"             |
-   | Unpublished        | **Unpublished** (slate)          | "Off the web. Its address is kept for 30 days."            |
-   | On hold            | **On Hold** (amber)              | the held notice's sentence, shortened                      |
-   | Taken down         | **Taken Down** (red)             | "It broke the Acceptable Use rules and can't be published" |
+   | State              | Chip (colour)                     | Line                                                       |
+   | ------------------ | --------------------------------- | ---------------------------------------------------------- |
+   | Never published    | **Not Published** (slate)         | "Not on the web yet."                                      |
+   | Live, up to date   | **Live** (green)                  | "Published 2 hours ago by Thomas" (who, when it is known)  |
+   | Live, with changes | **Changes Not Published** (amber) | "3 changes since it was published 2 hours ago"             |
+   | Unpublished        | **Unpublished** (slate)           | "Off the web. Its address is kept for 30 days."            |
+   | On hold            | **On Hold** (amber)               | the held notice's sentence, shortened                      |
+   | Taken down         | **Taken Down** (red)              | "It broke the Acceptable Use rules and can't be published" |
 
 2. **Progress** while a publish runs, in place of nothing (it grows in under the overview): a bar and the steps, each
    ticked as it finishes ("7 pages built, no editor code sent to visitors", "23 pictures resized, 1.8 MB down to
@@ -333,7 +339,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    with **All Pages** listing every page's weight and estimates. Published sites only.
 7. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
    **Show All** for the rest.
-8. **Made with livesites**, the badge's switch (Pro may hide it).
+8. **Built with livesites:** the same setting as the footer's Design panel group, drawn the same way
+   ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
 9. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
    **Publish** before the first publish, **Publish 3 Changes** with changes, **Publish Again** when unpublished, and
    a quiet **Publish Again** when up to date; **Unpublish** on the left while live (the owner). Unpublish opens its

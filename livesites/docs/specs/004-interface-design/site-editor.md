@@ -334,8 +334,7 @@ Pages button.
 - **Width**: 248 px at the panels' UI scale, wider on wide windows and resizable by its edge as livedocuments'
   Contents is ([Sidebar width](../../../../liveworkspace/docs/specs/011-workbench/sidebar-width.md)).
 - **The head** reads **Pages** alone, no count beside it (Thomas, 2026-12-28: "No need for the badge after Pages"); its controls are in the foot row.
-- **Its foot** holds the Publish line (when the site was last published, and whether there is more to publish), then
-  the editor's own controls the bottom bar held: Learn (while a tour is on offer), Tools, Settings, Send Feedback, the
+- **Its foot** holds the editor's own controls the bottom bar held: Learn (while a tour is on offer), Tools, Settings, Send Feedback, the
   notifications bell and Light and Dark, each a 32 px icon button, spread **evenly** across the sidebar's width with
   the same space between every two (Thomas, 2026-12-20: "the icons are randomly spaced"), the first lined up with
   the rows' glyphs. The bell and Light and Dark are each their own place in the row, not a pair.
@@ -426,6 +425,12 @@ touch), and a choice that is visual is picked by its picture, never by a word li
 - **Logo Style** (a Logos section selected, under its Logos list): **Colours**, two tiles each drawn as a small row of logos, **Original
   Colours** and **Monochrome**; then **Logo Height**, a slider from 20 to 96 px. Both are set on the section's
   Desktop base.
+- **Built with livesites** (a footer section selected): the same setting as the Publish panel's, drawn the same
+  ([Section library](../030-site/section-library.md) "Built with livesites"): one row at the panel's 300 px with no
+  wrapping, the line as visitors see it ("Built with" and the livesites logo, faded while hidden) and a small switch,
+  then one short line under it. On Free the switch is on and locked (a lock in its knob) and the line reads "Pro can
+  hide it." with the Pro badge and a quiet **Upgrade** link; on Pro it reads "Ends every page. Changes at the next
+  publish." (Thomas, 2026-12-29: "UI here for badge is awful, wrapping").
 - **Layout** (a group or section): **Direction** (Stack, Row, Grid, each a glyph); **Columns** for a grid; **Gap**;
   **Padding** for a group, a section's **Spacing** and **Width**; **Corners**. Under **More Layout**, closed at first:
   **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
@@ -623,6 +628,15 @@ says why ("Add a page to preview the site.").
 
 ## Publish
 
+**The corner card's Publish button carries the site's state** (Thomas, 2026-12-29: "If nothing is published the
+Publish Button in the top right has no background, if its published and up to date, its green, if published but out
+of date, its orange"): plain like Share before the site is live (never published, unpublished, held); green while live
+and up to date; amber while live with changes not published, each with a white label at 4.5:1 in light and dark. The
+tone is the overview chip's, from one source (`statusTone`); the fill eases quietly, and not under reduced motion; the
+hover card says the state in words ("Not published yet.", "Live, up to date.", "3 changes not published."), so
+colour is never the only sign. Nothing else repeats it: the Pages sidebar's foot has no Publish line (Thomas,
+2026-12-29: "I don't like the Not Published bit at the bottom of the left sidebar, remove").
+
 The Publish button opens the Publish panel ([Publishing](../040-publishing/publishing.md) "The Publish panel"), one
 story from top to bottom with its button pinned at the foot:
 
@@ -637,6 +651,8 @@ story from top to bottom with its button pinned at the foot:
 - **What Gets Published**: the pages that go out, and what would stop the publish or make the site worse (a
   Contact form whose plan isn't chosen, pictures linked from other websites, pictures with no description), each
   with Show Me.
+- **Built with livesites**: the footer group's own setting, drawn the same (Pro may hide it; on Free, a locked switch
+  and Upgrade).
 - **Speed checks** and **History** once published: the page weight and the Core Web Vitals estimates, and the last
   publishes with Roll Back.
 - **The foot**: Publish (or Publish 3 Changes, Publish Again) on the right, and Unpublish on the left while live,

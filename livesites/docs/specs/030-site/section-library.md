@@ -87,6 +87,35 @@ the floor described):
   and **Accent Card** (the footer on an accent card inset from the page's edges; its columns wrap beside the brand,
   however many there are).
 
+#### Built with livesites
+
+Every page ends with one quiet line after its footer, "Built with [logo] livesites · Report" (Thomas, 2026-12-29: "Add
+a Built with livesites bit in the footer unless the user is Pro and switches off when they publish or edit footer
+sidebar"). It is drawn as liveplanner ends a public form ("Made with" and its logo; Thomas, 2026-12-29: "Built with
+livesites needs to use the logo, like liveplanner does at the bottom of forms"): the words in 13 px, then the real
+livesites logo, its prism mark (18 px, @liveworkspace/brand's `brandMarkSvg` for livesites) and its wordmark (15 px,
+semibold, "live" in the livesites cyan, "sites" in the theme's ink). The words and logo are one link to
+`https://www.livesites.app/` (`rel="noopener"`, no tracking parameters), then Report to the site's Report page
+([Abuse](../040-publishing/abuse.md) "Reporting a site"). A page with no footer section ends with the line alone. It
+is centred, in the theme's muted colour on its background, so it follows every theme light or dark.
+
+- **CSP-safe:** the host sends `style-src 'self'` ([Hosting](../040-publishing/hosting.md) "Headers"), so the line
+  carries no style attribute, script or picture of its own: its look is classes of the build's stylesheet, and the
+  mark is that stylesheet's background picture, `_assets/built-with.svg`, a file the build writes once (attributes
+  only, no style). The editor's frame and the Preview, which have no build files, give the same rule a `data:` picture.
+  The build keeps its own copy of the mark, and a test holds it to the brand's drawing.
+- **One markup, everywhere:** `@livesites/site-build`'s `built-with.ts` draws it for the published build, the
+  editor's Preview and the editor's canvas (`SiteFrame`'s `builtWith`), so what the editor shows is what visitors get.
+- **The setting**, drawn the same in both places: a group titled **Built with livesites**, one row (the line as
+  visitors see it, and a small switch named Show "Built with livesites"), then one short line.
+- **Free:** always on. The switch is on and locked (a lock in its knob); the line reads "Pro can hide it." with the
+  outline Pro badge and a quiet **Upgrade** link to the account's Subscription settings.
+- **Pro:** on by default, one setting of the site (the registry's badge, through `PUT /publish/badge`), in two
+  places: the Publish panel's **Built with livesites** section and the Design panel's **Built with livesites** group
+  while a footer section is selected. A change takes effect at the next publish, and the canvas follows it at once.
+- **The api decides:** every build reads the owner's plan, never the setting alone, so a Free owner's site builds
+  with the line whatever the setting says. With Pro off, anyone may hide it.
+
 ### Over a picture
 
 Some layouts draw their section over a background picture or video, with an overlay so the words read
