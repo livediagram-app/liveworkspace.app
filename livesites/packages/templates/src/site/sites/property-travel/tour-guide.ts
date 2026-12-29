@@ -92,13 +92,13 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
               { text: 'See All Tours', link: pageLink('tours') },
             ],
             image: {
-              art: 'waves',
-              alt: 'A guide with a small group under a stone archway leading into a narrow Old Town close',
+              art: 'stack',
+              alt: 'Old Town tenements stacked up the slope of the Royal Mile, a small group at their foot',
             },
           },
         },
         {
-          variant: 'logos.wall',
+          variant: 'logos.list',
           content: {
             eyebrow: 'Along the way',
             heading: 'Where we walk',
@@ -125,7 +125,10 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
                 title: 'The Old Town Story',
                 meta: '10am daily · 2 hours · £22',
                 text: 'Our signature walk, from the Castle Esplanade to Holyrood. The best first morning in Edinburgh.',
-                image: { art: 'arches', alt: 'The Royal Mile looking down towards St Giles’' },
+                image: {
+                  art: 'grid',
+                  alt: 'The Royal Mile’s setts looking down towards St Giles’',
+                },
                 link: pageLink('tours'),
               },
               {
@@ -165,7 +168,7 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
             heading: 'Rated 4.9 by over 3,000 walkers',
             items: [
               {
-                text: 'The best two hours of our whole trip to Scotland. Morven made 900 years feel like gossip from last week.',
+                text: 'Morven made 900 years feel like gossip from last week.',
                 title: 'Jenna and Marco',
                 meta: 'Visiting from Toronto, August 2026',
                 image: { art: 'portrait' },
@@ -262,28 +265,28 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
             heading: 'The route, stop by stop',
             items: [
               {
-                image: { art: 'peaks', alt: 'The Castle Esplanade with the castle gatehouse' },
-                title: '1. The Castle Esplanade',
+                image: { art: 'stack', alt: 'The Castle Esplanade with the castle gatehouse' },
+                title: 'The Castle Esplanade',
                 text: 'Where Edinburgh began, on a volcanic rock.',
               },
               {
                 image: { art: 'arches', alt: 'St Giles’ Cathedral’s crown spire' },
-                title: '2. St Giles’ and the Mercat Cross',
+                title: 'St Giles’ and the Mercat Cross',
                 text: 'Proclamations, riots and a heart in the cobbles.',
               },
               {
                 image: { art: 'stripes', alt: 'A narrow close plunging downhill' },
-                title: '3. Down the closes',
+                title: 'Down the closes',
                 text: 'Tenements twelve storeys high and the people who lived in them.',
               },
               {
                 image: { art: 'grid', alt: 'The Canongate Tolbooth clock' },
-                title: '4. The Canongate',
+                title: 'The Canongate',
                 text: 'A separate burgh until 1856, with its own jail.',
               },
               {
                 image: { art: 'leaf', alt: 'The Palace of Holyroodhouse gates' },
-                title: '5. Holyrood',
+                title: 'Holyrood',
                 text: 'Mary, Queen of Scots, and the abbey ruins.',
               },
             ],
@@ -446,7 +449,7 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
               { text: 'Book a Tour', link: pageLink('book') },
               { text: 'Private Tours', link: pageLink('private') },
             ],
-            image: { art: 'arches', alt: 'Guests laughing on the steps of a close' },
+            image: { art: 'sun', alt: 'Guests laughing on the steps of a close' },
           },
         },
         {
@@ -463,7 +466,7 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'testimonials.columns',
+          variant: 'testimonials.cards',
           content: {
             eyebrow: 'Daily tours',
             heading: 'From our guests',
