@@ -16,6 +16,15 @@ const SHA = /^[0-9a-f]{64}$/;
 
 /** A path as a redirect's target: one leading slash, so `//evil.example` (`/live/<name>//evil.example/`) can never
  *  leave as a protocol-relative address to another host. */
+/** `s` without the `ch` characters it ends in, by a scan rather than a pattern: a pattern like `/\/+$/` backtracks
+ *  polynomially on a long run of them, and paths come from anyone. */
+export function trimEndOf(s: string, ch: string): string {
+  const code = ch.charCodeAt(0);
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === code) end--;
+  return s.slice(0, end);
+}
+
 export function oneRootPath(path: string): string {
   return `/${path.replace(/^\/+/, '')}`;
 }
@@ -47,7 +56,7 @@ export function resolvePath(pathname: string): Resolved {
   if (path.endsWith('/index.html'))
     return { kind: 'redirect', to: oneRootPath(path.slice(0, -'/index.html'.length)) };
   if (path.length > 1 && path.endsWith('/'))
-    return { kind: 'redirect', to: oneRootPath(path.replace(/\/+$/, '')) };
+    return { kind: 'redirect', to: oneRootPath(trimEndOf(path, '/')) };
   if (path === '/') return { kind: 'file', path: 'index.html' };
   const last = segments[segments.length - 1]!;
   // A last segment with an extension is a file; anything else is a page.

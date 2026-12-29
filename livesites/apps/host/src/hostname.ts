@@ -26,7 +26,11 @@ export type Address =
 
 export function hostnameOf(request: Request): string {
   const raw = (request.headers.get('host') ?? new URL(request.url).host).toLowerCase();
-  return raw.replace(/:\d+$/, '').replace(/\.$/, '');
+  // The port, by a scan rather than `/:\d+$/` (which backtracks on a long run of digits).
+  const colon = raw.lastIndexOf(':');
+  const port = colon >= 0 ? raw.slice(colon + 1) : '';
+  const host = port !== '' && /^[0-9]+$/.test(port) ? raw.slice(0, colon) : raw;
+  return host.endsWith('.') ? host.slice(0, -1) : host;
 }
 
 export function addressOf(

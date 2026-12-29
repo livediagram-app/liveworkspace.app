@@ -18,6 +18,7 @@ import { localHostsOn, type Env } from './env';
 import { deliverForm } from './forms';
 import { lookupHost, lookupSite } from './lookup';
 import { HOST_CSS } from './pages';
+import { trimEndOf } from './paths';
 import { answer } from './serve';
 
 /** How long kept answers wait for their check. */
@@ -54,7 +55,7 @@ const checkKey = (id: string) => `check:${id}`;
 
 /** The app's origin, where the check page is: `APP_ORIGIN` locally (the router), else `https://<APP_HOST>`. */
 export function appOrigin(env: Pick<Env, 'APP_ORIGIN' | 'APP_HOST' | 'LOCAL_HOSTS'>): string {
-  if (env.APP_ORIGIN) return env.APP_ORIGIN.replace(/\/+$/, '');
+  if (env.APP_ORIGIN) return trimEndOf(env.APP_ORIGIN, '/');
   if (localHostsOn(env)) return 'http://localhost:3700';
   return `https://${env.APP_HOST ?? 'www.livesites.app'}`;
 }
@@ -72,7 +73,7 @@ function newId(): string {
   return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
-    .replace(/=+$/, '');
+    .replace(/=/g, '');
 }
 
 /** Keeps a post's answers for its check and names the check page; `limited` past the network's limit, `failed` when
