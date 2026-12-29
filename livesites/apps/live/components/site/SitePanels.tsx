@@ -4,6 +4,7 @@
 // phone each is a bottom sheet, Pages among them. The Pages sidebar is the chrome's (CanvasChrome). Also the Compare
 // bar while the look before a theme change is shown, and Start a Site on a tab with no site yet. The breakpoint the
 // site was left at comes back as it opens.
+import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
@@ -24,7 +25,6 @@ import { RemixSheet } from './RemixSheet';
 import { SiteDesignPanel } from './SiteDesignPanel';
 import { CompareBar } from './CompareBar';
 import { ConnectContentSheet } from './connected/ConnectContentSheet';
-import { StartSiteDialog } from './StartSiteDialog';
 import { useSiteKeys, useSiteViewKeys } from './useSiteKeys';
 import { useSiteNameFollows } from './useSiteNameFollows';
 import { useSiteScrollBounds } from './site-scroll-bounds';
@@ -38,6 +38,12 @@ import { SectionThreadPopover } from './comments/SectionThreadPopover';
 import { SectionMenu } from './comments/SectionMenu';
 import { CommentModePill } from './comments/CommentModePill';
 import { AddSectionMenu } from './AddSectionMenu';
+
+// Start a Site, with every site template's words and pages, loads only for a tab with no site yet: the templates are
+// most of its weight, and a tab that has a site never draws it (docs/specs/030-site/site-templates.md).
+const StartSiteDialog = dynamic(() => import('./StartSiteDialog').then((m) => m.StartSiteDialog), {
+  ssr: false,
+});
 
 export function SitePanels() {
   useOneSiteTab();

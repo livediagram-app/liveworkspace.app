@@ -7,7 +7,7 @@
 // Wireframe (one of the person's wireframe pages converted; site-ai.md "From a livedesign Wireframe") and Blank Site.
 // Make the Site puts the chosen site on the tab as one undo step. Cancel makes the Blank Site, so a tab never stays a
 // wireframe page with livedesign's palette.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   lucideCheck,
   lucideLayoutTemplate,
@@ -17,11 +17,20 @@ import {
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { Button, ButtonContent, HoverCard, buttonClassName, lucideGlyph } from '@livesites/ui';
+import {
+  Button,
+  ButtonContent,
+  HoverCard,
+  NoMatches,
+  buttonClassName,
+  lucideGlyph,
+} from '@livesites/ui';
 import { SITE_AI_WORDS } from '@livesites/api-schema';
 import { useAuthHrefs } from '@/components/chrome/auth-shared';
 import { BrandMark } from '@liveworkspace/brand';
 import { SITE_TEMPLATES, type SiteTemplate } from '@livesites/templates/site';
+import { FilterSearchBox } from '@liveworkspace/workbench/components/primitives/FilterSearchBox';
+import { CategoryChips } from '@liveworkspace/workbench/components/primitives/CategoryChips';
 import { SITE_DESCRIBE_MAX, siteFromDescription } from '@livesites/templates/site/describe';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
@@ -43,6 +52,7 @@ import { WireframeStart, type WireframeChoice } from './start/WireframeStart';
 import { connectedApi } from '@/lib/api/connected';
 import { useConnectedOwner } from './connected/useConnectedReads';
 import { startSiteHeroArt } from './start/StartSiteHeroArt';
+import { ALL_TEMPLATES, templateChips, templateSections } from './start/template-filter';
 // A live render of the template's own home page in its own colours, not light-canvas art: no re-lit tile.
 import { SiteTemplatePreview } from './start/template-preview';
 
@@ -73,6 +83,10 @@ export function StartSiteDialog() {
   const phone = useIsMobileViewport();
   const [way, setWay] = useState<StartWay>('template');
   const [templateId, setTemplateId] = useState<string>(SITE_TEMPLATES[0]?.id ?? '');
+  // The templates the list shows: Make the Site makes only one in view, never one a filter has hidden.
+  const [shownIds, setShownIds] = useState<ReadonlySet<string>>(
+    () => new Set(SITE_TEMPLATES.map((t) => t.id)),
+  );
   const send = useDescribeSender('site');
   const [words, setWords] = useState('');
   const [busy, setBusy] = useState(false);
@@ -162,7 +176,8 @@ export function StartSiteDialog() {
       size="3xl"
       phoneSheet="tall"
       initialFocus="container"
-      className="flex max-h-[min(860px,calc(100dvh-2rem))] flex-col"
+      // From a Template keeps one height while its list narrows, so the dialog doesn't jump as words are typed.
+      className={`flex max-h-[min(860px,calc(100dvh-2rem))] flex-col ${way === 'template' && !phone ? 'h-[min(860px,calc(100dvh-2rem))]' : ''}`}
     >
       <HeroDialogHeader
         art={startSiteHeroArt}
@@ -233,29 +248,13 @@ export function StartSiteDialog() {
         ) : null}
 
         {way === 'template' ? (
-          <section aria-labelledby="start-site-templates" className="mt-6">
-            <h3
-              id="start-site-templates"
-              className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100"
-            >
-              Templates
-            </h3>
-            <ul
-              className={`grid gap-4 ${phone ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-3'}`}
-              aria-label="Templates"
-            >
-              {SITE_TEMPLATES.map((t) => (
-                <li key={t.id}>
-                  <TemplateCard
-                    template={t}
-                    on={t.id === templateId}
-                    onPick={() => setTemplateId(t.id)}
-                    onMake={() => make('template', t.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <TemplatePicker
+            phone={phone}
+            chosen={templateId}
+            onPick={setTemplateId}
+            onMake={(id) => make('template', id)}
+            onShown={setShownIds}
+          />
         ) : way === 'describe' ? (
           <div className="mt-6">
             <label
@@ -322,7 +321,7 @@ export function StartSiteDialog() {
           size="md"
           disabled={
             busy ||
-            (way === 'template' && !templateId) ||
+            (way === 'template' && (!templateId || !shownIds.has(templateId))) ||
             (way === 'describe' && !words.trim()) ||
             (way === 'wireframe' && (!ownerId || !wire.design || !wire.pageId))
           }
@@ -390,13 +389,96 @@ function WayCard({
   );
 }
 
+/** From a Template's list (site-templates.md "In Start a Site"): a search and a row of category chips (All first) over
+ *  the grid of cards, in sections by category under All with nothing typed. */
+function TemplatePicker({
+  phone,
+  chosen,
+  onPick,
+  onMake,
+  onShown,
+}: {
+  phone: boolean;
+  chosen: string;
+  onPick: (id: string) => void;
+  onMake: (id: string) => void;
+  onShown: (ids: ReadonlySet<string>) => void;
+}) {
+  const [category, setCategory] = useState(ALL_TEMPLATES);
+  const [query, setQuery] = useState('');
+  const sections = useMemo(
+    () => templateSections(SITE_TEMPLATES, category, query),
+    [category, query],
+  );
+  const chips = useMemo(() => templateChips(SITE_TEMPLATES, query, category), [query, category]);
+  useEffect(() => {
+    onShown(new Set(sections.flatMap((s) => s.templates.map((t) => t.id))));
+  }, [sections, onShown]);
+  const grid = `grid ${phone ? 'grid-cols-2 gap-3' : 'grid-cols-2 gap-4 md:grid-cols-3'}`;
+  return (
+    <section aria-label="Templates" className="mt-6 flex flex-col gap-2.5">
+      <FilterSearchBox
+        query={query}
+        onQuery={setQuery}
+        chips={[]}
+        onClear={() => setQuery('')}
+        // A phone's box has room for the count alone; the examples would be cut mid-word.
+        placeholder={
+          phone
+            ? `Search ${SITE_TEMPLATES.length} templates`
+            : `Search ${SITE_TEMPLATES.length} templates, like bakery or wedding`
+        }
+        ariaLabel="Search templates"
+      />
+      <CategoryChips
+        chips={chips}
+        value={category}
+        onChoose={setCategory}
+        ariaLabel="Template categories"
+      />
+      {sections.length === 0 ? (
+        <NoMatches things="templates" query={query} onClear={() => setQuery('')} className="py-8" />
+      ) : (
+        <div key={`${category}|${query}`} className="mt-1 flex flex-col gap-5">
+          {sections.map((s) => (
+            <div key={s.id ?? 'results'} role="group" aria-label={s.label ?? 'Templates'}>
+              {s.label ? (
+                <h3 className="mb-2 flex items-baseline gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  {s.label}
+                  <span className="font-normal tabular-nums">{s.templates.length}</span>
+                </h3>
+              ) : null}
+              <ul className={grid} aria-label={s.label ?? 'Templates'}>
+                {s.templates.map((t) => (
+                  <li key={t.id}>
+                    <TemplateCard
+                      template={t}
+                      compact={phone}
+                      on={t.id === chosen}
+                      onPick={() => onPick(t.id)}
+                      onMake={() => onMake(t.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function TemplateCard({
   template,
+  compact = false,
   on,
   onPick,
   onMake,
 }: {
   template: SiteTemplate;
+  // A phone's two columns: the label alone under the name, the page count left to the accessible name.
+  compact?: boolean;
   on: boolean;
   onPick: () => void;
   onMake: () => void;
@@ -415,13 +497,15 @@ function TemplateCard({
         <span className="block w-full border-b border-slate-100 dark:border-slate-800">
           <SiteTemplatePreview template={template} />
         </span>
-        <span className="flex items-start gap-2 px-3 py-2.5">
+        <span className={`flex items-start gap-2 ${compact ? 'px-2.5 py-2' : 'px-3 py-2.5'}`}>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <span
+              className={`block text-sm font-semibold text-slate-900 dark:text-slate-100 ${compact ? 'line-clamp-2 leading-snug' : 'truncate'}`}
+            >
               {template.name}
             </span>
             <span className="block truncate text-xs text-slate-600 dark:text-slate-400">
-              {template.label} · {pageCount(template)}
+              {compact ? template.label : `${template.label} · ${pageCount(template)}`}
             </span>
           </span>
           {on ? (

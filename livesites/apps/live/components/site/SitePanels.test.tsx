@@ -52,7 +52,8 @@ vi.mock('./RemixSheet', () => ({ RemixSheet: stub('remix') }));
 vi.mock('./SiteDesignPanel', () => ({ SiteDesignPanel: stub('design') }));
 vi.mock('./CompareBar', () => ({ CompareBar: stub('compare') }));
 vi.mock('./connected/ConnectContentSheet', () => ({ ConnectContentSheet: stub('connect') }));
-vi.mock('./StartSiteDialog', () => ({ StartSiteDialog: stub('start') }));
+// Start a Site loads on demand (next/dynamic): its stand-in draws at once.
+vi.mock('next/dynamic', () => ({ default: () => stub('start') }));
 vi.mock('@/components/start/EditorStartPanels', () => ({
   EditorStartPanels: stub('start-panels'),
 }));

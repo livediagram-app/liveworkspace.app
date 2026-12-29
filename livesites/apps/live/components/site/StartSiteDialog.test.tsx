@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // Start a Site (docs/specs/004-interface-design/site-editor.md "The chrome"; docs/specs/030-site/site-ai.md): Cancel
 // makes the Blank Site rather than leaving the fork's wireframe page, and Describe It tells a guest that describing
-// needs an account, with a Sign In link that comes back here.
+// needs an account, with a Sign In link that comes back here. From a Template's list filters by category and words
+// (docs/specs/030-site/site-templates.md "In Start a Site").
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SITE_AI_WORDS } from '@livesites/api-schema';
@@ -82,5 +83,39 @@ describe('Start a Site', () => {
     const signIn = screen.getByRole('link', { name: 'Sign In' });
     expect(signIn.getAttribute('href')).toBe('/sign-in?next=%2Fdesign%2Fdesign-1');
     await waitFor(() => expect(host.made).toEqual([]));
+  });
+
+  it('narrows the templates by category and by words, and makes only a template in view', () => {
+    render(<StartSiteDialog />);
+    const cards = () =>
+      [...document.querySelectorAll('[data-start-template]')].map((c) =>
+        c.getAttribute('data-start-template'),
+      );
+    expect(screen.getByRole('button', { name: /^All\s*\d+$/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(cards()).toContain('bakery');
+    fireEvent.click(screen.getByRole('button', { name: /^Events\s*\d+$/ }));
+    expect(cards()).toContain('wedding');
+    expect(cards()).not.toContain('bakery');
+    // The bakery, chosen at the start, is out of view: Make the Site waits for a template in view.
+    const makeIt = screen.getByRole<HTMLButtonElement>('button', { name: /Make the Site/ });
+    expect(makeIt.disabled).toBe(true);
+    fireEvent.click(document.querySelector('[data-start-template="wedding"]')!);
+    expect(makeIt.disabled).toBe(false);
+    fireEvent.click(makeIt);
+    expect(host.made[0]!.settings.template).toBe('wedding');
+  });
+
+  it('finds a template by the words people use, and says when nothing matches', () => {
+    render(<StartSiteDialog />);
+    const search = screen.getByRole('textbox', { name: 'Search templates' });
+    fireEvent.change(search, { target: { value: 'sourdough' } });
+    const shown = [...document.querySelectorAll('[data-start-template]')].map((c) =>
+      c.getAttribute('data-start-template'),
+    );
+    expect(shown).toEqual(['bakery']);
+    fireEvent.change(search, { target: { value: 'zzqx' } });
+    expect(screen.getAllByText(/No templates/).length).toBeGreaterThan(0);
   });
 });

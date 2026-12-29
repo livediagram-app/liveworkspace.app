@@ -24,6 +24,8 @@ describe('the site page’s first load', () => {
     ['components/canvas/QuickStyleHost.tsx', '@/components/canvas/QuickStyleBar'],
     // Inspect's Export: its tab exporters and page motion load at the press.
     ['lib/inspect-export.ts', './export-tab'],
+    // Start a Site and every site template's words, only on a tab with no site yet.
+    ['components/site/SitePanels.tsx', './StartSiteDialog'],
   ])('%s loads %s on demand', (file, module) => {
     expect(importsOf(file)).not.toContain(module);
   });

@@ -178,11 +178,14 @@ first screen. The phone's header keeps its first sentence whole ("Begin from a w
 
 **From a Template** lists the templates ([Site templates](../030-site/site-templates.md)) under a search and a row of
 category chips (All first, then the ten categories, each with its count; the row scrolls sideways rather than wrapping).
-The search's words sit inside the field ("Search <count> templates, like bakery or wedding"), never in a label above it, and
-find a template by a word of its name, label, category or keywords; the chips' counts follow the words, and a category
-none of them is in leaves the row. Under All with nothing typed the cards are in sections by category, each a small
-heading with its count; a category or words show one grid. The cards are three across on a computer and two on a
-phone (the phone's card shows the template's label alone under its name). Make the Site makes the chosen card only
+The search's words sit inside the field ("Search <count> templates, like bakery or wedding", on a phone "Search <count>
+templates"), never in a label above it, and find a template by a word of its name, label, category or keywords, a plural
+finding its singular ("weddings" the wedding); the chips' counts follow the words, and a category none of them is in
+leaves the row. Under All with nothing typed the cards are in sections by category, each a small heading with its count;
+a category or words show one grid, words listing first the templates whose label or id they name (the wedding before the
+caterer that mentions weddings). The dialog keeps one height while From a Template is chosen, so it doesn't jump as the
+list narrows. The cards are three across on a computer and two on a phone (the phone's card shows the template's label
+alone under its name, which wraps to two lines rather than being cut). Make the Site makes the chosen card only
 while it is in view: a filter that hides it turns Make the Site off until a card is chosen. Nothing found shows No
 Templates with Clear Search.
 
