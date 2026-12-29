@@ -8,8 +8,7 @@
 .fa-a-pop,
 .fa-a-late,
 .fa-a-out,
-.fa-a-move,
-.fa-a-cycle {
+.fa-a-move {
   transform-box: fill-box;
   transform-origin: center;
   animation-duration: 6s;
@@ -35,9 +34,6 @@
   animation-name: fa-a-move;
 }
 
-.fa-a-cycle {
-  animation-name: fa-a-cycle;
-}
 .fa-a-blink {
   animation: fa-a-blink 1s steps(1) infinite;
 }
@@ -118,20 +114,6 @@
   }
 }
 
-/* One of three layers taking turns: shown for a third of the cycle (stagger with negative --d). */
-@keyframes fa-a-cycle {
-  0%,
-  28% {
-    opacity: 1;
-  }
-  34%,
-  94% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
 @keyframes fa-a-blink {
   0%,
   50% {
@@ -147,15 +129,13 @@
   .fa-a-pop,
   .fa-a-late,
   .fa-a-move,
-  .fa-a-blink,
-  .fa-a-cycle.fa-a-first {
+  .fa-a-blink {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
   }
-  .fa-a-out,
-  .fa-a-cycle:not(.fa-a-first) {
+  .fa-a-out {
     animation: none !important;
     opacity: 0 !important;
   }

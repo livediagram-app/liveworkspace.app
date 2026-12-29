@@ -75,25 +75,6 @@
   animation: fa-grow 6s ease-in-out infinite;
 }
 
-/* highlight ring cycling across template tiles (delay per tile) */
-@keyframes fa-hl {
-  0% {
-    opacity: 0;
-  }
-  4%,
-  28% {
-    opacity: 1;
-  }
-  33%,
-  100% {
-    opacity: 0;
-  }
-}
-.fa-hl {
-  opacity: 0;
-  animation: fa-hl 6s ease-in-out infinite;
-}
-
 /* spin (refresh) once per cycle, shapes dip out and back */
 @keyframes fa-spin {
   0%,

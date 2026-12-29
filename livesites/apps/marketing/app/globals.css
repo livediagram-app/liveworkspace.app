@@ -10,7 +10,6 @@
 @import './feature-art/content.css';
 @import './feature-art/canvas.css';
 @import './feature-art/pages.css';
-@import './feature-art/modes.css';
 @import './feature-art/features.css';
 @import '@liveworkspace/marketing-site/css/page-motion.css';
 @import './privacy-art.css';
@@ -45,19 +44,10 @@
 @source '../../../../packages/community-ui/src/help-link';
 
 @media (prefers-reduced-motion: reduce) {
-  /* the window veils stay hidden */
-  .hero-fade,
-  .hero-fade-out,
-  .hero-fade-end {
-    animation: none;
-    opacity: 0;
-  }
-
   .fa-pop,
   .fa-draw,
   .fa-pulse,
   .fa-grow,
-  .fa-hl,
   .fa-spin,
   .fa-fade,
   .fa-flow,
