@@ -13,6 +13,7 @@ import {
 } from 'react';
 import type { Folder, Item } from '@liveworkspace/index-client';
 import type { ThisBrowserItem } from '../this-browser';
+import { DropSaidProvider } from './drop-said';
 
 // An index item, a folder, or an item kept only in this browser (Offline, which the index never sees).
 export type Payload =
@@ -74,7 +75,11 @@ export function DragProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('drop', end);
     };
   }, [store]);
-  return <DragCtx.Provider value={store}>{children}</DragCtx.Provider>;
+  return (
+    <DragCtx.Provider value={store}>
+      <DropSaidProvider>{children}</DropSaidProvider>
+    </DragCtx.Provider>
+  );
 }
 
 export function useDragStore(): DragStore {

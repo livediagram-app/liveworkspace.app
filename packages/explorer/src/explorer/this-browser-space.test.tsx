@@ -307,7 +307,7 @@ describe('the Space in the sidebar', () => {
     expect(await waitFor(() => spaces().getByRole('treeitem', { name: 'Ideas' }))).toBeTruthy();
   });
 
-  it('takes an item dropped on a folder row, with an Undo', async () => {
+  it('takes an item dropped on a folder row quietly, said to screen readers and undone with Cmd/Ctrl+Z', async () => {
     localStorage.setItem(EXPANDED_KEY, JSON.stringify(['this-browser']));
     writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
     page({ kind: 'offline' });
@@ -317,8 +317,18 @@ describe('the Space in the sidebar', () => {
     );
     dragOnto(source, target);
     await waitFor(() => expect(readThisBrowserStore(APP).items[0]?.folderId).toBe('a'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
-    await waitFor(() => expect(readThisBrowserStore(APP).items[0]?.folderId).toBeUndefined());
+    // No toast (Work Tracker 2030): the live region says it.
+    const said = document.querySelector('[data-drop-said]')!;
+    await waitFor(() => expect(said.textContent).toBe('Moved “\u2068Local 1\u2069” to Trips.'));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+    await waitFor(() => expect(readThisBrowserStore(APP).items[0]?.folderId ?? null).toBeNull());
+    await waitFor(() =>
+      expect(said.textContent).toBe('Moved “\u2068Local 1\u2069” back to Offline.'),
+    );
+    // Once: a second press undoes nothing more.
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+    expect(readThisBrowserStore(APP).items[0]?.folderId ?? null).toBeNull();
   });
 });
 

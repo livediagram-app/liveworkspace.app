@@ -2,7 +2,7 @@ import { Profiler } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import type { Folder } from '@liveworkspace/index-client';
+import { IndexError, type Folder } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { Explorer } from '../explorer/Explorer';
 import { DRAG_HOVER_OPEN_MS, FOLDER_DRAG_MIME, ITEM_DRAG_MIME } from './drag';
@@ -97,7 +97,12 @@ describe('drag and drop on the Explorer page', () => {
     expect(trashTab().hidden).toBe(true);
   });
 
-  it('moves a dragged row into a sidebar folder, says where, and undoes', async () => {
+  // Work Tracker 2030: a drop shows no toast, the person watched it land.
+  const said = () => document.querySelector('[data-drop-said]')!.textContent;
+  const undoKey = (target: Element = document.body, extra: Partial<KeyboardEventInit> = {}) =>
+    fireEvent.keyDown(target, { key: 'z', ctrlKey: true, ...extra });
+
+  it('moves a dragged row into a sidebar folder with no toast, says it to screen readers, and Ctrl+Z undoes it once', async () => {
     const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1')] });
     renderPage(index);
     const row = await itemRow('item-1');
@@ -108,15 +113,28 @@ describe('drag and drop on the Explorer page', () => {
         { folderId: 'f1' },
       ]),
     );
-    expect(
-      await screen.findByText('Moved “\u2068Item 1\u2069” to \u2068Specs\u2069.'),
-    ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(said()).toBe('Moved “\u2068Item 1\u2069” to \u2068Specs\u2069.'));
+    // The words are the live region's alone: no toast, so no Undo button.
+    expect(screen.getAllByText(/^Moved/)).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    // Shift is Redo, not Undo; nothing moves.
+    undoKey(document.body, { shiftKey: true });
+    await act(async () => {});
+    expect(index.count('updateItem')).toBe(1);
+    undoKey();
     await waitFor(() => expect(index.count('updateItem')).toBe(2));
     expect(lastUpdate(index)).toEqual(['item-1', { folderId: null }]);
+    await waitFor(() =>
+      expect(said()).toBe('Moved “\u2068Item 1\u2069” back to \u2068My Work\u2069.'),
+    );
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    // Once: a second press takes nothing back.
+    undoKey();
+    await act(async () => {});
+    expect(index.count('updateItem')).toBe(2);
   });
 
-  it('moves into a team, and onto a folder row in the list', async () => {
+  it('moves into a team, and onto a folder row in the list, with no toast either way', async () => {
     const index = createFakeIndex({ items: [makeItem(1), makeItem(2)], folders: [folder('f1')] });
     renderPage(index);
     dragOnto(await itemRow('item-1'), rowOf('Design'));
@@ -126,9 +144,79 @@ describe('drag and drop on the Explorer page', () => {
         { folderId: null, teamId: 't1' },
       ]),
     );
+    await waitFor(() => expect(said()).toBe('Moved “\u2068Item 1\u2069” to \u2068Design\u2069.'));
     dragOnto(await itemRow('item-2'), document.querySelector('[data-folder-row="f1"]')!);
     await waitFor(() => expect(index.count('updateItem')).toBe(2));
     expect(lastUpdate(index)).toEqual(['item-2', { folderId: 'f1' }]);
+    await waitFor(() => expect(said()).toBe('Moved “\u2068Item 2\u2069” to \u2068Specs\u2069.'));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    // Ctrl+Z takes back the last drop only.
+    undoKey();
+    await waitFor(() => expect(index.count('updateItem')).toBe(3));
+    expect(lastUpdate(index)).toEqual(['item-2', { folderId: null }]);
+  });
+
+  it('shows the error and puts the item back when the move is refused, with nothing to undo', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1')] });
+    index.fail.set('updateItem', new IndexError(403, 'forbidden'));
+    renderPage(index);
+    dragOnto(await itemRow('item-1'), rowOf('Specs'));
+    expect(await screen.findByText('You can’t change “\u2068Item 1\u2069” here.')).toBeTruthy();
+    expect(said()).toBe('');
+    // Back where it was: still listed in My Work.
+    expect(await itemRow('item-1')).toBeTruthy();
+    undoKey();
+    await act(async () => {});
+    expect(index.count('updateItem')).toBe(1);
+  });
+
+  it('leaves Ctrl+Z alone while typing, and lets the undo go after a press outside the Explorer', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1')] });
+    renderPage(index);
+    const outside = document.createElement('input');
+    document.body.append(outside);
+    const canvas = document.createElement('div');
+    document.body.append(canvas);
+    try {
+      dragOnto(await itemRow('item-1'), rowOf('Specs'));
+      await waitFor(() => expect(said()).toMatch(/^Moved/));
+      // A field's own Undo, inside the Explorer or out.
+      undoKey(outside);
+      await act(async () => {});
+      expect(index.count('updateItem')).toBe(1);
+      // A key on something outside the Explorer is not its own either.
+      undoKey(canvas);
+      await act(async () => {});
+      expect(index.count('updateItem')).toBe(1);
+      // A press outside (the canvas behind the panel) lets the undo go, so the editor's Ctrl+Z is never taken.
+      fireEvent.pointerDown(canvas);
+      undoKey();
+      await act(async () => {});
+      expect(index.count('updateItem')).toBe(1);
+    } finally {
+      outside.remove();
+      canvas.remove();
+    }
+  });
+
+  it('takes back a drop with Cmd+Z pressed inside the Explorer, after a press inside it', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1'), folder('f2')] });
+    renderPage(index);
+    dragOnto(await itemRow('item-1'), rowOf('Specs'));
+    await waitFor(() => expect(said()).toMatch(/^Moved/));
+    // A press inside the Explorer keeps it.
+    fireEvent.pointerDown(rowOf('f2'));
+    undoKey(rowOf('f2'), { ctrlKey: false, metaKey: true });
+    await waitFor(() => expect(index.count('updateItem')).toBe(2));
+    expect(lastUpdate(index)).toEqual(['item-1', { folderId: null }]);
+  });
+
+  it('keeps its toast and Undo for a drop on the Trash, a delete', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)] });
+    renderPage(index);
+    dragOnto(await itemRow('item-1'), trashTab());
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeTruthy();
+    expect(said()).toBe('');
   });
 
   it('highlights a target while an item is over it, and not after', async () => {
