@@ -99,7 +99,7 @@ export const PUB_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.cards',
           content: {
             eyebrow: 'At the Plough',
             heading: 'What brings people back',
@@ -108,28 +108,38 @@ export const PUB_SITE: SiteTemplate = {
               {
                 icon: 'utensils',
                 title: 'Sunday roast',
-                text: 'Three roasts every Sunday from noon, with Yorkshires the size of your head. Book ahead; we always sell out.',
+                text: 'Three roasts from noon, with Yorkshires the size of your head. Book ahead; we always sell out.',
                 image: { art: 'plate', alt: 'Roast sirloin with Yorkshire pudding and gravy' },
               },
               {
                 icon: 'star',
                 title: 'Five real ales',
                 text: 'Cask Marque accredited, with two always from Hertfordshire breweries.',
+                image: { art: 'stripes', alt: 'Five hand pumps along the oak bar' },
               },
               {
                 icon: 'lightbulb',
                 title: 'Tuesday quiz',
-                text: 'From 8pm, £2 a head, and the jackpot rolls over.',
+                text: 'From 8pm, £2 a head, teams of up to six, and the jackpot rolls over.',
+                image: { art: 'grid', alt: 'Answer sheets and pencils on a pub table' },
               },
               {
                 icon: 'paw',
                 title: 'Dogs welcome',
                 text: 'In the bar and the garden, with water bowls, towels and sausages for good dogs.',
+                image: { art: 'blob', alt: 'A muddy spaniel asleep by the bar' },
               },
               {
                 icon: 'leaf',
                 title: 'The garden',
                 text: 'An acre of lawn under the walnut tree, with a play area and heaters for spring.',
+                image: { art: 'leaf', alt: 'The walnut tree shading the beer garden' },
+              },
+              {
+                icon: 'home',
+                title: 'Two open fires',
+                text: 'Lit from October to April. Arrive early for the settle by the inglenook.',
+                image: { art: 'sun', alt: 'Logs burning in the inglenook fireplace' },
               },
             ],
           },
@@ -368,7 +378,7 @@ export const PUB_SITE: SiteTemplate = {
               { text: 'See the Food', link: pageLink('food') },
               { text: 'What’s On', link: pageLink('whats-on') },
             ],
-            image: { art: 'stack', alt: 'Five brass-topped hand pumps along the oak bar' },
+            image: { art: 'stripes', alt: 'Five brass-topped hand pumps along the oak bar' },
           },
         },
         {
@@ -545,18 +555,13 @@ export const PUB_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'testimonials.centred',
+          variant: 'text.quote',
           content: {
             eyebrow: 'Quiz night',
-            heading: 'From the quizmaster',
-            items: [
-              {
-                text: 'Eight rounds, a picture round and no phones. I have been setting it for eleven years and someone still argues about the capital of Australia every week.',
-                title: 'Maureen Clay',
-                meta: 'Quizmaster',
-                image: { art: 'portrait' },
-              },
-            ],
+            heading: 'Maureen Clay, quizmaster for eleven years',
+            body: 'Eight rounds, a picture round and no phones. Someone still argues about the capital of Australia every week.',
+            buttons: [],
+            image: { art: 'portrait', alt: 'Maureen reading out the picture round' },
           },
         },
         {
@@ -621,7 +626,7 @@ export const PUB_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.alternating',
+          variant: 'features.list',
           content: {
             eyebrow: 'Good to know',
             heading: 'Dogs, walkers and wheelchairs welcome',
