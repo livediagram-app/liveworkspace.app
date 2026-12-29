@@ -88,6 +88,11 @@ is a problem (`picture_missing`).
 
 ## Checks (`checkBuild`)
 
+Before any check, the renderer writes a link or picture address only as `safeHref` and `safeSrc`
+(`@livesites/design` render-html.ts) allow: http(s), `mailto:`, `tel:`, a site path or an anchor for a link; https,
+a site path or a raster `data:` picture for a picture. Never a path a browser reads as another host (`//host`,
+`/\host`) and never an address holding a control character (a tab or newline a browser would drop).
+
 | Code              | When                                                    | Blocks free  | Blocks custom |
 | ----------------- | ------------------------------------------------------- | ------------ | ------------- |
 | `link_broken`     | An internal link names no route of the build            | yes          | yes           |

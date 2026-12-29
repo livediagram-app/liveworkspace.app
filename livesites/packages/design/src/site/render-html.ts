@@ -58,11 +58,19 @@ export function wordsHtml(text: string): string {
   return out + escapeHtml(text.slice(at));
 }
 
+/** Whether a path a browser reads as another host's: `//host`, and `/\host`, which every browser reads the same way
+ *  (a tab or newline inside is refused before this, since browsers drop them). */
+const isOtherHost = (path: string) => /^\/[\\/]/.test(path);
+
+/** Whether an address holds a control character (a tab or newline a browser would drop, a NUL). */
+const hasControl = (value: string) => [...value].some((c) => c.charCodeAt(0) < 0x20);
+
 /** A link address that is safe to write: http(s), mailto, tel, a site path or an in-page anchor. */
 export function safeHref(href: string): string | null {
   const h = href.trim();
+  if (hasControl(h)) return null;
   if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
-  if (/^[/#]/.test(h) && !h.startsWith('//')) return h;
+  if (/^[/#]/.test(h) && !isOtherHost(h)) return h;
   if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(h)) return `https://${h}`;
   return null;
 }
@@ -70,8 +78,9 @@ export function safeHref(href: string): string | null {
 /** A picture address that is safe to write: https, a site path, or an inline raster or SVG picture. */
 export function safeSrc(src: string): string | null {
   const s = src.trim();
+  if (hasControl(s)) return null;
   if (/^https:\/\//i.test(s)) return s;
-  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  if (s.startsWith('/') && !isOtherHost(s)) return s;
   if (/^data:image\/(png|jpeg|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(s)) return s;
   return null;
 }

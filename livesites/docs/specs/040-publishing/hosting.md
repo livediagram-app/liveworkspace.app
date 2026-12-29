@@ -115,8 +115,8 @@ upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a publ
   widens `frame-src` to that app's origin only, from the build's manifest.
 - On a free address the policy also starts with `sandbox allow-scripts allow-forms allow-popups
 allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-to-custom-protocols` (no `allow-same-origin`).
-  A free address shares the editor's origin, so the sandbox gives each of its documents (pages, the host's own pages,
-  a picture opened on its own) an opaque origin: nothing there can read the app's cookies or storage, reach the
+  A free address shares the editor's origin, so the sandbox gives everything it answers (the site's pages, the host's own
+  pages, a picture opened on its own) an opaque origin: nothing there can read the app's cookies or storage, reach the
   editor's windows, register a service worker, or call the app's api with the visitor's sign-in, even if a page ever
   carried script it shouldn't. `'self'` still names the address's URL, so the site's own files load as before; its
   requests are cross-site, so the browser sends them no cookies. The site's own scripts read JSON (a Docs section's
