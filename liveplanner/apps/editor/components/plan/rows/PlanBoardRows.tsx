@@ -2,11 +2,9 @@
 
 // A Plan board drawn as Rows (docs/specs/026-plan/board-layouts.md "Rows"; blueprint board-layouts.md "Editor"): the
 // headings over the row fields, then a folding section per column (or per value of the field it is sectioned by),
-// each card a row, Add Card at each section's foot; the shared empty state on a board with no cards. Its parts read
+// each card a row, Add Card at each section's foot; a board with no cards draws the same sections with no rows. Its parts read
 // the board's projection, drag and keys as Columns does (PlanBoardView), so a row moves, opens and syncs as a card.
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
-import { lucideListChecks } from '@liveworkspace/icons/lucide';
 import {
   boardShowsTicks,
   cardIsFaceDown,
@@ -24,7 +22,6 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { track } from '@/lib/telemetry';
 import { moveStatusRefusal } from '@/hooks/plan/status-refusal';
 import { focusPlanCard } from '@/hooks/plan/useCardRunReveal';
-import { DropGap } from '../PlanBoardCells';
 import { AddCardButton } from '../AddCardButton';
 import { CardEntryBox } from '../CardEntryBox';
 import { entryCellType } from '../card-entry';
@@ -41,8 +38,6 @@ import { ROWS_FOLD_PREFIX, rowSections, type RowSection } from './rows-sections'
 import { RowsSection } from './RowsSection';
 import { RowsColumnSettings } from './RowsColumnSettings';
 import { requestColumnSettings } from '../column-settings-request';
-
-const RowsIcon = lucideGlyph(lucideListChecks, 18);
 
 export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
   const {
@@ -214,7 +209,6 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
   const lead = grid.places.filter((p) => p.lead);
   const rest = grid.places.filter((p) => !p.lead);
   const heading = (field: string) => (field === 'key' ? 'Number' : rowFieldLabel(field, addTypes));
-  const first = setup.columns[0];
   const style = {
     '--rows-wide': grid.wide,
     '--rows-mid': grid.mid,
@@ -231,66 +225,29 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
       }`}
       style={style}
     >
-      {v.empty ? (
-        // The whole empty state is the first column's place, so a chip or a card from another board can be let go on it.
-        <div
-          data-plan-status={first?.status}
-          data-plan-lane=""
-          className="flex flex-1 flex-col items-center justify-center gap-4 py-10"
-        >
-          <CompactEmptyState
-            icon={<RowsIcon />}
-            title="No Cards Yet"
-            description={`Each column becomes a section of rows. Add the first card and it lands in ${first?.name ?? 'the first column'}.`}
-            ink={{ text: palette.text, muted: palette.muted }}
-            action={
-              v.mayAdd && first ? (
-                <AddCardButton
-                  palette={palette}
-                  onStart={() => v.startAdding({ status: first.status, laneKey: '' })}
-                />
-              ) : undefined
-            }
-          />
-          {v.held && v.held.slot.status === first?.status && v.held.slot.laneKey === '' ? (
-            <div className="w-full px-1">
-              <DropGap
-                height={Math.min(v.held.height, 60)}
-                palette={palette}
-                refused={v.held.refused}
-              />
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <>
-          <div
-            aria-hidden
-            data-rows-headings=""
-            className={`${ROW_GRID} sticky top-0 z-[2] min-h-[calc(38px*var(--plan-text-scale,1))] px-2.5 text-[length:calc(12px*var(--plan-text-scale,1))] font-semibold @max-[600px]/rows:hidden`}
-            style={{ backgroundColor: palette.surface, color: palette.muted }}
-          >
-            {ticks ? <span /> : null}
-            {lead.map((p) => (
-              <span key={p.field} className="truncate">
-                {p.field === 'priority' ? '' : heading(p.field)}
-              </span>
-            ))}
-            <span>Title</span>
-            {rest.map((p) => (
-              <span
-                key={p.field}
-                className={`truncate ${p.mid ? '' : '@max-[1000px]/rows:hidden'}`}
-              >
-                {p.field === 'assignee' ? '' : heading(p.field)}
-              </span>
-            ))}
-          </div>
-          {sections.map((section) => (
-            <RowsSectionHost key={section.key} v={v} section={section} base={base} />
-          ))}
-        </>
-      )}
+      <div
+        aria-hidden
+        data-rows-headings=""
+        className={`${ROW_GRID} sticky top-0 z-[2] min-h-[calc(38px*var(--plan-text-scale,1))] px-2.5 text-[length:calc(12px*var(--plan-text-scale,1))] font-semibold @max-[600px]/rows:hidden`}
+        style={{ backgroundColor: palette.surface, color: palette.muted }}
+      >
+        {ticks ? <span /> : null}
+        {lead.map((p) => (
+          <span key={p.field} className="truncate">
+            {p.field === 'priority' ? '' : heading(p.field)}
+          </span>
+        ))}
+        <span>Title</span>
+        {rest.map((p) => (
+          <span key={p.field} className={`truncate ${p.mid ? '' : '@max-[1000px]/rows:hidden'}`}>
+            {p.field === 'assignee' ? '' : heading(p.field)}
+          </span>
+        ))}
+      </div>
+      {/* An empty board draws its sections as one with cards does, holding no rows (board-layouts.md "Empty"). */}
+      {sections.map((section) => (
+        <RowsSectionHost key={section.key} v={v} section={section} base={base} />
+      ))}
       {v.filterHidesAll ? (
         <div className="px-2.5 pt-3">
           <FilterEmptyHint
@@ -300,9 +257,6 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
             onShowAll={v.canFilter ? v.showAll : undefined}
           />
         </div>
-      ) : null}
-      {v.empty && v.adding && v.mayAdd ? (
-        <RowsEntry v={v} section={sections.find((s) => isAddingIn(s, v.adding))} />
       ) : null}
       <RowsColumnSettings v={v} rootRef={gridRef} />
     </div>
@@ -443,23 +397,22 @@ function RowsSectionHost({
 }
 
 // A section's title box (plan-board.md "Add a card"): the card lands in that section, a field section's in the board's
-// first column with the section's value. A chip's goes to its own column there (plan-board.md "Card type chips"); on an
-// empty board, with no section, it takes no value.
-function RowsEntry({ v, section }: { v: PlanBoardViewValues; section: RowSection | undefined }) {
+// first column with the section's value. A chip's goes to its own column there (plan-board.md "Card type chips").
+function RowsEntry({ v, section }: { v: PlanBoardViewValues; section: RowSection }) {
   const { adding, addTypes, palette, setup, projection } = v;
   if (!adding) return null;
-  const mixed = !section || section.status === KEEP_STATUS;
+  const mixed = section.status === KEEP_STATUS;
   const status = !mixed
     ? section.status
     : adding.start
       ? adding.status
       : (setup.columns[0]?.status ?? '');
-  const lane = section && projection.lanes.find((l) => l.key === section.laneKey);
+  const lane = projection.lanes.find((l) => l.key === section.laneKey);
   const type =
     addTypes.find((t) => t.id === adding.start?.type) ?? entryCellType(addTypes, status, lane);
   if (!type) return null;
   // The card goes after the last row of its own column in the section.
-  const cell = (section?.items ?? []).filter((i) => i.fields['status'] === status);
+  const cell = section.items.filter((i) => i.fields['status'] === status);
   return (
     <div className="px-1 pt-2">
       <CardEntryBox
@@ -468,7 +421,7 @@ function RowsEntry({ v, section }: { v: PlanBoardViewValues; section: RowSection
         types={addTypes}
         type={type}
         {...(adding.start ? { start: adding.start } : {})}
-        columnName={section?.name ?? v.columnName(status)}
+        columnName={section.name}
         onAdd={v.addInto(status, lane, cell)}
         onClose={v.closeAdding}
       />

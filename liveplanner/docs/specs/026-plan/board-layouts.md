@@ -189,10 +189,15 @@ a per-person layout switch in the board's header are not built.
 
 ### Empty, loading and filtered
 
-- **Empty**: a board with no cards shows the shared empty state in the board's colours, the Rows glyph, **No Cards
-  Yet**, "Each column becomes a section of rows. Add the first card and it lands in <first column>.", and **Add Card**
-  for someone who may add (on a board sectioned by a field, a card with no value for it). A card let go anywhere on it
-  lands in the first column.
+- **Empty**: a board with no cards never shows an empty-state message (no **No Cards Yet**). It draws as a board with
+  cards does, only with no rows: the heading line, then every section with its head (colour, name, a count of 0,
+  the cog for someone who may set the board up), folding as any section does, and **Add Card** at its foot for
+  someone who may add. Adding from a section puts the card there: in that column by column; by a field, in the board's
+  first column with the section's value (the **No <Field>** section's card takes none). A board sectioned by a field
+  shows the sections a board with cards shows (its field's values and the **No <Field>** section). A card let go on a
+  section lands in it, as on a board with cards. Someone who may not add (a Viewer) sees the same empty sections with
+  no Add Card. Thomas (Work Tracker 2024): "when using a reminder style board, never show this message, instead show
+  me all the columns etc with nothing in them but with add buttons". Columns keeps its own empty board.
 - **Loading**: three skeleton rows.
 - **Filtered**: the board's filter narrows the rows as it does the cards; a filter that hides every card shows the
   filter's hint in place of the rows ([Board widgets](board-widgets.md#when-the-filter-hides-every-card)).
