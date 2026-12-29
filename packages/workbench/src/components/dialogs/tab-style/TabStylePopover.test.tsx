@@ -3,7 +3,7 @@
 // the pass-through kind livesites' Style wears, which catches nothing behind it and closes on a press outside it but
 // not on one inside it (a portaled picker included) or on what it is kept open on, and its Escape switch. The modal
 // kind is driven through TabStyleDialog.test.tsx.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { anyModalOpen } from '../../../lib/modal-guard';
@@ -53,6 +53,37 @@ describe('the pass-through popover', () => {
     fireEvent.pointerDown(work);
     expect(onClose).toHaveBeenCalledTimes(1);
     work.remove();
+  });
+
+  it('goes see-through after a hover grace while the mouse is away, and comes back as it returns', () => {
+    vi.useFakeTimers();
+    const opener = document.createElement('button');
+    opener.getBoundingClientRect = () => new DOMRect(900, 10, 40, 30);
+    open({ passThrough: { keepOpenOn: '' }, opener: () => opener });
+    const dialog = screen.getByRole('dialog', { name: 'Style' });
+    const away = () => dialog.hasAttribute('data-see-through');
+    // A pointer leaving with a button held (a slider dragged past its edge) or a touch leaves it as it is.
+    fireEvent.pointerLeave(dialog, { pointerType: 'mouse', buttons: 1 });
+    fireEvent.pointerLeave(dialog, { pointerType: 'touch', buttons: 0 });
+    vi.advanceTimersByTime(500);
+    expect(away()).toBe(false);
+    // A mouse brushing past and straight back never fades it; one that stays away does, after the grace.
+    fireEvent.pointerLeave(dialog, { pointerType: 'mouse', buttons: 0 });
+    vi.advanceTimersByTime(100);
+    fireEvent.pointerEnter(dialog);
+    vi.advanceTimersByTime(500);
+    expect(away()).toBe(false);
+    fireEvent.pointerLeave(dialog, { pointerType: 'mouse', buttons: 0 });
+    vi.advanceTimersByTime(149);
+    expect(away()).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(away()).toBe(true);
+    expect(dialog.className).toContain('data-[see-through]:duration-long');
+    fireEvent.focus(screen.getByRole('button', { name: 'Inside' }));
+    expect(away()).toBe(false);
+    vi.useRealTimers();
   });
 
   it('leaves Escape to the product when asked', () => {
