@@ -108,7 +108,7 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'What we do',
             heading: 'Everything a small business needs from an accountant',
@@ -138,7 +138,7 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'stats.cards',
+          variant: 'stats.row',
           content: {
             eyebrow: 'Last tax year',
             heading: 'The numbers we are judged on',
@@ -420,13 +420,13 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'text.split',
+          variant: 'text.statement',
           content: {
             eyebrow: 'Our promise',
             heading: 'If we ever miss a deadline, we pay the penalty.',
             body: 'Send us your records on time and we will file on time. In fifteen years we have only had to pay one late filing penalty, a £100 fine in 2014, and we paid it straight away.',
             buttons: [{ text: 'Book a Free Call', link: pageLink('contact') }],
-            image: { art: 'stack', alt: 'A filing calendar with every deadline ticked' },
+            image: { art: 'grid', alt: 'A filing calendar with every deadline ticked' },
           },
         },
         {
