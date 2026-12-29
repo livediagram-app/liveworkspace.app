@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '@liveworkspace/ui/toast';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
@@ -27,10 +27,13 @@ afterEach(cleanup);
 function header(initial: BoardWidgetId[]) {
   const onWidgets = vi.fn();
   const onQuick = vi.fn();
+  // The editor's own Undo (or Cmd/Ctrl-Z), putting the widgets back as they were, past the toast.
+  const restore: { current: (widgets: BoardWidgetId[]) => void } = { current: () => {} };
   // The board as the plan keeps it: each write lands, so Undo reads the widgets as they are by then.
   function Board() {
     const [widgets, setWidgets] = useState(initial);
     const [quick, setQuick] = useState<QuickFilter>({ mine: 'p', type: 'task' });
+    restore.current = setWidgets;
     const setup = { ...presetSetup('kanban'), widgets };
     return (
       <PlanBoardHeader
@@ -63,7 +66,7 @@ function header(initial: BoardWidgetId[]) {
       <Board />
     </ToastProvider>,
   );
-  return { onWidgets, onQuick };
+  return { onWidgets, onQuick, restore };
 }
 
 // The widget's menu Remove.
@@ -109,5 +112,32 @@ describe('taking a widget off the board', () => {
     expect(onWidgets).toHaveBeenCalledWith(['mine', 'types'], undefined);
     fireEvent.click(await screen.findByRole('button', { name: 'Undo removing Item Count' }));
     expect(onWidgets).toHaveBeenLastCalledWith(['mine', 'types', 'count'], undefined);
+  });
+
+  it('closes the toast once its Undo has put the widget back', async () => {
+    header(['mine', 'types', 'count']);
+    await removeFromMenu('Only Mine');
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo removing Only Mine' }));
+    await waitFor(() => expect(screen.queryByText('Removed Only Mine.')).toBeNull(), {
+      timeout: 3000,
+    });
+  });
+
+  it("closes the toast when the editor's Undo puts the widget back instead", async () => {
+    const { restore } = header(['mine', 'types', 'count']);
+    await removeFromMenu('Only Mine');
+    expect(await screen.findByText('Removed Only Mine.')).toBeTruthy();
+    act(() => restore.current(['mine', 'types', 'count']));
+    await waitFor(() => expect(screen.queryByText('Removed Only Mine.')).toBeNull(), {
+      timeout: 3000,
+    });
+  });
+
+  it('keeps the toast while the widget stays off, whatever else changes', async () => {
+    const { restore } = header(['mine', 'types', 'count']);
+    await removeFromMenu('Only Mine');
+    expect(await screen.findByText('Removed Only Mine.')).toBeTruthy();
+    act(() => restore.current(['types']));
+    expect(screen.getByText('Removed Only Mine.')).toBeTruthy();
   });
 });

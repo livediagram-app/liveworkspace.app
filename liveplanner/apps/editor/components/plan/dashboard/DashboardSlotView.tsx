@@ -13,6 +13,7 @@ import { dashboardNeighbour, moveDashboardSlot, removeDashboardSlot } from '@liv
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { WidgetMenu } from '../widget-menu/WidgetMenu';
 import { useWidgetMenuOpener, type WidgetMenuPoint } from '../widget-menu/useWidgetMenuOpener';
+import { slotRemovedKey } from '../widget-menu/undo-toast-keys';
 import { usePlan } from '../PlanContext';
 import { slotMenuTitle } from './slot-menu-title';
 import { DASHBOARD_SPANS, type DashboardLayout, type DashboardSlot } from '@liveplanner/project';
@@ -143,6 +144,7 @@ export function DashboardSlotView({
     void offerUndo({
       message: `Removed ${menuTitle}.`,
       undoLabel: `Undo removing ${menuTitle}`,
+      key: slotRemovedKey(slot.id),
       act: () => {
         undo = actions.changeDashboard(
           (l) => removeDashboardSlot(l, rowId, slot.id),

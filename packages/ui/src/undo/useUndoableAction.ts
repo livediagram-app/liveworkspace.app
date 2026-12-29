@@ -17,6 +17,9 @@ export type UndoableAction = {
   undoLabel?: string;
   // Said in an error toast when the undo couldn't run.
   undoFailed?: string;
+  // The toast's key, for a caller that closes it (`dismissAction`) once the action is undone another way, by the
+  // editor's Undo or Cmd/Ctrl-Z, so no toast offers to undo what is already undone. A fresh key when absent.
+  key?: string;
 };
 
 export const UNDO_FAILED_MESSAGE = 'Couldn’t undo that. Try Undo (Cmd/Ctrl-Z) instead.';
@@ -31,8 +34,9 @@ export function useUndoableAction(): (action: UndoableAction) => Promise<boolean
       const done = await action.act();
       if (done === false) return false;
       next += 1;
-      // Its own key: a second action's toast never takes this one's Undo away.
-      const key = `undo:${next}`;
+      // Its own key: a second action's toast never takes this one's Undo away. A caller's key names what it undoes,
+      // so a second toast for the same thing takes the first one's place.
+      const key = action.key ?? `undo:${next}`;
       let used = false;
       const failed = () => toast.error(action.undoFailed ?? UNDO_FAILED_MESSAGE);
       toast.action({

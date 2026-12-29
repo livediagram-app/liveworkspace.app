@@ -30,6 +30,7 @@ import { BoardWidgetZone } from './widgets/BoardWidgetZone';
 import { FieldWidgetView } from './widgets/FieldWidgetView';
 import { useFieldWidgets } from './widgets/use-field-widgets';
 import { quickLeft, quickRestored } from './widgets/widget-narrowing';
+import { useCloseRemovedToasts, widgetRemovedKey } from './widget-menu/undo-toast-keys';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { BoardTitle } from './BoardTitle';
@@ -148,6 +149,9 @@ export function PlanBoardHeader({
   // Undo puts it back where it was, with the narrowing it cleared, over the board as it is by then.
   const offerUndo = useUndoableAction();
   const latest = useLatest({ widgets, quick });
+  // A widget back (its toast's Undo, the editor's Undo or Cmd/Ctrl-Z): its Remove toast closes.
+  const removedKey = (kind: BoardWidgetId) => widgetRemovedKey(boardId ?? '', kind);
+  useCloseRemovedToasts(widgets.map(removedKey));
   const removeWithUndo = (kind: BoardWidgetId) => {
     const at = widgets.indexOf(kind);
     if (at < 0) return;
@@ -158,6 +162,7 @@ export function PlanBoardHeader({
     void offerUndo({
       message: `Removed ${name}.`,
       undoLabel: `Undo removing ${name}`,
+      key: removedKey(kind),
       act: () => onWidgets(next, left.changed ? left.kept : undefined),
       undo: () => {
         const now = latest.current;

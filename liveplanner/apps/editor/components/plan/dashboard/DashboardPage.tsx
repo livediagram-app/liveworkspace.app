@@ -25,6 +25,7 @@ import {
   type DashboardContextValue,
 } from './dashboard-context';
 import { DashboardRowView } from './DashboardRowView';
+import { slotRemovedKey, useCloseRemovedToasts } from '../widget-menu/undo-toast-keys';
 import { useFitGuard } from './useFitGuard';
 import { useSlotMove } from './useSlotMove';
 import { DashboardMenuName } from './DashboardMenuName';
@@ -86,6 +87,12 @@ export function DashboardPage({
   const dashboard = useMemo(() => dashboardOf(tab), [tab]);
   const elements = useMemo(() => new Map(tab.elements.map((e) => [e.id, e])), [tab.elements]);
   const guard = useFitGuard(pageRef, dashboard, elements);
+  // A filled slot back (its Remove toast's Undo, the editor's Undo or Cmd/Ctrl-Z): its Remove toast closes.
+  useCloseRemovedToasts(
+    dashboard.rows.flatMap((r) =>
+      r.slots.filter((s) => s.content).map((s) => slotRemovedKey(s.id)),
+    ),
+  );
   // A slot carried by its grip (plan-tabs.md "Moving a slot"): see useSlotMove.
   const { moving, beginMove } = useSlotMove({
     pageRef,
