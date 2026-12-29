@@ -58,10 +58,13 @@ beside it.
 - **Pages**, in order: place, id, route, title, `home`, `nav off`, `noindex` and any route problem (`checkRoutes`,
   in the editor's words), then each section on one line: its
   place, id, `kind.variant` (or `custom`), its key text (the heading, else the first words, cut to 60 characters),
-  how many items it holds, `component` for a component's use, `connected <app> "<name>"` for a connected section, and
-  `overrides` when any node holds a Tablet or Phone override.
+  how many items it holds, `component` for a component's use, `connected <app> "<name>"` for a connected section,
+  `overrides` when any node holds a Tablet or Phone override, and for a Concept Graphic its rows in order
+  (`rows "Discover" (A first chat), "Design", ...`, each cut to 40 characters) and its centre (`centre "You"`) where
+  its graphic draws one.
 - **Variants**: last, the variants an agent may add, by kind, once (`hero split|centred|statement|panel; ...`), so a
-  first `add_section` needs no other read.
+  first `add_section` needs no other read; the Concept Graphic's graphics among them (`concept
+layer-stack|pyramid|...`).
 - **Detail**: `ref` names a page (a page ref) or a section (a section ref): that part alone, each section's node tree
   one node a line, indented: id, type, slot name, its words or picture address, its text style, and each override as
   `tablet {...}` / `phone {...}`. The ids are what `set_node` takes.
@@ -127,6 +130,14 @@ text, meta, image, icon, points, button}]`, `fields [{title, meta}]`. A point is
   built-in picture by id (`BUILT_IN_IMAGES`: shown while there is no `src`; the tool's description lists the ids); a
   Logos item's picture may instead name a built-in logo mark, `mark` (`LOGO_MARKS`). Words over the model's limits are
   refused (`too_long`), never cut silently.
+- **A Concept Graphic's rows** (`content.concept`, on a `concept.*` section only: [Section library](../030-site/section-library.md)
+  "Concept graphics"): `{rows: [{label, note?}], label?}`, the rows its graphic draws in order and, for a Cycle or a
+  Hub, the centre's words. A label is 1 to 60 characters, a note at most 40, the centre at most 60. `rows` replaces
+  the section's rows and must hold at least the graphic's fewest and at most its most (a Pyramid 2 to 6), else
+  `limit` naming them; `label` alone changes only the centre, and `""` clears it. `add_section` with no `concept`
+  starts from the graphic's sample rows; `fill_section` with only `concept` leaves the section's words as they are. On
+  a component's use the rows are the component's, so every page that shows it changes. `concept` on any other kind is
+  refused (`invalid_change`).
 - **Props** (`set_node`): the node props of the model (`NodeProps`), checked by its own reader (`parseProps`): a key
   the model does not know, or a value its reader would drop, is refused (`prop_invalid`) naming the key and what it
   takes. Colours are a palette role (`{"token": "accent"}`) or `{"hex": "#rrggbb"}`; a link is `{"page": <page

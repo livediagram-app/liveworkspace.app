@@ -469,23 +469,42 @@ A **Concept Graphic** section (`kind: 'concept'`) is the canvas palette's Concep
   first six) and keeps the rest for a swap back; notes show where the graphic draws them (a layer's side note, a
   funnel tier's value, a stage's note, a milestone's when). A new section starts from the graphic's own sample rows,
   in words for a business (Discover, Design, Build, Launch), not a tech stack.
+- **A swap to a Cycle or a Hub never leaves its Centre empty** (`conceptAfterSwap`): the centre's words carry over
+  when the section has them; else the section's heading becomes the centre when it is short enough to sit in it (24
+  characters at most), else the graphic's own sample centre ("Every season", "You"). The rows a section showed
+  before the swap (its graphic's sample, for a section saved before it held rows) go with it.
+- **Saved as a component, its rows go with it**: Save as Component keeps the section's graphic (`variant`) and rows
+  (`concept`) on the component, and a component placed on a page shows that graphic with those rows. A use's rows are
+  the component's, so editing them in the Design panel edits every page that shows it, as its words do; Detach keeps a
+  copy of them, and Duplicate Page copies them with the section.
 - **Edited in the Design panel**: the section's **Rows** group, named for the graphic ("Pyramid"), holds the
   canvas's own row editor (`ConceptRowsEditor`): a label each, a note where it is drawn, up, down and remove, and
   Add, bounded by the graphic's minimum and maximum; a Cycle or a Hub has its **Centre** too. Typing commits on
   leaving the field, one undo step.
-- **Drawn as a picture, in the theme**: the one renderer builds the canvas element (`createShape` and its variant)
-  at the graphic's site size and draws it with the export's headless renderer (`renderElementsToSvg`), filled in the
-  theme's accent on the page's background, its words in the ink the renderer picks for them. It goes in as an
-  `<img>` of a `data:image/svg+xml` picture with its size written (the published page's policy allows a `data:`
-  picture and nothing inline), its alt text the graphic's name and its rows in order ("Pyramid: Vision, Strategy,
-  Objectives"). Where the theme has a dark palette, a second picture drawn in it sits beside the first, `aria-hidden`,
-  and the dark palette's scope (`darkScope`) shows it in the light one's place. A picture is as wide as its graphic
-  (a Pyramid 640 px, Chevrons and Timeline the column's width), never wider than its column, its height following.
-  On a phone (the Phone container query) each is drawn again at the phone's column (340 px, `conceptPhoneSize`), so
-  its words keep their size rather than shrinking with the picture; Chevrons and Timeline are drawn 760 px wide
-  instead and swipe sideways in their row. Only the wide light picture is read; the others are `aria-hidden`. Only a
-  page holding one carries its rules. The editor's canvas, its gallery cards and its Preview load the drawer once
-  they show one (`lib/concept-drawer.ts`).
+- **Drawn inline, in the theme and the site's fonts**: the one renderer builds the canvas element (`createShape` and
+  its variant) at the graphic's site size and draws it with the export's headless renderer (`renderElementsToSvg`),
+  filled in the theme's accent on the page's background, its words in the ink the renderer picks for them. It goes
+  in as an inline `<svg>` with its size and `viewBox` written: no `style` attribute and no `<style>` element (the
+  published page's policy allows neither), only SVG presentation attributes. Its words are set in the site's body
+  face by the site stylesheet (`.ls-gx text`; the drawing's own `font-family` attribute is left out), so they read in
+  the page's own type, as an `<img>` of a `data:` picture never could (it cannot load the page's web fonts). The
+  drawing holds no ids, so its copies on one page never collide. The read copy is `role="img"` with its alt text as
+  its `aria-label`: the graphic's name and its rows in order ("Pyramid: Vision, Strategy, Objectives"). Where the
+  theme has a dark palette, a second drawing in it sits beside the first, `aria-hidden`, and the dark palette's scope
+  (`darkScope`) shows it in the light one's place. A drawing is as wide as its graphic (a Pyramid 640 px, Chevrons
+  and Timeline the column's width), never wider than its column, its height following. On a phone (the Phone
+  container query) each is drawn again at the phone's column (340 px, `conceptPhoneSize`), so its words keep their
+  size rather than shrinking with the drawing; Chevrons and Timeline are drawn 760 px wide instead and swipe sideways
+  in their row. Only the wide light drawing is read; the others are `aria-hidden`. Only a page holding one carries
+  its rules. Inline, a graphic's four drawings weigh less than its `data:` pictures did (no URL encoding): 4 to 10 KB
+  of HTML and its share of the stylesheet, so a home with three of the heaviest, light and dark, stays under the home
+  page's 60 KB budget. The editor's canvas, its gallery cards and its
+  Preview load the drawer once they show one (`lib/concept-drawer.ts`).
+- **A Pyramid's words always fit**: when a tier's label cannot sit in its tier on one line at a readable size (12 px;
+  a narrow apex, a long label, a phone's column), the Pyramid is drawn on the left of its width and every label sits
+  beside its tier instead, left-aligned at the tier's middle and joined to it by a hairline in the accent, wrapped
+  over two lines where it needs them (`pyramidBeside`, `concept-draw.ts`). All the labels move together, so the tiers
+  read as one list.
 
 ## In the category bar
 

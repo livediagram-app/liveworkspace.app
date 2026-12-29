@@ -170,7 +170,9 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   `tel:` with its spaces taken out), so a footer's Contact line is a link with nothing set ([Section
   library](section-library.md) "A footer column's lines are links").
 - A section showing a saved **component** (`componentId`) draws the component's tree; editing it edits the
-  component, so every page that shows it changes. Save as Component copies a section into `site.components`.
+  component, so every page that shows it changes. Save as Component copies a section into `site.components`: its
+  tree, and for a Concept Graphic its graphic (`variant`) and rows (`concept`), which a use draws and edits in
+  place of its own ([Section library](section-library.md) "Concept graphics").
 - A **connected section** (kind `articles`, `docs`, `form` or `design`) carries its **link**, `source`: the source
   app, the item and how it shows. What it draws is read from the source, never stored on the site
   ([Connected content](../050-connected-content/connected-content.md)).

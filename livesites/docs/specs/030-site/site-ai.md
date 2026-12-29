@@ -46,6 +46,14 @@ placeholder that reads as one (`hello@example.com`, `Your phone number`, `Your s
 after the reply is read the same guard swaps any email, phone number or price that is not in the line for its
 placeholder, so "a price list for our cream teas" never publishes made-up prices.
 
+The library the model reads holds the Concept Graphic's graphics too (`concept.pyramid` "Pyramid", ...: [Section
+library](section-library.md) "Concept graphics"), so "the four steps of working with us" can answer Chevrons. Its
+answer may carry the graphic's rows, `concept {rows: [{label, note?}], label?}`: a label each of one to four words, a
+note only where the graphic draws one (a layer's side note, a funnel tier's figure, a stage's note, a milestone's
+when), and a Cycle's or Hub's centre. They are read as the stored rows are (`parseConcept`: every label and note
+capped), bounded by the graphic's fewest and most; fewer than its fewest are dropped for its sample rows. The same
+guard keeps their prices and numbers to the line's.
+
 ## Build with AI's page
 
 Add Page's **Build with AI** switch (the platform's `Switch`, the one Built with livesites uses) sits under Address,
@@ -63,14 +71,18 @@ the Pages sidebar, the rail and the phone's Pages sheet (a link's Add Page keeps
 - **What it may answer:** a search description and three to six sections, each a Section Library variant (so the page
   looks like the templates' pages, whose page names and layouts the prompt lists as examples), written in the site's
   own voice, about this page's subject. Testimonials, logos and stats are never chosen (they would be made-up
-  quotes, clients and figures), and a team only when the site already has one, with its people's names.
+  quotes, clients and figures), and a team only when the site already has one, with its people's names. A Concept
+  Graphic may be one of them where the page explains steps, stages, layers or milestones the brief gives (a process,
+  a history), its rows written as in Describe a New One (above); a Funnel's figures or a Timeline's years only from
+  the brief.
 - **Nothing is invented:** contact details, prices and claims come only from the brief. A missing one is written as
   a placeholder that reads as one: `hello@example.com`, `Your phone number`, `Your street address`, `Your price`.
   After the reply is read a guard swaps any email, phone number or price that is not in the brief for its
   placeholder.
 - **Built like a tile:** each section is its variant with the kind's sample pictures, icons and layout and the
   reply's words only (an empty word is left out, never the sample's); a sample's link to a page the site does not
-  have is dropped. The sections land on the page in one commit: **one undo step**, after the step that added the page.
+  have is dropped. A Concept Graphic is built with the reply's rows; one the reply gave no rows is left out, as a
+  section with no words is (the sample's rows are another business's). The sections land on the page in one commit: **one undo step**, after the step that added the page.
 - **While it builds** the page's empty slot on the canvas shows a calm card instead of Add Your First Section:
   "Building <title> from your site…", a skeleton of section bars filling in one after another (still under reduced
   motion), and **Cancel**, which stops the request and leaves the page empty. The page is not locked: a section added
