@@ -359,7 +359,8 @@ if I click an element while style bar is open"): picking a section or element wh
 shows that selection's Design panel.
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
-  Section"). It has **no Desktop, Tablet and Phone tabs** (Thomas, 2026-12-20: "I don't like how I can select desktop
+  Section"), an item and its parts by what the items are ("Quote in Testimonials", "Plan Title in Pricing"), never
+  the library's generic "Item". It has **no Desktop, Tablet and Phone tabs** (Thomas, 2026-12-20: "I don't like how I can select desktop
   tablet phone in the right sidebar"): it edits the breakpoint the device shown falls in, and its first line says which,
   read only: the breakpoint as a small chip with its glyph, then what an edit there does. **Desktop**: "The base for
   every size." **Tablet** or **Phone** with nothing of its own: "Changes here override Desktop." With overrides: a dot,

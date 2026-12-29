@@ -26,7 +26,7 @@ import { BREAKPOINT_WIDTHS } from '@livesites/design/site';
 import { escapeStep, frameForKey } from './site-keys';
 import { themeToastText } from './useShuffle';
 import { renderEditorPage } from './site-render-cache';
-import { propWord } from './SiteDesignPanel';
+import { partName, propWord } from './SiteDesignPanel';
 
 describe('the site editor store', () => {
   beforeEach(() => resetSiteEditorForTests());
@@ -177,6 +177,17 @@ describe('the editor render cache', () => {
     );
     expect(b.sections[1]).toBe(a.sections[1]);
     expect(b.open).not.toBe(a.open);
+  });
+});
+
+describe('the Design panel’s title', () => {
+  it('names an item’s parts for what the items are, never the library’s generic Item', () => {
+    expect(partName('Item Text', 'quote')).toBe('Quote Text');
+    expect(partName('Item', 'plan')).toBe('Plan');
+    expect(partName('Item Title', 'feature')).toBe('Feature Title');
+    expect(partName('Heading', 'plan')).toBe('Heading');
+    expect(partName('Items', undefined)).toBe('Items');
+    expect(partName('Itemised', 'plan')).toBe('Itemised');
   });
 });
 

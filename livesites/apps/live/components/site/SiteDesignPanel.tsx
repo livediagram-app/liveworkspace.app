@@ -41,6 +41,7 @@ import { LogosLook } from './design/LogosLook';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
 import { selectedItem } from './items/selected-item';
+import { titleNoun } from './items/useItemActions';
 
 const NODE_LABEL: Record<SiteNode['type'], string> = {
   section: 'Section',
@@ -136,7 +137,7 @@ export function SiteDesignPanel() {
   const title =
     node === root
       ? `${kindLabel(section.kind)} Section`
-      : `${node.name ?? NODE_LABEL[node.type]} in ${kindLabel(section.kind)}`;
+      : `${partName(node.name ?? NODE_LABEL[node.type], item?.noun[0])} in ${kindLabel(section.kind)}`;
   return (
     <SitePanel
       name="Design"
@@ -203,6 +204,13 @@ export function SiteDesignPanel() {
       <MotionControls editor={bp === 'desktop' ? editor : editorFor(node, 'desktop')} />
     </SitePanel>
   );
+}
+
+/** A part's name in the panel's title: the library's generic "Item" named for what the items are ("Item Text" in
+ *  Testimonials is "Quote Text"), any other name as it is. */
+export function partName(name: string, noun: string | undefined): string {
+  if (!noun || !/^Item\b/.test(name)) return name;
+  return `${titleNoun(noun)}${name.slice(4)}`;
 }
 
 /** A section's main row or grid: its Items when it has them, else the first row or grid of two or more, searched
