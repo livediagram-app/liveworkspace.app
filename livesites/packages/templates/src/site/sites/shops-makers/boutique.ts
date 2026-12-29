@@ -151,8 +151,8 @@ export const BOUTIQUE_SITE: SiteTemplate = {
                 title: 'Personal styling, an hour at a time',
                 text: 'Tell Hattie what the clothes are for, a wedding, a new job, a wardrobe that has stopped working, and she pulls a rail before you arrive. £45, taken off anything you buy.',
                 image: {
-                  art: 'rings',
-                  alt: 'The round mirror in the big fitting room, a rail of jackets beside it',
+                  art: 'leaf',
+                  alt: 'A sprig of willow in a vase by the fitting-room mirror, a rail of jackets beside it',
                 },
               },
               {
