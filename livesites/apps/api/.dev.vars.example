@@ -34,6 +34,10 @@ SUBSCRIPTION_KEY=dev-livesites-subscription-key
 # MODERATION_TOKEN=dev-livesites-moderation
 # Custom domains call Cloudflare for real: leave them off locally.
 # CLOUDFLARE_SAAS_TOKEN=
+# The person check on published forms (docs/specs/040-publishing/hosting.md "The person check"): Cloudflare's
+# documented Turnstile test keys, whose widget always passes on any hostname. A deployed api sets its own.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
 # Connected content (docs/specs/050-connected-content): each source app's api origin when its Worker isn't bound
 # locally, and CONNECTED_FIXTURES=true to answer every connected read from fixed sources instead (never deployed).

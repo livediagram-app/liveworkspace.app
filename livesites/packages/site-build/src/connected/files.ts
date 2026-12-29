@@ -7,18 +7,23 @@ import { file, TYPES } from '../files';
 import { shortHash } from '../hash';
 import type { BuildFile } from '../types';
 import { DECK_KIND, ZOOM_KIND, type ConnectedPlan } from './plan';
-import { DECK_JS, DIAGRAM_ZOOM_JS, DOCS_SEARCH_JS, FORM_JS } from './scripts';
+import { DECK_JS, DIAGRAM_ZOOM_JS, DOCS_SEARCH_JS, formScript } from './scripts';
 
 export type ConnectedFiles = {
   files: BuildFile[];
   /** The scripts a page links: the docs search on a page drawing Docs, the form's on one drawing a Form, the motion
    *  script on one with an animated node. */
   scriptsOf: (d: DrawnPage) => BuildFile[];
+  /** Whether a page posts a form (a Form or Contact section): its policy takes Turnstile (hosting.md "The person
+   *  check"). */
+  sends: (d: DrawnPage) => boolean;
 };
 
 export async function connectedFiles(
   drawn: readonly DrawnPage[],
   plan: Pick<ConnectedPlan, 'files'>,
+  /** The person check's site key and the site's id, written into the form script; null sends no widget. */
+  challenge: { siteKey: string; siteId: string } | null = null,
 ): Promise<ConnectedFiles> {
   const files: BuildFile[] = [];
   const searchFile = drawn.some((d) => d.kinds.has('docs'))
@@ -30,8 +35,9 @@ export async function connectedFiles(
       )
     : null;
   const sends = (d: DrawnPage) => d.kinds.has('form') || d.kinds.has('contact');
+  const formJs = formScript(challenge);
   const formFile = drawn.some(sends)
-    ? await file(`_assets/form.${await shortHash(FORM_JS)}.js`, TYPES.js, FORM_JS, 'immutable')
+    ? await file(`_assets/form.${await shortHash(formJs)}.js`, TYPES.js, formJs, 'immutable')
     : null;
   const own = async (name: string, kind: string, body: string) =>
     drawn.some((d) => d.kinds.has(kind))
@@ -63,5 +69,5 @@ export async function connectedFiles(
       d.kinds.has(DECK_KIND) ? deckFile : null,
       animates(d) ? motionFile : null,
     ].filter((f): f is BuildFile => !!f);
-  return { files, scriptsOf };
+  return { files, scriptsOf, sends };
 }

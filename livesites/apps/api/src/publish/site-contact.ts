@@ -18,6 +18,7 @@ import { sendEmail } from '../email/client';
 import { contactEmail } from '../email/templates';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
+import { siteHostnames, verifyChallenge } from './challenge';
 import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 
@@ -214,6 +215,15 @@ export async function handleSiteContact(
     !(await env.CONTACT_RATE_LIMITER.limit({ key: `site:${siteId}` })).success
   )
     return reply(429, 'busy');
+  // The person check (hosting.md "The person check"): a Turnstile token for this site's Contact form, or nothing.
+  const checked = await verifyChallenge(env, {
+    token: body.challenge,
+    ip: request.headers.get('CF-Connecting-IP'),
+    action: 'contact',
+    siteId,
+    hostnames: siteHostnames(env, site),
+  });
+  if (checked !== 'ok') return reply(checked === 'refused' ? 403 : 503, 'challenge');
   const found = await contactOf(env, siteId, site.buildId, sectionId);
   if (!found) return reply(404, 'gone');
   const rows = labelledAnswers(found.contact, answers);

@@ -74,6 +74,9 @@ export type BuildInput = {
   /** Each connected section's content, by section id, as the api read it at this publish (connected-content.md
    *  "Publishing"). A connected section with none stops the build. */
   connected?: Readonly<Record<string, ConnectedContent>>;
+  /** The person check's Turnstile site key (hosting.md "The person check"): written into the form script; absent
+   *  renders no widget, and the api then takes no post. */
+  challenge?: { siteKey: string };
 };
 
 export type CacheClass = 'immutable' | 'revalidate';
@@ -86,6 +89,8 @@ export type BuildFile = {
   cache: CacheClass;
   /** The first 10 hex characters of the body's SHA-256. */
   hash: string;
+  /** A page with a form: the host widens its policy for Turnstile (hosting.md "The person check"). */
+  challenge?: true;
 };
 
 export type ProblemCode =

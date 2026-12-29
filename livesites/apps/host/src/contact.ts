@@ -2,10 +2,11 @@
 // to its site's address, `/_contact/<section id>`, and the host passes the answers on to the api, which emails them
 // to the site owner or makes one card in a plan, as the live build's `_host/contact.json` names. The host takes
 // what a Form section's post takes: a capped body, the honeypot, the stamp (a post made under 3 seconds after its
-// page loaded is refused). The site keeps nothing. JSON to the form script, else a redirect back to the page at the
+// page loaded is refused), and the person check's token (challenge.ts), which the api checks. The site keeps nothing. JSON to the form script, else a redirect back to the page at the
 // form's sent or failed message.
 import { backPath, MAX_FORM_BYTES, MIN_FILL_MS } from './forms';
 import type { Env } from './env';
+import { CHALLENGE_WORDS, checkPage, checkPageAnswer, siteKeyOf, TOKEN_FIELD } from './challenge';
 
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
 /** A field's name is its node's id. */
@@ -45,7 +46,8 @@ type Outcome = { ok: true } | { ok: false; status: number; message: string };
 export function contactAnswers(form: URLSearchParams): Record<string, string> {
   const answers: Record<string, string> = {};
   for (const key of new Set(form.keys())) {
-    if (key.startsWith('_') || key === 'website' || !FIELD.test(key)) continue;
+    if (key.startsWith('_') || key === 'website' || key === TOKEN_FIELD || !FIELD.test(key))
+      continue;
     const value = (form.get(key) ?? '').trim();
     if (value) answers[key] = value.slice(0, ANSWER_MAX);
     if (Object.keys(answers).length >= FIELDS_MAX) break;
@@ -55,7 +57,7 @@ export function contactAnswers(form: URLSearchParams): Record<string, string> {
 
 async function passOn(
   env: Pick<Env, 'API' | 'API_ORIGIN'>,
-  body: { siteId: string; sectionId: string; answers: Record<string, string> },
+  body: { siteId: string; sectionId: string; answers: Record<string, string>; challenge: string },
   ip: string | null,
 ): Promise<Outcome> {
   const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
@@ -80,6 +82,7 @@ async function passOn(
   if (res.status === 400) return { ok: false, status: 400, message: CONTACT_WORDS.empty };
   if (res.status === 413) return { ok: false, status: 413, message: CONTACT_WORDS.large };
   if (res.status === 429) return { ok: false, status: 429, message: CONTACT_WORDS.limited };
+  if (res.status === 403) return { ok: false, status: 403, message: CHALLENGE_WORDS.refused };
   return { ok: false, status: 502, message: CONTACT_WORDS.failed };
 }
 
@@ -115,7 +118,7 @@ export async function submitContact(
         headers,
       });
     }
-    const back = backPath(request, url);
+    const back = backPath(request, url, form);
     const anchor = sid ? `#form-${outcome.ok ? 'sent' : 'error'}-${sid}` : '';
     headers.set('Location', `${back}${anchor}`);
     return new Response(null, { status: 303, headers });
@@ -133,9 +136,23 @@ export async function submitContact(
   const answers = contactAnswers(form);
   if (!Object.keys(answers).length)
     return reply({ ok: false, status: 400, message: CONTACT_WORDS.empty });
+  // The person check (hosting.md "The person check"): with no token, the check page (a script's post, a refusal); with
+  // one, the api checks it beside the answers.
+  const token = form.get(TOKEN_FIELD) ?? '';
+  if (!token) {
+    const siteKey = wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
+    // The page it came from rides along, since the check page's own post names only itself.
+    form.set('_back', backPath(request, url, form));
+    if (siteKey)
+      return checkPageAnswer(
+        checkPage({ action: url.pathname, kind: 'contact', siteId: site.siteId, siteKey, form }),
+        security,
+      );
+    return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+  }
   const outcome = await passOn(
     env,
-    { siteId: site.siteId, sectionId: sid, answers },
+    { siteId: site.siteId, sectionId: sid, answers, challenge: token },
     request.headers.get('cf-connecting-ip'),
   );
   if (!outcome.ok) console.info(`[host] contact ${outcome.status}`, { siteId: site.siteId });

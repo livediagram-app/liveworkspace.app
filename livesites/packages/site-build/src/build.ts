@@ -114,7 +114,10 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
 
   const sheets = await stylesheets(input, drawn, [NOT_FOUND_CSS]);
   const looks = siteLooks(input);
-  const extras = await connectedFiles(drawn, plan);
+  const challenge = input.challenge
+    ? { siteKey: input.challenge.siteKey, siteId: input.siteId }
+    : null;
+  const extras = await connectedFiles(drawn, plan, challenge);
   const files: BuildFile[] = [
     sheets.site,
     ...extras.files,
@@ -133,7 +136,9 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       input.badge,
     );
     const doc = pageHtml(lang, head(d, [looks.fontPreloadTag, d.preload]), body);
-    files.push(await file(filePathOf(d.page.route), TYPES.html, doc, 'revalidate'));
+    const page = await file(filePathOf(d.page.route), TYPES.html, doc, 'revalidate');
+    // A page with a form takes Turnstile in its policy, and only it (hosting.md "The person check").
+    files.push(challenge && extras.sends(d) ? { ...page, challenge: true } : page);
     const htmlBytes = byteLength(doc);
     if (htmlBytes > MAX_PAGE_HTML_BYTES)
       problems.push({
@@ -189,6 +194,16 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
         '_host/contact.json',
         'application/json; charset=utf-8',
         JSON.stringify({ siteName: site.settings.name || 'Untitled Site', contacts }),
+        'revalidate',
+      ),
+    );
+  // The person check's site key, for the host's own check page on a free address (hosting.md "The person check").
+  if (challenge && drawn.some(extras.sends))
+    files.push(
+      await file(
+        '_host/challenge.json',
+        'application/json; charset=utf-8',
+        JSON.stringify({ siteKey: challenge.siteKey }),
         'revalidate',
       ),
     );

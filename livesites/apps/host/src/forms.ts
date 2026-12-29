@@ -3,8 +3,16 @@
 // response route, so the published page stays static and its policy keeps `form-action 'self'` and
 // `connect-src 'self'`. Only a code the live build names is passed on (`_host/forms.json`, never served). A filled
 // honeypot is thanked and dropped; a post made under 3 seconds after its page loaded (the form script's `_ts`) is
-// refused. The site keeps nothing.
+// refused; then the person check (challenge.ts). The site keeps nothing.
 import type { Env } from './env';
+import {
+  CHALLENGE_WORDS,
+  checkFormToken,
+  checkPage,
+  checkPageAnswer,
+  siteKeyOf,
+  TOKEN_FIELD,
+} from './challenge';
 
 /** The largest form body the host reads. */
 export const MAX_FORM_BYTES = 64 * 1024;
@@ -47,9 +55,12 @@ export const FORM_WORDS = {
   gone: "This form isn't on the site any more.",
 } as const;
 
-/** Where a plain post goes back to: the page the form is on (the `Referer`'s path on this host), else the home page.
- *  Never a path that starts `//`, which a browser would read as another host. */
-export function backPath(request: Request, url: URL): string {
+/** Where a plain post goes back to: the page the form is on (the form script's `_back`, a root path, which a sandboxed
+ *  page's post needs since it sends no `Referer`; else the `Referer`'s path on this host), else the home page. Never a
+ *  path that starts `//`, which a browser would read as another host. */
+export function backPath(request: Request, url: URL, form?: URLSearchParams | null): string {
+  const sent = form?.get('_back') ?? '';
+  if (/^\/(?![/\\])[^\s]*$/.test(sent) && sent.length <= 2000) return sent;
   const referer = request.headers.get('referer');
   if (!referer) return '/';
   try {
@@ -152,7 +163,7 @@ async function passOn(
  *  failed message, which the page shows with no script. */
 export async function submitForm(
   request: Request,
-  env: Pick<Env, 'SITES_BUCKET' | 'PLANNER_API' | 'FORMS_API_ORIGIN'>,
+  env: Pick<Env, 'SITES_BUCKET' | 'PLANNER_API' | 'FORMS_API_ORIGIN' | 'API' | 'API_ORIGIN'>,
   site: { siteId: string; buildId: string },
   code: string,
   security: Headers,
@@ -182,7 +193,7 @@ export async function submitForm(
         headers,
       });
     }
-    const back = backPath(request, url);
+    const back = backPath(request, url, form);
     const anchor = sid ? `#form-${outcome.ok ? 'sent' : 'error'}-${sid}` : '';
     headers.set('Location', `${back}${anchor}`);
     return new Response(null, { status: 303, headers });
@@ -196,12 +207,28 @@ export async function submitForm(
   const stamp = Number(form.get('_ts'));
   if (form.get('_ts') && Number.isFinite(stamp) && now - stamp < MIN_FILL_MS)
     return reply({ ok: false, status: 429, message: FORM_WORDS.quick });
-  const outcome = await passOn(
-    env,
-    code,
-    answersOf(form, shape),
-    request.headers.get('cf-connecting-ip'),
-  );
+  // The person check (hosting.md "The person check"): a post with no token gets the check page, a script's a refusal.
+  const ip = request.headers.get('cf-connecting-ip');
+  const token = form.get(TOKEN_FIELD) ?? '';
+  if (!token) {
+    const siteKey = wantsJson ? null : await siteKeyOf(env.SITES_BUCKET, site);
+    // The page it came from rides along, since the check page's own post names only itself.
+    form.set('_back', backPath(request, url, form));
+    if (siteKey)
+      return checkPageAnswer(
+        checkPage({ action: url.pathname, kind: 'form', siteId: site.siteId, siteKey, form }),
+        security,
+      );
+    return reply({ ok: false, status: 403, message: CHALLENGE_WORDS.refused });
+  }
+  const checked = await checkFormToken(env, { siteId: site.siteId, token }, ip);
+  if (checked !== 'ok')
+    return reply({
+      ok: false,
+      status: checked === 'refused' ? 403 : 502,
+      message: checked === 'refused' ? CHALLENGE_WORDS.refused : FORM_WORDS.failed,
+    });
+  const outcome = await passOn(env, code, answersOf(form, shape), ip);
   if (!outcome.ok) console.info(`[host] form ${outcome.status}`, { siteId: site.siteId });
   return reply(outcome);
 }

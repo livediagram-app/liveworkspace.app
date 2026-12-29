@@ -23,6 +23,7 @@ import { handleEmailOptOut } from './routes/email-optout-route';
 import { handleModeration } from './publish/moderation';
 import { handleSiteReports } from './publish/site-reports';
 import { handleSiteContact } from './publish/site-contact';
+import { handleSiteChallenge } from './publish/challenge';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import { handleEvents } from './routes/events';
 import { handleImages } from './routes/images';
@@ -125,6 +126,8 @@ async function routeApiRequest(
   // A published Contact form's answers, from the host (publish/site-contact.ts): limited per network and per site.
   if (segments[1] === 'site-contact')
     return handleSiteContact(request, env, (p) => executionCtx?.waitUntil(p));
+  // A Form section's person check, from the host (publish/challenge.ts): limited per network.
+  if (segments[1] === 'site-challenge') return handleSiteChallenge(request, env);
 
   // Workbench pairing, tickets and sessions are liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): the router sends
   // /api/workbench/* there itself; a caller that reaches this api directly (the CLI against `wrangler dev`) is

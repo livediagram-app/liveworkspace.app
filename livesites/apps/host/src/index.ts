@@ -18,6 +18,7 @@ import { resolvePath } from './paths';
 import { submitForm } from './forms';
 import { submitContact } from './contact';
 import { forwardReport } from './report';
+import { CHALLENGE_JS } from './challenge';
 import { underPrefix } from './rewrite';
 import { answer, serveBuildFile } from './serve';
 
@@ -103,9 +104,21 @@ async function answerSite(
       HOST_CSS,
       {
         path: '_host/host.css',
-        etag: '"host-1"',
+        etag: '"host-2"',
         size: null,
         contentType: 'text/css; charset=utf-8',
+      },
+      plain,
+    );
+  if (path.kind === 'host-challenge-js')
+    return answer(
+      request,
+      CHALLENGE_JS,
+      {
+        path: '_host/challenge.js',
+        etag: '"challenge-1"',
+        size: null,
+        contentType: 'text/javascript; charset=utf-8',
       },
       plain,
     );

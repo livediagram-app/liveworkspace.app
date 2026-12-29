@@ -23,13 +23,19 @@ const FILES: Record<string, Stored> = {
 };
 
 let planner: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
+let checker: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
 beforeEach(() => {
+  checker = vi.fn(async () => Response.json({ ok: true }));
   clearLookupCache();
   vi.stubGlobal('HTMLRewriter', TestHTMLRewriter);
   planner = vi.fn(async () => new Response(JSON.stringify({ number: 7 }), { status: 201 }));
 });
 
-const env = () => testEnv(KV, FILES, { PLANNER_API: { fetch: planner } as unknown as Fetcher });
+const env = () =>
+  testEnv(KV, FILES, {
+    PLANNER_API: { fetch: planner } as unknown as Fetcher,
+    API: { fetch: checker } as unknown as Fetcher,
+  });
 
 function post(
   fields: Record<string, string | string[]>,
@@ -61,6 +67,7 @@ const filled = {
   'q.q_days': ['Saturday', 'Sunday'],
   'q.q_n': '4',
   'q.q_ok': 'true',
+  'cf-turnstile-response': 'tok',
 };
 
 describe('POST /_form/<code>', () => {
@@ -74,6 +81,22 @@ describe('POST /_form/<code>', () => {
     expect(await sent.json()).toEqual({
       answers: { q_name: 'Ada', q_days: ['Saturday', 'Sunday'], q_n: 4, q_ok: true },
     });
+  });
+
+  it("checks the person check's token with the api before liveplanner hears of it", async () => {
+    await post(filled);
+    const asked = checker.mock.calls[0]![0];
+    expect(new URL(asked.url).pathname).toBe('/api/site-challenge');
+    expect(asked.headers.get('CF-Connecting-IP')).toBe('203.0.113.9');
+    expect(await asked.json()).toEqual({ siteId: 's1', token: 'tok', action: 'form' });
+    checker.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    planner.mockClear();
+    const refused = await post(filled, { json: true });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ message: expect.stringMatching(/by a person/) });
+    const { 'cf-turnstile-response': _t, ...untoken } = filled;
+    expect((await post(untoken, { json: true })).status).toBe(403);
+    expect(planner).not.toHaveBeenCalled();
   });
 
   it('answers the script in JSON, with liveplanner refusals in words beside their questions', async () => {

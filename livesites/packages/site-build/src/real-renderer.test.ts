@@ -54,6 +54,27 @@ describe('with the real renderer', () => {
     expect(css).toContain('font-display:swap');
   });
 
+  it('marks only the page with a form for the person check, with the site key in its script', async () => {
+    const { files } = await buildSite({
+      ...input(),
+      challenge: { siteKey: '1x00000000000000000000AA' },
+    });
+    const pages = files.filter((f) => f.path.endsWith('.html'));
+    expect(pages.filter((f) => f.challenge).map((f) => f.path)).toEqual(['visit/index.html']);
+    expect(JSON.parse(files.find((f) => f.path === '_host/challenge.json')!.body)).toEqual({
+      siteKey: '1x00000000000000000000AA',
+    });
+    const script = files.find((f) => f.path.startsWith('_assets/form.'))!.body;
+    expect(script).toContain('const K="1x00000000000000000000AA",S="site-1"');
+    expect(script).toContain("appearance:'interaction-only'");
+    // With no key nothing is marked and the script renders no widget.
+    const off = await buildSite(input());
+    expect(off.files.some((f) => f.challenge || f.path === '_host/challenge.json')).toBe(false);
+    expect(off.files.find((f) => f.path.startsWith('_assets/form.'))!.body).toContain(
+      'const K="",S=""',
+    );
+  });
+
   // Dark Mode for Visitors on a published page (theme-studio.md): the build hoists the root's inline light palette
   // into a class rule marked !important, so the dark rule must outrank it by specificity, not by order. A published
   // Follow System site stayed light in a dark browser while its dark rule read `.ls-site`.

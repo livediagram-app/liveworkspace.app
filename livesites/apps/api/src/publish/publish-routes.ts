@@ -125,6 +125,7 @@ function contextOf(
     siteId: siteId,
     sitesDomain: sitesDomainOf(env),
     appOrigin: appBaseUrl(env),
+    ...(env.TURNSTILE_SITE_KEY ? { challengeSiteKey: env.TURNSTILE_SITE_KEY } : {}),
     owner: meta.ownerId,
     pro,
     now: Date.now,

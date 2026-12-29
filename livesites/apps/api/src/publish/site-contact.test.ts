@@ -1,6 +1,6 @@
 // A published Contact form's answers (docs/specs/040-publishing/hosting.md "Contact answers"): the live build names
 // the form and where it sends, the owner's own email or one card in a plan, never anything the post says.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Site } from '@livesites/design/site';
 import type { Env } from '../types';
 
@@ -25,6 +25,8 @@ const FIELDS = [
 let contactFile: object;
 let planner: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
 let limited: boolean;
+let secret: string | undefined;
+let siteverify: ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
 
 const env = () =>
   ({
@@ -37,6 +39,7 @@ const env = () =>
     LIVEPLANNER_API: { fetch: planner },
     LIVEPLANNER_KEY: 'k-live',
     CONTACT_RATE_LIMITER: { limit: async () => ({ success: !limited }) },
+    TURNSTILE_SECRET_KEY: secret,
   }) as unknown as Env;
 
 const post = (body: object) =>
@@ -44,7 +47,7 @@ const post = (body: object) =>
     new Request('https://api.internal/api/site-contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ challenge: 'tok', ...body }),
     }),
     env(),
     (p) => void p,
@@ -69,11 +72,19 @@ beforeEach(() => {
   sendEmail.mockClear();
   planner = vi.fn(async () => new Response(JSON.stringify({ made: true }), { status: 201 }));
   limited = false;
+  secret = 'turnstile-secret';
+  // Siteverify, bound to this site's Contact form on its free address.
+  siteverify = vi.fn(async () =>
+    Response.json({ success: true, action: 'contact', cdata: 's1', hostname: 'www.livesites.app' }),
+  );
+  vi.stubGlobal('fetch', siteverify);
   contactFile = {
     siteName: 'Bakery',
     contacts: { sec_1: { fields: FIELDS, sendTo: { kind: 'email' } } },
   };
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('POST /api/site-contact', () => {
   it("emails the owner's account address, replying to the visitor, with only the build's fields", async () => {
@@ -86,6 +97,27 @@ describe('POST /api/site-contact', () => {
     expect(msg.subject).toBe('New message from Bakery');
     expect(msg.html).toContain('Two loaves');
     expect(msg.html).not.toContain('extra');
+    expect(planner).not.toHaveBeenCalled();
+  });
+
+  it('refuses a post without a person check, a token for elsewhere, and every post with no secret', async () => {
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers, challenge: '' })).status).toBe(
+      403,
+    );
+    siteverify.mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        action: 'contact',
+        cdata: 's2',
+        hostname: 'www.livesites.app',
+      }),
+    );
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(403);
+    siteverify.mockResolvedValueOnce(Response.json({ success: false }));
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(403);
+    secret = undefined;
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(503);
+    expect(sendEmail).not.toHaveBeenCalled();
     expect(planner).not.toHaveBeenCalled();
   });
 
@@ -134,7 +166,7 @@ describe('POST /api/site-contact', () => {
       },
     };
     expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
-    expect(((await planner.mock.calls[0]![0].json()) as { owner: string }).owner).toBe('u2');
+    expect((await planner.mock.calls[0]![0].json<{ owner: string }>()).owner).toBe('u2');
   });
 
   it("emails the owner when the plan's chooser can no longer edit it, saying so", async () => {
@@ -188,7 +220,7 @@ describe('POST /api/site-contact', () => {
       sections: [form('a', 'u2'), form('b'), { ...form('c'), sendTo: { kind: 'email' } }],
     } as unknown as Site;
     planner = vi.fn(async (req: Request) => {
-      const body = (await req.json()) as { owner: string; check?: boolean };
+      const body = await req.json<{ owner: string; check?: boolean }>();
       expect(body.check).toBe(true);
       return new Response(null, { status: body.owner === 'u2' ? 403 : 200 });
     });

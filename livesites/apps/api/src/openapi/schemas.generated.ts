@@ -2837,6 +2837,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "cardTypeId": {
             "type": "string"
           },
+          "chosenBy": {
+            "description": "Who chose the plan (their account id): stamped by the api on every save, never read from a client (section-library.md \"Who chose the plan\"). Absent on a form saved before it, or on a copy: its owner.",
+            "type": "string"
+          },
           "kind": {
             "const": "plan",
             "type": "string"

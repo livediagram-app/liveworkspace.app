@@ -359,6 +359,25 @@ describe('the host', () => {
     expect(thanks).toContain('href="/live/bakery/"');
   });
 
+  it('widens only a page with a form for Turnstile, keeping its sandbox', async () => {
+    const env = testEnv(KV, {
+      ...FILES,
+      'sites/s1/b2/contact/index.html': {
+        body: '<form data-form></form>',
+        contentType: 'text/html; charset=utf-8',
+        meta: { hash: 'h', challenge: '1' },
+      },
+    });
+    const got = await get(`${BAKERY}/contact`, {}, env);
+    expect(got.status).toBe(200);
+    const form = got.headers.get('Content-Security-Policy')!;
+    expect(form).toContain("script-src 'self' https://challenges.cloudflare.com");
+    expect(form).toContain('frame-src https://challenges.cloudflare.com');
+    expect(form).toMatch(/^sandbox /);
+    const plain = (await get(`${BAKERY}/menu`, {}, env)).headers.get('Content-Security-Policy')!;
+    expect(plain).not.toContain('challenges.cloudflare.com');
+  });
+
   it("takes the prefix off a same-host Referer, drops another site's, and never passes cookies on", async () => {
     const planner = vi.fn(async (_r: Request) => Response.json({ ok: true }));
     const env = testEnv(
@@ -370,14 +389,17 @@ describe('the host', () => {
           contentType: 'application/json',
         },
       },
-      { PLANNER_API: { fetch: planner } as unknown as Fetcher },
+      {
+        PLANNER_API: { fetch: planner } as unknown as Fetcher,
+        API: { fetch: async () => Response.json({ ok: true }) } as unknown as Fetcher,
+      },
     );
     const post = (referer: string) =>
       get(
         `${BAKERY}/_form/${CODE}`,
         {
           method: 'POST',
-          body: new URLSearchParams({ _section: 's1' }),
+          body: new URLSearchParams({ _section: 's1', 'cf-turnstile-response': 'tok' }),
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Referer: referer,

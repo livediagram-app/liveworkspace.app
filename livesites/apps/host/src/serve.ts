@@ -1,7 +1,11 @@
 // A build's file to a response (docs/specs/040-publishing/hosting.md "Caching"): its content type, ETag and 304,
 // HEAD, the cache headers by kind of file, and the edge cache keyed by the build so a publish never waits for a purge.
 
+import { withChallengePolicy } from './challenge';
 import { contentTypeOf } from './content-types';
+
+/** The edge cache's own mark of a page with a form (never sent to a visitor: `answer` names its headers). */
+const CHALLENGE_HEADER = 'X-Livesites-Challenge';
 
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 export const REVALIDATE = 'public, max-age=0, must-revalidate';
@@ -68,6 +72,7 @@ export async function serveBuildFile(
   const hit = cache ? await cache.match(key) : undefined;
   if (hit) {
     const etag = hit.headers.get('ETag') ?? '""';
+    const policy = hit.headers.get(CHALLENGE_HEADER) ? withChallengePolicy(security) : security;
     return answer(
       request,
       hit.body,
@@ -77,7 +82,7 @@ export async function serveBuildFile(
         size: Number(hit.headers.get('Content-Length')) || null,
         contentType: hit.headers.get('Content-Type') ?? undefined,
       },
-      security,
+      policy,
       status,
     );
   }
@@ -86,6 +91,9 @@ export async function serveBuildFile(
   // The build's own hash names an HTML file's version; R2's ETag the rest.
   const etag = `"${object.customMetadata?.hash ?? object.etag}"`;
   const contentType = object.httpMetadata?.contentType ?? contentTypeOf(path);
+  // A page with a form takes Turnstile in its policy (hosting.md "The person check"), from the build's mark on it.
+  const challenge = object.customMetadata?.challenge === '1';
+  const policy = challenge ? withChallengePolicy(security) : security;
   if (cache) {
     const [toCache, toVisitor] = object.body.tee();
     waitUntil(
@@ -96,6 +104,7 @@ export async function serveBuildFile(
             'Content-Type': contentType,
             'Content-Length': String(object.size),
             ETag: etag,
+            ...(challenge ? { [CHALLENGE_HEADER]: '1' } : {}),
             'Cache-Control': isImmutablePath(path) ? IMMUTABLE : EDGE_HTML,
           },
         }),
@@ -105,7 +114,7 @@ export async function serveBuildFile(
       request,
       toVisitor,
       { path, etag, size: object.size, contentType },
-      security,
+      policy,
       status,
     );
   }
@@ -113,7 +122,7 @@ export async function serveBuildFile(
     request,
     object.body,
     { path, etag, size: object.size, contentType },
-    security,
+    policy,
     status,
   );
 }

@@ -96,6 +96,11 @@ export type Env = {
   // livesites's key at liveplanner's internal site-contact door (liveplanner's LIVEPLANNER_KEY_LIVESITES): a published
   // Contact form's card in a plan (publish/site-contact.ts). An internal service key the deploy tops up.
   LIVEPLANNER_KEY?: string;
+  // The person check on every published form post (docs/specs/040-publishing/hosting.md "The person check"): the
+  // Turnstile widget's secret (a secret; locally Cloudflare's test secret) and its site key (a public var the build
+  // writes into the form script). With no secret every post is refused.
+  TURNSTILE_SECRET_KEY?: string;
+  TURNSTILE_SITE_KEY?: string;
   LIVEDESIGN_API?: Fetcher;
   LIVEDIAGRAM_API?: Fetcher;
   LIVEDOCUMENTS_API_ORIGIN?: string;

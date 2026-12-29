@@ -337,6 +337,13 @@ const publishing = [
     'MODERATION_TOKEN',
     "the moderation door's bearer token, for site takedowns",
   ),
+  // The person check on published forms (livesites/docs/specs/040-publishing/hosting.md "The person check"): the
+  // Turnstile widget's secret, set by hand once the widget is made (its site key is a var). Unset, every post is refused.
+  manual(
+    'livesites-api',
+    'TURNSTILE_SECRET_KEY',
+    "the livesites forms Turnstile widget's secret, for the person check on every published form post",
+  ),
 ];
 
 export const SECRETS = Object.freeze([...perApp, ...platform, ...publishing]);

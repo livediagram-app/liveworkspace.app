@@ -116,7 +116,7 @@ describe('the Contact forms reach check', () => {
       chosenBy: 'user_e',
     };
     const planner = vi.fn(async (req: Request) => {
-      const body = (await req.json()) as { owner: string; check: boolean };
+      const body = await req.json<{ owner: string; check: boolean }>();
       return new Response(null, { status: body.check && body.owner === 'user_e' ? 403 : 500 });
     });
     const { db, call } = await setUp({

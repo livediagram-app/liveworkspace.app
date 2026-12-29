@@ -111,6 +111,8 @@ export type PublishContext = {
   render?: SiteRenderer;
   /** The person publishing's reader of connected sources (connected/reader-env.ts); null reads none. */
   connected?: ConnectedReader | null;
+  /** The person check's Turnstile site key (TURNSTILE_SITE_KEY, hosting.md "The person check"), for the form script. */
+  challengeSiteKey?: string;
 };
 
 type FailureExtra = { problems?: PublishProblem[]; retryAfter?: number; reason?: string };
@@ -439,6 +441,7 @@ export async function publishSite(
     assets: { images: pictures.images, fonts: fonts.fonts, videos: videos.videos },
     render: pc.render ?? ((s, pageId, extras) => renderSitePage(s, pageId, extras)),
     connected: sources.content,
+    ...(pc.challengeSiteKey ? { challenge: { siteKey: pc.challengeSiteKey } } : {}),
   });
 
   emit({
@@ -489,7 +492,8 @@ export async function publishSite(
                 ? 'public, max-age=31536000, immutable'
                 : 'public, max-age=0, must-revalidate',
           },
-          customMetadata: { hash: f.hash },
+          // A page with a form: the host widens its policy for Turnstile (hosting.md "The person check").
+          customMetadata: f.challenge ? { hash: f.hash, challenge: '1' } : { hash: f.hash },
         }),
       ),
     );
