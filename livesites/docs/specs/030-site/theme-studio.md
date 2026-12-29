@@ -129,7 +129,8 @@ to read results, investigate and fix"). The rules live in the type system, not i
   gives one look, so the commit, an undo and a peer agree.
 - **Keep While Shuffling**: four chips, **Type**, **Colours**, **Shape** and **Layout**, pressed to keep that part
   as it is in the looks Shuffle rolls. Nothing is kept by default, Layout included (Thomas, 2026-12-28: "Don't keep layout by default while shuffling"); with Layout unpressed, a shuffled look also moves each section to another of its kind's variants
-  (its words and pictures kept, [Section Library](section-library.md) "Swap Layout"). The chips are remembered in
+  (its words and pictures kept, [Section Library](section-library.md) "Swap Layout"). A chip pressed while Shuffled
+  Looks show keeps its part from the next Shuffle on; the looks in view stay as they are. The chips are remembered in
   this browser.
 - **Remix** (on a phone, Style's **Remix** button beside Shuffle, and the command palette's **Remix the Look**): a carousel of six fresh takes (`remixCandidates`), each
   drawn as the site's home page at Phone width in that theme with its name; swiping moves between them, **Keep**

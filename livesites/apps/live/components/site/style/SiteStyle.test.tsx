@@ -149,6 +149,10 @@ describe('Style', () => {
         rolled.map((_, i) => String(i === at)),
       );
     }
+    // A chip pressed now keeps its part from the next Shuffle on: the looks in view stay.
+    act(() => setSiteEditor({ keep: { type: true, layout: true } }));
+    rerender(<SiteStyle />);
+    expect(drawn()).toEqual(rolled);
   });
 
   it('offers Remix beside Shuffle on a phone alone', () => {

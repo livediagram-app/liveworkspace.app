@@ -258,8 +258,9 @@ function Presets({ theme }: { theme: SiteTheme }) {
   const inUse = presetInUse(theme);
   const seed = useSiteEditor((s) => s.stylePicks);
   const keep = useSiteEditor((s) => s.keep);
-  // Shuffled, the tiles are looks rolled from the seed with their layouts, once per seed and what is kept, from the
-  // site as it was then: applying one changes the site under the roll, never the roll (theme-studio.md "Shuffle").
+  // Shuffled, the tiles are looks rolled from the seed with their layouts, once per seed, from the site and the chips
+  // as they were then: applying one, or pressing a chip, changes the next roll, never this one (theme-studio.md
+  // "Shuffle").
   const rolled = useMemo(
     () =>
       seed === null || !site
@@ -268,8 +269,8 @@ function Presets({ theme }: { theme: SiteTheme }) {
             look,
             layouts: keep.layout ? null : rolledLayouts(site, seed + i),
           })),
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site changes under it
-    [seed, keep],
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site and the chips change under it
+    [seed],
   );
   // The cut the previews draw: the site's header and first section, the same object while those are unchanged.
   const cut = useMemo(() => (site ? previewSite(site) : null), [site]);
