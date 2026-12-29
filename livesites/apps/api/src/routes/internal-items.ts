@@ -45,6 +45,7 @@ import { capStoredName } from '../names';
 import type { Env } from '../types';
 import { relaySiteRename } from '../room-client';
 import { forgetPublishedSite } from '../publish/forget-site';
+import { publishStanding } from '../publish/trash-site';
 
 export function handleInternalItems(
   request: Request,
@@ -124,11 +125,16 @@ export function handleInternalItems(
       tokenClose: (id, tokenId) => closeTokenSessions(env, id, tokenId),
       // Where the site stands after an archive, move, trash or restore (docs/specs/013-workspace/trash.md "Open
       // editors"): trashed anywhere (the api, MCP, the Explorer), its room tells every editor and
-      // closes. Nothing is kept, so a restore reopens as before.
+      // closes. Nothing is kept, so a restore reopens as before; its published site is offline meanwhile.
       // The room keeps where it stands first (@liveworkspace/automations/room standing.ts): put away, its rules run
       // nothing.
       standing: async (id, standing) => {
         await siteRoom(env, id).takeStanding(standing);
+        // Its published site goes offline in the Trash and comes back on restore (publish/trash-site.ts). A registry
+        // that can't be reached is logged rather than failing the door, so the editors still hear of it.
+        await publishStanding(env, id, standing.trashed).catch((err: unknown) =>
+          console.warn('[publish] trash standing failed', { siteId: id, error: String(err) }),
+        );
         if (standing.trashed) await tellTrashed(env, id, 'site-trashed');
         // Archived from anywhere (one-explorer.md "Archived from elsewhere while open"): every session ends with 4010,
         // and each editor leaves for the Explorer. A move or a restore (neither flag) closes nothing.
