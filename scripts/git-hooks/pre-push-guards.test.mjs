@@ -1,12 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readersOf, repoReaders } from '../../.github/scripts/ci-readers.mjs';
-import { mergedTests, mergedTree } from './merged-guards.mjs';
+import { linkModules, mergedTests, mergedTree } from './merged-guards.mjs';
 import {
   ciScriptSteps,
   ciScriptTests,
@@ -200,6 +209,36 @@ test('the merged tree runs a small suite whole and a large one by its named guar
   ];
   assert.deepEqual(mergedTests(large), ['a-guard.test.ts', 'b.guard.test.mjs']);
   assert.equal(mergedTests(large.slice(0, 5)).length, 5);
+});
+
+test("the merged tree's modules are the installed ones, but the repo's own packages are its own copies", () => {
+  const files = { 'packages/shared/setup.js': 'pushed', 'packages/app/package.json': '{}' };
+  const root = repo(files);
+  const merged = repo({ ...files, 'packages/shared/setup.js': 'merged' });
+  try {
+    const store = 'node_modules/.pnpm/vite@1/node_modules/vite';
+    mkdirSync(path.join(root, store), { recursive: true });
+    mkdirSync(path.join(root, 'packages/onlyhere'));
+    const from = path.join(root, 'packages/app/node_modules');
+    mkdirSync(path.join(from, '@liveworkspace'), { recursive: true });
+    symlinkSync(path.join(root, store), path.join(from, 'vite'));
+    symlinkSync(path.join(root, 'packages/shared'), path.join(from, '@liveworkspace/shared'));
+    symlinkSync(path.join(root, 'packages/onlyhere'), path.join(from, '@liveworkspace/onlyhere'));
+    symlinkSync(path.join(root, 'packages/gone'), path.join(from, '@liveworkspace/gone'));
+    const to = path.join(merged, 'packages/app/node_modules');
+    linkModules(from, to, root, merged);
+    assert.equal(readFileSync(path.join(to, '@liveworkspace/shared/setup.js'), 'utf8'), 'merged');
+    assert.equal(realpathSync(path.join(to, 'vite')), realpathSync(path.join(root, store)));
+    // A package the merged tree lacks stays the installed one, and a broken link is left out.
+    assert.equal(
+      realpathSync(path.join(to, '@liveworkspace/onlyhere')),
+      realpathSync(path.join(root, 'packages/onlyhere')),
+    );
+    assert.equal(existsSync(path.join(to, '@liveworkspace/gone')), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(merged, { recursive: true, force: true });
+  }
 });
 
 test("the site's build is one step, off unless asked for", () => {
