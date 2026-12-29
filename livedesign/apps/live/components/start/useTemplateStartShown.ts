@@ -31,11 +31,14 @@ function useStartModeFor(asEditor: boolean): EditorMode | null {
     activeTab,
     isReadOnly,
     activeTabConnected,
+    activeTabLoadState,
     editorMode,
   } = useEditorContext();
   return templateStartMode({
-    // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks").
-    hydrated: hydrated && !activeTabConnected,
+    // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks"). A tab whose
+    // content has not landed is an empty placeholder: it shows the tab loader (or its error card), never the start
+    // (per-tab-storage.md "No start over a loading tab").
+    hydrated: hydrated && !activeTabConnected && activeTabLoadState === 'ready',
     zen: zenMode,
     embed: embedMode,
     readOnly: asEditor ? false : isReadOnly,

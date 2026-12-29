@@ -20,6 +20,7 @@ type Ctx = {
   pendingDraw: unknown;
   isReadOnly: boolean;
   activeTabConnected?: boolean;
+  activeTabLoadState: 'loading' | 'error' | 'ready';
   editorMode: { mode: string };
   activeTab: { id: string; elements: unknown[]; pages: unknown };
 };
@@ -29,6 +30,7 @@ const fresh = (): Ctx => ({
   embedMode: false,
   pendingDraw: null,
   isReadOnly: false,
+  activeTabLoadState: 'ready',
   editorMode: { mode: 'pages' },
   activeTab: { id: 't', elements: [], pages: undefined },
 });
@@ -65,6 +67,22 @@ describe('useTemplateStartShown', () => {
   // A connected tab is empty but shows its own page (liveworkspace/docs/specs/004-index/connected-tabs.md).
   it('is off on a connected tab', () => {
     ctx.value.activeTabConnected = true;
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBeNull();
+  });
+
+  // per-tab-storage.md "No start over a loading tab": a tab whose content has not landed, or failed to, shows the tab
+  // loader or its error card from the first frame; once loaded and empty, the start; a Viewer's card waits alike.
+  it('is off while the tab has not loaded or its load failed, and on once it has loaded empty', () => {
+    for (const state of ['loading', 'error'] as const) {
+      ctx.value.activeTabLoadState = state;
+      expect(renderHook(() => useTemplateStartShown()).result.current, state).toBeNull();
+      ctx.value.isReadOnly = true;
+      expect(renderHook(() => useEmptyCardShown()).result.current, state).toBe(false);
+      ctx.value.isReadOnly = false;
+    }
+    ctx.value.activeTabLoadState = 'ready';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe('pages');
+    ctx.value.activeTab = { id: 't', elements: [{ id: 'e' }], pages: undefined };
     expect(renderHook(() => useTemplateStartShown()).result.current).toBeNull();
   });
 });
