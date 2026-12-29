@@ -37,7 +37,7 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
 ## The frame
 
 - The frame is drawn at the device's width, as tall as the page. The device's height is marked on it as the **fold**:
-  a quiet dashed line across the frame at that height with its number at the frame's right edge ("874"), what a visitor
+  a quiet dashed line across the frame at that height with its number just inside the frame's right edge ("874"), what a visitor
   sees before scrolling. A page shorter than the device shows no fold.
 - The line over the frame names the page and the device, no size: "Home · iPhone SE".
 - **Every change of device zooms to its width** (Thomas, 2026-12-20: "when I change the screen size in the top left

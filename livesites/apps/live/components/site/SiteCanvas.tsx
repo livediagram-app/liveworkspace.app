@@ -384,29 +384,28 @@ function PageFrame(props: {
 }
 
 /** The device's height on the frame (device-preview.md "The frame"): what a visitor sees before scrolling. A quiet
- *  dashed line, its number at the frame's right edge at screen size; clipped away on a page shorter than the device. */
+ *  dashed line, its number just inside the frame's right edge at screen size (outside it, Fit's margin beside an open
+ *  right panel is too narrow and the panel cut it off); clipped away on a page shorter than the device. */
 function FoldLine({ height, zoom }: { height: number; zoom: number }) {
-  // Screen px are `screen` world px; the number's room beside the frame is 56 screen px.
+  // Screen px are `screen` world px.
   const screen = Math.min(1 / zoom, 6);
-  const room = 56 * screen;
   return (
     <div
       aria-hidden
       data-site-fold={height}
-      className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden"
-      style={{ right: -room }}
+      className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       <div
-        className="absolute left-0 border-dashed border-brand-500/60 dark:border-brand-300/50"
-        style={{ top: height, right: room, borderTopWidth: screen }}
+        className="absolute inset-x-0 border-dashed border-brand-500/60 dark:border-brand-300/50"
+        style={{ top: height, borderTopWidth: screen }}
       />
       <span
-        className="absolute rounded bg-brand-50 px-1 text-[10px] font-semibold tabular-nums leading-4 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+        className="absolute rounded bg-brand-50 px-1 text-[10px] font-semibold tabular-nums leading-4 text-brand-700 dark:bg-brand-950 dark:text-brand-200"
         style={{
           top: height,
-          left: `calc(100% - ${room}px)`,
-          transform: `translateX(${6 * screen}px) translateY(-50%) scale(${screen})`,
-          transformOrigin: 'left center',
+          right: 6 * screen,
+          transform: `translateY(-50%) scale(${screen})`,
+          transformOrigin: 'right center',
         }}
       >
         {height}
