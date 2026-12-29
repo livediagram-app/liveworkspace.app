@@ -1,12 +1,13 @@
 'use client';
 
-// Where the editors' panel's widgets sit, and Edit Widgets (liveworkspace/docs/specs/004-index/one-explorer.md "The
-// editors' panel: a mini dashboard"), as Home's layout store (home/useHomeLayout.ts) keeps a guest's: in this browser
-// (ui/storage), under a key of its own per person, so each person on a shared browser keeps theirs and it never mixes
-// with Home's or a space's. While editing, moves change a draft only: Done saves it, Cancel (Escape) drops it, and Reset
-// puts the default in the draft. Nothing is read or written over the network: the panel opens with nothing to wait for.
+// Where the editors' panel's widgets sit (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini
+// dashboard"), as Home's layout store (home/useHomeLayout.ts) keeps a guest's: in this browser (ui/storage), under a
+// key of its own per person, so each person on a shared browser keeps theirs and it never mixes with Home's or a
+// space's. There is no edit mode (Work Tracker 2039): each change from a widget's menu, Add Widget or a widget's own
+// Change or Remove is saved at once, and the panel's Undo puts the layout before it back. Nothing is read or written
+// over the network: the panel opens with nothing to wait for.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { readStored, writeStored } from '../ui/storage';
 import { useBrowserValue } from '../ui/useChanged';
 import { sameLayout } from '../explorer/home/dashboard';
@@ -22,21 +23,18 @@ export const panelLayoutKey = (viewerId: string | null) =>
   `liveworkspace:explorer-panel-layout:${viewerId ?? 'guest'}`;
 
 export type PanelLayoutState = {
-  /** What the panel draws: the draft while editing, else the saved layout. */
+  /** The saved layout, which the panel draws. */
   columns: PanelColumns;
-  editing: boolean;
-  start: () => void;
-  /** Lays a moved draft in place (the grips' drags and keys). */
-  change: (next: PanelColumns) => void;
-  /** The draft while editing, else saved at once (Add Widget, a widget's own Remove or Change Folder). */
+  /** Saves a whole layout at once (a move, an Undo). */
+  set: (next: PanelColumns) => void;
+  /** Saves the layout `fn` makes of the saved one (Add Widget, a Remove, a Change Folder). */
   update: (fn: (columns: PanelColumns) => PanelColumns) => void;
-  done: () => void;
-  cancel: () => void;
+  /** Saves the default. */
   reset: () => void;
   isDefault: boolean;
 };
 
-const fresh = (): PanelColumns => ({
+export const freshPanelColumns = (): PanelColumns => ({
   main: [...PANEL_COLUMNS_DEFAULT.main],
   side: [...PANEL_COLUMNS_DEFAULT.side],
 });
@@ -49,52 +47,35 @@ export function usePanelLayout(viewerId: string | null): PanelLayoutState {
   );
   // What this panel saved last, for this person: shown at once.
   const [mine, setMine] = useState<{ key: string; columns: PanelColumns } | null>(null);
-  const settled = useMemo<PanelColumns>(() => {
+  const columns = useMemo<PanelColumns>(() => {
     if (mine?.key === key) return mine.columns;
-    if (!raw) return fresh();
+    if (!raw) return freshPanelColumns();
     try {
       return normalisePanelColumns(JSON.parse(raw));
     } catch {
-      return fresh();
+      return freshPanelColumns();
     }
   }, [mine, key, raw]);
-  const [draft, setDraft] = useState<PanelColumns | null>(null);
-  const editing = draft !== null;
 
-  const persist = useCallback(
+  // Read when a change lands, not when it was made: an Undo's toast holds `set` long after this render.
+  // `latestRef` also takes a change at once, so two in one handler build on each other.
+  const latestRef = useRef(columns);
+  useLayoutEffect(() => {
+    latestRef.current = columns;
+  });
+  const set = useCallback(
     (next: PanelColumns) => {
-      if (sameLayout(next, settled)) return;
+      if (sameLayout(next, latestRef.current)) return;
+      latestRef.current = next;
       setMine({ key, columns: next });
       writeStored(key, JSON.stringify(next));
     },
-    [settled, key],
+    [key],
   );
-  const start = useCallback(() => setDraft(settled), [settled]);
-  const cancel = useCallback(() => setDraft(null), []);
-  const reset = useCallback(() => setDraft(fresh()), []);
-  const change = useCallback((next: PanelColumns) => setDraft(next), []);
-  const done = useCallback(() => {
-    if (!draft) return;
-    setDraft(null);
-    persist(draft);
-  }, [draft, persist]);
   const update = useCallback(
-    (fn: (columns: PanelColumns) => PanelColumns) => {
-      if (draft) setDraft(fn(draft));
-      else persist(fn(settled));
-    },
-    [draft, settled, persist],
+    (fn: (columns: PanelColumns) => PanelColumns) => set(fn(latestRef.current)),
+    [set],
   );
-  const columns = draft ?? settled;
-  return {
-    columns,
-    editing,
-    start,
-    change,
-    update,
-    done,
-    cancel,
-    reset,
-    isDefault: isDefaultPanel(columns),
-  };
+  const reset = useCallback(() => set(freshPanelColumns()), [set]);
+  return { columns, set, update, reset, isDefault: isDefaultPanel(columns) };
 }
