@@ -319,10 +319,11 @@ is in the bar, so nothing keeps it reachable.
 
 ## Site templates
 
-Start a Site's **From a Template** (`SITE_TEMPLATES`, `buildSiteFromTemplate`): at least six whole websites, each a
-theme preset, a header, a footer and pages of library sections with their own words (a bakery, a software product,
-an architecture studio, an event, a writer's journal and a personal site). Building one gives every page, section and
-node a fresh id; links between its pages are written by page key and pointed at the built ids.
+Start a Site's **From a Template** (`SITE_TEMPLATES`, `buildSiteFromTemplate`): whole websites in ten categories,
+each a theme (a preset, or one of its own), a header, a footer and pages of library sections with their own words.
+Who they are for, every template and the bar each meets are in [Site templates](./site-templates.md). Building one
+gives every page, section and node a fresh id; links between its pages are written by page key and pointed at the
+built ids.
 
 They are the only templates livesites offers anywhere: the marketing site's gallery, hero, template pages and feature
 pages list exactly these, by the same ids ([Marketing site](../019-marketing/marketing-site.md) "Template pages"),

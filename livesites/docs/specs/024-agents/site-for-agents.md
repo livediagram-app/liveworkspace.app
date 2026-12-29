@@ -141,7 +141,7 @@ ref>}`, `{"url"}`, `{"email"}` or `{"section": <id>}`. A section showing a compo
   Articles source `show` and `count`, a Form source `tabId` and `code`, a Sites source `tabId` and `pages`; the item
   is found with the source app's own tools (the one MCP's `find_items`). The link is written as Connect Content
   writes it; the content is read when the site is drawn and when it is published, with the reader's own access.
-- **Start**: `template` one of `SITE_TEMPLATES` (`bakery`, `saas`, `architect`, `event`, `journal`, `personal`); `describe` up to 600 characters, sent
+- **Start**: `template` one of `SITE_TEMPLATES` (every id in [Site templates](../030-site/site-templates.md), as `list_templates` lists them with their categories); `describe` up to 600 characters, sent
   through `POST /api/site-ai` (purpose `site`) by the tool, whose reply the route reads with the same reader the
   editor uses (`parseDescribedSite`) and builds (`siteFromDescription`): the same AI rules, credits and refusals
   as Describe It. `name` names a blank site (else the site's own name).

@@ -176,6 +176,16 @@ computer each card holds its glyph, its name and its line; on a phone each holds
 way's line sits once under the grid (the line stays each card's accessible description), so the templates begin on the
 first screen. The phone's header keeps its first sentence whole ("Begin from a whole site or from nothing.").
 
+**From a Template** lists the templates ([Site templates](../030-site/site-templates.md)) under a search and a row of
+category chips (All first, then the ten categories, each with its count; the row scrolls sideways rather than wrapping).
+The search's words sit inside the field ("Search <count> templates, like bakery or wedding"), never in a label above it, and
+find a template by a word of its name, label, category or keywords; the chips' counts follow the words, and a category
+none of them is in leaves the row. Under All with nothing typed the cards are in sections by category, each a small
+heading with its count; a category or words show one grid. The cards are three across on a computer and two on a
+phone (the phone's card shows the template's label alone under its name). Make the Site makes the chosen card only
+while it is in view: a filter that hides it turns Make the Site off until a card is chosen. Nothing found shows No
+Templates with Clear Search.
+
 ### The category bar
 
 livediagram's category bar (`CategoryBarButtons`, `CategoryBarFlyout` and `CategoryBarMore` in

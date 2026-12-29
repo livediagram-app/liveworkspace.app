@@ -9,5 +9,6 @@ Theme, and the libraries a site is built from.
 - ./theme-studio.md - when working on Theme Studio: presets, type, palette (locks, From a Photo, the contrast check), shape, motion, Shuffle and Remix
 - ./animation.md - when working on animations: a node's entrance and hover, their rendering, the published script, the first screen and reduced motion
 - ./section-library.md - when working on the Section Library: kinds, variants, content slots, Swap Layout, Describe a New One, and the site templates
+- ./site-templates.md - when adding or changing a site template, its category, or Start a Site's template list: who they are for, every template, the quality bar
 - ./section-comments.md - when working on comments on a site: section threads, their hosts, pins, the section menu, C and comment mode, detached threads, the Inbox link
 - ./site-ai.md - when working on describing with AI: Describe a New One and Start a Site's Describe It, `POST /api/site-ai`
