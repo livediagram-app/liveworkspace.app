@@ -82,8 +82,10 @@ export function CategoryChips({
             }`}
           >
             <span className="text-optical-line">{c.label}</span>
+            {/* The chosen chip's count: white/80 on brand-700 holds AA, but brand-600 in dark mode needs white/90
+                (4.48:1 at /80, 5.2:1 at /90). */}
             <span
-              className={`text-optical-line tabular-nums text-[10px] ${on ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}
+              className={`text-optical-line tabular-nums text-[10px] ${on ? 'text-white/80 dark:text-white/90' : 'text-slate-500 dark:text-slate-400'}`}
             >
               {c.count}
             </span>
