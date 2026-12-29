@@ -137,7 +137,8 @@ picture in a light theme and the darkest in a dark one.
   from Tablet).
 - **Text**: **Over a Picture** (a short run of words centred on a tinted picture).
 - **Features**: **Over a Picture** (the intro, then the points on outlined tiles over the picture, one under
-  another on a phone).
+  another on a phone). Its built-in picture is Waves, open at the top behind the intro: the tile art (Grid) drew hard
+  tiles of its own behind the heading and the outlined tiles, and a tile's edge cut through the eyebrow's first letter.
 - **Testimonials**: **Quote over Photo** (one quote large and centred over the picture, its author under it; 1 to 1)
   and **Cards over Photo** (the quotes on cards of the page's colour over the picture, a row to swipe on a phone).
 - **Stats**: **Over a Picture** (the numbers in Heading 1, each under a rule, in a row over the picture, two by

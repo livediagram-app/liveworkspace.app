@@ -67,6 +67,8 @@ describe('layouts over a picture', () => {
       expect(html, v.id).toContain('<div class="ls-bg" aria-hidden="true"><svg');
       if (v.id === 'hero.video') expect(host!.props.bgMedia).toBe('video');
     }
+    // Features over a picture: Waves, open behind its intro. Grid's hard tiles cut through the eyebrow's first letter.
+    expect(backdropHost(buildSection('features.photo').root)!.props.bgArt).toBe('waves');
   });
 
   it('keeps the words at 4.5:1 over the worst picture, in every preset, light and dark', () => {
@@ -88,6 +90,9 @@ describe('layouts over a picture', () => {
             contrastRatio(words, ground),
             `${preset.id} ${mode} ${v.id}`,
           ).toBeGreaterThanOrEqual(4.5);
+          // Accent words (an eyebrow, a link) read in the words' own ink there, never the band accent, which melted
+          // into the tint and the picture under it.
+          if (ink) expect(ink['--ls-at'], v.id).toBe(ink['--ls-text']);
         }
       }
     }

@@ -119,8 +119,12 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
     '--ls-surface': veil(on, 14),
     '--ls-accent': accent,
     // Accent words (an eyebrow, a link) too: `--ls-at` is computed where it is set, so the root's copy of the
-    // theme accent would reach them unchanged and melt into the overlay.
-    '--ls-at': accent,
+    // theme accent would reach them unchanged and melt into the overlay. They are small, and a tint under full
+    // strength lets the picture's light through, so on a Text or Muted overlay the band accent, which stands out from
+    // the tint alone, melted into the mix (#008f48 on the mauve of a 65% Text overlay over a light photo): they take
+    // the words' own ink, which holds 4.5:1 wherever the words do (section-backdrop.test.ts); any share of the accent
+    // falls under it in some preset. On an Accent or a dark custom overlay the accent is the words' ink already.
+    '--ls-at': ink === 'inverse' ? on : accent,
     '--ls-accent-ink':
       ink === 'accent'
         ? 'var(--ls-accent)'

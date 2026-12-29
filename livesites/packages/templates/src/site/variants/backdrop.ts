@@ -191,7 +191,9 @@ const FEATURES: SectionVariant[] = [
         {
           gap: '3xl',
           width: 'wide',
-          ...backdropProps(c.image, 'grid', { bgOverlayOpacity: 65 }),
+          // Waves: open at the top behind the intro. Grid's hard tiles sat behind the heading and the outlined tiles,
+          // and one's edge cut through the eyebrow's first letter.
+          ...backdropProps(c.image, 'waves', { bgOverlayOpacity: 65 }),
         },
         [
           intro(c, { measure: 20 }),

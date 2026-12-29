@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   BG_VIDEO_MEDIA,
+  contrastRatio,
+  mix,
   backdropInkDecls,
   defaultSiteTheme,
   nodeDecls,
@@ -181,9 +183,9 @@ describe("a background's look", () => {
       '.n-r1>:where(:not(.ls-bg)){--ls-text:var(--ls-background);--ls-muted:color-mix(in srgb,var(--ls-background) 82%,transparent)',
     );
     expect(css).toContain('--ls-accent:var(--ls-band-accent)');
-    // Accent words (an eyebrow, a link) read the band accent too: `--ls-at` is computed where it is set, so the
-    // root's copy of the theme accent would otherwise reach them unchanged.
-    expect(css).toContain('--ls-at:var(--ls-band-accent)');
+    // Accent words (an eyebrow, a link) are set where the ink is: `--ls-at` is computed where it is set, so the
+    // root's copy of the theme accent would otherwise reach them unchanged. They take the words' own ink.
+    expect(css).toContain('--ls-at:var(--ls-background)');
     expect(css).toContain('color:var(--ls-text)}');
     const own = backdropInkDecls({
       bgMedia: 'picture',
@@ -191,6 +193,24 @@ describe("a background's look", () => {
       color: { token: 'accent' },
     });
     expect(own?.color).toBeUndefined();
+  });
+
+  it('keeps an eyebrow readable on a Text overlay under full strength over a light picture', () => {
+    // The tester's: a green accent's eyebrow over a 65% Text overlay on a pale mauve photo.
+    const [accent, text, background, picture] = ['#008f48', '#1c1917', '#ffffff', '#d9c6d6'];
+    const ground = mix(picture, text, 0.65);
+    // The accent alone, as it was, melts into the mix.
+    expect(contrastRatio(accent, ground)).toBeLessThan(3);
+    // Now the words' own ink.
+    const eyebrow = backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'text' } })?.[
+      '--ls-at'
+    ];
+    expect(eyebrow).toBe('var(--ls-background)');
+    expect(contrastRatio(background, ground)).toBeGreaterThanOrEqual(4.5);
+    // On a dark custom tint they are white, as the words are.
+    expect(
+      backdropInkDecls({ bgMedia: 'picture', bgOverlay: { hex: '#101418' } })?.['--ls-at'],
+    ).toBe('#fff');
   });
 
   it('follows the overlay: as it is on a light one, the accent ink on the accent, white on a dark colour', () => {

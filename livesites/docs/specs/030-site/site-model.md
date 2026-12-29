@@ -143,8 +143,10 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   - **The words follow the overlay**: a section with an overlay draws its content in the ink that reads on it, unless
     it sets its own Text colour. On a Text or Muted overlay (dark on a light theme, light on a dark one) the words take
     the page's background colour, quieter words the same a little faded, rules and tinted surfaces a veil of it, and
-    the accent the band accent (`bandAccent`), as a band in the text colour does, accent words (an eyebrow, a link)
-    included; on an Accent overlay the words take
+    the accent the band accent (`bandAccent`), as a band in the text colour does. Accent words (an eyebrow, a link)
+    are small and the picture's light shows through a tint under full strength, so they take the words' own ink,
+    reading wherever the words do (a green eyebrow on a 65% Text overlay over a light photo melted into the mauve, and
+    any share of the accent falls under 4.5:1 in some preset); on an Accent overlay the words take
     the accent's ink and the buttons turn over; on a Background or Surface overlay the words stay as they are; on a
     custom colour, white words on a dark one and the text colour on a light one. Being palette roles, they swap with
     Dark Mode for Visitors and keep reading. A box with its own background colour inside reads the theme's palette
