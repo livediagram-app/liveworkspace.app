@@ -300,3 +300,41 @@ describe('dragging the grip', () => {
     expect(actions.move).not.toHaveBeenCalled();
   });
 });
+
+describe('a section’s paragraphs and buttons', () => {
+  function mountGroup(group: 'paragraphs' | 'buttons', more = 0) {
+    site = build('hero.split');
+    const id = site.sections.at(-1)!.id;
+    for (let i = 0; i < more; i++) site = addSectionItem(site, id, { group }).site;
+    ctx.site = site;
+    sectionId = id;
+    ids = groupItems(sectionRoot(site, site.sections.at(-1)!), group).map((n) => n.id);
+    drawFrame(group === 'buttons' ? row : column);
+    render(<ItemControls pageId={PAGE} frame="desktop" zoom={1} />);
+    act(() => setSiteEditor({ selection: { sectionId, nodeId: ids[0]! }, editing: null }));
+  }
+
+  it('give a hero’s paragraph the item toolbar and + handles, as itself', () => {
+    mountGroup('paragraphs');
+    expect(screen.getByRole('toolbar', { name: 'Paragraph' })).toBeTruthy();
+    expect(document.querySelector('[data-item-name]')!.textContent).toBe('Paragraph 1 of 1');
+    expect(document.querySelector('[data-item-outline]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Paragraph After' }));
+    expect(actions.add).toHaveBeenCalledWith(sectionId, 'paragraphs', 1);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Paragraph Before' }));
+    expect(actions.add).toHaveBeenCalledWith(sectionId, 'paragraphs', 0);
+  });
+
+  it('give a hero’s buttons theirs, up to three', () => {
+    mountGroup('buttons');
+    expect(document.querySelector('[data-item-name]')!.textContent).toBe('Button 1 of 2');
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+    expect(actions.duplicate).toHaveBeenCalledWith(sectionId, ids[0], 'buttons');
+    cleanup();
+    mountGroup('buttons', 1);
+    expect(document.querySelector('[data-item-name]')!.textContent).toBe('Button 1 of 3');
+    expect(screen.queryByRole('button', { name: 'Add Button After' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Duplicate' }).hasAttribute('disabled')).toBe(true);
+  });
+});

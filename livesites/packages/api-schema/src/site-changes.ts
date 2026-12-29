@@ -38,8 +38,8 @@ export type SiteSectionRef = string;
 /** An item in a section's list (a plan, a question; section-library.md "Items"): its node id, the id of a node inside
  *  it, its place among its group's (1 first), or `@new` the item this call added last. */
 export type SiteItemRef = string | number;
-/** Which of a section's lists: its items (the default), or a contact form's fields. */
-export type SiteItemGroupInput = 'items' | 'fields';
+/** Which of a section's lists: its items (the default), a contact form's fields, or its own paragraphs or buttons. */
+export type SiteItemGroupInput = 'items' | 'fields' | 'paragraphs' | 'buttons';
 /** Where a button or a link goes, as an agent names it. */
 export type SiteLinkInput =
   { page: SitePageRef } | { url: string } | { email: string } | { section: SiteSectionRef };

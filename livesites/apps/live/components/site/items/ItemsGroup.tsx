@@ -41,6 +41,7 @@ import {
   kindLabel,
   sectionItemGroups,
   sectionVariant,
+  type ItemGroup,
   type SectionItems,
 } from '@livesites/templates/site';
 import { PanelSection } from '../site-ui';
@@ -66,7 +67,10 @@ const M = (key: keyof typeof MENU_ICONS) => {
   return <G />;
 };
 
-/** Every list a section's items can be changed in: its items, a form's fields, or the header's links. */
+const OWN_GROUPS = new Set<ItemGroup>(['paragraphs', 'buttons']);
+
+/** Every list a section's items can be changed in: its items, a form's fields, the header's links, or the section's
+ *  own paragraphs or buttons. */
 export function SectionItemsGroups({
   site,
   section,
@@ -77,7 +81,11 @@ export function SectionItemsGroups({
   selectedId: string | null;
 }) {
   if (section.pageId === SITE_HEADER) return <HeaderLinks site={site} />;
-  const groups = sectionItemGroups(site, section);
+  // A section's own paragraphs and buttons list only while one of them is selected: every section has a paragraph,
+  // and a list of one on each would crowd the panel.
+  const groups = sectionItemGroups(site, section).filter(
+    (g) => !OWN_GROUPS.has(g.group) || (selectedId !== null && g.ids.includes(selectedId)),
+  );
   return (
     <>
       {groups.map((g) => (

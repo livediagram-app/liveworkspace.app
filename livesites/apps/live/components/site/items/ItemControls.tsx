@@ -49,6 +49,8 @@ const Bin = lucideGlyph(lucideTrash2, 16);
 const Plus = lucideGlyph(lucidePlus, 14);
 
 const SELECTION = '#0891b2';
+/** A + handle's radius, at screen size. */
+const HANDLE_R = 11;
 
 type Geom = { item: Box; boxes: Box[]; flow: Flow; frameWidth: number };
 type Drag = { from: number; slot: { index: number; side: 'before' | 'after' } | null };
@@ -140,7 +142,13 @@ export function ItemControls({
     if (!el || !geom) return;
     // Drawn at screen size: in frame px it is its own size over the zoom.
     const size = { width: el.offsetWidth / zoom, height: el.offsetHeight / zoom };
-    const at = toolbarPoint(geom.item, size, 8 / zoom, geom.frameWidth, 0);
+    // A toolbar wider than its item (a line of words, a button) reaches over the + before it: it sits clear above it.
+    const before = handlePoints(geom.item, geom.flow, 28 / zoom).before;
+    const over = geom.flow === 'column' && geom.item.left + size.width > before.x - HANDLE_R / zoom;
+    const gap = over
+      ? Math.max(8 / zoom, geom.item.top - before.y + (HANDLE_R + 4) / zoom)
+      : 8 / zoom;
+    const at = toolbarPoint(geom.item, size, gap, geom.frameWidth, 0);
     el.style.top = `${at.top}px`;
     el.style.left = `${at.left}px`;
   });
