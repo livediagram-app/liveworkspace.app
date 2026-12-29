@@ -115,7 +115,11 @@ async function tourTheChrome(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.waitForTimeout(400);
   await openAndClose(page, () =>
-    page.locator('[data-site-right-panel]').getByRole('button', { name: /^Type/ }).first().click(),
+    page
+      .getByRole('dialog', { name: 'Style' })
+      .getByRole('button', { name: /^Type/ })
+      .first()
+      .click(),
   );
   await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.waitForTimeout(300);

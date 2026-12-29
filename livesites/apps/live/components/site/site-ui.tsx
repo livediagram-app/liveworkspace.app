@@ -12,7 +12,7 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
-import { rightPanelWidth, useSiteRightPanel } from './chrome/right-panel';
+import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel';
 import { useSite } from './useSite';
 import { setPanelFolded, usePanelFolded } from './panel-folds';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
@@ -96,7 +96,6 @@ export function SitePanel({
   help,
   onClose,
   actions,
-  leading,
   count,
   children,
   footer,
@@ -112,8 +111,6 @@ export function SitePanel({
   width?: number;
   onClose: () => void;
   actions?: ReactNode;
-  // Before the title: Style's Back from a Fine Tune part.
-  leading?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }) {
@@ -123,8 +120,7 @@ export function SitePanel({
   const toolbarScale = useUiScale('toolbar');
   const panelScale = useUiScale('panels');
   const header = (
-    <div className="flex min-h-14 shrink-0 items-center gap-1 border-b border-slate-100 py-1.5 pl-4 pr-2.5 dark:border-slate-800 [&:has(>[data-panel-back])]:pl-1.5">
-      {leading}
+    <div className="flex min-h-14 shrink-0 items-center gap-1 border-b border-slate-100 py-1.5 pl-4 pr-2.5 dark:border-slate-800">
       <h2 className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
         {count !== undefined ? (
@@ -157,7 +153,7 @@ export function SitePanel({
       side="right"
       label={name}
       top={toolbarTopClearancePx(toolbarScale)}
-      width={rightPanelWidth(right.content)}
+      width={SITE_RIGHT_PANEL_WIDTH}
       scale={panelScale}
       joined
       data={{

@@ -15,7 +15,7 @@ import {
 } from './site-editor-store';
 import { useSite } from './useSite';
 import { SitePagesSheet } from './pages/SitePagesSheet';
-import { StylePanel } from './style/StylePanel';
+import { SiteStyle } from './style/SiteStyle';
 import { frameSiteKey, openingFrame } from './site-frame';
 import { frameBreakpoint } from './devices';
 import { rightPanelContent, useSiteRightPanel } from './chrome/right-panel';
@@ -132,7 +132,7 @@ export function SitePanels() {
   return (
     <>
       {phone && panel === 'pages' ? <SitePagesSheet /> : null}
-      {panel === 'style' && canEdit ? <StylePanel /> : null}
+      {panel === 'style' && canEdit ? <SiteStyle /> : null}
       {phone && panel === 'remix' && canEdit ? <RemixSheet /> : null}
       {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
       {siteItem ? <SiteDesignPanel /> : null}

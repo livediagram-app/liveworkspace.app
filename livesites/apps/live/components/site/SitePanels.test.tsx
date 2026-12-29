@@ -57,7 +57,7 @@ vi.mock('./comments/useSiteCommentKeys', () => ({
   useSiteCommentKeys: (on: boolean) => keys.comment(on),
 }));
 vi.mock('./pages/SitePagesSheet', () => ({ SitePagesSheet: stub('pages-sheet') }));
-vi.mock('./style/StylePanel', () => ({ StylePanel: stub('style') }));
+vi.mock('./style/SiteStyle', () => ({ SiteStyle: stub('style') }));
 vi.mock('./RemixSheet', () => ({ RemixSheet: stub('remix') }));
 vi.mock('./SiteDesignPanel', () => ({ SiteDesignPanel: stub('design') }));
 vi.mock('./CompareBar', () => ({ CompareBar: stub('compare') }));
@@ -130,6 +130,13 @@ describe('the right panel', () => {
     expect(has('popover') && has('menu') && has('pill')).toBe(true);
   });
 
+  it('keeps Design beside Style, a popover of its own, while something is selected', () => {
+    render(<SitePanels />);
+    act(() => setSiteEditor({ selection: { sectionId: 's1' } }));
+    act(() => setSiteEditor({ panel: 'style' }));
+    expect(has('style') && has('design')).toBe(true);
+  });
+
   it('opens none of them for anyone who cannot edit', () => {
     ctx.canEdit = false;
     setSiteEditor({ panel: 'style', selection: { sectionId: 's1' } });
@@ -145,7 +152,7 @@ describe('the right panel', () => {
     expect(lane().style.width).toBe('0px');
     expect(lane().dataset.open).toBeUndefined();
     expect(has('compare')).toBe(true);
-    state.content = 'style';
+    state.content = 'design';
     rerender(<SitePanels />);
     expect(lane().style.width).toBe('320px');
     expect(lane().dataset.open).toBe('');

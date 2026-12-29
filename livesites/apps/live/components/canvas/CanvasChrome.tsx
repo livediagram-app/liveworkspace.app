@@ -579,7 +579,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         {!zenMode && props.pagesMode ? <BulkCreateToolsPublisher /> : null}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
                 read-only sessions pass no handler): see ThemeStrip. A site's is Style (site-editor.md "Style"), an
-                Editor's alone, opening the right panel's Style (a sheet on a phone), as livedocuments' Style does. */}
+                Editor's alone, opening the Style popover from it (a sheet on a phone), as livedocuments' Style does. */}
         {zenMode ? null : siteTab ? (
           siteApi.canEdit ? (
             <ThemeStrip

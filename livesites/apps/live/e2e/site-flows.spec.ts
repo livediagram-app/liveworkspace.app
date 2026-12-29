@@ -157,7 +157,8 @@ test.describe('a site', () => {
     const before = await saved(page, () => true);
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(before.theme.palette.background));
     await page.getByRole('button', { name: 'Style', exact: true }).click();
-    const studio = page.locator('[data-site-right-panel]');
+    // Style is livedocuments' popover, rising from the Style button (site-editor.md "Style").
+    const studio = page.getByRole('dialog', { name: 'Style' });
     await expect(studio).toBeVisible();
     const night = studio.getByRole('button', { name: /^Night:/ });
     await night.click();
@@ -166,9 +167,11 @@ test.describe('a site', () => {
     expect(after.theme.palette.background).not.toBe(before.theme.palette.background);
     // The frames take the new palette: the site's root in the frame paints the theme's background.
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(after.theme.palette.background));
-    // The change says so in a toast with its own Undo; the editor's Undo takes the whole theme back in one step.
+    // The change says so in a toast with its own Undo; the editor's Undo takes the whole theme back in one step, and a
+    // press on the cluster keeps Style open.
     await expect(page.locator('[data-toast-action]', { hasText: 'Undo' })).toBeVisible();
     await page.getByLabel('Undo', { exact: true }).click();
+    await expect(studio).toBeVisible();
     await saved(page, (s) => s.theme.preset === before.theme.preset);
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(before.theme.palette.background));
     await expect(night).toHaveAttribute('aria-pressed', 'false');
@@ -437,7 +440,11 @@ test.describe('a site', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await startSite(page, { blank: true });
-    await page.getByRole('button', { name: 'Style', exact: true }).click();
+    // A section selected opens Design in the right panel.
+    await pageRows(page)
+      .first()
+      .locator('[data-site-frame="desktop"]')
+      .click({ position: { x: 400, y: 300 } });
     const panel = page.locator('[data-site-right-panel]');
     await expect(panel).toBeVisible();
     const card = page.locator('[data-corner-actions]');
@@ -456,8 +463,19 @@ test.describe('a site', () => {
     const p = (await panel.boundingBox())!;
     expect(frame.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width);
     expect(frame.x + frame.width).toBeLessThanOrEqual(p.x + 1);
-    // Closing Style lets the card stand alone again.
+    // Style is a popover beside it, never the panel's: the panel and the card stay joined while it is open.
     await page.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Style' })).toBeVisible();
+    await expect(card).toHaveAttribute('data-corner-joined', '');
+    // A press on the frame closes Style and keeps the selection's Design.
+    await pageRows(page)
+      .first()
+      .locator('[data-site-frame="desktop"]')
+      .click({ position: { x: 400, y: 300 } });
+    await expect(page.getByRole('dialog', { name: 'Style' })).toHaveCount(0);
+    await expect(panel).toBeVisible();
+    // Nothing selected lets the card stand alone again.
+    for (let i = 0; i < 4 && (await panel.count()); i++) await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
     await expect(card).not.toHaveAttribute('data-corner-joined', '');
     expectNoPageErrors(pageErrors);

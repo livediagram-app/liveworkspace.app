@@ -63,9 +63,9 @@ test.describe('Contrast audit, dark mode', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
 
-    // Style in the right panel, and one of its Fine Tune parts.
+    // Style, livedocuments' popover from the Style button.
     await page.getByRole('button', { name: 'Style', exact: true }).click();
-    await expect(page.locator('[data-site-right-panel]')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Style' })).toBeVisible();
     expectAA(await auditContrast(page), 'Style');
     await page.getByRole('button', { name: 'Style', exact: true }).click();
 
