@@ -18,15 +18,37 @@ import {
   type ConnectedState,
   type ConnectedSectionKind,
   renderSectionHtml,
+  resolveProps,
   rootOpenTag,
   sectionCss,
   sectionRoot,
   siteSharedCss,
+  type Breakpoint,
   type Site,
+  type SiteNode,
   type SiteSection,
 } from '@livesites/design/site';
 
-export type RenderedSection = { id: string; kind: SiteSection['kind']; html: string; css: string };
+export type RenderedSection = {
+  id: string;
+  kind: SiteSection['kind'];
+  html: string;
+  css: string;
+  /** The breakpoints its Visibility switch hides it at, each with the display it has where shown: the canvas draws
+   *  it there faded with a Hidden tag (site-editor.md "Visibility"), where Preview and the published page leave it
+   *  out. */
+  hiddenAt?: Partial<Record<Breakpoint, 'block' | 'flex'>>;
+};
+
+/** Where a section's root is switched off, and the display it would have there. */
+function hiddenAtOf(root: SiteNode): RenderedSection['hiddenAt'] {
+  let out: RenderedSection['hiddenAt'];
+  for (const bp of ['desktop', 'tablet', 'phone'] as const) {
+    const p = resolveProps(root, bp);
+    if (p.hidden) (out ??= {})[bp] = p.tall ? 'flex' : 'block';
+  }
+  return out;
+}
 
 type Entry = {
   pages: Site['pages'];
@@ -67,6 +89,8 @@ function renderSection(
     html: renderSectionHtml(site, section, { ...OPTIONS, pageId, connected }),
     css: sectionCss(root),
   };
+  const hiddenAt = hiddenAtOf(root);
+  if (hiddenAt) out.hiddenAt = hiddenAt;
   measure(t0);
   cache.set(section, { pages: site.pages, components: site.components, pageId, content, out });
   return out;

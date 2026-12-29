@@ -12,6 +12,7 @@ import type { Breakpoint } from '@livesites/design/site';
 import { BUILT_WITH_CSS, builtWithHtml, builtWithMarkDataCss } from '@livesites/site-build';
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
+import { hiddenSections, hiddenSectionsCss, syncHiddenTags } from './hidden-sections';
 import { deferPictures, fillPictures } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
 import { onHeaderMenu } from './add-line';
@@ -50,6 +51,9 @@ type Props = {
   /** End the page with "Built with livesites · Report", as the published page does (section-library.md "Footer"):
    *  the editor's canvas passes the site's setting, so what the editor shows is what visitors get. */
   builtWith?: boolean;
+  /** Draw a section its Visibility switch hides here faded, with a Hidden tag, rather than leave it out (the editor's
+   *  canvas alone, site-editor.md "Visibility"). */
+  showHidden?: boolean;
 };
 
 /** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
@@ -138,6 +142,7 @@ function SiteFrameImpl(props: Props) {
     sections: HTMLStyleElement;
     chrome: HTMLStyleElement;
     badge: HTMLStyleElement;
+    hidden: HTMLStyleElement;
     mount: HTMLDivElement;
     /** The "Built with livesites" line, made once and placed after the last section while it is shown. */
     builtWith: Element;
@@ -169,6 +174,8 @@ function SiteFrameImpl(props: Props) {
     const chrome = style();
     // A connected section's Live badge, the editor's alone, drawn for the editor's appearance.
     const badge = style();
+    // Sections hidden at this breakpoint, faded with their tag (hidden-sections.ts): after the site's own rules.
+    const hidden = style();
     // "Built with livesites": the published build's own markup and styles (site-build's built-with.ts).
     style().textContent = `${BUILT_WITH_CSS}\n${builtWithMarkDataCss()}`;
     const holder = document.createElement('div');
@@ -183,6 +190,7 @@ function SiteFrameImpl(props: Props) {
       sections,
       chrome,
       badge,
+      hidden,
       mount,
       builtWith,
       open: '',
@@ -258,6 +266,22 @@ function SiteFrameImpl(props: Props) {
     if (p)
       p.badge.textContent = `${liveBadgeCss(appearance)}\n${updatedBadgeCss(appearance, props.updated ?? NO_UPDATES)}`;
   }, [appearance, props.updated]);
+
+  // Sections hidden here: faded in their place, with their tag, on the canvas alone.
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (!p) return;
+    const hidden = props.showHidden ? hiddenSections(render.sections, props.breakpoint) : [];
+    const css = props.showHidden ? hiddenSectionsCss(hidden, appearance) : '';
+    if (p.hidden.textContent !== css) p.hidden.textContent = css;
+    const drawn = [...p.drawn].map(([id, d]) => [id, d.el] as [string, Element]);
+    syncHiddenTags(
+      drawn,
+      new Set(hidden.map((h) => h.id)),
+      props.breakpoint,
+      !prefersReducedMotion(),
+    );
+  }, [render, appearance, props.breakpoint, props.showHidden]);
 
   // The selection outline.
   useLayoutEffect(() => {

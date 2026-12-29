@@ -539,6 +539,11 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
   the canvas; nothing plays as the canvas redraws.
 - **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).
+  On the canvas a section switched off at the breakpoint shown stays in its place, faded (35% opacity, its colours
+  greyed) with a **Hidden on Desktop** (Tablet, Phone) tag at its top left (under its Live badge when it has one), so
+  it can still be hovered and picked and shown again from its panel (Thomas, 2026-12-29: hidden sections vanished from
+  the canvas with no trace). The fade and the tag ease in and out over 200 ms, at once under reduced motion. Preview
+  and the published page leave it out, as before. A hidden item inside a section is still left out of the canvas.
 
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
 things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Padding** (None to 2XL), a section's

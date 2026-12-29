@@ -340,6 +340,7 @@ function PageFrame(props: {
             editingNode={props.editing}
             interactive
             builtWith={builtWith}
+            showHidden
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
             commenting={props.commenting && props.canComment}
             onPick={(pick) => props.onPick(pageId, pick)}
