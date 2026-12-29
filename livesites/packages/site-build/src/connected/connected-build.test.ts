@@ -338,8 +338,13 @@ describe('a build with connected content', () => {
     expect(a.files.map((f) => `${f.path} ${f.hash}`)).toEqual(
       b.files.map((f) => `${f.path} ${f.hash}`),
     );
+    // The paths, each content hash written as #: the hashes are already checked equal above, and the stylesheet's
+    // moves with every CSS change, which is not what this snapshot is for.
     expect(
-      a.files.map((f) => f.path).filter((p) => !p.startsWith('_assets/page.')),
+      a.files
+        .map((f) => f.path)
+        .filter((p) => !p.startsWith('_assets/page.'))
+        .map((p) => p.replace(/\.[0-9a-f]{8,}\./, '.#.')),
     ).toMatchSnapshot();
   });
 
