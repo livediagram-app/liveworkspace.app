@@ -91,11 +91,11 @@ describe('Start a Site', () => {
       [...document.querySelectorAll('[data-start-template]')].map((c) =>
         c.getAttribute('data-start-template'),
       );
-    expect(screen.getByRole('button', { name: /^All\s*\d+$/ }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
+    expect(
+      screen.getByRole('button', { name: /^All, \d+ templates$/ }).getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(cards()).toContain('bakery');
-    fireEvent.click(screen.getByRole('button', { name: /^Events\s*\d+$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Events, \d+ templates?$/ }));
     expect(cards()).toContain('wedding');
     expect(cards()).not.toContain('bakery');
     // The bakery, chosen at the start, is out of view: Make the Site waits for a template in view.

@@ -441,6 +441,7 @@ function TemplatePicker({
         value={category}
         onChoose={setCategory}
         ariaLabel="Template categories"
+        countLabel={(n) => `${n} ${n === 1 ? 'template' : 'templates'}`}
       />
       {sections.length === 0 ? (
         <NoMatches things="templates" query={query} onClear={() => setQuery('')} className="py-8" />
