@@ -25,6 +25,7 @@ export function AddPagePopover({ site, actions }: { site: Site; actions: PageAct
   // Found once the sidebar has drawn (Add Page from the rail expands it in the same step).
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the anchor is in the DOM only once the sidebar has drawn
     setAnchor(adding ? anchorFor(adding.parentId) : null);
   }, [adding]);
   if (!adding || !anchor) return null;

@@ -145,7 +145,7 @@ function StyleHome({ theme, open }: { theme: SiteTheme; open: (v: StyleView) => 
   // named presets.
   const rolled = useMemo(
     () => (seed === null ? null : rolledLooks(theme, keep, seed)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site's look changes under it
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site's look changes under it
     [seed, keep],
   );
   const tiles =

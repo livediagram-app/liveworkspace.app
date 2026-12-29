@@ -5,7 +5,7 @@ import type { Env } from '../types';
 
 const site = vi.fn();
 vi.mock('./site-registry', () => ({ siteRegistry: () => ({ site }) }));
-const emailOf = vi.fn();
+const emailOf = vi.fn<(...a: unknown[]) => unknown>();
 vi.mock('../accounts/people', () => ({ emailOf: (...a: unknown[]) => emailOf(...a) }));
 const sendEmail = vi.fn(async () => ({ sent: true }));
 vi.mock('../email/client', async (real) => ({

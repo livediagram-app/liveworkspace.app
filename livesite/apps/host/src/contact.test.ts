@@ -101,7 +101,7 @@ describe('POST /_contact/<section id>', () => {
     api.mockResolvedValueOnce(new Response(null, { status: 429 }));
     const res = await post(filled, { json: true });
     expect(res.status).toBe(429);
-    expect(((await res.json()) as { message: string }).message).toMatch(/Too many messages/);
+    expect((await res.json<{ message: string }>()).message).toMatch(/Too many messages/);
     api.mockResolvedValueOnce(new Response(null, { status: 502 }));
     expect((await post(filled)).headers.get('Location')).toBe('/contact#form-error-sec_1');
   });

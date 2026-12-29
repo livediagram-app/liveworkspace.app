@@ -2,7 +2,7 @@
 // What can be done to a section (docs/specs/004-interface-design/site-editor.md "Sections"), each one commit and so
 // one undo step: insert from the library, move, duplicate, swap layout, save as a component, delete. The section
 // toolbar, the Layers list, the keyboard and the phone's sheet all call these, so they behave alike everywhere.
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   deleteSection,
   duplicateSection,
@@ -42,7 +42,9 @@ export function useSectionActions() {
   // Read through a ref: the view's object is new each render, and the actions stay one object between them.
   const siteView = useSiteView();
   const view = useRef(siteView);
-  view.current = siteView;
+  useLayoutEffect(() => {
+    view.current = siteView;
+  });
   return useMemo(() => {
     const find = (id: string): SiteSection | undefined => site?.sections.find((s) => s.id === id);
     return {

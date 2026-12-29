@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
 
-const requestGrant = vi.fn();
+const requestGrant = vi.fn<(...a: unknown[]) => unknown>();
 vi.mock('../index-service', () => ({ requestGrant: (...a: unknown[]) => requestGrant(...a) }));
 const siteContact = vi.fn();
 vi.mock('../plan-client', () => ({ planRoom: () => ({ siteContact }) }));
@@ -90,7 +90,7 @@ describe('POST /api/internal/site-contact', () => {
 
   it('drops a reply address that does not read as one', async () => {
     await post({ ...BODY, replyTo: 'not an address' });
-    expect(siteContact.mock.calls[0]![0].replyTo).toBeNull();
+    expect((siteContact.mock.calls[0]![0] as { replyTo: unknown }).replyTo).toBeNull();
   });
 });
 
