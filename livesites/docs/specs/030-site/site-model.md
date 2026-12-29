@@ -57,6 +57,15 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     (`fit: 'contain'`: all of it shows); a **Fixed Width** in px (`imageWidth`, never wider than the space it sits
     in; absent, it fills the width it is given); and its **Shape** (`aspect`: Original keeps the picture's own, else
     1:1, 4:3, 4:5, 16:9 or 21:9).
+  - a grid's **Ruled** (`ruled`): no gap, hairlines in the rule colour between and round its children (a wall of
+    logo tiles);
+  - a row's **Marquee** (`marquee`): one line that scrolls sideways without end, its children repeated (the repeat
+    hidden from reading and tabbing), pausing under the pointer; still and wrapped under reduced motion, a still
+    theme and in the editor;
+  - a picture drawn as a **logo** (`logo`): as tall as its section's **Logo Height** (`logoHeight`), its width its
+    own, never cropped, with no ground; its **Colours** follow the section's `logoTone`. While it has no picture it
+    draws its built-in logo mark (`mark`), else nothing, and its item's words show in its place
+    ([Section library](section-library.md) "A logo may be a picture").
 - A picture (`image`) shows its **picture** (`src`) or, while it has none, a **built-in picture** (`art`): one of
   the built-in pictures livesites ships, drawn in the theme's colours (`BUILT_IN_IMAGES` in
   `packages/design/src/site/built-in-images.ts`, the one registry of their ids and names). A built-in picture is

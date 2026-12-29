@@ -422,7 +422,7 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   its **Built In** tab the twelve logo marks (each drawn with the logo's name); **Remove** takes the picture or mark
   away, leaving the name as words. **Name** under it, the company's name: the words shown without a picture and the
   picture's alt text. A logo has no Frame or Alt Text of its own.
-- **Logos** (a Logos section selected): **Colours**, two tiles each drawn as a small row of logos, **Original
+- **Logo Style** (a Logos section selected, under its Logos list): **Colours**, two tiles each drawn as a small row of logos, **Original
   Colours** and **Monochrome**; then **Logo Height**, a slider from 20 to 96 px. Both are set on the section's
   Desktop base.
 - **Layout** (a group or section): **Direction** (Stack, Row, Grid, each a glyph); **Columns** for a grid; **Gap**;

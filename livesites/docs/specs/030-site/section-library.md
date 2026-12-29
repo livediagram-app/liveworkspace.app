@@ -59,10 +59,14 @@ the floor described):
 - **Testimonials**: Cards, Big Quote, Columns, **Spotlight** (the first quote large on an accent card, the rest on
   cards beside it), **Centred** (one quote centred and large, its portrait and name under it) and **Rows** (each
   quote on a ruled line, its author to the left).
-- **Logos**: Row (an even grid of up to six across, three at Tablet, two on a phone, so no name is left alone on a
-  line), Grid, Band, **Badges** (the names in outlined pills, centred), **Ruled List** (a heading beside the
-  names in two ruled columns) and **Big Names** (the names set large in a centred run, every other one quieter; a
-  long name in a big type scale wraps at its space rather than running off the page).
+- **Logos**: Row (an even grid of up to six across, three at Tablet, two on a phone, so no logo is left alone on a
+  line), Grid, Band, **Badges** (the logos in outlined pills, centred), **Ruled List** (a heading beside the
+  logos in two ruled columns), **Big Names** (the logos set large in a centred run, every other name quieter; a
+  long name in a big type scale wraps at its space rather than running off the page), **Ruled Wall** (the logos in a
+  wall of tiles four across, three at Tablet, two on a phone, hairlines in the rule colour between and round them)
+  and **Marquee** (one row that scrolls sideways without end, its logos repeated, pausing under the pointer; under
+  reduced motion or a still theme it stands still, the logos wrapped and centred). Every Logos layout draws pictures
+  and words alike ("A logo may be a picture").
 - **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in the
   display style on an accent band, Heading 1 from four, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
   phone) and **Spotlight** (the first number leading on a tall card of its own in the display style, its words at
@@ -199,6 +203,29 @@ Show on Phone hides both. It is content (`SectionContent.logo`, read from the br
 it, and every header variant draws it. A site whose header was made before logos gets one the same way: the brand it
 already has takes the picture. The published page and the editor draw it with the one renderer.
 
+**A logo may be a picture** (Thomas, 2026-12-29: "Logos category has none that support logo images?"). Each item of
+a Logos section is a logo: a picture (its Item Image, an `image` drawn as a logo, `logo: true`) and the company's
+name (its Item Title). The picture is the person's own (Upload, Gallery, Search or a link, `src`) or one of the
+**built-in logo marks** (`mark`, `LOGO_MARKS` in `packages/design/src/site/logo-marks.ts`): twelve invented marks,
+each a small symbol with the name beside it in a lettering of its own, so a fresh section reads as a real logo cloud
+(never a real brand's mark). A mark is drawn in the section's text colour with its one detail in the accent, and
+the name it shows is the item's own, so renaming the item renames the mark. A logo with a picture draws the picture
+alone, the name its alt text (a mark's name is its accessible name); with no picture, the name shows as words, as
+before. Every Logos layout draws both, so a section can mix them. The kind's sample gives every logo a mark, so
+the gallery and a new section show a logo cloud; a site template's logos are names (its own accreditations and
+press), and a picture can be chosen for any of them.
+
+- **Colours** (`logoTone` on the section): **Monochrome** (absent, the default) draws every logo greyscale and
+  soft (62 per cent), full colour and strength under the pointer; **Original Colours** draws them as they are.
+- **Logo Height** (`logoHeight` on the section, 20 to 96 px; absent is 36): how tall every logo is drawn, its width
+  its own, never cropped; on a phone four fifths of it. A mark's name is set at half the height.
+- Both are content (`SectionContent.logoLook`, read from the section), so Swap Layout and Shuffle keep them.
+- A new logo (Add) takes the first mark none of its section's logos shows, so a cloud never repeats a mark until
+  all twelve are used.
+- Rendering is the one renderer's, in classes and the site's stylesheet (no style attribute: the published page's
+  Content Security Policy allows none). A Marquee's repeat is `aria-hidden` and `inert`, so it is read and tabbed
+  once; the editor draws it standing still, unrepeated, so its logos can be selected.
+
 ## Content
 
 A section's words and pictures (`SectionContent`: eyebrow, heading, body and moreBody (its paragraphs), note,
@@ -249,7 +276,7 @@ changes the component's tree, on every page.
   | Pricing      | plans           | 1 to 4 (Rows, Split and Price List 1 to 8)        |
   | FAQ          | questions       | 1 to 20                                           |
   | Contact      | details, fields | 1 to 6 details (Directory 1 to 12), 1 to 8 fields |
-  | Logos        | names           | 1 to 18                                           |
+  | Logos        | logos           | 1 to 18                                           |
   | Stats        | figures         | 1 to 8                                            |
   | Footer       | columns         | 1 to 4 (Columns 1 to 3, beside the brand)         |
 
