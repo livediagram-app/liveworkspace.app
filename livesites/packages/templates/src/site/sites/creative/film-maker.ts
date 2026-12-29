@@ -155,7 +155,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
             heading: 'Working with Northlight',
             items: [
               {
-                text: 'They spent three weeks with our young people before a camera came out. The film made our funders cry and doubled our applications.',
+                text: 'Three weeks listening before a camera came out. Our applications doubled.',
                 title: 'Yasmin Doherty',
                 meta: 'Chief executive, Wearside Youth Charity',
                 image: { art: 'portrait', alt: 'Yasmin Doherty' },
@@ -164,7 +164,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.card',
+          variant: 'cta.band',
           content: {
             heading: 'Got a story that deserves a film?',
             body: 'We take on six commissions a year alongside our own films. Tell us about yours.',
@@ -286,7 +286,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
           variant: 'hero.split',
           content: {
             eyebrow: 'Commissions',
-            heading: 'Films for organisations with something real to say.',
+            heading: 'Films for people with something real to say.',
             body: 'We make films for charities, councils, universities and companies, with the same care as our own films: real people, no actors, and no stock footage.',
             buttons: [
               { text: 'Start a Project', link: pageLink('contact') },
@@ -423,7 +423,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
           variant: 'hero.panel',
           content: {
             eyebrow: 'About',
-            heading: 'Two directors, a studio in the Ouseburn and a lot of thermos flasks.',
+            heading: 'Two directors and a studio in the Ouseburn.',
             body: 'Kit Armstrong and Ali Hussain met on a BA in film at the university in Sunderland, worked in television for six years and started Northlight in 2015 to make the films they wanted to watch.',
             buttons: [
               { text: 'Start a Project', link: pageLink('contact') },
