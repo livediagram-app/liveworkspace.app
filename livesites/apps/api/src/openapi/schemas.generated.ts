@@ -1374,6 +1374,27 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "BgFocus": {
+    "enum": [
+      "top-left",
+      "top",
+      "top-right",
+      "left",
+      "center",
+      "right",
+      "bottom-left",
+      "bottom",
+      "bottom-right"
+    ],
+    "type": "string"
+  },
+  "BgMedia": {
+    "enum": [
+      "picture",
+      "video"
+    ],
+    "type": "string"
+  },
   "BorderRadius": {
     "enum": [
       "none",
@@ -5034,7 +5055,43 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "string"
       },
       "background": {
-        "$ref": "#/components/schemas/ColourRef"
+        "$ref": "#/components/schemas/SiteBackground"
+      },
+      "bgArt": {
+        "$ref": "#/components/schemas/ArtKind",
+        "description": "The built-in picture drawn while `bgSrc` is absent."
+      },
+      "bgFit": {
+        "description": "`cover` fills the box, cropped; `contain` shows all of it. Absent is cover.",
+        "enum": [
+          "cover",
+          "contain"
+        ],
+        "type": "string"
+      },
+      "bgFocus": {
+        "$ref": "#/components/schemas/BgFocus",
+        "description": "The part kept in view when cropped. Absent is center."
+      },
+      "bgMedia": {
+        "$ref": "#/components/schemas/BgMedia",
+        "description": "Picture or video behind the content; absent is none (the other bg props are kept, unshown)."
+      },
+      "bgOverlay": {
+        "$ref": "#/components/schemas/ColourRef",
+        "description": "A tint over the picture so the words read; the words follow it. Absent is none."
+      },
+      "bgOverlayOpacity": {
+        "description": "The tint's strength, 0 to 90 per cent. Absent is 50.",
+        "type": "number"
+      },
+      "bgSrc": {
+        "description": "The background picture (a picture address, as `src`), or a video's poster.",
+        "type": "string"
+      },
+      "bgVideo": {
+        "description": "An https address of an MP4 or WebM file: muted, looping, inline; never on a phone or under reduced motion.",
+        "type": "string"
       },
       "border": {
         "$ref": "#/components/schemas/ColourRef"
@@ -8543,6 +8600,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "SiteBackground": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/ColourRef"
+      },
+      {
+        "$ref": "#/components/schemas/SiteFill"
+      }
+    ],
+    "description": "A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`)."
+  },
   "SiteBreakpointInput": {
     "enum": [
       "desktop",
@@ -9822,6 +9890,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "number"
     ]
   },
+  "SitePattern": {
+    "$ref": "#/components/schemas/PagePattern"
+  },
   "SitePictureInput": {
     "additionalProperties": false,
     "properties": {
@@ -9861,7 +9932,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "source": {
         "$ref": "#/components/schemas/SectionSource",
-        "description": "A connected section's link (kind `articles`, `docs`, `form` or `design`)."
+        "description": "A connected section's link (a connected kind: `articles`, `docs`, `form`, `design`, `diagram`, `cards`, `deck`, `infographic`)."
       },
       "variant": {
         "description": "The Section Library variant it came from (`hero.split`), which Swap Layout moves on from.",
