@@ -30,6 +30,11 @@
 @import '@liveworkspace/workbench/styles/peer-activity.css';
 @import '@liveworkspace/workbench/styles/tools-swap.css';
 
+/* The Design panel's every other group (docs/specs/004-interface-design/site-editor.md "Groups in containers"):
+ * counted among the panel's groups alone, so a group the selection has no use for (never drawn) or anything else
+ * between them never breaks the alternation, and folding one changes nothing. */
+@custom-variant panel-even (&:nth-child(even of [data-panel-section]));
+
 /* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
  * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
  * `phone:` rather than `max-sm:`, so a phone in landscape gets it too. */

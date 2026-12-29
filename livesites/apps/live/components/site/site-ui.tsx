@@ -224,10 +224,11 @@ export function PanelSection({
   }
   return (
     // Each group of related settings in a container of its own, so the categories read apart at a glance
-    // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together").
+    // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together"), every other
+    // one on the second tint (panel-even, globals.css) so neighbours never run into one.
     <section
       data-panel-section={title}
-      className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 last:mb-3 dark:border-slate-700/50 dark:bg-slate-800/35"
+      className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-100/60 last:mb-3 panel-even:border-slate-200 panel-even:bg-white panel-even:shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:panel-even:shadow-none dark:border-slate-700/50 dark:bg-slate-800/25 dark:panel-even:border-slate-700/80 dark:panel-even:bg-slate-800/80"
     >
       {/* The whole heading row is the fold's button, edge to edge of the card, so a folded group opens from anywhere on
           it and an open one closes from anywhere along its top (Thomas, 2026-12-29). */}

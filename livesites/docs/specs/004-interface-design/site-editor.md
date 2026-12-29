@@ -454,7 +454,11 @@ press that travels more than 4 px pans and closes nothing (`useCanvasClickAway`)
 - **Groups in containers** (Thomas, 2026-12-29: "related settings should be grouped together, IE all the layout items
   in a container, so its easier to distinguish between categories"): each group of the Design panel (Content, Layout,
   Colour, Frame, Visibility and the rest) sits in a container of its own, a rounded tinted card with a hairline
-  border and its name at its top, 12 px from its neighbours and the panel's sides.
+  border and its name at its top, 12 px from its neighbours and the panel's sides. Neighbouring groups alternate
+  their fill so they never run into one (Thomas, 2026-12-29: "make the categories alt colored in the right sidebar so
+  they don't blend into one"): the first, third and every odd group on the panel's tint, the even ones on the second
+  (white with a hairline shadow in light, a lighter slate in dark). Only the groups shown count, so a group the
+  selection has no use for never breaks the alternation, and folding one changes nothing.
   Each group's name carries a small glyph of what it sets before it (Thomas, 2026-12-29: "Add Icons to the right
   sidebar categories"); a group of items takes Layers. The whole heading row, edge to edge of the card, is the fold's
   button, so a folded group opens from anywhere on it and an open one closes from anywhere along its top (Thomas,
