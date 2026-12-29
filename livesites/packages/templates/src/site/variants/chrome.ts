@@ -28,6 +28,10 @@ const barButton = (c: SectionContent) => {
   const b = button(c.buttons?.[0], 'primary');
   return b && { ...b, overrides: { phone: { hidden: true } } };
 };
+const pillButton = (c: SectionContent) => {
+  const b = barButton(c);
+  return b && { ...b, props: { ...b.props, radius: 'pill' as const } };
+};
 const brandBar = (c: SectionContent) =>
   row(
     { gap: 'lg', align: 'center', justify: 'between', padding: 'none' },
@@ -133,7 +137,9 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
           [
             // Inset from the bar's rounded end, so the brand clears its curve.
             stack({ gap: 'none', padding: 'xs' }, [brand(c)], 'Start'),
-            row({ gap: 'xl', align: 'center' }, [nav(), barButton(c)], 'Actions', {
+            // The button is a pill too, inset as the brand is, so it follows the bar's rounded end rather than
+            // butting a square corner into its curve (Thomas, 2026-12-29: "start free button looks broken").
+            row({ gap: 'xl', align: 'center', padding: 'xs' }, [nav(), pillButton(c)], 'Actions', {
               tablet: { gap: 'md' },
               phone: { direction: 'row', gap: 'sm' },
             }),

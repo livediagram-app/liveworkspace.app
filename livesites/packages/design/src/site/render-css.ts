@@ -169,7 +169,18 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
     out['text-align'] = align === 'center' ? 'center' : align === 'end' ? 'end' : 'start';
 }
 
-function boxDecls(p: NodeProps, bp: Breakpoint, out: Decls, kind: 'box' | 'leaf'): void {
+/** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
+function holdsNav(node: SiteNode): boolean {
+  return node.type === 'nav' || (node.children ?? []).some(holdsNav);
+}
+
+function boxDecls(
+  p: NodeProps,
+  bp: Breakpoint,
+  out: Decls,
+  kind: 'box' | 'leaf',
+  canClip = true,
+): void {
   // One colour, or a gradient, design or pattern (fills.ts).
   fillDecls(p.background, out);
   // A band in the text colour: its accent is one that shows on it (bandAccent).
@@ -186,8 +197,10 @@ function boxDecls(p: NodeProps, bp: Breakpoint, out: Decls, kind: 'box' | 'leaf'
   else if (p.radius === 'pill') out['border-radius'] = '999px';
   else if (p.radius === 'none') out['border-radius'] = '0';
   // A rounded box keeps what it holds inside its corners (a picture at its edge); a sideways row scrolls instead.
+  // One holding the navigation does not (a header bar's dropdowns hang out of it).
   if (
     kind === 'box' &&
+    canClip &&
     (p.radius === 'theme' || p.radius === 'pill') &&
     out['overflow-x'] !== 'auto'
   ) {
@@ -223,7 +236,7 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
     }
     case 'stack':
       layoutDecls(node, p, bp, out);
-      boxDecls(p, bp, out, 'box');
+      boxDecls(p, bp, out, 'box', !holdsNav(node));
       backdropDecls(p, out);
       break;
     case 'text': {
