@@ -88,16 +88,35 @@ export function useShuffle(): () => void {
   }, []);
 }
 
-/** The looks a shuffle rolled from `seed`: none the same as the site's, none the same as another. */
+/** The font pairing a look's tile is named by: its heading face and its body face. */
+const pairOf = (look: SiteTheme) => `${look.type.heading}|${look.type.body}`;
+
+// How many tiles before a look its pairing is kept from, where it can be helped: a row of three and the tile above.
+const PAIR_GAP = 3;
+
+/** The looks a shuffle rolled from `seed`: none the same as the site's, none the same as another, and no two tiles
+ *  side by side (nor one under the other in a row of three) named by the same font pairing, while the roll has
+ *  enough pairings to keep them apart (theme-studio.md "Shuffle"). */
 export function rolledLooks(theme: SiteTheme, keep: ShuffleKeep, seed: number): SiteTheme[] {
-  const out: SiteTheme[] = [];
+  const pool: SiteTheme[] = [];
   const seen = new Set([JSON.stringify(theme)]);
-  for (let i = 0; out.length < STYLE_PICKS && i < STYLE_PICKS * 3; i++) {
+  for (let i = 0; pool.length < STYLE_PICKS * 3 && i < STYLE_PICKS * 6; i++) {
     const look = shuffleTheme(theme, keep, seed + i * 7919);
     const key = JSON.stringify(look);
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push(look);
+    pool.push(look);
+  }
+  // In the order rolled, each tile takes the first look whose pairing none of the last PAIR_GAP tiles has; failing
+  // that, one unlike the tile before; failing that (fonts kept, so every look shares one pairing), the next.
+  const out: SiteTheme[] = [];
+  while (out.length < STYLE_PICKS && pool.length > 0) {
+    const near = out.slice(-PAIR_GAP).map(pairOf);
+    const last = near.at(-1);
+    let at = pool.findIndex((look) => !near.includes(pairOf(look)));
+    if (at < 0) at = pool.findIndex((look) => pairOf(look) !== last);
+    if (at < 0) at = 0;
+    out.push(pool.splice(at, 1)[0]!);
   }
   return out;
 }
