@@ -260,7 +260,7 @@ editor shows is what publishes (`site/render-page.ts`):
   Words that wear a heading's style for their size but are not headings are drawn as a `<p>` in the same look: a
   stat's figure, a plan's price, a contact detail set large, a quote, and a numbered row's number (Thomas, 2026-12-29:
   "Stats figures and Pricing 'Price' placeholders must not be headings"). Every page of every template keeps this
-  outline (`heading-outline.test.ts`).
+  outline (`heading-outline.test.ts`), and the editor's canvas draws the same one `<h1>`.
 - **Fonts are self-hosted.** A published site serves its theme's font files from its own host, never from Google, for
   speed (no third-party connection before first paint) and privacy (no visitor's address sent to Google). The editor's
   frames and Theme Studio's previews may load the same families from Google Fonts (`fontsHref`), as they are not a

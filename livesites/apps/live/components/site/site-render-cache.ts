@@ -21,6 +21,8 @@ import {
   type ConnectedSectionKind,
   renderSectionHtml,
   resolveProps,
+  SITE_FOOTER,
+  SITE_HEADER,
   rootOpenTag,
   sectionCss,
   sectionRoot,
@@ -59,6 +61,8 @@ type Entry = {
   drawn: boolean;
   components: Site['components'];
   pageId: string;
+  /** Whether it held the page's one `<h1>` (its first section after the header). */
+  h1: boolean;
   content: ConnectedState | undefined;
   out: RenderedSection;
 };
@@ -74,6 +78,7 @@ function renderSection(
   section: SiteSection,
   pageId: string,
   connected: ConnectedReads,
+  h1: boolean,
 ): RenderedSection {
   const hit = cache.get(section);
   const content = connected[section.id];
@@ -81,6 +86,7 @@ function renderSection(
   if (
     hit &&
     hit.pageId === pageId &&
+    hit.h1 === h1 &&
     hit.content === content &&
     hit.pages === site.pages &&
     hit.components === site.components &&
@@ -92,7 +98,7 @@ function renderSection(
   const out: RenderedSection = {
     id: section.id,
     kind: section.kind,
-    html: renderSectionHtml(site, section, { ...OPTIONS, pageId, connected }),
+    html: renderSectionHtml(site, section, { ...OPTIONS, pageId, connected, h1 }),
     css: sectionCss(root),
   };
   const hiddenAt = hiddenAtOf(root);
@@ -104,6 +110,7 @@ function renderSection(
     theme: site.theme,
     drawn: hasConceptDrawer(),
     pageId,
+    h1,
     content,
     out,
   });
@@ -153,8 +160,14 @@ export function renderEditorPage(
     shared = `${siteSharedCss(site, { motion, editor: true, animation: true, logos: true })}\n${connectedCss(ALL_CONNECTED)}\n${conceptSectionCss(site.theme, { editor: true })}`;
     sharedCache.set(site.theme, shared);
   }
-  const sections = pageSections(site, pageId).map((s) => renderSection(site, s, pageId, connected));
-  const post = postOf(site, pageId, connected);
+  // One `<h1>` a page, as published (site-model.md): its first section after the header's, none on a post page.
+  const post0 = postOf(site, pageId, connected);
+  const all = pageSections(site, pageId);
+  const first = post0
+    ? undefined
+    : all.find((s) => s.pageId !== SITE_HEADER && s.pageId !== SITE_FOOTER);
+  const sections = all.map((s) => renderSection(site, s, pageId, connected, s === first));
+  const post = post0;
   if (post) sections.splice(sections[0]?.kind === 'header' ? 1 : 0, 0, post);
   const designs = editorDesignCss(site, pageId);
   if (designs) shared = `${shared}\n${designs}`;
