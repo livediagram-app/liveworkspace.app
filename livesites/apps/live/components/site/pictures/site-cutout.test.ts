@@ -52,7 +52,7 @@ function siteWith(node: SiteNode): Site {
         pageId: site.pages[0]!.id,
         kind: 'custom',
         root: { id: 'root', type: 'section', props: {}, children: [node] },
-      } as Site['sections'][number],
+      },
     ],
   };
 }
