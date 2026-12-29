@@ -11,7 +11,9 @@
 // 90,468 after. Raised to 91,200 for change_site's item changes (add_item, duplicate_item, remove_item and move_item:
 // a section's plans, questions and the rest as lists; docs/specs/030-site/section-library.md "Items"), 91,119 after
 // saying their fields in one short clause. Raised to 91,400 when the shared folder fields (folder.create's --in,
-// move's folder) said a folder may be named by its path too (91,299).
+// move's folder) said a folder may be named by its path too (91,299). Raised to 91,700 for change_site's concept
+// rows and centre (section-library.md "Concept graphics") and the theme's transition and transitionSpeed (theme-studio.md
+// "Page Transitions"), 91,650 after shortening the concept clause.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -22,7 +24,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 91_400;
+export const TOOL_LIST_BUDGET_BYTES = 91_700;
 const SCHEMA_RESOURCE = 'livesites://schema/elements';
 
 type Listed = {
