@@ -53,7 +53,7 @@ import {
   usageOf,
   type Caps,
 } from './images';
-import { stripJpegMetadata } from './jpeg-strip';
+import { MalformedJpegError, stripJpegMetadata } from './jpeg-strip';
 import { stripImageMetadata } from './image-strip';
 import { deleteItemPreviews } from './previews/store';
 import { claimRef, syncRefs } from './refs';
@@ -500,7 +500,8 @@ async function upload(
   if (sniffed === 'image/jpeg') {
     try {
       stored = stripJpegMetadata(bytes);
-    } catch {
+    } catch (e) {
+      if (!(e instanceof MalformedJpegError)) throw e;
       return json({ error: 'malformed_jpeg' }, { status: 415 });
     }
   } else {

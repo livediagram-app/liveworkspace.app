@@ -1,22 +1,57 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { planPalette } from '../plan-palette';
 import { BoardWidgetZone } from './BoardWidgetZone';
 import { widgetSlotAt } from '@/hooks/plan/widget-slot';
-import type { BoardWidgetId } from '@liveplanner/items';
+import type { BoardField, BoardWidgetId } from '@liveplanner/items';
+import { LONG_PRESS_MS } from '@liveworkspace/workbench/hooks/ui/useLongPress';
+import { VIEW_ON_BOARD } from './FieldWidgetCustomise';
 import { BOARD_WIDGET_INFO } from '@liveplanner/plan-art';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 
-// docs/specs/026-plan/board-widgets.md "Remove": Edit Widgets puts the zone in edit mode, where every widget shows its
-// ×, on any board, selected or not; out of edit mode no widget shows one.
-afterEach(cleanup);
+// docs/specs/026-plan/board-widgets.md "The widget menu": a widget is customised or taken off from its own menu (a
+// right-click, a long press, Enter or Shift+F10 on it); there is no pencil, no edit mode and no × on the widgets.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const labelOf = (id: BoardWidgetId) =>
-  id in BOARD_WIDGET_INFO ? BOARD_WIDGET_INFO[id as keyof typeof BOARD_WIDGET_INFO].label : id;
+  id in BOARD_WIDGET_INFO
+    ? BOARD_WIDGET_INFO[id as keyof typeof BOARD_WIDGET_INFO].label
+    : id === BUDGET_SUM
+      ? 'Budget Sum'
+      : id;
+
+const BUDGET_SUM = 'field:sum:f-budget' as const;
+const BUDGET_AVERAGE = 'field:average:f-budget' as const;
+const budget: BoardField = {
+  def: { id: 'f-budget', label: 'Budget', kind: 'currency' },
+  types: [],
+};
 
 // `_selected`: whether the board is selected, which the zone no longer reads (every case holds both ways).
-function show(_selected: boolean, canEdit = true, widgets: BoardWidgetId[] = ['count', 'filter']) {
+function show(
+  _selected: boolean,
+  canEdit = true,
+  widgets: BoardWidgetId[] = ['count', 'filter'],
+  extra: { onRemove?: (kind: BoardWidgetId) => void; fields?: BoardField[] } = {},
+) {
   const onChange = vi.fn();
   const props = {
     canEdit,
@@ -24,6 +59,7 @@ function show(_selected: boolean, canEdit = true, widgets: BoardWidgetId[] = ['c
     onChange,
     labelOf,
     render: (kind: BoardWidgetId) => <span>{kind}</span>,
+    ...extra,
   };
   const view = render(<BoardWidgetZone widgets={widgets} {...props} />);
   const rerender = (next: BoardWidgetId[]) =>
@@ -31,115 +67,232 @@ function show(_selected: boolean, canEdit = true, widgets: BoardWidgetId[] = ['c
   return Object.assign(onChange, { rerender });
 }
 
-const removeButton = (name = 'Item Count') =>
-  screen.queryByRole('button', { name: `Remove ${name}` });
-const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Edit Widgets' }));
+const widget = (name: string) => screen.getByRole('listitem', { name: `${name} widget` });
+const menu = () => screen.queryByRole('dialog', { name: 'Widget menu' });
+const rightClick = (name: string) =>
+  fireEvent.contextMenu(widget(name), { clientX: 40, clientY: 20 });
 
-describe('BoardWidgetZone Edit Widgets', () => {
-  it('shows no × until edit mode, then one on every widget, on an unselected board too', () => {
+describe('BoardWidgetZone widget menu', () => {
+  it('has no pencil, no edit mode and no × on any widget', () => {
     show(false);
-    expect(removeButton()).toBeNull();
-    expect(screen.getByRole('button', { name: 'Edit Widgets' }).getAttribute('aria-pressed')).toBe(
-      'false',
+    expect(screen.queryByRole('button', { name: 'Edit Widgets' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
+  });
+
+  it('opens on a right-click, naming the widget, and keeps the board and browser menus out', async () => {
+    show(false);
+    const event = createEvent.contextMenu(widget('Item Count'), { clientX: 40, clientY: 20 });
+    const outer = vi.fn();
+    document.addEventListener('contextmenu', outer);
+    fireEvent(widget('Item Count'), event);
+    document.removeEventListener('contextmenu', outer);
+    expect(event.defaultPrevented).toBe(true);
+    expect(outer).not.toHaveBeenCalled();
+    const open = await screen.findByRole('dialog', { name: 'Widget menu' });
+    expect(within(open).getByText('Item Count')).toBeTruthy();
+    expect(within(open).getByRole('button', { name: 'Remove' })).toBeTruthy();
+  });
+
+  it('offers no Customise on a widget with nothing to customise', async () => {
+    show(false);
+    rightClick('Item Count');
+    const open = await screen.findByRole('dialog', { name: 'Widget menu' });
+    expect(within(open).queryByRole('button', { name: 'Customise…' })).toBeNull();
+  });
+
+  it("keeps the browser's text menu in the Filter's words", () => {
+    render(
+      <BoardWidgetZone
+        widgets={['filter']}
+        canEdit
+        palette={planPalette('light', {})}
+        onChange={vi.fn()}
+        labelOf={labelOf}
+        render={() => <input aria-label="Filter cards" />}
+      />,
     );
-    edit();
-    expect(removeButton()).toBeTruthy();
-    expect(removeButton('Filter')).toBeTruthy();
-    const done = screen.getByRole('button', { name: 'Done Editing Widgets' });
-    expect(done.getAttribute('aria-pressed')).toBe('true');
+    const input = screen.getAllByRole('textbox', { name: 'Filter cards' })[0]!;
+    const event = createEvent.contextMenu(input);
+    fireEvent(input, event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(menu()).toBeNull();
   });
 
-  it('takes a widget off with its × and stays in edit mode for the next', () => {
-    const onChange = show(true);
-    edit();
-    fireEvent.click(removeButton()!);
+  it('takes a widget off with Remove', async () => {
+    const onChange = show(false);
+    rightClick('Item Count');
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
     expect(onChange).toHaveBeenCalledWith(['filter']);
-    onChange.rerender(['filter']);
-    expect(removeButton('Filter')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Done Editing Widgets' })).toBeTruthy();
+    expect(menu()).toBeNull();
   });
 
-  it('ends on Done, Escape and a press outside the zone, but not a press inside it', () => {
+  it('hands Remove to onRemove, which offers the Undo', async () => {
+    const onRemove = vi.fn();
+    const onChange = show(false, true, ['count', 'filter'], { onRemove });
+    rightClick('Filter');
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(onRemove).toHaveBeenCalledWith('filter');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('opens from the keyboard with Enter or Shift+F10, and moves the focus on after Remove', async () => {
+    const onChange = show(false, true, ['count', 'filter', 'progress']);
+    const count = widget('Item Count');
+    count.focus();
+    fireEvent.keyDown(count, { key: 'Enter' });
+    expect(await screen.findByRole('dialog', { name: 'Widget menu' })).toBeTruthy();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    await waitFor(() => expect(menu()).toBeNull());
+    fireEvent.keyDown(count, { key: 'F10', shiftKey: true });
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(onChange).toHaveBeenCalledWith(['filter', 'progress']);
+    onChange.rerender(['filter', 'progress']);
+    expect(document.activeElement).toBe(widget('Filter'));
+  });
+
+  it('reaches Remove by the arrow keys, and Remove from there moves the focus to the next widget', async () => {
+    const onChange = show(false, true, ['count', 'filter', 'progress']);
+    const count = widget('Item Count');
+    count.focus();
+    fireEvent.keyDown(count, { key: 'Enter' });
+    await screen.findByRole('dialog', { name: 'Widget menu' });
+    const remove = screen.getByRole<HTMLButtonElement>('button', { name: 'Remove' });
+    // Item Count has no Customise: Remove is the one row, and the arrows wrap onto it.
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(remove);
+    fireEvent.click(remove);
+    expect(onChange).toHaveBeenCalledWith(['filter', 'progress']);
+    onChange.rerender(['filter', 'progress']);
+    expect(document.activeElement).toBe(widget('Filter'));
+  });
+
+  it('opens on a touch long press, and a short tap or a finger that moves opens nothing', async () => {
+    vi.useFakeTimers();
     show(false);
-    edit();
-    fireEvent.click(screen.getByRole('button', { name: 'Done Editing Widgets' }));
-    expect(removeButton()).toBeNull();
-    edit();
-    // The row's Filter (the measuring layer holds its compact copy too).
-    fireEvent.pointerDown(screen.getAllByText('filter')[0]!, { button: 0 });
-    expect(removeButton()).toBeTruthy();
-    fireEvent.pointerDown(document.body, { button: 0 });
-    expect(removeButton()).toBeNull();
-    edit();
-    fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(removeButton()).toBeNull();
+    const count = widget('Item Count');
+    fireEvent.pointerDown(count, {
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+    });
+    fireEvent.pointerUp(window, { pointerType: 'touch' });
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    expect(menu()).toBeNull();
+    fireEvent.pointerDown(count, {
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+    });
+    fireEvent.pointerMove(window, {
+      pointerType: 'touch',
+      isPrimary: true,
+      clientX: 60,
+      clientY: 10,
+    });
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    expect(menu()).toBeNull();
+    fireEvent.pointerDown(count, {
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+    });
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    expect(menu()).toBeTruthy();
+    // The press did not start a reorder: lifting moves nothing.
+    fireEvent.pointerUp(count, { pointerType: 'touch' });
   });
 
-  it('ends when the last widget goes, so a widget added later shows no ×', () => {
-    const onChange = show(false, true, ['count']);
-    edit();
-    fireEvent.click(removeButton()!);
-    expect(onChange).toHaveBeenCalledWith([]);
-    onChange.rerender([]);
-    onChange.rerender(['count']);
-    expect(removeButton()).toBeNull();
-    expect(screen.getByRole('button', { name: 'Edit Widgets' })).toBeTruthy();
+  it('customises a field widget in a popover: its views, the one on the board turned off', async () => {
+    const onChange = show(false, true, ['count', BUDGET_SUM, BUDGET_AVERAGE], {
+      fields: [budget],
+    });
+    rightClick('Budget Sum');
+    fireEvent.click(await screen.findByRole('button', { name: 'Customise…' }));
+    const pop = await screen.findByRole('dialog', { name: 'Customise Budget Sum' });
+    const group = within(pop).getByRole('radiogroup', { name: 'Show As' });
+    expect(within(group).getByRole('radio', { name: /Sum/ }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    const average = within(group).getByRole<HTMLButtonElement>('radio', { name: /Average/ });
+    expect(average.disabled).toBe(true);
+    expect(within(pop).getByText(VIEW_ON_BOARD)).toBeTruthy();
+    fireEvent.click(within(group).getByRole('radio', { name: /Range/ }));
+    expect(onChange).toHaveBeenCalledWith(['count', 'field:range:f-budget', BUDGET_AVERAGE]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Customise/ })).toBeNull());
+  });
+
+  it('offers no Customise on a field widget whose field is gone', async () => {
+    show(false, true, ['count', BUDGET_SUM], { fields: [] });
+    rightClick('Budget Sum');
+    const open = await screen.findByRole('dialog', { name: 'Widget menu' });
+    expect(within(open).queryByRole('button', { name: 'Customise…' })).toBeNull();
   });
 
   it('still takes a focused widget off with Delete, moving the focus to the next widget', () => {
     const onChange = show(false);
-    const widget = screen.getByRole('listitem', { name: 'Item Count widget' });
-    widget.focus();
-    fireEvent.keyDown(widget, { key: 'Delete' });
+    const count = widget('Item Count');
+    count.focus();
+    fireEvent.keyDown(count, { key: 'Delete' });
     expect(onChange).toHaveBeenCalledWith(['filter']);
-    expect(document.activeElement).not.toBe(widget);
+    expect(document.activeElement).not.toBe(count);
     onChange.rerender(['filter']);
-    expect(document.activeElement).toBe(screen.getByRole('listitem', { name: 'Filter widget' }));
-  });
-
-  // board-widgets.md "Remove": the focus moves on to the same control, never dropping to the page.
-  it("moves the focus to the next widget's ×, or the one before at the end", () => {
-    const onChange = show(false, true, ['count', 'filter', 'progress']);
-    edit();
-    removeButton()!.focus();
-    fireEvent.click(removeButton()!);
-    onChange.rerender(['filter', 'progress']);
-    expect(document.activeElement).toBe(removeButton('Filter'));
-    const last = removeButton(labelOf('progress'))!;
-    last.focus();
-    fireEvent.click(last);
-    onChange.rerender(['filter']);
-    expect(document.activeElement).toBe(removeButton('Filter'));
+    expect(document.activeElement).toBe(widget('Filter'));
   });
 
   it("waits for this person's own removal when a peer's change lands first", () => {
     const onChange = show(false, true, ['count', 'filter', 'progress']);
-    edit();
-    fireEvent.click(removeButton()!);
+    widget('Item Count').focus();
+    fireEvent.keyDown(widget('Item Count'), { key: 'Delete' });
     onChange.rerender(['count', 'filter']);
     expect(document.activeElement).toBe(document.body);
     onChange.rerender(['filter']);
-    expect(document.activeElement).toBe(removeButton('Filter'));
+    expect(document.activeElement).toBe(widget('Filter'));
   });
 
   it('moves the focus to Add Widgets when the last widget goes, on an unselected board too', () => {
     const onChange = show(false, true, ['count']);
-    edit();
-    fireEvent.click(removeButton()!);
+    widget('Item Count').focus();
+    fireEvent.keyDown(widget('Item Count'), { key: 'Delete' });
     onChange.rerender([]);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Widgets' }));
   });
 
+  it('closes the menu when a peer takes its widget off', async () => {
+    const onChange = show(false);
+    rightClick('Item Count');
+    await screen.findByRole('dialog', { name: 'Widget menu' });
+    onChange.rerender(['filter']);
+    await waitFor(() => expect(menu()).toBeNull());
+  });
+
   // docs/specs/013-workspace/share-roles.md: widgets are board structure, so only an Editor changes them (the editor's
-  // canEdit is !isReadOnly, and only an edit link is not read-only).
+  // canEdit is !isReadOnly, and only an edit link is not read-only). A Participant or Viewer's right-click goes on
+  // to whatever it opened before, and a long press opens nothing of the zone's.
   it.each([
     ['edit', true],
     ['participate', false],
     ['view', false],
-  ] as const)('a %s link offers Edit Widgets: %s', (role, offered) => {
+  ] as const)('a %s link opens the widget menu: %s', async (role, offered) => {
     show(true, resolveEditorCapabilities({ level: role, adderKey: 'k' }).level === 'edit');
-    expect(!!screen.queryByRole('button', { name: 'Edit Widgets' })).toBe(offered);
-    expect(removeButton()).toBeNull();
+    const target = screen.getAllByText('count')[0]!;
+    const event = createEvent.contextMenu(target, { clientX: 40, clientY: 20 });
+    fireEvent(target, event);
+    expect(event.defaultPrevented).toBe(offered);
+    if (offered) expect(await screen.findByRole('dialog', { name: 'Widget menu' })).toBeTruthy();
+    else expect(menu()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Customise…' })).toBeNull();
   });
 });
 

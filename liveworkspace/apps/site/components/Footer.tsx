@@ -54,6 +54,10 @@ export function Footer({ base = '' }: { base?: string }) {
           <a href={`${base}/community`} className={linkClass}>
             Community
           </a>
+          {/* Guides for teams, each with a board, plan or page to open (site.md "The Blog"). */}
+          <a href={`${base}/blog`} className={linkClass}>
+            Blog
+          </a>
           <a href={`${base}/help`} className={linkClass}>
             Help
           </a>

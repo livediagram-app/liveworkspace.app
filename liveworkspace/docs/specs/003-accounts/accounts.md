@@ -321,6 +321,23 @@ the account, its verified email, read-only and the account's teams. `createToken
 ten seconds), so a burst of MCP calls costs one check; it is also how long a revoked token can go on
 working in an isolate that had just checked it.
 
+**A token not used in the last 14 days is flagged** (Work Tracker 2034), so access nobody needs any more doesn't stay
+open unnoticed. Its last use is the newest `lastUsedAt`, which every way a token is used stamps: each app's API and CLI
+check it with `tokens/verify`, and the one MCP hands its account token to an app's API, which checks it the same way
+(ACC11; a workbench session's own requests don't stamp it, WB32, but pairing does). The rule, in
+`packages/settings-ui/src/account-panels/tokens/token-idle.ts`:
+
+- A token used is flagged when its last use is 14 days ago or more (`UNUSED_TOKEN_DAYS`); 13 days and 23 hours is not.
+- A token never used counts from when it was made: one made under 14 days ago isn't flagged, an older one is.
+- Using a flagged token clears it: its `lastUsedAt` moves to now, so the list shows it plain the next time it is read.
+
+The list (Settings › API Tokens, and the OAuth pages' compact list at the cap) draws a flagged token with a clock
+before its name, a faint amber tint on its card or row, and a line in words: "Not used for 20 days" (or "Not used in
+the 20 days since it was made"), then "Worth a check: if nothing needs it now, revoke it." The words carry it, never
+the colour alone. It suggests a check, not a fault: some tokens are used rarely on purpose (a monthly script). Revoke
+stays in the same row and still asks first (Revoke now, Keep). The days are counted in the reader's browser when the
+list is drawn; nothing is stored and the accounts API is unchanged.
+
 **Tokens carried over from the old livediagram.app** ([docs/migration.md](../../../../docs/migration.md) step 1) keep
 their `lvd_` prefix. The old site stored them exactly as `api_token` does (the lowercase SHA-256 hex of the whole
 token), so the migrate tool copies their rows in as they are and the secret is never needed. Every check of a

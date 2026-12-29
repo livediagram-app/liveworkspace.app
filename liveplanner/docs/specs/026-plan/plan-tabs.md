@@ -230,6 +230,16 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   finger on any of them carries or resizes rather than scrolling the page. Nothing is drawn round a slot's edges. Where the slot shows something with a header of its own (a board, a Sheet, a visualisation, a Board or Sheet tab), its cog
   sits last among that header's controls; otherwise (a metric, a note, an empty slot) the Slot Settings cog floats at
   the slot's top right on hover.
+- <a id="the-slots-menu"></a>**The slot's menu** (an Editor's, Work Tracker 2031): a filled slot is the dashboard's
+  widget, and opens the board widgets' menu ([The widget menu](board-widgets.md#the-widget-menu)), built once:
+  right-click on the slot, a long press on a touch screen, or the Menu key or Shift+F10 with focus in it. Its header
+  names the slot (its own name, the tab it shows, or its generated heading, "Slot" when it has none); **Customise…**
+  opens the slot's cog, as pressing it does (the Configure of what it shows, with the Slot section), and **Remove**
+  removes the slot at once as **Remove Slot** does, what it showed going with it but a tab it showed and a Sheet's
+  cells kept (the toolbar's Remove Slot still asks whether they go too), with a toast and **Undo** that puts the slot
+  and what it held back (the toast closing once the slot is back, by its Undo or the editor's). Anything in the slot with a menu of its own keeps it (a card's menu, a cell's, the browser's
+  in a note's text), and a press on its content still does what it did. An empty slot, and anyone but an Editor,
+  has no slot menu: the right-click does what it did before.
   Each change is one undo step.
 - **A board in a slot is simplified**: a board shown in a slot (a Board tab, or a dashboard's own board) is a compact
   board made only for working its cards, always (no per-slot choice), so it stays usable in a small slot. Nothing on it

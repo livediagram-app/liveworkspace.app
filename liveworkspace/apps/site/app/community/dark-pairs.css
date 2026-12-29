@@ -3,6 +3,7 @@
  * emits: named here, the sheet emits each after its light half, so a dark hover stays dark whatever loads after it
  * (liveworkspace/docs/specs/010-site/site.md "Stylesheets"). */
 @source inline("dark:!bg-brand-500/15");
+@source inline("dark:bg-[#0c2d44]");
 @source inline("dark:bg-[#10141d]/90");
 @source inline("dark:bg-[#10161f]");
 @source inline("dark:bg-[#151a24]");
@@ -25,6 +26,7 @@
 @source inline("dark:bg-emerald-950/40");
 @source inline("dark:bg-emerald-950/50");
 @source inline("dark:bg-emerald-950/70");
+@source inline("dark:bg-lime-400");
 @source inline("dark:bg-lime-950");
 @source inline("dark:bg-lime-950/25");
 @source inline("dark:bg-lime-950/40");

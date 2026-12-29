@@ -218,3 +218,13 @@ describe('pictureOrientation', () => {
     expect(pictureOrientation(bytes([Array.from('GIF89a', (c) => c.charCodeAt(0))]))).toBe(1);
   });
 });
+
+// A Worker that imports @liveworkspace/render-png lazily bundles this file behind a lazy initialiser that its static
+// importers never run (orientation.ts says why), so a top-level constant here reads undefined in the Worker.
+describe('orientation.ts at its top level', () => {
+  it('declares functions and types only, never a const, let or var', async () => {
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync(new URL('./orientation.ts', import.meta.url), 'utf8');
+    expect(source.match(/^(?:export\s+)?(?:const|let|var)\b.*$/gm) ?? []).toEqual([]);
+  });
+});

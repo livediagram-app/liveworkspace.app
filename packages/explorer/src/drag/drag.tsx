@@ -4,7 +4,9 @@
 // TrashSidebarRow, docs/specs/013-workspace/folders.md "Drag-and-drop" and explorer-structure.md "Dragging to the
 // Trash"). An item the person can manage drags from its row or card and drops on a folder (in the sidebar, the
 // pane or the panel's rail), on My Work (its root) or on a team; the drop takes the Change Folder path (the same
-// optimistic move and rollback) and says where it went, with an Undo. Anything that drags also drops on the Trash,
+// optimistic move and rollback) quietly: the person watched it land, so a screen reader hears where it went and
+// Cmd/Ctrl+Z puts it back (drop-said.tsx, one-explorer.md "A drop moves quietly"); a refusal still shows its error and
+// the item goes back. Anything that drags also drops on the Trash,
 // which wakes as a target for the whole drag: an item through its own Delete (with its Undo), one of the person's
 // folders through Delete Folder (with its confirmation). Folders are not moved by dragging. An item kept only in this
 // browser (Offline, Home's Most Used and Recent) drags too, and each target means what it can for something the account
@@ -39,6 +41,7 @@ import {
 import { SIDEBAR_LABELS } from '../views';
 import { useDragPayload, useDragStore, type Payload } from './store';
 import { quoted } from '../quoted';
+import { DROP_SAID, useSayDrop } from './drop-said';
 
 export const ITEM_DRAG_MIME = 'application/x-liveworkspace-item';
 export const FOLDER_DRAG_MIME = 'application/x-liveworkspace-folder';
@@ -118,11 +121,17 @@ const THIS_BROWSER_DROP_COPY = {
 } as const;
 
 /** Moves an item kept in this browser into one of Offline's folders (null: its root), saying where with an
- *  Undo, as an account item's move does. The menu's Move to Folder and a drop both come here. */
-export function useMoveLocal(): (item: ThisBrowserItem, folderId: string | null) => void {
+ *  Undo, as an account item's move does. The menu's Move to Folder and a drop both come here; a drop (`quiet`) says it
+ *  to screen readers alone, with Cmd/Ctrl+Z for its Undo. */
+export function useMoveLocal(): (
+  item: ThisBrowserItem,
+  folderId: string | null,
+  quiet?: boolean,
+) => void {
   const { app, toast } = useExplorer();
+  const say = useSayDrop();
   return useCallback(
-    (item: ThisBrowserItem, folderId: string | null) => {
+    (item: ThisBrowserItem, folderId: string | null, quiet = false) => {
       const { items, folders } = readThisBrowserStore(app);
       const kept = items.find((i) => i.id === item.id);
       const from = kept?.folderId ?? null;
@@ -132,15 +141,28 @@ export function useMoveLocal(): (item: ThisBrowserItem, folderId: string | null)
         toast.error(THIS_BROWSER_REFUSED);
         return;
       }
-      const where = folderId
-        ? (folders.find((f) => f.id === folderId)?.name ?? 'the folder')
-        : SIDEBAR_LABELS.thisBrowser;
-      toast.show(`Moved ${quoted(item.title || 'Untitled')} to ${where}.`, {
+      const placeOf = (id: string | null) =>
+        id ? (folders.find((f) => f.id === id)?.name ?? 'the folder') : SIDEBAR_LABELS.thisBrowser;
+      const name = quoted(item.title || 'Untitled');
+      if (quiet) {
+        // Back only while it is still where it was dropped.
+        say(DROP_SAID.moved(name, placeOf(folderId)), () => {
+          const now = readThisBrowserStore(app).items.find((i) => i.id === item.id);
+          if ((now?.folderId ?? null) !== folderId) return;
+          if (!moveThisBrowserItem(app, item.id, from)) {
+            toast.error(THIS_BROWSER_REFUSED);
+            return;
+          }
+          say(DROP_SAID.back(name, placeOf(from)), null);
+        });
+        return;
+      }
+      toast.show(`Moved ${name} to ${placeOf(folderId)}.`, {
         tone: 'success',
         action: { label: 'Undo', run: () => void moveThisBrowserItem(app, item.id, from) },
       });
     },
-    [app, toast],
+    [app, toast, say],
   );
 }
 
@@ -152,7 +174,7 @@ function useThisBrowserDrop() {
   const { thisBrowser } = useHostExtras();
   const moveLocal = useMoveLocal();
   return {
-    toLocal: moveLocal,
+    toLocal: (item: ThisBrowserItem, folderId: string | null) => moveLocal(item, folderId, true),
     toTrash: (item: ThisBrowserItem) => {
       if (thisBrowser?.remove) return openDialog({ kind: 'delete-local', item });
       toast.show(THIS_BROWSER_DROP_COPY.trash(item.title || 'Untitled'), {
@@ -215,16 +237,36 @@ function useHover(accepts: (e: DragEvent) => boolean) {
   };
 }
 
-/** Moves a dropped item to a place, the way Change Folder does; the move says so, with an Undo. */
+const at = (item: { teamId: string | null; folderId: string | null }, place: DropPlace) =>
+  item.teamId === place.teamId && item.folderId === place.folderId;
+
+/** Moves a dropped item to a place, the way Change Folder does, but quietly: a screen reader hears where it went, and
+ *  Cmd/Ctrl+Z moves it back while it is still there. A refusal shows its error and puts it back, as Change Folder's. */
 function useDropMove() {
   const { actions, overlay } = useExplorer();
+  const say = useSayDrop();
   return useCallback(
     async (dragged: Item, to: DropPlace): Promise<boolean> => {
       const item = overlay.apply(dragged);
-      if (item.teamId === to.teamId && item.folderId === to.folderId) return false;
-      return actions.move(item, to);
+      if (at(item, to)) return false;
+      const from: DropPlace = { teamId: item.teamId, folderId: item.folderId };
+      return actions.move(item, to, {
+        quiet: ({ name, place, undoable }) =>
+          say(
+            DROP_SAID.moved(name, place),
+            undoable
+              ? () => {
+                  const now = overlay.apply(item);
+                  if (!at(now, to)) return;
+                  void actions.move(now, from, {
+                    quiet: (back) => say(DROP_SAID.back(back.name, back.place), null),
+                  });
+                }
+              : null,
+          ),
+      });
     },
-    [actions, overlay],
+    [actions, overlay, say],
   );
 }
 

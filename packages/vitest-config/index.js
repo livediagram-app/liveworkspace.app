@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import { UNDER_COVERAGE_ENV } from './cpu-time.js';
+import { localPaths } from './local-paths.js';
 import { reactCompiled } from './react-compiled.js';
 
 // The monorepo root: this file sits at packages/vitest-config/index.js.
@@ -16,7 +17,7 @@ const UNDER_COVERAGE = process.argv.includes('--coverage');
  */
 export const baseConfig = defineConfig({
   // `?compiled`: a module run through the React Compiler for the tests that need it (react-compiled.js).
-  plugins: [reactCompiled()],
+  plugins: [reactCompiled(), localPaths(REPO_ROOT)],
   test: {
     // Explicit imports over magic globals: `import { it } from 'vitest'`.
     // Keeps test files honest and lint-clean with no extra ambient types.

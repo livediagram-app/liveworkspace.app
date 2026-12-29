@@ -22,7 +22,7 @@ Derived from [Board widgets](../board-widgets.md).
 
 ```
 packages/items/src/board-widgets.ts      kinds, default set, readBoardWidgets, widgetsOf, placeWidget,
-                                         nudgeWidget, removeWidget (pure)
+                                         nudgeWidget, removeWidget, replaceWidget (pure)
 packages/items/src/board-setup.ts        PlanBoardSetup.widgets; normaliseBoardSetup keeps it via readBoardWidgets
 packages/plan-art/src/board-widget-info.ts            BOARD_WIDGET_INFO (label, description)
 apps/editor/components/plan/plan-tile-art.tsx           BoardWidgetArt (one Glyph per kind)
@@ -33,7 +33,18 @@ apps/editor/components/plan/widgets/board-widget-parts.tsx   WIDGET_PILL, Widget
 apps/editor/components/plan/widgets/board-widget-filters.tsx Only Mine, People, Not on Board, Types
 apps/editor/components/plan/widgets/board-widget-measures.tsx WIP, Due, Points, Time, Priorities, Unassigned,
                                                               Top Voted, Stale
-apps/editor/components/plan/widgets/BoardWidgetZone.tsx the zone: order, reorder drag, keys, ×, the + and its picker
+apps/editor/components/plan/widgets/BoardWidgetZone.tsx the zone: order, reorder drag, keys, the widget menu, the + and
+                                                        its picker
+apps/editor/components/plan/widget-menu/useWidgetMenuOpener.ts  what opens a widget's menu: right-click, touch long press
+                                                        (useLongPress), Menu key, Shift+F10, Enter (board widgets
+                                                        and Dashboard slots alike)
+apps/editor/components/plan/widget-menu/WidgetMenu.tsx  the menu: MenuHeader, Customise…, Remove (ContextMenu)
+apps/editor/components/plan/widget-menu/undo-toast-keys.ts  Remove toast keys; useCloseRemovedToasts closes one once
+                                                        its widget or slot is back
+apps/editor/components/plan/widgets/FieldWidgetCustomise.tsx  Customise <name>: Show As (OptionRows), customisableViews
+apps/editor/components/plan/widgets/widget-narrowing.ts what taking a widget off clears (quickLeft) and Undo puts back
+                                                        (quickRestored) (pure)
+apps/editor/components/plan/dashboard/slot-menu-title.ts  a Dashboard slot's menu header (slotMenuTitle, pure)
 apps/editor/components/plan/widgets/zone-overflow.ts    a too-full zone: fitWidgets (which widgets the row holds,
                                                         pure), useZoneFit (measured by ResizeObserver), pressedIn,
                                                         PINNED_WIDGET, rowWidgets, slotInList, nudgeInRow
@@ -71,10 +82,33 @@ apps/editor/components/plan/FilterEmptyHint.tsx              the hint when the f
 - Reorder: pointerdown on a wrapper (not an input) starts a press; past `REORDER_THRESHOLD_PX` it is a drag;
   `widgetSlotAt(zone, x, kind)` gives the slot; pointerup commits `placeWidget` when the order changed, and the
   click that follows is swallowed. Pointercancel drops it.
-- Keys on a focused wrapper: Alt+←/→ `nudgeWidget`; Delete/Backspace `removeWidget`.
-- Focus after a removal: `remove` notes the removed kind, its index and which control held the focus (the × or the
-  wrapper), and the layout effect on `widgets` that refocuses an Alt+arrow move puts it on the same control of the
-  widget now at `min(index, length - 1)`. Once none is left, `emptied` shows the zone's **+** (Add a widget) to this
+- Keys on a focused wrapper: Enter, the Menu key or Shift+F10 open the widget menu (`useWidgetMenuOpener`, before any
+  other key); Alt+←/→ `nudgeWidget`; Delete/Backspace remove it.
+- The widget menu (spec "The widget menu"): `useWidgetMenuOpener(canEditBoard, open)` gives each wrapper
+  `onContextMenu` (skipped when `defaultPrevented` or on an `input`, `textarea`, `select` or editable target; else
+  `preventDefault` and `stopPropagation`, a pointerless one (0, 0) placed under the widget), `onPointerDown` (touch only:
+  notes the widget, then the shared `useLongPress`, whose 10 px slop and lift swallow apply; firing calls
+  `closeOpenHint()` from `@liveworkspace/ui` so a hover card's own long press closes) and `onKeyDown`. Opening drops a
+  pending reorder. State `menu { kind, at, el, source }`; it closes when its widget leaves `widgets`. `WidgetMenu`:
+  `ContextMenu` label "Widget menu", `MenuHeader` the widget's `labelOf`, **Customise…** (`lucideSlidersHorizontal`)
+  while `customisableViews(kind, fields)` (a field widget whose field is in the gallery's `fields` and offers two views
+  or more), `MenuGroupSeparator`, **Remove** (`TrashIcon`). Customise sets `customise { kind, el }`, drawing
+  `FieldWidgetCustomise` (`AnchoredPopover` 280 px, named "Customise <name>", `preventScroll`): **Show As**, an
+  `OptionRows` single list of the views (`FieldWidgetArt` 16, label, its line; a view whose key the board holds
+  disabled, detail `VIEW_ON_BOARD`); a pick calls `onChange(replaceWidget(widgets, kind, next))` and closes.
+- Remove: `remove(kind, source)` calls the zone's `onRemove` (PlanBoardHeader's `removeWithUndo`) or, without one,
+  `onChange(removeWidget(...))`. `removeWithUndo` runs `useUndoableAction`: act writes `onWidgets(next, kept)`
+  (`quickLeft`); the toast reads "Removed <name>." with Undo named "Undo removing <name>", which writes
+  `placeWidget(latest widgets, kind, index)` with `quickRestored(latest quick, before, kept)` (nothing when the widget
+  is back already). The gone pill's Remove uses it too. The toast is keyed `widgetRemovedKey(boardId, kind)`
+  (`apps/editor/components/plan/widget-menu/undo-toast-keys.ts`, through `useUndoableAction`'s `key`), and `useCloseRemovedToasts` over the keys of
+  `widgets` closes it once the widget is back by any path (its Undo, the editor's Undo, Ctrl/Cmd+Z); DashboardPage does
+  the same for each filled slot (`slotRemovedKey(slot.id)`).
+- `WidgetMenu`'s `onKeyDown` moves the focus between the menu's enabled rows on ArrowDown and ArrowUp, wrapping. It
+  opens with `ContextMenu`'s `zClassName` at the popover layer plus one, above More Widgets.
+- Focus after a removal from the keyboard (Delete, or the menu opened by a key): `remove` notes the removed kind and
+  its index, and the layout effect on `widgets` that refocuses an Alt+arrow move puts it on the widget now at
+  `min(index, length - 1)`. A removal from a pointer leaves the focus alone. Once none is left, `emptied` shows the zone's **+** (Add a widget) to this
   person and the focus goes to it. Not `useFocusAfterRemoval` (packages/explorer, keyed to Explorer rows) nor
   `focusRowAfterRemove` (workbench, which looks back before forward): the zone already owns this effect.
 - Add: widgets are not in the palette; the zone's + opens `BoardWidgetPicker` and a tile calls
@@ -137,7 +171,12 @@ apps/editor/components/plan/FilterEmptyHint.tsx              the hint when the f
 
 | Case                               | Handling                                                             |
 | ---------------------------------- | -------------------------------------------------------------------- |
-| A viewer who may not edit          | Zone has no +, no Edit Widgets, no ×, no drag, no keys               |
+| A viewer who may not edit          | Zone has no +, no widget menu, no drag, no keys                      |
+| A Participant's right-click        | Not taken: it goes on to the board's menu, as before                 |
+| Right-click in the Filter's words  | The browser's text menu (`isTypingTarget`)                           |
+| A peer removes the menu's widget   | The menu (and Customise) close                                       |
+| Customise to a view already shown  | That row disabled, "On the board already"                            |
+| A widget with nothing to customise | No Customise row (built-ins, gone or changed fields, one view)       |
 | Widget the board already has       | Its tile shows On Board; pressing takes it off                       |
 | Field widget past the cap          | Tile `aria-disabled`, Tooltip "A board holds up to 12 field widgets" |
 | Field gone from the board's types  | Dashed pill "This field was removed", Remove for editors             |
@@ -167,7 +206,7 @@ apps/editor/components/plan/FilterEmptyHint.tsx              the hint when the f
 - A too-full zone (`useZoneFit`, `fitWidgets`; Work Tracker 880): the zone (`data-widget-zone`, never scrolls, one
   row) holds, while anything overflows, the pinned Filter (`data-widget-pin`, `role="group"` "Filter widget",
   `aria-keyshortcuts="Delete"`, no drag), then the list (`data-widget-row`) of the widgets that fit, then More
-  (`ZoneMore`), then the + and Edit Widgets. The widgets that do not fit are drawn in a **measuring layer**
+  (`ZoneMore`), then the +. The widgets that do not fit are drawn in a **measuring layer**
   (`data-widget-measure`: `absolute` 0 × 0 `overflow-hidden`, `invisible`, `aria-hidden`, `inert`) at their natural
   width, so every widget's width stays known and live wherever it is drawn; a ghost More (unpressed, two-digit count)
   sits there too, for its width, and while anything overflows a compact Filter ghost (`data-widget-compact-ghost`),
@@ -216,33 +255,31 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
   widest widget it holds plus 16 px, from `MORE_PANEL_MIN_PX` to `MORE_PANEL_MAX_PX`, `preventScroll`), named "More
   Widgets", the panel drawn on `palette.surface` with `palette.border`, a small "More Widgets" caption, then a list
   (`role="list"` "More widgets") of the widgets one to a line, each the zone's own wrapper (`data-widget`,
-  `data-widget-more`, ×, Delete, Alt+arrows) so the focus rules and edit mode hold there too. A press in the panel
-  is inside the zone for edit mode (`data-widget-more-panel`).
+  `data-widget-more`, its menu, Delete, Alt+arrows) so the focus rules and the widget menu hold there too
+  (`data-widget-more-panel`).
 - A drag's slot (`widgetSlotAt` over the row's list) and a nudge are in the row's order (`slotInList`, `nudgeInRow`);
   a removal's refocus finds the next widget by id, in the row or the More panel.
 - Empty zone for an editor (`BoardWidgetZone`, `widgets.length === 0 && canEdit`): one `ZoneButton` with its words,
   **+** "Add Widgets" (accessible name the same), opening the picker as the **+** does; selected or not, in a header
   band or on the canvas. The last widget taken off moves the focus to it.
 - One zone, one **+** (Work Tracker 1852): the empty zone and the zone with widgets are one render, its children in
-  fixed slots (pinned Filter, row, More, the **+**, Edit Widgets, measuring layer, picker), each slot `null` where it
+  fixed slots (pinned Filter, row, More, the **+**, measuring layer, picker, widget menu, Customise), each slot `null` where it
   does not apply, so React keeps the same `<button data-widget-add>` (its `words` size while empty) and the same
   `BoardWidgetPicker` across the first widget added and the last taken off. The picker's anchor never unmounts, so it
   stays under the **+** with its search, scroll and focus; losing `canEdit` while it is open (a phone width) closes it.
 - `AnchoredPopover` (packages/workbench) places nothing while its anchor is out of the page (`!anchor.isConnected`):
   it keeps its last place (or stays off-screen if it had none), never the 0,0 a detached element's rect reads.
-- Edit Widgets: after the **+**, while `widgets.length > 0` and `canEdit`, a 28 px button (a pencil, `lucideGlyph(lucidePencil, 14)` drawn at 10, `Tooltip`
-  "Edit Widgets", `aria-pressed={false}`); in edit mode it is `CheckIcon` drawn at 12 in `palette.focus` on a tint of it, named
-  "Done Editing Widgets", `aria-pressed`. Both glyphs are sized by their ink to match the **+** (14 px box, ink 14 of 24 units) and take its stroke weight. Its state (`editing`) lives in `BoardWidgetZone`, never saved; it ends on
-  Done, Escape or a capture-phase `pointerdown` outside the zone (listened only while editing), and when the
-  widgets run out.
-- × : 16 px disc at the wrapper's top right, rendered for every widget only while `editing` (no hover, focus or tap
-  reveal, and no `selected` gate), so out of edit mode it is out of the tab order too (Delete still removes a focused
-  widget).
+- No pencil, no edit mode, no × (Work Tracker 2031): an Editor's wrapper has `[-webkit-touch-callout:none]` and, but
+  for the Filter, `select-none`, so a long press opens the menu rather than the page's callout or a selection.
 
 ## Accessibility
 
-- Zone `role="list"`, `aria-label="Board widgets"`; wrapper `role="listitem"`, focusable for editors, named
-  "<Label> widget", `aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Delete"`; × named "Remove <Label>".
+- Zone `role="list"`, `aria-label="Board widgets"`; wrapper `role="listitem"`, focusable for an Editor (on a phone
+  too), named "<Label> widget", `aria-keyshortcuts` "Enter Shift+F10 Alt+ArrowLeft Alt+ArrowRight Delete" (the pinned
+  Filter "Enter Shift+F10 Delete"; a phone "Enter Shift+F10").
+- The widget menu is a named non-modal dialog, "Widget menu" (`ContextMenu`), its rows reached by the arrows, Escape
+  closing it and putting the focus back on the widget; Customise is a dialog "Customise <name>" holding a radiogroup
+  "Show As".
 - More: `aria-haspopup="dialog"`, `aria-expanded`, named "More widgets, <n> more" and, while a widget it holds has a
   press, ", pressed: <label>"; `aria-pressed` is not used (it opens a panel, it does not toggle). The measuring
   layer is `aria-hidden` and `inert`, so its copies are never read or reached.
@@ -318,7 +355,10 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
 | Known kinds once, default set, place/nudge/remove               | packages/items/src/board-widgets.test.ts                       |
 | Counts behind People, Types, WIP, Due                           | packages/plan-art/src/widget-stats.test.ts                     |
 | Slot math, the + picker offering only the missing               | apps/editor/components/plan/widgets/BoardWidgetZone.test.tsx   |
-| Edit Widgets: × on every widget, Done, Escape, outside, roles   | apps/editor/components/plan/widgets/BoardWidgetZone.test.tsx   |
+| Widget menu: right-click, keys, long press, Customise, roles    | apps/editor/components/plan/widgets/BoardWidgetZone.test.tsx   |
+| Remove and Undo with the narrowing; Delete's Undo               | apps/editor/components/plan/PlanBoardHeader.filter.test.tsx    |
+| A Dashboard slot's menu: Customise opens its cog, Remove, Undo  | dashboard/DashboardSlotView.menu.test.tsx, slot-menu-title     |
+| closeOpenHint                                                   | packages/ui/src/hint/hint-registry.test.ts                     |
 | A too-full zone: More, Filter pinned, keys, slots, roles        | BoardWidgetZone.overflow.test.tsx                              |
 | fitWidgets: fit, order, pressed reserve, 1,000 widgets in CPU   | zone-overflow.test.ts                                          |
 | Narrow rooms (364, 300 px): compact Filter, dot, Filter in More | zone-overflow.test.ts, BoardWidgetZone.overflow.test.tsx       |

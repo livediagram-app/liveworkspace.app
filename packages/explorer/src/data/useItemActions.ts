@@ -31,7 +31,13 @@ export type ItemActions = {
   rename: (item: Item, title: string) => Promise<boolean>;
   /** Hide from Recent / Show in Recent: the person's own Recent and Home's Most Used. */
   setHiddenFromRecent: (item: Item, hidden: boolean) => Promise<boolean>;
-  move: (item: Item, to: { folderId: string | null; teamId: string | null }) => Promise<boolean>;
+  /** Moves an item and says where it went with an Undo; `quiet` takes the words instead of the toast (a drop, which
+   *  the person watched land: drag.tsx, one-explorer.md "A drop moves quietly"). A refusal is a toast either way. */
+  move: (
+    item: Item,
+    to: { folderId: string | null; teamId: string | null },
+    options?: { quiet?: (said: MoveSaid) => void },
+  ) => Promise<boolean>;
   /** Move to Archived: out of every list but Archived and Search, closed until moved out (`move`). */
   archive: (item: Item) => Promise<boolean>;
   trash: (item: Item) => Promise<boolean>;
@@ -42,6 +48,10 @@ export type ItemActions = {
   /** Empties one Trash: the person's own or a team's, of one app or (`app` null) every app's. */
   emptyTrash: (where: { teamId: string | null }) => Promise<boolean>;
 };
+
+/** What a quiet move hands its caller in place of the toast: the item's name and the place's, each isolated, and
+ *  whether it can be undone (one moved out of Archived cannot, as its toast offers no Undo). */
+export type MoveSaid = { name: string; place: string; undoable: boolean };
 
 // The host's own Trash for an item it handles itself (the plan open in the editor, which must stop saving before it
 // goes): its promise settles the action. null lets the Explorer trash it.
@@ -132,7 +142,7 @@ export function createItemActions({
           ? `Couldn’t hide ${named(item)} from Recent.`
           : `Couldn’t show ${named(item)} in Recent again.`,
       ),
-    move: async (item, to) => {
+    move: async (item, to, options = {}) => {
       // The index drops the folder when an item changes team; send the team only when it changes. Out of Archived,
       // naming the folder is the move out.
       const input =
@@ -164,9 +174,16 @@ export function createItemActions({
           item.app,
         );
       }
-      // Said with an Undo that moves it back, from Change Folder and a drop alike; out of Archived, no Undo (back in
-      // Archived is Move to Archived again, which would delete nothing new but is the person's own call).
-      if (ok && placeName && item.archivedAt) {
+      // Said with an Undo that moves it back, from Change Folder and the menus; out of Archived, no Undo (back in
+      // Archived is Move to Archived again, which would delete nothing new but is the person's own call). A quiet
+      // move (a drop) is said by its caller.
+      if (ok && placeName && options.quiet) {
+        options.quiet({
+          name: named(item),
+          place: isolated(placeName(to)),
+          undoable: !item.archivedAt,
+        });
+      } else if (ok && placeName && item.archivedAt) {
         toast.show(`Moved ${named(item)} to ${isolated(placeName(to))}.`, { tone: 'success' });
       } else if (ok && placeName) {
         toast.show(`Moved ${named(item)} to ${isolated(placeName(to))}.`, {

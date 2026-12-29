@@ -3,11 +3,19 @@
 // One Dashboard slot (docs/specs/026-plan/plan-tabs.md "Dashboard tab"): a framed card spanning its twelfths of the
 // row, holding its content (a Board or Sheet tab drawn compact, a plan view or chart at the slot's size, a note) or,
 // empty, an invitation to drag something from the palette into it. Its settings sit in one cog: the cog of what it
-// shows, holding the slot's Slot section too, or the slot's own Slot Settings cog (SlotCog), on hover or focus.
+// shows, holding the slot's Slot section too, or the slot's own Slot Settings cog (SlotCog), on hover or focus. A filled
+// slot is the dashboard's widget: an Editor's right-click, long press or Menu key opens the widget menu (WidgetMenu,
+// plan-tabs.md "The slot's menu"), whose Customise… presses that cog and whose Remove removes the slot, with Undo.
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CompactEmptyState, lucideGlyph } from '@liveplanner/ui';
 import { lucideGripVertical, lucideLayoutGrid } from '@liveworkspace/icons/lucide';
-import { dashboardNeighbour, moveDashboardSlot } from '@liveplanner/project';
+import { dashboardNeighbour, moveDashboardSlot, removeDashboardSlot } from '@liveplanner/project';
+import { useUndoableAction } from '@liveworkspace/ui/undo';
+import { WidgetMenu } from '../widget-menu/WidgetMenu';
+import { useWidgetMenuOpener, type WidgetMenuPoint } from '../widget-menu/useWidgetMenuOpener';
+import { slotRemovedKey } from '../widget-menu/undo-toast-keys';
+import { usePlan } from '../PlanContext';
+import { slotMenuTitle } from './slot-menu-title';
 import { DASHBOARD_SPANS, type DashboardLayout, type DashboardSlot } from '@liveplanner/project';
 import { DASHBOARD_GAP_PX } from '@/hooks/plan/slot-fit';
 import { useDashboard } from './dashboard-context';
@@ -57,7 +65,7 @@ export function DashboardSlotView({
   // Where it sits: its index in its row, its row's index, and how many slots the row has (the edge markers).
   at: { slot: number; row: number; slots: number };
 }) {
-  const { canEdit, actions, elements, fit, beginMove, movingSlotId, layout } = useDashboard();
+  const { canEdit, actions, elements, tabs, fit, beginMove, movingSlotId, layout } = useDashboard();
   const cellRef = useRef<HTMLDivElement>(null);
   useSlotEnter(cellRef, at.slot);
   const tabId = slot.content?.type === 'tab' ? slot.content.tabId : null;
@@ -110,6 +118,43 @@ export function DashboardSlotView({
     );
     return { sections, toolbar, cog: <SlotCog sections={sections} /> };
   }, [hasMenu, rowId, slot, atSlot, atRow, atSlots, stacked]);
+  // The slot's widget menu: an Editor's, on a filled slot. Customise… is offered where the slot draws a cog.
+  const plan = usePlan();
+  const offerUndo = useUndoableAction();
+  const [menu, setMenu] = useState<{ at: WidgetMenuPoint; cog: HTMLElement | null } | null>(null);
+  const opener = useWidgetMenuOpener<string>(canEdit && !!content, (_slot, at) => {
+    setMenu({
+      at,
+      cog: cellRef.current?.querySelector<HTMLElement>('[data-settings-cog]') ?? null,
+    });
+  });
+  // Worked out only while the menu is open, so a dashboard's renders never pay for every slot's name.
+  const menuTitle =
+    menu && content
+      ? slotMenuTitle(
+          content,
+          content.type === 'element' ? elements.get(content.elementId) : undefined,
+          tabs,
+          plan?.types,
+        )
+      : '';
+  // Remove: the slot and what it showed (a tab and a Sheet's cells kept), at once; the toast's Undo puts both back.
+  const removeWithUndo = () => {
+    let undo: (() => boolean) | null = null;
+    void offerUndo({
+      message: `Removed ${menuTitle}.`,
+      undoLabel: `Undo removing ${menuTitle}`,
+      key: slotRemovedKey(slot.id),
+      act: () => {
+        undo = actions.changeDashboard(
+          (l) => removeDashboardSlot(l, rowId, slot.id),
+          'DashboardSlot',
+          { prune: true },
+        );
+      },
+      undo: () => undo?.() ?? false,
+    });
+  };
   return (
     // The grid cell: the card inside it, and the edge markers on its edges (outside the card, which clips).
     <div
@@ -174,6 +219,11 @@ export function DashboardSlotView({
         // A translucent card over the canvas (plan-tabs.md "Look"): no backdrop blur, which every slot would recomposite
         // on scroll. A board or Sheet draws its own frame, so its card is bare: the board's corners are the slot's.
         className={`relative h-full transition-opacity duration-micro motion-reduce:transition-none ${framed ? '' : SLOT_CARD} ${movingSlotId === slot.id ? 'opacity-40' : ''}`}
+        onContextMenu={(e) => opener.onContextMenu(slot.id, e)}
+        onPointerDown={(e) => opener.onPointerDown(slot.id, e)}
+        onKeyDown={(e) => {
+          opener.onKeyDown(slot.id, e);
+        }}
         // The card's border in the Dashboard tab's theme (its stroke colour), under any style of its own; the
         // Default scheme, with none, keeps the soft neutral line.
         style={
@@ -212,6 +262,15 @@ export function DashboardSlotView({
           </div>
         ) : null}
       </div>
+      {menu ? (
+        <WidgetMenu
+          at={menu.at}
+          title={menuTitle}
+          onCustomise={menu.cog ? () => menu.cog?.click() : undefined}
+          onRemove={removeWithUndo}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
     </div>
   );
 }

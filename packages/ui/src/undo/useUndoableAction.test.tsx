@@ -122,6 +122,16 @@ describe('useUndoableAction', () => {
     expect(screen.getByText('Deleted B.')).toBeTruthy();
   });
 
+  it('takes the caller’s key, so a second toast for the same thing replaces the first', async () => {
+    mount();
+    await act(async () => {
+      await offer({ key: 'removed:a', message: 'Removed A.', act: () => {}, undo: () => {} });
+      await offer({ key: 'removed:a', message: 'Removed A again.', act: () => {}, undo: () => {} });
+    });
+    expect(screen.queryByText('Removed A.')).toBeNull();
+    expect(screen.getByText('Removed A again.')).toBeTruthy();
+  });
+
   it('says so when the undo fails, by answer or by throw', async () => {
     mount();
     await act(async () => {

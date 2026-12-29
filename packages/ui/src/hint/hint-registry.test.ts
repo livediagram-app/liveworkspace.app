@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { claimHint, isHintWarm, releaseHint, resetHintRegistry } from './hint-registry';
+import {
+  claimHint,
+  closeOpenHint,
+  isHintWarm,
+  releaseHint,
+  resetHintRegistry,
+} from './hint-registry';
 import { PREVIEW_WARMUP_MS, TOOLTIP_WARMUP_MS } from './hint-constants';
 
 afterEach(() => resetHintRegistry());
@@ -14,6 +20,14 @@ describe('hint registry', () => {
     claimHint(secondToken, second, 'hover-card');
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).not.toHaveBeenCalled();
+  });
+
+  it('closes the open hint on request, once, and nothing when none is open', () => {
+    const close = vi.fn();
+    claimHint({}, close, 'hover-card');
+    closeOpenHint();
+    closeOpenHint();
+    expect(close).toHaveBeenCalledTimes(1);
   });
 
   it('does not close a hint that claims again', () => {
