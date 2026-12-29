@@ -123,7 +123,11 @@ The worked examples are in <Per livediagram={<a href="/help/developers/working-w
 
 ## Viewing and revoking tokens
 
-Your tokens are listed in the same place (**Settings**, **Developers**, **API Tokens**, in any liveworkspace app or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)), with when each was created, last used and expires. Revoke one there. <AppName /> stops accepting it within a minute. Deleting your account also removes all of your tokens, along with the rest of your data.<ForApps app="livediagram,liveplanner,livedocuments,livedesign,livesites"> Any workbench pairing made with the token ends within a few minutes.</ForApps>
+Your tokens are listed in the same place (**Settings**, **Developers**, **API Tokens**, in any liveworkspace app or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)), with when each was created, last used and expires. Revoke one there, and it asks you to confirm first.
+
+A token that hasn't been used in the last 14 days is marked with a clock before its name and a line saying how long it has gone unused. That's a prompt to check, not a fault: a script you run once a month is fine to keep. If nothing needs the token any more, revoke it, so access you no longer use doesn't stay open. A token made in the last 14 days isn't marked while it waits for its first use, and the mark goes as soon as the token is used again.
+
+Once revoked, <AppName /> stops accepting it within a minute. Deleting your account also removes all of your tokens, along with the rest of your data.<ForApps app="livediagram,liveplanner,livedocuments,livedesign,livesites"> Any workbench pairing made with the token ends within a few minutes.</ForApps>
 
 <Tip>
   Keep tokens out of source control and shared logs. If one might have leaked, revoke it and create

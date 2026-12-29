@@ -1163,7 +1163,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   `callSpaces` door and listed only where the host has one, `account-panels/calls/`, its own chunk;
   [item-calls.md](../004-index/item-calls.md#your-calls-space)), **AI** (Built-In AI or the person's own Anthropic or OpenAI key, and their teams'
   keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **API Tokens** (making a token, seeing its
-  secret once with room to copy it, and revoking one, the AI tools connected in an app among them,
+  secret once with room to copy it, and revoking one, the AI tools connected in an app among them, a token not used in
+  the last 14 days flagged as worth a check ([accounts.md](../003-accounts/accounts.md#api-tokens)),
   `packages/settings-ui/src/account-panels/tokens/`, its own chunk fetched when the category is first shown),
   and **Your Data** (downloading everything the
   person owns, or a team they run owns, as one zip, `account-panels/data-export/`, its own chunk,
