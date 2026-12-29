@@ -92,7 +92,8 @@ slot overrides are unchanged: they replace a theme colour, they are not Custom c
 
 Every picker ends Custom colours with **Add a custom colour** (four coloured dots). It opens the **custom colour editor** in place, under the
 swatches: a saturation and brightness square, a hue slider, a hex field, an eyedropper where the browser has
-one, and **Use**. Use (or Enter in the hex field) applies the colour and keeps it as a custom colour.
+one, and **Use**. It opens on the colour in force, a palette's own or a custom one, so a tweak starts from it (a
+clear blue when nothing is picked). Use (or Enter in the hex field) applies the colour and keeps it as a custom colour.
 
 - Where a line or text has to read on both appearances (the element menu's line and text rows), the editor warns
   when a colour is under 3:1 on either and offers a readable version beside the warning. Elsewhere it does not.

@@ -60,6 +60,17 @@ export type ColourPickerProps = {
 
 type Group = { heading: string; options: readonly ColourOption[] };
 
+/** Where the custom colour editor opens for a swatch in force: its own colour when it is one (a theme slot named by
+ *  its id shows its hex), else nothing, the editor's clear blue. No colour and transparent open on nothing. */
+function editorStart(
+  offered: readonly ColourOption[],
+  value: string | null | undefined,
+): string | undefined {
+  const option = offered.find((o) => optionMatches(o, value));
+  const hex = option && !option.none ? option.colour : value;
+  return isHexColour(hex) ? hex.toLowerCase() : undefined;
+}
+
 export function ColourPicker({
   label,
   value,
@@ -223,7 +234,8 @@ export function ColourPicker({
       ) : null}
       {editorOpen ? (
         <CustomColourEditor
-          start={inForce ?? undefined}
+          // It opens on the colour in force, the theme's own included, so a tweak starts from it (colour-picker.md).
+          start={inForce ?? editorStart(offered, value)}
           boardWarning={boardWarning}
           onPreview={onPreview}
           onUse={(hex) => {
