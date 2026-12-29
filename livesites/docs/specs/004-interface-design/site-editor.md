@@ -35,8 +35,11 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 - **Fit** sets the frame across the room between the Pages sidebar and the right panel's lane, at the largest zoom
   that fits its width (never over 100%: Desktop 1440 is drawn under 100% on most screens), its top just under the
   top chrome; the page then scrolls vertically (the wheel, a trackpad, a drag on a touch screen). An Editor's Fit
-  keeps the right panel's lane free even while nothing is selected, so selecting a section never moves or rescales
-  the frame. Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
+  keeps the right panel's lane free only while the panel is open; while it is shut the frame is centred in the window
+  (as much room at the right as the Pages sidebar takes at the left). The panel opening, shutting or changing width
+  fits again, gliding (at once under reduced motion), unless the person has scrolled or zoomed since the last Fit,
+  whose view is then kept (Thomas, 2026-12-29: "when the right sidebar is not open, I want the content centred in
+  the viewport, when its open, fit it between the two - unless the user has a custom scroll position / size"). Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
   menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). **Every change of device zooms to the
   frame's width** (Thomas, 2026-12-20: "when I change the screen size in the top left control, always zoom to width"):
   a device picked, Portrait or Landscape, Custom's width or height, and 1, 2 and 3 all run Fit, so the whole width
@@ -632,7 +635,7 @@ story from top to bottom with its button pinned at the foot:
 The editor is used on desktop, tablet and phone, as every liveworkspace editor is.
 
 - **Desktop** (1200 and wider): as above. The Pages sidebar is docked, and an Editor's Fit keeps the right panel's
-  lane free.
+  lane free while the panel is open.
 - **Tablet and small laptops** (640 to 1199): the sidebar starts as the rail until the person expands it (then it is
   remembered), and the right panel floats over the frame's right side rather than keeping a lane, so the frame keeps
   a useful size.

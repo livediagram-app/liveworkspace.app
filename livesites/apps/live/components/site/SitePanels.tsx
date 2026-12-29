@@ -5,7 +5,7 @@
 // bar while the look before a theme change is shown, and Start a Site on a tab with no site yet. The breakpoint the
 // site was left at comes back as it opens.
 import dynamic from 'next/dynamic';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   resetSiteEditor,
@@ -28,7 +28,7 @@ import { ConnectContentSheet } from './connected/ConnectContentSheet';
 import { useSiteKeys, useSiteViewKeys } from './useSiteKeys';
 import { useSiteNameFollows } from './useSiteNameFollows';
 import { useSiteScrollBounds } from './site-scroll-bounds';
-import { siteFitRef, useSiteView } from './site-view';
+import { siteFitRef, useSiteView, viewIsFit } from './site-view';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { sectionOfThreadId } from '@livesites/design/site';
 import { siteThreadRoute } from './comments/site-thread-route';
@@ -55,7 +55,9 @@ export function SitePanels() {
   const lane = useSiteRightPanel(canEdit);
   const { fit } = useSiteView();
   const hasSite = site !== null;
-  const siteId = useOptionalEditorContext()?.siteId ?? null;
+  const editorCtx = useOptionalEditorContext();
+  const siteId = editorCtx?.siteId ?? null;
+  const viewport = editorCtx?.viewport;
   // A site opens with nothing selected, on the device it was left at (a phone on a phone), framed to its first page.
   useEffect(() => {
     resetSiteEditor();
@@ -78,6 +80,17 @@ export function SitePanels() {
       siteFitRef.current = null;
     };
   }, [hasSite, fit]);
+  // The panel opening, shutting or changing width fits the page again, gliding, unless the person has scrolled or
+  // zoomed since the last Fit (Thomas, 2026-12-29: "unless the user has a custom scroll position / size").
+  const laneRoom = lane.lane && lane.content ? lane.width : 0;
+  const laneWas = useRef(laneRoom);
+  useEffect(() => {
+    if (laneWas.current === laneRoom) return;
+    laneWas.current = laneRoom;
+    if (!hasSite || !viewport || !viewIsFit(viewport.get())) return;
+    const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true));
+    return () => cancelAnimationFrame(frame);
+  }, [laneRoom, hasSite, viewport, fit]);
   useSiteKeys(hasSite && canEdit);
   useSiteNameFollows(hasSite && canEdit);
   useSiteScrollBounds(hasSite);
@@ -117,8 +130,9 @@ export function SitePanels() {
         <div
           aria-hidden
           data-site-right-lane=""
+          data-open={lane.content ? '' : undefined}
           className="pointer-events-none absolute inset-y-0 right-0"
-          style={{ width: lane.width }}
+          style={{ width: lane.content ? lane.width : 0 }}
         />
       ) : null}
       {compare ? <CompareBar /> : null}

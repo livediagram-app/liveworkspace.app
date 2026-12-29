@@ -66,9 +66,17 @@ export function siteSideInsets(canvas: Pick<DOMRect, 'left' | 'right' | 'width'>
   let right = PAD;
   const panel = document.querySelector<HTMLElement>('[data-site-right-panel]');
   const lane = document.querySelector<HTMLElement>('[data-site-right-lane]');
-  if (panel && panel.dataset.floating === undefined)
+  // An Editor's lane, on a wide window, is the panel's room while it is open and none while it is shut (Thomas,
+  // 2026-12-29: "when the right sidebar is not open, I want the content centred in the viewport, when its open, fit
+  // it between the two"); a panel still sliding away is not counted. Shut, the frame is centred in the window: as
+  // much room at the right as the Pages sidebar takes at the left.
+  if (lane) {
+    const open = lane.dataset.open !== undefined;
+    right = open
+      ? Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP)
+      : Math.max(right, left);
+  } else if (panel && panel.dataset.floating === undefined)
     right = Math.max(right, canvas.right - restingRect(panel).left + SIDE_GAP);
-  if (lane) right = Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP);
   // Never so much that nothing is left for the frame.
   const most = canvas.width * 0.7;
   if (left + right > most) {
@@ -148,6 +156,79 @@ export function glideOffset(
 export const offsetFor = (s: number, c: number, zoom: number, p: number): number =>
   (s - c) / zoom + c - p;
 
+type View = { zoom: number; offset: { x: number; y: number } };
+
+/** The view the last Fit left, once it has settled: while the view is still it, the person has not panned or zoomed
+ *  since, so a panel opening or shutting may fit again. */
+let fitView: View | null = null;
+let fitTimer: ReturnType<typeof setTimeout> | null = null;
+
+function noteFit(target: View, viewport: { get: () => View } | undefined): void {
+  fitView = target;
+  if (fitTimer !== null) clearTimeout(fitTimer);
+  // After settle's own nudge (400 ms) and any glide: the view it came to.
+  fitTimer = setTimeout(() => {
+    fitTimer = null;
+    const at = viewport?.get();
+    if (at && fitView === target) fitView = { zoom: at.zoom, offset: { ...at.offset } };
+  }, 460);
+}
+
+/** Whether the view is still where the last Fit put it (nobody has scrolled or zoomed since). */
+export function viewIsFit(now: View): boolean {
+  const f = fitView;
+  if (!f) return false;
+  if (fitTimer !== null) return true;
+  return (
+    Math.abs(now.zoom - f.zoom) < 1e-4 &&
+    Math.abs(now.offset.x - f.offset.x) < 1 &&
+    Math.abs(now.offset.y - f.offset.y) < 1
+  );
+}
+
+let viewFrame: number | null = null;
+
+/** Glides zoom and offset together to a fit, eased (SECTION_GLIDE_MS); at once under reduced motion. A wheel, a pan
+ *  or another fit meanwhile takes over. */
+function glideView(
+  from: View,
+  to: View,
+  read: () => View,
+  setZoom: (z: number) => void,
+  setOffset: (o: { x: number; y: number }) => void,
+): void {
+  if (viewFrame !== null) cancelAnimationFrame(viewFrame);
+  viewFrame = null;
+  if (prefersReducedMotion()) {
+    setZoom(to.zoom);
+    setOffset(to.offset);
+    return;
+  }
+  const start = performance.now();
+  let last = from;
+  const step = (now: number) => {
+    const at = read();
+    if (at.zoom !== last.zoom || at.offset.x !== last.offset.x || at.offset.y !== last.offset.y) {
+      viewFrame = null;
+      return;
+    }
+    const t = Math.min(1, (now - start) / SECTION_GLIDE_MS);
+    const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    last = {
+      zoom: from.zoom + (to.zoom - from.zoom) * e,
+      offset: {
+        x: from.offset.x + (to.offset.x - from.offset.x) * e,
+        y: from.offset.y + (to.offset.y - from.offset.y) * e,
+      },
+    };
+    setZoom(last.zoom);
+    setOffset(last.offset);
+    last = read();
+    viewFrame = t < 1 ? requestAnimationFrame(step) : null;
+  };
+  viewFrame = requestAnimationFrame(step);
+}
+
 export function useSiteView() {
   const ctx = useOptionalEditorContext();
   const main = ctx?.canvasMainRef;
@@ -156,7 +237,7 @@ export function useSiteView() {
   const viewport = ctx?.viewport;
   /** The page's frame across the room beside the sidebars, at no more than 100%. */
   const fit = useCallback(
-    (pageId?: string | null) => {
+    (pageId?: string | null, smooth = false) => {
       const row = rowOf(pageId);
       const rect = main?.current?.getBoundingClientRect();
       if (!row || !rect || !setZoom || !setOffset) return;
@@ -168,11 +249,17 @@ export function useSiteView() {
       // The row's top at TOP, then lower if its text would sit under the top chrome.
       const textTop = rect.top + TOP - textAboveAt(now, zoom);
       const top = TOP + clearShift(textTop, rect.top, topClearance(rect));
-      setZoom(zoom);
-      setOffset({
+      const to = {
         x: offsetFor(side.left + (room - width * zoom) / 2, rect.width / 2, zoom, row.offsetLeft),
         y: offsetFor(top, rect.height / 2, zoom, row.offsetTop),
-      });
+      };
+      if (smooth && viewport)
+        glideView(viewport.get(), { zoom, offset: to }, viewport.get, setZoom, setOffset);
+      else {
+        setZoom(zoom);
+        setOffset(to);
+      }
+      noteFit({ zoom, offset: to }, viewport);
       settle(row, main?.current ?? null, viewport, setOffset);
     },
     [main, setZoom, setOffset, viewport],

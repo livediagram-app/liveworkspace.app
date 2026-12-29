@@ -12,7 +12,11 @@ const ctx = {
   tabId: 't1' as string | null,
   canEdit: true,
 };
-const state = { phone: false, lane: false };
+const state: { phone: boolean; lane: boolean; content: string | null } = {
+  phone: false,
+  lane: false,
+  content: null,
+};
 const view = { fit: vi.fn(), focus: vi.fn(), section: vi.fn() };
 const threads = { canComment: true, open: vi.fn(() => true) };
 const keys = {
@@ -28,7 +32,7 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
 }));
 vi.mock('./chrome/right-panel', async (orig) => ({
   ...(await orig<object>()),
-  useSiteRightPanel: () => ({ lane: state.lane, width: 320 }),
+  useSiteRightPanel: () => ({ lane: state.lane, width: 320, content: state.content }),
 }));
 vi.mock('./chrome/useOneSiteTab', () => ({ useOneSiteTab: vi.fn() }));
 vi.mock('@/app/site/[id]/EditorContext', () => ({
@@ -76,6 +80,7 @@ beforeEach(() => {
   ctx.canEdit = true;
   state.phone = false;
   state.lane = false;
+  state.content = null;
   localStorage.clear();
   threads.canComment = true;
 });
@@ -126,13 +131,18 @@ describe('the right panel', () => {
     for (const n of ['style', 'connect', 'design']) expect(has(n)).toBe(false);
   });
 
-  it('keeps the lane free on a wide window, and shows Compare while it is held', () => {
+  it('keeps the lane free on a wide window while the panel is open, none while shut, and shows Compare', () => {
     state.lane = true;
-    const { container } = render(<SitePanels />);
+    const { container, rerender } = render(<SitePanels />);
     act(() => setSiteEditor({ compare: ctx.site }));
-    const lane = container.querySelector<HTMLElement>('[data-site-right-lane]')!;
-    expect(lane.style.width).toBe('320px');
+    const lane = () => container.querySelector<HTMLElement>('[data-site-right-lane]')!;
+    expect(lane().style.width).toBe('0px');
+    expect(lane().dataset.open).toBeUndefined();
     expect(has('compare')).toBe(true);
+    state.content = 'style';
+    rerender(<SitePanels />);
+    expect(lane().style.width).toBe('320px');
+    expect(lane().dataset.open).toBe('');
   });
 });
 
