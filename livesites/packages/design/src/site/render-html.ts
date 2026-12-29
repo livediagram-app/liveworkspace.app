@@ -7,6 +7,8 @@ import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html
 import { animAttrs, risesByWord, riseWordsHtml } from './animation';
 import { artSvg, iconSvg } from './render-art';
 import { backdropHtml } from './render-backdrop';
+import { groundOf } from './fills';
+import { groundOf } from './fills';
 import { isLogo, logoHtml, logoShows, marqueeHtml } from './render-logo';
 import { resolveProps } from './breakpoints';
 import { hiddenEverywhere, nodeClass } from './render-css';
@@ -233,6 +235,12 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const tag =
         section?.kind === 'header' ? 'header' : section?.kind === 'footer' ? 'footer' : 'section';
       const width = p.width && p.width !== 'normal' ? ` ls-w-${p.width}` : '';
+      // A header band in the text colour (the Bar header), which a dark palette draws in its surface (headerBandCss).
+      const ground = section?.kind === 'header' ? groundOf(p.background) : undefined;
+      const band = ground && 'token' in ground && ground.token === 'text' ? ' ls-hd-band' : '';
+      // A header band in the text colour (the Bar header), which a dark palette draws in its surface (headerBandCss).
+      const ground = section?.kind === 'header' ? groundOf(p.background) : undefined;
+      const band = ground && 'token' in ground && ground.token === 'text' ? ' ls-hd-band' : '';
       const sid = section
         ? ` id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}"`
         : '';
@@ -262,7 +270,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         contact && whole
           ? `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${contact.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form class="ls-cf" data-form="${contact.sid}" method="post" action="${contactAction(contact.sid)}">${contactHidden(contact.sid)}${inner}<div class="ls-cx-failed" id="form-error-${contact.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`
           : inner;
-      return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}>${bg()}<div class="ls-in">${body}</div></${tag}>`;
+      return `<${tag} ${attrs(node, `ls-sec${width}${band}`, ctx)}${sid}>${bg()}<div class="ls-in">${body}</div></${tag}>`;
     }
     case 'stack': {
       // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.
