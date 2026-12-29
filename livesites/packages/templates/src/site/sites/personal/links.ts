@@ -84,7 +84,7 @@ export const LINKS_SITE: SiteTemplate = {
           variant: 'hero.centred',
           content: {
             eyebrow: '@junomakes · Bristol',
-            heading: 'Hi, I’m Juno. I paint things my landlord lets me keep.',
+            heading: 'I paint things my landlord lets me keep.',
             body: 'Rental-friendly DIY, peel-off colour and charity-shop furniture glow-ups, every Wednesday. 410k of you and counting.',
             buttons: [
               { text: 'Latest Video', link: youtube },
@@ -105,7 +105,7 @@ export const LINKS_SITE: SiteTemplate = {
             items: [
               {
                 title: 'New: the £40 hallway',
-                meta: 'Watch',
+                meta: 'New',
                 text: 'Peel-off paint, a charity-shop mirror and one very long weekend.',
                 button: { text: 'Watch on YouTube', link: youtube },
               },
@@ -197,8 +197,8 @@ export const LINKS_SITE: SiteTemplate = {
           variant: 'hero.split',
           content: {
             eyebrow: 'The shop',
-            heading: 'Stencils, swatches and a guide to not losing your deposit.',
-            body: 'Everything I use in the videos, made in small batches and posted from Bristol by me and my sister Lu. Order by email and we send a payment link.',
+            heading: 'Stencils, swatches and a guide.',
+            body: 'Everything I use in the videos, plus my guide to keeping your deposit, made in small batches and posted from Bristol by me and my sister Lu. Order by email and we send a payment link.',
             buttons: [
               { text: 'Order by Email', link: shop },
               { text: 'Back to Links', link: pageLink('home') },
@@ -331,7 +331,7 @@ export const LINKS_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.wall',
+          variant: 'logos.badges',
           content: {
             eyebrow: 'I have worked with',
             items: [
@@ -388,7 +388,7 @@ export const LINKS_SITE: SiteTemplate = {
             heading: 'What partners say',
             items: [
               {
-                text: 'Juno’s hallway video sold more of our peel-off range in a week than our whole spring campaign.',
+                text: 'One hallway video outsold our whole spring campaign.',
                 title: 'Ella Hart',
                 meta: 'Marketing lead, Brightwall Paints',
                 image: { art: 'portrait' },
