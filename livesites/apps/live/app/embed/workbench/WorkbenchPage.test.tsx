@@ -2,7 +2,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { useReducer } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { WorkbenchDesignSessionResponse } from '@livesites/api-schema';
+import type { WorkbenchSiteSessionResponse } from '@livesites/api-schema';
 import type { WorkbenchPort } from '@/lib/workbench/workbench-port';
 import { useWorkbenchSession } from '@/components/providers/workbench-session-context';
 import { workbenchTransition, type WorkbenchPhase } from './workbench-machine';
@@ -56,7 +56,7 @@ vi.mock('next/dynamic', () => ({
 }));
 // The page prefetches both chunks on mount, unawaited: stubbed, so neither import outlives the file.
 vi.mock('./WorkspaceFrame', () => ({ WorkspaceFrame: () => null }));
-vi.mock('../../design/[id]/editor-page', () => ({ default: () => null }));
+vi.mock('../../site/[id]/editor-page', () => ({ default: () => null }));
 vi.mock('@/components/chrome/LoadErrorCard', () => ({
   LoadErrorCard: ({ embed }: { embed: boolean }) => <p>load error {String(embed)}</p>,
 }));
@@ -65,10 +65,10 @@ const { WorkbenchPage } = await import('./WorkbenchPage');
 const { default: Page, metadata } = await import('./page');
 const core = await import('@/lib/api/core');
 
-const SESSION: WorkbenchDesignSessionResponse = {
+const SESSION: WorkbenchSiteSessionResponse = {
   session: `lvw_${'a'.repeat(43)}.${'0f'.repeat(32)}`,
-  scope: 'design',
-  designId: 'doc-1',
+  scope: 'site',
+  siteId: 'doc-1',
   folderId: null,
   tabId: null,
   origin: 'https://127.0.0.1:5175',
@@ -101,7 +101,7 @@ afterEach(() => {
 describe('WorkbenchPage', () => {
   it.each([
     { phase: 'reading' },
-    { phase: 'redeeming', ticket: 't', designId: 'doc-1' },
+    { phase: 'redeeming', ticket: 't', siteId: 'doc-1' },
     { phase: 'binding', session: SESSION },
   ] as WorkbenchPhase[])('says it is opening while $phase', (phase) => {
     harness.initial = phase;
@@ -171,7 +171,7 @@ describe('WorkbenchPage', () => {
     expect(metadata).toEqual({ title: 'Workbench | livesites', robots: { index: false } });
   });
 
-  it('ends the page when the editor finds the design trashed', () => {
+  it('ends the page when the editor finds the site trashed', () => {
     harness.initial = { phase: 'mounted', session: SESSION, name: 'Acme Editor' };
     harness.port = fakePort();
     render(<WorkbenchPage />);
@@ -205,7 +205,7 @@ describe('WorkbenchPage', () => {
     );
 
     await act(async () => {
-      await core.apiFetch('/api/designs/doc-1', {
+      await core.apiFetch('/api/sites/doc-1', {
         headers: { Authorization: `Bearer ${SESSION.session}` },
       });
     });
@@ -223,7 +223,7 @@ describe('WorkbenchPage', () => {
     );
 
     await act(async () => {
-      await core.apiFetch('/api/designs/doc-1', {
+      await core.apiFetch('/api/sites/doc-1', {
         headers: { Authorization: `Bearer ${SESSION.session}` },
       });
     });
@@ -237,7 +237,7 @@ describe('WorkbenchPage, workspace scope', () => {
   const WORKSPACE = {
     ...SESSION,
     scope: 'workspace' as const,
-    designId: null,
+    siteId: null,
     folderId: null,
     tabId: null,
   };
@@ -268,7 +268,7 @@ describe('WorkbenchPage, workspace scope', () => {
     expect(screen.getByText('workspace frame as Webber in workspace')).toBeTruthy();
     expect(core.getWorkbenchConfinement()).toEqual({
       scope: 'workspace',
-      designId: null,
+      siteId: null,
       ownerId: 'user_1',
     });
   });

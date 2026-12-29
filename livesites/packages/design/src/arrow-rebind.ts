@@ -185,7 +185,7 @@ export function rebindArrowAnchorsAfterMove(
 // True when either of the arrow's endpoints is attached to one of the given
 // element ids: pinned to a box, or connected to another arrow's line
 // (docs/specs/008-canvas/arrow-to-arrow.md). Used by the deletion / cascading-update paths (the editor's
-// delete-selected, the eraser, and layer deletion, docs/specs/006-design/layers.md) so arrows
+// delete-selected, the eraser, and layer deletion, docs/specs/006-site/layers.md) so arrows
 // attached to a removed box (or a removed arrow) are cleaned up alongside it.
 export function arrowReferencesAny(arrow: ArrowElement, ids: ReadonlySet<string>): boolean {
   return (

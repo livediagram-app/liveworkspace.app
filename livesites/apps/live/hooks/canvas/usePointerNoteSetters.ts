@@ -17,7 +17,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 export function usePointerNoteSetters(
   commitElements: (map: (els: Element[]) => Element[]) => void,
   elements: readonly Element[],
-  // The tab's layers: a host on a hidden one is never a target (docs/specs/006-design/layers.md "Snapping").
+  // The tab's layers: a host on a hidden one is never a target (docs/specs/006-site/layers.md "Snapping").
   layers?: Layer[],
 ) {
   // Read through a ref so the setter keeps one identity across renders (every element view receives it).

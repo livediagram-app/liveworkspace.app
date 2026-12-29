@@ -7,7 +7,7 @@
 import {
   SITE_FOOTER,
   SITE_HEADER,
-  siteId,
+  siteNodeId,
   type Site,
   type SiteNode,
   type SiteSection,
@@ -131,7 +131,7 @@ export function sectionFor(band: readonly WireframeElement[]): Omit<SiteSection,
           cols.map((col) => stack({ gap: 'md', grow: 1 }, col, 'Column')),
           'Columns',
         );
-  return { id: siteId('s'), kind: 'custom', root: section({}, [body]) };
+  return { id: siteNodeId('s'), kind: 'custom', root: section({}, [body]) };
 }
 
 /** A site whose home page is the wireframe page's elements, one section per band. */

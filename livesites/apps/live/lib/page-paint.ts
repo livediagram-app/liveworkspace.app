@@ -23,7 +23,7 @@ import {
   pageImageSrc,
 } from './page-image-paint';
 
-// The background edit itself is the design's, shared with the agents' page changes.
+// The background edit itself is the site's, shared with the agents' page changes.
 export { sameFill, withBackgroundPatch } from '@livesites/design';
 
 type GradientPreset = { id: string; label: string; from: string; to: string };
@@ -45,7 +45,7 @@ export const PAGE_GRADIENT_PRESETS: readonly GradientPreset[] = [
   { id: 'meadow', label: 'Meadow', from: '#bbf7d0', to: '#a5f3fc' },
   { id: 'mint', label: 'Mint', from: '#ccfbf1', to: '#d9f99d' },
   { id: 'sand', label: 'Sand', from: '#fef3c7', to: '#e7e5e4' },
-  // A new slide design's slide (defaultPageBackground).
+  // A new slide site's slide (defaultPageBackground).
   { id: 'steel', label: 'Steel', ...STEEL_GRADIENT },
   { id: 'dusk', label: 'Dusk', from: '#1e1b4b', to: '#4c1d95' },
   { id: 'night', label: 'Night', from: '#0f172a', to: '#1e3a8a' },
@@ -167,7 +167,7 @@ export function pageSheetStyle(
 
 export type { ThemeBackgroundPreset } from '@livesites/design';
 
-// The theme's accent and its default page background are the design's, shared with every path
+// The theme's accent and its default page background are the site's, shared with every path
 // that makes a page; so is its Gradient category's Theme row, which a theme change moves a page's fill along
 // (page-theme-follow).
 export { themeAccent, themeBackgroundPresets } from '@livesites/design';

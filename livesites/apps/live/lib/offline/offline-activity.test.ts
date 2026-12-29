@@ -10,8 +10,8 @@ import {
 } from './offline-activity';
 import { memBackend, testRecord, testTab } from './offline-test-utils';
 
-// The Inbox's read of designs kept Offline (docs/specs/013-workspace/inbox.md §2.6): the server's rules, applied
-// in the browser, with the reader owning every design.
+// The Inbox's read of sites kept Offline (docs/specs/013-workspace/inbox.md §2.6): the server's rules, applied
+// in the browser, with the reader owning every site.
 
 afterEach(() => __setOfflineBackend(null));
 
@@ -46,7 +46,7 @@ async function reader(...ids: string[]): Promise<OfflineReader> {
 }
 
 describe('offlineActivityFromRecords', () => {
-  it('lists an open action assigned to the reader, as one of their own designs', async () => {
+  it('lists an open action assigned to the reader, as one of their own sites', async () => {
     const rec = testRecord({
       name: 'Retro',
       tabs: [
@@ -56,8 +56,8 @@ describe('offlineActivityFromRecords', () => {
     const { actions } = offlineActivityFromRecords([rec], await reader('guest-1'));
     expect(actions).toEqual([
       expect.objectContaining({
-        designId: 'd1',
-        designName: 'Retro',
+        siteId: 'd1',
+        siteName: 'Retro',
         via: 'own',
         teamId: null,
         shareCode: null,
@@ -125,15 +125,13 @@ describe('offlineActivityFromRecords', () => {
       ],
     });
     const { threads } = offlineActivityFromRecords([rec], await reader('guest-1'));
-    expect(
-      threads.map((t) => [t.elementId, t.youCommented, t.mentionsYou, t.onYourDesign]),
-    ).toEqual([
+    expect(threads.map((t) => [t.elementId, t.youCommented, t.mentionsYou, t.onYourSite])).toEqual([
       ['b', false, true, true],
       ['a', true, false, true],
     ]);
   });
 
-  it('skips a design in the local Trash', async () => {
+  it('skips a site in the local Trash', async () => {
     const rec = testRecord({
       trashedAt: 5,
       tabs: [testTab('t1', { elements: [shape('s1', 'S', { action: action() })] })],
@@ -162,7 +160,7 @@ describe('readOfflineActivity', () => {
     expect(actions.map((a) => a.id)).toEqual(['a1']);
   });
 
-  it('hands the main thread back between designs once a slice has run', async () => {
+  it('hands the main thread back between sites once a slice has run', async () => {
     __setOfflineBackend(memBackend());
     for (const id of ['d1', 'd2', 'd3']) await offlinePutRecord(testRecord({ id }));
     let clock = 0;
@@ -174,7 +172,7 @@ describe('readOfflineActivity', () => {
     timeout.mockRestore();
   });
 
-  it('reads nothing when the browser holds no designs kept Offline', async () => {
+  it('reads nothing when the browser holds no sites kept Offline', async () => {
     __setOfflineBackend(memBackend());
     expect(await readOfflineActivity(['guest-1'])).toEqual({
       actions: [],

@@ -12,30 +12,30 @@ import { setAppNavigationInterceptor } from '@liveworkspace/workbench/lib/app-lo
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import {
   framePathOfAppHref,
-  isNewDesignHref,
+  isNewSiteHref,
   workspaceFramePath,
   workspacePlaceOf,
   type WorkspacePlace,
 } from '@/lib/workbench/workspace-place';
-import { createDesignInPlace, createInPlaceOf } from './create-in-place';
+import { createSiteInPlace, createInPlaceOf } from './create-in-place';
 
-// The history entry of a design the frame opened carries where it was opened from, so Back returns there.
+// The history entry of a site the frame opened carries where it was opened from, so Back returns there.
 type FrameEntryState = { workbenchFrom?: string };
 
 const currentPath = (win: Window) => `${win.location.pathname}${win.location.search}`;
-const isDesignPath = (path: string) => path.startsWith('/embed/workbench/design/');
+const isSitePath = (path: string) => path.startsWith('/embed/workbench/site/');
 
 type WorkspaceNavigation = {
   // Moves the frame to a place.
   go: (place: WorkspacePlace) => void;
-  // Back to where the open design was opened from, else Home.
+  // Back to where the open site was opened from, else Home.
   back: () => void;
 };
 
 export function useWorkspaceNavigation(opts: {
   rootRef: RefObject<HTMLElement | null>;
   ownerId: string;
-  // The place the frame shows now, for New design's defaults.
+  // The place the frame shows now, for New site's defaults.
   place: WorkspacePlace;
   onCreateFailed: () => void;
   win?: Window;
@@ -49,7 +49,7 @@ export function useWorkspaceNavigation(opts: {
       const from = currentPath(win);
       if (path === from) return;
       const state: FrameEntryState =
-        isDesignPath(path) && !isDesignPath(from) ? { workbenchFrom: from } : {};
+        isSitePath(path) && !isSitePath(from) ? { workbenchFrom: from } : {};
       if (replace) win.history.replaceState(state, '', path);
       else win.history.pushState(state, '', path);
     },
@@ -59,12 +59,9 @@ export function useWorkspaceNavigation(opts: {
   const createInPlace = useCallback(
     (href: string) => {
       const request = createInPlaceOf(href, win.location.origin, placeRef.current);
-      void createDesignInPlace(ownerId, request).then(
-        (designId) =>
-          move(
-            workspaceFramePath({ kind: 'design', designId, tabId: null, shareCode: null }),
-            false,
-          ),
+      void createSiteInPlace(ownerId, request).then(
+        (siteId) =>
+          move(workspaceFramePath({ kind: 'site', siteId, tabId: null, shareCode: null }), false),
         (err: unknown) => {
           console.warn('[workbench] create-failed', {
             status: (err as { status?: number } | null)?.status ?? null,
@@ -80,7 +77,7 @@ export function useWorkspaceNavigation(opts: {
   const navigate = useCallback(
     (href: string, replace: boolean): boolean => {
       const origin = win.location.origin;
-      if (isNewDesignHref(href, origin)) {
+      if (isNewSiteHref(href, origin)) {
         createInPlace(href);
         return true;
       }

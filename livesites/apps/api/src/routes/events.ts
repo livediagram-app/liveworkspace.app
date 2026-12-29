@@ -30,7 +30,7 @@ export async function handleEvents(ctx: RouteContext): Promise<Response> {
   //       catches.
   //   (2) Per-IP rate limit keyed on CF-Connecting-IP (which the
   //       client can't forge). A SEPARATE
-  //       limiter from the design write limiter, so it never
+  //       limiter from the site write limiter, so it never
   //       touches real users; the IP is a transient key, never
   //       stored or passed on. Both degrade to "allow" when unconfigured, so
   //       deployments without it still work. Cloudflare's edge DDoS

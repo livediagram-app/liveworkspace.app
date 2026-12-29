@@ -166,9 +166,9 @@ export const CATALOGUE: AppCatalogue = {
       ],
     },
     {
-      id: 'designs',
+      id: 'sites',
       label: 'Explorer',
-      aliases: ['/designs'],
+      aliases: ['/sites'],
       tile: 'folder',
       rows: [
         {
@@ -215,19 +215,19 @@ export const CATALOGUE: AppCatalogue = {
       rows: [
         {
           kind: 'toggle',
-          id: 'notifyDesignJoin',
+          id: 'notifySiteJoin',
           label: 'Someone Joins My Site',
           description: 'A new person opens one of your shared sites.',
           keywords: 'email join collaborator opened',
           section: 'Email',
-          key: 'notifyDesignJoin',
+          key: 'notifySiteJoin',
           on: true,
           off: false,
           fallback: true,
           event: {
             category: 'UI',
-            on: 'NotifyDesignJoinOn',
-            off: 'NotifyDesignJoinOff',
+            on: 'NotifySiteJoinOn',
+            off: 'NotifySiteJoinOff',
           },
         },
       ],

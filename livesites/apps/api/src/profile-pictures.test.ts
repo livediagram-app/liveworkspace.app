@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rosterFrames, type RosterEntry } from '@liveworkspace/api-kit/room-roster';
 import { __forgetProfiles } from './accounts/profiles';
-import { helloPresence } from './design-room-rules';
+import { helloPresence } from './site-room-rules';
 import { newSessionAttachment, verifiedSessionOf } from './room-session';
 import { handleParticipants } from './routes/participants';
 import { makeTestRouteContext } from './routes/test-route-context';

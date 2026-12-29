@@ -16,7 +16,7 @@ type TextStyleSetterDeps = {
   selectionPrimary: () => Element | null;
   commit: (mapElements: (els: Element[]) => Element[]) => void;
   // The tab being edited, for its font. A text box that fits or wraps hugs its text through every
-  // change to how it is drawn (docs/specs/006-design/design-structure.md).
+  // change to how it is drawn (docs/specs/006-site/site-structure.md).
   activeTab: Pick<Tab, 'font' | 'finish'>;
 };
 

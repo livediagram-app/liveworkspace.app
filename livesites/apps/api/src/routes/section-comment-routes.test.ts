@@ -4,7 +4,7 @@ import { defaultSiteTheme, SITE_HEADER, type Site } from '@livesites/design/site
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import * as db from '../db';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 import { resetProfiles, seedProfile } from '../test-profiles';
 
 // Comments on a section (docs/specs/030-site/section-comments.md "Starting a thread"): the comment endpoint makes a
@@ -71,8 +71,8 @@ function post(
   who: { owner?: string; code?: string; token?: string } = {},
 ) {
   const { owner = 'owner', code, token } = who;
-  return handleDesigns(
-    makeTestRouteContext('POST', '/api/designs/d1/tabs/t1/comments', {
+  return handleSites(
+    makeTestRouteContext('POST', '/api/sites/d1/tabs/t1/comments', {
       env: sql.env,
       owner,
       ...(code ? { headers: { 'X-Share-Code': code } } : {}),
@@ -99,12 +99,12 @@ beforeEach(() => {
   relayed.ops = [];
   relayed.deltas = [];
   sql.sql.exec(`
-    INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at)
+    INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at)
       VALUES ('d1', 'owner', 'Harbour', 1, 1, 1);
     INSERT INTO tabs (id, name, data, updated_at) VALUES ('t1', 'Site', '{"elements":[]}', 1);
-    INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
-    INSERT INTO test_share_links (code, design_id, role, level, tab_id, created_at) VALUES ('JOIN', 'd1', 'view', 'participate', NULL, 1);
-    INSERT INTO test_share_links (code, design_id, role, tab_id, created_at) VALUES ('LOOK', 'd1', 'view', NULL, 1);
+    INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
+    INSERT INTO test_share_links (code, site_id, role, level, tab_id, created_at) VALUES ('JOIN', 'd1', 'view', 'participate', NULL, 1);
+    INSERT INTO test_share_links (code, site_id, role, tab_id, created_at) VALUES ('LOOK', 'd1', 'view', NULL, 1);
   `);
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
 });
@@ -187,8 +187,8 @@ describe('starting a section thread', () => {
     const res = await post('section-thread-s1', 'One', { owner: 'guest', code: 'JOIN' });
     const { comment } = await res.json<{ comment: Comment }>();
     const verb = (path: string, body?: unknown) =>
-      handleDesigns(
-        makeTestRouteContext('POST', `/api/designs/d1/tabs/t1/comments/${comment.id}/${path}`, {
+      handleSites(
+        makeTestRouteContext('POST', `/api/sites/d1/tabs/t1/comments/${comment.id}/${path}`, {
           env: sql.env,
           owner: 'guest',
           headers: { 'X-Share-Code': 'JOIN' },

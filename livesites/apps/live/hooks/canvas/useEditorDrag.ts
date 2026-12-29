@@ -72,10 +72,10 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
   // fresh values without re-subscribing global pointer listeners.
   const depsRef = useLatest(deps);
   // The gesture's preview (docs/specs/008-canvas/drag-preview.md): every write a drag makes lands
-  // here, not in the design, and the design changes once, on release. `base` is the board as
+  // here, not in the site, and the site changes once, on release. `base` is the board as
   // the gesture found it (the overlay is what the gesture changed relative to it, so a
   // collaborator's change to another element is never undone), `virtual` the gesture's own result,
-  // which the drag logic reads in place of the written design. Kept across the effect's re-runs
+  // which the drag logic reads in place of the written site. Kept across the effect's re-runs
   // within one gesture (a quick-connect arrow turning to follow the pointer).
   const previewRef = useRef<{ tabId: string; base: Element[]; virtual: Element[] } | null>(null);
   const virtualTab = useEffectEvent(() => {
@@ -95,7 +95,7 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
     previewRef.current = next;
     setLocalPreview(next.tabId, next.virtual, next.base);
   });
-  // The preview becomes the design in one change: one checkpoint (for an edit of existing
+  // The preview becomes the site in one change: one checkpoint (for an edit of existing
   // elements; a creation drag never arms one), one write.
   const commitPreview = useEffectEvent(() => {
     const p = previewRef.current;

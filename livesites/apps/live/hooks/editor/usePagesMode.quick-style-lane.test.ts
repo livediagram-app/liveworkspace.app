@@ -67,7 +67,7 @@ function setup(activeTab: Tab = TAB) {
       getViewport: viewport.get,
       clearSelection: vi.fn(),
       toastInfo: vi.fn(),
-      designId: 'd',
+      siteId: 'd',
       viewport,
       frameFirstPageRef,
     }),

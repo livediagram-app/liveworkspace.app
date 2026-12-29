@@ -2,7 +2,7 @@
 // built"): small builders for a section's nodes, each named by its **slot** (Heading, Body, Item, ...), so a section's
 // words and pictures can be read back out (./section-content.ts) and poured into another variant (Swap Layout, Shuffle
 // with Layout unkept, an AI section). Every colour is a theme token and every size a text style or space token.
-import { siteId, type NodeProps, type SiteLink, type SiteNode } from '@livesites/design/site';
+import { siteNodeId, type NodeProps, type SiteLink, type SiteNode } from '@livesites/design/site';
 
 /** The slot names a variant gives its nodes. The Layers list shows them as the nodes' names. */
 export const SLOTS = {
@@ -35,7 +35,7 @@ export function node(
   extra: Pick<SiteNode, 'overrides' | 'children'> = {},
 ): SiteNode {
   return {
-    id: siteId(),
+    id: siteNodeId(),
     type,
     ...(name ? { name } : {}),
     props,

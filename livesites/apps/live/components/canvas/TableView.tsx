@@ -66,7 +66,7 @@ export function TableView({
   // A Participant (docs/specs/013-workspace/share-roles.md): its cells' words may be written, never its rows,
   // columns or styles, so the structure controls and the cell menu stay away.
   cellsOnly?: boolean;
-  // This design's tabs (id + name), so a linked cell's hover card can
+  // This site's tabs (id + name), so a linked cell's hover card can
   // name the tab/element it points at (docs/specs/008-canvas/canvas-and-palette.md).
   tabSummaries: { id: string; name: string }[];
   // Resolved CSS font-family for the table's text (docs/specs/004-interface-design/fonts.md). Set on the

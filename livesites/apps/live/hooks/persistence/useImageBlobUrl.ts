@@ -39,11 +39,11 @@ export function useImageBlobUrl(
   imageId: string | null,
   // `maxEdge`: the longest side to show it at (image-display.ts); this device's display size when
   // absent, a gallery tile's for the picker.
-  opts: { designId: string; shareCode?: string | null; maxEdge?: number } = { designId: '' },
+  opts: { siteId: string; shareCode?: string | null; maxEdge?: number } = { siteId: '' },
 ): State {
-  const { designId, maxEdge } = opts;
+  const { siteId, maxEdge } = opts;
   const shareCode = opts.shareCode ?? null;
-  const key = [ownerId, imageId, designId, shareCode, maxEdge].join('\0');
+  const key = [ownerId, imageId, siteId, shareCode, maxEdge].join('\0');
   const [fetched, setFetched] = useState<Fetched | null>(null);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function useImageBlobUrl(
     if (!imageId || imageId.startsWith('data:')) return;
     let cancelled = false;
     let activeUrl: string | null = null;
-    apiFetchImageBlobUrl(ownerId, imageId, { designId, shareCode, maxEdge })
+    apiFetchImageBlobUrl(ownerId, imageId, { siteId, shareCode, maxEdge })
       .then((url) => {
         if (cancelled) {
           if (url) releaseImageBlobUrl(url);
@@ -71,10 +71,10 @@ export function useImageBlobUrl(
       cancelled = true;
       if (activeUrl) releaseImageBlobUrl(activeUrl);
     };
-  }, [key, ownerId, imageId, designId, shareCode, maxEdge]);
+  }, [key, ownerId, imageId, siteId, shareCode, maxEdge]);
 
   if (!imageId) return IDLE;
-  // Offline Mode (docs/specs/006-design/offline-mode.md): an embedded image IS its bytes: a base64
+  // Offline Mode (docs/specs/006-site/offline-mode.md): an embedded image IS its bytes: a base64
   // data URI in imageId. Nothing to fetch and nothing to revoke.
   if (imageId.startsWith('data:')) return { status: 'ready', src: imageId };
   return fetched?.key === key ? fetched.state : LOADING;

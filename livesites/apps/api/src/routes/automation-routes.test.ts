@@ -6,13 +6,13 @@ import {
   roomWorld,
   type RoomWorld,
   type Who,
-} from '../design-room/automations/test-automation-world';
+} from '../site-room/automations/test-automation-world';
 
-// Who may do what with a design's Automations (docs/specs/013-workspace/automations.md "Share roles";
+// Who may do what with a site's Automations (docs/specs/013-workspace/automations.md "Share roles";
 // docs/instructions/gate-a-feature-by-share-role.md): the routes are the engine's, the caller is this app's, so each
-// role is driven through the design's own gates, in its real room.
+// role is driven through the site's own gates, in its real room.
 
-const BASE = `/api/designs/${DOC}/automations`;
+const BASE = `/api/sites/${DOC}/automations`;
 
 const RULE = {
   name: 'Friday Snapshot',
@@ -37,7 +37,7 @@ async function started(): Promise<RoomWorld> {
   return w;
 }
 
-describe('an Editor of the whole design, signed in', () => {
+describe('an Editor of the whole site, signed in', () => {
   it('lists, makes, saves, toggles, duplicates, orders, tests, runs and deletes rules, and reads the Audit Trail', async () => {
     const w = await started();
     const made = await w.send('POST', BASE, RULE);
@@ -204,7 +204,7 @@ describe('an API token of an Editor', () => {
 });
 
 describe("a rule's summary", () => {
-  it('is readable by anyone who may read the design, and shows no address, connection or AI ask', async () => {
+  it('is readable by anyone who may read the site, and shows no address, connection or AI ask', async () => {
     const w = await started();
     const rule = await w.rule({
       name: 'Tell People',
@@ -275,7 +275,7 @@ describe("a rule's summary", () => {
 });
 
 describe('the paths', () => {
-  it('answers 404 for a design never started, and for a path that is none of its routes', async () => {
+  it('answers 404 for a site never started, and for a path that is none of its routes', async () => {
     const w = roomWorld();
     expect((await w.send('GET', BASE)).status).toBe(404);
     const s = await started();

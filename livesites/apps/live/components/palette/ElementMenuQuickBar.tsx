@@ -21,7 +21,7 @@ import type { EditorContextMenuProps } from './EditorContextMenu.types';
 // The Resources options offered on `target`, in order: what attaches to it. A link card and a video take their link from
 // their own Link category, so Link is not offered on them (elementResourceOptions).
 // A link's places: a web address, a tab, then a file of each product, this app's first.
-const LINK_MODES = appLinkModes('livesites', 'design');
+const LINK_MODES = appLinkModes('livesites', 'site');
 export function quickBarItems(
   target: BoxedElement,
   props: Pick<
@@ -33,7 +33,7 @@ export function quickBarItems(
     onRemoveNote?: (elementId: string) => void;
     tabs?: readonly { id: string; name: string }[];
     // A link place's own step inside the dialog (ResourceLinkPanel).
-    linkPanel?: (mode: 'url' | 'tab' | 'design' | AppLinkMode, done: () => void) => ReactNode;
+    linkPanel?: (mode: 'url' | 'tab' | 'site' | AppLinkMode, done: () => void) => ReactNode;
   },
 ): ResourceOption[] {
   const options = elementResourceOptions<(typeof LINK_MODES)[number]['mode']>(target, {

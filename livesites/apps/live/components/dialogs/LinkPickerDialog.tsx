@@ -15,7 +15,7 @@ import { ScreenLinkMode } from './ScreenLinkMode';
 
 // Shared link picker, styled like the import / export dialogs (centred
 // modal, brand chrome). Used for BOTH element links and per-cell table
-// links (docs/specs/008-canvas/canvas-and-palette.md). Three modes (link to a Tab, another Design, or an
+// links (docs/specs/008-canvas/canvas-and-palette.md). Three modes (link to a Tab, another Site, or an
 // external URL), plus a Remove action when a link already exists. On a wireframe tab a fourth, Screen, comes first
 // (docs/specs/007-editor/wireframe-pages.md "Setting a link").
 //
@@ -31,12 +31,12 @@ type LinkPickerDialogProps = {
   // The link currently on the target, or null. Seeds the active mode +
   // the URL field, and reveals the Remove button.
   currentLink: ElementLink | null;
-  // Tabs in this design. The current tab is marked but still selectable
+  // Tabs in this site. The current tab is marked but still selectable
   // (a cell may legitimately link back to its own tab's start).
   tabs: LinkTarget[];
   currentTabId: string;
-  // The caller's other designs (newest first), for the Design mode.
-  recentDesigns: LinkTarget[];
+  // The caller's other sites (newest first), for the Site mode.
+  recentSites: LinkTarget[];
   // Pre-select a mode (the context menu's split Link entries open the modal
   // straight onto webpage / tab / design). Falls back to the current link's
   // kind, then 'url', when unset.
@@ -57,7 +57,7 @@ type LinkPickerDialogProps = {
 };
 
 type UrlOnlyConfig = {
-  // Replaces the header's "Jump to a tab, open another design, ..." line.
+  // Replaces the header's "Jump to a tab, open another site, ..." line.
   subtitle: string;
   fieldLabel: string;
   placeholder: string;
@@ -74,7 +74,7 @@ type Mode = LinkPickerMode;
 const MODES: { id: Mode; label: string }[] = [
   { id: 'url', label: 'External URL' },
   { id: 'tab', label: 'Tab' },
-  { id: 'design', label: 'Site' },
+  { id: 'site', label: 'Site' },
 ];
 const SCREEN_MODE: { id: Mode; label: string } = { id: 'screen', label: 'Screen' };
 
@@ -91,7 +91,7 @@ export function initialLinkPickerMode(input: {
   if (input.screenOnly && hasScreens) return 'screen';
   const asked = input.initialMode === 'screen' && !hasScreens ? undefined : input.initialMode;
   if (asked) return asked;
-  if (currentLink?.kind === 'design') return 'design';
+  if (currentLink?.kind === 'site') return 'site';
   if (currentLink?.kind === 'tab' || currentLink?.kind === 'element') return 'tab';
   if (hasScreens && (!currentLink || isScreenLink(currentLink))) return 'screen';
   return 'url';
@@ -102,7 +102,7 @@ export function LinkPickerDialog({
   currentLink,
   tabs,
   currentTabId,
-  recentDesigns,
+  recentSites,
   initialMode,
   urlOnly,
   screens,
@@ -153,7 +153,7 @@ export function LinkPickerDialog({
 
   const linkedTabId =
     currentLink?.kind === 'tab' || currentLink?.kind === 'element' ? currentLink.tabId : null;
-  const linkedDesignId = currentLink?.kind === 'design' ? currentLink.designId : null;
+  const linkedSiteId = currentLink?.kind === 'site' ? currentLink.siteId : null;
 
   const titleId = useId();
   return (
@@ -229,8 +229,8 @@ export function LinkPickerDialog({
               </li>
             ))}
           </ul>
-        ) : mode === 'design' ? (
-          recentDesigns.length === 0 ? (
+        ) : mode === 'site' ? (
+          recentSites.length === 0 ? (
             <CompactEmptyState
               className="py-10"
               icon={<DesignGlyph />}
@@ -239,12 +239,12 @@ export function LinkPickerDialog({
             />
           ) : (
             <ul className="flex flex-col gap-1">
-              {recentDesigns.map((d) => (
+              {recentSites.map((d) => (
                 <li key={d.id}>
                   <RowButton
-                    active={linkedDesignId === d.id}
+                    active={linkedSiteId === d.id}
                     icon={<DesignGlyph />}
-                    onClick={() => commit({ kind: 'design', designId: d.id, name: d.name })}
+                    onClick={() => commit({ kind: 'site', siteId: d.id, name: d.name })}
                   >
                     <span className="truncate">{d.name}</span>
                   </RowButton>

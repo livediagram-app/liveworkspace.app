@@ -15,7 +15,7 @@ export const ACCOUNTS_ENV = {
   ACCOUNTS_CLIENT_SECRET: 'secret',
 } satisfies Partial<Env>;
 
-// The index this app reports to, for the tests that count a person's designs there (the milestones).
+// The index this app reports to, for the tests that count a person's sites there (the milestones).
 export const INDEX_ENV = {
   INDEX_ORIGIN: 'https://index.test',
   INDEX_KEY: 'ld-key',
@@ -52,8 +52,8 @@ export type FakeAccounts = {
   teams: { id: string; name: string; organisation: string | null; admin: string }[];
   // Each liveworkspace team's joined and invited people, by team id (internal/teams/members).
   teamPeople: Map<string, TeamPerson[]>;
-  // How many designs each person has made, as the index counts them (INDEX_ENV's origin).
-  designCounts: Map<string, number>;
+  // How many sites each person has made, as the index counts them (INDEX_ENV's origin).
+  siteCounts: Map<string, number>;
   // Each sender's allowance uses, by `<personId> <kind>`: when each was taken.
   allowances: Map<string, number[]>;
   // Every phone notification asked for (POST internal/push), in order.
@@ -83,7 +83,7 @@ export function fakeAccounts(fallback?: typeof fetch): FakeAccounts {
     activity: [],
     teams: [],
     teamPeople: new Map(),
-    designCounts: new Map(),
+    siteCounts: new Map(),
     allowances: new Map(),
     pushes: [],
     failing: new Map(),
@@ -119,7 +119,7 @@ export function fakeAccounts(fallback?: typeof fetch): FakeAccounts {
       const personId = decodeURIComponent(counted[1]!);
       state.calls.push({ path: 'index/count', body: { personId } });
       const limit = Number(new URL(url).searchParams.get('limit') ?? '1000');
-      return json({ count: Math.min(state.designCounts.get(personId) ?? 0, limit) });
+      return json({ count: Math.min(state.siteCounts.get(personId) ?? 0, limit) });
     }
     if (!url.startsWith(prefix)) {
       if (fallback) return fallback(input, init);

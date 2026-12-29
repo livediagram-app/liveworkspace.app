@@ -2,32 +2,32 @@ import { describe, expect, it } from 'vitest';
 import {
   componentWithinBytes,
   isValidComponentPatch,
-  isValidDesignComponent,
+  isValidCanvasComponent,
 } from './component-validate';
 import { isComponentOverride, isComponentOverrides } from './component-fields';
 import { MAX_COMPONENT_OVERRIDES } from './components';
 import { box, instanceOf, navMain } from './components.test.fixtures';
 import { isValidElement, isValidTab } from './validate';
 
-describe('isValidDesignComponent', () => {
+describe('isValidCanvasComponent', () => {
   it('accepts a main and refuses each broken part', () => {
     const main = navMain();
-    expect(isValidDesignComponent(main)).toBe(true);
-    expect(isValidDesignComponent({ ...main, archived: true })).toBe(true);
-    expect(isValidDesignComponent(null)).toBe(false);
-    expect(isValidDesignComponent({ ...main, id: 'a/b' })).toBe(false);
-    expect(isValidDesignComponent({ ...main, name: '  ' })).toBe(false);
-    expect(isValidDesignComponent({ ...main, width: 0 })).toBe(false);
-    expect(isValidDesignComponent({ ...main, height: Number.NaN })).toBe(false);
-    expect(isValidDesignComponent({ ...main, updatedAt: 'x' })).toBe(false);
-    expect(isValidDesignComponent({ ...main, archived: 'yes' })).toBe(false);
-    expect(isValidDesignComponent({ ...main, elements: 'x' })).toBe(false);
-    expect(isValidDesignComponent({ ...main, elements: [instanceOf(main)] })).toBe(false);
-    expect(isValidDesignComponent({ ...main, elements: [box('a', 0, 0), box('a', 1, 1)] })).toBe(
+    expect(isValidCanvasComponent(main)).toBe(true);
+    expect(isValidCanvasComponent({ ...main, archived: true })).toBe(true);
+    expect(isValidCanvasComponent(null)).toBe(false);
+    expect(isValidCanvasComponent({ ...main, id: 'a/b' })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, name: '  ' })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, width: 0 })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, height: Number.NaN })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, updatedAt: 'x' })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, archived: 'yes' })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, elements: 'x' })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, elements: [instanceOf(main)] })).toBe(false);
+    expect(isValidCanvasComponent({ ...main, elements: [box('a', 0, 0), box('a', 1, 1)] })).toBe(
       false,
     );
     expect(
-      isValidDesignComponent({
+      isValidCanvasComponent({
         ...main,
         elements: [box('a', 0, 0, 1, 1, { componentMember: { instanceId: 'i', elementId: 'a' } })],
       }),

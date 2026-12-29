@@ -6,7 +6,7 @@ import type { RoomOp } from '@livesites/api-schema';
 import { pageStepsOf, type Tab } from '@livesites/design';
 import { isTabRevStale, upsertTabAtRev } from '../db';
 import { TabTooLargeError } from '../limits';
-import type { DesignEnv } from '../types';
+import type { SiteEnv } from '../types';
 import { queueAgentChanged } from '@liveworkspace/automations/room';
 import type { StoredTab } from './stored-tab';
 import type { Author } from './write';
@@ -64,9 +64,9 @@ export type TabWrite = { kind: 'written'; rev: number } | { kind: 'stale' } | { 
 /** Writes the tab at the revision read when no changeset records the write (its elements did not change), then
  *  queues Agent Made Changes for a token's. */
 export async function writeTabAtRev(
-  env: DesignEnv,
+  env: SiteEnv,
   w: {
-    designId: string;
+    siteId: string;
     tabId: string;
     stored: StoredTab;
     next: Tab;
@@ -76,7 +76,7 @@ export async function writeTabAtRev(
   },
 ): Promise<TabWrite> {
   try {
-    const rev = await upsertTabAtRev(env, w.designId, w.next, w.stored.orderIndex, w.stored.rev);
+    const rev = await upsertTabAtRev(env, w.siteId, w.next, w.stored.orderIndex, w.stored.rev);
     // Agent Made Changes for a write no changeset records (writeChangeset queues its own).
     if (w.tokenId)
       queueAgentChanged(env, {

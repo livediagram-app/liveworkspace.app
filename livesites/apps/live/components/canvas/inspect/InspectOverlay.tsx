@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type RefObject } from 'react';
-import { inspectNumber, type Element as DesignElement, type LaidOutPage } from '@livesites/design';
+import { inspectNumber, type Element as SiteElement, type LaidOutPage } from '@livesites/design';
 import { useCanvasViewKey } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
@@ -56,7 +56,7 @@ export function InspectOverlay({
   wrapperRef,
   mainSize,
 }: {
-  elements: readonly DesignElement[];
+  elements: readonly SiteElement[];
   pages: readonly LaidOutPage[];
   wrapperRef: RefObject<HTMLDivElement | null>;
   mainSize: { width: number; height: number };

@@ -1,7 +1,7 @@
 // Shared test helpers for the offline modules: an in-memory OfflineBackend
 // (swapped in via __setOfflineBackend) and record/tab factories.
 import type { Tab } from '@livesites/design';
-import type { OfflineBackend, OfflineDesignRecord } from './offline-store';
+import type { OfflineBackend, OfflineSiteRecord } from './offline-store';
 
 export const testTab = (id: string, over: Partial<Tab> = {}): Tab => ({
   id,
@@ -10,7 +10,7 @@ export const testTab = (id: string, over: Partial<Tab> = {}): Tab => ({
   ...over,
 });
 
-export const testRecord = (over: Partial<OfflineDesignRecord> = {}): OfflineDesignRecord => ({
+export const testRecord = (over: Partial<OfflineSiteRecord> = {}): OfflineSiteRecord => ({
   id: 'd1',
   name: 'Doc',
   folderId: null,
@@ -21,7 +21,7 @@ export const testRecord = (over: Partial<OfflineDesignRecord> = {}): OfflineDesi
 });
 
 export function memBackend(): OfflineBackend {
-  const map = new Map<string, OfflineDesignRecord>();
+  const map = new Map<string, OfflineSiteRecord>();
   return {
     get: async (id) => map.get(id),
     put: async (r) => void map.set(r.id, r),

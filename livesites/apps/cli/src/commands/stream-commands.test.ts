@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DESIGN_TRASHED_CLOSE, type DesignCommentThread } from '@livesites/api-schema';
+import { SITE_TRASHED_CLOSE, type SiteCommentThread } from '@livesites/api-schema';
 import { run } from '../main';
 import { capabilities, fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
 import { DEFAULT_PROFILE } from '../config/profiles';
@@ -12,7 +12,7 @@ import { WAIT_SETTLE_MS } from './wait';
 const DOC = 'aaaa1111-0000-4000-8000-000000000001';
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-const thread: DesignCommentThread = {
+const thread: SiteCommentThread = {
   tabId: 'main',
   tabName: 'Main',
   elementId: 'payments',
@@ -27,15 +27,15 @@ const thread: DesignCommentThread = {
 function host(
   options: {
     rev?: number;
-    threads?: DesignCommentThread[];
+    threads?: SiteCommentThread[];
     tabStatus?: number;
     etag?: false;
   } = {},
 ): Route {
   return (request, url) => {
-    if (url.pathname === `/api/designs/${DOC}`)
+    if (url.pathname === `/api/sites/${DOC}`)
       return Response.json({
-        design: {
+        site: {
           id: DOC,
           name: 'Shop',
           tabs: [
@@ -44,11 +44,11 @@ function host(
           ],
         },
       });
-    if (url.pathname === `/api/designs/${DOC}/room-ticket` && request.method === 'POST')
+    if (url.pathname === `/api/sites/${DOC}/room-ticket` && request.method === 'POST')
       return Response.json({ ticket: 'tk' });
-    if (url.pathname === `/api/designs/${DOC}/comments`)
+    if (url.pathname === `/api/sites/${DOC}/comments`)
       return Response.json({ threads: options.threads ?? [thread] });
-    if (url.pathname.startsWith(`/api/designs/${DOC}/tabs/`))
+    if (url.pathname.startsWith(`/api/sites/${DOC}/tabs/`))
       return options.tabStatus
         ? Response.json({ error: 'gone' }, { status: options.tabStatus })
         : new Response(
@@ -155,9 +155,9 @@ describe('wait --for change', () => {
     expect(io.out()).toBe('tab "fresh" changed\n');
   });
 
-  it('names a change to the design itself', async () => {
+  it('names a change to the site itself', async () => {
     const { io, exit } = await start(['wait', DOC, '--for', 'change']);
-    op(io, { kind: 'design-meta', name: 'Shop v2', tabs: [] });
+    op(io, { kind: 'site-meta', name: 'Shop v2', tabs: [] });
     await io.advance(WAIT_SETTLE_MS);
     expect(await exit).toBe(0);
     expect(io.out()).toBe('site "Shop v2" changed\n');
@@ -188,14 +188,14 @@ describe('wait endings', () => {
     expect(io.err()).toContain('timeout');
   });
 
-  it('exits 1 on Ctrl-C, and 3 when the design goes to the Trash', async () => {
+  it('exits 1 on Ctrl-C, and 3 when the site goes to the Trash', async () => {
     const first = await start(['wait', DOC, '--for', 'comment']);
     first.io.interrupt();
     expect(await first.exit).toBe(1);
     expect(first.io.sockets[0]!.closedWith).toBe(1000);
     const second = await start(['wait', DOC, '--for', 'change']);
     op(second.io, changed());
-    second.io.sockets[0]!.drop(DESIGN_TRASHED_CLOSE);
+    second.io.sockets[0]!.drop(SITE_TRASHED_CLOSE);
     expect(await second.exit).toBe(3);
     expect(second.io.err()).toContain('the site was moved to the Trash');
   });
@@ -261,7 +261,7 @@ describe('watch', () => {
     });
     op(io, { kind: 'tab', tabId: 'other' });
     op(io, { kind: 'tab', tabId: 'fresh' });
-    op(io, { kind: 'design-meta', name: 'Shop v2', tabs: [{ id: 'main', name: 'Main' }] });
+    op(io, { kind: 'site-meta', name: 'Shop v2', tabs: [{ id: 'main', name: 'Main' }] });
     await tick();
     io.interrupt();
     expect(await exit).toBe(0);
@@ -294,9 +294,9 @@ describe('watch', () => {
     );
   });
 
-  it('exits 3 when the design goes to the Trash, and as the api refused the ticket', async () => {
+  it('exits 3 when the site goes to the Trash, and as the api refused the ticket', async () => {
     const { io, exit } = await start(['watch', DOC]);
-    io.sockets[0]!.drop(DESIGN_TRASHED_CLOSE);
+    io.sockets[0]!.drop(SITE_TRASHED_CLOSE);
     expect(await exit).toBe(3);
     const refused = fakeIo({
       env: { LIVESITES_TOKEN: TOKEN },

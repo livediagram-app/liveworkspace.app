@@ -5,9 +5,9 @@ import { useOwnPicture } from '@/lib/own-picture';
 
 export type { SaveStatus } from '@liveworkspace/workbench/components/chrome/EditorHeader';
 
-// livesites's bar over the pages that stand in for a design (loading, not found, a failed create): the shared
+// livesites's bar over the pages that stand in for a site (loading, not found, a failed create): the shared
 // EditorHeader (docs/specs/007-editor/live-app.md "Header actions") with this app's logo, which goes to the Explorer, and
-// its account control. The open design has no header bar.
+// its account control. The open site has no header bar.
 export function EditorHeader() {
   return (
     <SharedEditorHeader

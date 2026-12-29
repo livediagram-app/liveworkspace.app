@@ -4,7 +4,7 @@
 // usePaintBucket bound to the editor around the canvas, so the canvas fills without another prop
 // threaded through its host. Outside an editor (a canvas mounted on its own) a press does nothing.
 import type { Element } from '@livesites/design';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { useToast } from '@/hooks/ui/useToast';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { usePaintBucket } from './usePaintBucket';

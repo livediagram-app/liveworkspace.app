@@ -153,7 +153,7 @@ describe('the layer preview store', () => {
     expect(store.entryOf(a.id)).toBe(kept);
   });
 
-  it('tells an element again when the preview ends, so it draws from the design', () => {
+  it('tells an element again when the preview ends, so it draws from the site', () => {
     const store = createLayerPreviewStore();
     const told = vi.fn();
     store.subscribe(a.id, told);

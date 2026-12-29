@@ -8,7 +8,7 @@ import { capabilities, fakeIo } from '../testing/fake-io';
 // every product CLI runs, over this CLI.
 describeWorkbenchPair({
   product: PRODUCT,
-  item: 'design',
+  item: 'site',
   fakeIo,
   capabilities,
   run,

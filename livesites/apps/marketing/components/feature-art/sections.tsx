@@ -105,7 +105,7 @@ export function SectionAddArt() {
   );
 }
 
-/** The connected kinds: Articles, Docs, Forms and Designs, each carrying its app's mark. */
+/** The connected kinds: Articles, Docs, Forms and Sites, each carrying its app's mark. */
 export function ConnectedKindsArt() {
   const kinds: { name: string; app: keyof typeof APP }[] = [
     { name: 'Articles', app: 'livedocuments' },

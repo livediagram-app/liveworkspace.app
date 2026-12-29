@@ -1,13 +1,13 @@
 import { test, expect, addSection, expectNoPageErrors, startSite } from './fixtures';
 
-// A failed autosave names its real cause (docs/specs/006-design/per-tab-storage.md). Production showed
+// A failed autosave names its real cause (docs/specs/006-site/per-tab-storage.md). Production showed
 // `Http401.SaveTab` reading as "Check your connection" on a wired fibre line.
 // The worker's exact 401 is replayed on the tab PUT, since no signed-in session
 // exists in the e2e stack; lifting it proves the next edit saves again.
 test('a save refused as unauthenticated says so, then recovers', async ({ page, pageErrors }) => {
   // A Blank Site, its first save awaited (startSite).
   await startSite(page, { blank: true });
-  const tabWrites = '**/api/designs/*/tabs/*';
+  const tabWrites = '**/api/sites/*/tabs/*';
 
   await page.route(tabWrites, (route) =>
     route.request().method() === 'PUT'
@@ -27,7 +27,7 @@ test('a save refused as unauthenticated says so, then recovers', async ({ page, 
 
   await page.unroute(tabWrites);
   const saved = page.waitForResponse(
-    (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
+    (r) => r.request().method() === 'PUT' && /\/api\/sites\/[^/]+\/tabs\//.test(r.url()),
   );
   await addSection(page);
   expect((await saved).status()).toBeLessThan(300);

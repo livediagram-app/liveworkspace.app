@@ -83,7 +83,7 @@ describe('a picture on the sheet', () => {
 });
 
 // docs/specs/007-editor/pages-mode.md "Image backgrounds", Blur: a blurred picture paints from its blurred copy, even
-// an offline design's inline one, and from nothing but its tone while the copy is made.
+// an offline site's inline one, and from nothing but its tone while the copy is made.
 describe('a blurred picture on the sheet', () => {
   const soft = fill({ imageId: 'data:image/png;base64,AAAA', overlay: undefined, blur: 0.5 });
   it('paints the copy given, never the sharp inline picture', () => {

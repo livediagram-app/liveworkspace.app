@@ -1,4 +1,4 @@
-// An agent's site changes, `POST /api/designs/:id/tabs/:tabId/site` (docs/specs/024-agents/site-for-agents.md
+// An agent's site changes, `POST /api/sites/:id/tabs/:tabId/site` (docs/specs/024-agents/site-for-agents.md
 // "change_site"): the wire shapes of the request, the answer and the refusals. The route reads every change strictly
 // (@livesites/edit-operations parseSiteRequest) and applies them in order over the editor's own edits.
 

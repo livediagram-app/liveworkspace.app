@@ -46,21 +46,21 @@ export function tabImageKey(tab: Pick<Tab, 'elements' | 'pages'>): string {
 // bitmap never aborts the export: that element just renders its placeholder.
 export async function loadTabImages(
   tab: Tab,
-  ctx: { ownerId: string; designId: string; shareCode: string | null },
+  ctx: { ownerId: string; siteId: string; shareCode: string | null },
 ): Promise<ExportImageMap> {
   const ids = tabImageIds(tab);
   const map: ExportImageMap = new Map();
   await Promise.all(
     ids.map(async (id) => {
       try {
-        // Offline Mode (docs/specs/006-design/offline-mode.md): an embedded image already IS a data URL.
+        // Offline Mode (docs/specs/006-site/offline-mode.md): an embedded image already IS a data URL.
         // Only a base64 raster data URL is taken as inline bytes: the id is
         // design data another editor chose, and it becomes markup below.
         if (id.startsWith('data:') && !SAFE_INLINE_IMAGE.test(id)) return;
         const href = id.startsWith('data:')
           ? id
           : await apiFetchImageDataUrl(ctx.ownerId, id, {
-              designId: ctx.designId,
+              siteId: ctx.siteId,
               shareCode: ctx.shareCode,
             });
         if (!href) return;

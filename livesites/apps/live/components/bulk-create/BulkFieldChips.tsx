@@ -5,7 +5,7 @@
 // Amber when the data read has no such column. Drawn for the eye only: the tool's list says the same.
 import { bulkFieldsOf, isBoxed, type Element } from '@livesites/design';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { useBulkCreateOpen } from './bulk-create-open';
 import { CHIP, CHIP_MISSING, CHIP_ON } from './bulk-styles';
 

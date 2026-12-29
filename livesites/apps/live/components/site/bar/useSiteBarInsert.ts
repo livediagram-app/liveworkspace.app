@@ -4,7 +4,7 @@
 // current page; a header or footer in its slot, keeping the site's words), and is selected. A saved component is
 // placed by reference. Describe a New One's answer lands the same way.
 import { useCallback } from 'react';
-import { placeComponent, siteId, type SectionKind } from '@livesites/design/site';
+import { placeComponent, siteNodeId, type SectionKind } from '@livesites/design/site';
 import type { SectionContent } from '@livesites/templates/site';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, siteEditorState } from '../site-editor-store';
@@ -35,7 +35,7 @@ export function useSiteBarInsert() {
       const place = placementFor(site, card.kind, siteEditorState());
       if (!place) return false;
       // Named before the commit, so it is selected without reading anything the commit's updater wrote.
-      const placed = siteId('s');
+      const placed = siteNodeId('s');
       commit((s) => placeComponent(s, componentId, place.pageId, place.index, placed));
       setSiteEditor({ insertAt: null, selection: { sectionId: placed } });
       track('Element', 'Added', 'SiteSection');

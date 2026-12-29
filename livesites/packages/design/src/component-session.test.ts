@@ -23,7 +23,7 @@ import {
   type Element,
   type ShapeElement,
 } from './index';
-import type { DesignComponent } from './components';
+import type { CanvasComponent } from './components';
 
 const main = navMain();
 
@@ -222,7 +222,7 @@ describe('the edit session', () => {
       [],
       [{ ...createShape('badge', 0, 0), id: 'bd', x: 60, y: 0, label: 'New' }],
     )[0] as ShapeElement;
-    const chips: DesignComponent = {
+    const chips: CanvasComponent = {
       id: 'c',
       name: 'C',
       width: 200,

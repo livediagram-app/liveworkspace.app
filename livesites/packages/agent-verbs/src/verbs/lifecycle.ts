@@ -1,35 +1,35 @@
 // The verbs that make, name, share and remove sites (docs/specs/015-api/cli.md "Commands"). A new site is compiled
-// by POST /api/designs with its one tab (CLI75), so the CLI never writes a tab whole; a name changes through its own
+// by POST /api/sites with its one tab (CLI75), so the CLI never writes a tab whole; a name changes through its own
 // route. No verb makes, renames, files or deletes a tab: a site has one (cli.md "One tab", RETIRED_VERBS).
 
 import { z } from 'zod';
 import { ApiError } from '@liveworkspace/api-client';
 import type {
   ChangesetReplaceBody,
-  DesignResponse,
+  SiteResponse,
   ShareLink,
-  TrashedDesign,
+  TrashedSite,
 } from '@livesites/api-schema';
 import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livesites/api-schema';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { classifySource } from '../source-kind';
-import { designOf } from './shared';
+import { siteItemOf } from './shared';
 import type { Finish } from '@livesites/design';
-import { createDesignShape } from '../mcp/schema';
+import { createSiteShape } from '../mcp/schema';
 
 const docArg = z.string().describe('A name, id prefix or livesites URL');
 const sourceFlags = {
   file: z.string().optional().describe('An elements file to fill it from, or - for stdin'),
   template: z.string().optional().describe('A template kind to build it from'),
 };
-// How the new tab is drawn, checked by the MCP's own schema (create_design's).
+// How the new tab is drawn, checked by the MCP's own schema (create_site's).
 const styleFlags = {
-  theme: createDesignShape.theme.describe('A theme id, such as ocean'),
-  finish: createDesignShape.finish.describe('How it is drawn'),
+  theme: createSiteShape.theme.describe('A theme id, such as ocean'),
+  finish: createSiteShape.finish.describe('How it is drawn'),
 };
 
-// A design ref in what a lifecycle verb prints: eight characters of its id, unique in practice and short.
+// A site ref in what a lifecycle verb prints: eight characters of its id, unique in practice and short.
 const REF_LENGTH = 8;
 const refOf = (id: string) => id.slice(0, REF_LENGTH);
 // A request whose answer has no body worth reading (204): its failure still throws the api's error. The answer is
@@ -40,7 +40,7 @@ async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<
   return res;
 }
 
-const docPath = (id: string) => `/designs/${encodeURIComponent(id)}`;
+const docPath = (id: string) => `/sites/${encodeURIComponent(id)}`;
 
 // What an elements file holds, as a replace body: its elements, and any layout, theme or finish it names.
 async function fileSourceOf(
@@ -73,7 +73,7 @@ const lineText = ({ text }: { text: string }) => [text];
 const quietId = ({ id }: { id: string }) => [id];
 
 // The tab -f, --template and the flags make, compiled by the api in its theme, layout and finish; the file's elements
-// go onto the template when both are given, as create_design adds them.
+// go onto the template when both are given, as create_site adds them.
 async function oneTabOf(
   ctx: VerbContext,
   input: { name: string; file?: string; template?: string } & StyleFlags,
@@ -101,7 +101,7 @@ const styleOf = (flags: StyleFlags, given: StyleFlags) => {
   return { ...(theme ? { theme } : {}), ...(finish ? { finish } : {}) };
 };
 
-export const designCreate = defineVerb({
+export const siteCreate = defineVerb({
   id: 'site.create',
   summary: 'Create a site, empty or from elements or a template',
   description: `Creates a site, compiled by the api: its one tab, named for the site, from -f (elements) or --template (a site: a site template's id, or a template kind's closest site), empty without either. Prints its ref, name and link.`,
@@ -116,14 +116,14 @@ export const designCreate = defineVerb({
     const hint = `livesites site create ${JSON.stringify(input.name)}, then livesites edit`;
     const id = ctx.newId();
     const tabs = [await oneTabOf(ctx, input, hint)];
-    const { design } = await ctx.api.json<DesignResponse>('/designs', {
+    const { site: siteItem } = await ctx.api.json<SiteResponse>('/sites', {
       method: 'POST',
       body: JSON.stringify({ id, name: input.name, source: 'cli', tabs }),
     });
-    const count = design.tabs.length;
+    const count = siteItem.tabs.length;
     return {
-      id: design.id,
-      text: `+ site ${refOf(design.id)} ${JSON.stringify(design.name)} · ${count} tab${count === 1 ? '' : 's'} · ${ctx.host}/design/${design.id}`,
+      id: siteItem.id,
+      text: `+ site ${refOf(siteItem.id)} ${JSON.stringify(siteItem.name)} · ${count} tab${count === 1 ? '' : 's'} · ${ctx.host}/site/${siteItem.id}`,
     };
   },
   text: lineText,
@@ -139,7 +139,7 @@ export const designCreate = defineVerb({
   },
 });
 
-export const designRename = defineVerb({
+export const siteRename = defineVerb({
   id: 'site.rename',
   summary: 'Rename a site',
   description: 'Gives a site a new name.',
@@ -147,14 +147,14 @@ export const designRename = defineVerb({
   input: z.object({ site: docArg, name: z.string().min(1).describe('The new name') }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const found = await designOf(ctx, input.site);
-    const { design } = await ctx.api.json<DesignResponse>(docPath(found.id), {
+    const found = await siteItemOf(ctx, input.site);
+    const { site: siteItem } = await ctx.api.json<SiteResponse>(docPath(found.id), {
       method: 'PUT',
       body: JSON.stringify({ name: input.name }),
     });
     return {
       id: found.id,
-      text: `~ site ${refOf(found.id)} ${JSON.stringify(found.name)}→${JSON.stringify(design.name)}`,
+      text: `~ site ${refOf(found.id)} ${JSON.stringify(found.name)}→${JSON.stringify(siteItem.name)}`,
     };
   },
   text: lineText,
@@ -169,7 +169,7 @@ export const designRename = defineVerb({
   },
 });
 
-export const designShare = defineVerb({
+export const siteShare = defineVerb({
   id: 'site.share',
   summary: 'Make a share link',
   description:
@@ -202,7 +202,7 @@ export const designShare = defineVerb({
     expiresAt: z.number().nullable(),
   }),
   run: async (ctx, input) => {
-    const found = await designOf(ctx, input.site);
+    const found = await siteItemOf(ctx, input.site);
     const { link } = await ctx.api.json<{ link: ShareLink }>(`${docPath(found.id)}/share`, {
       method: 'POST',
       body: JSON.stringify({
@@ -212,7 +212,7 @@ export const designShare = defineVerb({
         ...(input.domains !== undefined ? { domains: input.domains } : {}),
       }),
     });
-    const url = `${ctx.host}/design/shared?s=${encodeURIComponent(link.code)}`;
+    const url = `${ctx.host}/site/shared?s=${encodeURIComponent(link.code)}`;
     return { text: url, url, role: link.role, expiresAt: link.expiresAt };
   },
   text: lineText,
@@ -227,7 +227,7 @@ export const designShare = defineVerb({
   },
 });
 
-export const designRm = defineVerb({
+export const siteRm = defineVerb({
   id: 'site.rm',
   summary: `Move a site to the Trash (${TRASH_DAYS_PHRASE})`,
   description: `Moves a site to the Trash, where it can be restored for ${TRASH_DAYS_PHRASE} (the space owner's plan).`,
@@ -235,7 +235,7 @@ export const designRm = defineVerb({
   input: z.object({ site: docArg }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const found = await designOf(ctx, input.site);
+    const found = await siteItemOf(ctx, input.site);
     const res = await send(ctx, docPath(found.id), { method: 'DELETE' });
     return {
       id: found.id,
@@ -251,7 +251,7 @@ export const designRm = defineVerb({
   },
 });
 
-export const designRestore = defineVerb({
+export const siteRestore = defineVerb({
   id: 'site.restore',
   summary: 'Bring a site back from the Trash',
   description:
@@ -260,7 +260,7 @@ export const designRestore = defineVerb({
   input: z.object({ site: z.string().describe('A name or id prefix of a site in the Trash') }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const { trash } = await ctx.api.json<{ trash: TrashedDesign[] }>('/trash');
+    const { trash } = await ctx.api.json<{ trash: TrashedSite[] }>('/trash');
     const lower = input.site.toLowerCase();
     const matches = trash.filter(
       (d) =>

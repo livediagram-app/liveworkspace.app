@@ -200,7 +200,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     () => (hasArrows ? buildElementIndex(elements) : null),
     [hasArrows, elements],
   );
-  // Paint order (docs/specs/006-design/layers.md + docs/specs/008-canvas/canvas-and-palette.md): layer bands bottom -> top, keeping
+  // Paint order (docs/specs/006-site/layers.md + docs/specs/008-canvas/canvas-and-palette.md): layer bands bottom -> top, keeping
   // array order within each band with frames hoisted to the front of
   // THEIR band (a frame is a section backdrop that must sit behind its
   // contents so they stay clickable). Hidden layers' elements drop out
@@ -290,7 +290,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
   );
   // A drag in progress, ours or a collaborator's (docs/specs/008-canvas/drag-preview.md): each element
   // it changes, and each arrow depending on them, reads its own preview entry (PreviewedElement), so a
-  // preview frame renders those and not this layer; the maps above stay as built from the design.
+  // preview frame renders those and not this layer; the maps above stay as built from the site.
   // The layer renders for a preview only when it adds or removes elements, which changes the list.
   const { store: previewStore, structure: previewStructure } = useLayerDragPreview({
     tabId: props.activeTabId ?? '',

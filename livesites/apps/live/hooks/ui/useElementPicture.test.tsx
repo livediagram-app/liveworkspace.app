@@ -11,10 +11,10 @@ const view = vi.hoisted(() => ({
   appearance: 'light' as 'light' | 'dark',
   blob: { status: 'loading' } as { status: 'loading' } | { status: 'ready'; src: string },
 }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => ({
     activeTab: view.tab,
-    imageContext: { ownerId: 'o', designId: 'd', shareCode: null },
+    imageContext: { ownerId: 'o', siteId: 'd', shareCode: null },
   }),
 }));
 vi.mock('@/hooks/ui/useAppearance', () => ({

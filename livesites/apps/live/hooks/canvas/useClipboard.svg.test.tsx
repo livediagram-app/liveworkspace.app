@@ -27,7 +27,7 @@ function harness(
       setSelectedId: () => {},
       setMultiSelectedIds: () => {},
       ownerId: 'me',
-      designId: 'd',
+      siteId: 'd',
       toast: toast as never,
       importSvg,
     }),

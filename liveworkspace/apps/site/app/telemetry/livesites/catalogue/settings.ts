@@ -168,8 +168,8 @@ export const NOTIFICATION_SETTINGS = settingsStack(
     ),
     toggle(
       'UI',
-      'NotifyDesignJoinOn',
-      'NotifyDesignJoinOff',
+      'NotifySiteJoinOn',
+      'NotifySiteJoinOff',
       'Someone Joins My Site',
       'The design-joined email.',
     ),

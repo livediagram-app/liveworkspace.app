@@ -3,9 +3,9 @@ import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api
 import { styleTabs } from '../pages/style-tabs';
 import { tabStyle } from './tab-style';
 
-// `tab style`, the MCP's style_design (docs/specs/015-api/mcp-server.md §4.9g): one tab_style change a tab on the pages
+// `tab style`, the MCP's style_site (docs/specs/015-api/mcp-server.md §4.9g): one tab_style change a tab on the pages
 // route, every tab in order when none is named.
-const tabPages = (id: string) => `/designs/${DOC_A}/tabs/${id}/pages`;
+const tabPages = (id: string) => `/sites/${DOC_A}/tabs/${id}/pages`;
 
 function styled(refuse?: string) {
   const seen: { path: string; body: unknown }[] = [];
@@ -110,7 +110,7 @@ describe('styleTabs', () => {
         'No tab "tab-nine" in this site. Tabs: Overview (tab-one-0000), Details (tab-two-0000).',
     });
     const empty = fakeApi({
-      [`/designs/${DOC_A}`]: { design: { id: DOC_A, tabs: [{ id: 'x', outOfScope: true }] } },
+      [`/sites/${DOC_A}`]: { site: { id: DOC_A, tabs: [{ id: 'x', outOfScope: true }] } },
     });
     expect(await styleTabs(empty, DOC_A, undefined, { theme: 'ocean' }, 'mcp')).toMatchObject({
       message: 'This site has no tab you can reach.',

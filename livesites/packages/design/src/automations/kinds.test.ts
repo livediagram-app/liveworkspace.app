@@ -14,12 +14,7 @@ import {
   type ItemRule,
   type ItemRuleBody,
 } from '@liveworkspace/automations/item';
-import {
-  ADD_TAB_UNAVAILABLE,
-  AUTOMATIONS_TELEMETRY_CATEGORY,
-  DESIGN_TRIGGERS,
-  KINDS,
-} from './index';
+import { ADD_TAB_UNAVAILABLE, AUTOMATIONS_TELEMETRY_CATEGORY, SITE_TRIGGERS, KINDS } from './index';
 
 // livesites's Automations kinds (docs/specs/013-workspace/automations.md): the shared ones, the comment and action
 // triggers and Agent Made Changes; Add a Tab from a Template is not available (a site has one tab). No Component Changed: a site's components change with
@@ -27,7 +22,7 @@ import {
 
 const OUTLINE = {
   name: 'Brand',
-  url: 'https://www.livesites.app/design/d1',
+  url: 'https://www.livesites.app/site/d1',
   ownerId: 'user_ana',
   tabs: [
     { id: 't1', name: 'Logo' },
@@ -35,7 +30,7 @@ const OUTLINE = {
   ],
   people: [{ id: 'user_ana', name: 'Ana Costa' }],
 };
-const NAMES = itemNames('design', OUTLINE);
+const NAMES = itemNames('site', OUTLINE);
 
 const rule = (trigger: ItemPart, more: Partial<ItemRuleBody> = {}): ItemRuleBody => ({
   name: 'A Rule',
@@ -64,8 +59,8 @@ const sentence = (body: ItemRuleBody) => sentenceText(itemRuleSentence(stored(bo
 
 const ANA = { id: 'user_ana', name: 'Ana Costa', color: '#111' };
 describe('KINDS', () => {
-  it('is a design’s registry: its word and comment threads, no tab templates (one tab a site) and no reference of its own', () => {
-    expect(KINDS.itemWord).toBe('design');
+  it('is a site’s registry: its word and comment threads, no tab templates (one tab a site) and no reference of its own', () => {
+    expect(KINDS.itemWord).toBe('site');
     expect(KINDS.collab).toBe(true);
     expect(KINDS.tabTemplates).toBe(false);
     expect(KINDS.ownRefs).toBeUndefined();
@@ -84,7 +79,7 @@ describe('KINDS', () => {
     const kinds = KINDS.triggers.map((t) => t.kind);
     for (const kind of ['scheduled', 'edited', 'comment_added', 'action_done', 'joined'])
       expect(kinds).toContain(kind);
-    expect(DESIGN_TRIGGERS.map((t) => t.name)).toEqual(['Agent Made Changes']);
+    expect(SITE_TRIGGERS.map((t) => t.name)).toEqual(['Agent Made Changes']);
     expect(KINDS.values.map((v) => v.name)).not.toContain('component.name');
     expect(KINDS.action('add_tab')).toBeUndefined();
     expect(KINDS.actions.map((a) => a.kind)).not.toContain('name_version');

@@ -7,7 +7,7 @@ import { PAGE_SIZE_IDS, type PageSizeId, type WireframeDeviceId } from '@livesit
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import { changePages, pagesTabOf, type PagesDone, type PagesRefused } from '../pages/pages-calls';
 import { resolveTab } from '../addressing';
-import { designOf, tabPath } from './shared';
+import { siteItemOf, tabPath } from './shared';
 import { changePagesShape } from '../mcp/pages-schema';
 
 const docArg = z.string().describe('A name, id prefix or livesites URL');
@@ -32,9 +32,9 @@ const refusal = (r: PagesRefused) =>
 
 // The site, and the tab named (by name or id prefix) when one is.
 async function where(ctx: VerbContext, site: string, tab: string | undefined) {
-  const design = await designOf(ctx, site);
-  const tabId = tab ? resolveTab(design.tabs, tab, site, ctx.log).id : undefined;
-  return { designId: design.id, tabId };
+  const siteItem = await siteItemOf(ctx, site);
+  const tabId = tab ? resolveTab(siteItem.tabs, tab, site, ctx.log).id : undefined;
+  return { siteId: siteItem.id, tabId };
 }
 
 const pageOutput = z.object({
@@ -78,11 +78,11 @@ export const pageLs = defineVerb({
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
     const at = await where(ctx, input.site, input.tab);
-    const found = await pagesTabOf(ctx.api, at.designId, at.tabId);
+    const found = await pagesTabOf(ctx.api, at.siteId, at.tabId);
     if ('ok' in found) throw refusal(found);
     const query = new URLSearchParams({ view: 'pages', door: 'cli' });
     if (input.budget) query.set('budget', String(input.budget));
-    const view = await ctx.api.text(`${tabPath(at.designId, found.tabId)}?${query}`);
+    const view = await ctx.api.text(`${tabPath(at.siteId, found.tabId)}?${query}`);
     return { text: view.body };
   },
   text: ({ text }) => [text],
@@ -134,7 +134,7 @@ export const pageSet = defineVerb({
     const at = await where(ctx, input.site, input.tab);
     const done = await changePages(
       ctx.api,
-      at.designId,
+      at.siteId,
       { ...(at.tabId ? { tabId: at.tabId } : {}), changes },
       'cli',
     );

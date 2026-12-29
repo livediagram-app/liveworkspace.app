@@ -33,7 +33,7 @@ const LOOK_FLOOR: Readonly<Partial<Record<string, { width: number; height: numbe
   diamond: { width: 180, height: 104 },
   parallelogram: { width: 200, height: 64 },
   hexagon: { width: 180, height: 72 },
-  design: { width: 180, height: 80 },
+  site: { width: 180, height: 80 },
   cylinder: { width: 140, height: 96 },
   cloud: { width: 180, height: 100 },
   trapezoid: { width: 180, height: 72 },

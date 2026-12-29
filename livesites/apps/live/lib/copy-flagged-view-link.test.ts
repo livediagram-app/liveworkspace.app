@@ -3,15 +3,15 @@ import { copyFlaggedViewLink, type CopyFlaggedViewLinkInput } from './copy-flagg
 import { withPrototype } from './prototype-link';
 
 // docs/specs/007-editor/wireframe-pages.md "Sharing a prototype": Copy Prototype Link (and Copy Inspect Link) hand
-// over a link the session already holds, or the design's Viewer link; never a new one.
+// over a link the session already holds, or the site's Viewer link; never a new one.
 function input(overrides: Partial<CopyFlaggedViewLinkInput> = {}) {
   const toast = { success: vi.fn(), info: vi.fn(), error: vi.fn() };
   const value: CopyFlaggedViewLinkInput = {
     sessionShareCode: null,
-    designId: 'd1',
+    siteId: 'd1',
     tabId: 't1',
     withFlag: withPrototype,
-    shareAddress: (code) => `https://www.livesites.app/design/shared?s=${code}`,
+    shareAddress: (code) => `https://www.livesites.app/site/shared?s=${code}`,
     listShareLinks: vi.fn(async () => ({ links: [] })),
     writeClipboard: vi.fn(async () => {}),
     openShare: vi.fn(),
@@ -30,13 +30,13 @@ describe('copyFlaggedViewLink', () => {
     const i = input({ sessionShareCode: 'visit' });
     expect(await copyFlaggedViewLink(i)).toBe(true);
     expect(i.writeClipboard).toHaveBeenCalledWith(
-      'https://www.livesites.app/design/shared?s=visit&prototype=1',
+      'https://www.livesites.app/site/shared?s=visit&prototype=1',
     );
     expect(i.listShareLinks).not.toHaveBeenCalled();
     expect(i.toast.success).toHaveBeenCalledWith('Copied a link that opens the prototype');
   });
 
-  it('copies the design’s live Viewer link for whoever may share', async () => {
+  it('copies the site’s live Viewer link for whoever may share', async () => {
     const i = input({
       listShareLinks: vi.fn(async () => ({
         links: [
@@ -47,7 +47,7 @@ describe('copyFlaggedViewLink', () => {
     });
     expect(await copyFlaggedViewLink(i)).toBe(true);
     expect(i.writeClipboard).toHaveBeenCalledWith(
-      'https://www.livesites.app/design/shared?s=vw&prototype=1',
+      'https://www.livesites.app/site/shared?s=vw&prototype=1',
     );
   });
 
@@ -74,8 +74,8 @@ describe('copyFlaggedViewLink', () => {
     );
   });
 
-  it('copies nothing for a design with neither a visitor’s link nor an id', async () => {
-    const i = input({ designId: null });
+  it('copies nothing for a site with neither a visitor’s link nor an id', async () => {
+    const i = input({ siteId: null });
     expect(await copyFlaggedViewLink(i)).toBe(false);
     expect(i.writeClipboard).not.toHaveBeenCalled();
     expect(i.openShare).not.toHaveBeenCalled();

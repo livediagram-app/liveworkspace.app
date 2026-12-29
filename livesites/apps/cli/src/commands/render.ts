@@ -28,10 +28,10 @@ export async function renderTab(
   input: { site: string; tab?: string; page?: string } & PictureFlags,
 ): Promise<{ lines: string[] }> {
   const target = targetOf(input);
-  const { design, tab } = await tabOf(ctx, input.site, input.tab);
+  const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
   const page = input.page === undefined ? '' : `?page=${encodeURIComponent(input.page)}`;
   const { body } = await ctx.api
-    .text(`${tabPath(design.id, tab.id)}/render.svg${page}`)
+    .text(`${tabPath(siteItem.id, tab.id)}/render.svg${page}`)
     .catch((err: unknown) => {
       // A page the tab does not hold is the api's 404 on a tab it found: say which, and where the pages are listed.
       if (input.page !== undefined && (err as { status?: number }).status === 404)

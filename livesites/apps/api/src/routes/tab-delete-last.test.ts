@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 
-// The index as the delete calls it: the design's share links, and the ones it revokes.
+// The index as the delete calls it: the site's share links, and the ones it revokes.
 const { index } = vi.hoisted(() => ({
   index: { links: [] as { code: string; tabId: string | null }[], revoked: [] as string[] },
 }));
@@ -14,18 +14,18 @@ vi.mock('../index-service', async (importOriginal) => ({
 }));
 
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
-// A token may not delete a design's last tab (docs/specs/015-api/mcp-server.md). The count was read before the
-// gates' awaits, so two token deletes sent at once each saw two tabs and together left the design with none.
+// A token may not delete a site's last tab (docs/specs/015-api/mcp-server.md). The count was read before the
+// gates' awaits, so two token deletes sent at once each saw two tabs and together left the site with none.
 
 type Opts = Parameters<typeof makeTestRouteContext>[2];
 const call = (db: SqliteD1, method: string, path: string, opts: Opts = {}) =>
-  handleDesigns(makeTestRouteContext(method, path, { env: db.env, owner: 'owner', ...opts }));
+  handleSites(makeTestRouteContext(method, path, { env: db.env, owner: 'owner', ...opts }));
 
 async function twoTabs(): Promise<SqliteD1> {
   const db = sqliteD1();
-  const res = await call(db, 'POST', '/api/designs', {
+  const res = await call(db, 'POST', '/api/sites', {
     body: {
       id: 'P',
       name: 'Roadmap',
@@ -40,7 +40,7 @@ async function twoTabs(): Promise<SqliteD1> {
 }
 const tabsLeft = (db: SqliteD1) =>
   (
-    db.sql.prepare("SELECT COUNT(*) AS n FROM design_tabs WHERE design_id = 'P'").get() as {
+    db.sql.prepare("SELECT COUNT(*) AS n FROM site_tabs WHERE site_id = 'P'").get() as {
       n: number;
     }
   ).n;
@@ -50,8 +50,8 @@ describe('two token deletes at once', () => {
     const db = await twoTabs();
     const token = { token: { id: 'tok' } };
     const [a, b] = await Promise.all([
-      call(db, 'DELETE', '/api/designs/P/tabs/t1', token),
-      call(db, 'DELETE', '/api/designs/P/tabs/t2', token),
+      call(db, 'DELETE', '/api/sites/P/tabs/t1', token),
+      call(db, 'DELETE', '/api/sites/P/tabs/t2', token),
     ]);
     expect([a.status, b.status].sort()).toEqual([204, 409]);
     expect(tabsLeft(db)).toBe(1);
@@ -63,16 +63,16 @@ describe('two token deletes at once', () => {
     const db = await twoTabs();
     const token = { token: { id: 'tok' } };
     const [a, b] = await Promise.all([
-      call(db, 'DELETE', '/api/designs/P/tabs/t1', token),
-      call(db, 'DELETE', '/api/designs/P/tabs/t1', token),
+      call(db, 'DELETE', '/api/sites/P/tabs/t1', token),
+      call(db, 'DELETE', '/api/sites/P/tabs/t1', token),
     ]);
     expect([a.status, b.status]).toEqual([204, 204]);
     expect(tabsLeft(db)).toBe(1);
   });
 });
 
-// A link scoped to a tab is only valid while the tab is in the design (docs/specs/013-workspace/
-// tab-scoped-share-links.md "The tab must still belong to the design"): deleting the tab revokes it at the index.
+// A link scoped to a tab is only valid while the tab is in the site (docs/specs/013-workspace/
+// tab-scoped-share-links.md "The tab must still belong to the site"): deleting the tab revokes it at the index.
 describe('deleting a tab', () => {
   it('takes the links scoped to it along, at the index', async () => {
     const db = await twoTabs();
@@ -83,7 +83,7 @@ describe('deleting a tab', () => {
     ];
     index.revoked = [];
     const pending: Promise<unknown>[] = [];
-    const res = await call(db, 'DELETE', '/api/designs/P/tabs/t2', {
+    const res = await call(db, 'DELETE', '/api/sites/P/tabs/t2', {
       waitUntil: (p) => void pending.push(p),
     });
     expect(res.status).toBe(204);

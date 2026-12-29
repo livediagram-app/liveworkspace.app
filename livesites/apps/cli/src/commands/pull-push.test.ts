@@ -43,13 +43,13 @@ function host(
       return Response.json({
         apiBase: `${HOST}/api`,
         authEnabled: true,
-        designFormat: options.format ?? 2,
+        siteFormat: options.format ?? 2,
       });
     if (path === '/api/share/CODE1234')
-      return Response.json({ design: { id: DOC, name: 'Shop: Checkout' } });
-    if (path === `/api/designs/${DOC}`)
+      return Response.json({ site: { id: DOC, name: 'Shop: Checkout' } });
+    if (path === `/api/sites/${DOC}`)
       return Response.json({
-        design: {
+        site: {
           id: DOC,
           name: 'Shop: Checkout',
           tabs: [...tabs].map(([id, t], i) => ({
@@ -60,7 +60,7 @@ function host(
           })),
         },
       });
-    const tab = /^\/api\/designs\/[^/]+\/tabs\/([^/]+)(\/.*)?$/.exec(path);
+    const tab = /^\/api\/sites\/[^/]+\/tabs\/([^/]+)(\/.*)?$/.exec(path);
     if (!tab) return undefined;
     const [, tabId, rest] = tab;
     const stored = tabs.get(tabId!);
@@ -137,13 +137,13 @@ const edit = (io: FakeIo, path: string, change: (file: PullFile) => void) => {
 };
 
 describe('pull', () => {
-  it('writes the design with every tab, its folder and revision, and keeps read copies', async () => {
+  it('writes the site with every tab, its folder and revision, and keeps read copies', async () => {
     const h = host();
     const { code, out, io } = await cli(['pull', DOC], h.route);
     expect(code).toBe(0);
     expect(out).toBe('/work/shop-checkout.livesites.json\n');
     const file = pulledFile(io);
-    expect(file.design.tabs.map((t) => [t.id, t.folder])).toEqual([
+    expect(file.site.tabs.map((t) => [t.id, t.folder])).toEqual([
       ['main', 'Core'],
       ['flow', undefined],
     ]);
@@ -165,14 +165,14 @@ describe('pull', () => {
     expect(io.fileMap.get('out/shop-checkout.main.svg')!.data).toBe('<svg data-tab="main"/>');
   });
 
-  it('keeps its own file on a repeat pull, and steps aside for another design’s', async () => {
+  it('keeps its own file on a repeat pull, and steps aside for another site’s', async () => {
     const h = host();
     const first = await cli(['pull', DOC], h.route);
     const again = await cli(['pull', DOC], h.route, first.io);
     expect(again.out).toContain('/work/shop-checkout.livesites.json');
     const other = {
       ...pulledFile(first.io),
-      design: { ...pulledFile(first.io).design, id: 'other-site' },
+      site: { ...pulledFile(first.io).site, id: 'other-site' },
     };
     first.io.fileMap.set('/work/shop-checkout.livesites.json', {
       data: JSON.stringify(other),
@@ -183,21 +183,21 @@ describe('pull', () => {
     // The file it stepped aside to is its own from then on: pulled again, and guarded as the plain one is.
     const own = '/work/shop-checkout-aaaa1111.livesites.json';
     expect((await cli(['pull', DOC], h.route, first.io)).out).toBe(`${own}\n`);
-    edit(first.io, own, (f) => f.design.tabs[0]!.elements.push(square('api', 'API', 200)));
+    edit(first.io, own, (f) => f.site.tabs[0]!.elements.push(square('api', 'API', 200)));
     expect((await cli(['pull', DOC], h.route, first.io)).err).toContain(
       `error: ${own} changed here and is not pushed; not overwritten`,
     );
-    // A file there that is not this design's pull file holds no edits of its own to keep.
+    // A file there that is not this site's pull file holds no edits of its own to keep.
     first.io.fileMap.set(own, { data: 'not a pull file', mode: 0o644 });
     expect((await cli(['pull', DOC], h.route, first.io)).code).toBe(0);
-    expect(pulledFile(first.io, own).design.id).toBe(DOC);
+    expect(pulledFile(first.io, own).site.id).toBe(DOC);
   });
 
   it('refuses to overwrite changes not yet pushed, unless --force drops them', async () => {
     const h = host();
     const first = await cli(['pull', DOC], h.route);
     const path = '/work/shop-checkout.livesites.json';
-    edit(first.io, path, (f) => f.design.tabs[0]!.elements.push(square('api', 'API', 200)));
+    edit(first.io, path, (f) => f.site.tabs[0]!.elements.push(square('api', 'API', 200)));
     const edited = first.io.fileMap.get(path)!.data;
     const refused = await cli(['pull', DOC], h.route, first.io);
     expect(refused.code).toBe(1);
@@ -218,7 +218,7 @@ describe('pull', () => {
     const first = await cli(['pull', DOC], h.route);
     const path = '/work/shop-checkout.livesites.json';
     edit(first.io, path, (f) => {
-      f.design.tabs[0]!.name = 'Renamed here';
+      f.site.tabs[0]!.name = 'Renamed here';
     });
     const pushed = await cli(['push', path], h.route, first.io);
     expect(pushed.out).toContain('nothing to push');
@@ -230,11 +230,11 @@ describe('pull', () => {
   });
 
   it('pulls through a share link, sending its code', async () => {
-    const { code, io } = await cli(['pull', `${HOST}/design/shared?s=CODE1234`], host().route);
+    const { code, io } = await cli(['pull', `${HOST}/site/shared?s=CODE1234`], host().route);
     expect(code).toBe(0);
     expect(
       io.requests
-        .filter((r) => r.url.includes(`/designs/${DOC}`))
+        .filter((r) => r.url.includes(`/sites/${DOC}`))
         .every((r) => r.headers.get('X-Share-Code') === 'CODE1234'),
     ).toBe(true);
   });
@@ -272,8 +272,8 @@ describe('push', () => {
   it('keeps naming a rename it did not send, push after push', async () => {
     const { h, io, path } = await pulled();
     edit(io, path, (f) => {
-      f.design.tabs[0]!.name = 'Renamed';
-      f.design.tabs[0]!.elements = [];
+      f.site.tabs[0]!.name = 'Renamed';
+      f.site.tabs[0]!.elements = [];
     });
     const first = await cli(['push', path], h.route, io);
     expect(first.err).toContain('not pushed: the name, theme or background of tab "Renamed"');
@@ -286,7 +286,7 @@ describe('push', () => {
 
   it('sends a changed tab against its pulled revision, strictly, and records the new one', async () => {
     const { h, io, path } = await pulled();
-    edit(io, path, (f) => f.design.tabs[0]!.elements.push(square('api', 'API', 200)));
+    edit(io, path, (f) => f.site.tabs[0]!.elements.push(square('api', 'API', 200)));
     const { code, out } = await cli(['push', path, '--summary', 'add api'], h.route, io);
     expect(code).toBe(0);
     expect(out).toBe('tab "Main"\n~ replaced main\n');
@@ -305,13 +305,13 @@ describe('push', () => {
     expect((await cli(['push', path], h.route, io)).out).toBe('nothing to push\n');
   });
 
-  it('creates a tab the design lacks, names what does not travel, and writes nothing on a dry run', async () => {
+  it('creates a tab the site lacks, names what does not travel, and writes nothing on a dry run', async () => {
     const { h, io, path } = await pulled();
     const before = io.fileMap.get(path)!.data;
     edit(io, path, (f) => {
-      f.design.tabs[1] = { ...f.design.tabs[1]!, name: 'Renamed' };
-      f.design.tabs.push({ id: 'fresh', name: 'Fresh', elements: [] });
-      f.design.tabs.shift();
+      f.site.tabs[1] = { ...f.site.tabs[1]!, name: 'Renamed' };
+      f.site.tabs.push({ id: 'fresh', name: 'Fresh', elements: [] });
+      f.site.tabs.shift();
     });
     const edited = io.fileMap.get(path)!.data;
     const { code, err } = await cli(['push', path, '--dry-run'], h.route, io);
@@ -328,7 +328,7 @@ describe('push', () => {
   it('names what a tab it makes comes out without', async () => {
     const { h, io, path } = await pulled();
     edit(io, path, (f) =>
-      f.design.tabs.push({
+      f.site.tabs.push({
         id: 'fresh',
         name: 'Fresh',
         elements: [],
@@ -345,7 +345,7 @@ describe('push', () => {
 
   it('records a tab it created, so the next push leaves it alone', async () => {
     const { h, io, path } = await pulled();
-    edit(io, path, (f) => f.design.tabs.push({ id: 'fresh', name: 'Fresh', elements: [] }));
+    edit(io, path, (f) => f.site.tabs.push({ id: 'fresh', name: 'Fresh', elements: [] }));
     expect((await cli(['push', path], h.route, io)).code).toBe(0);
     expect(pulledFile(io, path).livesitesSync.tabs.fresh).toMatchObject({ rev: 1 });
     expect((await cli(['push', path], h.route, io)).out).toBe('nothing to push\n');
@@ -354,8 +354,8 @@ describe('push', () => {
   it('lands what it can: a stale tab is named, exit 5, and the file records only the tab that landed', async () => {
     const { h, io, path } = await pulled({ stale: ['flow'] });
     edit(io, path, (f) => {
-      f.design.tabs[0]!.elements = [];
-      f.design.tabs[1]!.elements = [square('x', 'X')];
+      f.site.tabs[0]!.elements = [];
+      f.site.tabs[1]!.elements = [square('x', 'X')];
     });
     const { code, out } = await cli(['push', path], h.route, io);
     expect(code).toBe(5);
@@ -368,7 +368,7 @@ describe('push', () => {
 
   it('keeps the pulled revision when the host answers nothing changed, and passes --wait-held on', async () => {
     const { h, io, path } = await pulled({ unchanged: ['main'] });
-    edit(io, path, (f) => (f.design.tabs[0]!.elements = []));
+    edit(io, path, (f) => (f.site.tabs[0]!.elements = []));
     const { code, out } = await cli(['push', path, '--wait-held', '5'], h.route, io);
     expect([code, out]).toEqual([0, 'tab "Main"\nnothing changed\n']);
     expect(pulledFile(io, path).livesitesSync.tabs.main!.rev).toBe(3);
@@ -377,7 +377,7 @@ describe('push', () => {
 
   it('reports another refusal and carries on, exiting with it', async () => {
     const { h, io, path } = await pulled({ fail: ['main'] });
-    edit(io, path, (f) => (f.design.tabs[0]!.elements = []));
+    edit(io, path, (f) => (f.site.tabs[0]!.elements = []));
     const { code, err } = await cli(['push', path], h.route, io);
     expect(code).toBe(4);
     expect(err).toContain('error:');
@@ -386,8 +386,8 @@ describe('push', () => {
   it('lets a stale tab decide the exit over another refusal', async () => {
     const { h, io, path } = await pulled({ stale: ['main'], fail: ['flow'] });
     edit(io, path, (f) => {
-      f.design.tabs[0]!.elements = [];
-      f.design.tabs[1]!.elements = [square('x', 'X')];
+      f.site.tabs[0]!.elements = [];
+      f.site.tabs[1]!.elements = [square('x', 'X')];
     });
     const { code, err } = await cli(['push', path], h.route, io);
     expect(code).toBe(5);

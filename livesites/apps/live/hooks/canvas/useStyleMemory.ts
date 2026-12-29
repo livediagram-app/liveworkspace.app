@@ -1,8 +1,8 @@
 'use client';
 
 // Style memory's state and storage (docs/specs/008-canvas/quick-style-panel.md "Style memory"): read once
-// per design from this browser, written back at most every 250 ms. Never
-// synced and never in the design. The logic is pure, in lib/style-memory.
+// per site from this browser, written back at most every 250 ms. Never
+// synced and never in the site. The logic is pure, in lib/style-memory.
 
 import { useEffect, useRef } from 'react';
 import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
@@ -34,10 +34,10 @@ export type StyleMemoryApi = {
 };
 
 export function useStyleMemory({
-  designId,
+  siteId,
   theme,
 }: {
-  designId: string | null;
+  siteId: string | null;
   theme: ThemeDefinition;
 }): StyleMemoryApi {
   const memoryRef = useRef<StyleMemory>({});
@@ -45,17 +45,17 @@ export function useStyleMemory({
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warnedWrite = useRef(false);
 
-  // Read synchronously on the first call for a design, so an element drawn in
+  // Read synchronously on the first call for a site, so an element drawn in
   // the same tick as the load already sees it.
   const ensureLoaded = (): boolean => {
-    if (!designId) return false;
-    if (loadedFor.current !== designId) {
-      const raw = readLocalStorageSafe(styleMemoryKey(designId));
+    if (!siteId) return false;
+    if (loadedFor.current !== siteId) {
+      const raw = readLocalStorageSafe(styleMemoryKey(siteId));
       memoryRef.current = parseStyleMemory(raw);
       if (raw !== null && Object.keys(memoryRef.current).length === 0 && raw !== '{}') {
-        console.warn('[style-memory] unreadable', styleMemoryKey(designId));
+        console.warn('[style-memory] unreadable', styleMemoryKey(siteId));
       }
-      loadedFor.current = designId;
+      loadedFor.current = siteId;
     }
     return true;
   };
@@ -80,8 +80,8 @@ export function useStyleMemory({
     pending.current = setTimeout(flush, STYLE_MEMORY_WRITE_DEBOUNCE_MS);
   };
 
-  // A design switch or unmount writes what is pending for the old one.
-  useEffect(() => () => flush(), [designId]);
+  // A site switch or unmount writes what is pending for the old one.
+  useEffect(() => () => flush(), [siteId]);
   // And when the page goes, or is hidden.
   useSaveOnLeave(() => {
     if (pending.current) flush();

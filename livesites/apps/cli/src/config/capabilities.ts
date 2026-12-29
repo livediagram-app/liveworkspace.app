@@ -1,5 +1,5 @@
 // What a host offers (blueprint "Capabilities", CLI8): from GET <host>/api/capabilities, cached an hour per
-// profile. @liveworkspace/cli-kit's, for livesites, whose hosts name the format they store `designFormat`.
+// profile. @liveworkspace/cli-kit's, for livesites, whose hosts name the format they store `siteFormat`.
 
 import * as kit from '@liveworkspace/cli-kit/capabilities';
 import type { DebugLog } from '../debug';
@@ -13,5 +13,5 @@ export const loadCapabilities = (
   io: CliIo,
   profile: Profile,
   log: DebugLog,
-): Promise<kit.HostCapabilities<'designFormat'>> =>
-  kit.loadCapabilities(io, PRODUCT, 'designFormat', profile, log);
+): Promise<kit.HostCapabilities<'siteFormat'>> =>
+  kit.loadCapabilities(io, PRODUCT, 'siteFormat', profile, log);

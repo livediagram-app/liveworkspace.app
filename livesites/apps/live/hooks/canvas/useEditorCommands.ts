@@ -13,9 +13,9 @@ import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelecti
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useCallback, useMemo } from 'react';
 import { isBoxed, renumberSteps, supportsRotation } from '@livesites/design';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import type { CanvasTool } from '@/components/palette/palette.types';
-import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
+import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   buildEditorCommands,
@@ -61,8 +61,8 @@ const INERT_HANDLERS: CommandHandlers = {
   addComment: noop,
   editNote: noop,
   createTab: noop,
-  renameDesign: noop,
-  deleteDesign: noop,
+  renameSite: noop,
+  deleteSite: noop,
   renameTab: noop,
   openTheme: noop,
   openCanvasOptions: noop,
@@ -97,8 +97,8 @@ export function useEditorCommands(open: boolean): {
   );
   const {
     isReadOnly,
-    canShareDesign,
-    designId,
+    canShareSite,
+    siteId,
     activeTab,
     deleteSelected,
     deleteMultiSelected,
@@ -116,10 +116,10 @@ export function useEditorCommands(open: boolean): {
     openComments,
     openNote,
     addTab,
-    deleteDesign,
+    deleteSite,
     setShareDialogOpen,
     setCanvasThemeTab,
-    requestRenameDesign,
+    requestRenameSite,
     requestRenameTab,
     undo,
     redo,
@@ -142,9 +142,9 @@ export function useEditorCommands(open: boolean): {
     alignSelection,
   } = ctx;
 
-  // Offline designs (docs/specs/006-design/offline-mode.md) have nothing on the server to share, so the
+  // Offline sites (docs/specs/006-site/offline-mode.md) have nothing on the server to share, so the
   // Share command is withheld the same way the header hides its button.
-  const isOffline = useIsOfflineDesign(designId);
+  const isOffline = useIsOfflineSite(siteId);
   // Spotlight is desktop-only, so the tool commands need the same viewport
   // answer the palette's tool dropdown uses.
   const isMobile = useIsMobileViewport();
@@ -206,7 +206,7 @@ export function useEditorCommands(open: boolean): {
             phone: isMobile,
             breakpoint: siteBreakpoint,
             // As the Publish pill shows (editor-view-bars.tsx offersPublish).
-            canPublish: ctx.hydrated && !!designId && !isOffline && ctx.can.level === 'edit',
+            canPublish: ctx.hydrated && !!siteId && !isOffline && ctx.can.level === 'edit',
           }
         : undefined,
     [
@@ -218,7 +218,7 @@ export function useEditorCommands(open: boolean): {
       sitePagesCollapsed,
       siteBreakpoint,
       ctx.hydrated,
-      designId,
+      siteId,
       isOffline,
       ctx.can.level,
     ],
@@ -289,7 +289,7 @@ export function useEditorCommands(open: boolean): {
       hasAnimation,
       tabHasSteps,
       marker,
-      canShare: canShareDesign,
+      canShare: canShareSite,
       isOffline,
       workbench: workbenchMode,
       canvasTool,
@@ -318,7 +318,7 @@ export function useEditorCommands(open: boolean): {
       hasAnimation,
       tabHasSteps,
       marker,
-      canShareDesign,
+      canShareSite,
       isOffline,
       workbenchMode,
       canvasTool,
@@ -358,11 +358,11 @@ export function useEditorCommands(open: boolean): {
       if (selectedId) openNote(selectedId);
     },
     createTab: addTab,
-    renameDesign: requestRenameDesign,
-    // deleteDesign confirms internally and (for the current design)
-    // redirects to /explorer; it needs the design's own id.
-    deleteDesign: () => {
-      if (designId) void deleteDesign(designId);
+    renameSite: requestRenameSite,
+    // deleteSite confirms internally and (for the current site)
+    // redirects to /explorer; it needs the site's own id.
+    deleteSite: () => {
+      if (siteId) void deleteSite(siteId);
     },
     renameTab: requestRenameTab,
     // Replicate the telemetry the menu/header entry points fire, since the

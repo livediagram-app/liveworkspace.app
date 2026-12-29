@@ -2,11 +2,11 @@
 // isolate, bound to this api's OpenAPI builder and answers.
 
 import { createOpenApiRoute } from '@liveworkspace/api-kit/openapi-route';
-import { buildOpenApiDesign } from '../openapi/design';
+import { buildOpenApiSite } from '../openapi/site';
 import { json, methodNotAllowed, notFound } from '../responses';
 
 export const handleOpenapi = createOpenApiRoute({
-  build: buildOpenApiDesign,
+  build: buildOpenApiSite,
   json,
   methodNotAllowed,
   notFound,

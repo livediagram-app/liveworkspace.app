@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   startComponentEdit,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type Tab,
 } from '@livesites/design';
@@ -11,7 +11,7 @@ import { formatOperation } from '../format-operation';
 import { operationsNeedComponents } from '../instances';
 import { parseEditOperations } from '../parse';
 
-const nav: DesignComponent = {
+const nav: CanvasComponent = {
   id: 'nav',
   name: 'Nav bar',
   width: 200,
@@ -49,7 +49,7 @@ const tabOf = (elements: Element[]): Tab => ({ id: 't', name: 'T', elements });
 
 describe('detach', () => {
   it('refuses by name a main whose arrow names an element it no longer holds, and never reads past the main', () => {
-    const dangling: DesignComponent = {
+    const dangling: CanvasComponent = {
       ...nav,
       id: 'dangling',
       elements: [
@@ -76,7 +76,7 @@ describe('detach', () => {
     });
     // A host the main no longer holds (a badge's) mints a plain id rather than reading past the main.
     const chip = { id: 'chip', type: 'shape', shape: 'badge', x: 0, y: 0, width: 20, height: 20 };
-    const orphan: DesignComponent = {
+    const orphan: CanvasComponent = {
       ...nav,
       id: 'orphan',
       elements: [...nav.elements, { ...chip, attachedTo: 'gone' } as Element],
@@ -135,7 +135,7 @@ describe('detach', () => {
     });
     expect(refused(run('detach top', tab, { components: [] }))).toMatchObject({
       code: 'invalid_value',
-      details: ['top: its main nav is not in the design'],
+      details: ['top: its main nav is not in the site'],
     });
     expect(refused(run('detach top', tab)).code).toBe('invalid_value');
     expect(refused(run('detach nowhere', tab, { components })).code).toBe('target_not_found');
@@ -210,17 +210,17 @@ describe('placing an instance', () => {
     expect(elementOf(tall.tab, 'hdr')).toMatchObject({ width: 200, height: 80 });
   });
 
-  it('refuses an instance without a main, or naming one the design does not hold', () => {
+  it('refuses an instance without a main, or naming one the site does not hold', () => {
     expect(refused(run('add instance id=hdr', empty, { components }))).toMatchObject({
       code: 'invalid_value',
       details: ['componentId=null: an instance names its main'],
     });
     expect(refused(run('add instance componentId=gone', empty, { components }))).toMatchObject({
-      details: ['componentId="gone": is not a main of this design'],
+      details: ['componentId="gone": is not a main of this site'],
       hint: 'mains: nav "Nav bar"',
     });
     expect(refused(run('add instance componentId=gone', empty, { components: [] })).hint).toBe(
-      'the design has no components yet',
+      'the site has no components yet',
     );
     const many = Array.from({ length: 12 }, (_, i) => ({ ...nav, id: `m${i}`, name: `M${i}` }));
     expect(refused(run('add instance componentId=gone', empty, { components: many })).hint).toMatch(

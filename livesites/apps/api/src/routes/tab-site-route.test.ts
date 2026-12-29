@@ -5,9 +5,9 @@ import { mergeSite, type Site } from '@livesites/design/site';
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
-// POST /api/designs/:id/tabs/:tabId/site (docs/specs/024-agents/site-for-agents.md "change_site"): site changes at the
+// POST /api/sites/:id/tabs/:tabId/site (docs/specs/024-agents/site-for-agents.md "change_site"): site changes at the
 // tab's revision, written once and relayed to the room as one op an open editor merges by id; an Editor's alone.
 
 function roomRecorder() {
@@ -29,8 +29,8 @@ type CallOpts = { owner?: string; code?: string; path?: string };
 
 const call = (db: SqliteD1, body: unknown, opts: CallOpts = {}) => {
   const owner = opts.owner ?? 'user_o';
-  return handleDesigns(
-    makeTestRouteContext('POST', opts.path ?? '/api/designs/D/tabs/t1/site', {
+  return handleSites(
+    makeTestRouteContext('POST', opts.path ?? '/api/sites/D/tabs/t1/site', {
       env: db.env,
       owner,
       accountUserId: null,
@@ -44,9 +44,9 @@ const call = (db: SqliteD1, body: unknown, opts: CallOpts = {}) => {
 
 async function setUp() {
   const room = roomRecorder();
-  const db = sqliteD1({ DESIGN_ROOM: room.binding } as unknown as Partial<Env>);
-  await handleDesigns(
-    makeTestRouteContext('POST', '/api/designs', {
+  const db = sqliteD1({ SITE_ROOM: room.binding } as unknown as Partial<Env>);
+  await handleSites(
+    makeTestRouteContext('POST', '/api/sites', {
       env: db.env,
       owner: 'user_o',
       accountUserId: 'user_o',
@@ -152,7 +152,7 @@ describe('share roles (site-for-agents.md "Share roles")', () => {
     const res = await call(
       db,
       { changes: [{ op: 'start', blank: true }] },
-      { path: '/api/designs/D/tabs/nope/site' },
+      { path: '/api/sites/D/tabs/nope/site' },
     );
     expect(res.status).toBe(404);
   });

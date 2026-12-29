@@ -126,7 +126,7 @@ export type EditorKeyboardShortcutsDeps = {
   // shortcuts still fire there.
   onTypeIntoSelected: (elementId: string, char: string) => boolean;
   // Zoom controls. Allowed for view-role visitors (zooming doesn't
-  // change the design). Ctrl/Cmd + = / + zooms in, - zooms out,
+  // change the site). Ctrl/Cmd + = / + zooms in, - zooms out,
   // 0 resets to 100%. Mirrors the ZoomControls buttons.
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -235,7 +235,7 @@ function hasPageTextSelection(): boolean {
 export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDeps): boolean {
   const key = e.key;
   const lower = key.toLowerCase();
-  // Zoom: allowed for view-role visitors: it doesn't change the design.
+  // Zoom: allowed for view-role visitors: it doesn't change the site.
   // + / = zoom in (= is the unshifted + key), - zooms out, 0 resets.
   if (key === '=' || key === '+') {
     e.preventDefault();

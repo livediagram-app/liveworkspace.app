@@ -1,4 +1,4 @@
-// What gets made: designs, tabs, elements added and edited, undo, export and import (docs/specs/017-telemetry/telemetry.md).
+// What gets made: sites, tabs, elements added and edited, undo, export and import (docs/specs/017-telemetry/telemetry.md).
 // Part of the metric catalogue: import from ../metric-catalogue.
 
 import { PALETTE_TELEMETRY_TYPES } from '@livesites/api-schema';
@@ -57,7 +57,7 @@ export const LINKS_ADDED = chart(
   'Linked',
   'Links Added',
   'A link put on an element or a table cell: a web address, another site, another tab, a file in another app, or on a wireframe another screen or Back.',
-  { types: ['Url', 'Design', 'Tab', 'App', 'Screen', 'ScreenBack'] },
+  { types: ['Url', 'Site', 'Tab', 'App', 'Screen', 'ScreenBack'] },
 );
 
 export const LINKS_REMOVED = chart(
@@ -69,7 +69,7 @@ export const LINKS_REMOVED = chart(
 );
 
 // Design lifecycle.
-export const DESIGNS_LOADED: Metric = {
+export const SITES_LOADED: Metric = {
   category: 'Document',
   action: 'Loaded',
   type: null,
@@ -78,24 +78,24 @@ export const DESIGNS_LOADED: Metric = {
     'A site was opened, counted on every open (including a page refresh), not just the first time. Includes the first open of every new site, straight after it is created.',
 };
 
-export const DESIGNS_CREATED: Metric = {
+export const SITES_CREATED: Metric = {
   category: 'Document',
   action: 'Created',
-  // A new design is typed by where it is kept; Automations' rules, drafts and secrets are Created too, charted
-  // below, never counted as designs.
+  // A new site is typed by where it is kept; Automations' rules, drafts and secrets are Created too, charted
+  // below, never counted as sites.
   typeIn: (t) => t === 'Cloud' || t === 'Offline',
   title: 'Sites Created',
   blurb: 'New sites from the New Site wizard, stored in the cloud or Offline.',
 };
 
-export const DESIGNS_RENAMED: Metric = {
+export const SITES_RENAMED: Metric = {
   category: 'Document',
   action: 'Renamed',
   type: null,
   title: 'Sites Renamed',
 };
 
-export const DESIGNS_DELETED: Metric = {
+export const SITES_DELETED: Metric = {
   rising: 'neutral',
   category: 'Document',
   action: 'Deleted',
@@ -104,7 +104,7 @@ export const DESIGNS_DELETED: Metric = {
   title: 'Sites Deleted',
 };
 
-export const DESIGNS_DUPLICATED: Metric = {
+export const SITES_DUPLICATED: Metric = {
   category: 'Document',
   action: 'Duplicated',
   allTypes: true,
@@ -112,8 +112,8 @@ export const DESIGNS_DUPLICATED: Metric = {
   blurb: 'A site copied from the Explorer, or a shared site cloned into your own account.',
 };
 
-// Offline Mode (docs/specs/006-design/offline-mode.md): a design kept only in this browser, and the two
-// conversions between the stores. Created Offline is a subset of Designs
+// Offline Mode (docs/specs/006-site/offline-mode.md): a site kept only in this browser, and the two
+// conversions between the stores. Created Offline is a subset of Sites
 // Created, so it sits in Design Actions outside the headline as well as
 // heading its own stack.
 export const CREATED_OFFLINE = chart(
@@ -191,39 +191,39 @@ export const EXPORTS: Metric = {
     "A tab or selection exported, across every format (PNG, SVG, PDF, JSON), a site's pages as PNG and PDF included. For JSON, copying to the clipboard counts as an export too.",
 };
 
-// The design + tab lifecycle as stacks (Dashboard). Loaded is the opens
-// signal (every open, including a page refresh and a new design's first),
+// The site + tab lifecycle as stacks (Dashboard). Loaded is the opens
+// signal (every open, including a page refresh and a new site's first),
 // read against the once-per-object Created beside it. It is a different unit
-// from the changes, and counts every new design a second time, so neither
+// from the changes, and counts every new site a second time, so neither
 // head adds it in: each totals the changes made.
-export const DESIGN_ACTIONS: MetricStack = {
+export const SITE_ACTIONS: MetricStack = {
   stack: true,
   title: 'Site Actions',
   blurb:
     'Sites opened, made, renamed, deleted and duplicated, and how new ones were started: Start Blank, a template link, or Offline (those three are part of Sites Created), and how often the wizard was backed out of with Escape.',
   members: [
-    DESIGNS_LOADED,
-    DESIGNS_CREATED,
-    DESIGNS_RENAMED,
-    DESIGNS_DELETED,
-    DESIGNS_DUPLICATED,
+    SITES_LOADED,
+    SITES_CREATED,
+    SITES_RENAMED,
+    SITES_DELETED,
+    SITES_DUPLICATED,
     TEMPLATE_LINKS,
     CREATED_OFFLINE,
   ],
-  headline: [DESIGNS_CREATED, DESIGNS_RENAMED, DESIGNS_DELETED, DESIGNS_DUPLICATED],
+  headline: [SITES_CREATED, SITES_RENAMED, SITES_DELETED, SITES_DUPLICATED],
 };
 
 // The Trash (docs/specs/013-workspace/trash.md): the backstop behind every
 // design delete. Whether anyone comes back for a deleted design is the
 // question, so restores lead; each chart counts every Trash (Personal, Team).
-export const DESIGNS_RESTORED = chart(
+export const SITES_RESTORED = chart(
   'Trash',
   'Restored',
   'Sites Restored',
   'A deleted site brought back from the Trash, from the Trash itself or from its deleted page.',
 );
 
-export const DESIGNS_DELETED_FOR_GOOD = chart(
+export const SITES_DELETED_FOR_GOOD = chart(
   'Trash',
   'Deleted',
   'Deleted for Good',
@@ -245,7 +245,7 @@ export const TRASH: MetricStack = {
   title: 'Trash',
   blurb:
     'Deleted sites wait in the Trash for 7 days on Free or 30 on Pro. Opening it, restoring from it, deleting for good, and emptying it.',
-  members: [DESIGNS_RESTORED, DESIGNS_DELETED_FOR_GOOD, TRASH_EMPTIED],
+  members: [SITES_RESTORED, SITES_DELETED_FOR_GOOD, TRASH_EMPTIED],
 };
 
 const TAB_CHANGES = [

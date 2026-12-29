@@ -1,22 +1,22 @@
 import type { Tab } from '@livesites/design';
 import { getTab } from '../db';
-import type { DesignEnv } from '../types';
+import type { SiteEnv } from '../types';
 
 // A tab as a changeset reads it: its body, apart from the row's fields (revision, position, link
 // folder, timestamps), so the engine never copies them into what gets stored.
 export type StoredTab = { tab: Tab; rev: number; orderIndex: number };
 
 export async function readStoredTab(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   tabId: string,
 ): Promise<StoredTab | null> {
-  const record = await getTab(env, designId, tabId);
+  const record = await getTab(env, siteId, tabId);
   if (!record) return null;
   const {
     rev,
     orderIndex,
-    designId: _doc,
+    siteId: _doc,
     updatedAt: _at,
     folder: _folder,
     folderColor: _colour,

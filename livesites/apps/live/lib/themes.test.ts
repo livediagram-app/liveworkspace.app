@@ -897,7 +897,7 @@ describe('deriveNewBoxedColours', () => {
     expect((out as { strokeColor?: unknown }).strokeColor).toBeUndefined();
   });
 
-  it('text elements get NO override when the backdrop is the design default', () => {
+  it('text elements get NO override when the backdrop is the site default', () => {
     const out = deriveNewBoxedColours(text, { theme: 'brand' });
     expect(out).toEqual({});
   });

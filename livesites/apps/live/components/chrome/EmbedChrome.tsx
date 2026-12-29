@@ -24,7 +24,7 @@ export function EmbedChrome({ shareCode, ...props }: EmbedChromeProps) {
     <SharedEmbedChrome
       {...props}
       appName="livesites"
-      openUrl={shareCode ? `/design/shared?s=${encodeURIComponent(shareCode)}` : null}
+      openUrl={shareCode ? `/site/shared?s=${encodeURIComponent(shareCode)}` : null}
     />
   );
 }

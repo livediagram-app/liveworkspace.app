@@ -47,7 +47,7 @@ export function ImageExportPanel({
 
   // Rebuild the preview only when an option or the loaded assets change.
   const previewSvg = useMemo(
-    // Hidden layers stay out (docs/specs/006-design/layers.md "Exports and snapshots"): what you see is what you
+    // Hidden layers stay out (docs/specs/006-site/layers.md "Exports and snapshots"): what you see is what you
     // export. The option to include them retired with the Layers panel.
     () => (previewReady ? renderPreview({ pattern, hiddenLayers: false }) : ''),
     [previewReady, renderPreview, pattern],
@@ -56,7 +56,7 @@ export function ImageExportPanel({
   return (
     <div>
       {/* The shared two-level "back to the overview" bar (docs/specs/018-help/contextual-help-links.md house
-          style), the same control the New Design wizard's location step
+          style), the same control the New Site wizard's location step
           uses, not a small text link buried in the footer beside the
           commit button, where the way back sat next to the way forward. */}
       <BackBar label="All Formats" current={label} onClick={onBack} disabled={busy} />

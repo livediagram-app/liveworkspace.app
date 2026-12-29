@@ -57,7 +57,7 @@ describe('the site-builder comparisons', () => {
     }
   });
 
-  it('name the item a Site, never a design or a document', () => {
+  it('name the item a Site, never a site or a document', () => {
     const copy = JSON.stringify(COMPARISONS.alternatives);
     // "a design system" and "a design-led builder" are the competitors' words, not the item.
     expect(copy).not.toMatch(/\b(?:a|the|your|new) (?:design|document)s?\b(?![- ](?:system|led))/i);

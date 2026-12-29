@@ -22,12 +22,12 @@ export const CHOOSE_FROM_MY_IMAGES = 'Choose From My Images';
 
 export function PageGalleryPicker({
   ownerId,
-  designId,
+  siteId,
   disabled,
   onPicked,
 }: {
   ownerId: string;
-  designId: string;
+  siteId: string;
   disabled?: boolean;
   onPicked: (image: PickedImage) => void;
 }) {
@@ -61,7 +61,7 @@ export function PageGalleryPicker({
             </p>
             <GalleryChoices
               ownerId={ownerId}
-              designId={designId}
+              siteId={siteId}
               onPicked={(image) => {
                 setOpen(false);
                 onPicked(image);
@@ -76,14 +76,14 @@ export function PageGalleryPicker({
 
 function GalleryChoices({
   ownerId,
-  designId,
+  siteId,
   onPicked,
 }: {
   ownerId: string;
-  designId: string;
+  siteId: string;
   onPicked: (image: PickedImage) => void;
 }) {
-  const { gallery, error, pick } = useImageGallery(ownerId, designId);
+  const { gallery, error, pick } = useImageGallery(ownerId, siteId);
   const choose = async (image: ImageSummary) => {
     const picked = await pick(image);
     if (picked) onPicked(picked);
@@ -113,7 +113,7 @@ function GalleryChoices({
           <GalleryImageButton
             image={image}
             ownerId={ownerId}
-            designId={designId}
+            siteId={siteId}
             ariaLabel={`Use ${image.originalName ?? 'image'}`}
             onClick={() => void choose(image)}
           />

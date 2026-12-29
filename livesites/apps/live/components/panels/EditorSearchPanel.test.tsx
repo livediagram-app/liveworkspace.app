@@ -13,18 +13,18 @@ vi.mock('next/dynamic', () => ({
 }));
 // The editor's context, with a field or two set per test.
 const context = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => ({
     searchOpen: true,
-    designList: [],
+    siteList: [],
     folders: [{ id: 'f 1', name: 'Plans' }],
-    sharedDesigns: [],
+    sharedSites: [],
     teams: [],
     teamFolders: [],
-    teamDesigns: [],
+    teamSites: [],
     tabs: [],
     activeId: 't1',
-    openDesign: opened,
+    openSite: opened,
     setActiveId: vi.fn(),
     setSelectedId: vi.fn(),
     isReadOnly: true,

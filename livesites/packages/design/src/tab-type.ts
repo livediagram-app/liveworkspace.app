@@ -1,4 +1,4 @@
-// The Tab type (docs/specs/006-design/design-structure.md): one tab's elements, pages, look and settings.
+// The Tab type (docs/specs/006-site/site-structure.md): one tab's elements, pages, look and settings.
 // Re-exported from the package root (./index). Type-only imports, so nothing here exists at runtime.
 import type { TagColour } from '@liveworkspace/element-model/tag-colours';
 import type { TabKind } from './tab-kind';
@@ -21,7 +21,7 @@ export type Tab = {
   id: TabId;
   name: string;
   // A connected tab an Editor renamed (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): the
-  // file's own name as last seen, while `name` is this design's label for it. Absent, the name follows the file.
+  // file's own name as last seen, while `name` is this site's label for it. Absent, the name follows the file.
   targetName?: string;
   kind?: TabKind;
   // The tab's editor mode, the same for everyone on it and the mode it opens in
@@ -37,7 +37,7 @@ export type Tab = {
   pageOrientation?: PageOrientation;
   // The colours someone picked with + in a colour picker on this tab, newest first, lower-case
   // `#rrggbb` (docs/specs/004-interface-design/colour-picker.md "Custom colours"). Read via
-  // `customColoursOf`; every picker in the design offers them as Custom Colours.
+  // `customColoursOf`; every picker in the site offers them as Custom Colours.
   customColours?: string[];
   // Tag colours (docs/specs/009-elements/tag-colours.md): a card tag mapped to a colour, read with `tagColoursOf`.
   tagColours?: TagColour[];
@@ -94,18 +94,18 @@ export type Tab = {
   // are blocked for as long as this tab is active. Toggled from the
   // tab ellipsis menu.
   locked?: boolean;
-  // Per-design folder name (docs/specs/006-design/tab-folders.md). Tabs sharing a name render
+  // Per-design folder name (docs/specs/006-site/tab-folders.md). Tabs sharing a name render
   // as a contiguous run under one collapsible chip in the tab bar.
   // This is link metadata, not body content: it's stripped from the
-  // persisted tab body and carried on the design_tabs row alongside
-  // order_index, so a shared tab can be foldered in one design and
+  // persisted tab body and carried on the site_tabs row alongside
+  // order_index, so a shared tab can be foldered in one site and
   // loose in another. Unset / empty = loose. See tab-folders.ts for
   // the normalize + grouping helpers.
   folder?: string;
   // The folder's colour (tab-folders.md "Folder colour"): a hue name, carried on the same link row as `folder`
   // and on every member alike; none is Automatic, the hue its name picks.
   folderColor?: string;
-  // Photoshop-style layers (docs/specs/006-design/layers.md), ordered BOTTOM -> TOP (index 0
+  // Photoshop-style layers (docs/specs/006-site/layers.md), ordered BOTTOM -> TOP (index 0
   // paints lowest). Absent = the tab behaves as one implicit default
   // layer; the array is materialised lazily on the first layer
   // operation (see layers.ts). Elements point in via `layerId`.

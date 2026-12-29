@@ -4,14 +4,14 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 // surface's dynamic import and the prefetch below name the same module.
 //
 // - Content a board may draw as soon as it opens (Pages and their writing, tables):
-//   fetched as the editor mounts, alongside the design request, so a board that has
+//   fetched as the editor mounts, alongside the site request, so a board that has
 //   one finds its code already in. A board without one pays nothing on the critical path.
 // - Surfaces someone opens (the Explorer, search, the Quick Style bar, tool panels): fetched
-//   once the opened design has rendered and the page is idle, so a first open does not wait.
+//   once the opened site has rendered and the page is idle, so a first open does not wait.
 
 const loadCanvasPages = () => import('@/components/canvas/CanvasPages').then((m) => m.CanvasPages);
 export const loadTableView = () => import('@/components/canvas/TableView').then((m) => m.TableView);
-// What the editor draws with a design's pages, drawn as lazy panels (@liveworkspace/ui/lazy-panel) so the warm paint
+// What the editor draws with a site's pages, drawn as lazy panels (@liveworkspace/ui/lazy-panel) so the warm paint
 // can have their code in before it paints (WARM_PAINT_CODE below): then they draw in the paint's own commit. The pages
 // are content, so a failed load throws to the canvas's error boundary as before.
 export const CanvasPages = lazyPanel('CanvasPages', loadCanvasPages, { onFail: 'throw' });
@@ -34,7 +34,7 @@ export const ElementTourHost = lazyPanel('ElementTourHost', () =>
 );
 export const loadToolPanels = () => import('@/components/canvas/tool-panels');
 
-export const DESIGN_CONTENT_CODE = [CanvasPages.preload, loadTableView] as const;
+export const SITE_CONTENT_CODE = [CanvasPages.preload, loadTableView] as const;
 
 export const EDITOR_SURFACE_CODE = [
   loadExplorerPanel,
@@ -43,7 +43,7 @@ export const EDITOR_SURFACE_CODE = [
   loadToolPanels,
 ] as const;
 
-// What the warm paint (docs/specs/006-design/offline-mode.md "The code it draws is in first") waits for before it
+// What the warm paint (docs/specs/006-site/offline-mode.md "The code it draws is in first") waits for before it
 // paints, at most WARM_PAINT_CODE_WAIT_MS: what it mounts with the canvas (Work Tracker 960). Anything left waiting on
 // its code draws a beat late, behind React's reveal throttle.
 export const WARM_PAINT_CODE = [

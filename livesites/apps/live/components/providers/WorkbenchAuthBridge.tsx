@@ -25,13 +25,13 @@ export function WorkbenchAuthBridge({
   // Renewal swaps the secret; the provider and the published getter read the newest one.
   const secretRef = useLatest(session.secret);
   const { person } = session;
-  // What the api's allow-list judges every request by: the design scope's one design, or the workspace.
+  // What the api's allow-list judges every request by: the site scope's one site, or the workspace.
   const confinement = useMemo<WorkbenchConfinementSession>(
     () =>
-      session.scope === 'design' && session.designId !== null
-        ? { scope: 'design', designId: session.designId, ownerId: person.id }
-        : { scope: 'workspace', designId: null, ownerId: person.id },
-    [session.scope, session.designId, person.id],
+      session.scope === 'site' && session.siteId !== null
+        ? { scope: 'site', siteId: session.siteId, ownerId: person.id }
+        : { scope: 'workspace', siteId: null, ownerId: person.id },
+    [session.scope, session.siteId, person.id],
   );
 
   const auth = useMemo<DeferredAuthState>(

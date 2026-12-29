@@ -13,7 +13,7 @@ import {
   countNodes,
   isConnectedKind,
   sectionRoot,
-  siteId,
+  siteNodeId,
   updateSectionTree,
   type SectionKind,
   type Site,
@@ -562,7 +562,7 @@ function insertAt(site: Site, plan: Plan, at: number, made: SiteNode): Site {
   const rule = (): SiteNode => {
     const parent = parentOf(plan.root, anchor.id);
     const existing = parent?.children?.find((c) => c.type === 'divider');
-    return existing ? cloneTree(existing) : { id: siteId(), type: 'divider', props: {} };
+    return existing ? cloneTree(existing) : { id: siteNodeId(), type: 'divider', props: {} };
   };
   return inParentOf(site, plan.section.id, anchor.id, (kids) => {
     const i = kids.findIndex((c) => c.id === anchor.id);
@@ -584,7 +584,7 @@ export function addSectionItem(
   if (!plan || plan.items.length >= plan.limits.max) return { site, id: null };
   const n = plan.items.length;
   const at = Math.max(0, Math.min(n, opts.at ?? n));
-  const id = opts.id ?? siteId();
+  const id = opts.id ?? siteNodeId();
   if (group === 'fields') {
     const template =
       plan.items.find((f) => (f.props.fieldKind ?? 'text') === 'text') ??
@@ -620,7 +620,7 @@ export function duplicateSectionItem(
   if (!plan || plan.items.length >= plan.limits.max) return { site, id: null };
   const k = plan.items.findIndex((it) => it.id === itemId);
   if (k < 0) return { site, id: null };
-  const id = opts.id ?? siteId();
+  const id = opts.id ?? siteNodeId();
   if (plan.shape.spread) {
     const list = itemContents(plan);
     list.splice(k + 1, 0, structuredClone(list[k]!));

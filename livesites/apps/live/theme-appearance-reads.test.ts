@@ -15,9 +15,9 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 const WITHOUT_APPEARANCE: Record<string, number> = {
   // an arrow connected, on click.
-  'app/design/[id]/useArrowConnect.ts': 1,
+  'app/site/[id]/useArrowConnect.ts': 1,
   // a template applied, on pick.
-  'app/design/[id]/useTemplateFlow.ts': 1,
+  'app/site/[id]/useTemplateFlow.ts': 1,
   // a theme's label and its ThemeSwatch, which halves the theme itself in the viewer's appearance.
   'components/dialogs/tab-style-profile.tsx': 1,
   // a theme's id, the same in both halves.

@@ -16,7 +16,7 @@ import {
   type Tab,
 } from '@livesites/design';
 import { measureDrawnText } from '@liveworkspace/workbench/components/label-editor/plain-text-hug-measure';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { currentPageIdNow } from '@/lib/current-page-kind';
 import { track } from '@/lib/telemetry';
 import { BulkDataSection, count, type DataPick } from './BulkDataSection';
@@ -106,7 +106,7 @@ export function BulkCreateToolView({ sheet = false }: { sheet?: boolean }) {
       const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
       const session = createBrowserImportImageSession({
         ownerId: ctx.selfParticipant.id,
-        designId: ctx.designId ?? null,
+        siteId: ctx.siteId ?? null,
       });
       return (source) => session.store(source);
     },
@@ -187,7 +187,7 @@ export function BulkCreateToolView({ sheet = false }: { sheet?: boolean }) {
               tabs: ctx.tabs,
               madeIds: new Set(result.made.map((m) => m.id)),
               imageContext: ctx.imageContext,
-              designName: ctx.designName ?? '',
+              siteName: ctx.siteName ?? '',
             })
               .then((ok) => {
                 if (!ok) setExportError('These pages are no longer on the tab.');

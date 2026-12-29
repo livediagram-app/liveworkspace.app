@@ -1,13 +1,13 @@
 'use client';
 
 // Where the Publish panel lives in the editor (docs/specs/040-publishing/blueprints/publish-panel.md "Wiring"): it
-// binds the store to the open design, reads the status once the design is open (for the strip's line and the pill's
+// binds the store to the open site, reads the status once the site is open (for the strip's line and the pill's
 // dot), again 3 seconds after each save lands, and mounts the sheet only once the pill is pressed, so nothing of the
 // sheet loads before (docs/specs/016-platform/web-performance.md).
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import type { PublishWho } from './publish-client';
-import { bindPublishDesign, refreshPublishStatus, usePublishState } from './publish-store';
+import { bindPublishSite, refreshPublishStatus, usePublishState } from './publish-store';
 
 const PublishSheet = dynamic(() => import('./PublishSheet').then((m) => m.PublishSheet), {
   ssr: false,
@@ -17,7 +17,7 @@ const PublishSheet = dynamic(() => import('./PublishSheet').then((m) => m.Publis
 export const RECOUNT_AFTER_MS = 3000;
 
 export function PublishHost({
-  designId,
+  siteId,
   ownerId,
   shareCode,
   siteName,
@@ -25,11 +25,11 @@ export function PublishHost({
   hasUnsavedChanges,
   onUpgrade,
 }: {
-  designId: string;
+  siteId: string;
   ownerId: string;
   shareCode: string | null;
   siteName: string;
-  /** Changes whenever the design's content does (its tabs), to count changes again after the save. */
+  /** Changes whenever the site's content does (its tabs), to count changes again after the save. */
   editsVersion: unknown;
   hasUnsavedChanges: () => boolean;
   /** Opens the account's Subscription settings, for Custom Domains on Free. */
@@ -41,9 +41,9 @@ export function PublishHost({
 
   useEffect(() => {
     const who: PublishWho = { ownerId, shareCode };
-    bindPublishDesign(designId, who);
+    bindPublishSite(siteId, who);
     void refreshPublishStatus();
-  }, [designId, ownerId, shareCode]);
+  }, [siteId, ownerId, shareCode]);
 
   // After an edit: wait for the save to land, then count again. Nothing to count before the first publish.
   const unsaved = useRef(hasUnsavedChanges);

@@ -3,17 +3,17 @@ import type { Tab } from '@livesites/design';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError } from '@liveworkspace/index-client';
 import {
-  apiCreateDesign,
+  apiCreateSite,
   apiDeleteImage,
   apiUnusedImages,
   apiDeleteTab,
   apiFetchImageBlobUrl,
   releaseImageBlobUrl,
   apiListImages,
-  apiLoadDesign,
+  apiLoadSite,
   apiLoadShared,
   apiLoadTab,
-  apiSaveDesignMeta,
+  apiSaveSiteMeta,
   apiSaveTab,
   apiSharedTabs,
   apiUploadImage,
@@ -25,20 +25,20 @@ import { resetDisplayCacheForTests } from '@liveworkspace/workbench/lib/image-di
 import { GUEST_TOKEN_STORAGE_KEY } from './guest-token-key';
 import { guestTokenFor } from './testing/guest-token';
 
-// A design's grant and the index are their own modules (design-grants.test.ts, the index client's tests): here every
+// A site's grant and the index are their own modules (design-grants.test.ts, the index client's tests): here every
 // request goes straight to the stubbed fetch, and the grant asked for is the one the test names.
 const grants = vi.hoisted(() => ({
-  designGrant: vi.fn(),
-  designGrantRefusal: vi.fn(() => null as string | null),
-  designGrantRefusalDomains: vi.fn(() => null as string[] | null),
+  siteGrant: vi.fn(),
+  siteGrantRefusal: vi.fn(() => null as string | null),
+  siteGrantRefusalDomains: vi.fn(() => null as string[] | null),
 }));
-vi.mock('./api/design-grants', () => ({
-  withDesignGrant: async (_base: string, _input: string, init?: RequestInit) => init,
-  heldDesignGrant: () => null,
-  seedDesignGrant: () => {},
-  designGrant: grants.designGrant,
-  designGrantRefusal: grants.designGrantRefusal,
-  designGrantRefusalDomains: grants.designGrantRefusalDomains,
+vi.mock('./api/site-grants', () => ({
+  withSiteGrant: async (_base: string, _input: string, init?: RequestInit) => init,
+  heldSiteGrant: () => null,
+  seedSiteGrant: () => {},
+  siteGrant: grants.siteGrant,
+  siteGrantRefusal: grants.siteGrantRefusal,
+  siteGrantRefusalDomains: grants.siteGrantRefusalDomains,
 }));
 const index = vi.hoisted(() => ({
   recordOpen: vi.fn(async () => {}),
@@ -127,15 +127,15 @@ describe('apiHeaders', () => {
   });
 });
 
-// A link opens a design at the level its grant says (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and
-// access"): the index answers the grant, or why not; the design is then read once.
+// A link opens a site at the level its grant says (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and
+// access"): the index answers the grant, or why not; the site is then read once.
 describe('apiLoadShared', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     setSessionSharePassword(null);
-    grants.designGrant.mockReset();
-    grants.designGrantRefusal.mockReset().mockReturnValue(null);
-    grants.designGrantRefusalDomains.mockReset().mockReturnValue(null);
+    grants.siteGrant.mockReset();
+    grants.siteGrantRefusal.mockReset().mockReturnValue(null);
+    grants.siteGrantRefusalDomains.mockReset().mockReturnValue(null);
   });
 
   const GRANT = {
@@ -146,8 +146,8 @@ describe('apiLoadShared', () => {
   };
 
   it('asks for a password the link needs', async () => {
-    grants.designGrant.mockResolvedValue(null);
-    grants.designGrantRefusal.mockReturnValue('password_required');
+    grants.siteGrant.mockResolvedValue(null);
+    grants.siteGrantRefusal.mockReturnValue('password_required');
     expect(await apiLoadShared('CODE2345', 'guest-1', 'p1')).toEqual({
       passwordRequired: true,
       invalid: false,
@@ -155,8 +155,8 @@ describe('apiLoadShared', () => {
   });
 
   it('says a wrong password was wrong', async () => {
-    grants.designGrant.mockResolvedValue(null);
-    grants.designGrantRefusal.mockReturnValue('password_invalid');
+    grants.siteGrant.mockResolvedValue(null);
+    grants.siteGrantRefusal.mockReturnValue('password_invalid');
     expect(await apiLoadShared('CODE2345', 'guest-2', 'p1')).toEqual({
       passwordRequired: true,
       invalid: true,
@@ -166,9 +166,9 @@ describe('apiLoadShared', () => {
   // liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access": the sign-in rule's refusals
   // open the restricted page, with the domains the index named.
   it('shows the restricted page for a sign-in refusal, with its domains', async () => {
-    grants.designGrant.mockResolvedValue(null);
-    grants.designGrantRefusal.mockReturnValue('domain_not_allowed');
-    grants.designGrantRefusalDomains.mockReturnValue(['acme.com']);
+    grants.siteGrant.mockResolvedValue(null);
+    grants.siteGrantRefusal.mockReturnValue('domain_not_allowed');
+    grants.siteGrantRefusalDomains.mockReturnValue(['acme.com']);
     expect(await apiLoadShared('CODE2345', 'guest-9', 'p1')).toEqual({
       passwordRequired: true,
       invalid: false,
@@ -177,34 +177,34 @@ describe('apiLoadShared', () => {
   });
 
   it('opens nothing for a revoked link', async () => {
-    grants.designGrant.mockResolvedValue(null);
-    grants.designGrantRefusal.mockReturnValue('not_found');
+    grants.siteGrant.mockResolvedValue(null);
+    grants.siteGrantRefusal.mockReturnValue('not_found');
     expect(await apiLoadShared('CODE2345', 'guest-3', 'p1')).toBeNull();
   });
 
-  it('reads the design once, at the grant’s level and tab', async () => {
-    grants.designGrant.mockResolvedValue(GRANT);
-    stubFetch(200, { design: { id: 'p1' } });
+  it('reads the site once, at the grant’s level and tab', async () => {
+    grants.siteGrant.mockResolvedValue(GRANT);
+    stubFetch(200, { site: { id: 'p1' } });
     const res = await apiLoadShared('CODE2345', 'guest-4', 'p1');
-    expect(res).toMatchObject({ design: { id: 'p1' }, role: 'participate', tabId: 'tab-2' });
-    expect(grants.designGrant).toHaveBeenCalledWith(
+    expect(res).toMatchObject({ site: { id: 'p1' }, role: 'participate', tabId: 'tab-2' });
+    expect(grants.siteGrant).toHaveBeenCalledWith(
       'p1',
       { code: 'CODE2345', password: null },
       { fresh: true },
     );
     expect(vi.mocked(fetch)).toHaveBeenCalledOnce();
     const [url, init] = vi.mocked(fetch).mock.calls[0]!;
-    expect(url).toBe('/api/designs/p1');
+    expect(url).toBe('/api/sites/p1');
     expect(new Headers(init!.headers).get('X-Share-Code')).toBe('CODE2345');
   });
 
-  it('resolves the code at the index when the address names no design', async () => {
+  it('resolves the code at the index when the address names no site', async () => {
     index.resolveShare.mockResolvedValue({ item: { id: 'p9' } });
-    grants.designGrant.mockResolvedValue(GRANT);
-    stubFetch(200, { design: { id: 'p9' } });
+    grants.siteGrant.mockResolvedValue(GRANT);
+    stubFetch(200, { site: { id: 'p9' } });
     const res = await apiLoadShared('CODE9999', 'guest-5');
     expect(index.resolveShare).toHaveBeenCalledWith('CODE9999', null);
-    expect(res).toMatchObject({ design: { id: 'p9' } });
+    expect(res).toMatchObject({ site: { id: 'p9' } });
   });
 });
 
@@ -237,9 +237,9 @@ describe('response helpers (observed through api callers)', () => {
     vi.unstubAllGlobals();
   });
 
-  describe('expectOkOrNull (via apiLoadDesign)', () => {
+  describe('expectOkOrNull (via apiLoadSite)', () => {
     it('returns the parsed design on 200', async () => {
-      // apiLoadDesign is wrapped in dedupeInFlight keyed by
+      // apiLoadSite is wrapped in dedupeInFlight keyed by
       // `${ownerId}|${id}`, so each test below uses a unique key
       // pair to avoid collecting a cached promise from a prior
       // case. Without unique keys, the second test in this block
@@ -254,41 +254,41 @@ describe('response helpers (observed through api callers)', () => {
         ownerId: 'o-200',
         tabs: [],
       };
-      stubFetch(200, { design: liveDoc });
-      const got = await apiLoadDesign('o-200', 'd-200');
+      stubFetch(200, { site: liveDoc });
+      const got = await apiLoadSite('o-200', 'd-200');
       expect(got).toEqual(liveDoc);
     });
 
     it('returns null on 404 (the load-doesnt-exist path)', async () => {
-      // The 404 contract is what lets `/design/<unknown-id>`
+      // The 404 contract is what lets `/site/<unknown-id>`
       // surface the NotFound page instead of throwing into the
       // editor's load effect. A regression that re-threw 404
       // would tip every welcome flow + share-resolution into a
       // crash boundary.
       stubFetch(404, {});
-      const got = await apiLoadDesign('o-404', 'd-404');
+      const got = await apiLoadSite('o-404', 'd-404');
       expect(got).toBeNull();
     });
 
     it('throws "load failed: <status>" on 500', async () => {
       stubFetch(500);
-      await expect(apiLoadDesign('o-500', 'd-500')).rejects.toThrow('load failed: 500');
+      await expect(apiLoadSite('o-500', 'd-500')).rejects.toThrow('load failed: 500');
     });
   });
 
-  describe('expectOkVoid (via apiSaveDesignMeta)', () => {
+  describe('expectOkVoid (via apiSaveSiteMeta)', () => {
     it('resolves quietly on 200 (no body to parse)', async () => {
-      // apiSaveDesignMeta is a write with no response body. The
+      // apiSaveSiteMeta is a write with no response body. The
       // helper must NOT call res.json() or it would throw on an
       // empty body. Asserting the promise resolves without value
       // pins both the no-throw + no-body contract.
       stubFetch(200);
-      await expect(apiSaveDesignMeta('owner', { id: 'd-1', name: 'New' })).resolves.toBeUndefined();
+      await expect(apiSaveSiteMeta('owner', { id: 'd-1', name: 'New' })).resolves.toBeUndefined();
     });
 
     it('throws "save design meta failed: <status>" on 500', async () => {
       stubFetch(500);
-      await expect(apiSaveDesignMeta('owner', { id: 'd-1', name: 'New' })).rejects.toThrow(
+      await expect(apiSaveSiteMeta('owner', { id: 'd-1', name: 'New' })).rejects.toThrow(
         'save design meta failed: 500',
       );
     });
@@ -352,19 +352,19 @@ describe('apiDelete (internal, via public DELETE callers)', () => {
   });
 });
 
-describe('apiCreateDesign persisted body (docs/specs/006-design/tab-folders.md)', () => {
+describe('apiCreateSite persisted body (docs/specs/006-site/tab-folders.md)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('strips UI-only tab fields (templateChosen, folder) before POSTing', async () => {
     const fetchSpy = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ design: { id: 'd1' } }), {
+      new Response(JSON.stringify({ site: { id: 'd1' } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
     );
     vi.stubGlobal('fetch', fetchSpy);
     // A tab carrying the editor-only fields that must NOT reach tabs.data:
-    // templateChosen (UI state) + folder (per-design link, docs/specs/006-design/tab-folders.md).
+    // templateChosen (UI state) + folder (per-design link, docs/specs/006-site/tab-folders.md).
     const tab = {
       id: 't1',
       name: 'Tab',
@@ -373,10 +373,10 @@ describe('apiCreateDesign persisted body (docs/specs/006-design/tab-folders.md)'
       folder: 'f1',
     } as unknown as Tab;
 
-    const out = await apiCreateDesign('owner', { id: 'd1', name: 'N', tabs: [tab] });
+    const out = await apiCreateSite('owner', { id: 'd1', name: 'N', tabs: [tab] });
 
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toMatch(/\/designs$/);
+    expect(String(url)).toMatch(/\/sites$/);
     expect(init.method).toBe('POST');
     const body = JSON.parse(init.body as string) as { tabs: Record<string, unknown>[] };
     expect(body.tabs[0]).not.toHaveProperty('templateChosen');
@@ -388,9 +388,9 @@ describe('apiCreateDesign persisted body (docs/specs/006-design/tab-folders.md)'
   // liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Items": the index makes the item first, and its grant lets the
   // content in; the placement is the index's, never the api's.
   it('creates the item at the index, then the content with its grant', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue(Response.json({ design: { id: 'd2' } }));
+    const fetchSpy = vi.fn().mockResolvedValue(Response.json({ site: { id: 'd2' } }));
     vi.stubGlobal('fetch', fetchSpy);
-    await apiCreateDesign('owner', {
+    await apiCreateSite('owner', {
       id: 'd2',
       name: 'N',
       tabs: [],
@@ -414,15 +414,15 @@ describe('apiCreateDesign persisted body (docs/specs/006-design/tab-folders.md)'
   });
 });
 
-describe('apiCreateDesign placement (docs/specs/013-workspace/folders.md "Placement on create")', () => {
+describe('apiCreateSite placement (docs/specs/013-workspace/folders.md "Placement on create")', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  const sentBody = async (d: Parameters<typeof apiCreateDesign>[1]) => {
+  const sentBody = async (d: Parameters<typeof apiCreateSite>[1]) => {
     const fetchSpy = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify({ design: { id: 'd1' } }), { status: 201 }));
+      .mockResolvedValue(new Response(JSON.stringify({ site: { id: 'd1' } }), { status: 201 }));
     vi.stubGlobal('fetch', fetchSpy);
-    await apiCreateDesign('owner', d);
+    await apiCreateSite('owner', d);
     const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
     return JSON.parse(init.body as string) as Record<string, unknown>;
   };
@@ -474,19 +474,19 @@ describe('apiCreateDesign placement (docs/specs/013-workspace/folders.md "Placem
         ),
     );
     await expect(
-      apiCreateDesign('owner', { id: 'd1', name: 'N', teamId: 't1' }),
+      apiCreateSite('owner', { id: 'd1', name: 'N', teamId: 't1' }),
     ).rejects.toMatchObject({ status: 403, code: 'team_forbidden' });
   });
 });
 
-describe('apiSharedTabs (docs/specs/006-design/tab-design-many-to-many.md)', () => {
+describe('apiSharedTabs (docs/specs/006-site/tab-site-many-to-many.md)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('reads the counts for the delete confirmation', async () => {
     const fetchSpy = vi
       .fn()
       .mockResolvedValue(
-        new Response(JSON.stringify({ sharedTabs: { tabs: 2, designs: 3 } }), { status: 200 }),
+        new Response(JSON.stringify({ sharedTabs: { tabs: 2, sites: 3 } }), { status: 200 }),
       );
     vi.stubGlobal('fetch', fetchSpy);
     const signal = new AbortController().signal;
@@ -494,9 +494,9 @@ describe('apiSharedTabs (docs/specs/006-design/tab-design-many-to-many.md)', () 
     const out = await apiSharedTabs('owner', 'd1', signal);
 
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toMatch(/\/designs\/d1\/shared-tabs$/);
+    expect(String(url)).toMatch(/\/sites\/d1\/shared-tabs$/);
     expect(init.signal).toBe(signal);
-    expect(out).toEqual({ tabs: 2, designs: 3 });
+    expect(out).toEqual({ tabs: 2, sites: 3 });
   });
 
   it('throws on a refused read, so the caller can open without the notice', async () => {
@@ -506,7 +506,7 @@ describe('apiSharedTabs (docs/specs/006-design/tab-design-many-to-many.md)', () 
   });
 });
 
-describe('apiSaveTab persisted body + allow-empty (docs/specs/006-design/tab-folders.md)', () => {
+describe('apiSaveTab persisted body + allow-empty (docs/specs/006-site/tab-folders.md)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const stubOk = () => {
@@ -530,7 +530,7 @@ describe('apiSaveTab persisted body + allow-empty (docs/specs/006-design/tab-fol
     const spy = stubOk();
     await apiSaveTab('owner', 'd1', tabWithUi);
     const [url, init] = spy.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toMatch(/\/designs\/d1\/tabs\/t1$/);
+    expect(String(url)).toMatch(/\/sites\/d1\/tabs\/t1$/);
     expect(init.method).toBe('PUT');
     const body = JSON.parse(init.body as string) as Record<string, unknown>;
     expect(body).not.toHaveProperty('templateChosen');
@@ -559,13 +559,13 @@ describe('apiLoadTab load boundary', () => {
     expect(await apiLoadTab('owner', 'd1', 't-404', null)).toBeNull();
   });
 
-  it('strips server-only fields (designId / orderIndex / updatedAt) from the tab', async () => {
+  it('strips server-only fields (siteId / orderIndex / updatedAt) from the tab', async () => {
     stubFetch(200, {
-      tab: { id: 't1', name: 'T', elements: [], designId: 'd1', orderIndex: 3, updatedAt: 123 },
+      tab: { id: 't1', name: 'T', elements: [], siteId: 'd1', orderIndex: 3, updatedAt: 123 },
     });
     const tab = await apiLoadTab('owner', 'd1', 't-strip', null);
     expect(tab).not.toBeNull();
-    expect(tab).not.toHaveProperty('designId');
+    expect(tab).not.toHaveProperty('siteId');
     expect(tab).not.toHaveProperty('orderIndex');
     expect(tab).not.toHaveProperty('updatedAt');
     expect(tab).toMatchObject({ id: 't1', name: 'T' });
@@ -698,10 +698,10 @@ describe('apiFetchImageBlobUrl request shape (docs/specs/009-elements/images.md 
     return spy;
   };
 
-  it('adds the design query param + share code, returns null on a non-ok read', async () => {
+  it('adds the site query param + share code, returns null on a non-ok read', async () => {
     const spy = stub404();
     const out = await apiFetchImageBlobUrl('owner', 'img 1', {
-      designId: 'd1',
+      siteId: 'd1',
       shareCode: 'CODE2345',
     });
     expect(out).toBeNull();
@@ -717,8 +717,8 @@ describe('apiFetchImageBlobUrl request shape (docs/specs/009-elements/images.md 
     const made = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:shared');
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     try {
-      const a = await apiFetchImageBlobUrl('owner', 'img-shared', { designId: 'd1' });
-      const b = await apiFetchImageBlobUrl('owner', 'img-shared', { designId: 'd1' });
+      const a = await apiFetchImageBlobUrl('owner', 'img-shared', { siteId: 'd1' });
+      const b = await apiFetchImageBlobUrl('owner', 'img-shared', { siteId: 'd1' });
       expect([a, b]).toEqual(['blob:shared', 'blob:shared']);
       expect(spy).toHaveBeenCalledTimes(1);
       expect(made).toHaveBeenCalledTimes(1);
@@ -732,20 +732,20 @@ describe('apiFetchImageBlobUrl request shape (docs/specs/009-elements/images.md 
     }
   });
 
-  it('omits the query string when no design id is given', async () => {
+  it('omits the query string when no site id is given', async () => {
     const spy = stub404();
     await apiFetchImageBlobUrl('owner', 'img1');
     expect(String(spy.mock.calls[0]![0])).toMatch(/\/images\/img1$/);
   });
 
-  // Under a workbench session the api reads an image only by its design path
+  // Under a workbench session the api reads an image only by its site path
   // (docs/specs/013-workspace/blueprints/workbench-embeds.md "Route effects under a session").
   it("always names the session's design under a workbench session", async () => {
     const spy = stub404();
-    setWorkbenchConfinement({ scope: 'design', designId: 'doc-wb', ownerId: 'owner' });
+    setWorkbenchConfinement({ scope: 'site', siteId: 'doc-wb', ownerId: 'owner' });
     try {
       await apiFetchImageBlobUrl('owner', 'img1');
-      await apiFetchImageBlobUrl('owner', 'img1', { designId: 'other' });
+      await apiFetchImageBlobUrl('owner', 'img1', { siteId: 'other' });
     } finally {
       setWorkbenchConfinement(null);
     }
@@ -754,12 +754,12 @@ describe('apiFetchImageBlobUrl request shape (docs/specs/009-elements/images.md 
   });
 });
 
-// docs/specs/007-editor/new-design-route.md "Retry": a create the index made but the content did not is resumed, not failed
+// docs/specs/007-editor/new-site-route.md "Retry": a create the index made but the content did not is resumed, not failed
 // again, when the item is the caller's own (Work Tracker #397; the branches are createOrResumeItem's own tests).
-describe('apiCreateDesign resumes a create the index already made', () => {
+describe('apiCreateSite resumes a create the index already made', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    grants.designGrant.mockReset();
+    grants.siteGrant.mockReset();
   });
   const editGrant = {
     grant: 'resumed',
@@ -771,11 +771,11 @@ describe('apiCreateDesign resumes a create the index already made', () => {
 
   it('carries on with its edit grant', async () => {
     exists();
-    grants.designGrant.mockResolvedValueOnce(editGrant);
-    const fetchSpy = vi.fn().mockResolvedValue(Response.json({ design: { id: 'd9' } }));
+    grants.siteGrant.mockResolvedValueOnce(editGrant);
+    const fetchSpy = vi.fn().mockResolvedValue(Response.json({ site: { id: 'd9' } }));
     vi.stubGlobal('fetch', fetchSpy);
-    await expect(apiCreateDesign('owner', { id: 'd9', name: 'N' })).resolves.toEqual({ id: 'd9' });
-    expect(grants.designGrant).toHaveBeenCalledWith('d9');
+    await expect(apiCreateSite('owner', { id: 'd9', name: 'N' })).resolves.toEqual({ id: 'd9' });
+    expect(grants.siteGrant).toHaveBeenCalledWith('d9');
     const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
     expect(new Headers(init.headers).get('X-Index-Grant')).toBe('resumed');
   });
@@ -784,8 +784,8 @@ describe('apiCreateDesign resumes a create the index already made', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     exists();
-    grants.designGrant.mockResolvedValueOnce({ ...editGrant, level: 'view' });
-    await expect(apiCreateDesign('owner', { id: 'd9', name: 'N' })).rejects.toMatchObject({
+    grants.siteGrant.mockResolvedValueOnce({ ...editGrant, level: 'view' });
+    await expect(apiCreateSite('owner', { id: 'd9', name: 'N' })).rejects.toMatchObject({
       status: 409,
       code: 'item_exists',
     });

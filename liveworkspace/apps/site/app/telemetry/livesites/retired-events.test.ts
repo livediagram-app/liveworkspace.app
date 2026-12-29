@@ -107,7 +107,7 @@ describe('isRetiredEvent', () => {
     ])
       expect(isRetiredEvent('UI', 'Toggled', type)).toBe(true);
     expect(isRetiredEvent('UI', 'Used', 'StartOtherMode')).toBe(false);
-    expect(isRetiredEvent('UI', 'Closed', 'NewDesign')).toBe(false);
+    expect(isRetiredEvent('UI', 'Closed', 'NewSite')).toBe(false);
     expect(isRetiredEvent('Template', 'Used', 'Kanban')).toBe(false);
   });
 
@@ -120,9 +120,9 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Help', 'View', 'ai-tools')).toBe(true);
     expect(isRetiredEvent('UI', 'Opened', 'ai')).toBe(true);
     expect(isRetiredEvent('Error', 'Api', 'Network.Post.Ai')).toBe(true);
-    expect(isRetiredEvent('Mcp', 'Used', 'CreateDesign')).toBe(false);
+    expect(isRetiredEvent('Mcp', 'Used', 'CreateSite')).toBe(false);
     expect(isRetiredEvent('Help', 'View', 'ai-clients')).toBe(false);
-    expect(isRetiredEvent('Error', 'Api', 'Network.Post.Designs')).toBe(false);
+    expect(isRetiredEvent('Error', 'Api', 'Network.Post.Sites')).toBe(false);
   });
 
   it('retires Settings › Experimental and its mode switches, not the modes', () => {
@@ -190,7 +190,7 @@ describe('isRetiredEvent', () => {
       expect(isRetiredEvent('Cli', 'Used', verb)).toBe(true);
     }
     expect(isRetiredEvent('Cli', 'Used', 'TabView')).toBe(false);
-    expect(isRetiredEvent('Mcp', 'Used', 'CreateDesign')).toBe(false);
+    expect(isRetiredEvent('Mcp', 'Used', 'CreateSite')).toBe(false);
   });
 
   it('retires the Tab Window, its tour and its help article, not the other tours', () => {

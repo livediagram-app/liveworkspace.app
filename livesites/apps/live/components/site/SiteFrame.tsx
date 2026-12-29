@@ -12,7 +12,7 @@ import type { Breakpoint } from '@livesites/design/site';
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { deferPictures, fillPictures } from './pictures/site-pictures';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export type FramePick = {
   sectionId: string;

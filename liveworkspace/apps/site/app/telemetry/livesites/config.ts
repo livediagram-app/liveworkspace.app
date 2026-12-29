@@ -54,9 +54,9 @@ import {
   COMMUNITY_REPORTS,
   COMMUNITY_SEARCHES,
   CONNECTED_TABS,
-  DESIGNS_CREATED,
-  DESIGN_ACTIONS,
-  DESIGN_AUTOMATIONS,
+  SITES_CREATED,
+  SITE_ACTIONS,
+  SITE_AUTOMATIONS,
   DISCUSSION,
   DRY_HELP_SEARCHES,
   EDITOR_CHROME,
@@ -154,7 +154,7 @@ const CATEGORY_COLORS: Record<Exclude<TelemetryCategory, RetiredCategory>, strin
   // Amber, so the inbox reads apart from Home's indigo beside it.
   Activity: '#d97706',
   Token: '#d946ef',
-  // Warm stone: a quiet backstop, apart from Design's sky and Error's red.
+  // Warm stone: a quiet backstop, apart from Site's sky and Error's red.
   Trash: '#78716c',
   Mcp: '#f43f5e',
   // Deep pink, the heart on a Community card, apart from Canvas's lighter pink.
@@ -229,7 +229,7 @@ export const LIVESITES: TelemetryAppConfig = {
         NEW_VISITORS,
         RETURNING_VISITORS,
         SIGN_UPS,
-        DESIGNS_CREATED,
+        SITES_CREATED,
         MULTIPLAYER_SESSIONS,
         FAILED_REQUESTS,
       ],
@@ -246,7 +246,7 @@ export const LIVESITES: TelemetryAppConfig = {
     },
     {
       title: 'Content',
-      metrics: [DESIGN_ACTIONS, TAB_ACTIONS, ELEMENTS_ADDED, ELEMENT_EDITING],
+      metrics: [SITE_ACTIONS, TAB_ACTIONS, ELEMENTS_ADDED, ELEMENT_EDITING],
     },
     {
       title: 'Features',
@@ -257,7 +257,7 @@ export const LIVESITES: TelemetryAppConfig = {
         LOOK_AND_FEEL,
         PANELS_OPENED,
         OFFLINE_MODE,
-        DESIGN_AUTOMATIONS,
+        SITE_AUTOMATIONS,
       ],
     },
     // Live Together is the only stack that counts two people on one canvas at

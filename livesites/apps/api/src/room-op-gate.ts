@@ -58,7 +58,7 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // and mutate nothing, so they relay from ANY connected session,
   // that's how a view-only visitor still shows their cursor, current
   // selection, and which tab they're on to everyone else. Mutation
-  // ops (tab content, design-meta) stay edit-role-only:
+  // ops (tab content, site-meta) stay edit-role-only:
   // a viewer must not be able to inject edits into peers' canvases.
   // The role is the server-verified one (X-Verified-Role, re-stamped
   // in hello), not anything the client claims.
@@ -72,7 +72,7 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // and force-redirect every collaborator out of the session.
   if (isSystemOpKind(opKind)) return DROP;
   // A tab-scoped session acts on its own tab only, and never on the
-  // design's structure (docs/specs/013-workspace/tab-scoped-share-links.md).
+  // site's structure (docs/specs/013-workspace/tab-scoped-share-links.md).
   if (!scopedSenderMayRelay(op, sender.tabScope)) return DROP;
   // From anyone: a tab op's payload keeps to the tab it names.
   if (!keepsToItsTab(op)) return DROP;

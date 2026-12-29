@@ -57,7 +57,7 @@ function mount(viewport: ViewportStore, tab = tabOf('t')) {
         clearSelection: vi.fn(),
         toastInfo: vi.fn(),
         frameFirstPageRef,
-        designId: 'd',
+        siteId: 'd',
         viewport,
       }),
     { initialProps: tab },

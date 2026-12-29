@@ -2,7 +2,7 @@ import {
   MAX_COLOR_LEN,
   MAX_PARTICIPANT_NAME_LEN,
   type CommentListStatus,
-  type DesignCommentThread,
+  type SiteCommentThread,
 } from '@livesites/api-schema';
 import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import {
@@ -18,7 +18,7 @@ import {
   type Element,
   type Tab,
 } from '@livesites/design';
-import { buildViewModel, commentHosts } from '@livesites/design-views';
+import { buildViewModel, commentHosts } from '@livesites/site-views';
 import type { ParticipantDTO } from './types';
 
 // An element's comment thread, when it has one.
@@ -242,13 +242,13 @@ export function findCommentHost(
 }
 
 // Blank the author id on every comment a given visitor did NOT write,
-// before serving a tab to a non-owner. The author id is the design /
+// before serving a tab to a non-owner. The author id is the site /
 // guest owner id of whoever posted the comment; exposing other people's
 // ids to a visitor would re-open the observe-then-claim vector that
-// `redactOwner` closes for the design owner id. A visitor still sees
+// `redactOwner` closes for the site owner id. A visitor still sees
 // their OWN author id (which they already know: it's their own id), so
 // the client can light up a delete button on their own comments. Pass
-// the design owner's id as `viewerId` to no-op (the owner sees all).
+// the site owner's id as `viewerId` to no-op (the owner sees all).
 export function redactCommentAuthorIds(elements: Element[], viewerId: string | null): Element[] {
   return elements.map((el) =>
     mapCommentThread(el, (thread) => {
@@ -301,14 +301,14 @@ export function newCommentsBy(
   return out;
 }
 
-// One tab's threads as the design listing serves them (agent-presence blueprint "REST"): in the outline's order,
+// One tab's threads as the site listing serves them (agent-presence blueprint "REST"): in the outline's order,
 // with each element's ref and label, author ids redacted for everyone but their author, and threads filtered by
 // status. A thread on a hidden layer is left out, as the views leave its element out.
 export function threadsOfTab(
   tab: Tab & { name: string },
   status: CommentListStatus,
   viewerId: string | null,
-): DesignCommentThread[] {
+): SiteCommentThread[] {
   const elements = redactCommentAuthorIds(tab.elements, viewerId);
   const byId = new Map(elements.map((el) => [el.id, el]));
   return commentHosts(buildViewModel({ ...tab, elements })).flatMap(({ el, ref, label }) => {

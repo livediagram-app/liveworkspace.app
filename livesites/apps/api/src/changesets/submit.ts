@@ -9,7 +9,7 @@ import type {
   LintReport,
 } from '@livesites/api-schema';
 import { lintFooterPart } from '@livesites/page-lint';
-import { migrateIncomingTab, type DesignComponent, type Tab } from '@livesites/design';
+import { migrateIncomingTab, type CanvasComponent, type Tab } from '@livesites/design';
 import {
   applyEditOperations,
   applyReplace,
@@ -24,7 +24,7 @@ import { lastChangesetRev } from '../db';
 import { capStoredName } from '../names';
 import { personTagFor } from '../person-tag';
 import { readRoomSelections, relayPages, type RoomSelection } from '../room-client';
-import type { DesignDTO, DesignEnv } from '../types';
+import type { SiteDTO, SiteEnv } from '../types';
 import { afterChangeset } from './after';
 import { checkBase, type BaseOutcome } from './plans';
 import type { FrontDoor } from './front-door';
@@ -45,8 +45,8 @@ export const SUBMIT_ATTEMPTS = 2;
 const TAB_ID_MAX = 128;
 
 type SubmitArgs = {
-  env: DesignEnv;
-  design: DesignDTO;
+  env: SiteEnv;
+  site: SiteDTO;
   tabId: string;
   request: ParsedChangeset;
   dryRun: boolean;
@@ -64,26 +64,26 @@ type SubmitArgs = {
 
 export type SubmitResult = { status: number; body: unknown };
 
-type Where = { designId: string; tabId: string };
+type Where = { siteId: string; tabId: string };
 
 export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
-  const { env, design, tabId, request } = args;
-  const where: Where = { designId: design.id, tabId };
+  const { env, site: siteItem, tabId, request } = args;
+  const where: Where = { siteId: siteItem.id, tabId };
   if (tabId.length > TAB_ID_MAX) {
     return refusal(422, 'invalid_value', `a tab id holds at most ${TAB_ID_MAX} characters`);
   }
   const components = await componentsFor(env, request, args.tabScoped ? tabId : null);
   for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
     const [stored, prevRev, selections] = await Promise.all([
-      readStoredTab(env, design.id, tabId),
+      readStoredTab(env, siteItem.id, tabId),
       lastChangesetRev(env, tabId),
-      args.tokenId ? readSelections(env, design.id, tabId, args.author.id) : null,
+      args.tokenId ? readSelections(env, siteItem.id, tabId, args.author.id) : null,
     ]);
     if (!stored) {
       if (request.body.kind !== 'replace') return { status: 404, body: { error: 'not_found' } };
       // A site has one tab (docs/specs/024-agents/agent-changesets.md "One tab, one changeset"): a replace makes a
-      // tab only on a design that has none.
-      if (design.tabs.length > 0) {
+      // tab only on a site that has none.
+      if (siteItem.tabs.length > 0) {
         changesetLog('info', '[changeset] one-tab', where);
         return refusal(409, ONE_TAB_ERROR, ONE_TAB_WORDS);
       }
@@ -134,13 +134,13 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         ? pagesRoomOps(stored.tab, next, TEMPLATE_TAB_FIELDS)
         : [];
     const outcome = await writeChangeset(env, {
-      designId: design.id,
+      siteId: siteItem.id,
       tabId,
       stored,
       next,
-      // A new tab goes one past the highest place held, not at the count (docs/specs/006-design/per-tab-storage.md
+      // A new tab goes one past the highest place held, not at the count (docs/specs/006-site/per-tab-storage.md
       // "New tabs and the tab order"): after a middle tab's delete the count is the last tab's own place.
-      orderIndex: stored?.orderIndex ?? nextOrderIndex(design.tabs),
+      orderIndex: stored?.orderIndex ?? nextOrderIndex(siteItem.tabs),
       author: args.author,
       tokenId: args.tokenId,
       tokenName: args.tokenName ?? null,
@@ -149,7 +149,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       rebasedOver: base.rebasedOver,
       prevRev,
       results: compiled.results,
-      textFor: (written) => [...lines, writtenFooter(written, design.id, lint)].join('\n'),
+      textFor: (written) => [...lines, writtenFooter(written, siteItem.id, lint)].join('\n'),
       revertOf: null,
     });
     if (outcome.kind === 'stale') {
@@ -161,7 +161,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     if (outcome.kind === 'unchanged' && stored && fieldOps.length > 0) {
       // No element changed, so no changeset records the write: the tab is written as an agent's page change is.
       const w = await writeTabAtRev(env, {
-        designId: design.id,
+        siteId: siteItem.id,
         tabId,
         stored,
         next,
@@ -175,7 +175,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       }
       if (w.kind === 'too_large')
         return refusal(413, 'too_large', 'the changeset or the tab it leaves is over the cap');
-      await relayPages(env, design.id, fieldOps, '[changeset]');
+      await relayPages(env, siteItem.id, fieldOps, '[changeset]');
       changesetLog('info', '[changeset] tab-fields', { ...where, rev: w.rev });
       return answer({
         dryRun: false,
@@ -200,7 +200,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         lint: null,
       });
     }
-    if (fieldOps.length > 0) await relayPages(env, design.id, fieldOps, '[changeset]');
+    if (fieldOps.length > 0) await relayPages(env, siteItem.id, fieldOps, '[changeset]');
     changesetLog('info', '[changeset] applied', {
       ...where,
       changesetId: outcome.written.id,
@@ -211,7 +211,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     });
     args.waitUntil?.(
       afterChangeset.run(env, {
-        design,
+        site: siteItem,
         author: args.author,
         next,
         stored: stored?.tab ?? null,
@@ -234,7 +234,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
 
 export function writtenFooter(
   written: ChangesetWritten,
-  designId: string,
+  siteId: string,
   lint: LintReport | null,
 ): string {
   return formatResultFooter({
@@ -243,30 +243,30 @@ export function writtenFooter(
     rev: written.rev,
     rebasedOver: written.rebasedOver,
     changesetId: written.id,
-    designId,
+    siteId,
     lint: lintFooterPart(lint),
   });
 }
 
 // The selections on the tab, the agent owner's own marked by their person tag.
 async function readSelections(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   tabId: string,
   ownerId: string,
 ): Promise<RoomSelection[] | null> {
-  return readRoomSelections(env, designId, tabId, await personTagFor(designId, ownerId));
+  return readRoomSelections(env, siteId, tabId, await personTagFor(siteId, ownerId));
 }
 
-// The design's mains, read only when an operation places or detaches a component instance
+// The site's mains, read only when an operation places or detaches a component instance
 // (docs/specs/024-agents/edit-operations.md "Components"); every other changeset costs no extra read.
 // A tab-scoped caller reads only the mains its tab uses, as GET /components answers it: the whole library would name
 // (in a refusal's hint) and draw (by a placed and detached instance) the mains of tabs it cannot read.
 function componentsFor(
-  env: DesignEnv,
+  env: SiteEnv,
   request: ParsedChangeset,
   scope: string | null,
-): Promise<DesignComponent[] | null> {
+): Promise<CanvasComponent[] | null> {
   const body = request.body;
   if (body.kind === 'replace' || !operationsNeedComponents(body.operations))
     return Promise.resolve(null);
@@ -277,12 +277,12 @@ function compile(
   args: SubmitArgs,
   stored: StoredTab | null,
   selections: readonly RoomSelection[] | null,
-  components: readonly DesignComponent[] | null,
+  components: readonly CanvasComponent[] | null,
 ): ApplySuccess | { errors: EditRejection[] } {
   const options = {
     // What the owner has selected: what `selected` reads; null when the room was not read.
     selected: selections ? selections.filter((s) => s.mine).flatMap((s) => s.elementIds) : null,
-    log: engineLog({ designId: args.design.id, tabId: args.tabId }),
+    log: engineLog({ siteId: args.site.id, tabId: args.tabId }),
   };
   const body = args.request.body;
   if (body.kind === 'replace') {

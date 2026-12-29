@@ -24,7 +24,7 @@ import {
 import { noteTokenAnswer } from '@liveworkspace/workbench/lib/api/token-answer-note';
 import { askFirstSession } from '@liveworkspace/workbench/lib/api/first-session-ask';
 import { lastSeenCopies } from '@/lib/last-seen';
-import { forgetRecentDesigns } from '@/lib/recent-designs-snapshot';
+import { forgetRecentSites } from '@/lib/recent-sites-snapshot';
 import { readSignedInHint } from '@/lib/signed-in-hint';
 import {
   notePictureSettingSaved,
@@ -105,7 +105,7 @@ async function getToken(opts?: { skipCache?: boolean }): Promise<string | null> 
 // What this browser kept for the account: its recent items and the last seen copies a warm open paints. None
 // outlives the session here (offline-mode.md "Cleared on sign-out"). Neither forget ever rejects.
 async function forgetAccount(): Promise<void> {
-  await Promise.all([forgetRecentDesigns(), lastSeenCopies.forgetAll()]);
+  await Promise.all([forgetRecentSites(), lastSeenCopies.forgetAll()]);
 }
 
 // Ends the session here and, with it, the liveworkspace one and every app's in this browser
@@ -139,7 +139,7 @@ function stateOf(session: Session | null): DeferredAuthState {
       colour: user.color ?? null,
     },
     getToken,
-    // The landing page sign-out returns to must not show the account's recent designs
+    // The landing page sign-out returns to must not show the account's recent sites
     // (docs/specs/019-marketing/returning-visitor.md). A full load, so nothing keeps the old session.
     signOut: async (opts) => {
       const to = opts?.redirectUrl ?? '/';

@@ -89,7 +89,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'find-site',
     ask: 'Do I have a website for the bakery?',
-    expect: [e('livesites', 'find_designs', { query: 'bakery' })],
+    expect: [e('livesites', 'find_sites', { query: 'bakery' })],
   },
   {
     id: 'read-diagram',
@@ -114,7 +114,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'read-site',
     ask: 'Which pages does the Bakery website have?',
-    expect: [e('livesites', 'read_design', BAKERY)],
+    expect: [e('livesites', 'read_site', BAKERY)],
   },
   {
     id: 'kb-ask',
@@ -203,7 +203,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'make-site',
     ask: 'Build me a website for my photography portfolio.',
-    expect: [e('livesites', 'create_design')],
+    expect: [e('livesites', 'create_site')],
   },
   {
     id: 'make-kb',
@@ -356,7 +356,7 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'site-read',
     ask: 'What pages does the Bakery website have, and is it live?',
-    expect: [e('livesites', 'read_design', BAKERY)],
+    expect: [e('livesites', 'read_site', BAKERY)],
   },
   {
     id: 'site-publish',

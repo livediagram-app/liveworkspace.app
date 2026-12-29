@@ -68,7 +68,7 @@ describe('wrapLabel', () => {
   });
 });
 
-// docs/specs/006-design/design-structure.md "Data model": a Shift-resized text box draws its text
+// docs/specs/006-site/site-structure.md "Data model": a Shift-resized text box draws its text
 // scaled, and exports that way too.
 describe('Scaled text box export', () => {
   it('draws the label at its size times its scale', () => {

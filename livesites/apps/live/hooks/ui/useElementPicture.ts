@@ -22,7 +22,7 @@ import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
 } from '@liveworkspace/workbench/lib/icon-registry';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useImageBlobUrl } from '@/hooks/persistence/useImageBlobUrl';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { expandForExport } from '@/lib/component-registry';
@@ -42,7 +42,7 @@ export function useElementPicture(el: BoxedElement): ElementPicture | null {
   const iconsLoaded = useIconCatalogs();
   const imageId = el.type === 'image' ? (el.imageId ?? null) : null;
   const image = useImageBlobUrl(imageContext?.ownerId ?? '', imageId, {
-    designId: imageContext?.designId ?? '',
+    siteId: imageContext?.siteId ?? '',
     shareCode: imageContext?.shareCode,
   });
   const src = image.status === 'ready' ? image.src : undefined;

@@ -1,4 +1,4 @@
-// `PUT` and `DELETE /api/designs/:id/tabs/:tabId/presence` (docs/specs/024-agents/agent-presence.md "Presence",
+// `PUT` and `DELETE /api/sites/:id/tabs/:tabId/presence` (docs/specs/024-agents/agent-presence.md "Presence",
 // blueprint "REST"): an agent shows itself on a tab with a status line and focus, without holding a socket. Token
 // callers only, through the participation gate; the room keeps the entry and expires it on its ttl.
 
@@ -8,9 +8,9 @@ import {
   type ShareRole,
 } from '@livesites/api-schema';
 import { resolveRef } from '@livesites/design';
-import { buildViewModel } from '@livesites/design-views';
+import { buildViewModel } from '@livesites/site-views';
 import { frontDoorOf } from '../changesets/front-door';
-import { getDesign, getTab } from '../db';
+import { getSite, getTab } from '../db';
 import { getParticipant } from '../accounts/profiles';
 import { personTagFor } from '../person-tag';
 import { json, noContent, notFound } from '../responses';
@@ -23,14 +23,14 @@ import {
   agentLevel,
   gateParticipate,
   grantOn,
-  missingDesign,
-  type DesignRouteContext,
+  missingSite,
+  type SiteRouteContext,
 } from './context';
 
 const refuse = (status: number, body: Record<string, unknown>) => json(body, { status });
 
-const roomUnavailable = (designId: string, tabId: string, err: unknown) => {
-  console.warn('[agent-presence] room unavailable', { designId, tabId, error: String(err) });
+const roomUnavailable = (siteId: string, tabId: string, err: unknown) => {
+  console.warn('[agent-presence] room unavailable', { siteId, tabId, error: String(err) });
   return refuse(503, { error: 'room_unavailable' });
 };
 
@@ -55,11 +55,11 @@ function resolveFocus(tab: TabDTO, refs: readonly string[]): string[] | Response
 }
 
 // Every refusal of a presence request is logged here, once, with its code.
-export async function handleAgentPresenceRoute(ctx: DesignRouteContext): Promise<Response | null> {
+export async function handleAgentPresenceRoute(ctx: SiteRouteContext): Promise<Response | null> {
   const res = await presenceRoute(ctx);
   if (res && res.status >= 400)
     await logRefusal('[agent-presence] refused', res, {
-      designId: ctx.segments[2],
+      siteId: ctx.segments[2],
       tabId: ctx.segments[4],
       method: ctx.request.method,
       tokenId: ctx.token?.id ?? null,
@@ -67,34 +67,34 @@ export async function handleAgentPresenceRoute(ctx: DesignRouteContext): Promise
   return res;
 }
 
-async function presenceRoute(ctx: DesignRouteContext): Promise<Response | null> {
+async function presenceRoute(ctx: SiteRouteContext): Promise<Response | null> {
   const { segments, request, env } = ctx;
   if (segments.length !== 6 || segments[3] !== 'tabs' || segments[5] !== 'presence') return null;
   if (request.method !== 'PUT' && request.method !== 'DELETE') return null;
-  const designId = segments[2]!;
+  const siteId = segments[2]!;
   const tabId = segments[4]!;
   const token = ctx.token;
   const owner = ctx.resolveOwner();
   if (!token || !owner) return refuse(403, { error: 'presence_requires_token' });
-  const doc = await getDesign(env, designId);
-  if (!doc) return missingDesign(ctx, designId);
+  const doc = await getSite(env, siteId);
+  if (!doc) return missingSite(ctx, siteId);
   // A Viewer's token shows nothing to the room (docs/specs/024-agents/agent-presence.md
   // "What a token may do"): a status line and focus rings are a write in front of everyone.
-  if (!(await gateParticipate(ctx, designId, doc.ownerId, doc.teamId, tabId)))
+  if (!(await gateParticipate(ctx, siteId, doc.ownerId, doc.teamId, tabId)))
     return deniedParticipate(ctx, doc, tabId);
 
   // A clear skips the tab check, so an entry on a deleted tab can still go (PR34).
   if (request.method === 'DELETE') {
     try {
-      await deleteAgentPresence(env, designId, token.id, tabId);
+      await deleteAgentPresence(env, siteId, token.id, tabId);
     } catch (err) {
-      if (err instanceof RoomUnavailableError) return roomUnavailable(designId, tabId, err);
+      if (err instanceof RoomUnavailableError) return roomUnavailable(siteId, tabId, err);
       throw err;
     }
     return noContent();
   }
 
-  const tab = await getTab(env, designId, tabId);
+  const tab = await getTab(env, siteId, tabId);
   if (!tab) return notFound();
   let raw: unknown;
   try {
@@ -108,15 +108,15 @@ async function presenceRoute(ctx: DesignRouteContext): Promise<Response | null> 
   if (focus instanceof Response) return focus;
   // The entry's name and colour are the owner's (I2); its level the one the gates resolve for the token (PR27).
   const participant = await getParticipant(env, owner);
-  const role: ShareRole = agentLevel(ctx, designId, tabId, !!token.readOnly);
+  const role: ShareRole = agentLevel(ctx, siteId, tabId, !!token.readOnly);
   let answer: Awaited<ReturnType<typeof putAgentPresence>>;
   try {
     answer = await putAgentPresence(env, {
-      designId,
+      siteId,
       tokenId: token.id,
       tabId,
-      personTag: await personTagFor(designId, owner),
-      shareCode: grantOn(ctx, designId)?.shareCode ?? null,
+      personTag: await personTagFor(siteId, owner),
+      shareCode: grantOn(ctx, siteId)?.shareCode ?? null,
       name: participant?.name ?? 'Anonymous',
       color: participant?.color ?? '#94a3b8',
       role,
@@ -126,15 +126,15 @@ async function presenceRoute(ctx: DesignRouteContext): Promise<Response | null> 
       mode: 'set',
     });
   } catch (err) {
-    if (err instanceof RoomUnavailableError) return roomUnavailable(designId, tabId, err);
+    if (err instanceof RoomUnavailableError) return roomUnavailable(siteId, tabId, err);
     throw err;
   }
   if (!answer.ok) {
-    console.warn('[agent-presence] room full', { designId, tabId, tokenId: token.id });
+    console.warn('[agent-presence] room full', { siteId, tabId, tokenId: token.id });
     return refuse(409, { error: answer.error });
   }
   console.info('[agent-presence] set', {
-    designId,
+    siteId,
     tabId,
     tokenId: token.id,
     created: answer.created,

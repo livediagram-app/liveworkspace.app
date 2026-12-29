@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '@livesites/design';
-import { sqliteD1, type SqliteD1, testCopyDesign } from '../test-sqlite-d1';
+import { sqliteD1, type SqliteD1, testCopySite } from '../test-sqlite-d1';
 import {
   getTab,
   isTabRevStale,
@@ -14,8 +14,8 @@ import {
 } from './tabs';
 
 // normalizeReorderEntry is the pure decision the reorder batch leans
-// on (docs/specs/006-design/tab-folders.md): it decides what folder value lands on each
-// design_tabs row. The D1 batch itself needs a live binding to test,
+// on (docs/specs/006-site/tab-folders.md): it decides what folder value lands on each
+// site_tabs row. The D1 batch itself needs a live binding to test,
 // but this normalisation (legacy-string vs object, and the
 // empty-name-to-NULL guard) is where the folder correctness lives.
 
@@ -54,9 +54,9 @@ describe('tab revisions', () => {
     ],
   });
 
-  function designWith(): SqliteD1 {
+  function siteItemWith(): SqliteD1 {
     const db = sqliteD1();
-    db.sql.exec(`INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at)
+    db.sql.exec(`INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at)
                  VALUES ('D', 'o', 'Doc', 0, 1, 1)`);
     return db;
   }
@@ -64,7 +64,7 @@ describe('tab revisions', () => {
     db.sql.prepare('SELECT rev FROM tabs WHERE id = ?').get(id)!.rev as number;
 
   it('seeds at 1, and a retried seed advances', async () => {
-    const db = designWith();
+    const db = siteItemWith();
     await seedTabs(db.env, 'D', [tab('t1')]);
     expect(revOf(db, 't1')).toBe(1);
     await seedTabs(db.env, 'D', [tab('t1', 'y')]);
@@ -72,14 +72,14 @@ describe('tab revisions', () => {
   });
 
   it('upserts at 1 and advances on every save, answering the new revision', async () => {
-    const db = designWith();
+    const db = siteItemWith();
     expect(await upsertTab(db.env, 'D', tab('t1'), 0)).toBe(1);
     expect(await upsertTab(db.env, 'D', tab('t1', 'y'), 0)).toBe(2);
     expect(revOf(db, 't1')).toBe(2);
   });
 
   it('writes at an expected revision and refuses a stale one, writing nothing', async () => {
-    const db = designWith();
+    const db = siteItemWith();
     expect(await upsertTabAtRev(db.env, 'D', tab('t1'), 0, 0)).toBe(1);
     expect(await upsertTabAtRev(db.env, 'D', tab('t1', 'y'), 0, 1)).toBe(2);
     await expect(upsertTabAtRev(db.env, 'D', tab('t1', 'z'), 0, 1)).rejects.toThrow(
@@ -93,7 +93,7 @@ describe('tab revisions', () => {
   });
 
   it('advances on a rename, a board swap and a copy starts at 1', async () => {
-    const db = designWith();
+    const db = siteItemWith();
     await upsertTab(db.env, 'D', tab('t1'), 0);
     await renameTab(db.env, 't1', 'Renamed');
     expect(revOf(db, 't1')).toBe(2);
@@ -108,24 +108,24 @@ describe('tab revisions', () => {
       ),
     ).toBe(true);
     expect(revOf(db, 't1')).toBe(3);
-    await testCopyDesign(db.env, 'D', 'D2', 'o', 'Copy');
+    await testCopySite(db.env, 'D', 'D2', 'o', 'Copy');
     const copied = db.sql
       .prepare(
-        "SELECT t.rev FROM tabs t JOIN design_tabs dt ON dt.tab_id = t.id WHERE dt.design_id = 'D2'",
+        "SELECT t.rev FROM tabs t JOIN site_tabs dt ON dt.tab_id = t.id WHERE dt.site_id = 'D2'",
       )
       .get()!;
     expect(copied.rev).toBe(1);
   });
 
   it('reads the revision with the tab', async () => {
-    const db = designWith();
+    const db = siteItemWith();
     await upsertTab(db.env, 'D', tab('t1'), 0);
     await upsertTab(db.env, 'D', tab('t1', 'y'), 0);
     expect((await getTab(db.env, 'D', 't1'))?.rev).toBe(2);
   });
 
   it('aborts a data write that does not advance the revision', async () => {
-    const db = designWith();
+    const db = siteItemWith();
     await upsertTab(db.env, 'D', tab('t1'), 0);
     expect(() => db.sql.exec("UPDATE tabs SET data = '{}' WHERE id = 't1'")).toThrow(
       'tab_rev_stale',

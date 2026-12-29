@@ -10,7 +10,7 @@ import { createComment, type Comment, type CommentThread } from '@livesites/desi
 import { newSectionThreadHost, sectionThreadId, sectionThreadLabel } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import { commentPersisters } from '@/lib/comment-persistence';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useSiteEditor } from '../site-editor-store';
 import { DETACHED_SUFFIX } from './section-thread-rows';
 import { useSectionThreads } from './useSectionThreads';
@@ -44,7 +44,7 @@ export function SectionThreadPopover() {
     resolveThread,
     unresolveThread,
     isReadOnly,
-    designId,
+    siteId,
     activeTab,
     selfParticipant,
     sessionShareCode,
@@ -64,7 +64,7 @@ export function SectionThreadPopover() {
   const hostId = sectionThreadId(open.sectionId);
   const persist = commentPersisters({
     readOnly: isReadOnly,
-    designId,
+    siteId,
     tabId: activeTab.id,
     selfId: selfParticipant.id,
     shareCode: sessionShareCode,

@@ -1,5 +1,5 @@
 // Barrel for the livesites HTTP/WS client. The implementation is split
-// by domain under lib/api/* (core plumbing + designs / tabs / share /
+// by domain under lib/api/* (core plumbing + sites / tabs / share /
 // folders / self / room / images / preferences / capabilities); this
 // file re-exports the public surface so existing `@/lib/api-client`
 // imports keep working unchanged.
@@ -21,7 +21,7 @@ export { ApiError } from './api/core';
 export { reportSaveFailure, setApiErrorReporter, setApiWarningReporter } from './api/error-report';
 export {
   API_BASE,
-  DESIGN_LIST_LOAD_SAFETY_MS,
+  SITE_LIST_LOAD_SAFETY_MS,
   setTokenProvider,
   registerTokenProvider,
   setSessionSharePassword,
@@ -30,7 +30,7 @@ export {
   writeCachedSharePassword,
 } from './api/core';
 
-export * from './api/designs';
+export * from './api/sites';
 export * from './api/tabs';
 export * from './api/changesets';
 export * from './api/share';

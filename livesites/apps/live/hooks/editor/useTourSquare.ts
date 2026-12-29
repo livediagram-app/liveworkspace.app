@@ -5,7 +5,7 @@ import type { Element, Tab } from '@livesites/design';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 // A tour's demonstration elements (docs/specs/007-editor/pages-tour.md): elements a tour places on the active tab to
-// show a step on. Taken away when the tour ends, however it ends, so the design is
+// show a step on. Taken away when the tour ends, however it ends, so the site is
 // left as it was. Placed and removed with no history (tickTabs), so Undo never brings them back.
 export function useTourSquare(opts: {
   activeId: string;

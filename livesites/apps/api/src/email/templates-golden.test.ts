@@ -30,7 +30,7 @@ const FIXTURES: Record<string, unknown[][]> = {
     [{ granterName: null, item: { id: 'x', name: '' }, level: 'edit' }],
   ],
   accountDeletedEmail: [[]],
-  designJoinedEmail: [
+  siteJoinedEmail: [
     [{ id: 'a b', name: 'Q3 <plan> & "x"' }, 'Ann'],
     [{ id: 'x', name: '' }, null],
     [{ id: 'x', name: '  ' }, '  '],
@@ -82,17 +82,17 @@ const FIXTURES: Record<string, unknown[][]> = {
 
 const EXPECTED: Record<string, string> = {
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
-  accountDeletedEmail: '400fd3e74a8e92649f240247b2d5ff4d42be0961bbb0337e2afda9cd4f4f2960',
-  designJoinedEmail: 'fa2787a38d961e439164583fdc3878cf11c418c7d2ffde9114d6eaf77d9bc162',
-  actionAssignedEmail: 'c9c9cf116ee68fe06668cac0d493a1ed37b46875ae113f2816d8fecbb9a9627f',
-  approvalRequestedEmail: '6e90394e7a017791e5f1f83cd534dc81834e2722f4fdaa09288d5e66cdec442f',
-  mentionedEmail: '94addbbd277dd75414fc349126e65288fc3fcdf0177b0f16f37d85a7fd4080fa',
-  commentNotificationEmail: '7aa238b0d6a344ef0e99b9f7d7aad0d3152edb62d7fd56df7774a5e90905908c',
-  milestoneEmail: 'bf626f65bf2e7edbeb7e1a33241b60110b7daae4baf580b971173da689855c7d',
-  firstShareEmail: '38143142df56298eef145ff6092a2ddb6b53a1a9e0f0fdbfaa96d943dbb93a51',
-  accessRequestedEmail: '1959aa8aa7e9a0679040e798362b68ca1f3c6da2b97a04ac841ea88b3d6506b9',
-  contactEmail: '6076925a856891e108c1c40f6276d06f67481b55fd785f898f133fa03965c918',
-  accessGrantedEmail: 'b7bc7562af1f0c9a3ff6604674ff6adcbeac5df5aebb9c6a1c5432687df6eee2',
+  accountDeletedEmail: '112202dbc71841e267efe9f7649cc3445a52b0090c93a6f4d499f928e8dd3f34',
+  siteJoinedEmail: '9eb4fe35ac3133928312ca1523a6ecb5ac777e26aec172b01ef18ff316cdb8cd',
+  actionAssignedEmail: '1677cb6893a0b739af6c112ff96abcdf9c118ab29392cf2181601b4b2b74ab9e',
+  approvalRequestedEmail: '746cc4ca57a22bda38332386d4c8e3c7bb11605f3333af9e0be1de86248e1c21',
+  mentionedEmail: '4523cbbeb615deae3288517b9e9538370e136794f03780b279cf4c6b56ca9631',
+  commentNotificationEmail: '43e964a6b78e679a0e9ee1e6fbfd422f2f22fa34a108302ba4060afa769d58a9',
+  milestoneEmail: '7e372011ee9d32388d5ab228d1da3950868453545ca9bc7cd0587b9893fc7f0f',
+  firstShareEmail: '8e81ac4bced971386836e660b674f2ad0249d1f6bd79313f4f2d1b194942b0a2',
+  accessRequestedEmail: '87ba00dcff8d1838d26cf115c036c4126561605de1d9a388445026798260de8d',
+  contactEmail: 'bad8e3161c37440612c1b9690a78519cb2f268c21eb704d4404d170f59a6bf3b',
+  accessGrantedEmail: '876877b7ab5d58981e1ed78501868ee83b2e4982015496d7fff2b60cd9c112ba',
 };
 
 function renders(): Record<string, string> {

@@ -6,7 +6,7 @@ import { TEMPLATE_SHOT_SIZE, templateShot, templateShotSrcSet } from '@/lib/temp
 // photograph of it in its own theme (lib/template-shots.ts) on a white plate in either appearance, then what it is for,
 // its name, its one line and how many pages it makes. Shared by the landing gallery, where it opens the template's page
 // (docs/specs/019-marketing/marketing-site.md "Template pages"), and each feature page's "Start from a template" band,
-// where it makes the site straight away (/new?template=<id>, docs/specs/007-editor/new-design-route.md). `href` says
+// where it makes the site straight away (/new?template=<id>, docs/specs/007-editor/new-site-route.md). `href` says
 // which.
 export function TemplateCard({
   template,

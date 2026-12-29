@@ -563,7 +563,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M8.8 14.2l2.3 2.3 4.2-4.6" />
     </Glyph>
   ),
-  // A gallery wall: three framed designs, one with a heart on it.
+  // A gallery wall: three framed sites, one with a heart on it.
   community: (
     <Glyph>
       <rect x="2.5" y="4" width="8" height="7" rx="1.5" />
@@ -572,7 +572,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M17.5 20.5l-2.6-2.5a1.6 1.6 0 012.6-1.9 1.6 1.6 0 012.6 1.9z" />
     </Glyph>
   ),
-  // A search glass over a hashtag: finding designs by their tags.
+  // A search glass over a hashtag: finding sites by their tags.
   'finding-community-documents': (
     <Glyph>
       <circle cx="10.5" cy="10.5" r="6.5" />
@@ -595,7 +595,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M15.5 11.5v3l2.2 1.4" />
     </Glyph>
   ),
-  // A design inside somebody else's page, the outer frame is the point.
+  // A site inside somebody else's page, the outer frame is the point.
   embeds: (
     <Glyph>
       <rect x="2" y="3.5" width="20" height="17" rx="2" />
@@ -800,8 +800,8 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M8.2 10.5h7.6M5.9 15h12.2" />
     </Glyph>
   ),
-  // A globe in the window, not a design: `embeds` is a design inside somebody
-  // else's page, and this is somebody else's page inside a design.
+  // A globe in the window, not a site: `embeds` is a site inside somebody
+  // else's page, and this is somebody else's page inside a site.
   website: (
     <Glyph>
       <rect x="2.5" y="4" width="19" height="16" rx="2" />
@@ -1168,7 +1168,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M9 12.5A1.5 1.5 0 0110.5 11h2l1.5 1.5h4a1.5 1.5 0 011.5 1.5v4a1.5 1.5 0 01-1.5 1.5h-8A1.5 1.5 0 019 19z" />
     </Glyph>
   ),
-  // A new design dropping into its folder: where things go without being told.
+  // A new site dropping into its folder: where things go without being told.
   'default-folders': (
     <Glyph>
       <path d="M3 10.5A1.5 1.5 0 014.5 9h3L9 10.5h10.5A1.5 1.5 0 0121 12v6.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5z" />
@@ -1261,7 +1261,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   ),
   // Search Panel guides. Six articles about one control, so by the rule the
   // Behaviour batch settled on, none of these draws a magnifier, `the-search-
-  // panel` below already does. Each draws WHAT you find: designs, a team, a tab
+  // panel` below already does. Each draws WHAT you find: sites, a team, a tab
   // and an element, a shape landing on the canvas, a new tab.
   'command-palette': (
     <Glyph>

@@ -76,7 +76,7 @@ type IconButtonProps = {
   active?: boolean;
   // Single-key shortcut letter (e.g. "R"). Renders a corner badge
   // whenever the user is holding Cmd/Ctrl, so the palette becomes a
-  // self-designing cheat sheet without permanent visual clutter.
+  // self-building cheat sheet without permanent visual clutter.
   // The shortcut itself is bound centrally in useEditorKeyboardShortcuts;
   // this prop is purely the visual reveal.
   shortcut?: string;

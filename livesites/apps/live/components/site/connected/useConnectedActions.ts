@@ -3,7 +3,7 @@
 // its app, Refresh, Change Source and Disconnect, shared by the section toolbar and the Design panel's From.
 import { useMemo } from 'react';
 import { isConnected, type SiteSection } from '@livesites/design/site';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor } from '../site-editor-store';

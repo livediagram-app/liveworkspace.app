@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesignIndexRoutes, handleDesignList } from './design-index-routes';
+import { handleSiteIndexRoutes, handleSiteList } from './site-index-routes';
 
-// Archived for API clients (the MCP's archive_design and unarchive_design, the CLI's design archive and unarchive;
-// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"): POST /api/designs/:id/archive and
+// Archived for API clients (the MCP's archive_site and unarchive_site, the CLI's design archive and unarchive;
+// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"): POST /api/sites/:id/archive and
 // /unarchive pass to the index as the caller, its refusals answered as its own, and `archived=1` lists the Archived.
 
 const ENV = { INDEX_ORIGIN: 'https://index.test', INDEX_KEY: 'k' } as unknown as Env;
@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 const post = (path: string, body?: unknown) =>
-  handleDesignIndexRoutes(
+  handleSiteIndexRoutes(
     makeTestRouteContext('POST', path, {
       accountUserId: 'user_a',
       owner: 'user_a',
@@ -56,31 +56,31 @@ const post = (path: string, body?: unknown) =>
     }),
   );
 
-describe('POST /api/designs/:id/archive', () => {
-  it('archives at the index and answers the design', async () => {
-    const res = (await post('/api/designs/d1/archive'))!;
+describe('POST /api/sites/:id/archive', () => {
+  it('archives at the index and answers the site', async () => {
+    const res = (await post('/api/sites/d1/archive'))!;
     expect(res.status).toBe(200);
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /items/d1/archive']);
-    const body = await res.json<{ design: { id: string; name: string } }>();
-    expect(body.design).toMatchObject({ id: 'd1', name: 'Old plan' });
+    const body = await res.json<{ site: { id: string; name: string } }>();
+    expect(body.site).toMatchObject({ id: 'd1', name: 'Old plan' });
   });
 
   it('answers the index’s refusal as its own: not the owner, or in the Trash', async () => {
     answer = () => Response.json({ error: 'not_owner' }, { status: 403 });
-    const notOwner = (await post('/api/designs/d1/archive'))!;
+    const notOwner = (await post('/api/sites/d1/archive'))!;
     expect(notOwner.status).toBe(403);
     expect(await notOwner.json()).toEqual({ error: 'not_owner' });
     answer = () => Response.json({ error: 'trashed' }, { status: 409 });
-    expect((await post('/api/designs/d1/archive'))!.status).toBe(409);
+    expect((await post('/api/sites/d1/archive'))!.status).toBe(409);
   });
 });
 
-describe('POST /api/designs/:id/unarchive', () => {
+describe('POST /api/sites/:id/unarchive', () => {
   it('moves it out to the top of My Work unless told where', async () => {
-    expect((await post('/api/designs/d1/unarchive'))!.status).toBe(200);
-    expect(
-      (await post('/api/designs/d1/unarchive', { folderId: 'f1', teamId: 't1' }))!.status,
-    ).toBe(200);
+    expect((await post('/api/sites/d1/unarchive'))!.status).toBe(200);
+    expect((await post('/api/sites/d1/unarchive', { folderId: 'f1', teamId: 't1' }))!.status).toBe(
+      200,
+    );
     expect(calls.map((c) => [c.method, c.path, c.body])).toEqual([
       ['PATCH', '/items/d1?from=archived', { folderId: null, teamId: null }],
       ['PATCH', '/items/d1?from=archived', { folderId: 'f1', teamId: 't1' }],
@@ -89,13 +89,13 @@ describe('POST /api/designs/:id/unarchive', () => {
 
   it('moves nothing for one that is not archived: the index refuses it, 409', async () => {
     answer = () => Response.json({ error: 'not_archived' }, { status: 409 });
-    const res = (await post('/api/designs/d1/unarchive'))!;
+    const res = (await post('/api/sites/d1/unarchive'))!;
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: 'not_archived' });
   });
 
   it('refuses a body that names no place, without asking the index', async () => {
-    const res = (await post('/api/designs/d1/unarchive', { folderId: 7 }))!;
+    const res = (await post('/api/sites/d1/unarchive', { folderId: 7 }))!;
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'invalid_body' });
     expect(calls).toEqual([]);
@@ -103,18 +103,18 @@ describe('POST /api/designs/:id/unarchive', () => {
 
   it('leaves another door to the rest of the routes', async () => {
     expect(
-      await handleDesignIndexRoutes(
-        makeTestRouteContext('GET', '/api/designs/d1/archive', { env: ENV }),
+      await handleSiteIndexRoutes(
+        makeTestRouteContext('GET', '/api/sites/d1/archive', { env: ENV }),
       ),
     ).toBeNull();
   });
 });
 
-describe('GET /api/designs?archived=1', () => {
+describe('GET /api/sites?archived=1', () => {
   it('lists the Archived view at the index', async () => {
     answer = () => Response.json({ items: [ITEM], nextCursor: null });
-    const res = await handleDesignList(
-      makeTestRouteContext('GET', '/api/designs?team=all&archived=1&limit=5', {
+    const res = await handleSiteList(
+      makeTestRouteContext('GET', '/api/sites?team=all&archived=1&limit=5', {
         accountUserId: 'user_a',
         owner: 'user_a',
         env: ENV,
@@ -123,7 +123,7 @@ describe('GET /api/designs?archived=1', () => {
     );
     expect(res.status).toBe(200);
     expect(calls[0]!.path).toContain('view=archived');
-    const body = await res.json<{ designs: { id: string }[] }>();
-    expect(body.designs.map((d) => d.id)).toEqual(['d1']);
+    const body = await res.json<{ sites: { id: string }[] }>();
+    expect(body.sites.map((d) => d.id)).toEqual(['d1']);
   });
 });

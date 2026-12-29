@@ -13,9 +13,9 @@ function setup(overrides: Partial<Deps> = {}) {
   const deps: Deps = {
     roomRef: { current: { send: (m: RoomOutgoing) => void sent.push(m) } },
     hydrated: true,
-    designId: 'd1',
-    designShareable: true,
-    designTeamId: null,
+    siteId: 'd1',
+    siteShareable: true,
+    siteTeamId: null,
     activeId: 'tab1',
     canvasTool: 'laser',
     ...overrides,

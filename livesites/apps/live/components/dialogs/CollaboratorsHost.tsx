@@ -2,8 +2,8 @@
 
 import dynamic from 'next/dynamic';
 
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
-import { useSelectTab } from '@/app/design/[id]/useSelectTab';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
+import { useSelectTab } from '@/app/site/[id]/useSelectTab';
 
 const CollaboratorsDialog = dynamic(
   () => import('@/components/dialogs/CollaboratorsDialog').then((m) => m.CollaboratorsDialog),

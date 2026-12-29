@@ -29,7 +29,7 @@ export function quickStyleLaneLeft(
 // The corner panels' resting inset, kept past the sidebar.
 const QUICK_STYLE_CORNER_GAP = 12;
 
-/** What a sidebar drawn at the panels' scale (`zoom`) spreads on to fill its place: its design width, and the place's
+/** What a sidebar drawn at the panels' scale (`zoom`) spreads on to fill its place: its site width, and the place's
  *  height undone by the zoom (zooms multiply). The Quick Style rows wear it. */
 export function quickStyleSidebarFill(
   panelScale: number,

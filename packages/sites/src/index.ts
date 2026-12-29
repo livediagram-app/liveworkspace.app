@@ -244,7 +244,7 @@ export type AppItems = {
   nouns: string;
   // The app's API's word for one item: its path segment (`/api/<apiNoun>s/…`), and a workbench's item scope with its
   // `<apiNoun>Id` (liveworkspace/docs/specs/011-workbench/workbench.md).
-  apiNoun: 'document' | 'project' | 'design';
+  apiNoun: 'document' | 'project' | 'design' | 'site';
   // Where the app opens one item: `${url}${itemPath}<id>`.
   itemPath: string;
   // Where the app makes one: `${url}${newPath}` (`?folder=`, `?team=` and `?template=` ride on it).
@@ -485,21 +485,21 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     site: 'livesites.app',
     noun: 'Site',
     nouns: 'Sites',
-    apiNoun: 'design',
-    itemPath: '/design/',
+    apiNoun: 'site',
+    itemPath: '/site/',
     newPath: '/new',
     offlinePath: '/explorer/offline',
     offlineConversions: true,
     offlineNew: true,
-    offlineStore: { db: 'livesites-offline', store: 'designs' },
-    sharePath: '/design/shared?s=',
+    offlineStore: { db: 'livesites-offline', store: 'sites' },
+    sharePath: '/site/shared?s=',
     imagesPath: '/api/images',
     shapeLibrariesPath: null,
     walkthroughsPath: '/api/walkthroughs',
     libraryPath: '/api/library',
     imports: [],
     importPath: null,
-    share: shareOf(itemTabsPath('designs'), 'livesites tab', itemCommunityPath('designs')),
+    share: shareOf(itemTabsPath('sites'), 'livesites tab', itemCommunityPath('sites')),
   },
 };
 

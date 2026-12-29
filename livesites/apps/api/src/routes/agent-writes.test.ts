@@ -4,12 +4,12 @@ import type { Element } from '@livesites/design';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
 // livesites-app/livesites.app#343: agent and API tab writes were lost or clobbered people's
 // edits (docs/specs/024-agents/agent-changesets.md "Why"). An agent wrote with the editor's
 // whole-tab PUT, which never reached the room; a person's next save, built from a copy without the
-// agent's change, erased it; and a personal design had no room at all.
+// agent's change, erased it; and a personal site had no room at all.
 
 const OWNER = 'user_owner';
 
@@ -53,7 +53,7 @@ function call(
     body,
     headers,
   });
-  return handleDesigns(who === 'agent' ? { ...base, token: { id: 'tok_1' } } : base);
+  return handleSites(who === 'agent' ? { ...base, token: { id: 'tok_1' } } : base);
 }
 
 function storedIds(db: SqliteD1, tabId: string): string[] {
@@ -61,9 +61,9 @@ function storedIds(db: SqliteD1, tabId: string): string[] {
   return (JSON.parse(row!.data as string) as { elements: Element[] }).elements.map((e) => e.id);
 }
 
-async function personalDesign(room: ReturnType<typeof roomRecorder>) {
-  const db = sqliteD1({ DESIGN_ROOM: room.binding } as unknown as Partial<Env>);
-  const created = await call(db, 'person', 'POST', '/api/designs', {
+async function personalSite(room: ReturnType<typeof roomRecorder>) {
+  const db = sqliteD1({ SITE_ROOM: room.binding } as unknown as Partial<Env>);
+  const created = await call(db, 'person', 'POST', '/api/sites', {
     id: 'D',
     name: 'Board',
     tabs: [{ id: 't1', name: 'Board', elements: [box('a')] }],
@@ -77,8 +77,8 @@ afterEach(() => vi.restoreAllMocks());
 describe('agent writes (#343)', () => {
   it('refuses a whole-tab save presented with an API token', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await personalDesign(roomRecorder());
-    const res = await call(db, 'agent', 'PUT', '/api/designs/D/tabs/t1', {
+    const db = await personalSite(roomRecorder());
+    const res = await call(db, 'agent', 'PUT', '/api/sites/D/tabs/t1', {
       id: 't1',
       name: 'Board',
       elements: [box('a'), box('b', 200)],
@@ -88,11 +88,11 @@ describe('agent writes (#343)', () => {
     expect(storedIds(db, 't1')).toEqual(['a']);
   });
 
-  it("relays an agent's changeset to a personal design's room", async () => {
+  it("relays an agent's changeset to a personal site's room", async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const room = roomRecorder();
-    const db = await personalDesign(room);
-    const res = await call(db, 'agent', 'POST', '/api/designs/D/tabs/t1/changesets', {
+    const db = await personalSite(room);
+    const res = await call(db, 'agent', 'POST', '/api/sites/D/tabs/t1/changesets', {
       operations: [{ op: 'add', element: box('b', 200) }],
     });
     expect(res.status).toBe(200);
@@ -102,10 +102,10 @@ describe('agent writes (#343)', () => {
 
   it("keeps an agent's element through a person's save from a copy without it", async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await personalDesign(roomRecorder());
-    const seen = await call(db, 'person', 'GET', '/api/designs/D/tabs/t1');
+    const db = await personalSite(roomRecorder());
+    const seen = await call(db, 'person', 'GET', '/api/sites/D/tabs/t1');
     const { tab } = await seen.json<{ tab: { rev: number } }>();
-    await call(db, 'agent', 'POST', '/api/designs/D/tabs/t1/changesets', {
+    await call(db, 'agent', 'POST', '/api/sites/D/tabs/t1/changesets', {
       operations: [{ op: 'add', element: box('b', 200) }],
     });
     // The person's autosave, built before the agent's change reached them.
@@ -113,7 +113,7 @@ describe('agent writes (#343)', () => {
       db,
       'person',
       'PUT',
-      '/api/designs/D/tabs/t1',
+      '/api/sites/D/tabs/t1',
       { id: 't1', name: 'Board', elements: [box('a', 0, 'moved by the person')] },
       { 'X-Changeset-Seen': String(tab.rev) },
     );
@@ -123,16 +123,16 @@ describe('agent writes (#343)', () => {
 
   it("keeps a person's save made between an agent's read and its write", async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await personalDesign(roomRecorder());
-    const read = await call(db, 'agent', 'GET', '/api/designs/D/tabs/t1');
+    const db = await personalSite(roomRecorder());
+    const read = await call(db, 'agent', 'GET', '/api/sites/D/tabs/t1');
     const { tab } = await read.json<{ tab: { rev: number } }>();
     // The person adds c while the model thinks.
-    await call(db, 'person', 'PUT', '/api/designs/D/tabs/t1', {
+    await call(db, 'person', 'PUT', '/api/sites/D/tabs/t1', {
       id: 't1',
       name: 'Board',
       elements: [box('a'), box('c', 400)],
     });
-    const res = await call(db, 'agent', 'POST', '/api/designs/D/tabs/t1/changesets', {
+    const res = await call(db, 'agent', 'POST', '/api/sites/D/tabs/t1/changesets', {
       operations: [{ op: 'add', element: box('b', 200) }],
       base: { rev: tab.rev },
     });

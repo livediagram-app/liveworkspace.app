@@ -9,7 +9,7 @@ import {
   pagesOf,
 } from '@livesites/design';
 
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { commitUserPreferences } from '@/lib/user-preferences';
 import { useCurrentPageKind } from '@/lib/current-page-kind';
 

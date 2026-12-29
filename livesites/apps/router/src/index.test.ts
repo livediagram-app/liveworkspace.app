@@ -9,8 +9,8 @@ describeAppRouter({
   router,
   app: 'livesites',
   editorBinding: 'LIVE',
-  apiItems: 'designs',
-  pageSegment: 'design',
+  apiItems: 'sites',
+  pageSegment: 'site',
   signedInCookie: 'lsite_signed_in',
   // `.href` rather than the URL object: this worker's tsconfig loads BOTH @cloudflare/workers-types and node, and
   // each declares a global `URL`. A string is the one argument both agree on.

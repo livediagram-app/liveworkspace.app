@@ -1,35 +1,35 @@
-// /api/designs/<id>/automations[/…]: the design's rules (docs/specs/013-workspace/automations.md "Share roles";
+// /api/sites/<id>/automations[/…]: the site's rules (docs/specs/013-workspace/automations.md "Share roles";
 // blueprint automations.md "Routes"). The routes themselves are the engine's (@liveworkspace/automations/room: the
 // list, a rule's save, toggle, duplicate, run, secret, the order, Test Rule, Describe a Rule, the Audit Trail and a
-// rule's summary); this file names the path and says who is calling, by the design's own gates:
+// rule's summary); this file names the path and says who is calling, by the site's own gates:
 //
-//   - an Editor of the whole design (gateEdit with no tab, so a link to one tab is refused; never a workbench embed);
+//   - an Editor of the whole site (gateEdit with no tab, so a link to one tab is refused; never a workbench embed);
 //   - signed in, in person or through their API token (a guest is not);
 //   - a token, and whether it only reads;
-//   - a reader: anyone holding a grant on the design, for a rule's summary.
+//   - a reader: anyone holding a grant on the site, for a rule's summary.
 //
-// Anyone but a signed-in Editor of the whole design is answered 403 `automations_need_editor` by the engine. Runs
-// inside the design's Durable Object, where the rules are.
+// Anyone but a signed-in Editor of the whole site is answered 403 `automations_need_editor` by the engine. Runs
+// inside the site's Durable Object, where the rules are.
 import {
   itemAutomationPath,
   itemCallerOf,
   serveItemAutomations,
 } from '@liveworkspace/automations/room';
-import { getDesign } from '../db';
+import { getSite } from '../db';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { accountCredentials } from '../auth/accounts';
 import { authorOf } from './changesets';
-import { gateEdit, grantOn, missingDesign, type DesignRouteContext } from './context';
+import { gateEdit, grantOn, missingSite, type SiteRouteContext } from './context';
 
-export async function handleAutomationRoutes(ctx: DesignRouteContext): Promise<Response | null> {
+export async function handleAutomationRoutes(ctx: SiteRouteContext): Promise<Response | null> {
   const { request, env, segments } = ctx;
   if (segments[3] !== 'automations' || segments.length > 6) return null;
   // The path after `…/automations` when it is a shape the engine serves, so any other touches nothing.
   const rest = itemAutomationPath([segments[4], segments[5]]);
   if (!rest) return null;
   const id = segments[2]!;
-  const existing = await getDesign(env, id);
-  if (!existing) return missingDesign(ctx, id);
+  const existing = await getSite(env, id);
+  if (!existing) return missingSite(ctx, id);
   return serveItemAutomations({
     engine: env.AUTOMATIONS,
     request,

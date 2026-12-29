@@ -6,10 +6,10 @@ import {
   test,
   adoptGuest,
   canvasFrame,
-  designHeaders,
+  siteHeaders,
   frameSections,
   mintGuest,
-  seedDesign,
+  seedSite,
 } from './fixtures';
 
 // Two people on one shared site (docs/specs/012-collaboration/realtime-conflict-resolution.md): each sees
@@ -45,7 +45,7 @@ test('two peers see each other, edit live, and every edit is kept', async ({
   const owner = await mintGuest(page.request);
   const id = crypto.randomUUID();
   const tabId = crypto.randomUUID();
-  const seeded = await seedDesign(page.request, owner, {
+  const seeded = await seedSite(page.request, owner, {
     id,
     name: 'Room',
     tabs: [
@@ -58,18 +58,18 @@ test('two peers see each other, edit live, and every edit is kept', async ({
     ],
   });
   expect(seeded.ok()).toBe(true);
-  const headers = await designHeaders(page.request, owner, id, {
+  const headers = await siteHeaders(page.request, owner, id, {
     Origin: new URL(baseURL!).origin,
   });
-  const share = await page.request.post(`${apiBase}/designs/${id}/share`, {
+  const share = await page.request.post(`${apiBase}/sites/${id}/share`, {
     headers,
     data: { role: 'edit' },
   });
   const code = ((await share.json()) as { link: { code: string } }).link.code;
 
-  const ownerPage = await openAs(browser, baseURL!, `/design/${id}`, owner);
+  const ownerPage = await openAs(browser, baseURL!, `/site/${id}`, owner);
   await canvasFrame(ownerPage).waitFor();
-  const peerPage = await openAs(browser, baseURL!, `/design/shared?s=${code}`, null);
+  const peerPage = await openAs(browser, baseURL!, `/site/shared?s=${code}`, null);
   // An edit link makes the visitor an Editor, who joins at once under a defaulted name (first-edit.md); Keep It
   // confirms it.
   await peerPage.getByRole('button', { name: 'Keep It' }).click();
@@ -89,7 +89,7 @@ test('two peers see each other, edit live, and every edit is kept', async ({
   await expect.poll(() => frameSections(peerPage)).toBe(4);
   await expect
     .poll(async () => {
-      const res = await ownerPage.request.get(`${apiBase}/designs/${id}/tabs/${tabId}`, {
+      const res = await ownerPage.request.get(`${apiBase}/sites/${id}/tabs/${tabId}`, {
         headers,
       });
       return res.ok()

@@ -14,7 +14,7 @@ import type { Tab } from './index';
 // `schemaVersion` is intentionally numeric + monotonic: when the
 // Tab shape changes incompatibly we bump it; the import path checks
 // `<= CURRENT` and either accepts or refuses with a clear error.
-// 2: freehand points are packed (docs/specs/006-design/stroke-points.md); a version 1 file
+// 2: freehand points are packed (docs/specs/006-site/stroke-points.md); a version 1 file
 // imports through the stored-tab migration, and an older editor refuses a version 2 file.
 export const TAB_SCHEMA_VERSION = 2;
 

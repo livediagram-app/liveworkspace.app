@@ -38,7 +38,7 @@ function harness(editingId: string | null) {
       setSelectedId: () => {},
       setMultiSelectedIds: () => {},
       ownerId: 'me',
-      designId: 'd',
+      siteId: 'd',
       toast: { error: vi.fn() } as never,
     }),
   );

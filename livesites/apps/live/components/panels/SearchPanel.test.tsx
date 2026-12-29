@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// A search result for a design saved only in this browser carries the Offline pill as a
-// plain label (docs/specs/006-design/offline-mode.md#offline-pill).
+// A search result for a site saved only in this browser carries the Offline pill as a
+// plain label (docs/specs/006-site/offline-mode.md#offline-pill).
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
@@ -12,15 +12,15 @@ import { SearchPanel } from './SearchPanel';
 afterEach(cleanup);
 
 describe('SearchPanel', () => {
-  it('labels a design kept Offline result, with what it means', () => {
+  it('labels a site kept Offline result, with what it means', () => {
     render(
       <SearchPanel
-        designs={[
+        sites={[
           { id: 'l1', name: 'Workshop notes', localOnly: true },
           { id: 'c1', name: 'Cloud plan' },
         ]}
         folders={[]}
-        onSelectDesign={vi.fn()}
+        onSelectSite={vi.fn()}
         onClose={vi.fn()}
       />,
     );
@@ -34,7 +34,7 @@ describe('SearchPanel', () => {
   // A touch screen has no Esc key: its close button shows a × there, the Esc key cap on a keyboard's screen.
   it('closes with a button that reads Esc on a fine pointer and shows a × on a coarse one', () => {
     const onClose = vi.fn();
-    render(<SearchPanel designs={[]} folders={[]} onSelectDesign={vi.fn()} onClose={onClose} />);
+    render(<SearchPanel sites={[]} folders={[]} onSelectSite={vi.fn()} onClose={onClose} />);
     const close = screen.getByRole('button', { name: 'Close' });
     expect(close.querySelector('kbd')!.className).toContain('pointer-coarse:hidden');
     expect(close.querySelector('svg')!.getAttribute('class')).toContain('pointer-coarse:block');
@@ -47,7 +47,7 @@ describe('SearchPanel', () => {
     document.body.appendChild(opener);
     opener.focus();
     const { unmount } = render(
-      <SearchPanel designs={[]} folders={[]} onSelectDesign={vi.fn()} onClose={vi.fn()} />,
+      <SearchPanel sites={[]} folders={[]} onSelectSite={vi.fn()} onClose={vi.fn()} />,
     );
     expect(screen.getByRole('dialog', { name: 'Search' }).getAttribute('aria-modal')).toBe('true');
     expect(document.activeElement).toBe(screen.getByPlaceholderText(/Search sites/));
@@ -60,12 +60,12 @@ describe('SearchPanel', () => {
   it('is a combobox whose active option follows the arrow keys, and says how many it found', () => {
     render(
       <SearchPanel
-        designs={[
+        sites={[
           { id: 'a', name: 'Alpha plan' },
           { id: 'b', name: 'Alpha notes' },
         ]}
         folders={[]}
-        onSelectDesign={vi.fn()}
+        onSelectSite={vi.fn()}
         onClose={vi.fn()}
       />,
     );
@@ -95,9 +95,9 @@ describe('SearchPanel', () => {
     const onSelectWorkspaceItem = vi.fn();
     render(
       <SearchPanel
-        designs={[{ id: 'own', name: 'Road trip' }]}
+        sites={[{ id: 'own', name: 'Road trip' }]}
         folders={[]}
-        onSelectDesign={vi.fn()}
+        onSelectSite={vi.fn()}
         workspace={{ client: { listItems } as unknown as IndexClient }}
         onSelectWorkspaceItem={onSelectWorkspaceItem}
         onClose={vi.fn()}
@@ -132,9 +132,9 @@ describe('SearchPanel', () => {
     });
     render(
       <SearchPanel
-        designs={[]}
+        sites={[]}
         folders={[]}
-        onSelectDesign={vi.fn()}
+        onSelectSite={vi.fn()}
         workspace={{ client: { listItems } as unknown as IndexClient }}
         onClose={vi.fn()}
       />,

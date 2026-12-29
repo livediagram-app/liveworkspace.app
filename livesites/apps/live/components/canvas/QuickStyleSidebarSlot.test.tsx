@@ -37,7 +37,7 @@ describe('quickStyleLaneLeft', () => {
 });
 
 describe('quickStyleSidebarFill', () => {
-  it('fills its place under the panels zoom: its design width, the height undone by the zoom', () => {
+  it('fills its place under the panels zoom: its site width, the height undone by the zoom', () => {
     expect(quickStyleSidebarFill(1)).toEqual({ width: 266, height: '100%' });
     expect(quickStyleSidebarFill(1.25, 300)).toEqual({ width: 300, height: '80%' });
   });

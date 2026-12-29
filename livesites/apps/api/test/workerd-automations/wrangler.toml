@@ -8,7 +8,7 @@ compatibility_date = "2026-05-29"
 workers_dev = false
 
 [[durable_objects.bindings]]
-name = "DESIGN_ROOM"
+name = "SITE_ROOM"
 class_name = "TestRoom"
 
 [[migrations]]

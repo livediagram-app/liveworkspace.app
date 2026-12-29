@@ -77,9 +77,9 @@ export const presenceSet = defineVerb({
         message: REFUSALS[parsed.code],
         hint: 'livesites presence set --help',
       });
-    const { design, tab } = await tabOf(ctx, input.site, input.tab);
+    const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
     const { presence } = await ctx.api.json<{ presence: AgentPresenceResult }>(
-      `${tabPath(design.id, tab.id)}/presence`,
+      `${tabPath(siteItem.id, tab.id)}/presence`,
       { method: 'PUT', body: JSON.stringify(body) },
     );
     return { tabName: tab.name, presence };
@@ -105,8 +105,8 @@ export const presenceClear = defineVerb({
   input: z.object({ site: docArg, tab: tabFlag }),
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.site, input.tab);
-    const res = await ctx.api.fetch(`${tabPath(design.id, tab.id)}/presence`, {
+    const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
+    const res = await ctx.api.fetch(`${tabPath(siteItem.id, tab.id)}/presence`, {
       method: 'DELETE',
     });
     if (!res.ok) throw new ApiError(res.status, await res.text());

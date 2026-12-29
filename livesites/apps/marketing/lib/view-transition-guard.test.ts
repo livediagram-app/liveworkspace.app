@@ -6,5 +6,5 @@ describeViewTransitionGuard({
   segments: NON_MARKETING_SEGMENTS,
   product: 'livesites',
   featurePath: '/features/diagrams',
-  itemPath: '/design/abc',
+  itemPath: '/site/abc',
 });

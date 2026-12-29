@@ -32,7 +32,7 @@ describe('verifiedSessionOf', () => {
       account: true,
       workbenchPairing: 'w',
       adderKey: 'a',
-      designId: 'd',
+      siteId: 'd',
       apiToken: null,
       grantExp: null,
       head: { owner: 'user_o', team: null },
@@ -85,15 +85,15 @@ describe('newSessionAttachment', () => {
         personTag: long,
         workbenchPairing: long,
         adderKey: long,
-        designId: long,
+        siteId: long,
       },
       'presence-1',
     );
     expect(a.presenceId).toBe('presence-1');
     expect(a.presence).toBeNull();
-    expect([a.personTag, a.workbenchPairing, a.adderKey, a.designId].map((s) => s?.length)).toEqual(
-      [64, 36, 32, 200],
-    );
+    expect([a.personTag, a.workbenchPairing, a.adderKey, a.siteId].map((s) => s?.length)).toEqual([
+      64, 36, 32, 200,
+    ]);
   });
 });
 
@@ -107,11 +107,11 @@ describe('a long design id', () => {
         personTag: null,
         workbenchPairing: null,
         adderKey: null,
-        designId: id,
+        siteId: id,
       },
       'presence-1',
     );
-    expect(a.designId).toBe(id);
+    expect(a.siteId).toBe(id);
   });
 });
 

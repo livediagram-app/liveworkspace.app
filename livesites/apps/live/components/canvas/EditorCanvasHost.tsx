@@ -23,7 +23,7 @@ import { siteEditorState } from '@/components/site/site-editor-store';
 import { Canvas } from '@/components/canvas/Canvas';
 import { InspectSessionContext } from '@/components/canvas/inspect/InspectSessionContext';
 import { useInspectHost } from '@/components/canvas/inspect/useInspectHost';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { useTemplateStartOpen } from '@/components/start/useTemplateStartShown';
 import { CanvasThemeProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
@@ -75,8 +75,8 @@ export function EditorCanvasHost() {
     accountDisplayName,
     accountUserId,
     styleNewElement,
-    designId,
-    designName,
+    siteId,
+    siteName,
     editingId,
     embedMode,
     workbenchMode,
@@ -87,7 +87,7 @@ export function EditorCanvasHost() {
     identityTrayOpen,
     imageContext,
     isOwner,
-    canShareDesign,
+    canShareSite,
     setShareDialogOpen,
     releaseSelectionLock,
     isPinchingRef,
@@ -131,10 +131,10 @@ export function EditorCanvasHost() {
     wireframeTab: pagesMode?.pages[0]?.kind === 'wireframe',
     ready: hydrated && loadedTabIds.has(activeTab.id),
     activeTab,
-    designId,
-    designName,
+    siteId,
+    siteName,
     sessionShareCode,
-    canShareDesign,
+    canShareSite,
     openShare: () => setShareDialogOpen(true),
     imageContext,
   });
@@ -144,9 +144,9 @@ export function EditorCanvasHost() {
     wireframeTab: pagesMode?.pages[0]?.kind === 'wireframe',
     ready: hydrated && loadedTabIds.has(activeTab.id),
     tabId: activeTab.id,
-    designId,
+    siteId,
     sessionShareCode,
-    canShareDesign,
+    canShareSite,
     openShare: () => setShareDialogOpen(true),
     focusPage: (pageId) => pagesMode?.focusPage(pageId),
   });
@@ -206,7 +206,7 @@ export function EditorCanvasHost() {
     plainPaper(surface),
     pageView,
   );
-  // Lazy per-tab load gate (docs/specs/006-design/per-tab-storage.md): show a blocking loader / error over
+  // Lazy per-tab load gate (docs/specs/006-site/per-tab-storage.md): show a blocking loader / error over
   // the canvas while the active tab's content is still being fetched, so
   // the user never edits a blank placeholder whose autosave would
   // overwrite the real server row. Derived once in useEditorState (it also
@@ -286,7 +286,7 @@ export function EditorCanvasHost() {
               canMove={inspecting ? NEVER : can.move}
               canWriteText={inspecting ? NEVER : can.writeText}
               canResize={inspecting ? NEVER : can.resize}
-              designName={designName}
+              siteName={siteName}
               tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
               tabBackgroundColor={backdrop.backgroundColor}
               tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
@@ -311,7 +311,7 @@ export function EditorCanvasHost() {
               projectElement={projectStockColours.one}
               tabLayers={activeTab.layers}
               editorMode={editorMode.mode}
-              // No page while Start Designing is open (docs/specs/007-editor/start-diagramming.md "Start Designing"):
+              // No page while Start Building is open (docs/specs/007-editor/start-diagramming.md "Start Building"):
               // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
               // Nor on a site tab, for any role (canvas-pages-mode.ts).
               pagesMode={canvasPagesMode(pagesMode, {

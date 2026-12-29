@@ -1,6 +1,6 @@
 // `push <file>` (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI28): each tab whose elements changed in a
 // pull file goes back as a `replace` changeset based on its pulled revision, strictly, so a tab changed on the server
-// since is refused as stale and nothing is overwritten blindly. A tab the design lacks is created. Only elements
+// since is refused as stale and nothing is overwritten blindly. A tab the site lacks is created. Only elements
 // travel: changed settings and a tab gone from the file are named, never applied. The file's revisions and hashes
 // follow the tabs that landed.
 
@@ -12,7 +12,7 @@ import {
   type VerbContext,
   type WriteFlags,
 } from '@livesites/agent-verbs';
-import type { ChangesetResponse, DesignResponse } from '@livesites/api-schema';
+import type { ChangesetResponse, SiteResponse } from '@livesites/api-schema';
 import type { Tab } from '@livesites/design';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
@@ -46,7 +46,7 @@ type TabPlan = { tab: Tab; create: boolean; hashes: { hash: string; settingsHash
 async function planOf(ctx: VerbContext, file: PullFile, onServer: Set<string>): Promise<TabPlan[]> {
   const { tabs: pulled } = file.livesitesSync;
   const plans: TabPlan[] = [];
-  for (const tab of file.design.tabs) {
+  for (const tab of file.site.tabs) {
     const hashes = await tabHashes(tab);
     const was = pulled[tab.id];
     const create = !was || !onServer.has(tab.id);
@@ -60,7 +60,7 @@ async function planOf(ctx: VerbContext, file: PullFile, onServer: Set<string>): 
       );
     if (create || hashes.hash !== was.hash) plans.push({ tab, create, hashes });
   }
-  const inFile = new Set(file.design.tabs.map((t) => t.id));
+  const inFile = new Set(file.site.tabs.map((t) => t.id));
   for (const id of Object.keys(pulled))
     if (!inFile.has(id) && onServer.has(id)) ctx.notice(`not pushed: removing tab ${id}`);
   return plans;
@@ -80,10 +80,12 @@ export async function pushFile(
       message: `${input.file} was pulled from ${file.livesitesSync.host}, not ${host}`,
       hint: `livesites push ${input.file} --host ${file.livesitesSync.host}`,
     });
-  const designId = file.design.id;
-  const { design } = await ctx.api.json<DesignResponse>(`/designs/${encodeURIComponent(designId)}`);
-  const plans = await planOf(ctx, file, new Set(design.tabs.map((t) => t.id)));
-  ctx.log(`push ${designId} ${plans.length} changed tabs`);
+  const siteId = file.site.id;
+  const { site: siteItem } = await ctx.api.json<SiteResponse>(
+    `/sites/${encodeURIComponent(siteId)}`,
+  );
+  const plans = await planOf(ctx, file, new Set(siteItem.tabs.map((t) => t.id)));
+  ctx.log(`push ${siteId} ${plans.length} changed tabs`);
   if (plans.length === 0) return { lines: ['nothing to push'], exit: EXIT.done };
   const lines: string[] = [];
   let exit: ExitCode = EXIT.done;
@@ -94,7 +96,7 @@ export async function pushFile(
     ...(input.waitHeld ? { waitHeld: input.waitHeld } : {}),
   };
   for (const { tab, create, hashes } of plans) {
-    const target = { designId, tabId: tab.id, tabName: tab.name, site: designId };
+    const target = { siteId, tabId: tab.id, tabName: tab.name, site: siteId };
     let response: ChangesetResponse;
     try {
       response = await submitChangeset(
@@ -135,7 +137,7 @@ export async function pushFile(
   // overwrite unpushed changes unless --force).
   if (exit === EXIT.conflict)
     io.stderr(
-      `hint: see the host's version beside yours: ${PRODUCT.name} pull ${designId} --to <another folder>; redo your edits on it, or drop them: ${PRODUCT.name} pull ${designId} --force\n`,
+      `hint: see the host's version beside yours: ${PRODUCT.name} pull ${siteId} --to <another folder>; redo your edits on it, or drop them: ${PRODUCT.name} pull ${siteId} --force\n`,
     );
   return { lines, exit };
 }

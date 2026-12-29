@@ -95,7 +95,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Action|Created|EmailOn':
     'Someone assigned an action to a teammate on an element and chose to email them about it.',
   'Action|Deleted|': 'Someone removed an assigned action from an element.',
-  'Action|Moved|DesignToTeam':
+  'Action|Moved|SiteToTeam':
     "While assigning an action to someone, the site was moved into that person's team so they'd have access to it.",
   'Action|Opened|': 'Someone opened the popover for an action already assigned to an element.',
   'Action|Resolved|': 'Someone marked an assigned action as done.',
@@ -509,7 +509,7 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone pressed Select Image on an empty image's placeholder to open the image picker.",
   'Element|Used|ImageSearch': 'Someone attached a picture found with image search to an image.',
   'Element|Used|Video': 'Someone pressed play on a video element.',
-  'Email|Sent|DesignJoined':
+  'Email|Sent|SiteJoined':
     "An email went out to a site's owner after someone opened it for the first time through a share link.",
   'Email|Sent|FirstShare': "An email went out marking someone's first time sharing a site.",
   'Email|Sent|Milestone':
@@ -535,11 +535,11 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A part of the editor or help centre crashed with an error nothing in the code caught. No longer recorded in this bare form; a crash like this now also records which page it happened on and what kind of error it was.',
   'Error|Client|UnhandledRejection':
     'A background task failed and nothing in the code handled the failure. No longer recorded in this bare form; a failure like this now also records which page it happened on and what kind of error it was.',
-  'Error|Warning|DesignLoad.Slow':
+  'Error|Warning|SiteLoad.Slow':
     'A site took more than 10 seconds to load, so the opening screen offered Refresh.',
-  'Error|Warning|DesignLoad.AutoReload':
+  'Error|Warning|SiteLoad.AutoReload':
     'A site load hit its 30-second limit and the page reloaded itself once to try a fresh start.',
-  'Error|Warning|DesignLoad.Late':
+  'Error|Warning|SiteLoad.Late':
     'A site finished loading after its 30-second limit had already shown the error screen; the editor replaced it.',
   'Error|Warning|OfflineStore.Unavailable':
     "The browser's local database did not open in time, so the load carried on without checking for Offline Mode sites.",
@@ -572,7 +572,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Home|Opened|Landing':
     'Someone arrived at the Explorer with Home as the very section that loaded.',
   'Home|Opened|Nav': 'Someone went to Home from another section of the Explorer.',
-  'UI|Selected|Sidebar.TrashDropDesign':
+  'UI|Selected|Sidebar.TrashDropSite':
     "Someone dragged a site onto the Trash row in the Explorer's sidebar, moving it to the Trash.",
   'UI|Selected|Sidebar.TrashDropFolder':
     "Someone dragged one of their folders onto the Trash row in the Explorer's sidebar to delete it.",
@@ -592,7 +592,7 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone with no sites yet started a popular template from the first-run Home.',
   'Home|Selected|Hero.Designs': 'Someone followed the sites pill at the top of Home to My Work.',
   'Home|Selected|Hero.Inbox': 'Someone followed the Inbox pill at the top of Home to their Inbox.',
-  'Home|Selected|Hero.NewDesign':
+  'Home|Selected|Hero.NewSite':
     'Someone started a new site from the New site button in the search field at the top of Home.',
   'Home|Selected|MostUsed':
     "Someone opened a site from Home's Most Used, the ones they used on the most days.",
@@ -667,19 +667,19 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Community|Selected|Mine':
     'Someone turned on My Shares, to see the sites they shared to the Community and how they are doing.',
   'Mcp|Used|AddTab': 'An AI tool connected over MCP added a new tab to a site.',
-  'Mcp|Used|CreateDesign': 'An AI tool connected over MCP created a new site.',
-  'Mcp|Used|FindDesigns': "An AI tool connected over MCP searched for one of the user's sites.",
-  'Mcp|Used|ReadDesign': "An AI tool connected over MCP read a site's contents.",
-  'Mcp|Used|RenameDesign': 'An AI tool connected over MCP renamed a site.',
-  'Mcp|Used|StyleDesign': 'An AI tool connected over MCP changed a site’s theme, font or finish.',
-  'Mcp|Used|ShareDesign': 'An AI tool connected over MCP generated a share link for a site.',
-  'Mcp|Used|UpdateDesign': "An AI tool connected over MCP updated a tab's content in a site.",
+  'Mcp|Used|CreateSite': 'An AI tool connected over MCP created a new site.',
+  'Mcp|Used|FindSites': "An AI tool connected over MCP searched for one of the user's sites.",
+  'Mcp|Used|ReadSite': "An AI tool connected over MCP read a site's contents.",
+  'Mcp|Used|RenameSite': 'An AI tool connected over MCP renamed a site.',
+  'Mcp|Used|StyleSite': 'An AI tool connected over MCP changed a site’s theme, font or finish.',
+  'Mcp|Used|ShareSite': 'An AI tool connected over MCP generated a share link for a site.',
+  'Mcp|Used|UpdateSite': "An AI tool connected over MCP updated a tab's content in a site.",
   'Note|Added|': 'A note was added to an element (first non-empty save).',
   'Note|Changed|': "An existing note's text was edited.",
   'Note|Deleted|': 'A note was cleared from an element.',
   'Note|Opened|': 'Someone opened the note popover on an element.',
   'Page|View|/': 'Someone visited the marketing homepage.',
-  'Page|View|/design':
+  'Page|View|/site':
     "Someone opened a site in the editor. Every site's page counts under this same path, with no site-specific detail recorded.",
   'Page|View|/explorer': 'Someone opened the Explorer, landing on its default section.',
   'Page|View|/explorer/home': "Someone opened the Explorer's Home, its landing section.",
@@ -1316,9 +1316,9 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone turned off the email that arrives when someone comments on a site they own, in Settings > Notifications.',
   'UI|Toggled|NotifyCommentsOn':
     'Someone turned on the email that arrives when someone comments on a site they own, in Settings > Notifications.',
-  'UI|Toggled|NotifyDesignJoinOff':
+  'UI|Toggled|NotifySiteJoinOff':
     'Someone turned off the email that arrives when a new person opens one of their shared sites, in Settings > Notifications.',
-  'UI|Toggled|NotifyDesignJoinOn':
+  'UI|Toggled|NotifySiteJoinOn':
     'Someone turned on the email that arrives when a new person opens one of their shared sites, in Settings > Notifications.',
   'UI|Toggled|NotifyInviteResponseOff':
     'Someone turned off the email that arrives when a team invite they sent is accepted or declined, in Settings > Notifications.',
@@ -1952,9 +1952,9 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   AcceptTeamInvite: 'accepting a team invite',
   AddTab: 'adding a tab to a site, from an AI tool connected over MCP',
   AppendChangeLog: "recording an entry in a site's since-removed change history",
-  CopyDesign: 'duplicating a site',
+  CopySite: 'duplicating a site',
   CreateCustomTheme: 'saving a new custom theme',
-  CreateDesign: 'creating a new site',
+  CreateSite: 'creating a new site',
   CreateFolder: 'creating a folder',
   CreateShareLink: 'generating a share link',
   CreateTeam: 'creating a team',
@@ -1964,7 +1964,7 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   DeleteChangeLogEntry: "removing one entry from a site's since-removed change history",
   DeleteComment: 'deleting a comment',
   DeleteCustomTheme: 'deleting a saved custom theme',
-  DeleteDesign: 'deleting a site',
+  DeleteSite: 'deleting a site',
   DeleteFolder: 'deleting a folder',
   DeleteImage: 'deleting a saved image',
   DeleteShareLink: 'deleting a share link',
@@ -1974,7 +1974,7 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   DismissTimelineEvent: 'clearing one entry from the activity timeline',
   DismissTimelineEvents: 'clearing entries from the activity timeline',
   ExtendShareLink: "extending a share link's expiry",
-  FindDesigns: 'searching for a site, from an AI tool connected over MCP',
+  FindSites: 'searching for a site, from an AI tool connected over MCP',
   InviteTeamMember: 'inviting someone to a team',
   JoinTeamByInviteLink: 'joining a team through its invite link',
   LinkTab: 'linking a tab into another site',
@@ -1996,23 +1996,23 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   LoadTeamLibrary: "loading a team's shared site library",
   NotifyAssignedAction: 'emailing someone about an action assigned to them',
   OauthExchange: 'connecting an AI tool over MCP',
-  ReadDesign: 'reading a site, from an AI tool connected over MCP',
+  ReadSite: 'reading a site, from an AI tool connected over MCP',
   ReadTeamInviteDecline: "opening a team invite email's Decline link",
-  RenameDesign: 'renaming a site, from an AI tool connected over MCP',
+  RenameSite: 'renaming a site, from an AI tool connected over MCP',
   ResolveTeamInviteLink: "opening a team's invite link",
   RevokeTeamInviteLink: "turning off a team's invite link",
   RevokeToken: 'revoking an API token',
-  SaveDesignMeta: "saving a site's name or other details",
+  SaveSiteMeta: "saving a site's name or other details",
   SaveSelf: "saving a visitor's own profile details",
   SaveTab: "saving a tab's contents",
   SearchIcons: 'searching the icon catalogue by name, from an AI tool connected over MCP',
   SendEmail: 'sending a transactional or lifecycle email',
   SetFolder: 'moving a site into, or out of, a folder',
   SetSharePassword: 'setting a password on a share link',
-  ShareDesign: 'generating a share link, from an AI tool connected over MCP',
-  StyleDesign: 'changing a site’s theme, font or finish, from an AI tool connected over MCP',
+  ShareSite: 'generating a share link, from an AI tool connected over MCP',
+  StyleSite: 'changing a site’s theme, font or finish, from an AI tool connected over MCP',
   UpdateCustomTheme: 'updating a saved custom theme',
-  UpdateDesign: 'updating a site, from an AI tool connected over MCP',
+  UpdateSite: 'updating a site, from an AI tool connected over MCP',
   UpdateFolder: 'renaming or updating a folder',
   UpdateTeam: "updating a team's name or organisation",
   UploadImage: 'uploading an image',

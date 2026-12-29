@@ -19,7 +19,7 @@ vi.mock('@liveworkspace/workbench/components/label-editor/plain-text-hug-measure
 }));
 
 // A text box whose edits land through the setters. Whether it hugs is its own sizing, whatever the
-// editor mode (docs/specs/006-design/design-structure.md).
+// editor mode (docs/specs/006-site/site-structure.md).
 function setup(el: Element) {
   let els: Element[] = [el];
   const commit = (map: (els: Element[]) => Element[]) => {
@@ -46,7 +46,7 @@ const hello = (patch: Partial<TextElement> = {}): TextElement => ({
   ...patch,
 });
 
-// docs/specs/006-design/design-structure.md (a text box's sizing): the box hugs its text through
+// docs/specs/006-site/site-structure.md (a text box's sizing): the box hugs its text through
 // every change to how the text is drawn.
 describe('useTextStyleSetters on a hugging text box', () => {
   it('re-hugs the box when the text size changes, and drops a Shift scale', () => {

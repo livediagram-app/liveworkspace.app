@@ -59,7 +59,7 @@ export type ShapeKind =
   // Tab window (docs/specs/009-elements/tab-window.md, retired): stored ones load as a frame named for the tab in
   // `windowTabId`; nothing makes one.
   | 'tab-window'
-  // Instance (docs/specs/009-elements/components.md): one element drawing a main of the design's component
+  // Instance (docs/specs/009-elements/components.md): one element drawing a main of the site's component
   // library (`componentId`) inside its box, with overrides as fields.
   | 'instance'
   | 'stadium'

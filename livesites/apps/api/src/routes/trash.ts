@@ -1,6 +1,6 @@
 // The Trash (own and every joined team's), for API clients (index-adapters.ts).
 
-import { trashPurgeDueAt, type TrashedDesign } from '@livesites/api-schema';
+import { trashPurgeDueAt, type TrashedSite } from '@livesites/api-schema';
 import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
 import { INDEX_APP } from '../index-service';
 import { json, noContent, notFound } from '../responses';
@@ -28,7 +28,7 @@ export async function handleTrash(ctx: RouteContext): Promise<Response> {
           .listTrash({ app: INDEX_APP, limit: LIST_LIMIT_MAX, ...(cursor ? { cursor } : {}) })
           .then((p) => ({ list: p.items, nextCursor: p.nextCursor })),
       );
-      const trash: TrashedDesign[] = items.map((item) => {
+      const trash: TrashedSite[] = items.map((item) => {
         const trashedAt = item.trashedAt ?? item.updatedAt;
         return {
           id: item.id,
@@ -46,7 +46,7 @@ export async function handleTrash(ctx: RouteContext): Promise<Response> {
     if (isRestore) {
       // Only what is in the Trash: a live one is 409 `not_trashed`, so no caller hears "restored" for nothing.
       const { item } = await client.restoreItem(id, { fromTrash: true });
-      return json({ design: { id: item.id, name: item.title } });
+      return json({ site: { id: item.id, name: item.title } });
     }
     // Only what is in the Trash: a live one is 409 `not_trashed`, never purged through this door.
     await client.deleteItem(id!, { permanent: true, fromTrash: true });

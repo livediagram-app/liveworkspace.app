@@ -10,9 +10,9 @@ export const ONE_TAB_ERROR = 'one_tab';
 export const ONE_TAB_WORDS =
   'A livesites site has one page tree in one tab; add a page with change_pages instead.';
 
-/** create_design asked for two or more tabs. */
+/** create_site asked for two or more tabs. */
 export const ONE_TAB_CREATE_WORDS =
-  'A livesites site has one page tree in one tab, so create_design makes one tab; add pages to it with change_pages instead.';
+  'A livesites site has one page tree in one tab, so create_site makes one tab; add pages to it with change_pages instead.';
 
 /** The tab folders asked to change: the MCP's change_tabs. */
 export const NO_TAB_FOLDERS_WORDS =
@@ -27,6 +27,6 @@ export const RETIRED_TAB_TOOLS: Readonly<Record<string, string>> = {
   change_tabs: NO_TAB_FOLDERS_WORDS,
 };
 
-/** A tab renamed or deleted on its own: rename_design's and delete_design's old `tabId`. */
+/** A tab renamed or deleted on its own: rename_site's and delete_site's old `tabId`. */
 export const NO_TAB_ON_ITS_OWN_WORDS =
-  'A livesites site has one tab, so a tab is never renamed or deleted on its own; rename_design and delete_design take the site.';
+  'A livesites site has one tab, so a tab is never renamed or deleted on its own; rename_site and delete_site take the site.';

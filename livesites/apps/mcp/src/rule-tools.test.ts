@@ -47,7 +47,7 @@ describe('the rule tools', () => {
     const client = await connectTestClient(api([]));
     const out = await client.callTool({
       name: 'list_rules',
-      arguments: { designId: 'd1', rule: 'Nope' },
+      arguments: { siteId: 'd1', rule: 'Nope' },
     });
     expect(out.isError).toBe(true);
     expect(textOf(out)).toBe('No rule "Nope". The rules: r1 "Tell the owner"');
@@ -59,7 +59,7 @@ describe('the rule tools', () => {
     const out = await client.callTool({
       name: 'change_rules',
       arguments: {
-        designId: 'd1',
+        siteId: 'd1',
         changes: [
           { op: 'off', rule: 'Tell the owner' },
           { op: 'set', rule: 'r1', steps: [{ kind: 'email', to: {} }] },
@@ -73,9 +73,9 @@ describe('the rule tools', () => {
         '(automation_invalid at steps.0.to): steps.0.to must name one. Fix that part and send the change again.',
     );
     expect(sent).toEqual([
-      'GET /designs/d1/automations',
-      'POST /designs/d1/automations/r1/toggle',
-      'PUT /designs/d1/automations/r1',
+      'GET /sites/d1/automations',
+      'POST /sites/d1/automations/r1/toggle',
+      'PUT /sites/d1/automations/r1',
     ]);
   });
 });

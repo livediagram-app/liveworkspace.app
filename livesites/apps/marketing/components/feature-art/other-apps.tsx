@@ -1,5 +1,5 @@
 // Feature illustrations for the work a site hands to the other liveworkspace apps, the Collaborate category's
-// "Your other apps" cards: Ask AI in Tools answering from the design's words, Send to Plan turning a review comment
+// "Your other apps" cards: Ask AI in Tools answering from the site's words, Send to Plan turning a review comment
 // into a liveplanner card, Start a Call Here opening a livehuddle call, and Connect a File adding another app's file
 // as a tab.
 // Same stage, parts and 6s timeline as ./review (app/feature-art/canvas.css); every piece settles to its finished

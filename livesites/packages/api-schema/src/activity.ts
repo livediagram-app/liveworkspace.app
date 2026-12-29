@@ -15,8 +15,8 @@
 // shared with them); `shareCode` is set only for 'shared', so the client
 // can build the visitor URL (docs/specs/013-workspace/embeds.md) the way Shared with You does.
 export type ActivityPlace = {
-  designId: string;
-  designName: string;
+  siteId: string;
+  siteName: string;
   teamId: string | null;
   via: 'own' | 'team' | 'shared';
   shareCode: string | null;
@@ -45,14 +45,14 @@ export type ActivityAction = ActivityPlace & {
 };
 
 // An unresolved comment thread the reader is in: they wrote a comment
-// in it, or it is on a design they own (owners already hear about every
+// in it, or it is on a site they own (owners already hear about every
 // new comment by email, docs/specs/014-identity/transactional-email.md).
 export type ActivityThread = ActivityPlace & {
   commentCount: number;
   latest: { text: string; authorName: string; authorColor: string; at: number };
   firstAt: number;
   youCommented: boolean;
-  onYourDesign: boolean;
+  onYourSite: boolean;
   // The reader is @-mentioned in the thread (docs/specs/012-collaboration/comment-mentions.md).
   mentionsYou: boolean;
 };

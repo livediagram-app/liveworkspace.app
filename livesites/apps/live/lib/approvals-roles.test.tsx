@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // docs/specs/013-workspace/share-roles.md "Approving is a Viewer's one write" and approvals.md, as the editor draws
-// them: an Editor of the whole design asks and cancels; an Editor confined to one tab, a Participant and a Viewer
+// them: an Editor of the whole site asks and cancels; an Editor confined to one tab, a Participant and a Viewer
 // cannot, but each answers a request that names them; a guest has no door at all. The index's half is
 // liveworkspace/apps/index/src/approvals.test.ts.
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
@@ -64,7 +64,7 @@ function doorFor(level: Level, opts: { tab?: boolean; accountId?: string | null 
       isStructureReadOnly: opts.tab ?? false,
       shareCode: level === 'edit' ? null : 'code1',
       client: api,
-      noun: 'design',
+      noun: 'site',
       teamMembers: async () => [],
       snapshots: null,
       setShareOpen: () => {},
@@ -87,7 +87,7 @@ describe('approvals by share role', () => {
     unmount();
   }, 60_000);
 
-  it('lets only an Editor of the whole design ask and cancel', () => {
+  it('lets only an Editor of the whole site ask and cancel', () => {
     expect(LEVELS.map((level) => doorFor(level).door?.canRequest)).toEqual([true, false, false]);
     expect(doorFor('edit', { tab: true }).door?.canRequest).toBe(false);
   });

@@ -11,7 +11,7 @@ import {
   historyTick,
   historyUndo,
   type History,
-} from './useDesignHistory';
+} from './useSiteHistory';
 import { useEditorDrag } from './useEditorDrag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 

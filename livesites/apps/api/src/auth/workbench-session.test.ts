@@ -6,7 +6,7 @@ import { resolveWorkbenchSession } from './workbench-session';
 // suite every product's api runs.
 describeWorkbenchSession({
   app: 'livesites',
-  item: 'design',
+  item: 'site',
   resolveWorkbenchSession,
   AccountsUnavailable,
 });

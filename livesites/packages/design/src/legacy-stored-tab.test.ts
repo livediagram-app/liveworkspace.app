@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { migrateStoredTab } from './stored-tab';
 
-describe('migrateStoredTab, element links from before the design rename', () => {
+describe('migrateStoredTab, element links from before the site rename', () => {
   it('upgrades a legacy link and keeps the tab kind', () => {
     const tab = {
       kind: 'diagram' as const,
@@ -11,6 +11,6 @@ describe('migrateStoredTab, element links from before the design rename', () => 
     } as unknown as Parameters<typeof migrateStoredTab>[0];
     const out = migrateStoredTab(tab) as unknown as { kind: string; elements: { link: unknown }[] };
     expect(out.kind).toBe('diagram');
-    expect(out.elements[0]!.link).toEqual({ kind: 'design', designId: 'd1', name: 'Roadmap' });
+    expect(out.elements[0]!.link).toEqual({ kind: 'site', siteId: 'd1', name: 'Roadmap' });
   });
 });

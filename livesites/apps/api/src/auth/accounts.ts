@@ -74,7 +74,7 @@ export async function getPersonIdentity(
 
   // The Explorer's tabs read takes any app's token (@liveworkspace/auth-client explorer-reads.ts): on
   // another app's address it asks as that app.
-  const audience = audiencesFor(request, env.API_RESOURCE, 'designs');
+  const audience = audiencesFor(request, env.API_RESOURCE, 'sites');
   const claims = await verifierFor(issuer, audience, env.ACCOUNTS)(token);
   if (!claims) {
     console.warn('[auth] access_token_rejected');

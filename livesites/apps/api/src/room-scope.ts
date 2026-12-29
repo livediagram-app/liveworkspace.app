@@ -7,7 +7,7 @@
 
 // Ops that carry no tab and say nothing about one, which a scoped session
 // still receives: the worker's share-link and Trash notices.
-const TAB_LESS_DELIVERED = new Set(['share-revoked', 'share-rescoped', 'design-trashed']);
+const TAB_LESS_DELIVERED = new Set(['share-revoked', 'share-rescoped', 'site-trashed']);
 
 // The tab-less ops a scoped session may itself send.
 // A follow (docs/specs/012-collaboration/follow-me-viewport.md) names a person, not a tab, so a scoped visitor may follow too.
@@ -34,7 +34,7 @@ export function opForScope(op: unknown, tabScope: string | null): unknown {
   if (tabScope === null) return op;
   const o = asOp(op);
   if (!o) return null;
-  if (o.kind === 'design-meta') return redactDesignMeta(o, tabScope);
+  if (o.kind === 'site-meta') return redactSiteMeta(o, tabScope);
   // A main of the component library (docs/specs/009-elements/components.md): only for a tab that uses it, so a
   // scoped session never receives a main its tab does not draw. A malformed `tabIds` withholds it.
   if (o.kind === 'component') {
@@ -50,7 +50,7 @@ export function opForScope(op: unknown, tabScope: string | null): unknown {
 export function scopedSenderMayRelay(op: unknown, tabScope: string | null): boolean {
   if (tabScope === null) return true;
   const o = asOp(op);
-  if (!o || o.kind === 'design-meta') return false;
+  if (!o || o.kind === 'site-meta') return false;
   if (o.kind === 'tab-meta' && renamesTab(op)) return false;
   const mine = onScope(o, tabScope);
   if (mine !== undefined) return mine;
@@ -86,10 +86,10 @@ export function opFromScopedSender(op: unknown, tabScope: string | null): unknow
   return { ...o, tab };
 }
 
-// design-meta carries every tab's name and folder. Other tabs keep their id
+// site-meta carries every tab's name and folder. Other tabs keep their id
 // and position and are marked out of scope, exactly like the REST design
-// (redactDesignForScope).
-function redactDesignMeta(o: LooseOp, tabScope: string): unknown {
+// (redactSiteForScope).
+function redactSiteMeta(o: LooseOp, tabScope: string): unknown {
   // A list holding anything but tabs is withheld: every receiver drops it as malformed, and reading its ids threw.
   if (!Array.isArray(o.tabs) || !o.tabs.every((t) => typeof t === 'object' && t !== null))
     return null;
@@ -103,7 +103,7 @@ function redactDesignMeta(o: LooseOp, tabScope: string): unknown {
 
 // The mains an op from a scoped session names (docs/specs/009-elements/components.md "Reads"): an element's
 // `componentId` in an `el` add, update or patch, or in a whole `tab` op's elements. The room drops the op when any of
-// them is a main the design holds that the session's tab does not use, so an unscoped peer applying it never saves
+// them is a main the site holds that the session's tab does not use, so an unscoped peer applying it never saves
 // it into the tab (its save would make the main the tab's, and so served to the scoped session).
 export function componentIdsNamedBy(op: unknown): string[] {
   const o = asOp(op);

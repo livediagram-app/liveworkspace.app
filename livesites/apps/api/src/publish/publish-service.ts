@@ -1,6 +1,6 @@
-// Publishing a design's site (docs/specs/040-publishing/publishing.md, blueprint publish-api.md "The publish, step by
+// Publishing a site's site (docs/specs/040-publishing/publishing.md, blueprint publish-api.md "The publish, step by
 // step"): read the saved site, gather its pictures and fonts, build it, upload the files, point the live address at
-// them through the registry, prune old builds, and the status the Publish panel reads. Runs inside the design's
+// them through the registry, prune old builds, and the status the Publish panel reads. Runs inside the site's
 // Durable Object; everything it reaches is passed in, so tests run it over node's SQLite, an in-memory bucket and the
 // registry's core.
 
@@ -110,14 +110,14 @@ export class PublishFailure extends Error {
 
 // --- the site ------------------------------------------------------------------------------------------------------
 
-/** The design's site as saved: the first tab that carries one, read through the model's parser. */
-export async function savedSite(db: D1Database, designId: string): Promise<Site | null> {
+/** The site's site as saved: the first tab that carries one, read through the model's parser. */
+export async function savedSite(db: D1Database, siteId: string): Promise<Site | null> {
   const { results } = await db
     .prepare(
-      `SELECT t.data FROM design_tabs dt JOIN tabs t ON t.id = dt.tab_id
-        WHERE dt.design_id = ? ORDER BY dt.order_index`,
+      `SELECT t.data FROM site_tabs dt JOIN tabs t ON t.id = dt.tab_id
+        WHERE dt.site_id = ? ORDER BY dt.order_index`,
     )
-    .bind(designId)
+    .bind(siteId)
     .all<{ data: string }>();
   const tabs: { site?: Site | null }[] = [];
   for (const r of results) {
@@ -223,8 +223,8 @@ function domainOf(reg: RegistrySite | null): DomainStatus | null {
 export type StatusInput = {
   can: PublishStatus['can'];
   customDomainsAvailable: boolean;
-  /** The design's name, for the suggestion when the site has none. */
-  designName: string;
+  /** The site's name, for the suggestion when the site has none. */
+  siteName: string;
 };
 
 export async function publishStatus(
@@ -269,7 +269,7 @@ export async function publishStatus(
     customDomains: { available: input.customDomainsAvailable, included: pc.pro },
     can: input.can,
     badge: { shown: badgeShown(pc, reg), canHide },
-    suggestion: nameFrom(current?.settings.name || input.designName || 'my site'),
+    suggestion: nameFrom(current?.settings.name || input.siteName || 'my site'),
     sitesDomain: pc.sitesDomain,
     skipped,
     ...(connected ? { connected } : {}),
@@ -283,7 +283,7 @@ function badgeShown(pc: Pick<PublishContext, 'pro'>, reg: RegistrySite | null): 
 
 // --- the publish ---------------------------------------------------------------------------------------------------
 
-/** Publishes the design's saved site, calling `emit` at each step. Throws a PublishFailure when it stops; the live
+/** Publishes the site's saved site, calling `emit` at each step. Throws a PublishFailure when it stops; the live
  *  site is untouched until the registry has said yes. */
 export async function publishSite(
   pc: PublishContext,
@@ -327,7 +327,7 @@ export async function publishSite(
 
   emit({ type: 'step', step: 'snapshot', detail: 'Reading the saved site' });
   const site = await savedSite(pc.db, pc.siteId);
-  if (!site) throw new PublishFailure('not_a_site', 'This design has no site to publish.', 409);
+  if (!site) throw new PublishFailure('not_a_site', 'This site has no site to publish.', 409);
   // Each step is sent as it starts and again with what it came to, which the panel ticks.
   emit({ type: 'step', step: 'snapshot', detail: 'Saved site read' });
 
@@ -352,7 +352,7 @@ export async function publishSite(
 
   emit({ type: 'step', step: 'pictures', detail: 'Preparing pictures and fonts' });
   const addresses = [...pictureAddresses(site), ...sources.pictures];
-  // A cover the person could read is the site's to publish, as the design's own placed pictures are.
+  // A cover the person could read is the site's to publish, as the site's own placed pictures are.
   const coverIds = sources.pictures
     .map((a) => mediaIdOf(a, pc.ownOrigins))
     .filter((id): id is string => !!id);

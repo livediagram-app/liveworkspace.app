@@ -72,7 +72,7 @@ describe("a rest snap during a frame's glide", () => {
         clearSelection: vi.fn(),
         toastInfo: vi.fn(),
         frameFirstPageRef,
-        designId: 'd',
+        siteId: 'd',
         viewport,
       }),
     );

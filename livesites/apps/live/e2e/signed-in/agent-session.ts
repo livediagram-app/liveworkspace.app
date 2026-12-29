@@ -4,7 +4,7 @@ import { expect, putStartSiteAway } from '../fixtures';
 import type { StubUser } from './session';
 
 // What the agent specs share (docs/specs/024-agents/): Webber, signed in, with his own unshared design holding one
-// square, his participant row, and an API token for his agent; and opening that design until its room greets the
+// square, his participant row, and an API token for his agent; and opening that site until its room greets the
 // editor.
 
 export const CANVAS = '[data-canvas-a11y-root]';
@@ -16,7 +16,7 @@ export const WEBBER: StubUser = {
 
 export type Setup = { id: string; tabId: string; token: string; session: Record<string, string> };
 
-// Webber's personal design with one square (or, with `site`, a Blank Site and nothing else), his participant row,
+// Webber's personal site with one square (or, with `site`, a Blank Site and nothing else), his participant row,
 // and an API token for his agent.
 export async function arrange(
   page: Page,
@@ -32,7 +32,7 @@ export async function arrange(
   });
   const id = crypto.randomUUID();
   const tabId = crypto.randomUUID();
-  const created = await page.request.post('/api/designs', {
+  const created = await page.request.post('/api/sites', {
     headers: session,
     data: {
       id,
@@ -73,21 +73,21 @@ export async function arrange(
 }
 
 export async function agentSubmits(page: Page, s: Setup, body: unknown) {
-  return page.request.post(`/api/designs/${s.id}/tabs/${s.tabId}/changesets`, {
+  return page.request.post(`/api/sites/${s.id}/tabs/${s.tabId}/changesets`, {
     headers: { Authorization: `Bearer ${s.token}`, 'X-Livesites-Client': 'cli' },
     data: body,
   });
 }
 
 export async function storedIds(page: Page, s: Setup): Promise<string[]> {
-  const res = await page.request.get(`/api/designs/${s.id}/tabs/${s.tabId}`, {
+  const res = await page.request.get(`/api/sites/${s.id}/tabs/${s.tabId}`, {
     headers: { Authorization: `Bearer ${s.token}` },
   });
   const { tab } = (await res.json()) as { tab: { elements: { id: string }[] } };
   return tab.elements.map((e) => e.id);
 }
 
-// Opens the design and waits for its room to greet the editor: from then on a changeset is relayed
+// Opens the site and waits for its room to greet the editor: from then on a changeset is relayed
 // live (one that lands before is caught up by the join check, without a toast).
 export async function open(page: Page, s: Setup, { site = false }: { site?: boolean } = {}) {
   await page.addInitScript(() => {
@@ -98,13 +98,13 @@ export async function open(page: Page, s: Setup, { site = false }: { site?: bool
   // added after the socket event would be attached.
   const presence = new Promise<void>((resolve) => {
     page.on('websocket', (ws) => {
-      if (!ws.url().includes(`/designs/${s.id}/ws`)) return;
+      if (!ws.url().includes(`/sites/${s.id}/ws`)) return;
       ws.on('framereceived', (f) => {
         if (String(f.payload).includes('"kind":"presence"')) resolve();
       });
     });
   });
-  await page.goto(`/design/${s.id}`);
+  await page.goto(`/site/${s.id}`);
   await presence;
   await page.locator(CANVAS).waitFor();
   if (site) {

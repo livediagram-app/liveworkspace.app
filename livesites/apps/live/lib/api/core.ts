@@ -5,8 +5,8 @@
 // collections import from here; callers go through the lib/api-client.ts barrel.
 import type { ShareRestriction } from '@liveworkspace/workbench/lib/share-restriction';
 import type { CommunityShareInfo, LiveDoc, ShareRole } from '@livesites/api-schema';
-import { DESIGN_FORMAT_HEADER, BUILD_ID_HEADER } from '@livesites/api-schema';
-import { noteServerBuild, noteServerDesignFormat } from '../server-release';
+import { SITE_FORMAT_HEADER, BUILD_ID_HEADER } from '@livesites/api-schema';
+import { noteServerBuild, noteServerSiteFormat } from '../server-release';
 import { stampTabKind, type Tab } from '@livesites/design';
 import { readGuestToken } from '../guest-token';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
@@ -19,7 +19,7 @@ import {
   type TokenProvider,
 } from '@liveworkspace/workbench/lib/api/core';
 import { confinementRefusal, noteWorkbenchResponse } from './workbench-confinement';
-import { withDesignGrant } from './design-grants';
+import { withSiteGrant } from './site-grants';
 // A workbench session's confinement (workbench-confinement.ts), part of this module's surface.
 export {
   getWorkbenchConfinement,
@@ -57,7 +57,7 @@ import { createSnapshotFence } from '@liveworkspace/snapshots/client';
 // we give up and show whatever we have. Both mount paths that load the
 // list (the editor and the new-design screen) arm this same safety
 // timeout, so it lives here next to the list-load calls.
-export const DESIGN_LIST_LOAD_SAFETY_MS = 10_000;
+export const SITE_LIST_LOAD_SAFETY_MS = 10_000;
 
 // The share-password cache's localStorage prefix (share-password.md): one entry per share code, so a returning
 // visitor on a protected design doesn't retype the password every load.
@@ -73,12 +73,12 @@ const core = createApiCore({
     noSessionToken: () => reportNoSessionToken(),
     markReported: (err) => markReported(err),
   },
-  // A request about one design carries the index's grant on it (design-grants.ts), fetched once per ten minutes.
-  withGrant: (apiBase, input, init) => withDesignGrant(apiBase, input, init),
+  // A request about one site carries the index's grant on it (site-grants.ts), fetched once per ten minutes.
+  withGrant: (apiBase, input, init) => withSiteGrant(apiBase, input, init),
   // The server release signal rides every response: the format number and the live build id
   // (docs/specs/016-platform/new-version-prompt.md, docs/specs/016-platform/stale-builds.md).
   noteResponse: (res) => {
-    noteServerDesignFormat(res.headers?.get(DESIGN_FORMAT_HEADER));
+    noteServerSiteFormat(res.headers?.get(SITE_FORMAT_HEADER));
     noteServerBuild(res.headers?.get(BUILD_ID_HEADER));
   },
   // A workbench session's request outside its allow-list is refused unsent; every response passes it.
@@ -88,22 +88,22 @@ const core = createApiCore({
   },
   // The snapshot generation fence (liveworkspace/docs/specs/014-snapshots/snapshots.md "The generation fence"): every
   // request names the generation this page last saw, and a write refused as from before a revert reloads the page.
-  fence: createSnapshotFence('designs'),
+  fence: createSnapshotFence('sites'),
   sharePasswordCachePrefix: SHARE_PASSWORD_CACHE_PREFIX,
 });
 
 // Every api request goes through here rather than bare `fetch` (the shared core's funnel).
-// `designGrant: false` sends the request as it is, at once: the unload flush, which adds the grant it holds itself
+// `siteGrant: false` sends the request as it is, at once: the unload flush, which adds the grant it holds itself
 // and cannot wait for one (a beforeunload handler runs to its end before anything it awaits). `uploadProgress` is
 // told the bytes sent as they go (a walkthrough's save): the request then goes by XMLHttpRequest, with the same
 // headers, grant, failure report and release signal.
 export function apiFetch(
   input: string,
   init?: RequestInit,
-  opts: { designGrant?: boolean; uploadProgress?: (sent: number, total: number) => void } = {},
+  opts: { siteGrant?: boolean; uploadProgress?: (sent: number, total: number) => void } = {},
 ): Promise<Response> {
   return core.apiFetch(input, init, {
-    grant: opts.designGrant,
+    grant: opts.siteGrant,
     uploadProgress: opts.uploadProgress,
   });
 }
@@ -171,14 +171,14 @@ export function apiDelete(url: string, ownerId: string, opts: ApiDeleteOptions):
 }
 
 // Result of resolving a share code (docs/specs/013-workspace/share-password.md). A protected design
-// returns `passwordRequired` instead of the design until the visitor
+// returns `passwordRequired` instead of the site until the visitor
 // supplies the matching password; `invalid` is true only when a wrong
 // password was submitted (vs none yet), so the gate can show an error.
-export type SharedDesignResolution =
+export type SharedSiteResolution =
   // `tabId`: the tab a tab-scoped link opens (docs/specs/013-workspace/tab-scoped-share-links.md); null = All tabs.
   // `community`: set only when the code is a Community post's link (docs/specs/025-community/community.md).
   | {
-      design: LiveDoc;
+      site: LiveDoc;
       role: ShareRole;
       tabId: string | null;
       community: CommunityShareInfo | null;
@@ -194,11 +194,11 @@ export type SharedDesignResolution =
 // but must never enter the persisted tab body (`tabs.data`):
 //   - `templateChosen`: UI-only (have we dismissed the per-tab
 //     template picker yet?); a pure frontend concern.
-//   - `folder`: per-design membership (docs/specs/006-design/tab-folders.md) that lives on the
-//     design_tabs link, carried via the meta/reorder path. Leaking it
+//   - `folder`: per-design membership (docs/specs/006-site/tab-folders.md) that lives on the
+//     site_tabs link, carried via the meta/reorder path. Leaking it
 //     into the shared body would make a folder follow the tab into
-//     every design it's shared into, breaking per-design scope.
-// Shared by apiCreateDesign + apiSaveTab.
+//     every site it's shared into, breaking per-design scope.
+// Shared by apiCreateSite + apiSaveTab.
 // The single normalisation every tab passes through on its way to the wire:
 // strip the UI-only fields, and stamp the tab kind.
 //

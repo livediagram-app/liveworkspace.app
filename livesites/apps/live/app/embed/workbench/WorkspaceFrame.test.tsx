@@ -11,8 +11,8 @@ import {
 import type { WorkbenchPort } from '@/lib/workbench/workbench-port';
 
 // The workspace frame (docs/specs/013-workspace/blueprints/workbench-embeds.md "The workspace frame", "Workspace
-// messages"): the Explorer on its place, a design's editor with Back, `ready` once, `place` on every move,
-// `open` from the workbench, and a trashed design back to the Explorer.
+// messages"): the Explorer on its place, a site's editor with Back, `ready` once, `place` on every move,
+// `open` from the workbench, and a trashed site back to the Explorer.
 
 // The App Router follows the History API; here the hooks read the address the same way.
 const subscribe = (fn: () => void) => {
@@ -73,7 +73,7 @@ vi.mock('next/dynamic', () => ({
       return (
         <div>
           <p>
-            editor {surface} on {session?.designId} by {session?.shareCode ?? 'owner'}
+            editor {surface} on {session?.siteId} by {session?.shareCode ?? 'owner'}
           </p>
           <button type="button" onClick={() => session?.frame?.back()}>
             {session?.frame?.backTitle}
@@ -84,9 +84,9 @@ vi.mock('next/dynamic', () => ({
           <button
             type="button"
             onClick={() =>
-              session?.frame?.reportDesignPlace({
-                designId: session.designId!,
-                designName: 'Home screen',
+              session?.frame?.reportSitePlace({
+                siteId: session.siteId!,
+                siteName: 'Home screen',
                 tabId: 't1',
                 tabName: 'Wireframe',
                 role: 'edit',
@@ -112,7 +112,7 @@ function sessionOf(): WorkbenchSession {
   return {
     scope: 'workspace',
     secret: `lvw_${'a'.repeat(43)}.${'0f'.repeat(32)}`,
-    designId: null,
+    siteId: null,
     tabId: null,
     shareCode: null,
     origin: 'https://127.0.0.1:5175',
@@ -176,9 +176,9 @@ describe('WorkspaceFrame', () => {
         view: 'home',
         folderId: null,
         folderName: null,
-        designCount: null,
-        designId: null,
-        designName: null,
+        siteCount: null,
+        siteId: null,
+        siteName: null,
         tabId: null,
         tabName: null,
         role: 'edit',
@@ -187,7 +187,7 @@ describe('WorkspaceFrame', () => {
     expect(track).toHaveBeenCalledWith('Session', 'Opened', 'WorkbenchWorkspace');
   });
 
-  it('names the folder shown and its designs once the Explorer has its list in, in one place message', () => {
+  it('names the folder shown and its sites once the Explorer has its list in, in one place message', () => {
     window.history.replaceState(null, '', '/embed/workbench/explorer/folder/f1');
     mount();
 
@@ -195,25 +195,25 @@ describe('WorkspaceFrame', () => {
     expect(sent('livesites:place')).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: 'list in' }));
     expect(sent('livesites:place')).toMatchObject([
-      { view: 'folder', folderId: 'f1', folderName: 'Specs', designCount: 0 },
+      { view: 'folder', folderId: 'f1', folderName: 'Specs', siteCount: 0 },
     ]);
   });
 
-  it('opens a design the workbench asks for in the frame, with Back to where it was', () => {
+  it('opens a site the workbench asks for in the frame, with Back to where it was', () => {
     mount();
 
     act(() =>
-      listeners.forEach((l) => l({ type: 'livesites:open', v: 1, to: { designId: 'doc-1' } })),
+      listeners.forEach((l) => l({ type: 'livesites:open', v: 1, to: { siteId: 'doc-1' } })),
     );
 
-    expect(window.location.pathname).toBe('/embed/workbench/design/doc-1');
+    expect(window.location.pathname).toBe('/embed/workbench/site/doc-1');
     expect(screen.getByText('editor workbench on doc-1 by owner')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Home' })).toBeTruthy();
     expect(screen.queryByText(/explorer/)).toBeNull();
   });
 
-  it('tells the workbench the open design, and returns to the Explorer when it is trashed', () => {
-    window.history.replaceState(null, '', '/embed/workbench/design/doc-2?s=CODE2345');
+  it('tells the workbench the open site, and returns to the Explorer when it is trashed', () => {
+    window.history.replaceState(null, '', '/embed/workbench/site/doc-2?s=CODE2345');
     mount();
     expect(screen.getByText('editor workbench on doc-2 by CODE2345')).toBeTruthy();
 
@@ -221,12 +221,12 @@ describe('WorkspaceFrame', () => {
     expect(sent('livesites:place').at(-1)).toEqual({
       type: 'livesites:place',
       v: 1,
-      view: 'design',
+      view: 'site',
       folderId: null,
       folderName: null,
-      designCount: null,
-      designId: 'doc-2',
-      designName: 'Home screen',
+      siteCount: null,
+      siteId: 'doc-2',
+      siteName: 'Home screen',
       tabId: 't1',
       tabName: 'Wireframe',
       role: 'edit',

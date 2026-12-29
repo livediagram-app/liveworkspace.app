@@ -1,5 +1,5 @@
 // The api's half of "access changes end the sessions they affect" (docs/specs/015-api/api.md): ask
-// a design's room to close the sessions an access change no longer admits (a workbench pairing ended).
+// a site's room to close the sessions an access change no longer admits (a workbench pairing ended).
 // Best-effort: every later API call and room join is gated on the change, so a room that can't be reached is
 // logged rather than failing the request. Sharing and team changes are the index's: it tells the room itself
 // (`/api/internal/items/:id/revoke`), and a removed member's grant lapses within ten minutes.

@@ -11,7 +11,7 @@ export type WireframeChoice = { design: ListedSource | null; pageId: string | nu
 
 type Pages = { designId: string; pages: DesignPageChoice[] } | { designId: string; error: string };
 
-/** A design's pages a wireframe can start from: its wireframe pages, else every page when none says what it is. */
+/** A site's pages a wireframe can start from: its wireframe pages, else every page when none says what it is. */
 export function wireframePages(pages: readonly DesignPageChoice[]): DesignPageChoice[] {
   const wire = pages.filter((p) => p.kind === 'wireframe');
   return wire.length ? wire : pages.filter((p) => p.kind === null);
@@ -29,7 +29,7 @@ export function WireframeStart({
   const [answer, setAnswer] = useState<Pages | null>(null);
   const [attempt, setAttempt] = useState(0);
   const designId = value.design?.itemId ?? null;
-  // The caller's of the moment, for the read's answer: only a new design or a retry reads again.
+  // The caller's of the moment, for the read's answer: only a new site or a retry reads again.
   const latest = useRef({ onChange, design: value.design });
   useLayoutEffect(() => {
     latest.current = { onChange, design: value.design };
@@ -74,7 +74,7 @@ export function WireframeStart({
           kind="design"
           ownerId={ownerId}
           picked={value.design}
-          onPick={(design) => onChange({ design, pageId: null })}
+          onPick={(siteItem) => onChange({ design: siteItem, pageId: null })}
         />
       </section>
       <section aria-labelledby="start-wire-pages">

@@ -51,13 +51,13 @@ import type { CropResult } from '@liveworkspace/workbench/lib/image-crop-math';
 // or selection flag changed on the surrounding tab.
 type ImageElementViewProps = {
   element: ImageElement;
-  // Owner identifying the requester. Either the design owner (when
-  // viewing one of their own designs) or a share-link visitor; the
+  // Owner identifying the requester. Either the site owner (when
+  // viewing one of their own sites) or a share-link visitor; the
   // api-client picks the account's or the guest's token internally.
   ownerId: string;
   // Design the element lives on; required for share-code reads so
-  // the API can verify the design references this image.
-  designId: string;
+  // the API can verify the site references this image.
+  siteId: string;
   // Share code carried by the visitor, when any. Null for the owner
   // session. Drives the X-Share-Code header on the fetch.
   shareCode: string | null;
@@ -79,7 +79,7 @@ type ImageElementViewProps = {
 function ImageElementViewImpl({
   element,
   ownerId,
-  designId,
+  siteId,
   shareCode,
   onOpenPicker,
   fontFamily,
@@ -87,7 +87,7 @@ function ImageElementViewImpl({
   onCommitCrop,
 }: ImageElementViewProps) {
   const { imageId } = element;
-  const state = useImageBlobUrl(ownerId, imageId, { designId, shareCode });
+  const state = useImageBlobUrl(ownerId, imageId, { siteId, shareCode });
   // A picture whose bytes arrived but will not decode (a truncated data: URL, a corrupt upload) is unavailable too:
   // left to the browser it drew its own broken-image glyph on a white box. Keyed to the source, so a new one retries.
   const [undecodable, setUndecodable] = useState<string | null>(null);

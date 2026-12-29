@@ -3,7 +3,7 @@
 import { useEffect, useRef, type Ref } from 'react';
 import type { Tab } from '@livesites/design';
 import { isTextEditFocused, Chip } from '@livesites/ui';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { SPLIT_HOVER_FOCUS_MS } from '@liveworkspace/workbench/lib/split-view';
 import type { CanvasAnchor } from '@liveworkspace/workbench/lib/split-pane-view';

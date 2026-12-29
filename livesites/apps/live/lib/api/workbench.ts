@@ -12,7 +12,7 @@ import type {
 import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk } from './core';
 
 // How a redemption ended: a session, a refusal the page shows as such (the ticket was used, expired
-// or unknown, or its design is gone), or a failure it shows as a load error.
+// or unknown, or its site is gone), or a failure it shows as a load error.
 export type WorkbenchRedeemOutcome =
   | { kind: 'opened'; session: WorkbenchSessionResponse }
   | { kind: 'refused'; status: number; reason: InvalidTicketReason | null }

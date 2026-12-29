@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import type { Site } from '@livesites/design/site';
 import type { Tab } from '@livesites/design';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 /** The one field being typed into, across the panel: a second field starting ends the first. */
 let session: { key: string; tabId: string } | null = null;

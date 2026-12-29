@@ -12,7 +12,7 @@ import {
   computeViewportCanvasRect,
 } from '@liveworkspace/workbench/lib/viewport';
 import { useImportUndoView } from '@liveworkspace/workbench/hooks/canvas/useImportUndoView';
-import { useDesignHistory } from '@/hooks/canvas/useDesignHistory';
+import { useSiteHistory } from '@/hooks/canvas/useSiteHistory';
 import { useTabImport } from '@/hooks/persistence/useTabImport';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -64,7 +64,7 @@ function setup() {
   const land = vi.fn(() => fit(activeNow().elements));
   const frame = () => act(() => fit(activeNow().elements));
   const { result } = renderHook(() => {
-    const history = useDesignHistory(tabs);
+    const history = useSiteHistory(tabs);
     rendered = history.tabs;
     const view = useImportUndoView({ tabs: history.tabs, activeId: 't1', viewport, land });
     const tabImport = useTabImport({

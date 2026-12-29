@@ -1,13 +1,13 @@
 'use client';
 
-// A template's example content (docs/specs/006-design/template-examples.md): while the active tab still holds
+// A template's example content (docs/specs/006-site/template-examples.md): while the active tab still holds
 // example values a template landed with, an Editor's palette tray offers Clear Example Content and Keep It
 // (TemplateExampleTray, @liveworkspace/workbench). A Participant and a Viewer never see it, nor zen, an embed or a
 // locked tab.
 // The tray alone offers it: no Tools row (owner, 2026-11-17).
 import { hasUntouchedExamples } from '@livesites/design';
 import { TemplateExampleTray } from '@liveworkspace/workbench/components/chrome/PaletteTray';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 
 export function ExampleContentTray() {
   const ctx = useEditorContext();

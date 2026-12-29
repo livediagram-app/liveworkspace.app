@@ -6,16 +6,16 @@ import {
   mintWorkspaceTicket,
   newPerson,
   received,
-  seedDesignAndToken,
+  seedSiteAndToken,
   serveFakeWorkbench,
   signIn,
   type FakeWorkbench,
 } from './workbench-support';
 
 // The workspace scope end to end (docs/specs/013-workspace/blueprints/workbench-embeds.md "Testing"): a fake
-// workbench on http://127.0.0.1:<port> frames the Explorer of the live app on http://localhost:<port>. A design
+// workbench on http://127.0.0.1:<port> frames the Explorer of the live app on http://localhost:<port>. A site
 // pairing does not reach the workspace: the workspace is its own approval, asked in its own words. Then the frame
-// shows the Explorer without the app's surroundings, opens designs in place with Back, makes a new design in
+// shows the Explorer without the app's surroundings, opens sites in place with Back, makes a new site in
 // place, tells the workbench where it is, and moves when the workbench asks. Opt-in like workbench-embed.spec.ts.
 
 let workbench: FakeWorkbench;
@@ -28,11 +28,11 @@ test.afterAll(async () => {
   await workbench.close();
 });
 
-type Place = { type: string; view?: string; designId?: string | null; [k: string]: unknown };
+type Place = { type: string; view?: string; siteId?: string | null; [k: string]: unknown };
 const places = async (page: Parameters<typeof received>[0]) =>
   (await received(page)).filter((m): m is Place => m.type === 'livesites:place');
 
-test('a workspace frame is its own approval, browses the Explorer, and opens designs in place', async ({
+test('a workspace frame is its own approval, browses the Explorer, and opens sites in place', async ({
   page,
   context,
   request,
@@ -41,10 +41,10 @@ test('a workspace frame is its own approval, browses the Explorer, and opens des
   test.setTimeout(150_000);
   const person = await newPerson(request, 'Webber');
   await signIn(context, person, new URL(baseURL!).origin);
-  const seeded = await seedDesignAndToken(request, person);
+  const seeded = await seedSiteAndToken(request, person);
   const folderId = await createFolder(request, person, 'Minigames');
 
-  // A design pairing first.
+  // A site pairing first.
   const unpaired = await mintTicket(request, seeded, workbench.origin);
   expect(unpaired.status).toBe(428);
   await page.goto(unpaired.body.pairingUrl!);
@@ -82,7 +82,7 @@ test('a workspace frame is its own approval, browses the Explorer, and opens des
     .toMatchObject({ scope: 'workspace', role: 'edit' });
   await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('home');
 
-  // A sidebar row moves the frame; a design opens in it, with Back to where it was opened from.
+  // A sidebar row moves the frame; a site opens in it, with Back to where it was opened from.
   // My Work opens on its Files, its first tab (Work Tracker 1895).
   await frame.getByText('My Work', { exact: true }).first().click();
   await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('all');
@@ -92,9 +92,9 @@ test('a workspace frame is its own approval, browses the Explorer, and opens des
   await expect
     .poll(async () => (await places(page)).at(-1))
     .toMatchObject({
-      view: 'design',
-      designId: seeded.designId,
-      designName: 'Home screen',
+      view: 'site',
+      siteId: seeded.siteId,
+      siteName: 'Home screen',
       role: 'edit',
     });
   // Back is the first thing at the frame's top left (WB59): level with the palette strip and clear of it, outside
@@ -148,23 +148,23 @@ test('a workspace frame is its own approval, browses the Explorer, and opens des
   );
   await expect
     .poll(async () => (await places(page)).at(-1))
-    .toMatchObject({ view: 'folder', folderId, folderName: 'Minigames', designCount: 0 });
+    .toMatchObject({ view: 'folder', folderId, folderName: 'Minigames', siteCount: 0 });
 
-  // New design makes the design in place, in the folder shown, and opens it in the frame.
-  await frame.getByRole('link', { name: 'New Design' }).first().click();
+  // New site makes the site in place, in the folder shown, and opens it in the frame.
+  await frame.getByRole('link', { name: 'New Site' }).first().click();
   await frame.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
-  await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('design');
-  const made = (await places(page)).at(-1)!.designId as string;
-  const doc = await apiJson<{ design: { folderId: string | null } }>(
+  await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('site');
+  const made = (await places(page)).at(-1)!.siteId as string;
+  const doc = await apiJson<{ site: { folderId: string | null } }>(
     request,
     'GET',
-    `/designs/${made}`,
+    `/sites/${made}`,
     person.jwt,
   );
   expect(doc.status).toBe(200);
-  expect(doc.body.design.folderId).toBe(folderId);
+  expect(doc.body.site.folderId).toBe(folderId);
   // The frame never left its page: its address is the frame's own.
-  expect(page.frames().some((f) => f.url().includes(`/embed/workbench/design/${made}`))).toBe(true);
+  expect(page.frames().some((f) => f.url().includes(`/embed/workbench/site/${made}`))).toBe(true);
 });
 
 test('a workspace ticket on a folder starts the frame there', async ({
@@ -176,7 +176,7 @@ test('a workspace ticket on a folder starts the frame there', async ({
   test.setTimeout(90_000);
   const person = await newPerson(request, 'Webber');
   await signIn(context, person, new URL(baseURL!).origin);
-  const seeded = await seedDesignAndToken(request, person);
+  const seeded = await seedSiteAndToken(request, person);
   const folderId = await createFolder(request, person, 'Minigames');
   const unpaired = await mintWorkspaceTicket(request, seeded, workbench.origin, folderId);
   expect(unpaired.status).toBe(428);
@@ -191,8 +191,8 @@ test('a workspace ticket on a folder starts the frame there', async ({
 
   await expect
     .poll(async () => (await places(page)).at(-1), { timeout: 30_000 })
-    .toMatchObject({ view: 'folder', folderId, folderName: 'Minigames', designCount: 0 });
+    .toMatchObject({ view: 'folder', folderId, folderName: 'Minigames', siteCount: 0 });
   await expect(
-    page.frameLocator('#frame').getByRole('link', { name: 'New Design' }).first(),
+    page.frameLocator('#frame').getByRole('link', { name: 'New Site' }).first(),
   ).toBeVisible();
 });

@@ -19,7 +19,7 @@ import { getTheme, recolourElementsForTheme } from './themes';
 
 export {
   buildTemplate,
-  isDefaultDesignName,
+  isDefaultSiteName,
   templateCanvasOverrides,
   templateExampleText,
   templateTabs,
@@ -61,7 +61,7 @@ function themedTab(
   // Graph-aware recolour so multi-colour themes (docs/specs/011-theme/multicolour-themes.md) can tint each
   // branch of the scaffold a distinct hue; single-colour themes fall
   // straight through to the per-element transform.
-  // Its example values marked as they land (docs/specs/006-design/template-examples.md).
+  // Its example values marked as they land (docs/specs/006-site/template-examples.md).
   const elements = markTemplateExamples(
     recolourElementsForTheme(def.build(0, 0), theme),
     templateExampleText(kind),

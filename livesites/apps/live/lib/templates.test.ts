@@ -12,7 +12,7 @@ import {
   templateCategory,
   templateLayers,
   untitledNameForTemplate,
-  UNTITLED_DESIGN_NAME,
+  UNTITLED_SITE_NAME,
   type TemplateKind,
 } from '@livesites/templates';
 import { getTheme } from './themes';
@@ -93,7 +93,7 @@ describe('TEMPLATES catalogue', () => {
   it('every kind builds without throwing (the buildTemplate switch handles every union member)', () => {
     for (const kind of ALL_KINDS) {
       const tab = buildTemplatedTab(kind, 'brand', `tab-${kind}`, 'name');
-      // The blanks are intentionally empty (docs/specs/007-editor/new-design-route.md): Blank Tab is one empty page
+      // The blanks are intentionally empty (docs/specs/007-editor/new-site-route.md): Blank Tab is one empty page
       // that asks what it is for, a blank of a device one empty wireframe page. Every site template seeds content.
       // Either way the switch must handle the union member.
       expect(tab.elements.length).toBeGreaterThan(isBlankTemplate(kind) ? -1 : 0);
@@ -114,12 +114,12 @@ describe('templateCanvasOverrides', () => {
   });
 });
 
-// Layered templates (docs/specs/006-design/layers.md "Layered templates"): a layered template's
+// Layered templates (docs/specs/006-site/layers.md "Layered templates"): a layered template's
 // builder pre-stamps `layerId` on every element, and the matching
 // `Tab.layers` rides templateCanvasOverrides, so the two can't be
 // allowed to drift apart: an element stamped with an id the layers
 // array doesn't know would silently fall back to the default layer.
-describe('layered templates (docs/specs/006-design/layers.md)', () => {
+describe('layered templates (docs/specs/006-site/layers.md)', () => {
   it('keeps every builder in lockstep with templateLayers across the catalogue', () => {
     for (const kind of TEMPLATES.map((t) => t.kind)) {
       const layers = templateLayers(kind);
@@ -161,7 +161,7 @@ describe('layered templates (docs/specs/006-design/layers.md)', () => {
     ][]) {
       const layers = templateLayers(kind)!;
       // Scaffold at the bottom, content LAST (top): the default active
-      // layer, so new elements land with the content (docs/specs/006-design/layers.md). Scaffold
+      // layer, so new elements land with the content (docs/specs/006-site/layers.md). Scaffold
       // ships unlocked and visible: locking is one click away.
       expect(
         layers.map((l) => l.name),
@@ -245,8 +245,8 @@ describe('untitledNameForTemplate', () => {
     expect(untitledNameForTemplate('blank-wireframe-browser')).toBe('Untitled Desktop Page');
   });
   it('keeps the plain untitled name for blank or no template', () => {
-    expect(untitledNameForTemplate('blank')).toBe(UNTITLED_DESIGN_NAME);
-    expect(untitledNameForTemplate(null)).toBe(UNTITLED_DESIGN_NAME);
+    expect(untitledNameForTemplate('blank')).toBe(UNTITLED_SITE_NAME);
+    expect(untitledNameForTemplate(null)).toBe(UNTITLED_SITE_NAME);
   });
 });
 

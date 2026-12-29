@@ -14,7 +14,7 @@ describe('EmbedChrome', () => {
   it('links a share-code embed out to its share view', () => {
     render(<EmbedChrome tabs={ONE} activeId="t1" onSelectTab={() => {}} shareCode="CODE2345" />);
     const link = screen.getByRole('link', { name: 'Open in livesites' });
-    expect(link.getAttribute('href')).toBe('/design/shared?s=CODE2345');
+    expect(link.getAttribute('href')).toBe('/site/shared?s=CODE2345');
   });
 
   it('draws no badge without a share code, and names its tab menu', async () => {

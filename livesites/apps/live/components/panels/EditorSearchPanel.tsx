@@ -7,7 +7,7 @@ import { buildPaletteSearchItems } from '@/lib/palette-search';
 import { HELP_SEARCH_ITEMS } from '@/lib/help-search';
 import { SETTINGS_SEARCH_ITEMS } from '@/lib/settings-search-items';
 import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/useHideCursors';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
@@ -28,8 +28,8 @@ const SearchPanel = dynamic(
   { ssr: false },
 );
 
-// The editor's search panel (docs/specs/008-canvas/canvas-and-palette.md "Search panel" + docs/specs/007-editor/command-palette.md): searches designs, folders, shared +
-// team designs, tabs/elements, and exposes palette adds, commands, and help.
+// The editor's search panel (docs/specs/008-canvas/canvas-and-palette.md "Search panel" + docs/specs/007-editor/command-palette.md): searches sites, folders, shared +
+// team sites, tabs/elements, and exposes palette adds, commands, and help.
 // Reads everything from EditorContext (commands come from useEditorCommands,
 // itself context-driven), so EditorView just renders <EditorSearchPanel />.
 // Every app's work, from the index (Work Tracker #63): only what the person can open, as the index decides.
@@ -38,11 +38,11 @@ const WORKSPACE = { client: indexClient };
 export function EditorSearchPanel() {
   const {
     searchOpen,
-    designList,
+    siteList,
     teams,
     tabs,
     activeId,
-    openDesign,
+    openSite,
     setActiveId,
     setSelectedId,
     isReadOnly,
@@ -84,20 +84,20 @@ export function EditorSearchPanel() {
   return (
     <SearchPanel
       {...searchPanelSources({
-        designs: designList,
-        // Folders, links and team designs are the Explorer's (the index's), opened there.
+        sites: siteList,
+        // Folders, links and team sites are the Explorer's (the index's), opened there.
         folders: [],
         shared: [],
         teams,
-        teamDesigns: [],
+        teamSites: [],
       })}
       tabs={tabs}
       currentTabId={activeId}
-      onSelectDesign={(id) => {
-        openDesign(id);
+      onSelectSite={(id) => {
+        openSite(id);
       }}
       onSelectShared={(id, shareCode) => {
-        openDesign(id, shareCode);
+        openSite(id, shareCode);
       }}
       onSelectFolder={(id) => {
         // A personal folder opens on the Explorer page, as picking it there does.
@@ -149,7 +149,7 @@ export function EditorSearchPanel() {
       askAi={{ accountId: accountUserId ?? null }}
       onSelectWorkspaceItem={(item) => {
         // One of this app's opens here, as a pick from its own lists does; another app's opens in that app.
-        if (item.app === 'livesites') openDesign(item.id, item.sharedVia ?? undefined);
+        if (item.app === 'livesites') openSite(item.id, item.sharedVia ?? undefined);
         else assignAppLocation(itemHref({ ...item, kind: APP_KINDS[item.app] }));
       }}
       helpItems={HELP_SEARCH_ITEMS}

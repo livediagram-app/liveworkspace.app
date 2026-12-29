@@ -18,7 +18,7 @@ import {
   type RenderedEmail,
   accountDeletedEmail,
   commentNotificationEmail,
-  designJoinedEmail,
+  siteJoinedEmail,
   firstShareEmail,
   milestoneEmail,
 } from './templates';
@@ -51,7 +51,7 @@ describe.skipIf(!ENABLED)('email preview (manual harness)', () => {
     'account-deleted': accountDeletedEmail(env),
     // Opt-out notifications
     'comment-notification': commentNotificationEmail(env, 'Q3 Roadmap', 'diagram-id-123', 'Anna'),
-    'design-joined': designJoinedEmail(env, { id: 'a b', name: 'Q3 Roadmap' }, 'Anna'),
+    'design-joined': siteJoinedEmail(env, { id: 'a b', name: 'Q3 Roadmap' }, 'Anna'),
   };
   for (const [name, msg] of Object.entries(cases)) {
     it(`renders ${name}`, async () => {

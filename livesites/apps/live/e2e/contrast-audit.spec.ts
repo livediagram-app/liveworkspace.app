@@ -1,5 +1,5 @@
 import { auditContrast, type ContrastReport } from '@liveworkspace/e2e-kit/contrast';
-import { CANVAS, darkVisitor, freshDarkPage, seedDesign, shareLink } from './audit-screens';
+import { CANVAS, darkVisitor, freshDarkPage, seedSite, shareLink } from './audit-screens';
 import {
   expect,
   expectNoPageErrors,
@@ -33,9 +33,9 @@ function expectAA(report: ContrastReport, screen: string): void {
 // and the bottom-right cluster (docs/specs/004-interface-design/site-editor.md "The chrome").
 async function openSeededSite(page: import('@playwright/test').Page, baseURL: string) {
   const owner = await mintGuest(page.request);
-  const id = await seedDesign(page, owner, new URL(baseURL).origin);
+  const id = await seedSite(page, owner, new URL(baseURL).origin);
   await darkVisitor(page, owner);
-  await page.goto(`/design/${id}`);
+  await page.goto(`/site/${id}`);
   await page.locator(CANVAS).waitFor();
   await page.locator('[data-site-frame]').first().waitFor();
   await expect(page.getByRole('list', { name: 'Site Map' })).toBeVisible();
@@ -94,10 +94,10 @@ test.describe('Contrast audit, dark mode', () => {
   test('the Join dialog a share link opens', async ({ page, browser, baseURL }) => {
     const owner = await mintGuest(page.request);
     const origin = new URL(baseURL!).origin;
-    const id = await seedDesign(page, owner, origin);
+    const id = await seedSite(page, owner, origin);
     const code = await shareLink(page, owner, origin, id);
     const visitor = await freshDarkPage(browser);
-    await visitor.goto(`/design/shared?s=${code}`);
+    await visitor.goto(`/site/shared?s=${code}`);
     await visitor.locator('[data-site-frame]').first().waitFor();
     // The name is defaulted, not asked (first-edit.md): the card opens from the name tray's Change Name.
     await visitor.getByRole('button', { name: 'Change Name' }).click();

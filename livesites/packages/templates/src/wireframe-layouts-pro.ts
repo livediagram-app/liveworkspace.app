@@ -244,7 +244,7 @@ export const videoPlayer = responsive(
 // Weekly episodes, newest first, each with its release date (a date written out, never worked out, so no row reads
 // "Oct -2").
 const EPISODES: readonly [string, string, string][] = [
-  ['142 · Designing in the Open', 'Oct 19', '48 min'],
+  ['142 · Building in the Open', 'Oct 19', '48 min'],
   ['141 · The Quiet Launch', 'Oct 12', '52 min'],
   ['140 · Tools We Stopped Using', 'Oct 5', '39 min'],
   ['139 · Hiring Your First Designer', 'Sep 28', '61 min'],

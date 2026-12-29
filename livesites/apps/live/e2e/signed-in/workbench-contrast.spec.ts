@@ -20,7 +20,7 @@ const PAIRING = {
   tokenId: TOKEN.id,
   origin: 'https://127.0.0.1:5175',
   name: 'Acme Editor',
-  scope: 'design',
+  scope: 'site',
   pairedAt: NOW - 2 * DAY,
 };
 const VIEWPORT = { width: 1280, height: 800 };

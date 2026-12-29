@@ -1,25 +1,25 @@
 // The CLI's words for the MCP tools the shared refusals name (docs/specs/015-api/cli.md "Output"): one engine answers
-// both, and its messages say "read it with read_design", which is no command here. Each tool maps to the command that
+// both, and its messages say "read it with read_site", which is no command here. Each tool maps to the command that
 // does its job, and an error names that instead.
 
 // Each MCP tool by the command that does what it does: `<resource> <verb>`, or a top-level command and its words.
 export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
-  find_designs: 'site ls',
-  read_design: 'site view',
+  find_sites: 'site ls',
+  read_site: 'site view',
   view_tab: 'tab view',
   view_live: 'watch',
   list_templates: 'template ls',
   search_icons: 'icon search',
-  create_design: 'site create',
-  update_design: 'changeset apply',
-  share_design: 'site share',
-  rename_design: 'site rename',
-  style_design: 'tab style',
-  delete_design: 'site rm',
+  create_site: 'site create',
+  update_site: 'changeset apply',
+  share_site: 'site share',
+  rename_site: 'site rename',
+  style_site: 'tab style',
+  delete_site: 'site rm',
   list_trash: 'site ls --trash',
-  restore_design: 'site restore',
-  archive_design: 'site archive',
-  unarchive_design: 'site unarchive',
+  restore_site: 'site restore',
+  archive_site: 'site archive',
+  unarchive_site: 'site unarchive',
   list_threads: 'comment ls',
   change_threads: 'comment add',
   list_rules: 'rule ls',
@@ -35,19 +35,19 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   publish_site: 'site publish',
 };
 
-// read_design with a view: the views with commands of their own name those, the rest `tab view --view`.
+// read_site with a view: the views with commands of their own name those, the rest `tab view --view`.
 const COMMAND_OF_VIEW: Readonly<Record<string, string>> = {
   components: 'component ls',
   pages: 'page ls',
   overview: 'site view',
   site: 'site outline',
 };
-const READ_VIEW = /\bread_design (?:with )?view "(\w+)"/g;
+const READ_VIEW = /\bread_site (?:with )?view "(\w+)"/g;
 
 const TOOL_WORD = new RegExp(`\\b(${Object.keys(COMMAND_OF_TOOL).join('|')})\\b`, 'g');
 
 /** `text` with each MCP tool it names written as the CLI command: "change_pages" → "livesites page set", and
- *  `read_design view "components"` → "livesites component ls". */
+ *  `read_site view "components"` → "livesites component ls". */
 export function inCliWords(text: string): string {
   return text
     .replace(

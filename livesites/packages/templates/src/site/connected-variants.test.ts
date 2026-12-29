@@ -29,7 +29,7 @@ const SHOWS = {
   design: DESIGN_SHOWS,
 } as const;
 
-const design: SectionSource = {
+const siteItem: SectionSource = {
   kind: 'design',
   app: 'livedesign',
   itemId: 'd',
@@ -60,7 +60,7 @@ describe('the Connected gallery', () => {
   });
 
   it("moves the link's Show with a swap to another Look", () => {
-    const section = { ...buildSection('design.connected'), pageId: 'p', source: design };
+    const section = { ...buildSection('design.connected'), pageId: 'p', source: siteItem };
     const swapped = swapLayout(section, 'design.mosaic')!;
     expect(swapped.variant).toBe('design.mosaic');
     expect(swapped.source).toMatchObject({ show: 'mosaic', itemId: 'd' });
@@ -70,7 +70,7 @@ describe('the Connected gallery', () => {
     const s0 = blankSite();
     const section = { ...buildSection('design.connected'), pageId: s0.pages[0]!.id };
     const site: Site = { ...s0, sections: [...s0.sections, section] };
-    const linked = connectSection(site, section.id, { ...design, show: 'browser' });
+    const linked = connectSection(site, section.id, { ...siteItem, show: 'browser' });
     expect(linked.sections.find((s) => s.id === section.id)).toMatchObject({
       variant: 'design.browser',
       source: { show: 'browser' },
@@ -133,7 +133,7 @@ describe('the Connected gallery', () => {
       {
         ...buildSection('design.mosaic'),
         pageId: 'p',
-        source: { ...design, show: 'mosaic' },
+        source: { ...siteItem, show: 'mosaic' },
       },
       {
         kind: 'design',

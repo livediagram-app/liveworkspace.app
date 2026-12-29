@@ -1,5 +1,5 @@
 // Which arrows a drag preview must redraw, and how (docs/specs/008-canvas/drag-preview.md "The preview"): the
-// workbench's grid-backed arrow work (@liveworkspace/workbench/lib/drag-affected-arrows), bound to this design's
+// workbench's grid-backed arrow work (@liveworkspace/workbench/lib/drag-affected-arrows), bound to this site's
 // element model. Linear in what moved per frame (docs/specs/008-canvas/canvas-performance.md).
 
 import {

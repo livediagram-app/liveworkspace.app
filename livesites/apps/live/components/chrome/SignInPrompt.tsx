@@ -1,11 +1,11 @@
 'use client';
 
 // Persistence-model prompt shown inside the Explorer. Present for guest
-// sessions so the user understands their designs are browser-local
+// sessions so the user understands their sites are browser-local
 // until they sign in:
 //
 //   - signed out
-//        → "Sign in to keep your designs across devices." + CTA to
+//        → "Sign in to keep your sites across devices." + CTA to
 //          /live/sign-in/.
 //
 //   - signed in
@@ -58,7 +58,7 @@ function PromptShell({
   body: string;
   action?: React.ReactNode;
   onDismiss: () => void;
-  // One quiet line (the editor's Explorer, under its Current Design card): the title as a lead-in, the action, the
+  // One quiet line (the editor's Explorer, under its Current Site card): the title as a lead-in, the action, the
   // dismiss.
   bar?: boolean;
 }) {
@@ -109,7 +109,7 @@ function PromptShell({
 // for dismissed guests. While the session / the dismissal read are still
 // loading we render nothing, so the fallback doesn't flash in before the
 // prompt has a chance to claim the slot.
-// `bar`: the one-line form (the editor's Explorer, under its Current Design card).
+// `bar`: the one-line form (the editor's Explorer, under its Current Site card).
 type SignInPromptProps = { fallback?: React.ReactNode; bar?: boolean };
 
 export function SignInPrompt({ fallback, bar = false }: SignInPromptProps) {

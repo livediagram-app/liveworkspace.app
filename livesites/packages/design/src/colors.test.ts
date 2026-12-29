@@ -53,7 +53,7 @@ describe('hexToRgb / rgbToHex', () => {
     expect(hexToRgb('0ea5e9')).toEqual({ r: 14, g: 165, b: 233 });
   });
 
-  // Tabs and elements carry user-picked colours, and older designs predate the hex-only rule
+  // Tabs and elements carry user-picked colours, and older sites predate the hex-only rule
   // (@liveworkspace/model-core/css-colour).
   it('reads #rgb, #rgba and CSS named colours too, dropping alpha', () => {
     expect(hexToRgb('#fff')).toEqual({ r: 255, g: 255, b: 255 });
@@ -127,7 +127,7 @@ describe('deriveTextColorForBg', () => {
 });
 
 describe('deriveShapeColours', () => {
-  it('returns null when both backdrop colours are the design defaults', () => {
+  it('returns null when both backdrop colours are the site defaults', () => {
     expect(deriveShapeColours(DEFAULT_PATTERN_COLOR, DEFAULT_BACKGROUND_COLOR)).toBeNull();
   });
 

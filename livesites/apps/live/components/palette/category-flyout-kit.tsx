@@ -15,7 +15,7 @@ import {
   flyoutTagline,
 } from './category-flyout-groups';
 import { BrowseLayoutContext } from './PaletteCategoryBrowser';
-import { DesignComponentsBand } from './component-tiles';
+import { CanvasComponentsBand } from './component-tiles';
 
 // This editor's tiles, bound for the category flyout every editor shares
 // (@liveworkspace/workbench/components/palette/CategoryFlyout, docs/specs/007-editor/toolbar-layout.md "The flyout"):
@@ -49,9 +49,9 @@ export const FLYOUT_KIT: FlyoutKit<PaletteTileDef, PaletteTileActions, PendingDr
   columns: flyoutColumns,
   cardColumns: flyoutCardColumns,
   tagline: flyoutTagline,
-  // The design's own mains lead the Components category (docs/specs/009-elements/components.md).
+  // The site's own mains lead the Components category (docs/specs/009-elements/components.md).
   lead: (categoryId) =>
-    categoryId === 'components' ? <DesignComponentsBand variant="flyout" /> : null,
+    categoryId === 'components' ? <CanvasComponentsBand variant="flyout" /> : null,
   // A catalogue browses as two panes (PaletteCategoryRail), edge to edge.
   catalogue: (content) => (
     <BrowseLayoutContext.Provider value="rail">{content}</BrowseLayoutContext.Provider>

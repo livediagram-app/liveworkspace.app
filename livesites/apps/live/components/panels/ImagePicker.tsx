@@ -8,7 +8,7 @@ import { TrashIcon } from '@/components/primitives/explorer-icons';
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { apiDeleteImage, type ImageSummary } from '@/lib/api-client';
-import { addImageFileForDesign, ImageUploadError, type PickedImage } from '@/lib/upload-image';
+import { addImageFileForSite, ImageUploadError, type PickedImage } from '@/lib/upload-image';
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { useImageGallery } from '@/hooks/ui/useImageGallery';
 import { GalleryEmpty } from '@liveworkspace/workbench/components/panels/GalleryEmpty';
@@ -36,7 +36,7 @@ import type { ImageLimitRefusal } from '@liveworkspace/subscription-ui/images';
 
 type ImagePickerProps = {
   ownerId: string;
-  designId: string;
+  siteId: string;
   // When set, the picker is selecting an image for this specific
   // element id: the parent applies the chosen imageId + dimensions
   // to that element. When null, the picker is opening for a fresh
@@ -52,7 +52,7 @@ type ImagePickerProps = {
   onSelect: (image: PickedImage) => void;
   onClose: () => void;
   // The editor in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table)
-  // uploads into its one design and never reads the person's gallery: no Gallery, no Search.
+  // uploads into its one site and never reads the person's gallery: no Gallery, no Search.
   uploadOnly?: boolean;
   // Pictures the app ships, as a Built In tab after Search (livesites's built-in pictures: site-editor.md "Right
   // panel"). Absent, the picker has no such tab.
@@ -71,7 +71,7 @@ export type BuiltInSource = {
 
 export function ImagePicker({
   ownerId,
-  designId,
+  siteId,
   forElementId: _forElementId,
   currentImageId,
   onRemove,
@@ -88,7 +88,7 @@ export function ImagePicker({
     error: galleryError,
     setError: setGalleryError,
     pick,
-  } = useImageGallery(ownerId, designId, !uploadOnly);
+  } = useImageGallery(ownerId, siteId, !uploadOnly);
   const [uploadError, setUploadError] = useState<string | null>(null);
   // A tier's limit refused the upload (Pro on): drawn as the shared notice in place of the plain line.
   const [uploadLimit, setUploadLimit] = useState<ImageLimitRefusal | null>(null);
@@ -101,9 +101,9 @@ export function ImagePicker({
     setUploadLimit(null);
     setUploading(true);
     try {
-      // Cloud designs upload to the gallery; offline designs embed the
-      // file locally as a data URI (docs/specs/006-design/offline-mode.md) so no server copy is created.
-      const { image } = await addImageFileForDesign(ownerId, designId, file);
+      // Cloud sites upload to the gallery; offline sites embed the
+      // file locally as a data URI (docs/specs/006-site/offline-mode.md) so no server copy is created.
+      const { image } = await addImageFileForSite(ownerId, siteId, file);
       onSelect(image);
     } catch (e) {
       const limit = e instanceof ImageUploadError ? e.limit : null;
@@ -121,7 +121,7 @@ export function ImagePicker({
   // screenshot is the most common image source after drag-drop,
   // so handling it natively saves the user a "save to disk → drag
   // in" detour. Only attaches the listener while the picker is
-  // mounted; the keydown handler above lives on the design so
+  // mounted; the keydown handler above lives on the site so
   // the paste one does too (a focused button inside the dialog
   // doesn't bubble the paste event to the dialog otherwise).
   // The pasted file goes through handleFile as an effect event, so the listener attaches once and
@@ -228,11 +228,11 @@ export function ImagePicker({
         ) : tab === 'built-in' && builtIn ? (
           <BuiltInGrid source={builtIn} />
         ) : tab === 'search' ? (
-          <ImageSearchPane ownerId={ownerId} designId={designId} onPicked={onSelect} />
+          <ImageSearchPane ownerId={ownerId} siteId={siteId} onPicked={onSelect} />
         ) : (
           <GalleryGrid
             ownerId={ownerId}
-            designId={designId}
+            siteId={siteId}
             gallery={gallery}
             error={galleryError}
             onSelect={(image) => void selectFromGallery(image)}
@@ -293,14 +293,14 @@ function BuiltInGrid({ source }: { source: BuiltInSource }) {
 
 function GalleryGrid({
   ownerId,
-  designId,
+  siteId,
   gallery,
   error,
   onSelect,
   onDelete,
 }: {
   ownerId: string;
-  designId: string;
+  siteId: string;
   gallery: ImageSummary[] | null;
   error: string | null;
   onSelect: (image: ImageSummary) => void;
@@ -327,7 +327,7 @@ function GalleryGrid({
               <GalleryTile
                 key={image.id}
                 ownerId={ownerId}
-                designId={designId}
+                siteId={siteId}
                 image={image}
                 onSelect={() => onSelect(image)}
                 onDelete={team ? undefined : () => onDelete(image)}
@@ -342,13 +342,13 @@ function GalleryGrid({
 
 function GalleryTile({
   ownerId,
-  designId,
+  siteId,
   image,
   onSelect,
   onDelete,
 }: {
   ownerId: string;
-  designId: string;
+  siteId: string;
   image: ImageSummary;
   onSelect: () => void;
   // Absent for a team's picture: only the team's admins delete one, in the Explorer.
@@ -359,7 +359,7 @@ function GalleryTile({
       <GalleryImageButton
         image={image}
         ownerId={ownerId}
-        designId={designId}
+        siteId={siteId}
         onClick={onSelect}
         ariaLabel={`Use ${image.originalName ?? 'image'}`}
       />

@@ -43,7 +43,7 @@ type SelectionPopoverProps = {
   onDuplicate?: () => void;
   // Save to Library (liveworkspace/docs/specs/006-media/libraries.md): the selection as an item, beside Duplicate.
   saveToLibrary?: () => LibrarySaveDraft | null;
-  // Intra-LAYER z-order (docs/specs/006-design/layers.md gained no z-nudge until now): stack this
+  // Intra-LAYER z-order (docs/specs/006-site/layers.md gained no z-nudge until now): stack this
   // element in front of / behind its band-mates WITHOUT moving it between
   // layers, which is what the element menu's Bring to Front does.
   onBringToFront?: () => void;

@@ -80,11 +80,11 @@ describe('formatBrowserIdentity', () => {
     ]);
   });
 
-  it('names the account when the caller knows it, and flags guest designs not yet moved', () => {
+  it('names the account when the caller knows it, and flags guest sites not yet moved', () => {
     expect(formatBrowserIdentity(guest, 'user_2abc')).toEqual([
       'Signed in: yes (user_2abc)',
       'Guest id in this browser: 6f1c2d3e…',
-      'Guest designs moved to the account: NOT YET (guest token still present)',
+      'Guest sites moved to the account: NOT YET (guest token still present)',
     ]);
   });
 

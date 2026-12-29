@@ -7,7 +7,7 @@ import { capabilities, fakeIo, NOW, TOKEN, type Route } from './testing/fake-io'
 const CONFIG = '/home/agent/.config/liveworkspace/config.toml';
 const STATE = '/home/agent/.cache/liveworkspace/state.json';
 
-// A host with one design; `/api/events` records what is counted.
+// A host with one site; `/api/events` records what is counted.
 function host(answer: (url: URL) => Response | undefined = () => undefined) {
   const events: unknown[] = [];
   const route: Route = async (request, url) => {
@@ -18,8 +18,8 @@ function host(answer: (url: URL) => Response | undefined = () => undefined) {
     }
     const custom = answer(url);
     if (custom) return custom;
-    if (url.pathname === '/api/designs')
-      return Response.json({ designs: [{ id: 'd1', name: 'A', savedAt: NOW, ownerId: 'u' }] });
+    if (url.pathname === '/api/sites')
+      return Response.json({ sites: [{ id: 'd1', name: 'A', savedAt: NOW, ownerId: 'u' }] });
     if (url.pathname === '/api/teams') return Response.json({ teams: [] });
     return undefined;
   };
@@ -36,7 +36,7 @@ describe('the usage count', () => {
   it('counts a command that succeeded, by its verb, and says once what is counted', async () => {
     const { events, route } = host();
     const io = fakeIo({ env: on(), routes: [capabilities, route] });
-    expect(await run(['design', 'ls'], io)).toBe(0);
+    expect(await run(['site', 'ls'], io)).toBe(0);
     expect(await run(['site', 'ls', '-q'], io)).toBe(0);
     expect(events).toEqual([
       { category: 'Cli', action: 'Used', type: 'SiteLs' },
@@ -52,13 +52,13 @@ describe('the usage count', () => {
     io.files.write = async () => {
       throw new Error('EROFS');
     };
-    expect(await run(['design', 'ls'], io)).toBe(0);
+    expect(await run(['site', 'ls'], io)).toBe(0);
     expect(events).toEqual([{ category: 'Cli', action: 'Used', type: 'SiteLs' }]);
   });
 
   it('counts nothing for help, a usage error, a refusal or a command with no host', async () => {
     const { events, route } = host((url) =>
-      url.pathname === '/api/designs/x'
+      url.pathname === '/api/sites/x'
         ? Response.json({ error: 'forbidden' }, { status: 403 })
         : undefined,
     );
@@ -66,33 +66,31 @@ describe('the usage count', () => {
     await run(['--help'], io);
     await run(['tab', 'vew'], io);
     await run(['guide'], io);
-    await run(['api', 'GET', '/designs/x'], io);
+    await run(['api', 'GET', '/sites/x'], io);
     expect(events).toEqual([]);
   });
 
   it('reports a failing api by status, a network failure as Internal, and a 4xx never', async () => {
     const { events, route } = host((url) =>
-      url.pathname === '/api/designs' ? new Response('', { status: 503 }) : undefined,
+      url.pathname === '/api/sites' ? new Response('', { status: 503 }) : undefined,
     );
     const io = fakeIo({ env: on(), routes: [capabilities, route] });
-    expect(await run(['design', 'ls'], io)).toBe(7);
+    expect(await run(['site', 'ls'], io)).toBe(7);
     const down: Route = (request, url) => {
-      if (url.pathname === '/api/designs') throw new TypeError('fetch failed');
+      if (url.pathname === '/api/sites') throw new TypeError('fetch failed');
       return route(request, url);
     };
-    expect(await run(['design', 'ls'], fakeIo({ env: on(), routes: [capabilities, down] }))).toBe(
-      7,
-    );
+    expect(await run(['site', 'ls'], fakeIo({ env: on(), routes: [capabilities, down] }))).toBe(7);
     const missing = host((url) =>
-      url.pathname === '/api/designs' ? Response.json({ error: 'x' }, { status: 404 }) : undefined,
+      url.pathname === '/api/sites' ? Response.json({ error: 'x' }, { status: 404 }) : undefined,
     );
-    await run(['design', 'ls'], fakeIo({ env: on(), routes: [capabilities, missing.route] }));
+    await run(['site', 'ls'], fakeIo({ env: on(), routes: [capabilities, missing.route] }));
     const refused = new Error('no');
     const odd: Route = (request, url) => {
-      if (url.pathname === '/api/designs') throw refused;
+      if (url.pathname === '/api/sites') throw refused;
       return route(request, url);
     };
-    await run(['design', 'ls'], fakeIo({ env: on(), routes: [capabilities, odd] }));
+    await run(['site', 'ls'], fakeIo({ env: on(), routes: [capabilities, odd] }));
     expect(events).toEqual([
       { category: 'Error', action: 'Api', type: 'Http503.SiteLs' },
       { category: 'Error', action: 'Api', type: 'Internal.SiteLs' },
@@ -109,13 +107,13 @@ describe('the usage count', () => {
     expect(telemetryOffReason(io({ DO_NOT_TRACK: '' }), { profiles: {} })).toBeNull();
     expect(telemetryOffReason(io({}), { profiles: {}, telemetry: false })).toBe('config');
     const { events, route } = host((url) =>
-      url.pathname === '/api/designs' ? new Response('', { status: 500 }) : undefined,
+      url.pathname === '/api/sites' ? new Response('', { status: 500 }) : undefined,
     );
     const quiet = fakeIo({
       env: { LIVESITES_TOKEN: TOKEN, DO_NOT_TRACK: '1' },
       routes: [capabilities, route],
     });
-    await run(['design', 'ls'], quiet);
+    await run(['site', 'ls'], quiet);
     expect(events).toEqual([]);
   });
 
@@ -131,7 +129,7 @@ describe('the usage count', () => {
     expect(io.fileMap.get(CONFIG)?.data).toBe(
       'telemetry = false\n# mine\n[profiles.work]\nhost = "https://w.example"\n',
     );
-    await run(['design', 'ls'], io);
+    await run(['site', 'ls'], io);
     expect(await run(['telemetry', 'on'], io)).toBe(0);
     expect(io.fileMap.get(CONFIG)?.data).toContain('telemetry = true\n');
     expect(events).toEqual([

@@ -5,7 +5,7 @@ import { NotFound } from './NotFound';
 
 afterEach(() => cleanup());
 
-// docs/specs/007-editor/new-design-route.md "Unknown addresses": the 404 card stands alone and offers its own
+// docs/specs/007-editor/new-site-route.md "Unknown addresses": the 404 card stands alone and offers its own
 // ways on, the Explorer and a new site, in livesites's word for its item.
 describe('NotFound', () => {
   it('offers Open Explorer beside New Site', () => {

@@ -5,40 +5,40 @@ vi.mock('./api-client', () => ({ apiSharedTabs }));
 
 import { fetchSharedTabsNotice, sharedTabsNotice } from './shared-tabs-notice';
 
-// The sentence the delete and Take Offline confirmations add when a design
-// shares tabs with others (docs/specs/006-design/tab-design-many-to-many.md,
+// The sentence the delete and Take Offline confirmations add when a site
+// shares tabs with others (docs/specs/006-site/tab-site-many-to-many.md,
 // "Shared-tab notice").
 
 describe('sharedTabsNotice', () => {
   it('says nothing when no tab is shared', () => {
-    expect(sharedTabsNotice({ tabs: 0, designs: 0 }, 'delete')).toBeNull();
+    expect(sharedTabsNotice({ tabs: 0, sites: 0 }, 'delete')).toBeNull();
   });
 
   it('tells a delete which tabs stay, and where', () => {
-    expect(sharedTabsNotice({ tabs: 3, designs: 2 }, 'delete')).toBe(
+    expect(sharedTabsNotice({ tabs: 3, sites: 2 }, 'delete')).toBe(
       '3\u00a0of its tabs are also used in 2 other sites; they stay there.',
     );
   });
 
-  it('reads in the singular for one tab in one design', () => {
-    expect(sharedTabsNotice({ tabs: 1, designs: 1 }, 'delete')).toBe(
+  it('reads in the singular for one tab in one site', () => {
+    expect(sharedTabsNotice({ tabs: 1, sites: 1 }, 'delete')).toBe(
       '1\u00a0of its tabs is also used in 1 other site; it stays there.',
     );
   });
 
   it('tells Take Offline the copies part ways', () => {
-    expect(sharedTabsNotice({ tabs: 2, designs: 1 }, 'offline')).toBe(
+    expect(sharedTabsNotice({ tabs: 2, sites: 1 }, 'offline')).toBe(
       '2\u00a0of its tabs are also used in 1 other site; they stay there, and the copies in this browser no longer share edits with them.',
     );
-    expect(sharedTabsNotice({ tabs: 1, designs: 3 }, 'offline')).toBe(
+    expect(sharedTabsNotice({ tabs: 1, sites: 3 }, 'offline')).toBe(
       '1\u00a0of its tabs is also used in 3 other sites; it stays there, and the copy in this browser no longer shares edits with it.',
     );
   });
 });
 
 describe('fetchSharedTabsNotice', () => {
-  it('asks the api for the design and words the answer', async () => {
-    apiSharedTabs.mockResolvedValueOnce({ tabs: 2, designs: 2 });
+  it('asks the api for the site and words the answer', async () => {
+    apiSharedTabs.mockResolvedValueOnce({ tabs: 2, sites: 2 });
 
     const notice = await fetchSharedTabsNotice('owner', 'd1', 'delete');
 

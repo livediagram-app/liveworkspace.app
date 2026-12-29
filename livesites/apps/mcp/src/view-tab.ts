@@ -1,6 +1,6 @@
 // The interactive view (docs/specs/015-api/mcp-server.md "Interactive view (MCP Apps)"): the `ui://` page the tools
 // link, view_tab, the call the page makes through the host to draw one page of a tab, and view_live, the view-only room
-// ticket it follows the design with ("Live updates"). The page holds no lasting credential: every call is the user's
+// ticket it follows the site with ("Live updates"). The page holds no lasting credential: every call is the user's
 // own token through the api's gates, a ticket lapses in minutes and only watches, and no share link is minted.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
@@ -72,11 +72,11 @@ export function pageView(tab: Tab, pageId?: string) {
 export async function viewTab(
   env: Env,
   token: string,
-  args: { designId: string; tabId?: string; pageId?: string; rev?: number; held?: boolean },
+  args: { siteId: string; tabId?: string; pageId?: string; rev?: number; held?: boolean },
 ): Promise<ToolResult> {
-  const loaded = await loadTab(env, token, args.designId, args.tabId);
+  const loaded = await loadTab(env, token, args.siteId, args.tabId);
   if (!loaded) return errorResult('That site has no tabs.');
-  const { design, tab } = loaded;
+  const { site: siteItem, tab } = loaded;
   // One live view: a view that names its own step hears whether an agent changed the tab after it, and one holding
   // that step's picture gets no drawing.
   const superseded = await laterStepSince(
@@ -84,57 +84,57 @@ export async function viewTab(
       apiJson<{ changesets?: StepChangeset[] }>(
         env,
         token,
-        laterStepPath('designs', args.designId, tab.id),
+        laterStepPath('sites', args.siteId, tab.id),
       ),
     args.rev,
   );
   if (superseded && args.held)
     return earlierStepResult({
-      designId: args.designId,
+      siteId: args.siteId,
       tabId: tab.id,
       name: tab.name,
-      url: deepLink(env, args.designId),
+      url: deepLink(env, args.siteId),
       rev: tab.rev,
       pageId: null,
       pages: [],
     });
   const { page, pages, elements, pictures } = pageView(tab, args.pageId);
-  const { svg } = await tabSvg(tab, { env, token, designId: args.designId }, page, {
+  const { svg } = await tabSvg(tab, { env, token, siteId: args.siteId }, page, {
     limits: VIEW_PICTURE_LIMITS,
     pictures,
   });
   return canvasViewResult({
-    designId: args.designId,
+    siteId: args.siteId,
     tabId: tab.id,
     name: tab.name,
-    tabs: design.tabs.map((t) => ({ id: t.id, name: t.name })),
+    tabs: siteItem.tabs.map((t) => ({ id: t.id, name: t.name })),
     pageId: page?.id ?? null,
     pages,
     svg,
     viewBox: viewBoxOf(svg),
     elements,
-    url: deepLink(env, args.designId),
+    url: deepLink(env, args.siteId),
     rev: tab.rev,
     ...(superseded ? { superseded } : {}),
   });
 }
 
-// view_live: a view-only ticket into the design's room, minted for the token's owner (`?cap=view`), so the view never
+// view_live: a view-only ticket into the site's room, minted for the token's owner (`?cap=view`), so the view never
 // holds the owner's grant and a read-only token may follow too ("Live updates"). The shared answer keeps the ticket
 // out of the text line and the logs.
 export async function viewLive(
   env: Env,
   token: string,
-  args: { designId: string },
+  args: { siteId: string },
 ): Promise<ToolResult> {
-  const id = args.designId;
-  const answer = await apiJson<ViewTicket>(env, token, viewTicketPath('designs', id), {
+  const id = args.siteId;
+  const answer = await apiJson<ViewTicket>(env, token, viewTicketPath('sites', id), {
     method: 'POST',
   });
   return viewLiveResult({
-    idKey: 'designId',
+    idKey: 'siteId',
     id,
-    url: roomSocketUrl(appBase(env), 'designs', id),
+    url: roomSocketUrl(appBase(env), 'sites', id),
     answer,
   });
 }
@@ -147,7 +147,7 @@ export function registerViewPage(server: McpServer, env: Pick<Env, 'CONSENT_BASE
     app: 'livesites',
     title: 'livesites view',
     connectDomains: [socketOriginOf(appBase(env))],
-    viewer: { idKey: 'designId', word: 'design' },
+    viewer: { idKey: 'siteId', word: 'site' },
   });
 }
 

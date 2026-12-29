@@ -93,7 +93,7 @@ describe('isValidElement', () => {
   });
 
   it('accepts a whiteboard pen stroke\u2019s packed pressures and streamline, rejects junk', () => {
-    // docs/specs/006-design/stroke-points.md: a pressure per point, 0 to 1, packed.
+    // docs/specs/006-site/stroke-points.md: a pressure per point, 0 to 1, packed.
     const points = [
       { nx: 0, ny: 0 },
       { nx: 1, ny: 1 },
@@ -221,7 +221,7 @@ describe('isValidElement', () => {
   });
 
   it('accepts packed stroke points and rejects the former shape or a corrupt block', () => {
-    // docs/specs/006-design/stroke-points.md "Validation".
+    // docs/specs/006-site/stroke-points.md "Validation".
     const stroke = { id: 'f', type: 'freehand', closed: false, ...box };
     const packedPoints = encodeStrokePoints([{ nx: 0.5, ny: 0.5 }], [0.5]);
     expect(isValidElement({ ...stroke, packedPoints })).toBe(true);
@@ -423,7 +423,7 @@ describe('quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md)', (
   });
 });
 
-// docs/specs/006-design/design-structure.md: a text box's sizing and Shift scale.
+// docs/specs/006-site/site-structure.md: a text box's sizing and Shift scale.
 describe('text box validation', () => {
   const text = { id: 't', type: 'text', x: 0, y: 0, width: 40, height: 22, label: 'Hi' };
 

@@ -52,7 +52,7 @@ describe('usePointerNoteSetters', () => {
     expect(commit).toHaveBeenCalledTimes(1);
   });
 
-  // docs/specs/006-design/layers.md "Snapping": a host on a hidden layer is never a target; a locked one stays one.
+  // docs/specs/006-site/layers.md "Snapping": a host on a hidden layer is never a target; a locked one stays one.
   it('never attaches a tip to a host on a hidden layer, and still attaches to one on a locked layer', () => {
     const onLayer = { ...host, layerId: 'b' } as Element;
     for (const [shown, attached] of [

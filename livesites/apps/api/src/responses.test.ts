@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DESIGN_CONVERSION_HEADER } from '@livesites/api-schema';
+import { SITE_CONVERSION_HEADER } from '@livesites/api-schema';
 import { CORS_HEADERS, imagesUnavailable, json } from './responses';
 
 // The shared envelope and status codes are @liveworkspace/api-kit's, tested there. What is this api's own is its
@@ -52,7 +52,7 @@ describe('CORS_HEADERS', () => {
   it('allows the conversion header Take Offline and Sync Design send', () => {
     // Missing, a cross-origin editor (dev on its own port, or a deployment
     // with the api elsewhere) had both conversions fail at the preflight.
-    expect(CORS_HEADERS['Access-Control-Allow-Headers']).toContain(DESIGN_CONVERSION_HEADER);
+    expect(CORS_HEADERS['Access-Control-Allow-Headers']).toContain(SITE_CONVERSION_HEADER);
   });
 
   it('allows the six HTTP methods the live editor uses', () => {

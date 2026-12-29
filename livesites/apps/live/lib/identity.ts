@@ -35,7 +35,7 @@ export type Participant = {
   // legacy callers that don't track it can still construct a
   // Participant; treated as "now" when omitted.
   lastActiveAt?: number;
-  // Server-verified share-code role inside this design. Set by the
+  // Server-verified share-code role inside this site. Set by the
   // api worker at WS upgrade time; clients can't forge it. Optional
   // because guest / private-design sessions don't have a role. The
   // hover card uses it to tag a peer as 'Editor' / 'Viewer' alongside

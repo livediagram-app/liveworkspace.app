@@ -98,7 +98,7 @@ export function makeCommitFreehand({
     const zoom = zoomRef.current ?? 1;
     // A whiteboard stroke keeps its raw samples; anything else is simplified here
     // (lib/pen-smoothing). Either is then fitted to what a stroke can store
-    // (docs/specs/006-design/stroke-points.md "Limits"): a stroke longer than that is simplified
+    // (docs/specs/006-site/stroke-points.md "Limits"): a stroke longer than that is simplified
     // just enough to fit, so it is kept, never lost on release.
     const fitted = fitStrokeToLimit(
       whiteboardPen ? rawPoints : simplifyPenStroke(rawPoints, zoom),

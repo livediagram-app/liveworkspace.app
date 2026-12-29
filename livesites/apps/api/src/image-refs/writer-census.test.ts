@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 // (docs/specs/009-elements/images.md, "Reference index"): a writer that
 // doesn't is how a placed image reads as unplaced to the media service's sweep. This census fails the moment SQL
 // writing `tabs` appears somewhere new, so the author has to wire the index
-// (and its test in db/image-refs-writers.test.ts) before the count is raised. A design's schema changes
-// (design-room/design-schema.ts) are source too, so they are counted here.
+// (and its test in db/image-refs-writers.test.ts) before the count is raised. A site's schema changes
+// (site-room/site-schema.ts) are source too, so they are counted here.
 
 const APPS = fileURLToPath(new URL('../../../', import.meta.url).href);
 // The shared tab store's reads and writes (@liveworkspace/index-app), which db/tabs.ts binds.
@@ -31,16 +31,16 @@ const KNOWN_WRITERS: Record<string, number> = {
   'index-app/src/item-tab-writes.ts': 6,
   // stampTabElementCount, which writes the count, never `data`.
   'index-app/src/item-tab-reads.ts': 1,
-  // importDesignCopy: the copy's tabs, with their references from the copied bodies.
-  'api/src/design-room/design-content.ts': 1,
+  // importSiteCopy: the copy's tabs, with their references from the copied bodies.
+  'api/src/site-room/site-content.ts': 1,
   // The rooms' shared anonymise (index-app room/storage/anonymise.ts): a closed account's name off the comments in a
   // body; it changes no image id, so the body's references stay as they were.
   'index-app/src/room/storage/anonymise.ts': 1,
-  // A shared tab's copies (docs/specs/006-design/tab-design-many-to-many.md): @liveworkspace/index-app takes one in
+  // A shared tab's copies (docs/specs/006-site/tab-site-many-to-many.md): @liveworkspace/index-app takes one in
   // through tabWriteStatements (the app's insertTab), and a later body from another holder replaces the data in the
   // same batch as this file's bodyTaken, which stamps the element count and replaces its references.
-  'api/src/design-room/tab-shares.ts': 1,
-  // The test SQLite's purge of a design (a Durable Object's deleteAll in production).
+  'api/src/site-room/tab-shares.ts': 1,
+  // The test SQLite's purge of a site (a Durable Object's deleteAll in production).
   'api/src/test-sqlite-d1.ts': 1,
 };
 

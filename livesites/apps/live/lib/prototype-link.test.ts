@@ -13,12 +13,12 @@ describe('the prototype parameter', () => {
   });
 
   it('adds itself once, keeping the rest of the link, a relative one relative', () => {
-    expect(withPrototype('https://www.livesites.app/design/shared?s=abc')).toBe(
-      'https://www.livesites.app/design/shared?s=abc&prototype=1',
+    expect(withPrototype('https://www.livesites.app/site/shared?s=abc')).toBe(
+      'https://www.livesites.app/site/shared?s=abc&prototype=1',
     );
     expect(withPrototype('https://x.test/d?prototype&s=a#t')).toBe(
       'https://x.test/d?prototype=1&s=a#t',
     );
-    expect(withPrototype('/design/shared?s=abc')).toBe('/design/shared?s=abc&prototype=1');
+    expect(withPrototype('/site/shared?s=abc')).toBe('/site/shared?s=abc&prototype=1');
   });
 });

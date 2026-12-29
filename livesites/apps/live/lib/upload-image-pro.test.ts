@@ -23,7 +23,7 @@ vi.mock('./api-client', () => ({
 vi.mock('./offline/offline-store', () => ({ isOfflineIdSync: () => false }));
 
 import { ApiError, apiUploadImage } from './api-client';
-import { addImageFileForDesign, ImageUploadError, uploadImageFile } from './upload-image';
+import { addImageFileForSite, ImageUploadError, uploadImageFile } from './upload-image';
 
 const upload = vi.mocked(apiUploadImage);
 const png = (size: number) =>
@@ -57,7 +57,7 @@ afterEach(() => {
 describe('an upload with Pro on', () => {
   it('lets a file past the old cap through, naming the item it is for', async () => {
     upload.mockResolvedValue({ image: { id: 'i1' }, deduped: false } as never);
-    await addImageFileForDesign('user_a', 'design-1', png(TEN_MIB + 1));
+    await addImageFileForSite('user_a', 'design-1', png(TEN_MIB + 1));
     expect(upload).toHaveBeenCalledWith('user_a', expect.objectContaining({ itemId: 'design-1' }));
     await uploadImageFile('user_a', png(8));
     expect(upload).toHaveBeenLastCalledWith('user_a', expect.objectContaining({ itemId: null }));

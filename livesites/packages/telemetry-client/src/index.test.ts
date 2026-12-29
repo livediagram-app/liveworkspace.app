@@ -47,19 +47,19 @@ describe('livesites telemetry binding', () => {
   it("names a client error by this product's pages", () => {
     const handlers: Record<string, (ev: unknown) => void> = {};
     vi.stubGlobal('window', {
-      location: { pathname: '/design/0b7c5f9e-1111-4222-8333-944445555666', href: '' },
+      location: { pathname: '/site/0b7c5f9e-1111-4222-8333-944445555666', href: '' },
       addEventListener: (type: string, fn: (ev: unknown) => void) => (handlers[type] = fn),
     });
     const track = vi.fn();
     mod.installClientErrorTracking(track);
     handlers.error!({ error: new TypeError('x') });
-    expect(track).toHaveBeenCalledWith('Error', 'Client', 'Uncaught.Design.TypeError');
+    expect(track).toHaveBeenCalledWith('Error', 'Client', 'Uncaught.Site.TypeError');
   });
 
   it("buckets a timing on this product's metrics", () => {
     const track = vi.fn();
-    mod.reportTiming(track, 'DesignLoad', 1500);
+    mod.reportTiming(track, 'SiteLoad', 1500);
     mod.reportTiming(track, 'NotAMetric', 1500);
-    expect(track.mock.calls).toEqual([['Timing', 'Measured', 'DesignLoad.Under2000ms']]);
+    expect(track.mock.calls).toEqual([['Timing', 'Measured', 'SiteLoad.Under2000ms']]);
   });
 });

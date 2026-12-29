@@ -12,8 +12,8 @@ import {
   onMouseHover,
   useRevertOnUnmount,
 } from '@liveworkspace/workbench/components/primitives/hover-preview';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
-import { YOUR_COLOURS_MAX } from '@/lib/design-colours';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
+import { YOUR_COLOURS_MAX } from '@/lib/site-colours';
 import { CustomColourEditor } from '@liveworkspace/workbench/components/colour/CustomColourEditor';
 import { MoreColoursGlyph } from './MoreColoursGlyph';
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
@@ -46,7 +46,7 @@ export type ColourPickerProps = {
   theme?: readonly ColourOption[];
   // The standard colours: one row ("Colours"), or a soft and a strong row.
   standard?: readonly ColourGroup[];
-  // Custom colours: the design's custom colours, newest first.
+  // Custom colours: the site's custom colours, newest first.
   yours?: readonly string[];
   // The custom colour editor's hard-to-see warning, for a canvas line or text.
   boardWarning?: boolean;
@@ -82,7 +82,7 @@ export function ColourPicker({
   // + takes focus back when the editor closes, so it never drops to the page (where Escape would reach
   // the canvas and drop the tool in hand, rather than close the surface the picker sits in).
   const plusRef = useRef<HTMLButtonElement>(null);
-  // A colour picked with + becomes one of the design's custom colours (none outside the editor).
+  // A colour picked with + becomes one of the site's custom colours (none outside the editor).
   const addCustomColour = useContext(EditorContext)?.addCustomColour;
   const headingId = useId();
   useRevertOnUnmount(onPreviewEnd ?? NOOP);

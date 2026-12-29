@@ -1,6 +1,6 @@
 // POST /api/teams `{ name, organisation? }` (docs/specs/013-workspace/teams.md "Making a team"): makes a
 // team for the person signed in, on liveworkspace, with them as its admin (@liveworkspace/index-app makeTeamFor).
-// It is the same team on liveworkspace.app and in every app, managed there, and usable at once, so a design
+// It is the same team on liveworkspace.app and in every app, managed there, and usable at once, so a site
 // can be filed into it straight away.
 //
 // The interactive session only (an API token or a workbench can't make one), and the app vouches for

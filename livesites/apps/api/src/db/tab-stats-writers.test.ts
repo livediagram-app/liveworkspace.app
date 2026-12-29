@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Tab } from '@livesites/design';
-import { sqliteD1, type SqliteD1, testCopyDesign } from '../test-sqlite-d1';
+import { sqliteD1, type SqliteD1, testCopySite } from '../test-sqlite-d1';
 import { tabStatsOf } from './tab-stats';
 import { seedTabs, getTabRow, swapTabData, upsertTab, upsertTabAtRev } from './tabs';
 
@@ -11,11 +11,11 @@ import { seedTabs, getTabRow, swapTabData, upsertTab, upsertTabAtRev } from './t
 
 const T0 = 1_700_000_000_000;
 
-function withDesign(id = 'A'): SqliteD1 {
+function withSiteItem(id = 'A'): SqliteD1 {
   const db = sqliteD1();
   db.sql
     .prepare(
-      'INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at) VALUES (?, ?, ?, 0, ?, ?)',
+      'INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at) VALUES (?, ?, ?, 0, ?, ?)',
     )
     .run(id, 'owner', id, T0, T0);
   return db;
@@ -76,14 +76,14 @@ function expected(sql: DatabaseSync, tabId: string): Row {
 
 describe('upsertTab and upsertTabAtRev', () => {
   it('write the stats of the stored body', async () => {
-    const db = withDesign();
+    const db = withSiteItem();
     await upsertTab(db.env, 'A', tab('t1', 'pages', 2, 0, 1), 0);
     expect(statsRow(db.sql, 't1')).toEqual(expected(db.sql, 't1'));
     expect(statsRow(db.sql, 't1')).toMatchObject({ element_count: 3, comment_count: 3 });
   });
 
   it('replace them on the next write', async () => {
-    const db = withDesign();
+    const db = withSiteItem();
     await upsertTab(db.env, 'A', tab('t1', 'pages', 2), 0);
     const rev = await upsertTab(db.env, 'A', tab('t1', 'pages'), 0);
     await upsertTabAtRev(db.env, 'A', tab('t1', 'pages', 0, 0), 0, rev);
@@ -94,7 +94,7 @@ describe('upsertTab and upsertTabAtRev', () => {
 
 describe('seedTabs', () => {
   it('writes every seeded tab its stats', async () => {
-    const db = withDesign();
+    const db = withSiteItem();
     await seedTabs(db.env, 'A', [tab('t1', undefined, 1), tab('t2', 'pages')]);
     expect(statsRow(db.sql, 't1')).toEqual(expected(db.sql, 't1'));
     expect(statsRow(db.sql, 't2')).toEqual(expected(db.sql, 't2'));
@@ -104,7 +104,7 @@ describe('seedTabs', () => {
 
 describe('swapTabData (participant writes)', () => {
   it('writes the next body stats on a won swap, and nothing on a lost one', async () => {
-    const db = withDesign();
+    const db = withSiteItem();
     await upsertTab(db.env, 'A', tab('t1', 'pages'), 0);
     const before = statsRow(db.sql, 't1');
     const next = { opensIn: 'draw', elements: [shape('x', 4)] };
@@ -137,9 +137,9 @@ describe('swapTabData (participant writes)', () => {
 
 describe('a copy', () => {
   it("counts the copy's tabs from the copied bodies", async () => {
-    const db = withDesign();
+    const db = withSiteItem();
     await upsertTab(db.env, 'A', tab('t1', 'pages', 2), 0);
-    const copy = await testCopyDesign(db.env, 'A', 'B', 'visitor', 'Copy of A');
+    const copy = await testCopySite(db.env, 'A', 'B', 'visitor', 'Copy of A');
     const copied = copy!.tabs[0]!.id;
     expect(statsRow(db.sql, copied)).toEqual(expected(db.sql, copied));
   });

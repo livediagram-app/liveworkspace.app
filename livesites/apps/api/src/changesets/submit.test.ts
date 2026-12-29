@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element } from '@livesites/design';
-import { getDesign } from '../db';
+import { getSite } from '../db';
 import { seedTabs } from '../db/tabs';
 import * as componentStore from '../db/components';
 import { putComponent } from '../db/components';
@@ -37,8 +37,8 @@ function roomThat(relay: 'ok' | 'throws') {
 }
 
 async function setUp(relay: 'ok' | 'throws' = 'ok'): Promise<SqliteD1> {
-  const db = sqliteD1({ DESIGN_ROOM: roomThat(relay) } as unknown as Partial<Env>);
-  db.sql.exec(`INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at)
+  const db = sqliteD1({ SITE_ROOM: roomThat(relay) } as unknown as Partial<Env>);
+  db.sql.exec(`INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at)
                VALUES ('D', 'user_o', 'Doc', 0, 1, 1)`);
   await seedTabs(db.env, 'D', [{ id: 't1', name: 'T', elements: [box('a'), box('b')] }]);
   return db;
@@ -49,7 +49,7 @@ async function submit(db: SqliteD1, operations: unknown[], opts: { tabScoped?: b
   if (!parsed.ok) throw new Error('bad request');
   return submitChangeset({
     env: db.env,
-    design: (await getDesign(db.env, 'D'))!,
+    site: (await getSite(db.env, 'D'))!,
     tabId: 't1',
     request: parsed.value,
     dryRun: false,
@@ -69,10 +69,10 @@ const labels = (db: SqliteD1) =>
 
 // Every batch the pipeline sends meets a person's save first, `times` times.
 function interleave(db: SqliteD1, times: number) {
-  const batch = db.env.DESIGN_DB.batch.bind(db.env.DESIGN_DB);
+  const batch = db.env.SITE_DB.batch.bind(db.env.SITE_DB);
   let left = times;
-  db.env.DESIGN_DB.batch = async (statements: D1PreparedStatement[]) => {
-    // Only a tab write meets the race: the design's reads (its outline, the outbox drain) batch too.
+  db.env.SITE_DB.batch = async (statements: D1PreparedStatement[]) => {
+    // Only a tab write meets the race: the site's reads (its outline, the outbox drain) batch too.
     const writesTab = statements.some((st) =>
       /INSERT INTO tabs\b/.test((st as unknown as { query: string }).query),
     );
@@ -129,7 +129,7 @@ describe('submitChangeset', () => {
     expect(db.sql.prepare('SELECT COUNT(*) AS n FROM agent_changesets').get()!.n).toBe(1);
     expect(warn).toHaveBeenCalledWith(
       '[changeset] relay-failed',
-      expect.objectContaining({ designId: 'D' }),
+      expect.objectContaining({ siteId: 'D' }),
     );
   });
 });
@@ -224,8 +224,8 @@ describe('submitChangeset: a template replace on a tab that exists', () => {
         },
       }),
     };
-    const db = sqliteD1({ DESIGN_ROOM: room } as unknown as Partial<Env>);
-    db.sql.exec(`INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at)
+    const db = sqliteD1({ SITE_ROOM: room } as unknown as Partial<Env>);
+    db.sql.exec(`INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at)
                  VALUES ('D', 'user_o', 'Doc', 0, 1, 1)`);
     await seedTabs(db.env, 'D', [{ id: 't1', name: 'T', elements }]);
     return { db, sent };
@@ -236,7 +236,7 @@ describe('submitChangeset: a template replace on a tab that exists', () => {
     if (!parsed.ok) throw new Error('bad request');
     return submitChangeset({
       env: db.env,
-      design: (await getDesign(db.env, 'D'))!,
+      site: (await getSite(db.env, 'D'))!,
       tabId: 't1',
       request: parsed.value,
       dryRun: false,

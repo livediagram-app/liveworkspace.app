@@ -1,8 +1,8 @@
-// A design drawn as an SVG, for its preview (liveworkspace/docs/specs/006-media/previews.md): the first tab, or one tab, with the shared
+// A site drawn as an SVG, for its preview (liveworkspace/docs/specs/006-media/previews.md): the first tab, or one tab, with the shared
 // DOM-free renderer (a Pages tab as its first page), its images inlined and its icons drawn as their glyphs. Drawn in
-// the design's Durable Object, where the content is, when liveworkspace's previews service asks the export door
-// (design-room.ts `exportImage`); the platform stores it, decides when it is stale and serves it, so nothing here
-// caches or writes a picture. Rendering on request means a design nobody looks at never costs a render.
+// the site's Durable Object, where the content is, when liveworkspace's previews service asks the export door
+// (site-room.ts `exportImage`); the platform stores it, decides when it is stale and serves it, so nothing here
+// caches or writes a picture. Rendering on request means a site nobody looks at never costs a render.
 
 import { embedTabImages } from '@livesites/api-schema';
 import {
@@ -39,18 +39,18 @@ import { pictureAddresses } from '@livesites/site-build';
 import { bytesToBase64 } from '@livesites/api-schema';
 import { parsePictureAddress } from '@liveworkspace/media';
 import { mediaClient } from './media';
-import type { DesignEnv } from './types';
+import type { SiteEnv } from './types';
 
 // Ceiling on the raw image bytes inlined into one drawing. The renderer
 // embeds each referenced image as a base64 data URL (so the SVG is
 // self-contained for the Explorer preview + the public live image), which
-// inflates the SVG by ~1.33×. Without a cap a design full
+// inflates the SVG by ~1.33×. Without a cap a site full
 // of large photos would produce a multi-megabyte preview that is slow to
 // store and stream in the Explorer grid; images that would push past the
 // budget fall back to their placeholder instead.
 const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
 
-// The design fields a drawing needs.
+// The site fields a drawing needs.
 type DrawSubject = { id: string; name: string };
 
 // `defer` hands the count stamp (below) to a waitUntil, so the drawing goes out as soon as it is drawn.
@@ -59,8 +59,8 @@ type DrawSubject = { id: string; name: string };
 type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
 
 // The first tab (or `tabId`) drawn, or null when there is nothing to draw: no tab, an empty or unparseable one.
-export async function drawDesign(
-  env: DesignEnv,
+export async function drawSite(
+  env: SiteEnv,
   doc: DrawSubject,
   tabId: string | null,
   opts: DrawOptions = {},
@@ -72,11 +72,8 @@ export async function drawDesign(
 // Something to show, for a Community post (docs/specs/025-community/community.md "Publishing"): the first tab's first
 // page has at least one element, since that page is the post's card picture. Counted from the stored body,
 // never rendered; a tab with no pages counts its elements.
-export async function firstPageHasSomethingToShow(
-  env: DesignEnv,
-  designId: string,
-): Promise<boolean> {
-  const body = await getTabBody(env, designId);
+export async function firstPageHasSomethingToShow(env: SiteEnv, siteId: string): Promise<boolean> {
+  const body = await getTabBody(env, siteId);
   if (!body) return false;
   let parsed: Partial<Tab>;
   try {
@@ -85,7 +82,7 @@ export async function firstPageHasSomethingToShow(
     return false;
   }
   const tab = migrateStoredTab({
-    id: designId,
+    id: siteId,
     name: '',
     ...parsed,
     elements: Array.isArray(parsed.elements) ? parsed.elements : [],
@@ -98,20 +95,20 @@ export async function firstPageHasSomethingToShow(
 
 // One tab drawn by the shared renderer, for `GET .../tabs/:tabId/render.svg` (docs/specs/015-api/api.md): the
 // CLI's pull --svg and tab render, and any script. Unlike a preview it draws an empty tab too, and with no image
-// store its images keep their placeholders. `page` (an id, a place counted from 1, or a name, as read_design's) draws
-// that page of a Pages tab alone, as an export draws it. Null when the tab is not in the design, its body does not
+// store its images keep their placeholders. `page` (an id, a place counted from 1, or a name, as read_site's) draws
+// that page of a Pages tab alone, as an export draws it. Null when the tab is not in the site, its body does not
 // parse, or it has no such page.
 export async function renderTabSvg(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   tabId: string,
   page?: string,
 ): Promise<string | null> {
   let stored: Awaited<ReturnType<typeof getTab>>;
   try {
-    stored = await getTab(env, designId, tabId);
+    stored = await getTab(env, siteId, tabId);
   } catch (err) {
-    console.warn('[render] tab unreadable', { designId, tabId, error: String(err) });
+    console.warn('[render] tab unreadable', { siteId, tabId, error: String(err) });
     return null;
   }
   if (!stored) return null;
@@ -123,7 +120,7 @@ export async function renderTabSvg(
   const named = page === undefined ? undefined : resolvePage(pages, page);
   const onePage = named && pages.find((p) => p.id === named.id);
   if (page !== undefined && !onePage) return null;
-  const images = await loadEmbeddedImages(env, designId, tab);
+  const images = await loadEmbeddedImages(env, siteId, tab);
   const drawWith = {
     resolveImageHref: (id: string) => images.get(id),
     resolveIconArt: resolveIconExportArt,
@@ -133,9 +130,9 @@ export async function renderTabSvg(
 }
 
 // A tab with every instance drawn as its main (docs/specs/009-elements/components.md "Exports, thumbnails and
-// agents"): the mains it uses read from the design's library, then expanded as every export expands them. A tab
+// agents"): the mains it uses read from the site's library, then expanded as every export expands them. A tab
 // without an instance is returned as it is, with no read.
-async function withInstancesExpanded(env: DesignEnv, tab: Tab): Promise<Tab> {
+async function withInstancesExpanded(env: SiteEnv, tab: Tab): Promise<Tab> {
   const ids = componentRefIds(tab.elements);
   if (ids.length === 0) return tab;
   const library = libraryOf(await readComponentsById(env, ids));
@@ -143,10 +140,10 @@ async function withInstancesExpanded(env: DesignEnv, tab: Tab): Promise<Tab> {
 }
 
 // The lazy backfill of tabs.element_count (the baseline migration): a tab stored before the count existed gets it
-// from the parse a drawing does anyway, so the lists know an old empty design after one ask. Best effort:
+// from the parse a drawing does anyway, so the lists know an old empty site after one ask. Best effort:
 // a failed stamp leaves the count unknown, which only means the row asks again.
 function stampUnknownCount(
-  env: DesignEnv,
+  env: SiteEnv,
   body: StoredTabBody,
   count: number,
   opts: DrawOptions,
@@ -165,7 +162,7 @@ function stampUnknownCount(
 // Turn a stored tab body into an SVG, for the first tab or one tab. Null when the body is absent, unparseable, or has
 // nothing to draw (an empty canvas has no meaningful preview; the row shows its icon instead).
 async function renderTabBodyToSvg(
-  env: DesignEnv,
+  env: SiteEnv,
   liveDoc: DrawSubject,
   body: StoredTabBody | null,
   opts: DrawOptions = {},
@@ -177,7 +174,7 @@ async function renderTabBodyToSvg(
   } catch {
     return null;
   }
-  // A site tab draws its home page, whatever elements (its comment hosts) it holds (design-snapshots.md "Site tabs").
+  // A site tab draws its home page, whatever elements (its comment hosts) it holds (site-snapshots.md "Site tabs").
   if (parsed.site && typeof parsed.site === 'object') {
     const site = parsed.site;
     try {
@@ -185,7 +182,7 @@ async function renderTabBodyToSvg(
       return siteThumbnailSvg(site, { resolvePicture: (src) => pictures.get(src) });
     } catch (error) {
       // A stored site the renderer can't draw is nothing to draw: the Explorer shows the item's icon.
-      console.warn('[thumbnail] site unreadable', { designId: liveDoc.id, error: String(error) });
+      console.warn('[thumbnail] site unreadable', { siteId: liveDoc.id, error: String(error) });
       return null;
     }
   }
@@ -203,7 +200,7 @@ async function renderTabBodyToSvg(
   );
   const tab = opts.community ? redactTabForCommunity(stored) : stored;
   // A Pages tab previews as its first page alone, drawn as an export draws it
-  // (docs/specs/006-design/design-snapshots.md "Pages tabs"): every page side by
+  // (docs/specs/006-site/site-snapshots.md "Pages tabs"): every page side by
   // side on the canvas shrinks to a row of slivers nobody can read at thumbnail size.
   const pages = laidOutPagesOf(tab);
   const firstPage = pages[0];
@@ -231,11 +228,11 @@ async function renderTabBodyToSvg(
 }
 
 // A site's own uploaded pictures (`/api/images/<id>` addresses) as data URLs, keyed by address, for its picture: only
-// those the design may serve, in the site's order, under the same budget as image elements. Any other address (the
+// those the site may serve, in the site's order, under the same budget as image elements. Any other address (the
 // web's) is left out and draws as its art.
 async function loadSitePictures(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   site: Site,
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();
@@ -252,7 +249,7 @@ async function loadSitePictures(
     .map((address) => ({ address, id: parsePictureAddress(address)?.imageId ?? null }))
     .filter((p): p is { address: string; id: string } => !!p.id);
   if (own.length === 0) return out;
-  const servable = await servableImageIds(env, designId, [...new Set(own.map((p) => p.id))]);
+  const servable = await servableImageIds(env, siteId, [...new Set(own.map((p) => p.id))]);
   let spent = 0;
   for (const { address, id } of own) {
     if (!servable.has(id)) continue;
@@ -271,22 +268,22 @@ async function loadSitePictures(
 // (@livesites/api-schema embedTabImages) reads ids in document order until
 // IMAGE_EMBED_BUDGET_BYTES is spent, after which (or on a missing object) the
 // element keeps its placeholder. The service is the same store the authenticated image
-// endpoint reads (src/media.ts), so a shared design's images embed without
-// re-auth, and the same rule decides which: only an image the design may serve
+// endpoint reads (src/media.ts), so a shared site's images embed without
+// re-auth, and the same rule decides which: only an image the site may serve
 // (docs/specs/009-elements/images.md, "Placement grants") is read, one query for the tab.
 async function loadEmbeddedImages(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   tab: Tab,
 ): Promise<Map<string, string>> {
   const media = mediaClient(env);
   if (!media) return new Map();
   // The elements' images and any page's picture background, as embedTabImages reads them.
   const ids = imageRefIds(tab.elements, tab.pages);
-  const servable = await servableImageIds(env, designId, ids);
+  const servable = await servableImageIds(env, siteId, ids);
   if (servable.size < ids.length) {
     console.warn('[images] not servable by design', {
-      designId,
+      siteId,
       refused: ids.filter((id) => !servable.has(id)),
     });
   }

@@ -1,5 +1,5 @@
 // The workbench verbs (docs/specs/013-workspace/blueprints/workbench-embeds.md "The CLI", "CLI verbs", "The CLI,
-// workspace scope"): a single-use link that opens a design, or the person's whole workspace, live inside a
+// workspace scope"): a single-use link that opens a site, or the person's whole workspace, live inside a
 // developer tool's frame, and pairing the token with that tool once, for one scope. `workbench pair` waits on the
 // person's browser, so the CLI runs it (CLI55).
 
@@ -13,9 +13,9 @@ import {
   type WorkbenchTicketResponse,
   type WorkbenchWorkspaceTicketResponse,
 } from '@livesites/api-schema';
-import { readLibraries } from '../find-designs';
+import { readLibraries } from '../find-sites';
 import { folderChoices, resolveFolderRef } from '../folders';
-import { AddressError, parseDesignUrl, resolveDesign } from '../addressing';
+import { AddressError, parseSiteUrl, resolveSite } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { tabOf } from './shared';
 
@@ -56,11 +56,11 @@ export function workbenchNameOf(input: string | undefined, log: Log): string | n
   });
 }
 
-// Exactly one of a design and --workspace; --tab only with a design, --folder only with --workspace.
+// Exactly one of a site and --workspace; --tab only with a site, --folder only with --workspace.
 function usageRefusal(message: string, hint: string): AddressError {
   return new AddressError({
     kind: 'usage',
-    what: 'design',
+    what: 'site',
     input: '',
     candidates: [],
     message,
@@ -84,18 +84,18 @@ function checkScope(input: { site?: string; workspace?: boolean; tab?: string; f
     );
 }
 
-// The design, and the tab only when one is named: without one the editor opens the first (WB44).
+// The site, and the tab only when one is named: without one the editor opens the first (WB44).
 async function ticketRequestOf(
   ctx: VerbContext,
   input: { site: string; tab?: string },
   origin: string,
 ): Promise<WorkbenchTicketRequest> {
   if (input.tab === undefined) {
-    const design = await resolveDesign(ctx.api, input.site, ctx.host, ctx.log);
-    return { designId: design.id, origin };
+    const siteItem = await resolveSite(ctx.api, input.site, ctx.host, ctx.log);
+    return { siteId: siteItem.id, origin };
   }
-  const { design, tab } = await tabOf(ctx, input.site, input.tab);
-  return { designId: design.id, tabId: tab.id, origin };
+  const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
+  return { siteId: siteItem.id, tabId: tab.id, origin };
 }
 
 const originFlag = z
@@ -127,7 +127,7 @@ export const workbenchOpen = defineVerb({
   output: z.union([
     z.object({
       url: z.string(),
-      designId: z.string(),
+      siteId: z.string(),
       tabId: z.string().nullable(),
       expiresAt: z.number(),
     }),
@@ -143,12 +143,12 @@ export const workbenchOpen = defineVerb({
     const origin = workbenchOriginOf(input.origin, 'open', ctx.log);
     if (input.site === undefined) return mintWorkspace(ctx, origin, input.folder);
     // The owner's own access only (WB3): a share link's code never rides a mint.
-    const url = parseDesignUrl(input.site, ctx.host);
+    const url = parseSiteUrl(input.site, ctx.host);
     if (url && 'shareCode' in url) {
       ctx.log('workbench open refused share-link');
       throw new AddressError({
         kind: 'usage',
-        what: 'design',
+        what: 'site',
         input: input.site,
         candidates: [],
         message: 'a workbench opens your own sites, not a share link',
@@ -157,7 +157,7 @@ export const workbenchOpen = defineVerb({
     }
     const request = await ticketRequestOf(ctx, { site: input.site, tab: input.tab }, origin);
     const minted = await mint<WorkbenchTicketResponse>(ctx, request, '');
-    ctx.log(`workbench open minted ${minted.designId}`);
+    ctx.log(`workbench open minted ${minted.siteId}`);
     return minted;
   },
   text: ({ url }) => [url],
@@ -168,7 +168,7 @@ export const workbenchOpen = defineVerb({
       `livesites workbench open --workspace --folder Minigames --origin ${EXAMPLE_ORIGIN} --json`,
     ],
     prints:
-      'the link; --json { url, designId, tabId, expiresAt }, or with --workspace { url, scope, folderId, expiresAt }',
+      'the link; --json { url, siteId, tabId, expiresAt }, or with --workspace { url, scope, folderId, expiresAt }',
   },
 });
 
@@ -240,7 +240,7 @@ export const workbenchPair = defineVerb({
     status: z.literal('paired'),
     origin: z.string(),
     name: z.string().nullable(),
-    scope: z.enum(['design', 'workspace']),
+    scope: z.enum(['site', 'workspace']),
   }),
   text: ({ origin, name, scope }) => [
     `paired ${origin}${name ? ` as ${name}` : ''}${scope === 'workspace' ? ' (whole workspace)' : ''}`,

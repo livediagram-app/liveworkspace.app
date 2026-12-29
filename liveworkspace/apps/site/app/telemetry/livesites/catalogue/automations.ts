@@ -6,7 +6,7 @@ import { chart } from '../../_shared/catalogue-helpers';
 
 // Automations (docs/specs/013-workspace/automations.md "Telemetry", in the livesites folder): what an Editor does on
 // the Automations screen. The kind only, never a rule's name, a message or a secret.
-export const DESIGN_AUTOMATION_RULES = chart(
+export const SITE_AUTOMATION_RULES = chart(
   'Document',
   'Created',
   'Automation Rules Made',
@@ -14,7 +14,7 @@ export const DESIGN_AUTOMATION_RULES = chart(
   { types: ['AutomationRule', 'AutomationDraft'] },
 );
 
-export const DESIGN_AUTOMATIONS_TOGGLED = chart(
+export const SITE_AUTOMATIONS_TOGGLED = chart(
   'Document',
   'Toggled',
   'Automation Rules Turned On and Off',
@@ -22,7 +22,7 @@ export const DESIGN_AUTOMATIONS_TOGGLED = chart(
   { types: ['AutomationOn', 'AutomationOff'], rising: 'neutral' },
 );
 
-export const DESIGN_AUTOMATIONS_DELETED = chart(
+export const SITE_AUTOMATIONS_DELETED = chart(
   'Document',
   'Deleted',
   'Automation Rules Deleted',
@@ -30,7 +30,7 @@ export const DESIGN_AUTOMATIONS_DELETED = chart(
   { types: ['AutomationRule'], rising: 'neutral' },
 );
 
-export const DESIGN_AUTOMATIONS_TESTED = chart(
+export const SITE_AUTOMATIONS_TESTED = chart(
   'Document',
   'Tested',
   'Automation Rules Tested',
@@ -38,7 +38,7 @@ export const DESIGN_AUTOMATIONS_TESTED = chart(
   { types: ['AutomationRule'] },
 );
 
-export const DESIGN_AUTOMATIONS_RAN = chart(
+export const SITE_AUTOMATIONS_RAN = chart(
   'Document',
   'Ran',
   'Automation Rules Run by Hand',
@@ -46,7 +46,7 @@ export const DESIGN_AUTOMATIONS_RAN = chart(
   { types: ['AutomationManual'] },
 );
 
-export const DESIGN_AUTOMATIONS_TAKEN_OVER = chart(
+export const SITE_AUTOMATIONS_TAKEN_OVER = chart(
   'Document',
   'Toggled',
   'Automation Rules Taken Over',
@@ -54,7 +54,7 @@ export const DESIGN_AUTOMATIONS_TAKEN_OVER = chart(
   { types: ['AutomationTakenOver'], rising: 'neutral' },
 );
 
-export const DESIGN_AUTOMATION_SECRETS = chart(
+export const SITE_AUTOMATION_SECRETS = chart(
   'Document',
   'Created',
   'Incoming Webhook Secrets',
@@ -62,7 +62,7 @@ export const DESIGN_AUTOMATION_SECRETS = chart(
   { types: ['AutomationSecret'], rising: 'neutral' },
 );
 
-export const DESIGN_AUTOMATION_SECRETS_CHANGED = chart(
+export const SITE_AUTOMATION_SECRETS_CHANGED = chart(
   'Document',
   'Changed',
   'Incoming Webhook Secrets Changed',
@@ -70,7 +70,7 @@ export const DESIGN_AUTOMATION_SECRETS_CHANGED = chart(
   { types: ['AutomationSecret'], rising: 'neutral' },
 );
 
-export const DESIGN_AUTOMATION_SECRETS_COPIED = chart(
+export const SITE_AUTOMATION_SECRETS_COPIED = chart(
   'Document',
   'Copied',
   'Incoming Webhook Secrets Copied',
@@ -78,20 +78,20 @@ export const DESIGN_AUTOMATION_SECRETS_COPIED = chart(
   { types: ['AutomationSecret'], rising: 'neutral' },
 );
 
-export const DESIGN_AUTOMATIONS: MetricStack = {
+export const SITE_AUTOMATIONS: MetricStack = {
   stack: true,
   title: 'Automations',
   blurb:
     'Rules a site runs on its own, as Editors make them on the Automations screen: saved, turned on and off, tested, run by hand and deleted, and the Incoming Webhook secrets they make and copy.',
   members: [
-    DESIGN_AUTOMATION_RULES,
-    DESIGN_AUTOMATIONS_TOGGLED,
-    DESIGN_AUTOMATIONS_TESTED,
-    DESIGN_AUTOMATIONS_RAN,
-    DESIGN_AUTOMATIONS_TAKEN_OVER,
-    DESIGN_AUTOMATIONS_DELETED,
-    DESIGN_AUTOMATION_SECRETS,
-    DESIGN_AUTOMATION_SECRETS_CHANGED,
-    DESIGN_AUTOMATION_SECRETS_COPIED,
+    SITE_AUTOMATION_RULES,
+    SITE_AUTOMATIONS_TOGGLED,
+    SITE_AUTOMATIONS_TESTED,
+    SITE_AUTOMATIONS_RAN,
+    SITE_AUTOMATIONS_TAKEN_OVER,
+    SITE_AUTOMATIONS_DELETED,
+    SITE_AUTOMATION_SECRETS,
+    SITE_AUTOMATION_SECRETS_CHANGED,
+    SITE_AUTOMATION_SECRETS_COPIED,
   ],
 };

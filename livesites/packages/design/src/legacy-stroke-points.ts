@@ -1,4 +1,4 @@
-// Loading strokes stored before packed points (docs/specs/006-design/stroke-points.md
+// Loading strokes stored before packed points (docs/specs/006-site/stroke-points.md
 // "Migration of stored strokes"). A freehand stored its points as `points: { nx, ny }[]` and a
 // pen's pressures as `pressures: number[]`; both become one `packedPoints` block. This is the
 // only reader of the former shape: it runs wherever a stored or foreign element arrives, before

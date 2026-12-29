@@ -15,8 +15,8 @@ const base = {
 
 const workbench = (over: { level?: WorkbenchContext['level'] } = {}): WorkbenchContext => ({
   ...base,
-  scope: 'design',
-  designId: 'doc1',
+  scope: 'site',
+  siteId: 'doc1',
   folderId: null,
   ...over,
 });
@@ -24,7 +24,7 @@ const workbench = (over: { level?: WorkbenchContext['level'] } = {}): WorkbenchC
 const workspace = (over: { level?: WorkbenchContext['level'] } = {}): WorkbenchContext => ({
   ...base,
   scope: 'workspace',
-  designId: null,
+  siteId: null,
   folderId: null,
   ...over,
 });
@@ -54,14 +54,14 @@ describe('workbenchRefusal', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('lets an allowed route through', () => {
-    expect(refuse('PUT', 'designs/doc1/tabs/t1')).toBeNull();
+    expect(refuse('PUT', 'sites/doc1/tabs/t1')).toBeNull();
     expect(refuse('GET', 'capabilities')).toBeNull();
   });
 
-  it('answers another design as absent', async () => {
+  it('answers another site as absent', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    expect(await body(refuse('GET', 'designs/doc2'))).toEqual({
+    expect(await body(refuse('GET', 'sites/doc2'))).toEqual({
       status: 404,
       body: { error: 'not_found' },
     });
@@ -70,12 +70,12 @@ describe('workbenchRefusal', () => {
   it('confines every other route and logs it by route label', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    expect(await body(refuse('GET', 'designs'))).toEqual({
+    expect(await body(refuse('GET', 'sites'))).toEqual({
       status: 403,
       body: { error: 'workbench_confined' },
     });
     expect(warn).toHaveBeenCalledWith('[workbench] confined', {
-      scope: 'design',
+      scope: 'site',
       method: 'GET',
       route: expect.any(String),
       sessionPrefix: 'abcdef12',
@@ -87,7 +87,7 @@ describe('workbenchRefusal', () => {
     async (header) => {
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      expect(await body(refuse('GET', 'designs/doc1', {}, { [header]: 'x' }))).toEqual({
+      expect(await body(refuse('GET', 'sites/doc1', {}, { [header]: 'x' }))).toEqual({
         status: 403,
         body: { error: 'workbench_confined' },
       });
@@ -98,19 +98,19 @@ describe('workbenchRefusal', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const view = { level: 'view' as const };
 
-    expect(await body(refuse('PUT', 'designs/doc1/tabs/t1', view))).toEqual({
+    expect(await body(refuse('PUT', 'sites/doc1/tabs/t1', view))).toEqual({
       status: 403,
       body: { error: 'workbench_read_only' },
     });
     expect(warn).toHaveBeenCalledWith('[workbench] read-only-refused', {
-      scope: 'design',
+      scope: 'site',
       method: 'PUT',
       route: expect.any(String),
       sessionPrefix: 'abcdef12',
     });
-    expect(refuse('POST', 'designs/doc1/room-ticket', view)).toBeNull();
+    expect(refuse('POST', 'sites/doc1/room-ticket', view)).toBeNull();
     expect(refuse('DELETE', 'workbench/sessions/current', view)).toBeNull();
-    expect(refuse('GET', 'designs/doc1', view)).toBeNull();
+    expect(refuse('GET', 'sites/doc1', view)).toBeNull();
   });
 });
 
@@ -118,10 +118,10 @@ describe('workbenchRefusal, workspace scope', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it.each([
-    ['GET', 'designs'],
-    ['POST', 'designs'],
-    ['PUT', 'designs/any/tabs/t1'],
-    ['DELETE', 'designs/any'],
+    ['GET', 'sites'],
+    ['POST', 'sites'],
+    ['PUT', 'sites/any/tabs/t1'],
+    ['DELETE', 'sites/any'],
     ['POST', 'folders'],
     ['GET', 'teams'],
     ['GET', 'share/abc'],
@@ -147,12 +147,12 @@ describe('workbenchRefusal, workspace scope', () => {
   it('refuses the guest header but lets a share link through', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    expect(await body(refuseInWorkspace('GET', 'designs/d', {}, { 'X-Owner-Id': 'u' }))).toEqual({
+    expect(await body(refuseInWorkspace('GET', 'sites/d', {}, { 'X-Owner-Id': 'u' }))).toEqual({
       status: 403,
       body: { error: 'workbench_confined' },
     });
-    expect(refuseInWorkspace('GET', 'designs/d', {}, { 'X-Share-Code': 'c' })).toBeNull();
-    expect(refuseInWorkspace('GET', 'designs/d', {}, { 'X-Share-Password': 'p' })).toBeNull();
+    expect(refuseInWorkspace('GET', 'sites/d', {}, { 'X-Share-Code': 'c' })).toBeNull();
+    expect(refuseInWorkspace('GET', 'sites/d', {}, { 'X-Share-Password': 'p' })).toBeNull();
   });
 
   it('keeps a view session to browsing and reading, the share-link list included', async () => {
@@ -160,16 +160,16 @@ describe('workbenchRefusal, workspace scope', () => {
     const view = { level: 'view' as const };
 
     for (const [method, path] of [
-      ['POST', 'designs'],
+      ['POST', 'sites'],
       ['DELETE', 'folders/f1'],
-      ['GET', 'designs/d/share'],
+      ['GET', 'sites/d/share'],
     ] as const) {
       expect(await body(refuseInWorkspace(method, path, view))).toEqual({
         status: 403,
         body: { error: 'workbench_read_only' },
       });
     }
-    expect(refuseInWorkspace('GET', 'designs', view)).toBeNull();
-    expect(refuseInWorkspace('POST', 'designs/d/room-ticket', view)).toBeNull();
+    expect(refuseInWorkspace('GET', 'sites', view)).toBeNull();
+    expect(refuseInWorkspace('POST', 'sites/d/room-ticket', view)).toBeNull();
   });
 });

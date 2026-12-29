@@ -16,8 +16,8 @@ type Seen = { method: string; url: string; headers: Headers; body: unknown };
 
 const SESSION: WorkbenchSessionResponse = {
   session: `lvw_${'a'.repeat(43)}.${'0f'.repeat(32)}`,
-  scope: 'design',
-  designId: 'doc-1',
+  scope: 'site',
+  siteId: 'doc-1',
   folderId: null,
   tabId: null,
   origin: 'https://127.0.0.1:5175',
@@ -101,7 +101,7 @@ describe('apiRedeemWorkbenchTicket', () => {
       status: 404,
       reason: null,
     });
-    answer = reply(410, { error: 'design_trashed' });
+    answer = reply(410, { error: 'site_trashed' });
     expect((await apiRedeemWorkbenchTicket('t'.repeat(22))).kind).toBe('refused');
   });
 

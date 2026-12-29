@@ -2,13 +2,13 @@
 // (@liveworkspace/agent-verbs/verbs/archive) over this product's addressing and libraries.
 import { createArchiveVerbs } from '@liveworkspace/agent-verbs/verbs/archive';
 import { AGENT_PRODUCT } from '../agent-product';
-import { resolveDesign } from '../addressing';
-import { readLibraries, searchDesigns } from '../find-designs';
+import { resolveSite } from '../addressing';
+import { readLibraries, searchSites } from '../find-sites';
 
-export const { archive: designArchive, unarchive: designUnarchive } = createArchiveVerbs({
+export const { archive: siteArchive, unarchive: siteUnarchive } = createArchiveVerbs({
   product: AGENT_PRODUCT,
   arg: 'site',
-  resolveFile: resolveDesign,
-  searchFiles: searchDesigns,
+  resolveFile: resolveSite,
+  searchFiles: searchSites,
   readLibraries,
 });

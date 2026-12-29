@@ -379,7 +379,7 @@ export const PAGE_VIEWS_BY_APP: MetricStack = {
 };
 
 // The landing funnel (docs/specs/019-marketing/landing-funnel.md): arrivals at /new from a public page's call
-// to action, and the designs those visits created. The Pages tab splits them
+// to action, and the sites those visits created. The Pages tab splits them
 // by page and button against the page views before them.
 export const CTA_ARRIVALS = chart(
   'Cta',
@@ -388,7 +388,7 @@ export const CTA_ARRIVALS = chart(
   'Somebody followed a call to action on a public page (the landing page, a feature or comparison page, the help centre) and reached the New Site page.',
 );
 
-export const CTA_DESIGNS = chart(
+export const CTA_SITES = chart(
   'Cta',
   'Created',
   'Sites from CTAs',
@@ -400,7 +400,7 @@ export const CALLS_TO_ACTION: MetricStack = {
   title: 'Calls to Action',
   blurb:
     'How the public pages turn visitors into sites: arrivals from a call to action, and the sites they created.',
-  members: [CTA_ARRIVALS, CTA_DESIGNS],
-  headline: CTA_DESIGNS,
+  members: [CTA_ARRIVALS, CTA_SITES],
+  headline: CTA_SITES,
   seeAlso: { tab: 'pages', label: 'See the Landing Funnel on the Pages Tab' },
 };

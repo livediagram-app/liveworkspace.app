@@ -95,7 +95,7 @@ describe('useDragPreviewBroadcast', () => {
     ]);
   });
 
-  it('sends nothing for a gesture too large to preview, nor in a design nobody shares', () => {
+  it('sends nothing for a gesture too large to preview, nor in a site nobody shares', () => {
     const many = Array.from({ length: DRAG_PREVIEW_MAX_ELEMENTS + 1 }, (_, i) => ({
       ...createShape('square', i, 0),
       id: `e${i}`,

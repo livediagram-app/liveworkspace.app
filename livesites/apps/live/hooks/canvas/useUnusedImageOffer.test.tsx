@@ -35,7 +35,7 @@ type Role = {
   participating?: boolean;
   embedMode?: boolean;
   workbenchMode?: boolean;
-  designId?: string | null;
+  siteId?: string | null;
 };
 
 let offer: (removed: Element[]) => void = () => {};
@@ -55,7 +55,7 @@ function Editor({
 }) {
   const made = useUnusedImageOffer({
     ownerId: 'user_ada',
-    designId: role.designId === undefined ? 'd1' : role.designId,
+    siteId: role.siteId === undefined ? 'd1' : role.siteId,
     accountUserId: 'accountUserId' in role ? role.accountUserId : 'user_ada',
     embedMode: role.embedMode ?? false,
     workbenchMode: role.workbenchMode ?? false,
@@ -197,7 +197,7 @@ describe('useUnusedImageOffer', () => {
       { accountUserId: undefined },
       { embedMode: true },
       { workbenchMode: true },
-      { designId: null },
+      { siteId: null },
     ];
     for (const role of roles) {
       const { unmount } = mount({ tabs: [tab('t1', [])], loaded: ['t1'], role });

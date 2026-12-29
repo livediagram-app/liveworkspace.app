@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { COMPONENT_SCHEMAS } from './schemas.generated';
 import { ROUTE_MANIFEST } from './manifest';
-import { buildOpenApiDesign } from './design';
+import { buildOpenApiSite } from './site';
 import type { JsonSchema } from '@liveworkspace/api-kit/openapi-types';
 
 // Drift guards for the OpenAPI surface (docs/specs/015-api/api-documentation.md). The worker dispatch is
@@ -69,7 +69,7 @@ function handledMethodsBySegment(): Map<string, Set<string>> {
     const file = handlerFile.get(m[2]!);
     const source = file ? read(file) : null;
     if (!source) continue;
-    // A handler may delegate to sibling route modules (the design routes are
+    // A handler may delegate to sibling route modules (the site routes are
     // split across several); follow those too or their verbs go unseen.
     const sources = [source];
     // A handler bound to a shared route factory keeps its verbs in the package's module.
@@ -96,7 +96,7 @@ function handledMethodsBySegment(): Map<string, Set<string>> {
 }
 
 describe('OpenAPI manifest ↔ dispatch parity', () => {
-  it('designs exactly the segments the worker dispatches', () => {
+  it('sites exactly the segments the worker dispatches', () => {
     const dispatched = dispatchedSegments();
     const documented = new Set(ROUTE_MANIFEST.map((r) => r.segment));
 
@@ -112,10 +112,10 @@ describe('OpenAPI manifest ↔ dispatch parity', () => {
     expect(phantom, `in the manifest but not dispatched: ${phantom.join(', ')}`).toEqual([]);
   });
 
-  it('designs every HTTP method a dispatched segment handles', () => {
+  it('sites every HTTP method a dispatched segment handles', () => {
     // The check above is per SEGMENT, so it stays green when an existing
-    // segment grows a verb: adding PATCH to /designs passes, because
-    // 'designs' is already documented. The published description is what
+    // segment grows a verb: adding PATCH to /sites passes, because
+    // 'sites' is already documented. The published description is what
     // external callers build against (docs/specs/015-api/api-documentation.md, docs/specs/015-api/public-api-and-tokens.md), and an endpoint
     // missing from it is one nobody can discover.
     //
@@ -167,10 +167,10 @@ describe('OpenAPI manifest ↔ dispatch parity', () => {
 
 describe('rate-limited operations declare 429', () => {
   // index.ts throttles before dispatch, so no manifest entry declares 429 and
-  // design.ts derives it. That derivation mirrors a rule living in another
+  // site.ts derives it. That derivation mirrors a rule living in another
   // file, which is exactly the kind of pair that drifts: these pin the shape
   // of the answer rather than a count that would need editing per route.
-  const doc = buildOpenApiDesign() as {
+  const doc = buildOpenApiSite() as {
     paths: Record<string, Record<string, { responses?: Record<string, unknown> }>>;
   };
   const responsesFor = (route: (typeof ROUTE_MANIFEST)[number]) =>
@@ -181,13 +181,13 @@ describe('rate-limited operations declare 429', () => {
     const writes = ROUTE_MANIFEST.filter((r) => r.method !== 'GET');
     expect(writes.length).toBeGreaterThan(40);
     for (const route of writes) {
-      const expected = route.path !== '/events' && route.path !== '/designs/{id}/room-ticket';
+      const expected = route.path !== '/events' && route.path !== '/sites/{id}/room-ticket';
       expect(Boolean(responsesFor(route)['429']), `${route.method} ${route.path}`).toBe(expected);
     }
   });
 
   it('covers a read only when a token or an IP budget can reach it', () => {
-    // A read no token can reach is never throttled, and designing a 429
+    // A read no token can reach is never throttled, and building a 429
     // there would send an integrator writing retry logic for a status that
     // cannot occur. `/unfurl` declares its own (per-IP, SSRF guard).
     for (const route of ROUTE_MANIFEST.filter((r) => r.method === 'GET')) {
@@ -237,7 +237,7 @@ describe('OpenAPI schema references', () => {
   });
 
   it('the assembled design references only known schemas', () => {
-    const doc = buildOpenApiDesign();
+    const doc = buildOpenApiSite();
     const refs = new Set<string>();
     refsIn(doc.paths, refs);
     const missing = [...refs].filter((r) => !known.has(r));
@@ -266,34 +266,34 @@ describe('generated component schemas are up to date', () => {
   }, 120_000);
 });
 
-describe('buildOpenApiDesign', () => {
+describe('buildOpenApiSite', () => {
   it('assembles a well-formed design for every manifest entry', () => {
-    const doc = buildOpenApiDesign();
+    const doc = buildOpenApiSite();
     expect(doc.openapi).toBe('3.1.0');
     for (const route of ROUTE_MANIFEST) {
       const op = doc.paths[route.path]?.[route.method.toLowerCase()];
-      expect(op, `${route.method} ${route.path} missing from design`).toBeDefined();
+      expect(op, `${route.method} ${route.path} missing from site`).toBeDefined();
     }
     // Error envelope is always present for handlers to reference.
     expect(doc.components.schemas.Error).toBeDefined();
   });
 
   it('advertises the SVG endpoint (the tab render) as image/svg+xml, the rest as JSON', () => {
-    const doc = buildOpenApiDesign() as {
+    const doc = buildOpenApiSite() as {
       paths: Record<string, Record<string, { responses: Record<string, { content?: object }> }>>;
     };
     const svg = ROUTE_MANIFEST.filter((r) => r.responseMediaType === 'image/svg+xml');
-    expect(svg.map((r) => r.path).sort()).toEqual(['/designs/{id}/tabs/{tabId}/render.svg']);
+    expect(svg.map((r) => r.path).sort()).toEqual(['/sites/{id}/tabs/{tabId}/render.svg']);
     for (const route of svg) {
       const ok = doc.paths[route.path]![route.method.toLowerCase()]!.responses['200']!;
       expect(Object.keys(ok.content ?? {})).toEqual(['image/svg+xml']);
     }
-    const json = doc.paths['/designs']!.get!.responses['200']!;
+    const json = doc.paths['/sites']!.get!.responses['200']!;
     expect(Object.keys(json.content ?? {})).toEqual(['application/json']);
   });
 
-  it('offers text beside JSON exactly where a design view can answer, with the view query', () => {
-    const doc = buildOpenApiDesign() as {
+  it('offers text beside JSON exactly where a site view can answer, with the view query', () => {
+    const doc = buildOpenApiSite() as {
       paths: Record<
         string,
         Record<
@@ -303,8 +303,8 @@ describe('buildOpenApiDesign', () => {
       >;
     };
     const text = ROUTE_MANIFEST.filter((r) => r.textResponse).map((r) => `${r.method} ${r.path}`);
-    expect(text.sort()).toEqual(['GET /designs/{id}', 'GET /designs/{id}/tabs/{tabId}']);
-    for (const path of ['/designs/{id}', '/designs/{id}/tabs/{tabId}']) {
+    expect(text.sort()).toEqual(['GET /sites/{id}', 'GET /sites/{id}/tabs/{tabId}']);
+    for (const path of ['/sites/{id}', '/sites/{id}/tabs/{tabId}']) {
       const get = doc.paths[path]!.get!;
       expect(Object.keys(get.responses['200']!.content ?? {})).toEqual([
         'application/json',
@@ -314,14 +314,14 @@ describe('buildOpenApiDesign', () => {
         expect.arrayContaining(['view', 'json', 'budget', 'door']),
       );
     }
-    const tabQuery = doc.paths['/designs/{id}/tabs/{tabId}']!.get!.parameters.map((p) => p.name);
+    const tabQuery = doc.paths['/sites/{id}/tabs/{tabId}']!.get!.parameters.map((p) => p.name);
     expect(tabQuery).toEqual(
       expect.arrayContaining(['only', 'coarse', 'style', 'ref', 'q', 'all']),
     );
   });
 });
 
-// The design name cap (docs/specs/006-design/name-length.md) is part of the
+// The site name cap (docs/specs/006-site/name-length.md) is part of the
 // public contract: a token caller reads it from the reference, not by trial.
 describe('design name fields', () => {
   const nameOf = (method: string, path: string) => {
@@ -331,9 +331,9 @@ describe('design name fields', () => {
   };
 
   it.each([
-    ['POST', '/designs'],
-    ['PUT', '/designs/{id}'],
-    ['POST', '/designs/{id}/copy'],
+    ['POST', '/sites'],
+    ['PUT', '/sites/{id}'],
+    ['POST', '/sites/{id}/copy'],
   ])('%s %s states the cap on its name', (method, path) => {
     expect(nameOf(method, path)?.description).toMatch(/At most 60 characters/);
   });

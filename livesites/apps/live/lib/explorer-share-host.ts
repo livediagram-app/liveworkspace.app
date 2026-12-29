@@ -21,7 +21,7 @@ import { track } from './telemetry';
 
 const origin = () => (typeof window === 'undefined' ? '' : window.location.origin);
 
-export const designHandOver: ShareHandOver = {
+export const siteHandOver: ShareHandOver = {
   embedUrl: (link) => embedUrlFor(origin(), link.code),
   liveImageUrl: (link, tabId) => liveImageUrlFor(origin(), link.code, tabId),
   liveImageAlt: 'livesites tab',
@@ -57,7 +57,7 @@ export const trackShare: ShareTelemetry = (action, type) => {
 /** The Explorer's Share: a site's embed and live image, Help, telemetry; no tabs, as a site has one. */
 export function explorerShareHost(): ShareHost {
   return {
-    handOver: (item) => (item.app === 'livesites' ? designHandOver : undefined),
+    handOver: (item) => (item.app === 'livesites' ? siteHandOver : undefined),
     helpHref: shareHelpHref,
     onTelemetry: trackShare,
   };

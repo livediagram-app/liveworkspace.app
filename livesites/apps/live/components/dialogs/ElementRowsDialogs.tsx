@@ -5,7 +5,7 @@ import {
   type ElementRowsProfile,
 } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialogs';
 import type { Element } from '@livesites/design';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import {
   ChecklistRowsEditor,
@@ -18,7 +18,7 @@ import {
   presetPxFor,
   TextSizeControl,
 } from '@liveworkspace/workbench/components/palette/TextSizeControl';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import { getTheme, themeChartPalette } from '@/lib/themes';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
@@ -34,7 +34,7 @@ const PROFILE: ElementRowsProfile<Element> = {
   TextSizeControl,
   tablePresetPx: presetPxFor('table'),
   ColourSwatchButton,
-  useCustomColours: useDesignColours,
+  useCustomColours: useSiteColours,
 };
 
 // An element's rows in their dialog (docs/specs/008-canvas/canvas-and-palette.md "A category that opens a dialog"):

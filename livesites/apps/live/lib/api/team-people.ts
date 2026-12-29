@@ -21,12 +21,12 @@ export const apiTeamMembers = dedupeInFlight(
   (ownerId, teamId) => `${ownerId} ${teamId}`,
 );
 
-// Email a teammate about an action just assigned to them on this design. Best-effort: the assignment is already
-// saved, so callers fire and forget. The api checks the team, the design and the assignee, and resolves every name
+// Email a teammate about an action just assigned to them on this site. Best-effort: the assignment is already
+// saved, so callers fire and forget. The api checks the team, the site and the assignee, and resolves every name
 // and address itself.
 export async function apiNotifyActionAssigned(
   ownerId: string,
-  designId: string,
+  siteId: string,
   input: {
     teamId: string;
     // One of the two keys: userId for someone with an account, memberId (the membership row) for an
@@ -42,7 +42,7 @@ export async function apiNotifyActionAssigned(
     elementId?: string;
   },
 ): Promise<void> {
-  const res = await apiFetch(`${API_BASE}/designs/${encodeURIComponent(designId)}/notify-action`, {
+  const res = await apiFetch(`${API_BASE}/sites/${encodeURIComponent(siteId)}/notify-action`, {
     method: 'POST',
     headers: await apiHeaders(ownerId, { body: true }),
     body: JSON.stringify(input),

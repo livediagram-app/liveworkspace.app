@@ -1,4 +1,4 @@
-// PUT /api/designs/<id>/tabs/<tabId>: the editor's whole-tab autosave and nothing else's
+// PUT /api/sites/<id>/tabs/<tabId>: the editor's whole-tab autosave and nothing else's
 // (docs/specs/024-agents/agent-changesets.md "Whole-tab saves and tab renames"; blueprint "The tab
 // PUT"). A token is refused; the save is merged with every recorded changeset its editor had not
 // seen and with the room's collaboration ledger, then written at the revision it read.
@@ -48,26 +48,26 @@ import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { capStoredName } from '../names';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
 import { applyRoomLedger, fetchRoomLedger } from '../room-client';
-import type { TabSaveDesign } from '../db/tab-save-design';
-import { grantOn, readBody, type DesignRouteContext } from './context';
+import type { TabSaveSite } from '../db/tab-save-site';
+import { grantOn, readBody, type SiteRouteContext } from './context';
 
 // Fields of the stored record, not of the tab body; a client echoing them back never stores them
 // (CS32).
 // `connection` is the tab's own column (connected-tabs.md), read from the save on its own (connectionToKeep).
-const RECORD_FIELDS = ['rev', 'designId', 'orderIndex', 'updatedAt', 'connection'] as const;
+const RECORD_FIELDS = ['rev', 'siteId', 'orderIndex', 'updatedAt', 'connection'] as const;
 
 // A token never does a whole-tab save (CS45): answered before anything is read.
 export function refuseTokenTabPut(
-  ctx: DesignRouteContext,
-  designId: string,
+  ctx: SiteRouteContext,
+  siteId: string,
   tabId: string,
 ): Response | null {
   if (!ctx.token) return null;
-  console.info('[changeset] whole-tab-refused', { designId, tabId, tokenId: ctx.token.id });
+  console.info('[changeset] whole-tab-refused', { siteId, tabId, tokenId: ctx.token.id });
   return json(
     {
       error: 'use_changesets',
-      message: `Agents and scripts write tabs with changesets: POST /api/designs/${designId}/tabs/${tabId}/changesets`,
+      message: `Agents and scripts write tabs with changesets: POST /api/sites/${siteId}/tabs/${tabId}/changesets`,
     },
     { status: 405 },
   );
@@ -75,8 +75,8 @@ export function refuseTokenTabPut(
 
 // The caller has passed the edit gate for this tab.
 export async function handleTabPut(
-  ctx: DesignRouteContext,
-  existing: TabSaveDesign,
+  ctx: SiteRouteContext,
+  existing: TabSaveSite,
   tabId: string,
   owner: string,
 ): Promise<Response> {
@@ -97,11 +97,11 @@ type SavedTab = {
 };
 
 // The whole-tab save's pipeline, from the body on: the PUT's, and the delta save's with the tab it rebuilt
-// (docs/specs/006-design/delta-saves.md). `stored` is a read the caller already made, used by the first attempt in
+// (docs/specs/006-site/delta-saves.md). `stored` is a read the caller already made, used by the first attempt in
 // place of its own; a lost race reads again. Answers a Response for any refusal.
 export async function writeTabSave(
-  ctx: DesignRouteContext,
-  existing: TabSaveDesign,
+  ctx: SiteRouteContext,
+  existing: TabSaveSite,
   tabId: string,
   owner: string,
   read: Record<string, unknown>,
@@ -109,7 +109,7 @@ export async function writeTabSave(
 ): Promise<Response | SavedTab> {
   const { request, env } = ctx;
   const id = existing.id;
-  // A former stored shape (freehand points before docs/specs/006-design/stroke-points.md,
+  // A former stored shape (freehand points before docs/specs/006-site/stroke-points.md,
   // from a browser loaded before a deploy) is migrated, not refused.
   const received = migrateIncomingTab(read) as Tab;
   // Structural schema gate (shared with the app, @livesites/design): discriminant, required
@@ -125,7 +125,7 @@ export async function writeTabSave(
   const seenHeader = request.headers.get(CHANGESET_SEEN_HEADER);
   const seen = parseChangesetSeen(seenHeader);
   if (seenHeader !== null && seen === null) {
-    console.warn('[changeset] seen-invalid', { designId: id, tabId, length: seenHeader.length });
+    console.warn('[changeset] seen-invalid', { siteId: id, tabId, length: seenHeader.length });
   }
 
   // The writer's profile, asked for now so it overlaps the reads below rather than following them.
@@ -138,7 +138,7 @@ export async function writeTabSave(
   const changes = readTabSaveChanges(changesHeader);
   if (changesHeader !== null && changes === null) {
     console.warn('[tab-save] changes-invalid', {
-      designId: id,
+      siteId: id,
       tabId,
       length: changesHeader.length,
     });
@@ -153,7 +153,7 @@ export async function writeTabSave(
       mergeUnseenChangesets(ctx, incoming, seen),
       fetchRoomLedger(env, id, tabId, request.headers.get('X-Room-Cursor')),
     ]);
-    // Someone else saved since the copy this save was made over (docs/specs/006-design/delta-saves.md "A save over a
+    // Someone else saved since the copy this save was made over (docs/specs/006-site/delta-saves.md "A save over a
     // newer copy"): the editor reads the tab again and puts its edits on top, rather than write over theirs.
     if (saveIsStale(request.headers.get(TAB_BASE_REV_HEADER), existingTab?.rev)) {
       console.info('[tab-save] stale-base', { tabId, attempt });
@@ -167,7 +167,7 @@ export async function writeTabSave(
     const sent = restoreHiddenPeople(ledger.tab, existingTab);
     const body: Tab =
       existingTab && changes ? mergeSaveOverStored(existingTab, sent, changes) : { ...sent };
-    // The name cap (docs/specs/006-design/name-length.md): a new or changed name is shortened;
+    // The name cap (docs/specs/006-site/name-length.md): a new or changed name is shortened;
     // an autosave echoing the stored name unchanged keeps it.
     body.name = capStoredName(body.name, existingTab?.name ?? null, 'tab');
     // A tab's name is structure (docs/specs/013-workspace/tab-scoped-share-links.md): a tab-scoped
@@ -195,7 +195,7 @@ export async function writeTabSave(
       });
       if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
-    // Data-loss backstop (docs/specs/006-design/per-tab-storage.md): refuse to blank a tab that
+    // Data-loss backstop (docs/specs/006-site/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set
     // only when it had the tab's content authoritatively loaded).
     if (
@@ -260,7 +260,7 @@ export async function writeTabSave(
       if (!written) return payloadTooLarge();
     } catch (err) {
       if (!isTabRevStale(err)) throw err;
-      console.warn('[changeset] lost-race', { designId: id, tabId, attempt, write: 'save' });
+      console.warn('[changeset] lost-race', { siteId: id, tabId, attempt, write: 'save' });
       continue;
     }
     logMerge(id, tabId, merge);
@@ -270,10 +270,10 @@ export async function writeTabSave(
       ctx.waitUntil?.(confirmTabConnection(indexAppClient(env), id, tabId, connection));
     }
     // docs/specs/014-identity/transactional-email.md (#1): an edit-role visitor adding a comment
-    // notifies the owner; on a team design, the teammates the writer's new comments @-mention hear of it
+    // notifies the owner; on a team site, the teammates the writer's new comments @-mention hear of it
     // (docs/specs/012-collaboration/comment-mentions.md). Their own comments only, read from the authors the
     // server just set.
-    // Only a save that could email anyone looks: a visitor's (the owner's email), or any on a team design (mentions).
+    // Only a save that could email anyone looks: a visitor's (the owner's email), or any on a team site (mentions).
     const fresh =
       emailEnabled(env) && (owner !== existing.ownerId || existing.teamId)
         ? newCommentsBy(sanitised.elements, existingTab?.elements ?? [], owner)
@@ -290,7 +290,7 @@ export async function writeTabSave(
     if (existing.teamId && fresh.some((c) => c.mentions?.length)) {
       ctx.waitUntil?.(
         notifyMentions(env, {
-          design: { id, name: existing.name, teamId: existing.teamId },
+          site: { id, name: existing.name, teamId: existing.teamId },
           authorId: owner,
           authorFallbackName: ctx.accountEmail,
           comments: fresh,
@@ -303,7 +303,7 @@ export async function writeTabSave(
     if (!ctx.token)
       ctx.waitUntil?.(
         pushNewComments(env, {
-          design: pushItemOf(existing),
+          site: pushItemOf(existing),
           tabId,
           authorId: owner,
           authorName: writerParticipant?.name ?? null,
@@ -318,7 +318,7 @@ export async function writeTabSave(
         ...sanitised,
         id: tabId,
         name: body.name,
-        designId: id,
+        siteId: id,
         orderIndex,
         updatedAt: Date.now(),
         rev,
@@ -332,11 +332,11 @@ export async function writeTabSave(
 }
 
 // A tab-scoped save's elements without the instances of mains its tab does not use (`component_refs`): the main
-// another tab draws, one only the library holds, or one another design holds that this one does not. The refs of a
+// another tab draws, one only the library holds, or one another site holds that this one does not. The refs of a
 // new main the writer made are its tab's from the make (component-routes.ts), so its own instances stay. No read when
 // the save holds no instance.
 async function withoutForeignInstances(
-  env: DesignRouteContext['env'],
+  env: SiteRouteContext['env'],
   tabId: string,
   elements: Tab['elements'],
 ): Promise<Tab['elements']> {
@@ -357,7 +357,7 @@ type MergeOutcome = { tab: Tab; records: number; merged: number; superseded: num
 // Every recorded changeset of this tab after the revision the editor has seen, or, from an editor
 // too old to say (no header), those of the last CHANGESET_MERGE_WINDOW_MS, page by page.
 async function mergeUnseenChangesets(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   save: Tab,
   seen: number | null,
 ): Promise<MergeOutcome> {
@@ -376,10 +376,10 @@ async function mergeUnseenChangesets(
   return outcome;
 }
 
-function logMerge(designId: string, tabId: string, merge: MergeOutcome): void {
+function logMerge(siteId: string, tabId: string, merge: MergeOutcome): void {
   if (merge.merged > 0) {
     console.info('[changeset] merged-on-save', {
-      designId,
+      siteId,
       tabId,
       records: merge.records,
       elements: merge.merged,
@@ -387,7 +387,7 @@ function logMerge(designId: string, tabId: string, merge: MergeOutcome): void {
   }
   if (merge.superseded > 0) {
     console.info('[changeset] superseded-on-save', {
-      designId,
+      siteId,
       tabId,
       elements: merge.superseded,
     });

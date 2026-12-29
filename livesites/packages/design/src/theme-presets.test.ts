@@ -162,7 +162,7 @@ describe('shapeColorPresets', () => {
   });
 
   it('leaves a preset that already read exactly as it was', () => {
-    // Only short labels move, so a design styled with a readable preset keeps its colours.
+    // Only short labels move, so a site styled with a readable preset keeps its colours.
     for (const theme of THEMES) {
       const legacy = new Map(legacyShapeColorPresets(theme).map((p) => [p.id, p]));
       for (const p of shapeColorPresets(theme)) {

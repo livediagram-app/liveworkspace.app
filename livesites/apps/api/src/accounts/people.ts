@@ -2,7 +2,7 @@
 // (liveworkspace/docs/specs/003-accounts/accounts.md "Sign-ups and milestones per app" and "Onboarding emails"): whether
 // livesites has seen the account before (its sign-ups) and where its notification emails go (the one-time
 // milestone emails are claimed by accounts/notify.ts). When the person last saved something they own is reported with each
-// design's summary push (design-room/design-outbox.ts, @liveworkspace/index-app reportOwnerActivity).
+// site's summary push (site-room/site-outbox.ts, @liveworkspace/index-app reportOwnerActivity).
 //
 // All of these are account-only: a guest has no address and no sign-up.
 

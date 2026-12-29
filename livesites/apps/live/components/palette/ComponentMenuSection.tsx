@@ -10,7 +10,7 @@ import {
   componentOverrideTargets,
   isInstance,
   type ComponentOverride,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type InstanceElement,
   type OverrideTarget,
@@ -28,8 +28,8 @@ import {
   MenuActionRow,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MENU_CELL_INPUT } from '@liveworkspace/workbench/components/palette/menu-editor-classes';
-import { useEditorContext, useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
-import { MAKE_COMPONENT_REFUSAL } from '@/app/design/[id]/useComponentActions';
+import { useEditorContext, useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
+import { MAKE_COMPONENT_REFUSAL } from '@/app/site/[id]/useComponentActions';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { CatalogIconThumb } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
@@ -194,7 +194,7 @@ function ComponentNameRow({
   main,
   onRename,
 }: {
-  main: DesignComponent;
+  main: CanvasComponent;
   onRename: (id: string, name: string) => void;
 }) {
   const [draft, setDraft, commit] = useTypedDraft((name) => onRename(main.id, name));
@@ -238,7 +238,7 @@ function ComponentOverrides({
   onReset,
 }: {
   instance: InstanceElement;
-  main: DesignComponent;
+  main: CanvasComponent;
   onSet: (elementId: string, field: keyof ComponentOverride, value: string | undefined) => void;
   // One element's overrides back to the main's, as one edit.
   onReset: (elementId: string) => void;

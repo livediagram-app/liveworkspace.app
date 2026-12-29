@@ -102,7 +102,7 @@ type Api = {
   marqueeStore: ReadableStore<MarqueeState | null>;
   setMarquee: (next: SetStateAction<MarqueeState | null>) => void;
   // `spaceHeldRef.current === true` while the user holds Space and
-  // the design focus isn't in an input. Canvas's pointerdown
+  // the site focus isn't in an input. Canvas's pointerdown
   // reads this to decide pan vs marquee.
   spaceHeldRef: RefObject<boolean>;
   // The same, as state, for what render shows (the canvas cursor).

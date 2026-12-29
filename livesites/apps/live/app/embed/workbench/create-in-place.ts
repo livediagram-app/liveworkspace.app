@@ -1,16 +1,12 @@
-// New design in a workspace frame (docs/specs/013-workspace/workbench-embeds.md "What renders", blueprint "New
+// New site in a workspace frame (docs/specs/013-workspace/workbench-embeds.md "What renders", blueprint "New
 // design in place", WB58): never the /new wizard. The wizard's href says where and what (`folder`, `team`,
 // `template`); the place the frame shows fills in where it says nothing, a folder view its folder and a team page its
-// team. The design is made as /new makes it (lib/new-design-content.ts) and opened in the frame.
+// team. The site is made as /new makes it (lib/new-site-content.ts) and opened in the frame.
 import { creationIntentOf } from '@livesites/api-schema';
 import { untitledNameForTemplate, type TemplateKind } from '@livesites/templates';
-import { apiCreateDesign } from '@/lib/api-client';
-import { NEW_DESIGN_THEME_ID, newDesignContent } from '@/lib/new-design-content';
-import {
-  newDesignKind,
-  newDesignSiteTemplate,
-  newDesignStartsBlank,
-} from '@/lib/new-design-params';
+import { apiCreateSite } from '@/lib/api-client';
+import { NEW_SITE_THEME_ID, newSiteContent } from '@/lib/new-site-content';
+import { newSiteKind, newSiteSiteTemplate, newSiteStartsBlank } from '@/lib/new-site-params';
 import type { WorkspacePlace } from '@/lib/workbench/workspace-place';
 
 type CreateInPlace = {
@@ -19,7 +15,7 @@ type CreateInPlace = {
   teamId: string | null;
   // The template the href names; null makes a blank that opens on the editor's start, with the templates.
   templateKind: TemplateKind | null;
-  // The site it starts, as /new reads it (new-design-params.ts): a site template's id (a fork kind's mapped one), or
+  // The site it starts, as /new reads it (new-site-params.ts): a site template's id (a fork kind's mapped one), or
   // the Blank Site. Absent: the tab opens on Start a Site.
   site?: { template: string; name: string } | { blank: true };
 };
@@ -31,13 +27,13 @@ export function createInPlaceOf(
 ): CreateInPlace {
   const search = new URL(href, origin).searchParams;
   const query = search.toString();
-  const templateKind = newDesignKind(query);
-  const template = newDesignSiteTemplate(query);
+  const templateKind = newSiteKind(query);
+  const template = newSiteSiteTemplate(query);
   const what = {
     templateKind,
     ...(template
       ? { site: { template: template.id, name: template.name } }
-      : newDesignStartsBlank(query)
+      : newSiteStartsBlank(query)
         ? { site: { blank: true as const } }
         : {}),
   };
@@ -51,30 +47,27 @@ export function createInPlaceOf(
   return { folderId: undefined, teamId: null, ...what };
 }
 
-// Makes the design and answers its id; throws when the api refuses or cannot be reached.
-export async function createDesignInPlace(
-  ownerId: string,
-  request: CreateInPlace,
-): Promise<string> {
+// Makes the site and answers its id; throws when the api refuses or cannot be reached.
+export async function createSiteInPlace(ownerId: string, request: CreateInPlace): Promise<string> {
   const { templateKind, site } = request;
-  const designId = crypto.randomUUID();
+  const siteId = crypto.randomUUID();
   const tabId = crypto.randomUUID();
   const name =
     site && 'template' in site ? site.name : untitledNameForTemplate(site ? 'blank' : templateKind);
-  const { tabs, tab } = await newDesignContent({
+  const { tabs, tab } = await newSiteContent({
     templateKind,
-    themeId: NEW_DESIGN_THEME_ID,
+    themeId: NEW_SITE_THEME_ID,
     tabId,
     ...(site && 'template' in site ? { siteTemplateId: site.template } : {}),
     ...(site && 'blank' in site ? { blankSite: { name } } : {}),
   });
-  await apiCreateDesign(ownerId, {
-    id: designId,
+  await apiCreateSite(ownerId, {
+    id: siteId,
     name,
     tabs: tabs ?? [tab],
     teamId: request.teamId,
     folderId: request.folderId,
     intent: creationIntentOf(tab),
   });
-  return designId;
+  return siteId;
 }

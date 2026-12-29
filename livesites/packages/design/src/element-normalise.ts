@@ -129,7 +129,7 @@ function normaliseSticky(el: Raw): Raw {
 // edit touched, leaving the rest of the diagram as it is).
 export function normaliseElement(el: unknown): unknown {
   if (!isRecord(el)) return el;
-  // A stroke in a former stored shape (docs/specs/006-design/stroke-points.md) is packed first.
+  // A stroke in a former stored shape (docs/specs/006-site/stroke-points.md) is packed first.
   // Unsettled: a lone element's host is not beside it, so settling it here would detach it; normaliseElements settles
   // the whole list.
   const [current] = migrateStoredElementsUnsettled([
@@ -241,7 +241,7 @@ function railToTimeline(el: Raw): Raw {
 // array comes back as it was, for validation to reject.
 /**
  * An ops-mode update: the model's fields over the element's. Points the model sends in the former
- * `{ nx, ny }` shape replace the stroke's packed ones (docs/specs/006-design/stroke-points.md):
+ * `{ nx, ny }` shape replace the stroke's packed ones (docs/specs/006-site/stroke-points.md):
  * left beside them, the migration would keep the old block and drop the new points.
  */
 export function mergeElementUpdate(prev: unknown, patch: unknown): Raw {

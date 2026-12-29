@@ -33,7 +33,7 @@ const TERM = {
   dim: '#64748b',
 };
 
-/** The API: a curl call with a bearer token, and the designs it returns. */
+/** The API: a curl call with a bearer token, and the sites it returns. */
 export function ApiArt() {
   const mono = {
     fontFamily: MONO,
@@ -66,7 +66,7 @@ export function ApiArt() {
         <text x="32" y="33" {...mono}>
           <tspan fill={EMERALD}>$ </tspan>
           <tspan fill={TERM.text}>curl </tspan>
-          <tspan fill={TERM.string}>https://www.livesites.app/api/designs</tspan>
+          <tspan fill={TERM.string}>https://www.livesites.app/api/sites</tspan>
           <tspan fill={TERM.dim}> \</tspan>
         </text>
         <text x="42" y="43" {...mono}>
@@ -80,10 +80,10 @@ export function ApiArt() {
           <text x="47" y="56.6" textAnchor="middle" fontSize="5.6" fontWeight="700" fill="#6ee7b7">
             200 OK
           </text>
-          {/* The list's real shape (help: developers/working-with-designs): { designs: [{ id, name, ... }] }. */}
+          {/* The list's real shape (help: developers/working-with-designs): { sites: [{ id, name, ... }] }. */}
           <text x="32" y="69" {...mono}>
             <tspan fill={TERM.dim}>{'{'} </tspan>
-            <tspan fill={TERM.key}>&quot;designs&quot;</tspan>
+            <tspan fill={TERM.key}>&quot;sites&quot;</tspan>
             <tspan fill={TERM.dim}>: [</tspan>
             <tspan fill={TERM.dim}>{'{'} </tspan>
             <tspan fill={TERM.key}>&quot;id&quot;</tspan>
@@ -173,7 +173,7 @@ export function McpArt() {
           fontWeight="600"
           fontFamily={MONO}
         >
-          livesites.create_design
+          livesites.create_site
         </text>
         <g className="fa-b-early">
           <circle

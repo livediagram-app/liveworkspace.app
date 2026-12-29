@@ -18,7 +18,7 @@ const PAGE_IMAGE_POSITIONS: readonly PageImagePosition[] = ['top', 'bottom'];
 
 export type PageImageFill = {
   kind: 'image';
-  // A gallery image id, or an Offline Mode design's base64 raster data URI; never a web address.
+  // A gallery image id, or an Offline Mode site's base64 raster data URI; never a web address.
   imageId: string;
   // The picture's average colour, sampled once when picked; absent reads as mid grey.
   tone?: string;

@@ -45,7 +45,7 @@ import {
   type ColourOption,
 } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useThemeColours } from '@/components/colour/useThemeColours';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 
 // Paper, the page's own default: no fill stored.
 const PAPER = 'paper';
@@ -164,7 +164,7 @@ export function BackgroundSection({
   const [chosen, setChosen] = useState<BackgroundCategory | null>(null);
   const opened = backgroundCategoryOf(fill);
   const category = chosen && categories.includes(chosen) ? chosen : opened;
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   const themeColours = pageThemeColours(useThemeColours());
   // The custom gradient's editor shows for a gradient no preset names, or once Custom gradient is
   // pressed on a preset one (its colours are where the custom one starts; editing makes it custom).

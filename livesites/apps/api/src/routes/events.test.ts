@@ -11,7 +11,7 @@ vi.mock('../server-telemetry', () => sent);
 import type { Env } from '../types';
 import { handleEvents } from './events';
 
-const EVENT = { category: 'Mcp', action: 'Used', type: 'ReadDesign' };
+const EVENT = { category: 'Mcp', action: 'Used', type: 'ReadSite' };
 
 const makeCtx = (opts: { env?: Partial<Env>; headers?: Record<string, string> } = {}) =>
   makeTestRouteContext('POST', '/api/events', {
@@ -55,12 +55,12 @@ describe('handleEvents page views (docs/specs/017-telemetry/page-view-telemetry.
       body: {
         events: [
           { category: 'Page', action: 'View', type: '/help/canvas/the-canvas' },
-          { category: 'Page', action: 'View', type: '/design' },
+          { category: 'Page', action: 'View', type: '/site' },
           // A raw URL with a query, an un-normalised id, the old id placeholder
           // and a bare token.
           { category: 'Page', action: 'View', type: '/join?token=abc' },
           { category: 'Page', action: 'View', type: '/Diagram/ABC' },
-          { category: 'Page', action: 'View', type: '/design/[id]' },
+          { category: 'Page', action: 'View', type: '/site/[id]' },
           { category: 'Page', action: 'View', type: 'help' },
         ],
       },
@@ -69,7 +69,7 @@ describe('handleEvents page views (docs/specs/017-telemetry/page-view-telemetry.
     await handleEvents(ctx);
     expect(sent.reportServerEvents).toHaveBeenCalledWith(expect.anything(), [
       { category: 'Page', action: 'View', type: '/help/canvas/the-canvas' },
-      { category: 'Page', action: 'View', type: '/design' },
+      { category: 'Page', action: 'View', type: '/site' },
     ]);
   });
 });
@@ -79,10 +79,10 @@ describe('handleEvents timings (docs/specs/017-telemetry/timing-telemetry.md)', 
     const ctx = makeTestRouteContext('POST', '/api/events', {
       body: {
         events: [
-          { category: 'Timing', action: 'Measured', type: 'DesignLoad.Under1000ms' },
+          { category: 'Timing', action: 'Measured', type: 'SiteLoad.Under1000ms' },
           { category: 'Timing', action: 'Measured', type: 'Lcp.Help.Over10000ms' },
           // A raw number, a bucket from another scale, an unknown metric, another action.
-          { category: 'Timing', action: 'Measured', type: 'DesignLoad.812' },
+          { category: 'Timing', action: 'Measured', type: 'SiteLoad.812' },
           { category: 'Timing', action: 'Measured', type: 'Save.Under200ms' },
           { category: 'Timing', action: 'Measured', type: 'Secret.Under100ms' },
           { category: 'Timing', action: 'Used', type: 'Save.Under100ms' },
@@ -92,7 +92,7 @@ describe('handleEvents timings (docs/specs/017-telemetry/timing-telemetry.md)', 
     });
     await handleEvents(ctx);
     expect(sent.reportServerEvents).toHaveBeenCalledWith(expect.anything(), [
-      { category: 'Timing', action: 'Measured', type: 'DesignLoad.Under1000ms' },
+      { category: 'Timing', action: 'Measured', type: 'SiteLoad.Under1000ms' },
       { category: 'Timing', action: 'Measured', type: 'Lcp.Help.Over10000ms' },
     ]);
   });

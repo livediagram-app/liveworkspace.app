@@ -5,7 +5,7 @@ import { MAX_PARTICIPANT_NAME_LEN } from '@liveworkspace/api-schema/participants
 import type { Participant } from '@/lib/identity';
 import { IdentityPrompt } from './IdentityPrompt';
 
-// The visitor name prompt (docs/specs/007-editor/new-design-route.md): a visitor confirms the name others will see.
+// The visitor name prompt (docs/specs/007-editor/new-site-route.md): a visitor confirms the name others will see.
 afterEach(cleanup);
 
 const ada: Participant = { id: 'p1', name: 'Ada', color: '#0ea5e9', status: 'online' };
@@ -20,8 +20,8 @@ function prompt(over: Partial<Parameters<typeof IdentityPrompt>[0]> = {}) {
 }
 
 describe('IdentityPrompt', () => {
-  it('greets the visitor by the design', () => {
-    prompt({ designName: '  API sketch ' });
+  it('greets the visitor by the site', () => {
+    prompt({ siteName: '  API sketch ' });
     expect(screen.getByRole('heading', { name: "Welcome to 'API sketch'" })).toBeTruthy();
     cleanup();
     prompt();

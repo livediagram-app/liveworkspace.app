@@ -1,7 +1,7 @@
 'use client';
 
 // livesites's binding of the Share dialog's Community tab (@liveworkspace/community-ui/share; docs/specs/025-community/
-// community.md "Publishing"): its words, its owner route, its post pages, help, telemetry and the design's first page as
+// community.md "Publishing"): its words, its owner route, its post pages, help, telemetry and the site's first page as
 // the card preview's picture. The editor's Share and the Explorer's both build theirs here.
 
 import type { ReactNode } from 'react';
@@ -14,7 +14,7 @@ import {
   type CommunityTrack,
 } from '@liveworkspace/community-ui/share';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { DesignThumbnail } from '@/components/panels/DesignThumbnail';
+import { SiteThumbnail } from '@/components/panels/SiteThumbnail';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
 import {
@@ -38,22 +38,22 @@ const trackCommunity: CommunityTrack = (action, type) => {
   }
 };
 
-function livesitesCommunityClient(ownerId: string, designId: string): CommunityOwnerClient {
+function livesitesCommunityClient(ownerId: string, siteId: string): CommunityOwnerClient {
   return {
-    get: () => apiGetCommunityPost(ownerId, designId),
-    publish: (input) => apiPublishCommunityPost(ownerId, designId, input),
-    remove: () => apiRemoveCommunityPost(ownerId, designId),
+    get: () => apiGetCommunityPost(ownerId, siteId),
+    publish: (input) => apiPublishCommunityPost(ownerId, siteId, input),
+    remove: () => apiRemoveCommunityPost(ownerId, siteId),
     popularTags: apiCommunityPopularTags,
   };
 }
 
-// The card preview's picture: the design's own snapshot (its first page) through the owner's read (the public card
+// The card preview's picture: the site's own snapshot (its first page) through the owner's read (the public card
 // image only exists once the post does), at one version for the dialog's life.
-function communityThumbnail(ownerId: string, designId: string, version: number): ReactNode {
+function communityThumbnail(ownerId: string, siteId: string, version: number): ReactNode {
   return (
-    <DesignThumbnail
+    <SiteThumbnail
       ownerId={ownerId}
-      designId={designId}
+      siteId={siteId}
       version={version}
       className="absolute inset-0 block h-full w-full object-contain p-5"
     />
@@ -62,22 +62,22 @@ function communityThumbnail(ownerId: string, designId: string, version: number):
 
 export function livesitesCommunityHost(opts: {
   ownerId: string;
-  designId: string;
-  // The snapshot's version (when the dialog opened, or the design's last change).
+  siteId: string;
+  // The snapshot's version (when the dialog opened, or the site's last change).
   version: number;
   notify?: CommunityShareHost['notify'];
 }): CommunityShareHost {
   return {
     app: 'livesites.app',
     words: COMMUNITY_APP_WORDS['livesites.app'],
-    client: livesitesCommunityClient(opts.ownerId, opts.designId),
+    client: livesitesCommunityClient(opts.ownerId, opts.siteId),
     postHref: communityPostPath,
     notify: opts.notify,
     track: trackCommunity,
     helpLink: ({ size, className }) => (
       <HelpArticleLink article="community" size={size} className={className} />
     ),
-    thumbnail: communityThumbnail(opts.ownerId, opts.designId, opts.version),
+    thumbnail: communityThumbnail(opts.ownerId, opts.siteId, opts.version),
     Dialog,
   };
 }
@@ -87,20 +87,20 @@ export function livesitesCommunityHost(opts: {
 export function communityShareInput(input: {
   host: CommunityShareHost;
   ownerId: string;
-  designId: string;
-  designName: string;
+  siteId: string;
+  siteName: string;
   signedIn: boolean;
   communityOn: boolean;
-  // The design's first tab is open and has nothing on it (docs/specs/025-community/community.md "Something to show").
+  // The site's first tab is open and has nothing on it (docs/specs/025-community/community.md "Something to show").
   firstTabEmpty?: boolean;
   // Who the listing shows as its author.
   author: { name: string; color: string };
   onStateChange?: CommunityShareInput['onStateChange'];
 }): CommunityShareInput {
-  const { designId, designName, ...rest } = input;
+  const { siteId, siteName, ...rest } = input;
   return {
     ...rest,
-    documentName: designName,
-    signInHref: authHrefWithReturn('/sign-in/', `/design/${designId}`),
+    documentName: siteName,
+    signInHref: authHrefWithReturn('/sign-in/', `/site/${siteId}`),
   };
 }

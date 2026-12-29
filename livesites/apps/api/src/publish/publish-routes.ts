@@ -1,5 +1,5 @@
 // The Publish panel's doors (docs/specs/040-publishing/blueprints/publish-api.md "Doors"), under
-// /api/designs/<id>/publish, answered inside the design's Durable Object after the grant. Who may do what is the
+// /api/sites/<id>/publish, answered inside the site's Durable Object after the grant. Who may do what is the
 // grant's: a Participant reads the panel, an Editor publishes and rolls back, and only the owner (a grant without a
 // share code: the owner, or a team member through the team) changes the address, unpublishes or adds a domain.
 
@@ -18,11 +18,11 @@ import {
   type PublishStatus,
 } from '@livesites/api-schema/publish';
 import { getParticipant } from '../accounts/profiles';
-import { getDesignMeta } from '../db';
-import { designImageIds, mediaClient, mediaOwner } from '../media';
+import { getSiteMeta } from '../db';
+import { siteImageIds, mediaClient, mediaOwner } from '../media';
 import { json } from '../responses';
-import type { DesignEnv } from '../types';
-import { grantOn, readOptionalBody, type DesignRouteContext } from '../routes/context';
+import type { SiteEnv } from '../types';
+import { grantOn, readOptionalBody, type SiteRouteContext } from '../routes/context';
 import {
   createCustomHostname,
   deleteCustomHostname,
@@ -71,8 +71,8 @@ const FORBIDDEN = (message = "You can't do that on this site.") =>
 
 type Access = { participate: boolean; edit: boolean; manage: boolean; signedIn: boolean };
 
-function accessOf(ctx: DesignRouteContext, designId: string): Access {
-  const grant = grantOn(ctx, designId);
+function accessOf(ctx: SiteRouteContext, siteId: string): Access {
+  const grant = grantOn(ctx, siteId);
   const level = grant?.role ?? null;
   // A tab-scoped link reaches one tab, never the whole site.
   const whole = grant !== null && grant.tabScope === null;
@@ -88,7 +88,7 @@ function accessOf(ctx: DesignRouteContext, designId: string): Access {
 }
 
 async function proOf(
-  env: DesignEnv,
+  env: SiteEnv,
   owner: { ownerId: string; teamId: string | null },
 ): Promise<boolean | null> {
   const client = subscriptionClientOf(env, 'livesites.app');
@@ -98,14 +98,14 @@ async function proOf(
   return entitlement === null ? null : entitlement.limits.customDomains;
 }
 
-function saasOf(env: DesignEnv): SaasConfig | null {
+function saasOf(env: SiteEnv): SaasConfig | null {
   if (!customDomainsOn(env)) return null;
   return { zoneId: env.SAAS_ZONE_ID!, token: env.CLOUDFLARE_SAAS_TOKEN! };
 }
 
 function contextOf(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   registry: RegistryApi,
   meta: { ownerId: string; teamId: string | null },
   pro: boolean | null,
@@ -114,10 +114,10 @@ function contextOf(
 ): PublishContext {
   const media = mediaClient(env);
   return {
-    db: env.DESIGN_DB,
+    db: env.SITE_DB,
     bucket: env.SITES_BUCKET!,
     registry,
-    siteId: designId,
+    siteId: siteId,
     sitesDomain: sitesDomainOf(env),
     devOrigin: env.SITES_DEV_ORIGIN ?? null,
     owner: meta.ownerId,
@@ -160,31 +160,31 @@ function failureResponse(err: PublishFailure): Response {
   });
 }
 
-/** Answers /api/designs/<id>/publish/…, or null for any other path. */
-export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Response | null> {
+/** Answers /api/sites/<id>/publish/…, or null for any other path. */
+export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Response | null> {
   const { segments, request, env } = ctx;
-  if (segments[1] !== 'designs' || segments[3] !== 'publish') return null;
-  const designId = segments[2]!;
+  if (segments[1] !== 'sites' || segments[3] !== 'publish') return null;
+  const siteId = segments[2]!;
   const rest = segments.slice(4).join('/');
   const method = request.method;
 
-  const access = accessOf(ctx, designId);
+  const access = accessOf(ctx, siteId);
   if (!access.participate) return refuse(404, { error: 'not_found', message: 'No such site.' });
   if (!publishingOn(env))
     return refuse(503, { error: 'publishing_off', message: "Publishing isn't set up here." });
-  const meta = await getDesignMeta(env, designId);
+  const meta = await getSiteMeta(env, siteId);
   if (!meta) return refuse(404, { error: 'not_found', message: 'No such site.' });
   const registry = siteRegistry(env) as unknown as RegistryApi;
   const pro = await proOf(env, meta);
   const ownerMedia = await mediaOwner(meta.ownerId);
-  const pc = contextOf(env, designId, registry, meta, pro, new Set([ownerMedia]), new Set());
+  const pc = contextOf(env, siteId, registry, meta, pro, new Set([ownerMedia]), new Set());
   const can: PublishStatus['can'] = {
     publish: access.edit && access.signedIn,
     manage: access.manage,
     signedIn: access.signedIn,
   };
   const status = () =>
-    publishStatus(pc, { can, customDomainsAvailable: saasOf(env) !== null, designName: meta.name });
+    publishStatus(pc, { can, customDomainsAvailable: saasOf(env) !== null, siteName: meta.name });
 
   // Every change needs an account: a guest is asked to sign in.
   const needs = (level: 'edit' | 'manage'): Response | null => {
@@ -209,7 +209,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
           message: 'Too many publishes. Try again in a minute.',
           retryAfter: 60,
         });
-      if (running.has(designId))
+      if (running.has(siteId))
         return refuse(409, {
           error: 'publish_running',
           message: 'This site is being published already.',
@@ -217,19 +217,19 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
       const body = await readOptionalBody(request);
       const name = typeof body.name === 'string' ? body.name : undefined;
       // A first publish's address may be changed only by the owner later; claiming one is an Editor's first publish.
-      pc.pictures = { ...pc.pictures, placed: new Set(await designImageIds(env, designId)) };
+      pc.pictures = { ...pc.pictures, placed: new Set(await siteImageIds(env, siteId)) };
       // Connected sources are read as the person publishing (connected-content.md "Publishing").
       pc.connected = readerFor(env, ctx.bearer);
       const by = ctx.verifiedUserId!;
       const byName = (await getParticipant(env, by).catch(() => null))?.name ?? null;
       const streamed = (request.headers.get('accept') ?? '').includes(PUBLISH_EVENTS_TYPE);
-      running.add(designId);
+      running.add(siteId);
       if (!streamed) {
         try {
           const done = await publishSite(pc, { name, by, byName }, () => {});
           return json({ status: await status(), warnings: done.warnings });
         } finally {
-          running.delete(designId);
+          running.delete(siteId);
         }
       }
       const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -243,7 +243,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
           await send({ type: 'done', status: await status(), warnings: done.warnings });
         } catch (err) {
           const f = err instanceof PublishFailure ? err : null;
-          if (!f) console.error('[publish] failed', { designId, reason: String(err) });
+          if (!f) console.error('[publish] failed', { siteId, reason: String(err) });
           await send({
             type: 'failed',
             error: f?.error ?? 'publish_failed',
@@ -254,7 +254,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
             ...(f?.extra.retryAfter ? { retryAfter: f.extra.retryAfter } : {}),
           });
         } finally {
-          running.delete(designId);
+          running.delete(siteId);
           await writer.close().catch(() => {});
         }
       })();
@@ -273,7 +273,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
       const body = await readOptionalBody(request);
       if (typeof body.buildId !== 'string')
         return refuse(400, { error: 'not_found', message: 'Choose a version.' });
-      if (running.has(designId))
+      if (running.has(siteId))
         return refuse(409, {
           error: 'publish_running',
           message: 'This site is being published already.',
@@ -287,17 +287,17 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
     if (rest === 'unpublish' && method === 'POST') {
       const refused = needs('manage');
       if (refused) return refused;
-      const reg = await registry.site(designId);
+      const reg = await registry.site(siteId);
       if (!reg)
         return refuse(409, { error: 'not_published', message: "This site isn't published." });
-      await registry.unpublish(designId);
+      await registry.unpublish(siteId);
       return json(await status());
     }
 
     if (rest === 'address' && method === 'GET') {
       if (!access.edit) return FORBIDDEN();
       const name = (new URL(request.url).searchParams.get('name') ?? '').trim().toLowerCase();
-      const check = await registry.checkName(name, designId);
+      const check = await registry.checkName(name, siteId);
       return json(
         check.ok
           ? { name, ok: true }
@@ -319,7 +319,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
       if (refused) return refused;
       const body = await readOptionalBody(request);
       const changed = await registry.changeName(
-        designId,
+        siteId,
         typeof body.name === 'string' ? body.name : '',
       );
       if (!changed.ok) {
@@ -340,9 +340,9 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
           owner: meta.ownerId,
         });
       const body = await readOptionalBody(request);
-      if (!(await registry.site(designId)))
+      if (!(await registry.site(siteId)))
         return refuse(409, { error: 'not_published', message: 'Publish the site first.' });
-      await registry.setBadge(designId, body.show !== false);
+      await registry.setBadge(siteId, body.show !== false);
       return json(await status());
     }
 
@@ -352,7 +352,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
         return refuse(404, { error: 'not_found', message: "Custom domains aren't set up here." });
       return await domainDoor(rest, method, {
         ctx,
-        designId,
+        siteId,
         registry,
         saas,
         pro,
@@ -366,7 +366,7 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
     if (err instanceof PublishFailure) return failureResponse(err);
     if (err instanceof SaasError) {
       console.warn('[publish] cloudflare refused', {
-        designId,
+        siteId,
         status: err.status,
         code: err.code,
       });
@@ -381,8 +381,8 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
 }
 
 type DomainDeps = {
-  ctx: DesignRouteContext;
-  designId: string;
+  ctx: SiteRouteContext;
+  siteId: string;
   registry: RegistryApi;
   saas: SaasConfig;
   pro: boolean | null;
@@ -398,7 +398,7 @@ function domainUpdateOf(h: CustomHostname, target: string) {
 }
 
 async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<Response> {
-  const { ctx, designId, registry, saas } = d;
+  const { ctx, siteId, registry, saas } = d;
   const target = cnameTargetOf(ctx.env);
 
   if (rest === 'domain' && method === 'POST') {
@@ -410,7 +410,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
         message: 'Custom domains are part of Pro.',
         owner: d.meta.ownerId,
       });
-    const reg = await registry.site(designId);
+    const reg = await registry.site(siteId);
     if (!reg?.name)
       return refuse(409, { error: 'not_published', message: 'Publish the site first.' });
     const body = await readOptionalBody(ctx.request);
@@ -423,7 +423,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
         message: DOMAIN_REFUSAL_TEXT[refusal],
       });
     const holder = await registry.siteOfHost(hostname);
-    if (holder && holder !== designId)
+    if (holder && holder !== siteId)
       return refuse(409, {
         error: 'domain_taken',
         message: 'That domain is used by another livesites site.',
@@ -441,7 +441,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
       if (!found) throw err;
       created = found;
     }
-    const set = await registry.setDomain(designId, {
+    const set = await registry.setDomain(siteId, {
       hostname,
       cfId: created.id,
       ...domainUpdateOf(created, target),
@@ -460,7 +460,7 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
 
   if (rest === 'domain/check' && method === 'POST') {
     if (!d.access.participate) return FORBIDDEN();
-    const reg = await registry.site(designId);
+    const reg = await registry.site(siteId);
     if (!reg?.domain?.cfId)
       return refuse(404, { error: 'not_found', message: 'This site has no custom domain.' });
     const since = Date.now() - (reg.domain.checkedAt ?? 0);
@@ -472,16 +472,16 @@ async function domainDoor(rest: string, method: string, d: DomainDeps): Promise<
     if (reg.domain.state !== 'live')
       await refreshCustomHostname(saas, reg.domain.cfId).catch(() => null);
     const now = await getCustomHostname(saas, reg.domain.cfId);
-    await registry.updateDomain(designId, domainUpdateOf(now, target));
+    await registry.updateDomain(siteId, domainUpdateOf(now, target));
     return json(await d.status());
   }
 
   if (rest === 'domain' && method === 'DELETE') {
     const refused = d.needs('manage');
     if (refused) return refused;
-    const reg = await registry.site(designId);
+    const reg = await registry.site(siteId);
     if (reg?.domain?.cfId) await deleteCustomHostname(saas, reg.domain.cfId);
-    await registry.removeDomain(designId);
+    await registry.removeDomain(siteId);
     return json(await d.status());
   }
 

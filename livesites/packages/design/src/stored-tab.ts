@@ -37,7 +37,7 @@ export function migrateStoredTab<
     ),
   );
   if (!Array.isArray(schemed.elements)) return schemed;
-  // Element links from before the design rename (./legacy-links) are upgraded here too.
+  // Element links from before the site rename (./legacy-links) are upgraded here too.
   // Stacks lay out last (docs/specs/009-elements/stack.md), over the settled elements.
   const elements = settleStacks(upgradeLegacyLinks(migrateStoredElements(schemed.elements)));
   return elements === schemed.elements ? schemed : { ...schemed, elements };

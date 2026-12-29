@@ -3,17 +3,17 @@ import { BUILD_ID_HEADER } from '@livesites/api-schema';
 import { expect, serverNewUrl, test } from './fixtures';
 
 // Stale builds (docs/specs/016-platform/stale-builds.md), in dark mode, on the editor: moving between
-// two designs and back once a newer build is live. A deploy is simulated by the api reporting a newer
+// two sites and back once a newer build is live. A deploy is simulated by the api reporting a newer
 // build id than the one this export was built with.
 
 const CRASH = "This page couldn't load";
 const CANVAS = '[data-canvas-a11y-root]';
 
-// A new blank design (/new?blank=1), which the editor opens at /design/<id>: answers its id.
-async function openNewDesign(page: Page): Promise<string> {
+// A new blank site (/new?blank=1), which the editor opens at /site/<id>: answers its id.
+async function openNewSite(page: Page): Promise<string> {
   // On livesites, not Offline: the newer build is told by the api's responses.
   await page.goto(await serverNewUrl(page, '/new?blank=1'));
-  await page.waitForURL(/\/design\//, { timeout: 30_000 });
+  await page.waitForURL(/\/site\//, { timeout: 30_000 });
   await page.locator(CANVAS).waitFor({ timeout: 30_000 });
   return new URL(page.url()).pathname.split('/').pop()!;
 }
@@ -33,12 +33,12 @@ test.describe('stale builds', () => {
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 
-  test('once a newer build is live, another design and back are full page loads', async ({
+  test('once a newer build is live, another site and back are full page loads', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ colorScheme: 'dark' });
-    const first = await openNewDesign(page);
+    const first = await openNewSite(page);
     // Counted first, so an export built without an id skips at once rather than waiting for a meta
     // tag that never comes.
     const meta = page.locator('meta[name="livesites-build"]');
@@ -57,12 +57,12 @@ test.describe('stale builds', () => {
     // The editor's own api calls carry the newer id.
     await page.waitForLoadState('networkidle');
     const loads = pageLoads(page);
-    await openNewDesign(page);
+    await openNewSite(page);
     await page.waitForLoadState('networkidle');
     await page.goBack();
-    // The design page pins its open tab in the fragment (#t=<tab>), so back lands on it with one.
-    await expect(page).toHaveURL(new RegExp(`/design/${first}(#t=[^#]+)?$`));
-    await expect.poll(() => loads.at(-1)).toBe(`/design/${first}`);
+    // The site page pins its open tab in the fragment (#t=<tab>), so back lands on it with one.
+    await expect(page).toHaveURL(new RegExp(`/site/${first}(#t=[^#]+)?$`));
+    await expect.poll(() => loads.at(-1)).toBe(`/site/${first}`);
     await expect(page.locator(CANVAS)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(CRASH)).toHaveCount(0);
   });

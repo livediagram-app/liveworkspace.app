@@ -51,13 +51,13 @@ export default createAppRouter<Env, Parameters<typeof routeCommunity>[1]['site']
   ],
   editorBinding: (env) => env.LIVE,
   editorOrigin: (env) => env.LIVE_ORIGIN,
-  oembed: createOEmbed({ app: 'livesites', untitled: 'Untitled design' }),
+  oembed: createOEmbed({ app: 'livesites', untitled: 'Untitled site' }),
   routeCommunity,
   communitySite: {
     app: 'livesites.app',
     siteUrl: siteOfApp('livesites').url,
     product: 'livesites',
-    nouns: 'designs',
+    nouns: 'sites',
   },
   telemetryRedirect: (env) =>
     telemetryRedirectTo(env.TELEMETRY_DASHBOARD_URL || TELEMETRY_DASHBOARD_URL, 'livesites.app'),

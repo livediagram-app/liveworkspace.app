@@ -3,7 +3,7 @@
 import { createTranscript } from '@liveworkspace/mcp-kit/eval/transcript';
 
 export { metricsOf } from '@liveworkspace/mcp-kit/eval/transcript';
-export const { idsIn: designIdsIn, parseTranscript } = createTranscript({
+export const { idsIn: siteIdsIn, parseTranscript } = createTranscript({
   server: 'livesites',
-  noun: 'design',
+  noun: 'site',
 });

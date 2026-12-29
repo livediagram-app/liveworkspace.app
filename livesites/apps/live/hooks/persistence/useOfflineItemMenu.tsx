@@ -8,9 +8,9 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { isOfflineIdSync } from '@/lib/offline/offline-store';
 import { useOfflineConversions } from './useOfflineConversion';
 
-// The editor's Explorer panel's own verbs on a design's menu (the shared Explorer's `itemMenu`): Take Offline on a
-// design in the person's library or a team's, and Sync Design on one this browser holds
-// (docs/specs/006-design/offline-mode.md). Only a page on this app's origin can reach the browser's store, so
+// The editor's Explorer panel's own verbs on a site's menu (the shared Explorer's `itemMenu`): Take Offline on a
+// design in the person's library or a team's, and Sync Site on one this browser holds
+// (docs/specs/006-site/offline-mode.md). Only a page on this app's origin can reach the browser's store, so
 // these are the editor's, not the Explorer's. None for someone without an identity yet, another app's item, or one
 // reached through a link. The host is one function for the panel's life: it reads the newest conversions when
 // chosen, so the Explorer's menus never re-render for it.
@@ -32,7 +32,7 @@ function offlineVerbs(item: Item, conversions: Conversions) {
   if (isOfflineIdSync(item.id)) {
     return [
       {
-        id: 'sync-design',
+        id: 'sync-site',
         label: 'Sync Site',
         icon: <SyncIcon />,
         onSelect: () => conversions.current.syncToCloud(doc),

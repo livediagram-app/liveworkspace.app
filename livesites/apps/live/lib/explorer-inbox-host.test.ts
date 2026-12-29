@@ -5,11 +5,11 @@ vi.mock('./telemetry', () => ({ track: vi.fn() }));
 const { explorerInboxActions, localInboxRows, trackInbox } = await import('./explorer-inbox-host');
 const { track } = await import('./telemetry');
 
-// An offline design's open actions and threads, in the index's Inbox shape (docs/specs/013-workspace/inbox.md).
+// An offline site's open actions and threads, in the index's Inbox shape (docs/specs/013-workspace/inbox.md).
 
 const place = {
-  designId: 'd1',
-  designName: 'Offline design',
+  siteId: 'd1',
+  siteName: 'Offline design',
   teamId: null,
   via: 'own' as const,
   shareCode: null,
@@ -43,7 +43,7 @@ const local: OfflineActivity = {
       latest: { text: 'Hi', authorName: 'Ada King', authorColor: '#123456', at: 9 },
       firstAt: 1,
       youCommented: false,
-      onYourDesign: true,
+      onYourSite: true,
       mentionsYou: true,
     },
   ],

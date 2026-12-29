@@ -1,4 +1,4 @@
-// The index's doors into a design (docs/specs/015-api/api.md "Internal"): where the design stands after a trash.
+// The index's doors into a site (docs/specs/015-api/api.md "Internal"): where the site stands after a trash.
 import { describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import { sqliteD1 } from '../test-sqlite-d1';
@@ -15,12 +15,12 @@ vi.mock('../room-access-client', async (importOriginal) => ({
 }));
 // Where it stands, kept by the room for its rules (@liveworkspace/automations/room standing.ts).
 const stoodRooms = vi.hoisted(() => [] as string[]);
-vi.mock('../design-client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../design-client')>();
+vi.mock('../site-client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../site-client')>();
   return {
     ...actual,
-    designRoom: (...args: Parameters<typeof actual.designRoom>) => ({
-      ...actual.designRoom(...args),
+    siteRoom: (...args: Parameters<typeof actual.siteRoom>) => ({
+      ...actual.siteRoom(...args),
       takeStanding: async (standing: { archived: boolean; trashed: boolean }) => {
         stoodRooms.push(`${args[1]}:${standing.archived || standing.trashed ? 'away' : 'live'}`);
       },
@@ -29,9 +29,9 @@ vi.mock('../design-client', async (importOriginal) => {
 });
 
 // docs/specs/013-workspace/trash.md "Open editors": the index pushes where an item stands after every trash (the api,
-// MCP or the Explorer alike), and a trashed design's room tells its editors and closes.
+// MCP or the Explorer alike), and a trashed site's room tells its editors and closes.
 describe('POST /api/internal/items/:id/standing', () => {
-  it("tells a trashed design's room, and closes an archived one's sessions", async () => {
+  it("tells a trashed site's room, and closes an archived one's sessions", async () => {
     tellTrashed.mockClear();
     closeArchivedSessions.mockClear();
     const stand = (id: string, archived: boolean, trashed: boolean) =>
@@ -46,7 +46,7 @@ describe('POST /api/internal/items/:id/standing', () => {
     expect((await stand('A', false, true))?.status).toBe(200);
     expect((await stand('B', true, false))?.status).toBe(200);
     expect((await stand('C', false, false))?.status).toBe(200);
-    expect(tellTrashed.mock.calls.map(([, id, op]) => [id, op])).toEqual([['A', 'design-trashed']]);
+    expect(tellTrashed.mock.calls.map(([, id, op]) => [id, op])).toEqual([['A', 'site-trashed']]);
     // Archived from anywhere (one-explorer.md "Archived from elsewhere while open"): B's room closes every session,
     // and a trashed or restored item's never does.
     expect(closeArchivedSessions.mock.calls.map(([, id]) => id)).toEqual(['B']);
@@ -59,14 +59,14 @@ describe('POST /api/internal/items/:id/standing', () => {
 });
 
 // docs/specs/015-api/public-api-and-tokens.md "Revoking a token": liveworkspace's revoke reaches the index, which calls
-// this door with the token; the design's room is asked to close exactly that token's sockets (room tests: which close).
+// this door with the token; the site's room is asked to close exactly that token's sockets (room tests: which close).
 describe('POST /api/internal/items/:id/workbench-close with a revoked token', () => {
   const TOKEN = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
   function roomEnv(status = 204) {
     const asked: { id: string; path: string; body: unknown }[] = [];
     const env = {
       INDEX_KEY: 'index-key',
-      DESIGN_ROOM: {
+      SITE_ROOM: {
         idFromName: (name: string) => name,
         get: (id: string) => ({
           fetch: async (url: string, init: RequestInit) => {
@@ -88,7 +88,7 @@ describe('POST /api/internal/items/:id/workbench-close with a revoked token', ()
       env,
     );
 
-  it("asks the design's room to close the token's sockets", async () => {
+  it("asks the site's room to close the token's sockets", async () => {
     const { env, asked } = roomEnv();
     expect((await close(env, { tokenId: TOKEN }))?.status).toBe(200);
     expect(asked).toEqual([

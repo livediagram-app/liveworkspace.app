@@ -6,7 +6,7 @@
 // and @livesites/templates. tools.ts keeps the registrations.
 
 import { defaultTabOf, tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
-import type { LiveDoc, DesignResponse, TabRecord, TabResponse } from '@livesites/api-schema';
+import type { LiveDoc, SiteResponse, TabRecord, TabResponse } from '@livesites/api-schema';
 import { apiJson } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { ToolInputError } from '@liveworkspace/mcp-kit/tool-result';
@@ -29,27 +29,27 @@ export const appBase = (env: Pick<Env, 'CONSENT_BASE_URL'>) =>
   env.CONSENT_BASE_URL ?? 'https://www.livesites.app';
 
 export const deepLink = (env: Pick<Env, 'CONSENT_BASE_URL'>, id: string) =>
-  `${appBase(env)}/design/${id}`;
+  `${appBase(env)}/site/${id}`;
 
-// A share link's public URL (docs/specs/013-workspace/share-password.md): visitors land on /design/shared?s=<code>
-// and the app resolves the code to the design + granted role.
+// A share link's public URL (docs/specs/013-workspace/share-password.md): visitors land on /site/shared?s=<code>
+// and the app resolves the code to the site + granted role.
 export const shareUrl = (env: Pick<Env, 'CONSENT_BASE_URL'>, code: string) =>
-  `${appBase(env)}/design/shared?s=${encodeURIComponent(code)}`;
+  `${appBase(env)}/site/shared?s=${encodeURIComponent(code)}`;
 
-// Load a design and one of its tabs: the named tab, or the first one when the
+// Load a site and one of its tabs: the named tab, or the first one when the
 // caller didn't name one (the default every tab-scoped tool applies). Null when
-// the design has no tabs to default to; a tab id the design lacks is a ToolInputError naming its tabs.
+// the site has no tabs to default to; a tab id the site lacks is a ToolInputError naming its tabs.
 
 export async function loadTab(
   env: Env,
   token: string,
-  designId: string,
+  siteId: string,
   tabId?: string,
-): Promise<{ design: LiveDoc; tab: TabRecord } | null> {
-  const { design: liveDoc } = await apiJson<DesignResponse>(
+): Promise<{ site: LiveDoc; tab: TabRecord } | null> {
+  const { site: liveDoc } = await apiJson<SiteResponse>(
     env,
     token,
-    `/designs/${encodeURIComponent(designId)}`,
+    `/sites/${encodeURIComponent(siteId)}`,
   );
   // A tab by its id, or by its name when one tab alone has it (@liveworkspace/mcp-kit/tab-named).
   // With none named, the first of the file's own the caller reaches (defaultTabOf).
@@ -65,7 +65,7 @@ export async function loadTab(
   const { tab } = await apiJson<TabResponse>(
     env,
     token,
-    `/designs/${encodeURIComponent(designId)}/tabs/${encodeURIComponent(id)}`,
+    `/sites/${encodeURIComponent(siteId)}/tabs/${encodeURIComponent(id)}`,
   );
-  return { design: liveDoc, tab };
+  return { site: liveDoc, tab };
 }

@@ -12,14 +12,14 @@ import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { sanitizeFilename } from '@liveworkspace/model-core/file-name';
 
 // The tab exporters (and the page motion they draw) load at the press: the Inspect host names this module as the
-// canvas mounts, and a static import put them in every design's first load (docs/specs/016-platform/web-performance.md).
+// canvas mounts, and a static import put them in every site's first load (docs/specs/016-platform/web-performance.md).
 const loadExporters = () => import('./export-tab');
 
 export type InspectExportFormat = 'png' | 'svg';
 export const INSPECT_EXPORT_SCALES = [1, 2, 3] as const;
 export type InspectExportScale = (typeof INSPECT_EXPORT_SCALES)[number];
 
-type InspectImageContext = { ownerId: string; designId: string; shareCode: string | null };
+type InspectImageContext = { ownerId: string; siteId: string; shareCode: string | null };
 
 /** The tab cut down to the element and what it holds (a card's contents, a host's badges), in tab order. */
 export function inspectExportTab(tab: Tab, el: BoxedElement): Tab {
@@ -29,12 +29,12 @@ export function inspectExportTab(tab: Tab, el: BoxedElement): Tab {
 
 /** `<design> - <element>@<n>x.<ext>`, safe as a file name. */
 export function inspectExportName(
-  designName: string,
+  siteName: string,
   elementName: string,
   scale: InspectExportScale,
   format: InspectExportFormat,
 ): string {
-  return `${sanitizeFilename(`${designName || 'design'} - ${elementName || 'element'}`, 'design')}@${scale}x.${format}`;
+  return `${sanitizeFilename(`${siteName || 'site'} - ${elementName || 'element'}`, 'site')}@${scale}x.${format}`;
 }
 
 export async function exportInspectedElement(input: {

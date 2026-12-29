@@ -45,7 +45,7 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     tagColours: imported.tagColours ?? receiving.tagColours,
     // The colours picked with + on the tab (Custom Colours): without them every picker lost the tab's swatches.
     customColours: imported.customColours ?? receiving.customColours,
-    // Tab-level typography rides the export too (docs/specs/006-design/per-tab-storage.md): without these an
+    // Tab-level typography rides the export too (docs/specs/006-site/per-tab-storage.md): without these an
     // exported tab using a tab font came back rendering in the default face.
     font: imported.font ?? receiving.font,
     defaultTextSize: imported.defaultTextSize ?? receiving.defaultTextSize,

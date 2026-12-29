@@ -1,4 +1,4 @@
-// The card a failed create on /new shows (docs/specs/007-editor/new-design-route.md "Placement
+// The card a failed create on /new shows (docs/specs/007-editor/new-site-route.md "Placement
 // rides the create"). A refused placement will not clear on a retry, so it says why and offers
 // another place; any other failure keeps the connection copy and Try again.
 
@@ -44,9 +44,9 @@ export function createFailureCopy(error: unknown): CreateFailure {
 // The ids a create writes under. Minted once per attempt and kept for its Retry: a create that
 // reached the server but whose answer was lost would, retried under fresh ids, make a second
 // design. Retried under the same ids, the api takes it as the re-commit of an id the caller
-// already owns (docs/specs/007-editor/new-design-route.md "Retry").
-export type CreateIds = { designId: string; tabId: string };
+// already owns (docs/specs/007-editor/new-site-route.md "Retry").
+export type CreateIds = { siteId: string; tabId: string };
 
 export function createIdsFor(retrying: CreateIds | null): CreateIds {
-  return retrying ?? { designId: crypto.randomUUID(), tabId: crypto.randomUUID() };
+  return retrying ?? { siteId: crypto.randomUUID(), tabId: crypto.randomUUID() };
 }

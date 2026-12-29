@@ -12,7 +12,7 @@ const REQUEST = {
 };
 
 describe('the access requested email', () => {
-  it('names who asks and the design, quotes the note, and opens the request with the footer to turn it off', () => {
+  it('names who asks and the site, quotes the note, and opens the request with the footer to turn it off', () => {
     const email = accessRequestedEmail(env, REQUEST);
     expect(email.kind).toBe('AccessRequested');
     expect(email.subject).toBe('Ana asked for access to Launch');
@@ -25,7 +25,7 @@ describe('the access requested email', () => {
 });
 
 describe('the access granted email', () => {
-  it('names who shared the design and opens it, with no switch to turn it off', () => {
+  it('names who shared the site and opens it, with no switch to turn it off', () => {
     const email = accessGrantedEmail(env, {
       granterName: 'Bo',
       item: { id: 'item 1', name: 'Launch' },
@@ -34,7 +34,7 @@ describe('the access granted email', () => {
     expect(email.kind).toBe('AccessGranted');
     expect(email.subject).toBe('Bo shared Launch with you');
     expect(email.html).toContain('as a Participant');
-    expect(email.html).toContain('href="https://app.test/design/item%201"');
+    expect(email.html).toContain('href="https://app.test/site/item%201"');
     expect(email.html).toContain('Open the site');
     expect(email.html).not.toContain('Manage your notifications');
     expect('unsubscribeUrl' in email).toBe(false);

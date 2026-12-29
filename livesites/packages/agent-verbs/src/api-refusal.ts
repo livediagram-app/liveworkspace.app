@@ -1,5 +1,5 @@
 // The api's refusals as agents read them ("Errors that teach"): the shared wording
-// (@liveworkspace/agent-verbs/api-refusal), naming this product's designs and tools.
+// (@liveworkspace/agent-verbs/api-refusal), naming this product's sites and tools.
 import { createApiRefusal, createDeleteRefusal } from '@liveworkspace/agent-verbs/api-refusal';
 import { AGENT_PRODUCT } from './agent-product';
 

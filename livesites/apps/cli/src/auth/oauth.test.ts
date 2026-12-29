@@ -10,7 +10,7 @@ import { LOGIN_TIMEOUT_MS } from './oauth';
 // product CLI runs, over this CLI.
 describeOAuth({
   product: PRODUCT,
-  item: 'design',
+  item: 'site',
   fakeIo,
   run,
   // The one CLI signs in as its own client, whichever app runs the sign-in.

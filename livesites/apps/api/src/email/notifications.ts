@@ -20,7 +20,7 @@ import { emailOf } from '../accounts/people';
 import {
   claimOwnerMilestone,
   notifyRecipients,
-  designsMadeBy,
+  sitesMadeBy,
   teamPeople,
   type NotifySetting,
 } from '../accounts/notify';
@@ -28,12 +28,12 @@ import { isAccountOwner } from '../accounts/client';
 import { accountCredentials } from '../auth/accounts';
 import { getParticipant } from '../accounts/profiles';
 import { getNotificationPrefs } from '../accounts/settings';
-import { claimCommentNotify } from '../design-room/design-content';
-import type { Env, DesignEnv } from '../types';
+import { claimCommentNotify } from '../site-room/site-content';
+import type { Env, SiteEnv } from '../types';
 import { indexGrants } from '../accounts/push';
 import { emailEnabled, sendEmail } from './client';
 
-// At most one "new comment" email per design per this window (docs/specs/014-identity/transactional-email.md #1), so a
+// At most one "new comment" email per site per this window (docs/specs/014-identity/transactional-email.md #1), so a
 // burst of comments doesn't spam the owner.
 const COMMENT_NOTIFY_THROTTLE_MS = 15 * 60 * 1000;
 import {
@@ -45,15 +45,15 @@ import {
   firstShareEmail,
   mentionedEmail,
   milestoneEmail,
-  designJoinedEmail,
+  siteJoinedEmail,
   type RenderedEmail,
 } from './templates';
 
-// Someone OTHER than the owner left a comment on a design the owner owns
+// Someone OTHER than the owner left a comment on a site the owner owns
 // (docs/specs/014-identity/transactional-email.md #1). Immediate, opt-out (notifyComments). Best-effort; never blocks
 // the comment write. The comment text is deliberately NOT included.
 export async function notifyNewComment(
-  env: DesignEnv,
+  env: SiteEnv,
   liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   commenterName: string | null,
   ai = false,
@@ -81,33 +81,33 @@ const notifier = createNotifier<Env, RenderedEmail>({
   send: sendEmail,
   isAccount: isAccountOwner,
   recipients: (env, ids, setting) => notifyRecipients(env, ids, setting as NotifySetting),
-  itemsMadeBy: designsMadeBy,
+  itemsMadeBy: sitesMadeBy,
   claimMilestone: claimOwnerMilestone,
-  claims: (env) => (env as DesignEnv).DESIGN_DB,
+  claims: (env) => (env as SiteEnv).SITE_DB,
   allowance: (env) => accountsAllowance(accountCredentials(env)),
   nameOf: async (env, id) => (await getParticipant(env, id))?.name ?? null,
   teamPeople,
   indexGrants,
   addresses: (env, ids) => accountAddresses(accountCredentials(env), ids),
-  settings: { join: 'notifyDesignJoin' },
+  settings: { join: 'notifySiteJoin' },
   emails: {
     milestone: milestoneEmail,
     firstShare: firstShareEmail,
-    joined: designJoinedEmail,
+    joined: siteJoinedEmail,
     actionAssigned: actionAssignedEmail,
     accessRequested: accessRequestedEmail,
     accessGranted: accessGrantedEmail,
     approvalRequested: approvalRequestedEmail,
-    mentioned: (env, authorName, design, text, partId) =>
-      mentionedEmail(env, authorName, design.name, design.id, text, threadOfPart(partId)),
+    mentioned: (env, authorName, siteItem, text, partId) =>
+      mentionedEmail(env, authorName, siteItem.name, siteItem.id, text, threadOfPart(partId)),
   },
 });
 
-// The owner just made a design: the tenth celebrates, once (docs/specs/014-identity/transactional-email.md #6).
+// The owner just made a site: the tenth celebrates, once (docs/specs/014-identity/transactional-email.md #6).
 export const notifyMilestone = (env: Env, ownerId: string): Promise<void> =>
   notifier.notifyMilestone(env, ownerId);
 
-// Someone asked these people to approve a design (the index's `approval_requested` notice,
+// Someone asked these people to approve a site (the index's `approval_requested` notice,
 // routes/internal-items.ts). Opt-out with assigned actions (notifyActionAssigned).
 export const notifyApprovalRequested = (
   env: Env,
@@ -119,7 +119,7 @@ export const notifyApprovalRequested = (
 export const notifyFirstShare = (env: Env, actorId: string): Promise<void> =>
   notifier.notifyFirstShare(env, actorId);
 
-// Someone asked for access to a design these managers run (the index's `access_requested` notice,
+// Someone asked for access to a site these managers run (the index's `access_requested` notice,
 // routes/internal-items.ts; liveworkspace request-access.md "The emails"). Opt-out with the join switch.
 export const notifyAccessRequested = (
   env: Env,
@@ -127,7 +127,7 @@ export const notifyAccessRequested = (
   notice: AccessRequestedNotice,
 ): Promise<void> => notifier.notifyAccessRequested(env, id, notice);
 
-// A manager shared a design with the person who asked (the index's `access_granted` notice): their email, which no
+// A manager shared a site with the person who asked (the index's `access_granted` notice): their email, which no
 // switch holds back.
 export const notifyAccessGranted = (
   env: Env,
@@ -135,38 +135,38 @@ export const notifyAccessGranted = (
   notice: AccessGrantedNotice,
 ): Promise<void> => notifier.notifyAccessGranted(env, id, notice);
 
-// A signed-in person opened one of an owner's designs through a share link for the first time (the index's `joined`
-// notice, run inside the design's Durable Object). Opt-out (notifyDesignJoin).
-export const notifyDesignJoin = (
-  env: DesignEnv,
-  design: { id: string; ownerId: string; name: string; teamId: string | null },
+// A signed-in person opened one of an owner's sites through a share link for the first time (the index's `joined`
+// notice, run inside the site's Durable Object). Opt-out (notifySiteJoin).
+export const notifySiteJoin = (
+  env: SiteEnv,
+  siteItem: { id: string; ownerId: string; name: string; teamId: string | null },
   joinerId: string,
-): Promise<void> => notifier.notifyJoin(env, design, joinerId);
+): Promise<void> => notifier.notifyJoin(env, siteItem, joinerId);
 
-// A teammate assigned the recipient an action on a design (routes/notify-action-route.ts, after it checked both
-// people and the design). Opt-out (notifyActionAssigned).
+// A teammate assigned the recipient an action on a site (routes/notify-action-route.ts, after it checked both
+// people and the site). Opt-out (notifyActionAssigned).
 export function notifyActionAssigned(
-  env: DesignEnv,
+  env: SiteEnv,
   input: {
     assignee: TeamPerson;
     assignerUserId: string;
     assignerName: string | null;
-    design: { id: string; name: string };
+    site: { id: string; name: string };
     assigneeCanOpen: boolean;
     actionName: string;
     description: string | null;
   },
 ): Promise<void> {
-  const { design, ...rest } = input;
-  return notifier.notifyActionAssigned(env, { ...rest, item: design });
+  const { site: siteItem, ...rest } = input;
+  return notifier.notifyActionAssigned(env, { ...rest, item: siteItem });
 }
 
-// The author's new comments on a team design @-mentioned teammates (docs/specs/012-collaboration/comment-mentions.md
+// The author's new comments on a team site @-mentioned teammates (docs/specs/012-collaboration/comment-mentions.md
 // "The email"): each person mentioned gets one email per comment. Opt-out (notifyMentions).
 export function notifyMentions(
-  env: DesignEnv,
+  env: SiteEnv,
   input: {
-    design: { id: string; name: string; teamId: string | null };
+    site: { id: string; name: string; teamId: string | null };
     authorId: string;
     // Who signs the email when the author has no profile name (their verified address).
     authorFallbackName?: string | null;
@@ -176,10 +176,10 @@ export function notifyMentions(
     at?: { tabId: string; elements: readonly Element[] };
   },
 ): Promise<void> {
-  const { design, at, ...rest } = input;
+  const { site: siteItem, at, ...rest } = input;
   return notifier.notifyMentions(env, {
     ...rest,
-    item: design,
+    item: siteItem,
     mentionsMax: MENTIONS_MAX,
     ...(at ? { partOf: (c: { id: string }) => partOfComment(at, c.id) } : {}),
   });

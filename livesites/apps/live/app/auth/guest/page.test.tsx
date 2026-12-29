@@ -27,13 +27,13 @@ describe('/auth/guest', () => {
   it('keeps the token and returns to where the handoff started', () => {
     sessionStorage.setItem(
       'livesites:guest-handoff',
-      JSON.stringify({ state: 'state1234', returnTo: '/design/p1?s=code' }),
+      JSON.stringify({ state: 'state1234', returnTo: '/site/p1?s=code' }),
     );
     const token = guestTokenFor('guest_page');
     arrive(`#guest_token=${token}&state=state1234`);
     render(<GuestHandoffPage />);
     expect(localStorage.getItem(GUEST_TOKEN_STORAGE_KEY)).toBe(token);
-    expect(replace).toHaveBeenCalledWith('/design/p1?s=code');
+    expect(replace).toHaveBeenCalledWith('/site/p1?s=code');
   });
 
   it('goes to the Explorer with nothing kept when the handoff failed', () => {

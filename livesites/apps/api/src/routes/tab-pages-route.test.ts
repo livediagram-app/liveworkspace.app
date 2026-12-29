@@ -4,11 +4,11 @@ import type { PagesAnswer } from '@livesites/api-schema';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 import { pagesRoomOps } from '../changesets/tab-fields';
 import { layoutCatalogueFor } from '@livesites/templates';
 
-// POST /api/designs/:id/tabs/:tabId/pages (docs/specs/024-agents/pages-for-agents.md
+// POST /api/sites/:id/tabs/:tabId/pages (docs/specs/024-agents/pages-for-agents.md
 // "The route"): page changes, at the tab's revision, relayed to the room as an
 // editor's own edit.
 
@@ -30,9 +30,9 @@ function roomRecorder(status = 204) {
 const call = (
   db: SqliteD1,
   body: unknown,
-  { owner = 'user_o', token = true, path = '/api/designs/D/tabs/t1/pages' } = {},
+  { owner = 'user_o', token = true, path = '/api/sites/D/tabs/t1/pages' } = {},
 ) =>
-  handleDesigns(
+  handleSites(
     makeTestRouteContext('POST', path, {
       env: db.env,
       owner,
@@ -45,9 +45,9 @@ const call = (
 
 async function setUp(status = 204, tab: Record<string, unknown> = {}) {
   const room = roomRecorder(status);
-  const db = sqliteD1({ DESIGN_ROOM: room.binding } as unknown as Partial<Env>);
-  await handleDesigns(
-    makeTestRouteContext('POST', '/api/designs', {
+  const db = sqliteD1({ SITE_ROOM: room.binding } as unknown as Partial<Env>);
+  await handleSites(
+    makeTestRouteContext('POST', '/api/sites', {
       env: db.env,
       owner: 'user_o',
       accountUserId: 'user_o',
@@ -188,7 +188,7 @@ describe('page changes', () => {
         await call(
           db,
           { pages: [{ op: 'add', kind: 'wireframe', device: 'browser' }] },
-          { path: '/api/designs/D/tabs/nope/pages' },
+          { path: '/api/sites/D/tabs/nope/pages' },
         )
       ).status,
     ).toBe(404);
@@ -197,7 +197,7 @@ describe('page changes', () => {
         await call(
           db,
           { pages: [{ op: 'add', kind: 'wireframe', device: 'browser' }] },
-          { path: '/api/designs/Z/tabs/t1/pages' },
+          { path: '/api/sites/Z/tabs/t1/pages' },
         )
       ).status,
     ).toBe(404);

@@ -72,7 +72,7 @@ export function setLocalPreview(
   changedNow();
 }
 
-// How our last preview ended: written to the design (`landed`) or dropped (`cancelled`), for the
+// How our last preview ended: written to the site (`landed`) or dropped (`cancelled`), for the
 // end message collaborators get.
 let lastEnding: 'landed' | 'cancelled' = 'cancelled';
 

@@ -18,7 +18,7 @@ import {
 } from '@livesites/design/site';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
 
-const designId = z.string().describe('The site (from find_designs).');
+const siteId = z.string().describe('The site (from find_sites).');
 const tabId = z.string().optional().describe('The tab. Absent: the first tab.');
 const page = z
   .union([z.string(), z.number().int().min(1)])
@@ -80,7 +80,7 @@ const siteChange = z
   .describe('One site change: its op and that op’s fields.');
 
 export const changeSiteShape = {
-  designId,
+  siteId,
   tabId,
   changes: z
     .array(siteChange)
@@ -90,7 +90,7 @@ export const changeSiteShape = {
 };
 
 export const changeSiteOutput = {
-  designId: z.string().describe('The site.'),
+  siteId: z.string().describe('The site.'),
   tabId: z.string().describe('The tab.'),
   rev: z.number().describe('Its revision after.'),
   lines: z.array(z.string()).describe('What each change did.'),
@@ -102,13 +102,13 @@ export const changeSiteOutput = {
 };
 
 export const publishSiteShape = {
-  designId,
+  siteId,
   name: z.string().optional().describe('First publish: the address, <name>.livesites.app.'),
   unpublish: z.literal(true).optional().describe('Take the site down instead.'),
 };
 
 export const publishSiteOutput = {
-  designId: z.string().describe('The site.'),
+  siteId: z.string().describe('The site.'),
   state: z.string().describe('never, live, unpublished, suspended or taken-down.'),
   url: z.string().nullable().describe('Its address.'),
   changes: z.number().nullable().describe('Changes not yet live.'),

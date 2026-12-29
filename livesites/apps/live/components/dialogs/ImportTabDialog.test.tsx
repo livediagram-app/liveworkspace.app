@@ -100,7 +100,7 @@ describe('ImportTabDialog', () => {
   it('shows the report instead of closing when part of the import was left out', async () => {
     const { onClose } = open({
       status: 'done',
-      failures: [{ title: 'Plan Cards', message: "2 cards couldn't be added to this design." }],
+      failures: [{ title: 'Plan Cards', message: "2 cards couldn't be added to this site." }],
     });
     expect((await screen.findByTestId('import-report')).textContent).toContain(
       "2 cards couldn't be added",

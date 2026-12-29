@@ -128,7 +128,7 @@ export function expectNoPageErrors(pageErrors: string[]): void {
 }
 
 // The wizard is a static export: its buttons are in the HTML before React attaches their handlers. A mode
-// card clicked in that gap is kept and acted on at hydration (new-design-route.md "A choice before
+// card clicked in that gap is kept and acted on at hydration (new-site-route.md "A choice before
 // hydration"), but every other control's click in that gap does nothing, more often the busier the
 // machine. React tags every element it has hydrated with a `__reactProps$` key; wait for it on the
 // element about to be used.
@@ -145,7 +145,7 @@ export async function untilHydrated(locator: Locator): Promise<void> {
 export async function dismissQuickTour(_page: Page): Promise<void> {}
 
 // Start a Site (docs/specs/004-interface-design/site-editor.md): what an Editor sees on a tab with no site yet. Every
-// new design but a Start Blank opens on it, and so does a seeded tab (seedTab writes elements, never a site).
+// new site but a Start Blank opens on it, and so does a seeded tab (seedTab writes elements, never a site).
 export const startSiteDialog = (page: Page): Locator =>
   page.getByRole('dialog', { name: 'Start a Site', exact: true });
 
@@ -184,7 +184,7 @@ export async function startSite(page: Page, start: SiteStart): Promise<void> {
     await expect(card).toHaveAttribute('aria-pressed', 'true');
   }
   const saved = page.waitForResponse(
-    (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
+    (r) => r.request().method() === 'PUT' && /\/api\/sites\/[^/]+\/tabs\//.test(r.url()),
   );
   await dialog.getByRole('button', { name: 'Make the Site', exact: true }).click();
   await dialog.waitFor({ state: 'detached' });
@@ -192,8 +192,8 @@ export async function startSite(page: Page, start: SiteStart): Promise<void> {
   await saved;
 }
 
-// A /new address that makes the design on livesites. A guest's own /new makes it Offline
-// (docs/specs/006-design/save-locations.md "The default depends on who is creating"), where the index holds no item
+// A /new address that makes the site on livesites. A guest's own /new makes it Offline
+// (docs/specs/006-site/save-locations.md "The default depends on who is creating"), where the index holds no item
 // and so gives no grant (seedTab's grant request answers 404). A `?folder=` context names a place on the server, so
 // /new makes it there whoever is creating. The page becomes a minted guest (its token where the app keeps it, so /new
 // never leaves for the guest handoff), or keeps the guest a spec already gave it or its context (adoptGuest), or the
@@ -269,8 +269,8 @@ async function holdMintedGuest(context: BrowserContext): Promise<void> {
 }
 
 // The page opens signed in as this account (signed-in/session.ts installSession puts the session where the app reads
-// it): serverNewUrl then makes its folder as the account, never as a guest it would mint, so the design is the
-// account's, on the server. A folder a minted guest made is refused to the account ("Couldn't file the design there").
+// it): serverNewUrl then makes its folder as the account, never as a guest it would mint, so the site is the
+// account's, on the server. A folder a minted guest made is refused to the account ("Couldn't file the site there").
 export function adoptAccount(page: Page, userId: string, token: string): void {
   guestTokens.set(userId, token);
   adoptedGuests.set(page, userId);
@@ -284,35 +284,35 @@ export function ownerHeaders(
   return { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra };
 }
 
-// The index's grant on a design for whoever `headers` names (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
-// every api request about one design carries it as X-Index-Grant.
-async function designGrant(
+// The index's grant on a site for whoever `headers` names (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
+// every api request about one site carries it as X-Index-Grant.
+async function siteGrant(
   request: import('@playwright/test').APIRequestContext,
   headers: Record<string, string>,
-  designId: string,
+  siteId: string,
 ): Promise<string> {
-  const res = await request.post(`/api/index/items/${encodeURIComponent(designId)}/grant`, {
+  const res = await request.post(`/api/index/items/${encodeURIComponent(siteId)}/grant`, {
     headers,
   });
-  expect(res.ok(), `grant on ${designId}: ${res.status()}`).toBe(true);
+  expect(res.ok(), `grant on ${siteId}: ${res.status()}`).toBe(true);
   return ((await res.json()) as { grant: string }).grant;
 }
 
-// ownerHeaders plus the grant on one design.
-export async function designHeaders(
+// ownerHeaders plus the grant on one site.
+export async function siteHeaders(
   request: import('@playwright/test').APIRequestContext,
   owner: string,
-  designId: string,
+  siteId: string,
   extra: Record<string, string> = {},
 ): Promise<Record<string, string>> {
   const headers = ownerHeaders(owner);
-  return { ...headers, 'X-Index-Grant': await designGrant(request, headers, designId), ...extra };
+  return { ...headers, 'X-Index-Grant': await siteGrant(request, headers, siteId), ...extra };
 }
 
-// A design made as the app makes one: the item at the index first, then its content with the grant the create
+// A site made as the app makes one: the item at the index first, then its content with the grant the create
 // answers (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Items"). `data` is the api's create body ({ id, name,
 // tabs, ... }). Answers the content create's response.
-export async function seedDesign(
+export async function seedSite(
   request: import('@playwright/test').APIRequestContext,
   owner: string | Record<string, string>,
   data: { id: string; name: string } & Record<string, unknown>,
@@ -324,23 +324,23 @@ export async function seedDesign(
   });
   expect(made.ok(), `index create: ${made.status()}`).toBe(true);
   const { grant } = (await made.json()) as { grant: { grant: string } };
-  return request.post('/api/designs', {
+  return request.post('/api/sites', {
     headers: { ...headers, 'X-Index-Grant': grant.grant, 'Content-Type': 'application/json' },
     data,
   });
 }
 
 // The page's OWN guest identity as request headers, for api calls a spec makes from inside the page
-// (`page.evaluate`, which cannot import this module): its guest token, and with `designId` the grant on that design.
+// (`page.evaluate`, which cannot import this module): its guest token, and with `siteId` the grant on that site.
 // Read once, before the evaluate, and passed in as an argument.
 export async function pageOwnerHeaders(
   page: Page,
   extra: Record<string, string> = {},
-  designId?: string,
+  siteId?: string,
 ): Promise<Record<string, string>> {
   const token = await page.evaluate(() => localStorage.getItem('livesites:v2:guest-token') ?? '');
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-  if (designId) headers['X-Index-Grant'] = await designGrant(page.request, headers, designId);
+  if (siteId) headers['X-Index-Grant'] = await siteGrant(page.request, headers, siteId);
   return { ...headers, ...extra };
 }
 

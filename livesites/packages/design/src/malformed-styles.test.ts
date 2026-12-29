@@ -6,7 +6,7 @@ import { dropMalformedStyles } from './malformed-styles';
 import { renderElementsToSvg } from './svg-render';
 import type { Element, Tab } from './index';
 
-// Style fields have their types (docs/specs/006-design/design-structure.md "Styles have their types").
+// Style fields have their types (docs/specs/006-site/site-structure.md "Styles have their types").
 const shape = (fields: Record<string, unknown>) =>
   ({ ...createShape('square', 0, 0), label: 'Hello', ...fields }) as unknown as Element;
 

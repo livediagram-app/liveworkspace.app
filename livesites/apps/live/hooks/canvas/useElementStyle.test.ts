@@ -352,7 +352,7 @@ describe('useElementStyle arrow style presets (docs/specs/010-palette/style-pres
   });
 });
 
-describe('useElementStyle bring to front / send to back as layer moves (docs/specs/006-design/layers.md)', () => {
+describe('useElementStyle bring to front / send to back as layer moves (docs/specs/006-site/layers.md)', () => {
   it('bring to front mints a top layer holding the selection', () => {
     const a = createShape('square', 0, 0);
     const b = createShape('square', 200, 0);

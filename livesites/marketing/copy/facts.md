@@ -13,10 +13,10 @@ without signing in. Open a link, design together, show it.
 
 ## What it is
 
-A multiplayer page editor in the browser. A design holds tabs, and every tab is
+A multiplayer page editor in the browser. A site holds tabs, and every tab is
 a run of pages of one kind: a logo artboard, a wireframe of a screen, a photo
 edited in layers, or a 3D model to print. The editor never sits behind a sign-in wall, so the friction
-to start is "open the link, start designing."
+to start is "open the link, start building."
 
 ## Who it's for
 
@@ -28,14 +28,14 @@ Teams who design and show their work together:
   walking through them.
 - Anyone touching up a photo, a banner or a social image in layers, without a
   desktop image editor.
-- Makers designing a part, a sign or a box to 3D print, ready for their slicer.
+- Makers building a part, a sign or a box to 3D print, ready for their slicer.
 
 The unit of value is the team, not the individual.
 
 ## Shipped
 
 - Real-time multiplayer: live cursors, selection awareness, per-element merge,
-  comments with mentions, Follow (pin your view to someone else's), one realtime room per design.
+  comments with mentions, Follow (pin your view to someone else's), one realtime room per site.
 - Logo pages: artboards with guides, mirroring and shape combining, exported as
   a Logo Kit.
 - Wireframe pages: a screen per page, sized to its device, with ready-made
@@ -53,9 +53,9 @@ The unit of value is the team, not the individual.
 - Share links as passes with three roles (Editor, Participant, Viewer), with optional
   passwords and expiry, revocable any time; embeds that follow the pass's role
   (editable for an Editor pass, look-only otherwise).
-- Teams with a shared library of designs.
+- Teams with a shared library of sites.
 - Undo and redo, personal to each editor; every change saves on its own.
-- Offline Mode: a design can be kept in this browser only.
+- Offline Mode: a site can be kept in this browser only.
 - Machine access: a public REST API, an MCP server and a CLI.
 - Guests get the full editor keyed to their browser; signing in (a
   liveworkspace account) adds sync across devices.
@@ -80,7 +80,7 @@ The unit of value is the team, not the individual.
 ## Stack
 
 Runs entirely on Cloudflare: Workers for the API and routing, Durable Objects
-for each design and its realtime room, Static Assets for the Next.js frontends.
+for each site and its realtime room, Static Assets for the Next.js frontends.
 No Node-hosted backend, no SSR.
 
 ## Links

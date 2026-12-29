@@ -72,7 +72,7 @@ export function apiJson<T>(
   return clientFor(env, token).json<T>(path, init);
 }
 
-// A text answer (a site view, docs/specs/024-agents/design-views.md) with its ETag, failing exactly
+// A text answer (a site view, docs/specs/024-agents/site-views.md) with its ETag, failing exactly
 // as apiJson does.
 export async function apiText(
   env: Env,
@@ -84,7 +84,7 @@ export async function apiText(
 }
 
 // One MCP-side api failure to the Error category, labelled with the tool that was running
-// (`Http503.UpdateDesign`, `Internal.FindDesigns`; docs/specs/017-telemetry/telemetry.md).
+// (`Http503.UpdateSite`, `Internal.FindSites`; docs/specs/017-telemetry/telemetry.md).
 export function reportApiFailure(env: Env, kind: string): void {
   postTelemetry(env, 'Error', 'Api', errorTypeToken(kind, currentTool()));
 }

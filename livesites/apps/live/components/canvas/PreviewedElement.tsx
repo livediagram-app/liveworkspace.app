@@ -18,7 +18,7 @@ type Props<R extends object, S> = {
   draw: (element: Element, entry: PreviewEntry | undefined, row: R, shared: S) => ReactNode;
 };
 
-// One element of the layer, drawn from the drag preview while one changes it and from the design
+// One element of the layer, drawn from the drag preview while one changes it and from the site
 // otherwise (docs/specs/008-canvas/drag-preview.md): a preview frame re-renders this, not the layer. Memoised on
 // its element, its row's fields and the shared props, so a commit draws the rows it changed
 // (docs/specs/008-canvas/canvas-performance.md "A drop redraws what it reached").

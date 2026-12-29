@@ -1,16 +1,16 @@
 // What the routes an API client (the MCP server, the CLI, any script with an `lwt_` token) still calls on this
 // api share, answering from the index (liveworkspace/docs/specs/004-index/one-explorer.md): the index as the caller reaches it, its
 // refusals as this api answers them, its pages read in full, and its shapes as the clients have always read them
-// (@livesites/api-schema). Where a design is filed, its Trash and its sharing are the index's; the doors are:
+// (@livesites/api-schema). Where a site is filed, its Trash and its sharing are the index's; the doors are:
 //
-//   GET    /api/designs, DELETE /api/designs/:id, POST /api/designs/:id/copy|share   design-index-routes.ts
+//   GET    /api/sites, DELETE /api/sites/:id, POST /api/sites/:id/copy|share   site-index-routes.ts
 //   GET    /api/share/:code                                                            share.ts
 //   GET    /api/folders                                                                folders.ts
 //   GET    /api/teams, /api/teams/:id/library                                          teams.ts
 //   GET    /api/trash, POST /api/trash/:id/restore, DELETE /api/trash/:id              trash.ts
 //
 // The editor calls the index itself, through `/api/index/*`. Each list is paged at the index (at most 200 a
-// page); these read at most @liveworkspace/index-app's LIST_PAGES pages (1,000 designs), which is what the clients that call them can use.
+// page); these read at most @liveworkspace/index-app's LIST_PAGES pages (1,000 sites), which is what the clients that call them can use.
 
 import {
   allPages,
@@ -29,7 +29,7 @@ import {
 import {
   isAccessLevel,
   type Folder,
-  type DesignSummary,
+  type SiteSummary,
   type ShareLink,
 } from '@livesites/api-schema';
 import { INDEX_APP, indexFor } from '../index-service';
@@ -51,9 +51,9 @@ export function refusal(err: unknown): Response {
 
 export { allPages };
 
-// An index item as a design summary. What the index does not keep (the stats' mode, the creation intent) reads as
+// An index item as a site summary. What the index does not keep (the stats' mode, the creation intent) reads as
 // unknown.
-export function summaryOf(item: Item): DesignSummary {
+export function summaryOf(item: Item): SiteSummary {
   const s = item.summary ?? {};
   const elements = typeof s.elements === 'number' ? s.elements : null;
   return {
@@ -105,7 +105,7 @@ export function shareLinkOf(link: {
 }): ShareLink {
   return {
     code: link.code,
-    designId: link.itemId,
+    siteId: link.itemId,
     role: isAccessLevel(link.level) ? link.level : 'view',
     createdAt: link.createdAt,
     expiry: link.expiry,

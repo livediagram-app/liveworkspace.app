@@ -8,7 +8,7 @@ import {
 } from '@livesites/design';
 import { buildTemplatedTabs } from './template-builders';
 
-// docs/specs/006-design/template-examples.md: a template a person picks lands with its example values marked, and
+// docs/specs/006-site/template-examples.md: a template a person picks lands with its example values marked, and
 // Clear Example Content empties them and keeps every element where and how it was.
 
 // An element as it was before its mark: what clearing keeps besides its emptied words.

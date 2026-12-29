@@ -96,8 +96,8 @@ export const INVITE_RESPONSE_EMAILS = email(
   "A team's admins told that an invitee accepted or declined.",
 );
 
-export const DESIGN_JOINED_EMAILS = email(
-  'DesignJoined',
+export const SITE_JOINED_EMAILS = email(
+  'SiteJoined',
   'Site Joined Emails',
   'An owner told that someone opened one of their shared sites for the first time.',
 );
@@ -166,7 +166,7 @@ export const EMAIL_KIND_METRICS: readonly Metric[] = [
   TEAM_INVITE_REMINDER_2_EMAILS,
   TEAM_INVITE_REMINDER_3_EMAILS,
   INVITE_RESPONSE_EMAILS,
-  DESIGN_JOINED_EMAILS,
+  SITE_JOINED_EMAILS,
   COMMENT_EMAILS,
   ACTION_EMAILS,
   APPROVAL_EMAILS,

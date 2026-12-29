@@ -7,5 +7,5 @@ import type { ResultFooter } from './types';
 export { formatResultLines, formatValue } from '@liveworkspace/edit-operations/format-results';
 
 export const formatResultFooter = createFormatResultFooter<ResultFooter>(
-  (footer) => `livesites changeset revert ${footer.designId} ${footer.changesetId}`,
+  (footer) => `livesites changeset revert ${footer.siteId} ${footer.changesetId}`,
 );

@@ -6,7 +6,7 @@
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { ChromeControls } from '@/components/chrome/ChromeControls';
 import { PublishStatusLine } from '@/components/publish/PublishStatusLine';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 
 // Spread evenly across the sidebar's width (Thomas, 2026-12-20: "the icons are randomly spaced"): the cluster fills
@@ -29,7 +29,7 @@ export function SiteChromeControls({
 }) {
   const ctx = useOptionalEditorContext();
   if (!ctx) return null;
-  const publishing = ctx.hydrated && !!ctx.designId && ctx.can.level === 'edit';
+  const publishing = ctx.hydrated && !!ctx.siteId && ctx.can.level === 'edit';
   return (
     <div
       data-site-chrome-controls=""

@@ -1,10 +1,10 @@
-// The CLI's listening socket on a design's room (docs/specs/015-api/blueprints/cli.md "The room stream", CLI32):
+// The CLI's listening socket on a site's room (docs/specs/015-api/blueprints/cli.md "The room stream", CLI32):
 // a one-time ticket over REST, then a socket that never sends a frame, so it is no session in anyone's roster.
 // A dropped socket reconnects with a fresh ticket, backing off from ROOM_RECONNECT_MIN_MS doubling to
-// ROOM_RECONNECT_MAX_MS; a design moved to the Trash ends the stream.
+// ROOM_RECONNECT_MAX_MS; a site moved to the Trash ends the stream.
 
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
-import { DESIGN_TRASHED_CLOSE, ROOM_FULL_CLOSE } from '@livesites/api-schema';
+import { SITE_TRASHED_CLOSE, ROOM_FULL_CLOSE } from '@livesites/api-schema';
 import { ITEM_ARCHIVED_CLOSE } from '@liveworkspace/api-schema/room-wire';
 import type { CliIo, RoomSocket } from '@liveworkspace/cli-kit/io';
 
@@ -28,7 +28,7 @@ type Deps = {
   api: ApiClient;
   // The api base the token talks to, e.g. https://www.livesites.app/api.
   apiBase: string;
-  designId: string;
+  siteId: string;
   log: (line: string) => void;
   // A line for the person running the command (stderr).
   notice: (line: string) => void;
@@ -38,15 +38,15 @@ type Deps = {
   onReconnected: () => void;
 };
 
-const socketUrl = (apiBase: string, designId: string, ticket: string) =>
-  `${apiBase.replace(/^http/, 'ws')}/designs/${encodeURIComponent(designId)}/ws?t=${encodeURIComponent(ticket)}`;
+const socketUrl = (apiBase: string, siteId: string, ticket: string) =>
+  `${apiBase.replace(/^http/, 'ws')}/sites/${encodeURIComponent(siteId)}/ws?t=${encodeURIComponent(ticket)}`;
 
-// A refusal of the ticket is final (the design is gone, or the token may not read it); anything else is the
+// A refusal of the ticket is final (the site is gone, or the token may not read it); anything else is the
 // network, and is retried. A 429 is the host asking for patience, never a refusal.
 const isFinal = (err: unknown) => err instanceof ApiError && err.status < 500 && err.status !== 429;
 
 export function openRoomStream(deps: Deps): RoomStream {
-  const { io, api, designId, log } = deps;
+  const { io, api, siteId, log } = deps;
   let socket: RoomSocket | null = null;
   let stopped = false;
   let backoff = ROOM_RECONNECT_MIN_MS;
@@ -75,7 +75,7 @@ export function openRoomStream(deps: Deps): RoomStream {
     let ticket: string;
     try {
       ({ ticket } = await api.json<{ ticket: string }>(
-        `/designs/${encodeURIComponent(designId)}/room-ticket`,
+        `/sites/${encodeURIComponent(siteId)}/room-ticket`,
         { method: 'POST' },
       ));
     } catch (err) {
@@ -85,7 +85,7 @@ export function openRoomStream(deps: Deps): RoomStream {
       return retry();
     }
     if (stopped) return;
-    const ws = io.openSocket(socketUrl(deps.apiBase, designId, ticket));
+    const ws = io.openSocket(socketUrl(deps.apiBase, siteId, ticket));
     socket = ws;
     // After a full room, a socket that opens may be closed again at once: it counts as rejoined only once it
     // has stayed open ROOM_FULL_SETTLE_MS, so a crowd outside the room never hears "reconnected" each minute.
@@ -125,7 +125,7 @@ export function openRoomStream(deps: Deps): RoomStream {
       cancelSettle?.();
       cancelSettle = null;
       if (stopped) return;
-      if (code === DESIGN_TRASHED_CLOSE) {
+      if (code === SITE_TRASHED_CLOSE) {
         stopped = true;
         return settle('trashed');
       }

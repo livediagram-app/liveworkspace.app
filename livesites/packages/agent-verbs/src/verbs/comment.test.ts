@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignCommentThread } from '@livesites/api-schema';
+import type { SiteCommentThread } from '@livesites/api-schema';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, tabsOfA } from '../testing/fake-api';
 import {
@@ -15,7 +15,7 @@ import { presenceClear, presenceSet } from './presence';
 
 // docs/specs/015-api/cli.md "Commands" (comment, presence), blueprint "Addressing" (CLI78).
 
-const TAB = `/designs/${DOC_A}/tabs/tab-one-0000`;
+const TAB = `/sites/${DOC_A}/tabs/tab-one-0000`;
 const box = (id: string, comments: string[] = []) => ({
   id,
   type: 'shape',
@@ -65,7 +65,7 @@ function recorder(answer: (path: string, method: string, body: unknown) => Respo
   return { seen, route };
 }
 
-const thread = (over: Partial<DesignCommentThread>): DesignCommentThread => ({
+const thread = (over: Partial<SiteCommentThread>): SiteCommentThread => ({
   tabId: 'tab-one-0000',
   tabName: 'Overview',
   elementId: 'api-gw',
@@ -86,7 +86,7 @@ const thread = (over: Partial<DesignCommentThread>): DesignCommentThread => ({
 });
 
 describe('comment ls', () => {
-  it('lists the design’s threads, or one tab’s, as the listing prints them', async () => {
+  it('lists the site’s threads, or one tab’s, as the listing prints them', async () => {
     const listing = {
       threads: [
         thread({}),
@@ -96,8 +96,8 @@ describe('comment ls', () => {
     const logs: string[] = [];
     const api = fakeApi({
       ...tabsOfA,
-      [`/designs/${DOC_A}/comments?status=open`]: listing,
-      [`/designs/${DOC_A}/comments?status=all`]: { threads: [] },
+      [`/sites/${DOC_A}/comments?status=open`]: listing,
+      [`/sites/${DOC_A}/comments?status=all`]: { threads: [] },
     });
     const ctx = contextOf(api, [], logs);
     const all = await commentLs.run!(ctx, { site: DOC_A, status: 'open' });
@@ -127,7 +127,7 @@ describe('comment ls', () => {
         thread({ ref: 'x9', comments: [{ ...reacted.comments[0]!, reactions: [] }] }),
       ],
     };
-    const api = fakeApi({ ...tabsOfA, [`/designs/${DOC_A}/comments?status=open`]: listing });
+    const api = fakeApi({ ...tabsOfA, [`/sites/${DOC_A}/comments?status=open`]: listing });
     const out = await commentLs.run!(contextOf(api, [], []), { site: DOC_A, status: 'open' });
     expect(out.threads[0]!.comments[0]!.reactions).toEqual(reactions);
     expect(out.threads[1]!.comments[0]).not.toHaveProperty('reactions');
@@ -146,7 +146,7 @@ describe('comment ls', () => {
         },
       ],
     };
-    const api = fakeApi({ ...tabsOfA, [`/designs/${DOC_A}/comments?status=open`]: listing });
+    const api = fakeApi({ ...tabsOfA, [`/sites/${DOC_A}/comments?status=open`]: listing });
     const out = await commentLs.run!(contextOf(api, [], []), { site: DOC_A, status: 'open' });
     expect(out.threads[0]!.comments[0]).toMatchObject({ ai: true, edited: true });
     expect(out.threads[0]!.comments[1]).not.toHaveProperty('ai');
@@ -328,7 +328,7 @@ describe('comment edit and delete', () => {
     const { seen, route } = recorder(() => undefined);
     const api = fakeApi({
       ...tabsOfA,
-      [`/designs/${DOC_A}/comments?status=all`]: { threads: [{ ...base, comments: [own] }] },
+      [`/sites/${DOC_A}/comments?status=all`]: { threads: [{ ...base, comments: [own] }] },
       [`${TAB}/comments/c7aaaaaa`]: route,
     });
     const ctx = contextOf(api, [], []);

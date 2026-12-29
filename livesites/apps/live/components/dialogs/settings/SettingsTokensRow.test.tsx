@@ -67,7 +67,7 @@ describe('SettingsTokensRow', () => {
         tokenId: 'tok1',
         origin: 'https://127.0.0.1:5175',
         name: 'Acme Editor',
-        scope: 'design',
+        scope: 'site',
         pairedAt: Date.now(),
       },
     ]);

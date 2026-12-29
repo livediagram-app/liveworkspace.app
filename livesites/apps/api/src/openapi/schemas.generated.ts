@@ -1421,6 +1421,45 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "description": "Element id to column name.",
     "type": "object"
   },
+  "CanvasComponent": {
+    "additionalProperties": false,
+    "description": "A main: a name, a frame (its own box, top-left at 0, 0) and the elements it is made of, in the frame's space.",
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      },
+      "elements": {
+        "items": {
+          "$ref": "#/components/schemas/Element"
+        },
+        "type": "array"
+      },
+      "height": {
+        "type": "number"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "number"
+      },
+      "width": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "width",
+      "height",
+      "elements",
+      "updatedAt"
+    ],
+    "type": "object"
+  },
   "CapabilitiesResponse": {
     "additionalProperties": false,
     "properties": {
@@ -1445,14 +1484,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "communityEnabled": {
         "type": "boolean"
       },
-      "designFormat": {
-        "type": "number"
-      },
       "emailEnabled": {
         "type": "boolean"
       },
       "oauthIssuer": {
         "type": "string"
+      },
+      "siteFormat": {
+        "type": "number"
       }
     },
     "type": "object"
@@ -2663,7 +2702,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "properties": {
       "component": {
-        "$ref": "#/components/schemas/DesignComponent"
+        "$ref": "#/components/schemas/CanvasComponent"
       }
     },
     "required": [
@@ -2676,7 +2715,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "properties": {
       "components": {
         "items": {
-          "$ref": "#/components/schemas/DesignComponent"
+          "$ref": "#/components/schemas/CanvasComponent"
         },
         "type": "array"
       }
@@ -2822,255 +2861,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "Design": {
-    "additionalProperties": false,
-    "properties": {
-      "communityState": {
-        "enum": [
-          "listed",
-          "hidden",
-          null
-        ],
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "createdAt": {
-        "type": "number"
-      },
-      "folderId": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "id": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "opensIn": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/EditorMode"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "ownerColor": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "ownerId": {
-        "type": "string"
-      },
-      "ownerName": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "savedAt": {
-        "type": "number"
-      },
-      "shareCode": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "shareable": {
-        "type": "boolean"
-      },
-      "source": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/DesignSource"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "tabKind": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/CreationTabKind"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "tabs": {
-        "items": {
-          "$ref": "#/components/schemas/TabSummary"
-        },
-        "type": "array"
-      },
-      "teamId": {
-        "type": [
-          "string",
-          "null"
-        ]
-      }
-    },
-    "required": [
-      "createdAt",
-      "folderId",
-      "id",
-      "name",
-      "opensIn",
-      "ownerColor",
-      "ownerId",
-      "ownerName",
-      "savedAt",
-      "shareCode",
-      "shareable",
-      "source",
-      "tabKind",
-      "tabs",
-      "teamId"
-    ],
-    "type": "object"
-  },
-  "DesignCommentThread": {
-    "additionalProperties": false,
-    "properties": {
-      "comments": {
-        "items": {
-          "additionalProperties": false,
-          "properties": {
-            "ai": {
-              "const": true,
-              "type": "boolean"
-            },
-            "authorColor": {
-              "type": "string"
-            },
-            "authorId": {
-              "type": "string"
-            },
-            "authorName": {
-              "type": "string"
-            },
-            "createdAt": {
-              "type": "number"
-            },
-            "editedAt": {
-              "type": "number"
-            },
-            "id": {
-              "type": "string"
-            },
-            "mentions": {
-              "items": {
-                "$ref": "#/components/schemas/CommentMention"
-              },
-              "type": "array"
-            },
-            "reactions": {
-              "items": {
-                "$ref": "#/components/schemas/ReactionSummary"
-              },
-              "type": "array"
-            },
-            "text": {
-              "type": "string"
-            },
-            "tokenId": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "id",
-            "text",
-            "createdAt",
-            "authorName",
-            "authorColor"
-          ],
-          "type": "object"
-        },
-        "type": "array"
-      },
-      "elementId": {
-        "type": "string"
-      },
-      "label": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "ref": {
-        "type": "string"
-      },
-      "resolved": {
-        "type": "boolean"
-      },
-      "tabId": {
-        "type": "string"
-      },
-      "tabName": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "tabId",
-      "tabName",
-      "elementId",
-      "ref",
-      "label",
-      "resolved",
-      "comments"
-    ],
-    "type": "object"
-  },
-  "DesignComponent": {
-    "additionalProperties": false,
-    "description": "A main: a name, a frame (its own box, top-left at 0, 0) and the elements it is made of, in the frame's space.",
-    "properties": {
-      "archived": {
-        "type": "boolean"
-      },
-      "elements": {
-        "items": {
-          "$ref": "#/components/schemas/Element"
-        },
-        "type": "array"
-      },
-      "height": {
-        "type": "number"
-      },
-      "id": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "updatedAt": {
-        "type": "number"
-      },
-      "width": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "id",
-      "name",
-      "width",
-      "height",
-      "elements",
-      "updatedAt"
-    ],
-    "type": "object"
-  },
   "DesignShow": {
     "enum": [
       "gallery",
@@ -3081,138 +2871,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "mosaic"
     ],
     "type": "string"
-  },
-  "DesignSource": {
-    "enum": [
-      "mcp",
-      "cli"
-    ],
-    "type": "string"
-  },
-  "DesignStats": {
-    "additionalProperties": false,
-    "properties": {
-      "bytes": {
-        "type": "number"
-      },
-      "comments": {
-        "type": "number"
-      },
-      "elements": {
-        "type": "number"
-      },
-      "mode": {
-        "$ref": "#/components/schemas/EditorMode"
-      }
-    },
-    "required": [
-      "mode",
-      "elements",
-      "comments",
-      "bytes"
-    ],
-    "type": "object"
-  },
-  "DesignSummary": {
-    "additionalProperties": false,
-    "properties": {
-      "createdAt": {
-        "type": "number"
-      },
-      "empty": {
-        "type": "boolean"
-      },
-      "folderId": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "id": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "opensIn": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/EditorMode"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "ownerId": {
-        "type": "string"
-      },
-      "savedAt": {
-        "type": "number"
-      },
-      "shareCode": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "shareable": {
-        "type": "boolean"
-      },
-      "source": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/DesignSource"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "stats": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/DesignStats"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "tabKind": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/CreationTabKind"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "teamId": {
-        "type": [
-          "string",
-          "null"
-        ]
-      }
-    },
-    "required": [
-      "createdAt",
-      "empty",
-      "folderId",
-      "id",
-      "name",
-      "opensIn",
-      "ownerId",
-      "savedAt",
-      "shareCode",
-      "shareable",
-      "source",
-      "stats",
-      "tabKind",
-      "teamId"
-    ],
-    "type": "object"
   },
   "DiffView": {
     "additionalProperties": false,
@@ -3515,20 +3173,20 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
-          "designId": {
-            "type": "string"
-          },
           "kind": {
-            "const": "design",
+            "const": "site",
             "type": "string"
           },
           "name": {
+            "type": "string"
+          },
+          "siteId": {
             "type": "string"
           }
         },
         "required": [
           "kind",
-          "designId",
+          "siteId",
           "name"
         ],
         "type": "object"
@@ -3961,7 +3619,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "number"
       },
       "packedPoints": {
-        "description": "The stroke's points, normalised into its box, and a pen's pressure at each when it reported one, packed into one block: base64 of a version byte, a flags byte and a little-endian record per point (x u16, y u16, optional pressure u8). See docs/specs/006-design/stroke-points.md.",
+        "description": "The stroke's points, normalised into its box, and a pen's pressure at each when it reported one, packed into one block: base64 of a version byte, a flags byte and a little-endian record per point (x u16, y u16, optional pressure u8). See docs/specs/006-site/stroke-points.md.",
         "format": "byte",
         "type": "string"
       },
@@ -5705,7 +5363,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "OverviewView": {
     "additionalProperties": false,
     "properties": {
-      "design": {
+      "elision": {
+        "$ref": "#/components/schemas/Elision"
+      },
+      "site": {
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -5729,9 +5390,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "object"
       },
-      "elision": {
-        "$ref": "#/components/schemas/Elision"
-      },
       "tabs": {
         "items": {
           "$ref": "#/components/schemas/OverviewTab"
@@ -5740,7 +5398,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
-      "design",
+      "site",
       "tabs",
       "elision"
     ],
@@ -8294,9 +7952,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "createdAt": {
         "type": "number"
       },
-      "designId": {
-        "type": "string"
-      },
       "expiresAt": {
         "type": [
           "number",
@@ -8309,6 +7964,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "role": {
         "$ref": "#/components/schemas/ShareRole"
       },
+      "siteId": {
+        "type": "string"
+      },
       "tabId": {
         "type": [
           "string",
@@ -8318,7 +7976,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "code",
-      "designId",
+      "siteId",
       "role",
       "createdAt",
       "expiry",
@@ -8342,7 +8000,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SharedTabsSummary": {
     "additionalProperties": false,
     "properties": {
-      "designs": {
+      "sites": {
         "type": "number"
       },
       "tabs": {
@@ -8351,7 +8009,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "tabs",
-      "designs"
+      "sites"
     ],
     "type": "object"
   },
@@ -9253,6 +8911,98 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "SiteCommentThread": {
+    "additionalProperties": false,
+    "properties": {
+      "comments": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "ai": {
+              "const": true,
+              "type": "boolean"
+            },
+            "authorColor": {
+              "type": "string"
+            },
+            "authorId": {
+              "type": "string"
+            },
+            "authorName": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "number"
+            },
+            "editedAt": {
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "mentions": {
+              "items": {
+                "$ref": "#/components/schemas/CommentMention"
+              },
+              "type": "array"
+            },
+            "reactions": {
+              "items": {
+                "$ref": "#/components/schemas/ReactionSummary"
+              },
+              "type": "array"
+            },
+            "text": {
+              "type": "string"
+            },
+            "tokenId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "text",
+            "createdAt",
+            "authorName",
+            "authorColor"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "elementId": {
+        "type": "string"
+      },
+      "label": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ref": {
+        "type": "string"
+      },
+      "resolved": {
+        "type": "boolean"
+      },
+      "tabId": {
+        "type": "string"
+      },
+      "tabName": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tabId",
+      "tabName",
+      "elementId",
+      "ref",
+      "label",
+      "resolved",
+      "comments"
+    ],
+    "type": "object"
+  },
   "SiteComponent": {
     "additionalProperties": false,
     "description": "A part saved to reuse on many pages (Save as Component), changed in one place.",
@@ -9328,6 +9078,124 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "string"
       }
     },
+    "type": "object"
+  },
+  "SiteItem": {
+    "additionalProperties": false,
+    "properties": {
+      "communityState": {
+        "enum": [
+          "listed",
+          "hidden",
+          null
+        ],
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "number"
+      },
+      "folderId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "opensIn": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/EditorMode"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ownerColor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ownerId": {
+        "type": "string"
+      },
+      "ownerName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "savedAt": {
+        "type": "number"
+      },
+      "shareCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "shareable": {
+        "type": "boolean"
+      },
+      "source": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SiteSource"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tabKind": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CreationTabKind"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tabs": {
+        "items": {
+          "$ref": "#/components/schemas/TabSummary"
+        },
+        "type": "array"
+      },
+      "teamId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "createdAt",
+      "folderId",
+      "id",
+      "name",
+      "opensIn",
+      "ownerColor",
+      "ownerId",
+      "ownerName",
+      "savedAt",
+      "shareCode",
+      "shareable",
+      "source",
+      "tabKind",
+      "tabs",
+      "teamId"
+    ],
     "type": "object"
   },
   "SiteItemGroupInput": {
@@ -9690,6 +9558,138 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "name"
+    ],
+    "type": "object"
+  },
+  "SiteSource": {
+    "enum": [
+      "mcp",
+      "cli"
+    ],
+    "type": "string"
+  },
+  "SiteStats": {
+    "additionalProperties": false,
+    "properties": {
+      "bytes": {
+        "type": "number"
+      },
+      "comments": {
+        "type": "number"
+      },
+      "elements": {
+        "type": "number"
+      },
+      "mode": {
+        "$ref": "#/components/schemas/EditorMode"
+      }
+    },
+    "required": [
+      "mode",
+      "elements",
+      "comments",
+      "bytes"
+    ],
+    "type": "object"
+  },
+  "SiteSummary": {
+    "additionalProperties": false,
+    "properties": {
+      "createdAt": {
+        "type": "number"
+      },
+      "empty": {
+        "type": "boolean"
+      },
+      "folderId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "opensIn": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/EditorMode"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ownerId": {
+        "type": "string"
+      },
+      "savedAt": {
+        "type": "number"
+      },
+      "shareCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "shareable": {
+        "type": "boolean"
+      },
+      "source": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SiteSource"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "stats": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SiteStats"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tabKind": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CreationTabKind"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "teamId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "createdAt",
+      "empty",
+      "folderId",
+      "id",
+      "name",
+      "opensIn",
+      "ownerId",
+      "savedAt",
+      "shareCode",
+      "shareable",
+      "source",
+      "stats",
+      "tabKind",
+      "teamId"
     ],
     "type": "object"
   },
@@ -10128,9 +10128,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "defaultTextSize": {
         "$ref": "#/components/schemas/TextSize"
       },
-      "designId": {
-        "type": "string"
-      },
       "elements": {
         "items": {
           "$ref": "#/components/schemas/Element"
@@ -10197,6 +10194,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "site": {
         "$ref": "#/components/schemas/Site"
       },
+      "siteId": {
+        "type": "string"
+      },
       "tagColours": {
         "items": {
           "$ref": "#/components/schemas/TagColour"
@@ -10217,12 +10217,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "required": [
-      "designId",
       "elements",
       "id",
       "name",
       "orderIndex",
       "rev",
+      "siteId",
       "updatedAt"
     ],
     "type": "object"
@@ -10232,9 +10232,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "properties": {
       "connection": {
         "$ref": "#/components/schemas/TabConnectionWire"
-      },
-      "designId": {
-        "type": "string"
       },
       "folder": {
         "type": "string"
@@ -10255,6 +10252,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "const": true,
         "type": "boolean"
       },
+      "siteId": {
+        "type": "string"
+      },
       "targetName": {
         "type": "string"
       },
@@ -10264,7 +10264,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "id",
-      "designId",
+      "siteId",
       "name",
       "orderIndex",
       "updatedAt"
@@ -11177,7 +11177,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "TrashedDesign": {
+  "TrashedSite": {
     "additionalProperties": false,
     "properties": {
       "id": {
@@ -11863,7 +11863,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "WorkbenchScope": {
     "enum": [
-      "design",
+      "site",
       "workspace"
     ],
     "type": "string"
@@ -11885,9 +11885,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
-          "designId": {
-            "type": "string"
-          },
           "expiresAt": {
             "type": "number"
           },
@@ -11904,10 +11901,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "$ref": "#/components/schemas/WorkbenchRole"
           },
           "scope": {
-            "const": "design",
+            "const": "site",
             "type": "string"
           },
           "session": {
+            "type": "string"
+          },
+          "siteId": {
             "type": "string"
           },
           "tabId": {
@@ -11918,7 +11918,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         },
         "required": [
-          "designId",
           "expiresAt",
           "folderId",
           "origin",
@@ -11926,6 +11925,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "role",
           "scope",
           "session",
+          "siteId",
           "tabId"
         ],
         "type": "object"
@@ -11933,9 +11933,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
-          "designId": {
-            "type": "null"
-          },
           "expiresAt": {
             "type": "number"
           },
@@ -11961,12 +11958,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "session": {
             "type": "string"
           },
+          "siteId": {
+            "type": "null"
+          },
           "tabId": {
             "type": "null"
           }
         },
         "required": [
-          "designId",
           "expiresAt",
           "folderId",
           "origin",
@@ -11974,6 +11973,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "role",
           "scope",
           "session",
+          "siteId",
           "tabId"
         ],
         "type": "object"
@@ -11985,14 +11985,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
-          "designId": {
-            "type": "string"
-          },
           "origin": {
             "type": "string"
           },
           "scope": {
-            "const": "design",
+            "const": "site",
+            "type": "string"
+          },
+          "siteId": {
             "type": "string"
           },
           "tabId": {
@@ -12000,7 +12000,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         },
         "required": [
-          "designId",
+          "siteId",
           "origin"
         ],
         "type": "object"
@@ -12030,11 +12030,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "WorkbenchTicketResponse": {
     "additionalProperties": false,
     "properties": {
-      "designId": {
-        "type": "string"
-      },
       "expiresAt": {
         "type": "number"
+      },
+      "siteId": {
+        "type": "string"
       },
       "tabId": {
         "type": [
@@ -12048,7 +12048,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "url",
-      "designId",
+      "siteId",
       "tabId",
       "expiresAt"
     ],

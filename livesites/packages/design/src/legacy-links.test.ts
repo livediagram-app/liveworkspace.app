@@ -11,7 +11,7 @@ describe('upgradeLegacyLinks', () => {
     expect(upgradeLegacyLinks(tab)).toEqual({
       id: 't',
       kind: 'diagram',
-      elements: [{ id: 'e', link: { kind: 'design', designId: 'd1', name: 'Roadmap' } }],
+      elements: [{ id: 'e', link: { kind: 'site', siteId: 'd1', name: 'Roadmap' } }],
     });
   });
 
@@ -20,7 +20,7 @@ describe('upgradeLegacyLinks', () => {
       cells: [[{ text: 'a', link: { name: 'X', diagramId: 'd2', kind: 'diagram' } }]],
     };
     expect(upgradeLegacyLinks(table)).toEqual({
-      cells: [[{ text: 'a', link: { kind: 'design', designId: 'd2', name: 'X' } }]],
+      cells: [[{ text: 'a', link: { kind: 'site', siteId: 'd2', name: 'X' } }]],
     });
   });
 
@@ -38,7 +38,7 @@ describe('upgradeLegacyLinks', () => {
   it('returns the same reference when there is nothing to upgrade', () => {
     const tab = {
       kind: 'diagram',
-      elements: [{ link: { kind: 'design', designId: 'd', name: 'n' } }],
+      elements: [{ link: { kind: 'site', siteId: 'd', name: 'n' } }],
     };
     expect(upgradeLegacyLinks(tab)).toBe(tab);
   });
@@ -51,8 +51,8 @@ describe('upgradeLegacyLinks', () => {
 
 describe('upgradeLegacyLinks, the half-renamed form', () => {
   it('heals a link whose key was renamed but whose kind was not', () => {
-    expect(upgradeLegacyLinks({ link: { kind: 'diagram', designId: 'd', name: 'N' } })).toEqual({
-      link: { kind: 'design', designId: 'd', name: 'N' },
+    expect(upgradeLegacyLinks({ link: { kind: 'diagram', siteId: 'd', name: 'N' } })).toEqual({
+      link: { kind: 'site', siteId: 'd', name: 'N' },
     });
   });
   it('still leaves a tab kind alone', () => {

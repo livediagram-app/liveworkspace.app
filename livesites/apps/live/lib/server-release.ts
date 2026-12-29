@@ -2,7 +2,7 @@
 // docs/specs/016-platform/stale-builds.md): the design format number and the live build id. Fed by
 // every api response's headers (apiFetch) and the realtime room's `format` message; read by the new
 // version prompt and the stale build navigation. Module state: one page, one server.
-import { parseBuildId, parseDesignFormat } from '@livesites/api-schema';
+import { parseBuildId, parseSiteFormat } from '@livesites/api-schema';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 /** The build id this editor was built with; null when the build set none (local development). */
@@ -17,8 +17,8 @@ const notify = () => {
 };
 
 /** Records a format number from the server; anything unparsable is ignored, and only a rise notifies. */
-export function noteServerDesignFormat(value: unknown): void {
-  const format = parseDesignFormat(value);
+export function noteServerSiteFormat(value: unknown): void {
+  const format = parseSiteFormat(value);
   if (format === null || (highestFormat !== null && format <= highestFormat)) return;
   highestFormat = format;
   notify();
@@ -32,7 +32,7 @@ export function noteServerBuild(value: unknown): void {
   notify();
 }
 
-export function serverDesignFormat(): number | null {
+export function serverSiteFormat(): number | null {
   return highestFormat;
 }
 

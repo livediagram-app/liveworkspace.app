@@ -53,7 +53,7 @@ function NavBar({ x, y, w }: { x: number; y: number; w: number }) {
   );
 }
 
-/** Components: the Nav Bar main in the palette's In This Design band, its instance redrawn on three screens. */
+/** Components: the Nav Bar main in the palette's In This Site band, its instance redrawn on three screens. */
 export function ComponentsArt() {
   const screens = [
     { x: 118, body: 18 },
@@ -63,10 +63,10 @@ export function ComponentsArt() {
   return (
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
-        {/* The palette's Components category, its In This Design band holding the main. */}
+        {/* The palette's Components category, its In This Site band holding the main. */}
         <Panel x={12} y={12} w={88} h={72} title="Components" />
         <text x="18" y="31" fontSize="4.6" fontWeight="600" className={INK_SOFT} fill="#64748b">
-          In This Design
+          In This Site
         </text>
         <rect
           className="fill-slate-50 stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-600"

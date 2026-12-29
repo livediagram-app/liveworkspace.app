@@ -1,4 +1,4 @@
-// The editor's timings (docs/specs/017-telemetry/timing-telemetry.md): opening a design, switching
+// The editor's timings (docs/specs/017-telemetry/timing-telemetry.md): opening a site, switching
 // to a tab, an autosave, and the live room connecting and reconnecting, each sent as
 // `Timing·Measured·<Metric>.<Bucket>` through the shared startTiming.
 //
@@ -36,16 +36,16 @@ const SAVE_TIMING_INTERVAL_MS = 60_000;
 
 export const sampleSaveTiming: () => boolean = createTimingSampler(SAVE_TIMING_INTERVAL_MS);
 
-// Set once the page's first design load has ended, however it ended: only that load can have
+// Set once the page's first site load has ended, however it ended: only that load can have
 // started at the navigation. Coming back in-app to the page's own address is not a fresh page load.
 let firstLoadEnded = false;
 
 /**
- * When a design load began, for DesignLoad: the page's navigation start (0) for the first load on
- * a page that opened on this design, so the number includes downloading the app; otherwise (an
+ * When a site load began, for SiteLoad: the page's navigation start (0) for the first load on
+ * a page that opened on this site, so the number includes downloading the app; otherwise (an
  * in-app arrival from the Explorer) undefined, meaning now.
  */
-export function designLoadOrigin(): number | undefined {
+export function siteLoadOrigin(): number | undefined {
   if (firstLoadEnded) return undefined;
   try {
     const [navigation] = performance.getEntriesByType('navigation');
@@ -56,8 +56,8 @@ export function designLoadOrigin(): number | undefined {
   return undefined;
 }
 
-/** A design load ended (opened, failed or stopped at a password): later loads are in-app. */
-export function noteDesignLoadEnded(): void {
+/** A site load ended (opened, failed or stopped at a password): later loads are in-app. */
+export function noteSiteLoadEnded(): void {
   firstLoadEnded = true;
 }
 

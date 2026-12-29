@@ -1,15 +1,15 @@
 // livesites's side of liveworkspace's media service (liveworkspace/docs/specs/006-media/media.md). The images people upload
 // live there, with their gallery, dedupe and caps; this api keeps its own access rules (who may read a
-// design, which designs may serve whose image) and serves the bytes to the people they let in. Every call
+// design, which sites may serve whose image) and serves the bytes to the people they let in. Every call
 // carries MEDIA_KEY as a bearer token and names this app.
 //
-// What each design keeps of it, in its own SQLite (design-room/design-schema.ts):
+// What each site keeps of it, in its own SQLite (site-room/site-schema.ts):
 //   - image_owners: whose each image it places is, as the service names them, for the placement grants
-//     (db/image-grants.ts, @liveworkspace/index-app image-grants.ts). Learned once per image, when the design
+//     (db/image-grants.ts, @liveworkspace/index-app image-grants.ts). Learned once per image, when the site
 //     first judges it.
-//   - an outbox key: the design's images changed since the service last heard. The image reference triggers
-//     queue it in the transaction that changes them; the design's alarm sends the whole set
-//     (pushDesignMediaRefs).
+//   - an outbox key: the site's images changed since the service last heard. The image reference triggers
+//     queue it in the transaction that changes them; the site's alarm sends the whole set
+//     (pushSiteMediaRefs).
 import {
   createMediaClient,
   isGuestOwner,
@@ -19,7 +19,7 @@ import {
   type MediaImage,
 } from '@liveworkspace/media';
 import { accountsFetch } from '@liveworkspace/auth-client';
-import type { DesignEnv, Env, ImageSummary } from './types';
+import type { SiteEnv, Env, ImageSummary } from './types';
 
 export const MEDIA_APP = 'livesites.app';
 
@@ -98,35 +98,35 @@ export async function mediaImageOwnerFor(
 
 // ---------- References (liveworkspace/docs/specs/006-media/media.md "References") ----------
 
-// The images the design places now, from the reference index.
-export async function designImageIds(env: DesignEnv, designId: string): Promise<string[]> {
-  const placed = await env.DESIGN_DB.prepare(
-    `SELECT DISTINCT r.image_id FROM design_tabs dt JOIN image_refs r ON r.tab_id = dt.tab_id
-      WHERE dt.design_id = ?`,
+// The images the site places now, from the reference index.
+export async function siteImageIds(env: SiteEnv, siteId: string): Promise<string[]> {
+  const placed = await env.SITE_DB.prepare(
+    `SELECT DISTINCT r.image_id FROM site_tabs dt JOIN image_refs r ON r.tab_id = dt.tab_id
+      WHERE dt.site_id = ?`,
   )
-    .bind(designId)
+    .bind(siteId)
     .all<{ image_id: string }>();
   return placed.results.map((r) => r.image_id);
 }
 
-// Send the design's images to the service: its whole set, replacing what the service held for it (an empty set
-// for a design that places none, or is gone). Each design sends its own when they change, so every design that
+// Send the site's images to the service: its whole set, replacing what the service held for it (an empty set
+// for a site that places none, or is gone). Each site sends its own when they change, so every site that
 // places an image has been sent at least once: `complete` holds from the first. Without the service there is
 // nobody to tell. Throws when the service refuses, so the outbox keeps the key and retries. `images`: the set, when
-// the caller has read it already (designImageIds).
-export async function pushDesignMediaRefs(
-  env: DesignEnv,
-  designId: string,
+// the caller has read it already (siteImageIds).
+export async function pushSiteMediaRefs(
+  env: SiteEnv,
+  siteId: string,
   images?: readonly string[],
 ): Promise<void> {
   const client = mediaClient(env);
   if (!client) return;
-  images ??= await designImageIds(env, designId);
-  const sync = documentRefsSync(designId, images);
+  images ??= await siteImageIds(env, siteId);
+  const sync = documentRefsSync(siteId, images);
   if (!sync) {
-    // Nothing is sent, so the service keeps what it last had for the design (documentRefsSync).
-    console.error('[media] a design places more images than one sync carries; not reported', {
-      design: designId,
+    // Nothing is sent, so the service keeps what it last had for the site (documentRefsSync).
+    console.error('[media] a site places more images than one sync carries; not reported', {
+      site: siteId,
       images: images.length,
     });
     return;
@@ -135,7 +135,7 @@ export async function pushDesignMediaRefs(
   if (!sent.ok) throw new Error(`media: refs sync answered ${sent.status}`);
 }
 
-// The daily run (index.ts scheduled): this app has sent every design's set (each sends its own as it changes,
+// The daily run (index.ts scheduled): this app has sent every site's set (each sends its own as it changes,
 // from its first), so `complete` holds; saying it daily keeps a quiet app from holding the service's sweep up.
 export async function announceMediaRefs(env: Env): Promise<void> {
   const client = mediaClient(env);
@@ -144,12 +144,12 @@ export async function announceMediaRefs(env: Env): Promise<void> {
   if (!sent.ok) console.error('[media] refs announce failed', sent.status, sent.body);
 }
 
-// A design purged: the service hears it places nothing. Best effort (the purge goes on); a failure is logged.
-export async function forgetDesignMediaRefs(env: Env, designId: string): Promise<void> {
+// A site purged: the service hears it places nothing. Best effort (the purge goes on); a failure is logged.
+export async function forgetSiteMediaRefs(env: Env, siteId: string): Promise<void> {
   const client = mediaClient(env);
   if (!client) return;
   const sent = await client.syncRefs({
-    documents: [{ document: designId, images: [] }],
+    documents: [{ document: siteId, images: [] }],
     complete: true,
   });
   if (!sent.ok) console.error('[media] refs clear failed', sent.status, sent.body);

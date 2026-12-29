@@ -1,7 +1,12 @@
 // A template's site with one connected section of each kind, filled from the fixed sources
 // (@liveworkspace/connected-content fixtureReader), for `publish-local.ts --connected`: a Journal and its posts, Help
 // pages, a Classes form and a Work gallery, each on a page of its own and in the navigation.
-import { siteId, type SectionSource, type Site, type SiteSection } from '@livesites/design/site';
+import {
+  siteNodeId,
+  type SectionSource,
+  type Site,
+  type SiteSection,
+} from '@livesites/design/site';
 import { buildSection } from '@livesites/templates/site';
 
 export const FIXTURE_FORM_CODE = 'AbCdEfGhIjKlMnOpQrStUv';
@@ -46,14 +51,14 @@ const SOURCES: Record<
 };
 
 export function withConnectedSections(site: Site): Site {
-  const post = { id: siteId('p'), route: '/journal/[slug]', title: 'Journal Post', nav: false };
+  const post = { id: siteNodeId('p'), route: '/journal/[slug]', title: 'Journal Post', nav: false };
   // A template that already has the page (the bakery's Journal) gains the section on it; the others are added.
   const pages = [
     { route: '/journal', title: 'Journal', kind: 'articles' as const },
     { route: '/help', title: 'Help', kind: 'docs' as const },
     { route: '/classes', title: 'Classes', kind: 'form' as const },
     { route: '/work', title: 'Work', kind: 'design' as const },
-  ].map((p) => ({ ...p, id: site.pages.find((x) => x.route === p.route)?.id ?? siteId('p') }));
+  ].map((p) => ({ ...p, id: site.pages.find((x) => x.route === p.route)?.id ?? siteNodeId('p') }));
   const added = pages.filter((p) => !site.pages.some((x) => x.id === p.id));
   const sections: SiteSection[] = pages.map((p) => ({
     ...buildSection(`${p.kind}.connected`),

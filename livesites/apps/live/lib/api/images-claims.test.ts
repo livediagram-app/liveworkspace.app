@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe('apiClaimPlacedImages', () => {
-  it('posts the ids to the design once, with the share link', async () => {
+  it('posts the ids to the site once, with the share link', async () => {
     const seen = stubFetch(200);
     await apiClaimPlacedImages('guest_1', 'design 1', ['img-1', 'img-2'], 'code-1');
     await apiClaimPlacedImages('guest_1', 'design 1', ['img-1'], 'code-1');

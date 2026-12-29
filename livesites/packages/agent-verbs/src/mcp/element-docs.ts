@@ -120,7 +120,7 @@ const CONTENT_KINDS =
   '"stackColumns" (2 to 6, grid), "stackGap" and "stackPadding" (0 to 64), "stackAlign"; place children ' +
   'anywhere inside and the editor lays them out. ' +
   // Components (docs/specs/024-agents/edit-operations.md "Components").
-  'shape "instance": a copy of one of the site\u2019s components; "componentId" names its main (read_design ' +
+  'shape "instance": a copy of one of the site\u2019s components; "componentId" names its main (read_site ' +
   'view "components" lists them), and it takes the main\u2019s frame when no size is given. "componentOverrides" ' +
   'is { <main element id>: { label?, fillColor?, strokeColor?, textColor?, iconId? } }: what this copy shows ' +
   'differently; everything else follows the main.';
@@ -159,7 +159,7 @@ const STYLE_FIELDS =
 // "Screen links"): an element's link to another screen of its wireframe tab, played in Prototype mode.
 const SCREEN_LINKS =
   'Screen links: on a wireframe tab any element may carry "link" { "kind": "page", "pageId", "transition"? } to ' +
-  'another page of the same tab (a page id read_design view "pages" prints), or { "kind": "back", "transition"? } ' +
+  'another page of the same tab (a page id read_site view "pages" prints), or { "kind": "back", "transition"? } ' +
   `back to the screen before; "transition" is ${PAGE_LINK_TRANSITIONS.join(', ')} (default instant). Pressing ` +
   'the element in Prototype mode follows it. A link to a page no longer on the tab is kept and reads as broken. ';
 
@@ -204,7 +204,7 @@ const CONTENT_BRIEF =
   'a node); shape "layer-stack", "pyramid", "cycle", "hub", "onion", "chevrons" or "timeline-rail" ' +
   '("conceptRows" [{ "label", "note"? }], drawn as one element); shape "pointer-note" ("pointerTip" or ' +
   '"attachedTo"); shape "stack" (lines up the elements inside it); shape "instance" ("componentId" of a ' +
-  'main from read_design view "components", "componentOverrides"); "checklist" ("checklistItems"), a stat ' +
+  'main from read_site view "components", "componentOverrides"); "checklist" ("checklistItems"), a stat ' +
   'row ("stats"), "sticker" ("stickerId"); on a wireframe tab any element may carry "link" { "kind": ' +
   '"page", "pageId" } or { "kind": "back" }, followed in Prototype mode. ';
 
@@ -223,7 +223,7 @@ export function elementSchemaDoc(): string {
 A tab is { name, elements: Element[] }, and its pages (wireframe pages, each a
 page of the site in its device, and blank pages) sit on its canvas; an element
 is on the page whose rectangle holds it. Every element needs a unique string
-"id". A site has one tab, which holds its page tree: create_design makes it, and
+"id". A site has one tab, which holds its page tree: create_site makes it, and
 change_pages adds pages to it (there is no add_tab). change_pages answers each
 page's rectangle, so elements can be placed on it.
 
@@ -282,7 +282,7 @@ YOU decide the layout; the server does not override a real arrangement.
   describes, not in a loose pile.
 
 ## Themes (the look)
-Set "theme" on create_design (or style_design) to one of these presets and the server
+Set "theme" on create_site (or style_site) to one of these presets and the server
 paints the pages and their elements with it (you still omit per-element colours):
   ${themeIds}
 Defaults to "brand", the Default scheme: the plain, un-themed canvas, which
@@ -293,7 +293,7 @@ cream; dark backdrops = midnight / plum / abyss / espresso (or leave it on
 "brand", which is dark for a reader in dark mode); multi-colour (each branch a
 different hue) = rainbow / pastel / tropical / autumn / jewel; uml = standard
 UML notation colours. Pick one that fits the subject; one scheme applies to all
-tabs in a create_design call.
+tabs in a create_site call.
 
 ## Page rules (pages that read well)
 - A site's page is a wireframe page at a breakpoint: browser for Desktop, ipad
@@ -309,7 +309,7 @@ tabs in a create_design call.
 - Give every element an id and a short, clear label.
 - A part every page repeats (a header, a footer) is a component: make it once
   with change_components and place an instance on each page.
-- For a whole site (a portfolio, a shop, a blog, an event), create_design with
+- For a whole site (a portfolio, a shop, a blog, an event), create_site with
   site {template} makes one from a site template; change_site then changes its
   words and sections.
 `;
@@ -319,16 +319,16 @@ tabs in a create_design call.
 // resources (docs/specs/015-api/mcp-server.md §4.5). Phrased as facts about the server (what it does
 // with what you send, and where the format is written down), not as rules for
 // the calling model (docs/specs/015-api/mcp-server.md §4.15).
-export const SERVER_INSTRUCTIONS = `Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesites sites. A site is one website: its pages laid out at three breakpoints, Desktop, Tablet and Phone, in a theme. An archived site is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived sites only with archived true.
+export const SERVER_INSTRUCTIONS = `Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesites sites. A site is one website: its pages laid out at three breakpoints, Desktop, Tablet and Phone, in a theme. An archived site is its owner's alone: it can't be read or changed until unarchive_site moves it out, and find_sites lists archived sites only with archived true.
 A website is the site model on a tab: its pages (routes), each a stack of sections from the Section Library, a header
-and a footer, a Theme Studio theme, connected content and publishing. create_design with site {template, blank or
-describe} makes one; read_design reads it as its site view (the default on such a tab; ref one page or section for its
+and a footer, a Theme Studio theme, connected content and publishing. create_site with site {template, blank or
+describe} makes one; read_site reads it as its site view (the default on such a tab; ref one page or section for its
 node ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.
-A tab's "template" on create_design makes a site too: a site template's id as list_templates lists them
+A tab's "template" on create_site makes a site too: a site template's id as list_templates lists them
 (blank the Blank Site), or one of the older wireframe template kinds as an alias for the site template closest to it
 (wireframe-website makes saas, wireframe-blog journal, wireframe-portfolio architect, a blank kind the Blank Site); no
 template makes wireframe pages, and elements beside a template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_pages
-changes those and answers each page's rectangle on the canvas, where update_design puts elements. style_design changes a tab's theme; change_components makes the parts every page shares (a
+changes those and answers each page's rectangle on the canvas, where update_site puts elements. style_site changes a tab's theme; change_components makes the parts every page shares (a
 header, a footer, a card) into components changed in one place.
 The calling model produces the elements on a page AND decides their layout; this server validates, persists, and
 renders them, and only auto-arranges elements when you ask it to (or leave them unplaced). Each tool's element argument

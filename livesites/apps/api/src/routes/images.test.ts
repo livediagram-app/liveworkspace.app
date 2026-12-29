@@ -9,11 +9,11 @@ import type { Env } from '../types';
 
 // handleImages over the real media service (liveworkspace/docs/specs/006-media/media.md), in this process: the gallery,
 // uploads and deletes go to it, and the byte read keeps this api's own policy (docs/specs/009-elements/images.md):
-// the image's owner, OR a reader of a design (the index's grant) that places the image and may serve it, as the
-// design's own store answers.
+// the image's owner, OR a reader of a site (the index's grant) that places the image and may serve it, as the
+// site's own store answers.
 
-const { resolveDesignGrant } = vi.hoisted(() => ({ resolveDesignGrant: vi.fn() }));
-vi.mock('./design-grant', () => ({ resolveDesignGrant }));
+const { resolveSiteGrant } = vi.hoisted(() => ({ resolveSiteGrant: vi.fn() }));
+vi.mock('./site-grant', () => ({ resolveSiteGrant }));
 
 // The index as the caller reaches it, for the Gallery's usage names.
 const { clientFor } = vi.hoisted(() => ({ clientFor: vi.fn() }));
@@ -22,7 +22,7 @@ vi.mock('./index-adapters', async (importOriginal) => ({
   clientFor,
 }));
 
-// The index's grant to read a design, the whole design or one tab of it.
+// The index's grant to read a site, the whole site or one tab of it.
 const viewGrant = (tab: string | null = null) => ({ level: 'view', tab });
 
 import { handleImages, originalNameOf } from './images';
@@ -39,7 +39,7 @@ let media: TestMediaService;
 beforeEach(() => {
   db = sqliteD1();
   media = mediaServiceFor(db.env);
-  resolveDesignGrant.mockReset();
+  resolveSiteGrant.mockReset();
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -93,7 +93,7 @@ const mirror = () =>
 function start(id: string, owner: string) {
   db.sql
     .prepare(
-      'INSERT INTO test_designs (id, owner_id, name, saved_at, created_at) VALUES (?, ?, ?, 1, 1)',
+      'INSERT INTO test_sites (id, owner_id, name, saved_at, created_at) VALUES (?, ?, ?, 1, 1)',
     )
     .run(id, owner, id);
 }
@@ -200,7 +200,7 @@ describe('handleImages', () => {
     it.each([
       [
         'a workbench session',
-        { workbench: { designId: 'd1', ownerId: 'user_ada', sessionId: 's1' } },
+        { workbench: { siteId: 'd1', ownerId: 'user_ada', sessionId: 's1' } },
       ],
       ['an API token', { token: { id: 'tok-1' } }],
     ])('never answers %s from the hash alone', async (_label, opts) => {
@@ -228,16 +228,16 @@ describe('handleImages', () => {
       expect(media.calls).toEqual(['GET /app/images/nope']);
     });
 
-    it('404s a non-owner with no design to read it through', async () => {
+    it('404s a non-owner with no site to read it through', async () => {
       const id = await uploaded();
       expect((await call('GET', `/api/images/${id}`, { owner: 'user_bob' })).status).toBe(404);
     });
 
-    it('serves a reader of a design that places the image and may serve it', async () => {
+    it('serves a reader of a site that places the image and may serve it', async () => {
       const id = await uploaded();
       start('d1', 'user_ada');
       await upsertTab(db.env, 'd1', tabWith('t1', id), 0);
-      resolveDesignGrant.mockResolvedValue(viewGrant());
+      resolveSiteGrant.mockResolvedValue(viewGrant());
       const res = await call('GET', `/api/images/${id}?d=d1`, { owner: 'visitor' });
       expect(res.status).toBe(200);
     });
@@ -252,10 +252,10 @@ describe('handleImages', () => {
       media.objects.set('from-docs', { bytes: PNG, contentType: 'image/png' });
       start('d1', 'user_ada');
       await upsertTab(db.env, 'd1', tabWith('t1', 'from-docs'), 0);
-      resolveDesignGrant.mockResolvedValue(viewGrant());
+      resolveSiteGrant.mockResolvedValue(viewGrant());
       const res = await call('GET', '/api/images/from-docs?d=d1', { owner: 'visitor' });
       expect(res.status).toBe(200);
-      // The design learnt whose it is the first time it judged it.
+      // The site learnt whose it is the first time it judged it.
       expect(mirror()).toEqual([{ image_id: 'from-docs', owner_id: 'user_ada' }]);
     });
 
@@ -263,20 +263,20 @@ describe('handleImages', () => {
       const id = await uploaded();
       start('d2', 'user_mallory');
       await upsertTab(db.env, 'd2', tabWith('t2', id), 0);
-      resolveDesignGrant.mockResolvedValue(viewGrant());
+      resolveSiteGrant.mockResolvedValue(viewGrant());
       const res = await call('GET', `/api/images/${id}?d=d2`, { owner: 'visitor' });
       expect(res.status).toBe(404);
     });
 
     // docs/specs/009-elements/images.md "Readers": a Community post's link hidden or off the Community opens nothing,
     // its images too.
-    it("404s through a Community post's link once the post no longer opens the design", async () => {
+    it("404s through a Community post's link once the post no longer opens the site", async () => {
       const id = await uploaded();
       const post = { code: 'POST', open: true };
       const asked: string[] = [];
       const env = {
         ...db.env,
-        DESIGN_ROOM: {
+        SITE_ROOM: {
           idFromName: (name: string) => name,
           get: () => ({
             servesImage: async () => true,
@@ -288,7 +288,7 @@ describe('handleImages', () => {
         },
       } as unknown as Env;
       const read = (shareCode: string | null) => {
-        resolveDesignGrant.mockResolvedValue({
+        resolveSiteGrant.mockResolvedValue({
           ...{ item: 'd1', level: 'view', tab: null },
           shareCode,
         });
@@ -297,38 +297,38 @@ describe('handleImages', () => {
       expect((await read('POST')).status).toBe(200);
       post.open = false;
       expect((await read('POST')).status).toBe(404);
-      // Another link of the design still reads; a read with no link never asks about the post.
+      // Another link of the site still reads; a read with no link never asks about the post.
       expect((await read('OTHER')).status).toBe(200);
       asked.length = 0;
       expect((await read(null)).status).toBe(200);
       expect(asked).toEqual([]);
     });
 
-    // docs/specs/013-workspace/workbench-embeds.md: a workbench session reads images through its own design
+    // docs/specs/013-workspace/workbench-embeds.md: a workbench session reads images through its own site
     // only, never by owning them, so it cannot walk its owner's gallery by id.
     describe('under a workbench session', () => {
-      const workbench = { scope: 'design', designId: 'd1', ownerId: 'user_ada' };
+      const workbench = { scope: 'site', siteId: 'd1', ownerId: 'user_ada' };
 
-      it('skips the owner shortcut and refuses any design but its own', async () => {
+      it('skips the owner shortcut and refuses any site but its own', async () => {
         const id = await uploaded();
         expect((await call('GET', `/api/images/${id}`, { workbench })).status).toBe(404);
-        resolveDesignGrant.mockResolvedValue(viewGrant());
+        resolveSiteGrant.mockResolvedValue(viewGrant());
         expect((await call('GET', `/api/images/${id}?d=d2`, { workbench })).status).toBe(404);
-        expect(resolveDesignGrant).not.toHaveBeenCalled();
+        expect(resolveSiteGrant).not.toHaveBeenCalled();
       });
 
       it('serves an image its own design serves', async () => {
         const id = await uploaded();
         start('d1', 'user_ada');
         await upsertTab(db.env, 'd1', tabWith('t1', id), 0);
-        resolveDesignGrant.mockResolvedValue(viewGrant());
+        resolveSiteGrant.mockResolvedValue(viewGrant());
         expect((await call('GET', `/api/images/${id}?d=d1`, { workbench })).status).toBe(200);
       });
     });
   });
 
   // docs/specs/009-elements/images.md "Placement grants": a Participant's placement goes through the room, which
-  // knows no person, so their editor claims the images it places; the design grants the caller's own.
+  // knows no person, so their editor claims the images it places; the site grants the caller's own.
   describe("a Participant's placement claim", () => {
     const VIEW = { item: 'd1', level: 'view', tab: null };
     const PARTICIPATE = { item: 'd1', level: 'participate', tab: null };
@@ -352,15 +352,15 @@ describe('handleImages', () => {
 
     it("shows a Participant's image to an Editor, a Viewer and a link guest once claimed", async () => {
       const id = await bobsPlacement();
-      resolveDesignGrant.mockResolvedValue(VIEW);
+      resolveSiteGrant.mockResolvedValue(VIEW);
       expect((await read(id, 'user_cy')).status).toBe(404);
-      resolveDesignGrant.mockResolvedValue(PARTICIPATE);
+      resolveSiteGrant.mockResolvedValue(PARTICIPATE);
       const res = await claim([id], { owner: 'user_bob' });
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ granted: 1 });
-      resolveDesignGrant.mockResolvedValue(EDIT);
+      resolveSiteGrant.mockResolvedValue(EDIT);
       expect((await read(id, 'user_ada')).status).toBe(200);
-      resolveDesignGrant.mockResolvedValue(VIEW);
+      resolveSiteGrant.mockResolvedValue(VIEW);
       expect((await read(id, 'user_cy')).status).toBe(200);
       expect((await read(id, null)).status).toBe(200);
     });
@@ -369,28 +369,28 @@ describe('handleImages', () => {
       const id = await uploaded(PNG, { owner: 'guest-1' });
       start('d1', 'user_ada');
       await upsertTab(db.env, 'd1', tabWith('t1', id), 0);
-      resolveDesignGrant.mockResolvedValue(PARTICIPATE);
+      resolveSiteGrant.mockResolvedValue(PARTICIPATE);
       expect(await (await claim([id], { owner: 'guest-1' })).json()).toEqual({ granted: 1 });
-      resolveDesignGrant.mockResolvedValue(VIEW);
+      resolveSiteGrant.mockResolvedValue(VIEW);
       expect((await read(id, null)).status).toBe(200);
     });
 
     it('refuses a Viewer, and grants nothing', async () => {
       const id = await bobsPlacement();
-      resolveDesignGrant.mockResolvedValue(VIEW);
+      resolveSiteGrant.mockResolvedValue(VIEW);
       expect((await claim([id], { owner: 'user_bob' })).status).toBe(403);
       expect((await read(id, 'user_cy')).status).toBe(404);
     });
 
-    it('refuses a design in the Trash, and a caller the index lets in to nothing', async () => {
+    it('refuses a site in the Trash, and a caller the index lets in to nothing', async () => {
       const id = await bobsPlacement();
-      resolveDesignGrant.mockResolvedValue({ ...PARTICIPATE, trashed: true });
+      resolveSiteGrant.mockResolvedValue({ ...PARTICIPATE, trashed: true });
       expect((await claim([id], { owner: 'user_bob' })).status).toBe(403);
-      resolveDesignGrant.mockResolvedValue(null);
+      resolveSiteGrant.mockResolvedValue(null);
       expect((await claim([id], { owner: 'user_bob' })).status).toBe(404);
-      resolveDesignGrant.mockResolvedValue(new Response(null, { status: 401 }));
+      resolveSiteGrant.mockResolvedValue(new Response(null, { status: 401 }));
       expect((await claim([id], { owner: 'user_bob' })).status).toBe(401);
-      resolveDesignGrant.mockResolvedValue(VIEW);
+      resolveSiteGrant.mockResolvedValue(VIEW);
       expect((await read(id, 'user_cy')).status).toBe(404);
     });
 
@@ -398,25 +398,25 @@ describe('handleImages', () => {
       const others = await uploaded(PNG, { owner: 'user_mallory' });
       start('d1', 'user_ada');
       await upsertTab(db.env, 'd1', tabWith('t1', others), 0);
-      resolveDesignGrant.mockResolvedValue(PARTICIPATE);
+      resolveSiteGrant.mockResolvedValue(PARTICIPATE);
       expect(await (await claim([others, 'nope'], { owner: 'user_bob' })).json()).toEqual({
         granted: 0,
       });
-      resolveDesignGrant.mockResolvedValue(VIEW);
+      resolveSiteGrant.mockResolvedValue(VIEW);
       expect((await read(others, 'user_cy')).status).toBe(404);
     });
 
-    // Each design's grants live in its own object (one SQLite per Durable Object, which this test's single database
-    // stands in for), so a claim reaches only the design it names, judged by Bob's level there.
-    it('claims on the design it names only, at the level Bob holds there', async () => {
+    // Each site's grants live in its own object (one SQLite per Durable Object, which this test's single database
+    // stands in for), so a claim reaches only the site it names, judged by Bob's level there.
+    it('claims on the site it names only, at the level Bob holds there', async () => {
       const id = await uploaded(PNG, { owner: 'user_bob' });
       start('d2', 'user_mallory');
       await upsertTab(db.env, 'd2', tabWith('t2', id), 0);
-      resolveDesignGrant.mockImplementation(async (_ctx: unknown, d: string) =>
+      resolveSiteGrant.mockImplementation(async (_ctx: unknown, d: string) =>
         d === 'd1' ? PARTICIPATE : { ...VIEW, item: d },
       );
       expect((await claim([id], { owner: 'user_bob' }, 'd2')).status).toBe(403);
-      expect(resolveDesignGrant).toHaveBeenLastCalledWith(expect.anything(), 'd2');
+      expect(resolveSiteGrant).toHaveBeenLastCalledWith(expect.anything(), 'd2');
       expect((await read(id, 'user_cy', 'd2')).status).toBe(404);
     });
 
@@ -425,9 +425,9 @@ describe('handleImages', () => {
       expect((await claim(['a'], { owner: 'user_bob' }, '')).status).toBe(400);
       expect((await claim([], { owner: 'user_bob' })).status).toBe(400);
       expect((await claim('a', { owner: 'user_bob' })).status).toBe(400);
-      const workbench = { scope: 'design', designId: 'd1', ownerId: 'user_bob' };
+      const workbench = { scope: 'site', siteId: 'd1', ownerId: 'user_bob' };
       expect((await claim(['a'], { workbench })).status).toBe(404);
-      expect(resolveDesignGrant).not.toHaveBeenCalled();
+      expect(resolveSiteGrant).not.toHaveBeenCalled();
     });
   });
 
@@ -446,7 +446,7 @@ describe('handleImages', () => {
     };
     const index = (items: Record<string, { title: string; app: string; trashedAt?: number }>) =>
       clientFor.mockReturnValue({
-        // One lookup for every design; the index leaves out the ones it has not.
+        // One lookup for every site; the index leaves out the ones it has not.
         lookupItems: async (ids: string[]) => ({
           items: ids.flatMap((id) => {
             const found = items[id];
@@ -456,7 +456,7 @@ describe('handleImages', () => {
       });
 
     // An image placed only in a livedocuments document read "Not used": the gallery lists every app's images but
-    // counted only designs.
+    // counted only sites.
     it("names each image's items in every app, by name", async () => {
       placed([
         ['livesites.app', 'P', 'a'],
@@ -509,10 +509,10 @@ describe('handleImages', () => {
     const unused = (query: string, opts: Opts = signedIn) =>
       call('GET', `/api/images/unused?${query}`, opts);
 
-    // A picture only a kept snapshot names is used: the design's own report counts it, which the service leaves out,
+    // A picture only a kept snapshot names is used: the site's own report counts it, which the service leaves out,
     // and the editor reads only the live tabs, so a revert would bring it back broken (media.md "Unused after a
     // delete").
-    it('keeps a picture only a kept snapshot of the design names', async () => {
+    it('keeps a picture only a kept snapshot of the site names', async () => {
       mediaImages(media, 'user_ada', ['free', 'kept']);
       db.sql
         .prepare(
@@ -528,12 +528,12 @@ describe('handleImages', () => {
       expect(await res.json()).toEqual({ unused: ['free'] });
     });
 
-    it('makes no offer when the design cannot say what it keeps', async () => {
+    it('makes no offer when the site cannot say what it keeps', async () => {
       mediaImages(media, 'user_ada', ['free']);
       const room = { retainedImages: () => Promise.reject(new Error('room down')) };
       const env = {
         ...db.env,
-        DESIGN_ROOM: { idFromName: (id: string) => id, get: () => room },
+        SITE_ROOM: { idFromName: (id: string) => id, get: () => room },
       } as unknown as Env;
       expect((await unused('d=d1&ids=free', { ...signedIn, env })).status).toBe(503);
     });

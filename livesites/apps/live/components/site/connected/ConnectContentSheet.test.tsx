@@ -11,7 +11,7 @@ import { ConnectContentSheet } from './ConnectContentSheet';
 
 const host = vi.hoisted(() => ({ site: null as Site | null }));
 vi.mock('../useSite', () => ({ useSite: () => ({ site: host.site, commit: () => {} }) }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useOptionalEditorContext: () => ({ selfParticipant: { id: 'user_1' } }),
 }));
 vi.mock('@/lib/telemetry', () => ({ track: () => {} }));

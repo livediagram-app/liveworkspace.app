@@ -1,7 +1,7 @@
 // Live app worker. Wraps the static-export assets binding with a
-// single path rewrite: any `/design/<anything>` request serves the
+// single path rewrite: any `/site/<anything>` request serves the
 // single placeholder HTML built by Next.js, and the client extracts
-// the real design id from `window.location.pathname`. See docs/specs/007-editor/new-design-route.md
+// the real site id from `window.location.pathname`. See docs/specs/007-editor/new-site-route.md
 // for why we can't enumerate user-minted ids at build time.
 
 import { TRUSTED_TYPES_CSP } from '@livesites/ui/trusted-types';
@@ -9,7 +9,7 @@ import { liveEmbedFrameAncestors } from '@liveworkspace/sites';
 
 type AssetsBinding = { fetch: (request: Request) => Promise<Response> };
 // PREVIEWS_ORIGIN: where the share page's link preview (./share-page.ts) asks liveworkspace's previews for the
-// design's name (liveworkspace/docs/specs/006-media/previews.md). Unset means production's; staging names its own.
+// site's name (liveworkspace/docs/specs/006-media/previews.md). Unset means production's; staging names its own.
 type Env = { ASSETS: AssetsBinding; PREVIEWS_ORIGIN?: string };
 
 // Defense-in-depth response headers. None of these block existing
@@ -83,18 +83,18 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const frameable = url.pathname === '/embed' || url.pathname.startsWith('/embed/');
-    // `/design` (and the editor's address before the rename, see ../lib/legacy-editor-path) shares one HTML file. We
+    // `/site` (and the editor's address before the rename, see ../lib/legacy-editor-path) shares one HTML file. We
     // rewrite the request rather than redirect so the browser URL
-    // stays `/design/<id>` (that's the whole point of the path
+    // stays `/site/<id>` (that's the whole point of the path
     // scheme).
     if (isEditorPath(url.pathname)) {
       // Skip if the request already points at the placeholder asset
       // (otherwise we'd loop). Static Assets resolves the extension.
-      if (url.pathname !== '/design/placeholder') {
+      if (url.pathname !== '/site/placeholder') {
         const rewritten = new URL(request.url);
-        rewritten.pathname = '/design/placeholder';
+        rewritten.pathname = '/site/placeholder';
         const shell = () => env.ASSETS.fetch(new Request(rewritten.toString(), request));
-        // A share link's page names its design for link previews (docs/specs/013-workspace/share-link-previews.md).
+        // A share link's page names its site for link previews (docs/specs/013-workspace/share-link-previews.md).
         if (isSharePagePath(url.pathname)) {
           return withSecurityHeaders(
             await sharePage(request, shell, { previewsOrigin: env.PREVIEWS_ORIGIN }),

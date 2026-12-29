@@ -1,11 +1,11 @@
-// The offline id cache (docs/specs/006-design/offline-mode.md "Persistence architecture"): a
-// cheap "is this design offline?" for the dispatch in lib/api/*. The set of offline ids IS the
+// The offline id cache (docs/specs/006-site/offline-mode.md "Persistence architecture"): a
+// cheap "is this site offline?" for the dispatch in lib/api/*. The set of offline ids IS the
 // set of record keys, mirrored in memory per browser tab.
 //
 // Every tab of the same browser shares the one IndexedDB store, so a tab's cache goes stale the
-// moment another tab registers or removes an id (Take Offline, Sync Design, a purge). Each change
+// moment another tab registers or removes an id (Take Offline, Sync Site, a purge). Each change
 // is therefore told to the other tabs on a BroadcastChannel and applied there; without it a tab
-// kept routing a design's writes to the store it had left.
+// kept routing a site's writes to the store it had left.
 
 import { reportApiWarning } from '../api/error-report';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -24,8 +24,8 @@ let idCache: Set<string> | null = null;
 let idCacheLoad: Promise<Set<string>> | null = null;
 // Ids registered before the cache finished loading (a create racing the
 // first lookup). Merged into the cache when it lands and consulted by both
-// checks, so a just-created offline design can never read as "not offline"
-// (a miss would leak its writes to the server; see docs/specs/006-design/offline-mode.md and the ghost-row
+// checks, so a just-created offline site can never read as "not offline"
+// (a miss would leak its writes to the server; see docs/specs/006-site/offline-mode.md and the ghost-row
 // bug the meta PUT's create-on-first-write used to turn that into).
 const pendingIds = new Set<string>();
 // Ids another tab removed before this tab's cache finished loading: the load's snapshot of the
@@ -33,7 +33,7 @@ const pendingIds = new Set<string>();
 const removedIds = new Set<string>();
 
 // Set once the store failed to open in time: the rest of the page load answers from the pending set
-// instead of waiting out the limit again on every check (two per design load).
+// instead of waiting out the limit again on every check (two per site load).
 let storeUnavailable = false;
 
 async function loadIds(): Promise<Set<string>> {
@@ -74,7 +74,7 @@ export async function isOfflineId(id: string): Promise<boolean> {
   return (await loadIds()).has(id);
 }
 
-// How many designs this browser holds (the local Trash included), off the same cached index: a
+// How many sites this browser holds (the local Trash included), off the same cached index: a
 // cheap upper bound that lets a caller (the Inbox's offline read) skip reading every record when there is nothing.
 export async function offlineIdCount(): Promise<number> {
   return (await loadIds()).size;
@@ -82,16 +82,16 @@ export async function offlineIdCount(): Promise<number> {
 
 // Synchronous check off the already-loaded cache, for the `beforeunload`
 // beacon flush, which can't await. Returns false until the cache has loaded
-// (by which point any design being edited has already been through the async
+// (by which point any site being edited has already been through the async
 // path, so its id is cached).
 export function isOfflineIdSync(id: string): boolean {
   idsChannel();
   return pendingIds.has(id) || (idCache?.has(id) ?? false);
 }
 
-// Told whenever a design joins or leaves this browser's store (a create, Sync Design, Take Offline),
-// in this tab or another: what shows or reads a design's offline-ness follows a conversion without a
-// reload (docs/specs/006-design/offline-mode.md "Syncing in place").
+// Told whenever a site joins or leaves this browser's store (a create, Sync Site, Take Offline),
+// in this tab or another: what shows or reads a site's offline-ness follows a conversion without a
+// reload (docs/specs/006-site/offline-mode.md "Syncing in place").
 const idListeners = new Set<(id: string) => void>();
 export function subscribeOfflineIds(listener: (id: string) => void): () => void {
   idListeners.add(listener);

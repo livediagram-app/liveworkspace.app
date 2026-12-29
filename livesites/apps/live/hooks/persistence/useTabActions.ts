@@ -33,7 +33,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 type TabActionsDeps = {
   tabs: Tab[];
   activeId: string;
-  // Whether the session may change the design's structure (its tabs): false for a view link and
+  // Whether the session may change the site's structure (its tabs): false for a view link and
   // for any tab-scoped link (docs/specs/013-workspace/tab-scoped-share-links.md).
   canEditStructure: boolean;
   // Factory for a blank tab (kept in the page because the initial-state
@@ -41,11 +41,11 @@ type TabActionsDeps = {
   createTab: (name: string) => Tab;
   commitTabs: (mapTabs: (ts: Tab[]) => Tab[]) => void;
   // Mark a freshly-created tab as loaded so the lazy per-tab fetch
-  // (docs/specs/006-design/per-tab-storage.md) skips it: a locally-created tab has no server row to
+  // (docs/specs/006-site/per-tab-storage.md) skips it: a locally-created tab has no server row to
   // pull, so without this the canvas would flash its loading overlay
   // over the new (and never-resolving) tab.
   markTabLoaded: (id: string) => void;
-  // Whether a tab's content has actually been fetched (docs/specs/006-design/per-tab-storage.md).
+  // Whether a tab's content has actually been fetched (docs/specs/006-site/per-tab-storage.md).
   // Duplicate must refuse a still-loading source: copying the empty
   // placeholder and marking the copy loaded persists a permanently
   // empty tab.
@@ -84,13 +84,13 @@ export function useTabActions(deps: TabActionsDeps) {
   } = deps;
 
   const addTab = () => {
-    // A session that cannot change the design's tabs adds none, whichever control asked.
+    // A session that cannot change the site's tabs adds none, whichever control asked.
     if (!deps.canEditStructure) return;
     // The new tab takes the active tab's look (newTabSeed).
     // Skips the look when the active tab can't be resolved (mid-mount, or removed in another
     // window), falling back to brand defaults the same way Tab 1 does.
     const seed = newTabSeed(tabs.find((t) => t.id === activeId));
-    // A new tab opens on Start Designing (start-diagramming.md).
+    // A new tab opens on Start Building (start-diagramming.md).
     const tab: Tab = { ...createTab(defaultTabName(tabs.length + 1)), ...seed };
     commitTabs((ts) => [...ts, tab]);
     markTabLoaded(tab.id);
@@ -119,10 +119,10 @@ export function useTabActions(deps: TabActionsDeps) {
     const previous = tabs.find((t) => t.id === id)?.name ?? '';
     // Capped here rather than at each input, so every route in (the tab
     // pill's inline rename, the command palette, an import) lands under the
-    // same limit (docs/specs/006-design/name-length.md).
+    // same limit (docs/specs/006-site/name-length.md).
     const trimmed = truncateName(name);
     // A connected tab's own name (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): the name is
-    // this design's label, the file's kept beside it; nothing typed follows the file again.
+    // this site's label, the file's kept beside it; nothing typed follows the file again.
     const connected = tabs.find((t) => t.id === id);
     if (connected && connectionOf(connected)) {
       const next = renamedConnectedTab(connected, trimmed);

@@ -154,7 +154,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
     textSize: 'md',
   };
   // Design (docs/specs/009-elements/page-element.md): prose sits TOP-LEFT. Centred body text is the
-  // strongest tell that something is a label pretending to be a design,
+  // strongest tell that something is a label pretending to be a site,
   // and every other shape defaults to centred.
   if (kind === 'page') {
     return {

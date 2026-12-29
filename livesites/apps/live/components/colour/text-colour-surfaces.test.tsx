@@ -11,7 +11,7 @@ import {
   type Element,
   type TableElement,
 } from '@livesites/design';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { QuickMoreColours } from '@/components/canvas/QuickMoreColours';
 import { RichTextToolbar } from '@/components/canvas/RichTextToolbar';
 import { TableCellMenu } from '@/components/canvas/TableCellMenu';

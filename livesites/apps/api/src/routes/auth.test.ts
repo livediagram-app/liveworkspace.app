@@ -62,7 +62,7 @@ const cookieValue = (res: Response, name: string) =>
     ?.split(';')[0]!
     .slice(name.length + 1);
 
-async function signInCookie(returnTo = '/design/abc') {
+async function signInCookie(returnTo = '/site/abc') {
   const res = await call(`/api/auth/sign-in?return_to=${encodeURIComponent(returnTo)}`);
   const location = new URL(res.headers.get('Location')!);
   return { res, location, pkce: cookieValue(res, 'lsite_pkce')! };
@@ -133,7 +133,7 @@ describe('GET /api/auth/callback', () => {
     const res = await callback();
 
     expect(res.status).toBe(302);
-    expect(res.headers.get('Location')).toBe('/design/abc');
+    expect(res.headers.get('Location')).toBe('/site/abc');
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(sentUrl(url)).toBe('https://accounts.example/api/auth/oauth2/token');
     expect(new Headers(init?.headers).get('authorization')).toBe(`Basic ${btoa('client-lp:shh')}`);
@@ -452,7 +452,7 @@ describe('the account name cookie (lsite_account)', () => {
 describe('safeReturnPath', () => {
   // The cases live with the one check, in @liveworkspace/auth-client/return-path; this binds the Explorer fallback.
   it('keeps a path on this site and sends anything else to the Explorer', () => {
-    expect(safeReturnPath('/design/abc?tab=1')).toBe('/design/abc?tab=1');
+    expect(safeReturnPath('/site/abc?tab=1')).toBe('/site/abc?tab=1');
     for (const unsafe of [null, '//evil.example', '/\t/evil.example']) {
       expect(safeReturnPath(unsafe)).toBe('/explorer/home');
     }

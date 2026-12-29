@@ -2,11 +2,11 @@
 
 // Where connecting can work (liveworkspace/docs/specs/004-index/connected-tabs.md "Connecting"), and the Connect list's
 // props that hold wherever it is drawn: the start screen's Connect File (useConnectStart) and the tab bar's Connect a
-// File (useConnectFileDialog). Signed in, the design on the server, and a session that may change its tabs: never a
+// File (useConnectFileDialog). Signed in, the site on the server, and a session that may change its tabs: never a
 // Participant's or a Viewer's, a tab-scoped link's, an embed's or a workbench's. Undefined everywhere else.
 import type { ConnectFilePanelProps } from '@liveworkspace/workbench/components/connect/ConnectFilePanel';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
-import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
+import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
 
 type ConnectHost = Omit<ConnectFilePanelProps, 'addTab' | 'offer'> & {
   // The connected tab's add at the end of the bar; `replacing` is the empty start tab it takes the place of.
@@ -22,11 +22,11 @@ type ConnectHost = Omit<ConnectFilePanelProps, 'addTab' | 'offer'> & {
 
 export function useConnectHost(): ConnectHost | undefined {
   const ctx = useOptionalEditorContext();
-  const offline = useIsOfflineDesign(ctx?.designId ?? null);
+  const offline = useIsOfflineSite(ctx?.siteId ?? null);
   if (!ctx) return undefined;
   const {
     accountUserId,
-    designId,
+    siteId,
     isStructureReadOnly,
     embedMode,
     workbench,
@@ -35,14 +35,14 @@ export function useConnectHost(): ConnectHost | undefined {
     activeTab,
     tabs,
   } = ctx;
-  if (!accountUserId || !designId || offline || isStructureReadOnly || embedMode || workbench)
+  if (!accountUserId || !siteId || offline || isStructureReadOnly || embedMode || workbench)
     return undefined;
   return {
-    hostId: designId,
+    hostId: siteId,
     hostKind: 'site',
     // The wizard's suggestion, and a new file's name ("<host> Deck").
     hostApp: 'livesites',
-    hostTitle: ctx.designName ?? undefined,
+    hostTitle: ctx.siteName ?? undefined,
     // Its owner or a member of its team opens it without a link: they manage its links, which both ways needs.
     hostManaged: sessionShareCode === null,
     connected: connectedTabs.connected,

@@ -3,7 +3,7 @@ import type { Env } from '../types';
 import {
   accountDeletedEmail,
   commentNotificationEmail,
-  designJoinedEmail,
+  siteJoinedEmail,
   mentionedEmail,
   milestoneEmail,
   mentionQuote,
@@ -22,7 +22,7 @@ describe('email templates', () => {
     const { html } = build();
     expect(html).toContain('<img src="https://app.test/email/livesites-mark-64.png"');
     const logo = html.indexOf('email/livesites-mark-64.png');
-    const wordmark = html.indexOf('>live</span>design');
+    const wordmark = html.indexOf('>live</span>sites');
     expect(logo).toBeGreaterThan(-1);
     expect(wordmark).toBeGreaterThan(logo);
     // Header and footer both carry the lockup, each linked home.
@@ -45,29 +45,29 @@ describe('email templates', () => {
   it('account-deleted confirms the deletion', () =>
     expect(accountDeletedEmail(env).subject).toMatch(/deleted/i));
 
-  // docs/specs/014-identity/profile-and-email-notifications.md: someone joined my design
-  it('design-joined names the design + joiner and opens the item itself', () => {
-    const e = designJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
+  // docs/specs/014-identity/profile-and-email-notifications.md: someone joined my site
+  it('design-joined names the site + joiner and opens the item itself', () => {
+    const e = siteJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.subject).toMatch(/Anna/);
     expect(e.html).toContain('Roadmap');
     expect(e.html).toContain('Anna');
-    expect(e.html).toContain('href="https://app.test/design/a%20b"');
+    expect(e.html).toContain('href="https://app.test/site/a%20b"');
   });
 
   it('design-joined says join notifications are on by default, not that the owner turned them on', () => {
-    const e = designJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
+    const e = siteJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.html).not.toContain('you turned on');
     expect(e.html).toContain('on by default');
   });
 
-  it('design-joined falls back to "Someone" / "your design" when unknown', () => {
-    const e = designJoinedEmail(env, { id: 'a b', name: '' }, null);
+  it('design-joined falls back to "Someone" / "your site" when unknown', () => {
+    const e = siteJoinedEmail(env, { id: 'a b', name: '' }, null);
     expect(e.subject).toMatch(/Someone/);
     expect(e.html).toContain('your site');
   });
 
   it('design-joined escapes a malicious design name', () => {
-    const e = designJoinedEmail(env, { id: 'a b', name: '<img src=x onerror=1>' }, null);
+    const e = siteJoinedEmail(env, { id: 'a b', name: '<img src=x onerror=1>' }, null);
     expect(e.html).not.toContain('<img src=x');
     expect(e.html).toContain('&lt;img');
   });
@@ -85,7 +85,7 @@ describe('mentionedEmail (docs/specs/012-collaboration/comment-mentions.md)', ()
     expect(quoted.endsWith('word…')).toBe(true);
   });
 
-  it('opens the design', () => {
+  it('opens the site', () => {
     expect(mentionedEmail(env, 'Sam', 'Roadmap', 'd1', 'hi').html).toContain('Open the site');
   });
 

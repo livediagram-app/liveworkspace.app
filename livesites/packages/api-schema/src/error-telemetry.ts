@@ -2,7 +2,7 @@
 // says WHERE it failed inside the one `type` token it has. Shared so the
 // editor, the help centre, the api worker and the MCP all build the
 // same shape: dot-separated PascalCase parts, `<What>.<Where>[.<Which>]`,
-// e.g. `Http403.SaveTab`, `Internal.Put.Designs.Tabs`,
+// e.g. `Http403.SaveTab`, `Internal.Put.Sites.Tabs`,
 // `Uncaught.Design.TypeError`, `Render.Canvas.TypeError`.
 //
 // Every part a caller passes must already be a preset (a request intent
@@ -35,7 +35,7 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'community',
   'images',
   'library',
-  'designs',
+  'sites',
   'folders',
   'teams',
   'tokens',
@@ -54,7 +54,7 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
 ]);
 
 // The fixed words that appear BELOW a resource in the api's routes
-// (`/designs/<id>/tabs/<tabId>/comments`). Only these survive into a route
+// (`/sites/<id>/tabs/<tabId>/comments`). Only these survive into a route
 // label; every other segment is an id, a share code, or a slug and is
 // skipped. Closed on purpose so a label can never carry an identifier.
 const API_ROUTE_WORDS: ReadonlySet<string> = new Set([

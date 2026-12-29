@@ -8,8 +8,8 @@ import { ruleRun } from '../rules';
 import { contextOf, DOC_A, fakeApi } from '../testing/fake-api';
 
 // docs/specs/013-workspace/automations.md "Agents": this product's list_rules, change_rules and `rule` verbs over its
-// rules routes (`/api/designs/:id/automations[/…]`) and its kinds, a refusal in its words, and the listing's cost.
-const BASE = `/designs/${DOC_A}/automations`;
+// rules routes (`/api/sites/:id/automations[/…]`) and its kinds, a refusal in its words, and the listing's cost.
+const BASE = `/sites/${DOC_A}/automations`;
 const OWN = 'agent_changed';
 const BY = { id: 'u1', name: 'Ana Costa', color: '#7c3aed' };
 const AT = Date.UTC(2026, 10, 1, 9);
@@ -60,7 +60,7 @@ function api(refusal?: { error: string; status: number }) {
       return Response.json(answer(body));
     };
   const client = fakeApi({
-    [`/designs/${DOC_A}`]: { design: { id: DOC_A, name: 'Launch', tabs: [] } },
+    [`/sites/${DOC_A}`]: { site: { id: DOC_A, name: 'Launch', tabs: [] } },
     [BASE]: (request: Request) =>
       request.method === 'GET'
         ? Response.json(listOf())
@@ -99,8 +99,8 @@ describe('the rule tools and verbs', () => {
       'rule.run',
       'rule.log',
     ]);
-    expect(Object.keys(mcpListRules.mcpShapes.input)[0]).toBe('designId');
-    expect(Object.keys(mcpChangeRules.mcpShapes.input)).toEqual(['designId', 'changes']);
+    expect(Object.keys(mcpListRules.mcpShapes.input)[0]).toBe('siteId');
+    expect(Object.keys(mcpChangeRules.mcpShapes.input)).toEqual(['siteId', 'changes']);
   });
 
   it('describe this product’s own trigger in the rule format', () => {
@@ -168,7 +168,7 @@ describe('the rule tools and verbs', () => {
     expect(ls).toMatchObject({ ok: false, code: 'rule_unknown' });
   });
 
-  // The worst case past any design's: 100 rules (an item holds 50) named at the longest, each at its 10 conditions
+  // The worst case past any site's: 100 rules (an item holds 50) named at the longest, each at its 10 conditions
   // and 20 steps. The shared suite measures its twin at 3.5 to 5.1 ms of CPU a listing; the budget is 40.
   it('list the worst case of rules within a CPU budget', () => {
     const rules = Array.from({ length: 100 }, (_, i) =>

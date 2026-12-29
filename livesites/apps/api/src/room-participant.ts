@@ -1,5 +1,5 @@
 // A Participant's writes in the room (docs/specs/013-workspace/share-roles.md "Integrity"; blueprint "Behaviour
-// and state"). Split out of design-room.ts, which owns the sockets and hands this module what it needs.
+// and state"). Split out of site-room.ts, which owns the sockets and hands this module what it needs.
 //
 // Content: a Participant's `el` op is never relayed as sent. It joins the room's tab write queue, is applied to
 // the stored tab by the participant content rule, and only what the rule produced reaches anyone. The ops waiting
@@ -20,10 +20,10 @@ import {
   participantTabStore,
   writeParticipantReaction,
 } from './participant-write';
-import type { DesignEnv } from './types';
+import type { SiteEnv } from './types';
 
 type ParticipantRoomHooks = {
-  env: DesignEnv | undefined;
+  env: SiteEnv | undefined;
   // Run one step on the room's tab write queue, after every step before it.
   enqueue: <T>(step: () => Promise<T>) => Promise<T>;
   // Sequence one mutation into the ordered stream; answers its seq.
@@ -38,7 +38,7 @@ type ParticipantSender = {
   // The length of the frame it sent.
   chars: number;
   presenceId: string;
-  designId: string | null;
+  siteId: string | null;
   adderKey: string | null;
 };
 
@@ -75,34 +75,34 @@ export class RoomParticipantWrites {
     const env = this.hooks.env;
     if (!isElFrame(frame)) return;
     const { tabId, op } = frame;
-    const designId = sender.designId;
-    // Nothing to write against (an attachment from before the room knew its design): the sender re-hydrates.
-    if (!env || !designId) return this.resync(sender);
+    const siteId = sender.siteId;
+    // Nothing to write against (an attachment from before the room knew its site): the sender re-hydrates.
+    if (!env || !siteId) return this.resync(sender);
     const release = this.pending.take(sender.ws, sender.chars);
     if (!release) {
-      console.warn('[participant-write] flood', { designId, tabId });
+      console.warn('[participant-write] flood', { siteId, tabId });
       return this.resync(sender);
     }
     let result: TabSwapResult<ParticipantOpResult>;
     try {
       result = await this.contentOps.submit(
-        `${designId}\u0000${tabId}`,
-        () => participantTabStore(env, designId, tabId),
+        `${siteId}\u0000${tabId}`,
+        () => participantTabStore(env, siteId, tabId),
         participantOpChange(op, sender.adderKey),
       );
     } catch (error) {
-      console.error('[participant-write] failed', { designId, tabId, error: String(error) });
+      console.error('[participant-write] failed', { siteId, tabId, error: String(error) });
       return this.resync(sender);
     } finally {
       release();
     }
     if (!result.ok) {
-      console.error('[participant-write] failed', { designId, tabId, status: result.status });
+      console.error('[participant-write] failed', { siteId, tabId, status: result.status });
       return this.resync(sender);
     }
     const outcome = result.answer;
     if (outcome.result === 'refused') {
-      console.info('[participant-write] refused', { designId, tabId, reason: outcome.reason });
+      console.info('[participant-write] refused', { siteId, tabId, reason: outcome.reason });
       // An element not saved yet (an Editor's, inside its autosave): nothing here to put back, so the sender
       // re-hydrates rather than keep a change nobody else has.
       if (outcome.reason === 'missing') return this.resync(sender);
@@ -136,26 +136,26 @@ export class RoomParticipantWrites {
 
   // A Participant's comment reaction (docs/specs/012-collaboration/comment-reactions.md), already stamped and
   // relayed: written to the stored tab on the room's tab write queue, since a Participant never saves a whole tab.
-  async writeReaction(designId: string | null, op: unknown): Promise<void> {
+  async writeReaction(siteId: string | null, op: unknown): Promise<void> {
     const env = this.hooks.env;
     const frame = op as { tabId?: unknown; elementId?: unknown; delta?: unknown } | null;
-    if (!env || !designId || typeof frame?.tabId !== 'string') return;
+    if (!env || !siteId || typeof frame?.tabId !== 'string') return;
     if (typeof frame.elementId !== 'string') return;
     const { tabId, elementId } = frame;
     const delta = frame.delta as ElementDelta;
     try {
       const result = await this.hooks.enqueue(() =>
-        writeParticipantReaction(env, { designId, tabId, elementId, delta }),
+        writeParticipantReaction(env, { siteId, tabId, elementId, delta }),
       );
       if (!result.ok)
         console.error('[participant-write] reaction failed', {
-          designId,
+          siteId,
           tabId,
           status: result.status,
         });
     } catch (error) {
       console.error('[participant-write] reaction failed', {
-        designId,
+        siteId,
         tabId,
         error: String(error),
       });

@@ -226,7 +226,7 @@ function parsePage(v: unknown): SitePage | null {
 
 let counter = 0;
 /** A fresh id for a node, section or page: short, unique enough within a site, safe as a class name. */
-export function siteId(prefix = 'n'): string {
+export function siteNodeId(prefix = 'n'): string {
   counter = (counter + 1) % 1_679_616;
   const rand = Math.floor(Math.random() * 2_176_782_336).toString(36);
   return `${prefix}${rand}${counter.toString(36)}`;
@@ -235,7 +235,7 @@ export function siteId(prefix = 'n'): string {
 /** The site stored on a tab, read defensively; undefined when there is none or it is unreadable. */
 export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefined {
   if (!isRecord(v) || !Array.isArray(v.pages)) return undefined;
-  const fresh = () => siteId();
+  const fresh = () => siteNodeId();
   const pages: SitePage[] = [];
   const pageIds = new Set<string>();
   for (const raw of v.pages.slice(0, SITE_LIMITS.pages)) {

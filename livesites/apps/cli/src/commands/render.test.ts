@@ -17,26 +17,26 @@ let renders = 0;
 const host: Route = (_r, url) => {
   const path = url.pathname;
   if (path === '/api/capabilities')
-    return Response.json({ apiBase: `${HOST}/api`, authEnabled: true, designFormat: 2 });
+    return Response.json({ apiBase: `${HOST}/api`, authEnabled: true, siteFormat: 2 });
   if (path === '/api/teams') return Response.json({ teams: [] });
-  if (path === '/api/designs')
-    return Response.json({ designs: [{ id: DOC, name: 'Shop', savedAt: NOW, ownerId: 'u' }] });
-  if (path === `/api/designs/${DOC}`)
+  if (path === '/api/sites')
+    return Response.json({ sites: [{ id: DOC, name: 'Shop', savedAt: NOW, ownerId: 'u' }] });
+  if (path === `/api/sites/${DOC}`)
     return Response.json({
-      design: {
+      site: {
         id: DOC,
         name: 'Shop',
         tabs: [{ id: 'main', name: 'Main', orderIndex: 0 }],
       },
     });
-  if (path === `/api/designs/${DOC}/tabs/main/render.svg`) {
+  if (path === `/api/sites/${DOC}/tabs/main/render.svg`) {
     renders += 1;
     const page = url.searchParams.get('page');
     if (page === 'Back cover') return new Response('Not found', { status: 404 });
     if (page === '3') return Response.json({ error: 'forbidden' }, { status: 403 });
     return new Response(page ? SVG.replace('Web app', `Page ${page}`) : SVG);
   }
-  if (path === `/api/designs/${DOC}/tabs/main`)
+  if (path === `/api/sites/${DOC}/tabs/main`)
     return new Response(JSON.stringify({ tab: { id: 'main', name: 'Main', elements: [] } }), {
       headers: { ETag: 'W/"2"' },
     });

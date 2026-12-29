@@ -1,7 +1,7 @@
 import { SendToMenuRow } from '@liveworkspace/workbench/components/send-to/SendToMenuRow';
 import { lucidePackage } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesites/ui';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { MakeComponentRow } from './ComponentMenuSection';
 import {
   arrowheadShapeOf,

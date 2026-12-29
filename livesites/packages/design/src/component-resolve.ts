@@ -8,7 +8,7 @@ import {
   INSTANCE_ID_SEPARATOR,
   type ComponentLookup,
   type ComponentOverride,
-  type DesignComponent,
+  type CanvasComponent,
   type InstanceElement,
 } from './components';
 import { cutText } from './text-cut';
@@ -31,7 +31,7 @@ export function resolvedElementId(instanceId: string, mainElementId: string): st
 /** The instance's scale on each axis (a zero frame side reads as 1). */
 export function instanceScale(
   instance: { width: number; height: number },
-  main: DesignComponent,
+  main: CanvasComponent,
 ): { sx: number; sy: number } {
   return {
     sx: main.width > 0 ? instance.width / main.width : 1,
@@ -112,7 +112,7 @@ function rotateVec(v: { dx: number; dy: number }, deg: number): { dx: number; dy
 /** The main's elements placed in the instance's box, in the main's order. Linear in the main's elements. */
 export function resolveInstance(
   instance: ShapeElement,
-  main: DesignComponent,
+  main: CanvasComponent,
   opts: ResolveOptions = {},
 ): Element[] {
   const { sx, sy } = instanceScale(instance, main);
@@ -258,7 +258,7 @@ export type OverrideTarget = {
 };
 
 /** The main's elements that take an override, in the main's order, each named by its text or kind. */
-export function componentOverrideTargets(main: DesignComponent): OverrideTarget[] {
+export function componentOverrideTargets(main: CanvasComponent): OverrideTarget[] {
   const out: OverrideTarget[] = [];
   for (const el of main.elements) {
     const fields: OverrideTarget['fields'] = [];

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markTemplateExamples, type Element } from '@livesites/design';
 import { ExampleContentTray } from './ExampleContentTray';
 
-// docs/specs/006-design/template-examples.md "Who sees it": an Editor's tray while the tab holds untouched example
+// docs/specs/006-site/template-examples.md "Who sees it": an Editor's tray while the tab holds untouched example
 // values; never a Participant's or a Viewer's (both read-only to the editor's structure), nor zen, an embed or a
 // locked tab.
 
@@ -15,7 +15,7 @@ const marked = markTemplateExamples([
 ] as Element[]);
 let ctx: Record<string, unknown> = {};
 
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => ctx }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => ctx }));
 
 const editor = (over: Record<string, unknown> = {}) => ({
   hydrated: true,

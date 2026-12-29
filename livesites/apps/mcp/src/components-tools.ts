@@ -46,14 +46,14 @@ export function registerComponentsTools(server: McpServer, env: Env): void {
     const token = requireToken(extra);
     const given = [args.make, args.patch, args.detach].filter((x) => x !== undefined).length;
     if (given !== 1) return errorResult('Give exactly one of "make", "patch" and "detach".');
-    const { designId } = args;
-    const answer = (a: Answer) => textResult({ designId, ...a, url: deepLink(env, designId) });
+    const { siteId } = args;
+    const answer = (a: Answer) => textResult({ siteId, ...a, url: deepLink(env, siteId) });
 
     if (args.patch) {
       const { componentId, ...rest } = args.patch;
       const done = await patchComponent(
         clientFor(env, token),
-        designId,
+        siteId,
         componentId,
         rest as ComponentPatch,
       );
@@ -63,14 +63,14 @@ export function registerComponentsTools(server: McpServer, env: Env): void {
     }
 
     const step = (args.make ?? args.detach)!;
-    const loaded = await loadTab(env, token, designId, step.tabId);
+    const loaded = await loadTab(env, token, siteId, step.tabId);
     if (!loaded) return errorResult('That site has no tabs.');
     const { tab } = loaded;
 
     if (args.detach) {
       let response: ChangesetResponse;
       try {
-        response = await submitChangeset(env, token, designId, tab.id, {
+        response = await submitChangeset(env, token, siteId, tab.id, {
           operations: [{ op: 'detach', target: refOn(tab.elements, args.detach.instance) }],
           base: editsBase(tab),
         });
@@ -87,7 +87,7 @@ export function registerComponentsTools(server: McpServer, env: Env): void {
     }
 
     const make = args.make!;
-    const prepared = await prepareMakeComponent(clientFor(env, token), designId, tab, {
+    const prepared = await prepareMakeComponent(clientFor(env, token), siteId, tab, {
       refs: make.elementIds,
       ...(make.name ? { name: make.name } : {}),
       now: Date.now(),
@@ -96,7 +96,7 @@ export function registerComponentsTools(server: McpServer, env: Env): void {
     if (!prepared.ok) return errorResult(prepared.message);
     let response: ChangesetResponse;
     try {
-      response = await submitChangeset(env, token, designId, tab.id, {
+      response = await submitChangeset(env, token, siteId, tab.id, {
         operations: prepared.plan.operations,
         base: prepared.plan.base,
       });

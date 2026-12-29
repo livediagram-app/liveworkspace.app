@@ -8,18 +8,18 @@ vi.mock('./auth/accounts', () => ({
 const { resolveApiTokenMock } = vi.hoisted(() => ({ resolveApiTokenMock: vi.fn() }));
 vi.mock('./db', () => ({
   resolveApiToken: resolveApiTokenMock,
-  listDesignsByOwner: async () => [],
+  listSitesByOwner: async () => [],
 }));
 
-const { resolveWorkbenchSessionMock, handleDesignsMock } = vi.hoisted(() => ({
+const { resolveWorkbenchSessionMock, handleSitesMock } = vi.hoisted(() => ({
   resolveWorkbenchSessionMock: vi.fn(),
-  handleDesignsMock: vi.fn(async () => new Response(null, { status: 204 })),
+  handleSitesMock: vi.fn(async () => new Response(null, { status: 204 })),
 }));
 vi.mock('./auth/workbench-session', async (original) => ({
   ...(await original<typeof import('./auth/workbench-session')>()),
   resolveWorkbenchSession: resolveWorkbenchSessionMock,
 }));
-vi.mock('./routes/designs', () => ({ handleDesigns: handleDesignsMock }));
+vi.mock('./routes/sites', () => ({ handleSites: handleSitesMock }));
 
 import worker from './index';
 import type { RouteContext, WorkbenchContext } from './routes/context';
@@ -46,7 +46,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
 
   const RO = { Authorization: `Bearer ${LVD}` };
   const req = (method: string) =>
-    new Request('https://api.test/api/designs', { method, headers: RO });
+    new Request('https://api.test/api/sites', { method, headers: RO });
 
   it('403s a POST from a read-only token', async () => {
     const res = await worker.fetch(req('POST'), env());
@@ -56,7 +56,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
 
   it('403s a PUT from a read-only token', async () => {
     const res = await worker.fetch(
-      new Request('https://api.test/api/designs/d1', { method: 'PUT', headers: RO }),
+      new Request('https://api.test/api/sites/d1', { method: 'PUT', headers: RO }),
       env(),
     );
     expect(res.status).toBe(403);
@@ -64,7 +64,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
 
   it('403s a DELETE from a read-only token', async () => {
     const res = await worker.fetch(
-      new Request('https://api.test/api/designs/d1', { method: 'DELETE', headers: RO }),
+      new Request('https://api.test/api/sites/d1', { method: 'DELETE', headers: RO }),
       env(),
     );
     expect(res.status).toBe(403);
@@ -73,7 +73,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
   // A main's change (docs/specs/009-elements/components.md) is a write like any other.
   it('403s a PATCH from a read-only token', async () => {
     const res = await worker.fetch(
-      new Request('https://api.test/api/designs/d1/components/c1', {
+      new Request('https://api.test/api/sites/d1/components/c1', {
         method: 'PATCH',
         headers: RO,
       }),
@@ -100,7 +100,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
   it('lets a read-only token mint a view-only room ticket, and no other', async () => {
     const mint = (query: string) =>
       worker.fetch(
-        new Request(`https://api.test/api/designs/d1/room-ticket${query}`, {
+        new Request(`https://api.test/api/sites/d1/room-ticket${query}`, {
           method: 'POST',
           headers: RO,
         }),
@@ -164,7 +164,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
         new Request('https://api.test/api/workbench/tickets?x=1', {
           method: 'POST',
           headers: { ...RO, 'Content-Type': 'application/json', Cookie: 'a=b' },
-          body: '{"designId":"d1"}',
+          body: '{"siteId":"d1"}',
         }),
         { ACCOUNTS_URL: 'https://accounts.test', ACCOUNTS } as unknown as Env,
       );
@@ -174,7 +174,7 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
       const sent = seen[0]!;
       expect(sent.url).toBe('https://accounts.test/api/account/workbench/tickets?x=1');
       expect(sent.method).toBe('POST');
-      expect(await sent.text()).toBe('{"designId":"d1"}');
+      expect(await sent.text()).toBe('{"siteId":"d1"}');
       expect(sent.headers.get('Authorization')).toBe(RO.Authorization);
       expect(sent.headers.get('Content-Type')).toBe('application/json');
       expect(sent.headers.get('X-Liveworkspace-Proxy')).toBe('livesites');
@@ -209,7 +209,7 @@ describe('worker refusal of an unknown API token', () => {
   beforeEach(() => resolveApiTokenMock.mockResolvedValue(null));
 
   it('401s an lwt_ bearer that resolves to no live token, on owner-scoped and token routes alike', async () => {
-    for (const path of ['/api/designs', '/api/tokens/current', '/api/teams']) {
+    for (const path of ['/api/sites', '/api/tokens/current', '/api/teams']) {
       const res = await worker.fetch(
         get(path, { Authorization: `Bearer ${TOKEN}` }),
         noEnforcement(),
@@ -222,7 +222,7 @@ describe('worker refusal of an unknown API token', () => {
 
   it('refuses it even beside a guest header, so a dead token never falls back to a guest', async () => {
     const res = await worker.fetch(
-      get('/api/designs', { Authorization: `Bearer ${TOKEN}`, 'X-Owner-Id': 'guest-1' }),
+      get('/api/sites', { Authorization: `Bearer ${TOKEN}`, 'X-Owner-Id': 'guest-1' }),
       noEnforcement(),
     );
     expect(res.status).toBe(401);
@@ -231,7 +231,7 @@ describe('worker refusal of an unknown API token', () => {
   it('refuses a token cut short or mistyped as a token, not as a request with no credential', async () => {
     for (const bearer of ['lwt_', 'lwt_notreal', `lwt_${'x'.repeat(12)}`]) {
       const res = await worker.fetch(
-        get('/api/designs', { Authorization: `Bearer ${bearer}`, 'X-Owner-Id': 'guest-1' }),
+        get('/api/sites', { Authorization: `Bearer ${bearer}`, 'X-Owner-Id': 'guest-1' }),
         noEnforcement(),
       );
       expect(res.status, bearer).toBe(401);
@@ -257,7 +257,7 @@ describe('worker refusal of an unknown API token', () => {
 
   it('leaves a bearer that is not token-shaped to the account path', async () => {
     const res = await worker.fetch(
-      get('/api/designs', { Authorization: 'Bearer eyJ.jwt.sig' }),
+      get('/api/sites', { Authorization: 'Bearer eyJ.jwt.sig' }),
       noEnforcement(),
     );
     expect(res.status).not.toBe(401);
@@ -272,7 +272,7 @@ describe('worker room-ticket throttle', () => {
   it('429s a mint once the per-network bucket is spent, keyed on the /64', async () => {
     const limit = vi.fn(async () => ({ success: false }));
     const res = await worker.fetch(
-      new Request('https://api.test/api/designs/d1/room-ticket', {
+      new Request('https://api.test/api/sites/d1/room-ticket', {
         method: 'POST',
         headers: { 'CF-Connecting-IP': '2001:db8:0:1::9' },
       }),
@@ -292,7 +292,7 @@ describe('worker room-ticket throttle', () => {
     });
     const limit = vi.fn(async () => ({ success: false }));
     const res = await worker.fetch(
-      new Request('https://api.test/api/designs/d1/room-ticket?cap=view', {
+      new Request('https://api.test/api/sites/d1/room-ticket?cap=view', {
         method: 'POST',
         headers: { Authorization: `Bearer lwt_${'x'.repeat(43)}` },
       }),
@@ -304,7 +304,7 @@ describe('worker room-ticket throttle', () => {
   });
 });
 
-// docs/specs/013-workspace/workbench-embeds.md: a `Bearer lvw_` is a person's editor on one design, confined at
+// docs/specs/013-workspace/workbench-embeds.md: a `Bearer lvw_` is a person's editor on one site, confined at
 // the front door before any route runs.
 describe('workbench sessions at the front door', () => {
   const LVW = `lvw_${'w'.repeat(43)}.${'0f'.repeat(32)}`;
@@ -313,8 +313,8 @@ describe('workbench sessions at the front door', () => {
     ownerId: 'user_1',
     tokenId: 'tok1',
     pairingId: 'pair1',
-    scope: 'design',
-    designId: 'doc1',
+    scope: 'site',
+    siteId: 'doc1',
     folderId: null,
     tabId: null,
     origin: 'https://w.example',
@@ -333,14 +333,14 @@ describe('workbench sessions at the front door', () => {
   beforeEach(() => {
     resolveApiTokenMock.mockReset();
     resolveWorkbenchSessionMock.mockReset();
-    handleDesignsMock.mockClear();
+    handleSitesMock.mockClear();
     resolveWorkbenchSessionMock.mockResolvedValue({ ok: true, workbench: SESSION });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
   it('401s a session cut short or mistyped, without looking it up', async () => {
     resolveWorkbenchSessionMock.mockClear();
-    const res = await call('GET', '/api/designs/doc1', {
+    const res = await call('GET', '/api/sites/doc1', {
       Authorization: 'Bearer lvw_short',
       'X-Owner-Id': 'guest-1',
     });
@@ -356,7 +356,7 @@ describe('workbench sessions at the front door', () => {
       sessionPrefix: 'abcdef12',
     });
 
-    const res = await call('GET', '/api/designs/doc1', { 'X-Owner-Id': 'guest-1' });
+    const res = await call('GET', '/api/sites/doc1', { 'X-Owner-Id': 'guest-1' });
 
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: 'invalid_session' });
@@ -367,10 +367,10 @@ describe('workbench sessions at the front door', () => {
     });
   });
 
-  it('confines the library, answers another design as absent, and refuses an ambient share code', async () => {
-    const library = await call('GET', '/api/designs');
-    const other = await call('GET', '/api/designs/doc2');
-    const ambient = await call('GET', '/api/designs/doc1', { 'X-Share-Code': 'CODE2345' });
+  it('confines the library, answers another site as absent, and refuses an ambient share code', async () => {
+    const library = await call('GET', '/api/sites');
+    const other = await call('GET', '/api/sites/doc2');
+    const ambient = await call('GET', '/api/sites/doc1', { 'X-Share-Code': 'CODE2345' });
 
     expect([library.status, other.status, ambient.status]).toEqual([403, 404, 403]);
     expect(await library.json()).toEqual({ error: 'workbench_confined' });
@@ -382,7 +382,7 @@ describe('workbench sessions at the front door', () => {
       workbench: { ...SESSION, level: 'view' },
     });
 
-    const res = await call('PUT', '/api/designs/doc1/tabs/t1');
+    const res = await call('PUT', '/api/sites/doc1/tabs/t1');
 
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: 'workbench_read_only' });
@@ -391,8 +391,8 @@ describe('workbench sessions at the front door', () => {
   it('hands an allowed route the owner as a person: no account id, no token, writes keyed on the session', async () => {
     const limit = vi.fn(async () => ({ success: true }));
 
-    const res = await call('PUT', '/api/designs/doc1', {}, { WRITE_RATE_LIMITER: { limit } });
-    const ctx = (handleDesignsMock.mock.calls[0] as unknown as [RouteContext])[0];
+    const res = await call('PUT', '/api/sites/doc1', {}, { WRITE_RATE_LIMITER: { limit } });
+    const ctx = (handleSitesMock.mock.calls[0] as unknown as [RouteContext])[0];
 
     expect(res.status).toBe(204);
     expect(ctx.workbench).toEqual(SESSION);
@@ -407,13 +407,13 @@ describe('workbench sessions at the front door', () => {
     resolveApiTokenMock.mockResolvedValue({ ownerId: 'user_1', tokenId: 'tok1', readOnly: false });
 
     await worker.fetch(
-      new Request('https://api.test/api/designs/doc1', {
+      new Request('https://api.test/api/sites/doc1', {
         method: 'PUT',
         headers: { Authorization: `Bearer lwt_${'x'.repeat(43)}` },
       }),
       {} as unknown as Env,
     );
-    const ctx = (handleDesignsMock.mock.calls[0] as unknown as [RouteContext])[0];
+    const ctx = (handleSitesMock.mock.calls[0] as unknown as [RouteContext])[0];
 
     expect(resolveWorkbenchSessionMock).not.toHaveBeenCalled();
     expect(ctx.workbench).toBeNull();
@@ -434,7 +434,7 @@ describe('the write body cap', () => {
         controller.enqueue(new TextEncoder().encode('x'.repeat(size)));
       },
     });
-    return new Request('https://api.test/api/designs/doc1', {
+    return new Request('https://api.test/api/sites/doc1', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...extra },
       body,
@@ -444,7 +444,7 @@ describe('the write body cap', () => {
 
   beforeEach(() => {
     resolveApiTokenMock.mockResolvedValue(null);
-    handleDesignsMock.mockClear();
+    handleSitesMock.mockClear();
   });
 
   it('refuses a chunked body past MAX_BODY_BYTES with 413 before any route reads it', async () => {
@@ -453,12 +453,12 @@ describe('the write body cap', () => {
     const res = await worker.fetch(request, env());
     expect(res.status).toBe(413);
     expect(await res.json()).toEqual({ error: 'payload_too_large' });
-    expect(handleDesignsMock).not.toHaveBeenCalled();
+    expect(handleSitesMock).not.toHaveBeenCalled();
   });
 
   it('still refuses a declared Content-Length past the cap without reading', async () => {
     const res = await worker.fetch(
-      new Request('https://api.test/api/designs/doc1', {
+      new Request('https://api.test/api/sites/doc1', {
         method: 'PUT',
         headers: { 'Content-Length': String(9 * 1024 * 1024) },
         body: '{}',
@@ -466,18 +466,18 @@ describe('the write body cap', () => {
       env(),
     );
     expect(res.status).toBe(413);
-    expect(handleDesignsMock).not.toHaveBeenCalled();
+    expect(handleSitesMock).not.toHaveBeenCalled();
   });
 
   it('hands a body under the cap to the route unchanged, chunked or not', async () => {
     const seen: string[] = [];
-    handleDesignsMock.mockImplementation((async (ctx: RouteContext) => {
+    handleSitesMock.mockImplementation((async (ctx: RouteContext) => {
       seen.push(await ctx.request.text());
       return new Response(null, { status: 204 });
     }) as never);
     const chunked = await worker.fetch(chunkedPut(3, 4), env());
     const declared = await worker.fetch(
-      new Request('https://api.test/api/designs/doc1', {
+      new Request('https://api.test/api/sites/doc1', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'Roadmap' }),
@@ -486,6 +486,6 @@ describe('the write body cap', () => {
     );
     expect([chunked.status, declared.status]).toEqual([204, 204]);
     expect(seen).toEqual(['x'.repeat(12), JSON.stringify({ name: 'Roadmap' })]);
-    handleDesignsMock.mockImplementation(async () => new Response(null, { status: 204 }));
+    handleSitesMock.mockImplementation(async () => new Response(null, { status: 204 }));
   });
 });

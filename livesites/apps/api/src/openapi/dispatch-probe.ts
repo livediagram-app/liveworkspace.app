@@ -38,8 +38,8 @@ import {
 } from '@liveworkspace/vitest-config/route-sweep';
 import worker from '../index';
 import { setGrantVerifierForTests } from '../index-service';
-import { answerDesignRequest, type RouteIdentity } from '../design-room/design-route';
-import type { Env, DesignEnv } from '../types';
+import { answerSiteRequest, type RouteIdentity } from '../site-room/site-route';
+import type { Env, SiteEnv } from '../types';
 
 const PROBE_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'] as const;
 export type ProbeMethod = (typeof PROBE_METHODS)[number];
@@ -94,7 +94,7 @@ export function routeSourceFiles(): string[] {
 
 /** The `case '<segment>':` blocks of index.ts's dispatch switch, with the source
  *  of every route module each block reaches (transitively through sibling
- *  `./<module>` imports, since the design routes are split across files). */
+ *  `./<module>` imports, since the site routes are split across files). */
 function dispatchSources(): Map<string, string[]> {
   const index = readSource('index.ts')!;
   const handlerFile = new Map<string, string>();
@@ -142,7 +142,7 @@ export function routeVocabulary(): RouteVocabulary {
   return out;
 }
 
-/** `/designs/{id}/copy` → `['designs', '{id}', 'copy']`. */
+/** `/sites/{id}/copy` → `['sites', '{id}', 'copy']`. */
 export function templateSegments(template: string): string[] {
   return template.replace(/^\//, '').split('/');
 }
@@ -194,7 +194,7 @@ async function withProbe<T>(work: (send: Send) => Promise<T>): Promise<T> {
   // Feature gates open, so a handler reaches its own routing instead of
   // answering "not configured" for every path: telemetry on, and Community and media keys set.
   // An index configured (its calls are the trapped `fetch`), and every request carrying an edit grant on the
-  // placeholder design, so a design route reaches its own routing instead of answering "no access".
+  // placeholder design, so a site route reaches its own routing instead of answering "no access".
   const env = {
     // The Community, which lives in liveworkspace's service (liveworkspace/docs/specs/007-community/community.md);
     // never reached.
@@ -224,31 +224,31 @@ async function withProbe<T>(work: (send: Send) => Promise<T>): Promise<T> {
     exp: now + 600,
     jti: 'probe',
   }));
-  // The worker hands every request about one design to the design's Durable Object (`route`), which answers it with
-  // the same handlers against its own store. The probe runs that answer in process, the design's store a trap too,
-  // so a path the design does not serve is still a clean 404; any other use of the room is storage.
-  // Inside the room, a call back to the design itself (design-room.ts `localNamespace`) reads its store: a trap too.
-  const designEnv = {
+  // The worker hands every request about one site to the site's Durable Object (`route`), which answers it with
+  // the same handlers against its own store. The probe runs that answer in process, the site's store a trap too,
+  // so a path the site does not serve is still a clean 404; any other use of the room is storage.
+  // Inside the room, a call back to the site itself (site-room.ts `localNamespace`) reads its store: a trap too.
+  const siteEnv = {
     ...env,
-    DESIGN_DB: trap('DESIGN_DB'),
-    DESIGN_ROOM: { idFromName: (name: string) => name, get: () => trap('DESIGN_ROOM (local)') },
-  } as unknown as DesignEnv;
+    SITE_DB: trap('SITE_DB'),
+    SITE_ROOM: { idFromName: (name: string) => name, get: () => trap('SITE_ROOM (local)') },
+  } as unknown as SiteEnv;
   const room = new Proxy(
     {},
     {
       get(_, method) {
         if (method === 'route') {
-          return (_designId: string, request: Request, identity: RouteIdentity) =>
-            answerDesignRequest(designEnv, request, identity, (p) => {
+          return (_siteId: string, request: Request, identity: RouteIdentity) =>
+            answerSiteRequest(siteEnv, request, identity, (p) => {
               pending.push(p.catch(() => undefined));
             });
         }
         touch();
-        throw new StorageTrap(`probe touched DESIGN_ROOM.${String(method)}`);
+        throw new StorageTrap(`probe touched SITE_ROOM.${String(method)}`);
       },
     },
   );
-  Reflect.set(env, 'DESIGN_ROOM', { idFromName: (name: string) => name, get: () => room });
+  Reflect.set(env, 'SITE_ROOM', { idFromName: (name: string) => name, get: () => room });
   const pending: Promise<unknown>[] = [];
   const executionCtx = {
     waitUntil: (p: Promise<unknown>) => pending.push(p.catch(() => undefined)),

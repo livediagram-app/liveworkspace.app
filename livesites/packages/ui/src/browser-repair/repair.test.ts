@@ -32,7 +32,7 @@ describe('isRepairClearable', () => {
   it('clears livesites settings and caches', () => {
     for (const k of [
       'livesites:user-preferences:v2',
-      'livesites:recent-designs:v1',
+      'livesites:recent-sites:v1',
       'livesites:share-password:abc',
       'livesites:v2:ui-mode',
       'livesites:stale-chunk-reloads',

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
-import type { DesignGrant as ItemGrant } from '../index-service';
+import type { SiteGrant as ItemGrant } from '../index-service';
 import * as db from '../db';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
-import type { DesignComponent } from '@livesites/design';
+import { handleSites } from './sites';
+import type { CanvasComponent } from '@livesites/design';
 import { putComponent } from '../db/components';
-import { exportDesignCopy } from '../design-room/design-content';
+import { exportSiteCopy } from '../site-room/site-content';
 
 // The ids a Viewer sees (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees", Work Tracker 1451): a Viewer
 // reads names, never other people's account or guest ids, on the tab read and the comment list; Participants, Editors
@@ -15,7 +15,7 @@ import { exportDesignCopy } from '../design-room/design-content';
 const OWNER = 'user_owner';
 const ALICE = 'user_alice';
 const BOB = 'guest_00000000-0000-4000-8000-00000000b0b0';
-const BASE = '/api/designs/d1';
+const BASE = '/api/sites/d1';
 
 type El = Record<string, unknown> & { id: string };
 type Action = {
@@ -76,10 +76,10 @@ let sql: SqliteD1;
 beforeEach(() => {
   sql = sqliteD1();
   sql.sql.exec(`
-    INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at)
+    INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at)
       VALUES ('d1', 'user_owner', 'Payments', 1, 1, 1);
     INSERT INTO tabs (id, name, data, updated_at) VALUES ('t1', 'Main', '{"elements":[]}', 1);
-    INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
+    INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
   `);
   sql.sql
     .prepare('UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = ?')
@@ -102,7 +102,7 @@ const grantAt = (level: Level): ItemGrant => ({
 });
 
 function call(method: string, path: string, who: Level | 'owner', as = ALICE, body?: unknown) {
-  return handleDesigns(
+  return handleSites(
     makeTestRouteContext(method, `${BASE}${path}`, {
       env: sql.env,
       owner: who === 'owner' ? OWNER : as,
@@ -226,8 +226,8 @@ describe("a copy's component mains", () => {
       width: 100,
       height: 60,
       updatedAt: 1,
-    } as unknown as DesignComponent);
-    const copy = await exportDesignCopy(sql.env, 'd1', null, ALICE);
+    } as unknown as CanvasComponent);
+    const copy = await exportSiteCopy(sql.env, 'd1', null, ALICE);
     const mine = copy!.components![0]!.elements as unknown as El[];
     expect(JSON.stringify(mine)).not.toMatch(/hidden|guest_/);
     expect(actionOf(mine, 'a').assignee.userId).toBe(ALICE);

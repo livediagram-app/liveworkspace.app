@@ -1,5 +1,5 @@
 // liveworkspace's index as this api reaches it (liveworkspace/docs/specs/004-index/one-explorer.md, one-explorer-contracts.md):
-// where every design is and who may open it. The grant check, the grant fetched for a caller that has none, and the
+// where every site is and who may open it. The grant check, the grant fetched for a caller that has none, and the
 // clients are @liveworkspace/index-app's, bound here to livesites; this file names them as the api has always
 // called them.
 
@@ -20,8 +20,8 @@ export const INDEX_APP = 'livesites' as const;
 
 export const indexService = createIndexService(INDEX_APP);
 
-// A design grant as a request carries it.
-export type DesignGrant = ItemGrant;
+// A site grant as a request carries it.
+export type SiteGrant = ItemGrant;
 
 export const setGrantVerifierForTests = indexService.setGrantVerifierForTests;
 export const clearGrantCacheForTests = indexService.clearGrantCacheForTests;
@@ -32,7 +32,7 @@ export const requestGrant = indexService.requestGrant;
 export const indexFor: (env: Env, caller: GrantCaller) => IndexClient | null =
   indexService.clientFor;
 
-// What a design pushes (design-outbox.ts): its summary, each tab's comments and actions, its events (History, webhooks, Most Used).
+// What a site pushes (site-outbox.ts): its summary, each tab's comments and actions, its events (History, webhooks, Most Used).
 export const indexAppClient = (
   env: Pick<Env, 'INDEX_ORIGIN' | 'INDEX_KEY'>,
 ): IndexAppClient | null => indexService.appClient(env);

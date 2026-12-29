@@ -54,8 +54,8 @@ describe('deleteRefusal', () => {
   it('says why, by status and what was deleted', () => {
     expect(deleteRefusal(410, false)).toContain('already in the Trash');
     expect(deleteRefusal(403, true)).toContain('view this site but not change it');
-    expect(deleteRefusal(404, true)).toContain('read_design lists its tabs');
-    expect(deleteRefusal(404, false)).toContain('find_designs');
+    expect(deleteRefusal(404, true)).toContain('read_site lists its tabs');
+    expect(deleteRefusal(404, false)).toContain('find_sites');
     expect(deleteRefusal(409, true)).toContain('last one');
     // Any other status is named, never blamed on the last tab.
     expect(deleteRefusal(401, true)).not.toContain('last one');
@@ -65,12 +65,12 @@ describe('deleteRefusal', () => {
 });
 
 describe('loadTab', () => {
-  it('names the tabs there are when asked for one the design lacks', async () => {
+  it('names the tabs there are when asked for one the site lacks', async () => {
     const env = {
       API: {
         fetch: async () =>
           Response.json({
-            design: { id: 'd', tabs: [{ id: 't1', name: 'Board', orderIndex: 0 }] },
+            site: { id: 'd', tabs: [{ id: 't1', name: 'Board', orderIndex: 0 }] },
           }),
       },
     } as unknown as Env;

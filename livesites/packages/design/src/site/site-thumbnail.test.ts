@@ -1,4 +1,4 @@
-// A site's picture for its previews (docs/specs/006-design/design-snapshots.md "Site tabs").
+// A site's picture for its previews (docs/specs/006-site/site-snapshots.md "Site tabs").
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { defaultSiteTheme, htmlToXhtml, siteThumbnailSvg, type Site, type SiteNode } from './index';

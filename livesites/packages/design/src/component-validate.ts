@@ -7,7 +7,7 @@ import {
   MAX_COMPONENT_BYTES,
   MAX_COMPONENT_ELEMENTS,
   mayGoInComponent,
-  type DesignComponent,
+  type CanvasComponent,
 } from './components';
 import { isComponentId } from './component-fields';
 import type { ComponentPatch } from './component-patch';
@@ -30,7 +30,7 @@ function validMainElements(v: unknown): v is Element[] {
 }
 
 /** Whether a value is a storable main. */
-export function isValidDesignComponent(v: unknown): v is DesignComponent {
+export function isValidCanvasComponent(v: unknown): v is CanvasComponent {
   if (!isRecord(v)) return false;
   if (!isComponentId(v.id) || !isName(v.name)) return false;
   if (!isNum(v.width) || v.width <= 0 || !isNum(v.height) || v.height <= 0) return false;
@@ -40,14 +40,14 @@ export function isValidDesignComponent(v: unknown): v is DesignComponent {
 }
 
 /** Whether a main's JSON fits the byte cap. */
-export function componentWithinBytes(main: DesignComponent): boolean {
+export function componentWithinBytes(main: CanvasComponent): boolean {
   return new TextEncoder().encode(JSON.stringify(main)).length <= MAX_COMPONENT_BYTES;
 }
 
 const isIdList = (v: unknown) =>
   Array.isArray(v) && v.length <= MAX_COMPONENT_ELEMENTS && v.every(isNonEmptyStr);
 
-/** Whether a value is a well-formed patch (its result is checked again with isValidDesignComponent). */
+/** Whether a value is a well-formed patch (its result is checked again with isValidCanvasComponent). */
 export function isValidComponentPatch(v: unknown): v is ComponentPatch {
   if (!isRecord(v)) return false;
   for (const k of Object.keys(v))

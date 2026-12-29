@@ -20,7 +20,7 @@ export interface RoomTierInput {
   sql: () => Sql;
   // Whether the room's schema stands.
   ready: () => boolean;
-  table: 'document' | 'design';
+  table: 'document' | 'design' | 'site';
   // The item's id, or null while the room holds none.
   id: () => string | null;
   defer: (work: Promise<unknown>) => void;

@@ -1,4 +1,4 @@
-// update_design (docs/specs/015-api/mcp-server.md §4.4): a tab's elements changed by replace, ops or edits, one
+// update_site (docs/specs/015-api/mcp-server.md §4.4): a tab's elements changed by replace, ops or edits, one
 // changeset the api applies and relays. registerTools (tools.ts) calls registerTabTools in its place, so the tools list
 // in the same order. No add_tab: a site has one tab (§4.3a, retired-tools.ts).
 
@@ -27,16 +27,16 @@ import {
 } from './changeset-client';
 import { registerTool } from './tool-annotations';
 import { VIEW_TOOL_META } from './view-tab';
-import { mcpUpdateDesign } from '@livesites/agent-verbs/mcp';
+import { mcpUpdateSite } from '@livesites/agent-verbs/mcp';
 
 export function registerTabTools(server: McpServer, env: Env): void {
   registerTool(
     server,
     env,
-    mcpUpdateDesign,
+    mcpUpdateSite,
     async (args, extra) => {
       const token = requireToken(extra);
-      const loaded = await loadTab(env, token, args.designId, args.tabId);
+      const loaded = await loadTab(env, token, args.siteId, args.tabId);
       if (!loaded) return errorResult('That site has no tabs.');
       const { tab } = loaded;
       // An imageId names a picture in the caller's gallery, or one the tab holds (docs/specs/009-elements/images.md "Agents").
@@ -78,7 +78,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
       }
       let answer;
       try {
-        answer = await submitChangeset(env, token, args.designId, tabId, body);
+        answer = await submitChangeset(env, token, args.siteId, tabId, body);
       } catch (err) {
         if (isChangesetRefusal(err)) return errorResult(changesetErrorText(err));
         throw err;
@@ -86,26 +86,26 @@ export function registerTabTools(server: McpServer, env: Env): void {
       const { tab: next } = await apiJson<TabResponse>(
         env,
         token,
-        `/designs/${encodeURIComponent(args.designId)}/tabs/${encodeURIComponent(tabId)}`,
+        `/sites/${encodeURIComponent(args.siteId)}/tabs/${encodeURIComponent(tabId)}`,
       ).catch(afterChanged);
       // An edit that changed nothing records no changeset and so carries no lint: the tab's own lint is read instead, so
       // the answer still says what is wrong with it rather than "lint unavailable".
       const lint =
         answer.lint ??
-        (answer.changeset ? null : (await lintReportsOf(env, token, args.designId, [tabId]))[0]!);
+        (answer.changeset ? null : (await lintReportsOf(env, token, args.siteId, [tabId]))[0]!);
       return imageResult(
         {
-          id: args.designId,
-          designId: args.designId,
+          id: args.siteId,
+          siteId: args.siteId,
           tabId,
-          url: deepLink(env, args.designId),
+          url: deepLink(env, args.siteId),
           changesetId: answer.changeset?.id ?? null,
           rev: next.rev,
           text: mcpResultText(answer.text, contentOrigin(tab.elements)),
           lint: lintLineOf(lint),
         },
         next,
-        { env, token, designId: args.designId },
+        { env, token, siteId: args.siteId },
         [lintTextOf(lint)],
       );
     },

@@ -35,7 +35,7 @@ export function pageImageCssUrl(src: string): string | null {
   return CSS_SAFE.test(src) ? `url("${src}")` : null;
 }
 
-/** The source a page's picture paints from now: a hovered result's thumbnail, an offline design's
+/** The source a page's picture paints from now: a hovered result's thumbnail, an offline site's
  *  inline bytes, or the gallery picture's fetched blob URL (`resolve`), once it has one. */
 export function pageImageSrc(
   fill: PageImageFill,
@@ -46,4 +46,4 @@ export function pageImageSrc(
   return resolve?.(fill.imageId);
 }
 
-// The picture as SVG for the exports and previews (@livesites/design's page-frame.ts).
+// The picture as SVG for the exports and previews (@livesites/site's page-frame.ts).

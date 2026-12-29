@@ -44,7 +44,7 @@ describe('site pictures', () => {
       ]),
     );
     expect(fetchBlob).toHaveBeenCalledTimes(1);
-    expect(fetchBlob).toHaveBeenCalledWith('me', 'a', { designId: 's' });
+    expect(fetchBlob).toHaveBeenCalledWith('me', 'a', { siteId: 's' });
   });
 
   it('shows a web or data picture as it is, and none of its own without a person', async () => {

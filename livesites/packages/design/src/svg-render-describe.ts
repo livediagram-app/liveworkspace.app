@@ -106,7 +106,7 @@ export type BoxedExportOptions = {
   // "Charts adapt as they are drawn"). Absent, a chart is drawn in its colours as they are.
   chartGrounds?: ReadonlyMap<string, readonly string[]>;
   // A stored tab window's tab name (docs/specs/009-elements/tab-window.md, retired), from a caller that has the
-  // design's tabs (the editor's export); without one its frame reads "Tab Window".
+  // site's tabs (the editor's export); without one its frame reads "Tab Window".
   resolveTabWindow?: ResolveTabWindow;
 };
 

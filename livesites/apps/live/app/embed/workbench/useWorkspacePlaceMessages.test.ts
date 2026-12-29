@@ -10,12 +10,12 @@ describe('useWorkspacePlaceMessages', () => {
   it('sends a place once per change of its fields', () => {
     const port: WorkbenchPort = { origin: 'o', send: vi.fn(), subscribe: vi.fn(), close: vi.fn() };
     const { result } = renderHook(() => useWorkspacePlaceMessages(port));
-    const folder = (designCount: number) =>
+    const folder = (siteCount: number) =>
       explorerPlaceFields({
         view: 'folder',
         folderId: 'f1',
         folderName: 'Minigames',
-        designCount,
+        siteCount,
         role: 'edit',
       });
 
@@ -28,8 +28,8 @@ describe('useWorkspacePlaceMessages', () => {
       { type: 'livesites:place', v: 1, ...folder(1) },
     ]);
     expect(folder(0)).toMatchObject({
-      designId: null,
-      designName: null,
+      siteId: null,
+      siteName: null,
       tabId: null,
       tabName: null,
     });

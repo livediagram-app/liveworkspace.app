@@ -44,7 +44,7 @@ export function SplitDropZone({
   }, [offered, draggedId, prefetch]);
 
   // Track the pointer through the browser's drag: dragover is the only event that carries it, and
-  // it fires on whatever is under the pointer, so listen on the design. One state write a frame.
+  // it fires on whatever is under the pointer, so listen on the site. One state write a frame.
   useEffect(() => {
     if (!offered) return;
     const onDragOver = (e: DragEvent) => {

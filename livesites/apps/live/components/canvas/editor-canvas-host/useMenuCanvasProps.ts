@@ -1,4 +1,4 @@
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import type { LockHolder } from '@/components/canvas/LockedElementMenu';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
@@ -21,20 +21,20 @@ export function useMenuCanvasProps({
   const {
     cancelConnect,
     canvasTool,
-    designId,
-    nameDesign,
-    renameDesignNonce,
+    siteId,
+    nameSite,
+    renameSiteNonce,
     contextMenu,
     exitFormatTool,
     hydrated,
-    canShareDesign,
+    canShareSite,
     setSearchOpen,
     setShareDialogOpen,
     setSettingsOpen,
     loadAllTabs,
     isReadOnly,
     lockedByOther,
-    newDesign,
+    newSite,
     remoteSelectionsByElement,
     selectElement,
     sessionShareCode,
@@ -47,16 +47,16 @@ export function useMenuCanvasProps({
     setSelectedId,
   } = useEditorContext();
   return {
-    currentDesignId: designId,
+    currentSiteId: siteId,
     currentShareCode: sessionShareCode,
-    onRenameCurrentDesign: nameDesign,
-    renameCurrentNonce: renameDesignNonce,
-    onNewDesign: newDesign,
+    onRenameCurrentSite: nameSite,
+    renameCurrentNonce: renameSiteNonce,
+    onNewSite: newSite,
     explorerMenuActions: {
-      // The header's Share gate: the owner, or a joined member of the design's team
-      // (docs/specs/013-workspace/folders.md, docs/specs/013-workspace/team-shared-designs.md).
+      // The header's Share gate: the owner, or a joined member of the site's team
+      // (docs/specs/013-workspace/folders.md, docs/specs/013-workspace/team-shared-sites.md).
       onShare:
-        canShareDesign && hydrated
+        canShareSite && hydrated
           ? () => {
               setShareDialogOpen(true);
               track('UI', 'Opened', 'Share');

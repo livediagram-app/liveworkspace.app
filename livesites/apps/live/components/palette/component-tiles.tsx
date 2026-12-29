@@ -1,7 +1,7 @@
 'use client';
 
 // The Components category's In This Site band (docs/specs/009-elements/components.md "The library"): every main
-// in the design's library not removed from it, newest first, each drawn as it is and placed at the view's centre on
+// in the site's library not removed from it, newest first, each drawn as it is and placed at the view's centre on
 // a click. Shown to Editors only (placing is theirs), with a line saying how to make one while the library is empty.
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
 import { memo, useMemo } from 'react';
@@ -11,17 +11,17 @@ import {
   placeableComponents,
   prefixSvgIds,
   type CanvasSurface,
-  type DesignComponent,
+  type CanvasComponent,
   type Tab,
 } from '@livesites/design';
 import { lucidePackage } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Tooltip, htmlProps } from '@livesites/ui';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { instanceMarkup } from '@/lib/instance-svg';
 
 const ComponentIcon = lucideGlyph(lucidePackage, 16);
 
-export function DesignComponentsBand({ variant = 'band' }: { variant?: 'band' | 'flyout' }) {
+export function CanvasComponentsBand({ variant = 'band' }: { variant?: 'band' | 'flyout' }) {
   const editor = useOptionalEditorContext();
   if (!editor || !editor.componentActions.canEdit) return null;
   const mains = placeableComponents(editor.componentLibrary.library.values());
@@ -38,7 +38,7 @@ export function DesignComponentsBand({ variant = 'band' }: { variant?: 'band' | 
     <section
       aria-label="In This Site"
       className={flyout ? 'flex flex-col' : 'flex flex-col gap-1 pb-1'}
-      data-design-components=""
+      data-site-components=""
     >
       {flyout ? (
         // The category flyout's own group heading (workbench's CategoryFlyout), so the band reads as its first group.
@@ -88,7 +88,7 @@ const ComponentTile = memo(function ComponentTile({
   surface,
   onPlace,
 }: {
-  main: DesignComponent;
+  main: CanvasComponent;
   tab: Pick<Tab, 'font' | 'finish' | 'theme' | 'backgroundColor'>;
   surface: CanvasSurface;
   onPlace: () => void;

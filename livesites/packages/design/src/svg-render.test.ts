@@ -77,7 +77,7 @@ describe('renderElementsToSvg', () => {
     const svg = renderElementsToSvg(
       tab([shape('a', { label: 'one two three four five six seven eight nine', width: 80 })]),
     );
-    // The char-width fallback measure kicks in without a design, so a long
+    // The char-width fallback measure kicks in without a site, so a long
     // label still wraps to multiple <tspan> lines rather than one overflowing run.
     expect((svg.match(/<tspan/g) ?? []).length).toBeGreaterThan(1);
   });
@@ -199,7 +199,7 @@ describe('renderElementsToSvg', () => {
       expect(svg).not.toContain('<image');
     });
 
-    // The href is resolved from design data, and the export preview renders
+    // The href is resolved from site data, and the export preview renders
     // this SVG as HTML, so a quote must never close the attribute.
     it('escapes the resolved href so it cannot break out of the attribute', () => {
       const href = 'data:image/png;base64,"/><img src=x onerror=alert(1)>';
@@ -822,7 +822,7 @@ describe('renderElementsToSvg', () => {
 });
 
 // Element drop shadows (docs/specs/008-canvas/element-shadows.md): a shadowed element references a shared
-// feDropShadow def; shadow-less designs carry no <defs> so their output
+// feDropShadow def; shadow-less sites carry no <defs> so their output
 // stays byte-identical to before the feature.
 describe('renderElementsToSvg: element shadows (docs/specs/008-canvas/element-shadows.md)', () => {
   const shadow = { offsetX: 0, offsetY: 4, blur: 12, opacity: 0.25 };
@@ -1008,7 +1008,7 @@ describe('caption colour on dark paper', () => {
   });
 });
 
-describe('arrows as the canvas draws them (docs/specs/008-canvas/arrow-route-behind.md, docs/specs/006-design/layers.md)', () => {
+describe('arrows as the canvas draws them (docs/specs/008-canvas/arrow-route-behind.md, docs/specs/006-site/layers.md)', () => {
   // a -> c with b sitting on the line between them.
   const row = [
     shape('a', { x: 0, y: 0 }),

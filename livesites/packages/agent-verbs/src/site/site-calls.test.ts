@@ -15,8 +15,8 @@ import {
 // state, the changes with Describe It's words, and publishing, each answering in the api's own words when refused.
 const ONE = 'tab-one-0000';
 const TWO = 'tab-two-0000';
-const DESIGN = `/designs/${DOC_A}`;
-const TAB = `${DESIGN}/tabs/${ONE}`;
+const SITE = `/sites/${DOC_A}`;
+const TAB = `${SITE}/tabs/${ONE}`;
 const site = buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!);
 const STATUS = {
   state: 'live',
@@ -28,17 +28,17 @@ const ANSWER: SiteChangesAnswer = { tab: { id: ONE, rev: 5 }, lines: [], pages: 
 const failure = (status: number, body: unknown) => () =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
 
-const designWith = (
+const siteItemWith = (
   tabs: { id: string; name: string; orderIndex: number; outOfScope?: true }[],
 ) => ({
-  [DESIGN]: { design: { id: DOC_A, name: 'Auth flow', tabs } },
+  [SITE]: { site: { id: DOC_A, name: 'Auth flow', tabs } },
 });
 
 describe('siteTabIdOf', () => {
   it('takes the first tab by order, a tab by id, and a tab by the name it alone has', async () => {
     const api = fakeApi({
-      [DESIGN]: {
-        design: {
+      [SITE]: {
+        site: {
           tabs: [
             { id: TWO, name: 'Details', orderIndex: 1 },
             { id: ONE, name: 'Overview', orderIndex: 0 },
@@ -53,14 +53,14 @@ describe('siteTabIdOf', () => {
   });
 
   it('names the tabs for one it does not hold, and says when there are none to reach', async () => {
-    const api = fakeApi(designWith([{ id: ONE, name: 'Overview', orderIndex: 0 }]));
+    const api = fakeApi(siteItemWith([{ id: ONE, name: 'Overview', orderIndex: 0 }]));
     expect(await siteTabIdOf(api, DOC_A, 'Nope')).toEqual({
       ok: false,
       code: 'unknown_tab',
       message: `No tab "Nope" in this site. Tabs: Overview (${ONE}).`,
     });
     const none = fakeApi(
-      designWith([{ id: ONE, name: 'Overview', orderIndex: 0, outOfScope: true }]),
+      siteItemWith([{ id: ONE, name: 'Overview', orderIndex: 0, outOfScope: true }]),
     );
     expect(await siteTabIdOf(none, DOC_A, undefined)).toMatchObject({
       ok: false,
@@ -70,7 +70,7 @@ describe('siteTabIdOf', () => {
 
   it('answers the api’s refusal when the site cannot be read', async () => {
     const api = fakeApi({
-      [DESIGN]: failure(404, { error: 'not_found', message: 'No such site.' }),
+      [SITE]: failure(404, { error: 'not_found', message: 'No such site.' }),
     });
     expect(await siteTabIdOf(api, DOC_A, undefined)).toMatchObject({ ok: false });
   });
@@ -78,9 +78,9 @@ describe('siteTabIdOf', () => {
 
 describe('siteViewOf and readSite', () => {
   const routes = (extra: Record<string, unknown> = {}) => ({
-    ...designWith([{ id: ONE, name: 'Overview', orderIndex: 0 }]),
+    ...siteItemWith([{ id: ONE, name: 'Overview', orderIndex: 0 }]),
     [TAB]: { tab: { id: ONE, rev: 4, elements: [], site } },
-    [`${DESIGN}/publish`]: STATUS,
+    [`${SITE}/publish`]: STATUS,
     ...extra,
   });
 
@@ -107,7 +107,7 @@ describe('siteViewOf and readSite', () => {
 
   it('prints a page by ref, and leaves the address out when there is none', async () => {
     const api = fakeApi(
-      routes({ [`${DESIGN}/publish`]: { ...STATUS, address: null, state: 'draft' } }),
+      routes({ [`${SITE}/publish`]: { ...STATUS, address: null, state: 'draft' } }),
     );
     const out = await readSite(api, DOC_A, { budget: 8000, ref: '/' });
     expect('text' in out && out.text).toContain('page 1');
@@ -118,7 +118,7 @@ describe('siteViewOf and readSite', () => {
   it('says publishing is off or not shown, and passes a server failure on', async () => {
     const view = (status: number) =>
       siteViewOf(
-        fakeApi(routes({ [`${DESIGN}/publish`]: failure(status, { error: 'x' }) })),
+        fakeApi(routes({ [`${SITE}/publish`]: failure(status, { error: 'x' }) })),
         DOC_A,
         { id: ONE, rev: 4, elements: [], site } as never,
         { budget: 8000 },
@@ -131,13 +131,9 @@ describe('siteViewOf and readSite', () => {
   });
 
   it('passes the tab refusals on', async () => {
-    const lost = await readSite(
-      fakeApi({ [DESIGN]: failure(404, { error: 'not_found' }) }),
-      DOC_A,
-      {
-        budget: 8000,
-      },
-    );
+    const lost = await readSite(fakeApi({ [SITE]: failure(404, { error: 'not_found' }) }), DOC_A, {
+      budget: 8000,
+    });
     expect(lost).toMatchObject({ ok: false });
     const noTab = await readSite(fakeApi(routes()), DOC_A, { budget: 8000, tabId: 'Nope' });
     expect(noTab).toMatchObject({ ok: false, code: 'unknown_tab' });
@@ -152,7 +148,7 @@ describe('siteViewOf and readSite', () => {
 
 describe('changeSite', () => {
   const routes = (extra: Record<string, unknown> = {}) => ({
-    ...designWith([{ id: ONE, name: 'Overview', orderIndex: 0 }]),
+    ...siteItemWith([{ id: ONE, name: 'Overview', orderIndex: 0 }]),
     [`${TAB}/site`]: ANSWER,
     '/site-ai': { reply: '{"pages":[]}', provider: 'test' },
     ...extra,
@@ -171,8 +167,8 @@ describe('changeSite', () => {
       },
       'mcp',
     );
-    expect(done).toMatchObject({ ok: true, designId: DOC_A, tabId: ONE });
-    expect(api.calls).toEqual([DESIGN, '/site-ai', `${TAB}/site`]);
+    expect(done).toMatchObject({ ok: true, siteId: DOC_A, tabId: ONE });
+    expect(api.calls).toEqual([SITE, '/site-ai', `${TAB}/site`]);
   });
 
   it('names the change whose description could not be drafted, and the tab it could not find', async () => {
@@ -215,7 +211,7 @@ describe('changeSite', () => {
 describe('publishSite', () => {
   const publishing = (extra: Record<string, unknown> = {}) =>
     fakeApi({
-      [`${DESIGN}/publish`]: (r: Request) =>
+      [`${SITE}/publish`]: (r: Request) =>
         Response.json({
           status: STATUS,
           warnings:
@@ -226,7 +222,7 @@ describe('publishSite', () => {
                 ]
               : [],
         }),
-      [`${DESIGN}/publish/unpublish`]: { ...STATUS, state: 'unpublished', address: null },
+      [`${SITE}/publish/unpublish`]: { ...STATUS, state: 'unpublished', address: null },
       ...extra,
     });
 
@@ -242,7 +238,7 @@ describe('publishSite', () => {
 
   it('publishes with no warnings listed and no address yet', async () => {
     const api = fakeApi({
-      [`${DESIGN}/publish`]: { status: { ...STATUS, state: 'publishing', address: null } },
+      [`${SITE}/publish`]: { status: { ...STATUS, state: 'publishing', address: null } },
     });
     expect(await publishSite(api, DOC_A, {})).toMatchObject({
       url: null,
@@ -259,7 +255,7 @@ describe('publishSite', () => {
       lines: ['- the site is unpublished; its address is held for 30 days'],
     });
     const other = await publishSite(
-      fakeApi({ [`${DESIGN}/publish/unpublish`]: { ...STATUS, state: 'live' } }),
+      fakeApi({ [`${SITE}/publish/unpublish`]: { ...STATUS, state: 'live' } }),
       DOC_A,
       { unpublish: true },
     );
@@ -273,7 +269,7 @@ describe('publishSite', () => {
     }));
     const refused = await publishSite(
       publishing({
-        [`${DESIGN}/publish`]: failure(422, {
+        [`${SITE}/publish`]: failure(422, {
           error: 'site_has_problems',
           message: 'Fix these.',
           problems,
@@ -288,7 +284,7 @@ describe('publishSite', () => {
     expect(message).not.toContain('Problem 10');
     const plain = await publishSite(
       publishing({
-        [`${DESIGN}/publish`]: failure(409, { error: 'name_taken', message: 'Taken.' }),
+        [`${SITE}/publish`]: failure(409, { error: 'name_taken', message: 'Taken.' }),
       }),
       DOC_A,
       {},
@@ -299,7 +295,7 @@ describe('publishSite', () => {
   it('falls back to the api’s generic refusal when the body is not a publish failure', async () => {
     for (const body of ['not json', JSON.stringify({ error: 'x' })]) {
       const out = await publishSite(
-        publishing({ [`${DESIGN}/publish`]: failure(404, body) }),
+        publishing({ [`${SITE}/publish`]: failure(404, body) }),
         DOC_A,
         {},
       );
@@ -308,7 +304,7 @@ describe('publishSite', () => {
   });
 
   it('passes a server failure on', async () => {
-    const api = publishing({ [`${DESIGN}/publish`]: failure(500, 'boom') });
+    const api = publishing({ [`${SITE}/publish`]: failure(500, 'boom') });
     await expect(publishSite(api, DOC_A, {})).rejects.toThrow();
   });
 });

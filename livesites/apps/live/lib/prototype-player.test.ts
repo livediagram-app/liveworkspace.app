@@ -5,7 +5,7 @@ import {
   layOutPages,
   pagesOf,
   pageScreenRect,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type InstanceElement,
   type Page,
@@ -252,7 +252,7 @@ describe('prototypeHotspots, stacked in paint order', () => {
 // docs/specs/009-elements/components.md "Screen links": a link made inside a component plays from each instance.
 describe('prototypeHotspots over an instance', () => {
   const s = screen(0);
-  const main: DesignComponent = {
+  const main: CanvasComponent = {
     id: 'cmp',
     name: 'Buttons',
     width: 100,

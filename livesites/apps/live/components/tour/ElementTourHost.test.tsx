@@ -41,7 +41,7 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => viewport.phone,
 }));
 const ctx = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => ctx.current }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => ctx.current }));
 
 const setUserPreferences = vi.fn();
 const writeUserPreferences = vi.fn();

@@ -28,7 +28,7 @@ import { CategoryChips } from '@liveworkspace/workbench/components/primitives/Ca
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-preview-settle';
 import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { LayoutTile } from './LayoutTile';
 import {

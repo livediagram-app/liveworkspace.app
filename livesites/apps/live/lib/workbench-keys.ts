@@ -40,7 +40,7 @@ export const LAST_PAGE_STORAGE_KEY = 'livesites:v2:last-illustrate-page';
 /** The localStorage key of the Hide Participant Cursors switch (docs/specs/012-collaboration/collaborator-enhancements.md). */
 export const HIDE_CURSORS_KEY = 'livesites:v2:hide-cursors';
 
-/** The localStorage prefix of the tabs a design was split on, one key per design (docs/specs/007-editor/split-view.md). */
+/** The localStorage prefix of the tabs a site was split on, one key per site (docs/specs/007-editor/split-view.md). */
 export const SPLIT_VIEW_PAIR_PREFIX = 'livesites:v2:split-view-pair:';
 
 /** The localStorage key of the width people chose for the split (docs/specs/007-editor/split-view.md). */

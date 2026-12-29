@@ -1,8 +1,8 @@
 // `watch <site>` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33): a line for each event the room
-// relays, as it happens, until Ctrl-C (exit 0); the design moved to the Trash ends it with exit 3. Element refs are
+// relays, as it happens, until Ctrl-C (exit 0); the site moved to the Trash ends it with exit 3. Element refs are
 // the views' refs: a tab's ids are read once, on its first event, and kept current from the events.
 
-import { designOf, resolveTab, tabPath, type VerbContext } from '@livesites/agent-verbs';
+import { siteItemOf, resolveTab, tabPath, type VerbContext } from '@livesites/agent-verbs';
 import { computeRefs, type Tab } from '@livesites/design';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
@@ -19,18 +19,18 @@ export async function watch(
   input: WatchInput,
   json: boolean,
 ): Promise<StreamResult> {
-  const design = await designOf(ctx, input.site);
+  const siteItem = await siteItemOf(ctx, input.site);
   const tabId =
-    input.tab === undefined ? null : resolveTab(design.tabs, input.tab, input.site, ctx.log).id;
-  let tabs = design.tabs.map((t) => ({ id: t.id, name: t.name }));
-  let designName = design.name;
+    input.tab === undefined ? null : resolveTab(siteItem.tabs, input.tab, input.site, ctx.log).id;
+  let tabs = siteItem.tabs.map((t) => ({ id: t.id, name: t.name }));
+  let siteName = siteItem.name;
   const ids = new Map<string, string[]>();
 
   // A tab's element ids, read on its first event; a tab that cannot be read names its elements by id.
   const idsOf = async (id: string) => {
     if (!ids.has(id)) {
       const read = await ctx.api
-        .json<{ tab: Tab }>(tabPath(design.id, id))
+        .json<{ tab: Tab }>(tabPath(siteItem.id, id))
         .then(({ tab }) => tab.elements.map((el) => el.id))
         .catch((err: unknown) => {
           ctx.log(`watch tab unread ${id} ${String(err)}`);
@@ -46,11 +46,11 @@ export async function watch(
     refOf: (_tab, elementId) =>
       computeRefs(known.includes(elementId) ? known : [...known, elementId]).refOf(elementId),
     tabs,
-    designName,
+    siteName,
   });
 
   const print = async (event: RoomEvent) => {
-    const known = event.kind === 'design' ? [] : await idsOf(event.tabId);
+    const known = event.kind === 'site' ? [] : await idsOf(event.tabId);
     const lines = json ? [JSON.stringify(event)] : watchLines(event, names(known));
     for (const line of lines) io.stdout(`${line}\n`);
     if (event.kind === 'element' && event.change === 'added' && !known.includes(event.elementId))
@@ -60,9 +60,9 @@ export async function watch(
         event.tabId,
         known.filter((id) => id !== event.elementId),
       );
-    if (event.kind === 'design') {
+    if (event.kind === 'site') {
       tabs = event.tabs;
-      designName = event.name;
+      siteName = event.name;
     }
   };
 
@@ -73,7 +73,7 @@ export async function watch(
       io,
       api: ctx.api,
       apiBase,
-      designId: design.id,
+      siteId: siteItem.id,
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {

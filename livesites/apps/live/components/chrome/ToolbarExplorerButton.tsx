@@ -7,7 +7,7 @@ import type { Ref } from 'react';
 import { Brand } from '@livesites/ui';
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { ToolbarMenuCard } from '@liveworkspace/workbench/components/chrome/ToolbarMenuCard';
 import { SiteNameButton } from '@/components/site/chrome/SiteNameButton';
 
@@ -43,8 +43,8 @@ export function ToolbarExplorerButton({
   // The button itself: the Rename command opens the panel from it (useRenameCurrentRequest).
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
-  // The open design: the logo opens the Explorer on the place that holds it (at its root with no editor around it).
-  const itemId = useOptionalEditorContext()?.designId ?? null;
+  // The open site: the logo opens the Explorer on the place that holds it (at its root with no editor around it).
+  const itemId = useOptionalEditorContext()?.siteId ?? null;
   const inbox = useEditorInbox('livesites');
   const phone = useIsMobileViewport();
   // The hamburger, or on a phone the logo and Apps (phone-apps-drawer.md), which then holds the logo itself.

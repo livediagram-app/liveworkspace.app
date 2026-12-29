@@ -9,15 +9,15 @@ import { diffToElementOps } from '@livesites/design';
 import { applyPageChanges, pageSummaries, pagesTextsLeftOut } from '@livesites/edit-operations';
 import { lastChangesetRev } from '../db';
 import { relayPages } from '../room-client';
-import type { DesignDTO, DesignEnv } from '../types';
+import type { SiteDTO, SiteEnv } from '../types';
 import { readStoredTab } from './stored-tab';
 import { pagesRoomOps, writeTabAtRev } from './tab-fields';
 import { SUBMIT_ATTEMPTS, withServerRules } from './submit';
 import { writeChangeset, type Author } from './write';
 
 type PagesArgs = {
-  env: DesignEnv;
-  design: DesignDTO;
+  env: SiteEnv;
+  site: SiteDTO;
   tabId: string;
   request: PagesRequest;
   author: Author;
@@ -37,11 +37,11 @@ const refused = (status: number, refusal: PagesRefusal): PagesResult => {
 };
 
 export async function submitPages(args: PagesArgs): Promise<PagesResult> {
-  const { env, design, tabId, request } = args;
-  const where = { designId: design.id, tabId };
+  const { env, site: siteItem, tabId, request } = args;
+  const where = { siteId: siteItem.id, tabId };
   for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
     const [stored, prevRev] = await Promise.all([
-      readStoredTab(env, design.id, tabId),
+      readStoredTab(env, siteItem.id, tabId),
       lastChangesetRev(env, tabId),
     ]);
     if (!stored) return { status: 404, body: { error: 'not_found', message: 'No such tab.' } };
@@ -60,7 +60,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     let changesetId: string | null = null;
     if (elementsChanged) {
       const written = await writeChangeset(env, {
-        designId: design.id,
+        siteId: siteItem.id,
         tabId,
         stored,
         next,
@@ -86,7 +86,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
       changesetId = written.kind === 'written' ? written.written.id : null;
     } else {
       const w = await writeTabAtRev(env, {
-        designId: design.id,
+        siteId: siteItem.id,
         tabId,
         stored,
         next,
@@ -104,7 +104,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     const ops = pagesRoomOps(stored.tab, next);
     // Awaited, bounded per op by ROOM_RELAY_TIMEOUT_MS; a room that misses one is logged and never
     // fails the write.
-    await relayPages(env, design.id, ops);
+    await relayPages(env, siteItem.id, ops);
     console.info('[pages-agent] applied', {
       ...where,
       changes: request.pages.length,

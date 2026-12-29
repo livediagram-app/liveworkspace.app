@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, expectNoPageErrors, test } from '../fixtures';
 import { freshUserId, installSession, type StubUser } from './session';
 
-// Making a design is a use (docs/specs/013-workspace/explorer-home.md "Making a design";
-// docs/specs/015-api/api.md "Marking a design used"), signed in, against the signed-in export:
-// a design an API client makes is in Home’s Most Used or Recent unopened; one it makes with markUsed: false is not.
+// Making a site is a use (docs/specs/013-workspace/explorer-home.md "Making a site";
+// docs/specs/015-api/api.md "Marking a site used"), signed in, against the signed-in export:
+// a site an API client makes is in Home’s Most Used or Recent unopened; one it makes with markUsed: false is not.
 
 test.use({ colorScheme: 'dark', viewport: { width: 1280, height: 800 } });
 
@@ -34,7 +34,7 @@ async function apiCreate(
   extra: Record<string, unknown> = {},
 ): Promise<void> {
   const id = crypto.randomUUID();
-  const res = await page.request.post('/api/designs', {
+  const res = await page.request.post('/api/sites', {
     headers,
     data: { id, name, tabs: [{ id: crypto.randomUUID(), name: 'Tab 1', elements: [] }], ...extra },
   });
@@ -49,7 +49,7 @@ async function fillNew(page: Page, headers: Record<string, string>): Promise<voi
 }
 
 // What Home's Recent and Most Used read: the person's opens (Recent's first page) and its Most Used. A use is an open,
-// so it is read here: Home's Live Now lists every design edited in the past hour, used or not, and claims it first.
+// so it is read here: Home's Live Now lists every site edited in the past hour, used or not, and claims it first.
 async function homeOpened(page: Page, headers: Record<string, string>): Promise<string[]> {
   const res = await page.request.get('/api/index/items?app=livesites&view=recent&limit=10&used=5', {
     headers,

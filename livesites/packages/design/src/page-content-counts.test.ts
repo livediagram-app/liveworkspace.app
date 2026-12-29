@@ -26,7 +26,7 @@ function prng(seed: number): () => number {
 
 // A row of mixed pages (portrait, landscape, Fit to Content) and elements scattered over and around them,
 // a share of them arrows pinned between boxes.
-function design(pageCount: number, count: number, seed = 1) {
+function siteItem(pageCount: number, count: number, seed = 1) {
   const rand = prng(seed);
   const pages: Page[] = Array.from({ length: pageCount }, (_, i) => ({
     id: `p${i}`,
@@ -69,7 +69,7 @@ describe('pageContentCounts', () => {
       [7, 400, 2],
       [20, 1000, 3],
     ] as const) {
-      const { elements, laidOut } = design(pages, count, seed);
+      const { elements, laidOut } = siteItem(pages, count, seed);
       const counts = pageContentCounts(elements, laidOut);
       for (const page of laidOut) {
         const naive = elements.filter((el) => naivePageOf(elements, laidOut, el)?.id === page.id);
@@ -84,7 +84,7 @@ describe('pageContentCounts', () => {
   });
 
   it('counts nothing with no pages, and leaves an empty page out', () => {
-    const { elements, laidOut } = design(3, 10);
+    const { elements, laidOut } = siteItem(3, 10);
     expect(pageContentCounts(elements, []).size).toBe(0);
     expect(pageContentCounts([], laidOut).size).toBe(0);
   });
@@ -92,7 +92,7 @@ describe('pageContentCounts', () => {
   // 100 pages (MAX_PAGES) and 3,000 elements, a fifth of them arrows: one walk, where a scan per page made
   // it pages x elements (and an arrow's ends a search of the tab each).
   it('counts the largest design in one walk, within budget', () => {
-    const { elements, laidOut } = design(100, 3000);
+    const { elements, laidOut } = siteItem(100, 3000);
     const ms = Math.min(
       ...[0, 1, 2].map(() => cpuMsOf(() => void pageContentCounts(elements, laidOut))),
     );
@@ -102,7 +102,7 @@ describe('pageContentCounts', () => {
 
 describe('elementPageTones', () => {
   it('finds the same page under each element as a search of the row does', () => {
-    const { elements, laidOut } = design(12, 600, 4);
+    const { elements, laidOut } = siteItem(12, 600, 4);
     const filled: LaidOutPage[] = laidOut.map((p, i) =>
       i % 2 ? { ...p, background: { fill: { kind: 'solid', color: '#0f172a' } } } : p,
     );

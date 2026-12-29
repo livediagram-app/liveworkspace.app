@@ -15,29 +15,29 @@ type WorkbenchColourScheme = 'light' | 'dark';
 
 export type HelloMessage = { type: 'livesites:hello'; v: 1 };
 export type HelloAckMessage = { type: 'livesites:hello-ack'; v: 1; name: string };
-export type DesignReadyMessage = {
+export type SiteReadyMessage = {
   type: 'livesites:ready';
   v: 1;
-  designId: string;
-  designName: string;
+  siteId: string;
+  siteName: string;
   tabId: string;
   tabName: string;
   role: WorkbenchRole;
 };
-// A workspace frame is ready once its Explorer mounts: no design yet.
+// A workspace frame is ready once its Explorer mounts: no site yet.
 export type WorkspaceReadyMessage = {
   type: 'livesites:ready';
   v: 1;
   scope: 'workspace';
   role: WorkbenchRole;
 };
-export type ReadyMessage = DesignReadyMessage | WorkspaceReadyMessage;
+export type ReadyMessage = SiteReadyMessage | WorkspaceReadyMessage;
 export type TabMessage = { type: 'livesites:tab'; v: 1; tabId: string; tabName: string };
 export type SelectionMessage = {
   type: 'livesites:selection';
   v: 1;
-  designId: string;
-  designName: string;
+  siteId: string;
+  siteName: string;
   tabId: string;
   rev: number;
   // 0 when nothing is selected; `reference` then reads `whole tab` (blueprint WB28).
@@ -60,16 +60,16 @@ export type PlaceMessage = {
   view: string;
   folderId: string | null;
   folderName: string | null;
-  // The designs directly in the folder shown; null on every other view.
-  designCount: number | null;
-  designId: string | null;
-  designName: string | null;
+  // The sites directly in the folder shown; null on every other view.
+  siteCount: number | null;
+  siteId: string | null;
+  siteName: string | null;
   tabId: string | null;
   tabName: string | null;
   role: WorkbenchRole;
 };
 export type WorkbenchOpenTarget =
-  { view: 'home' } | { folderId: string } | { designId: string; tabId?: string };
+  { view: 'home' } | { folderId: string } | { siteId: string; tabId?: string };
 // The workbench moves a workspace frame.
 export type OpenMessage = { type: 'livesites:open'; v: 1; to: WorkbenchOpenTarget };
 
@@ -118,7 +118,7 @@ type Parser = (m: Fields) => WorkbenchMessage | null;
 const isString = (v: unknown): v is string => typeof v === 'string';
 const isStringOrNull = (v: unknown): v is string | null => v === null || isString(v);
 const isCountOrNull = (v: unknown): v is number | null => v === null || isCount(v);
-// A design, folder or tab id the workbench names (1 to 64 characters, as a ref).
+// A site, folder or tab id the workbench names (1 to 64 characters, as a ref).
 const isId = (v: unknown): v is string =>
   isString(v) && v.length >= 1 && v.length <= REF_MAX_LENGTH;
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
@@ -140,16 +140,16 @@ const TO_WORKBENCH: Record<string, Parser> = {
         ? { type: 'livesites:ready', v: 1, scope: 'workspace', role: m.role as WorkbenchRole }
         : null;
     }
-    return isString(m.designId) &&
-      isString(m.designName) &&
+    return isString(m.siteId) &&
+      isString(m.siteName) &&
       isString(m.tabId) &&
       isString(m.tabName) &&
       ROLES.includes(m.role)
       ? {
           type: 'livesites:ready',
           v: 1,
-          designId: m.designId,
-          designName: m.designName,
+          siteId: m.siteId,
+          siteName: m.siteName,
           tabId: m.tabId,
           tabName: m.tabName,
           role: m.role as WorkbenchRole,
@@ -162,9 +162,9 @@ const TO_WORKBENCH: Record<string, Parser> = {
     m.view.length <= REF_MAX_LENGTH &&
     isStringOrNull(m.folderId) &&
     isStringOrNull(m.folderName) &&
-    isCountOrNull(m.designCount) &&
-    isStringOrNull(m.designId) &&
-    isStringOrNull(m.designName) &&
+    isCountOrNull(m.siteCount) &&
+    isStringOrNull(m.siteId) &&
+    isStringOrNull(m.siteName) &&
     isStringOrNull(m.tabId) &&
     isStringOrNull(m.tabName) &&
     ROLES.includes(m.role)
@@ -174,9 +174,9 @@ const TO_WORKBENCH: Record<string, Parser> = {
           view: m.view,
           folderId: m.folderId,
           folderName: m.folderName,
-          designCount: m.designCount,
-          designId: m.designId,
-          designName: m.designName,
+          siteCount: m.siteCount,
+          siteId: m.siteId,
+          siteName: m.siteName,
           tabId: m.tabId,
           tabName: m.tabName,
           role: m.role as WorkbenchRole,
@@ -187,8 +187,8 @@ const TO_WORKBENCH: Record<string, Parser> = {
       ? { type: 'livesites:tab', v: 1, tabId: m.tabId, tabName: m.tabName }
       : null,
   'livesites:selection': (m) =>
-    isString(m.designId) &&
-    isString(m.designName) &&
+    isString(m.siteId) &&
+    isString(m.siteName) &&
     isString(m.tabId) &&
     isCount(m.rev) &&
     isCount(m.count) &&
@@ -196,8 +196,8 @@ const TO_WORKBENCH: Record<string, Parser> = {
       ? {
           type: 'livesites:selection',
           v: 1,
-          designId: m.designId,
-          designName: m.designName,
+          siteId: m.siteId,
+          siteName: m.siteName,
           tabId: m.tabId,
           rev: m.rev,
           count: m.count,
@@ -216,9 +216,9 @@ function openTargetOf(to: unknown): WorkbenchOpenTarget | null {
   const t = to as Fields;
   if (t.view === 'home') return { view: 'home' };
   if (isId(t.folderId)) return { folderId: t.folderId };
-  if (!isId(t.designId)) return null;
-  if (t.tabId === undefined) return { designId: t.designId };
-  return isId(t.tabId) ? { designId: t.designId, tabId: t.tabId } : null;
+  if (!isId(t.siteId)) return null;
+  if (t.tabId === undefined) return { siteId: t.siteId };
+  return isId(t.tabId) ? { siteId: t.siteId, tabId: t.tabId } : null;
 }
 
 const TO_PAGE: Record<string, Parser> = {

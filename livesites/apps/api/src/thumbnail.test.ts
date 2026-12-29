@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PEN_INK, penColourHex } from '@livesites/design';
-import type { DesignDTO, DesignEnv } from './types';
+import type { SiteDTO, SiteEnv } from './types';
 
-// A design drawn for liveworkspace's previews (liveworkspace/docs/specs/006-media/previews.md): the platform stores and serves it, so
+// A site drawn for liveworkspace's previews (liveworkspace/docs/specs/006-media/previews.md): the platform stores and serves it, so
 // these pin only the drawing. The tab body and its count stamp come through the db layer, mocked here;
 // renderElementsToSvg stays real, it's pure.
 const db = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ type StubImage = {
 } | null;
 const media = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('./media', () => ({
-  mediaClient: (env: DesignEnv) =>
+  mediaClient: (env: SiteEnv) =>
     env.MEDIA_KEY
       ? {
           bytes: async (id: string) => {
@@ -38,16 +38,16 @@ vi.mock('./media', () => ({
       : null,
 }));
 
-import { drawDesign } from './thumbnail';
+import { drawSite } from './thumbnail';
 
 // A deploy with the media service, so a drawing inlines its images.
-const ENV = { MEDIA_KEY: 'k' } as unknown as DesignEnv;
+const ENV = { MEDIA_KEY: 'k' } as unknown as SiteEnv;
 
 function draw(
-  doc: DesignDTO,
+  doc: SiteDTO,
   opts: { tabId?: string | null; defer?: (p: Promise<unknown>) => void } = {},
 ): Promise<string | null> {
-  return drawDesign(ENV, doc, opts.tabId ?? null, opts.defer ? { defer: opts.defer } : {});
+  return drawSite(ENV, doc, opts.tabId ?? null, opts.defer ? { defer: opts.defer } : {});
 }
 
 const PNG = {
@@ -55,7 +55,7 @@ const PNG = {
   httpMetadata: { contentType: 'image/png' },
 };
 
-function liveDoc(over: Partial<DesignDTO> = {}): DesignDTO {
+function liveDoc(over: Partial<SiteDTO> = {}): SiteDTO {
   return {
     id: 'd1',
     ownerId: 'o1',
@@ -96,7 +96,7 @@ beforeEach(() => {
   media.get.mockResolvedValue(null);
 });
 
-describe('drawDesign', () => {
+describe('drawSite', () => {
   it('draws the first tab, or the one asked for', async () => {
     db.getTabBody.mockResolvedValue(stored(TAB_DATA));
     expect(await draw(liveDoc())).toContain('<svg');
@@ -160,7 +160,7 @@ describe('drawDesign', () => {
   });
 
   // The lazy backfill (the baseline migration): a tab stored before the count existed gets it from this parse,
-  // so an old empty design is asked for at most once.
+  // so an old empty site is asked for at most once.
   it('records an unknown count from the body it parsed, empty or drawn', async () => {
     db.getTabBody.mockResolvedValue(stored(JSON.stringify({ elements: [] }), null));
     expect(await draw(liveDoc())).toBeNull();
@@ -216,12 +216,12 @@ describe('drawDesign', () => {
     const out = await draw(liveDoc());
     expect(out).toContain('stroke-dasharray="4 4"'); // dashed placeholder
     expect(out).not.toContain('<image');
-    expect(await drawDesign({} as DesignEnv, liveDoc(), null)).toContain('stroke-dasharray="4 4"');
+    expect(await drawSite({} as SiteEnv, liveDoc(), null)).toContain('stroke-dasharray="4 4"');
   });
 
-  // An id the design may not serve (docs/specs/009-elements/images.md, "Placement grants")
+  // An id the site may not serve (docs/specs/009-elements/images.md, "Placement grants")
   // is never read and keeps the placeholder.
-  it('keeps the placeholder for an image the design may not serve, without reading it', async () => {
+  it('keeps the placeholder for an image the site may not serve, without reading it', async () => {
     const tabData = JSON.stringify({
       elements: [
         { id: 'e1', type: 'image', x: 0, y: 0, width: 100, height: 80, imageId: 'foreign' },
@@ -242,7 +242,7 @@ describe('drawDesign', () => {
 
 // Retired schemes (docs/specs/011-theme/retired-schemes.md): the drawing parses `tabs.data` itself,
 // so it runs the same stored-tab migration as every other read.
-// docs/specs/006-design/design-snapshots.md "Pages tabs": the first page alone, as an export draws it.
+// docs/specs/006-site/site-snapshots.md "Pages tabs": the first page alone, as an export draws it.
 describe('a drawing of a Pages tab', () => {
   const A4 = { orientation: 'portrait', size: 'a4' };
   const PICTURE = 'b'.repeat(32);

@@ -60,21 +60,21 @@ describe('failureOf', () => {
 
   it('reads an address failure: not found with the nearest, ambiguous, usage', () => {
     const candidates = [{ ref: 'aaaa1', name: 'Auth flow', detail: 'personal' }];
-    const base = { what: 'design' as const, input: 'Auth', hint: 'livesites site ls' };
+    const base = { what: 'site' as const, input: 'Auth', hint: 'livesites site ls' };
     expect(
       failureOf(
         new AddressError({
           ...base,
           kind: 'not-found',
           candidates,
-          message: 'no design matches "Auth"',
+          message: 'no site matches "Auth"',
         }),
         HOST,
       ),
     ).toEqual({
       exit: EXIT.notFound,
       code: 'not_found',
-      message: 'no design matches "Auth"; the nearest:',
+      message: 'no site matches "Auth"; the nearest:',
       lines: ['aaaa1     "Auth flow"             personal'],
       hint: 'livesites site ls',
     });
@@ -156,7 +156,7 @@ describe('failureOf', () => {
 describe('render', () => {
   const ls = verbById('site.ls')!;
   const out = {
-    designs: [
+    sites: [
       {
         ref: 'aaaa1',
         id: 'aaaa1-full',
@@ -178,7 +178,7 @@ describe('render', () => {
 
   it('picks fields of each list item, or of the output', () => {
     expect(JSON.parse(render(ls, out, { json: true, fields: ['name'], quiet: false }))).toEqual({
-      designs: [{ name: 'Auth flow' }],
+      sites: [{ name: 'Auth flow' }],
       more: 0,
     });
     const status = verbById('auth.status')!;

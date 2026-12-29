@@ -32,7 +32,7 @@ function describeCard(
   switch (link.kind) {
     case 'url':
       return { title: meta?.title ?? hostOf(link.url), destination: link.url };
-    case 'design':
+    case 'site':
       return { title: 'Site', destination: link.name };
     // A screen link plays in Prototype mode (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
     case 'page':
@@ -58,7 +58,7 @@ export function LinkCardView({
   onFollow,
 }: {
   element: LinkCardElement;
-  // This design's tabs (id + name) so a tab / element link can name its
+  // This site's tabs (id + name) so a tab / element link can name its
   // target tab on the destination line.
   tabs?: { id: string; name: string }[];
   // Follow the card's configured link. Provided only when the card HAS a
@@ -173,9 +173,9 @@ export function LinkCardView({
 // favicon failed / hasn't unfurled): a small kind-appropriate glyph so the
 // row never collapses to a bare label.
 function LinkGlyph({ kind }: { kind: NonNullable<LinkCardElement['link']>['kind'] }) {
-  // A design is a file, a tab or element jump a panel, anything else a URL.
+  // A site is a file, a tab or element jump a panel, anything else a URL.
   const prims =
-    kind === 'design'
+    kind === 'site'
       ? lucideFile
       : kind === 'tab' || kind === 'element' || kind === 'page' || kind === 'back'
         ? lucidePanelsTopLeft

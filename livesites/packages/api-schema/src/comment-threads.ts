@@ -1,9 +1,9 @@
-// Comment threads as the api lists them across a design (docs/specs/024-agents/agent-presence.md "Comments",
+// Comment threads as the api lists them across a site (docs/specs/024-agents/agent-presence.md "Comments",
 // blueprint "REST"): one thread per element, with the element's ref and label, so an agent can read the
 // conversation without reading the tab. The statuses and the text cap are liveworkspace's
 // (@liveworkspace/api-schema/comment-threads). The thread is the same shape as every product's
 // (DocumentCommentThread there), declared here so the api's OpenAPI document keeps naming it
-// `DesignCommentThread`.
+// `SiteCommentThread`.
 
 import type { CommentMention, ReactionSummary } from '@livesites/design';
 
@@ -14,7 +14,7 @@ export {
   type CommentListStatus,
 } from '@liveworkspace/api-schema/comment-threads';
 
-export type DesignCommentThread = {
+export type SiteCommentThread = {
   tabId: string;
   tabName: string;
   elementId: string;
@@ -40,5 +40,5 @@ export type DesignCommentThread = {
   }[];
 };
 
-// GET /api/designs/:id/comments?status=open|resolved|all.
-export type DesignCommentsResponse = { threads: DesignCommentThread[] };
+// GET /api/sites/:id/comments?status=open|resolved|all.
+export type SiteCommentsResponse = { threads: SiteCommentThread[] };

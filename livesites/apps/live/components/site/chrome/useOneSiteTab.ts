@@ -3,8 +3,8 @@
 // an item that came with several tabs (an import, an older site, an agent) opens on its first site tab and stays there.
 // The others are kept, untouched, and readable through Export and the API.
 import { useEffect } from 'react';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
-import { useSelectTab } from '@/app/design/[id]/useSelectTab';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
+import { useSelectTab } from '@/app/site/[id]/useSelectTab';
 
 /** The tab a livesites item shows: its first with a site, else its first. */
 export function siteTabOf<T extends { id: string; site?: unknown }>(

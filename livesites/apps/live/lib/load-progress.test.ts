@@ -37,17 +37,17 @@ describe('this editor’s load progress', () => {
     armLoadWatchdog(vi.fn(), {
       online: () => true,
       storage,
-      url: 'https://x.test/design/d1',
+      url: 'https://x.test/site/d1',
       now: () => 1_000_000,
       reload,
       warn,
     });
-    setLoadStep('design');
+    setLoadStep('site');
     vi.advanceTimersByTime(LOAD_TIMEOUT_MS);
-    expect(getLoadProgress()).toMatchObject({ step: 'design', timedOut: true, healing: true });
+    expect(getLoadProgress()).toMatchObject({ step: 'site', timedOut: true, healing: true });
     expect(warn.mock.calls.map((c): unknown => c[0])).toEqual([
-      'DesignLoad.TimedOut.Design',
-      'DesignLoad.AutoReload',
+      'SiteLoad.TimedOut.Design',
+      'SiteLoad.AutoReload',
     ]);
     vi.advanceTimersByTime(AUTO_RELOAD_DELAY_MS);
     expect(reload).toHaveBeenCalledTimes(1);
@@ -56,7 +56,7 @@ describe('this editor’s load progress', () => {
   });
 
   it('names its own step for telemetry', () => {
-    expect(loadStepToken('design')).toBe('Design');
+    expect(loadStepToken('site')).toBe('Design');
     expect(loadStepToken('first-tab')).toBe('FirstTab');
   });
 });

@@ -3,7 +3,7 @@ import { buildTemplateTab, TEMPLATES } from '@livesites/templates';
 import { applyEditOperations, parseEditOperations } from '@livesites/edit-operations';
 import { lint } from './fixtures/build';
 
-// Templates are the editor's own designs.
+// Templates are the editor's own sites.
 describe('templates', () => {
   // Their text fits its box and never prints over other text: an agent starts from these, and a template that
   // overflows as made reads as the agent's mistake (a sketchnote's heading over its big idea).

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiCreateRoomTicket } from './designs';
+import { apiCreateRoomTicket } from './sites';
 
 // docs/specs/012-collaboration/realtime-conflict-resolution.md "A ticket mint that gets no answer opens no socket":
 // a refusal answers null, so the connector's refusal path runs; no answer at all throws, so it backs off instead.
@@ -35,7 +35,7 @@ describe('apiCreateRoomTicket', () => {
   it('answers the ticket the api mints', async () => {
     const seen = answer(() => Response.json({ ticket: 't1' }));
     expect(await settle(apiCreateRoomTicket('owner', 'd1'))).toEqual({ ticket: 't1' });
-    expect(seen[0]).toMatch(/\/designs\/d1\/room-ticket$/);
+    expect(seen[0]).toMatch(/\/sites\/d1\/room-ticket$/);
   });
 
   it('is null at once when the api refuses', async () => {

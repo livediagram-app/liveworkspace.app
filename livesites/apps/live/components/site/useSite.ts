@@ -3,7 +3,7 @@
 // reaches everyone in the room as the tab's site steps.
 import { useCallback } from 'react';
 import type { Site } from '@livesites/design/site';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export type SiteApi = {
   site: Site | null;

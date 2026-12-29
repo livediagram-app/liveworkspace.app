@@ -1,7 +1,7 @@
 // How a tab's pages are summarised for agents (docs/specs/024-agents/pages-for-agents.md
 // "change_pages" answer, "Reading: the pages view"): each page's place, kind, size and rectangle on
-// the canvas, where update_design puts elements onto it. Shared by the api's answer (@livesites/edit-operations) and
-// the pages view (@livesites/design-views).
+// the canvas, where update_site puts elements onto it. Shared by the api's answer (@livesites/edit-operations) and
+// the pages view (@livesites/site-views).
 import {
   elementIdsOnPage,
   pagesOf,
@@ -88,4 +88,4 @@ export function pageSummaries(tab: PagesTab, laidOut?: LaidOutTexts): PageSummar
 
 /** The answer's line for laid-out pages whose texts did not fit it, or null. */
 export const pagesTextsLeftOut = (pages: readonly PageSummary[], laidOut?: LaidOutTexts) =>
-  textsLeftOutLine(pages, laidOut, 'read_design with view "pages"');
+  textsLeftOutLine(pages, laidOut, 'read_site with view "pages"');

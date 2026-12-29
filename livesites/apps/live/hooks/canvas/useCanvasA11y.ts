@@ -51,7 +51,7 @@ type CanvasA11yDeps = {
   editingId: string | null;
   selectElement: (id: string) => void;
   lockedByOther: (id: string) => boolean;
-  // Elements on a hidden or locked layer (docs/specs/006-design/layers.md): skipped by the
+  // Elements on a hidden or locked layer (docs/specs/006-site/layers.md): skipped by the
   // traversal exactly like remotely-locked ones.
   layerInertIds: Set<string>;
   scrollIntoView: (x: number, y: number, w: number, h: number) => void;

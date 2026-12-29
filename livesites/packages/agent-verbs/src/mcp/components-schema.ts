@@ -1,5 +1,5 @@
 // The components tool's input and output shapes (docs/specs/015-api/mcp-server.md §4.9e): change_components makes
-// one change a call to the design's component library: make a main of elements, patch one, or detach an instance.
+// one change a call to the site's component library: make a main of elements, patch one, or detach an instance.
 import { z } from 'zod';
 import { COMPONENT_NAME_MAX, MAX_COMPONENT_ELEMENTS } from '@livesites/design';
 
@@ -7,16 +7,14 @@ const tabId = z.string().optional().describe('The tab. Absent: the first tab.');
 const ids = z.array(z.string().min(1));
 
 export const changeComponentsShape = {
-  designId: z.string().describe('The site (from find_designs).'),
+  siteId: z.string().describe('The site (from find_sites).'),
   make: z
     .object({
       tabId,
       elementIds: ids
         .min(1)
         .max(MAX_COMPONENT_ELEMENTS)
-        .describe(
-          'The elements to make a component of: their ids, or the refs read_design prints.',
-        ),
+        .describe('The elements to make a component of: their ids, or the refs read_site prints.'),
       name: z
         .string()
         .optional()
@@ -32,7 +30,7 @@ export const changeComponentsShape = {
     ),
   patch: z
     .object({
-      componentId: z.string().describe('The main (an id read_design view "components" prints).'),
+      componentId: z.string().describe('The main (an id read_site view "components" prints).'),
       name: z.string().optional().describe('Its new name.'),
       archived: z
         .boolean()
@@ -76,7 +74,7 @@ const summaryOut = z
   .describe('The main as stored.');
 
 export const changeComponentsOutput = {
-  designId: z.string().describe('The site id.'),
+  siteId: z.string().describe('The site id.'),
   component: summaryOut.nullable().describe('The main made or changed; null for a detach.'),
   lines: z.array(z.string()).describe('What changed on the tab, one line each (none for a patch).'),
   rev: z.number().nullable().describe('The tab revision written; null for a patch.'),

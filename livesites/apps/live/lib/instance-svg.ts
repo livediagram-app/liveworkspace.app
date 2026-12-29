@@ -10,7 +10,7 @@ import {
   svgBoxed,
   svgShadowDefs,
   type CanvasSurface,
-  type DesignComponent,
+  type CanvasComponent,
   type ShapeElement,
   type Tab,
 } from '@livesites/design';
@@ -24,7 +24,7 @@ import { exportChartInk } from './export-chart-ink';
  *  arrows over them, as the exports paint a band. Linear in the main's elements. */
 export function instanceMarkup(
   instance: ShapeElement,
-  main: DesignComponent,
+  main: CanvasComponent,
   tab: Pick<Tab, 'font' | 'finish' | 'theme'>,
   surface: CanvasSurface,
   paper: string,

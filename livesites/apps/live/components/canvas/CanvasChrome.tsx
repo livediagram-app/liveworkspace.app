@@ -7,7 +7,7 @@ import { CanvasGuideOverlay } from '@/components/canvas/CanvasGuideOverlay';
 import { CanvasDrawPreview } from '@/components/canvas/CanvasDrawPreview';
 import { TopCenterChrome } from '@/components/chrome/TopCenterChrome';
 // Lazy-load the visitor name prompt the same way ExportTabDialog + ShareDialog already are. It is gated on
-// `showIdentityPrompt`, false on the common path (the owner opening their own design); for a visitor the empty
+// `showIdentityPrompt`, false on the common path (the owner opening their own site); for a visitor the empty
 // canvas underneath has already rendered, so the prompt fades in a frame later rather than blocking the route on its JS.
 import dynamic from 'next/dynamic';
 import { askNameCard, closeNameCard } from '@liveworkspace/workbench/lib/name-card';
@@ -118,7 +118,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
     canRedo,
     canUndo,
     canvasTool,
-    designName,
+    siteName,
     drawDrag,
     drawHover,
     elements,
@@ -415,7 +415,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {showIdentityPrompt ? (
         <IdentityPrompt
           participant={selfParticipant}
-          designName={designName}
+          siteName={siteName}
           lockedName={identityLockedName}
           canComment={paletteShown}
           onJoin={(name) => {

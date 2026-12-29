@@ -95,7 +95,7 @@ export type PageExportFrame = {
   // A wireframe page's screen outline (SVG path data, canvas coordinates): what its elements are
   // cut off at. Absent: the frame's bounds cut them.
   clipPath?: string;
-  // The id of the <clipPath> of it that `backgroundSvg` defines, for an SVG drawing it in one design.
+  // The id of the <clipPath> of it that `backgroundSvg` defines, for an SVG drawing it in one site.
   clipId?: string;
   // Markup drawn over the elements: a wireframe page's camera in its screen and its system bars.
   overlaySvg?: string;

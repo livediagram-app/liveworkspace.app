@@ -3,9 +3,9 @@ import { bakerySite } from '@livesites/site-build/testing';
 import type { Site, SiteNode } from '@livesites/design/site';
 import type { PublishEvent, PublishStatus } from '@livesites/api-schema/publish';
 import { makeTestRouteContext } from '../routes/test-route-context';
-import { handleDesigns } from '../routes/designs';
+import { handleSites } from '../routes/sites';
 import { sqliteD1 } from '../test-sqlite-d1';
-import type { DesignGrant } from '../index-service';
+import type { SiteGrant } from '../index-service';
 import type { Env } from '../types';
 import { handleModeration } from './moderation';
 import { handleSiteReports } from './site-reports';
@@ -25,7 +25,7 @@ function plainSite(): Site {
 
 type Who = 'owner' | 'editor-link' | 'participant' | 'viewer' | 'guest-editor';
 
-function grantFor(who: Who): DesignGrant {
+function grantFor(who: Who): SiteGrant {
   const base = { item: 'D', tab: null, team: null, exp: 9e9, token: 't' };
   switch (who) {
     case 'owner':
@@ -67,8 +67,8 @@ async function setUp(extra: Partial<Env> = {}) {
     ...extra,
   } as unknown as Partial<Env>;
   const db = sqliteD1(env);
-  await handleDesigns(
-    makeTestRouteContext('POST', '/api/designs', {
+  await handleSites(
+    makeTestRouteContext('POST', '/api/sites', {
       env: db.env,
       owner: 'user_o',
       accountUserId: 'user_o',
@@ -85,8 +85,8 @@ async function setUp(extra: Partial<Env> = {}) {
     body?: unknown,
     headers?: Record<string, string>,
   ) =>
-    handleDesigns(
-      makeTestRouteContext(method, `/api/designs/D/publish${path}`, {
+    handleSites(
+      makeTestRouteContext(method, `/api/sites/D/publish${path}`, {
         env: db.env,
         owner: ids[who] ?? 'guest_g',
         accountUserId: ids[who],

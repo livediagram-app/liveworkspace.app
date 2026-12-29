@@ -128,8 +128,8 @@ describe('palette layouts', () => {
   });
 
   it('flattens what a page kind offers: rows into their elements, each tile once, the catalogues it shows', () => {
-    const design = paletteOffer('pages');
-    const ids = design.tiles.map((t) => t.id);
+    const siteItem = paletteOffer('pages');
+    const ids = siteItem.tiles.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('devices:phone');
     expect(ids).not.toContain('components:devices');

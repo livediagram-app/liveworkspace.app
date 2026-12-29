@@ -67,7 +67,7 @@ export const COMMUNITY_COPIES = chart(
   'Someone made their own copy of a post to start from: Make a Copy in the gallery, or a Community tile in the template start.',
 );
 
-// Discovery: how people look for designs. Only the kind of filter, never what was typed or picked.
+// Discovery: how people look for sites. Only the kind of filter, never what was typed or picked.
 export const COMMUNITY_SEARCHES = chart(
   'Community',
   'Searched',

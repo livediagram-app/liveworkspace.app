@@ -18,7 +18,7 @@ import { StylePanel } from './style/StylePanel';
 import { frameSiteKey, openingFrame } from './site-frame';
 import { frameBreakpoint } from './devices';
 import { rightPanelContent, useSiteRightPanel } from './chrome/right-panel';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { useOneSiteTab } from './chrome/useOneSiteTab';
 import { RemixSheet } from './RemixSheet';
 import { SiteDesignPanel } from './SiteDesignPanel';
@@ -47,11 +47,11 @@ export function SitePanels() {
   const lane = useSiteRightPanel(canEdit);
   const { fit } = useSiteView();
   const hasSite = site !== null;
-  const designId = useOptionalEditorContext()?.designId ?? null;
+  const siteId = useOptionalEditorContext()?.siteId ?? null;
   // A site opens with nothing selected, on the device it was left at (a phone on a phone), framed to its first page.
   useEffect(() => {
     resetSiteEditor();
-    frameSiteKey.current = designId ?? tabId;
+    frameSiteKey.current = siteId ?? tabId;
     const opening = openingFrame(frameSiteKey.current, phone);
     setSiteEditor({ frame: opening, breakpoint: frameBreakpoint(opening) });
     if (!hasSite) return;
@@ -62,7 +62,7 @@ export function SitePanels() {
       cancelAnimationFrame(frame);
       window.clearTimeout(later);
     };
-  }, [tabId, designId, hasSite, phone, fit]);
+  }, [tabId, siteId, hasSite, phone, fit]);
   useEffect(() => {
     if (!hasSite) return;
     siteFitRef.current = () => fit(siteEditorState().pageId);
@@ -93,14 +93,14 @@ export function SitePanels() {
   if (!site) return canEdit ? <StartSiteDialog /> : <EditorStartPanels />;
   // A desktop's right panel holds one thing at a time; a phone's sheets, likewise.
   const right = rightPanelContent({ panel, selection }, canEdit);
-  const design = phone ? canEdit && selection && panel === 'design' : right === 'design';
+  const siteItem = phone ? canEdit && selection && panel === 'design' : right === 'design';
   return (
     <>
       {phone && panel === 'pages' ? <SitePagesSheet /> : null}
       {panel === 'style' && canEdit ? <StylePanel /> : null}
       {phone && panel === 'remix' && canEdit ? <RemixSheet /> : null}
       {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
-      {design ? <SiteDesignPanel /> : null}
+      {siteItem ? <SiteDesignPanel /> : null}
       {/* The right panel's lane, kept free by an Editor's Fit on a wide window, so selecting never moves the frame
           (site-editor.md "The canvas"). Nothing drawn: Fit measures it. */}
       {lane.lane ? (

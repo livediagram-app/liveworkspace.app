@@ -19,7 +19,7 @@ import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
 import { teamsOfToken } from '@liveworkspace/index-client/browser';
 import { currentBearer } from './api/core';
 
-// livesites's own designs open here; another app's item opens on its own site (`@liveworkspace/sites` APP_ITEMS).
+// livesites's own sites open here; another app's item opens on its own site (`@liveworkspace/sites` APP_ITEMS).
 export const itemHref: ItemHref = (item, at) => {
   const origin = item.app === 'livesites' ? '' : siteUrlHere(siteOfApp(item.app));
   const query = item.sharedVia ? `?s=${encodeURIComponent(item.sharedVia)}` : '';
@@ -28,17 +28,17 @@ export const itemHref: ItemHref = (item, at) => {
   return `${origin}${APP_ITEMS[item.app].itemPath}${encodeURIComponent(item.id)}${query}${pin}`;
 };
 
-// A link opens the design on this site as `/design/shared?s=<code>`: the code names the design, and that address is the
-// one whose page head names it, so the link previews as the design in chat apps (src/share-page.ts).
+// A link opens the site on this site as `/site/shared?s=<code>`: the code names the site, and that address is the
+// one whose page head names it, so the link previews as the site in chat apps (src/share-page.ts).
 export const shareUrl: ShareUrl = (link) => shareAddress(link.code);
 
 /** A share code's address on this site (Inspect's link adds its parameter to it). */
 export function shareAddress(code: string): string {
-  return `${typeof window === 'undefined' ? '' : window.location.origin}/design/shared?s=${encodeURIComponent(code)}`;
+  return `${typeof window === 'undefined' ? '' : window.location.origin}/site/shared?s=${encodeURIComponent(code)}`;
 }
 
 // New from the Explorer: the /new flow, filed where the person pressed it.
-export function newDesignHref(placement: Placement | null): string {
+export function newSiteHref(placement: Placement | null): string {
   const params = new URLSearchParams();
   if (placement?.folderId) params.set('folder', placement.folderId);
   if (placement?.teamId) params.set('team', placement.teamId);
@@ -63,13 +63,13 @@ export function useTokenTeams(signedIn: boolean | undefined): TeamRef[] {
 }
 
 // Each Explorer view's Help article: the Help button in its page header, and Home's in the hero's corner. Search opens
-// Search and Filter Designs.
+// Search and Filter Sites.
 const VIEW_HELP: Partial<Record<ExplorerView['kind'], HelpArticleKey>> = {
   home: 'explorerPage',
   all: 'myWork',
   folder: 'folders',
   team: 'teamSpaces',
-  recent: 'recentDesigns',
+  recent: 'recentSites',
   shared: 'sharedWithYou',
   inbox: 'inbox',
   trash: 'trash',

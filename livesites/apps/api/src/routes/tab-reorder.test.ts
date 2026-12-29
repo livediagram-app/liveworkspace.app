@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
-// A reorder writes only the design's own tabs, each once. It wrote a statement per entry the request named, so a
-// body of ids the design lacks held the room up for each.
+// A reorder writes only the site's own tabs, each once. It wrote a statement per entry the request named, so a
+// body of ids the site lacks held the room up for each.
 
 type Opts = Parameters<typeof makeTestRouteContext>[2];
 const call = (db: SqliteD1, method: string, path: string, opts: Opts = {}) =>
-  handleDesigns(makeTestRouteContext(method, path, { env: db.env, owner: 'owner', ...opts }));
+  handleSites(makeTestRouteContext(method, path, { env: db.env, owner: 'owner', ...opts }));
 
 async function threeTabs(): Promise<SqliteD1> {
   const db = sqliteD1();
-  const res = await call(db, 'POST', '/api/designs', {
+  const res = await call(db, 'POST', '/api/sites', {
     body: {
       id: 'P',
       name: 'Roadmap',
@@ -26,14 +26,14 @@ async function threeTabs(): Promise<SqliteD1> {
 const order = (db: SqliteD1) =>
   (
     db.sql
-      .prepare("SELECT tab_id, folder FROM design_tabs WHERE design_id = 'P' ORDER BY order_index")
+      .prepare("SELECT tab_id, folder FROM site_tabs WHERE site_id = 'P' ORDER BY order_index")
       .all() as { tab_id: string; folder: string | null }[]
   ).map((r) => `${r.tab_id}${r.folder ? `@${r.folder}` : ''}`);
 
 describe('reordering tabs', () => {
-  it('places the named tabs, skipping ids the design lacks, the last place an id is named winning', async () => {
+  it('places the named tabs, skipping ids the site lacks, the last place an id is named winning', async () => {
     const db = await threeTabs();
-    const res = await call(db, 'PUT', '/api/designs/P', {
+    const res = await call(db, 'PUT', '/api/sites/P', {
       body: {
         name: 'Roadmap',
         tabs: ['nope', 't3', { id: 't1', folder: 'A' }, 't3', 't2', 'ghost'],
@@ -43,14 +43,13 @@ describe('reordering tabs', () => {
     expect(order(db)).toEqual(['t1@A', 't3', 't2']);
   });
 
-  it('writes no more than the design holds, however many ids a request names', async () => {
+  it('writes no more than the site holds, however many ids a request names', async () => {
     const db = await threeTabs();
     const tabs = [...Array.from({ length: 100_000 }, () => 'nope'), 't3', 't2', 't1'];
     let status = 0;
     // The request's own work, timed in CPU.
     const ms = await cpuMsOfAsync(async () => {
-      status = (await call(db, 'PUT', '/api/designs/P', { body: { name: 'Roadmap', tabs } }))
-        .status;
+      status = (await call(db, 'PUT', '/api/sites/P', { body: { name: 'Roadmap', tabs } })).status;
     });
     expect(status).toBe(200);
     expect(order(db)).toEqual(['t3', 't2', 't1']);

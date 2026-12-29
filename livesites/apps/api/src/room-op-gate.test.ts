@@ -15,7 +15,7 @@ describe('gateClientOp', () => {
     expect(gateClientOp({ kind: 'share-revoked', code: 'x' }, as('edit'))).toEqual(DROP);
   });
 
-  // docs/specs/006-design/delta-saves.md "A peer's save moves the base copy": sequenced after the save's ops, an
+  // docs/specs/006-site/delta-saves.md "A peer's save moves the base copy": sequenced after the save's ops, an
   // Editor's alone, and a scoped session's for its own tab only.
   it("relays an Editor's tab-saved as a mutation, never a Participant's or a Viewer's", () => {
     const saved = { kind: 'tab-saved', tabId: 't', rev: 3, digest: 'a'.repeat(64) };
@@ -83,7 +83,7 @@ describe('gateClientOp', () => {
       relay(false),
     );
     expect(gateClientOp({ kind: 'tab', tabId: 't2', tab: { id: 't2' } }, scoped)).toEqual(DROP);
-    expect(gateClientOp({ kind: 'design-meta' }, scoped)).toEqual(DROP);
+    expect(gateClientOp({ kind: 'site-meta' }, scoped)).toEqual(DROP);
   });
 });
 

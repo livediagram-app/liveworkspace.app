@@ -1,5 +1,5 @@
 // Connected content's doors from the editor (docs/specs/050-connected-content/blueprints/editor.md): the person's
-// items of a kind, a plan's forms, a design's pages, one source read for drawing, an article's cover and a wireframe
+// items of a kind, a plan's forms, a site's pages, one source read for drawing, an article's cover and a wireframe
 // page's elements, each through `/api/connected/*` with the person's own token. A refusal rejects with a
 // ConnectedError whose message is the api's own words, fit to show.
 import type {

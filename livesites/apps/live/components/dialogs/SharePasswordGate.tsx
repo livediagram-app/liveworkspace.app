@@ -1,7 +1,7 @@
 'use client';
 
 // The share-link password gate (@liveworkspace/workbench/components/dialogs/SharePasswordGate), in this
-// product's word: "This design is password-protected". Only the noun is this editor's.
+// product's word: "This site is password-protected". Only the noun is this editor's.
 import {
   SharePasswordGate as WorkbenchSharePasswordGate,
   type SharePasswordGateProps,

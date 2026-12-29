@@ -1,9 +1,9 @@
 // What a share link opens, for API clients and the live app (index-adapters.ts). What a link shows without opening
 // (its live image, its share card and the name a link preview reads) is liveworkspace's
 // (liveworkspace/docs/specs/006-media/previews.md): the router sends `/api/share/<code>/image.svg|image.png|card`
-// there, and the design only draws (routes/internal-items.ts, the export door).
+// there, and the site only draws (routes/internal-items.ts, the export door).
 
-import { designRoom } from '../design-client';
+import { siteRoom } from '../site-client';
 import { notFound, json } from '../responses';
 import type { RouteContext } from './context';
 import { clientFor, refusal } from './index-adapters';
@@ -25,13 +25,13 @@ export async function handleShare(ctx: RouteContext): Promise<Response> {
   } catch (err) {
     return refusal(err);
   }
-  const room = designRoom(env, resolved.id);
+  const room = siteRoom(env, resolved.id);
   const post = await room.community();
   const isCommunity = post !== null && post.code === code;
   const community = isCommunity && post.open ? await room.communityListing(code) : null;
   if (isCommunity && !community) return notFound();
   return json({
-    design: { id: resolved.id, name: resolved.name },
+    site: { id: resolved.id, name: resolved.name },
     role: isCommunity ? 'view' : resolved.level,
     tabId: isCommunity ? null : resolved.tabId,
     ...(community ? { community } : {}),

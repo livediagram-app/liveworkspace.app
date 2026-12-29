@@ -8,7 +8,7 @@ import { THEME_PRESETS } from '@livesites/design/site';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import { resolveTab } from '../addressing';
-import { designOf } from './shared';
+import { siteItemOf } from './shared';
 import {
   changeSite,
   publishSite,
@@ -18,7 +18,7 @@ import {
   type SiteRefused,
 } from '../site/site-calls';
 import { changeSiteShape } from '../mcp/site-schema';
-import { READ_DESIGN_DEFAULT_BUDGET } from '../mcp/schema';
+import { READ_SITE_DEFAULT_BUDGET } from '../mcp/schema';
 
 const siteArg = z.string().describe('A name, id prefix or livesites URL');
 const tabFlag = z.string().optional().describe('A tab name or id prefix; the first by default');
@@ -41,9 +41,9 @@ const refusal = (r: SiteRefused, hint = OUTLINE_HINT) =>
 
 // The site, and the tab named (by name or id prefix) when one is.
 async function where(ctx: VerbContext, site: string, tab: string | undefined) {
-  const design = await designOf(ctx, site);
-  const tabId = tab ? resolveTab(design.tabs, tab, site, ctx.log).id : undefined;
-  return { designId: design.id, tabId };
+  const siteItem = await siteItemOf(ctx, site);
+  const tabId = tab ? resolveTab(siteItem.tabs, tab, site, ctx.log).id : undefined;
+  return { siteId: siteItem.id, tabId };
 }
 
 const doneOutput = z.object({
@@ -93,9 +93,9 @@ export const siteOutline = defineVerb({
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
     const at = await where(ctx, input.site, input.tab);
-    const read = await readSite(ctx.api, at.designId, {
+    const read = await readSite(ctx.api, at.siteId, {
       ...(at.tabId ? { tabId: at.tabId } : {}),
-      budget: input.budget ?? READ_DESIGN_DEFAULT_BUDGET,
+      budget: input.budget ?? READ_SITE_DEFAULT_BUDGET,
       ...(input.ref !== undefined ? { ref: input.ref } : {}),
     });
     if (!read.ok) throw refusal(read);
@@ -138,7 +138,7 @@ export const siteChange = defineVerb({
     const at = await where(ctx, input.site, input.tab);
     const done = await changeSite(
       ctx.api,
-      at.designId,
+      at.siteId,
       { ...(at.tabId ? { tabId: at.tabId } : {}), changes },
       'cli',
     );
@@ -193,7 +193,7 @@ export const siteStart = defineVerb({
     const at = await where(ctx, input.site, input.tab);
     const done = await changeSite(
       ctx.api,
-      at.designId,
+      at.siteId,
       { ...(at.tabId ? { tabId: at.tabId } : {}), changes: [start] },
       'cli',
     );
@@ -230,8 +230,8 @@ export const sitePublish = defineVerb({
     warnings: z.array(z.string()),
   }),
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.site);
-    const done = await publishSite(ctx.api, design.id, {
+    const siteItem = await siteItemOf(ctx, input.site);
+    const done = await publishSite(ctx.api, siteItem.id, {
       ...(input.name ? { name: input.name } : {}),
       ...(input.unpublish ? { unpublish: true } : {}),
     });

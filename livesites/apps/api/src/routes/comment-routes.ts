@@ -1,5 +1,5 @@
 // The comment endpoints (docs/specs/024-agents/agent-presence.md "Comments", blueprint "REST"): add, delete-own,
-// reply, resolve and reopen on a tab, and the thread listing across a design. People and agents use the same
+// reply, resolve and reopen on a tab, and the thread listing across a site. People and agents use the same
 // endpoints, gated by participation; every write goes through the tab's revision (I8), retried once on a lost
 // race, and reaches the room as an `el-delta` without author or token ids.
 
@@ -10,8 +10,8 @@ import { AGENT_HEADERS } from '../changesets/front-door';
 import {
   COMMENT_TEXT_MAX,
   isCommentListStatus,
-  type DesignCommentThread,
-  type DesignCommentsResponse,
+  type SiteCommentThread,
+  type SiteCommentsResponse,
 } from '@livesites/api-schema';
 import {
   COMMENT_MAX_TEXT,
@@ -29,7 +29,7 @@ import {
   UNKNOWN_AUTHOR_COLOR,
   UNKNOWN_AUTHOR_NAME,
 } from '../comments';
-import { getDesign, getTab, isTabRevStale, tabIdsWithComments, upsertTabAtRev } from '../db';
+import { getSite, getTab, isTabRevStale, tabIdsWithComments, upsertTabAtRev } from '../db';
 import { getParticipant } from '../accounts/profiles';
 import { emailEnabled } from '../email/client';
 import { notifyMentions, notifyNewComment } from '../email/notifications';
@@ -54,28 +54,28 @@ import {
   gateParticipate,
   gateRead,
   grantOn,
-  missingDesign,
+  missingSite,
   readBody,
   requireOwner,
-  type DesignRouteContext,
+  type SiteRouteContext,
 } from './context';
 
 type ThreadVerb = 'reply' | 'resolve' | 'reopen';
 
-type Doc = NonNullable<Awaited<ReturnType<typeof getDesign>>>;
+type Doc = NonNullable<Awaited<ReturnType<typeof getSite>>>;
 type CommentCaller = { doc: Doc; owner: string };
 type Caller = CommentCaller;
 
-// The caller and the design, when the caller may take part on the tab.
+// The caller and the site, when the caller may take part on the tab.
 async function participant(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
 ): Promise<Caller | Response> {
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const doc = await getDesign(ctx.env, id);
-  if (!doc) return missingDesign(ctx, id);
+  const doc = await getSite(ctx.env, id);
+  if (!doc) return missingSite(ctx, id);
   // Commenting is a Participant's (docs/specs/013-workspace/share-roles.md): a Viewer only looks.
   if (!(await gateParticipate(ctx, id, doc.ownerId, doc.teamId, tabId)))
     return deniedParticipate(ctx, doc, tabId);
@@ -91,7 +91,7 @@ type Mutation = Change | 'unchanged' | Response;
 // Reads the tab, applies `mutate` and writes at the revision read; a lost race re-reads and repeats once, then
 // answers 409 `tab_busy` (PR22). The delta is relayed after the write lands.
 async function writeTab(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
   mutate: (tab: TabDTO) => Mutation,
@@ -108,7 +108,7 @@ async function writeTab(
       if (!(await storeTab(write))) return payloadTooLarge();
     } catch (err) {
       if (!isTabRevStale(err)) throw err;
-      console.info('[comments] lost race', { designId: id, tabId, attempt });
+      console.info('[comments] lost race', { siteId: id, tabId, attempt });
       continue;
     }
     ctx.waitUntil?.(relayChange(ctx, id, tabId, change));
@@ -120,7 +120,7 @@ async function writeTab(
 // The room hears a written change: a host the change made first (bare, so a screen that started the same thread
 // meanwhile keeps its own comment when the two merge), then the delta.
 async function relayChange(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
   change: Change,
@@ -142,7 +142,7 @@ async function relayChange(
 
 // A new comment from the caller, its author fields server-stamped (and the token id, for an agent: PR23).
 async function newComment(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   owner: string,
   body: Record<string, unknown>,
 ): Promise<Comment | Response> {
@@ -211,10 +211,10 @@ function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
   };
 }
 
-// The emails a posted comment sends (add and reply alike): the owner's new-comment email, and on a team design one to each teammate it @-mentions
+// The emails a posted comment sends (add and reply alike): the owner's new-comment email, and on a team site one to each teammate it @-mentions
 // (docs/specs/012-collaboration/comment-mentions.md), for a signed-in person's comment (never an API token's).
 function afterCommentPosted(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   caller: Caller,
   comment: Comment,
   at: { tabId: string; elements: readonly Element[] },
@@ -233,7 +233,7 @@ function afterCommentPosted(
   if (doc.teamId && comment.mentions?.length && !ctx.token)
     ctx.waitUntil?.(
       notifyMentions(ctx.env, {
-        design: { id: doc.id, name: doc.name, teamId: doc.teamId },
+        site: { id: doc.id, name: doc.name, teamId: doc.teamId },
         authorId: owner,
         authorFallbackName: ctx.accountEmail,
         comments: [comment],
@@ -245,7 +245,7 @@ function afterCommentPosted(
 // The phone notifications a comment posted on a tab sends (docs/specs/014-identity/phone-notifications.md), email or
 // not: a signed-in person's, never an API token's.
 function pushPosted(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   caller: Caller,
   comment: Comment,
   tabId: string,
@@ -254,7 +254,7 @@ function pushPosted(
   if (ctx.token || !written.change) return;
   ctx.waitUntil?.(
     pushNewComments(ctx.env, {
-      design: pushItemOf(caller.doc),
+      site: pushItemOf(caller.doc),
       tabId,
       authorId: caller.owner,
       authorName: comment.authorName ?? null,
@@ -264,7 +264,7 @@ function pushPosted(
   );
 }
 
-async function addComment(ctx: DesignRouteContext, id: string, tabId: string): Promise<Response> {
+async function addComment(ctx: SiteRouteContext, id: string, tabId: string): Promise<Response> {
   const caller = await participant(ctx, id, tabId);
   if (caller instanceof Response) return caller;
   const body = await readBody(ctx);
@@ -278,7 +278,7 @@ async function addComment(ctx: DesignRouteContext, id: string, tabId: string): P
   afterCommentPosted(ctx, caller, comment, { tabId, elements: written.tab.elements });
   pushPosted(ctx, caller, comment, tabId, written);
   console.info('[comments] added', {
-    designId: id,
+    siteId: id,
     tabId,
     agent: ctx.token !== null,
   });
@@ -288,7 +288,7 @@ async function addComment(ctx: DesignRouteContext, id: string, tabId: string): P
 // Whether the caller may change `comment` (edit or delete it): their own, and for an API token only one an agent
 // wrote, so an assistant never rewrites or removes a person's words, even its own person's (agent-presence.md "Edit
 // and delete own").
-function notOwned(ctx: DesignRouteContext, caller: Caller, comment: Comment): Response | null {
+function notOwned(ctx: SiteRouteContext, caller: Caller, comment: Comment): Response | null {
   if (comment.authorId !== caller.owner) return forbidden();
   if (ctx.token && !comment.ai)
     return json(
@@ -303,7 +303,7 @@ function notOwned(ctx: DesignRouteContext, caller: Caller, comment: Comment): Re
 
 // Edit-own: the caller's own comment's text, stamped `editedAt` and relayed as a `comment-edit` delta.
 async function editOwn(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
   commentId: string,
@@ -345,13 +345,13 @@ async function editOwn(
     };
   });
   if (written instanceof Response) return written;
-  console.info('[comments] edited', { designId: id, tabId, agent: ctx.token !== null });
+  console.info('[comments] edited', { siteId: id, tabId, agent: ctx.token !== null });
   return json({ comment: edited });
 }
 
 // Delete-own only: removing someone else's comment goes through the edit-gated tab save.
 async function deleteOwn(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
   commentId: string,
@@ -370,12 +370,12 @@ async function deleteOwn(
     };
   });
   if (written instanceof Response) return written;
-  console.info('[comments] deleted', { designId: id, tabId, agent: ctx.token !== null });
+  console.info('[comments] deleted', { siteId: id, tabId, agent: ctx.token !== null });
   return noContent();
 }
 
 async function threadVerb(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
   commentId: string,
@@ -395,7 +395,7 @@ async function threadVerb(
     if (written instanceof Response) return written;
     afterCommentPosted(ctx, caller, comment, { tabId, elements: written.tab.elements });
     pushPosted(ctx, caller, comment, tabId, written);
-    console.info('[comments] replied', { designId: id, tabId, agent: ctx.token !== null });
+    console.info('[comments] replied', { siteId: id, tabId, agent: ctx.token !== null });
     return json({ comment }, { status: 201 });
   }
   const resolved = verb === 'resolve';
@@ -417,7 +417,7 @@ async function threadVerb(
   console.info(
     `[comments] ${written.change ? (resolved ? 'resolved' : 'reopened') : `${verb} unchanged`}`,
     {
-      designId: id,
+      siteId: id,
       tabId,
       agent: ctx.token !== null,
     },
@@ -425,16 +425,16 @@ async function threadVerb(
   return noContent();
 }
 
-// GET /api/designs/:id/comments?status=: the threads across the design, one tab read at a time (PR21). A
+// GET /api/sites/:id/comments?status=: the threads across the site, one tab read at a time (PR21). A
 // grant confined to one tab lists that tab only.
-async function listThreads(ctx: DesignRouteContext, id: string): Promise<Response> {
+async function listThreads(ctx: SiteRouteContext, id: string): Promise<Response> {
   const status = ctx.url.searchParams.get('status') ?? 'open';
   if (!isCommentListStatus(status)) return json({ error: 'invalid_status' }, { status: 400 });
-  const doc = await getDesign(ctx.env, id);
-  if (!doc) return missingDesign(ctx, id);
+  const doc = await getSite(ctx.env, id);
+  if (!doc) return missingSite(ctx, id);
   const whole = await gateRead(ctx, id, doc.ownerId, doc.teamId);
   const viewer = ctx.resolveOwner();
-  const threads: DesignCommentThread[] = [];
+  const threads: SiteCommentThread[] = [];
   let readable = whole;
   let tabsRead = 0;
   for (const tabId of await tabIdsWithComments(ctx.env, id)) {
@@ -446,7 +446,7 @@ async function listThreads(ctx: DesignRouteContext, id: string): Promise<Respons
       if (tab) threads.push(...threadsOfTab(tab, status, viewer));
       tabsRead++;
     } catch (err) {
-      console.warn('[comments] list skipped tab', { designId: id, tabId, error: String(err) });
+      console.warn('[comments] list skipped tab', { siteId: id, tabId, error: String(err) });
     }
   }
   // A grant confined to a tab with no comments yet still reads that tab: an empty list, as a whole-canvas reader
@@ -454,20 +454,20 @@ async function listThreads(ctx: DesignRouteContext, id: string): Promise<Respons
   const scope = whole || readable ? null : (grantOn(ctx, id)?.tabScope ?? null);
   if (scope !== null && (await gateRead(ctx, id, doc.ownerId, doc.teamId, scope))) readable = true;
   if (!readable) return deniedOnTab(ctx, doc);
-  console.info('[comments] listed', { designId: id, status, tabsRead, threads: threads.length });
+  console.info('[comments] listed', { siteId: id, status, tabsRead, threads: threads.length });
   // A Viewer reads who was mentioned by name, not by id (share-roles.md "Ids a Viewer sees").
-  const body: DesignCommentsResponse = {
+  const body: SiteCommentsResponse = {
     threads: peopleForReader(threads, grantOn(ctx, id)?.role, viewer),
   };
   return json(body);
 }
 
 // The comment routes, or null for a path that is not theirs. Every refusal is logged here, once, with its code.
-export async function handleCommentRoutes(ctx: DesignRouteContext): Promise<Response | null> {
+export async function handleCommentRoutes(ctx: SiteRouteContext): Promise<Response | null> {
   const res = await commentRoute(ctx);
   if (res && res.status >= 400)
     await logRefusal('[comments] refused', res, {
-      designId: ctx.segments[2],
+      siteId: ctx.segments[2],
       tabId: ctx.segments[4] ?? null,
       route: COMMENT_ROUTE_NAMES[ctx.segments.length] ?? ctx.segments[7] ?? 'comments',
       agent: ctx.token !== null,
@@ -475,7 +475,7 @@ export async function handleCommentRoutes(ctx: DesignRouteContext): Promise<Resp
   return res;
 }
 
-async function commentRoute(ctx: DesignRouteContext): Promise<Response | null> {
+async function commentRoute(ctx: SiteRouteContext): Promise<Response | null> {
   const { segments, request } = ctx;
   const id = segments[2]!;
   if (segments.length === 4 && segments[3] === 'comments')

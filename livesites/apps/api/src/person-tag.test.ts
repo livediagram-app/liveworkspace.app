@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { personTagFor } from './person-tag';
 
 describe('personTagFor', () => {
-  it('is a stable hex digest of the design and the owner, never the owner id', async () => {
+  it('is a stable hex digest of the site and the owner, never the owner id', async () => {
     const tag = await personTagFor('d1', 'user_webber');
     expect(tag).toMatch(/^[0-9a-f]{64}$/);
     expect(tag).toBe(await personTagFor('d1', 'user_webber'));

@@ -14,7 +14,7 @@ import {
   type ThemeDefinition,
   type Element,
   type BoxedElement,
-  type DesignComponent,
+  type CanvasComponent,
   type ElementId,
   type RefTable,
   type Tab,
@@ -76,8 +76,8 @@ export type EditState = {
   readonly selected: readonly ElementId[] | null;
   // The tab's theme, which theme colour names and new elements' paint come from.
   readonly theme: ThemeDefinition;
-  // The design's mains, when the caller read them; an instance's main is looked up here.
-  readonly components: ReadonlyMap<string, DesignComponent> | null;
+  // The site's mains, when the caller read them; an instance's main is looked up here.
+  readonly components: ReadonlyMap<string, CanvasComponent> | null;
   // The input tab's content origin: what coordinates shown and taken are relative to.
   readonly origin: { x: number; y: number };
   // Every id the tab holds or the changeset used, and every keyword: what a new id may not be.

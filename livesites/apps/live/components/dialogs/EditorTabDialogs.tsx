@@ -5,13 +5,13 @@ import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelecti
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import dynamic from 'next/dynamic';
 
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
-import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
+import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
 import { tabAsSeen } from '@/lib/export-as-seen';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { apiTeamMembers } from '@/lib/api-client';
 import { shareUrl } from '@/lib/explorer-host';
-import { designHandOver, shareHelpHref, trackShare } from '@/lib/explorer-share-host';
+import { siteHandOver, shareHelpHref, trackShare } from '@/lib/explorer-share-host';
 import { randomName } from '@/lib/identity';
 import { firstPageLooksEmpty } from '@/lib/community-first-page';
 import { useToast } from '@/hooks/ui/useToast';
@@ -44,7 +44,7 @@ const ShareOfflineGate = dynamic(
   { ssr: false },
 );
 
-// Tab-scoped export / import dialogs + the design share dialog. Each is
+// Tab-scoped export / import dialogs + the site share dialog. Each is
 // gated on its own open flag and reads everything from EditorContext, so
 // EditorView just renders <EditorTabDialogs />. Grouped because all three
 // are "act on this tab / design as a whole" modals launched from the
@@ -58,7 +58,7 @@ export function EditorTabDialogs() {
     pagesMode,
     activeTab,
     tabs,
-    designName,
+    siteName,
     imageContext,
     setExportOpen,
     importOpen,
@@ -69,12 +69,12 @@ export function EditorTabDialogs() {
     shareDialogOpen,
     shareStartView,
     selfParticipant,
-    designId,
+    siteId,
     setShareDialogOpen,
     syncToCloud,
     accountUserId,
     accountDisplayName,
-    designTeamId,
+    siteTeamId,
     setSelfParticipant,
   } = useEditorContext();
   const toast = useToast();
@@ -89,11 +89,11 @@ export function EditorTabDialogs() {
     ),
   );
 
-  // Offline designs (docs/specs/006-design/offline-mode.md) can't be shared until they're synced to the
-  // owner's account; the Share dialog says so and offers Sync Design, which converts the open design
+  // Offline sites (docs/specs/006-site/offline-mode.md) can't be shared until they're synced to the
+  // owner's account; the Share dialog says so and offers Sync Site, which converts the open site
   // in place ("Syncing in place"), and then shows the share options. Never as the 'self' placeholder an
   // early open runs under: the gate waits for the reader (`syncReady`).
-  const isOffline = useIsOfflineDesign(designId);
+  const isOffline = useIsOfflineSite(siteId);
   // JSON replaces the tab; SVG adds editable shapes to the page (docs/specs/020-import-export/svg-import.md).
   const importers = svgAwareImporters({
     importText: importTextIntoActiveTab,
@@ -109,7 +109,7 @@ export function EditorTabDialogs() {
         <SiteExportDialog
           tab={activeTab}
           site={activeTab.site}
-          designName={designName}
+          siteName={siteName}
           onClose={() => setExportOpen(false)}
         />
       ) : exportOpen ? (
@@ -134,9 +134,9 @@ export function EditorTabDialogs() {
           // In Pages mode the whole tab exports as its pages
           // (docs/specs/007-editor/pages-mode.md "Export").
           pages={exportScope === 'tab' ? pagesMode?.pages : undefined}
-          designName={designName}
+          siteName={siteName}
           // A stored tab window's frame is named for its tab (docs/specs/009-elements/tab-window.md).
-          designTabs={tabs}
+          siteTabs={tabs}
           imageContext={imageContext}
           onClose={() => setExportOpen(false)}
         />
@@ -155,29 +155,29 @@ export function EditorTabDialogs() {
           ready={readerKnown}
           onClose={() => setShareDialogOpen(false)}
         />
-      ) : shareDialogOpen && designId ? (
+      ) : shareDialogOpen && siteId ? (
         <ShareDialog
           // The Team tab's list: the team's members, for a signed-in member (the dialog keeps the joined ones).
           loadTeamMembers={
-            accountUserId && designTeamId
-              ? () => apiTeamMembers(accountUserId, designTeamId)
+            accountUserId && siteTeamId
+              ? () => apiTeamMembers(accountUserId, siteTeamId)
               : undefined
           }
           viewerUserId={accountUserId}
           client={indexClient}
           item={{
-            id: designId,
+            id: siteId,
             app: 'livesites',
-            kind: 'design',
+            kind: 'site',
             sharedVia: null,
-            title: designName,
-            teamId: designTeamId,
+            title: siteName,
+            teamId: siteTeamId,
           }}
           // No tabs: a site has one (site-editor.md "One site, one tab"), so every pass opens the whole site and the
           // dialog offers no tab choice (docs/specs/013-workspace/tab-scoped-share-links.md "Owner experience").
           tabs={NO_SHARE_TABS}
           shareUrl={shareUrl}
-          handOver={designHandOver}
+          handOver={siteHandOver}
           helpHref={shareHelpHref}
           onTelemetry={trackShare}
           notify={(text, tone) => toast[tone](text)}
@@ -193,7 +193,7 @@ export function EditorTabDialogs() {
                 }
           }
           ownerId={selfParticipant.id}
-          designName={designName}
+          siteName={siteName}
           signedIn={!!accountUserId}
           author={{
             name: (accountUserId ? accountDisplayName : null) || selfParticipant.name,

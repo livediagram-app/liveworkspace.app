@@ -28,7 +28,7 @@ function text(patch: Partial<TextElement> = {}): TextElement {
 }
 
 describe('hugsText', () => {
-  // docs/specs/006-design/design-structure.md: keyed on the element's sizing alone.
+  // docs/specs/006-site/site-structure.md: keyed on the element's sizing alone.
   it('holds for a text box that fits or wraps, and never for a fixed box', () => {
     expect(hugsText(text({ sizing: 'fit' }))).toBe(true);
     expect(hugsText(text({ sizing: 'wrap' }))).toBe(true);

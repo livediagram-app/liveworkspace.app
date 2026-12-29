@@ -44,8 +44,8 @@ const mcpTool = (type: string, title: string, blurb: string): Metric => ({
 });
 
 export const MCP_TOOL_METRICS: readonly Metric[] = [
-  mcpTool('FindDesigns', 'Find Sites', 'Searching the user’s sites by name.'),
-  mcpTool('ReadDesign', 'Read Site', 'Reading one site’s tabs and elements.'),
+  mcpTool('FindSites', 'Find Sites', 'Searching the user’s sites by name.'),
+  mcpTool('ReadSite', 'Read Site', 'Reading one site’s tabs and elements.'),
   mcpTool('ListTemplates', 'List Templates', 'Listing the templates a site can start from.'),
   mcpTool('SearchIcons', 'Search Icons', 'Finding icons by name for diagram boxes.'),
   mcpTool(
@@ -55,16 +55,16 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
   ),
   mcpTool('UploadImage', 'Upload Image', 'Adding a picture to the user’s image gallery.'),
   mcpTool('DeleteImage', 'Delete Image', 'Removing pictures from the user’s image gallery.'),
-  mcpTool('CreateDesign', 'Create Site', 'Making a new site.'),
-  mcpTool('UpdateDesign', 'Update Site', 'Editing a site’s elements.'),
-  mcpTool('ShareDesign', 'Share Site', 'Creating a share link for a site.'),
-  mcpTool('RenameDesign', 'Rename Site', 'Renaming a site.'),
-  mcpTool('StyleDesign', 'Style Site', 'Changing a site’s theme, font or finish.'),
-  mcpTool('DeleteDesign', 'Delete Site', 'Moving a site to the Trash.'),
+  mcpTool('CreateSite', 'Create Site', 'Making a new site.'),
+  mcpTool('UpdateSite', 'Update Site', 'Editing a site’s elements.'),
+  mcpTool('ShareSite', 'Share Site', 'Creating a share link for a site.'),
+  mcpTool('RenameSite', 'Rename Site', 'Renaming a site.'),
+  mcpTool('StyleSite', 'Style Site', 'Changing a site’s theme, font or finish.'),
+  mcpTool('DeleteSite', 'Delete Site', 'Moving a site to the Trash.'),
   mcpTool('ListTrash', 'List Trash', 'Listing the sites in the Trash.'),
-  mcpTool('RestoreDesign', 'Restore Site', 'Bringing a site back from the Trash.'),
-  mcpTool('ArchiveDesign', 'Archive Site', 'Putting a site away in Archived.'),
-  mcpTool('UnarchiveDesign', 'Unarchive Site', 'Moving a site out of Archived.'),
+  mcpTool('RestoreSite', 'Restore Site', 'Bringing a site back from the Trash.'),
+  mcpTool('ArchiveSite', 'Archive Site', 'Putting a site away in Archived.'),
+  mcpTool('UnarchiveSite', 'Unarchive Site', 'Moving a site out of Archived.'),
   mcpTool('ListThreads', 'List Threads', 'Reading the comment threads on a site’s elements.'),
   mcpTool(
     'ChangeThreads',
@@ -106,7 +106,7 @@ export const MCP_TOOL_CALLS: MetricStack = {
 };
 
 // Agent changesets (docs/specs/024-agents/agent-changesets.md "Observability and telemetry"):
-// how agents change designs, how often they meet a person's work, and how often people undo it.
+// how agents change sites, how often they meet a person's work, and how often people undo it.
 export const AGENT_APPLIED = chart(
   'Agent',
   'Applied',
@@ -154,7 +154,7 @@ export const AGENT_TOAST_SHOW = chart(
   { types: ['Toast'] },
 );
 
-// Design views (docs/specs/024-agents/design-views.md): which views agents read a design through.
+// Design views (docs/specs/024-agents/site-views.md): which views agents read a site through.
 export const AGENT_VIEWED = chart(
   'Agent',
   'Viewed',

@@ -21,16 +21,16 @@ import { resetProfiles, seedProfile } from '../test-profiles';
 import { ACCOUNTS_ENV, fakeAccounts, INDEX_ENV, type FakeAccounts } from '../test-accounts';
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from '../routes/test-route-context';
-import { handleDesigns } from '../routes/designs';
+import { handleSites } from '../routes/sites';
 import { handleInternalItems } from '../routes/internal-items';
 import { sendEmail } from './client';
 import { notifyMentions, notifyMilestone } from './notifications';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
 // The five notification emails that ride on liveworkspace (docs/specs/014-identity/profile-and-email-notifications.md):
-// the tenth design and the first share link (milestones, claimed once at accounts), someone joining a shared design
-// (the index's notice, throttled in the design), an action assigned and a mention (the design's team at accounts,
-// claimed once in the design, capped per sender). Addresses and switches are accounts'; nothing is kept in D1.
+// the tenth design and the first share link (milestones, claimed once at accounts), someone joining a shared site
+// (the index's notice, throttled in the site), an action assigned and a mention (the site's team at accounts,
+// claimed once in the site, capped per sender). Addresses and switches are accounts'; nothing is kept in D1.
 
 const OWNER = 'user_owner';
 const BOB = 'user_bob';
@@ -78,8 +78,8 @@ beforeEach(() => {
   seedProfile(OWNER, 'Owen');
   seedProfile(BOB, 'Bob');
   db.sql.exec(`
-    INSERT INTO test_designs (id, owner_id, name, team_id, saved_at, created_at) VALUES ('d1', '${OWNER}', 'Roadmap', '${TEAM}', 1, 1);
-    INSERT INTO test_designs (id, owner_id, name, team_id, saved_at, created_at) VALUES ('solo', '${OWNER}', 'Solo', NULL, 1, 1);
+    INSERT INTO test_sites (id, owner_id, name, team_id, saved_at, created_at) VALUES ('d1', '${OWNER}', 'Roadmap', '${TEAM}', 1, 1);
+    INSERT INTO test_sites (id, owner_id, name, team_id, saved_at, created_at) VALUES ('solo', '${OWNER}', 'Solo', NULL, 1, 1);
   `);
 });
 
@@ -101,7 +101,7 @@ async function route(
 ) {
   const pending: Promise<unknown>[] = [];
   const as = opts.as ?? OWNER;
-  const res = await handleDesigns(
+  const res = await handleSites(
     makeTestRouteContext(method, path, {
       env: db.env,
       owner: as,
@@ -118,10 +118,10 @@ async function route(
   return res;
 }
 
-async function notice(designId: string, body: unknown) {
+async function notice(siteId: string, body: unknown) {
   const pending: Promise<unknown>[] = [];
   const res = await handleInternalItems(
-    new Request(`https://api.test/api/internal/items/${designId}/notices`, {
+    new Request(`https://api.test/api/internal/items/${siteId}/notices`, {
       method: 'POST',
       headers: { Authorization: 'Bearer ld-key', 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -135,8 +135,8 @@ async function notice(designId: string, body: unknown) {
 
 describe('the tenth design (milestone)', () => {
   it('celebrates the tenth design once, on its create', async () => {
-    fake.designCounts.set(OWNER, 10);
-    const res = await route('POST', '/api/designs', { body: { id: 'p10', name: 'Tenth' } });
+    fake.siteCounts.set(OWNER, 10);
+    const res = await route('POST', '/api/sites', { body: { id: 'p10', name: 'Tenth' } });
     expect(res.status).toBe(201);
     await notifyMilestone(db.env, OWNER);
     expect(sent()).toEqual([
@@ -146,14 +146,14 @@ describe('the tenth design (milestone)', () => {
         subject: 'You’ve made 10 sites on livesites',
       }),
     ]);
-    // Asked only up to the milestone, however many designs they have.
+    // Asked only up to the milestone, however many sites they have.
     expect(fake.calls.filter((c) => c.path === 'index/count')).toHaveLength(2);
   });
 
   it('says nothing before the tenth, or to someone who turned milestones off', async () => {
-    fake.designCounts.set(OWNER, 9);
+    fake.siteCounts.set(OWNER, 9);
     await notifyMilestone(db.env, OWNER);
-    fake.designCounts.set(OWNER, 10);
+    fake.siteCounts.set(OWNER, 10);
     fake.settings.set(OWNER, { all: { notifyMilestones: false }, app: {}, updatedAt: 1 });
     await notifyMilestone(db.env, OWNER);
     expect(sent()).toEqual([]);
@@ -162,7 +162,7 @@ describe('the tenth design (milestone)', () => {
   });
 
   it('never for a guest', async () => {
-    fake.designCounts.set('guest_x', 10);
+    fake.siteCounts.set('guest_x', 10);
     await notifyMilestone(db.env, 'guest_x');
     expect(fake.calls).toEqual([]);
   });
@@ -190,8 +190,8 @@ describe('the first share link (milestone)', () => {
   });
 });
 
-describe('someone joined my design', () => {
-  it('tells the owner who opened their design, once a window, never about a guest or themselves', async () => {
+describe('someone joined my site', () => {
+  it('tells the owner who opened their site, once a window, never about a guest or themselves', async () => {
     await notice('d1', { type: 'joined', personId: 'guest_x', level: 'view' });
     await notice('d1', { type: 'joined', personId: OWNER, level: 'edit' });
     await notice('d1', { type: 'joined', personId: BOB, level: 'edit' });
@@ -199,7 +199,7 @@ describe('someone joined my design', () => {
     expect(sent()).toEqual([
       expect.objectContaining({
         to: 'owner@x.test',
-        kind: 'DesignJoined',
+        kind: 'SiteJoined',
         subject: 'Bob opened one of your sites',
       }),
     ]);
@@ -207,24 +207,24 @@ describe('someone joined my design', () => {
   });
 
   it("respects the owner's switch, kept for livesites", async () => {
-    fake.settings.set(OWNER, { all: {}, app: { notifyDesignJoin: false }, updatedAt: 1 });
+    fake.settings.set(OWNER, { all: {}, app: { notifySiteJoin: false }, updatedAt: 1 });
     await notice('d1', { type: 'joined', personId: BOB, level: 'edit' });
     expect(sent()).toEqual([]);
     expect(fake.calls.find((c) => c.path === 'settings/notify')?.body).toMatchObject({
       app: 'livesites.app',
-      keys: ['notifyDesignJoin'],
+      keys: ['notifySiteJoin'],
     });
   });
 });
 
 describe('an action assigned', () => {
   const assign = (body: Record<string, unknown>, opts: Parameters<typeof route>[2] = {}) =>
-    route('POST', '/api/designs/d1/notify-action', {
+    route('POST', '/api/sites/d1/notify-action', {
       body: { teamId: TEAM, actionName: 'Ship it', description: 'By Friday', ...body },
       ...opts,
     });
 
-  it('emails the teammate once, naming the design they can open', async () => {
+  it('emails the teammate once, naming the site they can open', async () => {
     expect((await assign({ assigneeUserId: BOB })).status).toBe(202);
     expect((await assign({ assigneeUserId: BOB })).status).toBe(202);
     expect(sent()).toEqual([
@@ -234,7 +234,7 @@ describe('an action assigned', () => {
         subject: 'Owen assigned you an action',
       }),
     ]);
-    expect(sent()[0]!.html).toContain('https://app.test/design/d1');
+    expect(sent()[0]!.html).toContain('https://app.test/site/d1');
     expect(sent()[0]!.html).toContain('Roadmap');
   });
 
@@ -243,8 +243,8 @@ describe('an action assigned', () => {
     expect(sent()).toEqual([expect.objectContaining({ to: 'inv@x.test', kind: 'ActionAssigned' })]);
   });
 
-  it('names no design the assignee cannot open', async () => {
-    const res = await route('POST', '/api/designs/solo/notify-action', {
+  it('names no site the assignee cannot open', async () => {
+    const res = await route('POST', '/api/sites/solo/notify-action', {
       body: { teamId: TEAM, assigneeUserId: BOB, actionName: 'Ship it' },
     });
     expect(res.status).toBe(202);
@@ -258,7 +258,7 @@ describe('an action assigned', () => {
     expect(sent()).toEqual([]);
   });
 
-  it('refuses a teammate who can open the design but not edit it, and takes an edit link', async () => {
+  it('refuses a teammate who can open the site but not edit it, and takes an edit link', async () => {
     // Assigning is an edit (assigned-actions.md §2, §7): a view grant must not send email in anyone's name.
     fake.teamPeople.set(TEAM, [
       ...fake.teamPeople.get(TEAM)!,
@@ -268,7 +268,7 @@ describe('an action assigned', () => {
     testShareLink(db, 'solo', 'part-code', 'participate');
     testShareLink(db, 'solo', 'edit-code', 'edit');
     const assignWith = (code: string) =>
-      route('POST', '/api/designs/solo/notify-action', {
+      route('POST', '/api/sites/solo/notify-action', {
         body: { teamId: TEAM, assigneeUserId: BOB, actionName: 'Ship it' },
         as: 'user_carol',
         code,
@@ -322,7 +322,7 @@ describe('a mention', () => {
       commentThread: { comments: [comment], resolved: false },
     } as unknown as Element;
     const put = () =>
-      route('PUT', '/api/designs/d1/tabs/t1', {
+      route('PUT', '/api/sites/d1/tabs/t1', {
         body: { id: 't1', name: 'Board', elements: [el] },
       });
     expect((await put()).status).toBe(200);
@@ -346,19 +346,19 @@ describe('a mention', () => {
       commentThread: { comments: [comment], resolved: false },
     } as unknown as Element;
     await notifyMentions(db.env, {
-      design: { id: 'd1', name: 'Roadmap', teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', teamId: TEAM },
       authorId: OWNER,
       comments: [comment],
       at: { tabId: 't1', elements: [host] },
     });
     expect(sent()).toHaveLength(1);
     expect(sent()[0]!.html).toContain(
-      'https://app.test/design/d1#t=t1&el=section-thread-hero1&open=comments',
+      'https://app.test/site/d1#t=t1&el=section-thread-hero1&open=comments',
     );
     expect(sent()[0]!.html).toContain('Open the Comment');
   });
 
-  it('only from a joined member of the design’s own team, and only to its people', async () => {
+  it('only from a joined member of the site’s own team, and only to its people', async () => {
     const c = {
       id: 'c',
       text: 'hi',
@@ -368,12 +368,12 @@ describe('a mention', () => {
       mentions: [mention(BOB)],
     } as Comment;
     await notifyMentions(db.env, {
-      design: { id: 'd1', name: 'Roadmap', teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', teamId: TEAM },
       authorId: 'user_carol',
       comments: [c],
     });
     await notifyMentions(db.env, {
-      design: { id: 'solo', name: 'Solo', teamId: null },
+      site: { id: 'solo', name: 'Solo', teamId: null },
       authorId: OWNER,
       comments: [c],
     });
@@ -394,7 +394,7 @@ describe('a mention', () => {
       mentions: people.slice(i * 20, i * 20 + 20).map((p) => mention(null, p.id)),
     })) as Comment[];
     await notifyMentions(db.env, {
-      design: { id: 'd1', name: 'Roadmap', teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', teamId: TEAM },
       authorId: OWNER,
       comments,
     });
@@ -402,7 +402,7 @@ describe('a mention', () => {
   });
 
   // Mentions ride on every comment and save: however many comments and people, one team read, one address read
-  // and one switch read, and the claims are the design's own SQLite.
+  // and one switch read, and the claims are the site's own SQLite.
   it('stays cheap: a constant number of calls, within budget, for the most a save can mention', async () => {
     const people = Array.from({ length: 20 }, (_, i) =>
       person(`m-${i}`, `user_p${i}`, `p${i}@x.test`),
@@ -419,7 +419,7 @@ describe('a mention', () => {
     })) as Comment[];
     const started = cpuNowMs();
     await notifyMentions(db.env, {
-      design: { id: 'd1', name: 'Roadmap', teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', teamId: TEAM },
       authorId: OWNER,
       comments,
     });

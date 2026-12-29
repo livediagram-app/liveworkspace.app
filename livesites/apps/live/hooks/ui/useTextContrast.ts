@@ -3,7 +3,7 @@
 import { useContext, useMemo, useState } from 'react';
 import type { Element, TableElement } from '@livesites/design';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import {
   cellContrastProbes,
   textContrastProbes,

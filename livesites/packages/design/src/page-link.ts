@@ -36,7 +36,7 @@ export const SCREEN_LINK_RULE =
   `a back link { kind: "back", transition? }; transition one of ${PAGE_LINK_TRANSITIONS.join(', ')}`;
 
 // The stored `link` field's check. Only the screen kinds are checked: the other kinds were never checked at the
-// boundary, and stored designs carry them in every older form, so they stay as lenient as they were.
+// boundary, and stored sites carry them in every older form, so they stay as lenient as they were.
 export function isWellFormedLinkField(value: unknown): boolean {
   if (!isRecord(value)) return true;
   if (value.kind !== 'page' && value.kind !== 'back') return true;

@@ -42,7 +42,7 @@ const mount = (onTemplate = vi.fn(), tabId = 't1', leave = vi.fn()) =>
 describe('StartFromTemplates', () => {
   it('names its start', () => {
     mount();
-    expect(screen.getByRole('heading', { name: 'Start Designing' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Start Building' })).toBeTruthy();
   });
 
   it('lands a chosen template', () => {
@@ -55,19 +55,19 @@ describe('StartFromTemplates', () => {
   it('stays open for a template that lands content', () => {
     mount();
     fireEvent.click(document.querySelector('[data-start-card="wireframe-portfolio"]')!);
-    expect(screen.getByRole('heading', { name: 'Start Designing' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Start Building' })).toBeTruthy();
   });
 
   it('remembers a close per tab', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('heading', { name: 'Start Designing' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Start Building' })).toBeNull();
     cleanup();
     mount();
-    expect(screen.queryByRole('heading', { name: 'Start Designing' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Start Building' })).toBeNull();
     cleanup();
     mount(vi.fn(), 't2');
-    expect(screen.getByRole('heading', { name: 'Start Designing' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Start Building' })).toBeTruthy();
   });
 
   it('closes on Escape once its search has nothing to clear', () => {
@@ -76,9 +76,9 @@ describe('StartFromTemplates', () => {
     fireEvent.change(search, { target: { value: 'slide' } });
     fireEvent.keyDown(search, { key: 'Escape' });
     expect((search as HTMLInputElement).value).toBe('');
-    expect(screen.getByRole('heading', { name: 'Start Designing' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Start Building' })).toBeTruthy();
     fireEvent.keyDown(search, { key: 'Escape' });
-    expect(screen.queryByRole('heading', { name: 'Start Designing' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Start Building' })).toBeNull();
   });
 });
 
@@ -86,7 +86,7 @@ describe('StartFromTemplates', () => {
 // stay in reach; with the bars folded away (a sideways phone) there is nothing to stand on.
 describe('StartFromTemplates on a phone', () => {
   const frameOf = () =>
-    screen.getByRole('heading', { name: 'Start Designing' }).closest('section')!.parentElement!;
+    screen.getByRole('heading', { name: 'Start Building' }).closest('section')!.parentElement!;
 
   it('stands on the edge with no tab bar showing', () => {
     mount();
@@ -174,7 +174,7 @@ describe('StartFromTemplates, from the Community', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: /^Bakery Landing from the Community/ }),
     );
-    expect(leave).toHaveBeenCalledWith('/design/shared?s=CODE-w1&copy=1');
+    expect(leave).toHaveBeenCalledWith('/site/shared?s=CODE-w1&copy=1');
     expect(track).toHaveBeenCalledWith('Community', 'Copied', 'StartWith');
     expect(onTemplate).not.toHaveBeenCalled();
   });

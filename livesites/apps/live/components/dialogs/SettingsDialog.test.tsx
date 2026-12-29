@@ -152,7 +152,7 @@ describe('SettingsDialog', () => {
     for (const name of ['Quick Style', 'Map']) {
       expect(screen.queryByRole('heading', { name })).toBeNull();
     }
-    // The Layers panel retired (docs/specs/006-design/layers.md "Retired: the Layers panel"), and its section with it.
+    // The Layers panel retired (docs/specs/006-site/layers.md "Retired: the Layers panel"), and its section with it.
     expect(screen.queryByRole('heading', { name: 'Layers' })).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Panels sub-categories' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Settings./ }));

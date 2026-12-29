@@ -1,13 +1,13 @@
 import { CODE_TONES, DevelopersArt as Scene } from '@liveworkspace/help-site/art/scenes/developers';
 import { MiniWireframe } from '@liveworkspace/help-site/art/work';
 
-// Developers: the shared scene (liveworkspace/docs/specs/017-help/help-centre.md "Category art"). `POST /api/designs` with one tab
+// Developers: the shared scene (liveworkspace/docs/specs/017-help/help-centre.md "Category art"). `POST /api/sites` with one tab
 // from the `wireframe-mobile-app` template, and the phone screens it makes. The REST API still names a site by its
-// stored kind, a design (livesites/docs/specs/015-api).
+// stored kind, a site (livesites/docs/specs/015-api).
 export function DevelopersArt() {
   return (
     <Scene
-      path="/api/designs"
+      path="/api/sites"
       body={[
         [
           ['"name"', CODE_TONES.key],

@@ -28,11 +28,11 @@ const RENEWED = `lvw_${'b'.repeat(43)}.${'0f'.repeat(32)}`;
 
 function sessionOf(secret = SECRET): WorkbenchSession {
   return {
-    scope: 'design',
+    scope: 'site',
     shareCode: null,
     frame: null,
     secret,
-    designId: 'doc-1',
+    siteId: 'doc-1',
     tabId: null,
     origin: 'https://127.0.0.1:5175',
     level: 'edit',
@@ -118,8 +118,8 @@ describe('WorkbenchAuthBridge', () => {
 
     expect(await headers!).toEqual({ Authorization: `Bearer ${SECRET}` });
     expect(core.getWorkbenchConfinement()).toEqual({
-      scope: 'design',
-      designId: 'doc-1',
+      scope: 'site',
+      siteId: 'doc-1',
       ownerId: 'user_1',
     });
     core.setTokenProvider(null);

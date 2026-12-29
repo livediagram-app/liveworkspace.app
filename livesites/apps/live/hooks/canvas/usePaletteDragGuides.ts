@@ -43,7 +43,7 @@ export function usePaletteDragGuides({
   wrapperRef,
 }: {
   elements: Element[];
-  // The tab's layers: a hidden one is never lined up with (docs/specs/006-design/layers.md "Snapping").
+  // The tab's layers: a hidden one is never lined up with (docs/specs/006-site/layers.md "Snapping").
   layers?: Layer[];
   // Pages mode's laid-out pages: the drop lines up with what is on the page under it alone.
   pages?: readonly LaidOutPage[] | undefined;
@@ -148,6 +148,6 @@ export function usePaletteDragGuides({
   return { guides, distGuides };
 }
 
-// The DOM Element type, aliased so the design package's `Element` (the
+// The DOM Element type, aliased so the site package's `Element` (the
 // domain model) can keep the unqualified name in this file.
 type Element2 = globalThis.Element;

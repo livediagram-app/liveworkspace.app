@@ -8,7 +8,7 @@ import { isBoxed } from '@livesites/design';
 import { track } from '@/lib/telemetry';
 import { canonicalNote, noteFieldsEqual } from '@liveworkspace/workbench/lib/note-value';
 import { commentPersisters } from '@/lib/comment-persistence';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 
 const CommentThreadPopover = dynamic(
   () => import('@/components/panels/CommentThreadPopover').then((m) => m.CommentThreadPopover),
@@ -40,7 +40,7 @@ export function EditorAnchoredPopovers() {
     addComment,
     isReadOnly,
     can,
-    designId,
+    siteId,
     selfParticipant,
     sessionShareCode,
     deleteComment,
@@ -63,9 +63,9 @@ export function EditorAnchoredPopovers() {
     deleteAction,
     teams,
     accountUserId,
-    setDesignTeamId,
+    setSiteTeamId,
     accountDisplayName,
-    designTeamId,
+    siteTeamId,
     emailEnabled,
   } = useEditorContext();
 
@@ -77,7 +77,7 @@ export function EditorAnchoredPopovers() {
   // the room and its save (lib/comment-persistence.ts, shared with the Comment panel).
   const persist = commentPersisters({
     readOnly: isReadOnly,
-    designId,
+    siteId,
     tabId: activeTab.id,
     selfId: selfParticipant.id,
     shareCode: sessionShareCode,
@@ -182,21 +182,21 @@ export function EditorAnchoredPopovers() {
                 selfUserId={actionSelfId}
                 selfName={actionSelfName}
                 selfColor={selfParticipant.color}
-                designTeamId={designTeamId}
+                siteTeamId={siteTeamId}
                 emailEnabled={emailEnabled}
-                // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the design
+                // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the site
                 // into the picked team's library root so the picker can offer
                 // that team's members without an Explorer round-trip. The
-                // server enforces the docs/specs/013-workspace/team-shared-designs.md placement rules; on success the
+                // server enforces the docs/specs/013-workspace/team-shared-sites.md placement rules; on success the
                 // local team id flips and the member fetch re-runs.
                 onMoveToTeam={async (teamId) => {
-                  if (!accountUserId || !designId) return false;
+                  if (!accountUserId || !siteId) return false;
                   try {
-                    await indexClient.updateItem(designId, { teamId, folderId: null });
+                    await indexClient.updateItem(siteId, { teamId, folderId: null });
                   } catch {
                     return false;
                   }
-                  setDesignTeamId(teamId);
+                  setSiteTeamId(teamId);
                   return true;
                 }}
                 onSubmit={(input) => saveAction(target.id, input, assignActionId)}

@@ -2,7 +2,7 @@
 // UI scale (docs/specs/007-editor/ui-scale.md "Behaviour"): a panel is zoomed
 // at its root, and a free-dragged panel stays at the screen position it was
 // dropped at, so its stored screen-px position is written divided by the
-// scale. A corner panel stays its design 16px from the corner.
+// scale. A corner panel stays its site 16px from the corner.
 import { cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';

@@ -135,7 +135,7 @@ describe('the preview picture budget', () => {
   );
 
   it('words the note for one picture and for several', () => {
-    expect(previewLeftOutNote(1, 'design')).toMatch(/^1 picture is drawn as a placeholder/);
-    expect(previewLeftOutNote(3, 'design')).toMatch(/^3 pictures are drawn as a placeholder/);
+    expect(previewLeftOutNote(1, 'site')).toMatch(/^1 picture is drawn as a placeholder/);
+    expect(previewLeftOutNote(3, 'site')).toMatch(/^3 pictures are drawn as a placeholder/);
   });
 });

@@ -6,7 +6,7 @@ import { participantTabChange } from './participant-content';
 import type { Element } from './index';
 
 // docs/specs/009-elements/picture-crop-and-mask.md: crop, mask and greyscale on a livesites picture, refused on the
-// write paths and drawn by the design's SVG export. The shared rules are tested in @liveworkspace/element-model.
+// write paths and drawn by the site's SVG export. The shared rules are tested in @liveworkspace/element-model.
 describe('validation', () => {
   const img = { ...createImage(0, 0), imageId: 'abc' };
   it('accepts the three fields and names a bad one', () => {

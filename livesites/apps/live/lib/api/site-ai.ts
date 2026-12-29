@@ -7,7 +7,7 @@ const FAILED = 'AI could not be reached. Check your connection and try again.';
 
 export async function apiSiteAi(
   ownerId: string,
-  body: { designId: string; purpose: SiteAiPurpose; words: string },
+  body: { siteId: string; purpose: SiteAiPurpose; words: string },
   signal: AbortSignal,
 ): Promise<string> {
   let res: Response;

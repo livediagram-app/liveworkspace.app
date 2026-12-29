@@ -1,6 +1,6 @@
-// A design's Automations on workerd, the runtime every api Worker runs in. The rest of this api's tests run the
+// A site's Automations on workerd, the runtime every api Worker runs in. The rest of this api's tests run the
 // room on node:sqlite; the engine's tables, its three SQL triggers and the SQL they lean on are checked here against a
-// Durable Object's own SQLite, through the real DesignRoom: the schema, writes no rule hears, a Scheduled rule on
+// Durable Object's own SQLite, through the real SiteRoom: the schema, writes no rule hears, a Scheduled rule on
 // the alarm, Take Snapshot and Revert to Snapshot end to end,
 // and an Incoming Webhook call with a good and a bad signature. What the triggers cost a tab save is measured once, in
 // livediagram's harness (liveworkspace/docs/specs/018-automations/blueprints/item-engine.md "Cost").
@@ -13,7 +13,7 @@ import {
   startTestWorker,
   type TestWorker,
 } from '@liveworkspace/automations/testing/workerd';
-import { DESIGN_SCHEMA_VERSION } from '../../src/design-room/design-schema';
+import { SITE_SCHEMA_VERSION } from '../../src/site-room/site-schema';
 
 const here = (file: string) => fileURLToPath(String(new URL(file, import.meta.url)));
 
@@ -33,7 +33,7 @@ afterAll(async () => {
   await worker?.stop();
 });
 
-// The caller as the api Worker would have resolved them: an Editor of the whole design, signed in.
+// The caller as the api Worker would have resolved them: an Editor of the whole site, signed in.
 const identity = (name: string) => ({
   accountUserId: ANA,
   verifiedUserId: ANA,
@@ -56,18 +56,18 @@ const identity = (name: string) => ({
   },
 });
 
-// One design's room, by name: the platform's driver, and this app's create and tab save.
+// One site's room, by name: the platform's driver, and this app's create and tab save.
 function room(name: string) {
   const c = itemDriver({
     worker: () => worker,
     name,
-    base: `/api/designs/${name}`,
+    base: `/api/sites/${name}`,
     identity: identity(name),
   });
   return {
     ...c,
     create: async () => {
-      const made = await c.drive('POST', '/api/designs', {
+      const made = await c.drive('POST', '/api/sites', {
         id: name,
         name: 'Launch',
         tabs: [
@@ -118,8 +118,8 @@ describe('the schema', () => {
       'trigger automation_tab_edited',
     ])
       expect(names).toContain(name);
-    const [version] = await c.rows<{ version: number }>('SELECT version FROM _design_schema');
-    expect(version!.version).toBe(DESIGN_SCHEMA_VERSION);
+    const [version] = await c.rows<{ version: number }>('SELECT version FROM _site_schema');
+    expect(version!.version).toBe(SITE_SCHEMA_VERSION);
   });
 });
 
@@ -231,7 +231,7 @@ describe('snapshots', () => {
       {},
     );
     expect(reverted.body.run.result, JSON.stringify(reverted.body)).toBe('done');
-    expect(await c.rows('SELECT tab_id FROM design_tabs ORDER BY order_index')).toEqual([
+    expect(await c.rows('SELECT tab_id FROM site_tabs ORDER BY order_index')).toEqual([
       { tab_id: 'snapshots-t1' },
       { tab_id: 'snapshots-t2' },
     ]);

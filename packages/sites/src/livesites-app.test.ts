@@ -28,20 +28,20 @@ describe('livesites', () => {
     });
   });
 
-  it('is an Explorer app whose items are Sites, at livedesign’s addresses', () => {
+  it('is an Explorer app whose items are Sites', () => {
     expect(APP_ITEMS.livesites).toMatchObject({
       site: 'livesites.app',
       noun: 'Site',
       nouns: 'Sites',
-      apiNoun: 'design',
-      itemPath: '/design/',
+      apiNoun: 'site',
+      itemPath: '/site/',
       offlinePath: '/explorer/offline',
       offlineConversions: true,
-      offlineStore: { db: 'livesites-offline', store: 'designs' },
+      offlineStore: { db: 'livesites-offline', store: 'sites' },
       imagesPath: '/api/images',
       shapeLibrariesPath: null,
     });
-    expect(APP_ITEMS.livesites.share.communityPath).toBe('/api/designs/:id/community');
+    expect(APP_ITEMS.livesites.share.communityPath).toBe('/api/sites/:id/community');
     expect(APP_NAMES.at(-1)).toBe('livesites');
     expect(isAppName('livesites')).toBe(true);
     expect(siteOfApp('livesites').name).toBe('livesites');

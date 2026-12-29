@@ -570,7 +570,7 @@ describe('core verbs', () => {
       'livedocuments.find_documents',
       'liveknowledge.find_documents',
       'liveplanner.find_projects',
-      'livesites.find_designs',
+      'livesites.find_sites',
     ]);
     expect(finds.every((c) => c.args!.query === 'checkout')).toBe(true);
   });

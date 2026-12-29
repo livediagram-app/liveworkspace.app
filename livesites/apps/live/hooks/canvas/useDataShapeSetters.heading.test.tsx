@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// docs/specs/009-elements/page-element.md: a heading line is stored no longer than the design's check takes, whatever
+// docs/specs/009-elements/page-element.md: a heading line is stored no longer than the site's check takes, whatever
 // sent it, since one line past it would have the whole tab's save refused.
 import { renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';

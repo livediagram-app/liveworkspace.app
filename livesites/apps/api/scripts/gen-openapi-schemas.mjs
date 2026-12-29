@@ -28,10 +28,10 @@ const OUTPUT = resolve(here, '../src/openapi/schemas.generated.ts');
 // add the type below and regenerate.
 export const ROOT_TYPES = [
   'LiveDoc',
-  'DesignSummary',
+  'SiteSummary',
   'SharedTabsSummary',
-  'TrashedDesign',
-  'DesignSource',
+  'TrashedSite',
+  'SiteSource',
   'TabSummary',
   'Tab',
   'TabRecord',
@@ -85,7 +85,7 @@ export const ROOT_TYPES = [
   'TeamInvite',
   'CapabilitiesResponse',
   'CurrentTokenResponse',
-  'DesignCommentThread',
+  'SiteCommentThread',
   'AgentPresenceResult',
   'TemplateCatalogueResponse',
   'IconSearchResponse',
@@ -108,16 +108,16 @@ export const ROOT_TYPES = [
   'AutomationHookAccepted',
 ];
 
-// Code names that differ from the published component name. The design's TypeScript type is
-// `LiveDoc` so it never shadows the DOM's `Document` (docs/specs/006-design/design.md);
-// the API publishes it as `Design`.
-export const PUBLIC_NAMES = { LiveDoc: 'Design' };
+// Code names that differ from the published component name. The site's TypeScript type is
+// `LiveDoc` so it never shadows the DOM's `Document` (docs/specs/006-site/site.md);
+// the API publishes it as `SiteItem` (`Site` is the site's pages and sections).
+export const PUBLIC_NAMES = { LiveDoc: 'SiteItem' };
 
 const publicName = (name) => PUBLIC_NAMES[name] ?? name;
 
 // Recursively rewrite the generator's draft-07 `#/definitions/<Name>` refs to
 // OpenAPI's `#/components/schemas/<Name>`, and drop the per-schema `$schema`
-// dialect marker (the design declares the dialect once at the top level).
+// dialect marker (the site declares the dialect once at the top level).
 function toOpenApiRefs(value) {
   if (Array.isArray(value)) return value.map(toOpenApiRefs);
   if (value && typeof value === 'object') {

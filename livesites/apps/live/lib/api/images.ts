@@ -107,7 +107,7 @@ export async function apiUploadImage(
   return expectOk<{ image: ImageSummary; deduped: boolean }>(res, 'upload image');
 }
 
-// A Participant's placement claim (docs/specs/009-elements/images.md "Placement grants"): the design is granted
+// A Participant's placement claim (docs/specs/009-elements/images.md "Placement grants"): the site is granted
 // the caller's own images of `ids`, so everyone who reads it sees them. Sent before the element ops that place
 // them go to the room; each image is claimed once per page (@liveworkspace/media createImageClaims), and a failure
 // is not thrown (the placement still goes; the next save carrying the image claims it again).
@@ -115,12 +115,12 @@ const imageClaims = createImageClaims();
 
 export function apiClaimPlacedImages(
   ownerId: string,
-  designId: string,
+  siteId: string,
   imageIds: readonly string[],
   shareCode: string | null,
 ): Promise<void> {
-  return imageClaims.claim(designId, imageIds, async (ids) => {
-    const res = await apiFetch(`${API_BASE}/images/grants?d=${encodeURIComponent(designId)}`, {
+  return imageClaims.claim(siteId, imageIds, async (ids) => {
+    const res = await apiFetch(`${API_BASE}/images/grants?d=${encodeURIComponent(siteId)}`, {
       method: 'POST',
       headers: await apiHeaders(ownerId, { share: shareCode, body: true }),
       body: JSON.stringify({ ids }),
@@ -134,38 +134,38 @@ export function apiClaimPlacedImages(
 // claim body is at most IMAGE_GRANT_IDS_MAX ids (a few KB), well inside the browser's keepalive allowance.
 export function claimPlacedImagesOnUnload(
   ownerId: string,
-  designId: string,
+  siteId: string,
   imageIds: readonly string[],
   shareCode: string | null,
 ): void {
   if (imageIds.length === 0) return;
-  const headers = unloadHeaders(ownerId, designId, shareCode);
+  const headers = unloadHeaders(ownerId, siteId, shareCode);
   if (!headers) return;
-  void imageClaims.claim(designId, imageIds, async (ids) => {
+  void imageClaims.claim(siteId, imageIds, async (ids) => {
     const res = await apiFetch(
-      `${API_BASE}/images/grants?d=${encodeURIComponent(designId)}`,
+      `${API_BASE}/images/grants?d=${encodeURIComponent(siteId)}`,
       {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids }),
         keepalive: true,
       },
-      { designGrant: false },
+      { siteGrant: false },
     );
     await expectOk<{ granted: number }>(res, 'claim images');
   });
 }
 
-// Which of the caller's own pictures of `ids` nothing but this design uses, in any app
+// Which of the caller's own pictures of `ids` nothing but this site uses, in any app
 // (docs/specs/009-elements/images.md "Deleting an unused picture"): one request for a whole delete. Anything but an
 // answer (offline, a refusal, the service down) is `[]`, so nothing is offered that could be in use.
 export async function apiUnusedImages(
   ownerId: string,
-  designId: string,
+  siteId: string,
   ids: readonly string[],
 ): Promise<string[]> {
   try {
-    const query = new URLSearchParams({ d: designId, ids: unusedImageIdsParam(ids) });
+    const query = new URLSearchParams({ d: siteId, ids: unusedImageIdsParam(ids) });
     const res = await apiFetch(`${API_BASE}/images/unused?${query}`, {
       headers: await apiHeaders(ownerId),
     });
@@ -198,9 +198,9 @@ export async function apiDeleteImage(ownerId: string, imageId: string): Promise<
 export async function apiFetchImageBlobUrl(
   ownerId: string,
   imageId: string,
-  opts: { designId?: string; shareCode?: string | null; maxEdge?: number } = {},
+  opts: { siteId?: string; shareCode?: string | null; maxEdge?: number } = {},
 ): Promise<string | null> {
-  const key = [ownerId, imageId, opts.designId ?? '', opts.shareCode ?? ''].join('\0');
+  const key = [ownerId, imageId, opts.siteId ?? '', opts.shareCode ?? ''].join('\0');
   const blob = await cachedDisplayCopy(key, opts.maxEdge ?? displayEdge(), async () => {
     const res = await fetchImage(ownerId, imageId, opts);
     return res ? res.blob() : null;
@@ -219,7 +219,7 @@ export const releaseImageBlobUrl = releaseShownUrl;
 export async function apiFetchImageDataUrl(
   ownerId: string,
   imageId: string,
-  opts: { designId?: string; shareCode?: string | null } = {},
+  opts: { siteId?: string; shareCode?: string | null } = {},
 ): Promise<string | null> {
   // An offline picture is already its data URL: no decode and re-encode.
   if (isDataImageId(imageId)) return imageId;
@@ -232,7 +232,7 @@ export async function apiFetchImageDataUrl(
 export async function apiFetchImageBlob(
   ownerId: string,
   imageId: string,
-  opts: { designId?: string; shareCode?: string | null } = {},
+  opts: { siteId?: string; shareCode?: string | null } = {},
 ): Promise<Blob | null> {
   const res = await fetchImage(ownerId, imageId, opts);
   return res ? res.blob() : null;
@@ -242,21 +242,21 @@ export async function apiFetchImageBlob(
 // null on any non-ok status (the callers map that to a broken / placeholder
 // state). Native `<img src>` can't send auth headers, so every read goes
 // through this fetch.
-// An offline design's picture id IS its `data:` URL (upload-image.ts embedImageFile), so it is
+// An offline site's picture id IS its `data:` URL (upload-image.ts embedImageFile), so it is
 // decoded in place, never sent to the images api (which answers 404 for it): docs/specs/009-elements/images.md.
 async function fetchImage(
   ownerId: string,
   imageId: string,
-  opts: { designId?: string; shareCode?: string | null },
+  opts: { siteId?: string; shareCode?: string | null },
 ): Promise<Response | null> {
   if (isDataImageId(imageId)) {
     const file = dataUrlToFile(imageId);
     return file ? new Response(file) : null;
   }
   const params = new URLSearchParams();
-  // A workbench session reads images by its own design's path only (no owner shortcut).
-  const designId = getWorkbenchConfinement()?.designId ?? opts.designId;
-  if (designId) params.set('d', designId);
+  // A workbench session reads images by its own site's path only (no owner shortcut).
+  const siteId = getWorkbenchConfinement()?.siteId ?? opts.siteId;
+  if (siteId) params.set('d', siteId);
   const url = `${API_BASE}/images/${encodeURIComponent(imageId)}${
     params.toString() ? `?${params.toString()}` : ''
   }`;

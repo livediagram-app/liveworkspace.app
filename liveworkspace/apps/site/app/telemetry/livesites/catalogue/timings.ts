@@ -25,7 +25,7 @@ const timingChart = (timing: string, title: string, blurb: string): TimingChart 
 });
 
 const EDITOR_COPY: Record<EditorTimingMetric, [title: string, blurb: string]> = {
-  DesignLoad: [
+  SiteLoad: [
     'Site Load',
     'Opening a site: from the page being asked for (including downloading the app on a fresh page) to the first frame with the site on screen.',
   ],

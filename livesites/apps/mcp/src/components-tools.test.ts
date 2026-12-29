@@ -22,7 +22,7 @@ const WRITTEN = {
 type Routes = {
   changeset?: () => Response;
   main?: () => Response;
-  design?: unknown;
+  site?: unknown;
 };
 
 function api(routes: Routes = {}) {
@@ -39,7 +39,7 @@ function api(routes: Routes = {}) {
       return Response.json({ component: sent.at(-1)!.body });
     }
     if (/\/tabs\/[^/]+$/.test(path)) return Response.json({ tab: TAB });
-    return Response.json({ design: routes.design ?? LIVE_DOC });
+    return Response.json({ site: routes.site ?? LIVE_DOC });
   };
   return { handler, sent };
 }
@@ -54,7 +54,7 @@ async function call(handler: (r: Request) => Promise<Response>, args: Record<str
   const client = await connectTestClient(handler);
   return (await client.callTool({
     name: 'change_components',
-    arguments: { designId: 'd1', ...args },
+    arguments: { siteId: 'd1', ...args },
   })) as Result;
 }
 
@@ -64,8 +64,8 @@ describe('change_components', () => {
     const out = await call(handler, { make: { elementIds: ['b1'], name: 'Card' } });
     expect(out.isError).toBeFalsy();
     expect(sent.map((s) => [s.method, s.path])).toEqual([
-      ['PUT', '/designs/d1/components/card'],
-      ['POST', '/designs/d1/tabs/t1/changesets'],
+      ['PUT', '/sites/d1/components/card'],
+      ['POST', '/sites/d1/tabs/t1/changesets'],
     ]);
     expect(sent[1]!.body).toMatchObject({ base: { rev: 3, elements: { b1: expect.any(String) } } });
     expect(out.structuredContent).toMatchObject({
@@ -79,7 +79,7 @@ describe('change_components', () => {
     const { handler, sent } = api({ main: () => Response.json({ component: MAIN }) });
     const out = await call(handler, { patch: { componentId: 'card', archived: true } });
     expect(sent).toEqual([
-      { method: 'PATCH', path: '/designs/d1/components/card', body: { archived: true } },
+      { method: 'PATCH', path: '/sites/d1/components/card', body: { archived: true } },
     ]);
     expect(out.structuredContent).toMatchObject({
       component: { id: 'card' },
@@ -99,7 +99,7 @@ describe('change_components', () => {
     expect(sent[1]!.body).toMatchObject({ operations: [{ op: 'detach', target: 'zz' }] });
   });
 
-  it('refuses in words: not one change, a refused make, patch or detach, a design with no tabs', async () => {
+  it('refuses in words: not one change, a refused make, patch or detach, a site with no tabs', async () => {
     const texts = async (routes: Routes, args: Record<string, unknown>) => {
       const out = await call(api(routes).handler, args);
       expect(out.isError).toBe(true);
@@ -127,7 +127,7 @@ describe('change_components', () => {
     ).toBe(
       'b1: b1 is not a component instance\nThe component card ("Card") was stored, but the tab did not change; place it with an add of shape instance, componentId card.',
     );
-    expect(await texts({ design: { ...LIVE_DOC, tabs: [] } }, { detach: { instance: 'b1' } })).toBe(
+    expect(await texts({ site: { ...LIVE_DOC, tabs: [] } }, { detach: { instance: 'b1' } })).toBe(
       'That site has no tabs.',
     );
   });

@@ -1,4 +1,4 @@
-// The design load's progress and its watchdog (docs/specs/007-editor/load-recovery.md): the editors' one copy in
+// The site load's progress and its watchdog (docs/specs/007-editor/load-recovery.md): the editors' one copy in
 // @liveworkspace/workbench/lib/load-progress, bound here to this editor's step, telemetry name and storage key.
 import {
   createLoadProgress,
@@ -7,7 +7,7 @@ import {
 
 export { AUTO_RELOAD_DELAY_MS, LOAD_TIMEOUT_MS } from '@liveworkspace/workbench/lib/load-progress';
 
-export type LoadStep = 'identity' | 'participant' | 'design' | 'share' | 'first-tab' | 'done';
+export type LoadStep = 'identity' | 'participant' | 'site' | 'share' | 'first-tab' | 'done';
 
 export type LoadProgress = LoadProgressOf<LoadStep>;
 
@@ -22,8 +22,8 @@ export const {
   resetLoadProgressForTests,
   armLoadWatchdog,
 } = createLoadProgress({
-  ownStep: 'design',
+  ownStep: 'site',
   ownToken: 'Design',
-  telemetry: 'DesignLoad',
+  telemetry: 'SiteLoad',
   autoReloadKey: AUTO_RELOAD_KEY,
 });

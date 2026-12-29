@@ -13,14 +13,14 @@ describe('the inspect parameter', () => {
   });
 
   it('adds itself once, keeping the rest of an absolute link', () => {
-    expect(withInspect('https://www.livesites.app/design/shared?s=abc')).toBe(
-      'https://www.livesites.app/design/shared?s=abc&inspect=1',
+    expect(withInspect('https://www.livesites.app/site/shared?s=abc')).toBe(
+      'https://www.livesites.app/site/shared?s=abc&inspect=1',
     );
     expect(withInspect('https://x.test/d?inspect&s=a#t')).toBe('https://x.test/d?inspect=1&s=a#t');
   });
 
   it('keeps a relative link relative', () => {
-    expect(withInspect('/design/shared?s=abc')).toBe('/design/shared?s=abc&inspect=1');
+    expect(withInspect('/site/shared?s=abc')).toBe('/site/shared?s=abc&inspect=1');
   });
 });
 
@@ -34,7 +34,7 @@ describe('the Viewer link Copy Inspect Link hands over', () => {
     ...extra,
   });
 
-  it('prefers the whole design over this tab', () => {
+  it('prefers the whole site over this tab', () => {
     const links = [link('tab', { tabId: 't1' }), link('all')];
     expect(inspectViewLink(links, 't1', NOW)?.code).toBe('all');
   });

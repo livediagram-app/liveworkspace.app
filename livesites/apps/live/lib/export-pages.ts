@@ -20,12 +20,8 @@ export const DEFAULT_PAGE_SCOPE: Record<PageExportFormat, PageScope> = {
 
 /** A tab export's file name before its extension (docs/specs/020-import-export/export-fidelity.md "File names"):
  *  the shared rule, "design" when nothing safe is left. */
-export function tabExportBaseName(
-  designName: string,
-  tabName: string,
-  isSelection: boolean,
-): string {
-  return sharedTabExportBaseName(designName, tabName, isSelection, 'design');
+export function tabExportBaseName(siteName: string, tabName: string, isSelection: boolean): string {
+  return sharedTabExportBaseName(siteName, tabName, isSelection, 'site');
 }
 
 /** A page's label as the export names it (its name, or "Page n", then its size). */

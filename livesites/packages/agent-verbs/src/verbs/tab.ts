@@ -1,4 +1,4 @@
-// The tab verbs that read (docs/specs/015-api/cli.md "Commands"): the tabs of a design, a view of one, and
+// The tab verbs that read (docs/specs/015-api/cli.md "Commands"): the tabs of a site, a view of one, and
 // its lint, as the api serves them.
 
 import { z } from 'zod';
@@ -7,14 +7,14 @@ import { formatLintReport } from '@livesites/page-lint';
 import { readPlainTab, recordCopy, type ReadCopy } from '../copies';
 import { defineVerb, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
-import { columns, designOf, tabOf, tabPath } from './shared';
+import { columns, siteItemOf, tabOf, tabPath } from './shared';
 
 const tabFlag = z
   .string()
   .optional()
   .describe('A tab name or id prefix; the first tab when omitted');
 
-// A design's tabs as `tab ls` lists them: in order, numbered from 1, each with the shortest unique ref. The CLI
+// A site's tabs as `tab ls` lists them: in order, numbered from 1, each with the shortest unique ref. The CLI
 // lists a pull file's tabs with it too.
 export function tabListOf(
   tabs: readonly { id: string; name: string; orderIndex: number; folder?: string }[],
@@ -22,7 +22,7 @@ export function tabListOf(
   const ordered = [...tabs].sort((a, b) => a.orderIndex - b.orderIndex);
   const refs = shortestUniquePrefixes(ordered.map((t) => t.id));
   return ordered.map((t, i) => {
-    // Its tab folder, when it has one (docs/specs/006-design/tab-folders.md "Agents").
+    // Its tab folder, when it has one (docs/specs/006-site/tab-folders.md "Agents").
     const folder = t.folder?.trim();
     return {
       index: i + 1,
@@ -54,8 +54,8 @@ export const tabLs = defineVerb({
   }),
   listKey: 'tabs',
   run: async (ctx, { site }) => {
-    const design = await designOf(ctx, site);
-    return { tabs: tabListOf(design.tabs) };
+    const siteItem = await siteItemOf(ctx, site);
+    return { tabs: tabListOf(siteItem.tabs) };
   },
   text: ({ tabs }) =>
     tabs.length
@@ -89,19 +89,19 @@ const viewQuery = (params: Record<string, string | number | boolean | undefined>
 // is repeated once, and kept only if it then agrees (CLI24).
 async function keepCopyOf(
   ctx: VerbContext,
-  designId: string,
+  siteId: string,
   tabId: string,
   viewRev: number | null,
   plain: ReadCopy | null,
 ): Promise<void> {
   if (!ctx.copies || viewRev === null) return;
-  const agreed = plain?.rev === viewRev ? plain : await readPlainTab(ctx, designId, tabId);
+  const agreed = plain?.rev === viewRev ? plain : await readPlainTab(ctx, siteId, tabId);
   if (agreed?.rev !== viewRev) {
-    ctx.log(`copy skipped ${designId}/${tabId} view rev ${viewRev}`);
+    ctx.log(`copy skipped ${siteId}/${tabId} view rev ${viewRev}`);
     return;
   }
-  await ctx.copies.record(designId, tabId, agreed);
-  ctx.log(`copy recorded ${designId}/${tabId} rev ${agreed.rev}`);
+  await ctx.copies.record(siteId, tabId, agreed);
+  ctx.log(`copy recorded ${siteId}/${tabId} rev ${agreed.rev}`);
 }
 
 export const tabView = defineVerb({
@@ -134,7 +134,7 @@ export const tabView = defineVerb({
   }),
   output: viewOutput,
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.site, input.tab);
+    const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
     const query = viewQuery({
       view: input.view,
       ref: input.ref,
@@ -147,16 +147,16 @@ export const tabView = defineVerb({
       json: input.json,
     });
     if (input.raw) {
-      const copy = await recordCopy(ctx, design.id, tab.id);
-      const plain = copy ?? (await readPlainTab(ctx, design.id, tab.id));
+      const copy = await recordCopy(ctx, siteItem.id, tab.id);
+      const plain = copy ?? (await readPlainTab(ctx, siteItem.id, tab.id));
       return { json: plain?.tab ?? null };
     }
-    const path = `${tabPath(design.id, tab.id)}?${query}`;
+    const path = `${tabPath(siteItem.id, tab.id)}?${query}`;
     const [view, plain] = await Promise.all([
       ctx.api.text(path),
-      ctx.copies ? readPlainTab(ctx, design.id, tab.id) : null,
+      ctx.copies ? readPlainTab(ctx, siteItem.id, tab.id) : null,
     ]);
-    await keepCopyOf(ctx, design.id, tab.id, revOfEtag(view.etag), plain);
+    await keepCopyOf(ctx, siteItem.id, tab.id, revOfEtag(view.etag), plain);
     return input.json ? { json: JSON.parse(view.body) as unknown } : { text: view.body };
   },
   text: ({ text, json }) => [text ?? JSON.stringify(json)],
@@ -184,8 +184,10 @@ export const tabLint = defineVerb({
   output: z.object({ findings: z.array(z.unknown()), errors: z.number(), text: z.string() }),
   listKey: 'findings',
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.site, input.tab);
-    const report = await ctx.api.json<LintReport>(`${tabPath(design.id, tab.id)}?view=lint&json=1`);
+    const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
+    const report = await ctx.api.json<LintReport>(
+      `${tabPath(siteItem.id, tab.id)}?view=lint&json=1`,
+    );
     return {
       findings: report.findings,
       errors: report.counts.error,

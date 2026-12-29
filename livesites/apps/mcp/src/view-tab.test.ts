@@ -102,7 +102,7 @@ describe('the interactive view', () => {
       .filter((r) => (r.config._meta?.ui as { resourceUri?: string })?.resourceUri === VIEW_URI)
       .map((r) => r.name)
       .sort();
-    expect(linked).toEqual(['change_pages', 'create_design', 'read_design', 'update_design']);
+    expect(linked).toEqual(['change_pages', 'create_site', 'read_site', 'update_site']);
   });
 
   it('keeps view_tab and view_live from the model in a host with MCP Apps', () => {
@@ -136,9 +136,9 @@ describe('the interactive view', () => {
       contents: { mimeType: string; text: string }[];
     };
     expect(contents[0]!.mimeType).toBe(VIEW_MIME_TYPE);
-    // The page viewer, keyed by the design's id, with its pager, following its room live.
+    // The page viewer, keyed by the site's id, with its pager, following its room live.
     expect(contents[0]!.text).toContain('id="pager"');
-    expect(contents[0]!.text).toContain('"designId"');
+    expect(contents[0]!.text).toContain('"siteId"');
     expect(contents[0]!.text).toMatch(/LIVE_ON = true/);
   });
 });
@@ -158,7 +158,7 @@ describe('view_tab', () => {
         const path = new URL(request.url).pathname;
         const body = path.includes('/tabs/')
           ? { tab }
-          : { design: { id: 'd1', name: 'D', tabs: [{ id: 't1', name: 'Board' }] } };
+          : { site: { id: 'd1', name: 'D', tabs: [{ id: 't1', name: 'Board' }] } };
         return Response.json(body);
       },
     },
@@ -166,13 +166,13 @@ describe('view_tab', () => {
 
   it('draws a tab’s first page, leaving out a full-size picture, in one line of text', async () => {
     fetched.length = 0;
-    const result = await viewTab(env, 'lwt_x', { designId: 'd1' });
+    const result = await viewTab(env, 'lwt_x', { siteId: 'd1' });
     expect(result.content).toEqual([
       { type: 'text', text: 'Drew tab "Board" for the interactive view.' },
     ]);
     const value = result.structuredContent as { svg: string; pageId: unknown; pages: unknown[] };
     expect(value).toMatchObject({
-      designId: 'd1',
+      siteId: 'd1',
       tabId: 't1',
       pageId: 'page-1',
       pages: [{ id: 'page-1', name: 'Page 1' }],
@@ -183,11 +183,11 @@ describe('view_tab', () => {
 });
 
 describe('view_tab without tabs', () => {
-  it('refuses a design without tabs', async () => {
+  it('refuses a site without tabs', async () => {
     const env = {
-      API: { fetch: async () => Response.json({ design: { id: 'd1', name: 'D', tabs: [] } }) },
+      API: { fetch: async () => Response.json({ site: { id: 'd1', name: 'D', tabs: [] } }) },
     } as unknown as Env;
-    const result = await viewTab(env, 'lwt_x', { designId: 'd1' });
+    const result = await viewTab(env, 'lwt_x', { siteId: 'd1' });
     expect(result).toMatchObject({ isError: true });
   });
 });
@@ -276,15 +276,15 @@ describe('view_live', () => {
       });
     });
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-    const result = await viewLive(env, 'lwt_token', { designId: 'x 1' });
+    const result = await viewLive(env, 'lwt_token', { siteId: 'x 1' });
     expect(seen).toHaveLength(1);
     expect(seen[0]!.method).toBe('POST');
-    expect(new URL(seen[0]!.url).pathname).toBe('/api/designs/x%201/room-ticket');
+    expect(new URL(seen[0]!.url).pathname).toBe('/api/sites/x%201/room-ticket');
     expect(new URL(seen[0]!.url).search).toBe('?cap=view');
     expect(seen[0]!.headers.get('Authorization')).toBe('Bearer lwt_token');
     expect(result.structuredContent).toEqual({
-      designId: 'x 1',
-      url: 'wss://www.livesites.app/api/designs/x%201/ws',
+      siteId: 'x 1',
+      url: 'wss://www.livesites.app/api/sites/x%201/ws',
       ticket: 'rt2~sealed-ticket',
       expiresAt: expect.any(Number),
     });
@@ -297,12 +297,12 @@ describe('view_live', () => {
 
   it('passes on the api refusing the owner, as for a revoked grant', async () => {
     const env = envAnswering(() => Response.json({ error: 'not_found' }, { status: 404 }));
-    await expect(viewLive(env, 'lwt_token', { designId: 'gone' })).rejects.toThrow();
+    await expect(viewLive(env, 'lwt_token', { siteId: 'gone' })).rejects.toThrow();
   });
 
   it('answers an error, and no ticket, when the api says no lapse', async () => {
     const env = envAnswering(() => Response.json({ ticket: 'G.bare' }));
-    const result = await viewLive(env, 'lwt_token', { designId: 'x1' });
+    const result = await viewLive(env, 'lwt_token', { siteId: 'x1' });
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result)).not.toContain('G.bare');
   });
@@ -326,7 +326,7 @@ describe('view_tab for a view that names its own step', () => {
           return Response.json(
             url.pathname.includes('/tabs/')
               ? { tab }
-              : { design: { id: 'd1', name: 'D', tabs: [{ id: 't1', name: 'Board' }] } },
+              : { site: { id: 'd1', name: 'D', tabs: [{ id: 't1', name: 'Board' }] } },
           );
         },
       },
@@ -347,7 +347,7 @@ describe('view_tab for a view that names its own step', () => {
   it('asks nothing for a view that sent no revision, and says the revision drawn', async () => {
     const restore = quiet();
     const { env, seen } = api([{ rev: 9, agent: true }]);
-    const result = await viewTab(env, 'lwt_x', { designId: 'd1' });
+    const result = await viewTab(env, 'lwt_x', { siteId: 'd1' });
     expect(listed(seen)).toEqual([]);
     expect(result.structuredContent).toMatchObject({ tabId: 't1', rev: 6 });
     expect(result.structuredContent).not.toHaveProperty('superseded');
@@ -357,11 +357,11 @@ describe('view_tab for a view that names its own step', () => {
   it('answers no drawing to a view that holds its own picture once an agent wrote after it', async () => {
     const restore = quiet();
     const { env, seen } = api([{ rev: 6, agent: true }]);
-    const result = await viewTab(env, 'lwt_x', { designId: 'd1', rev: 4, held: true });
+    const result = await viewTab(env, 'lwt_x', { siteId: 'd1', rev: 4, held: true });
     expect(listed(seen)).toHaveLength(1);
-    expect(listed(seen)[0]).toMatch(/\/designs\/d1\/changesets\?tab=t1&limit=5$/);
+    expect(listed(seen)[0]).toMatch(/\/sites\/d1\/changesets\?tab=t1&limit=5$/);
     expect(result.structuredContent).toMatchObject({
-      designId: 'd1',
+      siteId: 'd1',
       tabId: 't1',
       name: 'Board',
       rev: 6,
@@ -379,7 +379,7 @@ describe('view_tab for a view that names its own step', () => {
   it('draws the tab as it is, marked superseded, for a view with no picture of its own', async () => {
     const restore = quiet();
     const { env } = api([{ rev: 6, agent: true }]);
-    const result = await viewTab(env, 'lwt_x', { designId: 'd1', rev: 4 });
+    const result = await viewTab(env, 'lwt_x', { siteId: 'd1', rev: 4 });
     const value = result.structuredContent as { svg: string };
     expect(value).toMatchObject({ tabId: 't1', rev: 6, superseded: true });
     expect(value.svg).toContain('<svg');
@@ -390,7 +390,7 @@ describe('view_tab for a view that names its own step', () => {
     const restore = quiet();
     for (const changesets of [[{ rev: 6, agent: true }], [{ rev: 7, agent: false }], [], null]) {
       const { env } = api(changesets);
-      const result = await viewTab(env, 'lwt_x', { designId: 'd1', rev: 6, held: true });
+      const result = await viewTab(env, 'lwt_x', { siteId: 'd1', rev: 6, held: true });
       const value = result.structuredContent as { svg: string };
       expect(value).not.toHaveProperty('superseded');
       expect(value.svg).toContain('<svg');

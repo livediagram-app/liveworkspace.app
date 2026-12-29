@@ -11,7 +11,7 @@ import { EditorStartPanels } from './EditorStartPanels';
 
 const chooseTemplate = vi.fn(async (_kind: TemplateKind) => {});
 
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => ({
     hydrated: true,
     zenMode: false,
@@ -20,7 +20,7 @@ vi.mock('@/app/design/[id]/EditorContext', () => ({
     isReadOnly: false,
     activeTabConnected: false,
     editorMode: { mode: 'pages' },
-    designId: 'd1',
+    siteId: 'd1',
     activeTab: { id: 't1', name: 'Tab 1', elements: [] },
     chooseTemplate,
   }),

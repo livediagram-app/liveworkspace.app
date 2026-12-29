@@ -346,7 +346,7 @@ describe('drawing a drag preview', () => {
     expect(counts()).toEqual({ boxed: 0, arrows: 0 });
   });
 
-  it('draws the design again once the preview ends', () => {
+  it('draws the site again once the preview ends', () => {
     mount();
     act(() =>
       setLocalPreview(

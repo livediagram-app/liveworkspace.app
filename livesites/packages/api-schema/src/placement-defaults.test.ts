@@ -12,7 +12,7 @@ describe('creationIntentOf', () => {
     expect(creationIntentOf({})).toEqual({ mode: 'pages', tabKind: 'diagram' });
   });
 
-  it('reads a design with no tab as Pages', () => {
+  it('reads a site with no tab as Pages', () => {
     expect(creationIntentOf(undefined)).toEqual({ mode: 'pages', tabKind: 'diagram' });
   });
 });

@@ -4,29 +4,29 @@ import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import { closeWorkbenchSessions } from './room-access-client';
 import type { Env } from './types';
 
-// One fake room per design id, recording what each was asked and how many were in flight at once.
+// One fake room per site id, recording what each was asked and how many were in flight at once.
 function roomsEnv(
-  answer: (designId: string) => Response | Promise<Response> = () =>
+  answer: (siteId: string) => Response | Promise<Response> = () =>
     new Response(null, { status: 204 }),
 ) {
-  const calls: { designId: string; path: string; body: unknown }[] = [];
+  const calls: { siteId: string; path: string; body: unknown }[] = [];
   let inFlight = 0;
   let maxInFlight = 0;
   const env = {
-    DESIGN_ROOM: {
+    SITE_ROOM: {
       idFromName: (name: string) => name,
-      get: (designId: string) => ({
+      get: (siteId: string) => ({
         fetch: async (url: string, init: RequestInit) => {
           inFlight++;
           maxInFlight = Math.max(maxInFlight, inFlight);
           await Promise.resolve();
           calls.push({
-            designId,
+            siteId,
             path: new URL(url).pathname,
             body: sentJson(init),
           });
           inFlight--;
-          return answer(designId);
+          return answer(siteId);
         },
       }),
     },
@@ -35,11 +35,11 @@ function roomsEnv(
 }
 
 describe('closeWorkbenchSessions', () => {
-  it("asks the design's room to close the pairing's sessions", async () => {
+  it("asks the site's room to close the pairing's sessions", async () => {
     const { env, calls } = roomsEnv();
     expect(await closeWorkbenchSessions(env, 'd1', 'pair1')).toBe(true);
     expect(calls).toEqual([
-      { designId: 'd1', path: '/close-sessions', body: { match: 'workbench', pairingId: 'pair1' } },
+      { siteId: 'd1', path: '/close-sessions', body: { match: 'workbench', pairingId: 'pair1' } },
     ]);
   });
 

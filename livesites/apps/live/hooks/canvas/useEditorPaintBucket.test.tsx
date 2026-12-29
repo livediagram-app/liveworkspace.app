@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type Element } from '@livesites/design';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { useEditorPaintBucket } from './useEditorPaintBucket';
 

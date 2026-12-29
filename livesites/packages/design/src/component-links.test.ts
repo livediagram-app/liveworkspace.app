@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { instanceScreenLinks, withInstanceScreenLinks } from './component-links';
 import { box, instanceOf, navMain } from './components.test.fixtures';
-import type { DesignComponent } from './components';
+import type { CanvasComponent } from './components';
 import type { Element, ScreenLink, ShapeElement } from './index';
 
 // docs/specs/009-elements/components.md "Screen links": what an instance plays from its main's linked elements.
 const home: ScreenLink = { kind: 'page', pageId: 'page-home' };
 const back: ScreenLink = { kind: 'back' };
-const linkedMain = (): DesignComponent =>
+const linkedMain = (): CanvasComponent =>
   navMain({
     elements: [
       box('bar', 0, 0, 200, 40),

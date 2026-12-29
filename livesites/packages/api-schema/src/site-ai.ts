@@ -6,7 +6,7 @@
 export type SiteAiPurpose = 'section' | 'site';
 
 export type SiteAiRequest = {
-  designId: string;
+  siteId: string;
   purpose: SiteAiPurpose;
   words: string;
   teamId?: string | null;

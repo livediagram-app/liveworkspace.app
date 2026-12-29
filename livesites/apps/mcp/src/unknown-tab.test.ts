@@ -9,16 +9,16 @@ vi.mock('./image-result', () => ({
 
 import { connectTestClient } from './mcp-test-client';
 
-// A tab id the design does not hold is named as the tab, with the design's tabs (docs/specs/015-api/mcp-server.md),
-// as read_design and update_design do. The tab routes answer a bare 404, which read as "no such design".
+// A tab id the site does not hold is named as the tab, with the site's tabs (docs/specs/015-api/mcp-server.md),
+// as read_site and update_site do. The tab routes answer a bare 404, which read as "no such site".
 
 async function connect() {
   return connectTestClient(async (request) => {
     const path = new URL(request.url).pathname.replace(/^\/api/, '');
     if (path.includes('/tabs/')) return Response.json({ error: 'not_found' }, { status: 404 });
-    if (path === '/designs/d1')
+    if (path === '/sites/d1')
       return Response.json({
-        design: {
+        site: {
           id: 'd1',
           name: 'Brand',
           tabs: [{ id: 't1', name: 'Logo', orderIndex: 0 }],
@@ -31,11 +31,11 @@ async function connect() {
 const textOf = (r: Record<string, unknown>) => (r.content as { text: string }[])[0]!.text;
 
 describe('an unknown tab id', () => {
-  it('change_pages names the tab and lists the design’s tabs', async () => {
+  it('change_pages names the tab and lists the site’s tabs', async () => {
     const client = await connect();
     const r = await client.callTool({
       name: 'change_pages',
-      arguments: { designId: 'd1', tabId: 'nope', changes: [{ op: 'delete', page: 1 }] },
+      arguments: { siteId: 'd1', tabId: 'nope', changes: [{ op: 'delete', page: 1 }] },
     });
     expect(r.isError).toBe(true);
     expect(textOf(r)).toMatch(/No tab "nope" in this site\. Tabs: Logo \(t1\)\./);
@@ -45,7 +45,7 @@ describe('an unknown tab id', () => {
     const client = await connect();
     const r = await client.callTool({
       name: 'change_pages',
-      arguments: { designId: 'gone', tabId: 't1', changes: [{ op: 'delete', page: 1 }] },
+      arguments: { siteId: 'gone', tabId: 't1', changes: [{ op: 'delete', page: 1 }] },
     });
     expect(r.isError).toBe(true);
     expect(textOf(r)).toMatch(/no such site/i);
@@ -59,14 +59,14 @@ async function connectNamed() {
   const client = await connectTestClient(async (request) => {
     const path = new URL(request.url).pathname.replace(/^\/api/, '');
     calls.push(`${request.method} ${path}`);
-    if (path === '/designs/d1/tabs/t1')
+    if (path === '/sites/d1/tabs/t1')
       return Response.json({
         tab: { id: 't1', name: 'Logo', orderIndex: 0, elements: [], rev: 1 },
       });
     if (path.includes('/tabs/')) return Response.json({ error: 'not_found' }, { status: 404 });
-    if (path === '/designs/d1')
+    if (path === '/sites/d1')
       return Response.json({
-        design: { id: 'd1', name: 'Brand', tabs: [{ id: 't1', name: 'Logo', orderIndex: 0 }] },
+        site: { id: 'd1', name: 'Brand', tabs: [{ id: 't1', name: 'Logo', orderIndex: 0 }] },
       });
     return Response.json({ error: 'not_found' }, { status: 404 });
   });
@@ -78,8 +78,8 @@ describe('a tab by its name', () => {
     const { client, calls } = await connectNamed();
     await client.callTool({
       name: 'change_pages',
-      arguments: { designId: 'd1', tabId: 'logo', changes: [{ op: 'delete', page: 1 }] },
+      arguments: { siteId: 'd1', tabId: 'logo', changes: [{ op: 'delete', page: 1 }] },
     });
-    expect(calls).toContain('POST /designs/d1/tabs/t1/pages');
+    expect(calls).toContain('POST /sites/d1/tabs/t1/pages');
   });
 });

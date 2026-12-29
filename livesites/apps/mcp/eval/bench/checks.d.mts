@@ -11,7 +11,7 @@ export interface Tab {
   pages?: string;
 }
 export interface Snapshot {
-  designs: {
+  sites: {
     id: string;
     name?: string;
     missing?: boolean;

@@ -4,7 +4,7 @@
 // called wide enough). Measured in Chromium with the faces from Google Fonts at 100 px, at weight 400 and at 700 (a
 // one-weight face the same at both): each face's advance of every character of CHARS, then of a space, then the mean
 // of the punctuation, each in hundredths of an em written as two base-36 digits. Flat data; its faces are
-// @livesites/design's DISPLAY_FONTS, which its test keeps in step.
+// @livesites/site's DISPLAY_FONTS, which its test keeps in step.
 const CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const SPACE = CHARS.length;
 const OTHER = CHARS.length + 1;

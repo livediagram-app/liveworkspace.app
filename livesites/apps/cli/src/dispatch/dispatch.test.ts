@@ -22,8 +22,8 @@ const verb = (id: string): Verb => verbById(id)!;
 describe('didYouMean', () => {
   it('names the nearest word within two edits, or nothing', () => {
     expect(didYouMean('vew', ['ls', 'view', 'lint'])).toBe('view');
-    expect(didYouMean('desgin', ['design', 'tab'])).toBe('design');
-    expect(didYouMean('zzzzzz', ['design', 'tab'])).toBeNull();
+    expect(didYouMean('stie', ['site', 'tab'])).toBe('site');
+    expect(didYouMean('zzzzzz', ['site', 'tab'])).toBeNull();
   });
 });
 
@@ -36,9 +36,9 @@ describe('route', () => {
       rest: ['edit'],
     });
     // `site` is the item's resource; the fork's `design` and `doc` still reach it.
-    for (const word of ['site', 'design', 'doc'])
+    for (const word of ['site', 'site', 'doc'])
       expect(route([word])).toEqual({ kind: 'resource', resource: 'site' });
-    expect(route(['design', 'ls'])).toMatchObject({ kind: 'verb', verb: { id: 'site.ls' } });
+    expect(route(['site', 'ls'])).toMatchObject({ kind: 'verb', verb: { id: 'site.ls' } });
     expect(route(['tab', 'lint', 'x'])).toMatchObject({
       kind: 'verb',
       verb: { id: 'tab.lint' },

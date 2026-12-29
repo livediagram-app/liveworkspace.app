@@ -23,7 +23,7 @@ describe('apiRevertChangeset', () => {
     );
     const answer = await apiRevertChangeset('owner-1', 'd1', 'cs_0000000001', null);
     expect(answer.kept).toEqual([{ id: 'a', reason: 'changed' }]);
-    expect(calls[0]!.url).toMatch(/\/designs\/d1\/changesets\/cs_0000000001\/revert$/);
+    expect(calls[0]!.url).toMatch(/\/sites\/d1\/changesets\/cs_0000000001\/revert$/);
     expect(calls[0]!.init.method).toBe('POST');
     expect(new Headers(calls[0]!.init.headers).get('X-Livesites-Client')).toBe('editor');
   });
@@ -35,7 +35,7 @@ describe('apiListChangesets', () => {
     setTokenProvider(null);
   });
 
-  it("reads the design's newest changesets", async () => {
+  it("reads the site's newest changesets", async () => {
     setTokenProvider(async () => 'jwt');
     const calls: string[] = [];
     vi.stubGlobal(
@@ -48,7 +48,7 @@ describe('apiListChangesets', () => {
       }),
     );
     expect((await apiListChangesets('owner-1', 'd1', null)).map((c) => c.rev)).toEqual([4]);
-    expect(calls[0]).toMatch(/\/designs\/d1\/changesets$/);
+    expect(calls[0]).toMatch(/\/sites\/d1\/changesets$/);
   });
 
   // A link visitor with no identity (an Embed in a frame) sends only its share code, which the api reads a tab with and

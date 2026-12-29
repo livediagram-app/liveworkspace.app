@@ -70,10 +70,10 @@ export type SessionAttachment = {
   workbenchPairing?: string | null;
   //   - `adderKey`: a Participant's adder key, from X-Verified-Adder (docs/specs/013-workspace/share-roles.md
   //     "Integrity"): what the room stamps on the stickies and text it adds. 32 hex characters.
-  //   - `designId`: the design this room serves, from X-Verified-Design, so a Participant's write knows its
+  //   - `siteId`: the site this room serves, from X-Verified-Design, so a Participant's write knows its
   //     row. The room is named after it, so every session carries the same value.
   adderKey?: string | null;
-  designId?: string | null;
+  siteId?: string | null;
   //   - `apiToken`: the API token whose ticket opened it (X-Verified-Api-Token, docs/specs/015-api/public-api-and-tokens.md
   //     "Revoking a token"), so revoking the token closes exactly its sockets. Absent for every other session.
   apiToken?: string | null;
@@ -90,10 +90,10 @@ const MAX_PERSON_TAG_LEN = 64;
 const MAX_API_TOKEN_ID_LEN = 64;
 // A workbench pairing id is a UUID.
 const MAX_PAIRING_ID_LEN = 36;
-// A design id is usually a UUID, but an API or MCP client may choose a longer one, up to the designs route's
+// A site id is usually a UUID, but an API or MCP client may choose a longer one, up to the sites route's
 // bound (200): the clamp keeps a forged header from bloating the attachment and never cuts an id the api accepts,
 // since a cut id fails every later check against the real one (a grant's renewal, a participant write).
-const MAX_DESIGN_ID_LEN = 200;
+const MAX_SITE_ID_LEN = 200;
 
 /** The server-verified facts an upgrade carries, as the api worker set them (empty header = none). */
 type VerifiedSession = {
@@ -106,11 +106,11 @@ type VerifiedSession = {
   account?: boolean;
   workbenchPairing: string | null;
   adderKey: string | null;
-  designId: string | null;
+  siteId: string | null;
   apiToken?: string | null;
   grantExp?: number | null;
-  // The design's owner and team as the grant names them (null owner: a grant that names none). Not pinned to the
-  // session: the room takes them as its own copy (design-room.ts takeHead).
+  // The site's owner and team as the grant names them (null owner: a grant that names none). Not pinned to the
+  // session: the room takes them as its own copy (site-room.ts takeHead).
   head?: { owner: string | null; team: string | null };
 };
 
@@ -122,7 +122,7 @@ function grantExpOf(header: string | null): number | null {
 
 /**
  * Read the upgrade's verified headers. The room trusts them because only the worker can set them:
- * clients reach the DO via env.DESIGN_ROOM.get(...).fetch, never directly. The role is pinned into
+ * clients reach the DO via env.SITE_ROOM.get(...).fetch, never directly. The role is pinned into
  * the attachment so the hello handler can re-stamp it onto the broadcast presence even after a
  * hibernation cycle, defeating a crafted client that lies in its own hello payload.
  */
@@ -139,7 +139,7 @@ export function verifiedSessionOf(request: Request): VerifiedSession {
     account: request.headers.get('X-Verified-Account') === '1',
     workbenchPairing: header('X-Verified-Workbench-Pairing'),
     adderKey: header('X-Verified-Adder'),
-    designId: header('X-Verified-Design'),
+    siteId: header('X-Verified-Design'),
     apiToken: header('X-Verified-Api-Token'),
     grantExp: grantExpOf(request.headers.get('X-Verified-Grant-Exp')),
     head: { owner: header('X-Verified-Owner'), team: header('X-Verified-Team') },
@@ -169,7 +169,7 @@ export function newSessionAttachment(v: VerifiedSession, presenceId: string): Se
     account: v.account === true,
     workbenchPairing: v.workbenchPairing?.slice(0, MAX_PAIRING_ID_LEN) ?? null,
     adderKey: v.adderKey?.slice(0, ADDER_KEY_LENGTH) ?? null,
-    designId: v.designId?.slice(0, MAX_DESIGN_ID_LEN) ?? null,
+    siteId: v.siteId?.slice(0, MAX_SITE_ID_LEN) ?? null,
     grantExp: v.grantExp ?? null,
     ...(v.apiToken ? { apiToken: v.apiToken.slice(0, MAX_API_TOKEN_ID_LEN) } : {}),
   };

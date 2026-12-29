@@ -3,6 +3,6 @@
 export {
   PLACEMENT_REJECTIONS,
   isPlacementRejection,
-  type DocumentPlacement as DesignPlacement,
+  type DocumentPlacement as SitePlacement,
   type PlacementRejection,
 } from '@liveworkspace/api-schema/placement';

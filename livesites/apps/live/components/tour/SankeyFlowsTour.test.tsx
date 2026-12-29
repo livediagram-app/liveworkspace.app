@@ -9,7 +9,7 @@ import { sankeyFlowsDialog } from '@liveworkspace/workbench/lib/sankey-flows-dia
 import { setActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
-// jsdom lays nothing out, so "on screen" is just "in the design" here, and there is nothing to scroll.
+// jsdom lays nothing out, so "on screen" is just "in the site" here, and there is nothing to scroll.
 vi.mock('@liveworkspace/workbench/components/tour/tour-dom', async (actual) => ({
   ...(await actual<typeof import('@liveworkspace/workbench/components/tour/tour-dom')>()),
   waitForSelector: async (selector: string) => document.querySelector<HTMLElement>(selector),

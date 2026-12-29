@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DESIGN_ENVELOPE_KIND,
+  SITE_ENVELOPE_KIND,
   type ArrowElement,
   type ShapeElement,
   type Tab,
@@ -31,15 +31,15 @@ function host(docs: Record<string, HostDoc>, options: { limited?: number } = {})
   const route: Route = (_request, url) => {
     const path = url.pathname;
     if (path === '/api/capabilities')
-      return Response.json({ apiBase: `${HOST}/api`, authEnabled: true, designFormat: 2 });
+      return Response.json({ apiBase: `${HOST}/api`, authEnabled: true, siteFormat: 2 });
     if (path === '/api/teams') return Response.json({ teams: [] });
-    if (path === '/api/designs') {
+    if (path === '/api/sites') {
       if (limited > 0) {
         limited -= 1;
         return Response.json({ error: 'rate_limited' }, { status: 429 });
       }
       return Response.json({
-        designs: Object.entries(docs).map(([id, d]) => ({
+        sites: Object.entries(docs).map(([id, d]) => ({
           id,
           name: d.name,
           savedAt: NOW,
@@ -47,13 +47,13 @@ function host(docs: Record<string, HostDoc>, options: { limited?: number } = {})
         })),
       });
     }
-    const m = /^\/api\/designs\/([^/]+)(?:\/tabs\/([^/]+)(\/render\.svg)?)?$/.exec(path);
+    const m = /^\/api\/sites\/([^/]+)(?:\/tabs\/([^/]+)(\/render\.svg)?)?$/.exec(path);
     const site = m ? docs[m[1]!] : undefined;
     if (!m || !site) return undefined;
     if (site.status) return Response.json({ error: 'forbidden' }, { status: site.status });
     if (!m[2])
       return Response.json({
-        design: {
+        site: {
           id: m[1],
           name: site.name,
           tabs: site.tabs.map((t, i) => ({
@@ -104,7 +104,7 @@ const docs: Record<string, HostDoc> = {
 };
 
 describe('export --all', () => {
-  it('writes every design as the editor’s envelope by default, telling apart designs of one name', async () => {
+  it('writes every site as the editor’s envelope by default, telling apart sites of one name', async () => {
     const { code, out, io } = await cli(['export', '--all', '--to', 'backup'], host(docs));
     expect(code).toBe(0);
     expect(out.trim().split('\n')).toEqual([
@@ -116,8 +116,8 @@ describe('export --all', () => {
     const envelope = JSON.parse(
       io.fileMap.get('backup/shop-aaaa0001.livesites.json')!.data,
     ) as PullFile;
-    expect(envelope.kind).toBe(DESIGN_ENVELOPE_KIND);
-    expect(envelope.design.tabs[0]).toMatchObject({ id: 'flow-0001', folder: 'Core' });
+    expect(envelope.kind).toBe(SITE_ENVELOPE_KIND);
+    expect(envelope.site.tabs[0]).toMatchObject({ id: 'flow-0001', folder: 'Core' });
     expect(envelope).not.toHaveProperty('livesitesSync');
   });
 
@@ -151,7 +151,7 @@ describe('export --all', () => {
     expect((await cli(['export', '--all', '--to', 'b'], host(docs, { limited: 16 }))).code).toBe(6);
   });
 
-  it('reports a design it cannot read and exports the rest, exiting with the failure', async () => {
+  it('reports a site it cannot read and exports the rest, exiting with the failure', async () => {
     const { code, out, err } = await cli(
       ['export', '--all', '--to', 'b'],
       host({
@@ -176,10 +176,10 @@ describe('export --all', () => {
 
 describe('a pull file read offline', () => {
   const file: PullFile = {
-    kind: 'livesites.design',
+    kind: 'livesites.site',
     schemaVersion: 1,
     exportedAt: NOW,
-    design: {
+    site: {
       id: 'aaaa0001-site',
       name: 'Shop',
       tabs: [flow, { id: 'other-01', name: 'Other', elements: [] }],
@@ -200,7 +200,7 @@ describe('a pull file read offline', () => {
     const ls = await offline(['tab', 'ls', 'shop.livesites.json']);
     expect(ls.code).toBe(0);
     expect(ls.out).toContain('"Flow"');
-    const overview = await offline(['design', 'view', 'shop.livesites.json']);
+    const overview = await offline(['site', 'view', 'shop.livesites.json']);
     expect(overview.code).toBe(0);
     expect(overview.out).toContain('Shop');
     expect(overview.out).toContain('rev 9');
@@ -280,13 +280,13 @@ describe('a pull file read offline', () => {
     ]);
   });
 
-  it('names a file that is not a pull file, and treats a missing one as a design name', async () => {
+  it('names a file that is not a pull file, and treats a missing one as a site name', async () => {
     const broken = await offline(['tab', 'ls', 'shop.livesites.json'], '{');
     expect([broken.code, broken.err]).toEqual([
       1,
       expect.stringContaining('shop.livesites.json: not JSON'),
     ]);
-    // A path that names no file is a design name, looked up on the host.
+    // A path that names no file is a site name, looked up on the host.
     const absent = await offline(['tab', 'ls', 'gone.livesites.json']);
     expect(absent.io.requests.length).toBeGreaterThan(0);
   });

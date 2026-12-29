@@ -309,7 +309,7 @@ export function SiteScene({ scene, play = 'view' }: { scene: SceneKey; play?: 'l
         : BAKERY;
   return (
     <BrowserWindow
-      address={workAddress('livesites.app', 'design', site.name)}
+      address={workAddress('livesites.app', 'site', site.name)}
       label={SCENE_LABELS[scene]}
     >
       <ScenePlayer play={play}>

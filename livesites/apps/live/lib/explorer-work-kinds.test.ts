@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Home's hero pictures livesites's kinds (docs/specs/013-workspace/explorer-home.md). livesites has no start-first picker
-// (docs/specs/007-editor/new-design-route.md "Start first"): a tile's `/new?category=` link makes the site at once,
+// (docs/specs/007-editor/new-site-route.md "Start first"): a tile's `/new?category=` link makes the site at once,
 // and its tab's Start a Site is the start, so no tile lands on livedesign's page picker.
 import {
   WORK_KINDS,
@@ -10,7 +10,7 @@ import {
 } from '@liveworkspace/explorer';
 import { describe, expect, it } from 'vitest';
 import type { TemplateKind } from '@livesites/templates';
-import { newDesignKind, newDesignStartsBlank } from './new-design-params';
+import { newSiteKind, newSiteStartsBlank } from './new-site-params';
 
 // The template each kind stands for: a blank website first, then a site template for each of what people most often
 // build (livesites/docs/specs/016-platform/platform-registration.md "Explorer").
@@ -39,9 +39,9 @@ describe("livesites's kinds on Home's hero", () => {
       const href = defaultStartHref('livesites')('livesites', workKindQuery(kind))!;
       const url = new URL(href, 'https://www.livesites.app');
       expect(url.pathname).toBe('/new');
-      // No template and no blank: the new tab opens on Start a Site (new-design-content.ts).
-      expect(newDesignKind(url.search)).toBeNull();
-      expect(newDesignStartsBlank(url.search)).toBe(false);
+      // No template and no blank: the new tab opens on Start a Site (new-site-content.ts).
+      expect(newSiteKind(url.search)).toBeNull();
+      expect(newSiteStartsBlank(url.search)).toBe(false);
     },
   );
 });
@@ -58,7 +58,7 @@ describe('the kind the welcome opens, made at once', () => {
       const url = new URL(href, 'https://www.example.app');
       expect(url.pathname).toBe('/new');
       const made = kind.makes!;
-      expect(newDesignKind(url.search)).toBe('template' in made ? made.template : null);
+      expect(newSiteKind(url.search)).toBe('template' in made ? made.template : null);
       // What it makes is the template the kind stands for.
       expect('template' in made ? made.template : null).toBe(STANDS_FOR[kind.id]);
     },

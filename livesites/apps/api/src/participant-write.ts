@@ -2,7 +2,7 @@
 // "Behaviour and state"). A Participant never saves a whole tab: the room applies each element op it sends to the
 // STORED tab through the participant content rule, then compare-and-swaps the row.
 //
-// Called ONLY from the design's room, on its tab write queue, so these writes never race each other. The
+// Called ONLY from the site's room, on its tab write queue, so these writes never race each other. The
 // compare-and-swap is the second line, against an editor's autosave and a linked tab's other room.
 
 import {
@@ -21,7 +21,7 @@ import {
 } from '@liveworkspace/api-kit/tab-swap';
 import { getTabRow, swapTabData } from './db';
 import { TabTooLargeError } from './limits';
-import type { DesignEnv } from './types';
+import type { SiteEnv } from './types';
 
 export { TAB_CAS_MAX_ATTEMPTS } from '@liveworkspace/api-kit/tab-swap';
 
@@ -29,22 +29,22 @@ type ParticipantWriteFailure = TabSwapFailure;
 type ParticipantWriteResult = { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
 
 type ParticipantOpRequest = {
-  designId: string;
+  siteId: string;
   tabId: string;
   op: ElementOp;
   adderKey: string | null;
 };
 
-// One tab row of the design, as the swap reaches it.
+// One tab row of the site, as the swap reaches it.
 export function participantTabStore(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   tabId: string,
 ): TabSwapStore<Tab> {
   return {
     tabId,
-    read: () => getTabRow(env, designId, tabId),
-    write: (expected, data, body) => swapTabData(env, designId, tabId, expected, data, body),
+    read: () => getTabRow(env, siteId, tabId),
+    write: (expected, data, body) => swapTabData(env, siteId, tabId, expected, data, body),
     tooLarge: (error) => error instanceof TabTooLargeError,
   };
 }
@@ -62,11 +62,11 @@ export function participantOpChange(
 }
 
 export async function writeParticipantOp(
-  env: DesignEnv,
+  env: SiteEnv,
   req: ParticipantOpRequest,
 ): Promise<ParticipantWriteResult> {
   const result = await swapTabChange(
-    participantTabStore(env, req.designId, req.tabId),
+    participantTabStore(env, req.siteId, req.tabId),
     participantOpChange(req.op, req.adderKey),
   );
   if (!result.ok) return result;
@@ -78,11 +78,11 @@ export async function writeParticipantOp(
 // Nothing is written when the element or the comment is not stored yet (an Editor's, inside its autosave, which
 // then carries the reaction itself through the room's ledger) or the reaction is already so.
 export async function writeParticipantReaction(
-  env: DesignEnv,
-  req: { designId: string; tabId: string; elementId: string; delta: ElementDelta },
+  env: SiteEnv,
+  req: { siteId: string; tabId: string; elementId: string; delta: ElementDelta },
 ): Promise<{ ok: true; changed: boolean } | ParticipantWriteFailure> {
   const result = await swapTabChange(
-    participantTabStore(env, req.designId, req.tabId),
+    participantTabStore(env, req.siteId, req.tabId),
     (tab: Tab) => {
       let changed = false;
       const elements = tab.elements.map((el) => {

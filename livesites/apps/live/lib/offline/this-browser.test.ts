@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readThisBrowser } from '@liveworkspace/explorer/this-browser';
 import {
   __setOfflineBackend,
-  offlineCreateDesign,
-  offlineDeleteDesign,
+  offlineCreateSite,
+  offlineDeleteSite,
   offlineUpdateRecord,
   isOfflineId,
 } from './offline-store';
@@ -20,13 +20,13 @@ afterEach(() => {
 describe("Offline's list", () => {
   it('follows a create, a rename and a delete', async () => {
     __setOfflineBackend(memBackend());
-    await offlineCreateDesign({ id: 'a', name: 'Alpha' }, 1_000);
+    await offlineCreateSite({ id: 'a', name: 'Alpha' }, 1_000);
     expect(readThisBrowser('livesites')).toEqual([
       expect.objectContaining({ id: 'a', title: 'Alpha', lastOpenedAt: 1_000, trashedAt: null }),
     ]);
     await offlineUpdateRecord('a', (rec) => (rec ? { ...rec, name: 'Alpha 2' } : undefined));
     expect(readThisBrowser('livesites')[0]!.title).toBe('Alpha 2');
-    await offlineDeleteDesign('a');
+    await offlineDeleteSite('a');
     expect(readThisBrowser('livesites')).toEqual([]);
   });
 

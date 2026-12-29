@@ -1,9 +1,9 @@
 // Agent changesets over REST (docs/specs/024-agents/agent-changesets.md; blueprint "Interfaces and
 // contracts"):
-//   POST /api/designs/<id>/tabs/<tabId>/changesets          submit (`?dryRun=1` plans only)
-//   GET  /api/designs/<id>/changesets[?tab=&limit=]         the history, newest first
-//   GET  /api/designs/<id>/changesets/<changesetId>         one, with its result lines
-//   POST /api/designs/<id>/changesets/<changesetId>/revert  its inverse, as a new changeset
+//   POST /api/sites/<id>/tabs/<tabId>/changesets          submit (`?dryRun=1` plans only)
+//   GET  /api/sites/<id>/changesets[?tab=&limit=]         the history, newest first
+//   GET  /api/sites/<id>/changesets/<changesetId>         one, with its result lines
+//   POST /api/sites/<id>/changesets/<changesetId>/revert  its inverse, as a new changeset
 
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { agentCommentStampOf } from '@liveworkspace/index-app';
@@ -15,7 +15,7 @@ import {
   type ResultLine,
 } from '@livesites/api-schema';
 import { redactCommentAuthorIds } from '../comments';
-import { getChangeset, getChangesetPart, getDesign, listChangesets } from '../db';
+import { getChangeset, getChangesetPart, getSite, listChangesets } from '../db';
 import { getParticipant } from '../accounts/profiles';
 import type { ChangesetRecord } from '../db';
 import { json, notFound } from '../responses';
@@ -28,7 +28,7 @@ import { parseChangesetRequest } from '../changesets/request';
 import { revertChangeset } from '../changesets/revert';
 import { submitChangeset, type SubmitResult } from '../changesets/submit';
 import type { Author } from '../changesets/write';
-import type { DesignDTO } from '../types';
+import type { SiteDTO } from '../types';
 import {
   agentLevel,
   deniedEdit,
@@ -36,19 +36,19 @@ import {
   gateGrant,
   gateRead,
   grantOn,
-  missingDesign,
+  missingSite,
   requireOwner,
-  type DesignRouteContext,
+  type SiteRouteContext,
 } from './context';
 
 // The author's name and colour when they have no participant row (CS16).
 const FALLBACK_AUTHOR = { name: 'Someone', color: '#0ea5e9' };
 
 // Null when the path is not a changeset route.
-export async function handleChangesetRoutes(ctx: DesignRouteContext): Promise<Response | null> {
+export async function handleChangesetRoutes(ctx: SiteRouteContext): Promise<Response | null> {
   const { request, segments } = ctx;
   const id = segments[2];
-  if (!id || segments[1] !== 'designs') return null;
+  if (!id || segments[1] !== 'sites') return null;
   const submit =
     segments.length === 6 &&
     segments[3] === 'tabs' &&
@@ -65,35 +65,35 @@ export async function handleChangesetRoutes(ctx: DesignRouteContext): Promise<Re
 
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const design = await getDesign(ctx.env, id);
-  if (!design) return missingDesign(ctx, id);
-  if (submit) return handleSubmit(ctx, design, segments[4]!, owner);
-  if (list) return handleList(ctx, design, owner);
+  const siteItem = await getSite(ctx.env, id);
+  if (!siteItem) return missingSite(ctx, id);
+  if (submit) return handleSubmit(ctx, siteItem, segments[4]!, owner);
+  if (list) return handleList(ctx, siteItem, owner);
   const record = await getChangeset(ctx.env, id, segments[4]!);
   if (!record) return notFound();
-  if (one) return handleOne(ctx, design, record, owner);
-  return handleRevert(ctx, design, record, owner);
+  if (one) return handleOne(ctx, siteItem, record, owner);
+  return handleRevert(ctx, siteItem, record, owner);
 }
 
 async function handleSubmit(
-  ctx: DesignRouteContext,
-  design: DesignDTO,
+  ctx: SiteRouteContext,
+  siteItem: SiteDTO,
   tabId: string,
   owner: string,
 ): Promise<Response> {
-  if (!(await gateEdit(ctx, design.id, design.ownerId, design.teamId, tabId)))
-    return deniedEdit(ctx, design.id, tabId);
+  if (!(await gateEdit(ctx, siteItem.id, siteItem.ownerId, siteItem.teamId, tabId)))
+    return deniedEdit(ctx, siteItem.id, tabId);
   // A tab-scoped grant writes its own tab and never makes one (docs/specs/013-workspace/tab-scoped-share-links.md):
   // its tab gone reads as missing, so a `replace` cannot bring it back under a name of the caller's choosing.
-  const scoped = (grantOn(ctx, design.id)?.tabScope ?? null) !== null;
-  if (scoped && !design.tabs.some((t) => t.id === tabId)) return notFound();
+  const scoped = (grantOn(ctx, siteItem.id)?.tabScope ?? null) !== null;
+  if (scoped && !siteItem.tabs.some((t) => t.id === tabId)) return notFound();
   const raw = await ctx.request.json().catch(() => undefined);
-  const parsed = parseChangesetRequest(raw, engineLog({ designId: design.id, tabId }));
+  const parsed = parseChangesetRequest(raw, engineLog({ siteId: siteItem.id, tabId }));
   if (!parsed.ok) return json(parsed.refusal.body, { status: parsed.refusal.status });
   const author = await authorOf(ctx, owner);
   const result = await submitChangeset({
     env: ctx.env,
-    design,
+    site: siteItem,
     tabId,
     request: parsed.value,
     dryRun: ctx.url.searchParams.get('dryRun') === '1',
@@ -105,16 +105,16 @@ async function handleSubmit(
     frontDoor: frontDoorOf(ctx.request),
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
-  refreshAfterWrite(ctx, design.id, tabId, author, result);
-  return respond(redactConflicts(result, design, owner));
+  refreshAfterWrite(ctx, siteItem.id, tabId, author, result);
+  return respond(redactConflicts(result, siteItem, owner));
 }
 
 async function handleList(
-  ctx: DesignRouteContext,
-  design: DesignDTO,
+  ctx: SiteRouteContext,
+  siteItem: SiteDTO,
   owner: string,
 ): Promise<Response> {
-  const grant = await gateGrant(ctx, design.id, design.ownerId, design.teamId);
+  const grant = await gateGrant(ctx, siteItem.id, siteItem.ownerId, siteItem.teamId);
   if (!grant) return notFound();
   const limit = parseLimit(ctx.url.searchParams.get('limit'));
   if (limit === null) {
@@ -129,7 +129,7 @@ async function handleList(
     return json({ changesets: [] });
   }
   const tabId = grant.tabScope ?? asked ?? undefined;
-  const records = await listChangesets(ctx.env, design.id, {
+  const records = await listChangesets(ctx.env, siteItem.id, {
     limit,
     ...(tabId ? { tabId } : {}),
   });
@@ -137,12 +137,12 @@ async function handleList(
 }
 
 async function handleOne(
-  ctx: DesignRouteContext,
-  design: DesignDTO,
+  ctx: SiteRouteContext,
+  siteItem: SiteDTO,
   record: ChangesetRecord,
   owner: string,
 ): Promise<Response> {
-  if (!(await gateRead(ctx, design.id, design.ownerId, design.teamId, record.tabId))) {
+  if (!(await gateRead(ctx, siteItem.id, siteItem.ownerId, siteItem.teamId, record.tabId))) {
     return notFound();
   }
   const part = await getChangesetPart(ctx.env, record.id, 'results');
@@ -153,18 +153,18 @@ async function handleOne(
 }
 
 async function handleRevert(
-  ctx: DesignRouteContext,
-  design: DesignDTO,
+  ctx: SiteRouteContext,
+  siteItem: SiteDTO,
   record: ChangesetRecord,
   owner: string,
 ): Promise<Response> {
-  if (!(await gateEdit(ctx, design.id, design.ownerId, design.teamId, record.tabId))) {
-    return deniedEdit(ctx, design.id, record.tabId);
+  if (!(await gateEdit(ctx, siteItem.id, siteItem.ownerId, siteItem.teamId, record.tabId))) {
+    return deniedEdit(ctx, siteItem.id, record.tabId);
   }
   const author = await authorOf(ctx, owner);
   const result = await revertChangeset({
     env: ctx.env,
-    design,
+    site: siteItem,
     record,
     author,
     tokenId: ctx.token?.id ?? null,
@@ -172,15 +172,15 @@ async function handleRevert(
     frontDoor: frontDoorOf(ctx.request),
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
-  refreshAfterWrite(ctx, design.id, record.tabId, author, result);
+  refreshAfterWrite(ctx, siteItem.id, record.tabId, author, result);
   return respond(result);
 }
 
 // A token's written changeset or revert keeps its presence on the tab (docs/specs/024-agents/agent-presence.md
 // "Presence"); a dry run, a refusal and a session's write leave presence alone. Off the response path.
 export function refreshAfterWrite(
-  ctx: DesignRouteContext,
-  designId: string,
+  ctx: SiteRouteContext,
+  siteId: string,
   tabId: string,
   author: Author,
   result: { status: number; body: unknown },
@@ -189,15 +189,15 @@ export function refreshAfterWrite(
   if (!ctx.token || result.status !== 200 || !written) return;
   const tokenId = ctx.token.id;
   // A read of this tab inside the stamp window has nothing to add (PR38).
-  agentPresenceStamps.note(designId, tokenId, tabId, Date.now());
+  agentPresenceStamps.note(siteId, tokenId, tabId, Date.now());
   ctx.waitUntil?.(
-    personTagFor(designId, author.id).then((personTag) =>
+    personTagFor(siteId, author.id).then((personTag) =>
       refreshAgentPresence(ctx.env, {
-        designId,
+        siteId,
         tokenId,
         tabId,
         personTag,
-        shareCode: grantOn(ctx, designId)?.shareCode ?? null,
+        shareCode: grantOn(ctx, siteId)?.shareCode ?? null,
         name: author.name,
         color: author.color,
         // A changeset passed the edit gate.
@@ -211,41 +211,41 @@ export function refreshAfterWrite(
 // once per agent, design and tab every AGENT_PRESENCE_STAMP_MS, checked in memory before anything is looked up
 // (PR38), and off the response path. A session's read leaves presence alone.
 export function refreshAfterRead(
-  ctx: DesignRouteContext,
-  design: { id: string; ownerId: string; teamId: string | null },
+  ctx: SiteRouteContext,
+  siteItem: { id: string; ownerId: string; teamId: string | null },
   tabId: string,
   owner: string,
 ): void {
   const token = ctx.token;
   if (!token || !ctx.waitUntil) return;
-  if (!agentPresenceStamps.shouldStamp(design.id, token.id, tabId, Date.now())) return;
-  const designId = design.id;
+  if (!agentPresenceStamps.shouldStamp(siteItem.id, token.id, tabId, Date.now())) return;
+  const siteId = siteItem.id;
   ctx.waitUntil(
     (async () => {
       const [author, personTag] = await Promise.all([
         authorOf(ctx, owner),
-        personTagFor(designId, owner),
+        personTagFor(siteId, owner),
       ]);
       await refreshAgentPresence(ctx.env, {
-        designId,
+        siteId,
         tokenId: token.id,
         tabId,
         personTag,
-        shareCode: grantOn(ctx, designId)?.shareCode ?? null,
+        shareCode: grantOn(ctx, siteId)?.shareCode ?? null,
         name: author.name,
         color: author.color,
         // The level the gates resolve for the token, as an explicit set's (PR27).
-        role: agentLevel(ctx, designId, tabId, !!token.readOnly),
+        role: agentLevel(ctx, siteId, tabId, !!token.readOnly),
       });
     })().catch((err: unknown) =>
-      console.warn('[agent-presence] read stamp failed', { designId, tabId, error: String(err) }),
+      console.warn('[agent-presence] read stamp failed', { siteId, tabId, error: String(err) }),
     ),
   );
 }
 
 // The resolved owner of the request: the token's owner for an agent. Nothing in the body names an
 // author.
-export async function authorOf(ctx: DesignRouteContext, owner: string): Promise<Author> {
+export async function authorOf(ctx: SiteRouteContext, owner: string): Promise<Author> {
   const participant = await getParticipant(ctx.env, owner);
   return {
     id: owner,
@@ -278,8 +278,8 @@ function parseLimit(raw: string | null): number | null {
 }
 
 // Comment author ids never leave the server for a non-owner, conflicts included.
-function redactConflicts(result: SubmitResult, design: DesignDTO, viewer: string): SubmitResult {
-  if (viewer === design.ownerId) return result;
+function redactConflicts(result: SubmitResult, siteItem: SiteDTO, viewer: string): SubmitResult {
+  if (viewer === siteItem.ownerId) return result;
   const body = result.body as { conflicts?: ChangesetConflict[] };
   if (!Array.isArray(body?.conflicts)) return result;
   const conflicts = body.conflicts.map((c) =>

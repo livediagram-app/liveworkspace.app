@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILD_ID_HEADER, DESIGN_FORMAT, DESIGN_FORMAT_HEADER } from '@livesites/api-schema';
+import { BUILD_ID_HEADER, SITE_FORMAT, SITE_FORMAT_HEADER } from '@livesites/api-schema';
 import { withServerRelease } from './server-release-header';
 import { CORS_HEADERS } from './responses';
 
@@ -11,7 +11,7 @@ describe('withServerRelease', () => {
       new Response('{"ok":true}', { status: 201, headers: { 'X-A': 'b' } }),
       'abc123',
     );
-    expect(res.headers.get(DESIGN_FORMAT_HEADER)).toBe(String(DESIGN_FORMAT));
+    expect(res.headers.get(SITE_FORMAT_HEADER)).toBe(String(SITE_FORMAT));
     expect(res.headers.get(BUILD_ID_HEADER)).toBe('abc123');
     expect(res.status).toBe(201);
     expect(res.headers.get('X-A')).toBe('b');
@@ -29,7 +29,7 @@ describe('withServerRelease', () => {
     const res = withServerRelease(Response.redirect('https://example.com/', 302), 'abc');
     expect(res.status).toBe(302);
     expect(res.headers.get('Location')).toBe('https://example.com/');
-    expect(res.headers.get(DESIGN_FORMAT_HEADER)).toBe(String(DESIGN_FORMAT));
+    expect(res.headers.get(SITE_FORMAT_HEADER)).toBe(String(SITE_FORMAT));
     expect(res.headers.get(BUILD_ID_HEADER)).toBe('abc');
   });
 
@@ -39,7 +39,7 @@ describe('withServerRelease', () => {
   });
 
   it('exposes both headers to cross-origin callers', () => {
-    expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(DESIGN_FORMAT_HEADER);
+    expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(SITE_FORMAT_HEADER);
     expect(CORS_HEADERS['Access-Control-Expose-Headers']).toContain(BUILD_ID_HEADER);
   });
 });

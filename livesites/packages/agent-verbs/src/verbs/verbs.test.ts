@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { ChangesetSummary, LintReport } from '@livesites/api-schema';
 import { contextOf, DOC_A, DOC_C, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { changesetLs, changesetRevert, changesetShow } from './changeset';
-import { designLs, designView } from './design';
+import { siteLs, siteItemView } from './site';
 import { columns } from './shared';
 import { tabLint, tabLs, tabView } from './tab';
 
-const tabPath = `/designs/${DOC_A}/tabs/tab-one-0000`;
+const tabPath = `/sites/${DOC_A}/tabs/tab-one-0000`;
 
 describe('columns', () => {
   it('pads every column but the last to its widest cell', () => {
@@ -22,65 +22,63 @@ describe('columns', () => {
 describe('site ls', () => {
   it('lists the Archived alone with --archived, from the index', async () => {
     const api = fakeApi({
-      '/designs?team=all&limit=200&archived=1': {
-        designs: [{ id: DOC_C, name: 'Put away', savedAt: Date.UTC(2026, 8, 1), teamId: null }],
+      '/sites?team=all&limit=200&archived=1': {
+        sites: [{ id: DOC_C, name: 'Put away', savedAt: Date.UTC(2026, 8, 1), teamId: null }],
       },
       '/teams': { teams: [] },
     });
-    const archived = await designLs.run!(contextOf(api), designLs.input.parse({ archived: true }));
-    expect(archived.designs.map((d) => [d.name, d.library])).toEqual([['Put away', 'personal']]);
-    expect(api.calls).not.toContain('/designs');
+    const archived = await siteLs.run!(contextOf(api), siteLs.input.parse({ archived: true }));
+    expect(archived.sites.map((d) => [d.name, d.library])).toEqual([['Put away', 'personal']]);
+    expect(api.calls).not.toContain('/sites');
   });
 
   it('lists newest first with refs, and narrows by a query', async () => {
     const ctx = contextOf(fakeApi(library));
-    const all = await designLs.run!(ctx, designLs.input.parse({}));
-    expect(all.designs.map((d) => [d.ref, d.name, d.updated])).toEqual([
+    const all = await siteLs.run!(ctx, siteLs.input.parse({}));
+    expect(all.sites.map((d) => [d.ref, d.name, d.updated])).toEqual([
       ['aaaa2', 'Auth flow v2', '2026-10-03'],
       ['bbbb', 'Shop', '2026-10-02'],
       ['aaaa1', 'Auth flow', '2026-10-01'],
     ]);
-    expect(designLs.text!(all)).toEqual([
+    expect(siteLs.text!(all)).toEqual([
       'aaaa2  "Auth flow v2"  personal  2026-10-03',
       'bbbb   "Shop"          personal  2026-10-02',
       'aaaa1  "Auth flow"     personal  2026-10-01',
     ]);
-    expect(designLs.quiet!(all)).toEqual(['aaaa2', 'bbbb', 'aaaa1']);
-    // The index finds by name or folder name, as find_designs does: Shop sits in a folder called Auth.
+    expect(siteLs.quiet!(all)).toEqual(['aaaa2', 'bbbb', 'aaaa1']);
+    // The index finds by name or folder name, as find_sites does: Shop sits in a folder called Auth.
     const search = contextOf(
       fakeApi({
         ...library,
-        '/designs?team=all&limit=200&q=AUTH': {
-          designs: [
+        '/sites?team=all&limit=200&q=AUTH': {
+          sites: [
             { id: DOC_A, name: 'Auth flow', savedAt: Date.UTC(2026, 9, 1), teamId: null },
             { id: DOC_C, name: 'Shop', savedAt: Date.UTC(2026, 9, 2), teamId: null },
           ],
         },
       }),
     );
-    const some = await designLs.run!(search, designLs.input.parse({ query: 'AUTH', limit: '1' }));
+    const some = await siteLs.run!(search, siteLs.input.parse({ query: 'AUTH', limit: '1' }));
     expect(some).toMatchObject({ more: 1, query: 'AUTH' });
-    expect(some.designs.map((d) => [d.ref, d.name])).toEqual([['aaaa1', 'Auth flow']]);
-    expect(designLs.text!(some).at(-1)).toBe('… 1 more; --limit 2, or narrow with a query');
+    expect(some.sites.map((d) => [d.ref, d.name])).toEqual([['aaaa1', 'Auth flow']]);
+    expect(siteLs.text!(some).at(-1)).toBe('… 1 more; --limit 2, or narrow with a query');
     // Past the flag's maximum, the line suggests narrowing, never a --limit the flag would refuse.
-    expect(designLs.text!({ designs: [], more: 250 }).at(-1)).toBe(
+    expect(siteLs.text!({ sites: [], more: 250 }).at(-1)).toBe(
       '… 250 more; narrow with a query (--limit goes up to 200)',
     );
   });
 
   it('says when nothing is there, or nothing matches', async () => {
-    const ctx = contextOf(fakeApi({ '/designs': { designs: [] }, '/teams': { teams: [] } }));
-    expect(designLs.text!(await designLs.run!(ctx, designLs.input.parse({})))).toEqual([
-      'no sites',
-    ]);
-    expect(designLs.text!(await designLs.run!(ctx, designLs.input.parse({ query: 'x' })))).toEqual([
+    const ctx = contextOf(fakeApi({ '/sites': { sites: [] }, '/teams': { teams: [] } }));
+    expect(siteLs.text!(await siteLs.run!(ctx, siteLs.input.parse({})))).toEqual(['no sites']);
+    expect(siteLs.text!(await siteLs.run!(ctx, siteLs.input.parse({ query: 'x' })))).toEqual([
       'no sites match "x"',
     ]);
   });
 
   it('refuses a limit out of range', () => {
-    expect(designLs.input.safeParse({ limit: '0' }).success).toBe(false);
-    expect(designLs.input.safeParse({ limit: '201' }).success).toBe(false);
+    expect(siteLs.input.safeParse({ limit: '0' }).success).toBe(false);
+    expect(siteLs.input.safeParse({ limit: '201' }).success).toBe(false);
   });
 });
 
@@ -88,22 +86,22 @@ describe('site view', () => {
   it('prints the overview view the api renders', async () => {
     const api = fakeApi({
       ...library,
-      [`/designs/${DOC_C}`]: { design: { id: DOC_C, name: 'Shop', tabs: [] } },
-      [`/designs/${DOC_C}?view=overview`]: { text: 'design Shop · 1 tab' },
+      [`/sites/${DOC_C}`]: { site: { id: DOC_C, name: 'Shop', tabs: [] } },
+      [`/sites/${DOC_C}?view=overview`]: { text: 'design Shop · 1 tab' },
     });
-    const out = await designView.run!(contextOf(api), { site: 'shop' });
-    expect(designView.text!(out)).toEqual(['design Shop · 1 tab']);
+    const out = await siteItemView.run!(contextOf(api), { site: 'shop' });
+    expect(siteItemView.text!(out)).toEqual(['design Shop · 1 tab']);
   });
 
   it("sends a share link's code with the requests after it", async () => {
     const codes: string[] = [];
     const api = fakeApi({
-      '/share/abc123': { design: { id: DOC_C, name: 'Shop' } },
-      [`/designs/${DOC_C}`]: { design: { id: DOC_C, name: 'Shop', tabs: [] } },
-      [`/designs/${DOC_C}?view=overview`]: { text: 'design Shop' },
+      '/share/abc123': { site: { id: DOC_C, name: 'Shop' } },
+      [`/sites/${DOC_C}`]: { site: { id: DOC_C, name: 'Shop', tabs: [] } },
+      [`/sites/${DOC_C}?view=overview`]: { text: 'design Shop' },
     });
-    await designView.run!(contextOf(api, codes), {
-      site: 'https://livesites.app/design/shared?s=abc123',
+    await siteItemView.run!(contextOf(api, codes), {
+      site: 'https://livesites.app/site/shared?s=abc123',
     });
     expect(codes).toEqual(['abc123']);
   });
@@ -143,7 +141,7 @@ describe('tab view', () => {
     const api = fakeApi({
       ...library,
       ...tabsOfA,
-      [`/designs/${DOC_A}/tabs/tab-two-0000`]: { nodes: [] },
+      [`/sites/${DOC_A}/tabs/tab-two-0000`]: { nodes: [] },
     });
     const out = await tabView.run!(
       contextOf(api),
@@ -151,7 +149,7 @@ describe('tab view', () => {
     );
     expect(tabView.json!(out)).toEqual({ nodes: [] });
     expect(tabView.text!(out)).toEqual(['{"nodes":[]}']);
-    expect(api.calls.at(-1)).toBe(`/designs/${DOC_A}/tabs/tab-two-0000?view=outline&json=1`);
+    expect(api.calls.at(-1)).toBe(`/sites/${DOC_A}/tabs/tab-two-0000?view=outline&json=1`);
   });
 });
 
@@ -202,11 +200,11 @@ describe('changeset ls', () => {
     expect(() => changesetLs.input.parse({ site: 'x', limit: 150 })).toThrow();
   });
 
-  it('lists the changesets of a design, or of one tab', async () => {
+  it('lists the changesets of a site, or of one tab', async () => {
     const api = fakeApi({
       ...library,
       ...tabsOfA,
-      [`/designs/${DOC_A}/changesets?limit=20`]: {
+      [`/sites/${DOC_A}/changesets?limit=20`]: {
         changesets: [
           changeset({}),
           changeset({
@@ -219,7 +217,7 @@ describe('changeset ls', () => {
           }),
         ],
       },
-      [`/designs/${DOC_A}/changesets?limit=5&tab=tab-two-0000`]: { changesets: [] },
+      [`/sites/${DOC_A}/changesets?limit=5&tab=tab-two-0000`]: { changesets: [] },
     });
     const out = await changesetLs.run!(
       contextOf(api),
@@ -243,12 +241,12 @@ describe('changeset show', () => {
     const api = fakeApi({
       ...library,
       ...tabsOfA,
-      [`/designs/${DOC_A}/changesets/cs_8k2m4q7d1x`]: {
+      [`/sites/${DOC_A}/changesets/cs_8k2m4q7d1x`]: {
         changeset: changeset({}),
         results: [],
         text: '+ n3 square "Sign in"',
       },
-      [`/designs/${DOC_A}/changesets/cs_9`]: {
+      [`/sites/${DOC_A}/changesets/cs_9`]: {
         changeset: changeset({ tabId: 'gone' }),
         results: [],
         text: '',
@@ -270,7 +268,7 @@ describe('changeset show', () => {
 
 describe('changeset revert', () => {
   const lint = report(0);
-  const path = `/designs/${DOC_A}/changesets/cs_8k2m4q7d1x/revert`;
+  const path = `/sites/${DOC_A}/changesets/cs_8k2m4q7d1x/revert`;
 
   it('reverts one changeset as a new one, naming what it kept', async () => {
     const api = fakeApi({

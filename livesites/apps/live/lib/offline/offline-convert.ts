@@ -1,14 +1,14 @@
-// Offline Mode conversions (docs/specs/006-design/offline-mode.md): move a design between the browser-only
+// Offline Mode conversions (docs/specs/006-site/offline-mode.md): move a site between the browser-only
 // IndexedDB store and the cloud API, in both directions.
 //
-// Ordering is chosen so a failure never loses the design: the destination is
-// written before the source is removed. Taking a cloud design offline is
+// Ordering is chosen so a failure never loses the site: the destination is
+// written before the source is removed. Taking a cloud site offline is
 // destructive on the server (the whole point: it must leave the account and
 // every other device), so the UI gates it behind a confirmation.
 
-import { apiLoadDesign, apiLoadTab } from '@/lib/api-client';
+import { apiLoadSite, apiLoadTab } from '@/lib/api-client';
 import { apiLoadComponents } from '@/lib/api/components';
-import { DESIGN_CONVERSION_HEADER } from '@livesites/api-schema';
+import { SITE_CONVERSION_HEADER } from '@livesites/api-schema';
 import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
 import {
   ConversionInProgressError,
@@ -19,48 +19,48 @@ import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
-import { offlineDeleteDesign, offlinePutRecord, type OfflineDesignRecord } from './offline-store';
+import { offlineDeleteSite, offlinePutRecord, type OfflineSiteRecord } from './offline-store';
 import {
   OfflineSyncIncompleteError,
-  syncOfflineDesign,
+  syncOfflineSite,
   type OfflineSyncResult,
 } from './offline-sync';
 
 export { ConversionInProgressError, conversionInProgress };
 
-// Offline → Cloud ("Sync Design"), in ./offline-sync. Returns the (unchanged) design id and the images it
+// Offline → Cloud ("Sync Site"), in ./offline-sync. Returns the (unchanged) design id and the images it
 // re-homed (data URI -> gallery id), for an editor syncing in place.
 export function saveOfflineToCloud(offlineId: string, ownerId: string): Promise<OfflineSyncResult> {
-  return oneConversion(offlineId, () => syncOfflineDesign(offlineId, ownerId));
+  return oneConversion(offlineId, () => syncOfflineSite(offlineId, ownerId));
 }
 
-// Cloud → Offline ("Take offline"). Downloads the whole design, writes it to
+// Cloud → Offline ("Take offline"). Downloads the whole site, writes it to
 // IndexedDB, then DELETES the server record (and thus any share links). The
 // local write happens first so a failed delete leaves a (harmless) duplicate
 // rather than nothing. The server delete goes through the raw `apiDelete` so it
 // isn't re-routed to the local store once the id is registered offline.
 export function takeCloudOffline(
-  designId: string,
+  siteId: string,
   ownerId: string,
   shareCode: string | null = null,
   // Whether the editor it is open in still has a save of it on the way.
   saving: () => boolean = () => false,
 ): Promise<void> {
-  return oneConversion(designId, () =>
-    downloadAndRemoveCloudCopy(designId, ownerId, shareCode, saving),
+  return oneConversion(siteId, () =>
+    downloadAndRemoveCloudCopy(siteId, ownerId, shareCode, saving),
   );
 }
 
 async function downloadCloudCopy(
-  designId: string,
+  siteId: string,
   ownerId: string,
   shareCode: string | null,
-): Promise<{ rec: OfflineDesignRecord; savedAt: number | undefined }> {
-  const liveDoc = await apiLoadDesign(ownerId, designId);
+): Promise<{ rec: OfflineSiteRecord; savedAt: number | undefined }> {
+  const liveDoc = await apiLoadSite(ownerId, siteId);
   if (!liveDoc) throw new Error('design not found');
   const fetchedTabs = (
     await Promise.all(
-      liveDoc.tabs.map((s) => apiLoadTab(ownerId, designId, s.id, shareCode).catch(() => null)),
+      liveDoc.tabs.map((s) => apiLoadTab(ownerId, siteId, s.id, shareCode).catch(() => null)),
     )
   ).filter((t): t is NonNullable<typeof t> => t !== null);
   // EVERY tab, or nothing. A tab can come back null from two directions (a
@@ -79,10 +79,10 @@ async function downloadCloudCopy(
   // immediately.
   if (fetchedTabs.length !== liveDoc.tabs.length) throw new Error('tab load incomplete');
   // Embed referenced R2 images as data URIs BEFORE the server delete below:
-  // once the design row is gone, its images count as unused and the api's
-  // 30-day retention reaper would delete the bytes the offline design still
+  // once the site row is gone, its images count as unused and the api's
+  // 30-day retention reaper would delete the bytes the offline site still
   // points at (docs/specs/009-elements/images.md + /76).
-  const tabs = await embedTabImages(fetchedTabs, { ownerId, designId, shareCode });
+  const tabs = await embedTabImages(fetchedTabs, { ownerId, siteId, shareCode });
   // Embedding is best-effort per image, but the DELETE below is not: if any
   // image failed to embed, aborting here keeps the server copy (and its
   // images) alive instead of quietly signing the stragglers up for the
@@ -92,14 +92,14 @@ async function downloadCloudCopy(
 
   // The library comes along (docs/specs/009-elements/components.md "Offline"). A failed read aborts before the
   // server copy goes, like a tab that would not load.
-  const components = await apiLoadComponents(ownerId, designId, shareCode);
+  const components = await apiLoadComponents(ownerId, siteId, shareCode);
   const now = Date.now();
-  const rec: OfflineDesignRecord = {
+  const rec: OfflineSiteRecord = {
     id: liveDoc.id,
     name: liveDoc.name,
     // Keep its place: the server row, the only other copy, is
     // deleted below. A team folder isn't a place in the personal tree the
-    // offline record lives in, so a team design lands at the root of My Work.
+    // offline record lives in, so a team site lands at the root of My Work.
     folderId: liveDoc.teamId ? null : (liveDoc.folderId ?? null),
     createdAt: liveDoc.createdAt ?? now,
     savedAt: now,
@@ -110,46 +110,46 @@ async function downloadCloudCopy(
 }
 
 async function downloadAndRemoveCloudCopy(
-  designId: string,
+  siteId: string,
   ownerId: string,
   shareCode: string | null,
   saving: () => boolean,
 ): Promise<void> {
   // Made again when anything was saved while it was made: the server's copy, deleted below, held it alone.
   const { rec } = await steadyCopy({
-    copy: () => downloadCloudCopy(designId, ownerId, shareCode),
-    savedAtNow: async () => (await apiLoadDesign(ownerId, designId))?.savedAt,
+    copy: () => downloadCloudCopy(siteId, ownerId, shareCode),
+    savedAtNow: async () => (await apiLoadSite(ownerId, siteId))?.savedAt,
     saving,
     refuse: () => new SyncStillSavingError(),
   });
   await offlinePutRecord(rec);
   // Raw server delete: the id is now in the offline index, so the dispatching
-  // apiDeleteDesign would target the local store instead of the server.
+  // apiDeleteSite would target the local store instead of the server.
   try {
     // Declare the conversion: this DELETE is indistinguishable from a real
     // delete at the boundary, and undeclared the feed told the owner their
-    // design had been deleted (docs/specs/006-design/offline-mode.md + docs/specs/013-workspace/history.md).
-    await apiDelete(`${API_BASE}/designs/${designId}`, ownerId, {
+    // design had been deleted (docs/specs/006-site/offline-mode.md + docs/specs/013-workspace/history.md).
+    await apiDelete(`${API_BASE}/sites/${siteId}`, ownerId, {
       action: 'take offline',
-      extra: { [DESIGN_CONVERSION_HEADER]: 'offline' },
+      extra: { [SITE_CONVERSION_HEADER]: 'offline' },
     });
   } catch (e) {
     // The server copy survived, so ROLL BACK the local copy: leaving both
-    // registered under one id would shadow the live cloud design behind a
+    // registered under one id would shadow the live cloud site behind a
     // stale offline fork (and duplicate the Explorer row). Data-safe: the
     // server still holds everything.
-    await offlineDeleteDesign(rec.id).catch(() => {});
+    await offlineDeleteSite(rec.id).catch(() => {});
     throw e;
   }
 }
 
-// Toast copy for a failed Sync Design, shared by the Explorer menus (via
+// Toast copy for a failed Sync Site, shared by the Explorer menus (via
 // useOfflineConversion) and the Share dialog's offline gate. A 413 is the
 // hard per-tab size cap (usually a large embedded image whose gallery
 // upload failed, leaving the data URI in the tab JSON): retrying won't
 // help, so it must not read as a connection problem.
 // A sync from inside the editor that found this browser's last save still going after
-// SYNC_SAVE_WAIT_MS (app/design/[id]/useSyncInPlace.ts): refused rather than racing it.
+// SYNC_SAVE_WAIT_MS (app/site/[id]/useSyncInPlace.ts): refused rather than racing it.
 export class SyncStillSavingError extends Error {
   constructor() {
     super('Still saving this site. Try again in a moment.');
@@ -158,8 +158,8 @@ export class SyncStillSavingError extends Error {
 }
 
 // A sync stopped by its own checks (./offline-sync) names what happened: the local copy is kept
-// either way, and a retry is the fix. Given the design's `name`, the toast names it: a sync from the Explorer's
-// menus is not always of the design on screen.
+// either way, and a retry is the fix. Given the site's `name`, the toast names it: a sync from the Explorer's
+// menus is not always of the site on screen.
 export function syncFailureMessage(e: unknown, name?: string | null): string {
   if (e instanceof SyncStillSavingError) return e.message;
   const named = toastName(name);
@@ -176,5 +176,5 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
   return `Could not sync ${named ?? 'this site'}. Check your connection and try again.`;
 }
 
-// Re-exported for callers that only need to create an offline design from
+// Re-exported for callers that only need to create an offline site from
 // scratch (kept here so conversion + creation share one import site).

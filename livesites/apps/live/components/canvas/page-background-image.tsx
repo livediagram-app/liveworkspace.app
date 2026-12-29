@@ -31,7 +31,7 @@ import { pageImageCssUrl, pageImageOverlayCss } from '@/lib/page-image-paint';
 import { sampleImageTone } from '@liveworkspace/workbench/lib/page-image-tone';
 import { track } from '@/lib/telemetry';
 import {
-  addImageFileForDesign,
+  addImageFileForSite,
   ImageUploadError,
   UPLOAD_ACCEPT_ATTR,
   type PickedImage,
@@ -132,7 +132,7 @@ export function ImageBackgroundChoices({
     if (imageId.startsWith('data:')) return sampleImageTone(imageId);
     // A tile's copy is plenty for an average colour.
     const url = await apiFetchImageBlobUrl(access.ownerId, imageId, {
-      designId: access.designId,
+      siteId: access.siteId,
       shareCode: access.shareCode,
       maxEdge: DISPLAY_EDGE_TILE,
     }).catch(() => null);
@@ -149,7 +149,7 @@ export function ImageBackgroundChoices({
     setBusy(true);
     const local = URL.createObjectURL(file);
     try {
-      const { image } = await addImageFileForDesign(access.ownerId, access.designId, file);
+      const { image } = await addImageFileForSite(access.ownerId, access.siteId, file);
       await land(image, local);
     } catch (e) {
       console.warn('[page] background upload failed');
@@ -197,7 +197,7 @@ export function ImageBackgroundChoices({
     <>
       <ImageSearchPane
         ownerId={access.ownerId}
-        designId={access.designId}
+        siteId={access.siteId}
         filters={pageImageFilters(page)}
         columns={3}
         autoFocus={false}
@@ -222,7 +222,7 @@ export function ImageBackgroundChoices({
       />
       <PageGalleryPicker
         ownerId={access.ownerId}
-        designId={access.designId}
+        siteId={access.siteId}
         disabled={busy}
         onPicked={(picked) => {
           onPreview(null);
@@ -384,7 +384,7 @@ export function ImageBackgroundChoices({
 function CurrentPicture({ fill, onRemove }: { fill: PageImageFill; onRemove: () => void }) {
   const access = usePageImageAccess();
   const state = useImageBlobUrl(access?.ownerId ?? '', fill.imageId, {
-    designId: access?.designId ?? '',
+    siteId: access?.siteId ?? '',
     shareCode: access?.shareCode,
   });
   const url = state.status === 'ready' ? pageImageCssUrl(state.src) : null;

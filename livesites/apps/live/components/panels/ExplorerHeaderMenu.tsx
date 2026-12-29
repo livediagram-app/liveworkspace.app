@@ -21,17 +21,17 @@ import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 
 // The Explorer panel header's ⋯ menu (docs/specs/013-workspace/folders.md): the design-level verbs that
 // used to be split between a "+ New" chip here and the editor's bottom bar.
-// Three bands, new/open, then this design (share / export), then the app
+// Three bands, new/open, then this site (share / export), then the app
 // (search / GitHub / Licences / settings). Each row renders only when its handler is
 // wired, and a band left empty takes its separator with it, so the Explorer
-// behind an error screen (no design, so no share / export) still reads
+// behind an error screen (no site, so no share / export) still reads
 // cleanly. Rows, not tiles: a ⋯ menu that IS the list (docs/specs/013-workspace/folders.md).
 export function ExplorerHeaderMenu({
-  onNewDesign,
+  onNewSite,
   actions = {},
   itemId = null,
 }: {
-  onNewDesign?: () => void;
+  onNewSite?: () => void;
   actions?: ExplorerMenuActions;
   // The open item's id: Open Explorer opens the place that holds it.
   itemId?: string | null;
@@ -45,15 +45,15 @@ export function ExplorerHeaderMenu({
 
   const bands: { key: string; rows: ReactNode[] }[] = [
     {
-      key: 'designs',
+      key: 'sites',
       rows: [
-        onNewDesign ? (
+        onNewSite ? (
           <MenuActionRow
             key="new"
             plain
             icon={<PlusIcon />}
             label="New Site"
-            onClick={run(onNewDesign)}
+            onClick={run(onNewSite)}
           />
         ) : null,
         <MenuActionRow
@@ -68,7 +68,7 @@ export function ExplorerHeaderMenu({
       ],
     },
     {
-      key: 'design',
+      key: 'site',
       rows: [
         actions.onShare ? (
           <MenuActionRow
@@ -112,7 +112,7 @@ export function ExplorerHeaderMenu({
           })}
         />,
         // Third-party licences (docs/specs/002-project-scope/third-party-licences.md),
-        // in a new tab like GitHub so the open design stays put.
+        // in a new tab like GitHub so the open site stays put.
         <MenuActionRow
           key="licences"
           plain

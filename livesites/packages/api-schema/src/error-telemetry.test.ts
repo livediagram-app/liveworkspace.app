@@ -7,14 +7,14 @@ import { isValidTelemetryEvent } from './telemetry-schema';
 
 describe('errorTypeToken', () => {
   it('keeps the dots inside a dotted part such as a route label', () => {
-    expect(errorTypeToken('Internal', apiRouteLabel('PUT', '/api/designs/x/tabs/y'))).toBe(
-      'Internal.Put.Designs.Tabs',
+    expect(errorTypeToken('Internal', apiRouteLabel('PUT', '/api/sites/x/tabs/y'))).toBe(
+      'Internal.Put.Sites.Tabs',
     );
   });
 
   it('always passes the ingest validator', () => {
     for (const t of [
-      errorTypeToken('Internal', 'Put', 'Designs', 'Tabs', 'Comments'),
+      errorTypeToken('Internal', 'Put', 'Sites', 'Tabs', 'Comments'),
       errorTypeToken('Render', 'ContextMenu', 'ChunkLoadError'),
       errorTypeToken('Network', 'dismiss timeline events'),
     ]) {
@@ -25,9 +25,9 @@ describe('errorTypeToken', () => {
 
 describe('apiRouteLabel', () => {
   it('keeps the resource and route words, drops ids', () => {
-    expect(apiRouteLabel('PUT', '/api/designs/0b7c5f9e-1111/tabs/abc123')).toBe('Put.Designs.Tabs');
-    expect(apiRouteLabel('POST', 'https://livesites.app/api/designs/x/tabs/y/comments')).toBe(
-      'Post.Designs.Tabs.Comments',
+    expect(apiRouteLabel('PUT', '/api/sites/0b7c5f9e-1111/tabs/abc123')).toBe('Put.Sites.Tabs');
+    expect(apiRouteLabel('POST', 'https://livesites.app/api/sites/x/tabs/y/comments')).toBe(
+      'Post.Sites.Tabs.Comments',
     );
     expect(apiRouteLabel('GET', 'http://localhost:9387/api/trash?cursor=abc')).toBe('Get.Trash');
     expect(apiRouteLabel('GET', '/api/images/usage')).toBe('Get.Images.Usage');

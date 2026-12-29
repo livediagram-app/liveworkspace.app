@@ -29,10 +29,10 @@ const tab = (over: Partial<Tab> = {}): Tab => ({
 });
 
 const file = (tabs: Tab[] = [tab()]): PullFile => ({
-  kind: 'livesites.design',
+  kind: 'livesites.site',
   schemaVersion: 1,
   exportedAt: 1,
-  design: { id: 'd1', name: 'Shop', tabs },
+  site: { id: 'd1', name: 'Shop', tabs },
   livesitesSync: {
     host: 'https://livesites.app',
     pulledAt: 1,
@@ -91,7 +91,7 @@ describe('pullFileText and parsePullFile', () => {
   it('round-trips, keeping the envelope the editor imports', () => {
     const text = pullFileText(file());
     expect(JSON.parse(text)).toMatchObject({
-      kind: 'livesites.design',
+      kind: 'livesites.site',
       livesitesSync: { host: 'https://livesites.app' },
     });
     expect(parsePullFile(text)).toEqual({ ok: true, file: file() });
@@ -107,7 +107,7 @@ describe('pullFileText and parsePullFile', () => {
       ok: false,
       message: 'written by a newer livesites',
     });
-    expect(parsePullFile(JSON.stringify({ ...file(), design: { id: 'd1' } }))).toEqual({
+    expect(parsePullFile(JSON.stringify({ ...file(), site: { id: 'd1' } }))).toEqual({
       ok: false,
       message: 'its site is malformed',
     });

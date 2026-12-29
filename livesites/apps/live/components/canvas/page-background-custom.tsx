@@ -12,7 +12,7 @@ import {
   standardOptions,
   type ColourGroup,
 } from '@liveworkspace/workbench/components/colour/colour-options';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 
 // The gradient Angle slider's step, in degrees.
 const ANGLE_STEP = 5;
@@ -44,7 +44,7 @@ export function CustomGradientEditor({
   // The angle while the slider is dragged; committed once on release.
   const [dragAngle, setDragAngle] = useState<number | null>(null);
   const angle = dragAngle ?? fill.angle;
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   const well = (end: 'from' | 'to', label: string) => (
     <span className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
       <ColourSwatchButton

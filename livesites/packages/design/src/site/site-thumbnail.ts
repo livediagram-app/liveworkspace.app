@@ -1,4 +1,4 @@
-// A site's picture for its previews (docs/specs/006-design/design-snapshots.md "Site tabs"): the home page at
+// A site's picture for its previews (docs/specs/006-site/site-snapshots.md "Site tabs"): the home page at
 // Desktop, drawn by the site's own renderer (renderSitePage, as the editor's frames, its Export and the published
 // site draw it) inside an SVG foreignObject, so the Explorer's thumbnail and the menu's This Site card show the site
 // itself. DOM-free, for the api's export door: the page's HTML is made well-formed XML here, since a foreignObject

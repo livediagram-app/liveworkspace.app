@@ -7,7 +7,7 @@ import {
   standardGroup,
   themeOptions,
 } from '@liveworkspace/workbench/components/colour/colour-options';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import type { TextContrastProbe } from '@/lib/text-contrast-probe';
 
 // Shared by every editor; re-exported for the rows that import it from here.
@@ -75,7 +75,7 @@ export function ColourRow({
   const surface = useCanvasSurface();
   // In state, not a ref: a row can mount already open, and the popover needs its anchor then.
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
-  const yours = useDesignColoursWhen(open, presets);
+  const yours = useSiteColoursWhen(open, presets);
   const theme = themeOptions(presets);
   return (
     <div>
@@ -127,9 +127,9 @@ export function ColourRow({
   );
 }
 
-// Custom colours only while the row's picker is open, so a closed menu row never walks the design.
-function useDesignColoursWhen(open: boolean, offered: readonly string[]): string[] {
-  const colours = useDesignColours(open ? offered : NO_COLOURS);
+// Custom colours only while the row's picker is open, so a closed menu row never walks the site.
+function useSiteColoursWhen(open: boolean, offered: readonly string[]): string[] {
+  const colours = useSiteColours(open ? offered : NO_COLOURS);
   return open ? colours : [];
 }
 const NO_COLOURS: readonly string[] = [];

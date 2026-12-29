@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../types';
-import type { DesignGrant } from '../index-service';
+import type { SiteGrant } from '../index-service';
 import type { RouteContext, WorkbenchContext } from './context';
 import {
   deniedOnTab,
@@ -10,17 +10,17 @@ import {
   gateParticipate,
   gateRead,
   grantCallerOf,
-  ownsDesign,
+  ownsSite,
   requireOwner,
   shareAccessOf,
 } from './context';
 
-// The gates in routes/context.ts: who may do what to a design is the index's grant
+// The gates in routes/context.ts: who may do what to a site is the index's grant
 // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"), read here. Levels form a ladder (view < participate
-// < edit), a tab-scoped grant reaches its own tab only, a grant for another design reaches nothing, and a workbench
+// < edit), a tab-scoped grant reaches its own tab only, a grant for another site reaches nothing, and a workbench
 // session holds no more than its own level.
 
-const grant = (over: Partial<DesignGrant> = {}): DesignGrant => ({
+const grant = (over: Partial<SiteGrant> = {}): SiteGrant => ({
   item: 'd1',
   level: 'edit',
   tab: null,
@@ -36,7 +36,7 @@ function makeCtx(
   opts: {
     owner?: string | null;
     headers?: Record<string, string>;
-    grant?: DesignGrant | null;
+    grant?: SiteGrant | null;
     token?: { id: string } | null;
     workbench?: Partial<WorkbenchContext> | null;
     verifiedUserId?: string | null;
@@ -44,7 +44,7 @@ function makeCtx(
   } = {},
 ): RouteContext {
   const owner = opts.owner === undefined ? 'user_a' : opts.owner;
-  const url = new URL('https://api.test/api/designs/d1');
+  const url = new URL('https://api.test/api/sites/d1');
   const request = new Request(url, { headers: opts.headers ?? {} });
   return {
     request,
@@ -75,7 +75,7 @@ describe('the grant gates', () => {
     expect(await gateEdit(makeCtx(), 'd1')).toBe(true);
   });
 
-  it('refuse without a grant, or with one for another design', async () => {
+  it('refuse without a grant, or with one for another site', async () => {
     expect(await gateRead(makeCtx({ grant: null }), 'd1')).toBe(false);
     expect(await gateRead(makeCtx({ grant: grant({ item: 'd2' }) }), 'd1')).toBe(false);
     expect(await gateGrant(makeCtx({ grant: grant({ item: 'd2' }) }), 'd1')).toBeNull();
@@ -121,13 +121,13 @@ describe('the refusals', () => {
   });
 });
 
-describe('ownsDesign', () => {
-  it('is the design’s owner holding a grant on it', async () => {
-    expect(await ownsDesign(makeCtx(), { id: 'd1', ownerId: 'user_a' })).toBe(true);
-    expect(await ownsDesign(makeCtx({ owner: 'user_b' }), { id: 'd1', ownerId: 'user_a' })).toBe(
+describe('ownsSite', () => {
+  it('is the site’s owner holding a grant on it', async () => {
+    expect(await ownsSite(makeCtx(), { id: 'd1', ownerId: 'user_a' })).toBe(true);
+    expect(await ownsSite(makeCtx({ owner: 'user_b' }), { id: 'd1', ownerId: 'user_a' })).toBe(
       false,
     );
-    expect(await ownsDesign(makeCtx({ grant: null }), { id: 'd1', ownerId: 'user_a' })).toBe(false);
+    expect(await ownsSite(makeCtx({ grant: null }), { id: 'd1', ownerId: 'user_a' })).toBe(false);
   });
 });
 

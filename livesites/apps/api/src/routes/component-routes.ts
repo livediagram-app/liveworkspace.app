@@ -1,23 +1,23 @@
 // The component library over REST (docs/specs/009-elements/components.md "Sharing, collaboration and storage";
 // docs/specs/015-api/api.md):
-//   GET   /api/designs/<id>/components                 the mains the caller may see
-//   PUT   /api/designs/<id>/components/<componentId>   make (or replace) one main
-//   PATCH /api/designs/<id>/components/<componentId>   change one main, element by element
+//   GET   /api/sites/<id>/components                 the mains the caller may see
+//   PUT   /api/sites/<id>/components/<componentId>   make (or replace) one main
+//   PATCH /api/sites/<id>/components/<componentId>   change one main, element by element
 // Writes need an edit grant (a tab-scoped Editor too, on a new main or one only its own tab draws); API tokens may write here, as
 // agents patch mains. Each stored write is announced to the room as a `component` system op, and a token's write is
-// queued for the design's rules that hear Agent Made Changes (design-room/automations/component-events.ts).
+// queued for the site's rules that hear Agent Made Changes (site-room/automations/component-events.ts).
 
 import {
   applyComponentPatch,
   componentWithinBytes,
   isValidComponentPatch,
-  isValidDesignComponent,
-  type DesignComponent,
+  isValidCanvasComponent,
+  type CanvasComponent,
 } from '@livesites/design';
 import type { ComponentResponse, ComponentsResponse } from '@livesites/api-schema';
 import { redactCommentAuthorIds } from '../comments';
 import { mainsForReader } from '../component-redact';
-import { readDesignMeta, type DesignMeta } from '../design-room/design-content';
+import { readSiteMeta, type SiteMeta } from '../site-room/site-content';
 import {
   componentRefAddStatements,
   componentTabIds,
@@ -26,7 +26,7 @@ import {
   readComponentRow,
   readComponents,
   swapComponent,
-  touchDesignSaved,
+  touchSiteSaved,
 } from '../db/components';
 import {
   badRequest,
@@ -38,66 +38,66 @@ import {
   payloadTooLarge,
 } from '../responses';
 import { relayComponent } from '../room-client';
-import { queueComponentAgentChanged } from '../design-room/automations/component-events';
+import { queueComponentAgentChanged } from '../site-room/automations/component-events';
 import { authorOf } from './changesets';
 import {
   COMMUNITY_CONTENT,
   gateEdit,
   gateGrant,
   grantOn,
-  missingDesign,
+  missingSite,
   readBody,
   requireOwner,
-  type DesignAccess,
-  type DesignRouteContext,
+  type SiteAccess,
+  type SiteRouteContext,
 } from './context';
 
 // A patch's read-modify-write, retried when another write landed between its read and its swap.
 const PATCH_ATTEMPTS = 3;
 
 /** Null when the path is not a component route. */
-export async function handleComponentRoutes(ctx: DesignRouteContext): Promise<Response | null> {
+export async function handleComponentRoutes(ctx: SiteRouteContext): Promise<Response | null> {
   const { request, segments } = ctx;
-  if (segments[1] !== 'designs' || segments[3] !== 'components') return null;
+  if (segments[1] !== 'sites' || segments[3] !== 'components') return null;
   const list = segments.length === 4 && request.method === 'GET';
   const put = segments.length === 5 && request.method === 'PUT';
   const patch = segments.length === 5 && request.method === 'PATCH';
   if (!list && !put && !patch) return null;
   const id = segments[2]!;
-  // A read needs only a grant: a link visitor with no identity (a design shown as an Embed in a frame) reads the
+  // A read needs only a grant: a link visitor with no identity (a site shown as an Embed in a frame) reads the
   // mains with its share code alone, so its instances draw (docs/specs/015-api/api.md). Every write needs a caller.
   const caller = ctx.resolveOwner();
   if (list) {
     if (caller === null && !grantOn(ctx, id, COMMUNITY_CONTENT)) return missingAuth();
-    const meta = await readDesignMeta(ctx.env, id);
-    if (!meta) return missingDesign(ctx, id);
+    const meta = await readSiteMeta(ctx.env, id);
+    if (!meta) return missingSite(ctx, id);
     return handleList(ctx, id, meta, caller);
   }
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const meta = await readDesignMeta(ctx.env, id);
-  if (!meta) return missingDesign(ctx, id);
+  const meta = await readSiteMeta(ctx.env, id);
+  if (!meta) return missingSite(ctx, id);
   // An edit grant, design-wide or confined to one tab (that tab names itself as the one the write is about).
   const grant = grantOn(ctx, id);
   if (!(await gateEdit(ctx, id, meta.ownerId, meta.teamId, grant?.tabScope ?? undefined))) {
     return forbidden();
   }
-  const writer: Writer = { designId: id, componentId: segments[4]!, meta, owner, grant: grant! };
+  const writer: Writer = { siteId: id, componentId: segments[4]!, meta, owner, grant: grant! };
   return put ? handlePut(ctx, writer) : handlePatch(ctx, writer);
 }
 
 type Writer = {
-  designId: string;
+  siteId: string;
   componentId: string;
-  meta: DesignMeta;
+  meta: SiteMeta;
   owner: string;
-  grant: DesignAccess;
+  grant: SiteAccess;
 };
 
 async function handleList(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
-  meta: DesignMeta,
+  meta: SiteMeta,
   owner: string | null,
 ): Promise<Response> {
   // Instances draw for every reader, a Community visitor's too.
@@ -112,7 +112,7 @@ async function handleList(
   return json(body, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
-async function handlePut(ctx: DesignRouteContext, w: Writer): Promise<Response> {
+async function handlePut(ctx: SiteRouteContext, w: Writer): Promise<Response> {
   const read = await readBody(ctx);
   if (read instanceof Response) return read;
   const stored = await readComponentRow(ctx.env, w.componentId);
@@ -120,7 +120,7 @@ async function handlePut(ctx: DesignRouteContext, w: Writer): Promise<Response> 
   // stored main replaced must be one its tab uses: one no tab draws is not the scoped writer's to replace.
   if (await outOfScope(ctx, w, { madeHere: stored === null })) return forbidden();
   const main: Record<string, unknown> = { ...read, updatedAt: stampAfter(stored?.main) };
-  if (!isValidDesignComponent(main) || main.id !== w.componentId) {
+  if (!isValidCanvasComponent(main) || main.id !== w.componentId) {
     return badRequest('invalid component');
   }
   if (!componentWithinBytes(main)) return payloadTooLarge();
@@ -136,7 +136,7 @@ async function handlePut(ctx: DesignRouteContext, w: Writer): Promise<Response> 
   return answerStored(ctx, w, main);
 }
 
-async function handlePatch(ctx: DesignRouteContext, w: Writer): Promise<Response> {
+async function handlePatch(ctx: SiteRouteContext, w: Writer): Promise<Response> {
   const read = await readBody(ctx);
   if (read instanceof Response) return read;
   if (!isValidComponentPatch(read)) return badRequest('invalid patch');
@@ -147,25 +147,25 @@ async function handlePatch(ctx: DesignRouteContext, w: Writer): Promise<Response
     const stored = await readComponentRow(ctx.env, w.componentId);
     if (!stored) return notFound();
     const next = applyComponentPatch(stored.main, read, stampAfter(stored.main));
-    if (!isValidDesignComponent(next)) return badRequest('invalid component');
+    if (!isValidCanvasComponent(next)) return badRequest('invalid component');
     if (!componentWithinBytes(next)) return payloadTooLarge();
     if (await swapComponent(ctx.env, next, stored.data)) return answerStored(ctx, w, next);
   }
   console.warn('[components] patch-contended', {
-    designId: w.designId,
+    siteId: w.siteId,
     componentId: w.componentId,
   });
   return conflict('component_busy');
 }
 
-// After a stored write: the design's last save moves (its preview, Drive file and listing follow), the room hears the
+// After a stored write: the site's last save moves (its preview, Drive file and listing follow), the room hears the
 // main with the tabs that use it, and the writer gets it back as stored.
 async function answerStored(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   w: Writer,
-  main: DesignComponent,
+  main: CanvasComponent,
 ): Promise<Response> {
-  await touchDesignSaved(ctx.env, w.designId, Date.now());
+  await touchSiteSaved(ctx.env, w.siteId, Date.now());
   // Agent Made Changes for a token's write (docs/specs/013-workspace/automations.md).
   await queueComponentAgentChanged(ctx.env, {
     main,
@@ -175,7 +175,7 @@ async function answerStored(
   const tabIds = await componentTabIds(ctx.env, main.id);
   // Comment author ids never reach the room (as opForTheWire strips them from every other op).
   const wire = { ...main, elements: redactCommentAuthorIds(main.elements, null) };
-  await relayComponent(ctx.env, w.designId, { kind: 'component', component: wire, tabIds });
+  await relayComponent(ctx.env, w.siteId, { kind: 'component', component: wire, tabIds });
   const body: ComponentResponse = { component: forReader([main], w.grant, w.owner, w.meta)[0]! };
   return json(body);
 }
@@ -183,7 +183,7 @@ async function answerStored(
 // A tab-scoped writer asking about a main outside its tab: one some other tab draws, or (unless it is making it) one
 // its own tab does not use, such as a library main no tab draws (components.md "Writes").
 async function outOfScope(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   w: Writer,
   opts: { madeHere: boolean } = { madeHere: false },
 ): Promise<boolean> {
@@ -195,17 +195,17 @@ async function outOfScope(
 
 // The time a write stores: now, or just after the stored main's when the clock is behind it, so a later write always
 // carries the later `updatedAt` (what a shared tab's take and an editor compare).
-function stampAfter(main: DesignComponent | undefined): number {
+function stampAfter(main: CanvasComponent | undefined): number {
   const now = Date.now();
   return main && main.updatedAt >= now ? main.updatedAt + 1 : now;
 }
 
 function forReader(
-  mains: readonly DesignComponent[],
-  grant: DesignAccess,
+  mains: readonly CanvasComponent[],
+  grant: SiteAccess,
   owner: string | null,
-  meta: DesignMeta,
-): DesignComponent[] {
+  meta: SiteMeta,
+): CanvasComponent[] {
   return mainsForReader(mains, {
     community: grant.community,
     // A reader with no identity is nobody: every author id is blanked, as for anyone but the owner.

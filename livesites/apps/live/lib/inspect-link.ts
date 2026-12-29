@@ -26,7 +26,7 @@ export type InspectableLink = {
   connection?: unknown;
 };
 
-/** The design's live Viewer link to hand a builder: one for every tab first, else this tab's; never a Community
+/** The site's live Viewer link to hand a builder: one for every tab first, else this tab's; never a Community
  *  post's public link, a connected tab's pass (it goes with its tab) or one that has run out. Null when there is none. */
 export function inspectViewLink<T extends InspectableLink>(
   links: readonly T[],

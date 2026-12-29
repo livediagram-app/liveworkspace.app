@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 import { DOC_A, fakeApi } from '../testing/fake-api';
 import { box, plainTab } from '../testing/tabs';
 import {
@@ -11,8 +11,8 @@ import {
   storedButNotPlaced,
 } from './calls';
 
-const LIBRARY = `/designs/${DOC_A}/components`;
-const nav: DesignComponent = {
+const LIBRARY = `/sites/${DOC_A}/components`;
+const nav: CanvasComponent = {
   id: 'nav',
   name: 'Nav bar',
   width: 120,
@@ -98,7 +98,7 @@ describe('prepareMakeComponent', () => {
     const api = fakeApi({
       [LIBRARY]: { components: [nav] },
       [`${LIBRARY}/card`]: async (request: Request) => {
-        const main = JSON.parse(await request.text()) as DesignComponent;
+        const main = JSON.parse(await request.text()) as CanvasComponent;
         stored.push(main.id);
         return Response.json({ component: main });
       },

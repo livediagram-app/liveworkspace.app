@@ -6,8 +6,8 @@ import { deleteAccount } from './account';
 // Every column that holds an owner id, and what account deletion does with it (docs/specs/015-api/api.md,
 // "Owner-keyed data"). The ledger is checked against the migrated schema, so a new table keyed on an owner fails
 // here until it is classified; each entry is then proven against a real SQLite database, so a classification the
-// code does not honour fails too. Where a person's designs are, and everything the Explorer keeps about them, is
-// liveworkspace's index: account deletion has the index purge the designs (routes/account.ts). A person's name and
+// code does not honour fails too. Where a person's sites are, and everything the Explorer keeps about them, is
+// liveworkspace's index: account deletion has the index purge the sites (routes/account.ts). A person's name and
 // colour, settings, address and sign-up are the liveworkspace accounts Worker's, which deletes them itself when it
 // closes the account.
 
@@ -19,55 +19,55 @@ type OwnerColumn = {
 };
 
 const OWNER_COLUMNS: OwnerColumn[] = [
-  // A design's own row (its Durable Object; one database holds every design here): the index purges the owner's
-  // designs, and each purge drops the design's whole store.
+  // A site's own row (its Durable Object; one database holds every site here): the index purges the owner's
+  // sites, and each purge drops the site's whole store.
   {
-    table: 'design',
+    table: 'site',
     column: 'owner_id',
-    deleteKeeps: { when: '1 = 1', why: "a design's own store, purged through the index" },
+    deleteKeeps: { when: '1 = 1', why: "a site's own store, purged through the index" },
   },
-  // Whose each image a design places is (db/image-grants.ts), in each design's own store: the media service deletes
-  // the account's images themselves (deleteAccount), and a design that placed one serves nothing once it is gone.
+  // Whose each image a site places is (db/image-grants.ts), in each site's own store: the media service deletes
+  // the account's images themselves (deleteAccount), and a site that placed one serves nothing once it is gone.
   {
     table: 'image_owners',
     column: 'owner_id',
     deleteKeeps: {
       when: '1 = 1',
-      why: "a design's own store; the images go from the media service",
+      why: "a site's own store; the images go from the media service",
     },
   },
-  // A design's Community post (docs/specs/025-community/community.md), in its own store: the post's check finds
-  // the design gone or no longer its author's, and the post leaves the listing (design-room/community-post.ts).
+  // A site's Community post (docs/specs/025-community/community.md), in its own store: the post's check finds
+  // the site gone or no longer its author's, and the post leaves the listing (site-room/community-post.ts).
   {
     table: 'community_post',
     column: 'author_id',
-    deleteKeeps: { when: '1 = 1', why: "a design's own store, withdrawn by the post's check" },
+    deleteKeeps: { when: '1 = 1', why: "a site's own store, withdrawn by the post's check" },
   },
-  // Agent changesets (docs/specs/024-agents/agent-changesets.md, CS27), in each design's own store: those on
+  // Agent changesets (docs/specs/024-agents/agent-changesets.md, CS27), in each site's own store: those on
   // someone else's design stay until its retention ages them out.
   {
     table: 'agent_changesets',
     column: 'author_id',
-    deleteKeeps: { when: '1 = 1', why: "a design's own store, aged out after 30 days" },
+    deleteKeeps: { when: '1 = 1', why: "a site's own store, aged out after 30 days" },
   },
-  // The design's once-only email claims (@liveworkspace/index-app notify-claims.ts), in its own store, name their
-  // sender: dropped when the index says the account closed (design-room/design-anonymise.ts), and past the dedupe
+  // The site's once-only email claims (@liveworkspace/index-app notify-claims.ts), in its own store, name their
+  // sender: dropped when the index says the account closed (site-room/site-anonymise.ts), and past the dedupe
   // window as new ones are claimed.
   {
     table: 'notify_claims',
     column: 'sender',
     deleteKeeps: {
       when: '1 = 1',
-      why: "a design's own store, dropped by the closed account's purge",
+      why: "a site's own store, dropped by the closed account's purge",
     },
   },
-  // The item's snapshots (liveworkspace/docs/specs/014-snapshots/snapshots.md), in each design's own store, whose
+  // The item's snapshots (liveworkspace/docs/specs/014-snapshots/snapshots.md), in each site's own store, whose
   // tables its schema makes so the pictures they name are counted: the closed account's name comes off every
-  // snapshot it took ("When an account closes"), and the design's own go with the design.
+  // snapshot it took ("When an account closes"), and the site's own go with the site.
   {
     table: 'snapshots',
     column: 'author_id',
-    deleteKeeps: { when: '1 = 1', why: "a design's own store, its snapshots anonymised" },
+    deleteKeeps: { when: '1 = 1', why: "a site's own store, its snapshots anonymised" },
   },
 ];
 
@@ -106,7 +106,7 @@ function seed(sql: DatabaseSync, id: string) {
     chunks: 1,
     created_at: T0,
   });
-  insert(sql, 'test_designs', {
+  insert(sql, 'test_sites', {
     id: `d-${id}`,
     owner_id: id,
     name: id,
@@ -124,7 +124,7 @@ function seed(sql: DatabaseSync, id: string) {
   });
   insert(sql, 'agent_changesets', {
     id: `cs-${id}`,
-    design_id: `d-${id}`,
+    site_id: `d-${id}`,
     tab_id: `tab-${id}`,
     rev: 1,
     author_id: id,

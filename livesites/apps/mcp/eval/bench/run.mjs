@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the benchmark: each task, on each model, a number of times, as a real headless Claude session with the
 // livesites MCP mounted and nothing else (docs/instructions/evaluate-mcp-output.md). Each run gets its own fresh
-// library (a token minted for a throwaway account), so runs never see each other's designs. Writes, per run,
+// library (a token minted for a throwaway account), so runs never see each other's sites. Writes, per run,
 // runs/<round>/<task>-<model>-<n>.{jsonl,snapshot.json} (and .base.jsonl for an edit task's first turn).
 //
 //   node bench/run.mjs --round r1 [--tasks all|<area>|<ids>] [--models haiku,sonnet,opus] [--repeat 2]
@@ -20,7 +20,7 @@ runBench({
   product: 'livesites',
   mcpUrl: 'http://127.0.0.1:3013/livesites/mcp',
   galleryApp: 'livesites.app',
-  idsOf: (run) => run.designIds,
+  idsOf: (run) => run.siteIds,
   snapshot,
   selectTasks,
   taskById,

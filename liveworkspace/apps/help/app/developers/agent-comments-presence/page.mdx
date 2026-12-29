@@ -173,7 +173,7 @@ curl "https://www.livedesign.app/api/designs/$DOC/comments?status=open" \
 <AppNote app="livesites">
 
 ```bash
-curl "https://www.livesites.app/api/designs/$DOC/comments?status=open" \
+curl "https://www.livesites.app/api/sites/$DOC/comments?status=open" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -246,7 +246,7 @@ curl "https://www.livehuddle.app/api/documents/$DOC/comments?status=open" \
 
 </AppNote>
 
-To read one tab's threads as text, ask for its comments view: <Per livediagram={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} liveplanner={<code>GET /projects/$DOC/tabs/$TAB?view=comments</code>} livedocuments={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} livedesign={<code>GET /designs/$DOC/tabs/$TAB?view=comments</code>} livesites={<code>GET /designs/$DOC/tabs/$TAB?view=comments</code>} livehuddle={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} all={<><code>GET /documents/$DOC/tabs/$TAB?view=comments</code> (<code>/projects/</code> in liveplanner, <code>/designs/</code> in livedesign)</>} /> (add `all=1` for resolved ones).
+To read one tab's threads as text, ask for its comments view: <Per livediagram={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} liveplanner={<code>GET /projects/$DOC/tabs/$TAB?view=comments</code>} livedocuments={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} livedesign={<code>GET /designs/$DOC/tabs/$TAB?view=comments</code>} livesites={<code>GET /sites/$DOC/tabs/$TAB?view=comments</code>} livehuddle={<code>GET /documents/$DOC/tabs/$TAB?view=comments</code>} all={<><code>GET /documents/$DOC/tabs/$TAB?view=comments</code> (<code>/projects/</code> in liveplanner, <code>/designs/</code> in livedesign)</>} /> (add `all=1` for resolved ones).
 
 <NotFor app="livehuddle,livesites">
 
@@ -425,19 +425,19 @@ curl -X POST https://www.livedesign.app/api/designs/$DOC/tabs/$TAB/comments/$COM
 
 ```bash
 # Start a thread on an element (or add to its thread)
-curl -X POST https://www.livesites.app/api/designs/$DOC/tabs/$TAB/comments \
+curl -X POST https://www.livesites.app/api/sites/$DOC/tabs/$TAB/comments \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "elementId": "n2", "text": "Should this be idempotent?" }'
 
 # Reply on the thread that holds comment c1f0…
-curl -X POST https://www.livesites.app/api/designs/$DOC/tabs/$TAB/comments/$COMMENT/reply \
+curl -X POST https://www.livesites.app/api/sites/$DOC/tabs/$TAB/comments/$COMMENT/reply \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "text": "Yes, keyed by order id" }'
 
 # Resolve it, or reopen it
-curl -X POST https://www.livesites.app/api/designs/$DOC/tabs/$TAB/comments/$COMMENT/resolve \
+curl -X POST https://www.livesites.app/api/sites/$DOC/tabs/$TAB/comments/$COMMENT/resolve \
   -H "Authorization: Bearer $TOKEN"
-curl -X POST https://www.livesites.app/api/designs/$DOC/tabs/$TAB/comments/$COMMENT/reopen \
+curl -X POST https://www.livesites.app/api/sites/$DOC/tabs/$TAB/comments/$COMMENT/reopen \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -613,7 +613,7 @@ curl -X PUT https://www.livedesign.app/api/designs/$DOC/tabs/$TAB/presence \
 <AppNote app="livesites">
 
 ```bash
-curl -X PUT https://www.livesites.app/api/designs/$DOC/tabs/$TAB/presence \
+curl -X PUT https://www.livesites.app/api/sites/$DOC/tabs/$TAB/presence \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{ "status": "Adding the payment flow", "focus": ["api", "db"], "ttl": 60000 }'
 ```

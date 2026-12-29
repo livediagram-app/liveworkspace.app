@@ -6,8 +6,8 @@ import { EmailOptOutPage } from '@liveworkspace/automations-ui/EmailOptOutPage';
 import { sendEmailOptOut } from '@liveworkspace/automations-ui/email-optout';
 import { API_BASE } from '@/lib/api/core';
 
-const send = (designId: string, token: string) => sendEmailOptOut(API_BASE, designId, token);
+const send = (siteId: string, token: string) => sendEmailOptOut(API_BASE, siteId, token);
 
 export function EmailOptOutView() {
-  return <EmailOptOutPage app="livesites" item="design" param="d" send={send} />;
+  return <EmailOptOutPage app="livesites" item="site" param="d" send={send} />;
 }

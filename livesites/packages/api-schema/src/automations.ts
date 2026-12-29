@@ -1,9 +1,9 @@
 // Automations on the wire (docs/specs/013-workspace/automations.md;
 // liveworkspace/docs/specs/018-automations/blueprints/item-engine.md "Wire types", "Routes"): the request and response
 // bodies of
-// `/api/designs/:id/automations[/…]` and the Incoming Webhook door. The shapes are every app's
+// `/api/sites/:id/automations[/…]` and the Incoming Webhook door. The shapes are every app's
 // (@liveworkspace/api-schema/automations), generic over the rule, the run and the need; here they are filled in with
-// the item engine's own (@liveworkspace/automations/item), which is what a design's rules are. Types only, beside
+// the item engine's own (@liveworkspace/automations/item), which is what a site's rules are. Types only, beside
 // the two error lists.
 import type * as Wire from '@liveworkspace/api-schema/automations';
 import type { AutomationRuleSummary, AutomationRun } from '@liveworkspace/automations';
@@ -31,7 +31,7 @@ export {
 export type AutomationRule = ItemRule;
 export type AutomationRuleBody = ItemRuleBody;
 export type { AutomationRun };
-// What a rule names that the design lacks: a tab, a snapshot, a connection, a template or a person, by id.
+// What a rule names that the site lacks: a tab, a snapshot, a connection, a template or a person, by id.
 export type AutomationNeed = ItemRef;
 
 export type AutomationListedRule = Wire.AutomationListedRule<AutomationRule, AutomationNeed>;

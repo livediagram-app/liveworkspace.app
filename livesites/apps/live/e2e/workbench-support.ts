@@ -101,17 +101,17 @@ export async function apiJson<T>(
   return { status: res.status(), body: (text ? JSON.parse(text) : null) as T };
 }
 
-type Seeded = { designId: string; tabId: string; token: string };
+type Seeded = { siteId: string; tabId: string; token: string };
 
-// A design of the person's with one labelled square, and an API token, as the CLI holds.
-export async function seedDesignAndToken(
+// A site of the person's with one labelled square, and an API token, as the CLI holds.
+export async function seedSiteAndToken(
   request: APIRequestContext,
   person: Person,
 ): Promise<Seeded> {
-  const designId = `wb-doc-${randomUUID()}`;
+  const siteId = `wb-doc-${randomUUID()}`;
   const tabId = `wb-tab-${randomUUID()}`;
-  const created = await apiJson(request, 'POST', '/designs', person.jwt, {
-    id: designId,
+  const created = await apiJson(request, 'POST', '/sites', person.jwt, {
+    id: siteId,
     name: 'Home screen',
     tabs: [
       {
@@ -132,12 +132,12 @@ export async function seedDesignAndToken(
       },
     ],
   });
-  if (created.status >= 300) throw new Error(`creating the design failed: ${created.status}`);
+  if (created.status >= 300) throw new Error(`creating the site failed: ${created.status}`);
   const token = await apiJson<{ token: string }>(request, 'POST', '/tokens', person.jwt, {
     name: 'livesites CLI',
   });
   if (token.status >= 300) throw new Error(`creating the token failed: ${token.status}`);
-  return { designId, tabId, token: token.body.token };
+  return { siteId, tabId, token: token.body.token };
 }
 
 // `livesites workbench open`: POST /api/workbench/tickets with the token.
@@ -147,7 +147,7 @@ export function mintTicket(
   origin: string,
 ): Promise<{ status: number; body: { url?: string; pairingUrl?: string } }> {
   return apiJson(request, 'POST', '/workbench/tickets', seeded.token, {
-    designId: seeded.designId,
+    siteId: seeded.siteId,
     origin,
   });
 }

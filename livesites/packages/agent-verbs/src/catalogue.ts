@@ -13,7 +13,7 @@ import {
   commentResolve,
 } from './verbs/comment';
 import { presenceClear, presenceSet } from './verbs/presence';
-import { designLs, designView } from './verbs/design';
+import { siteLs, siteItemView } from './verbs/site';
 import {
   apiCall,
   authLogin,
@@ -34,14 +34,8 @@ import {
 import { iconSearch, schemaView, templateLs, templateView } from './verbs/catalogues';
 import { imageAdd, imageGet, imageLs, imageRm } from './verbs/image';
 import { changesetApply, elementVerbs, tabDiff } from './verbs/edit';
-import {
-  designCreate,
-  designRename,
-  designRestore,
-  designRm,
-  designShare,
-} from './verbs/lifecycle';
-import { designArchive, designUnarchive } from './verbs/archive';
+import { siteCreate, siteRename, siteRestore, siteRm, siteShare } from './verbs/lifecycle';
+import { siteArchive, siteUnarchive } from './verbs/archive';
 import { tabLint, tabLs, tabView } from './verbs/tab';
 import { tabStyle } from './verbs/tab-style';
 import { pagesVerbs } from './verbs/pages';
@@ -52,15 +46,15 @@ import { ruleVerbs } from './rules';
 import { componentVerbs } from './verbs/component';
 
 export const VERBS: readonly Verb[] = [
-  designLs,
-  designView,
-  designCreate,
-  designRename,
-  designShare,
-  designRm,
-  designRestore,
-  designArchive,
-  designUnarchive,
+  siteLs,
+  siteItemView,
+  siteCreate,
+  siteRename,
+  siteShare,
+  siteRm,
+  siteRestore,
+  siteArchive,
+  siteUnarchive,
   ...siteModelVerbs,
   tabLs,
   tabView,
@@ -142,9 +136,8 @@ export const RESOURCES: readonly { name: string; alias?: string; summary: string
 // Top-level commands that are verbs without a resource word.
 export const TOP_LEVEL = ['guide', 'api', 'wait', 'watch', 'pull', 'push', 'export'] as const;
 
-// `design` and `doc` are the fork's words for a site, kept so older scripts and habits still work.
+// `doc` is the fork's word for a site, kept so habits from the other apps' CLIs still work.
 export const RESOURCE_ALIASES: Readonly<Record<string, string>> = {
-  design: 'site',
   doc: 'site',
   el: 'element',
 };

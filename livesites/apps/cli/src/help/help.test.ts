@@ -8,7 +8,7 @@ import {
   TOP_LEVEL,
   VERBS,
 } from '@livesites/agent-verbs';
-import { estimateTokens } from '@livesites/design-views';
+import { estimateTokens } from '@livesites/site-views';
 import { itemAsDesign } from '@livesites/agent-verbs/site-words';
 import {
   HELP_RESOURCE_MAX_TOKENS,

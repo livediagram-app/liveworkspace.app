@@ -11,10 +11,8 @@ describe('describeLink', () => {
     );
   });
 
-  it('names a design link', () => {
-    expect(describeLink({ kind: 'design', designId: 'd1', name: 'Roadmap' })).toBe(
-      'Design: Roadmap',
-    );
+  it('names a site link', () => {
+    expect(describeLink({ kind: 'site', siteId: 'd1', name: 'Roadmap' })).toBe('Design: Roadmap');
   });
 
   it('names the target tab when it is in the tab list', () => {
@@ -66,7 +64,7 @@ describe('describeLink', () => {
   });
 
   it('covers every ElementLink kind', () => {
-    const kinds: ElementLink['kind'][] = ['url', 'design', 'tab', 'element', 'page', 'back'];
+    const kinds: ElementLink['kind'][] = ['url', 'site', 'tab', 'element', 'page', 'back'];
     expect(kinds).toHaveLength(6);
   });
 });

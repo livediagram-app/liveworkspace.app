@@ -1,10 +1,10 @@
-// A pull file read as a design, offline and read-only (docs/specs/015-api/blueprints/cli.md "Addressing", CLI70):
+// A pull file read as a site, offline and read-only (docs/specs/015-api/blueprints/cli.md "Addressing", CLI70):
 // `site view`, `tab ls` and `tab view` render it with the views the api renders, with each tab's pulled revision;
 // any other verb given one exits 2. No host, profile or credential is read.
 
 import { resolveTab, tabListOf, type Verb } from '@livesites/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
-import { headerFactsOf, overviewView, renderView } from '@livesites/design-views';
+import { headerFactsOf, overviewView, renderView } from '@livesites/site-views';
 import { INVALID_VIEW_VALUE_ERROR, TAB_VIEW_NAMES, VIEW_REQUIRED } from '@livesites/api-schema';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
@@ -48,10 +48,10 @@ export async function pullFileOf(
   return { path: site, file: parsed.file };
 }
 
-const tabIdsOf = (file: PullFile) => file.design.tabs.map((t) => t.id);
+const tabIdsOf = (file: PullFile) => file.site.tabs.map((t) => t.id);
 
 const summariesOf = (file: PullFile) =>
-  file.design.tabs.map((t, orderIndex) => ({ id: t.id, name: t.name, orderIndex }));
+  file.site.tabs.map((t, orderIndex) => ({ id: t.id, name: t.name, orderIndex }));
 
 export function pullFileView(
   verb: Verb,
@@ -65,20 +65,20 @@ export function pullFileView(
       exit: EXIT.usage,
       code: 'usage',
       message: `${path} is a pull file: only site view, tab ls and tab view read it`,
-      hint: `name the site instead of the file: ${file.design.id}`,
+      hint: `name the site instead of the file: ${file.site.id}`,
     });
   log(`address design file ${path}`);
-  const { design, livesitesSync: sync } = file;
+  const { site: siteItem, livesitesSync: sync } = file;
   if (verb.id === 'tab.ls') return { tabs: tabListOf(summariesOf(file)) };
   const tabIds = tabIdsOf(file);
   if (verb.id === 'site.view') {
-    const tabs = design.tabs.map((tab) => ({
+    const tabs = siteItem.tabs.map((tab) => ({
       id: tab.id,
       outOfScope: false as const,
       facts: headerFactsOf(tab, { rev: sync.tabs[tab.id]?.rev, tabIds }),
     }));
     const result = overviewView(
-      { id: design.id, name: design.name, savedAt: sync.pulledAt },
+      { id: siteItem.id, name: siteItem.name, savedAt: sync.pulledAt },
       tabs,
       {
         now,
@@ -88,7 +88,7 @@ export function pullFileView(
     return { text: result.text };
   }
   const summary = resolveTab(summariesOf(file), input.tab, input.site, log);
-  const tab = design.tabs.find((t) => t.id === summary.id)!;
+  const tab = siteItem.tabs.find((t) => t.id === summary.id)!;
   if (input.raw) return { json: tab };
   const { view } = input;
   // The api refuses a view without the value it needs before it renders; so does this.

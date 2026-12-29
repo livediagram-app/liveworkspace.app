@@ -1,6 +1,6 @@
 // The page fills a tab's theme offers (docs/specs/007-editor/pages-mode.md "Backgrounds", "Animated backgrounds"): the
 // Gradient category's Theme row and the animated backgrounds' theme colourings. Here rather than in the editor so a
-// theme change made anywhere (a pick in the editor, an agent's style_design) moves a page on one of them to the new
+// theme change made anywhere (a pick in the editor, an agent's style_site) moves a page on one of them to the new
 // theme's, as page-theme-follow does. Pure: theme in, fills out.
 import { PAGE_GRADIENT_ANGLE } from './page-paint';
 import {

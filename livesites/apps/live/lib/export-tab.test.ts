@@ -309,7 +309,7 @@ describe('renderTabToSvg after the isometric view', () => {
 });
 
 describe('renderTabToSvg stacks like the canvas', () => {
-  // docs/specs/006-design/layers.md "Exports stack like the canvas": arrows interleaved with boxes.
+  // docs/specs/006-site/layers.md "Exports stack like the canvas": arrows interleaved with boxes.
   it('keeps an arrow sent behind a box behind it', () => {
     const svg = renderTabToSvg(
       tab({

@@ -18,7 +18,7 @@ export type RoomEvent =
     }
   | { kind: 'element'; tabId: string; elementId: string; change: 'added' | 'changed' | 'removed' }
   | { kind: 'tab'; tabId: string }
-  | { kind: 'design'; name: string; tabs: { id: string; name: string }[] };
+  | { kind: 'site'; name: string; tabs: { id: string; name: string }[] };
 
 const str = (record: Record<string, unknown>, key: string): string | null => {
   const value = record[key];
@@ -86,7 +86,7 @@ function deltaEvent(op: Record<string, unknown>, tabId: string): RoomEvent[] {
   return [{ kind: 'element', tabId, elementId, change: 'changed' }];
 }
 
-function designEvent(op: Record<string, unknown>): RoomEvent[] {
+function siteEvent(op: Record<string, unknown>): RoomEvent[] {
   const name = str(op, 'name');
   if (name === null || !Array.isArray(op.tabs)) return [];
   const tabs = op.tabs.flatMap((t: unknown) => {
@@ -95,13 +95,13 @@ function designEvent(op: Record<string, unknown>): RoomEvent[] {
     const tabName = str(t, 'name');
     return id === null || tabName === null ? [] : [{ id, name: tabName }];
   });
-  return [{ kind: 'design', name, tabs }];
+  return [{ kind: 'site', name, tabs }];
 }
 
 export function classifyRoomOp(op: unknown): RoomEvent[] {
   if (!isRecord(op)) return [];
   const kind = str(op, 'kind');
-  if (kind === 'design-meta') return designEvent(op);
+  if (kind === 'site-meta') return siteEvent(op);
   // A main of the component library: every tab showing it changed.
   if (kind === 'component')
     return (Array.isArray(op.tabIds) ? op.tabIds : []).flatMap((id: unknown) =>
@@ -124,27 +124,27 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
   }
 }
 
-// Whether an event is on the tab a command was narrowed to; a design event concerns every tab.
+// Whether an event is on the tab a command was narrowed to; a site event concerns every tab.
 export function onTab(event: RoomEvent, tabId: string | null): boolean {
-  return tabId === null || event.kind === 'design' || event.tabId === tabId;
+  return tabId === null || event.kind === 'site' || event.tabId === tabId;
 }
 
-// What `watch` needs to name things: a tab's name, an element's ref on its tab, and the design's tabs as last
+// What `watch` needs to name things: a tab's name, an element's ref on its tab, and the site's tabs as last
 // seen (to tell a tab added, renamed or removed).
 export type Names = {
   tabName(tabId: string): string;
   refOf(tabId: string, elementId: string): string;
   tabs: readonly { id: string; name: string }[];
-  designName: string;
+  siteName: string;
 };
 
 const quoted = (text: string) => JSON.stringify(text);
 
-function designLines(event: Extract<RoomEvent, { kind: 'design' }>, names: Names): string[] {
+function siteLines(event: Extract<RoomEvent, { kind: 'site' }>, names: Names): string[] {
   const before = new Map(names.tabs.map((t) => [t.id, t.name] as const));
   const after = new Map(event.tabs.map((t) => [t.id, t.name] as const));
   const lines: string[] = [];
-  if (event.name !== names.designName) lines.push(`site renamed ${quoted(event.name)}`);
+  if (event.name !== names.siteName) lines.push(`site renamed ${quoted(event.name)}`);
   for (const [id, name] of after) {
     const was = before.get(id);
     if (was === undefined) lines.push(`tab ${quoted(name)} added`);
@@ -172,7 +172,7 @@ export function watchLines(event: RoomEvent, names: Names): string[] {
       return [`element ${names.refOf(event.tabId, event.elementId)} ${event.change}`];
     case 'tab':
       return [`tab ${quoted(names.tabName(event.tabId))} changed`];
-    case 'design':
-      return designLines(event, names);
+    case 'site':
+      return siteLines(event, names);
   }
 }

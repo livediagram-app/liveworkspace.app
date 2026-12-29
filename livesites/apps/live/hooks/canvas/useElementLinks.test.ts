@@ -13,7 +13,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 const api = vi.hoisted(() => ({ apiUnfurl: vi.fn() }));
 vi.mock('@/lib/api-client', () => api);
 
-import { historyApplyRemoteOp, historyCommit, historyUndo, type History } from './useDesignHistory';
+import { historyApplyRemoteOp, historyCommit, historyUndo, type History } from './useSiteHistory';
 import { useElementLinks } from './useElementLinks';
 
 const linkCard: Element = { ...createLinkCard(0, 0), id: 'card' };
@@ -31,7 +31,7 @@ function links(selected: string, setActiveId: (id: string) => void = () => {}) {
       setSelectedId: () => {},
       setEditingId: () => {},
       setFormatSourceId: () => {},
-      openDesign: () => {},
+      openSite: () => {},
     }),
   ).result.current;
 }
@@ -77,7 +77,7 @@ describe('useElementLinks unfurl', () => {
         setSelectedId: () => {},
         setEditingId: () => {},
         setFormatSourceId: () => {},
-        openDesign: () => {},
+        openSite: () => {},
       }),
     ).result.current;
     applyElementLink({ kind: 'url', url: 'https://example.com' });
@@ -121,7 +121,7 @@ describe('useElementLinks linkElementToScreen', () => {
     setSelectedId: () => {},
     setEditingId: () => {},
     setFormatSourceId: () => {},
-    openDesign: () => {},
+    openSite: () => {},
   });
 
   it('links the dropped element only, keeping its transition, and counts it', async () => {
@@ -178,7 +178,7 @@ describe('useElementLinks applyLiveTab', () => {
         setSelectedId: () => {},
         setEditingId: () => {},
         setFormatSourceId: () => {},
-        openDesign: () => {},
+        openSite: () => {},
       }),
     ).result.current;
     return { hook, commit, out: () => out };

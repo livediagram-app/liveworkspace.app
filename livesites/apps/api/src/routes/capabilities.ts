@@ -1,4 +1,4 @@
-import { DESIGN_FORMAT } from '@livesites/api-schema';
+import { SITE_FORMAT } from '@livesites/api-schema';
 import { communityOn } from '../community-service';
 import { emailEnabled } from '../email/client';
 import { json, methodNotAllowed, notFound } from '../responses';
@@ -23,7 +23,7 @@ function cliCapabilities({ env, url }: RouteContext) {
     apiBase: `${url.origin}/api`,
     authEnabled: Boolean(env.ACCOUNTS_URL && env.API_RESOURCE),
     ...(issuer ? { oauthIssuer: issuer } : {}),
-    designFormat: DESIGN_FORMAT,
+    siteFormat: SITE_FORMAT,
     ...(minVersion && VERSION.test(minVersion) ? { cli: { minVersion } } : {}),
   };
 }

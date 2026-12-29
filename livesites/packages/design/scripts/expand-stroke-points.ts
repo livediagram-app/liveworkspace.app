@@ -1,5 +1,5 @@
 // Prints a stored tab or design JSON file with every freehand's `packedPoints` expanded into
-// readable `{ nx, ny, p }` points (docs/specs/006-design/stroke-points.md), for debugging.
+// readable `{ nx, ny, p }` points (docs/specs/006-site/stroke-points.md), for debugging.
 //   pnpm --filter @livesites/design stroke-points <file.json>   (or - for stdin)
 import { readFileSync } from 'node:fs';
 import { expandPackedPoints } from '@liveworkspace/model-core/stroke-points-debug';

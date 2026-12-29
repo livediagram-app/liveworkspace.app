@@ -8,7 +8,7 @@ import {
   isConnected,
   isConnectedKind,
   replaceSection,
-  siteId,
+  siteNodeId,
   tidyRoute,
   type SectionSource,
   type Site,
@@ -62,7 +62,7 @@ export function connectSection(
       let page: SitePage | undefined = site.pages.find((p) => p.route === route);
       if (!page && site.pages.length < SITE_LIMITS.pages) {
         page = {
-          id: options.postPageId ?? siteId('p'),
+          id: options.postPageId ?? siteNodeId('p'),
           route,
           title: postPageTitle(base),
           nav: false,

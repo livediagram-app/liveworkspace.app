@@ -8,7 +8,7 @@ import { LABEL_BACKDROP_CONTRAST, backdropBehind, labelBackdrops } from './label
 import { reachContrast } from '@liveworkspace/element-model/readable-colour';
 import type { Element } from './index';
 
-/** Walked inks kept, keyed by ink, paper and target: a design repeats a handful of greys. Cleared whole when full;
+/** Walked inks kept, keyed by ink, paper and target: a site repeats a handful of greys. Cleared whole when full;
  *  safe range 64..4096. */
 export const PAPER_INK_CACHE_SIZE = 512;
 

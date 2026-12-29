@@ -18,7 +18,7 @@ vi.stubGlobal(
 // Participant or a Viewer opens holds only what the role may do (docs/specs/013-workspace/share-roles.md).
 
 let ctx: Record<string, unknown>;
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => ctx }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => ctx }));
 
 const square = (over: Record<string, unknown> = {}) =>
   ({ ...createShape('square', 0, 0), id: 'sq', ...over }) as Element;

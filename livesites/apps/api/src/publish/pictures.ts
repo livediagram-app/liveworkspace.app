@@ -18,7 +18,7 @@ export type PictureSource = {
   media: (imageId: string) => Promise<{ owner: string; bytes: Uint8Array } | null>;
   /** The media owners whose pictures this site may publish (its owner's). */
   owners: ReadonlySet<string>;
-  /** Picture ids the design places (its reference index), which it may publish whoever uploaded them. */
+  /** Picture ids the site places (its reference index), which it may publish whoever uploaded them. */
   placed: ReadonlySet<string>;
   /** An https picture from elsewhere. */
   web: (url: string) => Promise<Uint8Array | null>;
@@ -132,7 +132,7 @@ export async function ensurePictures(
     const id = mediaIdOf(address, ownOrigins);
     if (id) {
       const got = await source.media(id);
-      // Only the site owner's pictures, or ones the design places: an address can't publish someone else's.
+      // Only the site owner's pictures, or ones the site places: an address can't publish someone else's.
       if (got && (source.owners.has(got.owner) || source.placed.has(id))) bytes = got.bytes;
     } else if (/^https:\/\//i.test(address)) {
       bytes = await source.web(address);

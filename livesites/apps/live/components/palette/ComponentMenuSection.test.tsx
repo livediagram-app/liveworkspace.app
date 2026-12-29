@@ -6,13 +6,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   libraryLookup,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type InstanceElement,
 } from '@livesites/design';
 
 const editor = vi.hoisted(() => ({ value: null as Record<string, unknown> | null }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => editor.value,
   useOptionalEditorContext: () => editor.value,
 }));
@@ -25,14 +25,14 @@ vi.mock('@/components/colour/ColourSwatchButton', () => ({
 }));
 
 import { ComponentMenuSection, MakeComponentRow } from './ComponentMenuSection';
-import { DesignComponentsBand } from './component-tiles';
+import { CanvasComponentsBand } from './component-tiles';
 
 afterEach(() => {
   cleanup();
   editor.value = null;
 });
 
-const main: DesignComponent = {
+const main: CanvasComponent = {
   id: 'm',
   name: 'Header',
   width: 100,
@@ -67,7 +67,7 @@ const instance = (over: Partial<InstanceElement> = {}): InstanceElement => ({
 
 const sectionProps = () => ({ open: true, onToggle: () => {}, flush: false });
 
-function withEditor(canEdit: boolean, mains: DesignComponent[] = [main], loaded = true) {
+function withEditor(canEdit: boolean, mains: CanvasComponent[] = [main], loaded = true) {
   const lib = new Map(mains.map((m) => [m.id, m]));
   const actions = {
     canEdit,
@@ -228,7 +228,7 @@ describe('Make Component', () => {
 describe('In This Site', () => {
   it("shows the site's mains to an Editor and places one on a click", () => {
     const a = withEditor(true, [main, { ...main, id: 'gone', name: 'Old', archived: true }]);
-    render(<DesignComponentsBand />);
+    render(<CanvasComponentsBand />);
     expect(screen.getByText('In This Site')).toBeTruthy();
     expect(screen.queryByText('Old')).toBeNull();
     fireEvent.click(screen.getByText('Header'));
@@ -237,7 +237,7 @@ describe('In This Site', () => {
 
   it("heads the category flyout as its first group, the flyout's own heading", () => {
     const a = withEditor(true, [main]);
-    render(<DesignComponentsBand variant="flyout" />);
+    render(<CanvasComponentsBand variant="flyout" />);
     const heading = screen.getByRole('heading', { name: /In This Site/ });
     expect(heading.tagName).toBe('H4');
     expect(heading.textContent).toContain('1');
@@ -247,14 +247,14 @@ describe('In This Site', () => {
 
   it('says how to make one while empty, and is absent for a non-Editor or outside the editor', () => {
     withEditor(true, []);
-    render(<DesignComponentsBand />);
+    render(<CanvasComponentsBand />);
     expect(screen.getByText(/choose Make Component/)).toBeTruthy();
     cleanup();
     withEditor(false);
-    expect(render(<DesignComponentsBand />).container.textContent).toBe('');
+    expect(render(<CanvasComponentsBand />).container.textContent).toBe('');
     cleanup();
     editor.value = null;
-    expect(render(<DesignComponentsBand />).container.textContent).toBe('');
+    expect(render(<CanvasComponentsBand />).container.textContent).toBe('');
   });
 });
 

@@ -60,7 +60,7 @@ function fetchSitePicture(ownerId: string, picture: SitePicture): Promise<string
   let got = fetched.get(key);
   if (!got) {
     got = apiFetchImageBlobUrl(ownerId, picture.imageId, {
-      designId: picture.siteId ?? undefined,
+      siteId: picture.siteId ?? undefined,
     }).catch(() => null);
     fetched.set(key, got);
   }

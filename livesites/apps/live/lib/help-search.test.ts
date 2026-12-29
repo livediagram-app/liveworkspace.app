@@ -32,7 +32,7 @@ describe('HELP_SEARCH_ITEMS', () => {
   it('finds an article by concept when the title is no exact match', () => {
     // Searching "responsive" must surface Breakpoints and Overrides, whose title never says it.
     const hrefsFor = (query: string) =>
-      buildSearchResults({ query, designs: [], folders: [], helpItems: HELP_SEARCH_ITEMS })
+      buildSearchResults({ query, sites: [], folders: [], helpItems: HELP_SEARCH_ITEMS })
         .find((g) => g.key === 'help')!
         .items.map((i) => (i.kind === 'help' ? i.href : ''));
     expect(hrefsFor('responsive')).toContain('/help/site/breakpoints-and-overrides/');

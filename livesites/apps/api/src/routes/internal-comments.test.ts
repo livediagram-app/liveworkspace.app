@@ -1,4 +1,4 @@
-// The data export's door into a design (liveworkspace/docs/specs/003-accounts/data-export.md "The apps' doors";
+// The data export's door into a site (liveworkspace/docs/specs/003-accounts/data-export.md "The apps' doors";
 // docs/specs/015-api/api.md "Internal"): every comment thread, with each comment's real author, on DATA_EXPORT_KEY.
 import { describe, expect, it, vi } from 'vitest';
 import type { Comment, Element } from '@livesites/design';
@@ -51,7 +51,7 @@ async function arrange() {
   // with none on the second; a third tab with no comments at all.
   db.sql
     .prepare(
-      'INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at) VALUES (?, ?, ?, 0, 1, 1)',
+      'INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at) VALUES (?, ?, ?, 0, 1, 1)',
     )
     .run('A', OWNER, 'Logo');
   await upsertTab(
@@ -127,7 +127,7 @@ describe('GET /api/internal/items/:id/export?format=comments', () => {
     expect(purge.status).toBe(401);
   });
 
-  it('is a 404 for no design, and for the csv format a design has no tables for', async () => {
+  it('is a 404 for no site, and for the csv format a site has no tables for', async () => {
     const { send } = await arrange();
     expect((await send('Z/export?format=comments')).status).toBe(404);
     expect((await send('A/export?format=csv')).status).toBe(404);

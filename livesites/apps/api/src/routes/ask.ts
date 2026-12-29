@@ -1,5 +1,5 @@
 // Ask AI, `POST /api/ask` (liveworkspace/docs/specs/020-ask/ask.md "The route"): a question answered from the passages
-// of the open design its editor sent, on the person's own key (or the design's team's) when one applies, else on
+// of the open site its editor sent, on the person's own key (or the site's team's) when one applies, else on
 // built-in AI under its daily allowance and, with Pro on, an AI credit. The route itself is the platform's
 // (@liveworkspace/ask/server); this file says who is calling, how accounts is asked for the key, where the allowance
 // is counted, and how the index is asked who pays (020-ask "AI credits").
@@ -8,7 +8,7 @@ import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import { accountCredentials } from '../auth/accounts';
 import { CORS_HEADERS, methodNotAllowed, notFound } from '../responses';
 import type { RouteContext } from './context';
-import { resolveDesignGrant } from './design-grant';
+import { resolveSiteGrant } from './site-grant';
 
 export async function handleAsk(ctx: RouteContext): Promise<Response> {
   if (ctx.segments.length !== 2) return notFound();
@@ -18,18 +18,18 @@ export async function handleAsk(ctx: RouteContext): Promise<Response> {
     request: ctx.request,
     // A signed-in account (in the browser, a full API token or a workbench session); a guest is refused.
     accountId: ctx.verifiedUserId,
-    itemWord: 'design',
+    itemWord: 'site',
     // The caller's own key, or their team's: null for a token or a workbench session, which run on built-in AI.
     aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
     builtIn: env.AI ?? null,
-    spend: (accountId, now, cap) => spendAsk(env.DESIGN_ROOM, accountId, now, cap),
+    spend: (accountId, now, cap) => spendAsk(env.SITE_ROOM, accountId, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
     credits: askCreditsOf({
       env,
       app: 'livesites.app',
-      rooms: env.DESIGN_ROOM,
+      rooms: env.SITE_ROOM,
       teams: ctx.teams,
-      grant: (itemId) => resolveDesignGrant(ctx, itemId),
+      grant: (itemId) => resolveSiteGrant(ctx, itemId),
     }),
     headers: CORS_HEADERS,
   });

@@ -55,9 +55,9 @@ describe('opForScope (what a scoped session receives)', () => {
     expect(opForScope({ kind: 'log-remove', entryId: 'e1' }, SCOPE)).toBeNull();
   });
 
-  it('redacts design-meta the way the REST design is redacted', () => {
+  it('redacts site-meta the way the REST design is redacted', () => {
     const op = {
-      kind: 'design-meta',
+      kind: 'site-meta',
       name: 'Plan',
       tabs: [
         { id: 't1', name: 'Pricing', orderIndex: 0, folder: 'Money' },
@@ -65,7 +65,7 @@ describe('opForScope (what a scoped session receives)', () => {
       ],
     };
     expect(opForScope(op, SCOPE)).toEqual({
-      kind: 'design-meta',
+      kind: 'site-meta',
       name: 'Plan',
       tabs: [
         { id: 't1', name: '', orderIndex: 0, outOfScope: true },
@@ -75,7 +75,7 @@ describe('opForScope (what a scoped session receives)', () => {
   });
 
   it('delivers the tab-less notices', () => {
-    for (const kind of ['share-revoked', 'share-rescoped', 'design-trashed']) {
+    for (const kind of ['share-revoked', 'share-rescoped', 'site-trashed']) {
       const op = { kind };
       expect(opForScope(op, SCOPE), kind).toBe(op);
     }
@@ -85,13 +85,13 @@ describe('opForScope (what a scoped session receives)', () => {
     expect(opForScope({ kind: 'something-new' }, SCOPE)).toBeNull();
     expect(opForScope(null, SCOPE)).toBeNull();
     expect(opForScope('el', SCOPE)).toBeNull();
-    expect(opForScope({ kind: 'design-meta', tabs: 'nope' }, SCOPE)).toBeNull();
+    expect(opForScope({ kind: 'site-meta', tabs: 'nope' }, SCOPE)).toBeNull();
   });
 });
 
 describe('scopedSenderMayRelay (what a scoped session may send)', () => {
   it('lets an unscoped session send anything the role allows', () => {
-    expect(scopedSenderMayRelay({ kind: 'design-meta' }, null)).toBe(true);
+    expect(scopedSenderMayRelay({ kind: 'site-meta' }, null)).toBe(true);
   });
 
   it('lets it act on its own tab', () => {
@@ -109,8 +109,8 @@ describe('scopedSenderMayRelay (what a scoped session may send)', () => {
     expect(scopedSenderMayRelay({ kind: 'select', elementId: 'e1' }, SCOPE)).toBe(false);
   });
 
-  it('refuses design-meta outright: the structure is not theirs', () => {
-    expect(scopedSenderMayRelay({ kind: 'design-meta', name: 'x', tabs: [] }, SCOPE)).toBe(false);
+  it('refuses site-meta outright: the structure is not theirs', () => {
+    expect(scopedSenderMayRelay({ kind: 'site-meta', name: 'x', tabs: [] }, SCOPE)).toBe(false);
   });
 
   // A tab's name is structure (docs/specs/013-workspace/tab-scoped-share-links.md).

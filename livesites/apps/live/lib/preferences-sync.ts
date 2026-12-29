@@ -27,7 +27,7 @@ export const PREFERENCES_UNSYNCED_KEY = 'livesites:user-preferences:unsynced';
 // The account's copy as this browser last agreed it, what a load's merge measures each side's changes against.
 export const PREFERENCES_SERVER_KEY = 'livesites:user-preferences:server';
 
-// The blob, trimmed to fit the api's cap: an old blob's list of designs hidden from Recent goes, from before Recent
+// The blob, trimmed to fit the api's cap: an old blob's list of sites hidden from Recent goes, from before Recent
 // moved to liveworkspace's index (docs/specs/013-workspace/hide-from-recent.md); nothing reads it.
 export function fitPreferences(prefs: UserPreferences): UserPreferences {
   return fitToCap(prefs, { deadKeys: ['recentExcludedIds'] });

@@ -4,7 +4,7 @@
 // (@liveworkspace/workbench/hooks/ui/usePageThumbnails: only the rows near view, settled while the person works, a
 // page whose inputs are unchanged keeping its picture) bound to this editor's pages. Each page is drawn by the headless
 // renderer the exports use (lib/page-thumb.ts), from its own elements only (lib/page-element-buckets.ts), with the
-// tab's arrow labels laid out once rather than once a page. Instances are expanded against the design's library first
+// tab's arrow labels laid out once rather than once a page. Instances are expanded against the site's library first
 // (docs/specs/009-elements/components.md "Exports, thumbnails and agents"), so a page pictures the component's
 // elements, not a dashed Component frame.
 import { useMemo } from 'react';
@@ -128,7 +128,7 @@ export function usePageThumbnails(
   const iconsLoaded = useIconCatalogs();
   // The canvas's surface: a page with no fill is pictured on the paper as the canvas shows it.
   const surface = useCanvasSurface();
-  // The design's library, where the editor provides it: a library change redraws only the pages with instances.
+  // The site's library, where the editor provides it: a library change redraws only the pages with instances.
   const lookup = useComponentFaces()?.lookup;
   const ctx = useMemo(() => ({ iconsLoaded, surface, lookup }), [iconsLoaded, surface, lookup]);
   return useSharedPageThumbnails(KIT, tab, pageIds, settleMs, ctx);

@@ -49,8 +49,8 @@ const EXPERIMENTAL_SETTINGS_UI = new Set([
   'Toggled|PlanModeOff',
 ]);
 
-// The New Design wizard's Location step and the editor's Quick Start (removed 2026-10-16,
-// docs/specs/007-editor/new-design-route.md "One-step wizard"): "Always save new designs in <place> and skip this
+// The New Site wizard's Location step and the editor's Quick Start (removed 2026-10-16,
+// docs/specs/007-editor/new-site-route.md "One-step wizard"): "Always save new sites in <place> and skip this
 // step" and Settings' Turn Off, the Quick Start shelf's expand toggle and its mode filter. Templates are picked on each
 // mode's start now, whose search reaches the other modes (UI·Used·StartOtherMode).
 const LOCATION_STEP_AND_QUICK_START_UI = new Set([
@@ -154,7 +154,7 @@ const ISOMETRIC_VIEW = new Set([
 ]);
 const ISOMETRIC_HELP_ID = 'isometric-mode';
 
-// The Layers panel (removed 2026-11-08, livesites docs/specs/006-design/layers.md "Retired: the Layers panel"): every
+// The Layers panel (removed 2026-11-08, livesites docs/specs/006-site/layers.md "Retired: the Layers panel"): every
 // `Layer` event the panel and the element menus' Move to Layer sent (added, selected, renamed by hand, deleted,
 // toggled, merged, opacity, cleared, reordered, moved, the panel opened), its four Settings switches and the image
 // export's Hidden layers option. Smart naming, Layer·Renamed·Adopted, is still sent and carries on.
@@ -229,7 +229,7 @@ const HIGHLIGHTER_SETTINGS_UI = new Set(['Changed|HighlighterColour', 'Changed|H
 
 // The palette's Technology category (removed, livesites/docs/specs/010-palette/technology-icons.md "Not in the
 // palette"): no page kind's palette offers it, so its search box and its groups are no longer sent. A Technology mark
-// already in a design still counts as Element·Added·TechIcon when it is pasted or duplicated.
+// already in a site still counts as Element·Added·TechIcon when it is pasted or duplicated.
 const TECHNOLOGY_CATEGORY_UI = new Set(['Searched|TechSearch', 'Opened|TechGroup']);
 
 // The fork's Settings rows a site tab has nothing for (removed 2026-12-20, livesites's settings-catalogue.ts: no canvas

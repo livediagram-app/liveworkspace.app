@@ -1,6 +1,6 @@
 // Every text an agent reads from this server calls the item a site (docs/specs/015-api/mcp-server.md §4.15a "Words:
 // a site"): the instructions, each tool's title and description, and every parameter's and output field's
-// description. The tool names and `designId` keep the fork's noun; the one MCP serves them as `*_site`.
+// description. The tool names and `siteId` keep the fork's noun; the one MCP serves them as `*_site`.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({

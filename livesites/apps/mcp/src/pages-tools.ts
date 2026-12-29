@@ -15,12 +15,12 @@ const refusalText = (r: { message: string; change?: number }) =>
   r.change === undefined ? r.message : `Change ${r.change + 1}: ${r.message}`;
 
 const answerOf = (env: Env, done: PagesDone) => ({
-  designId: done.designId,
+  siteId: done.siteId,
   tabId: done.tabId,
   lines: done.lines,
   pages: done.pages,
   rev: done.tab.rev,
-  url: deepLink(env, done.designId),
+  url: deepLink(env, done.siteId),
 });
 
 export function registerPagesTools(server: McpServer, env: Env): void {
@@ -32,7 +32,7 @@ export function registerPagesTools(server: McpServer, env: Env): void {
       const api = clientFor(env, requireToken(extra));
       const done = await changePages(
         api,
-        args.designId,
+        args.siteId,
         { ...(args.tabId ? { tabId: args.tabId } : {}), changes: args.changes },
         'mcp',
       );

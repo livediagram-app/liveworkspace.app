@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { CANVAS, darkVisitor, freshDarkPage, seedDesign, shareLink } from './audit-screens';
+import { CANVAS, darkVisitor, freshDarkPage, seedSite, shareLink } from './audit-screens';
 import {
   expect,
   expectNoPageErrors,
@@ -37,9 +37,9 @@ async function expectCentred(page: Page, screen: string): Promise<void> {
 // A seeded site open in the editor: the Pages sidebar, the site toolbar, the frame and the corner chrome.
 async function openSeededEditor(page: Page, baseURL: string): Promise<void> {
   const owner = await mintGuest(page.request);
-  const id = await seedDesign(page, owner, new URL(baseURL).origin);
+  const id = await seedSite(page, owner, new URL(baseURL).origin);
   await darkVisitor(page, owner);
-  await page.goto(`/design/${id}`);
+  await page.goto(`/site/${id}`);
   await page.locator(CANVAS).waitFor();
   await page.locator('[data-site-frame]').first().waitFor();
   await expect(page.getByRole('list', { name: 'Site Map' })).toBeVisible();
@@ -83,8 +83,8 @@ test.describe('Optical alignment audit', () => {
 
   test('the Share dialog', async ({ page, pageErrors, baseURL }) => {
     await openSeededEditor(page, baseURL!);
-    // The shared Share dialog (`@liveworkspace/explorer`, ShareDialog.test.tsx): named "Share <the design>",
-    // headed "Share This Design", its composer ending in Create Pass.
+    // The shared Share dialog (`@liveworkspace/explorer`, ShareDialog.test.tsx): named "Share <the site>",
+    // headed "Share This Site", its composer ending in Create Pass.
     await page.getByRole('button', { name: /^Share, / }).click();
     const dialog = page.getByRole('dialog', { name: /^Share / });
     await dialog.getByRole('heading', { name: 'Share This Site' }).waitFor();
@@ -96,10 +96,10 @@ test.describe('Optical alignment audit', () => {
   test('the Join dialog a share link opens', async ({ page, browser, baseURL }) => {
     const owner = await mintGuest(page.request);
     const origin = new URL(baseURL!).origin;
-    const id = await seedDesign(page, owner, origin);
+    const id = await seedSite(page, owner, origin);
     const code = await shareLink(page, owner, origin, id);
     const visitor = await freshDarkPage(browser, 4);
-    await visitor.goto(`/design/shared?s=${code}`);
+    await visitor.goto(`/site/shared?s=${code}`);
     await visitor.locator('[data-site-frame]').first().waitFor();
     // The name is defaulted, not asked (first-edit.md): the card opens from the name tray's Change Name.
     await visitor.getByRole('button', { name: 'Change Name' }).click();
@@ -113,7 +113,7 @@ test.describe('Optical alignment audit', () => {
 // holding one is judged by its cap band, not its ink. Participant names are random, so this is pinned here
 // rather than left to the day a "Q" comes up.
 test('initials with a tailed capital centre on their cap band', async ({ page }) => {
-  // /new asks nothing: it makes a design and opens the editor in place (docs/specs/007-editor/new-design-route.md).
+  // /new asks nothing: it makes a site and opens the editor in place (docs/specs/007-editor/new-site-route.md).
   await page.goto('/new');
   await page.locator(CANVAS).waitFor({ timeout: 30_000 });
   await page.evaluate(() => {

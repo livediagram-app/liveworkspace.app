@@ -1,5 +1,5 @@
 import { brushColours } from '@livesites/design';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { describeOne } from '@/lib/element-names';
 import { track } from '@/lib/telemetry';

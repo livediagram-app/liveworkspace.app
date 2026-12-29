@@ -1,5 +1,5 @@
 // The workbench page's address (docs/specs/013-workspace/workbench-embeds.md "The handoff", blueprint
-// "The workbench page" step 1, "The workspace frame"): `/embed/workbench?d=<designId>#ticket=<ticket>` for the
+// "The workbench page" step 1, "The workspace frame"): `/embed/workbench?d=<siteId>#ticket=<ticket>` for the
 // design scope, `/embed/workbench/explorer[/folder/<id>]#ticket=<ticket>` for the workspace scope. The ticket is
 // read from the fragment and the fragment cleared before any request, so it never outlives the page load in the
 // address bar, the history or a reload. The page the address names is the scope its session must carry.
@@ -9,16 +9,16 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 type Address = Pick<Location, 'hash' | 'pathname' | 'search'>;
 type AddressHistory = Pick<History, 'replaceState'>;
 
-// What the address asks for: its scope, and the design scope's design (`?d=`).
-type WorkbenchAddress = { scope: WorkbenchScope; designId: string | null };
+// What the address asks for: its scope, and the site scope's design (`?d=`).
+type WorkbenchAddress = { scope: WorkbenchScope; siteId: string | null };
 
-const DESIGN_PAGE = '/embed/workbench';
+const SITE_PAGE = '/embed/workbench';
 
 export function addressOf(location: Pick<Location, 'pathname' | 'search'>): WorkbenchAddress {
-  const designPage = withoutTrailingSlashes(location.pathname) === DESIGN_PAGE;
-  return designPage
-    ? { scope: 'design', designId: new URLSearchParams(location.search).get('d') }
-    : { scope: 'workspace', designId: null };
+  const siteItemPage = withoutTrailingSlashes(location.pathname) === SITE_PAGE;
+  return siteItemPage
+    ? { scope: 'site', siteId: new URLSearchParams(location.search).get('d') }
+    : { scope: 'workspace', siteId: null };
 }
 
 export function takeTicketFromAddress(

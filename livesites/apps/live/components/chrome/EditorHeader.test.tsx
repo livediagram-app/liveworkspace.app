@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// The bar over the pages that stand in for a design (docs/specs/007-editor/live-app.md "Header actions"): livesites's logo to the
+// The bar over the pages that stand in for a site (docs/specs/007-editor/live-app.md "Header actions"): livesites's logo to the
 // Explorer and the account control. Its account control holds its glyph in the 20px icon slot every header action uses
 // (docs/specs/004-interface-design/optical-alignment.md, "A stack row shares one line").
 vi.mock('@liveworkspace/workbench/lib/auth-config', () => ({ e2eAuthEnabled: false }));
@@ -23,7 +23,7 @@ const { HEADER_ICON_SLOT_PX } =
 afterEach(cleanup);
 
 describe('EditorHeader', () => {
-  it('holds the logo and the account control, and nothing of an open design', () => {
+  it('holds the logo and the account control, and nothing of an open site', () => {
     const { container } = render(<EditorHeader />);
     expect(screen.getByRole('link', { name: 'livesites' })).toBeTruthy();
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([

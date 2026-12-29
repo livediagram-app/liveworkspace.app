@@ -10,7 +10,7 @@ describeTrustedTypesSinks({
   csp: TRUSTED_TYPES_CSP,
   // Markup fed in unsanitised through the escape hatch (trustedConstant, builtMarkup): our own boot scripts and
   // constants, and builder markup (catalogue icons and stickers, a look's sample preview, the face-finish ink from
-  // geometry and stored colours that dropUnsafeColours checked). Everything else (a design's drawing, a thumbnail,
+  // geometry and stored colours that dropUnsafeColours checked). Everything else (a site's drawing, a thumbnail,
   // an export preview) goes through sanitizedHtml.
   builderMarkup: [
     'apps/live/app/pre-hydration-scripts.ts',

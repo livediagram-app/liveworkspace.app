@@ -1,12 +1,12 @@
-// `tab style` (docs/specs/015-api/cli.md "Commands"): the MCP's style_design. A tab's theme, finish or font changed
+// `tab style` (docs/specs/015-api/cli.md "Commands"): the MCP's style_site. A tab's theme, finish or font changed
 // after it was made, one tab or every tab, through the run both doors share (styleTabs), each value checked by the
 // MCP's own schema so a typo is refused naming the ids there are.
 import { z } from 'zod';
 import { defineVerb, VerbRefusal } from '../define';
-import { styleDesignShape } from '../mcp/schema';
+import { styleSiteShape } from '../mcp/schema';
 import { styleTabs } from '../pages/style-tabs';
 import { resolveTab } from '../addressing';
-import { designOf } from './shared';
+import { siteItemOf } from './shared';
 
 export const tabStyle = defineVerb({
   id: 'tab.style',
@@ -17,9 +17,9 @@ export const tabStyle = defineVerb({
   input: z.object({
     site: z.string().describe('A name, id prefix or livesites URL'),
     tab: z.string().optional().describe('A tab name or id prefix; every tab when omitted'),
-    theme: styleDesignShape.theme.describe('A theme id, such as ocean'),
-    finish: styleDesignShape.finish.describe('How it is drawn'),
-    font: styleDesignShape.font,
+    theme: styleSiteShape.theme.describe('A theme id, such as ocean'),
+    finish: styleSiteShape.finish.describe('How it is drawn'),
+    font: styleSiteShape.font,
   }),
   output: z.object({
     tabs: z.array(z.object({ tabId: z.string(), name: z.string(), rev: z.number() })),
@@ -27,11 +27,11 @@ export const tabStyle = defineVerb({
   }),
   listKey: 'tabs',
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.site);
+    const siteItem = await siteItemOf(ctx, input.site);
     const tabId = input.tab
-      ? resolveTab(design.tabs, input.tab, input.site, ctx.log).id
+      ? resolveTab(siteItem.tabs, input.tab, input.site, ctx.log).id
       : undefined;
-    const done = await styleTabs(ctx.api, design.id, tabId, input, 'cli');
+    const done = await styleTabs(ctx.api, siteItem.id, tabId, input, 'cli');
     if (!done.ok)
       throw new VerbRefusal({
         status: 400,

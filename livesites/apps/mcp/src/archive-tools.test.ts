@@ -9,7 +9,7 @@ vi.mock('./image-result', () => ({
 
 import { registerTools } from './tools';
 
-// archive_design, unarchive_design and find_designs's `archived` (docs/specs/015-api/mcp-server.md "Archived").
+// archive_site, unarchive_site and find_sites's `archived` (docs/specs/015-api/mcp-server.md "Archived").
 
 type Registered = { name: string; handler: (args: unknown, extra: unknown) => Promise<unknown> };
 const AUTHED = { authInfo: { token: 'tok_test' } };
@@ -45,17 +45,17 @@ function harness(answer: (method: string, path: string) => Response) {
 const result = (r: unknown) =>
   JSON.parse((r as { content: { text: string }[] }).content[0]!.text) as Record<string, unknown>;
 
-describe('archive_design', () => {
+describe('archive_site', () => {
   it('archives through the api and says so', async () => {
-    const { calls, tool } = harness(() => Response.json({ design: { id: 'd1', name: 'Old' } }));
-    const answer = await tool('archive_design').handler({ designId: 'd1' }, AUTHED);
-    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /api/designs/d1/archive']);
-    expect(result(answer)).toEqual({ archived: 'design', id: 'd1', name: 'Old' });
+    const { calls, tool } = harness(() => Response.json({ site: { id: 'd1', name: 'Old' } }));
+    const answer = await tool('archive_site').handler({ siteId: 'd1' }, AUTHED);
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /api/sites/d1/archive']);
+    expect(result(answer)).toEqual({ archived: 'site', id: 'd1', name: 'Old' });
   });
 
   it('answers a teammate who is not the owner in words', async () => {
     const { tool } = harness(() => Response.json({ error: 'not_owner' }, { status: 403 }));
-    const answer = (await tool('archive_design').handler({ designId: 'd1' }, AUTHED)) as {
+    const answer = (await tool('archive_site').handler({ siteId: 'd1' }, AUTHED)) as {
       isError: boolean;
       content: { text: string }[];
     };
@@ -64,39 +64,39 @@ describe('archive_design', () => {
   });
 });
 
-describe('unarchive_design', () => {
+describe('unarchive_site', () => {
   it('moves it to the top of My Work by default, and names the team it went to', async () => {
     const { calls, tool } = harness((_m, path) =>
       path === '/api/teams'
         ? Response.json({ teams: [{ id: 't1', name: 'Crew' }] })
         : Response.json({
-            design: { id: 'd1', name: 'Old', teamId: path.includes('d2') ? 't1' : null },
+            site: { id: 'd1', name: 'Old', teamId: path.includes('d2') ? 't1' : null },
           }),
     );
-    const mine = await tool('unarchive_design').handler({ designId: 'd1' }, AUTHED);
-    expect(result(mine)).toMatchObject({ unarchived: 'design', id: 'd1', library: 'personal' });
+    const mine = await tool('unarchive_site').handler({ siteId: 'd1' }, AUTHED);
+    expect(result(mine)).toMatchObject({ unarchived: 'site', id: 'd1', library: 'personal' });
     expect(result(mine).url).toContain('/d1');
-    const team = await tool('unarchive_design').handler({ designId: 'd2', teamId: 't1' }, AUTHED);
+    const team = await tool('unarchive_site').handler({ siteId: 'd2', teamId: 't1' }, AUTHED);
     expect(result(team)).toMatchObject({ library: 'Crew' });
     expect(calls.filter((c) => c.path.endsWith('/unarchive'))).toEqual([
-      { method: 'POST', path: '/api/designs/d1/unarchive', body: { folderId: null, teamId: null } },
-      { method: 'POST', path: '/api/designs/d2/unarchive', body: { folderId: null, teamId: 't1' } },
+      { method: 'POST', path: '/api/sites/d1/unarchive', body: { folderId: null, teamId: null } },
+      { method: 'POST', path: '/api/sites/d2/unarchive', body: { folderId: null, teamId: 't1' } },
     ]);
   });
 });
 
-describe('find_designs with archived', () => {
+describe('find_sites with archived', () => {
   it('asks the index for the Archived alone and marks each found', async () => {
     const { calls, tool } = harness((_m, path) =>
       path === '/api/teams'
         ? Response.json({ teams: [] })
-        : Response.json({ designs: [{ id: 'd1', name: 'Old', savedAt: 1, teamId: null }] }),
+        : Response.json({ sites: [{ id: 'd1', name: 'Old', savedAt: 1, teamId: null }] }),
     );
-    const answer = await tool('find_designs').handler({ archived: true }, AUTHED);
-    expect(calls.map((c) => c.path)).toContain('/api/designs?team=all&limit=20&archived=1');
+    const answer = await tool('find_sites').handler({ archived: true }, AUTHED);
+    expect(calls.map((c) => c.path)).toContain('/api/sites?team=all&limit=20&archived=1');
     expect(result(answer)).toMatchObject({
       count: 1,
-      designs: [{ id: 'd1', archived: true }],
+      sites: [{ id: 'd1', archived: true }],
     });
   });
 });

@@ -1,6 +1,6 @@
-// A design's publishing tables (docs/specs/040-publishing/blueprints/publish-api.md "Design Durable Object tables"),
-// in the design's own SQLite beside its content, versioned by `_publish_schema` apart from `_design_schema` so the
-// two never step on each other. Made on a design's first publishing call; a later change adds a step, never edits
+// A site's publishing tables (docs/specs/040-publishing/blueprints/publish-api.md "Design Durable Object tables"),
+// in the site's own SQLite beside its content, versioned by `_publish_schema` apart from `_site_schema` so the
+// two never step on each other. Made on a site's first publishing call; a later change adds a step, never edits
 // one.
 
 const STEPS: readonly string[] = [

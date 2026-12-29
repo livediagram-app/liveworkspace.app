@@ -2,7 +2,7 @@
 // sections and nodes, as pure functions from one site to the next. Each returns the site unchanged (the same object)
 // when it changes nothing, so a commit that does nothing is no undo step.
 import { resetOverride, setPropsAt } from './breakpoints';
-import { siteId } from './parse';
+import { siteNodeId } from './parse';
 import { checkRoute, HOME_ROUTE, homePageOf, makeHomePage, suggestRoute } from './routes';
 import {
   SITE_FOOTER,
@@ -62,7 +62,7 @@ export function mapNode(
 export function cloneTree(node: SiteNode): SiteNode {
   return {
     ...structuredClone({ ...node, children: undefined }),
-    id: siteId(),
+    id: siteNodeId(),
     ...(node.children ? { children: node.children.map(cloneTree) } : {}),
   };
 }
@@ -141,7 +141,7 @@ export function placeSection(site: Site, sectionId: string, pageId: string, inde
 export function duplicateSection(
   site: Site,
   sectionId: string,
-  id: string = siteId('s'),
+  id: string = siteNodeId('s'),
 ): { site: Site; id: string | null } {
   const s = site.sections.find((x) => x.id === sectionId);
   if (!s || isChromeSlot(s.pageId) || site.sections.length >= SITE_LIMITS.sections)
@@ -309,7 +309,7 @@ export function saveAsComponent(
   const s = site.sections.find((x) => x.id === sectionId);
   if (!s || s.componentId || (site.components?.length ?? 0) >= SITE_LIMITS.components)
     return { site, componentId: null };
-  const id = siteId('c');
+  const id = siteNodeId('c');
   const component = {
     id,
     name: name.slice(0, SITE_LIMITS.nameLength) || 'Component',
@@ -330,7 +330,7 @@ export function placeComponent(
   componentId: string,
   pageId: string,
   index?: number,
-  id: string = siteId('s'),
+  id: string = siteNodeId('s'),
 ): Site {
   const c = site.components?.find((x) => x.id === componentId);
   if (!c) return site;
@@ -362,7 +362,7 @@ export function addPage(
   site: Site,
   title: string,
   sections: Omit<SiteSection, 'pageId'>[] = [],
-  id: string = siteId('p'),
+  id: string = siteNodeId('p'),
 ): { site: Site; pageId: string | null } {
   if (site.pages.length >= SITE_LIMITS.pages) return { site, pageId: null };
   const clean = title.trim().slice(0, SITE_LIMITS.titleLength) || 'New Page';
@@ -421,7 +421,7 @@ export function duplicatePage(site: Site, pageId: string): { site: Site; pageId:
   const page = site.pages.find((p) => p.id === pageId);
   if (!page) return { site, pageId: null };
   const copies = sectionsOf(site, pageId).map((s) => ({
-    id: siteId('s'),
+    id: siteNodeId('s'),
     kind: s.kind,
     ...(s.variant ? { variant: s.variant } : {}),
     ...(s.componentId ? { componentId: s.componentId } : {}),

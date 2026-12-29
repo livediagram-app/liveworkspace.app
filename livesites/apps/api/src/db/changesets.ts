@@ -4,7 +4,7 @@
 
 import type { ElementOp } from '@livesites/design';
 import { CHANGESET_MERGE_PAGE, type ChangesetCounts } from '@livesites/api-schema';
-import type { DesignEnv } from '../types';
+import type { SiteEnv } from '../types';
 
 type ChangesetPart = 'ops' | 'inverse' | 'results';
 
@@ -19,7 +19,7 @@ export type ChangesetFingerprints = {
 
 export type ChangesetRecord = {
   id: string;
-  designId: string;
+  siteId: string;
   tabId: string;
   rev: number;
   baseRev: number | null;
@@ -37,7 +37,7 @@ export type ChangesetRecord = {
 
 type ChangesetRow = {
   id: string;
-  design_id: string;
+  site_id: string;
   tab_id: string;
   rev: number;
   base_rev: number | null;
@@ -55,7 +55,7 @@ type ChangesetRow = {
   created_at: number;
 };
 
-const COLUMNS = `id, design_id, tab_id, rev, base_rev, author_id, author_name, author_color, token_id,
+const COLUMNS = `id, site_id, tab_id, rev, base_rev, author_id, author_name, author_color, token_id,
   summary, fingerprints, added, changed, removed, created_tab, revert_of, created_at`;
 const PREFIXED = COLUMNS.split(',')
   .map((c) => `c.${c.trim()}`)
@@ -64,7 +64,7 @@ const PREFIXED = COLUMNS.split(',')
 function rowToRecord(row: ChangesetRow): ChangesetRecord {
   return {
     id: row.id,
-    designId: row.design_id,
+    siteId: row.site_id,
     tabId: row.tab_id,
     rev: row.rev,
     baseRev: row.base_rev,
@@ -90,12 +90,12 @@ function parseFingerprints(json: string): ChangesetFingerprints {
   };
 }
 
-export function insertChangesetStatement(env: DesignEnv, r: ChangesetRecord): D1PreparedStatement {
-  return env.DESIGN_DB.prepare(
+export function insertChangesetStatement(env: SiteEnv, r: ChangesetRecord): D1PreparedStatement {
+  return env.SITE_DB.prepare(
     `INSERT INTO agent_changesets (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     r.id,
-    r.designId,
+    r.siteId,
     r.tabId,
     r.rev,
     r.baseRev,
@@ -115,19 +115,19 @@ export function insertChangesetStatement(env: DesignEnv, r: ChangesetRecord): D1
 }
 
 export function insertChangesetPartStatement(
-  env: DesignEnv,
+  env: SiteEnv,
   changesetId: string,
   part: ChangesetPart,
   data: string,
 ): D1PreparedStatement {
-  return env.DESIGN_DB.prepare(
+  return env.SITE_DB.prepare(
     'INSERT INTO agent_changeset_parts (changeset_id, part, data) VALUES (?, ?, ?)',
   ).bind(changesetId, part, data);
 }
 
 // The revision of the tab's latest changeset: the relay's `prevRev` (CS21). Null when none.
-export async function lastChangesetRev(env: DesignEnv, tabId: string): Promise<number | null> {
-  const row = await env.DESIGN_DB.prepare(
+export async function lastChangesetRev(env: SiteEnv, tabId: string): Promise<number | null> {
+  const row = await env.SITE_DB.prepare(
     'SELECT MAX(rev) AS rev FROM agent_changesets WHERE tab_id = ?',
   )
     .bind(tabId)
@@ -135,26 +135,26 @@ export async function lastChangesetRev(env: DesignEnv, tabId: string): Promise<n
   return row?.rev ?? null;
 }
 
-// One changeset of this design; null when the design holds no such record.
+// One changeset of this site; null when the site holds no such record.
 export async function getChangeset(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   changesetId: string,
 ): Promise<ChangesetRecord | null> {
-  const row = await env.DESIGN_DB.prepare(
-    `SELECT ${COLUMNS} FROM agent_changesets WHERE id = ? AND design_id = ?`,
+  const row = await env.SITE_DB.prepare(
+    `SELECT ${COLUMNS} FROM agent_changesets WHERE id = ? AND site_id = ?`,
   )
-    .bind(changesetId, designId)
+    .bind(changesetId, siteId)
     .first<ChangesetRow>();
   return row ? rowToRecord(row) : null;
 }
 
 export async function getChangesetPart(
-  env: DesignEnv,
+  env: SiteEnv,
   changesetId: string,
   part: ChangesetPart,
 ): Promise<string | null> {
-  const row = await env.DESIGN_DB.prepare(
+  const row = await env.SITE_DB.prepare(
     'SELECT data FROM agent_changeset_parts WHERE changeset_id = ? AND part = ?',
   )
     .bind(changesetId, part)
@@ -162,20 +162,20 @@ export async function getChangesetPart(
   return row?.data ?? null;
 }
 
-// A design's changesets, newest first (CS26).
+// A site's changesets, newest first (CS26).
 export async function listChangesets(
-  env: DesignEnv,
-  designId: string,
+  env: SiteEnv,
+  siteId: string,
   opts: { tabId?: string; limit: number },
 ): Promise<ChangesetRecord[]> {
   const byTab = opts.tabId !== undefined;
-  const res = await env.DESIGN_DB.prepare(
+  const res = await env.SITE_DB.prepare(
     `SELECT ${COLUMNS} FROM agent_changesets
-      WHERE design_id = ?${byTab ? ' AND tab_id = ?' : ''}
+      WHERE site_id = ?${byTab ? ' AND tab_id = ?' : ''}
       ORDER BY created_at DESC, rev DESC
       LIMIT ?`,
   )
-    .bind(...(byTab ? [designId, opts.tabId, opts.limit] : [designId, opts.limit]))
+    .bind(...(byTab ? [siteId, opts.tabId, opts.limit] : [siteId, opts.limit]))
     .all<ChangesetRow>();
   return (res.results ?? []).map(rowToRecord);
 }
@@ -186,16 +186,16 @@ export type MergeEntry = { record: ChangesetRecord; ops: ElementOp[] };
 // step 8): this tab's records after the revision the editor has seen, or, for a save without one,
 // those newer than `since`; ascending by revision, each with its element ops, in pages of
 // CHANGESET_MERGE_PAGE so a long-offline editor never holds them all at once (CS18). Keyed by tab,
-// not design: a tab linked into several designs merges every one of its changesets.
+// not design: a tab linked into several sites merges every one of its changesets.
 export async function* changesetMergePages(
-  env: DesignEnv,
+  env: SiteEnv,
   tabId: string,
   after: { afterRev: number } | { since: number },
 ): AsyncGenerator<MergeEntry[]> {
   let floor = 'afterRev' in after ? after.afterRev : -1;
   const since = 'since' in after ? after.since : null;
   for (;;) {
-    const res = await env.DESIGN_DB.prepare(
+    const res = await env.SITE_DB.prepare(
       `SELECT ${PREFIXED}, p.data AS ops
          FROM agent_changesets c
          JOIN agent_changeset_parts p ON p.changeset_id = c.id AND p.part = 'ops'
@@ -221,8 +221,8 @@ export async function* changesetMergePages(
 }
 
 // The daily retention sweep (CS28): records older than the cutoff; their parts follow by cascade.
-export async function deleteOldChangesets(env: DesignEnv, cutoff: number): Promise<number> {
-  const res = await env.DESIGN_DB.prepare('DELETE FROM agent_changesets WHERE created_at < ?')
+export async function deleteOldChangesets(env: SiteEnv, cutoff: number): Promise<number> {
+  const res = await env.SITE_DB.prepare('DELETE FROM agent_changesets WHERE created_at < ?')
     .bind(cutoff)
     .run();
   return res.meta.changes ?? 0;

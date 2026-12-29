@@ -17,5 +17,5 @@ export const fakeIo = (options: FakeIoOptions = {}): FakeIo => kitFakeIo(PRODUCT
 export const capabilities = hostCapabilities({
   apiBase: 'https://livesites.app/api',
   authEnabled: true,
-  designFormat: 2,
+  siteFormat: 2,
 });

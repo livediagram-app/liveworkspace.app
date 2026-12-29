@@ -21,7 +21,7 @@ import { tabAsSeen } from './export-as-seen';
 // Pages templates are left out: their words sit on pages with their own paper.
 
 /** The floor for a label against what is behind it: WCAG's large-text and non-text minimum. Below it a label is
- *  unreadable, not just quiet; quieter captions above it are a design choice. */
+ *  unreadable, not just quiet; quieter captions above it are a site choice. */
 const OVERLAY_TEXT_CONTRAST = 3;
 
 /** The fields of an element this test reads: a box with a label, fill and ink (an arrow reads as none of them). */

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DesignComponent, Element, StickyElement, Layer } from '@livesites/design';
+import type { CanvasComponent, Element, StickyElement, Layer } from '@livesites/design';
 import { serialiseElements } from '@/lib/clipboard-payload';
-import { blockedLayerMessage } from '@/app/design/[id]/useLayersState';
+import { blockedLayerMessage } from '@/app/site/[id]/useLayersState';
 import { useClipboard } from './useClipboard';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 
-// docs/specs/006-design/layers.md: while the active layer is hidden or locked,
+// docs/specs/006-site/layers.md: while the active layer is hidden or locked,
 // element creation is blocked. A paste creates elements, so it is refused, and
 // says why (a keystroke has nothing else on screen to show it was ignored).
 
@@ -43,7 +43,7 @@ function harness(createBlocked: boolean, layers?: Layer[]) {
       setSelectedId: () => {},
       setMultiSelectedIds: () => {},
       ownerId: 'me',
-      designId: 'd',
+      siteId: 'd',
       toast: { error: vi.fn(), info: vi.fn() } as never,
     }),
   );
@@ -88,7 +88,7 @@ describe('paste onto a hidden or locked active layer', () => {
 
   // docs/specs/009-elements/components.md: the mains a copy carries join the library with its paste. A refused paste
   // added them anyway, so a blocked layer still grew the library.
-  const main: DesignComponent = {
+  const main: CanvasComponent = {
     id: 'main-1',
     name: 'Button',
     width: 200,
@@ -115,7 +115,7 @@ describe('paste onto a hidden or locked active layer', () => {
   });
 });
 
-// docs/specs/006-design/layers.md: a pasted copy keeps its layer only while that layer is open. Copied from a layer since
+// docs/specs/006-site/layers.md: a pasted copy keeps its layer only while that layer is open. Copied from a layer since
 // hidden or locked, it landed there: out of sight, or out of reach, and selected.
 describe('a paste whose layer is now hidden or locked', () => {
   const layers: Layer[] = [

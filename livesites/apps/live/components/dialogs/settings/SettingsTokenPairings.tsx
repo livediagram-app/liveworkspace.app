@@ -1,7 +1,7 @@
 'use client';
 
 // The account's paired workbenches (docs/specs/013-workspace/workbench-embeds.md "Pairing"; blueprint "Settings > API
-// tokens", WB35, WB36, WB67): under the API Tokens row, one row per workbench a token may open designs in, each
+// tokens", WB35, WB36, WB67): under the API Tokens row, one row per workbench a token may open sites in, each
 // with Unpair, which asks first. None renders nothing. The tokens themselves are run on liveworkspace.app.
 import { useId, useState } from 'react';
 import type { WorkbenchPairing, WorkbenchScope } from '@livesites/api-schema';
@@ -12,7 +12,7 @@ const UNNAMED = 'Unnamed workbench';
 
 // What each pairing may reach, in the row's words.
 const SCOPE_LABELS: Record<WorkbenchScope, string> = {
-  design: 'One site at a time',
+  site: 'One site at a time',
   workspace: 'Whole workspace',
 };
 

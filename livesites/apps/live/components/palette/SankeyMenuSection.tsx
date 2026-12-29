@@ -33,7 +33,7 @@ import {
 } from '@livesites/design';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { OptionRows } from '@liveworkspace/workbench/components/primitives/OptionRows';
@@ -399,7 +399,7 @@ function NodeColourRow({
   paletteColour: string;
   onPick: (color: string | undefined) => void;
 }) {
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   return (
     <div className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-200">
       <ColourSwatchButton

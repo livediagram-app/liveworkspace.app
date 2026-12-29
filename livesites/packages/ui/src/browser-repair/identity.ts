@@ -78,10 +78,10 @@ export function formatBrowserIdentity(
       ? `Guest id in this browser: ${id.guestIdPrefix}…`
       : 'Guest id in this browser: none',
   ];
-  // Signing in moves a guest's designs to the account and then lets go of the guest token, so one still
-  // here while signed in means that move has not happened: the classic "my designs went missing".
+  // Signing in moves a guest's sites to the account and then lets go of the guest token, so one still
+  // here while signed in means that move has not happened: the classic "my sites went missing".
   if (signedIn && id.guestIdPrefix) {
-    lines.push('Guest designs moved to the account: NOT YET (guest token still present)');
+    lines.push('Guest sites moved to the account: NOT YET (guest token still present)');
   }
   return lines;
 }

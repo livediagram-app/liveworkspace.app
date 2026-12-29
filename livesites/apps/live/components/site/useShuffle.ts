@@ -2,7 +2,7 @@
 // Applying a theme and Shuffle (docs/specs/030-site/theme-studio.md): a whole new look as one commit, so one undo step,
 // restyling every page through the theme's variables; the toast names it and offers Compare and Undo. Shuffle draws a
 // set of looks onto Style's Presets within the locks and the Keep While Shuffling chips; picking one applies it, and
-// with Layout unkept moves each section to another design of its kind, its words kept.
+// with Layout unkept moves each section to another site of its kind, its words kept.
 import { useCallback } from 'react';
 import {
   isChromeSlot,
@@ -16,7 +16,7 @@ import { shuffleLayout } from '@livesites/templates/site';
 import { seededRandom } from '@livesites/design/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { setSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
 

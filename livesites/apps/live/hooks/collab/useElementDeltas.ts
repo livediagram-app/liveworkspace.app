@@ -3,7 +3,7 @@ import type { ElementDelta, Tab } from '@livesites/design';
 import type { connectRoom } from '@/lib/api-client';
 import type { RoomOutgoing } from '@livesites/api-schema';
 import { sendOrHold, type PreRoomOutbox } from '@liveworkspace/workbench/lib/pre-room-outbox';
-import { applyDeltaToTabs } from '@/app/design/[id]/room-op-apply';
+import { applyDeltaToTabs } from '@/app/site/[id]/room-op-apply';
 
 // Send ONE checklist tick / comment change (docs/specs/012-collaboration/collab-race-hardening.md).
 //

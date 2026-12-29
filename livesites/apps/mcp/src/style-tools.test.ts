@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-// The resvg WASM renderer cannot load in plain node (see tools.test.ts); style_design never renders.
+// The resvg WASM renderer cannot load in plain node (see tools.test.ts); style_site never renders.
 vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
 
 import { connectTestClient } from './mcp-test-client';
 
-// style_design end to end through a real SDK client (docs/specs/015-api/mcp-server.md §4.9g): each tab one
+// style_site end to end through a real SDK client (docs/specs/015-api/mcp-server.md §4.9g): each tab one
 // tab_style change on the pages route, every tab when none is named.
-const DESIGN = {
+const SITE = {
   id: 'd1',
   name: 'Brand',
   tabs: [
@@ -27,7 +27,7 @@ function api(answer: (tabId: string) => Response = (tabId) => done(tabId)) {
       sent.push({ tabId: pages[1]!, body: await request.json() });
       return answer(pages[1]!);
     }
-    return Response.json({ design: DESIGN });
+    return Response.json({ site: SITE });
   };
   return { handler, sent };
 }
@@ -49,12 +49,12 @@ type Result = {
 async function call(handler: (r: Request) => Promise<Response>, args: Record<string, unknown>) {
   const client = await connectTestClient(handler);
   return (await client.callTool({
-    name: 'style_design',
-    arguments: { designId: 'd1', ...args },
+    name: 'style_site',
+    arguments: { siteId: 'd1', ...args },
   })) as Result;
 }
 
-describe('style_design', () => {
+describe('style_site', () => {
   it('restyles every tab it can reach, in tab order, when no tab is named', async () => {
     const { handler, sent } = api();
     const out = await call(handler, { theme: 'forest', finish: 'sketch' });
@@ -64,7 +64,7 @@ describe('style_design', () => {
       { tabId: 't2', body: { pages: [{ op: 'tab_style', theme: 'forest', finish: 'sketch' }] } },
     ]);
     expect(out.structuredContent).toMatchObject({
-      designId: 'd1',
+      siteId: 'd1',
       tabs: [
         { tabId: 't1', name: 'Logos', rev: 7 },
         { tabId: 't2', name: 'Icons', rev: 7 },

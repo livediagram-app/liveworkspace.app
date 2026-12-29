@@ -3,11 +3,11 @@
 // Work Tracker 1325 (129,584 characters before, 93,104 after); a change that grows the list past it says so
 // here, with the new number and why, rather than in silence. Raised to 101,000 for 3D model pages (Work Tracker 1575:
 // change_pages' model change and its parts, 100,838 after trimming their descriptions). livedesign raised
-// its own to 101,100 when update_design's rev and find_designs' count were reworded; livesites, without model
+// its own to 101,100 when update_site's rev and find_sites' count were reworded; livesites, without model
 // pages, stays well within 101,000 after the same rewording. Raised to 104,000 for the site tools (change_site and
-// publish_site, the site view and create_design's site; docs/specs/024-agents/site-for-agents.md): 103,680 after
+// publish_site, the site view and create_site's site; docs/specs/024-agents/site-for-agents.md): 103,680 after
 // folding change_site's per-op fields into one line on its op rather than a field each. Lowered to 91,000 when a
-// site became one tab (§4.3a): add_tab and change_tabs left the list, and rename_design and delete_design their tabId,
+// site became one tab (§4.3a): add_tab and change_tabs left the list, and rename_site and delete_site their tabId,
 // 90,468 after. Raised to 91,200 for change_site's item changes (add_item, duplicate_item, remove_item and move_item:
 // a section's plans, questions and the rest as lists; docs/specs/030-site/section-library.md "Items"), 91,119 after
 // saying their fields in one short clause. Raised to 91,400 when the shared folder fields (folder.create's --in,
@@ -49,7 +49,7 @@ describe('tools/list size', () => {
 
   it('carries the element format on each tool that takes elements, pointing at the resource for the rest', async () => {
     const { listedTools } = await listed();
-    for (const name of ['create_design', 'update_design']) {
+    for (const name of ['create_site', 'update_site']) {
       const tool = listedTools.find((t) => t.name === name);
       expect(tool, name).toBeDefined();
       const text = JSON.stringify(tool!.inputSchema);

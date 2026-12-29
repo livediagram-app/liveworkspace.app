@@ -3,7 +3,7 @@
 // then swapped for one instance as a changeset) and `component set` (a main changed element by element). Placing an
 // instance and its overrides are ordinary element edits; `element detach` makes one plain elements again.
 import { z } from 'zod';
-import type { ComponentPatch, DesignComponent } from '@livesites/design';
+import type { ComponentPatch, CanvasComponent } from '@livesites/design';
 import { readPlainTab, recordCopy } from '../copies';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import { writeFlags, submitChangeset } from '../write';
@@ -15,7 +15,7 @@ import {
   storedButNotPlaced,
   type ComponentRefused,
 } from '../components';
-import { designOf, tabOf } from './shared';
+import { siteItemOf, tabOf } from './shared';
 
 const docArg = z.string().describe('A name, id prefix or livesites URL');
 const tabFlag = z
@@ -51,12 +51,12 @@ export const componentLs = defineVerb({
   }),
   output: z.object({ text: z.string().optional(), json: z.unknown().optional() }),
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.site);
+    const siteItem = await siteItemOf(ctx, input.site);
     const query = new URLSearchParams({ view: 'components', door: 'cli' });
     if (input.budget) query.set('budget', String(input.budget));
     if (input.json) query.set('json', '1');
     const { body } = await ctx.api.text(
-      `/designs/${encodeURIComponent(design.id)}?${query.toString()}`,
+      `/sites/${encodeURIComponent(siteItem.id)}?${query.toString()}`,
     );
     return input.json ? { json: JSON.parse(body) as unknown } : { text: body };
   },
@@ -93,19 +93,20 @@ export const componentMake = defineVerb({
     changeset: z.object({ id: z.string(), rev: z.number() }).nullable(),
   }),
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.site, input.tab);
+    const { site: siteItem, tab } = await tabOf(ctx, input.site, input.tab);
     // Kept as a read copy, so the changeset's base carries every element's fingerprint.
     const read =
-      (await recordCopy(ctx, design.id, tab.id)) ?? (await readPlainTab(ctx, design.id, tab.id));
+      (await recordCopy(ctx, siteItem.id, tab.id)) ??
+      (await readPlainTab(ctx, siteItem.id, tab.id));
     if (!read) throw new Error('the tab read carried no revision');
     const prepared = await prepareMakeComponent(
       ctx.api,
-      design.id,
+      siteItem.id,
       { ...read.tab, rev: read.rev },
       { refs: input.refs, ...(input.name ? { name: input.name } : {}), now: ctx.now() },
     );
     if (!prepared.ok) throw refusal(prepared);
-    const target = { designId: design.id, tabId: tab.id, tabName: tab.name, site: input.site };
+    const target = { siteId: siteItem.id, tabId: tab.id, tabName: tab.name, site: input.site };
     let response;
     try {
       response = await submitChangeset(
@@ -142,7 +143,7 @@ export const componentMake = defineVerb({
 
 // The main a word names in the library: its id, the one main of that name (case-insensitive), or a unique id
 // prefix. An exact id or name wins over a prefix, so a main named "Nav" is found though "nav-2" starts with it.
-function mainNamed(library: readonly DesignComponent[], word: string): DesignComponent {
+function mainNamed(library: readonly CanvasComponent[], word: string): CanvasComponent {
   const exact = library.find((c) => c.id === word);
   if (exact) return exact;
   const lower = word.toLowerCase();
@@ -199,8 +200,8 @@ export const componentSet = defineVerb({
         message: 'give --archived or --restore, not both',
         hint: 'see the flags with: livesites help component set',
       });
-    const design = await designOf(ctx, input.site);
-    const main = mainNamed(await readLibrary(ctx.api, design.id), input.component);
+    const siteItem = await siteItemOf(ctx, input.site);
+    const main = mainNamed(await readLibrary(ctx.api, siteItem.id), input.component);
     const patch: ComponentPatch = {
       ...(input.patch !== undefined ? await patchFrom(ctx, input.patch) : {}),
       ...(input.name !== undefined ? { name: input.name } : {}),
@@ -214,7 +215,7 @@ export const componentSet = defineVerb({
         message: 'say what to change: --name, --archived, --restore or --patch <file>',
         hint: 'see the flags with: livesites help component set',
       });
-    const done = await patchComponent(ctx.api, design.id, main.id, patch);
+    const done = await patchComponent(ctx.api, siteItem.id, main.id, patch);
     if (!done.ok) throw refusal(done, done.code === 'not_found' ? 404 : 400);
     return componentSummary(done.component);
   },

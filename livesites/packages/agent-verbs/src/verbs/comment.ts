@@ -1,4 +1,4 @@
-// The comment verbs (docs/specs/015-api/cli.md "Commands"; agent-presence "Comments"): the threads of a design, and
+// The comment verbs (docs/specs/015-api/cli.md "Commands"; agent-presence "Comments"): the threads of a site, and
 // adding, replying to, resolving and reopening one, through the same endpoints the editor uses. A thread is named by
 // its element's ref, resolved over the plain tab (CLI78).
 
@@ -8,14 +8,14 @@ import { createCommentChangeVerbs } from '@liveworkspace/agent-verbs/verbs/comme
 import {
   COMMENT_LIST_STATUSES,
   type CommentListStatus,
-  type DesignCommentsResponse,
+  type SiteCommentsResponse,
 } from '@livesites/api-schema';
 import { computeRefs, resolveRef, type CommentThread, type Tab } from '@livesites/design';
-import { threadListingLines } from '@livesites/design-views';
-import { resolveDesign, resolveTab } from '../addressing';
+import { threadListingLines } from '@livesites/site-views';
+import { resolveSite, resolveTab } from '../addressing';
 import { AGENT_PRODUCT } from '../agent-product';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
-import { designOf, tabOf, tabPath } from './shared';
+import { siteItemOf, tabOf, tabPath } from './shared';
 
 const docArg = z.string().describe('A name, id prefix or livesites URL');
 const tabFlag = z
@@ -80,10 +80,10 @@ export const commentLs = defineVerb({
   output: z.object({ status: z.enum(COMMENT_LIST_STATUSES), threads: z.array(threadOutput) }),
   listKey: 'threads',
   run: async (ctx, { site, tab, status }) => {
-    const design = await designOf(ctx, site);
-    const tabId = tab === undefined ? null : resolveTab(design.tabs, tab, site, ctx.log).id;
-    const { threads } = await ctx.api.json<DesignCommentsResponse>(
-      `/designs/${encodeURIComponent(design.id)}/comments?status=${status}`,
+    const siteItem = await siteItemOf(ctx, site);
+    const tabId = tab === undefined ? null : resolveTab(siteItem.tabs, tab, site, ctx.log).id;
+    const { threads } = await ctx.api.json<SiteCommentsResponse>(
+      `/sites/${encodeURIComponent(siteItem.id)}/comments?status=${status}`,
     );
     const shown = tabId === null ? threads : threads.filter((t) => t.tabId === tabId);
     ctx.log(`comments ${shown.length} of ${threads.length} threads`);
@@ -119,7 +119,7 @@ export const commentLs = defineVerb({
 });
 
 type Target = {
-  designId: string;
+  siteId: string;
   tabId: string;
   tabName: string;
   elementId: string;
@@ -128,8 +128,8 @@ type Target = {
 
 // The element a ref names on the tab, over every element of the plain tab (VW2), refused as the views refuse it.
 async function targetOf(ctx: VerbContext, site: string, tab: string | undefined, ref: string) {
-  const { design, tab: summary } = await tabOf(ctx, site, tab);
-  const { tab: plain } = await ctx.api.json<{ tab: Tab }>(tabPath(design.id, summary.id));
+  const { site: siteItem, tab: summary } = await tabOf(ctx, site, tab);
+  const { tab: plain } = await ctx.api.json<{ tab: Tab }>(tabPath(siteItem.id, summary.id));
   const table = computeRefs(plain.elements.map((el) => el.id));
   const found = resolveRef(ref, table);
   const where = `on tab ${JSON.stringify(summary.name)}`;
@@ -150,7 +150,7 @@ async function targetOf(ctx: VerbContext, site: string, tab: string | undefined,
       hint: 'give more of the ref',
     });
   return {
-    designId: design.id,
+    siteId: siteItem.id,
     tabId: summary.id,
     tabName: summary.name,
     elementId: found.id,
@@ -173,7 +173,7 @@ function lastCommentOf(target: Target, ref: string): string {
   return last.id;
 }
 
-const commentsPath = (t: Target) => `${tabPath(t.designId, t.tabId)}/comments`;
+const commentsPath = (t: Target) => `${tabPath(t.siteId, t.tabId)}/comments`;
 
 const lineOutput = z.object({ text: z.string(), id: z.string() });
 const lineText = ({ text }: { text: string }) => [text];
@@ -302,5 +302,5 @@ export const commentReopen = threadStateVerb('reopen');
 export const { commentEdit, commentDelete } = createCommentChangeVerbs({
   product: AGENT_PRODUCT,
   arg: 'site',
-  resolveFile: resolveDesign,
+  resolveFile: resolveSite,
 });

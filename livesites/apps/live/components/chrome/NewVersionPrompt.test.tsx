@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DESIGN_FORMAT } from '@livesites/api-schema';
+import { SITE_FORMAT } from '@livesites/api-schema';
 import {
   EDITOR_BUILD_ID,
-  noteServerDesignFormat,
+  noteServerSiteFormat,
   resetServerReleaseForTests,
 } from '@/lib/server-release';
 import { ToastProvider } from '@liveworkspace/ui/toast';
@@ -33,10 +33,10 @@ describe('NewVersionPrompt', () => {
         <NewVersionPrompt hasUnsavedChanges={() => false} reload={reload} />
       </ToastProvider>,
     );
-    act(() => noteServerDesignFormat(DESIGN_FORMAT));
+    act(() => noteServerSiteFormat(SITE_FORMAT));
     await act(async () => vi.advanceTimersByTimeAsync(0));
     expect(container.innerHTML).toBe('');
-    act(() => noteServerDesignFormat(DESIGN_FORMAT + 1));
+    act(() => noteServerSiteFormat(SITE_FORMAT + 1));
     await act(async () => vi.advanceTimersByTimeAsync(0));
     expect(screen.getByRole('status').textContent).toContain(
       'A new version of livesites is ready.',

@@ -11,7 +11,7 @@ const text = (id: string, y: number): Element => ({
   height: 40,
   label: id,
 });
-const where = { designId: 'D', tabId: 't1' };
+const where = { siteId: 'D', tabId: 't1' };
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -21,9 +21,6 @@ describe('lintResult', () => {
     vi.spyOn(console, 'info').mockImplementation((...args: unknown[]) => void infos.push(args));
     const report = lintResult({ elements: [text('One', 0), text('Two', 8)] }, where);
     expect(report?.counts.warning).toBe(1);
-    expect(infos[0]).toEqual([
-      '[lint] run',
-      expect.objectContaining({ designId: 'D', tabId: 't1' }),
-    ]);
+    expect(infos[0]).toEqual(['[lint] run', expect.objectContaining({ siteId: 'D', tabId: 't1' })]);
   });
 });

@@ -10,7 +10,7 @@ import {
   isInstance,
   mayGoInComponent,
   type ComponentLookup,
-  type DesignComponent,
+  type CanvasComponent,
   type InstanceElement,
 } from './components';
 import { resolveInstance } from './component-resolve';
@@ -29,7 +29,7 @@ export type MakeComponentOpts = {
 export type MakeComponentRefusal = 'empty' | 'locked' | 'kind' | 'too_many' | 'missing_main';
 
 export type MakeComponentResult =
-  | { ok: true; component: DesignComponent; elements: Element[]; instance: InstanceElement }
+  | { ok: true; component: CanvasComponent; elements: Element[]; instance: InstanceElement }
   | { ok: false; reason: MakeComponentRefusal };
 
 // What a main's element never keeps: where it sat on a tab, its lock, and what belongs to the original.
@@ -151,7 +151,7 @@ export function makeComponent(
     const own = typeof host === 'string' && !selected.has(host) ? detachChip(bare) : bare;
     return { ...own, x: own.x - frame.x, y: own.y - frame.y };
   });
-  const component: DesignComponent = {
+  const component: CanvasComponent = {
     id: opts.componentId,
     name: opts.name,
     width: frame.w,
@@ -204,7 +204,7 @@ export function makeComponent(
 export function detachInstance(
   elements: Element[],
   instanceId: string,
-  main: DesignComponent,
+  main: CanvasComponent,
   newId: () => string,
   // Elements whose links to the instance are kept as they are (Make Component re-points them at its new instance).
   opts: { keepLinksOf?: (el: Element) => boolean } = {},

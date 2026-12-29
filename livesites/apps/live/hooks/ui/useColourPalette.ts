@@ -1,7 +1,7 @@
 'use client';
 
 import { getTheme, themePresetColors } from '@/lib/themes';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import type { ColourPalette } from '@/components/palette/context-menu-input-rows';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
@@ -9,7 +9,7 @@ import { useAppearance } from '@/hooks/ui/useAppearance';
 // canvas-and-palette.md Colours, docs/specs/004-interface-design/colour-picker.md): the active
 // theme's colours. One hook because there are several menus (the element menu, the multi-selection
 // menu, a table cell's own menu) and they must show the SAME colours. Custom colours come from the
-// design (useDesignColours), not from here.
+// design (useSiteColours), not from here.
 export function useColourPalette(): { swatches: ColourPalette } {
   const { appearance } = useAppearance();
   const { activeTab } = useEditorContext();

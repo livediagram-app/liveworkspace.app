@@ -31,8 +31,8 @@ vi.mock('./chrome/right-panel', async (orig) => ({
   useSiteRightPanel: () => ({ lane: state.lane, width: 320 }),
 }));
 vi.mock('./chrome/useOneSiteTab', () => ({ useOneSiteTab: vi.fn() }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
-  useOptionalEditorContext: () => ({ designId: 'd1' }),
+vi.mock('@/app/site/[id]/EditorContext', () => ({
+  useOptionalEditorContext: () => ({ siteId: 'd1' }),
 }));
 vi.mock('./site-view', () => ({
   useSiteView: () => view,
@@ -157,7 +157,7 @@ describe('a phone', () => {
 
 describe('opening a site', () => {
   it('opens on the device it was left at, framed to its first page, twice', () => {
-    // The design's remembered device (site-frame.ts writeFrame, keyed by its id).
+    // The site's remembered device (site-frame.ts writeFrame, keyed by its id).
     localStorage.setItem('livesites:frame:d1', '{"device":"ipad","landscape":false}');
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
       cb(0);

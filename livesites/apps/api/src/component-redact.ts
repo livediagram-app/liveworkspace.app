@@ -5,7 +5,7 @@
 
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { copyWithoutPeople, ownIdIs, peopleForReader } from '@liveworkspace/api-kit/hidden-people';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 import { redactCommentAuthorIds } from './comments';
 
 // `redactFor`: whose own comment author ids stay (every other is blanked); null keeps them all (the owner).
@@ -18,15 +18,15 @@ type MainReader = {
   redactFor: string | null;
   anonymous?: boolean;
   role?: string;
-  // The mains go into a copy of the design, which keeps nothing to restore a hidden id from: ids are cleared, and no
+  // The mains go into a copy of the site, which keeps nothing to restore a hidden id from: ids are cleared, and no
   // placeholder is stored (share-roles.md "Ids a Viewer sees", "A copy").
   copy?: boolean;
 };
 
 export function mainsForReader(
-  mains: readonly DesignComponent[],
+  mains: readonly CanvasComponent[],
   reader: MainReader,
-): DesignComponent[] {
+): CanvasComponent[] {
   if (reader.community) return mains.map((main) => redactTabForCommunity(main));
   const viewer = reader.redactFor;
   if (viewer === null && !reader.anonymous) return [...mains];

@@ -4,8 +4,8 @@ import type { AgentProduct } from '@liveworkspace/agent-verbs/product';
 
 export const AGENT_PRODUCT = {
   cli: 'livesites',
-  noun: 'design',
-  collection: 'designs',
+  noun: 'site',
+  collection: 'sites',
   // What a person makes in livesites is a site (docs/specs/003-system-architecture/domain-language.md "Site"): every
   // word an agent reads says so, and the CLI's resource is `site`. The api's noun stays the fork's `design`.
   word: 'site',

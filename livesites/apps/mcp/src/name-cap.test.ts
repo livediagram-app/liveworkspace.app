@@ -11,7 +11,7 @@ vi.mock('./image-result', () => ({
 
 import { connectTestClient } from './mcp-test-client';
 
-// The name cap end to end through the real MCP SDK (docs/specs/006-design/name-length.md):
+// The name cap end to end through the real MCP SDK (docs/specs/006-site/name-length.md):
 // a client lists the tools and calls them over a transport, so the SDK's own
 // input validation runs the schema's truncateName before a tool body sees the
 // name, and the api receives the stored form.
@@ -47,7 +47,7 @@ async function connect() {
         tab: { id: 't1', name: (JSON.parse(text) as { name: string }).name },
       });
     }
-    return Response.json({ design: { id: 'd1', name: CAPPED, tabs: [{ id: 't1' }] } });
+    return Response.json({ site: { id: 'd1', name: CAPPED, tabs: [{ id: 't1' }] } });
   });
   return { client, sent };
 }
@@ -56,44 +56,44 @@ describe('design and tab names through the MCP SDK', () => {
   it('advertises the cap on every name argument', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
-    for (const name of ['create_design', 'rename_design']) {
+    for (const name of ['create_site', 'rename_site']) {
       const tool = tools.find((t) => t.name === name)!;
       const prop = (tool.inputSchema.properties as Record<string, { description?: string }>).name;
       expect(prop?.description).toContain('at most 60 characters');
     }
   });
 
-  it('create_design sends the api the shortened design and tab names', async () => {
+  it('create_site sends the api the shortened design and tab names', async () => {
     const { client, sent } = await connect();
     await client.callTool({
-      name: 'create_design',
+      name: 'create_site',
       arguments: { name: LONG, tabs: [{ name: LONG, elements: [] }] },
     });
-    const create = sent.find((s) => s.method === 'POST' && s.path === '/designs')!;
+    const create = sent.find((s) => s.method === 'POST' && s.path === '/sites')!;
     expect(create.body?.name).toBe(CAPPED);
     expect((create.body?.tabs as { name: string }[] | undefined)?.[0]?.name).toBe(CAPPED);
   });
 
-  it('create_design takes a single tab alias, checked and capped as tabs are, and names what is wrong', async () => {
+  it('create_site takes a single tab alias, checked and capped as tabs are, and names what is wrong', async () => {
     const { client, sent } = await connect();
     await client.callTool({
-      name: 'create_design',
+      name: 'create_site',
       arguments: { name: 'Doc', tab: { name: LONG, elements: [] } },
     });
-    const create = sent.find((s) => s.method === 'POST' && s.path === '/designs')!;
+    const create = sent.find((s) => s.method === 'POST' && s.path === '/sites')!;
     expect((create.body?.tabs as { name: string }[] | undefined)?.[0]?.name).toBe(CAPPED);
     const bad = await client.callTool({
-      name: 'create_design',
+      name: 'create_site',
       arguments: { name: 'Doc', tab: { name: 'One', elements: 'none' } },
     });
     expect(bad.isError).toBe(true);
     expect((bad.content as { text: string }[])[0]!.text).toMatch(/^"tab": elements: .*Pass "tabs"/);
   });
 
-  it('rename_design sends the shortened design name', async () => {
+  it('rename_site sends the shortened design name', async () => {
     const { client, sent } = await connect();
-    await client.callTool({ name: 'rename_design', arguments: { designId: 'd1', name: LONG } });
-    const put = sent.find((s) => s.method === 'PUT' && s.path === '/designs/d1')!;
+    await client.callTool({ name: 'rename_site', arguments: { siteId: 'd1', name: LONG } });
+    const put = sent.find((s) => s.method === 'PUT' && s.path === '/sites/d1')!;
     expect(put.body).toEqual({ name: CAPPED });
   });
 });

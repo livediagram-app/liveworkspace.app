@@ -3,7 +3,7 @@ import { createText } from '@livesites/design';
 import { templateExampleText } from './template-example-text';
 import { TEMPLATES } from './templates';
 
-// docs/specs/006-design/template-examples.md "What is example content": body copy is sample copy, never a heading.
+// docs/specs/006-site/template-examples.md "What is example content": body copy is sample copy, never a heading.
 const text = (label: string) => ({ ...createText(0, 0), label });
 
 describe('templateExampleText', () => {

@@ -41,17 +41,17 @@ export const WEBFONTS_SWAP_SCRIPT = trustedConstant(
   `try{var l=document.getElementById('${WEBFONTS_STYLESHEET_ID}');if(l){var on=function(){l.media='all'};if(l.sheet)on();else l.addEventListener('load',on)}}catch(e){}`,
 );
 
-// The design's grant, asked for while the editor's code loads (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
-// on /design/<id>, a guest's token (or a link's code from `?s=`, with its remembered password) is all the request
+// The site's grant, asked for while the editor's code loads (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
+// on /site/<id>, a guest's token (or a link's code from `?s=`, with its remembered password) is all the request
 // needs, and both are in storage, so it need not wait for the bundle. The promise is left on `window.__ldesGrant`
-// for lib/api/design-grants.ts to adopt. A signed-in browser (the hint cookie) skips it: its token arrives with the
+// for lib/api/site-grants.ts to adopt. A signed-in browser (the hint cookie) skips it: its token arrives with the
 // session, and its grant is asked for then.
 export const SHARE_PASSWORD_STORAGE_PREFIX = 'livesites:share-password:';
 // Where this browser lists what it keeps only here (@liveworkspace/explorer/this-browser): the index has never heard
 // of those, so their grant is not asked for.
 const THIS_BROWSER_KEY = thisBrowserKey('livesites');
-export const DESIGN_GRANT_BOOT_SCRIPT = trustedConstant(
-  `try{var m=location.pathname.match(/^\\/design\\/([^/]+)\\/?$/);if(m&&m[1]!=='placeholder'&&m[1]!=='shared'&&!/(?:^|; )${SIGNED_IN_HINT_COOKIE}=1/.test(document.cookie)){var t=localStorage.getItem('${GUEST_TOKEN_STORAGE_KEY}');var s=new URLSearchParams(location.search).get('s');if(t||s){var h={};if(t)h.Authorization='Bearer '+t;if(s){h['X-Share-Code']=s;var pw=localStorage.getItem('${SHARE_PASSWORD_STORAGE_PREFIX}'+s);if(pw)h['X-Share-Password']=pw}var id=decodeURIComponent(m[1]);var k=localStorage.getItem('${THIS_BROWSER_KEY}');if(!(k&&(JSON.parse(k).items||[]).some(function(i){return i&&i.id===id})))window.__ldesGrant={id:id,share:s||'',p:fetch('${API_BASE}/index/items/'+encodeURIComponent(id)+'/grant',{method:'POST',headers:h}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}}}catch(e){}`,
+export const SITE_GRANT_BOOT_SCRIPT = trustedConstant(
+  `try{var m=location.pathname.match(/^\\/site\\/([^/]+)\\/?$/);if(m&&m[1]!=='placeholder'&&m[1]!=='shared'&&!/(?:^|; )${SIGNED_IN_HINT_COOKIE}=1/.test(document.cookie)){var t=localStorage.getItem('${GUEST_TOKEN_STORAGE_KEY}');var s=new URLSearchParams(location.search).get('s');if(t||s){var h={};if(t)h.Authorization='Bearer '+t;if(s){h['X-Share-Code']=s;var pw=localStorage.getItem('${SHARE_PASSWORD_STORAGE_PREFIX}'+s);if(pw)h['X-Share-Password']=pw}var id=decodeURIComponent(m[1]);var k=localStorage.getItem('${THIS_BROWSER_KEY}');if(!(k&&(JSON.parse(k).items||[]).some(function(i){return i&&i.id===id})))window.__ldesGrant={id:id,share:s||'',p:fetch('${API_BASE}/index/items/'+encodeURIComponent(id)+'/grant',{method:'POST',headers:h}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}}}catch(e){}`,
 );
 
 // Signing in without a click (liveworkspace/docs/specs/003-accounts/accounts.md "Signing in without a click"): once per browser

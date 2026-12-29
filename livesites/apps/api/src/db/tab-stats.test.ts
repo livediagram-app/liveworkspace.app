@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { sqliteD1 } from '../test-sqlite-d1';
-import { designStatsSql, tabStatsOfData, tabStatsStatement } from './tab-stats';
+import { siteStatsSql, tabStatsOfData, tabStatsStatement } from './tab-stats';
 
 // docs/specs/013-workspace/explorer-details-view.md "Where the numbers come from".
 
@@ -14,7 +14,7 @@ function arrange() {
   const doc = (id: string) =>
     db.sql
       .prepare(
-        'INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at) VALUES (?, ?, ?, 0, ?, ?)',
+        'INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at) VALUES (?, ?, ?, 0, ?, ?)',
       )
       .run(id, 'owner', id, T0, T0);
   const tab = (docId: string, tabId: string, order: number) => {
@@ -22,9 +22,7 @@ function arrange() {
       .prepare('INSERT INTO tabs (id, name, data, updated_at) VALUES (?, ?, ?, ?)')
       .run(tabId, tabId, '{}', T0);
     db.sql
-      .prepare(
-        'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, ?, ?)',
-      )
+      .prepare('INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES (?, ?, ?, ?)')
       .run(docId, tabId, order, T0);
   };
   const stats = async (
@@ -45,11 +43,11 @@ function arrange() {
 }
 
 function docStats(sql: DatabaseSync, id: string) {
-  const row = sql.prepare(`SELECT ${designStatsSql('?1')}`).get(id) as { doc_stats: string | null };
+  const row = sql.prepare(`SELECT ${siteStatsSql('?1')}`).get(id) as { doc_stats: string | null };
   return row.doc_stats === null ? null : (JSON.parse(row.doc_stats) as unknown);
 }
 
-describe('designStatsSql', () => {
+describe('siteStatsSql', () => {
   it('sums every tab', async () => {
     const { db, doc, tab, stats } = arrange();
     doc('D');
@@ -74,7 +72,7 @@ describe('designStatsSql', () => {
     expect(docStats(db.sql, 'D')).toBeNull();
   });
 
-  it('is null for a design with no tab', () => {
+  it('is null for a site with no tab', () => {
     const { db, doc } = arrange();
     doc('D');
     expect(docStats(db.sql, 'D')).toBeNull();

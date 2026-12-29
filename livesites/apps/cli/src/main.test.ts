@@ -16,20 +16,20 @@ const current = {
 };
 
 const library: Route = (_, url) => {
-  if (url.pathname === '/api/designs')
+  if (url.pathname === '/api/sites')
     return Response.json({
-      designs: [{ id: DOC, name: 'Auth flow', savedAt: NOW, ownerId: 'u1' }],
+      sites: [{ id: DOC, name: 'Auth flow', savedAt: NOW, ownerId: 'u1' }],
     });
   if (url.pathname === '/api/teams') return Response.json({ teams: [] });
-  if (url.pathname === `/api/designs/${DOC}`)
+  if (url.pathname === `/api/sites/${DOC}`)
     return Response.json({
-      design: {
+      site: {
         id: DOC,
         name: 'Auth flow',
         tabs: [{ id: 'tab1-0000', name: 'Overview', orderIndex: 0 }],
       },
     });
-  if (url.pathname === `/api/designs/${DOC}/tabs/tab1-0000` && url.searchParams.get('json'))
+  if (url.pathname === `/api/sites/${DOC}/tabs/tab1-0000` && url.searchParams.get('json'))
     return Response.json({
       measures: { extent: { width: 10, height: 10 }, boxes: 0, texts: 2 },
       findings: [
@@ -74,7 +74,7 @@ describe('run', () => {
   });
 
   it('reads with the token, the CLI headers, and the compact text on stdout', async () => {
-    const { code, out, err, io } = await cli(['design', 'ls']);
+    const { code, out, err, io } = await cli(['site', 'ls']);
     expect({ code, out, err }).toEqual({
       code: 0,
       out: `aaaa  "Auth flow"  personal  2026-10-05\n`,
@@ -107,12 +107,12 @@ describe('run', () => {
   it("sends a share link's code with every request after it resolves", async () => {
     const share: Route = (_, url) =>
       url.pathname === '/api/share/abc'
-        ? Response.json({ design: { id: DOC, name: 'Auth flow' } })
+        ? Response.json({ site: { id: DOC, name: 'Auth flow' } })
         : undefined;
     const io = signedIn({ routes: [capabilities, share, library, tokens] });
-    expect(
-      (await cli(['tab', 'ls', 'https://www.livesites.app/design/shared?s=abc'], io)).code,
-    ).toBe(0);
+    expect((await cli(['tab', 'ls', 'https://www.livesites.app/site/shared?s=abc'], io)).code).toBe(
+      0,
+    );
     expect(io.requests.at(-1)!.headers.get('X-Share-Code')).toBe('abc');
     expect(io.requests[1]!.headers.get('X-Share-Code')).toBeNull();
   });
@@ -134,7 +134,7 @@ describe('run', () => {
   });
 
   it('needs a credential and a host with sign-in', async () => {
-    const none = await cli(['design', 'ls'], fakeIo({ routes: [capabilities] }));
+    const none = await cli(['site', 'ls'], fakeIo({ routes: [capabilities] }));
     expect(none).toMatchObject({
       code: 4,
       err: expect.stringContaining('not signed in to https://www.livesites.app'),
@@ -144,7 +144,7 @@ describe('run', () => {
       env: { LIVESITES_TOKEN: TOKEN },
       routes: [() => Response.json({})],
     });
-    expect(await cli(['design', 'ls'], guestOnly)).toMatchObject({
+    expect(await cli(['site', 'ls'], guestOnly)).toMatchObject({
       code: 4,
       err: expect.stringContaining('has no sign-in'),
     });
@@ -159,7 +159,7 @@ describe('run', () => {
         },
       ],
     });
-    expect(await cli(['design', 'ls'], io)).toMatchObject({
+    expect(await cli(['site', 'ls'], io)).toMatchObject({
       code: 7,
       err: expect.stringContaining('could not reach https://diagrams.example (fetch failed)'),
     });
@@ -172,14 +172,14 @@ describe('run', () => {
         : undefined;
     const routes = [floor, library, tokens];
     const io = fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes });
-    expect((await cli(['api', 'POST', '/designs'], io)).code).toBe(1);
+    expect((await cli(['api', 'POST', '/sites'], io)).code).toBe(1);
     expect(io.err()).toContain('accepts writes from livesites 99.0.0 or later');
     expect(
-      (await cli(['api', 'GET', '/designs'], fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes })))
+      (await cli(['api', 'GET', '/sites'], fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes })))
         .code,
     ).toBe(0);
     expect(
-      (await cli(['design', 'ls'], fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes }))).code,
+      (await cli(['site', 'ls'], fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes }))).code,
     ).toBe(0);
   });
 
@@ -191,10 +191,10 @@ describe('run', () => {
       '[cli] profile default host https://www.livesites.app source default',
       '[cli] capabilities miss',
       '[cli] credential env',
-      '[cli] request GET /api/designs 200 0',
+      '[cli] request GET /api/sites 200 0',
       '[cli] request GET /api/teams 200 0',
-      '[cli] address design name 1 matches',
-      `[cli] request GET /api/designs/${DOC} 200 0`,
+      '[cli] address site name 1 matches',
+      `[cli] request GET /api/sites/${DOC} 200 0`,
       '[cli] exit 0',
       '[cli] telemetry skipped env',
     ]);
@@ -223,7 +223,7 @@ describe('a profile for another host', () => {
     };
     const io = fakeIo({ env: { LIVESITES_TOKEN: TOKEN }, routes: [otherHost], files });
     for (const argv of [
-      ['design', 'ls'],
+      ['site', 'ls'],
       ['tab', 'ls', 'Auth flow'],
       ['tab', 'lint', 'Auth flow'],
       ['auth', 'status'],
@@ -284,17 +284,17 @@ describe('the local verbs', () => {
   });
 
   it('refuse a bad method, a URL, a whole-tab save and a missing body file', async () => {
-    expect((await cli(['api', 'FETCH', '/designs'])).err).toContain(
+    expect((await cli(['api', 'FETCH', '/sites'])).err).toContain(
       'FETCH is not one of GET, POST, PUT, PATCH, DELETE',
     );
     expect((await cli(['api', 'GET', 'https://evil.example/x'])).err).toContain('is a URL');
     expect((await cli(['api', 'GET', '//evil.example/x'])).err).toContain('is a URL');
-    expect((await cli(['api', 'PUT', '/designs//tabs/main'])).code).toBe(2);
-    expect(await cli(['api', 'PUT', '/designs/d/tabs/t'])).toMatchObject({
+    expect((await cli(['api', 'PUT', '/sites//tabs/main'])).code).toBe(2);
+    expect(await cli(['api', 'PUT', '/sites/d/tabs/t'])).toMatchObject({
       code: 2,
       err: expect.stringContaining('never saves a whole tab'),
     });
-    expect((await cli(['api', 'POST', '/designs', '--body', 'nope.json'])).err).toContain(
+    expect((await cli(['api', 'POST', '/sites', '--body', 'nope.json'])).err).toContain(
       'no file nope.json',
     );
   });

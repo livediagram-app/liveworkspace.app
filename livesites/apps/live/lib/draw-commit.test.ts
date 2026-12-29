@@ -48,7 +48,7 @@ describe('buildDressedDrawnArrow', () => {
     expect(out.to).toEqual({ kind: 'free', x: 580, y: 300 });
   });
 
-  // docs/specs/006-design/layers.md "Visibility": a hidden layer offers no line to connect onto; a locked one does.
+  // docs/specs/006-site/layers.md "Visibility": a hidden layer offers no line to connect onto; a locked one does.
   it('connects its ends only to lines that can be seen, never on a hidden layer', () => {
     const line = (id: string, y: number, layerId: string): ArrowElement => ({
       id,

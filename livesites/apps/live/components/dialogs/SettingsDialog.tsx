@@ -80,7 +80,7 @@ export function SettingsDialog({
   const { emailEnabled } = useCapabilities();
   const { accountUserId, isSignedIn } = useAccountBootstrap();
   const accountId = isSignedIn && accountUserId ? accountUserId : null;
-  // A workbench's Settings reach nothing beyond its one design (docs/specs/013-workspace/
+  // A workbench's Settings reach nothing beyond its one site (docs/specs/013-workspace/
   // blueprints/workbench-embeds.md, Surface table).
   const workbench = useWorkbenchSession() !== null;
   // The Hide Participant Cursors row only where the tab draws cursors (collaborator-enhancements.md).

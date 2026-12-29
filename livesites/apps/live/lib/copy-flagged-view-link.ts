@@ -1,18 +1,18 @@
 // Copying a link that opens the editor in a way (docs/specs/007-editor/wireframe-pages.md "A link that opens with
 // Inspect", "Sharing a prototype"): Copy Inspect Link and Copy Prototype Link. A visitor copies the link they came in
-// on; whoever may share copies the design's live Viewer link. It never makes a link: with none, the Share dialog
+// on; whoever may share copies the site's live Viewer link. It never makes a link: with none, the Share dialog
 // opens so one can be made.
 import { inspectViewLink, type InspectableLink } from './inspect-link';
 
 export type CopyFlaggedViewLinkInput = {
   // The share code the visitor came in on; null for the owner (and anyone else not on a link).
   sessionShareCode: string | null;
-  designId: string | null;
+  siteId: string | null;
   tabId: string;
   // The flag added to the link (`withInspect`, `withPrototype`) and the address of a share code.
   withFlag: (href: string) => string;
   shareAddress: (code: string) => string;
-  listShareLinks: (designId: string) => Promise<{ links: readonly InspectableLink[] }>;
+  listShareLinks: (siteId: string) => Promise<{ links: readonly InspectableLink[] }>;
   writeClipboard: (text: string) => Promise<void>;
   openShare: () => void;
   toast: { success: (m: string) => void; info: (m: string) => void; error: (m: string) => void };
@@ -27,9 +27,9 @@ export type CopyFlaggedViewLinkInput = {
 /** Copies the flagged link; true when it reached the clipboard. */
 export async function copyFlaggedViewLink(input: CopyFlaggedViewLinkInput): Promise<boolean> {
   let code = input.sessionShareCode;
-  if (code === null && input.designId) {
+  if (code === null && input.siteId) {
     try {
-      const { links } = await input.listShareLinks(input.designId);
+      const { links } = await input.listShareLinks(input.siteId);
       code = inspectViewLink(links, input.tabId, input.now ?? Date.now())?.code ?? null;
     } catch {
       input.toast.error('Couldn’t read the site’s links. Try again.');

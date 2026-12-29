@@ -198,7 +198,7 @@ describe('settings catalogue', () => {
     expect(ids).toContain('tokens');
   });
 
-  it('has no Webhooks category, for a guest or an account: connections are inside each design’s Automations', () => {
+  it('has no Webhooks category, for a guest or an account: connections are inside each site’s Automations', () => {
     for (const signedIn of [false, true]) {
       const ids = visibleCategories({ emailEnabled: false, signedIn }).map((c) => c.id);
       expect(ids).not.toContain('webhooks');
@@ -281,7 +281,7 @@ describe('settings sub-categories', () => {
       ['hideCursors', 'Collaborate'],
     ]);
     // Their old sub-category ids still land on Panels, the retired Layers panel's too
-    // (docs/specs/006-design/layers.md "Retired: the Layers panel").
+    // (docs/specs/006-site/layers.md "Retired: the Layers panel").
     expect(panels.aliases).toEqual(['layers', 'quickStyle', 'map', 'collaborate']);
   });
 

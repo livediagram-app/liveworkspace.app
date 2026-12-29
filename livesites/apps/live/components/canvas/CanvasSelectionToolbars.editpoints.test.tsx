@@ -14,7 +14,7 @@ import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-sto
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 
 // docs/specs/023-draw-mode/path-tool.md "Combined paths": Edit Points on a combined path, and never on a stroke.
 

@@ -39,7 +39,7 @@ function harness(refuseAt = 0) {
         const path = url.pathname.replace(/^\/api/, '');
         if (path === '/events') return new Response(null, { status: 204 });
         if (url.searchParams.get('view') === 'lint') return new Response('down', { status: 503 });
-        if (request.method === 'POST' && path === '/designs') {
+        if (request.method === 'POST' && path === '/sites') {
           created.push(await request.json<Made>());
           return Response.json({});
         }
@@ -49,8 +49,8 @@ function harness(refuseAt = 0) {
             ? Response.json({ error: 'nope' }, { status: 409 })
             : Response.json({ changeset: { id: 'c1' }, text: 'ok' });
         }
-        if (/\/designs\/[^/]+$/.test(path))
-          return Response.json({ design: { id: 'd', tabs: [{ id: 't', name: 'T' }] } });
+        if (/\/sites\/[^/]+$/.test(path))
+          return Response.json({ site: { id: 'd', tabs: [{ id: 't', name: 'T' }] } });
         if (/\/tabs\/[^/]+$/.test(path))
           return Response.json({ tab: { id: 't', name: 'T', elements: [], rev: 3 } });
         return new Response('nope', { status: 503 });
@@ -67,14 +67,14 @@ function harness(refuseAt = 0) {
   return { call, changesets, created };
 }
 
-describe('create_design with a template', () => {
+describe('create_site with a template', () => {
   it.each([
     ['wireframe-online-store', 'bakery', 'Harbour & Hearth'],
     ['wireframe-website', 'saas', 'Shiftwell'],
     ['saas', 'saas', 'Shiftwell'],
   ])('makes %s the %s site, its tab named after it', async (template, id, name) => {
     const { call, created } = harness();
-    const result = await call('create_design', { name: 'Design', tabs: [{ template }] });
+    const result = await call('create_site', { name: 'Design', tabs: [{ template }] });
     expect(result.isError).toBeFalsy();
     const [tab] = created[0]!.tabs;
     expect(tab!.name).toBe(name);
@@ -82,9 +82,9 @@ describe('create_design with a template', () => {
     expect(tab!.elements).toEqual([]);
   });
 
-  it('makes a blank kind the Blank Site, named after the design', async () => {
+  it('makes a blank kind the Blank Site, named after the site', async () => {
     const { call, created } = harness();
-    await call('create_design', {
+    await call('create_site', {
       name: 'Launch',
       tabs: [{ name: 'Home', template: 'blank-wireframe-browser' }],
     });
@@ -95,7 +95,7 @@ describe('create_design with a template', () => {
 
   it('refuses elements beside a template before anything is made', async () => {
     const { call, changesets, created } = harness();
-    const result = await call('create_design', {
+    const result = await call('create_site', {
       name: 'Design',
       tabs: [{ name: 'T', template: 'wireframe-portfolio', elements: [box] }],
     });
@@ -132,7 +132,7 @@ describe('list_templates', () => {
 describe('an unknown template', () => {
   it('is refused naming the closest site templates and every listed id', async () => {
     const { call, changesets, created } = harness();
-    const near = await call('create_design', {
+    const near = await call('create_site', {
       name: 'Site',
       tabs: [{ name: 'Home', template: 'cafe' }],
     });
@@ -140,7 +140,7 @@ describe('an unknown template', () => {
     expect(near.content![0]!.text).toBe(
       'Tab "Home": Unknown template "cafe". Closest: bakery. Templates: bakery, saas, architect, event, journal, personal, blank.',
     );
-    const made = await call('create_design', {
+    const made = await call('create_site', {
       name: 'Site',
       tabs: [{ name: 'Home', template: 'zzzq' }],
     });

@@ -5,7 +5,7 @@ import { lucidePanelsTopLeft } from '@liveworkspace/icons/lucide';
 
 import { useEffect, useRef, useState } from 'react';
 import { pagesOf, type PageKind } from '@livesites/design';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { PAGES_TOUR_RELAUNCH_EVENT, pagesKindSeen, markPagesKindSeen } from '@/lib/pages-tour';
@@ -69,7 +69,7 @@ export function PagesTourHost() {
   }, [active]);
 
   const inPages = ctx.editorMode.mode === 'pages';
-  // Start Designing on screen holds the offer until a template is picked or the panel closed: the pages it points
+  // Start Building on screen holds the offer until a template is picked or the panel closed: the pages it points
   // at are hidden while it is open (docs/specs/007-editor/start-diagramming.md "The tours wait").
   const startPanelOpen = useStartPanelOpen();
   const canWork =

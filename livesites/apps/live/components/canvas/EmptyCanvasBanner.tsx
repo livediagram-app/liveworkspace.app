@@ -6,7 +6,7 @@ import {
   EmptyCanvasCard,
 } from '@liveworkspace/workbench/components/canvas/EmptyCanvasCard';
 
-// livesites's empty-canvas card (docs/specs/007-editor/new-design-route.md "The empty-canvas hint"): the card every
+// livesites's empty-canvas card (docs/specs/007-editor/new-site-route.md "The empty-canvas hint"): the card every
 // editor shares (@liveworkspace/workbench EmptyCanvasCard), shown to a Participant or Viewer while the tab is still the
 // blank first page /new made. An Editor gets the tab's start instead. A Viewer reads the passive line; a Participant,
 // who adds stickies, text and images (share-roles.md), is pointed at them.
@@ -23,7 +23,7 @@ export function EmptyCanvasBanner({
     <EmptyCanvasCard
       tabId={tabId}
       tabName={tabName}
-      art={<DesignArt />}
+      art={<SiteItemArt />}
       line={
         participant
           ? 'Nothing here yet. Add a sticky, text or an image from the Palette to get it going.'
@@ -37,7 +37,7 @@ const BRAND = 'var(--color-brand-500)';
 const LINE = 'color-mix(in srgb, var(--color-brand-500) 45%, transparent)';
 
 // An artboard: a shape, a circle and a pen curve with its handles. Decorative.
-function DesignArt() {
+function SiteItemArt() {
   return (
     <EmptyCanvasArtFrame>
       <rect

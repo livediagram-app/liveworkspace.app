@@ -1,4 +1,4 @@
-// Community calls from the editor (docs/specs/025-community/community.md "Publishing"): the owner's post on a design (read,
+// Community calls from the editor (docs/specs/025-community/community.md "Publishing"): the owner's post on a site (read,
 // publish / Edit Listing, remove). The public gallery reads live in
 // liveworkspace.app's Community page; nothing here is called without an owner identity.
 import {
@@ -10,32 +10,32 @@ import {
 } from '@livesites/api-schema';
 import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk } from './core';
 
-function designCommunityUrl(designId: string): string {
-  return `${API_BASE}/designs/${encodeURIComponent(designId)}/community`;
+function siteCommunityUrl(siteId: string): string {
+  return `${API_BASE}/sites/${encodeURIComponent(siteId)}/community`;
 }
 
-// The owner's post on this design, or null when it isn't published. Throws ApiError on a 403 / 404
-// (not the owner, no such design), which the Share dialog shows as an unavailable section.
+// The owner's post on this site, or null when it isn't published. Throws ApiError on a 403 / 404
+// (not the owner, no such site), which the Share dialog shows as an unavailable section.
 export async function apiGetCommunityPost(
   ownerId: string,
-  designId: string,
+  siteId: string,
 ): Promise<CommunityOwnPost | null> {
-  const res = await apiFetch(designCommunityUrl(designId), {
+  const res = await apiFetch(siteCommunityUrl(siteId), {
     headers: await apiHeaders(ownerId),
   });
   const { post } = await expectOk<CommunityOwnPostResponse>(res, 'load community post');
   return post ?? null;
 }
 
-// Publish the design, or update its listing when it is already published (Edit Listing: the same
-// PUT). A refusal throws ApiError carrying the worker's code (signed out, a team design, a share password set, an
+// Publish the site, or update its listing when it is already published (Edit Listing: the same
+// PUT). A refusal throws ApiError carrying the worker's code (signed out, a team site, a share password set, an
 // empty first page, the post limit, an invalid field); communityErrorMessage words each one.
 export async function apiPublishCommunityPost(
   ownerId: string,
-  designId: string,
+  siteId: string,
   input: CommunityPostInput,
 ): Promise<CommunityOwnPost> {
-  const res = await apiFetch(designCommunityUrl(designId), {
+  const res = await apiFetch(siteCommunityUrl(siteId), {
     method: 'PUT',
     headers: await apiHeaders(ownerId, { body: true }),
     body: JSON.stringify(input),
@@ -45,8 +45,8 @@ export async function apiPublishCommunityPost(
 }
 
 // Remove From Community. A 404 (already removed, in another tab) counts as done.
-export async function apiRemoveCommunityPost(ownerId: string, designId: string): Promise<void> {
-  return apiDelete(designCommunityUrl(designId), ownerId, {
+export async function apiRemoveCommunityPost(ownerId: string, siteId: string): Promise<void> {
+  return apiDelete(siteCommunityUrl(siteId), ownerId, {
     action: 'remove community post',
   });
 }

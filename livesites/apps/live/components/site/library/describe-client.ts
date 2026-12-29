@@ -3,7 +3,7 @@
 // `POST /api/site-ai`, which builds the model's request itself. Anyone else has no sender, and the field is not drawn.
 import { useCallback } from 'react';
 import type { SiteAiPurpose } from '@livesites/api-schema';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { apiSiteAi } from '@/lib/api/site-ai';
 import { useSite } from '../useSite';
 
@@ -14,11 +14,11 @@ export type DescribeSend = (words: string, signal: AbortSignal) => Promise<strin
 export function useDescribeSender(purpose: SiteAiPurpose): DescribeSend | null {
   const ctx = useOptionalEditorContext();
   const { canEdit } = useSite();
-  const designId = ctx?.designId ?? null;
+  const siteId = ctx?.siteId ?? null;
   const ownerId = ctx?.selfParticipant?.id ?? null;
   const send = useCallback<DescribeSend>(
-    (words, signal) => apiSiteAi(ownerId!, { designId: designId!, purpose, words }, signal),
-    [ownerId, designId, purpose],
+    (words, signal) => apiSiteAi(ownerId!, { siteId: siteId!, purpose, words }, signal),
+    [ownerId, siteId, purpose],
   );
-  return canEdit && designId && ownerId ? send : null;
+  return canEdit && siteId && ownerId ? send : null;
 }

@@ -12,8 +12,8 @@ import {
   type Site,
 } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
-import { applyRoomOpToTabs } from '@/app/design/[id]/room-op-apply';
-import { tabBroadcastOps } from '@/app/design/[id]/tab-broadcast-ops';
+import { applyRoomOpToTabs } from '@/app/site/[id]/room-op-apply';
+import { tabBroadcastOps } from '@/app/site/[id]/tab-broadcast-ops';
 import { commentKeyStep, escapeStep } from '../site-keys';
 import {
   SECTION_TOOLBAR_ROOM,

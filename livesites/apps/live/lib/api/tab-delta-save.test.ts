@@ -8,10 +8,10 @@ import {
   apiLoadTabRevisioned,
   apiSaveTab,
   apiSavedTabDigest,
-  flushDesignSavesBeacon,
+  flushSiteSavesBeacon,
 } from './tabs';
 
-// This editor's delta saves (docs/specs/006-design/delta-saves.md "How the editor uses it"), through its own binding
+// This editor's delta saves (docs/specs/006-site/delta-saves.md "How the editor uses it"), through its own binding
 // of the shared tab calls and the real element diff, against a small stand-in for the api's tab doors: the GET, the
 // whole PUT (stores and echoes, through JSON) and the delta door (rebuilds over the stored copy, proves the digest,
 // or refuses). The shared code's own tests cover every branch; these prove this editor turned it on.
@@ -168,9 +168,9 @@ describe('delta saves in this editor', () => {
     const tab = large();
     await apiSaveTab('owner', id, tab);
     api.sent.length = 0;
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ownerId: 'owner',
-      designId: id,
+      siteId: id,
       shareCode: null,
       changedTabs: [withLabel(tab, 9, 'last edit')],
       deletedIds: [],

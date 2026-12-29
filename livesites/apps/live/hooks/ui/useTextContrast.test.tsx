@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { createText, layOutPages, type Element } from '@livesites/design';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { useTextContrast } from './useTextContrast';
 
 // docs/specs/004-interface-design/colour-picker.md "Reading on its ground".

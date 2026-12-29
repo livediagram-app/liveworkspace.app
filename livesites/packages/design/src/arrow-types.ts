@@ -81,7 +81,7 @@ export type ArrowEnds = 'from' | 'to' | 'both' | 'none';
 export type ArrowElement = {
   id: ElementId;
   type: 'arrow';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;

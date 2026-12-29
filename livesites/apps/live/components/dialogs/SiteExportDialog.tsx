@@ -120,12 +120,12 @@ function Segments<T extends string>({
 export function SiteExportDialog({
   tab,
   site,
-  designName,
+  siteName,
   onClose,
 }: {
   tab: Tab;
   site: Site;
-  designName: string;
+  siteName: string;
   onClose: () => void;
 }) {
   const titleId = useId();
@@ -142,7 +142,7 @@ export function SiteExportDialog({
   const [progress, setProgress] = useState<{ index: number; count: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const busy = progress !== null;
-  const baseName = tabExportBaseName(designName, tab.name, false);
+  const baseName = tabExportBaseName(siteName, tab.name, false);
   const image = active === 'png' || active === 'pdf' ? active : null;
   const scope = image ? (scopes[image] ?? DEFAULT_SITE_SCOPE[image]) : 'one';
 

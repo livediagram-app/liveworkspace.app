@@ -85,9 +85,11 @@ describe('the link', () => {
     };
     expect(parseSource('form', { ...form, show: 'split' })).toMatchObject({ show: 'split' });
     expect(parseSource('form', { ...form, show: 'wizard' })).not.toHaveProperty('show');
-    const design = { ...form, kind: 'design', app: 'livedesign', pages: [] };
-    expect(parseSource('design', { ...design, show: 'mosaic' })).toMatchObject({ show: 'mosaic' });
-    expect(parseSource('design', { ...design, show: 'deck' })).toMatchObject({ show: 'gallery' });
+    const siteItem = { ...form, kind: 'design', app: 'livedesign', pages: [] };
+    expect(parseSource('design', { ...siteItem, show: 'mosaic' })).toMatchObject({
+      show: 'mosaic',
+    });
+    expect(parseSource('design', { ...siteItem, show: 'deck' })).toMatchObject({ show: 'gallery' });
   });
 
   it('keeps a form source only with a real form code', () => {
@@ -103,7 +105,7 @@ describe('the link', () => {
     expect(parseSource('form', { ...form, code: 'short' })).toBeUndefined();
   });
 
-  it('caps a design at 12 pages', () => {
+  it('caps a site at 12 pages', () => {
     const d = {
       kind: 'design',
       app: 'livedesign',
@@ -347,7 +349,7 @@ describe('drawing', () => {
   }
 
   for (const show of DESIGN_SHOWS) {
-    it(`draws Designs Show ${show}`, async () => {
+    it(`draws Sites Show ${show}`, async () => {
       const src: SectionSource = {
         kind: 'design',
         app: 'livedesign',

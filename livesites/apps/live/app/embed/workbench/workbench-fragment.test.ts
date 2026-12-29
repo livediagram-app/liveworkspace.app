@@ -14,15 +14,15 @@ function address(href: string) {
 }
 
 describe('takeTicketFromAddress', () => {
-  it('reads the ticket and the design, and clears the fragment', () => {
+  it('reads the ticket and the site, and clears the fragment', () => {
     const { location, history } = address(
       `https://livesites.app/embed/workbench?d=doc-1#ticket=${TICKET}`,
     );
 
     expect(takeTicketFromAddress(location, history)).toEqual({
       ticket: TICKET,
-      scope: 'design',
-      designId: 'doc-1',
+      scope: 'site',
+      siteId: 'doc-1',
     });
     expect(history.replaceState).toHaveBeenCalledWith(null, '', '/embed/workbench?d=doc-1');
   });
@@ -32,8 +32,8 @@ describe('takeTicketFromAddress', () => {
 
     expect(takeTicketFromAddress(location, history)).toEqual({
       ticket: null,
-      scope: 'design',
-      designId: 'doc-1',
+      scope: 'site',
+      siteId: 'doc-1',
     });
     expect(history.replaceState).toHaveBeenCalledTimes(1);
   });
@@ -51,19 +51,19 @@ describe('takeTicketFromAddress', () => {
 
     expect(takeTicketFromAddress(location, history)).toEqual({
       ticket: null,
-      scope: 'design',
-      designId: 'doc-1',
+      scope: 'site',
+      siteId: 'doc-1',
     });
     expect(history.replaceState).not.toHaveBeenCalled();
   });
 
-  it('reads no design when the address has none', () => {
+  it('reads no site when the address has none', () => {
     const { location, history } = address(`https://livesites.app/embed/workbench#ticket=${TICKET}`);
 
     expect(takeTicketFromAddress(location, history)).toEqual({
       ticket: TICKET,
-      scope: 'design',
-      designId: null,
+      scope: 'site',
+      siteId: null,
     });
   });
 });
@@ -72,23 +72,23 @@ describe('takeTicketFromAddress, workspace scope', () => {
   it.each([
     'https://livesites.app/embed/workbench/explorer',
     'https://livesites.app/embed/workbench/explorer/folder/f1',
-    'https://livesites.app/embed/workbench/design/doc-1',
-  ])('reads %s as the workspace scope, with no design', (href) => {
+    'https://livesites.app/embed/workbench/site/doc-1',
+  ])('reads %s as the workspace scope, with no site', (href) => {
     const { location, history } = address(`${href}#ticket=${TICKET}`);
 
     expect(takeTicketFromAddress(location, history)).toEqual({
       ticket: TICKET,
       scope: 'workspace',
-      designId: null,
+      siteId: null,
     });
     expect(history.replaceState).toHaveBeenCalledWith(null, '', new URL(href).pathname);
   });
 
-  it('reads the design page with a trailing slash as the design scope', () => {
+  it('reads the site page with a trailing slash as the site scope', () => {
     const { location, history } = address(
       `https://livesites.app/embed/workbench/?d=doc-1#ticket=${TICKET}`,
     );
 
-    expect(takeTicketFromAddress(location, history).scope).toBe('design');
+    expect(takeTicketFromAddress(location, history).scope).toBe('site');
   });
 });

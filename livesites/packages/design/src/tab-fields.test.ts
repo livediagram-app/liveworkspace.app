@@ -3,7 +3,7 @@ import { migrateIncomingTab } from './stored-tab';
 import { layerBands, visibleLayerElements } from './layers';
 import type { Element, Tab } from './index';
 
-// A tab's raw-read fields settled on the way in (docs/specs/006-design/layers.md "Data model").
+// A tab's raw-read fields settled on the way in (docs/specs/006-site/layers.md "Data model").
 // The settling itself is @liveworkspace/model-core's (tab-fields.test.ts there); this is it on this model's way in.
 describe('settleTabFields', () => {
   const base = { id: 't', name: 'T', elements: [] as Element[] };

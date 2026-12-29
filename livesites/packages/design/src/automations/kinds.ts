@@ -9,7 +9,7 @@ import {
   type ItemKinds,
   type UnavailableStep,
 } from '@liveworkspace/automations/item';
-import { DESIGN_TRIGGERS } from './triggers';
+import { SITE_TRIGGERS } from './triggers';
 
 // The fork's Add a Tab from a Template, which a rule saved before livesites had one tab may still hold: it loads and
 // shows as not available, is skipped when the rule runs, and is refused when the rule is saved again
@@ -21,13 +21,13 @@ export const ADD_TAB_UNAVAILABLE: UnavailableStep = {
 };
 
 export const KINDS: ItemKinds = defineItemKinds({
-  itemWord: 'design',
+  itemWord: 'site',
   collab: true,
   tabTemplates: false,
-  triggers: DESIGN_TRIGGERS,
+  triggers: SITE_TRIGGERS,
   unavailableSteps: [ADD_TAB_UNAVAILABLE],
 });
 
-// The telemetry category a design's runs are counted under (docs/specs/017-telemetry/telemetry.md): the shared
+// The telemetry category a site's runs are counted under (docs/specs/017-telemetry/telemetry.md): the shared
 // `Document` category every product's dashboard reads its items' events from, as Joined is.
 export const AUTOMATIONS_TELEMETRY_CATEGORY = 'Document';

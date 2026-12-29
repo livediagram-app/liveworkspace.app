@@ -1,6 +1,6 @@
-// What the read verbs share: the list limits, dates, and reading a design's tabs.
+// What the read verbs share: the list limits, dates, and reading a site's tabs.
 
-import { resolveDesign, resolveTab, type ResolvedDesign, type TabSummary } from '../addressing';
+import { resolveSite, resolveTab, type ResolvedSite, type TabSummary } from '../addressing';
 import type { VerbContext } from '../define';
 
 export {
@@ -12,24 +12,24 @@ export {
   moreLine,
 } from '@liveworkspace/agent-verbs/listing';
 
-type DesignWithTabs = ResolvedDesign & {
+type SiteWithTabs = ResolvedSite & {
   tabs: TabSummary[];
 };
 
-// The design a command names, its share code applied, with its tabs.
-export async function designOf(ctx: VerbContext, site: string): Promise<DesignWithTabs> {
-  const resolved = await resolveDesign(ctx.api, site, ctx.host, ctx.log);
+// The site a command names, its share code applied, with its tabs.
+export async function siteItemOf(ctx: VerbContext, site: string): Promise<SiteWithTabs> {
+  const resolved = await resolveSite(ctx.api, site, ctx.host, ctx.log);
   if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
-  const { design } = await ctx.api.json<{
-    design: { tabs: TabSummary[] };
-  }>(`/designs/${encodeURIComponent(resolved.id)}`);
-  return { ...resolved, tabs: design.tabs };
+  const { site: siteItem } = await ctx.api.json<{
+    site: { tabs: TabSummary[] };
+  }>(`/sites/${encodeURIComponent(resolved.id)}`);
+  return { ...resolved, tabs: siteItem.tabs };
 }
 
 export async function tabOf(ctx: VerbContext, site: string, tab: string | undefined) {
-  const design = await designOf(ctx, site);
-  return { design, tab: resolveTab(design.tabs, tab, site, ctx.log) };
+  const siteItem = await siteItemOf(ctx, site);
+  return { site: siteItem, tab: resolveTab(siteItem.tabs, tab, site, ctx.log) };
 }
 
-export const tabPath = (designId: string, tabId: string) =>
-  `/designs/${encodeURIComponent(designId)}/tabs/${encodeURIComponent(tabId)}`;
+export const tabPath = (siteId: string, tabId: string) =>
+  `/sites/${encodeURIComponent(siteId)}/tabs/${encodeURIComponent(tabId)}`;

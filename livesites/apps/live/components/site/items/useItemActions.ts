@@ -5,7 +5,7 @@
 // all call these, over the same pure edits agents use (@livesites/templates/site section-items.ts).
 import { useMemo } from 'react';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
-import { sectionRoot, siteId } from '@livesites/design/site';
+import { sectionRoot, siteNodeId } from '@livesites/design/site';
 import {
   addSectionItem,
   duplicateSectionItem,
@@ -19,7 +19,7 @@ import {
 } from '@livesites/templates/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { setSiteEditor, siteEditorState } from '../site-editor-store';
 import { useSite } from '../useSite';
 
@@ -45,7 +45,7 @@ export function useItemActions() {
       select,
       /** A new item at place `at` (absent: the end), with its sibling's structure and placeholder words; selected. */
       add(sectionId: string, group: ItemGroup, at?: number) {
-        const id = siteId();
+        const id = siteNodeId();
         commit(
           (s) =>
             addSectionItem(s, sectionId, { group, id, ...(at === undefined ? {} : { at }) }).site,
@@ -54,7 +54,7 @@ export function useItemActions() {
         track('Element', 'Added', 'SiteItem');
       },
       duplicate(sectionId: string, itemId: string, group: ItemGroup) {
-        const id = siteId();
+        const id = siteNodeId();
         commit((s) => duplicateSectionItem(s, sectionId, itemId, { group, id }).site);
         select(sectionId, id);
         track('Element', 'Duplicated', 'SiteItem');

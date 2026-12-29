@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livesites/design';
 import { useNudgeSelection } from './useNudgeSelection';
-import { useDesignHistory } from './useDesignHistory';
+import { useSiteHistory } from './useSiteHistory';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -103,7 +103,7 @@ describe('nudging right after an undo', () => {
     const box = { id: 'u', type: 'shape', shape: 'square', x: 0, y: 0, width: 10, height: 10 };
     const start = [{ id: 't', name: 'T', elements: [box] }] as unknown as Tab[];
     const { result } = renderHook(() => {
-      const history = useDesignHistory(start);
+      const history = useSiteHistory(start);
       const nudge = useNudgeSelection({
         isReadOnly: false,
         readSelection: () => ({ selectedId: 'u', multiSelectedIds: new Set<string>() }),

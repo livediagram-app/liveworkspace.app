@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WORKBENCH_HANDSHAKE_MS, type WorkbenchDesignSessionResponse } from '@livesites/api-schema';
+import { WORKBENCH_HANDSHAKE_MS, type WorkbenchSiteSessionResponse } from '@livesites/api-schema';
 import type { WorkbenchRedeemOutcome } from '@/lib/api/workbench';
 import type { WorkbenchEvent } from './workbench-machine';
 
 // The handshake (docs/specs/013-workspace/blueprints/workbench-embeds.md "The workbench page" steps 1
-// to 3): read, redeem, check the design, hello, wait for the ack; revoke on every failure after a
+// to 3): read, redeem, check the site, hello, wait for the ack; revoke on every failure after a
 // session exists; nothing but `hello` (and `ended refused`) is sent before the ack (I8).
 
 const { redeem, endSession } = vi.hoisted(() => ({
@@ -22,10 +22,10 @@ const { runWorkbenchHandshake, useWorkbenchHandshake } = await import('./useWork
 
 const ORIGIN = 'https://127.0.0.1:5175';
 const TICKET = `Ab3_-xYz0123456789abcd.${'0f'.repeat(32)}`;
-const SESSION: WorkbenchDesignSessionResponse = {
+const SESSION: WorkbenchSiteSessionResponse = {
   session: `lvw_${'a'.repeat(43)}.${'0f'.repeat(32)}`,
-  scope: 'design',
-  designId: 'doc-1',
+  scope: 'site',
+  siteId: 'doc-1',
   folderId: null,
   tabId: null,
   origin: ORIGIN,
@@ -78,7 +78,7 @@ describe('runWorkbenchHandshake', () => {
 
     expect(await runWorkbenchHandshake(win, dispatch)).toBeNull();
 
-    expect(events).toEqual([{ type: 'read', ticket: null, scope: 'design', designId: 'doc-1' }]);
+    expect(events).toEqual([{ type: 'read', ticket: null, scope: 'site', siteId: 'doc-1' }]);
     expect(redeem).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith('[workbench] redeem-failed', {
       status: null,
@@ -123,9 +123,9 @@ describe('runWorkbenchHandshake', () => {
     expect(warn).toHaveBeenCalledWith('[workbench] redeem-failed', { status: 0 });
   });
 
-  it('revokes a session for another design and tells its origin it was refused', async () => {
+  it('revokes a session for another site and tells its origin it was refused', async () => {
     const { win, parent } = fakeWindow(ADDRESS);
-    const other = { ...SESSION, designId: 'doc-2' };
+    const other = { ...SESSION, siteId: 'doc-2' };
     redeem.mockResolvedValue({ kind: 'opened', session: other });
 
     expect(await runWorkbenchHandshake(win, dispatch)).toBeNull();

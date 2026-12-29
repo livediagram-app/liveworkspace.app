@@ -6,8 +6,8 @@ import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useConversionHandoff } from '@/hooks/persistence/useConversionHandoff';
 import { useSignedGuestId } from '@/hooks/persistence/useSignedGuestId';
 
-// Take Offline and Sync handed over by the Explorer page on this address (docs/specs/006-design/offline-mode.md): it can't write this browser's
-// offline store, so it opens the design here with the request in the address (`?convert=…&item=…`), and the editor
+// Take Offline and Sync handed over by the Explorer page on this address (docs/specs/006-site/offline-mode.md): it can't write this browser's
+// offline store, so it opens the site here with the request in the address (`?convert=…&item=…`), and the editor
 // runs it as the person, asking first. Read once as the page opens: without a request nothing more mounts.
 const NO_SUBSCRIBE = () => () => {};
 const readAsked = () => readThisBrowserConversion(window.location.search) !== null;

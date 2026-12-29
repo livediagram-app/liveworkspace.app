@@ -10,7 +10,7 @@ import { API_BASE, apiFetch, apiHeaders } from '@/lib/api/core';
 import { apiFetchImageBlobUrl, releaseImageBlobUrl } from '@/lib/api/images';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 // Saving to the Library and placing from it, counted by whose library (libraries.md "Telemetry").
 const librarySaved = (scope: 'personal' | 'team') =>
@@ -41,19 +41,18 @@ export function EditorLibraryProvider({
   // Where the canvas shows a picture from, so a save sends its small copies for the tile (libraries.md "Pictures").
   const editor = useOptionalEditorContext();
   // The open item's team leads the palette and Save to Library (libraries.md "In the Explorer").
-  const spaceTeamId = editor?.designTeamId ?? null;
-  const designId = editor?.designId ?? undefined;
+  const spaceTeamId = editor?.siteTeamId ?? null;
+  const siteId = editor?.siteId ?? undefined;
   const shareCode = editor?.sessionShareCode ?? null;
   const pictures = useMemo(
     () =>
       ownerId
         ? {
-            url: (imageId: string) =>
-              apiFetchImageBlobUrl(ownerId, imageId, { designId, shareCode }),
+            url: (imageId: string) => apiFetchImageBlobUrl(ownerId, imageId, { siteId, shareCode }),
             release: releaseImageBlobUrl,
           }
         : undefined,
-    [ownerId, designId, shareCode],
+    [ownerId, siteId, shareCode],
   );
   return (
     <LibraryProvider

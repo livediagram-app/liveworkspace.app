@@ -14,7 +14,7 @@ export {
   POPULAR_TEMPLATE_KINDS,
   popularKindsFor,
 } from './popular';
-export { isUntitledDesignName, UNTITLED_DESIGN_NAME } from './legacy-untitled';
+export { isUntitledSiteName, UNTITLED_SITE_NAME } from './legacy-untitled';
 export * from './template-layers';
 export { buildTemplate, templateTabs, type TemplateTabDef } from './build-template';
 export {

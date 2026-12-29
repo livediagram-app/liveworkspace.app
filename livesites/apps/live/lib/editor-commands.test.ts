@@ -18,8 +18,8 @@ function handlers(): CommandHandlers {
     addComment: vi.fn(),
     editNote: vi.fn(),
     createTab: vi.fn(),
-    renameDesign: vi.fn(),
-    deleteDesign: vi.fn(),
+    renameSite: vi.fn(),
+    deleteSite: vi.fn(),
     renameTab: vi.fn(),
     openTheme: vi.fn(),
     openCanvasOptions: vi.fn(),
@@ -72,7 +72,7 @@ describe('buildEditorCommands: design commands', () => {
   it('always offers the in-design commands regardless of selection', () => {
     expect(ids(base)).toEqual(
       expect.arrayContaining([
-        'rename-design',
+        'rename-site',
         'delete-design',
         'open-theme',
         'open-canvas',
@@ -85,7 +85,7 @@ describe('buildEditorCommands: design commands', () => {
     expect(ids({ ...base, canShare: false })).not.toContain('share');
   });
 
-  it('hides Share for offline designs (docs/specs/006-design/offline-mode.md)', () => {
+  it('hides Share for offline sites (docs/specs/006-site/offline-mode.md)', () => {
     expect(ids({ ...base, isOffline: true })).not.toContain('share');
   });
 
@@ -100,9 +100,9 @@ describe('buildEditorCommands: design commands', () => {
 // Rename renames in the Explorer panel (liveworkspace/docs/specs/004-index/one-explorer.md "Rename from the
 // search"), which Zen mode does not show.
 describe('buildEditorCommands: Rename and the Explorer panel', () => {
-  it('offers rename-design where the panel opens, and not in Zen mode', () => {
-    expect(ids(base)).toContain('rename-design');
-    expect(ids({ ...base, zenMode: true })).not.toContain('rename-design');
+  it('offers rename-site where the panel opens, and not in Zen mode', () => {
+    expect(ids(base)).toContain('rename-site');
+    expect(ids({ ...base, zenMode: true })).not.toContain('rename-site');
   });
 });
 
@@ -112,7 +112,7 @@ describe('buildEditorCommands: in a workbench', () => {
     const inWorkbench = ids({ ...base, canShare: true, workbench: true });
     expect(inWorkbench).not.toContain('share');
     expect(inWorkbench).not.toContain('delete-design');
-    expect(inWorkbench).not.toContain('rename-design');
+    expect(inWorkbench).not.toContain('rename-site');
     expect(ids({ ...base, canShare: true })).toEqual(
       expect.arrayContaining(['share', 'delete-design']),
     );
@@ -132,7 +132,7 @@ describe('buildEditorCommands: selection commands', () => {
 
   it('ranks selection commands ahead of the design/tab commands', () => {
     const out = ids({ ...base, selectionCount: 1, singleIsBoxed: true });
-    expect(out.indexOf('delete')).toBeLessThan(out.indexOf('rename-design'));
+    expect(out.indexOf('delete')).toBeLessThan(out.indexOf('rename-site'));
   });
 
   it('offers rotate/note/comment for a single boxed element', () => {
@@ -252,7 +252,7 @@ describe('buildEditorCommands: app-level commands (docs/specs/007-editor/command
 
   it('read-only sessions get exactly the view-safe subset', () => {
     // The three view verbs plus the tools that only change how you LOOK at
-    // the canvas. Nothing here writes to the design, which is the property
+    // the canvas. Nothing here writes to the site, which is the property
     // this test exists to hold: the eraser and the format painter are
     // withheld, and so is every command below the read-only return.
     expect(ids({ ...base, isReadOnly: true })).toEqual([
@@ -268,8 +268,8 @@ describe('buildEditorCommands: app-level commands (docs/specs/007-editor/command
   });
 
   it('offers Collaborators to everyone, shared or not, owner or not', () => {
-    // The panel answers "who is in this design": a question that is just as
-    // valid alone, on someone else's link, or on an offline design.
+    // The panel answers "who is in this site": a question that is just as
+    // valid alone, on someone else's link, or on an offline site.
     for (const over of [
       {},
       { canShare: false },
@@ -396,8 +396,8 @@ describe('buildEditorCommands: locked tab and Plan mode', () => {
     expect(got).not.toContain('auto-align');
     expect(got).not.toContain('tool:eraser');
     expect(got).not.toContain('tool:format');
-    // The design and the view stay workable.
-    expect(got).toEqual(expect.arrayContaining(['rename-design', 'fit-to-screen']));
+    // The site and the view stay workable.
+    expect(got).toEqual(expect.arrayContaining(['rename-site', 'fit-to-screen']));
   });
 
   it('keeps them on an unlocked tab', () => {

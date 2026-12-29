@@ -45,7 +45,7 @@ describe('buildPaletteSearchItems', () => {
   });
 
   it('offers a tile only on the page kinds whose palette offers it', () => {
-    // A chart is a Design page's (Data).
+    // A chart is a Site page's (Data).
     expect(idsFor('design')).toContain('shape:bar-chart');
     // A wireframe's Elements are its own.
     expect(idsFor('wireframe')).toContain('shape:square:wf-button');

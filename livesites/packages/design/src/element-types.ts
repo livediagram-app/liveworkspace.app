@@ -75,7 +75,7 @@ export type ChartLegendPosition = 'top' | 'right' | 'bottom' | 'left';
 export type ShapeElement = {
   id: ElementId;
   type: 'shape';
-  // Layer membership (docs/specs/006-design/layers.md): id of the Tab.layers entry this element
+  // Layer membership (docs/specs/006-site/layers.md): id of the Tab.layers entry this element
   // renders inside. Absent / unknown = the tab's default layer, so every
   // element authored before layers existed keeps rendering unchanged.
   // Carried by every element variant (arrows included, see index.ts).
@@ -89,7 +89,7 @@ export type ShapeElement = {
   // beside the shape's text label (drag an icon onto a shape, or add one
   // while a shape is selected). The valid keys + their SVG live in the
   // live app's icon catalogue; an unknown key falls back to a placeholder
-  // glyph so a design authored against a newer catalogue still renders.
+  // glyph so a site authored against a newer catalogue still renders.
   iconId?: string;
   // Acts As > Container (livediagram/docs/specs/009-elements/container-shapes.md): a closed shape that holds what sits inside it,
   // as a frame does. Absent = off. Read through `holdsAsContainer`.
@@ -98,7 +98,7 @@ export type ShapeElement = {
   // 'emoji-thumbs-up', 'badge-blocked'. Only meaningful when
   // `shape === 'sticker'`; the entry resolves in the sticker catalogue
   // (@liveworkspace/icons), and an unknown key renders nothing rather than
-  // guessing, so a design authored against a newer catalogue still opens.
+  // guessing, so a site authored against a newer catalogue still opens.
   //
   // Kept separate from `iconId` on purpose: an element that predates
   // docs/specs/010-palette/stickers.md carries an emoji as an `iconId` on an `icon` shape and must
@@ -158,7 +158,7 @@ export type ShapeElement = {
   // Inline label styling. Each is independent so you can combine
   // bold + italic + underline + strikethrough however you like.
   // Stored on the element (not derived from a className) so saved
-  // designs round-trip the formatting.
+  // sites round-trip the formatting.
   textBold?: boolean;
   textItalic?: boolean;
   textUnderline?: boolean;
@@ -166,7 +166,7 @@ export type ShapeElement = {
   // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
-  // at render time so saved designs round-trip independent of the
+  // at render time so saved sites round-trip independent of the
   // catalogue's exact font stacks.
   font?: string;
   // Drawing style (docs/specs/008-canvas/finish.md); unset follows the tab's.
@@ -201,7 +201,7 @@ export type ShapeElement = {
   // isFixedSizeElement.
   fixedSize?: boolean;
   // Border styling (shapes + stickies). Each is a preset bucket so
-  // saved designs round-trip without carrying arbitrary numeric
+  // saved sites round-trip without carrying arbitrary numeric
   // values; the renderer maps to pixel widths / SVG dasharrays /
   // border-radius pixels (BORDER_STROKE_PX, BORDER_DASH_ARRAY,
   // BORDER_RADIUS_PX further down).
@@ -227,10 +227,10 @@ export type ShapeElement = {
   // same slot. Cleared the moment that colour is set any other way.
   strokeSwatch?: QuickSwatchSlot;
   fillSwatch?: QuickSwatchSlot;
-  // Tab window (docs/specs/009-elements/tab-window.md, retired): the id of the tab of this design a stored one
+  // Tab window (docs/specs/009-elements/tab-window.md, retired): the id of the tab of this site a stored one
   // showed, which names its still frame. Only meaningful on the 'tab-window' kind.
   windowTabId?: string;
-  // Instance (docs/specs/009-elements/components.md): the main of the design's component library it draws, its
+  // Instance (docs/specs/009-elements/components.md): the main of the site's component library it draws, its
   // overrides by main element id, and who has its edit session open. Only meaningful on the 'instance' kind.
   componentId?: string;
   componentOverrides?: Record<string, ComponentOverride>;
@@ -300,7 +300,7 @@ export type ShapeElement = {
   code?: string;
   codeLanguage?: CodeLanguage;
   // Which colour scheme the card paints in (see code-themes.ts). Absent =
-  // 'midnight', the single look the block shipped with, so older designs are
+  // 'midnight', the single look the block shipped with, so older sites are
   // untouched.
   codeTheme?: CodeThemeId;
   // Whether a line longer than the card wraps instead of running off it.
@@ -429,7 +429,7 @@ export type TextElement = {
   // Who added it, when a Participant did (docs/specs/013-workspace/share-roles.md "What a Participant changes"):
   // the server-derived adder key the room stamped. Absent on everything an Editor added. Never set by a client.
   addedBy?: string;
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -445,7 +445,7 @@ export type TextElement = {
   // Inline label styling. Each is independent so you can combine
   // bold + italic + underline + strikethrough however you like.
   // Stored on the element (not derived from a className) so saved
-  // designs round-trip the formatting.
+  // sites round-trip the formatting.
   textBold?: boolean;
   textItalic?: boolean;
   textUnderline?: boolean;
@@ -453,7 +453,7 @@ export type TextElement = {
   // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
-  // at render time so saved designs round-trip independent of the
+  // at render time so saved sites round-trip independent of the
   // catalogue's exact font stacks.
   font?: string;
   // Drawing style (docs/specs/008-canvas/finish.md); unset follows the tab's.
@@ -513,13 +513,13 @@ export type TextElement = {
   padding?: Padding;
   // Per-range label formatting (docs/specs/008-canvas/canvas-and-palette.md); see ShapeElement.richText.
   richText?: TextRun[];
-  // How the box sizes itself (docs/specs/006-design/design-structure.md "Data model"):
+  // How the box sizes itself (docs/specs/006-site/site-structure.md "Data model"):
   // 'fit', the width follows the words up to the wrap width and the height hugs the lines; 'wrap',
   // the width is set and the height hugs the lines. Absent = a fixed box, its text wrapping inside
   // it. Honoured for everyone.
   sizing?: TextSizing;
   // Multiplier on the label size, set by a Shift resize of a text box
-  // (docs/specs/006-design/design-structure.md "Data model"). Absent = 1.
+  // (docs/specs/006-site/site-structure.md "Data model"). Absent = 1.
   textScale?: number;
   // Wordmark type (docs/specs/007-editor/logo-pages.md "Wordmark type"), drawn wherever the text
   // is. Tracking: em added between letters, -0.2 to 1; absent is none.
@@ -566,7 +566,7 @@ export type TableCellStyle = {
 export type TableElement = {
   id: ElementId;
   type: 'table';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -627,7 +627,7 @@ export type TableElement = {
   // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
-  // at render time so saved designs round-trip independent of the
+  // at render time so saved sites round-trip independent of the
   // catalogue's exact font stacks.
   font?: string;
   // Drawing style (docs/specs/008-canvas/finish.md); unset follows the tab's.
@@ -684,7 +684,7 @@ export type StickyElement = {
   type: 'sticky';
   // Who added it, when a Participant did: see TextElement.addedBy.
   addedBy?: string;
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -702,7 +702,7 @@ export type StickyElement = {
   // Inline label styling. Each is independent so you can combine
   // bold + italic + underline + strikethrough however you like.
   // Stored on the element (not derived from a className) so saved
-  // designs round-trip the formatting.
+  // sites round-trip the formatting.
   textBold?: boolean;
   textItalic?: boolean;
   textUnderline?: boolean;
@@ -710,7 +710,7 @@ export type StickyElement = {
   // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
-  // at render time so saved designs round-trip independent of the
+  // at render time so saved sites round-trip independent of the
   // catalogue's exact font stacks.
   font?: string;
   // Drawing style (docs/specs/008-canvas/finish.md); unset follows the tab's.
@@ -775,13 +775,13 @@ export type StickyElement = {
 // See docs/specs/009-elements/images.md. A boxed element that renders user-uploaded
 // image bytes inside its bounding box. The bytes themselves live in
 // R2 (server-side); the element carries only the opaque id the API
-// resolves to a `GET /api/images/<id>` URL, so the design payload
+// resolves to a `GET /api/images/<id>` URL, so the site payload
 // stays small + a future "delete from gallery" can break the
-// reference without rewriting every design.
+// reference without rewriting every site.
 export type ImageElement = {
   id: ElementId;
   type: 'image';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -850,7 +850,7 @@ export type ImageElement = {
   // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
-  // at render time so saved designs round-trip independent of the
+  // at render time so saved sites round-trip independent of the
   // catalogue's exact font stacks.
   font?: string;
   textColor?: string;
@@ -900,7 +900,7 @@ export type ImageElement = {
 export type FreehandElement = {
   id: ElementId;
   type: 'freehand';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -911,7 +911,7 @@ export type FreehandElement = {
   /**
    * The stroke's points, normalised into its box, and a pen's pressure at each when it reported
    * one, packed into one block: base64 of a version byte, a flags byte and a little-endian record
-   * per point (x u16, y u16, optional pressure u8). See docs/specs/006-design/stroke-points.md.
+   * per point (x u16, y u16, optional pressure u8). See docs/specs/006-site/stroke-points.md.
    * @format byte
    */
   packedPoints: string;
@@ -958,7 +958,7 @@ export type FreehandElement = {
   // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
-  // at render time so saved designs round-trip independent of the
+  // at render time so saved sites round-trip independent of the
   // catalogue's exact font stacks.
   font?: string;
   textColor?: string;
@@ -1022,7 +1022,7 @@ export type PathNode = PathPoint & {
 export type PathElement = {
   id: ElementId;
   type: 'path';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1089,7 +1089,7 @@ export type PathElement = {
 export type AnnotationElement = {
   id: ElementId;
   type: 'annotation';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1178,7 +1178,7 @@ export type LinkCardMeta = {
 export type LinkCardElement = {
   id: ElementId;
   type: 'link-card';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1253,7 +1253,7 @@ export type LinkCardElement = {
 export type VideoElement = {
   id: ElementId;
   type: 'video';
-  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-site/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;

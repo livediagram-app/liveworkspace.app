@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { DESIGN_FORMAT, DESIGN_FORMAT_HEADER } from '@livesites/api-schema';
+import { SITE_FORMAT, SITE_FORMAT_HEADER } from '@livesites/api-schema';
 import { addSection, expect, expectNoPageErrors, frameSections, startSite, test } from './fixtures';
 
 // The new version prompt (docs/specs/016-platform/new-version-prompt.md), in dark mode: this build is
@@ -16,7 +16,7 @@ async function serveNewerFormat(page: Page, { failSaves = false } = {}) {
     if (failSaves && route.request().method() === 'PUT') {
       await route.fulfill({
         status: 503,
-        headers: { [DESIGN_FORMAT_HEADER]: String(DESIGN_FORMAT + 1) },
+        headers: { [SITE_FORMAT_HEADER]: String(SITE_FORMAT + 1) },
         body: '{"error":"unavailable"}',
       });
       return;
@@ -24,14 +24,14 @@ async function serveNewerFormat(page: Page, { failSaves = false } = {}) {
     const response = await route.fetch();
     await route.fulfill({
       response,
-      headers: { ...response.headers(), [DESIGN_FORMAT_HEADER]: String(DESIGN_FORMAT + 1) },
+      headers: { ...response.headers(), [SITE_FORMAT_HEADER]: String(SITE_FORMAT + 1) },
     });
   });
   // And the editor a reload would load is a newer build than this one (the e2e build's id is fixed), so
   // the prompt offers it (docs/specs/016-platform/new-version-prompt.md "When the prompt shows"): the
   // editor's own check of its page answers so, while the reload itself loads the real page.
   await page.route(
-    (url) => url.pathname.startsWith('/design/'),
+    (url) => url.pathname.startsWith('/site/'),
     async (route) => {
       // Only that check: never a page load, nor the router's own payload requests (an `RSC` header).
       const request = route.request();

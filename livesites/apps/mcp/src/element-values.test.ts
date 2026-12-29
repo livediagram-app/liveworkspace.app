@@ -58,7 +58,7 @@ describe('elementsIssue', () => {
   });
 });
 
-// create_design names what is wrong with an element, as add_tab and update_design do.
+// create_site names what is wrong with an element, as add_tab and update_site do.
 describe('tabElementsIssue', () => {
   // docs/specs/009-elements/badge.md "The cap holds for agents".
   it('names a badge or step whose label is over its cap, and the cap', () => {

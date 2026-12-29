@@ -23,11 +23,11 @@ export function useAddressCheck(value: string, current: string | null): AddressC
   const needsCheck = !!value && value !== current && !answers.has(value);
   useEffect(() => {
     if (!needsCheck) return;
-    const { who, designId } = getPublishState();
-    if (!who || !designId) return;
+    const { who, siteId } = getPublishState();
+    if (!who || !siteId) return;
     let live = true;
     const timer = window.setTimeout(() => {
-      void checkAddress(who, designId, value)
+      void checkAddress(who, siteId, value)
         .then(
           (answer): NameCheck | 'unknown' => answer,
           (): NameCheck | 'unknown' => 'unknown',

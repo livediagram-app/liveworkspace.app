@@ -99,7 +99,7 @@ describe('duplicateSelected', () => {
   });
 });
 
-// docs/specs/006-design/layers.md: a Duplicate never adds to a hidden or locked layer. A connector or badge riding along with the
+// docs/specs/006-site/layers.md: a Duplicate never adds to a hidden or locked layer. A connector or badge riding along with the
 // selection from such a layer was copied onto it, where the copy could not be seen, or moved, or deleted.
 describe('a duplicate with riders on a hidden or locked layer', () => {
   const layers = [

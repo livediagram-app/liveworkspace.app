@@ -1,4 +1,4 @@
-// Copies and shut layers (docs/specs/006-design/layers.md): a copy keeps its layer only while that layer is open. One whose layer
+// Copies and shut layers (docs/specs/006-site/layers.md): a copy keeps its layer only while that layer is open. One whose layer
 // is hidden or locked would be added where nobody could see or touch it. A selection never holds such an element, but
 // a badge, a connector or an arrow riding along with one can sit on such a layer.
 

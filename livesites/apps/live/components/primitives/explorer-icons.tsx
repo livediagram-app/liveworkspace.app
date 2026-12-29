@@ -65,7 +65,7 @@ export function FolderSolidIcon({ open = false, size = 13 }: IconProps & { open?
 // The line folder: the panel tree's folders, and every menu's Change Folder / folder chip.
 export const FolderOutlineIcon = lucideGlyph(lucideFolder, 12);
 
-// Sparkle for the synthetic "Generated" folder (AI / MCP-created designs): the one shared sparkle.
+// Sparkle for the synthetic "Generated" folder (AI / MCP-created sites): the one shared sparkle.
 export function SparkleIcon({ size = 13 }: IconProps) {
   return <SharedSparkleIcon size={size} />;
 }
@@ -110,11 +110,11 @@ export function TrashIcon({ size = 13 }: IconProps) {
 
 export const OpenIcon = lucideGlyph(lucideExternalLink, 13);
 
-// Offline Mode conversions (docs/specs/006-design/offline-mode.md), from the design menu: a cloud with
+// Offline Mode conversions (docs/specs/006-site/offline-mode.md), from the site menu: a cloud with
 // an arrow going up into it, and a tray with an arrow coming down.
 export const SyncIcon = lucideGlyph(lucideCloudUpload, 14);
 export const TakeOfflineIcon = lucideGlyph(lucideDownload, 14);
 
-// A clock with an arrow curling back: a design's History. Distinct from
+// A clock with an arrow curling back: a site's History. Distinct from
 // ClockIcon, which the same menu uses for Hide-from-Recent.
 export const HistoryIcon = lucideGlyph(lucideHistory, 16);

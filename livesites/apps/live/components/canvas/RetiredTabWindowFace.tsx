@@ -1,5 +1,5 @@
 // A stored tab window on the canvas (docs/specs/009-elements/tab-window.md "A stored window"): the element is retired,
-// so a window a design was saved with is a still frame named for the tab it showed, as an export draws it. It shows
+// so a window a site was saved with is a still frame named for the tab it showed, as an export draws it. It shows
 // no live tab, fetches nothing and holds no controls: it moves, resizes, copies and deletes like any box.
 import {
   TAB_WINDOW_EMPTY,

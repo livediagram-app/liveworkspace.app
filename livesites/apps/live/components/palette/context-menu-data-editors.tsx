@@ -10,7 +10,7 @@ import {
 } from '@livesites/design';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import { NumberDraftInput } from '@liveworkspace/workbench/components/primitives/NumberDraftInput';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
 import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';
@@ -41,7 +41,7 @@ function DataColour({
   shape: string;
   onPick: (color: string) => void;
 }) {
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   return (
     <ColourSwatchButton
       label={label}

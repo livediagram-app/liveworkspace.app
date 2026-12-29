@@ -72,7 +72,7 @@ describe('usePaletteDragGuides', () => {
     expect(getPaletteDragSnap()).toBeNull();
   });
 
-  // docs/specs/006-design/layers.md "Snapping": the ghost, its guides and the drop never line up with a hidden
+  // docs/specs/006-site/layers.md "Snapping": the ghost, its guides and the drop never line up with a hidden
   // layer; a locked one stays a target.
   it('never snaps to a note on a hidden layer, and still snaps to one on a locked layer', () => {
     const onB = [{ ...note('a', 0), layerId: 'b' } as Element];

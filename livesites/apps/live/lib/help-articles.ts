@@ -71,7 +71,7 @@ export const HELP_ARTICLES = {
   home: 'explorer/home',
   // The Inbox's article keeps the slug it had as Activity, so links already out there keep working.
   inbox: 'explorer/activity',
-  recentDesigns: 'explorer/recent',
+  recentSites: 'explorer/recent',
   sharedWithYou: 'explorer/shared-with-you',
   folders: 'explorer/folders',
   defaultFolders: 'explorer/folders/default-folders',
@@ -108,7 +108,7 @@ export const HELP_ARTICLES = {
   guestIdentity: 'account-and-data/guest-identity',
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
-  designNotLoading: 'troubleshooting/design-not-loading',
+  siteNotLoading: 'troubleshooting/design-not-loading',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -269,7 +269,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about the Inbox',
     description: 'Open actions assigned to you or by you, and comment threads you are in.',
   },
-  recentDesigns: {
+  recentSites: {
     title: 'Learn about Recent',
     description: 'Your most recently opened sites, personal and team, in one list.',
   },
@@ -347,7 +347,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about guest vs account',
     description: 'What changes when you sign in, and what stays the same.',
   },
-  designNotLoading: {
+  siteNotLoading: {
     title: 'Learn about loading problems',
     description: 'Steps to try when a site will not open.',
   },

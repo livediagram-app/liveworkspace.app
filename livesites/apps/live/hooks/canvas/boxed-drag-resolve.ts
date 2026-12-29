@@ -415,7 +415,7 @@ function unionMinScale(elements: Element[], startBounds: ReadonlyMap<string, Sha
   return floor;
 }
 
-// How a resize frame's hugging text boxes are sized (docs/specs/006-design/design-structure.md):
+// How a resize frame's hugging text boxes are sized (docs/specs/006-site/site-structure.md):
 // the handle, whether the ratio is kept (Shift or the element's lock), and the DOM
 // measure. Given only for a single element; it applies to a text box that fits or wraps.
 type TextHugResize = {

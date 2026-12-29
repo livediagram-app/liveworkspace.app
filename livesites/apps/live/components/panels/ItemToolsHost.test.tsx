@@ -13,10 +13,10 @@ vi.mock('@liveworkspace/workbench/components/chrome/useItemToolsRows', () => ({
 vi.mock('@/hooks/persistence/useAccountBootstrap', () => ({
   useAccountBootstrap: () => ({ isSignedIn: true, accountUserId: 'u1' }),
 }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => ({ syncToCloud: async () => {}, selfParticipant: { id: 'u1' } }),
 }));
-vi.mock('@/hooks/persistence/useIsOfflineDesign', () => ({ useIsOfflineDesign: () => false }));
+vi.mock('@/hooks/persistence/useIsOfflineSite', () => ({ useIsOfflineSite: () => false }));
 vi.mock('@/lib/api-client', () => ({ getSessionSharePassword: () => null }));
 vi.mock('@/lib/explorer-host', () => ({ itemHref: () => '/x', useTokenTeams: () => [] }));
 vi.mock('@liveworkspace/workbench/lib/index-client', () => ({ indexClient: {} }));
@@ -27,7 +27,7 @@ afterEach(() => rows.mockClear());
 
 const door: SnapshotsDoor = {
   api: { list: vi.fn(), read: vi.fn(), take: vi.fn(), remove: vi.fn(), revert: vi.fn() },
-  noun: 'design',
+  noun: 'site',
   viewerId: 'u1',
 };
 
@@ -41,7 +41,7 @@ describe('ItemToolsHost', () => {
   it('hands History the Snapshots of an editor who may take them, beside the timeline', () => {
     render(
       <SnapshotsDoorProvider door={door}>
-        <ItemToolsHost currentDesignId="i1" currentShareCode={null} />
+        <ItemToolsHost currentSiteId="i1" currentShareCode={null} />
       </SnapshotsDoorProvider>,
     );
     expect(last().snapshots).toMatchObject({ useExtras: expect.any(Function) });
@@ -51,7 +51,7 @@ describe('ItemToolsHost', () => {
   it('hands none without the door, and no timeline for a share link', () => {
     render(
       <SnapshotsDoorProvider door={null}>
-        <ItemToolsHost currentDesignId="i1" currentShareCode="abc" />
+        <ItemToolsHost currentSiteId="i1" currentShareCode="abc" />
       </SnapshotsDoorProvider>,
     );
     expect(last().snapshots).toBeNull();

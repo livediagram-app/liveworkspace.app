@@ -10,7 +10,7 @@
 //   url) onto the current selection, or remove it when passed null.
 //   History-committed.
 // - `followLink`: navigate, switch tab for tab/element links, full
-//   page-load to another design, or open an external URL in a new tab.
+//   page-load to another site, or open an external URL in a new tab.
 
 import { useState } from 'react';
 import { type Element, type ElementLink, type Tab } from '@livesites/design';
@@ -40,12 +40,12 @@ type ElementLinksDeps = {
   setSelectedId: (id: string | null) => void;
   setEditingId: (id: string | null) => void;
   setFormatSourceId: (id: string | null) => void;
-  // Full page-load navigation to another design (for design links).
-  openDesign: (id: string) => void;
+  // Full page-load navigation to another site (for design links).
+  openSite: (id: string) => void;
 };
 
 // The link picker's modes; `screen` is a wireframe tab's (docs/specs/007-editor/wireframe-pages.md "Setting a link").
-export type LinkPickerMode = 'url' | 'tab' | 'design' | 'screen';
+export type LinkPickerMode = 'url' | 'tab' | 'site' | 'screen';
 
 export function useElementLinks(deps: ElementLinksDeps) {
   const {
@@ -57,7 +57,7 @@ export function useElementLinks(deps: ElementLinksDeps) {
     setSelectedId,
     setEditingId,
     setFormatSourceId,
-    openDesign,
+    openSite,
   } = deps;
 
   // Link picker state. Lives at the page level (rather than inside
@@ -176,12 +176,12 @@ export function useElementLinks(deps: ElementLinksDeps) {
       setFormatSourceId(null);
       return;
     }
-    if (link.kind === 'design') {
+    if (link.kind === 'site') {
       // Navigate to a different design entirely. Same shape as
-      // openDesign (which does a full-page load), so saves +
+      // openSite (which does a full-page load), so saves +
       // realtime room handoff land through the normal hydration
       // path on the destination route.
-      openDesign(link.designId);
+      openSite(link.siteId);
       return;
     }
     if (link.kind === 'url') {

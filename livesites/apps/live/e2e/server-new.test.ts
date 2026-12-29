@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// A guest's own /new keeps the new design Offline (docs/specs/006-design/save-locations.md), where the index has no
+// A guest's own /new keeps the new site Offline (docs/specs/006-site/save-locations.md), where the index has no
 // item, so a spec that then reads or writes it through the api fails on `grant on <id>: 404`. The fixtures that make a
 // site for a spec (startSite, serverNewUrl) reach /new on the server (docs/specs/003-system-architecture/e2e-smoke.md).
 

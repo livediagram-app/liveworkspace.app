@@ -9,15 +9,15 @@ import { siteStepsOf } from '@livesites/design/site';
 import { applySiteChanges, siteChecks, sitePageLines } from '@livesites/edit-operations';
 import { siteOfApp } from '@liveworkspace/sites';
 import { relayPages } from '../room-client';
-import type { DesignDTO, DesignEnv } from '../types';
+import type { SiteDTO, SiteEnv } from '../types';
 import { readStoredTab } from './stored-tab';
 import { SUBMIT_ATTEMPTS } from './submit';
 import { writeTabAtRev } from './tab-fields';
 import type { Author } from './write';
 
 type SiteArgs = {
-  env: DesignEnv;
-  design: DesignDTO;
+  env: SiteEnv;
+  site: SiteDTO;
   tabId: string;
   changes: SiteChange[];
   author: Author;
@@ -51,10 +51,10 @@ export function siteRoomOps(before: Tab, after: Tab): RoomOp[] {
 }
 
 export async function submitSite(args: SiteArgs): Promise<SiteResult> {
-  const { env, design, tabId, changes } = args;
-  const where = { designId: design.id, tabId };
+  const { env, site: siteItem, tabId, changes } = args;
+  const where = { siteId: siteItem.id, tabId };
   for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
-    const stored = await readStoredTab(env, design.id, tabId);
+    const stored = await readStoredTab(env, siteItem.id, tabId);
     if (!stored) return { status: 404, body: { error: 'not_found', message: 'No such tab.' } };
     const out = applySiteChanges(stored.tab, changes, { links });
     if ('refusal' in out) {
@@ -66,7 +66,7 @@ export async function submitSite(args: SiteArgs): Promise<SiteResult> {
     let rev = stored.rev;
     if (next.site !== stored.tab.site) {
       const w = await writeTabAtRev(env, {
-        designId: design.id,
+        siteId: siteItem.id,
         tabId,
         stored,
         next,
@@ -89,7 +89,7 @@ export async function submitSite(args: SiteArgs): Promise<SiteResult> {
       }
       rev = w.rev;
       // One op for the whole batch. Awaited, bounded per op; a room that misses it is logged and never fails the write.
-      await relayPages(env, design.id, siteRoomOps(stored.tab, next), '[site-agent]');
+      await relayPages(env, siteItem.id, siteRoomOps(stored.tab, next), '[site-agent]');
     }
     console.info('[site-agent] applied', { ...where, changes: changes.length, rev });
     return {

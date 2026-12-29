@@ -4,7 +4,7 @@
 // export draws it (its device frame, the content cut to the screen, the system bars over it), fitted to the space it
 // is given, with its hotspots over it. On a phone the frame steps aside and the screen alone is shown. The markup is
 // our own renderer's (user text is xmlEscaped inside it), but it draws a person's design (its words, colours and
-// pictures), so it goes in through sanitizedHtml like every other sink of a design's drawing.
+// pictures), so it goes in through sanitizedHtml like every other sink of a site's drawing.
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
 import { useMemo } from 'react';
 import {
@@ -64,7 +64,7 @@ export function PrototypeScreen({
     );
   }, [tab.elements, pages, page]);
   const source = useImageSources(imageIds);
-  // A share link plays as the design opens, before the icon catalogues and the component library are in: drawn again
+  // A share link plays as the site opens, before the icon catalogues and the component library are in: drawn again
   // as each arrives.
   const iconsLoaded = useIconCatalogs();
   const library = useComponentRegistry();

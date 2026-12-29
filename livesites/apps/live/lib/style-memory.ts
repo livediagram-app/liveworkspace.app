@@ -71,7 +71,7 @@ const THEME_VALUE_OF: Readonly<Record<string, 'elementFill' | 'elementStroke' | 
 };
 
 const STORAGE_PREFIX = 'livesites:v2:style-memory:';
-export const styleMemoryKey = (designId: string): string => `${STORAGE_PREFIX}${designId}`;
+export const styleMemoryKey = (siteId: string): string => `${STORAGE_PREFIX}${siteId}`;
 
 export function styleKindOf(el: Element): StyleKindKey | null {
   return el.type === 'arrow'

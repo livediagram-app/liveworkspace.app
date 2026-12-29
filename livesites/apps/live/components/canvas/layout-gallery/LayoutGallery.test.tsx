@@ -8,7 +8,7 @@ import { createShape, layOutPages, newWireframePage, pageDeviceClass } from '@li
 import { layoutCatalogueFor } from '@livesites/templates';
 import { EmptyPageInvite } from '@liveworkspace/workbench/components/canvas/EmptyPageInvite';
 import { LayoutGalleryDialog } from '../LayoutGalleryDialog';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { LayoutGallery } from './LayoutGallery';
 
 afterEach(() => cleanup());

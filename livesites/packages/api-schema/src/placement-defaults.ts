@@ -1,4 +1,4 @@
-// The creation intent (docs/specs/013-workspace/default-folders.md): what a new design is made as, captured once
+// The creation intent (docs/specs/013-workspace/default-folders.md): what a new site is made as, captured once
 // when it is created. The editor and the MCP server send it; the api reads it and passes it on to the index, which
 // resolves and stores default folders.
 
@@ -10,11 +10,11 @@ import {
   type TabKind,
 } from '@livesites/design';
 
-/** The tab kinds a design can be created with. */
+/** The tab kinds a site can be created with. */
 export const CREATION_TAB_KINDS = ['diagram'] as const satisfies readonly TabKind[];
 export type CreationTabKind = (typeof CREATION_TAB_KINDS)[number];
 
-/** What a new design is made as, captured once when it is created: the create body's `intent`. */
+/** What a new site is made as, captured once when it is created: the create body's `intent`. */
 export type CreationIntent = {
   mode: EditorMode;
   tabKind: CreationTabKind;
@@ -30,7 +30,7 @@ export function isCreationTabKind(value: unknown): value is CreationTabKind {
   return isMember(CREATION_TAB_KINDS, value);
 }
 
-/** The creation intent of a new design, from its first tab. Every tab opens in Pages. */
+/** The creation intent of a new site, from its first tab. Every tab opens in Pages. */
 export function creationIntentOf(_tab: { opensIn?: string } | undefined): CreationIntent {
   return { mode: DEFAULT_EDITOR_MODE, tabKind: DEFAULT_TAB_KIND };
 }

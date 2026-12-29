@@ -45,7 +45,7 @@ function pastedAfter(selected: string, opts?: { cut: boolean }): string[] {
       setSelectedId: () => {},
       setMultiSelectedIds: () => {},
       ownerId: 'me',
-      designId: 'd',
+      siteId: 'd',
       toast: { error: vi.fn(), info: vi.fn() } as never,
     }),
   );

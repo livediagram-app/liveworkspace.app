@@ -1,13 +1,13 @@
 // `export --all --to <dir> [--format json,svg,png]` (docs/specs/015-api/blueprints/cli.md "Pull and push",
-// CLI29): every design the token can read, written read-only for backups and docs. `json` is the editor's
-// `livesites.design` envelope; the other formats are one file per tab under `<slug>/`. Two designs at a time;
-// a rate-limited read waits a minute and tries again, up to three times. A design that fails is reported and the
+// CLI29): every site the token can read, written read-only for backups and docs. `json` is the editor's
+// `livesites.site` envelope; the other formats are one file per tab under `<slug>/`. Two sites at a time;
+// a rate-limited read waits a minute and tries again, up to three times. A site that fails is reported and the
 // rest still go (CLI84).
 
-import { EXPORT_FORMATS, listAllDesigns, tabPath, type VerbContext } from '@livesites/agent-verbs';
+import { EXPORT_FORMATS, listAllSites, tabPath, type VerbContext } from '@livesites/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
-import type { DesignResponse } from '@livesites/api-schema';
-import { designToEnvelopeText, type EnvelopeTab, type Tab } from '@livesites/design';
+import type { SiteResponse } from '@livesites/api-schema';
+import { siteToEnvelopeText, type EnvelopeTab, type Tab } from '@livesites/design';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
 import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
@@ -83,22 +83,22 @@ const TAB_FILES: Record<Exclude<ExportFormat, 'json'>, string> = {
   png: 'png',
 };
 
-async function exportDesign(
+async function exportSite(
   io: CliIo,
   ctx: VerbContext,
-  designId: string,
+  siteId: string,
   slug: string,
   dir: string,
   formats: readonly ExportFormat[],
 ): Promise<string[]> {
-  const { design } = await patiently(ctx, () =>
-    ctx.api.json<DesignResponse>(`/designs/${encodeURIComponent(designId)}`),
+  const { site: siteItem } = await patiently(ctx, () =>
+    ctx.api.json<SiteResponse>(`/sites/${encodeURIComponent(siteId)}`),
   );
-  const ordered = [...design.tabs].sort((a, b) => a.orderIndex - b.orderIndex);
+  const ordered = [...siteItem.tabs].sort((a, b) => a.orderIndex - b.orderIndex);
   const tabs: EnvelopeTab[] = [];
   for (const summary of ordered) {
     const { tab } = await patiently(ctx, () =>
-      ctx.api.json<{ tab: Tab }>(tabPath(design.id, summary.id)),
+      ctx.api.json<{ tab: Tab }>(tabPath(siteItem.id, summary.id)),
     );
     tabs.push({ ...tab, ...(summary.folder ? { folder: summary.folder } : {}) });
   }
@@ -108,7 +108,7 @@ async function exportDesign(
     written.push(path);
   };
   if (formats.includes('json')) {
-    const text = designToEnvelopeText(design, tabs, ctx.now());
+    const text = siteToEnvelopeText(siteItem, tabs, ctx.now());
     await write(joinPath(dir, `${slug}${PULL_FILE_SUFFIX}`), `${text}\n`);
   }
   const perTab = formats.filter((f): f is Exclude<ExportFormat, 'json'> => f !== 'json');
@@ -120,7 +120,7 @@ async function exportDesign(
     const base = joinPath(tabDir, tabSlugs.get(tab.id)!);
     // One render a tab, however many formats are drawn from it: svg,png read it once, not once a format.
     const { body } = await patiently(ctx, () =>
-      ctx.api.text(`${tabPath(design.id, tab.id)}/render.svg`),
+      ctx.api.text(`${tabPath(siteItem.id, tab.id)}/render.svg`),
     );
     for (const format of perTab) {
       const path = `${base}.${TAB_FILES[format]}`;
@@ -139,7 +139,7 @@ export async function exportAll(
   ctx: VerbContext,
   host: string,
   input: ExportInput,
-): Promise<{ paths: string[]; designs: number; exit: number }> {
+): Promise<{ paths: string[]; sites: number; exit: number }> {
   if (!input.all)
     throw new CliError({
       exit: EXIT.usage,
@@ -148,26 +148,19 @@ export async function exportAll(
       hint: 'one site: livesites pull <site>',
     });
   const formats = formatsOf(input.format);
-  const designs = await patiently(ctx, () => listAllDesigns(ctx.api));
-  const slugs = uniqueSlugs(designs);
+  const siteItems = await patiently(ctx, () => listAllSites(ctx.api));
+  const slugs = uniqueSlugs(siteItems);
   await io.files.mkdir(input.to);
-  ctx.log(`export ${designs.length} sites as ${formats.join(',')}`);
-  const results = new Array<string[] | null>(designs.length).fill(null);
+  ctx.log(`export ${siteItems.length} sites as ${formats.join(',')}`);
+  const results = new Array<string[] | null>(siteItems.length).fill(null);
   let exit: ExitCode = EXIT.done;
   let next = 0;
   const worker = async () => {
-    while (next < designs.length) {
+    while (next < siteItems.length) {
       const index = next++;
-      const site = designs[index]!;
+      const site = siteItems[index]!;
       try {
-        results[index] = await exportDesign(
-          io,
-          ctx,
-          site.id,
-          slugs.get(site.id)!,
-          input.to,
-          formats,
-        );
+        results[index] = await exportSite(io, ctx, site.id, slugs.get(site.id)!, input.to, formats);
       } catch (err) {
         const failure = failureOf(err, host);
         io.stderr(
@@ -182,5 +175,5 @@ export async function exportAll(
   };
   await Promise.all(Array.from({ length: EXPORT_CONCURRENCY }, worker));
   const done = results.filter((r): r is string[] => r !== null);
-  return { paths: done.flat(), designs: done.length, exit };
+  return { paths: done.flat(), sites: done.length, exit };
 }

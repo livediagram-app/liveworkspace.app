@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 import {
   apiLoadComponents,
   apiPatchComponent,
@@ -8,12 +8,12 @@ import {
 } from './components';
 import {
   __setOfflineBackend,
-  offlineCreateDesign,
+  offlineCreateSite,
   offlineLoadComponents,
 } from '../offline/offline-store';
 import { memBackend } from '../offline/offline-test-utils';
 
-const main: DesignComponent = {
+const main: CanvasComponent = {
   id: 'c1',
   name: 'Header',
   width: 100,
@@ -43,10 +43,10 @@ describe('component library calls', () => {
   it('loads the mains, skipping one that does not validate', async () => {
     const calls = stubFetch({ components: [main, { ...main, id: 'bad/id' }] });
     expect(await apiLoadComponents('o', 'd1', 'SHARE')).toEqual([main]);
-    expect(calls[0]!.url).toMatch(/\/designs\/d1\/components$/);
+    expect(calls[0]!.url).toMatch(/\/sites\/d1\/components$/);
   });
 
-  it('answers none when the design has no library yet (404)', async () => {
+  it('answers none when the site has no library yet (404)', async () => {
     stubFetch({ error: 'not_found' }, 404);
     expect(await apiLoadComponents('o', 'd1', null)).toEqual([]);
   });
@@ -55,7 +55,7 @@ describe('component library calls', () => {
     const calls = stubFetch({ component: main });
     expect(await apiPutComponent('o', 'd1', main, null)).toEqual(main);
     expect(calls[0]!.init.method).toBe('PUT');
-    expect(calls[0]!.url).toMatch(/\/designs\/d1\/components\/c1$/);
+    expect(calls[0]!.url).toMatch(/\/sites\/d1\/components\/c1$/);
     expect(await cloudPutComponent('o', 'd1', main, null)).toEqual(main);
     await apiPatchComponent('o', 'd1', 'c1', { name: 'Nav' }, null, main);
     expect(calls[2]!.init.method).toBe('PATCH');
@@ -67,7 +67,7 @@ describe('component library calls', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     const id = 'offline-d1';
-    await offlineCreateDesign({ id, name: 'Doc', tabs: [] }, 100);
+    await offlineCreateSite({ id, name: 'Doc', tabs: [] }, 100);
     expect(await apiLoadComponents('o', id, null)).toEqual([]);
     await apiPutComponent('o', id, main, null);
     const renamed = { ...main, name: 'Nav', updatedAt: 2 };

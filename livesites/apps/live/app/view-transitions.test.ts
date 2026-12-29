@@ -15,7 +15,7 @@ const classesIn = (css: string) =>
   );
 
 describe('View Transitions', () => {
-  it('leave the design root out, so only a named surface is captured', () => {
+  it('leave the site root out, so only a named surface is captured', () => {
     expect(globals).toMatch(/html\s*\{\s*view-transition-name:\s*none;\s*\}/);
   });
 

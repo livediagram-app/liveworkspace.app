@@ -66,7 +66,7 @@ const MODEL: PageEditsModel<Tab, Page, LaidOutPage, InkMemory> = {
   pagesOf,
   layOutPages,
   pageUnits,
-  // A design's pages each stand alone: only the page's own lock refuses its edits.
+  // A site's pages each stand alone: only the page's own lock refuses its edits.
   lockRefuses: (pages, pageId) => pageLockRefuses(pages, pageId),
   pageLockSet,
   pageTurned,
@@ -75,7 +75,7 @@ const MODEL: PageEditsModel<Tab, Page, LaidOutPage, InkMemory> = {
   pageBackgroundSet,
   pageMovedTo,
   pageRemoved,
-  // No pages, no elements: Start Designing opens again (docs/specs/007-editor/start-diagramming.md).
+  // No pages, no elements: Start Building opens again (docs/specs/007-editor/start-diagramming.md).
   emptied: (t) => ({ ...t, elements: [], pages: [] }),
   // A page without a turn: a device's screen.
   pageHasOrientation,

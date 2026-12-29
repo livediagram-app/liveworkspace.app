@@ -22,7 +22,7 @@ import {
   trustedTypesBootScript,
 } from '@livesites/ui';
 import {
-  DESIGN_GRANT_BOOT_SCRIPT,
+  SITE_GRANT_BOOT_SCRIPT,
   REDUCE_MOTION_BOOT_SCRIPT,
   WEBFONTS_STYLESHEET_ID,
   WEBFONTS_SWAP_SCRIPT,
@@ -103,7 +103,7 @@ export const viewport: Viewport = {
 // additive (signed-in users get per-account persistence; guests keep
 // the localStorage participant id).
 //
-// The existing app/not-found.tsx → EditorPage mechanism (docs/specs/007-editor/new-design-route.md, fixes
+// The existing app/not-found.tsx → EditorPage mechanism (docs/specs/007-editor/new-site-route.md, fixes
 // the static-export dynamic-segment 404) is unaffected by the provider:
 // AuthProvider doesn't touch the route tree.
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -126,8 +126,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script {...htmlProps(SILENT_SIGN_IN_BOOT_SCRIPT)} />
         {/* Ids work outside a secure context too (docs/specs/016-platform/secure-context.md), before any app code. */}
         <script {...htmlProps(RANDOM_UUID_BOOT_SCRIPT)} />
-        {/* A design's grant, asked for while the code loads (lib/api/design-grants.ts). */}
-        <script {...htmlProps(DESIGN_GRANT_BOOT_SCRIPT)} />
+        {/* A site's grant, asked for while the code loads (lib/api/site-grants.ts). */}
+        <script {...htmlProps(SITE_GRANT_BOOT_SCRIPT)} />
         {/* Then the stale HTML guard (docs/specs/016-platform/stale-builds.md "The pre-boot
             guard"), listening before any build asset can fail to load. Its source is static; its
             settings ride as data attributes on this element. */}

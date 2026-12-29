@@ -6,7 +6,7 @@ import { approvalRequestedEmail } from './templates';
 const env = { APP_BASE_URL: 'https://app.test' } as unknown as Env;
 
 describe('approvalRequestedEmail', () => {
-  it('names who asked, the design, the day and the note, and opens the design', () => {
+  it('names who asked, the site, the day and the note, and opens the site', () => {
     const email = approvalRequestedEmail(env, {
       requesterName: 'Ada <Lovelace>',
       item: { id: 'item 1', name: 'Q3 & Q4' },
@@ -20,11 +20,11 @@ describe('approvalRequestedEmail', () => {
       '<strong>Q3 &amp; Q4</strong> by <strong>20 November 2026</strong>',
     );
     expect(email.html).toContain('Check the dates');
-    expect(email.html).toContain('https://app.test/design/item%201');
+    expect(email.html).toContain('https://app.test/site/item%201');
     expect(email.unsubscribeUrl).toEqual(expect.any(String));
   });
 
-  it('says a teammate and a shared design when it knows neither, and cuts a long note', () => {
+  it('says a teammate and a shared site when it knows neither, and cuts a long note', () => {
     const email = approvalRequestedEmail(env, {
       requesterName: null,
       item: { id: 'i', name: '  ' },

@@ -28,13 +28,13 @@ import type {
   TextAlignY,
 } from '@livesites/design';
 import { useContext, useMemo, useState } from 'react';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { elementRunDefaults } from '@liveworkspace/workbench/components/label-editor/label-style';
 import { HoverCard } from '@livesites/ui';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import { useTextContrast } from '@/hooks/ui/useTextContrast';
 
 // What the swatch shows while the selection has no colour of its own.
@@ -73,7 +73,7 @@ export function RichTextToolbar({
 }) {
   const toggles = runToggles('bold', 'italic', 'underline', 'strikethrough');
   const appearance = useCanvasSurface();
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   // Judged only while the colour picker is open, on the element as stored: the one handed to the editor is
   // projected for the canvas (on a dark canvas its text colour is the drawn light ink, not what exports).
   const [colourOpen, setColourOpen] = useState(false);

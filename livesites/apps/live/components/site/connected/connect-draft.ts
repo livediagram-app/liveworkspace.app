@@ -71,7 +71,7 @@ export const ARTICLE_COUNTS: { id: number; label: string }[] = [
   { id: 12, label: '12' },
   { id: 0, label: 'All' },
 ];
-export const DESIGN_SHOW_CHOICES: ShowChoice<DesignShow>[] = [
+export const SITE_SHOW_CHOICES: ShowChoice<DesignShow>[] = [
   { id: 'gallery', label: 'Gallery', words: 'The pages side by side, each with its name.' },
   { id: 'showcase', label: 'Showcase', words: 'The first page large, the rest in a row under it.' },
   { id: 'filmstrip', label: 'Filmstrip', words: 'Large pages in a row that scrolls sideways.' },
@@ -119,7 +119,7 @@ export function draftFrom(
     designTab: null,
     designPages: [],
     pages: [],
-    designShow: isOf(DESIGN_SHOW_CHOICES, preset) ? preset : 'gallery',
+    designShow: isOf(SITE_SHOW_CHOICES, preset) ? preset : 'gallery',
   };
   if (!source) return draft;
   draft.picked = {

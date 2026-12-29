@@ -11,7 +11,7 @@ import { ColourPopover } from '@/components/colour/ColourPopover';
 import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwatch';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import {
   LASER_PRESENCE,
   laserColour,
@@ -32,7 +32,7 @@ export function LaserColourRow({
   onOpen?: () => void;
 }) {
   const appearance = useCanvasSurface();
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   const [open, setOpen] = useState(false);
   // The trigger, held in state (a callback ref) so the popover can anchor to it during render.
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);

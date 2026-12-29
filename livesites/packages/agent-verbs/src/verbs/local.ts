@@ -78,14 +78,14 @@ export const apiCall = defineVerb({
   local: true,
   input: z.object({
     method: z.string().describe('GET, POST, PUT, PATCH or DELETE'),
-    path: z.string().describe('A path under /api, such as /designs'),
+    path: z.string().describe('A path under /api, such as /sites'),
     body: z.string().optional().describe('A file with the request body, or - for stdin'),
   }),
   output: z.object({ text: z.string(), status: z.number() }),
   text: ({ text }) => [text],
   cli: {
     positionals: ['method', 'path'],
-    examples: ['livesites api GET /designs', 'livesites api POST /designs --body site.json'],
+    examples: ['livesites api GET /sites', 'livesites api POST /sites --body site.json'],
     prints: 'the response body',
   },
 });
@@ -243,7 +243,7 @@ export const watch = defineVerb({
   json: () => undefined,
 });
 
-// One design to a file and back (blueprint "Pull and push"): they read and write files, so the CLI runs them.
+// One site to a file and back (blueprint "Pull and push"): they read and write files, so the CLI runs them.
 export const pull = defineVerb({
   id: 'pull',
   files: true,
@@ -299,7 +299,7 @@ export const push = defineVerb({
   },
 });
 
-// Every design to files, read-only, for backups and docs (blueprint "Pull and push", CLI29).
+// Every site to files, read-only, for backups and docs (blueprint "Pull and push", CLI29).
 export const EXPORT_FORMATS = ['json', 'svg', 'png'] as const;
 
 export const exportAll = defineVerb({
@@ -318,10 +318,10 @@ export const exportAll = defineVerb({
       .default('json')
       .describe(`A comma-separated list of ${EXPORT_FORMATS.join(', ')}`),
   }),
-  output: z.object({ paths: z.array(z.string()), designs: z.number(), exit: z.number() }),
-  text: ({ paths, designs }) => [
+  output: z.object({ paths: z.array(z.string()), sites: z.number(), exit: z.number() }),
+  text: ({ paths, sites: siteItems }) => [
     ...paths,
-    `${designs} site${designs === 1 ? '' : 's'} · ${paths.length} file${paths.length === 1 ? '' : 's'}`,
+    `${siteItems} site${siteItems === 1 ? '' : 's'} · ${paths.length} file${paths.length === 1 ? '' : 's'}`,
   ],
   quiet: ({ paths }) => paths,
   exitCode: ({ exit }) => exit,

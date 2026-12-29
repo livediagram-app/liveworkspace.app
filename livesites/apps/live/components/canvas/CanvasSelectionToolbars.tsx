@@ -29,7 +29,7 @@ import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar
 import { libraryDraftOf } from '@/lib/library-draft';
 import { SelectionPopover } from '@/components/canvas/SelectionPopover';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { useBulkCreatePeek } from '@/components/bulk-create/bulk-create-open';
 
 // The floating selection toolbars (docs/specs/008-canvas/canvas-and-palette.md): the single-selection popover
@@ -160,7 +160,7 @@ export function CanvasSelectionToolbars({
             }
             onDuplicate={readOnly ? undefined : selected ? onDuplicateSelected : undefined}
             saveToLibrary={readOnly || !selected ? undefined : () => libraryDraftOf([selected])}
-            // Intra-layer z-order (docs/specs/006-design/layers.md): stack within the element's own
+            // Intra-layer z-order (docs/specs/006-site/layers.md): stack within the element's own
             // band. The element menu's Bring to Front moves LAYERS; these
             // are the missing nudge for two things on the same one.
             onBringToFront={readOnly || !selected ? undefined : props.onBringSelectedToFront}

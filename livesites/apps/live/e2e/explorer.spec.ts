@@ -78,10 +78,10 @@ const toast = (page: Page, text: string) =>
   page.getByRole('status').getByText(text, { exact: true });
 
 // A new site, Offline: /new is what the welcome's Start Blank opens (its startBlankHref), which makes a guest's site
-// kept in this browser and opens it (docs/specs/006-design/save-locations.md "The default depends on who is creating").
+// kept in this browser and opens it (docs/specs/006-site/save-locations.md "The default depends on who is creating").
 async function newOfflineSite(page: Page): Promise<string> {
   await page.goto('/new?start=blank');
-  await page.waitForURL(/\/design\/[0-9a-f-]{36}/, { timeout: 30_000 });
+  await page.waitForURL(/\/site\/[0-9a-f-]{36}/, { timeout: 30_000 });
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   const id = new URL(page.url()).pathname.split('/').pop()!;
   await expect.poll(() => thisBrowserList(page)).toContain(id);
@@ -131,7 +131,7 @@ async function showOffline(page: Page): Promise<void> {
     .click();
 }
 
-test('a guest makes, syncs, renames, opens, files, deletes and restores a design', async ({
+test('a guest makes, syncs, renames, opens, files, deletes and restores a site', async ({
   page,
   pageErrors,
   baseURL,
@@ -168,7 +168,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   await page.goto('/explorer');
   await showOffline(page);
   await offlineRow(page, id).getByRole('link').first().click();
-  await page.waitForURL(new RegExp(`/design/${id}`));
+  await page.waitForURL(new RegExp(`/site/${id}`));
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
 
   // Sharing needs it on livesites: Share offers Sync Site first, which moves it there in place.
@@ -182,7 +182,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   // the one without that label.
   await page.goto('/explorer');
   await showMyWorkFiles(page);
-  const made = page.locator(`main a[href$="/design/${id}"]:not([aria-label])`);
+  const made = page.locator(`main a[href$="/site/${id}"]:not([aria-label])`);
   await expect(made).toBeVisible();
   const firstTitle = (await made.innerText()).trim();
 
@@ -195,10 +195,10 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   await expect(row(page, 'Roadmap')).toBeVisible();
   await renamed;
 
-  // Open: the row is the design's address in the editor.
+  // Open: the row is the site's address in the editor.
   const opened = indexWrite(page, 'POST', `/items/${id}/open`);
   await row(page, 'Roadmap').click();
-  await page.waitForURL(new RegExp(`/design/${id}`));
+  await page.waitForURL(new RegExp(`/site/${id}`));
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   await opened;
 

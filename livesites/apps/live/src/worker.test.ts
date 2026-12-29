@@ -15,10 +15,10 @@ function env() {
 }
 
 describe('live worker editor route', () => {
-  it('serves the editor page for /design/<id>', async () => {
+  it('serves the editor page for /site/<id>', async () => {
     const { env: e, seen } = env();
-    await worker.fetch(new Request('https://livesites.app/design/abc'), e);
-    expect(seen).toEqual(['/design/placeholder']);
+    await worker.fetch(new Request('https://livesites.app/site/abc'), e);
+    expect(seen).toEqual(['/site/placeholder']);
   });
 
   it('leaves other paths to the static assets', async () => {
@@ -32,7 +32,7 @@ describe('live worker security headers', () => {
   // docs/specs/016-platform/trusted-types.md: every page enforces Trusted Types, the embed included.
   it('enforces Trusted Types on every page', async () => {
     const { env: e } = env();
-    for (const path of ['/design/abc', '/embed', '/sign-in']) {
+    for (const path of ['/site/abc', '/embed', '/sign-in']) {
       const res = await worker.fetch(new Request(`https://livesites.app${path}`), e);
       expect(res.headers.get('Content-Security-Policy'), path).toBe(TRUSTED_TYPES_CSP);
     }
@@ -47,7 +47,7 @@ describe('live worker security headers', () => {
   // walkthroughs.md: recording a walkthrough needs the microphone and camera; the rest stays denied.
   it('lets this origin alone use the camera and the microphone', async () => {
     const { env: e } = env();
-    const res = await worker.fetch(new Request('https://www.livesites.app/design/abc'), e);
+    const res = await worker.fetch(new Request('https://www.livesites.app/site/abc'), e);
     const policy = res.headers.get('Permissions-Policy') ?? '';
     for (const allowed of ['camera=(self)', 'microphone=(self)']) expect(policy).toContain(allowed);
     for (const denied of ['geolocation=()', 'payment=()', 'usb=()'])
@@ -76,7 +76,7 @@ describe('live worker security headers', () => {
       '/embed/workbench/explorer',
       '/embed/workbench/explorer/folder/f1',
       '/embed/workbench/explorer/recent?q=x',
-      '/embed/workbench/design/doc-1?s=CODE2345',
+      '/embed/workbench/site/doc-1?s=CODE2345',
     ]) {
       const res = await worker.fetch(new Request(`https://livesites.app${path}`), e);
       expect(res.headers.get('X-Frame-Options')).toBeNull();
@@ -91,7 +91,7 @@ describe('live worker security headers', () => {
 
   it('denies framing on the editor', async () => {
     const { env: e } = env();
-    for (const path of ['/design/doc-1', '/embedded']) {
+    for (const path of ['/site/doc-1', '/embedded']) {
       const res = await worker.fetch(new Request(`https://livesites.app${path}`), e);
       expect(res.headers.get('X-Frame-Options')).toBe('DENY');
     }

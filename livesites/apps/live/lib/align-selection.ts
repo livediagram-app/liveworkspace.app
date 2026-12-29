@@ -1,4 +1,4 @@
-// Align and Distribute on a design's canvas (docs/specs/008-canvas/align-and-distribute.md): what holds still here
+// Align and Distribute on a site's canvas (docs/specs/008-canvas/align-and-distribute.md): what holds still here
 // and the box one element aligns to (its page). Pure. The actions, the menus, the keys and the commit are every
 // editor's (@liveworkspace/workbench/lib/align-actions, liveworkspace/docs/specs/011-workbench/align-and-distribute.md).
 import type { AlignRect } from '@liveworkspace/workbench/lib/align-actions';

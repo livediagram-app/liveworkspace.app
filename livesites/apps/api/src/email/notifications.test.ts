@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DesignEnv } from '../types';
+import type { SiteEnv } from '../types';
 
 // The owner's address and switches are the liveworkspace accounts Worker's (accounts/, tested on its own).
 vi.mock('../accounts/people', () => ({ emailOf: vi.fn() }));
 vi.mock('../accounts/settings', () => ({ getNotificationPrefs: vi.fn() }));
-vi.mock('../design-room/design-content', () => ({
+vi.mock('../site-room/site-content', () => ({
   claimCommentNotify: vi.fn(),
 }));
 // Whether a team item's maker is still one of its team's joined people (the shared item-readers check) is read
@@ -21,7 +21,7 @@ vi.mock('./client', async (importOriginal) => ({
 
 import { emailOf } from '../accounts/people';
 import { getNotificationPrefs } from '../accounts/settings';
-import { claimCommentNotify } from '../design-room/design-content';
+import { claimCommentNotify } from '../site-room/site-content';
 import type { TeamPerson } from '@liveworkspace/auth-client';
 import { teamPeople } from '../accounts/notify';
 import { indexGrants } from '../accounts/push';
@@ -33,10 +33,10 @@ import { notifyNewComment } from './notifications';
 const env = {
   EMAIL: { send: vi.fn(async () => ({ messageId: 'm' })) },
   APP_BASE_URL: 'https://app.test',
-} as unknown as DesignEnv;
+} as unknown as SiteEnv;
 const liveDoc = { id: 'd1', ownerId: 'u1', name: 'Roadmap', teamId: null };
 const allowAll = {
-  notifyDesignJoin: true,
+  notifySiteJoin: true,
   notifyInviteResponse: true,
   notifyComments: true,
   notifyMilestones: true,
@@ -47,17 +47,17 @@ const allowAll = {
 afterEach(() => vi.clearAllMocks());
 
 describe('commentNotificationEmail', () => {
-  it('names the commenter + design, links to the design, omits comment text', () => {
+  it('names the commenter + design, links to the site, omits comment text', () => {
     const e = commentNotificationEmail(env, 'Roadmap', 'd1', 'Anna');
     expect(e.subject).toMatch(/Anna/);
     expect(e.html).toContain('Roadmap');
-    expect(e.html).toContain('https://app.test/design/d1');
+    expect(e.html).toContain('https://app.test/site/d1');
     // Footer links to the profile so the owner can turn it off (per request).
     expect(e.html).toContain('https://app.test/explorer?settings=notifications');
     expect(e.unsubscribeUrl).toBe('https://app.test/explorer?settings=notifications');
   });
 
-  it('falls back to "Someone" / "your design" when unknown', () => {
+  it('falls back to "Someone" / "your site" when unknown', () => {
     const e = commentNotificationEmail(env, '', 'd1', null);
     expect(e.subject).toMatch(/Someone/);
     expect(e.html).toContain('your site');
@@ -73,7 +73,7 @@ describe('commentNotificationEmail', () => {
 
 describe('notifyNewComment', () => {
   it('does nothing when email is off', async () => {
-    await notifyNewComment({} as DesignEnv, liveDoc, 'Anna');
+    await notifyNewComment({} as SiteEnv, liveDoc, 'Anna');
     expect(emailOf).not.toHaveBeenCalled();
   });
 

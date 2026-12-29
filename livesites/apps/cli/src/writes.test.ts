@@ -5,7 +5,7 @@ import { run } from './main';
 import { capabilities, fakeIo, NOW, TOKEN, type Route } from './testing/fake-io';
 
 const DOC = 'aaaa1111-0000-4000-8000-000000000001';
-const TAB = `/api/designs/${DOC}/tabs/main`;
+const TAB = `/api/sites/${DOC}/tabs/main`;
 const tabV = (rev: number, labels: string[]) => ({
   tab: {
     id: 'main',
@@ -28,14 +28,14 @@ const tabV = (rev: number, labels: string[]) => ({
 function host(options: { refuse?: () => Response | undefined } = {}) {
   const state = { current: tabV(5, ['A']), requests: [] as ChangesetRequest[] };
   const route: Route = async (request, url) => {
-    if (url.pathname === '/api/designs')
+    if (url.pathname === '/api/sites')
       return Response.json({
-        designs: [{ id: DOC, name: 'Auth flow', savedAt: NOW, ownerId: 'u' }],
+        sites: [{ id: DOC, name: 'Auth flow', savedAt: NOW, ownerId: 'u' }],
       });
     if (url.pathname === '/api/teams') return Response.json({ teams: [] });
-    if (url.pathname === `/api/designs/${DOC}`)
+    if (url.pathname === `/api/sites/${DOC}`)
       return Response.json({
-        design: {
+        site: {
           id: DOC,
           name: 'Auth flow',
           tabs: [{ id: 'main', name: 'Main', orderIndex: 0 }],
@@ -182,7 +182,7 @@ describe('creating from the CLI', () => {
   it("creates a design from a file with a fresh id, as the CLI's", async () => {
     const posted: unknown[] = [];
     const create: Route = async (request, url) => {
-      if (url.pathname !== '/api/designs' || request.method !== 'POST') return undefined;
+      if (url.pathname !== '/api/sites' || request.method !== 'POST') return undefined;
       const body = JSON.parse(await request.text()) as {
         id: string;
         name: string;
@@ -190,7 +190,7 @@ describe('creating from the CLI', () => {
       };
       posted.push(body);
       return Response.json(
-        { design: { id: body.id, name: body.name, tabs: body.tabs } },
+        { site: { id: body.id, name: body.name, tabs: body.tabs } },
         { status: 201 },
       );
     };
@@ -198,7 +198,7 @@ describe('creating from the CLI', () => {
       { id: 'a', type: 'shape', shape: 'square', x: 0, y: 0, width: 120, height: 60, label: 'A' },
     ];
     const io = session(create, { files: { '/work/page.json': JSON.stringify(elements) } });
-    const result = await cli(io, ['design', 'create', 'Shop', '-f', 'page.json']);
+    const result = await cli(io, ['site', 'create', 'Shop', '-f', 'page.json']);
     expect(result.code).toBe(0);
     const [body] = posted as {
       id: string;
@@ -212,7 +212,7 @@ describe('creating from the CLI', () => {
       tabs: [{ name: 'Shop', elements }],
     });
     expect(result.out).toBe(
-      `+ site ${body!.id.slice(0, 8)} "Shop" · 1 tab · https://www.livesites.app/design/${body!.id}\n`,
+      `+ site ${body!.id.slice(0, 8)} "Shop" · 1 tab · https://www.livesites.app/site/${body!.id}\n`,
     );
   });
 
@@ -220,14 +220,14 @@ describe('creating from the CLI', () => {
     const { route } = host();
     const shared: unknown[] = [];
     const share: Route = async (request, url) => {
-      if (url.pathname !== `/api/designs/${DOC}/share`) return route(request, url);
+      if (url.pathname !== `/api/sites/${DOC}/share`) return route(request, url);
       shared.push(JSON.parse(await request.text()));
       return Response.json({ link: { code: 'abc', role: 'view', expiresAt: null } });
     };
     const io = session(share);
-    expect((await cli(io, ['design', 'share', 'Auth flow', '--no-require-sign-in'])).code).toBe(0);
-    await cli(io, ['design', 'share', 'Auth flow', '--require-sign-in']);
-    await cli(io, ['design', 'share', 'Auth flow']);
+    expect((await cli(io, ['site', 'share', 'Auth flow', '--no-require-sign-in'])).code).toBe(0);
+    await cli(io, ['site', 'share', 'Auth flow', '--require-sign-in']);
+    await cli(io, ['site', 'share', 'Auth flow']);
     expect(shared).toEqual([
       { role: 'participate', expiry: 'never', requireSignIn: false },
       { role: 'participate', expiry: 'never', requireSignIn: true },
@@ -242,7 +242,7 @@ describe('creating from the CLI', () => {
     const sent: string[] = [];
     const more: Route = async (request, url) => {
       sent.push(`${request.method} ${url.pathname}`);
-      if (url.pathname === `/api/designs/${DOC}/tabs/main/pages`) {
+      if (url.pathname === `/api/sites/${DOC}/tabs/main/pages`) {
         pages.push(JSON.parse(await request.text()));
         return Response.json({ tab: { rev: 6 }, lines: ['Unlocked page 1.'], pages: [] });
       }

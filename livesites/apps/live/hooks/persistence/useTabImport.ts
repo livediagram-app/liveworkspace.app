@@ -15,7 +15,7 @@ import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 // Re-mint element ids (and remap pinned-arrow endpoints) so imported elements can't collide with anything already on
-// the design, with the old-to-new map of the element ids.
+// the site, with the old-to-new map of the element ids.
 export function remintElements(elements: Element[]): {
   elements: Element[];
   ids: Map<string, string>;

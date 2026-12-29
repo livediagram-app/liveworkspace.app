@@ -5,4 +5,4 @@ import { capabilities, fakeIo } from '../testing/fake-io';
 
 // `workbench open` (docs/specs/013-workspace/blueprints/workbench-embeds.md "The CLI"): the suite every product CLI
 // runs, over this CLI.
-describeWorkbenchOpen({ product: PRODUCT, item: 'design', fakeIo, capabilities, run });
+describeWorkbenchOpen({ product: PRODUCT, item: 'site', fakeIo, capabilities, run });

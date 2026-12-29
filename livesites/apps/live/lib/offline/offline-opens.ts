@@ -1,10 +1,10 @@
-// This browser's own opens of the designs stored only here (docs/specs/013-workspace/explorer-home.md
+// This browser's own opens of the sites stored only here (docs/specs/013-workspace/explorer-home.md
 // "Opens"; blueprint docs/specs/013-workspace/blueprints/explorer-home-view.md "Local opens").
 //
 // The server never sees an Offline Mode design, so it cannot count its opens. Offline does,
 // by the server's own rule: the UTC days with an open, inside the 90-day use window, and the last
-// open, so Home's Recent places a local design among the rest. The record sits on the
-// design's own record, so it goes wherever the record goes (the local Trash, a purge, Sync
+// open, so Home's Recent places a local site among the rest. The record sits on the
+// site's own record, so it goes wherever the record goes (the local Trash, a purge, Sync
 // Design) and never leaves the browser.
 
 import { windowStartOf, utcDay } from '@livesites/api-schema';
@@ -37,7 +37,7 @@ export function nextLocalOpens(prev: LocalOpens | undefined, now: number): Local
   };
 }
 
-/** Count an open of a local design. Never throws: a failure is logged and the load goes on. */
+/** Count an open of a local site. Never throws: a failure is logged and the load goes on. */
 export async function offlineRecordOpen(id: string, now: number): Promise<void> {
   try {
     await serializeOfflineWrite(async () => {

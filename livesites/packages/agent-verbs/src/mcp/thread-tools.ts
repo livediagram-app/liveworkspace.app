@@ -7,7 +7,7 @@ import { AGENT_PRODUCT } from '../agent-product';
 
 export const { listThreads: mcpListThreads, changeThreads: mcpChangeThreads } = createThreadTools(
   AGENT_PRODUCT,
-  'designId',
+  'siteId',
 );
 
 export const { listThreads, applyThreadChanges } = createThreadRun(AGENT_PRODUCT);

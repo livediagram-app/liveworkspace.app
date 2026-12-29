@@ -20,9 +20,9 @@ vi.mock('@/lib/inspect-export', async (orig) => ({
 }));
 vi.mock('@/lib/telemetry', () => ({ track: m.track }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => m.toast }));
-vi.mock('@/hooks/persistence/useIsOfflineDesign', () => ({ useIsOfflineDesign: () => m.offline }));
+vi.mock('@/hooks/persistence/useIsOfflineSite', () => ({ useIsOfflineSite: () => m.offline }));
 vi.mock('@/lib/explorer-host', () => ({
-  shareAddress: (code: string) => `https://www.livesites.app/design/shared?s=${code}`,
+  shareAddress: (code: string) => `https://www.livesites.app/site/shared?s=${code}`,
 }));
 
 import { useInspectHost } from './useInspectHost';
@@ -40,10 +40,10 @@ function host(over: Partial<Parameters<typeof useInspectHost>[0]> = {}) {
     wireframeTab: true,
     ready: true,
     activeTab: tab,
-    designId: 'd1',
-    designName: 'Checkout',
+    siteId: 'd1',
+    siteName: 'Checkout',
     sessionShareCode: null,
-    canShareDesign: true,
+    canShareSite: true,
     openShare,
     ...over,
   };
@@ -64,15 +64,15 @@ afterEach(() => {
 
 describe('opening with Inspect', () => {
   it('turns Inspect on once when the address asks and the tab is a wireframe tab', () => {
-    window.history.replaceState(null, '', '/design/shared?s=abc&inspect=1');
+    window.history.replaceState(null, '', '/site/shared?s=abc&inspect=1');
     const { view, input, setCanvasTool } = host();
     expect(setCanvasTool).toHaveBeenCalledWith('inspect');
     setCanvasTool.mockClear();
-    view.rerender({ ...input, designName: 'Renamed' });
+    view.rerender({ ...input, siteName: 'Renamed' });
     expect(setCanvasTool).not.toHaveBeenCalled();
   });
 
-  it('waits for the design to load', () => {
+  it('waits for the site to load', () => {
     window.history.replaceState(null, '', '/?inspect');
     const { view, input, setCanvasTool } = host({ ready: false });
     expect(setCanvasTool).not.toHaveBeenCalled();
@@ -94,16 +94,16 @@ describe('opening with Inspect', () => {
 
 describe('Copy Inspect Link', () => {
   it('copies a visitor’s own link with inspect', async () => {
-    const { view } = host({ sessionShareCode: 'visit', canShareDesign: false });
+    const { view } = host({ sessionShareCode: 'visit', canShareSite: false });
     await act(() => view.result.current.copyLink!());
     expect(writeText).toHaveBeenCalledWith(
-      'https://www.livesites.app/design/shared?s=visit&inspect=1',
+      'https://www.livesites.app/site/shared?s=visit&inspect=1',
     );
     expect(m.listShareLinks).not.toHaveBeenCalled();
     expect(m.track).toHaveBeenCalledWith('UI', 'Copied', 'InspectLink');
   });
 
-  it('copies the design’s live Viewer link for its owner', async () => {
+  it('copies the site’s live Viewer link for its owner', async () => {
     m.listShareLinks.mockResolvedValue({
       links: [
         { code: 'ed', level: 'edit', tabId: null, expiresAt: null },
@@ -112,9 +112,7 @@ describe('Copy Inspect Link', () => {
     });
     const { view } = host();
     await act(() => view.result.current.copyLink!());
-    expect(writeText).toHaveBeenCalledWith(
-      'https://www.livesites.app/design/shared?s=vw&inspect=1',
-    );
+    expect(writeText).toHaveBeenCalledWith('https://www.livesites.app/site/shared?s=vw&inspect=1');
   });
 
   it('opens Share with a note when there is no Viewer link, making none', async () => {
@@ -139,22 +137,22 @@ describe('Copy Inspect Link', () => {
     expect(m.toast.error).toHaveBeenCalledTimes(2);
   });
 
-  it('offers no link for a design kept Offline, or one a visitor may not share', () => {
+  it('offers no link for a site kept Offline, or one a visitor may not share', () => {
     m.offline = true;
     expect(host().view.result.current.copyLink).toBeNull();
     m.offline = false;
-    expect(host({ canShareDesign: false }).view.result.current.copyLink).toBeNull();
+    expect(host({ canShareSite: false }).view.result.current.copyLink).toBeNull();
   });
 
-  it('does nothing without a design', async () => {
-    const { view } = host({ designId: null });
+  it('does nothing without a site', async () => {
+    const { view } = host({ siteId: null });
     await act(() => view.result.current.copyLink!());
     expect(writeText).not.toHaveBeenCalled();
   });
 });
 
 describe('exporting', () => {
-  it('exports the element named for the design and records the format', async () => {
+  it('exports the element named for the site and records the format', async () => {
     const { view } = host();
     const el = { id: 'e' } as never;
     await act(() =>

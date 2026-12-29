@@ -14,7 +14,7 @@ export function BrowserRepairPanel(props: BrowserRepairPanelProps) {
   return (
     <SharedPanel
       product="livesites"
-      noun="designs"
+      noun="sites"
       repair={() => repairBrowserStorage()}
       {...props}
     />

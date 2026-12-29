@@ -6,7 +6,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Tab } from '@livesites/design';
 import type { TestMediaService } from '../test-media-service';
 
-// A started design, as its create writes it (test-sqlite-d1.ts `test_designs`).
+// A started design, as its create writes it (test-sqlite-d1.ts `test_sites`).
 export function liveSite(
   sql: DatabaseSync,
   id: string,
@@ -15,7 +15,7 @@ export function liveSite(
 ) {
   sql
     .prepare(
-      'INSERT INTO test_designs (id, owner_id, name, team_id, saved_at, created_at) VALUES (?, ?, ?, ?, 0, 1)',
+      'INSERT INTO test_sites (id, owner_id, name, team_id, saved_at, created_at) VALUES (?, ?, ?, ?, 0, 1)',
     )
     .run(id, ownerId, id, teamId);
 }

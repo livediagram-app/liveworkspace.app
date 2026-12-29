@@ -12,7 +12,7 @@ import { bulkCreateEdits } from '@/hooks/editor/bulk-create-edits';
 import { localPreview } from '@/lib/drag-preview';
 
 const host = vi.hoisted(() => ({ ctx: {} as Record<string, unknown> }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => host.ctx }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => host.ctx }));
 vi.mock('@liveworkspace/workbench/components/label-editor/plain-text-hug-measure', () => ({
   measureDrawnText: () => () => () => ({ width: 40, height: 16 }),
 }));
@@ -77,8 +77,8 @@ function expose(tab: Tab, setTab: (change: (t: Tab) => Tab) => void) {
   host.ctx = {
     activeTab: tab,
     tabs: [tab],
-    designId: 'd1',
-    designName: 'Event',
+    siteId: 'd1',
+    siteName: 'Event',
     imageContext: null,
     selfParticipant: { id: 'me' },
     selectionStore: selection,
@@ -237,7 +237,7 @@ describe('BulkCreateToolView', () => {
     expect(within(misses).getByText('Row 2 · Photo (Picture)')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
     await waitFor(() => expect(exported.fn).toHaveBeenCalled());
-    expect(exported.fn.mock.calls[0]![0]).toMatchObject({ format: 'pdf', designName: 'Event' });
+    expect(exported.fn.mock.calls[0]![0]).toMatchObject({ format: 'pdf', siteName: 'Event' });
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(await screen.findByRole('button', { name: 'Create 3 Pages' })).toBeTruthy();
   });

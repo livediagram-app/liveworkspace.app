@@ -16,14 +16,14 @@ import {
 // tests can't reach. Every test also fails on any uncaught page error
 // (the `pageErrors` fixture).
 
-// /new asks nothing (docs/specs/007-editor/new-design-route.md): it makes the site, lands on the editor under the
+// /new asks nothing (docs/specs/007-editor/new-site-route.md): it makes the site, lands on the editor under the
 // site's own URL, and the tab with no site yet shows Start a Site (docs/specs/004-interface-design/site-editor.md) with
 // its template cards, proving the client-rendered start mounted, not just the shell.
 const start = (page: Page) => startSiteDialog(page);
 
 test('/new makes a site and opens on Start a Site', async ({ page, pageErrors }) => {
   await page.goto('/new');
-  await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/site\/[0-9a-f-]{36}/, { timeout: 30_000 });
   await expect(start(page)).toBeVisible();
   await expect(start(page).locator('[data-start-template]').first()).toBeVisible();
   expectNoPageErrors(pageErrors);
@@ -31,11 +31,11 @@ test('/new makes a site and opens on Start a Site', async ({ page, pageErrors })
 
 // The first visit itself (docs/specs/003-system-architecture/e2e-smoke.md "Every test opens as a returning guest"):
 // every other test opens as a guest who holds a token, and a browser with none leaves /new for the guest handoff and
-// comes back holding one, then makes its design. Nothing is checked on the page until the round trip is back.
+// comes back holding one, then makes its site. Nothing is checked on the page until the round trip is back.
 test.describe('a first visit', () => {
   test.use({ freshVisitor: true });
 
-  test('goes through the guest handoff and comes back to make a design with a guest token', async ({
+  test('goes through the guest handoff and comes back to make a site with a guest token', async ({
     page,
     pageErrors,
   }) => {
@@ -49,7 +49,7 @@ test.describe('a first visit', () => {
       return at >= 0 && at < visited.length - 1;
     };
     await expect.poll(cameBack, { timeout: 15_000 }).toBe(true);
-    await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/site\/[0-9a-f-]{36}/, { timeout: 30_000 });
     await expect(start(page)).toBeVisible();
     expect(
       await page.evaluate(() => localStorage.getItem('livesites:v2:guest-token')),
@@ -60,7 +60,7 @@ test.describe('a first visit', () => {
 
 // The editor header carries no apps menu: the product's links live in the Explorer panel's footer
 // (docs/specs/013-workspace/explorer-structure.md "Layout").
-test('a new design shows with no apps menu in the header', async ({ page, pageErrors }) => {
+test('a new site shows with no apps menu in the header', async ({ page, pageErrors }) => {
   await page.goto('/new');
   await expect(start(page)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: /^switch section/i })).toHaveCount(0);
@@ -84,12 +84,12 @@ test('Start a Site put away makes the Blank Site: add a section, and it survives
   // without a site.
   await page.goto(await serverNewUrl(page, '/new'));
   await putStartSiteAway(page);
-  await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/);
+  await expect(page).toHaveURL(/\/site\/[0-9a-f-]{36}/);
   await expect.poll(() => frameSections(page)).toBe(2);
 
   // A section from a gallery, drawn in the frame between the header and the footer.
   const saved = page.waitForResponse(
-    (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
+    (r) => r.request().method() === 'PUT' && /\/api\/sites\/[^/]+\/tabs\//.test(r.url()),
   );
   await addSection(page);
   await expect.poll(() => frameSections(page)).toBe(3);

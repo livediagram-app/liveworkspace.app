@@ -16,7 +16,7 @@ import type {
   PaletteSearchItem as SharedPaletteSearchItem,
 } from '@liveworkspace/workbench/lib/editor-search/types';
 import type { ShapeKind, Tab } from '@livesites/design';
-import { UNTITLED_DESIGN_NAME } from '@livesites/templates';
+import { UNTITLED_SITE_NAME } from '@livesites/templates';
 
 export type {
   CommandSearchItem,
@@ -59,24 +59,24 @@ export type PaletteAdd =
   | { type: 'tile'; tileId: string };
 
 export type PaletteSearchItem = SharedPaletteSearchItem<PaletteAdd>;
-export type SearchResultItem = EditorSearchItem<'design', ElementType, PaletteAdd>;
-export type SearchGroup = EditorSearchGroup<'designs', SearchResultItem>;
+export type SearchResultItem = EditorSearchItem<'site', ElementType, PaletteAdd>;
+export type SearchGroup = EditorSearchGroup<'sites', SearchResultItem>;
 
-const SEARCH: EditorSearchConfig<'design', 'designs'> = {
-  library: { kind: 'design', key: 'designs', label: 'Sites', untitled: UNTITLED_DESIGN_NAME },
+const SEARCH: EditorSearchConfig<'site', 'sites'> = {
+  library: { kind: 'site', key: 'sites', label: 'Sites', untitled: UNTITLED_SITE_NAME },
   tableCells: true,
 };
 
-// `designs` are this editor's own; `teamDesigns` its team-library ones. Everything else is the shared input.
+// `sites` are this editor's own; `teamSites` its team-library ones. Everything else is the shared input.
 type SearchInput = Omit<
   EditorSearchInput<Tab, PaletteAdd>,
   'library' | 'teamLibrary' | 'tabGroups'
 > & {
-  designs: EditorSearchInput<Tab, PaletteAdd>['library'];
-  teamDesigns?: EditorSearchInput<Tab, PaletteAdd>['teamLibrary'];
+  sites: EditorSearchInput<Tab, PaletteAdd>['library'];
+  teamSites?: EditorSearchInput<Tab, PaletteAdd>['teamLibrary'];
 };
 
 export function buildSearchResults(input: SearchInput): SearchGroup[] {
-  const { designs, teamDesigns, ...rest } = input;
-  return buildEditorSearchResults({ ...rest, library: designs, teamLibrary: teamDesigns }, SEARCH);
+  const { sites: siteItems, teamSites, ...rest } = input;
+  return buildEditorSearchResults({ ...rest, library: siteItems, teamLibrary: teamSites }, SEARCH);
 }

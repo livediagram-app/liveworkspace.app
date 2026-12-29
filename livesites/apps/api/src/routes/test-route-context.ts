@@ -1,9 +1,9 @@
 import { assertD1Compound } from '@liveworkspace/api-kit/d1-compound-guard';
 import type { TeamClaim } from '@liveworkspace/auth-client';
-import type { DesignGrant } from '../index-service';
+import type { SiteGrant } from '../index-service';
 import { TEST_GRANT_HOOK, type TestGrantCaller } from '../test-sqlite-d1';
-import type { DesignRouteContext, RouteContext, WorkbenchContext } from './context';
-import type { Env, DesignEnv } from '../types';
+import type { SiteRouteContext, RouteContext, WorkbenchContext } from './context';
+import type { Env, SiteEnv } from '../types';
 
 // Shared test builder for RouteContext (docs/specs/003-system-architecture/testing.md). Eight route test
 // files used to hand-roll the same URL → segments → JSON Request →
@@ -40,17 +40,17 @@ export function makeTestRouteContext(
     headers?: Record<string, string>;
     // The caller's joined teams, as its token carries them.
     teams?: TeamClaim[] | null;
-    // The index's grant on the design: given, or (undefined) worked out from a sqliteD1 env as the index would
+    // The index's grant on the site: given, or (undefined) worked out from a sqliteD1 env as the index would
     // (test-sqlite-d1.ts `testGrantFor`).
-    grant?: DesignGrant | null;
+    grant?: SiteGrant | null;
     // Per-test bindings (e.g. a PHOTO_BLOBS stub); an empty
     // Env otherwise.
-    env?: Env | DesignEnv;
+    env?: Env | SiteEnv;
     // Provide to observe background dispatches; absent = the unit-test
     // default where `ctx.waitUntil?.(...)` skips its argument.
     waitUntil?: (promise: Promise<unknown>) => void;
   } = {},
-): DesignRouteContext {
+): SiteRouteContext {
   const url = new URL(`https://api.test${path}`);
   const segments = url.pathname.replace(/^\//, '').split('/');
   const request = new Request(url, {
@@ -60,7 +60,7 @@ export function makeTestRouteContext(
   });
   const accountUserId = opts.accountUserId ?? null;
   const verifiedUserId = opts.verifiedUserId === undefined ? accountUserId : opts.verifiedUserId;
-  const env = designEnvFor(segments, opts.env);
+  const env = siteEnvFor(segments, opts.env);
   const grant =
     opts.grant !== undefined ? opts.grant : testGrant(env, segments, method, opts, verifiedUserId);
   return {
@@ -81,9 +81,9 @@ export function makeTestRouteContext(
   };
 }
 
-// The grant the index would give this caller on the design the path names (or, for a create, the body names).
+// The grant the index would give this caller on the site the path names (or, for a create, the body names).
 function testGrant(
-  env: Env | DesignEnv,
+  env: Env | SiteEnv,
   segments: string[],
   method: string,
   opts: {
@@ -93,17 +93,17 @@ function testGrant(
     body?: unknown;
   },
   verifiedUserId: string | null,
-): DesignGrant | null {
+): SiteGrant | null {
   const hook = (env as unknown as Record<string, unknown>)[TEST_GRANT_HOOK] as
-    ((designId: string, who: TestGrantCaller) => DesignGrant | null) | undefined;
-  if (!hook || segments[1] !== 'designs') return null;
+    ((siteId: string, who: TestGrantCaller) => SiteGrant | null) | undefined;
+  if (!hook || segments[1] !== 'sites') return null;
   const create = segments.length === 2 && method === 'POST';
-  const designId = create
+  const siteId = create
     ? ((opts.body as { id?: unknown } | undefined)?.id as string | undefined)
     : segments[2];
-  if (typeof designId !== 'string' || !designId) return null;
+  if (typeof siteId !== 'string' || !siteId) return null;
   const headers = new Headers(opts.headers);
-  return hook(designId, {
+  return hook(siteId, {
     person: opts.owner ?? verifiedUserId ?? null,
     teams: (opts.teams ?? []).map((t) => t.id),
     code: headers.get('X-Share-Code'),
@@ -111,23 +111,23 @@ function testGrant(
   });
 }
 
-// A request about a design (/api/designs/<id>/…, /api/forms/<code>/…) runs inside the design's Durable Object
-// (routes/designs.ts, routes/forms.ts), whose env carries the design's store: an env without one gets a stand-in,
+// A request about a site (/api/sites/<id>/…, /api/forms/<code>/…) runs inside the site's Durable Object
+// (routes/sites.ts, routes/forms.ts), whose env carries the site's store: an env without one gets a stand-in,
 // so the handler under test takes the in-design path. Any other path keeps the env it was given.
 //
 // The stand-in answers nothing (no rows, no changes) and is not enumerable, so a test asserting the env a
 // mocked module was handed (`toHaveBeenCalledWith({}, …)`) still sees the bindings it gave.
-function designEnvFor(segments: string[], env: Env | DesignEnv | undefined): DesignEnv {
+function siteEnvFor(segments: string[], env: Env | SiteEnv | undefined): SiteEnv {
   const base = env ?? ({} as Env);
-  if ('DESIGN_DB' in base) return base as DesignEnv;
-  if (segments[1] !== 'designs' && segments[1] !== 'forms') return base as DesignEnv;
-  return Object.defineProperty({ ...base }, 'DESIGN_DB', {
-    value: emptyDesignDb(),
+  if ('SITE_DB' in base) return base as SiteEnv;
+  if (segments[1] !== 'sites' && segments[1] !== 'forms') return base as SiteEnv;
+  return Object.defineProperty({ ...base }, 'SITE_DB', {
+    value: emptySiteDb(),
     enumerable: false,
-  }) as DesignEnv;
+  }) as SiteEnv;
 }
 
-function emptyDesignDb(): D1Database {
+function emptySiteDb(): D1Database {
   const statement = {
     bind: () => statement,
     first: async () => null,

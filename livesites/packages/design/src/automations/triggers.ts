@@ -11,4 +11,4 @@ const agentChanged = agentChangedTrigger({
 });
 
 /** livesites's own triggers, in the picker's order. */
-export const DESIGN_TRIGGERS: readonly TriggerKind[] = [agentChanged];
+export const SITE_TRIGGERS: readonly TriggerKind[] = [agentChanged];

@@ -3,8 +3,8 @@
 // the deploy set one. An open editor reads both from traffic it already has, at no request.
 import {
   BUILD_ID_HEADER,
-  DESIGN_FORMAT,
-  DESIGN_FORMAT_HEADER,
+  SITE_FORMAT,
+  SITE_FORMAT_HEADER,
   parseBuildId,
 } from '@livesites/api-schema';
 
@@ -16,7 +16,7 @@ export function withServerRelease(
   if (response.status === 101) return response;
   const build = parseBuildId(buildId);
   const stamp = (headers: Headers) => {
-    headers.set(DESIGN_FORMAT_HEADER, String(DESIGN_FORMAT));
+    headers.set(SITE_FORMAT_HEADER, String(SITE_FORMAT));
     if (build) headers.set(BUILD_ID_HEADER, build);
   };
   try {

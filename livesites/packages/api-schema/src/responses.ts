@@ -5,16 +5,16 @@
 // call site, where a renamed key would drift silently.
 
 import type { LiveDoc, ShareLink, TabRecord } from './index';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 
-// GET / PUT /api/designs/:id, POST /api/designs (+ copy).
-export type DesignResponse = { design: LiveDoc };
-// GET /api/designs/:id/tabs/:tabId.
+// GET / PUT /api/sites/:id, POST /api/sites (+ copy).
+export type SiteResponse = { site: LiveDoc };
+// GET /api/sites/:id/tabs/:tabId.
 export type TabResponse = { tab: TabRecord };
 
 // The component library (docs/specs/009-elements/components.md "Sharing, collaboration and storage"): `GET
-// /api/designs/:id/components`, and one main as a write stored it (`PUT` / `PATCH .../components/:componentId`).
-export type ComponentsResponse = { components: DesignComponent[] };
-export type ComponentResponse = { component: DesignComponent };
-// POST /api/designs/:id/share (+ extend).
+// /api/sites/:id/components`, and one main as a write stored it (`PUT` / `PATCH .../components/:componentId`).
+export type ComponentsResponse = { components: CanvasComponent[] };
+export type ComponentResponse = { component: CanvasComponent };
+// POST /api/sites/:id/share (+ extend).
 export type ShareLinkResponse = { link: ShareLink };

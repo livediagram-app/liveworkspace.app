@@ -15,9 +15,9 @@ export const READ_COPY_MAX_BYTES = 32 * 1024 * 1024;
 type Entry = { key: string; where: string; rev: number; bytes: number; usedAt: number };
 type Index = { version: 1; entries: Entry[] };
 
-async function keyOf(profile: string, designId: string, tabId: string): Promise<string> {
+async function keyOf(profile: string, siteId: string, tabId: string): Promise<string> {
   // The first 8 bytes of the digest, as 16 hex characters.
-  const hex = await sha256Hex(new TextEncoder().encode(`${profile}|${designId}|${tabId}`));
+  const hex = await sha256Hex(new TextEncoder().encode(`${profile}|${siteId}|${tabId}`));
   return hex.slice(0, 16);
 }
 
@@ -43,14 +43,14 @@ export function fileReadCopies(io: CliIo, profile: string, log: DebugLog): ReadC
   };
 
   async function find(
-    designId: string,
+    siteId: string,
     tabId: string,
     pick: (entries: Entry[]) => Entry | undefined,
   ) {
-    const key = await keyOf(profile, designId, tabId);
+    const key = await keyOf(profile, siteId, tabId);
     const index = await readIndex();
     const entry = pick(index.entries.filter((e) => e.key === key));
-    const where = `${designId}/${tabId}`;
+    const where = `${siteId}/${tabId}`;
     const text = entry ? await io.files.read(fileOf(entry)) : null;
     if (!entry || text === null) {
       log(`copy miss ${where}`);
@@ -73,23 +73,23 @@ export function fileReadCopies(io: CliIo, profile: string, log: DebugLog): ReadC
   }
 
   return {
-    latest: (designId, tabId) =>
-      find(designId, tabId, (entries) => entries.toSorted((a, b) => b.rev - a.rev)[0]),
-    at: (designId, tabId, rev) =>
-      find(designId, tabId, (entries) => entries.find((e) => e.rev === rev)),
-    revisions: async (designId, tabId) => {
-      const key = await keyOf(profile, designId, tabId);
+    latest: (siteId, tabId) =>
+      find(siteId, tabId, (entries) => entries.toSorted((a, b) => b.rev - a.rev)[0]),
+    at: (siteId, tabId, rev) =>
+      find(siteId, tabId, (entries) => entries.find((e) => e.rev === rev)),
+    revisions: async (siteId, tabId) => {
+      const key = await keyOf(profile, siteId, tabId);
       return (await readIndex()).entries
         .filter((e) => e.key === key)
         .map((e) => e.rev)
         .sort((a, b) => a - b);
     },
-    record: async (designId, tabId, copy) => {
-      const key = await keyOf(profile, designId, tabId);
+    record: async (siteId, tabId, copy) => {
+      const key = await keyOf(profile, siteId, tabId);
       const data = JSON.stringify(copy);
       const entry: Entry = {
         key,
-        where: `${designId}/${tabId}`,
+        where: `${siteId}/${tabId}`,
         rev: copy.rev,
         bytes: new TextEncoder().encode(data).length,
         usedAt: io.now(),

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { styleMemoryKey } from '@/lib/style-memory';
 import { STYLE_MEMORY_WRITE_DEBOUNCE_MS, useStyleMemory } from './useStyleMemory';
 
-// docs/specs/008-canvas/quick-style-panel.md "Style memory": per design, on this device.
+// docs/specs/008-canvas/quick-style-panel.md "Style memory": per site, on this device.
 
 const theme = THEMES.find((t) => t.id === 'forest')!;
 const circle = (id: string, extra: Partial<ShapeElement> = {}): ShapeElement => ({
@@ -27,13 +27,13 @@ afterEach(() => vi.useRealTimers());
 
 describe('useStyleMemory', () => {
   it('dresses the next element from what an edit recorded', () => {
-    const { result } = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    const { result } = renderHook(() => useStyleMemory({ siteId: 'd1', theme }));
     act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thick' })]));
     expect(result.current.styleNewElement(circle('b'))).toMatchObject({ strokeWidth: 'thick' });
   });
 
   it('persists per design, debounced, and reads it back', () => {
-    const first = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    const first = renderHook(() => useStyleMemory({ siteId: 'd1', theme }));
     act(() =>
       first.result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]),
     );
@@ -45,17 +45,17 @@ describe('useStyleMemory', () => {
       'shape:circle': { strokeWidth: 'thin' },
     });
     first.unmount();
-    const again = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    const again = renderHook(() => useStyleMemory({ siteId: 'd1', theme }));
     expect(again.result.current.styleNewElement(circle('b'))).toMatchObject({
       strokeWidth: 'thin',
     });
-    const other = renderHook(() => useStyleMemory({ designId: 'd2', theme }));
+    const other = renderHook(() => useStyleMemory({ siteId: 'd2', theme }));
     const plain = circle('c');
     expect(other.result.current.styleNewElement(plain)).toBe(plain);
   });
 
   it('writes what is pending as the page goes', () => {
-    const { result } = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    const { result } = renderHook(() => useStyleMemory({ siteId: 'd1', theme }));
     act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]));
     window.dispatchEvent(new Event('pagehide'));
     expect(localStorage.getItem(styleMemoryKey('d1'))).not.toBeNull();
@@ -63,22 +63,22 @@ describe('useStyleMemory', () => {
   });
 
   it('flushes a pending write on unmount', () => {
-    const { result, unmount } = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    const { result, unmount } = renderHook(() => useStyleMemory({ siteId: 'd1', theme }));
     act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]));
     unmount();
     expect(localStorage.getItem(styleMemoryKey('d1'))).not.toBeNull();
   });
 
   it('forgets kinds', () => {
-    const { result } = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    const { result } = renderHook(() => useStyleMemory({ siteId: 'd1', theme }));
     act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]));
     act(() => result.current.forget(['shape:circle']));
     const plain = circle('b');
     expect(result.current.styleNewElement(plain)).toBe(plain);
   });
 
-  it('is inert until the design id is known', () => {
-    const { result } = renderHook(() => useStyleMemory({ designId: null, theme }));
+  it('is inert until the site id is known', () => {
+    const { result } = renderHook(() => useStyleMemory({ siteId: null, theme }));
     act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]));
     const plain = circle('b');
     expect(result.current.styleNewElement(plain)).toBe(plain);

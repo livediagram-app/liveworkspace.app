@@ -1,4 +1,4 @@
-// Where a new tab's first page sits on the canvas, per starting template, so create_design's description lets a
+// Where a new tab's first page sits on the canvas, per starting template, so create_site's description lets a
 // host that loaded that one tool place elements without a read (docs/specs/015-api/mcp-server.md, "Where a new tab's
 // first page sits"). Typed, not built: building the templates when a Worker starts would cost its first request.
 // first-page.test.ts builds each template and holds these numbers to its first page.

@@ -146,8 +146,8 @@ async function api(request: Request): Promise<Response> {
   if (url.searchParams.has('view')) {
     return new Response('tab t1 "Tab 1" · 0 elements · rev 3', { headers: { ETag: 'W/"3"' } });
   }
-  if (path === '/designs' && request.method === 'GET') {
-    return json({ designs: [{ id: 'd1', name: 'Roadmap', savedAt: 1_700_000_000_000 }] });
+  if (path === '/sites' && request.method === 'GET') {
+    return json({ sites: [{ id: 'd1', name: 'Roadmap', savedAt: 1_700_000_000_000 }] });
   }
   if (path === '/teams') return json({ teams: [] });
   if (path.endsWith('/room-ticket') && url.searchParams.get('cap') === 'view')
@@ -210,8 +210,8 @@ async function api(request: Request): Promise<Response> {
         },
       ],
     });
-  if (path.endsWith('/restore')) return json({ design: LIVE_DOC });
-  if (path.endsWith('/archive') || path.endsWith('/unarchive')) return json({ design: LIVE_DOC });
+  if (path.endsWith('/restore')) return json({ site: LIVE_DOC });
+  if (path.endsWith('/archive') || path.endsWith('/unarchive')) return json({ site: LIVE_DOC });
   if (path.endsWith('/share'))
     return json({ link: { code: 'abc', role: 'view', expiresAt: null } });
   if (path.endsWith('/pages')) return json(PAGES);
@@ -228,47 +228,47 @@ async function api(request: Request): Promise<Response> {
   if (path.includes('/components/')) return json({ component: MAIN });
   if (path.endsWith('/tabs/t2')) return json({ tab: TAB_2 });
   if (/\/tabs\/[^/]+$/.test(path)) return json({ tab: TAB });
-  return json({ design: LIVE_DOC });
+  return json({ site: LIVE_DOC });
 }
 
 // Each tool, with both result branches of rename and delete.
 const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, unknown> }[] = [
-  { tool: 'find_designs', output: 'findDesignsOutput', args: {} },
-  { tool: 'read_design', output: 'readDesignOutput', args: { designId: 'd1' } },
+  { tool: 'find_sites', output: 'findSitesOutput', args: {} },
+  { tool: 'read_site', output: 'readSiteOutput', args: { siteId: 'd1' } },
   {
-    tool: 'read_design',
-    output: 'readDesignOutput',
-    args: { designId: 'd1', format: 'json' },
+    tool: 'read_site',
+    output: 'readSiteOutput',
+    args: { siteId: 'd1', format: 'json' },
   },
   { tool: 'list_templates', output: 'listTemplatesOutput', args: {} },
   { tool: 'search_icons', output: 'searchIconsOutput', args: { query: 'database' } },
   {
-    tool: 'create_design',
-    output: 'createDesignOutput',
+    tool: 'create_site',
+    output: 'createSiteOutput',
     args: { name: 'New', tabs: [{ name: 'Tab', elements: [] }] },
   },
   {
-    tool: 'update_design',
-    output: 'updateDesignOutput',
-    args: { designId: 'd1', mode: 'replace', elements: [] },
+    tool: 'update_site',
+    output: 'updateSiteOutput',
+    args: { siteId: 'd1', mode: 'replace', elements: [] },
   },
   {
-    tool: 'style_design',
-    output: 'styleDesignOutput',
-    args: { designId: 'd1', theme: 'forest', finish: 'sketch' },
+    tool: 'style_site',
+    output: 'styleSiteOutput',
+    args: { siteId: 'd1', theme: 'forest', finish: 'sketch' },
   },
   {
-    tool: 'style_design',
-    output: 'styleDesignOutput',
-    args: { designId: 'd1', tabId: 't2', font: 'poppins' },
+    tool: 'style_site',
+    output: 'styleSiteOutput',
+    args: { siteId: 'd1', tabId: 't2', font: 'poppins' },
   },
-  { tool: 'share_design', output: 'shareDesignOutput', args: { designId: 'd1' } },
+  { tool: 'share_site', output: 'shareSiteOutput', args: { siteId: 'd1' } },
   {
-    tool: 'rename_design',
-    output: 'renameDesignOutput',
-    args: { designId: 'd1', name: 'Renamed' },
+    tool: 'rename_site',
+    output: 'renameSiteOutput',
+    args: { siteId: 'd1', name: 'Renamed' },
   },
-  { tool: 'delete_design', output: 'deleteDesignOutput', args: { designId: 'd1' } },
+  { tool: 'delete_site', output: 'deleteSiteOutput', args: { siteId: 'd1' } },
   { tool: 'list_trash', output: 'listTrashOutput', args: {} },
   { tool: 'list_images', output: 'listImagesOutput', args: { query: 'shot' } },
   {
@@ -282,64 +282,64 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     output: 'deleteImageOutput',
     args: { imageIds: ['img1'], force: true },
   },
-  { tool: 'restore_design', output: 'restoreDesignOutput', args: { designId: 'd2' } },
-  { tool: 'archive_design', output: 'archiveDesignOutput', args: { designId: 'd1' } },
+  { tool: 'restore_site', output: 'restoreSiteOutput', args: { siteId: 'd2' } },
+  { tool: 'archive_site', output: 'archiveSiteOutput', args: { siteId: 'd1' } },
   {
-    tool: 'unarchive_design',
-    output: 'unarchiveDesignOutput',
-    args: { designId: 'd1', teamId: 't1' },
+    tool: 'unarchive_site',
+    output: 'unarchiveSiteOutput',
+    args: { siteId: 'd1', teamId: 't1' },
   },
   {
     tool: 'change_pages',
     output: 'changePagesOutput',
-    args: { designId: 'd1', changes: [{ op: 'add', kind: 'wireframe', layout: 'title' }] },
+    args: { siteId: 'd1', changes: [{ op: 'add', kind: 'wireframe', layout: 'title' }] },
   },
-  { tool: 'read_design', output: 'readDesignOutput', args: { designId: 'd1', view: 'components' } },
-  { tool: 'read_design', output: 'readDesignOutput', args: { designId: 'd1', view: 'site' } },
+  { tool: 'read_site', output: 'readSiteOutput', args: { siteId: 'd1', view: 'components' } },
+  { tool: 'read_site', output: 'readSiteOutput', args: { siteId: 'd1', view: 'site' } },
   {
     tool: 'change_site',
     output: 'changeSiteOutput',
-    args: { designId: 'd1', changes: [{ op: 'add_page', title: 'Menu' }] },
+    args: { siteId: 'd1', changes: [{ op: 'add_page', title: 'Menu' }] },
   },
   {
-    tool: 'create_design',
-    output: 'createDesignOutput',
+    tool: 'create_site',
+    output: 'createSiteOutput',
     args: { name: 'Bakery', site: { template: 'bakery' } },
   },
-  { tool: 'publish_site', output: 'publishSiteOutput', args: { designId: 'd1', name: 'harbour' } },
-  { tool: 'publish_site', output: 'publishSiteOutput', args: { designId: 'd1', unpublish: true } },
+  { tool: 'publish_site', output: 'publishSiteOutput', args: { siteId: 'd1', name: 'harbour' } },
+  { tool: 'publish_site', output: 'publishSiteOutput', args: { siteId: 'd1', unpublish: true } },
   {
     tool: 'change_components',
     output: 'changeComponentsOutput',
-    args: { designId: 'd1', make: { tabId: 't2', elementIds: ['b1'], name: 'Card' } },
+    args: { siteId: 'd1', make: { tabId: 't2', elementIds: ['b1'], name: 'Card' } },
   },
   {
     tool: 'change_components',
     output: 'changeComponentsOutput',
-    args: { designId: 'd1', patch: { componentId: 'card', archived: true } },
+    args: { siteId: 'd1', patch: { componentId: 'card', archived: true } },
   },
   {
     tool: 'change_components',
     output: 'changeComponentsOutput',
-    args: { designId: 'd1', detach: { instance: 'i1' } },
+    args: { siteId: 'd1', detach: { instance: 'i1' } },
   },
-  { tool: 'list_threads', output: 'listThreadsOutput', args: { designId: 'd1', status: 'all' } },
+  { tool: 'list_threads', output: 'listThreadsOutput', args: { siteId: 'd1', status: 'all' } },
   {
     tool: 'change_threads',
     output: 'changeThreadsOutput',
-    args: { designId: 'd1', changes: [{ op: 'resolve', ref: 'e1' }] },
+    args: { siteId: 'd1', changes: [{ op: 'resolve', ref: 'e1' }] },
   },
-  { tool: 'list_rules', output: 'listRulesOutput', args: { designId: 'd1' } },
+  { tool: 'list_rules', output: 'listRulesOutput', args: { siteId: 'd1' } },
   {
     tool: 'list_rules',
     output: 'listRulesOutput',
-    args: { designId: 'd1', rule: 'Friday snapshot', runs: true, limit: 5 },
+    args: { siteId: 'd1', rule: 'Friday snapshot', runs: true, limit: 5 },
   },
   {
     tool: 'change_rules',
     output: 'changeRulesOutput',
     args: {
-      designId: 'd1',
+      siteId: 'd1',
       changes: [
         { op: 'add', rule: { name: 'New', trigger: { kind: 'manual' } } },
         { op: 'set', rule: 'r1', steps: [] },
@@ -355,10 +355,10 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
   {
     tool: 'change_rules',
     output: 'changeRulesOutput',
-    args: { designId: 'd1', changes: [{ op: 'off', rule: 'r1' }] },
+    args: { siteId: 'd1', changes: [{ op: 'off', rule: 'r1' }] },
   },
-  { tool: 'view_tab', output: 'viewTabOutput', args: { designId: 'd1' } },
-  { tool: 'view_live', output: 'viewLiveOutput', args: { designId: 'd1' } },
+  { tool: 'view_tab', output: 'viewTabOutput', args: { siteId: 'd1' } },
+  { tool: 'view_live', output: 'viewLiveOutput', args: { siteId: 'd1' } },
 ];
 
 describe('tool output schemas', () => {
@@ -391,12 +391,12 @@ describe('tool output schemas', () => {
         .strict()
         .parse(structured);
       // The text block carries the same object for clients that ignore structuredContent; a view
-      // carries its text, then one line naming the design, the tab and its revision (VW55).
+      // carries its text, then one line naming the site, the tab and its revision (VW55).
       const [first] = result.content as { type: string; text: string }[];
       const view = z.object({ tab: z.object({ text: z.string() }) }).safeParse(structured);
       const components = z.object({ components: z.string() }).safeParse(structured);
       if (components.success) {
-        // The components view: its text, then one line naming the design and its tabs.
+        // The components view: its text, then one line naming the site and its tabs.
         const { components: text, ...rest } = structured as { components: string };
         expect(first!.text).toBe(`${text}\n${JSON.stringify(rest)}`);
       } else if (view.success) {
@@ -422,7 +422,7 @@ describe('tool output schemas', () => {
   it('sends no structuredContent on an error result', async () => {
     const client = await connectTestClient(api);
     const result = await client.callTool({
-      name: 'create_design',
+      name: 'create_site',
       arguments: { name: 'New', tabs: [{ name: 'Tab', template: 'no-such-template' }] },
     });
     expect(result.isError).toBe(true);
@@ -465,7 +465,7 @@ describe('tool parameter descriptions', () => {
 });
 
 // docs/specs/013-workspace/share-roles.md: an agent's link is a Participant link unless it names a level.
-describe('share_design level', () => {
+describe('share_site level', () => {
   it('asks the api for participate by default, and for what the agent names', async () => {
     const roles: unknown[] = [];
     const recording = async (request: Request) => {
@@ -474,10 +474,10 @@ describe('share_design level', () => {
       return api(request);
     };
     const client = await connectTestClient(recording);
-    await client.callTool({ name: 'share_design', arguments: { designId: 'd1' } });
+    await client.callTool({ name: 'share_site', arguments: { siteId: 'd1' } });
     await client.callTool({
-      name: 'share_design',
-      arguments: { designId: 'd1', role: 'view' },
+      name: 'share_site',
+      arguments: { siteId: 'd1', role: 'view' },
     });
     expect(roles).toEqual(['participate', 'view']);
   });

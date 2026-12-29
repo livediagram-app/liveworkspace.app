@@ -6,7 +6,7 @@ import type { LintReport } from '@livesites/api-schema';
 import { lintTab, type LintLogger } from '@livesites/page-lint';
 import type { Tab } from '@livesites/design';
 
-type Where = { designId: string; tabId: string };
+type Where = { siteId: string; tabId: string };
 
 // The lint's own lines, prefixed with where they happened.
 export function lintLog(where: Where): LintLogger {

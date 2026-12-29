@@ -108,7 +108,7 @@ function sameValue(a: unknown, b: unknown): boolean {
   return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 
-// An element on a locked layer behaves as if it were locked itself (docs/specs/006-design/layers.md).
+// An element on a locked layer behaves as if it were locked itself (docs/specs/006-site/layers.md).
 function isHeld(tab: Tab, el: Element): boolean {
   if ((el as Bag).locked === true) return true;
   const layers = tabLayers(tab.layers);

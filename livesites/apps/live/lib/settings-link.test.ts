@@ -13,12 +13,8 @@ describe('the Settings deep link', () => {
   });
 
   it('leaves the URL once Settings closes, keeping the rest', () => {
-    window.history.replaceState(
-      null,
-      '',
-      '/design/a?view=1&settings=account&section=danger-zone#t',
-    );
+    window.history.replaceState(null, '', '/site/a?view=1&settings=account&section=danger-zone#t');
     dropSettingsLink();
-    expect(`${location.pathname}${location.search}${location.hash}`).toBe('/design/a?view=1#t');
+    expect(`${location.pathname}${location.search}${location.hash}`).toBe('/site/a?view=1#t');
   });
 });

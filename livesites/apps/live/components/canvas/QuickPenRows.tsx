@@ -3,7 +3,7 @@
 // The Quick Style bar's marker rows (docs/specs/023-draw-mode/drawing-tools.md "The Quick Style bar"): colour and
 // width for the selected marker strokes, or for the marker in hand when nothing is selected, so picking up a marker
 // already offers its style. Quick choices only, one row per popover: Marker colour is the nine stock colours, Ink
-// first, then More colours (the colour picker, where the design's custom colours live); Marker width the six widths.
+// first, then More colours (the colour picker, where the site's custom colours live); Marker width the six widths.
 
 import { PenWidthIcon } from './whiteboard/PenWidthIcon';
 import type { QuickStyleApi } from '@/hooks/canvas/useQuickStyle';

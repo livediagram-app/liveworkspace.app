@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShareOfflineGate } from './ShareOfflineGate';
 
-// docs/specs/006-design/offline-mode.md "Sharing a design kept Offline": Share shows the shared Sync screen
+// docs/specs/006-site/offline-mode.md "Sharing a site kept Offline": Share shows the shared Sync screen
 // (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md) offering Sync Site; nothing syncs until it is
 // pressed, nor before the reader is known; a failure says why and leaves the button to try again.
 afterEach(cleanup);

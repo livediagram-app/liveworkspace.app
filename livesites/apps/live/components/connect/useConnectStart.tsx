@@ -12,7 +12,7 @@ export type ConnectStart = { open: () => void; dialog: ReactNode };
 
 export function useConnectStart(): ConnectStart | undefined {
   const host = useConnectHost();
-  // The empty tab this start is on gives way to the connected tab, unless it is the design's only tab.
+  // The empty tab this start is on gives way to the connected tab, unless it is the site's only tab.
   const { open, dialog } = useConnectFileDialog(
     host,
     undefined,

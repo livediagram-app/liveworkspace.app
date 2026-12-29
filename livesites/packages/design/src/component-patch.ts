@@ -3,7 +3,7 @@
 // changing different elements of one main both keep their change. Pure.
 import type { Element } from './index';
 import { removeElements } from './arrow-rebind';
-import { clampComponentName, type DesignComponent } from './components';
+import { clampComponentName, type CanvasComponent } from './components';
 
 export type ComponentPatch = {
   name?: string;
@@ -18,10 +18,10 @@ export type ComponentPatch = {
 
 /** The main with a patch applied, stamped `now`. */
 export function applyComponentPatch(
-  main: DesignComponent,
+  main: CanvasComponent,
   patch: ComponentPatch,
   now: number,
-): DesignComponent {
+): CanvasComponent {
   let elements = main.elements;
   // An arrow kept whose end named a removed element has that end freed where it was drawn, as a canvas delete frees
   // it: filtered alone, the end pointed at nothing and drew at the frame's origin.
@@ -44,7 +44,7 @@ export function applyComponentPatch(
     const rest = elements.filter((e) => !rank.has(e.id));
     elements = [...named, ...rest];
   }
-  const next: DesignComponent = { ...main, elements, updatedAt: now };
+  const next: CanvasComponent = { ...main, elements, updatedAt: now };
   if (patch.name !== undefined) {
     const name = clampComponentName(patch.name);
     if (name) next.name = name;
@@ -62,8 +62,8 @@ function sameElement(a: Element, b: Element): boolean {
 
 /** The patch turning `before` into `after`, or null when they hold the same. */
 export function diffComponent(
-  before: DesignComponent,
-  after: DesignComponent,
+  before: CanvasComponent,
+  after: CanvasComponent,
 ): ComponentPatch | null {
   const patch: ComponentPatch = {};
   const prev = new Map(before.elements.map((e) => [e.id, e] as const));

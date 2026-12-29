@@ -46,7 +46,7 @@ describe('the Pages template start', () => {
   });
 });
 
-describe('Start Designing', () => {
+describe('Start Building', () => {
   it('groups after Recommended and Blank Pages by the catalogue categories, in their order', () => {
     expect(TEMPLATE_STARTS.pages.groups.map((g) => g.name)).toEqual([
       'Recommended',

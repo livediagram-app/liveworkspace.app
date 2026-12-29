@@ -39,7 +39,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Community·Removed',
   'Community·Shared',
   // Landing funnel (docs/specs/019-marketing/landing-funnel.md): a public-page CTA brought somebody to /new
-  // ('Opened'), and that visit created a design ('Created'). `type` is the
+  // ('Opened'), and that visit created a site ('Created'). `type` is the
   // CTA's source from the closed CTA_SOURCES table.
   'Cta·Created',
   'Cta·Opened',
@@ -152,7 +152,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Theme·Changed',
   'Trash·Cleared',
   'Trash·Deleted',
-  // Trash (docs/specs/013-workspace/trash.md): a trashed design's card, and the design restored from it.
+  // Trash (docs/specs/013-workspace/trash.md): a trashed site's card, and the site restored from it.
   'Trash·Restored',
   'UI·Added',
   'UI·Changed',

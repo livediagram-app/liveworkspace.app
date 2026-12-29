@@ -67,10 +67,10 @@ export type CommandContext = {
   // The single shape's current marker, or null: gates "Clear marker" and
   // hides the redundant "add <current marker>" entry.
   marker: ShapeMarker | null;
-  // The owner, or a joined member of a team design: the Share command is hidden for
+  // The owner, or a joined member of a team site: the Share command is hidden for
   // visitors (one with an edit link gets "Make a copy" instead, which isn't a palette command).
   canShare: boolean;
-  // Offline design (docs/specs/006-design/offline-mode.md): nothing on the server to share, so the Share
+  // Offline site (docs/specs/006-site/offline-mode.md): nothing on the server to share, so the Share
   // command is withheld even though the session counts as the owner's.
   isOffline: boolean;
   // The editor in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table):
@@ -114,8 +114,8 @@ export type CommandHandlers = {
   addComment: () => void;
   editNote: () => void;
   createTab: () => void;
-  renameDesign: () => void;
-  deleteDesign: () => void;
+  renameSite: () => void;
+  deleteSite: () => void;
   renameTab: () => void;
   openTheme: () => void;
   openCanvasOptions: () => void;
@@ -155,7 +155,7 @@ export const CANVAS_TOOLS: {
   keywords: string;
   // Acts on existing content, so it goes away on an empty canvas.
   needsContent?: boolean;
-  // Changes the design, so a view-only visitor never sees it.
+  // Changes the site, so a view-only visitor never sees it.
   mutates?: boolean;
   // Edits the tab's elements, so it goes on a locked tab and in Plan mode, as in the dropdown.
   editsElements?: boolean;
@@ -227,7 +227,7 @@ function toolCommands(ctx: CommandContext, h: CommandHandlers): EditorCommand[] 
 export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): EditorCommand[] {
   // The view-safe subset (docs/specs/007-editor/command-palette.md): navigation / presentation verbs that
   // read-only visitors can run too. Everything below the read-only return
-  // mutates the design (or opens an edit surface) and stays editor-only.
+  // mutates the site (or opens an edit surface) and stays editor-only.
   const viewSafe: EditorCommand[] = [
     {
       id: 'zen',
@@ -250,7 +250,7 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
     {
       // View-safe on purpose: it opens a panel and changes nothing, and a
       // view-only visitor has as much reason to ask who else is here as the
-      // owner does. Not gated on the design being shared or on anyone else
+      // owner does. Not gated on the site being shared or on anyone else
       // being present either: "nobody yet" is a real answer to the question.
       id: 'collaborators',
       name: 'Collaborators',
@@ -307,10 +307,10 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
   // search"), which neither Zen mode nor a workspace frame shows.
   if (!ctx.zenMode && !ctx.workbench) {
     out.push({
-      id: 'rename-design',
+      id: 'rename-site',
       name: ITEM_COMMANDS.rename,
       keywords: 'rename design diagram title name relabel',
-      run: h.renameDesign,
+      run: h.renameSite,
     });
   }
   if (!ctx.workbench) {
@@ -318,7 +318,7 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
       id: 'delete-design',
       name: ITEM_COMMANDS.delete,
       keywords: 'delete design diagram remove trash destroy',
-      run: h.deleteDesign,
+      run: h.deleteSite,
     });
   }
   // A site's look is Theme Studio's (above), and its canvas is the site's frames: neither fork panel applies.

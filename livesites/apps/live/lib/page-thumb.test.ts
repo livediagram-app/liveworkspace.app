@@ -216,7 +216,7 @@ describe('pageThumbFor', () => {
   });
 });
 
-// docs/specs/006-design/layers.md "Exports stack like the canvas": a page's picture paints in the canvas's order.
+// docs/specs/006-site/layers.md "Exports stack like the canvas": a page's picture paints in the canvas's order.
 describe('pageThumbFor paint order', () => {
   const picture = (elements: Tab['elements'], layers?: Tab['layers']) =>
     pageThumbFor(

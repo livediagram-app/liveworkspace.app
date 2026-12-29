@@ -218,7 +218,7 @@ export function createLayerPreviewStore(): LayerPreviewStore {
     for (const { el } of overlay.added) out.set(el.id, { element: el });
     if (!elementIndex || !arrowLinks) return { out, rides };
     const ids = affectedArrows(overlay, drawnElements, arrowLinks, rides);
-    // An arrow riding the offset is drawn as the design has it: only the rest re-route.
+    // An arrow riding the offset is drawn as the site has it: only the rest re-route.
     for (const id of rides.keys()) ids.delete(id);
     for (const { el } of overlay.added) if (el.type === 'arrow') ids.add(el.id);
     // Nothing to re-route (a move that rides whole): no board to build for it.
@@ -306,7 +306,7 @@ export function createLayerPreviewStore(): LayerPreviewStore {
       const structureChanged = structureKey(nextStructure) !== structureKey(structure);
       if (structureChanged) structure = nextStructure;
       // Only the elements whose entry changed (an entry that draws the same is kept, steadyEntry; one the preview no
-      // longer holds redraws from the design).
+      // longer holds redraws from the site).
       const touched = new Set([...prev.keys(), ...entries.keys()]);
       for (const id of touched) {
         if (prev.get(id) === entries.get(id)) continue;

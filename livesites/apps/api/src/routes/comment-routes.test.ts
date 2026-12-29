@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DesignCommentsResponse } from '@livesites/api-schema';
+import type { SiteCommentsResponse } from '@livesites/api-schema';
 import type { Comment, Element } from '@livesites/design';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import * as db from '../db';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 import { resetProfiles, seedProfile } from '../test-profiles';
 vi.mock('../accounts/profiles', async () =>
   (await import('../test-profiles')).fakeProfilesModule(),
@@ -12,7 +12,7 @@ vi.mock('../accounts/profiles', async () =>
 
 // The comment endpoints (docs/specs/024-agents/agent-presence.md "Comments", blueprint "REST"): add, delete-own,
 // reply, resolve and reopen through the tab's revision, relayed without author or token ids; the listing across
-// the design with refs and labels.
+// the site with refs and labels.
 
 let sql: SqliteD1;
 let pending: Promise<unknown>[];
@@ -58,8 +58,8 @@ type Call = {
 };
 
 function call({ method = 'POST', path, body, owner = 'owner', code, token }: Call) {
-  return handleDesigns(
-    makeTestRouteContext(method, `/api/designs/d1${path}`, {
+  return handleSites(
+    makeTestRouteContext(method, `/api/sites/d1${path}`, {
       env: sql.env,
       owner,
       ...(code ? { headers: { 'X-Share-Code': code } } : {}),
@@ -86,15 +86,15 @@ beforeEach(() => {
   resetProfiles();
   seedProfile('owner', 'Webber', '#3b82f6');
   sql.sql.exec(`
-    INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at)
+    INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at)
       VALUES ('d1', 'owner', 'Payments', 1, 1, 1);
     INSERT INTO tabs (id, name, data, updated_at) VALUES ('t1', 'Main', '{"elements":[]}', 1);
     INSERT INTO tabs (id, name, data, updated_at) VALUES ('t2', 'Detail', '{"elements":[]}', 1);
-    INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
-    INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't2', 1, 1);
-    INSERT INTO test_share_links (code, design_id, role, level, tab_id, created_at) VALUES ('VIEW', 'd1', 'view', 'participate', NULL, 1);
-    INSERT INTO test_share_links (code, design_id, role, level, tab_id, created_at) VALUES ('TAB2', 'd1', 'view', 'participate', 't2', 1);
-    INSERT INTO test_share_links (code, design_id, role, tab_id, created_at) VALUES ('LOOK', 'd1', 'view', NULL, 1);
+    INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
+    INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES ('d1', 't2', 1, 1);
+    INSERT INTO test_share_links (code, site_id, role, level, tab_id, created_at) VALUES ('VIEW', 'd1', 'view', 'participate', NULL, 1);
+    INSERT INTO test_share_links (code, site_id, role, level, tab_id, created_at) VALUES ('TAB2', 'd1', 'view', 'participate', 't2', 1);
+    INSERT INTO test_share_links (code, site_id, role, tab_id, created_at) VALUES ('LOOK', 'd1', 'view', NULL, 1);
   `);
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
 });
@@ -256,7 +256,7 @@ describe('delete-own', () => {
 });
 
 // docs/specs/013-workspace/history.md: a tab deleted whole takes every comment's words with it,
-// from the design it left only; a design still holding the tab keeps its own events.
+// from the site it left only; a site still holding the tab keeps its own events.
 describe('a lost race', () => {
   it('re-reads and repeats once, then answers 409 tab_busy', async () => {
     seed([shape('a')]);
@@ -299,7 +299,7 @@ describe('the thread listing', () => {
     });
     return {
       status: res.status,
-      body: await res.json<DesignCommentsResponse & { error?: string }>(),
+      body: await res.json<SiteCommentsResponse & { error?: string }>(),
     };
   };
 
@@ -338,7 +338,7 @@ describe('the thread listing', () => {
     expect(body.threads.map((t) => t.elementId)).toEqual(['a']);
     expect(warn.mock.calls[0]![0]).toBe('[comments] list skipped tab');
     expect(console.info).toHaveBeenCalledWith('[comments] listed', {
-      designId: 'd1',
+      siteId: 'd1',
       status: 'open',
       tabsRead: 1,
       threads: 1,
@@ -353,7 +353,7 @@ describe('the thread listing', () => {
       warn.mock.calls.filter((c) => c[0] === '[comments] refused').map((c): unknown => c[1]),
     ).toEqual([
       {
-        designId: 'd1',
+        siteId: 'd1',
         tabId: null,
         route: 'list',
         agent: false,
@@ -361,7 +361,7 @@ describe('the thread listing', () => {
         code: 'invalid_status',
       },
       {
-        designId: 'd1',
+        siteId: 'd1',
         tabId: 't1',
         route: 'resolve',
         agent: true,

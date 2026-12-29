@@ -17,7 +17,7 @@ import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwa
 import { colourName, noColour } from '@liveworkspace/workbench/components/colour/colour-options';
 import { ColourPopover } from '@/components/colour/ColourPopover';
 import { PAGE_COLOUR_GROUPS } from '@/components/canvas/page-background-custom';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import type { PropEditor } from '../SiteDesignPanel';
 
 /** A typed field's look: 32px tall, the panel's one input. */
@@ -245,7 +245,7 @@ export function ColourField({
   label: string;
 }) {
   const palette = editor.site.theme.palette;
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   const [open, setOpen] = useState(false);
   // In state (a callback ref) so the popover can anchor to it during render.
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);

@@ -11,8 +11,8 @@ export type StartSiteWay = 'template' | 'describe' | 'wireframe' | 'blank';
 const UNTITLED = /^untitled( site| design)?$/i;
 
 /** The site's name from the item's name: the item's own, unless it is still the untitled default. */
-export function siteNameFrom(designName: string | null | undefined): string {
-  const name = designName?.trim() ?? '';
+export function siteNameFrom(siteName: string | null | undefined): string {
+  const name = siteName?.trim() ?? '';
   return name && !UNTITLED.test(name) ? name : 'Untitled Site';
 }
 
@@ -20,9 +20,9 @@ export function siteNameFrom(designName: string | null | undefined): string {
 export function makeStartSite(
   way: StartSiteWay,
   templateId: string | null,
-  designName: string | null | undefined,
+  siteName: string | null | undefined,
 ): Site {
   const template = way === 'template' ? SITE_TEMPLATES.find((t) => t.id === templateId) : undefined;
   if (template) return buildSiteFromTemplate(template);
-  return blankSite(siteNameFrom(designName));
+  return blankSite(siteNameFrom(siteName));
 }

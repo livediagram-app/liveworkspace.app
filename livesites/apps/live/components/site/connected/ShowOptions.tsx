@@ -9,7 +9,7 @@ import type { ConnectedSectionKind } from '@livesites/design/site';
 import {
   ARTICLE_COUNTS,
   ARTICLE_SHOWS,
-  DESIGN_SHOW_CHOICES,
+  SITE_SHOW_CHOICES,
   DOCS_SHOW_CHOICES,
   FORM_SHOW_CHOICES,
   type ConnectDraft,
@@ -150,7 +150,7 @@ export function ShowOptions({
     return (
       <div className="flex flex-col gap-3">
         <ShowToggle
-          choices={DESIGN_SHOW_CHOICES}
+          choices={SITE_SHOW_CHOICES}
           value={draft.designShow}
           onChange={(designShow) => onChange({ designShow })}
         />

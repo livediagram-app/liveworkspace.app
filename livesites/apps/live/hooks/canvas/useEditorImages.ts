@@ -68,9 +68,9 @@ type EditorImagesDeps = {
   // Selects an element by id (or clears with null). Newly placed
   // images select themselves so the user can immediately resize.
   setSelectedId: (id: string | null) => void;
-  // The current design id (null before hydration). The picker +
+  // The current site id (null before hydration). The picker +
   // recent-images list only operate once it's known.
-  designId: string | null;
+  siteId: string | null;
   // The local participant id: the owner the images belong to.
   ownerId: string;
   // The session's share code (edit-link visitors), forwarded to the
@@ -82,7 +82,7 @@ export function useEditorImages(deps: EditorImagesDeps) {
   const { editsBlocked, isReadOnly, embedMode, getViewportCenter, commit, setSelectedId } = deps;
   const pictureBlocked = deps.pictureBlocked ?? editsBlocked;
   const commitPicture = deps.commitPicture ?? commit;
-  const { designId, ownerId, sessionShareCode } = deps;
+  const { siteId, ownerId, sessionShareCode } = deps;
 
   const [imagePickerOpenFor, setImagePickerOpenFor] = useState<{
     forElementId: string | null;
@@ -147,10 +147,10 @@ export function useEditorImages(deps: EditorImagesDeps) {
   // tab whenever any unrelated state moved.
   const imageContext = useMemo(
     () =>
-      designId
+      siteId
         ? {
             ownerId,
-            designId,
+            siteId,
             shareCode: sessionShareCode,
             // Offered only where the picker opens. A lock (the image's own or its tab's) holds its
             // place, not its picture, so a locked image keeps its Select Image button.
@@ -162,7 +162,7 @@ export function useEditorImages(deps: EditorImagesDeps) {
           }
         : undefined,
     [
-      designId,
+      siteId,
       ownerId,
       sessionShareCode,
       isReadOnly,
@@ -246,11 +246,11 @@ export function useEditorImages(deps: EditorImagesDeps) {
     // embedMode also blocks the clipboard's paste-image upload, which
     // funnels through this handler after uploading.
     if (editsBlocked || embedMode) return;
-    // Offline designs must stay self-contained (docs/specs/006-design/offline-mode.md): a bare gallery
+    // Offline sites must stay self-contained (docs/specs/006-site/offline-mode.md): a bare gallery
     // id would break once the server's unused-image cleanup reaps it, so
     // fetch the bytes and place a data-URI embed instead. Re-entry with
     // the data URI as the id lands in the placement branch below.
-    if (designId && isOfflineIdSync(designId) && !isDataImageId(image.id)) {
+    if (siteId && isOfflineIdSync(siteId) && !isDataImageId(image.id)) {
       void apiFetchImageDataUrl(ownerId, image.id)
         .catch(() => null)
         .then((href) => {

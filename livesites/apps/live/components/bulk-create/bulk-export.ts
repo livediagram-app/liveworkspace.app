@@ -17,14 +17,14 @@ export async function exportBulkPages({
   tabs,
   madeIds,
   imageContext,
-  designName,
+  siteName,
 }: {
   format: BulkExportFormat;
   tab: Tab;
   tabs: readonly Tab[];
   madeIds: ReadonlySet<string>;
   imageContext: ImageContext | null | undefined;
-  designName: string;
+  siteName: string;
 }): Promise<boolean> {
   const pages = layOutPages(pagesOf(tab)).filter((p) => madeIds.has(p.id));
   if (pages.length === 0) return false;
@@ -38,7 +38,7 @@ export async function exportBulkPages({
     format,
     opts: { pattern: true, hiddenLayers: false, images, resolveTabWindow: tabWindowNames(tabs) },
   });
-  downloadBlob(blob, `${tabExportBaseName(designName, tab.name, false)} - Bulk Create.${ext}`);
+  downloadBlob(blob, `${tabExportBaseName(siteName, tab.name, false)} - Bulk Create.${ext}`);
   track('Document', 'Exported', format === 'pdf' ? 'PagesPDFPages' : 'PagesPNGPages');
   return true;
 }

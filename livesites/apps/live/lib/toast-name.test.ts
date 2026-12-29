@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOAST_NAME_MAX, toastName } from '@liveworkspace/workbench/lib/toast-name';
-import { DESIGN_FAILURE, FOLDER_FAILURE } from './write-failure-copy';
+import { SITE_FAILURE, FOLDER_FAILURE } from './write-failure-copy';
 
 // docs/specs/004-interface-design/toasts.md "Naming what it acted on".
 describe('toastName', () => {
@@ -32,17 +32,17 @@ describe('toastName', () => {
   });
 });
 
-describe('the toasts that name a design or folder', () => {
+describe('the toasts that name a site or folder', () => {
   const longest = 'W'.repeat(200);
 
   it('fall back to a generic word when the name is unknown', () => {
-    expect(DESIGN_FAILURE.move()).toBe('Could not move the site. Try again.');
+    expect(SITE_FAILURE.move()).toBe('Could not move the site. Try again.');
     expect(FOLDER_FAILURE.delete(null)).toBe('Could not delete the folder. Try again.');
   });
 
   it('stay within the 90-character ceiling however long the names are', () => {
     const messages = [
-      ...Object.values(DESIGN_FAILURE).map((copy) => copy(longest)),
+      ...Object.values(SITE_FAILURE).map((copy) => copy(longest)),
       ...Object.values(FOLDER_FAILURE).map((copy) => copy(longest)),
     ];
     for (const message of messages) expect(Array.from(message).length).toBeLessThanOrEqual(90);

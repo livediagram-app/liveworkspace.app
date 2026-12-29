@@ -1,10 +1,10 @@
 // The template door into livesites (liveworkspace/docs/specs/004-index/kits.md "The apps' door"; docs/specs/015-api/api.md
-// "Internal"): a new design from one of its templates, a project kit's part, made through the import door's path with
+// "Internal"): a new site from one of its templates, a project kit's part, made through the import door's path with
 // source `template`. Every kit part of livesites names a template this file builds, so a renamed or retired template
 // fails here, never in a person's run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BESIDE_KIND_IDS, BESIDE_KINDS, kitPartsOf } from '@liveworkspace/index-client';
-import { parseDesignEnvelope } from '@livesites/design';
+import { parseSiteEnvelope } from '@livesites/design';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
 const { made } = vi.hoisted(() => ({
@@ -28,9 +28,9 @@ vi.mock('../index-service', async (importOriginal) => ({
 }));
 
 import { sqliteD1 } from '../test-sqlite-d1';
-import { readDesignFile } from '../design-room/design-file';
+import { readSiteFile } from '../site-room/site-file';
 import { handleInternalItems } from './internal-items';
-import { templateDesignFile } from './internal-template';
+import { templateSiteFile } from './internal-template';
 
 const KEY = 'index-key';
 const OWNER = 'user_ada';
@@ -63,16 +63,16 @@ function arrange() {
 }
 
 const tabsOf = (text: string) => {
-  const parsed = parseDesignEnvelope(text);
+  const parsed = parseSiteEnvelope(text);
   if (!parsed.ok) throw new Error(parsed.failure);
-  return parsed.envelope.design.tabs;
+  return parsed.envelope.site.tabs;
 };
 
 describe('the template file', () => {
   it('builds every kit part’s template, which the import’s reader takes', () => {
     expect(PARTS.length).toBeGreaterThan(0);
     for (const part of PARTS) {
-      const file = templateDesignFile(part.template, `Apollo ${part.name}`);
+      const file = templateSiteFile(part.template, `Apollo ${part.name}`);
       expect(file, part.template).not.toBeNull();
       const tabs = tabsOf(file!);
       expect(tabs.length, part.template).toBeGreaterThan(0);
@@ -86,18 +86,18 @@ describe('the template file', () => {
       expect(tabs[0]!.elements, part.template).toEqual([]);
       if (part.template === 'saas') expect(tabs[0]!.site?.settings.template).toBe('saas');
       expect(file!.length, part.template).toBeGreaterThan(1500);
-      expect(readDesignFile(file!).ok, part.template).toBe(true);
+      expect(readSiteFile(file!).ok, part.template).toBe(true);
     }
   });
 
   // Its first tab is named as /new names it (kits.md "The apps' door"), never the blank tab's "Tab 1".
   it('names its first tab after the template, as /new does', () => {
-    expect(tabsOf(templateDesignFile('wireframe-website', 'Apollo')!)[0]!.name).toBe('Shiftwell');
-    const blank = tabsOf(templateDesignFile('blank-wireframe-browser', 'Apollo Site')!)[0]!;
+    expect(tabsOf(templateSiteFile('wireframe-website', 'Apollo')!)[0]!.name).toBe('Shiftwell');
+    const blank = tabsOf(templateSiteFile('blank-wireframe-browser', 'Apollo Site')!)[0]!;
     expect(blank.name).toBe('Apollo Site');
     expect(blank.site?.settings.name).toBe('Apollo Site');
     for (const part of PARTS) {
-      expect(tabsOf(templateDesignFile(part.template, 'Apollo')!)[0]!.name, part.template).not.toBe(
+      expect(tabsOf(templateSiteFile(part.template, 'Apollo')!)[0]!.name, part.template).not.toBe(
         'Tab 1',
       );
     }
@@ -109,24 +109,24 @@ describe('the template file', () => {
     );
     expect(templates.length).toBeGreaterThan(0);
     for (const template of templates) {
-      const file = templateDesignFile(template.id, `Website Relaunch ${template.title}`);
+      const file = templateSiteFile(template.id, `Website Relaunch ${template.title}`);
       expect(file, template.id).not.toBeNull();
-      expect(readDesignFile(file!).ok, template.id).toBe(true);
+      expect(readSiteFile(file!).ok, template.id).toBe(true);
     }
   });
 
   it('builds a whole site from a site template id, its tab named after it', () => {
     for (const id of ['saas', 'bakery', 'architect']) {
-      const tabs = tabsOf(templateDesignFile(id, 'Apollo Site')!);
+      const tabs = tabsOf(templateSiteFile(id, 'Apollo Site')!);
       expect(tabs, id).toHaveLength(1);
       expect(tabs[0]!.site?.settings.template, id).toBe(id);
       expect(tabs[0]!.site!.pages.length, id).toBeGreaterThan(1);
     }
-    expect(tabsOf(templateDesignFile('saas', 'Apollo Site')!)[0]!.name).toBe('Shiftwell');
+    expect(tabsOf(templateSiteFile('saas', 'Apollo Site')!)[0]!.name).toBe('Shiftwell');
   });
 
   it('has no file for a kind the app has no template of', () => {
-    expect(templateDesignFile('no-such-template', 'Apollo')).toBeNull();
+    expect(templateSiteFile('no-such-template', 'Apollo')).toBeNull();
   });
 });
 
@@ -151,7 +151,7 @@ describe('POST /api/internal/items/from-template', () => {
     const file = await send('GET', `${id}/export?format=file`);
     expect(file.status).toBe(200);
     expect(tabsOf(await file.text()).length).toBe(
-      tabsOf(templateDesignFile(part.template, name)!).length,
+      tabsOf(templateSiteFile(part.template, name)!).length,
     );
   });
 

@@ -1,7 +1,7 @@
 import type { TabConnectionWire } from '@liveworkspace/api-schema/tab-connection';
 import type { TabSavedOp } from '@liveworkspace/api-schema/tab-delta';
 import type { AgentPresence } from '@liveworkspace/api-schema/agent-presence';
-import type { DesignComponent, ElementDelta, RoomElementOp, Tab } from '@livesites/design';
+import type { CanvasComponent, ElementDelta, RoomElementOp, Tab } from '@livesites/design';
 import type { SiteSteps } from '@livesites/design/site';
 import type { ParticipantPresence } from './index';
 import type { DragPreviewPatch } from './drag-preview';
@@ -20,7 +20,7 @@ import type {
 // Realtime room messages
 // ---------------------------------------------------------------------
 
-// Room op kinds that are ephemeral signals: they mutate no design state,
+// Room op kinds that are ephemeral signals: they mutate no site state,
 // so they relay unordered (no seq) and from any role.
 // This classification used to live inside the room worker while the editor kept
 // its own list of the kinds it sends and handles, in another app, with nothing
@@ -67,7 +67,7 @@ export const PRESENCE_OP_KINDS = [
   'follow',
 ] as const;
 
-// Room op kinds that DO change the design: they get a monotonic `seq` within
+// Room op kinds that DO change the site: they get a monotonic `seq` within
 // the room's epoch, land in the bounded catch-up log so a reconnecting peer can
 // replay them (docs/specs/012-collaboration/realtime-conflict-resolution.md), and are refused from a view-role sender.
 export const MUTATION_OP_KINDS = [
@@ -76,11 +76,11 @@ export const MUTATION_OP_KINDS = [
   'el',
   // One checklist tick or comment change on one element (docs/specs/012-collaboration/collab-race-hardening.md).
   'el-delta',
-  // An Editor's save landed, its revision and digest (docs/specs/006-design/delta-saves.md "A peer's save moves the
+  // An Editor's save landed, its revision and digest (docs/specs/006-site/delta-saves.md "A peer's save moves the
   // base copy"). A mutation for its ORDER: it must reach peers after the save's element ops, and a reconnecting peer
   // replays it after them. It writes nothing; a forged one only fails a peer's digest check.
   'tab-saved',
-  'design-meta',
+  'site-meta',
 ] as const;
 
 // Op kinds only the WORKER may originate, stamped `from: 'system'` and pushed
@@ -92,7 +92,7 @@ export const MUTATION_OP_KINDS = [
 // `share-rescoped` (docs/specs/013-workspace/tab-scoped-share-links.md) for the same reason as
 // `share-revoked`: a forged one would reload every holder of a code.
 //
-// `design-trashed` (docs/specs/013-workspace/trash.md): the design went to the
+// `site-trashed` (docs/specs/013-workspace/trash.md): the site went to the
 // Trash, so every session ends with the deleted state. A forged one would end
 // everyone's session.
 //
@@ -105,7 +105,7 @@ export const MUTATION_OP_KINDS = [
 export const SYSTEM_OP_KINDS = [
   'share-revoked',
   'share-rescoped',
-  'design-trashed',
+  'site-trashed',
   'changeset',
   'component',
 ] as const;
@@ -307,7 +307,7 @@ export type RoomOp =
   // whole-element `el` update replaced a peer's copy with the sender's snapshot, so two people pressing the same
   // done check lost a mark.
   | { kind: 'el-delta'; tabId: string; elementId: string; delta: ElementDelta }
-  // An Editor's save of a tab landed (docs/specs/006-design/delta-saves.md "A peer's save moves the base copy"): the
+  // An Editor's save of a tab landed (docs/specs/006-site/delta-saves.md "A peer's save moves the base copy"): the
   // revision it wrote and the digest of the elements now stored, sent after the save's element ops. Changes no content.
   | TabSavedOp
   // Design-level metadata changed: rename, tab reorder, tab add /
@@ -315,14 +315,14 @@ export type RoomOp =
   // + order) so receivers can update the TabBar without fetching the
   // full tab payloads.
   | {
-      kind: 'design-meta';
+      kind: 'site-meta';
       name: string;
       // The tabs the sender's save added and deleted (collab-race-hardening.md "Tab lists"): with both, a receiver
       // changes which tabs it holds only by these, so two list changes that cross both land. Absent from an older
       // peer and from a list the room makes: the list is then taken as it is.
       added?: string[];
       removed?: string[];
-      // `folder` (docs/specs/006-design/tab-folders.md) is the per-design folder name, optional so
+      // `folder` (docs/specs/006-site/tab-folders.md) is the per-design folder name, optional so
       // an older peer that omits it is treated as loose: no parse break.
       // `outOfScope` marks a tab outside a tab-scoped session's scope
       // (docs/specs/013-workspace/tab-scoped-share-links.md): its name is blanked by the room.
@@ -340,7 +340,7 @@ export type RoomOp =
       }[];
     }
   // `tabId` scopes the selection to the tab it lives on: element ids
-  // are only unique per tab in older designs (tab duplication used to
+  // are only unique per tab in older sites (tab duplication used to
   // copy ids verbatim), so an unscoped selection rendered (and, via
   // the docs/specs/007-editor/live-app.md concurrent-selection lock, LOCKED) the same-id element
   // on every other tab too. Optional for wire compatibility: a frame
@@ -411,7 +411,7 @@ export type RoomOp =
     }
   // Who the sender follows (a presence id), or null when they stop: to the room, never relayed.
   | { kind: 'follow'; target: string | null }
-  // A share link was revoked by the design owner. Every connected
+  // A share link was revoked by the site owner. Every connected
   // peer using that share code (the `X-Share-Code` they handed in to
   // hydrate) should hard-redirect to a "share revoked" surface so
   // they don't continue to read or hold open a stale connection.
@@ -429,12 +429,12 @@ export type RoomOp =
   // instances use it: a tab-scoped session receives it only when its tab is one of them. Worker-originated
   // through /mutation.
   | ComponentRoomOp
-  // The design went to the Trash (docs/specs/013-workspace/trash.md). Every
+  // The site went to the Trash (docs/specs/013-workspace/trash.md). Every
   // session shows the deleted state; the room then closes every socket (4004).
   // Worker-originated, like share-revoked.
-  | { kind: 'design-trashed' };
+  | { kind: 'site-trashed' };
 
-export type ComponentRoomOp = { kind: 'component'; component: DesignComponent; tabIds: string[] };
+export type ComponentRoomOp = { kind: 'component'; component: CanvasComponent; tabIds: string[] };
 
 // Client-side narrowings of `ClientMessage` / `ServerMessage` that
 // pin `op` to `RoomOp` for type-safe send/receive in the editor.

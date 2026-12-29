@@ -8,7 +8,7 @@ export { ruleRun } from '../rules';
 
 export const { listRules: mcpListRules, changeRules: mcpChangeRules } = createRuleTools(
   RULE_PRODUCT,
-  'designId',
+  'siteId',
 );
 
 // Their outputs by name, as the other tools' are (output-schema.ts).

@@ -33,51 +33,51 @@ import { titleCaseType, track } from '@/lib/telemetry';
 import { SearchResultIcon } from './search-panel-icons';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
 import type {
-  SearchPanelDesign,
+  SearchPanelSite,
   SearchPanelFolder,
   SearchPanelShared,
   SearchPanelTeam,
-  SearchPanelTeamDesign,
+  SearchPanelTeamSite,
   SearchPanelTeamFolder,
 } from './search-panel-sources';
 
 // Global search panel: triggered from a footer button, blurs the
 // canvas behind it, pops up near the top-centre. The scope is
 // contextual (docs/specs/008-canvas/canvas-and-palette.md "Search panel"):
-//   - Always: designs (user's list) + folders.
-//   - When supplied: "Shared with you" designs + teams (docs/specs/013-workspace/teams.md).
-//   - When inside a design: also tabs + elements on the current
+//   - Always: sites (user's list) + folders.
+//   - When supplied: "Shared with you" sites + teams (docs/specs/013-workspace/teams.md).
+//   - When inside a site: also tabs + elements on the current
 //     design (table text matches by cell).
-// Selection navigates to the right surface (open the design /
+// Selection navigates to the right surface (open the site /
 // switch tabs / select the element / jump to the team). Esc +
 // outside-click close; Enter on the first match picks it.
 
 type SearchPanelProps = {
-  designs: SearchPanelDesign[];
+  sites: SearchPanelSite[];
   folders: SearchPanelFolder[];
-  // Designs shared with the current owner. Optional so surfaces
+  // Sites shared with the current owner. Optional so surfaces
   // without the list (or guests with an empty one) can omit it.
   shared?: SearchPanelShared[];
   // Teams the signed-in user belongs to (docs/specs/013-workspace/teams.md). Optional: guests
   // have none.
   teams?: SearchPanelTeam[];
-  // Team-library folders (docs/specs/013-workspace/team-shared-designs.md), rendered in the Teams group with
+  // Team-library folders (docs/specs/013-workspace/team-shared-sites.md), rendered in the Teams group with
   // an "in <team>" suffix. Optional: guests have none.
   teamFolders?: SearchPanelTeamFolder[];
-  // Team-library designs (docs/specs/013-workspace/team-shared-designs.md), also in the Teams group with an
+  // Team-library sites (docs/specs/013-workspace/team-shared-sites.md), also in the Teams group with an
   // "in <team>" suffix. Optional: guests have none.
-  teamDesigns?: SearchPanelTeamDesign[];
-  // When the user is inside a design editor these provide the
+  teamSites?: SearchPanelTeamSite[];
+  // When the user is inside a site editor these provide the
   // tab + element scope. Omitted on routes (e.g. the dashboard)
-  // where only designs + folders should match.
+  // where only sites + folders should match.
   tabs?: Tab[];
   // Tab id where the element matches' active state should apply
   // (the current tab), so the user knows whether a hit is on
   // their current view.
   currentTabId?: string;
-  onSelectDesign: (id: string) => void;
-  // Receives the design id AND its share code: a non-owner can only
-  // open the design on the visitor URL the code builds.
+  onSelectSite: (id: string) => void;
+  // Receives the site id AND its share code: a non-owner can only
+  // open the site on the visitor URL the code builds.
   onSelectShared?: (id: string, shareCode: string) => void;
   onSelectFolder?: (id: string) => void;
   onSelectTeam?: (id: string) => void;
@@ -122,26 +122,26 @@ type SearchPanelProps = {
   onClose: () => void;
 };
 
-// How many the index is asked for: more than the group shows, since this app's own designs (listed above) come back
+// How many the index is asked for: more than the group shows, since this app's own sites (listed above) come back
 // too and are left out.
 const EVERY_APP_ASK = 24;
 
 // What Ask from Search calls this app's own files.
-const ASK_LIBRARY = { kind: 'design', noun: 'Site' };
+const ASK_LIBRARY = { kind: 'site', noun: 'Site' };
 
 // Result-grouping logic (matching, capping, fallbacks) lives in
 // `lib/search.ts`; the panel just renders.
 
 export function SearchPanel({
-  designs: liveDocs,
+  sites: liveDocs,
   folders,
   shared,
   teams,
   teamFolders,
-  teamDesigns,
+  teamSites,
   tabs,
   currentTabId,
-  onSelectDesign,
+  onSelectSite,
   onSelectShared,
   onSelectFolder,
   onSelectTeam,
@@ -169,9 +169,9 @@ export function SearchPanel({
     const shown = new Set<string>();
     for (const d of liveDocs) shown.add(d.id);
     for (const d of shared ?? []) shown.add(d.id);
-    for (const d of teamDesigns ?? []) shown.add(d.id);
+    for (const d of teamSites ?? []) shown.add(d.id);
     return everyAppResults(found.items, shown);
-  }, [found, trimmed, liveDocs, shared, teamDesigns]);
+  }, [found, trimmed, liveDocs, shared, teamSites]);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchedRef = useRef(false);
   const openedRef = useRef(false);
@@ -218,12 +218,12 @@ export function SearchPanel({
     () =>
       buildSearchResults({
         query,
-        designs: liveDocs,
+        sites: liveDocs,
         folders,
         shared,
         teams,
         teamFolders,
-        teamDesigns,
+        teamSites,
         tabs,
         currentTabId,
         paletteItems,
@@ -239,7 +239,7 @@ export function SearchPanel({
       shared,
       teams,
       teamFolders,
-      teamDesigns,
+      teamSites,
       tabs,
       currentTabId,
       paletteItems,
@@ -272,12 +272,12 @@ export function SearchPanel({
               editorCandidates(
                 buildSearchResults({
                   query: words,
-                  designs: liveDocs,
+                  sites: liveDocs,
                   folders,
                   shared,
                   teams,
                   teamFolders,
-                  teamDesigns,
+                  teamSites,
                   tabs,
                   currentTabId,
                   commandItems,
@@ -324,7 +324,7 @@ export function SearchPanel({
       onClose();
       return;
     }
-    if (item.kind === 'design') onSelectDesign(item.id);
+    if (item.kind === 'site') onSelectSite(item.id);
     else if (item.kind === 'shared' && onSelectShared) onSelectShared(item.id, item.shareCode);
     else if (item.kind === 'folder' && item.team && onSelectTeamFolder)
       onSelectTeamFolder(item.team.id, item.id);
@@ -503,7 +503,7 @@ export function SearchPanel({
                           {item.kind === 'element' ? item.label : item.name}
                         </span>
                         {/* A plain label: a link cannot sit inside this result button. */}
-                        {item.kind === 'design' && item.localOnly ? (
+                        {item.kind === 'site' && item.localOnly ? (
                           <ThisBrowserPill asLabel />
                         ) : null}
                         {item.kind === 'element' ? (
@@ -519,7 +519,7 @@ export function SearchPanel({
                             in {item.categoryLabel}
                           </span>
                         ) : null}
-                        {(item.kind === 'folder' || item.kind === 'design') && item.team ? (
+                        {(item.kind === 'folder' || item.kind === 'site') && item.team ? (
                           <span className="shrink-0 text-[10px] text-slate-500 dark:text-slate-400">
                             in {item.team.name}
                           </span>

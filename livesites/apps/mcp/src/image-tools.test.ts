@@ -79,11 +79,11 @@ function harness(images: 'ok' | 'none' = 'ok') {
         if (url.pathname.startsWith('/api/images/'))
           return new Response(PNG, { headers: { 'Content-Type': 'image/png' } });
         // The item and its one tab, which holds a teammate's picture.
-        if (request.method === 'GET' && url.pathname === '/api/designs/d1')
+        if (request.method === 'GET' && url.pathname === '/api/sites/d1')
           return Response.json({
-            design: { id: 'd1', name: 'Doc', tabs: [{ id: 't1', name: 'Page' }] },
+            site: { id: 'd1', name: 'Doc', tabs: [{ id: 't1', name: 'Page' }] },
           });
-        if (request.method === 'GET' && url.pathname === '/api/designs/d1/tabs/t1')
+        if (request.method === 'GET' && url.pathname === '/api/sites/d1/tabs/t1')
           return Response.json({ tab: { id: 't1', name: 'Page', rev: 4, elements: [TEAMMATES] } });
         // Anything else stops the handler at its first write: the check under test has already run by then.
         return Response.json({ error: 'not in this test' }, { status: 500 });
@@ -134,15 +134,15 @@ describe('list_images', () => {
   it('takes back a picture the tab already holds, whoever uploaded it', async () => {
     const { calls, call } = harness();
     // The write itself fails in this harness: what matters is that it was reached, with no gallery read for it.
-    await call('update_design', {
-      designId: 'd1',
+    await call('update_site', {
+      siteId: 'd1',
       mode: 'replace',
       elements: [{ ...TEAMMATES, width: 320 }],
     }).catch(() => undefined);
     expect(calls.some((c) => c.startsWith('POST '))).toBe(true);
     expect(calls).not.toContain('GET /api/images');
-    const other = await call('update_design', {
-      designId: 'd1',
+    const other = await call('update_site', {
+      siteId: 'd1',
       mode: 'replace',
       elements: [TEAMMATES, { ...TEAMMATES, id: 'hero', imageId: 'nope' }],
     });
@@ -170,7 +170,7 @@ describe('the imageId check on writes', () => {
 
   it('refuses a picture the gallery does not hold, before writing anything', async () => {
     const { calls, call } = harness();
-    const result = await call('create_design', page('someone-elses'));
+    const result = await call('create_site', page('someone-elses'));
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toContain(
       'imageId "someone-elses" on element "hero" is not in your image gallery',
@@ -181,21 +181,21 @@ describe('the imageId check on writes', () => {
   it('lets a gallery picture through to the write', async () => {
     const { calls, call } = harness();
     // The write itself fails in this harness: what matters is that it was reached.
-    await call('create_design', page('shot-1')).catch(() => undefined);
+    await call('create_site', page('shot-1')).catch(() => undefined);
     expect(calls[0]).toBe('GET /api/images');
     expect(calls.length).toBeGreaterThan(1);
   });
 
   it('reads no gallery when nothing places a picture', async () => {
     const { calls, call } = harness();
-    await call('create_design', page(null)).catch(() => undefined);
+    await call('create_site', page(null)).catch(() => undefined);
     expect(calls).not.toContain('GET /api/images');
   });
 
-  it('checks update_design’s ops too', async () => {
+  it('checks update_site’s ops too', async () => {
     const { call } = harness();
-    const updated = await call('update_design', {
-      designId: 'd1',
+    const updated = await call('update_site', {
+      siteId: 'd1',
       mode: 'ops',
       ops: [{ op: 'update', elementId: 'hero', element: { imageId: 'nope' } }],
     });
@@ -205,7 +205,7 @@ describe('the imageId check on writes', () => {
 
   it('says so when the server keeps no images', async () => {
     const { call } = harness('none');
-    const result = await call('create_design', page('shot-1'));
+    const result = await call('create_site', page('shot-1'));
     expect(result.content[0]!.text).toContain(IMAGES_UNAVAILABLE);
   });
 });

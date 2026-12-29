@@ -7,8 +7,8 @@ import { siteChange, siteOutline, sitePublish, siteStart } from './site-model';
 
 // The site verbs and calls (docs/specs/024-agents/site-for-agents.md "The front doors").
 const ONE = 'tab-one-0000';
-const DESIGN = `/designs/${DOC_A}`;
-const TAB = `${DESIGN}/tabs/${ONE}`;
+const SITE = `/sites/${DOC_A}`;
+const TAB = `${SITE}/tabs/${ONE}`;
 const site = buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!);
 const ANSWER: SiteChangesAnswer = {
   tab: { id: ONE, rev: 5 },
@@ -35,11 +35,11 @@ function setUp(input = '', extra: Record<string, unknown> = {}) {
     ...library,
     ...tabsOfA,
     [TAB]: { tab: { id: ONE, rev: 4, elements: [], site } },
-    [`${DESIGN}/publish`]: (r: Request) =>
+    [`${SITE}/publish`]: (r: Request) =>
       r.method === 'POST'
         ? record('publish', { type: 'done', status: STATUS, warnings: [] })(r)
         : Response.json(STATUS),
-    [`${DESIGN}/publish/unpublish`]: record('unpublish', { ...STATUS, state: 'unpublished' }),
+    [`${SITE}/publish/unpublish`]: record('unpublish', { ...STATUS, state: 'unpublished' }),
     [`${TAB}/site`]: record('site', ANSWER),
     '/site-ai': record('site-ai', { reply: '{"pages":[]}', provider: 'test' }),
     ...extra,
@@ -100,7 +100,7 @@ describe('site change and start', () => {
     );
     expect(sent[0]).toEqual({
       path: 'site-ai',
-      body: { designId: DOC_A, purpose: 'site', words: 'A pottery studio' },
+      body: { siteId: DOC_A, purpose: 'site', words: 'A pottery studio' },
     });
     expect(sent[1]).toEqual({
       path: 'site',
@@ -143,7 +143,7 @@ describe('site publish', () => {
 
   it('says why a publish was refused, naming its problems', async () => {
     const { ctx } = setUp('', {
-      [`${DESIGN}/publish`]: () =>
+      [`${SITE}/publish`]: () =>
         Response.json(
           {
             error: 'site_has_problems',
@@ -272,7 +272,7 @@ describe('site verbs: what each refusal and flag does', () => {
 
   it('prints a publish with its warnings and quiets to the address', async () => {
     const { ctx } = setUp('', {
-      [`${DESIGN}/publish`]: (r: Request) =>
+      [`${SITE}/publish`]: (r: Request) =>
         r.method === 'POST'
           ? Response.json({
               status: STATUS,

@@ -45,36 +45,36 @@ describe('buildSearchResults', () => {
     { id: 'f2', name: 'Personal' },
   ];
 
-  it('marks a design saved only in this browser as Offline (docs/specs/006-design/offline-mode.md#offline-pill)', () => {
+  it('marks a site saved only in this browser as Offline (docs/specs/006-site/offline-mode.md#offline-pill)', () => {
     const out = buildSearchResults({
       query: 'notes',
-      designs: [
+      sites: [
         { id: 'l1', name: 'Workshop notes', localOnly: true },
         { id: 'c1', name: 'Cloud notes' },
       ],
       folders: [],
     });
-    const items = out.find((g) => g.key === 'designs')!.items;
-    expect(items.map((i) => (i.kind === 'design' ? i.localOnly === true : null))).toEqual([
+    const items = out.find((g) => g.key === 'sites')!.items;
+    expect(items.map((i) => (i.kind === 'site' ? i.localOnly === true : null))).toEqual([
       true,
       false,
     ]);
   });
 
-  it('orders groups: designs, folders, tabs, elements', () => {
+  it('orders groups: sites, folders, tabs, elements', () => {
     const out = buildSearchResults({
       query: '',
-      designs: liveDocs,
+      sites: liveDocs,
       folders,
       tabs: [tab('t1', 'Tab one', [shape('e1', 'thing')])],
     });
-    expect(out.map((g) => g.key)).toEqual(['designs', 'folders', 'tabs', 'elements']);
+    expect(out.map((g) => g.key)).toEqual(['sites', 'folders', 'tabs', 'elements']);
   });
 
   it('skips groups whose matches are empty rather than rendering empty section headers', () => {
     const out = buildSearchResults({
       query: 'thereisnomatchanywhere',
-      designs: liveDocs,
+      sites: liveDocs,
       folders,
       tabs: [tab('t1', 'Tab one', [shape('e1', 'thing')])],
     });
@@ -84,13 +84,13 @@ describe('buildSearchResults', () => {
   it('falls back to "Untitled site" for sites with empty names', () => {
     const out = buildSearchResults({
       query: 'untitled',
-      designs: liveDocs,
+      sites: liveDocs,
       folders: [],
     });
-    const designGroup = out.find((g) => g.key === 'designs')!;
-    expect(designGroup.items).toHaveLength(1);
-    expect(designGroup.items[0]).toMatchObject({
-      kind: 'design',
+    const siteGroup = out.find((g) => g.key === 'sites')!;
+    expect(siteGroup.items).toHaveLength(1);
+    expect(siteGroup.items[0]).toMatchObject({
+      kind: 'site',
       id: 'd3',
       name: 'Untitled site',
     });
@@ -99,7 +99,7 @@ describe('buildSearchResults', () => {
   it('marks the current tab in the tabs section so the user knows where they are', () => {
     const out = buildSearchResults({
       query: '',
-      designs: [],
+      sites: [],
       folders: [],
       tabs: [tab('t1', 'Tab one'), tab('t2', 'Tab two')],
       currentTabId: 't2',
@@ -120,12 +120,12 @@ describe('buildSearchResults', () => {
     const manyTabs = Array.from({ length: 25 }, (_, i) => tab(`t${i}`, `Tab ${i}`));
     const out = buildSearchResults({
       query: '',
-      designs: many,
+      sites: many,
       folders: manyFolders,
       tabs: manyTabs,
     });
     const counts = Object.fromEntries(out.map((g) => [g.key, g.items.length]));
-    expect(counts.designs).toBe(8);
+    expect(counts.sites).toBe(8);
     expect(counts.folders).toBe(8);
     expect(counts.tabs).toBe(8);
   });
@@ -140,14 +140,14 @@ describe('buildSearchResults', () => {
         [0, 1, 2, 3, 4].map((ei) => shape(`t${ti}-e${ei}`, `Label ${ti}-${ei}`)),
       ),
     );
-    const out = buildSearchResults({ query: 'label', designs: [], folders: [], tabs });
+    const out = buildSearchResults({ query: 'label', sites: [], folders: [], tabs });
     const elementGroup = out.find((g) => g.key === 'elements');
     expect(elementGroup?.items).toHaveLength(12);
   });
 
   it('drops elements whose label is empty or whitespace (no matchable content)', () => {
     const t = tab('t1', 'Tab', [shape('e1', ''), shape('e2', '   '), shape('e3', 'real label')]);
-    const out = buildSearchResults({ query: '', designs: [], folders: [], tabs: [t] });
+    const out = buildSearchResults({ query: '', sites: [], folders: [], tabs: [t] });
     const elementGroup = out.find((g) => g.key === 'elements')!;
     expect(elementGroup.items).toHaveLength(1);
     expect(elementGroup.items[0]).toMatchObject({ elementId: 'e3', label: 'real label' });
@@ -156,17 +156,17 @@ describe('buildSearchResults', () => {
   it('omits the tabs + elements scope entirely when no tabs are supplied (explorer dashboard case)', () => {
     const out = buildSearchResults({
       query: '',
-      designs: liveDocs,
+      sites: liveDocs,
       folders,
       // tabs deliberately undefined
     });
-    expect(out.map((g) => g.key)).toEqual(['designs', 'folders']);
+    expect(out.map((g) => g.key)).toEqual(['sites', 'folders']);
   });
 
   it('reports the source tab name on element hits so users see "label on Tab name"', () => {
     const out = buildSearchResults({
       query: 'specific',
-      designs: [],
+      sites: [],
       folders: [],
       tabs: [tab('t1', 'Architecture', [shape('e1', 'specific component')])],
     });
@@ -200,7 +200,7 @@ describe('buildSearchResults: table cells (docs/specs/008-canvas/canvas-and-pale
         ['Sasha', 'Blocked on review'],
       ]),
     ]);
-    const out = buildSearchResults({ query: 'blocked', designs: [], folders: [], tabs: [t] });
+    const out = buildSearchResults({ query: 'blocked', sites: [], folders: [], tabs: [t] });
     const elementGroup = out.find((g) => g.key === 'elements')!;
     expect(elementGroup.items[0]).toMatchObject({
       kind: 'element',
@@ -217,13 +217,13 @@ describe('buildSearchResults: table cells (docs/specs/008-canvas/canvas-and-pale
         ['', ''],
       ]),
     ]);
-    const out = buildSearchResults({ query: '', designs: [], folders: [], tabs: [t] });
+    const out = buildSearchResults({ query: '', sites: [], folders: [], tabs: [t] });
     expect(out.find((g) => g.key === 'elements')).toBeUndefined();
   });
 
   it('surfaces a table on the empty query via its first non-empty cell, like labelled elements', () => {
     const t = tab('t1', 'Tab', [table('tbl', [['', 'First cell with text']])]);
-    const out = buildSearchResults({ query: '', designs: [], folders: [], tabs: [t] });
+    const out = buildSearchResults({ query: '', sites: [], folders: [], tabs: [t] });
     const elementGroup = out.find((g) => g.key === 'elements')!;
     expect(elementGroup.items[0]).toMatchObject({
       elementId: 'tbl',
@@ -232,11 +232,11 @@ describe('buildSearchResults: table cells (docs/specs/008-canvas/canvas-and-pale
   });
 });
 
-describe('buildSearchResults: shared designs + teams (docs/specs/008-canvas/canvas-and-palette.md Search panel)', () => {
+describe('buildSearchResults: shared sites + teams (docs/specs/008-canvas/canvas-and-palette.md Search panel)', () => {
   it('matches "Shared with you" rows by name and carries the share code for navigation', () => {
     const out = buildSearchResults({
       query: 'road',
-      designs: [],
+      sites: [],
       folders: [],
       shared: [
         { id: 'd1', name: 'Roadmap 2026', shareCode: 'CODE1' },
@@ -256,7 +256,7 @@ describe('buildSearchResults: shared designs + teams (docs/specs/008-canvas/canv
   it('matches teams by name', () => {
     const out = buildSearchResults({
       query: 'platform',
-      designs: [],
+      sites: [],
       folders: [],
       teams: [
         { id: 'team1', name: 'Platform' },
@@ -268,17 +268,17 @@ describe('buildSearchResults: shared designs + teams (docs/specs/008-canvas/canv
     expect(out[0]!.items[0]).toMatchObject({ kind: 'team', id: 'team1', name: 'Platform' });
   });
 
-  it('keeps the section order: designs, shared, folders, teams, tabs, elements', () => {
+  it('keeps the section order: sites, shared, folders, teams, tabs, elements', () => {
     const out = buildSearchResults({
       query: '',
-      designs: [{ id: 'd1', name: 'A' }],
+      sites: [{ id: 'd1', name: 'A' }],
       folders: [{ id: 'f1', name: 'B' }],
       shared: [{ id: 's1', name: 'C', shareCode: 'X' }],
       teams: [{ id: 't1', name: 'D' }],
       tabs: [tab('tab1', 'E', [shape('e1', 'F')])],
     });
     expect(out.map((g) => g.key)).toEqual([
-      'designs',
+      'sites',
       'shared',
       'folders',
       'teams',
@@ -290,26 +290,26 @@ describe('buildSearchResults: shared designs + teams (docs/specs/008-canvas/canv
   it('omits shared + teams groups entirely when the inputs are absent (guest case)', () => {
     const out = buildSearchResults({
       query: '',
-      designs: [],
+      sites: [],
       folders: [{ id: 'f1', name: 'F' }],
     });
     expect(out.map((g) => g.key)).toEqual(['folders']);
   });
 });
 
-describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared-designs.md)', () => {
-  it('keeps personal folders in "My Work" and team folders/designs in "Teams"', () => {
+describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared-sites.md)', () => {
+  it('keeps personal folders in "My Work" and team folders/sites in "Teams"', () => {
     const out = buildSearchResults({
       query: 'q3',
-      designs: [],
+      sites: [],
       folders: [{ id: 'pf', name: 'Q3 planning' }],
       teamFolders: [
         { id: 'tf', path: 'Marketing / Q3', teamId: 'team1', teamName: 'Platform' },
         { id: 'tf2', path: 'Hiring', teamId: 'team1', teamName: 'Platform' },
       ],
-      teamDesigns: [{ id: 'td', name: 'Q3 roadmap', teamId: 'team1', teamName: 'Platform' }],
+      teamSites: [{ id: 'td', name: 'Q3 roadmap', teamId: 'team1', teamName: 'Platform' }],
     });
-    // My Work (personal folder) + Teams (team folder + team design).
+    // My Work (personal folder) + Teams (team folder + team site).
     expect(out.map((g) => g.key)).toEqual(['folders', 'teams']);
     const personalSpace = out.find((g) => g.key === 'folders')!;
     expect(personalSpace.label).toBe('My Work');
@@ -317,22 +317,22 @@ describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared
     const teamsGroup = out.find((g) => g.key === 'teams')!;
     expect(teamsGroup.items).toEqual([
       { kind: 'folder', id: 'tf', name: 'Marketing / Q3', team: { id: 'team1', name: 'Platform' } },
-      { kind: 'design', id: 'td', name: 'Q3 roadmap', team: { id: 'team1', name: 'Platform' } },
+      { kind: 'site', id: 'td', name: 'Q3 roadmap', team: { id: 'team1', name: 'Platform' } },
     ]);
   });
 
-  it('matches team folders + designs by team name too, so "platform" finds the library', () => {
+  it('matches team folders + sites by team name too, so "platform" finds the library', () => {
     const out = buildSearchResults({
       query: 'platform',
-      designs: [],
+      sites: [],
       folders: [],
       teamFolders: [{ id: 'tf', path: 'Hiring', teamId: 'team1', teamName: 'Platform' }],
-      teamDesigns: [{ id: 'td', name: 'Roadmap', teamId: 'team1', teamName: 'Platform' }],
+      teamSites: [{ id: 'td', name: 'Roadmap', teamId: 'team1', teamName: 'Platform' }],
     });
     const teamsGroup = out.find((g) => g.key === 'teams')!;
     expect(teamsGroup.items).toEqual([
       { kind: 'folder', id: 'tf', name: 'Hiring', team: { id: 'team1', name: 'Platform' } },
-      { kind: 'design', id: 'td', name: 'Roadmap', team: { id: 'team1', name: 'Platform' } },
+      { kind: 'site', id: 'td', name: 'Roadmap', team: { id: 'team1', name: 'Platform' } },
     ]);
   });
 
@@ -351,7 +351,7 @@ describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared
         add: { type: 'icon' as const, iconId: 'bucket' },
       },
     ];
-    const out = buildSearchResults({ query: 'storage', designs: [], folders: [], paletteItems });
+    const out = buildSearchResults({ query: 'storage', sites: [], folders: [], paletteItems });
     const palette = out.find((g) => g.key === 'palette')!;
     expect(palette.items.map((i) => (i.kind === 'palette' ? i.id : null))).toEqual([
       'shape:cylinder',
@@ -372,7 +372,7 @@ describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared
       item('table', 'Table', 'grid rows'),
       item('coffee', 'Coffee table', 'furniture'),
     ];
-    const out = buildSearchResults({ query: 'table', designs: [], folders: [], paletteItems });
+    const out = buildSearchResults({ query: 'table', sites: [], folders: [], paletteItems });
     const palette = out.find((g) => g.key === 'palette')!;
     expect(palette.items.map((i) => (i.kind === 'palette' ? i.id : null))).toEqual([
       'table',
@@ -391,7 +391,7 @@ describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared
         add: { type: 'shape' as const, shapeKind: 'square' as const },
       },
     ];
-    const out = buildSearchResults({ query: '', designs: [], folders: [], paletteItems });
+    const out = buildSearchResults({ query: '', sites: [], folders: [], paletteItems });
     expect(out.find((g) => g.key === 'palette')).toBeUndefined();
   });
 });
@@ -403,7 +403,7 @@ describe('buildSearchResults: commands (action palette)', () => {
     { id: 'lock', name: 'Lock', keywords: 'unlock freeze' },
   ];
   const withCommands = (query: string) =>
-    buildSearchResults({ query, designs: [], folders: [], commandItems });
+    buildSearchResults({ query, sites: [], folders: [], commandItems });
 
   // docs/specs/008-canvas/canvas-and-palette.md "Search panel": every word typed, across name and keywords.
   it('finds a command when its words are split between its name and its keywords', () => {
@@ -437,14 +437,14 @@ describe('buildSearchResults: commands (action palette)', () => {
   });
 
   it('is absent when the editor passes no command catalogue', () => {
-    const out = buildSearchResults({ query: 'delete', designs: [], folders: [] });
+    const out = buildSearchResults({ query: 'delete', sites: [], folders: [] });
     expect(out.find((g) => g.key === 'commands')).toBeUndefined();
   });
 
   it('ranks below a matching tab so navigation keeps the default Enter', () => {
     const out = buildSearchResults({
       query: 'tab',
-      designs: [],
+      sites: [],
       folders: [],
       tabs: [tab('t1', 'Tab notes')],
       commandItems,
@@ -475,7 +475,7 @@ describe('buildSearchResults: help articles (liveworkspace/docs/specs/017-help/h
   it('finds an article from words in its title and its keywords together', () => {
     const out = buildSearchResults({
       query: 'sharing invite',
-      designs: [],
+      sites: [],
       folders: [],
       helpItems,
     });
@@ -484,7 +484,7 @@ describe('buildSearchResults: help articles (liveworkspace/docs/specs/017-help/h
   });
 
   it('surfaces help articles as a "Help" group, matched on title', () => {
-    const out = buildSearchResults({ query: 'keyboard', designs: [], folders: [], helpItems });
+    const out = buildSearchResults({ query: 'keyboard', sites: [], folders: [], helpItems });
     const help = out.find((g) => g.key === 'help')!;
     expect(help.items.map((i) => (i.kind === 'help' ? i.href : null))).toEqual([
       '/help/tips-and-tricks/keyboard-shortcuts/',
@@ -492,26 +492,26 @@ describe('buildSearchResults: help articles (liveworkspace/docs/specs/017-help/h
   });
 
   it('matches on keyword synonyms beyond the title', () => {
-    const out = buildSearchResults({ query: 'hotkey', designs: [], folders: [], helpItems });
+    const out = buildSearchResults({ query: 'hotkey', sites: [], folders: [], helpItems });
     const help = out.find((g) => g.key === 'help')!;
     expect(help.items).toHaveLength(1);
     expect(help.items[0]!.kind === 'help' && help.items[0].leaf).toBe('keyboard-shortcuts');
   });
 
   it('does not surface help on an empty query (no catalogue dump)', () => {
-    const out = buildSearchResults({ query: '', designs: [], folders: [], helpItems });
+    const out = buildSearchResults({ query: '', sites: [], folders: [], helpItems });
     expect(out.find((g) => g.key === 'help')).toBeUndefined();
   });
 
   it('ranks the help group last so navigation + edit results keep the default Enter', () => {
     const out = buildSearchResults({
       query: 'share',
-      designs: [{ id: 'd1', name: 'Share plan' }],
+      sites: [{ id: 'd1', name: 'Share plan' }],
       folders: [],
       helpItems,
     });
     const keys = out.map((g) => g.key);
     expect(keys.indexOf('help')).toBe(keys.length - 1);
-    expect(keys.indexOf('designs')).toBeLessThan(keys.indexOf('help'));
+    expect(keys.indexOf('sites')).toBeLessThan(keys.indexOf('help'));
   });
 });

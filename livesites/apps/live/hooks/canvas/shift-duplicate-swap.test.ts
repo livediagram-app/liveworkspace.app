@@ -182,7 +182,7 @@ describe('applyShiftDuplicateSwap', () => {
   });
 });
 
-// docs/specs/006-design/layers.md: a Shift-drag copy never adds to a hidden or locked layer. A connector carried with the dragged boxes
+// docs/specs/006-site/layers.md: a Shift-drag copy never adds to a hidden or locked layer. A connector carried with the dragged boxes
 // from such a layer, or a boundary arrow on one, was cloned onto it.
 describe('applyShiftDuplicateSwap with arrows on a hidden or locked layer', () => {
   it('clones them onto the dragged set layer', () => {

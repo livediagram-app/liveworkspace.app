@@ -127,7 +127,7 @@ export function createDragRelease({
     // A freshly DRAWN arrow (never a reposition) gets the one-shot collision-avoiding bow
     // (docs/specs/008-canvas/arrow-collision-avoidance.md) as its gesture ends, folded into the
     // gesture's result so the two land as the one write. Written afterwards through `commit`, it
-    // started from the design as last rendered, before the result had landed, and put the
+    // started from the site as last rendered, before the result had landed, and put the
     // arrow's end back where the drag began. A touch tap that never moved places its end below
     // instead, as it always has, with no bow.
     const tapStill =

@@ -20,7 +20,7 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livesites/design';
-// Shared SVG render helpers (docs/specs/015-api/mcp-server.md §5): moved into the design package so the
+// Shared SVG render helpers (docs/specs/015-api/mcp-server.md §5): moved into the site package so the
 // MCP reuses the same element drawing. The canvas / backdrop
 // orchestration below stays here and imports the per-element drawers + helpers.
 import {
@@ -186,7 +186,7 @@ export function renderTabToSvg(source: Tab, opts: ImageExportOpts = {}): string 
   }
   // Within each band: every element in array order, arrows interleaved with boxes (same z-order as
   // the canvas and the PNG / PDF); bands stack bottom -> top with frame sections behind their
-  // band-mates (docs/specs/006-design/layers.md "Exports stack like the canvas").
+  // band-mates (docs/specs/006-site/layers.md "Exports stack like the canvas").
   const resolveImageHref =
     opts.imageHref ?? (opts.images ? (id: string) => opts.images!.get(id)?.href : undefined);
   // A wireframe page's elements are cut to its screen, its system bars over them (withinPageFrame).

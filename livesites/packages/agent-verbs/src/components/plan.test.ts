@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignComponent, Element } from '@livesites/design';
+import type { CanvasComponent, Element } from '@livesites/design';
 import { applyEditOperations, validateEditOperations } from '@livesites/edit-operations';
 import { box, plainTab } from '../testing/tabs';
 import { elementChangeOperations, planMakeComponent, safeRef } from './plan';
@@ -11,7 +11,7 @@ const arrow = (id: string, from: string, to: string): Element => ({
   to: { kind: 'pinned', elementId: to, anchor: 'w' },
 });
 
-const nav: DesignComponent = {
+const nav: CanvasComponent = {
   id: 'nav',
   name: 'Nav bar',
   width: 120,

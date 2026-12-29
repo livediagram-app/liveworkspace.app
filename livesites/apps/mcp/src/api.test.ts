@@ -29,23 +29,23 @@ const isEventsPost = (req: Request) =>
 describe('apiFetch', () => {
   it('forwards the bearer token and the /api path to the service binding', async () => {
     const { env, calls } = envWith(() => new Response('{}'));
-    await apiFetch(env, 'lwt_abc', '/designs');
+    await apiFetch(env, 'lwt_abc', '/sites');
     expect(calls[0]!.headers.get('Authorization')).toBe('Bearer lwt_abc');
-    expect(new URL(calls[0]!.url).pathname).toBe('/api/designs');
+    expect(new URL(calls[0]!.url).pathname).toBe('/api/sites');
   });
 
   it('names the MCP door and the client on every call (mcp-server.md §2, Work Tracker 1381)', async () => {
     const { env, calls } = envWith(() => new Response('{}'));
     await runWithClientName(
       async () => 'Claude Code',
-      () => apiFetch(env, 'lwt_abc', '/designs'),
+      () => apiFetch(env, 'lwt_abc', '/sites'),
     );
     expect(calls[0]!.headers.get('X-Livesites-Client')).toBe('mcp');
     expect(calls[0]!.headers.get('X-Livesites-Agent')).toBe('Claude Code');
     // A client that gave no name sends the door alone.
     await runWithClientName(
       async () => '',
-      () => apiFetch(env, 'lwt_abc', '/designs'),
+      () => apiFetch(env, 'lwt_abc', '/sites'),
     );
     expect(calls[1]!.headers.get('X-Livesites-Client')).toBe('mcp');
     expect(calls[1]!.headers.has('X-Livesites-Agent')).toBe(false);
@@ -53,7 +53,7 @@ describe('apiFetch', () => {
 
   it('sets a JSON content-type when a body is present', async () => {
     const { env, calls } = envWith(() => new Response('{}'));
-    await apiFetch(env, 't', '/designs', { method: 'POST', body: '{}' });
+    await apiFetch(env, 't', '/sites', { method: 'POST', body: '{}' });
     expect(calls[0]!.headers.get('Content-Type')).toBe('application/json');
   });
 });
@@ -86,13 +86,13 @@ describe('apiJson error telemetry (docs/specs/015-api/mcp-server.md §4.12)', ()
         ? new Response(null, { status: 204 })
         : new Response('boom', { status: 503 }),
     );
-    await expect(apiJson(env, 't', '/designs')).rejects.toBeInstanceOf(ApiError);
+    await expect(apiJson(env, 't', '/sites')).rejects.toBeInstanceOf(ApiError);
     expect(eventsPosted(calls)).toBe(true);
   });
 
   it('does NOT report a 4xx (expected, model-correctable)', async () => {
     const { env, calls } = envWith(() => new Response('nope', { status: 404 }));
-    await expect(apiJson(env, 't', '/designs/bad')).rejects.toBeInstanceOf(ApiError);
+    await expect(apiJson(env, 't', '/sites/bad')).rejects.toBeInstanceOf(ApiError);
     expect(eventsPosted(calls)).toBe(false);
   });
 
@@ -105,11 +105,11 @@ describe('apiJson error telemetry (docs/specs/015-api/mcp-server.md §4.12)', ()
         : new Response('boom', { status: 503 }),
     );
     await expect(
-      runInTool('update_design', () => apiJson(env, 't', '/designs/x/tabs/y')),
+      runInTool('update_site', () => apiJson(env, 't', '/sites/x/tabs/y')),
     ).rejects.toBeInstanceOf(ApiError);
     const event = calls.find(isEventsPost)!;
     const body = await event.json<{ events: Array<{ type: string }> }>();
-    expect(body.events[0]!.type).toBe('Http503.UpdateDesign');
+    expect(body.events[0]!.type).toBe('Http503.UpdateSite');
   });
 
   it('reports a network failure (binding threw) as Internal, then rethrows', async () => {
@@ -117,7 +117,7 @@ describe('apiJson error telemetry (docs/specs/015-api/mcp-server.md §4.12)', ()
       if (isEventsPost(req)) return new Response(null, { status: 204 });
       throw new Error('network down');
     });
-    await expect(apiJson(env, 't', '/designs')).rejects.toThrow('network down');
+    await expect(apiJson(env, 't', '/sites')).rejects.toThrow('network down');
     expect(calls.some(isEventsPost)).toBe(true);
   });
 });
@@ -127,25 +127,25 @@ describe('postTelemetry', () => {
     const { env } = envWith(() => {
       throw new Error('fetch gone');
     });
-    expect(() => postTelemetry(env, 'Mcp', 'Used', 'ReadDesign')).not.toThrow();
+    expect(() => postTelemetry(env, 'Mcp', 'Used', 'ReadSite')).not.toThrow();
   });
 
   it('speaks for livesites.app with its Worker key, and swallows a failed post', async () => {
     const { env, calls } = envWith(() => {
       throw new Error('post failed');
     });
-    postTelemetry(env, 'Mcp', 'Used', 'ReadDesign');
+    postTelemetry(env, 'Mcp', 'Used', 'ReadSite');
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(calls[0]!.headers.get('X-Telemetry-Key')).toBe('k');
     expect(await calls[0]!.json()).toEqual({
       app: 'livesites.app',
-      events: [{ category: 'Mcp', action: 'Used', type: 'ReadDesign' }],
+      events: [{ category: 'Mcp', action: 'Used', type: 'ReadSite' }],
     });
   });
 
   it('sends nothing without a Worker key', () => {
     const { env, calls } = envWith(() => new Response(null, { status: 204 }));
-    postTelemetry({ ...env, TELEMETRY_KEY: undefined }, 'Mcp', 'Used', 'ReadDesign');
+    postTelemetry({ ...env, TELEMETRY_KEY: undefined }, 'Mcp', 'Used', 'ReadSite');
     expect(calls).toHaveLength(0);
   });
 });
@@ -153,7 +153,7 @@ describe('postTelemetry', () => {
 describe('apiText', () => {
   it('returns the body and the ETag, and fails like apiJson', async () => {
     const ok = envWith(() => new Response('tab t1', { headers: { ETag: 'W/"2"' } }));
-    expect(await apiText(ok.env, 't', '/designs/d/tabs/t?view=outline')).toEqual({
+    expect(await apiText(ok.env, 't', '/sites/d/tabs/t?view=outline')).toEqual({
       text: 'tab t1',
       etag: 'W/"2"',
     });

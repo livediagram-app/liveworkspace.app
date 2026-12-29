@@ -1,4 +1,4 @@
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import type { Element } from '@livesites/design';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';

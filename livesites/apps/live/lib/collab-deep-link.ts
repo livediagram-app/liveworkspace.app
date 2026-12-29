@@ -1,11 +1,11 @@
 // The editor's element deep link (docs/specs/013-workspace/inbox.md §1): the URL fragment an
-// Inbox row opens a design with, and the parser the editor reads it
+// Inbox row opens a site with, and the parser the editor reads it
 // back with.
 //
-//   /design/<id>[?s=<code>]#t=<tabId>&el=<elementId>&open=action|comments
+//   /site/<id>[?s=<code>]#t=<tabId>&el=<elementId>&open=action|comments
 //
 // `t` is the tab pin the editor already writes on every tab switch
-// (docs/specs/006-design/per-tab-storage.md, useTabEntryEffects); `el` and `open` ride beside it and are
+// (docs/specs/006-site/per-tab-storage.md, useTabEntryEffects); `el` and `open` ride beside it and are
 // consumed once on load. The Explorer builds the link (the shared explorer's own); this is the
 // editor's parser.
 

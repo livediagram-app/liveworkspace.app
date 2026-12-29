@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { itemPicksLeft, readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
-import { DESIGN_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from './index';
+import { SITE_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from './index';
 
 // livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's nine, each a rule
 // the api would save once what it leaves to pick is picked, and leaving exactly that to pick.
@@ -41,7 +41,7 @@ function filled(
 
 describe('the Templates gallery', () => {
   it('holds the spec’s nine, by name', () => {
-    expect(DESIGN_TEMPLATES.map((t) => t.name)).toEqual([
+    expect(SITE_TEMPLATES.map((t) => t.name)).toEqual([
       'Feedback to Slack',
       'Feedback Addressed',
       'Ready for Build',
@@ -52,10 +52,10 @@ describe('the Templates gallery', () => {
       'Is This Still Current?',
       'Access Requests to Slack',
     ]);
-    expect(Object.keys(LEFT).sort()).toEqual(DESIGN_TEMPLATES.map((t) => t.id).sort());
+    expect(Object.keys(LEFT).sort()).toEqual(SITE_TEMPLATES.map((t) => t.id).sort());
   });
 
-  it.each(DESIGN_TEMPLATES.map((t) => [t.id, t] as const))(
+  it.each(SITE_TEMPLATES.map((t) => [t.id, t] as const))(
     '%s reads as the api reads it once picked, and leaves exactly its picks',
     (id, template) => {
       const { body, picks } = template.build(ITEM);
@@ -69,7 +69,7 @@ describe('the Templates gallery', () => {
   );
 
   it('names no {{person}} where nobody is behind the trigger', () => {
-    const nameless = DESIGN_TEMPLATES.filter((t) => {
+    const nameless = SITE_TEMPLATES.filter((t) => {
       const { body } = t.build(ITEM);
       return (
         KINDS.trigger(body.trigger.kind)!.personless && JSON.stringify(body).includes('{{person}}')
@@ -79,29 +79,29 @@ describe('the Templates gallery', () => {
   });
 
   it('builds afresh each time, so one opening never changes the next', () => {
-    const first = DESIGN_TEMPLATES[0]!.build(ITEM);
+    const first = SITE_TEMPLATES[0]!.build(ITEM);
     first.picks.length = 0;
     (first.body.steps[0] as Record<string, unknown>)['webhook'] = 'c9';
-    const again = DESIGN_TEMPLATES[0]!.build(ITEM);
+    const again = SITE_TEMPLATES[0]!.build(ITEM);
     expect(again.picks).toHaveLength(1);
     expect(again.body.steps[0]).toMatchObject({ webhook: '' });
   });
 
   it('puts every template in a category the gallery lists, and leaves no category empty', () => {
     const ids = new Set(TEMPLATE_CATEGORIES.map((c) => c.id));
-    expect(DESIGN_TEMPLATES.every((t) => ids.has(t.category))).toBe(true);
+    expect(SITE_TEMPLATES.every((t) => ids.has(t.category))).toBe(true);
     for (const c of TEMPLATE_CATEGORIES)
       expect(
-        DESIGN_TEMPLATES.some((t) => t.category === c.id),
+        SITE_TEMPLATES.some((t) => t.category === c.id),
         c.id,
       ).toBe(true);
   });
 
   it('keeps each id a telemetry type, and each sentence one line', () => {
-    for (const t of DESIGN_TEMPLATES) {
+    for (const t of SITE_TEMPLATES) {
       expect(`AutomationTemplate.${t.id}`).toMatch(/^[A-Za-z0-9 ._-]{1,40}$/);
       expect(t.description).toMatch(/^[A-Z].*\.$/);
     }
-    expect(new Set(DESIGN_TEMPLATES.map((t) => t.id)).size).toBe(DESIGN_TEMPLATES.length);
+    expect(new Set(SITE_TEMPLATES.map((t) => t.id)).size).toBe(SITE_TEMPLATES.length);
   });
 });

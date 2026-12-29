@@ -1,32 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Item } from '@liveworkspace/index-client';
 
-// The Explorer's Share offers the Community on the person's own designs while the Community is on
+// The Explorer's Share offers the Community on the person's own sites while the Community is on
 // (docs/specs/025-community/community.md "Publishing"; docs/specs/013-workspace/share-roles.md): a signed-in
-// account's, ready to publish, and a guest's, with Sign In to Share. A design shared with someone as an Editor, a
+// account's, ready to publish, and a guest's, with Sign In to Share. A site shared with someone as an Editor, a
 // Participant or a Viewer is never theirs to publish.
 
-// The real communityShareInput, over a stand-in host (the real one renders the design's thumbnail).
+// The real communityShareInput, over a stand-in host (the real one renders the site's thumbnail).
 vi.mock('./community-share-host', async () => {
   const { authHrefWithReturn } = await vi.importActual<
     typeof import('@/components/chrome/auth-shared')
   >('@/components/chrome/auth-shared');
   return {
-    livesitesCommunityHost: (opts: { ownerId: string; designId: string }) => ({
+    livesitesCommunityHost: (opts: { ownerId: string; siteId: string }) => ({
       ownerId: opts.ownerId,
-      designId: opts.designId,
+      siteId: opts.siteId,
     }),
-    communityShareInput: ({
-      designId,
-      designName,
-      ...rest
-    }: {
-      designId: string;
-      designName: string;
-    }) => ({
+    communityShareInput: ({ siteId, siteName, ...rest }: { siteId: string; siteName: string }) => ({
       ...rest,
-      documentName: designName,
-      signInHref: authHrefWithReturn('/sign-in/', `/design/${designId}`),
+      documentName: siteName,
+      signInHref: authHrefWithReturn('/sign-in/', `/site/${siteId}`),
     }),
   };
 });
@@ -49,26 +42,26 @@ describe('explorerCommunity', () => {
   it("binds the tab to the account's own design", () => {
     const tab = explorerCommunity(account, true, null)!(item());
     expect(tab).toMatchObject({
-      host: { ownerId: 'user_a', designId: 'd1' },
+      host: { ownerId: 'user_a', siteId: 'd1' },
       ownerId: 'user_a',
       documentName: 'Roadmap',
       signedIn: true,
       communityOn: true,
       author: { name: 'Ada' },
     });
-    expect(String(tab?.signInHref)).toContain(encodeURIComponent('/design/d1'));
+    expect(String(tab?.signInHref)).toContain(encodeURIComponent('/site/d1'));
   });
 
   it('offers a guest the tab on their own design, signed out, to sign in from', () => {
     const tab = explorerCommunity(null, true, 'guest_g')!(item({ ownerId: 'guest_g' }));
     expect(tab).toMatchObject({
-      host: { ownerId: 'guest_g', designId: 'd1' },
+      host: { ownerId: 'guest_g', siteId: 'd1' },
       ownerId: 'guest_g',
       signedIn: false,
       author: { name: 'You' },
     });
     expect(String(tab?.signInHref)).toBe(
-      `/sign-in/?redirect_url=${encodeURIComponent('/design/d1')}`,
+      `/sign-in/?redirect_url=${encodeURIComponent('/site/d1')}`,
     );
   });
 
@@ -78,7 +71,7 @@ describe('explorerCommunity', () => {
   });
 
   it.each(['edit', 'participate', 'view'])(
-    'offers nothing on a design shared with them for %s',
+    'offers nothing on a site shared with them for %s',
     (level) => {
       const shared = item({ ownerId: 'user_b', sharedVia: { level } } as unknown as Partial<Item>);
       expect(explorerCommunity(account, true, null)!(shared)).toBeUndefined();

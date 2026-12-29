@@ -2,7 +2,7 @@
 // Who is here, at the head of the Share card (docs/specs/004-interface-design/site-editor.md "The chrome"): the
 // avatars the tab bar's site tab carried before livesites dropped the bar. A press opens Collaborators, where Follow is.
 import { TabPresenceStack } from '@/components/chrome/TabPresenceStack';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export function SitePresence() {
   const ctx = useOptionalEditorContext();

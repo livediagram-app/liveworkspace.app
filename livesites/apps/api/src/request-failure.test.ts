@@ -16,7 +16,7 @@ vi.mock('./server-telemetry', () => ({
   telemetryEnabled: () => true,
 }));
 
-import { DESIGN_FORMAT_HEADER } from '@livesites/api-schema';
+import { SITE_FORMAT_HEADER } from '@livesites/api-schema';
 import worker from './index';
 import type { Env } from './types';
 
@@ -56,7 +56,7 @@ describe('worker when its storage is unavailable', () => {
     expect(res.status).toBe(503);
     expect(res.headers.get('Retry-After')).toBe('5');
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(res.headers.get(DESIGN_FORMAT_HEADER)).not.toBeNull();
+    expect(res.headers.get(SITE_FORMAT_HEADER)).not.toBeNull();
     expect(await res.json()).toEqual({ error: 'storage_unavailable' });
     expect(errors).toContainEqual(['[d1] unavailable route=Get.Folders', D1_INTERNAL]);
   });

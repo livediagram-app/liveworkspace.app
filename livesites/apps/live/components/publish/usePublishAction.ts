@@ -12,14 +12,14 @@ export function usePublishAction() {
   const run = useCallback(
     async (
       key: string,
-      call: (who: PublishWho, designId: string) => Promise<PublishStatus>,
+      call: (who: PublishWho, siteId: string) => Promise<PublishStatus>,
     ): Promise<boolean> => {
-      const { who, designId } = getPublishState();
-      if (!who || !designId) return false;
+      const { who, siteId } = getPublishState();
+      if (!who || !siteId) return false;
       setBusy(key);
       setError(null);
       try {
-        acceptStatus(designId, await call(who, designId));
+        acceptStatus(siteId, await call(who, siteId));
         return true;
       } catch (err) {
         const refusal = err instanceof PublishRequestError ? err.refusal : null;

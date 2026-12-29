@@ -76,7 +76,7 @@ export function themeViewMap(
 }
 
 // Resolves through the catalogue, and to the default theme for an id that
-// names no built-in one, so a design never breaks.
+// names no built-in one, so a site never breaks.
 // `appearance` defaults to the CURRENT VIEWER's (the module-level appearance
 // store, no React needed), so every one of the ~120 existing callers gets the
 // right half of Default without passing anything. Callers rendering for
@@ -94,7 +94,7 @@ export function getTheme(
 // appearance instead: the scheme's light half in light chrome, its dark half in dark
 // (docs/specs/011-theme/light-and-dark.md). The viewer's canvas lays the surround's pattern over it
 // in resolveViewBackdrop. Nothing is written back:
-// the design keeps whichever half was current when the scheme was applied,
+// the site keeps whichever half was current when the scheme was applied,
 // and every other viewer resolves it to their own.
 //
 // Only the two COLOURS swap. The pattern, its opacity and its scale are layout

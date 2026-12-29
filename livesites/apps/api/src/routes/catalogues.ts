@@ -3,7 +3,7 @@
 // only, cached five minutes; each answer logs `[catalogues] <segment> <status>`.
 
 import type { IconSearchResponse, TemplateCatalogueResponse } from '@livesites/api-schema';
-import { siteView } from '@livesites/design-views';
+import { siteView } from '@livesites/site-views';
 import { addableKinds, elementFormatText, elementKindsText } from '@livesites/edit-operations';
 import { ICON_QUERY_MAX, ICON_SEARCH_MAX_LIMIT, searchIcons } from '@liveworkspace/icons/search';
 import {

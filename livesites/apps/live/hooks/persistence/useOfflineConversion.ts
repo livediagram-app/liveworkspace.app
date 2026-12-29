@@ -2,7 +2,7 @@
 
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { useToast } from '@/hooks/ui/useToast';
 import { fetchSharedTabsNotice } from '@/lib/shared-tabs-notice';
 import { track } from '@/lib/telemetry';
@@ -14,21 +14,21 @@ import {
   takeCloudOffline,
 } from '@/lib/offline/offline-convert';
 
-// Offline Mode conversions (docs/specs/006-design/offline-mode.md) for the menus that offer them: the editor's
-// Explorer panel's item menu (Take Offline, useOfflineItemMenu) and Offline's rows (Sync Design).
-// `syncToCloud` uploads an offline design to the account; `takeOffline` pulls a cloud design down and deletes
+// Offline Mode conversions (docs/specs/006-site/offline-mode.md) for the menus that offer them: the editor's
+// Explorer panel's item menu (Take Offline, useOfflineItemMenu) and Offline's rows (Sync Site).
+// `syncToCloud` uploads an offline site to the account; `takeOffline` pulls a cloud site down and deletes
 // the server copy (gated by a confirm). Neither reloads the page: the one open in this editor moves in place (useSyncInPlace, useTakeOfflineInPlace), and
 // the Explorer loads its lists again once the returned promise settles. A second conversion
-// of the same design while one runs does nothing: the guard is the conversion's own (offline-convert), not this
+// of the same site while one runs does nothing: the guard is the conversion's own (offline-convert), not this
 // hook's state, which goes with the menu the moment it closes. `close` runs first to dismiss the caller's menu.
-type ConvertedDesign = { id: string; name: string; shareCode?: string | null };
+type ConvertedSite = { id: string; name: string; shareCode?: string | null };
 
 export function useOfflineConversions(ownerId: string | null) {
   const confirm = useConfirm();
   const toast = useToast();
   const editor = useOptionalEditorContext();
-  const isOpen = (id: string) => editor?.designId === id;
-  const syncToCloud = async (liveDoc: ConvertedDesign, close: () => void = () => {}) => {
+  const isOpen = (id: string) => editor?.siteId === id;
+  const syncToCloud = async (liveDoc: ConvertedSite, close: () => void = () => {}) => {
     if (!ownerId || conversionInProgress(liveDoc.id)) return;
     close();
     try {
@@ -45,10 +45,10 @@ export function useOfflineConversions(ownerId: string | null) {
     }
   };
 
-  const takeOffline = async (liveDoc: ConvertedDesign, close: () => void = () => {}) => {
+  const takeOffline = async (liveDoc: ConvertedSite, close: () => void = () => {}) => {
     if (!ownerId || conversionInProgress(liveDoc.id)) return;
     close();
-    // A shared tab stays in its other designs and forks here (docs/specs/006-design/offline-mode.md).
+    // A shared tab stays in its other sites and forks here (docs/specs/006-site/offline-mode.md).
     const notice = await fetchSharedTabsNotice(ownerId, liveDoc.id, 'offline');
     const ok = await confirm({
       title: `Take “${liveDoc.name}” Offline?`,
@@ -81,9 +81,9 @@ export function useOfflineConversions(ownerId: string | null) {
   return { syncToCloud, takeOffline };
 }
 
-// The same, for one design's row.
+// The same, for one site's row.
 export function useOfflineConversion(
-  liveDoc: ConvertedDesign,
+  liveDoc: ConvertedSite,
   ownerId: string | null,
   close: () => void,
 ) {

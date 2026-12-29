@@ -12,7 +12,7 @@ import type { MotionFrameCache } from './page-motion-canvas';
 // `images` carries pre-loaded bitmaps (keyed by imageId) so image / avatar
 // elements embed their picture instead of a placeholder; absent ids (or no map)
 // fall back to the placeholder. Build it with loadTabImages (export-tab-images).
-// `hiddenLayers` INCLUDES layers the user has hidden (docs/specs/006-design/layers.md); off by default
+// `hiddenLayers` INCLUDES layers the user has hidden (docs/specs/006-site/layers.md); off by default
 // so the export matches what the canvas shows.
 export type ImageExportOpts = {
   pattern?: boolean;

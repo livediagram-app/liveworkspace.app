@@ -4,7 +4,7 @@
 //   node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts [template] [name] [--connected]
 // With --connected, the site gains a Journal, Help pages, a Classes form and a Work gallery, read from the fixed
 // sources (docs/specs/050-connected-content), as a publish with connected content runs.
-// The design's content sits in an in-memory SQLite database, as the tests keep it; the bucket and KV are the host's
+// The site's content sits in an in-memory SQLite database, as the tests keep it; the bucket and KV are the host's
 // own local ones (wrangler's platform proxy over ../../.wrangler-sites). Fonts are fetched from Google Fonts.
 import { getPlatformProxy } from 'wrangler';
 import { buildSiteFromTemplate, SITE_TEMPLATES } from '@livesites/templates/site';
@@ -36,15 +36,13 @@ try {
   const site = connected ? withConnectedSections(made) : made;
   const { env, sql } = sqliteD1();
   sql.exec(
-    `INSERT INTO design (id, saved_at, created_at, name, owner_id) VALUES ('${siteId}', 1, 1, 'Local', 'user_local')`,
+    `INSERT INTO site (id, saved_at, created_at, name, owner_id) VALUES ('${siteId}', 1, 1, 'Local', 'user_local')`,
   );
   sql
     .prepare('INSERT INTO tabs (id, name, data, updated_at) VALUES (?, ?, ?, 1)')
     .run('t1', 'Site', JSON.stringify({ id: 't1', name: 'Site', elements: [], site }));
   sql
-    .prepare(
-      'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)',
-    )
+    .prepare('INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)')
     .run(siteId, 't1');
 
   // The registry's SQLite is in memory too: each run claims the name afresh, and its KV writes land in the host's.
@@ -63,7 +61,7 @@ try {
   };
 
   const pc = {
-    db: env.DESIGN_DB,
+    db: env.SITE_DB,
     bucket: proxy.env.SITES_BUCKET,
     registry,
     siteId,
@@ -92,7 +90,7 @@ try {
   const status = await publishStatus(pc, {
     can: { publish: true, manage: true, signedIn: true },
     customDomainsAvailable: false,
-    designName: template.name,
+    siteName: template.name,
   });
   console.log(`Live at ${status.address?.url}`);
   for (const p of status.liveBuild?.speed ?? [])

@@ -3,7 +3,7 @@ import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import * as roomClient from '../room-client';
 import type { ItemGrant } from '@liveworkspace/index-app';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 import { resetProfiles, seedProfile } from '../test-profiles';
 vi.mock('../accounts/profiles', async () =>
   (await import('../test-profiles')).fakeProfilesModule(),
@@ -37,8 +37,8 @@ function call({
   raw,
   grant,
 }: Call = {}) {
-  return handleDesigns(
-    makeTestRouteContext(method, `/api/designs/d1/tabs/${tab}/presence`, {
+  return handleSites(
+    makeTestRouteContext(method, `/api/sites/d1/tabs/${tab}/presence`, {
       env: sql.env,
       owner,
       token,
@@ -55,9 +55,9 @@ beforeEach(() => {
   resetProfiles();
   seedProfile('owner', 'Webber', '#3b82f6');
   sql.sql.exec(`
-    INSERT INTO test_designs (id, owner_id, name, shareable, saved_at, created_at) VALUES ('d1', 'owner', 'Shop', 0, 1, 1);
+    INSERT INTO test_sites (id, owner_id, name, shareable, saved_at, created_at) VALUES ('d1', 'owner', 'Shop', 0, 1, 1);
     INSERT INTO tabs (id, name, data, updated_at) VALUES ('t1', 'Main', '{"elements":[{"id":"web-app","type":"shape","shape":"square","x":0,"y":0,"width":100,"height":60,"label":"Web app"},{"id":"web-api","type":"shape","shape":"square","x":200,"y":0,"width":100,"height":60,"label":"Web API"}]}', 1);
-    INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
+    INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES ('d1', 't1', 0, 1);
   `);
   put = vi
     .spyOn(roomClient, 'putAgentPresence')
@@ -99,7 +99,7 @@ describe('PUT presence', () => {
     expect(put).toHaveBeenCalledWith(
       sql.env,
       expect.objectContaining({
-        designId: 'd1',
+        siteId: 'd1',
         tokenId: 'tok_1',
         tabId: 't1',
         name: 'Webber',
@@ -187,7 +187,7 @@ describe('PUT presence', () => {
         .map((c): unknown => c[1]),
     ).toEqual([
       {
-        designId: 'd1',
+        siteId: 'd1',
         tabId: 't1',
         method: 'PUT',
         tokenId: null,

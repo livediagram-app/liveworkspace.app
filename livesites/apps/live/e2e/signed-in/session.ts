@@ -29,7 +29,7 @@ export async function installSession(page: Page, user: StubUser | null): Promise
     );
     if (!res.ok()) throw new Error(`minting an access token failed: ${res.status()}`);
     const token = await res.text();
-    // What the spec then makes through the api (a design's folder, a seed) is this account's.
+    // What the spec then makes through the api (a site's folder, a seed) is this account's.
     adoptAccount(page, id, token);
     session = JSON.stringify({
       token,

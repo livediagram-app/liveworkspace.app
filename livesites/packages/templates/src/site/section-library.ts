@@ -2,7 +2,7 @@
 // content in its own words, and the variants each kind's content can be laid out in. A section is built from a variant
 // and content; Swap Layout reads its content back and builds the kind's next variant from it.
 import {
-  siteId,
+  siteNodeId,
   type SectionKind,
   type SectionSource,
   type SiteSection,
@@ -231,7 +231,7 @@ export function buildSection(
     : opts.sample === false
       ? content
       : fillFromSample(v.kind, content);
-  return { id: siteId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
+  return { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
 }
 
 /** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.

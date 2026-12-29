@@ -1,4 +1,4 @@
-// The Inbox's read of designs kept Offline (docs/specs/013-workspace/inbox.md §2.6). They never reach the
+// The Inbox's read of sites kept Offline (docs/specs/013-workspace/inbox.md §2.6). They never reach the
 // worker, so the server's collaboration index never holds them; this finds their open actions and comment threads
 // in the browser's offline store, with the same derivation the index uses (collabIndexRowsFromElements) and the
 // same rules the server read applies, the reader owning every one of them.
@@ -7,7 +7,7 @@ import { ACTIVITY_LIST_MAX, type ActivityAction, type ActivityThread } from '@li
 import { collabIndexRowsFromElements } from '@livesites/design';
 import { offlineBackend } from './offline-backend';
 import { offlineIdCount } from './offline-ids';
-import type { OfflineDesignRecord } from './offline-store';
+import type { OfflineSiteRecord } from './offline-store';
 
 export type OfflineActivity = {
   actions: ActivityAction[];
@@ -23,7 +23,7 @@ export function offlineReader(ids: readonly (string | null)[]): OfflineReader {
   return { ids: [...new Set(ids.filter((id): id is string => !!id))] };
 }
 
-// Reads every live record kept Offline and lists what is waiting on the reader. A browser with no designs kept Offline
+// Reads every live record kept Offline and lists what is waiting on the reader. A browser with no sites kept Offline
 // reads no records: the id index answers first, and is cached for the page load.
 export async function readOfflineActivity(
   ids: readonly (string | null)[],
@@ -32,8 +32,8 @@ export async function readOfflineActivity(
   const records = await offlineBackend().all();
   const reader = offlineReader(ids);
   const collect = collector(reader);
-  // A browser holding many large designs would otherwise read them in one long task: hand the main thread
-  // back between designs once a slice has run (measured: 200 designs of 1,500 elements, ~250ms in one go).
+  // A browser holding many large sites would otherwise read them in one long task: hand the main thread
+  // back between sites once a slice has run (measured: 200 sites of 1,500 elements, ~250ms in one go).
   let sliceStart = performance.now();
   for (const rec of records) {
     if (performance.now() - sliceStart > OFFLINE_ACTIVITY_SLICE_MS) {
@@ -48,10 +48,10 @@ export async function readOfflineActivity(
 // How long the read runs before yielding: half a 60fps frame, so a click during it still answers promptly.
 const OFFLINE_ACTIVITY_SLICE_MS = 8;
 
-type Place = Pick<ActivityThread, 'designId' | 'designName' | 'teamId' | 'via' | 'shareCode'>;
+type Place = Pick<ActivityThread, 'siteId' | 'siteName' | 'teamId' | 'via' | 'shareCode'>;
 
-function placeOf(rec: OfflineDesignRecord): Place {
-  return { designId: rec.id, designName: rec.name, teamId: null, via: 'own', shareCode: null };
+function placeOf(rec: OfflineSiteRecord): Place {
+  return { siteId: rec.id, siteName: rec.name, teamId: null, via: 'own', shareCode: null };
 }
 
 const newest = <T>(rows: T[], at: (row: T) => number): T[] =>
@@ -59,7 +59,7 @@ const newest = <T>(rows: T[], at: (row: T) => number): T[] =>
 
 // Pure: the records in, the Inbox's two lists out, each newest first and capped like the server read.
 export function offlineActivityFromRecords(
-  records: readonly OfflineDesignRecord[],
+  records: readonly OfflineSiteRecord[],
   reader: OfflineReader,
 ): OfflineActivity {
   const collect = collector(reader);
@@ -71,8 +71,8 @@ export function offlineActivityFromRecords(
 function collector(reader: OfflineReader) {
   const me = new Set(reader.ids);
   const out: OfflineActivity = { actions: [], threads: [] };
-  const add = (rec: OfflineDesignRecord): void => {
-    // A design in the local Trash waits there; the server read skips trashed designs the same way.
+  const add = (rec: OfflineSiteRecord): void => {
+    // A site in the local Trash waits there; the server read skips trashed sites the same way.
     if (rec.trashedAt !== undefined) return;
     const place = placeOf(rec);
     rec.tabs.forEach((tab) => {
@@ -114,8 +114,8 @@ function collector(reader: OfflineReader) {
           },
           firstAt: t.firstAt,
           youCommented: t.participantIds.some((id) => me.has(id)),
-          // The reader owns every design kept Offline.
-          onYourDesign: true,
+          // The reader owns every site kept Offline.
+          onYourSite: true,
           mentionsYou: t.mentionedIds.some((id) => me.has(id)),
         });
       }

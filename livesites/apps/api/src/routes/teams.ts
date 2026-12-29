@@ -51,7 +51,7 @@ export async function handleTeams(ctx: RouteContext): Promise<Response> {
         listItems(client, teamId),
         listFolders(client, teamId),
       ]);
-      return json({ designs: items.map(summaryOf), folders: folders.map(folderOf) });
+      return json({ sites: items.map(summaryOf), folders: folders.map(folderOf) });
     } catch (err) {
       return refusal(err);
     }

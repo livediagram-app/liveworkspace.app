@@ -1,6 +1,6 @@
 // The Collaborate section's cards for keeping and handing over the work (docs/specs/012-collaboration/walkthroughs.md,
 // liveworkspace's snapshots and approvals specs): History with its snapshots pinned on the timeline, a walkthrough
-// playing over the design, and a request for approval answered. Built on page-kit so each reads in light and dark;
+// playing over the site, and a request for approval answered. Built on page-kit so each reads in light and dark;
 // motion is the fa-e-* loops in app/feature-art/pages.css, settled to the finished frame under reduced motion.
 
 import type { CSSProperties } from 'react';

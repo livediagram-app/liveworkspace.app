@@ -9,10 +9,10 @@ import { accountCredentials } from './accounts';
 
 export { sessionPrefixOf } from '@liveworkspace/auth-client/workbench-sessions';
 
-// What a session reaches, as this api names it: one design, or the workspace from an optional folder.
+// What a session reaches, as this api names it: one site, or the workspace from an optional folder.
 export type WorkbenchReach =
-  | { scope: 'design'; designId: string; folderId: null }
-  | { scope: 'workspace'; designId: null; folderId: string | null };
+  | { scope: 'site'; siteId: string; folderId: null }
+  | { scope: 'workspace'; siteId: null; folderId: string | null };
 
 export const { resolveWorkbenchSession, noteWorkbenchRoom, noteTokenRoom } =
   createWorkbenchSessions({
@@ -20,7 +20,7 @@ export const { resolveWorkbenchSession, noteWorkbenchRoom, noteTokenRoom } =
     credentials: (env: Parameters<typeof accountCredentials>[0]) => accountCredentials(env),
     reach: (s): WorkbenchReach =>
       s.scope === 'item'
-        ? { scope: 'design', designId: s.itemId!, folderId: null }
-        : { scope: 'workspace', designId: null, folderId: s.folderId },
+        ? { scope: 'site', siteId: s.itemId!, folderId: null }
+        : { scope: 'workspace', siteId: null, folderId: s.folderId },
     unavailable: () => new AccountsUnavailable(),
   });

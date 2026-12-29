@@ -267,7 +267,7 @@ export type RevertResponse = {
 // The room op
 // ---------------------------------------------------------------------
 
-// One changeset, sequenced by the design's room in one log slot. `elementOps` is absent and
+// One changeset, sequenced by the site's room in one log slot. `elementOps` is absent and
 // `refetch` set when they exceed CHANGESET_RELAY_MAX_BYTES; `touched` then names every id. `tab`
 // carries a created tab's non-element fields (CS23). `agentKey` is a one-way digest of the token
 // id, present only for an agent's changeset (CS22). `prevRev` is the tab's previous changeset

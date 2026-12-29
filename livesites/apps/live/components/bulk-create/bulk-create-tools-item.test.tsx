@@ -18,7 +18,7 @@ const editorCtx = (over: Record<string, unknown> = {}) => ({
   pagesMode: { pages: [{ id: 'p1', orientation: 'portrait' }], edit: {} },
   ...over,
 });
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => host.ctx }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => host.ctx }));
 
 import { useToolsDoorItems } from '@liveworkspace/workbench/components/chrome/tools-door';
 import {

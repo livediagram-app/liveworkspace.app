@@ -58,9 +58,9 @@ export async function writePreferences(
 export { SettingsError };
 
 // The email notifications someone can turn off (docs/specs/014-identity/profile-and-email-notifications.md).
-// Each is on unless stored `false`. `notifyDesignJoin` is livesites's own; the rest are shared by every app.
+// Each is on unless stored `false`. `notifySiteJoin` is livesites's own; the rest are shared by every app.
 type NotificationPrefs = {
-  notifyDesignJoin: boolean;
+  notifySiteJoin: boolean;
   notifyInviteResponse: boolean;
   notifyComments: boolean;
   notifyMilestones: boolean;
@@ -69,7 +69,7 @@ type NotificationPrefs = {
 };
 
 const NOTIFY_KEYS = [
-  'notifyDesignJoin',
+  'notifySiteJoin',
   'notifyInviteResponse',
   'notifyComments',
   'notifyMilestones',

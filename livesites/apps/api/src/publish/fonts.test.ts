@@ -24,11 +24,11 @@ describe('fonts', () => {
 
   it('stores each latin file once and remembers the answer', async () => {
     const { env } = sqliteD1();
-    await ensurePublishSchema(env.DESIGN_DB);
+    await ensurePublishSchema(env.SITE_DB);
     const { bucket, objects } = memoryBucket();
     const { fetch, calls } = fontsFetch();
     const href = 'https://fonts.googleapis.com/css2?family=Inter';
-    const first = await ensureFonts(env.DESIGN_DB, bucket, href, fetch);
+    const first = await ensureFonts(env.SITE_DB, bucket, href, fetch);
     expect(first.reached).toBe(true);
     expect(first.fonts.map((f) => [f.family, f.weight])).toEqual([
       ['Inter', 400],
@@ -40,20 +40,20 @@ describe('fonts', () => {
     expect([...objects.keys()].filter((k) => k.startsWith('fonts/'))).toHaveLength(3);
     expect(calls.some((c) => c.includes('cyr'))).toBe(false);
     const before = calls.length;
-    expect(await ensureFonts(env.DESIGN_DB, bucket, href, fetch)).toEqual(first);
+    expect(await ensureFonts(env.SITE_DB, bucket, href, fetch)).toEqual(first);
     expect(calls.length).toBe(before);
   });
 
   it('answers none, and says so, when Google Fonts is out of reach', async () => {
     const { env } = sqliteD1();
-    await ensurePublishSchema(env.DESIGN_DB);
+    await ensurePublishSchema(env.SITE_DB);
     const { bucket } = memoryBucket();
     const down = (async () => {
       throw new Error('offline');
     }) as unknown as typeof fetch;
     expect(
       await ensureFonts(
-        env.DESIGN_DB,
+        env.SITE_DB,
         bucket,
         'https://fonts.googleapis.com/css2?family=Inter',
         down,

@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures';
 
 // Stale HTML after a deploy (docs/specs/016-platform/stale-builds.md), the way people meet it: open
-// a page, open a design (a full page load), a deploy lands, press back. Back is a history
+// a page, open a site (a full page load), a deploy lands, press back. Back is a history
 // traversal, for which browsers reuse a cached page even when it is stale, so the first page
 // can come back naming chunk files the deploy removed: a white screen with its styles refused.
-// The page here is /join, a page of the editor's own beside the design page.
+// The page here is /join, a page of the editor's own beside the site page.
 //
 // Real browser caching throughout: no Playwright routes (they turn the HTTP cache off), and the e2e
 // stack serves files with production's caching headers. The deploy is simulated by the stack
@@ -46,14 +46,14 @@ test('back after a deploy brings the page back, never a white screen', async ({ 
   const styled = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(styled).not.toBe('rgba(0, 0, 0, 0)');
 
-  // Open a new design: a full page load.
+  // Open a new site: a full page load.
   await page.goto('/new?blank=1');
-  await page.waitForURL(/\/design\//, { timeout: 30_000 });
+  await page.waitForURL(/\/site\//, { timeout: 30_000 });
   await expect(page.locator('[data-canvas-a11y-root]')).toBeVisible({ timeout: 30_000 });
-  // The design page done loading, as someone sees it before they press back: once it has rendered
+  // The site page done loading, as someone sees it before they press back: once it has rendered
   // and the page is idle, it fetches the code of the surfaces it loads on demand
   // (docs/specs/016-platform/web-performance.md), and a deploy landing mid-fetch would refuse that
-  // code on the design page, not the first page's this test is about.
+  // code on the site page, not the first page's this test is about.
   await page.evaluate(
     () => new Promise((done) => requestIdleCallback(() => done(null), { timeout: 5_000 })),
   );

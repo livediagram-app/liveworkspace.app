@@ -1,10 +1,10 @@
 // `wait <site> --for comment|change` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80): listens
 // until a comment is added, or until a change settles for WAIT_SETTLE_MS, then prints it. `--timeout` ends with a
-// line saying nothing came; Ctrl-C ends with exit 1; the design moved to the Trash with exit 3.
+// line saying nothing came; Ctrl-C ends with exit 1; the site moved to the Trash with exit 3.
 
-import { designOf, resolveTab, tabPath, type VerbContext } from '@livesites/agent-verbs';
-import { revOfEtag, type DesignCommentsResponse } from '@livesites/api-schema';
-import { threadListingLines } from '@livesites/design-views';
+import { siteItemOf, resolveTab, tabPath, type VerbContext } from '@livesites/agent-verbs';
+import { revOfEtag, type SiteCommentsResponse } from '@livesites/api-schema';
+import { threadListingLines } from '@livesites/site-views';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
@@ -30,11 +30,11 @@ const quoted = (text: string) => JSON.stringify(text);
 // The thread a new comment landed in, as `comment ls` prints it; the comment alone when the thread is gone.
 async function commentLines(
   ctx: VerbContext,
-  designId: string,
+  siteId: string,
   event: Extract<RoomEvent, { kind: 'comment' }>,
 ): Promise<string[]> {
-  const { threads } = await ctx.api.json<DesignCommentsResponse>(
-    `/designs/${encodeURIComponent(designId)}/comments?status=all`,
+  const { threads } = await ctx.api.json<SiteCommentsResponse>(
+    `/sites/${encodeURIComponent(siteId)}/comments?status=all`,
   );
   const thread = threads.find((t) => t.tabId === event.tabId && t.elementId === event.elementId);
   return thread
@@ -49,14 +49,14 @@ async function commentLines(
 async function changeLines(
   ctx: VerbContext,
   input: WaitInput,
-  design: { id: string; tabs: { id: string; name: string }[] },
+  siteItem: { id: string; tabs: { id: string; name: string }[] },
   event: RoomEvent,
 ): Promise<string[]> {
-  if (event.kind === 'design') return [`site ${quoted(event.name)} changed`];
-  const name = design.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
-  const { etag } = await ctx.api.text(tabPath(design.id, event.tabId));
+  if (event.kind === 'site') return [`site ${quoted(event.name)} changed`];
+  const name = siteItem.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
+  const { etag } = await ctx.api.text(tabPath(siteItem.id, event.tabId));
   const now = revOfEtag(etag);
-  const read = (await ctx.copies?.latest(design.id, event.tabId))?.rev;
+  const read = (await ctx.copies?.latest(siteItem.id, event.tabId))?.rev;
   if (now === null) return [`tab ${quoted(name)} changed`];
   const head = `tab ${quoted(name)} changed · rev `;
   if (read === undefined || read === now) return [`${head}${now}`];
@@ -71,9 +71,9 @@ export async function waitFor(
   apiBase: string,
   input: WaitInput,
 ): Promise<StreamResult> {
-  const design = await designOf(ctx, input.site);
+  const siteItem = await siteItemOf(ctx, input.site);
   const tabId =
-    input.tab === undefined ? null : resolveTab(design.tabs, input.tab, input.site, ctx.log).id;
+    input.tab === undefined ? null : resolveTab(siteItem.tabs, input.tab, input.site, ctx.log).id;
   return new Promise<StreamResult>((resolve, reject) => {
     let first: RoomEvent | null = null;
     let cancelSettle: (() => void) | null = null;
@@ -89,12 +89,14 @@ export async function waitFor(
     };
     // The change it heard, printed.
     const heard = (event: RoomEvent) =>
-      finish(changeLines(ctx, input, design, event).then((lines) => ({ lines, exit: EXIT.done })));
+      finish(
+        changeLines(ctx, input, siteItem, event).then((lines) => ({ lines, exit: EXIT.done })),
+      );
     const stream = openRoomStream({
       io,
       api: ctx.api,
       apiBase,
-      designId: design.id,
+      siteId: siteItem.id,
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {
@@ -103,7 +105,7 @@ export async function waitFor(
           ctx.log(`room event ${event.kind}`);
           if (input.for === 'comment' && event.kind === 'comment')
             return finish(
-              commentLines(ctx, design.id, event).then((lines) => ({ lines, exit: EXIT.done })),
+              commentLines(ctx, siteItem.id, event).then((lines) => ({ lines, exit: EXIT.done })),
             );
           if (input.for === 'change' && event.kind !== 'comment') {
             first ??= event;

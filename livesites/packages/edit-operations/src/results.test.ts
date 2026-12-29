@@ -44,7 +44,7 @@ describe('formatResultLines', () => {
       rev: 42,
       rebasedOver: 0,
       changesetId: 'cs_8k2m4q7d1x',
-      designId: 'd-auth',
+      siteId: 'd-auth',
       lint: 'lint clean',
     });
     expect([...formatResultLines(results), footer].join('\n')).toBe(
@@ -146,7 +146,7 @@ describe('formatResultFooter', () => {
       dryRun: false as const,
       previousRev: 41,
       changesetId: 'cs_1',
-      designId: 'd1',
+      siteId: 'd1',
       lint: 'x',
     };
     expect(formatResultFooter({ ...write, rev: 44, rebasedOver: 3 })).toBe(

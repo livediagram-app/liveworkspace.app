@@ -8,7 +8,7 @@ import { apiAddComment, apiDeleteComment, apiSetThreadResolved } from '@/lib/api
 // Participant's panel comment stayed on their own screen, unsaved and unseen by anyone else.
 type CommentSession = {
   readOnly: boolean;
-  designId: string | null;
+  siteId: string | null;
   tabId: string;
   selfId: string;
   shareCode: string | null;
@@ -17,8 +17,8 @@ type CommentSession = {
 type Thread = { comments: readonly { id: string }[] } | undefined;
 
 export function commentPersisters(session: CommentSession) {
-  const { readOnly, designId, tabId, selfId, shareCode } = session;
-  const endpoint = readOnly && designId !== null ? designId : null;
+  const { readOnly, siteId, tabId, selfId, shareCode } = session;
+  const endpoint = readOnly && siteId !== null ? siteId : null;
   return {
     add: (elementId: string, text: string, mentions?: CommentMention[], cell?: string) =>
       endpoint === null

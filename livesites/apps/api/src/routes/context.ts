@@ -10,12 +10,12 @@ import { objectOrEmpty, type WorkbenchRole } from '@livesites/api-schema';
 import { capWorkbenchRole, levelAtLeast, type AccessLevel } from '@livesites/api-schema';
 import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { WorkbenchReach } from '../auth/workbench-session';
-import type { GrantCaller, DesignGrant } from '../index-service';
+import type { GrantCaller, SiteGrant } from '../index-service';
 import { badRequest, forbidden, missingAuth, notFound } from '../responses';
-import type { DesignDTO, Env, DesignEnv, ShareRole } from '../types';
+import type { SiteDTO, Env, SiteEnv, ShareRole } from '../types';
 
 // A workbench session as the choke point resolved it (blueprint "A request bearing lvw_", "The choke point by
-// scope"): one design in the design scope, the workspace (from an optional folder) in the workspace scope.
+// scope"): one site in the site scope, the workspace (from an optional folder) in the workspace scope.
 export type WorkbenchContext = {
   sessionId: string;
   ownerId: string;
@@ -25,7 +25,7 @@ export type WorkbenchContext = {
   origin: string;
   level: WorkbenchRole;
   expiresAt: number;
-  // The teams the session's token had joined when it was opened, so the api can ask the index for a team design's
+  // The teams the session's token had joined when it was opened, so the api can ask the index for a team site's
   // grant on the owner's behalf. Absent: none.
   teams?: TeamClaim[] | null;
 } & WorkbenchReach;
@@ -45,7 +45,7 @@ export type RouteContext = {
   // access token, or an `lwt_` API token (whose owner is always an
   // account, docs/specs/015-api/public-api-and-tokens.md §3.3). This is the identity for team-membership
   // CONTENT access (gateRead/gateEdit and the teams-surface reads), so a
-  // token reaches the same designs the app does (docs/specs/015-api/public-api-and-tokens.md §3.4). Account
+  // token reaches the same sites the app does (docs/specs/015-api/public-api-and-tokens.md §3.4). Account
   // and team ADMINISTRATION (team mutations, token management, account
   // deletion, migration) keeps requiring `accountUserId`: a leaked token
   // must not be able to manage membership or mint further credentials.
@@ -65,20 +65,20 @@ export type RouteContext = {
   token?: { id: string; readOnly?: boolean; name?: string | null; expiresAt?: number } | null;
   // The presenting workbench session (docs/specs/013-workspace/workbench-embeds.md), or null for every other
   // caller. Under one, `accountUserId` and `token` are null and `resolveOwner()` is the owner: a person's editor on
-  // one design, never a token and never an administrator. Optional so unit tests can leave it out.
+  // one site, never a token and never an administrator. Optional so unit tests can leave it out.
   workbench?: WorkbenchContext | null;
   // The caller's joined teams, from its token (null for a guest or a token minted before teams were in it).
   teams?: TeamClaim[] | null;
   // The browser's own bearer (an access or guest token), passed to the index as it is; null for an API token,
   // a workbench session and a link visitor with no identity.
   bearer?: string | null;
-  // The index's grant on the design this request is about (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
-  // the X-Index-Grant the request carried, checked, or one the worker fetched for it (routes/designs.ts). It is
-  // the whole of who may do what to a design; null or for another design, nothing.
-  grant?: DesignGrant | null;
-  // The design's Community post's link as the design's room holds it (design-room/community-post.ts): a grant
+  // The index's grant on the site this request is about (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
+  // the X-Index-Grant the request carried, checked, or one the worker fetched for it (routes/sites.ts). It is
+  // the whole of who may do what to a site; null or for another site, nothing.
+  grant?: SiteGrant | null;
+  // The site's Community post's link as the site's room holds it (site-room/community-post.ts): a grant
   // through `code` is a content-only pass while the post is `open`, and no pass at all otherwise (grantOn). Unset
-  // outside a design's own routes, and null for a design with no post.
+  // outside a site's own routes, and null for a site with no post.
   community?: { code: string; open: boolean } | null;
   // Schedule background work that may outlive the response (docs/specs/014-identity/transactional-email.md email
   // sends). Forwards to the fetch handler's ExecutionContext.waitUntil.
@@ -88,8 +88,8 @@ export type RouteContext = {
   waitUntil?: (promise: Promise<unknown>) => void;
 };
 
-// A RouteContext inside a design's Durable Object (design-room/design-route.ts): its env reaches the design's content.
-export type DesignRouteContext = RouteContext & { env: DesignEnv };
+// A RouteContext inside a site's Durable Object (site-room/site-route.ts): its env reaches the site's content.
+export type SiteRouteContext = RouteContext & { env: SiteEnv };
 
 // A link visitor's share code (X-Share-Code) and its password (X-Share-Password), as @liveworkspace/index-app
 // reads them.
@@ -105,14 +105,14 @@ export function grantCallerOf(ctx: RouteContext): GrantCaller {
   return { kind: 'bearer', token: ctx.bearer ?? null };
 }
 
-// What a caller holds on a design (docs/specs/013-workspace/share-roles.md): a level, the one tab it is confined to
+// What a caller holds on a site (docs/specs/013-workspace/share-roles.md): a level, the one tab it is confined to
 // (docs/specs/013-workspace/tab-scoped-share-links.md), and the share code that granted it. All of it is the
 // index's grant, read here; a workbench session holds no more than its own level.
 //
-// `community` marks a grant through the design's Community post's link (docs/specs/025-community/community.md
+// `community` marks a grant through the site's Community post's link (docs/specs/025-community/community.md
 // "Viewing a post's design"): read-only like any view link, and a content-only pass: no realtime room and no
 // comments.
-export type DesignAccess = {
+export type SiteAccess = {
   role: ShareRole;
   tabScope: string | null;
   shareCode: string | null;
@@ -120,18 +120,18 @@ export type DesignAccess = {
 };
 
 // A Community post's link is refused unless the door passes `COMMUNITY_CONTENT` (docs/specs/025-community/
-// community.md "Viewing a post's design"): the link is a content-only pass, so the design and its tabs serve it,
+// community.md "Viewing a post's design"): the link is a content-only pass, so the site and its tabs serve it,
 // and comments, history and any door added later do not. Fail closed, like the tab scope.
 export const COMMUNITY_CONTENT = { community: true } as const;
 type GateOptions = { community?: boolean };
 
 export function grantOn(
   ctx: RouteContext,
-  designId: string,
+  siteId: string,
   opts: GateOptions = {},
-): DesignAccess | null {
+): SiteAccess | null {
   const grant = ctx.grant;
-  if (!grant || grant.item !== designId) return null;
+  if (!grant || grant.item !== siteId) return null;
   const post = ctx.community ?? null;
   const community = grant.shareCode !== null && post !== null && grant.shareCode === post.code;
   // A post hidden after reports, off the Community, or no longer its author's own opens nothing through its link.
@@ -151,27 +151,27 @@ export function grantOn(
 // (fail closed, docs/specs/013-workspace/tab-scoped-share-links.md).
 function holds(
   ctx: RouteContext,
-  designId: string,
+  siteId: string,
   needs: AccessLevel,
   tabId: string | undefined,
   opts: GateOptions = {},
 ): boolean {
-  const grant = grantOn(ctx, designId, opts);
+  const grant = grantOn(ctx, siteId, opts);
   if (!grant || !levelAtLeast(grant.role, needs)) return false;
   return grant.tabScope === null || grant.tabScope === tabId;
 }
 
-// The gates every design route runs. The grant carries the whole decision; the owner and team arguments are
+// The gates every site route runs. The grant carries the whole decision; the owner and team arguments are
 // accepted and unused.
 export async function gateRead(
   ctx: RouteContext,
-  designId: string,
-  _designOwnerId?: string,
-  _designTeamId?: string | null,
+  siteId: string,
+  _siteOwnerId?: string,
+  _siteTeamId?: string | null,
   tabId?: string,
   opts: GateOptions = {},
 ): Promise<boolean> {
-  return holds(ctx, designId, 'view', tabId, opts);
+  return holds(ctx, siteId, 'view', tabId, opts);
 }
 
 // The Participant gate (docs/specs/013-workspace/share-roles.md): every write a Participant may make beside an
@@ -179,49 +179,49 @@ export async function gateRead(
 // (docs/specs/024-agents/agent-presence.md): a status line and focus rings are put in front of everyone.
 export async function gateParticipate(
   ctx: RouteContext,
-  designId: string,
-  _designOwnerId?: string,
-  _designTeamId?: string | null,
+  siteId: string,
+  _siteOwnerId?: string,
+  _siteTeamId?: string | null,
   tabId?: string,
 ): Promise<boolean> {
-  return holds(ctx, designId, 'participate', tabId);
+  return holds(ctx, siteId, 'participate', tabId);
 }
 
 export async function gateEdit(
   ctx: RouteContext,
-  designId: string,
-  _designOwnerId?: string,
-  _designTeamId?: string | null,
+  siteId: string,
+  _siteOwnerId?: string,
+  _siteTeamId?: string | null,
   tabId?: string,
 ): Promise<boolean> {
-  return holds(ctx, designId, 'edit', tabId);
+  return holds(ctx, siteId, 'edit', tabId);
 }
 
 /** The level an agent's presence entry shows (docs/specs/024-agents/blueprints/DEFAULTS.md PR27): the one the gates
- *  resolve for its token on the design and tab, Participant included; a read-only token is a Viewer. */
+ *  resolve for its token on the site and tab, Participant included; a read-only token is a Viewer. */
 export function agentLevel(
   ctx: RouteContext,
-  designId: string,
+  siteId: string,
   tabId: string,
   readOnly: boolean,
 ): ShareRole {
   if (readOnly) return 'view';
-  if (holds(ctx, designId, 'edit', tabId)) return 'edit';
-  return holds(ctx, designId, 'participate', tabId) ? 'participate' : 'view';
+  if (holds(ctx, siteId, 'edit', tabId)) return 'edit';
+  return holds(ctx, siteId, 'participate', tabId) ? 'participate' : 'view';
 }
 
-// The caller's grant on a design, scope included, for the doors that narrow
+// The caller's grant on a site, scope included, for the doors that narrow
 // what they return to a scoped visitor's tab rather than refuse them
 // (docs/specs/013-workspace/tab-scoped-share-links.md). Null = no access. A Community post's link answers null
 // unless the door passes `COMMUNITY_CONTENT`.
 export async function gateGrant(
   ctx: RouteContext,
-  designId: string,
-  _designOwnerId?: string | null,
-  _designTeamId?: string | null,
+  siteId: string,
+  _siteOwnerId?: string | null,
+  _siteTeamId?: string | null,
   opts: GateOptions = {},
-): Promise<DesignAccess | null> {
-  return grantOn(ctx, designId, opts);
+): Promise<SiteAccess | null> {
+  return grantOn(ctx, siteId, opts);
 }
 
 // The resolved caller id, or the 400 to return when no token identifies the caller.
@@ -229,19 +229,19 @@ export function requireOwner(ctx: RouteContext): string | Response {
   return ctx.resolveOwner() ?? missingAuth();
 }
 
-// Is `ctx` the design's owner, as the design knows it? Only the doors that show the owner more (comment authors,
-// the owner's own notices, publishing to the Community) ask; who may change or share the design is the index's.
-export async function ownsDesign(
+// Is `ctx` the site's owner, as the site knows it? Only the doors that show the owner more (comment authors,
+// the owner's own notices, publishing to the Community) ask; who may change or share the site is the index's.
+export async function ownsSite(
   ctx: RouteContext,
-  liveDoc: Pick<DesignDTO, 'id' | 'ownerId'>,
+  liveDoc: Pick<SiteDTO, 'id' | 'ownerId'>,
 ): Promise<boolean> {
   const caller = ctx.resolveOwner();
   return caller !== null && caller === liveDoc.ownerId && grantOn(ctx, liveDoc.id) !== null;
 }
 
-// The answer for a design id no started design holds: the 404 a never-existing id gets. The Trash is the index's, so
-// a trashed design never gets a grant and never reaches here with one.
-export async function missingDesign(_ctx: RouteContext, _designId: string): Promise<Response> {
+// The answer for a site id no started design holds: the 404 a never-existing id gets. The Trash is the index's, so
+// a trashed site never gets a grant and never reaches here with one.
+export async function missingSite(_ctx: RouteContext, _siteId: string): Promise<Response> {
   return notFound();
 }
 
@@ -255,8 +255,8 @@ export async function deniedOnTab(
 
 // The refusal for an Editor door on a tab: a grant confined to another tab, 404, as deniedOnTab (no existence leak);
 // no grant, or one below Editor, 403.
-export function deniedEdit(ctx: RouteContext, designId: string, tabId: string): Response {
-  const grant = grantOn(ctx, designId);
+export function deniedEdit(ctx: RouteContext, siteId: string, tabId: string): Response {
+  const grant = grantOn(ctx, siteId);
   return grant && grant.tabScope !== null && grant.tabScope !== tabId ? notFound() : forbidden();
 }
 
@@ -269,7 +269,7 @@ export async function deniedParticipate(
 ): Promise<Response> {
   const grant = grantOn(ctx, liveDoc.id);
   if (grant && grant.tabScope !== null && grant.tabScope !== tabId) return notFound();
-  if (grant) console.info('[access-levels] participation refused', { designId: liveDoc.id, tabId });
+  if (grant) console.info('[access-levels] participation refused', { siteId: liveDoc.id, tabId });
   return forbidden();
 }
 

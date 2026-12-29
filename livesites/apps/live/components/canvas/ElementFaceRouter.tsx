@@ -158,7 +158,7 @@ export function ElementFaceRouter({
           <ImageElementView
             element={element}
             ownerId={imageContext.ownerId}
-            designId={imageContext.designId}
+            siteId={imageContext.siteId}
             shareCode={imageContext.shareCode}
             onOpenPicker={imageContext.onOpenPicker}
             isSelected={isSelected}

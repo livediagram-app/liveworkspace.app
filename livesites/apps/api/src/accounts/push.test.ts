@@ -18,8 +18,8 @@ import { resetProfiles, seedProfile } from '../test-profiles';
 import { ACCOUNTS_ENV, fakeAccounts, INDEX_ENV, type FakeAccounts } from '../test-accounts';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from '../routes/test-route-context';
-import { handleDesigns } from '../routes/designs';
-import type { DesignDTO, Env } from '../types';
+import { handleSites } from '../routes/sites';
+import type { SiteDTO, Env } from '../types';
 import { pushItemOf, pushNewComments, pushTag, pusher } from './push';
 
 // Phone notifications from livesites (docs/specs/014-identity/phone-notifications.md): who hears of a comment, a
@@ -68,8 +68,8 @@ beforeEach(() => {
   seedProfile(OWNER, 'Owen');
   seedProfile(BOB, 'Bob');
   db.sql.exec(`
-    INSERT INTO test_designs (id, owner_id, name, team_id, saved_at, created_at) VALUES ('d1', '${OWNER}', 'Roadmap', '${TEAM}', 1, 1);
-    INSERT INTO test_designs (id, owner_id, name, team_id, saved_at, created_at) VALUES ('solo', '${OWNER}', 'Solo', NULL, 1, 1);
+    INSERT INTO test_sites (id, owner_id, name, team_id, saved_at, created_at) VALUES ('d1', '${OWNER}', 'Roadmap', '${TEAM}', 1, 1);
+    INSERT INTO test_sites (id, owner_id, name, team_id, saved_at, created_at) VALUES ('solo', '${OWNER}', 'Solo', NULL, 1, 1);
   `);
 });
 
@@ -85,7 +85,7 @@ async function route(
 ) {
   const pending: Promise<unknown>[] = [];
   const as = opts.as ?? OWNER;
-  const res = await handleDesigns(
+  const res = await handleSites(
     makeTestRouteContext(method, path, {
       env: db.env,
       owner: as,
@@ -124,20 +124,20 @@ const box = (comments: Comment[]) =>
   }) as unknown as Element;
 
 const save = (elements: Element[], as = OWNER) =>
-  route('PUT', '/api/designs/d1/tabs/t1', {
+  route('PUT', '/api/sites/d1/tabs/t1', {
     body: { id: 't1', name: 'Page', elements },
     as,
   });
 
 describe('a comment in a tab save', () => {
-  it('tells the design’s owner of a teammate’s comment, opening its thread', async () => {
+  it('tells the site’s owner of a teammate’s comment, opening its thread', async () => {
     expect((await save([box([comment('c1', BOB)])], BOB)).status).toBe(200);
     expect(fake.pushes).toEqual([
       {
         userId: OWNER,
         kind: 'comment',
         title: 'Bob commented on Roadmap',
-        url: `${BASE}/design/d1#t=t1&el=e1&open=comments`,
+        url: `${BASE}/site/d1#t=t1&el=e1&open=comments`,
         tag: 'd1:e1',
       },
     ]);
@@ -165,7 +165,7 @@ describe('a comment in a tab save', () => {
     expect(fake.pushes.map((p) => [p.userId, p.kind])).toEqual([[BOB, 'threadReply']]);
   });
 
-  it('sends nothing to someone looking at the design', async () => {
+  it('sends nothing to someone looking at the site', async () => {
     present.add(await personTagFor('d1', OWNER));
     await save([box([comment('c1', BOB)])], BOB);
     expect(fake.pushes).toEqual([]);
@@ -179,10 +179,10 @@ describe('a comment in a tab save', () => {
 });
 
 describe('a comment in a changeset', () => {
-  const design = { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM } as DesignDTO;
+  const siteItem = { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM } as SiteDTO;
   const run = (agent: boolean) =>
     afterChangeset.run(db.env, {
-      design,
+      site: siteItem,
       author: { id: BOB, name: 'Bob' } as never,
       next: { id: 't1', name: 'Page', elements: [box([comment('c1', BOB)])] },
       stored: { id: 't1', name: 'Page', elements: [box([])] },
@@ -196,7 +196,7 @@ describe('a comment in a changeset', () => {
     expect(fake.pushes).toEqual([]);
     await run(false);
     expect(fake.pushes.map((p) => [p.userId, p.kind, p.url])).toEqual([
-      [OWNER, 'comment', `${BASE}/design/d1#t=t1&el=e1&open=comments`],
+      [OWNER, 'comment', `${BASE}/site/d1#t=t1&el=e1&open=comments`],
     ]);
   });
 });
@@ -205,14 +205,14 @@ describe('a comment posted over REST', () => {
   it('a tab comment tells the owner; an API token’s tells no one', async () => {
     await save([box([])]);
     const post = (as: string, token = false) =>
-      route('POST', '/api/designs/d1/tabs/t1/comments', {
+      route('POST', '/api/sites/d1/tabs/t1/comments', {
         body: { elementId: 'e1', text: 'hello' },
         as,
         token,
       });
     expect((await post(BOB)).status).toBe(201);
     expect(fake.pushes.map((p) => [p.userId, p.kind, p.url])).toEqual([
-      [OWNER, 'comment', `${BASE}/design/d1#t=t1&el=e1&open=comments`],
+      [OWNER, 'comment', `${BASE}/site/d1#t=t1&el=e1&open=comments`],
     ]);
     fake.pushes.length = 0;
     expect((await post(BOB, true)).status).toBe(201);
@@ -222,7 +222,7 @@ describe('a comment posted over REST', () => {
   it('a reply in a tab thread tells who wrote in it', async () => {
     await save([box([comment('c1', BOB)])], BOB);
     fake.pushes.length = 0;
-    const res = await route('POST', '/api/designs/d1/tabs/t1/comments/c1/reply', {
+    const res = await route('POST', '/api/sites/d1/tabs/t1/comments/c1/reply', {
       body: { text: 'thanks' },
     });
     expect(res.status).toBe(201);
@@ -231,11 +231,11 @@ describe('a comment posted over REST', () => {
 });
 
 describe('who may hear (share roles)', () => {
-  const design = { id: 'solo', name: 'Solo', ownerId: OWNER, teamId: null };
+  const siteItem = { id: 'solo', name: 'Solo', ownerId: OWNER, teamId: null };
   const reply = (threadAuthors: string[]) => {
     const earlier = threadAuthors.map((id, i) => comment(`old${i}`, id));
     return pushNewComments(db.env, {
-      design,
+      site: siteItem,
       tabId: 't1',
       authorId: OWNER,
       authorName: 'Owen',
@@ -268,9 +268,9 @@ describe('who may hear (share roles)', () => {
     ]);
   });
 
-  it('a team design’s joined people hear without an index ask; an invited one with no account never', async () => {
+  it('a team site’s joined people hear without an index ask; an invited one with no account never', async () => {
     await pushNewComments(db.env, {
-      design: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
       tabId: 't1',
       authorId: OWNER,
       authorName: 'Owen',
@@ -292,7 +292,7 @@ describe('who may hear (share roles)', () => {
     const at = (id: string, comments: Comment[]): Element => ({ ...box(comments), id });
     const earlier = (id: string) => comment(`old-${id}`, 'user_viewer');
     await pushNewComments(db.env, {
-      design: { id: 'solo', name: 'Solo', ownerId: OWNER, teamId: null },
+      site: { id: 'solo', name: 'Solo', ownerId: OWNER, teamId: null },
       tabId: 't1',
       authorId: OWNER,
       authorName: 'Owen',
@@ -313,7 +313,7 @@ describe('who may hear (share roles)', () => {
 
   it('a guest’s comment notifies no one', async () => {
     await pushNewComments(db.env, {
-      design: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
       tabId: 't1',
       authorId: 'guest_1',
       authorName: 'G',
@@ -326,7 +326,7 @@ describe('who may hear (share roles)', () => {
   it('reads past a stored thread with no comments list', async () => {
     const bare = { ...box([]), commentThread: { resolved: false } } as unknown as Element;
     await pushNewComments(db.env, {
-      design: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
+      site: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
       tabId: 't1',
       authorId: BOB,
       authorName: 'Bob',
@@ -339,7 +339,7 @@ describe('who may hear (share roles)', () => {
 
 describe('an action assigned', () => {
   const assign = (body: Record<string, unknown>) =>
-    route('POST', '/api/designs/d1/notify-action', {
+    route('POST', '/api/sites/d1/notify-action', {
       body: { teamId: TEAM, assigneeUserId: BOB, actionName: 'Ship it', ...body },
     });
 
@@ -350,15 +350,15 @@ describe('an action assigned', () => {
         userId: BOB,
         kind: 'action',
         title: 'Owen assigned you an action in Roadmap',
-        url: `${BASE}/design/d1#t=t1&el=e1&open=action`,
+        url: `${BASE}/site/d1#t=t1&el=e1&open=action`,
         tag: 'd1:e1',
       },
     ]);
   });
 
-  it('opens the design when the place is not given, and skips an invited teammate with no account', async () => {
+  it('opens the site when the place is not given, and skips an invited teammate with no account', async () => {
     await assign({});
-    expect(fake.pushes.map((p) => [p.url, p.tag])).toEqual([[`${BASE}/design/d1`, 'd1:action']]);
+    expect(fake.pushes.map((p) => [p.url, p.tag])).toEqual([[`${BASE}/site/d1`, 'd1:action']]);
     fake.pushes.length = 0;
     await assign({ assigneeUserId: undefined, assigneeMemberId: 'm-inv' });
     expect(fake.pushes).toEqual([]);
@@ -370,9 +370,9 @@ describe('an action assigned', () => {
     expect(fake.pushes).toEqual([]);
   });
 
-  it('sends nothing to an assignee who can’t open the design', async () => {
+  it('sends nothing to an assignee who can’t open the site', async () => {
     vi.mocked(requestGrant).mockResolvedValue({ ok: false, status: 404, error: 'not_found' });
-    await route('POST', '/api/designs/solo/notify-action', {
+    await route('POST', '/api/sites/solo/notify-action', {
       body: { teamId: TEAM, assigneeUserId: BOB, actionName: 'Ship it' },
     });
     expect(fake.pushes).toEqual([]);
@@ -388,7 +388,7 @@ describe('the sending', () => {
         assignerId: OWNER,
         assignerName: 'Owen',
         assigneeUserId: CY,
-        url: `${BASE}/design/d1`,
+        url: `${BASE}/site/d1`,
         tag: 'd1:a',
       }),
     ).resolves.toBeUndefined();
@@ -408,7 +408,7 @@ describe('the sending', () => {
     expect(pushTag('d'.repeat(80), 'x')).toHaveLength(64);
   });
 
-  it('reads a design with no team as a solo one', () => {
+  it('reads a site with no team as a solo one', () => {
     expect(pushItemOf({ id: 'd1', name: 'R', ownerId: OWNER }).teamId).toBeNull();
   });
 });

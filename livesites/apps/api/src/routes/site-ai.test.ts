@@ -13,8 +13,8 @@ vi.mock('@liveworkspace/auth-client/ai-key', async (importOriginal) => ({
   personAiKey: keyFor,
 }));
 const granted = vi.hoisted(() => ({ level: 'edit' as string | null }));
-vi.mock('./design-grant', () => ({
-  resolveDesignGrant: vi.fn(async (_ctx: unknown, itemId: string) =>
+vi.mock('./site-grant', () => ({
+  resolveSiteGrant: vi.fn(async (_ctx: unknown, itemId: string) =>
     granted.level ? { item: itemId, level: granted.level, owner: 'user_owner', team: null } : null,
   ),
 }));
@@ -44,7 +44,7 @@ beforeEach(() => {
         return { response: replies.shift() ?? 'nothing' };
       },
     },
-    DESIGN_ROOM: {
+    SITE_ROOM: {
       idFromName: (n: string) => n,
       get: () => ({
         spendAsk: (day: string, cap: number) =>
@@ -74,7 +74,7 @@ const post = (body: Record<string, unknown>, who: 'account' | 'guest' = 'account
 describe('POST /api/site-ai', () => {
   it('answers an Editor with a reply that reads as a section', async () => {
     const res = await post({
-      designId: 'd1',
+      siteId: 'd1',
       purpose: 'section',
       words: 'Questions about delivery',
     });
@@ -85,28 +85,28 @@ describe('POST /api/site-ai', () => {
 
   it('asks once more when the first reply does not read, then refuses', async () => {
     replies = ['not json', SECTION_REPLY];
-    expect((await post({ designId: 'd1', purpose: 'section', words: 'FAQ' })).status).toBe(200);
+    expect((await post({ siteId: 'd1', purpose: 'section', words: 'FAQ' })).status).toBe(200);
     expect(asked).toHaveLength(2);
     replies = ['no', 'still no'];
-    const res = await post({ designId: 'd1', purpose: 'section', words: 'FAQ' });
+    const res = await post({ siteId: 'd1', purpose: 'section', words: 'FAQ' });
     expect(res.status).toBe(422);
     expect((await res.json<{ error: string }>()).error).toBe('site_ai_unreadable');
   });
 
   it('refuses a guest, a Participant, a Viewer, and a body without words or a known purpose', async () => {
-    expect((await post({ designId: 'd1', purpose: 'section', words: 'x' }, 'guest')).status).toBe(
+    expect((await post({ siteId: 'd1', purpose: 'section', words: 'x' }, 'guest')).status).toBe(
       403,
     );
     granted.level = 'participate';
-    expect((await post({ designId: 'd1', purpose: 'section', words: 'x' })).status).toBe(403);
+    expect((await post({ siteId: 'd1', purpose: 'section', words: 'x' })).status).toBe(403);
     granted.level = 'view';
-    expect((await post({ designId: 'd1', purpose: 'section', words: 'x' })).status).toBe(403);
+    expect((await post({ siteId: 'd1', purpose: 'section', words: 'x' })).status).toBe(403);
     granted.level = 'edit';
-    expect((await post({ designId: 'd1', purpose: 'section', words: '' })).status).toBe(400);
-    expect((await post({ designId: 'd1', purpose: 'poem', words: 'x' })).status).toBe(400);
-    expect(
-      (await post({ designId: 'd1', purpose: 'section', words: 'x'.repeat(301) })).status,
-    ).toBe(400);
+    expect((await post({ siteId: 'd1', purpose: 'section', words: '' })).status).toBe(400);
+    expect((await post({ siteId: 'd1', purpose: 'poem', words: 'x' })).status).toBe(400);
+    expect((await post({ siteId: 'd1', purpose: 'section', words: 'x'.repeat(301) })).status).toBe(
+      400,
+    );
     expect(asked).toHaveLength(0);
   });
 });

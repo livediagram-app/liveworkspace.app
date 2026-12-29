@@ -89,15 +89,15 @@ describe('classifyRoomOp', () => {
       expect(classifyRoomOp({ kind, tabId: 't1' })).toEqual([{ kind: 'tab', tabId: 't1' }]);
   });
 
-  it('reads design metadata as the design, and leaves everything else alone', () => {
+  it('reads design metadata as the site, and leaves everything else alone', () => {
     expect(
       classifyRoomOp({
-        kind: 'design-meta',
+        kind: 'site-meta',
         name: 'Shop',
         tabs: [{ id: 't1', name: 'Main' }, 'x', { id: 't2' }],
       }),
-    ).toEqual([{ kind: 'design', name: 'Shop', tabs: [{ id: 't1', name: 'Main' }] }]);
-    expect(classifyRoomOp({ kind: 'design-meta', name: 'Shop' })).toEqual([]);
+    ).toEqual([{ kind: 'site', name: 'Shop', tabs: [{ id: 't1', name: 'Main' }] }]);
+    expect(classifyRoomOp({ kind: 'site-meta', name: 'Shop' })).toEqual([]);
     expect(classifyRoomOp({ kind: 'cursor', tabId: 't1' })).toEqual([]);
     expect(classifyRoomOp({ kind: 'select' })).toEqual([]);
     expect(classifyRoomOp(null)).toEqual([]);
@@ -105,10 +105,10 @@ describe('classifyRoomOp', () => {
 });
 
 describe('onTab', () => {
-  it('keeps every event without a tab narrowing, a design event always, and only the tab’s otherwise', () => {
+  it('keeps every event without a tab narrowing, a site event always, and only the tab’s otherwise', () => {
     const tab: RoomEvent = { kind: 'tab', tabId: 't1' };
-    const design: RoomEvent = { kind: 'design', name: 'Shop', tabs: [] };
-    expect([onTab(tab, null), onTab(tab, 't1'), onTab(tab, 't2'), onTab(design, 't2')]).toEqual([
+    const siteItem: RoomEvent = { kind: 'site', name: 'Shop', tabs: [] };
+    expect([onTab(tab, null), onTab(tab, 't1'), onTab(tab, 't2'), onTab(siteItem, 't2')]).toEqual([
       true,
       true,
       false,
@@ -126,7 +126,7 @@ describe('watchLines', () => {
       { id: 't2', name: 'Old' },
       { id: 't3', name: 'Gone' },
     ],
-    designName: 'Shop',
+    siteName: 'Shop',
   };
 
   it('prints each event as one line', () => {
@@ -178,7 +178,7 @@ describe('watchLines', () => {
 
   it('tells a site renamed, and tabs added, renamed and removed', () => {
     const event: RoomEvent = {
-      kind: 'design',
+      kind: 'site',
       name: 'Shop v2',
       tabs: [
         { id: 't1', name: 'Main' },

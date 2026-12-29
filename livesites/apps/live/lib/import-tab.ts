@@ -72,7 +72,7 @@ export function parseImportedTab(text: string, from: 'file' | 'paste' = 'file'):
   if (typeof tab.id !== 'string' || typeof tab.name !== 'string' || !Array.isArray(tab.elements)) {
     return { ok: false, error: 'Tab payload is missing required fields (id, name, elements).' };
   }
-  // Every older version (v1: freehand points as `{ nx, ny }`, docs/specs/006-design/stroke-points.md)
+  // Every older version (v1: freehand points as `{ nx, ny }`, docs/specs/006-site/stroke-points.md)
   // migrates through the stored-element migrations, which leave current elements alone.
   //
   // Each element through the same guard clipboard paste uses. An array check

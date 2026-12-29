@@ -3,7 +3,7 @@
 // person looking, so what a section draws is what they can read.
 import { useEffect } from 'react';
 import type { Site } from '@livesites/design/site';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import {
   setConnectedOwner,
   useConnected,

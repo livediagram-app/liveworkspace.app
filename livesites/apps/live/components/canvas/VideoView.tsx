@@ -18,7 +18,7 @@ import { LiveEmbedElement } from '@liveworkspace/workbench/components/live-embed
 // Inner content of a video element (docs/specs/009-elements/youtube-video.md): a YouTube poster frame with a
 // play button, which swaps for the real player when pressed.
 //
-// The iframe is NOT mounted until play, and that is the whole design:
+// The iframe is NOT mounted until play, and that is the whole site:
 //
 // - A tab with eight videos would otherwise open eight YouTube players on
 //   load, each pulling a megabyte-plus of player JavaScript before anyone

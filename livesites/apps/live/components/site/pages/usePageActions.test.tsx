@@ -23,7 +23,7 @@ vi.mock('../useSite', () => ({
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('../site-view', () => ({ useSiteView: () => view }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useOptionalEditorContext: () => ({ undo }),
 }));
 vi.mock('@/lib/telemetry', () => ({ track: (...a: unknown[]) => tracked(...a) }));

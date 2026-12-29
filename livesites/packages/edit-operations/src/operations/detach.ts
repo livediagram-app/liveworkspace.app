@@ -54,7 +54,7 @@ export function applyDetach(
     return {
       code: 'invalid_value',
       operation,
-      details: [`${target}: its main ${el.componentId} is not in the design`],
+      details: [`${target}: its main ${el.componentId} is not in the site`],
       hint: COMPONENTS_HINT,
     };
   // An arrow in the main attached to an element the main no longer holds (a patch's `remove` can leave one) has no

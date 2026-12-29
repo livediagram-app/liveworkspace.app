@@ -9,7 +9,7 @@ import {
   componentRefIds,
   expandInstances,
   exportFontIds,
-  isValidDesignComponent,
+  isValidCanvasComponent,
   libraryLookup,
   libraryOf,
   renderElementsToSvg,
@@ -42,7 +42,7 @@ import { textResult, type StructuredValue, type ToolResult } from './tool-helper
 // GET /api/images/:id the app uses. The shared embedder reads them in document
 // order within the preview's budget (./preview-budget.ts); any failure
 // (missing, too big, past the budget, error) skips that image and the
-// placeholder shows; a design with no images does no work. `leftOut` counts
+// placeholder shows; a site with no images does no work. `leftOut` counts
 // the pictures a limit kept out, for the preview's note.
 type ImageResolver = {
   resolveImageHref?: (imageId: string) => string | undefined;
@@ -83,28 +83,28 @@ type TextBlock = { type: 'text'; text: string };
 
 // The preview's blocks: the picture, after a note when the budget drew some pictures as placeholders.
 const previewBlocks = (image: ImageBlock, leftOut: number): (TextBlock | ImageBlock)[] =>
-  leftOut > 0 ? [{ type: 'text', text: previewLeftOutNote(leftOut, 'design') }, image] : [image];
+  leftOut > 0 ? [{ type: 'text', text: previewLeftOutNote(leftOut, 'site') }, image] : [image];
 const NO_IMAGES: ImageResolver = { leftOut: 0 };
 
-// What a preview needs to fetch with: the caller's token, and the design for its component mains.
-type PreviewAuth = { env: Env; token: string; designId?: string };
+// What a preview needs to fetch with: the caller's token, and the site for its component mains.
+type PreviewAuth = { env: Env; token: string; siteId?: string };
 
-// The tab with every instance drawn as its main (docs/specs/015-api/mcp-server.md §4.9e "Previews"): the design's
+// The tab with every instance drawn as its main (docs/specs/015-api/mcp-server.md §4.9e "Previews"): the site's
 // mains read once, only when the tab holds an instance. Any failure draws the instances as the renderer's
 // placeholder rather than failing the tool.
 export async function withMains(tab: Tab, auth?: PreviewAuth): Promise<Tab> {
-  if (!auth?.designId || componentRefIds(tab.elements).length === 0) return tab;
+  if (!auth?.siteId || componentRefIds(tab.elements).length === 0) return tab;
   try {
     const res = await apiFetch(
       auth.env,
       auth.token,
-      `/designs/${encodeURIComponent(auth.designId)}/components`,
+      `/sites/${encodeURIComponent(auth.siteId)}/components`,
     );
     if (!res.ok) return tab;
     const { components } = await res.json<ComponentsResponse>();
     return expandInstances(
       tab,
-      libraryLookup(libraryOf(components.filter(isValidDesignComponent))),
+      libraryLookup(libraryOf(components.filter(isValidCanvasComponent))),
     );
   } catch (err) {
     console.warn('[mcp] preview mains unavailable', { error: String(err) });
@@ -117,7 +117,7 @@ export async function withMains(tab: Tab, auth?: PreviewAuth): Promise<Tab> {
 export async function tabPreview(
   given: Tab,
   auth?: PreviewAuth,
-  // One page of the tab to draw alone (read_design's `page`); every page when absent.
+  // One page of the tab to draw alone (read_site's `page`); every page when absent.
   page?: LaidOutPage,
 ): Promise<(TextBlock | ImageBlock)[]> {
   const tab = await withMains(given, auth);

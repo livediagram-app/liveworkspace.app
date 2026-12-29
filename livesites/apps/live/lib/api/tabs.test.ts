@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sentText } from '@liveworkspace/vitest-config/sent-request';
 import type { Tab } from '@livesites/design';
-import { apiLoadTabRevisioned, apiSaveTab, flushDesignSavesBeacon } from './tabs';
+import { apiLoadTabRevisioned, apiSaveTab, flushSiteSavesBeacon } from './tabs';
 import * as offlineStore from '../offline/offline-store';
 import { SAVE_TIMEOUT_BASE_MS, saveTimeoutMs } from './core';
 
@@ -10,10 +10,10 @@ vi.mock('../offline/offline-store', async (importOriginal) => ({
   isOfflineIdSync: vi.fn(() => false),
   offlineSaveTab: vi.fn(async () => {}),
   offlineDeleteTab: vi.fn(async () => {}),
-  offlineFlushDesign: vi.fn(),
+  offlineFlushSite: vi.fn(),
 }));
 
-// flushDesignSavesBeacon is the beforeunload flush (docs/specs/006-design/per-tab-storage.md), now a pure
+// flushSiteSavesBeacon is the beforeunload flush (docs/specs/006-site/per-tab-storage.md), now a pure
 // function at the persistence boundary instead of inline raw fetch in
 // useAutosave. These lock the wire behaviour the extraction had to
 // preserve: keepalive on every write, X-Allow-Empty gated by loaded
@@ -25,7 +25,7 @@ function makeTab(id: string, extra: Partial<Tab> = {}): Tab {
 
 type FetchCall = { url: string; init: RequestInit };
 
-describe('flushDesignSavesBeacon', () => {
+describe('flushSiteSavesBeacon', () => {
   let calls: FetchCall[];
 
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe('flushDesignSavesBeacon', () => {
 
   const base = {
     ownerId: 'owner-1',
-    designId: 'diag-1',
+    siteId: 'diag-1',
     shareCode: null,
     loadedTabIds: new Set<string>(),
     orderChanged: false,
@@ -54,14 +54,14 @@ describe('flushDesignSavesBeacon', () => {
 
   it('keeps an offline rename / reorder in this browser, not just its tabs', () => {
     vi.mocked(offlineStore.isOfflineIdSync).mockReturnValueOnce(true);
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       nameChanged: true,
       changedTabs: [],
       deletedIds: [],
       tabs: [makeTab('t1', { folder: 'f' }), makeTab('t2')],
     });
-    expect(offlineStore.offlineFlushDesign).toHaveBeenCalledWith(
+    expect(offlineStore.offlineFlushSite).toHaveBeenCalledWith(
       'diag-1',
       {
         tabs: [],
@@ -80,14 +80,14 @@ describe('flushDesignSavesBeacon', () => {
   });
 
   it('PUTs each changed tab with keepalive and the owner header', () => {
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       changedTabs: [makeTab('t1')],
       deletedIds: [],
       tabs: [makeTab('t1')],
     });
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe('/api/designs/diag-1/tabs/t1');
+    expect(calls[0]!.url).toBe('/api/sites/diag-1/tabs/t1');
     expect(calls[0]!.init.method).toBe('PUT');
     expect(calls[0]!.init.keepalive).toBe(true);
     expect((calls[0]!.init.headers as Record<string, string>)['X-Owner-Id']).toBeUndefined();
@@ -100,7 +100,7 @@ describe('flushDesignSavesBeacon', () => {
           { id: 'n', type: 'text', x: 0, y: 0, width: 1, height: 1, label: 'x'.repeat(40_000) },
         ] as Tab['elements'],
       });
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       changedTabs: [big('t1'), big('t2'), makeTab('t3')],
       deletedIds: [],
@@ -112,7 +112,7 @@ describe('flushDesignSavesBeacon', () => {
 
   it('skips the flush for a signed-in owner with no cached token, since every write would 401', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       ownerId: 'user_abc',
       changedTabs: [makeTab('t1')],
@@ -125,7 +125,7 @@ describe('flushDesignSavesBeacon', () => {
   });
 
   it('sends X-Allow-Empty only for tabs whose content was authoritatively loaded', () => {
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       loadedTabIds: new Set(['loaded']),
       changedTabs: [makeTab('loaded'), makeTab('placeholder')],
@@ -139,7 +139,7 @@ describe('flushDesignSavesBeacon', () => {
   });
 
   it('DELETEs removed tabs and only PUTs design meta when order/name changed', () => {
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       orderChanged: true,
       changedTabs: [],
@@ -147,22 +147,22 @@ describe('flushDesignSavesBeacon', () => {
       tabs: [makeTab('t1')],
     });
     const del = calls.find((c) => c.init.method === 'DELETE')!;
-    expect(del.url).toBe('/api/designs/diag-1/tabs/gone');
+    expect(del.url).toBe('/api/sites/diag-1/tabs/gone');
     expect(del.init.keepalive).toBe(true);
-    const meta = calls.find((c) => c.url === '/api/designs/diag-1')!;
+    const meta = calls.find((c) => c.url === '/api/sites/diag-1')!;
     expect(meta.init.method).toBe('PUT');
     expect(meta.init.keepalive).toBe(true);
   });
 
   it("keeps a folder's colour changed in the last moments: the meta PUT carries it as the debounced save does", () => {
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       orderChanged: true,
       changedTabs: [],
       deletedIds: [],
       tabs: [makeTab('t1', { folder: 'f', folderColor: 'red' }), makeTab('t2', { folder: 'g' })],
     });
-    const meta = calls.find((c) => c.url === '/api/designs/diag-1')!;
+    const meta = calls.find((c) => c.url === '/api/sites/diag-1')!;
     expect((JSON.parse(sentText(meta.init)) as { tabs: unknown }).tabs).toEqual([
       { id: 't1', folder: 'f', folderColor: 'red' },
       { id: 't2', folder: 'g', folderColor: null },
@@ -170,7 +170,7 @@ describe('flushDesignSavesBeacon', () => {
   });
 
   it('carries the share code header when present', () => {
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ...base,
       shareCode: 'abc',
       changedTabs: [makeTab('t1')],
@@ -199,7 +199,7 @@ describe('the changeset seen revision', () => {
                 name: 'T',
                 elements: [],
                 rev: 7,
-                designId: 'd',
+                siteId: 'd',
                 orderIndex: 0,
                 updatedAt: 1,
               },
@@ -213,9 +213,9 @@ describe('the changeset seen revision', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('the beacon sends it per tab, and nothing for a tab without one', () => {
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ownerId: 'owner-1',
-      designId: 'diag-1',
+      siteId: 'diag-1',
       shareCode: null,
       loadedTabIds: new Set(),
       orderChanged: false,
@@ -245,9 +245,9 @@ describe('the changeset seen revision', () => {
     expect(new Headers(calls[0]!.init.headers).get('X-Save-Changes')).toBe('%7B%7D');
     expect(new Headers(calls[1]!.init.headers).get('X-Save-Changes')).toBeNull();
     calls.length = 0;
-    flushDesignSavesBeacon({
+    flushSiteSavesBeacon({
       ownerId: 'owner-1',
-      designId: 'diag-1',
+      siteId: 'diag-1',
       shareCode: null,
       loadedTabIds: new Set(),
       orderChanged: false,
@@ -272,7 +272,7 @@ describe('the changeset seen revision', () => {
     expect(await apiSaveTab('owner-1', 'diag-1', makeTab('a'))).toBeNull();
   });
 
-  // docs/specs/006-design/per-tab-storage.md "Retrying a failed save": a save left hanging no longer holds the
+  // docs/specs/006-site/per-tab-storage.md "Retrying a failed save": a save left hanging no longer holds the
   // tab's later saves behind it; it is abandoned after a bound sized to its body.
   it('a save carries a timeout sized to its body', async () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout');

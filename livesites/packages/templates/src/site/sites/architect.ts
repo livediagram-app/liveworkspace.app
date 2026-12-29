@@ -12,7 +12,7 @@ export const ARCHITECT_SITE: SiteTemplate = {
   category: 'Portfolios',
   theme: 'gallery',
   description:
-    'Quarry & Lane is an architecture practice in Glasgow designing homes, housing and cultural buildings in stone, timber and light.',
+    'Quarry & Lane is an architecture practice in Glasgow building homes, housing and cultural buildings in stone, timber and light.',
   header: {
     variant: 'header.classic',
     content: {

@@ -1,4 +1,4 @@
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import type { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
 import { NO_DOUBLE_CLICK, NO_EDIT } from './inspect-gestures';

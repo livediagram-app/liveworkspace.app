@@ -9,11 +9,11 @@
 // clipboard got a sentinel string, written purely to displace a lingering
 // image. That works within one editor instance and nowhere else: component
 // state cannot cross a browser tab, a second window, or a reload, which is
-// where "copy this and put it in that design" actually happens. The real
+// where "copy this and put it in that site" actually happens. The real
 // elements go on the clipboard now.
 //
 // The in-app buffer is KEPT as a fallback rather than deleted. Clipboard
-// writes are best-effort (writeText rejects when the design isn't focused,
+// writes are best-effort (writeText rejects when the site isn't focused,
 // and permission can be denied outright), and a copy that silently did
 // nothing would be much worse than one that still pastes in the tab you are
 // in. So copy writes both, and paste prefers what is actually on the
@@ -37,7 +37,7 @@ import {
   withAttached,
   withHeldContents,
   withoutHeldMembers,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type Tab,
 } from '@livesites/design';
@@ -55,7 +55,7 @@ import {
 } from '@/lib/clipboard-payload';
 import { offShutLayers } from '@/lib/shut-layers';
 import { pasteTranslation } from '@/lib/paste-placement';
-import { addImageFileForDesign } from '@/lib/upload-image';
+import { addImageFileForSite } from '@/lib/upload-image';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import type { useToast } from '@/hooks/ui/useToast';
@@ -88,7 +88,7 @@ type ImageDescriptor = {
 type ClipboardDeps = {
   isReadOnly: boolean;
   // True while new elements can't land: edits are blocked, or the active layer
-  // is hidden or locked (docs/specs/006-design/layers.md). A paste adds
+  // is hidden or locked (docs/specs/006-site/layers.md). A paste adds
   // elements, so it obeys the same guard as every other creation path.
   createBlocked?: boolean;
   // Says why a paste was refused (the layers slice's blocked-creation notice).
@@ -105,7 +105,7 @@ type ClipboardDeps = {
   // typing puts them on the canvas, not in the note.
   setEditingId: (id: string | null) => void;
   activeTab: Tab;
-  // Elements on a locked layer (docs/specs/006-design/layers.md): a delete leaves them, so a Cut copies none.
+  // Elements on a locked layer (docs/specs/006-site/layers.md): a delete leaves them, so a Cut copies none.
   layerLockedIds?: ReadonlySet<string>;
   commit: (mapElements: (els: Element[]) => Element[]) => void;
   setSelectedId: (id: string | null) => void;
@@ -116,16 +116,16 @@ type ClipboardDeps = {
   addImageFromGallery?: (image: ImageDescriptor, at?: { x: number; y: number }) => void;
   // The local participant id: owner of uploaded paste images.
   ownerId: string;
-  // The current design id (null before hydration). Offline designs embed
-  // pasted images locally instead of uploading (docs/specs/006-design/offline-mode.md).
-  designId: string | null;
+  // The current site id (null before hydration). Offline sites embed
+  // pasted images locally instead of uploading (docs/specs/006-site/offline-mode.md).
+  siteId: string | null;
   toast: ReturnType<typeof useToast>;
   // The canvas-coord rectangle on screen; a paste whose usual spot is outside
   // it lands in its middle (docs/specs/008-canvas/canvas-and-palette.md Clipboard).
   getViewportCanvasRect?: () => { x: number; y: number; width: number; height: number } | null;
-  // Adds the mains a pasted copy carries that the design's library lacks (docs/specs/009-elements/components.md
+  // Adds the mains a pasted copy carries that the site's library lacks (docs/specs/009-elements/components.md
   // "Clipboard"). Read through a ref, so the paste listener never holds a stale one.
-  addMissingComponents?: (components: readonly DesignComponent[]) => void;
+  addMissingComponents?: (components: readonly CanvasComponent[]) => void;
   // Brings an SVG in as editable shapes (docs/specs/020-import-export/svg-import.md): a dropped or pasted SVG file,
   // or SVG markup pasted as text. Read through a ref, like the other paste functions.
   importSvg?: (text: string, route: 'drop' | 'paste', opts: SvgImportOptions) => Promise<unknown>;
@@ -147,7 +147,7 @@ export function useClipboard(deps: ClipboardDeps) {
     setMultiSelectedIds,
     addImageFromGallery,
     ownerId,
-    designId,
+    siteId,
     toast,
     getViewportCanvasRect,
   } = deps;
@@ -225,7 +225,7 @@ export function useClipboard(deps: ClipboardDeps) {
     // prefers an image, and the in-app copy never used to touch the system
     // clipboard, so a stale screenshot re-dropped itself forever).
     //
-    // Best-effort by necessity: writeText rejects when the design isn't
+    // Best-effort by necessity: writeText rejects when the site isn't
     // focused or permission is denied, and there is nothing useful to say to
     // the user about it, the in-app buffer above still pastes in this
     // window, which is what they were about to do anyway.
@@ -235,10 +235,10 @@ export function useClipboard(deps: ClipboardDeps) {
     // another window, and a paste there must not land part of it.
     osWriteOk.current = false;
     copyId.current = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    // The mains its instances draw go along, so another design's paste can add them (components.md "Clipboard").
+    // The mains its instances draw go along, so another site's paste can add them (components.md "Clipboard").
     const mains = componentRefIds(snapshot)
       .map((id) => registryLookup(id))
-      .filter((c): c is DesignComponent => c !== undefined);
+      .filter((c): c is CanvasComponent => c !== undefined);
     const write = clipboardWriteFor(snapshot, copyId.current, mains);
     if (write.inAppOnly) toast.info(copyTooLargeMessage(snapshot.length));
     void navigator.clipboard
@@ -255,7 +255,7 @@ export function useClipboard(deps: ClipboardDeps) {
   // to the in-app buffer.
   // `components` are the mains an OS clipboard carried with `source` (docs/specs/009-elements/components.md): they join
   // the library only once the paste lands, so a refused paste (a blocked tab or layer) leaves the library as it was.
-  const pasteFromClipboard = (source?: Element[], components?: readonly DesignComponent[]) => {
+  const pasteFromClipboard = (source?: Element[], components?: readonly CanvasComponent[]) => {
     if (isReadOnly) return;
     const copied = source && source.length > 0 ? source : clipboard;
     if (!copied || copied.length === 0) return;
@@ -312,9 +312,9 @@ export function useClipboard(deps: ClipboardDeps) {
             type: file.type,
           });
     try {
-      // Cloud designs upload; offline designs embed the paste locally
-      // as a data URI (docs/specs/006-design/offline-mode.md) so no server copy is created.
-      const { image } = await addImageFileForDesign(ownerId, designId, named);
+      // Cloud sites upload; offline sites embed the paste locally
+      // as a data URI (docs/specs/006-site/offline-mode.md) so no server copy is created.
+      const { image } = await addImageFileForSite(ownerId, siteId, named);
       addImageFromGallery(
         {
           id: image.id,

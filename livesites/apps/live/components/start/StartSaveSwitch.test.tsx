@@ -2,18 +2,18 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// docs/specs/006-design/save-locations.md "On the start screen": the start's Sync Site to Server switch shows on
+// docs/specs/006-site/save-locations.md "On the start screen": the start's Sync Site to Server switch shows on
 // a fresh site that is the reader's alone, reflects where it is, and moves it with the editor's in-place moves.
 
 const { state, toast } = vi.hoisted(() => ({
   state: { ctx: null as Record<string, unknown> | null, offline: false },
   toast: { error: vi.fn() },
 }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useOptionalEditorContext: () => state.ctx,
 }));
-vi.mock('@/hooks/persistence/useIsOfflineDesign', () => ({
-  useIsOfflineDesign: () => state.offline,
+vi.mock('@/hooks/persistence/useIsOfflineSite', () => ({
+  useIsOfflineSite: () => state.offline,
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 
@@ -32,7 +32,7 @@ const PALETTE = {
 
 function fresh(over: Record<string, unknown> = {}) {
   return {
-    designId: 'doc-1',
+    siteId: 'doc-1',
     hydrated: true,
     authLoaded: true,
     selfParticipant: { id: 'user-1' },
@@ -43,8 +43,8 @@ function fresh(over: Record<string, unknown> = {}) {
     workbenchMode: false,
     tabs: [{ id: 't1' }],
     activeTab: { id: 't1', elements: [] },
-    designShareable: false,
-    designTeamId: null,
+    siteShareable: false,
+    siteTeamId: null,
     sessionShareCode: null,
     livePresence: [{ id: 'user-1' }],
     syncToCloud: vi.fn(() => Promise.resolve()),
@@ -95,8 +95,8 @@ describe('StartSaveSwitch', () => {
     ['in a workbench', { workbenchMode: true }],
     ['with a second tab', { tabs: [{ id: 't1' }, { id: 't2' }] }],
     ['with something on it', { activeTab: { id: 't1', elements: [{ id: 'e1' }] } }],
-    ['shared by link', { designShareable: true }],
-    ['in a team', { designTeamId: 'team-1' }],
+    ['shared by link', { siteShareable: true }],
+    ['in a team', { siteTeamId: 'team-1' }],
     ['opened through a link', { sessionShareCode: 'abc' }],
     ['with someone else in it', { livePresence: [{ id: 'user-1' }, { id: 'user-2' }] }],
   ])('is hidden %s', (_why, over) => {

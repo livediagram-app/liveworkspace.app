@@ -22,7 +22,7 @@ function show(uploadOnly?: boolean) {
   render(
     <ImagePicker
       ownerId="user_1"
-      designId="doc-1"
+      siteId="doc-1"
       forElementId={null}
       onSelect={vi.fn()}
       onClose={vi.fn()}

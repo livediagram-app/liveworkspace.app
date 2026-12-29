@@ -1,5 +1,5 @@
 // Every template's preview renders without React's missing-key warning: the Website Wireframe's article screen drew
-// its lines from a list with no keys, and the Start Designing search raised the warning (and the dev overlay)
+// its lines from a list with no keys, and the Start Building search raised the warning (and the dev overlay)
 // as its tile appeared.
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DesignRoom } from './design-room/design-room';
+import { SiteRoom } from './site-room/site-room';
 
 // Hostile frames the room must drop or survive (docs/specs/015-api/api.md "every inbound frame"). A frame nested past
 // the depth cap parses, but the room could not write it back out: the sender's socket used to throw, and an Editor's
@@ -24,7 +24,7 @@ function newRoom() {
     blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
     waitUntil: () => {},
   };
-  const room = new DesignRoom(state as unknown as DurableObjectState, {} as never);
+  const room = new SiteRoom(state as unknown as DurableObjectState, {} as never);
   const join = (id: string, role: 'edit' | 'view', tabScope: string | null = null) => {
     const s: Socket = {
       sent: [],
@@ -112,13 +112,13 @@ describe('a frame nested past the depth cap', () => {
 
 // A tab list whose entries are not tabs: the room redacts it for a tab-scoped session, and read each entry's id, so the
 // op threw on its way to the scoped socket after it was logged, and every later catch-up of a scoped session threw too.
-describe('a design-meta op whose tab list holds no tabs', () => {
+describe('a site-meta op whose tab list holds no tabs', () => {
   it('reaches nobody scoped, and leaves the scoped catch-up working', () => {
     const { room, join } = newRoom();
     const editor = join('a', 'edit');
     const scoped = join('s', 'edit', 't1');
     const op = {
-      kind: 'design-meta',
+      kind: 'site-meta',
       name: 'D',
       tabs: [null, 7, { id: 't1', name: 'T', orderIndex: 0 }],
     };

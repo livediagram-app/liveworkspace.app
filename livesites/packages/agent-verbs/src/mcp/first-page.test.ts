@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layOutPages, pagesOf } from '@livesites/design';
 import { buildTemplateTab, type TemplateKind } from '@livesites/templates';
-import { mcpCreateDesign } from '../verbs/mcp-tools';
+import { mcpCreateSite } from '../verbs/mcp-tools';
 import { FIRST_PAGES, firstPagesBrief } from './first-page';
 
 describe('first pages', () => {
@@ -11,8 +11,8 @@ describe('first pages', () => {
     expect(rect).toEqual({ x: page.x, y: page.y, width: page.width, height: page.height });
   });
 
-  it('create_design names every starting template and its page', () => {
-    expect(mcpCreateDesign.description).toContain(firstPagesBrief());
+  it('create_site names every starting template and its page', () => {
+    expect(mcpCreateSite.description).toContain(firstPagesBrief());
     expect(
       firstPagesBrief([{ template: 'blank-x', what: 'a page', x: -1, y: -2, width: 2, height: 4 }]),
     ).toBe(

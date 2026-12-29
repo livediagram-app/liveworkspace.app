@@ -5,7 +5,7 @@ import type { Tab } from '@livesites/design';
 import { SPLIT_HOVER_FOCUS_MS } from '@liveworkspace/workbench/lib/split-view';
 import { SplitStaticPane } from './SplitStaticPane';
 
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => ({ editingId: null, userPreferences: {} }),
 }));
 vi.mock('./useTabSvg', () => ({

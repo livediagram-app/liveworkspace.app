@@ -22,11 +22,11 @@ vi.mock('@/hooks/persistence/useAccountBootstrap', () => ({
 }));
 vi.mock('@/hooks/persistence/useSignedGuestId', () => ({ useSignedGuestId: () => auth.guest }));
 vi.mock('@/lib/offline/offline-convert', () => ({ saveOfflineToCloud: vi.fn() }));
-vi.mock('@/lib/offline/offline-store', () => ({ offlineDeleteDesign: vi.fn() }));
+vi.mock('@/lib/offline/offline-store', () => ({ offlineDeleteSite: vi.fn() }));
 
 const { default: Page, metadata } = await import('./page');
 const { saveOfflineToCloud } = await import('@/lib/offline/offline-convert');
-const { offlineDeleteDesign } = await import('@/lib/offline/offline-store');
+const { offlineDeleteSite } = await import('@/lib/offline/offline-store');
 
 afterEach(() => {
   cleanup();
@@ -45,7 +45,7 @@ describe('/offline-action', () => {
       app: 'livesites',
       noun: 'site',
       identity: null,
-      remove: offlineDeleteDesign,
+      remove: offlineDeleteSite,
       sync: saveOfflineToCloud,
     });
   });

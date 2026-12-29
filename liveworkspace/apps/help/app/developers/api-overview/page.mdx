@@ -93,7 +93,7 @@ https://www.livehuddle.app/api
 
 </AppNote>
 
-Every path in these docs is relative to that base, so <Per livediagram={<code>GET /documents</code>} liveplanner={<code>GET /projects</code>} livedocuments={<code>GET /documents</code>} livedesign={<code>GET /designs</code>} livesites={<code>GET /designs</code>} livehuddle={<code>GET /documents</code>} liveknowledge={<code>GET /documents</code>} all={<code>GET /documents</code>} /> means <Per livediagram={<code>GET https://www.livediagram.app/api/documents</code>} liveplanner={<code>GET https://www.liveplanner.app/api/projects</code>} livedocuments={<code>GET https://www.livedocuments.app/api/documents</code>} livedesign={<code>GET https://www.livedesign.app/api/designs</code>} livesites={<code>GET https://www.livesites.app/api/designs</code>} livehuddle={<code>GET https://www.livehuddle.app/api/documents</code>} liveknowledge={<><code>GET https://www.liveknowledge.app/api/documents</code>, the Knowledgebases you can open</>} all={<><code>GET https://www.livediagram.app/api/documents</code> on livediagram</>} />.
+Every path in these docs is relative to that base, so <Per livediagram={<code>GET /documents</code>} liveplanner={<code>GET /projects</code>} livedocuments={<code>GET /documents</code>} livedesign={<code>GET /designs</code>} livesites={<code>GET /sites</code>} livehuddle={<code>GET /documents</code>} liveknowledge={<code>GET /documents</code>} all={<code>GET /documents</code>} /> means <Per livediagram={<code>GET https://www.livediagram.app/api/documents</code>} liveplanner={<code>GET https://www.liveplanner.app/api/projects</code>} livedocuments={<code>GET https://www.livedocuments.app/api/documents</code>} livedesign={<code>GET https://www.livedesign.app/api/designs</code>} livesites={<code>GET https://www.livesites.app/api/sites</code>} livehuddle={<code>GET https://www.livehuddle.app/api/documents</code>} liveknowledge={<><code>GET https://www.liveknowledge.app/api/documents</code>, the Knowledgebases you can open</>} all={<><code>GET https://www.livediagram.app/api/documents</code> on livediagram</>} />.
 
 ## Authenticating in one line
 
@@ -147,7 +147,7 @@ curl https://www.livedesign.app/api/designs \
 <AppNote app="livesites">
 
 ```bash
-curl https://www.livesites.app/api/designs \
+curl https://www.livesites.app/api/sites \
   -H "Authorization: Bearer lwt_your_token_here"
 ```
 

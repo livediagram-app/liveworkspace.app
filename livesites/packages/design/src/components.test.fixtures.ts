@@ -1,6 +1,6 @@
 // Fixtures for the components tests (docs/specs/009-elements/components.md): a small nav bar main and an instance.
 import type { ArrowElement } from './arrow-types';
-import type { DesignComponent, InstanceElement } from './components';
+import type { CanvasComponent, InstanceElement } from './components';
 import type { Element, ShapeElement, TextElement } from './index';
 
 export function box(id: string, x: number, y: number, w = 40, h = 20, extra = {}): ShapeElement {
@@ -20,7 +20,7 @@ export function arrow(
 }
 
 /** A 200 x 40 nav bar: a bar, a brand label and an icon. */
-export function navMain(extra: Partial<DesignComponent> = {}): DesignComponent {
+export function navMain(extra: Partial<CanvasComponent> = {}): CanvasComponent {
   const elements: Element[] = [
     box('bar', 0, 0, 200, 40, { fillColor: '#111111', colorPreset: 'bold' }),
     { ...text('brand', 10, 10, 'Acme'), textSwatch: 2 },
@@ -30,7 +30,7 @@ export function navMain(extra: Partial<DesignComponent> = {}): DesignComponent {
 }
 
 export function instanceOf(
-  main: DesignComponent,
+  main: CanvasComponent,
   extra: Partial<InstanceElement> = {},
 ): InstanceElement {
   return {

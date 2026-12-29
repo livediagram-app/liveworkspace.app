@@ -15,10 +15,10 @@ const host = vi.hoisted(() => ({
 vi.mock('./useSite', () => ({
   useSite: () => ({ replace: (s: Site) => host.made.push(s), tabId: 'tab-1', canEdit: true }),
 }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useOptionalEditorContext: () => ({
-    designName: 'Corner Shop',
-    nameDesign: () => {},
+    siteName: 'Corner Shop',
+    nameSite: () => {},
     designId: 'design-1',
     selfParticipant: { id: 'user-1' },
   }),

@@ -13,7 +13,7 @@ import {
   nextComponentName,
   resolveRef,
   slugIdFor,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type MakeComponentRefusal,
   type Tab,
@@ -23,7 +23,7 @@ export type ComponentRefused = { ok: false; code: string; message: string; hint?
 
 export type MakePlan = {
   ok: true;
-  component: DesignComponent;
+  component: CanvasComponent;
   instanceId: string;
   // The JSON form of the edit operations that put the instance in the selection's place.
   operations: Record<string, unknown>[];
@@ -117,7 +117,7 @@ export function elementChangeOperations(
 export function planMakeComponent(
   tab: Tab & { rev: number },
   refs: readonly string[],
-  library: readonly DesignComponent[],
+  library: readonly CanvasComponent[],
   opts: { name?: string; now: number },
 ): MakePlan | ComponentRefused {
   const ids = resolveAll(tab, refs);

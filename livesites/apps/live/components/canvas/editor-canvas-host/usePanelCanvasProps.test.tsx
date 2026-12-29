@@ -6,7 +6,7 @@ import { createShape, penColourHex } from '@livesites/design';
 import { usePanelCanvasProps } from './usePanelCanvasProps';
 
 const editor = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => editor.current }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => editor.current }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 it('shows a stock colour the brush holds by name, light, for the white swatch', () => {

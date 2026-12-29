@@ -3,9 +3,9 @@ import { __setOfflineBackend, offlineGetRecord, offlinePutRecord } from './offli
 import { localOpensOf, nextLocalOpens, offlineRecordOpen } from './offline-opens';
 import { memBackend, testRecord as rec } from './offline-test-utils';
 
-// This browser's own opens of the designs stored only here
+// This browser's own opens of the sites stored only here
 // (docs/specs/013-workspace/blueprints/explorer-home-view.md "Local opens"): the UTC days with an
-// open, inside the 90-day use window, and the last open, kept on the design's record.
+// open, inside the 90-day use window, and the last open, kept on the site's record.
 
 const DAY = 24 * 60 * 60 * 1000;
 const T0 = Date.UTC(2026, 8, 30, 10, 0, 0);

@@ -30,7 +30,7 @@ export type BoxedElementViewProps = {
   // Shift-click on an element fires this with the element id so the
   // page can toggle membership in the marquee multi-selection.
   onShiftSelect?: (id: string) => void;
-  // Whole-layer opacity (docs/specs/006-design/layers.md), multiplied over the element's own
+  // Whole-layer opacity (docs/specs/006-site/layers.md), multiplied over the element's own
   // `opacity`. Undefined = 1 (kept undefined at full opacity so the
   // memoised view's props stay stable).
   layerOpacity?: number;
@@ -76,7 +76,7 @@ export type BoxedElementViewProps = {
   // see images; they just can't upload new ones via the picker.
   imageContext?: {
     ownerId: string;
-    designId: string;
+    siteId: string;
     shareCode: string | null;
     onOpenPicker?: (elementId: string) => void;
     // Done on a crop (docs/specs/009-elements/picture-crop-and-mask.md); an Editor's only.
@@ -123,7 +123,7 @@ export type BoxedElementViewProps = {
   // True when the tab as a whole is locked. Shows the LockBadge on
   // every element regardless of its own per-element lock state.
   tabLocked: boolean;
-  // This design's tabs (id + name), so a link badge's hover card can
+  // This site's tabs (id + name), so a link badge's hover card can
   // name the tab/element it points at (docs/specs/008-canvas/canvas-and-palette.md). Stable reference.
   tabSummaries: { id: string; name: string }[];
   // True for view-role share visitors (session read-only). Shape / text

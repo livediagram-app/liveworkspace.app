@@ -35,7 +35,7 @@ const { db, authClient, order } = vi.hoisted(() => {
 });
 vi.mock('../db', () => db);
 
-// The index as the purge reaches it: the person's own designs (live and trashed), and what it deleted.
+// The index as the purge reaches it: the person's own sites (live and trashed), and what it deleted.
 const { index } = vi.hoisted(() => ({
   index: {
     items: [] as { id: string; ownerId: string }[],
@@ -111,8 +111,8 @@ describe('DELETE /api/account', () => {
   it('deletes the data, then closes the liveworkspace account with the caller’s token', async () => {
     const res = await remove();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ deleted: { designs: 2 } });
-    // The person's own designs, live or trashed, go for good through the index; someone else's stay.
+    expect(await res.json()).toEqual({ deleted: { sites: 2 } });
+    // The person's own sites, live or trashed, go for good through the index; someone else's stay.
     expect(index.deleted.sort()).toEqual(['p1', 'p2']);
     expect(order).toEqual(['data', 'account']);
     expect(db.deleteAccount).toHaveBeenCalledWith(expect.anything(), 'user_1');
@@ -143,7 +143,7 @@ describe('DELETE /api/account', () => {
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({
       error: 'account_not_closed',
-      deleted: { designs: 2 },
+      deleted: { sites: 2 },
     });
     expect(res.headers.getSetCookie()).toEqual([]);
   });

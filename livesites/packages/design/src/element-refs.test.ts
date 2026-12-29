@@ -26,7 +26,7 @@ describe('kindWordOf (R9)', () => {
     expect(kindWordOf(hostile)).toBe('? "a b\\nc"');
   });
 
-  it('knows exactly the types and shapes the design model knows', () => {
+  it('knows exactly the types and shapes the site model knows', () => {
     expect(isKnownElement(createShape('hexagon', 0, 0))).toBe(true);
     expect(isKnownElement(createText(0, 0))).toBe(true);
     expect(

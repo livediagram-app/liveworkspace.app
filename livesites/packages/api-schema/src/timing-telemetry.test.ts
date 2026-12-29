@@ -66,7 +66,7 @@ describe('timing buckets', () => {
 
 describe('timingType', () => {
   it('joins the metric and its bucket', () => {
-    expect(timingType('DesignLoad', 812)).toBe('DesignLoad.Under1000ms');
+    expect(timingType('SiteLoad', 812)).toBe('SiteLoad.Under1000ms');
     expect(timingType('Lcp.Marketing', 2600)).toBe('Lcp.Marketing.Under4000ms');
     expect(timingType('Cls.Help', 0.02)).toBe('Cls.Help.Under0p05');
   });
@@ -117,7 +117,7 @@ describe('the ingest validator', () => {
       isValidTelemetryEvent({
         category: 'Timing',
         action: 'Measured',
-        type: 'DesignLoad.Under500ms',
+        type: 'SiteLoad.Under500ms',
       }),
     ).toBe(true);
   });

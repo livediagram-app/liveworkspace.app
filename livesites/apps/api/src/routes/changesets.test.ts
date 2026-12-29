@@ -8,7 +8,7 @@ import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { refreshAfterRead } from './changesets';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 import { resetProfiles, seedProfile } from '../test-profiles';
 vi.mock('../accounts/profiles', async () =>
   (await import('../test-profiles')).fakeProfilesModule(),
@@ -58,7 +58,7 @@ const settled = () => Promise.all(pending.splice(0));
 
 function call(db: SqliteD1, method: string, path: string, body?: unknown, who: Who = {}) {
   const owner = who.owner ?? OWNER;
-  return handleDesigns(
+  return handleSites(
     makeTestRouteContext(method, path, {
       env: db.env,
       owner,
@@ -78,13 +78,13 @@ async function setUp(
 ) {
   const r = room(selections);
   const db = sqliteD1({
-    DESIGN_ROOM: r.binding,
+    SITE_ROOM: r.binding,
     ...TELEMETRY_ON,
   } as unknown as Partial<Env>);
   sent = captureTelemetry();
   resetProfiles();
   seedProfile(OWNER, 'Webber', '#123456');
-  const created = await call(db, 'POST', '/api/designs', {
+  const created = await call(db, 'POST', '/api/sites', {
     id: 'D',
     name: 'Board',
     tabs: [{ id: 't1', name: 'Board', elements }],
@@ -93,13 +93,13 @@ async function setUp(
   return { db, room: r };
 }
 
-// The design with its tab gone, as a fork-era design emptied by hand: the one case a replace still makes a tab.
+// The site with its tab gone, as a fork-era design emptied by hand: the one case a replace still makes a tab.
 const emptied = (db: SqliteD1) => {
-  db.sql.prepare("DELETE FROM design_tabs WHERE tab_id = 't1'").run();
+  db.sql.prepare("DELETE FROM site_tabs WHERE tab_id = 't1'").run();
   db.sql.prepare("DELETE FROM tabs WHERE id = 't1'").run();
 };
 const submit = (db: SqliteD1, body: unknown, who: Who = { token: true }, query = '') =>
-  call(db, 'POST', `/api/designs/D/tabs/t1/changesets${query}`, body, who);
+  call(db, 'POST', `/api/sites/D/tabs/t1/changesets${query}`, body, who);
 const stored = (db: SqliteD1, tab = 't1') =>
   (
     JSON.parse(db.sql.prepare('SELECT data FROM tabs WHERE id = ?').get(tab)!.data as string) as {
@@ -167,7 +167,7 @@ describe('submitting a changeset', () => {
     expect(relay.op.agentKey).toMatch(/^[0-9a-f]{12}$/);
     expect(console.info).toHaveBeenCalledWith(
       '[changeset] applied',
-      expect.objectContaining({ designId: 'D', rev: 2, agent: true }),
+      expect.objectContaining({ siteId: 'D', rev: 2, agent: true }),
     );
     await settled();
     expect(events()).toContainEqual({ action: 'Applied', type: 'Mcp' });
@@ -188,7 +188,7 @@ describe('submitting a changeset', () => {
     const res = await call(
       db,
       'POST',
-      '/api/designs/D/tabs/t2/changesets',
+      '/api/sites/D/tabs/t2/changesets',
       { replace: { elements: [], name: 'Detail' } },
       { token: true },
     );
@@ -198,14 +198,14 @@ describe('submitting a changeset', () => {
     expect(records(db)).toEqual([]);
   });
 
-  it('creates the tab with a replace on a design that has none', async () => {
+  it('creates the tab with a replace on a site that has none', async () => {
     quiet();
     const { db, room: r } = await setUp();
     emptied(db);
     const res = await call(
       db,
       'POST',
-      '/api/designs/D/tabs/t2/changesets',
+      '/api/sites/D/tabs/t2/changesets',
       { replace: { elements: [], name: 'Detail' } },
       { token: true },
     );
@@ -227,8 +227,8 @@ describe('submitting a changeset', () => {
     quiet();
     const { db } = await setUp();
     db.sql.prepare("DELETE FROM tabs WHERE id = 't1'").run();
-    const res = await handleDesigns(
-      makeTestRouteContext('POST', '/api/designs/D/tabs/t1/changesets', {
+    const res = await handleSites(
+      makeTestRouteContext('POST', '/api/sites/D/tabs/t1/changesets', {
         env: db.env,
         owner: 'user_v',
         accountUserId: 'user_v',
@@ -412,7 +412,7 @@ describe('held elements', () => {
     expect((await submit(db, { operations: [{ op: 'rm', target: 'a' }] })).status).toBe(200);
     expect(console.warn).toHaveBeenCalledWith(
       '[changeset] selections-unreachable',
-      expect.objectContaining({ designId: 'D' }),
+      expect.objectContaining({ siteId: 'D' }),
     );
   });
 });
@@ -472,7 +472,7 @@ describe('the history and one changeset', () => {
     ).json<{ changeset: { id: string }; text: string }>();
     await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] });
     const mine = await (
-      await call(db, 'GET', '/api/designs/D/changesets')
+      await call(db, 'GET', '/api/sites/D/changesets')
     ).json<{
       changesets: { id: string; tokenId?: string }[];
     }>();
@@ -485,15 +485,15 @@ describe('the history and one changeset', () => {
     });
     testShareLink(db, 'D', 'VIEWCODE', 'view');
     const theirs = await (
-      await call(db, 'GET', '/api/designs/D/changesets?limit=1', undefined, {
+      await call(db, 'GET', '/api/sites/D/changesets?limit=1', undefined, {
         owner: 'guest',
         headers: { 'X-Share-Code': 'VIEWCODE' },
       })
     ).json<{ changesets: Record<string, unknown>[] }>();
     expect(theirs.changesets).toHaveLength(1);
     expect(theirs.changesets[0]).not.toHaveProperty('tokenId');
-    expect((await call(db, 'GET', '/api/designs/D/changesets?limit=0')).status).toBe(400);
-    const one = await call(db, 'GET', `/api/designs/D/changesets/${first.changeset.id}`);
+    expect((await call(db, 'GET', '/api/sites/D/changesets?limit=0')).status).toBe(400);
+    const one = await call(db, 'GET', `/api/sites/D/changesets/${first.changeset.id}`);
     expect(await one.json()).toMatchObject({
       changeset: { id: first.changeset.id },
       text: first.text,
@@ -513,7 +513,7 @@ describe('reverting', () => {
     const res = await call(
       db,
       'POST',
-      `/api/designs/D/changesets/${cs.changeset.id}/revert`,
+      `/api/sites/D/changesets/${cs.changeset.id}/revert`,
       undefined,
       { headers: { 'X-Livesites-Client': 'editor' } },
     );
@@ -529,7 +529,7 @@ describe('reverting', () => {
     expect(r.calls.filter((c) => c.url.endsWith('/mutation'))).toHaveLength(2);
     await settled();
     expect(events()).toContainEqual({ action: 'Reverted', type: 'Editor' });
-    const again = await call(db, 'POST', `/api/designs/D/changesets/${cs.changeset.id}/revert`);
+    const again = await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`);
     expect(await again.json()).toMatchObject({
       changeset: null,
       reverted: 0,
@@ -544,7 +544,7 @@ describe('reverting', () => {
       await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'agent' } }] })
     ).json<{ changeset: { id: string } }>();
     await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'person' } }] }, {});
-    const res = await call(db, 'POST', `/api/designs/D/changesets/${cs.changeset.id}/revert`);
+    const res = await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`);
     expect(await res.json()).toMatchObject({
       changeset: null,
       kept: [{ id: 'a', reason: 'changed' }],
@@ -559,16 +559,16 @@ describe('reverting', () => {
       await call(
         db,
         'POST',
-        '/api/designs/D/tabs/t2/changesets',
+        '/api/sites/D/tabs/t2/changesets',
         { replace: { elements: [box('x')] } },
         { token: true },
       )
     ).json<{ changeset: { id: string } }>();
-    await call(db, 'POST', `/api/designs/D/changesets/${cs.changeset.id}/revert`);
+    await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`);
     expect(stored(db, 't2')).toEqual([]);
   });
 
-  it('refuses a viewer, answers a link scoped to another tab 404, and 404 for a changeset swept or of another design', async () => {
+  it('refuses a viewer, answers a link scoped to another tab 404, and 404 for a changeset swept or of another site', async () => {
     quiet();
     const { db } = await setUp();
     const cs = await (
@@ -580,7 +580,7 @@ describe('reverting', () => {
     const viewer = await call(
       db,
       'POST',
-      `/api/designs/D/changesets/${cs.changeset.id}/revert`,
+      `/api/sites/D/changesets/${cs.changeset.id}/revert`,
       undefined,
       { owner: 'g', headers: { 'X-Share-Code': 'VIEWCODE' } },
     );
@@ -590,14 +590,14 @@ describe('reverting', () => {
     const scoped = await call(
       db,
       'POST',
-      `/api/designs/D/changesets/${cs.changeset.id}/revert`,
+      `/api/sites/D/changesets/${cs.changeset.id}/revert`,
       undefined,
       { owner: 'g', headers: { 'X-Share-Code': 'SCOPED23' } },
     );
     expect(scoped.status).toBe(404);
     db.sql.exec('DELETE FROM agent_changesets');
     expect(
-      (await call(db, 'POST', `/api/designs/D/changesets/${cs.changeset.id}/revert`)).status,
+      (await call(db, 'POST', `/api/sites/D/changesets/${cs.changeset.id}/revert`)).status,
     ).toBe(404);
   });
 });
@@ -642,7 +642,7 @@ describe('agent presence after a changeset (docs/specs/024-agents/agent-presence
     const res = await call(
       db,
       'POST',
-      `/api/designs/D/changesets/${written.changeset.id}/revert`,
+      `/api/sites/D/changesets/${written.changeset.id}/revert`,
       undefined,
       { token: true },
     );
@@ -656,7 +656,7 @@ describe('agent presence after a read (docs/specs/024-agents/agent-presence.md "
   const presenceCalls = (r: { calls: { url: string; body: unknown }[] }) =>
     r.calls.filter((c) => c.url.includes('/presence'));
   const read = (db: SqliteD1, query = '', token = true) =>
-    call(db, 'GET', `/api/designs/D/tabs/t1${query}`, undefined, { token });
+    call(db, 'GET', `/api/sites/D/tabs/t1${query}`, undefined, { token });
 
   it('refreshes the token’s presence on a read of the tab, once per stamp, and never on a session’s read', async () => {
     quiet();
@@ -693,7 +693,7 @@ describe('agent presence after a read (docs/specs/024-agents/agent-presence.md "
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const waits: Promise<unknown>[] = [];
     const ctx = (token: { id: string } | null, waitUntil?: (p: Promise<unknown>) => void) =>
-      makeTestRouteContext('GET', '/api/designs/X/tabs/t1', {
+      makeTestRouteContext('GET', '/api/sites/X/tabs/t1', {
         owner: OWNER,
         grant: null,
         token,
@@ -724,7 +724,7 @@ describe('agent presence after a read (docs/specs/024-agents/agent-presence.md "
     expect(waits).toHaveLength(1);
     await Promise.all(waits);
     expect(warn).toHaveBeenCalledWith('[agent-presence] read stamp failed', {
-      designId: 'X',
+      siteId: 'X',
       tabId: 't1',
       error: 'Error: token store down',
     });

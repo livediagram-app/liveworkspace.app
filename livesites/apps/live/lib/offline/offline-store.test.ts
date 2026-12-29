@@ -1,25 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livesites/design';
-import type { OfflineDesignRecord } from './offline-store';
+import type { OfflineSiteRecord } from './offline-store';
 import {
   __setOfflineBackend,
   applyMeta,
   isOfflineId,
   isOfflineIdSync,
-  offlineCreateDesign,
+  offlineCreateSite,
   offlineDeleteIfUnchanged,
   offlineGetRecord,
   offlinePutRecord,
-  offlineDeleteDesign,
+  offlineDeleteSite,
   offlineDeleteTab,
   offlineIdCount,
-  offlineListDesigns,
-  offlineLoadDesign,
+  offlineListSites,
+  offlineLoadSite,
   offlineLoadTab,
-  offlineSaveDesignMeta,
+  offlineSaveSiteMeta,
   offlineSaveTab,
   OFFLINE_OWNER_ID,
-  recordToDesign,
+  recordToSite,
   removeTab,
   tabToSummary,
   upsertTab,
@@ -31,7 +31,7 @@ afterEach(() => __setOfflineBackend(null));
 
 describe('offline transforms', () => {
   it('projects a record into a valid, unshared design', () => {
-    const d = recordToDesign(rec({ tabs: [tab('t1', { folder: 'A' })] }));
+    const d = recordToSite(rec({ tabs: [tab('t1', { folder: 'A' })] }));
     expect(d).toMatchObject({
       id: 'd1',
       ownerId: OFFLINE_OWNER_ID,
@@ -41,14 +41,14 @@ describe('offline transforms', () => {
       source: null,
     });
     expect(d.tabs).toEqual([
-      { id: 't1', designId: 'd1', name: 't1', orderIndex: 0, updatedAt: 100, folder: 'A' },
+      { id: 't1', siteId: 'd1', name: 't1', orderIndex: 0, updatedAt: 100, folder: 'A' },
     ]);
   });
 
   it('tabToSummary omits folder when absent', () => {
     expect(tabToSummary(tab('t1'), 'd1', 2, 5)).toEqual({
       id: 't1',
-      designId: 'd1',
+      siteId: 'd1',
       name: 't1',
       orderIndex: 2,
       updatedAt: 5,
@@ -83,23 +83,23 @@ describe('offline transforms', () => {
 describe('offline store ops (in-memory backend)', () => {
   it('create → load → list → isOfflineId → delete round-trip', async () => {
     __setOfflineBackend(memBackend());
-    await offlineCreateDesign({ id: 'd1', name: 'Doc', tabs: [tab('t1')] }, 100);
+    await offlineCreateSite({ id: 'd1', name: 'Doc', tabs: [tab('t1')] }, 100);
 
     expect(await isOfflineId('d1')).toBe(true);
     expect(await isOfflineId('other')).toBe(false);
-    expect((await offlineLoadDesign('d1'))?.name).toBe('Doc');
-    expect((await offlineListDesigns()).map((s) => s.id)).toEqual(['d1']);
+    expect((await offlineLoadSite('d1'))?.name).toBe('Doc');
+    expect((await offlineListSites()).map((s) => s.id)).toEqual(['d1']);
 
-    await offlineDeleteDesign('d1');
+    await offlineDeleteSite('d1');
     expect(await isOfflineId('d1')).toBe(false);
-    expect(await offlineLoadDesign('d1')).toBeNull();
+    expect(await offlineLoadSite('d1')).toBeNull();
   });
 
   it('starts the record of uses with its making (docs/specs/013-workspace/explorer-home.md)', async () => {
     const backend = memBackend();
     __setOfflineBackend(backend);
     const now = Date.UTC(2026, 9, 3, 18);
-    await offlineCreateDesign({ id: 'd1', name: 'Doc' }, now);
+    await offlineCreateSite({ id: 'd1', name: 'Doc' }, now);
     expect((await backend.get('d1'))?.opens).toEqual(nextLocalOpens(undefined, now));
     expect((await backend.get('d1'))?.opens).toEqual({ days: ['2026-10-03'], lastOpenedAt: now });
   });
@@ -112,7 +112,7 @@ describe('offline store ops (in-memory backend)', () => {
       backgroundColor: '#2b2b33',
       patternColor: '#636373',
     });
-    await offlineCreateDesign({ id: 'd1', name: 'Doc', tabs: [charcoal] }, 100);
+    await offlineCreateSite({ id: 'd1', name: 'Doc', tabs: [charcoal] }, 100);
     expect(await offlineLoadTab('d1', 't1')).toMatchObject({
       theme: 'brand',
       backgroundColor: '#0d121a',
@@ -121,7 +121,7 @@ describe('offline store ops (in-memory backend)', () => {
 
   it('saves + loads + deletes individual tabs', async () => {
     __setOfflineBackend(memBackend());
-    await offlineCreateDesign({ id: 'd1', name: 'Doc', tabs: [] }, 100);
+    await offlineCreateSite({ id: 'd1', name: 'Doc', tabs: [] }, 100);
 
     await offlineSaveTab('d1', tab('t1', { name: 'First' }), 150);
     expect((await offlineLoadTab('d1', 't1'))?.name).toBe('First');
@@ -133,19 +133,19 @@ describe('offline store ops (in-memory backend)', () => {
     expect(await offlineLoadTab('d1', 't1')).toBeNull();
   });
 
-  it('saveDesignMeta renames without touching tabs', async () => {
+  it('saveSiteMeta renames without touching tabs', async () => {
     __setOfflineBackend(memBackend());
-    await offlineCreateDesign({ id: 'd1', name: 'Doc', tabs: [tab('t1')] }, 100);
-    await offlineSaveDesignMeta('d1', { name: 'Renamed' }, 200);
-    expect((await offlineLoadDesign('d1'))?.name).toBe('Renamed');
+    await offlineCreateSite({ id: 'd1', name: 'Doc', tabs: [tab('t1')] }, 100);
+    await offlineSaveSiteMeta('d1', { name: 'Renamed' }, 200);
+    expect((await offlineLoadSite('d1'))?.name).toBe('Renamed');
   });
 });
 
 // Both stores must agree on what a tab IS. An offline board that lost its
-// kind would come back from a Sync Design as an ordinary diagram: the
+// kind would come back from a Sync Site as an ordinary diagram: the
 // cloud copy would then be wrong too, and nothing could tell.
 describe('upsertTab: tab kind', () => {
-  const rec = (): OfflineDesignRecord =>
+  const rec = (): OfflineSiteRecord =>
     ({
       id: 'off:1',
       name: 'D',
@@ -153,7 +153,7 @@ describe('upsertTab: tab kind', () => {
       createdAt: 1,
       savedAt: 1,
       tabs: [],
-    }) satisfies OfflineDesignRecord;
+    }) satisfies OfflineSiteRecord;
   const tab = (over: Partial<Tab> = {}): Tab => ({ id: 't', name: 'T', elements: [], ...over });
 
   it('stamps the ordinary kind on the way in', () => {
@@ -161,7 +161,7 @@ describe('upsertTab: tab kind', () => {
   });
 });
 
-describe('offlineDeleteIfUnchanged (Sync Design, docs/specs/006-design/offline-mode.md)', () => {
+describe('offlineDeleteIfUnchanged (Sync Design, docs/specs/006-site/offline-mode.md)', () => {
   it('removes the record and forgets the id when it still matches', async () => {
     __setOfflineBackend(memBackend());
     await offlinePutRecord(rec({ id: 'd1', savedAt: 5 }));
@@ -189,11 +189,11 @@ describe('offlineDeleteIfUnchanged (Sync Design, docs/specs/006-design/offline-m
 
 // A cheap gate for a caller that would otherwise read every record: a count off the cached index, never a full read.
 describe('offlineIdCount', () => {
-  it('counts the designs this browser holds', async () => {
+  it('counts the sites this browser holds', async () => {
     __setOfflineBackend(memBackend());
     expect(await offlineIdCount()).toBe(0);
-    await offlineCreateDesign({ id: 'a', name: 'A' }, 1);
-    await offlineCreateDesign({ id: 'b', name: 'B' }, 2);
+    await offlineCreateSite({ id: 'a', name: 'A' }, 1);
+    await offlineCreateSite({ id: 'b', name: 'B' }, 2);
     expect(await offlineIdCount()).toBe(2);
   });
 });

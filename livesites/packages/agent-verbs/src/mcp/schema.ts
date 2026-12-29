@@ -3,7 +3,7 @@
 // the design rules are curated guidance. Every tool argument that takes elements carries the format in brief
 // (ELEMENT_SCHEMA_HINT), enough for a first call; the schema resource holds every field and value of it
 // (docs/specs/015-api/mcp-server.md §4.18 "The element format, once").
-// It states facts about the tools, never rules for the caller (§4.15). isValidTab in the design package stays
+// It states facts about the tools, never rules for the caller (§4.15). isValidTab in the site package stays
 // the runtime guard: this string is guidance, not a second validator.
 import { z } from 'zod';
 import { SITE_DESCRIBE_MAX } from '@livesites/templates/site/describe';
@@ -82,7 +82,7 @@ export const searchIconsShape = {
   limit: z.number().int().min(1).max(50).optional().describe('At most this many (default 20).'),
 };
 
-export const findDesignsShape = {
+export const findSitesShape = {
   query: z
     .string()
     .optional()
@@ -93,15 +93,15 @@ export const findDesignsShape = {
   archived: findArchived,
 };
 
-// What read_design fits every view to unless told otherwise (docs/specs/024-agents/design-views.md
+// What read_site fits every view to unless told otherwise (docs/specs/024-agents/site-views.md
 // "Budgets", VW45).
-export const READ_DESIGN_DEFAULT_BUDGET = 8000;
+export const READ_SITE_DEFAULT_BUDGET = 8000;
 
-// The longest edit-operations text update_design takes: room for a few hundred lines.
+// The longest edit-operations text update_site takes: room for a few hundred lines.
 const EDITS_MAX_CHARS = 40_000;
 
-export const readDesignShape = {
-  designId: z.string().describe('The site id (from find_designs).'),
+export const readSiteShape = {
+  siteId: z.string().describe('The site id (from find_sites).'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
     .enum([...TAB_VIEW_NAMES, 'components', 'site'])
@@ -121,7 +121,7 @@ export const readDesignShape = {
     .max(VIEW_BUDGET_MAX)
     .optional()
     .describe(
-      `Fit the view to about this many tokens (default ${READ_DESIGN_DEFAULT_BUDGET}); the last line says what was left out and how to see it.`,
+      `Fit the view to about this many tokens (default ${READ_SITE_DEFAULT_BUDGET}); the last line says what was left out and how to see it.`,
     ),
   only: z
     .string()
@@ -167,7 +167,7 @@ export const readDesignShape = {
     ),
 };
 
-// A design or tab name (docs/specs/006-design/name-length.md). Shortened with
+// A site or tab name (docs/specs/006-site/name-length.md). Shortened with
 // the same truncateName the api worker applies, so the name a tool reports back
 // is the one stored; the cap is stated for the model in the description.
 const nameField = (what: string, schema: z.ZodString = z.string()) =>
@@ -178,7 +178,7 @@ const nameField = (what: string, schema: z.ZodString = z.string()) =>
     )
     .transform(truncateName);
 
-export const createDesignTab = z.object({
+export const createSiteTab = z.object({
   name: nameField(
     'Name of the tab. Optional with a template (its own first tab name is used); otherwise "Tab n".',
   ).optional(),
@@ -189,13 +189,13 @@ export const createDesignTab = z.object({
     .describe('This tab’s theme, one of the theme ids above; the site’s theme when left out.'),
 });
 
-export const createDesignShape = {
+export const createSiteShape = {
   name: nameField('Name for the new site.'),
   // `tabs` is preferred; `tab` is accepted as an alias for a single tab so a
   // client with a stale cached schema (or one that just sends `tab`) still works:
   // provide one or the other.
   tabs: z
-    .array(createDesignTab)
+    .array(createSiteTab)
     .min(1)
     .max(1)
     .optional()
@@ -223,12 +223,12 @@ export const createDesignShape = {
     })
     .optional()
     .describe(
-      'Make a website (Start a Site) instead of tabs: one tab holding the site, read with read_design and changed with change_site.',
+      'Make a website (Start a Site) instead of tabs: one tab holding the site, read with read_site and changed with change_site.',
     ),
   layout: layoutField,
   theme: themeField,
   finish: finishField,
-  // Making a design is a use (docs/specs/015-api/mcp-server.md §4.3).
+  // Making a site is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()
     .optional()
@@ -239,8 +239,8 @@ export const createDesignShape = {
     ),
 };
 
-export const updateDesignShape = {
-  designId: z.string().describe('The site to edit (from find_designs / read_design).'),
+export const updateSiteShape = {
+  siteId: z.string().describe('The site to edit (from find_sites / read_site).'),
   tabId: z.string().optional().describe('Which tab to edit; defaults to the first.'),
   mode: z
     .enum(['replace', 'ops', 'edits'])
@@ -254,7 +254,7 @@ export const updateDesignShape = {
     .min(0)
     .optional()
     .describe(
-      "ops mode: the tab revision read_design returned. A person's change since then is kept on every " +
+      "ops mode: the tab revision read_site returned. A person's change since then is kept on every " +
         'field the ops do not set; a field the ops set takes their value, so read again first when it may have changed.',
     ),
   elements: elementArray
@@ -278,7 +278,7 @@ export const updateDesignShape = {
           .string()
           .optional()
           .describe(
-            'update / remove: the existing element to change, by its id or the ref read_design prints.',
+            'update / remove: the existing element to change, by its id or the ref read_site prints.',
           ),
       }),
     )
@@ -307,8 +307,8 @@ export const updateDesignShape = {
     ),
 };
 
-export const shareDesignShape = {
-  designId: z.string().describe('The site to share (from find_designs / read_design).'),
+export const shareSiteShape = {
+  siteId: z.string().describe('The site to share (from find_sites / read_site).'),
   role: z
     .enum(['view', 'participate', 'edit'])
     .optional()
@@ -339,30 +339,30 @@ export const shareDesignShape = {
     ),
 };
 
-export const deleteDesignShape = {
-  designId: z.string().describe('The site to delete (from find_designs / read_design).'),
+export const deleteSiteShape = {
+  siteId: z.string().describe('The site to delete (from find_sites / read_site).'),
 };
 
-// The Trash (docs/specs/013-workspace/trash.md): restore one design by id.
-export const restoreDesignShape = {
-  designId: z.string().describe('The site to restore (from list_trash).'),
+// The Trash (docs/specs/013-workspace/trash.md): restore one site by id.
+export const restoreSiteShape = {
+  siteId: z.string().describe('The site to restore (from list_trash).'),
 };
 
 // Listing the Trash takes no arguments: it is everything the user may restore.
 export const listTrashShape = {};
 
-export const renameDesignShape = {
-  designId: z.string().describe('The site to rename (from find_designs / read_design).'),
+export const renameSiteShape = {
+  siteId: z.string().describe('The site to rename (from find_sites / read_site).'),
   name: nameField('The new name.', z.string().min(1)),
 };
 
-// Restyling tabs that exist (docs/specs/015-api/mcp-server.md §4.9g): each id checked as create_design's theme is, so
+// Restyling tabs that exist (docs/specs/015-api/mcp-server.md §4.9g): each id checked as create_site's theme is, so
 // a typo is refused naming the ids there are rather than landing as the default.
 const fontIds = FONTS.map((f) => f.id).join(', ');
-export const styleDesignShape = {
-  designId: z.string().describe('The site to restyle.'),
+export const styleSiteShape = {
+  siteId: z.string().describe('The site to restyle.'),
   tabId: z.string().optional().describe('Restyle this tab only; omit for every tab.'),
-  theme: themeId.optional().describe('A theme id, as create_design takes.'),
+  theme: themeId.optional().describe('A theme id, as create_site takes.'),
   finish: z
     .enum(FINISHES as unknown as [Finish, ...Finish[]])
     .optional()

@@ -130,7 +130,7 @@ export async function uploadImageFile(
   }
 }
 
-// Offline Mode (docs/specs/006-design/offline-mode.md): an offline design must stay self-contained, so
+// Offline Mode (docs/specs/006-site/offline-mode.md): an offline site must stay self-contained, so
 // instead of uploading to the server gallery the file is embedded straight
 // into the element as a base64 data URI (the renderer and the exporters
 // treat a data-URI imageId as the bytes themselves, the same shape Take
@@ -161,18 +161,18 @@ async function embedImageFile(picked: File): Promise<UploadResult> {
 }
 
 // The single entry point for "the user handed the editor an image file for
-// THIS design" (picker upload, drag-drop, clipboard paste): cloud designs
-// upload to the gallery, offline designs embed locally so no server copy
-// is created for a design the server doesn't know about. The offline id
-// cache is warm whenever an offline design is open, so the sync check is
+// THIS site" (picker upload, drag-drop, clipboard paste): cloud sites
+// upload to the gallery, offline sites embed locally so no server copy
+// is created for a site the server doesn't know about. The offline id
+// cache is warm whenever an offline site is open, so the sync check is
 // reliable here.
-export async function addImageFileForDesign(
+export async function addImageFileForSite(
   ownerId: string,
-  designId: string | null,
+  siteId: string | null,
   file: File,
 ): Promise<UploadResult> {
-  if (designId && isOfflineIdSync(designId)) return embedImageFile(file);
-  return uploadImageFile(ownerId, file, designId);
+  if (siteId && isOfflineIdSync(siteId)) return embedImageFile(file);
+  return uploadImageFile(ownerId, file, siteId);
 }
 
 // Decode width / height via a transient <img>. The browser parses

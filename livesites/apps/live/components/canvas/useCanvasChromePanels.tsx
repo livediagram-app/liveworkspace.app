@@ -18,7 +18,7 @@ import { useExplorerPanelWithheld } from '@liveworkspace/workbench/components/ca
 
 // Lazy-load CommentsPanel: only mounts when the active tab has at
 // least one element with comments. It stacks below the Palette (the
-// top-right panel). Most designs never accumulate comments, so deferring
+// top-right panel). Most sites never accumulate comments, so deferring
 // the 164-line panel + its relative-time formatting
 // dependencies keeps the editor's initial chunk lean.
 const CollaboratePanel = dynamic(
@@ -74,12 +74,12 @@ export function useCanvasChromePanels({
     actionRows,
     commentRows,
     commentsPanelPosition,
-    currentDesignId,
+    currentSiteId,
     currentShareCode,
-    onRenameCurrentDesign,
+    onRenameCurrentSite,
     elements,
     onMoveCommentsPanel,
-    onNewDesign,
+    onNewSite,
     explorerMenuActions,
     onOpenActionForElement,
     onToggleActionDone,
@@ -108,7 +108,7 @@ export function useCanvasChromePanels({
   // keeps each reference fixed while always invoking the latest prop, so
   // there's no stale-closure risk despite the parent's per-frame churn.
   const explorerHandlers = useStableCallbacks({
-    onNewDesign,
+    onNewSite,
     onMenuShare: explorerMenuActions?.onShare,
     onMenuExport: explorerMenuActions?.onExport,
     onMenuSearch: explorerMenuActions?.onSearch,
@@ -174,20 +174,17 @@ export function useCanvasChromePanels({
   // History in the footer's Tools, there from the start (ItemToolsHost), the Explorer or not.
   const explorerEl = (
     <>
-      <ItemToolsHost
-        currentDesignId={currentDesignId}
-        currentShareCode={currentShareCode ?? null}
-      />
+      <ItemToolsHost currentSiteId={currentSiteId} currentShareCode={currentShareCode ?? null} />
       {zenMode || explorerHidden || !explorerOpened ? null : (
         <LazyExplorer
-          currentDesignId={currentDesignId}
-          currentTitle={props.designName}
+          currentSiteId={currentSiteId}
+          currentTitle={props.siteName}
           inboxOpenAction={inboxOpenAction}
           currentShareCode={currentShareCode ?? null}
-          onRenameCurrent={onRenameCurrentDesign}
+          onRenameCurrent={onRenameCurrentSite}
           renameCurrentRequest={renameCurrent.request}
           onRenameCurrentHandled={renameCurrent.onHandled}
-          onNewDesign={explorerHandlers.onNewDesign}
+          onNewSite={explorerHandlers.onNewSite}
           menuActions={explorerMenu}
           popoverOpen={explorerOpen}
           popoverAnchor={activeDockAnchor ?? undefined}
@@ -235,7 +232,7 @@ export function useCanvasChromePanels({
   const mapEnabled = settings?.showMinimap !== false;
   const mapAccent = paletteTheme.elementStroke;
   const minimapWiring = panelWiringFor('minimap', props.mapPosition, props.onResetMap);
-  // Hidden layers (docs/specs/006-design/layers.md) drop out of the miniature too, so the map
+  // Hidden layers (docs/specs/006-site/layers.md) drop out of the miniature too, so the map
   // matches the canvas. Memoised: with a hidden layer the filter returns a new array, which would
   // rebuild the Map's whole drawing on every render (docs/specs/008-canvas/canvas-performance.md).
   const mapElements = useMemo(

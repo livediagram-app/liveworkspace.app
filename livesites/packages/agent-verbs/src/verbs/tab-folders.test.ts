@@ -3,10 +3,10 @@ import { contextOf, DOC_A, fakeApi, library } from '../testing/fake-api';
 import { listedTabsOf } from '../mcp/tab-folder-tools';
 import { tabLs } from './tab';
 
-// docs/specs/006-design/tab-folders.md "Agents": a site has one tab, so agents change no tab folders; tab ls and
-// read_design still show a fork-era tab's folder.
+// docs/specs/006-site/tab-folders.md "Agents": a site has one tab, so agents change no tab folders; tab ls and
+// read_site still show a fork-era tab's folder.
 
-const FILE = `/designs/${DOC_A}`;
+const FILE = `/sites/${DOC_A}`;
 
 type Tab = { id: string; name: string; orderIndex: number; folder?: string };
 
@@ -26,7 +26,7 @@ function fileWith(tabs: Tab[], status = 200) {
           : { id: t.id, name, orderIndex: i };
       });
     }
-    return Response.json({ design: { id: DOC_A, name: 'Auth flow', tabs: current } });
+    return Response.json({ site: { id: DOC_A, name: 'Auth flow', tabs: current } });
   };
   return { writes, route };
 }
@@ -49,7 +49,7 @@ describe('tab ls', () => {
 });
 
 describe('a fork-era tab folder, read', () => {
-  it('lists a tab with its folder for read_design', () => {
+  it('lists a tab with its folder for read_site', () => {
     expect(listedTabsOf(TABS)).toEqual([
       { id: 'tab-one-0000', name: 'Overview', folder: 'Plans' },
       { id: 'tab-two-0000', name: 'Details' },

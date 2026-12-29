@@ -62,7 +62,7 @@ const scribble = [
 ];
 
 describe('a marker stroke', () => {
-  // docs/specs/006-design/stroke-points.md "Limits": a stroke longer than a stroke can store is
+  // docs/specs/006-site/stroke-points.md "Limits": a stroke longer than a stroke can store is
   // simplified to fit on release, never lost.
   it('keeps a stroke drawn with more samples than a stroke can store, with its pressures', () => {
     const n = MAX_FREEHAND_POINTS + 5_000;

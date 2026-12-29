@@ -52,7 +52,7 @@ export function refusalOf(status: number, body: unknown): PublishRefusal {
   };
 }
 
-const base = (designId: string) => `${API_BASE}/designs/${encodeURIComponent(designId)}/publish`;
+const base = (siteId: string) => `${API_BASE}/sites/${encodeURIComponent(siteId)}/publish`;
 
 async function call<T>(
   who: PublishWho,
@@ -72,34 +72,34 @@ async function call<T>(
   return body as T;
 }
 
-export const loadPublishStatus = (who: PublishWho, designId: string) =>
-  call<PublishStatus>(who, base(designId));
+export const loadPublishStatus = (who: PublishWho, siteId: string) =>
+  call<PublishStatus>(who, base(siteId));
 
-export const rollBackTo = (who: PublishWho, designId: string, buildId: string) =>
-  call<PublishStatus>(who, `${base(designId)}/rollback`, { method: 'POST', body: { buildId } });
+export const rollBackTo = (who: PublishWho, siteId: string, buildId: string) =>
+  call<PublishStatus>(who, `${base(siteId)}/rollback`, { method: 'POST', body: { buildId } });
 
-export const unpublishSite = (who: PublishWho, designId: string) =>
-  call<PublishStatus>(who, `${base(designId)}/unpublish`, { method: 'POST', body: {} });
+export const unpublishSite = (who: PublishWho, siteId: string) =>
+  call<PublishStatus>(who, `${base(siteId)}/unpublish`, { method: 'POST', body: {} });
 
 export type NameCheck = { name: string; ok: boolean; reason?: string; message?: string };
 
-export const checkAddress = (who: PublishWho, designId: string, name: string) =>
-  call<NameCheck>(who, `${base(designId)}/address?name=${encodeURIComponent(name)}`);
+export const checkAddress = (who: PublishWho, siteId: string, name: string) =>
+  call<NameCheck>(who, `${base(siteId)}/address?name=${encodeURIComponent(name)}`);
 
-export const changeAddress = (who: PublishWho, designId: string, name: string) =>
-  call<PublishStatus>(who, `${base(designId)}/address`, { method: 'PUT', body: { name } });
+export const changeAddress = (who: PublishWho, siteId: string, name: string) =>
+  call<PublishStatus>(who, `${base(siteId)}/address`, { method: 'PUT', body: { name } });
 
-export const setBadgeShown = (who: PublishWho, designId: string, show: boolean) =>
-  call<PublishStatus>(who, `${base(designId)}/badge`, { method: 'PUT', body: { show } });
+export const setBadgeShown = (who: PublishWho, siteId: string, show: boolean) =>
+  call<PublishStatus>(who, `${base(siteId)}/badge`, { method: 'PUT', body: { show } });
 
-export const addDomain = (who: PublishWho, designId: string, hostname: string) =>
-  call<PublishStatus>(who, `${base(designId)}/domain`, { method: 'POST', body: { hostname } });
+export const addDomain = (who: PublishWho, siteId: string, hostname: string) =>
+  call<PublishStatus>(who, `${base(siteId)}/domain`, { method: 'POST', body: { hostname } });
 
-export const checkDomain = (who: PublishWho, designId: string) =>
-  call<PublishStatus>(who, `${base(designId)}/domain/check`, { method: 'POST', body: {} });
+export const checkDomain = (who: PublishWho, siteId: string) =>
+  call<PublishStatus>(who, `${base(siteId)}/domain/check`, { method: 'POST', body: {} });
 
-export const removeDomain = (who: PublishWho, designId: string) =>
-  call<PublishStatus>(who, `${base(designId)}/domain`, { method: 'DELETE' });
+export const removeDomain = (who: PublishWho, siteId: string) =>
+  call<PublishStatus>(who, `${base(siteId)}/domain`, { method: 'DELETE' });
 
 /** Reads NDJSON lines from a stream, handing each parsed event on as it arrives. A line that does not parse is
  *  skipped. Answers the last event (a `done` or `failed`), or null when the stream ended without one. */
@@ -144,7 +144,7 @@ export async function readPublishEvents(
  *  back as a `failed` event too, so the panel handles one shape. */
 export async function publishSite(
   who: PublishWho,
-  designId: string,
+  siteId: string,
   name: string | undefined,
   onEvent: (event: PublishEvent) => void,
 ): Promise<PublishEvent> {
@@ -152,7 +152,7 @@ export async function publishSite(
   headers.set('Accept', PUBLISH_EVENTS_TYPE);
   let res: Response;
   try {
-    res = await apiFetch(base(designId), {
+    res = await apiFetch(base(siteId), {
       method: 'POST',
       headers,
       body: JSON.stringify(name ? { name } : {}),

@@ -20,7 +20,7 @@ function open(props: Partial<Parameters<typeof LinkPickerDialog>[0]> = {}) {
       currentLink={null}
       tabs={[{ id: 't', name: 'Flow' }]}
       currentTabId="t"
-      recentDesigns={[]}
+      recentSites={[]}
       screens={screens}
       onCommit={onCommit}
       onClose={onClose}
@@ -110,13 +110,13 @@ describe('initialLinkPickerMode', () => {
     expect(at({ kind: 'back' })).toBe('screen');
     expect(at({ kind: 'tab', tabId: 't' })).toBe('tab');
     expect(at({ kind: 'element', tabId: 't', elementId: 'e' })).toBe('tab');
-    expect(at({ kind: 'design', designId: 'd', name: 'D' })).toBe('design');
+    expect(at({ kind: 'site', siteId: 'd', name: 'D' })).toBe('site');
     expect(at({ kind: 'url', url: 'https://x.test' })).toBe('url');
     expect(at(null, { hasScreens: false })).toBe('url');
   });
 
   it('takes the caller mode, but never a Screen mode it cannot show', () => {
-    expect(at(null, { initialMode: 'design' })).toBe('design');
+    expect(at(null, { initialMode: 'site' })).toBe('site');
     expect(at({ kind: 'url', url: 'https://x.test' }, { initialMode: 'screen' })).toBe('screen');
     expect(at(null, { initialMode: 'screen', hasScreens: false })).toBe('url');
     expect(at(null, { urlOnly: true })).toBe('url');

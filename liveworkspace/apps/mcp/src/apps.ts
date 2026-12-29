@@ -17,13 +17,13 @@ export type AppSpec = {
   // How a description opens: "For a diagram (livediagram)."
   nounPhrase: string;
   // The app's own word for its item in tool names (`create_document`, `create_project`).
-  itemWord: 'document' | 'project' | 'design';
+  itemWord: 'document' | 'project' | 'design' | 'site';
   // What that word becomes (`create_diagram`, `create_plan`, `find_knowledgebases`).
   itemNoun: string;
   // Put after the verb of a name with no subject of its own (`add_tab` is `add_diagram_tab`).
   insertNoun: string;
   // The id argument every one of its item tools takes.
-  idParam: 'documentId' | 'projectId' | 'designId';
+  idParam: 'documentId' | 'projectId' | 'designId' | 'siteId';
   // The app's own tools the core verbs call.
   core: {
     find: string;
@@ -141,26 +141,25 @@ export const APPS: readonly AppSpec[] = [
     },
   },
   {
-    // A fork of livedesign's (livesites/docs/specs/016-platform/platform-registration.md): its tools keep the fork's
-    // `design` word and `designId`, so a site's are named for a site (`create_design` is `create_site`).
+    // livesites names its item a site in its own tools too (`create_site`, `siteId`).
     app: 'livesites',
     kind: 'site',
     binding: 'LIVESITES',
     nounPhrase: 'a site: a website of pages, one per route',
-    itemWord: 'design',
+    itemWord: 'site',
     itemNoun: 'site',
     insertNoun: 'site',
-    idParam: 'designId',
+    idParam: 'siteId',
     core: {
-      find: 'find_designs',
-      read: 'read_design',
-      create: 'create_design',
-      share: 'share_design',
-      rename: 'rename_design',
-      trash: 'delete_design',
-      restore: 'restore_design',
+      find: 'find_sites',
+      read: 'read_site',
+      create: 'create_site',
+      share: 'share_site',
+      rename: 'rename_site',
+      trash: 'delete_site',
+      restore: 'restore_site',
       listTrash: 'list_trash',
-      style: 'style_design',
+      style: 'style_site',
     },
     overrides: {},
   },

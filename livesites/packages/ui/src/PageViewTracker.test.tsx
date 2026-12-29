@@ -11,8 +11,8 @@ beforeEach(() => resetPageViewTrackerForTests());
 describe('reportPageView', () => {
   it("reports this product's normalised path", () => {
     const track = vi.fn();
-    reportPageView(track, '/design/3f2b8c1e-9a4d-4e7b-8c21-0d5e6f7a8b9c');
-    expect(track).toHaveBeenCalledWith('Page', 'View', '/design');
+    reportPageView(track, '/site/3f2b8c1e-9a4d-4e7b-8c21-0d5e6f7a8b9c');
+    expect(track).toHaveBeenCalledWith('Page', 'View', '/site');
   });
 
   it('sends nothing for a path it cannot express', () => {

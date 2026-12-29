@@ -10,7 +10,7 @@ export type WorkbenchPageEndReason = 'expired' | 'revoked' | 'trashed';
 
 export type WorkbenchPhase =
   | { phase: 'reading' }
-  | { phase: 'redeeming'; ticket: string; scope: WorkbenchScope; designId: string | null }
+  | { phase: 'redeeming'; ticket: string; scope: WorkbenchScope; siteId: string | null }
   | { phase: 'binding'; session: WorkbenchSessionResponse }
   | { phase: 'mounted'; session: WorkbenchSessionResponse; name: string }
   | {
@@ -24,7 +24,7 @@ export type WorkbenchPhase =
   | { phase: 'failed' };
 
 export type WorkbenchEvent =
-  | { type: 'read'; ticket: string | null; scope: WorkbenchScope; designId: string | null }
+  | { type: 'read'; ticket: string | null; scope: WorkbenchScope; siteId: string | null }
   | { type: 'redeemed'; session: WorkbenchSessionResponse }
   | { type: 'redeem-refused' }
   | { type: 'redeem-failed' }
@@ -35,24 +35,22 @@ export type WorkbenchEvent =
 
 export const INITIAL_WORKBENCH_PHASE: WorkbenchPhase = { phase: 'reading' };
 
-// Whether a redeemed session is the one the address asked for: the address's page's scope and, in the design
-// scope, its design. Anything else is refused and the session revoked.
+// Whether a redeemed session is the one the address asked for: the address's page's scope and, in the site
+// scope, its site. Anything else is refused and the session revoked.
 export function sessionFitsAddress(
   session: WorkbenchSessionResponse,
-  address: { scope: WorkbenchScope; designId: string | null },
+  address: { scope: WorkbenchScope; siteId: string | null },
 ): boolean {
   if (session.scope !== address.scope) return false;
-  return session.scope === 'workspace' || session.designId === address.designId;
+  return session.scope === 'workspace' || session.siteId === address.siteId;
 }
 
-// Whether a renewal's session may take over: the same scope and origin, and the same design in the design scope.
+// Whether a renewal's session may take over: the same scope and origin, and the same site in the site scope.
 export function renewalFits(
   next: WorkbenchSessionResponse,
   bound: WorkbenchSessionResponse,
 ): boolean {
-  return (
-    next.scope === bound.scope && next.origin === bound.origin && next.designId === bound.designId
-  );
+  return next.scope === bound.scope && next.origin === bound.origin && next.siteId === bound.siteId;
 }
 
 export function workbenchTransition(state: WorkbenchPhase, event: WorkbenchEvent): WorkbenchPhase {
@@ -65,7 +63,7 @@ export function workbenchTransition(state: WorkbenchPhase, event: WorkbenchEvent
             phase: 'redeeming',
             ticket: event.ticket,
             scope: event.scope,
-            designId: event.designId,
+            siteId: event.siteId,
           };
     case 'redeeming':
       if (event.type === 'redeem-refused') return { phase: 'refused', cause: 'ticket' };

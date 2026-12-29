@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from '@liveworkspace/api-client';
-import { DESIGN_TRASHED_CLOSE, ROOM_FULL_CLOSE } from '@livesites/api-schema';
+import { SITE_TRASHED_CLOSE, ROOM_FULL_CLOSE } from '@livesites/api-schema';
 import { ITEM_ARCHIVED_CLOSE } from '@liveworkspace/api-schema/room-wire';
 import { fakeIo, type Route } from '../testing/fake-io';
 import {
@@ -29,7 +29,7 @@ function setUp(tickets: Route) {
     io,
     api,
     apiBase: 'https://livesites.app/api',
-    designId: 'd 1',
+    siteId: 'd 1',
     log: (l) => void logs.push(l),
     notice: (l) => void notices.push(l),
     onOp: (op) => void ops.push(op),
@@ -40,7 +40,7 @@ function setUp(tickets: Route) {
 
 let minted = 0;
 const ticketing: Route = (request, url) =>
-  request.method === 'POST' && url.pathname === '/api/designs/d%201/room-ticket'
+  request.method === 'POST' && url.pathname === '/api/sites/d%201/room-ticket'
     ? Response.json({ ticket: `t${++minted}` })
     : undefined;
 
@@ -49,7 +49,7 @@ describe('openRoomStream', () => {
     const { io, ops, logs, stream } = setUp(ticketing);
     await tick();
     const socket = io.sockets[0]!;
-    expect(socket.url).toMatch(/^wss:\/\/livesites\.app\/api\/designs\/d%201\/ws\?t=t\d+$/);
+    expect(socket.url).toMatch(/^wss:\/\/livesites\.app\/api\/sites\/d%201\/ws\?t=t\d+$/);
     socket.open();
     socket.send({ kind: 'presence', participants: [] });
     socket.send({ kind: 'op', from: 'p', op: { kind: 'tab', tabId: 't1' } });
@@ -141,10 +141,10 @@ describe('openRoomStream', () => {
     expect(io.requests).toHaveLength(1);
   });
 
-  it('ends when the design goes to the Trash', async () => {
+  it('ends when the site goes to the Trash', async () => {
     const { io, stream } = setUp(ticketing);
     await tick();
-    io.sockets[0]!.drop(DESIGN_TRASHED_CLOSE);
+    io.sockets[0]!.drop(SITE_TRASHED_CLOSE);
     expect(await stream.ended).toBe('trashed');
     stream.stop();
   });
@@ -154,7 +154,7 @@ describe('openRoomStream', () => {
   it('ends with the refusal when the item is archived, without reconnecting first', async () => {
     let calls = 0;
     const { io, stream, notices } = setUp((request, url) =>
-      request.method === 'POST' && url.pathname === '/api/designs/d%201/room-ticket' && ++calls > 1
+      request.method === 'POST' && url.pathname === '/api/sites/d%201/room-ticket' && ++calls > 1
         ? Response.json({ error: 'archived' }, { status: 409 })
         : ticketing(request, url),
     );

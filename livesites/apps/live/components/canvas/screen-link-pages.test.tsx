@@ -7,7 +7,7 @@ import { createShape, type Element, type ElementLink, type Page } from '@livesit
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import { playedLinksLine, ScreenLinkPagesProvider, useScreenLinkMarker } from './screen-link-pages';
 import { ComponentFaceContext } from './component/component-face-context';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 
 // docs/specs/007-editor/wireframe-pages.md "Setting a link": the link marker's line, its press, and that a page edit
 // re-renders only the elements whose line changed.
@@ -140,7 +140,7 @@ describe('useScreenLinkMarker', () => {
 
 // docs/specs/009-elements/components.md "Screen links": an instance shows the links its main's elements play.
 describe("an instance's link marker", () => {
-  const main: DesignComponent = {
+  const main: CanvasComponent = {
     id: 'cmp',
     name: 'Buttons',
     width: 100,
@@ -204,7 +204,7 @@ describe("an instance's link marker", () => {
     const focusPage = vi.fn();
     const pick = vi.fn();
     render(
-      <ComponentFaceContext.Provider value={{ ...faces, lookup: () => broken as DesignComponent }}>
+      <ComponentFaceContext.Provider value={{ ...faces, lookup: () => broken as CanvasComponent }}>
         <ScreenLinkPagesProvider
           pages={[wire('page-1')]}
           focusPage={focusPage}

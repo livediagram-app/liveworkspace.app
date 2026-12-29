@@ -6,8 +6,8 @@
 // colour row it also says whether the colour reads where the selected text sits ("Reading on its ground").
 import { useContext, useMemo, useState } from 'react';
 import type { Element } from '@livesites/design';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 import { useTextContrast } from '@/hooks/ui/useTextContrast';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { MoreColoursGlyph } from '@/components/colour/MoreColoursGlyph';
@@ -35,7 +35,7 @@ export function QuickMoreColours({
   judgeIds?: readonly string[];
   onPick: (id: string) => void;
 }) {
-  const yours = useDesignColours(theme?.map((o) => o.colour));
+  const yours = useSiteColours(theme?.map((o) => o.colour));
   const [open, setOpen] = useState(false);
   // The selection read off the tab only while the picker is open, so a closed bar never walks the tab.
   const tab = useContext(EditorContext)?.activeTab;

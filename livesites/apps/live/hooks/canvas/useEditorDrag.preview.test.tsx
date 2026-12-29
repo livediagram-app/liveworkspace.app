@@ -8,7 +8,7 @@ import type { EditorDragDeps } from './useEditorDrag.types';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-// docs/specs/008-canvas/drag-preview.md: a gesture draws from a preview and writes the design once,
+// docs/specs/008-canvas/drag-preview.md: a gesture draws from a preview and writes the site once,
 // on release; a cancelled gesture writes nothing.
 
 const BOX = (id: string, x: number): Element => ({
@@ -163,7 +163,7 @@ describe('a drag draws from a preview', () => {
 
 // A quick-connect arrow (drag a box's plus to another box): its end lands where it was dropped. The
 // collision bow a fresh arrow gets is folded into the one write on release; written afterwards
-// through `commit`, which reads the design as last rendered, it put the end back at the start.
+// through `commit`, which reads the site as last rendered, it put the end back at the start.
 describe('drawing a quick-connect arrow', () => {
   it('lands its end where it was dropped, in the one write on release', () => {
     const h = harness();

@@ -1,5 +1,5 @@
 // The Automations rule tools (docs/specs/013-workspace/automations.md "Agents"; docs/specs/015-api/mcp-server.md
-// "Automations rules"): list_rules reads a design's rules and recent runs and change_rules works them, over the api's
+// "Automations rules"): list_rules reads a site's rules and recent runs and change_rules works them, over the api's
 // rules routes, as its person (the shared run, @liveworkspace/agent-verbs/rules, bound in @livesites/agent-verbs). A
 // refusal answers in words, naming what was applied before it.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -12,20 +12,20 @@ import { deepLink, errorResult, requireToken, textResult } from './tool-helpers'
 export function registerRuleTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpListRules, async (args, extra) => {
     const api = clientFor(env, requireToken(extra));
-    const { designId, ...input } = args;
-    const read = await ruleRun.readRuleListing(api, designId, input);
+    const { siteId, ...input } = args;
+    const read = await ruleRun.readRuleListing(api, siteId, input);
     if (!read.ok) return errorResult(read.message);
-    return textResult({ ...read.listing, url: deepLink(env, designId) });
+    return textResult({ ...read.listing, url: deepLink(env, siteId) });
   });
 
   registerTool(server, env, mcpChangeRules, async (args, extra) => {
     const api = clientFor(env, requireToken(extra));
-    const result = await ruleRun.applyRuleChanges(api, args.designId, args.changes);
+    const result = await ruleRun.applyRuleChanges(api, args.siteId, args.changes);
     if (result.refusal) return errorResult(threadStopText(result.applied, result.refusal));
     return textResult({
       applied: result.applied,
       ...(result.runs.length ? { runs: result.runs } : {}),
-      url: deepLink(env, args.designId),
+      url: deepLink(env, args.siteId),
     });
   });
 }

@@ -1,6 +1,6 @@
-// The shared-tab notice (docs/specs/006-design/tab-design-many-to-many.md,
+// The shared-tab notice (docs/specs/006-site/tab-site-many-to-many.md,
 // "Shared-tab notice"): the sentence the Take Offline confirmation
-// adds when some of the design's tabs are also in other designs, so the user
+// adds when some of the site's tabs are also in other sites, so the user
 // knows those tabs stay before they act.
 
 import type { SharedTabsSummary } from '@livesites/api-schema';
@@ -13,7 +13,7 @@ type SharedTabsAction = 'delete' | 'offline';
 const SHARED_TABS_NOTICE_TIMEOUT_MS = 1500;
 
 export function sharedTabsNotice(
-  { tabs, designs: liveDocs }: SharedTabsSummary,
+  { tabs, sites: liveDocs }: SharedTabsSummary,
   action: SharedTabsAction,
 ): string | null {
   if (tabs === 0) return null;
@@ -34,13 +34,13 @@ export function sharedTabsNotice(
 // server keeps shared tabs whether or not the notice was shown.
 export async function fetchSharedTabsNotice(
   ownerId: string,
-  designId: string,
+  siteId: string,
   action: SharedTabsAction,
 ): Promise<string | null> {
   try {
     const summary = await apiSharedTabs(
       ownerId,
-      designId,
+      siteId,
       AbortSignal.timeout(SHARED_TABS_NOTICE_TIMEOUT_MS),
     );
     return summary ? sharedTabsNotice(summary, action) : null;

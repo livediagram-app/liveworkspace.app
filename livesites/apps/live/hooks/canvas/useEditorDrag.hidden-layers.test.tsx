@@ -9,7 +9,7 @@ import type { EditorDragDeps } from './useEditorDrag.types';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-// docs/specs/006-design/layers.md "Visibility": nothing on a hidden layer is a snap target, so an arrow end never
+// docs/specs/006-site/layers.md "Visibility": nothing on a hidden layer is a snap target, so an arrow end never
 // pins to, and a moved box never lines up with, something no one can see. A locked layer stays a target: a sequence
 // diagram's messages hang off its locked lifelines.
 

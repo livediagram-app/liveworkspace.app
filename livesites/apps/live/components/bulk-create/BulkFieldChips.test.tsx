@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livesites/design';
 
 const host = vi.hoisted(() => ({ ctx: null as null | { activeTab: Tab } }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useOptionalEditorContext: () => host.ctx }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useOptionalEditorContext: () => host.ctx }));
 
 import { BulkFieldChips } from './BulkFieldChips';
 import { setBulkCreateOpen } from './bulk-create-open';

@@ -159,7 +159,7 @@ describe('content kinds', () => {
   });
 });
 
-describe('freehand strokes (docs/specs/006-design/stroke-points.md)', () => {
+describe('freehand strokes (docs/specs/006-site/stroke-points.md)', () => {
   const former = {
     id: 'f',
     type: 'freehand',

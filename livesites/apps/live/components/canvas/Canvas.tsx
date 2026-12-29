@@ -471,7 +471,7 @@ function CanvasView(props: CanvasProps) {
               handleZoomOut={handleZoomOut}
               handleSetZoom={handleSetZoom}
             />
-            {/* Lazy per-tab load (docs/specs/006-design/per-tab-storage.md). Last child + z-[var(--z-overlay)] so it covers the
+            {/* Lazy per-tab load (docs/specs/006-site/per-tab-storage.md). Last child + z-[var(--z-overlay)] so it covers the
           canvas AND the floating palette, blocking any edit that would
           otherwise overwrite an unfetched tab's real content. */}
             {tabLoadState && tabLoadState !== 'ready' ? (

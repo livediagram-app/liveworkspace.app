@@ -29,12 +29,12 @@ type ImageSearchError = OpenverseSearchError['kind'];
 
 export function useImageSearch({
   ownerId,
-  designId,
+  siteId,
   onPicked,
   filters,
 }: {
   ownerId: string;
-  designId: string;
+  siteId: string;
   // Told the stored picture and the result it came from.
   onPicked: (image: PickedImage, result: OpenverseImage) => void;
   // Openverse's shape and size filters (a page background's search); none in the picker.
@@ -127,7 +127,7 @@ export function useImageSearch({
       try {
         // The pipeline's browser half is DOM-heavy; load it on first pick.
         const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
-        const session = createBrowserImportImageSession({ ownerId, designId });
+        const session = createBrowserImportImageSession({ ownerId, siteId });
         outcome = await storeSearchResult(
           result,
           (source) => session.store(source),
@@ -151,7 +151,7 @@ export function useImageSearch({
       track('Error', 'Warning', pickWarningType(outcome.failure));
       setPickError(pickFailureMessage(outcome.failure));
     },
-    [designId, onPicked, ownerId, pickingId],
+    [siteId, onPicked, ownerId, pickingId],
   );
 
   return {

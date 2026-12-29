@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
+import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
 import { useToast } from '@/hooks/ui/useToast';
 import { copyFlaggedViewLink } from '@/lib/copy-flagged-view-link';
 import { shareAddress } from '@/lib/explorer-host';
@@ -22,12 +22,12 @@ import { track } from '@/lib/telemetry';
 type HostInput = {
   // The tab's pages are wireframe pages (its first page's kind).
   wireframeTab: boolean;
-  // The design and its active tab are loaded, so a link's `prototype` can be honoured.
+  // The site and its active tab are loaded, so a link's `prototype` can be honoured.
   ready: boolean;
   tabId: string;
-  designId: string | null;
+  siteId: string | null;
   sessionShareCode: string | null;
-  canShareDesign: boolean;
+  canShareSite: boolean;
   openShare: () => void;
   // Frames a page on the canvas (Pages mode's focusPage).
   focusPage: (pageId: string) => void;
@@ -41,11 +41,11 @@ type PrototypeHost = PrototypePlayerState & {
 export function usePrototypeHost(input: HostInput): PrototypeHost {
   const latest = useLatest(input);
   const toast = useToast();
-  const offline = useIsOfflineDesign(input.designId);
+  const offline = useIsOfflineSite(input.siteId);
   const player = usePrototypePlayer();
   const { wireframeTab, ready } = input;
 
-  // The address is read once, as the design opens.
+  // The address is read once, as the site opens.
   const asked = useRef<boolean | null>(null);
   useEffect(() => {
     if (!ready || asked.current === false) return;
@@ -62,13 +62,13 @@ export function usePrototypeHost(input: HostInput): PrototypeHost {
     () => () => {
       closePrototype();
       // React's StrictMode replays the effects with the same refs (dev): read the address again then, or a share
-      // link opened with the design already loaded would close its player and never reopen it.
+      // link opened with the site already loaded would close its player and never reopen it.
       asked.current = null;
     },
     [],
   );
 
-  const hasLink = input.sessionShareCode !== null || (input.canShareDesign && !offline);
+  const hasLink = input.sessionShareCode !== null || (input.canShareSite && !offline);
   const actions = useMemo(
     () => ({
       close: (shownId: string) => {
@@ -80,7 +80,7 @@ export function usePrototypeHost(input: HostInput): PrototypeHost {
             const now = latest.current;
             void copyFlaggedViewLink({
               sessionShareCode: now.sessionShareCode,
-              designId: now.designId,
+              siteId: now.siteId,
               tabId: now.tabId,
               withFlag: withPrototype,
               shareAddress,

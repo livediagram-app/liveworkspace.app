@@ -5,11 +5,11 @@
 import { signInHint } from '@liveworkspace/cli-kit/credentials';
 import { PRODUCT } from './product';
 import { renderSkill, type Verb, type VerbContext } from '@livesites/agent-verbs';
-import { DESIGN_FORMAT } from '@livesites/api-schema';
+import { SITE_FORMAT } from '@livesites/api-schema';
 import { resolveCredential } from './auth/credentials';
 import { callApi, guideOf, installSkill, login, logout, status } from './commands/local';
 import { exportAll, type ExportInput } from './commands/export';
-import { pullDesign, type PullInput } from './commands/pull';
+import { pullSite, type PullInput } from './commands/pull';
 import { pullFileOf, pullFileView, type ViewInput } from './commands/pull-file-views';
 import { pushFile, type PushInput } from './commands/push';
 import { waitFor, type WaitInput } from './commands/wait';
@@ -78,13 +78,13 @@ async function runOnline(
       message: `${profile.host} has no sign-in, so the CLI cannot act there`,
     });
   // A verb that works on design files reads and writes them in the bundled format; a host storing a newer one
-  // would hand it designs it cannot keep (step 6).
-  if (verb.files && caps.designFormat !== undefined && caps.designFormat > DESIGN_FORMAT) {
-    log(`format refused ${caps.designFormat} > ${DESIGN_FORMAT}`);
+  // would hand it sites it cannot keep (step 6).
+  if (verb.files && caps.siteFormat !== undefined && caps.siteFormat > SITE_FORMAT) {
+    log(`format refused ${caps.siteFormat} > ${SITE_FORMAT}`);
     throw new CliError({
       exit: EXIT.rejected,
       code: 'version',
-      message: `${profile.host} stores sites in format ${caps.designFormat}; this livesites reads format ${DESIGN_FORMAT}`,
+      message: `${profile.host} stores sites in format ${caps.siteFormat}; this livesites reads format ${SITE_FORMAT}`,
       hint: UPGRADE_HINT,
     });
   }
@@ -146,7 +146,7 @@ async function runOnline(
     );
   }
   if (verb.id === 'export') return exportAll(io, ctx, profile.host, input as ExportInput);
-  if (verb.id === 'pull') return pullDesign(io, ctx, input as PullInput);
+  if (verb.id === 'pull') return pullSite(io, ctx, input as PullInput);
   if (verb.id === 'push') return pushFile(io, ctx, profile.host, input as PushInput);
   if (verb.id === 'wait') return waitFor(io, ctx, caps.apiBase, input as WaitInput);
   if (verb.id === 'watch') return watch(io, ctx, caps.apiBase, input as WatchInput, json);

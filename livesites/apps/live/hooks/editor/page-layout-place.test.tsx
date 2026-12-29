@@ -140,7 +140,7 @@ describe('a hovered layout is what a press lands', () => {
       expect(h.tab().elements).toBe(board);
       await h.edits().applyLayout(pageId, layout);
       expect(h.tab().elements).toEqual(previewed);
-      // Landed: the preview is gone, the canvas draws the design's board.
+      // Landed: the preview is gone, the canvas draws the site's board.
       expect(shownNow()).toBeNull();
     });
   }

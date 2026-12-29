@@ -27,7 +27,7 @@ export function buildServer(env: Env): McpServer {
       title: 'livesites element schema',
       description:
         'Element types, shape vocabulary, anchors, and the rules for well-formed pages ' +
-        'of a site at Desktop, Tablet and Phone. Read before create_design / update_design.',
+        'of a site at Desktop, Tablet and Phone. Read before create_site / update_site.',
       mimeType: 'text/markdown',
     },
     async (uri) => ({
@@ -42,10 +42,10 @@ export function buildServer(env: Env): McpServer {
   refuseUnknownKeys(server);
   // A tab tool a site no longer has, or a tab argument a tool no longer takes, is refused in words (§4.3a).
   refuseRetiredTools(server);
-  // The one prompt (docs/specs/015-api/mcp-server.md §4.10): show_my_design.
+  // The one prompt (docs/specs/015-api/mcp-server.md §4.10): show_my_site.
   registerShowMyPrompt(server, {
     product: 'livesites',
-    record: 'design',
+    record: 'site',
     shown: { one: 'site', many: 'sites' },
     called: 'site',
   });

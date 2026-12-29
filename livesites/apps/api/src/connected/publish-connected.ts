@@ -1,7 +1,7 @@
 // A publish's connected content (docs/specs/050-connected-content/connected-content.md "Publishing", blueprint
 // publish-api.md step 3): every connected source on a published page read again, as the person publishing, before
 // anything is built. A source that can't be read stops the publish with the section's page and the reason; nothing
-// goes live. The covers and the writing's pictures it read are pictures the site may publish, as the design's own
+// goes live. The covers and the writing's pictures it read are pictures the site may publish, as the site's own
 // placed pictures are.
 import {
   isConnected,

@@ -7,8 +7,8 @@
 // the worker-only `Env` binding shape that has nowhere else to live.
 
 export type {
-  LiveDoc as DesignDTO,
-  DesignSummary,
+  LiveDoc as SiteDTO,
+  SiteSummary,
   TabSummary as TabSummaryDTO,
   TabRecord as TabDTO,
   ImageSummary,
@@ -20,21 +20,21 @@ export type {
 } from '@livesites/api-schema';
 
 import type { AutomationsAi, ItemHost } from '@liveworkspace/automations/room';
-import type { DesignRoom } from './design-room/design-room';
+import type { SiteRoom } from './site-room/site-room';
 import type { SiteRegistry } from './publish/site-registry';
 import type { SubscriptionFetcher } from '@liveworkspace/subscription';
 
 // Worker bindings injected by Cloudflare at runtime. Not part of the
 // wire format (purely a server-side capability handle).
 export type Env = {
-  // Each design's Durable Object (src/design-room/design-room.ts): its content, in its own SQLite, and its
-  // realtime room. Reached through design-client.ts `designRoom(env, designId)`.
-  DESIGN_ROOM: DurableObjectNamespace<DesignRoom>;
-  // liveworkspace's index (liveworkspace/docs/specs/004-index/one-explorer.md, src/index-service.ts): where every design is and who
+  // Each site's Durable Object (src/site-room/site-room.ts): its content, in its own SQLite, and its
+  // realtime room. Reached through site-client.ts `siteRoom(env, siteId)`.
+  SITE_ROOM: DurableObjectNamespace<SiteRoom>;
+  // liveworkspace's index (liveworkspace/docs/specs/004-index/one-explorer.md, src/index-service.ts): where every site is and who
   // may open it. INDEX_ORIGIN is its origin (`https://www.liveworkspace.app`; locally `http://127.0.0.1:8793`): the
   // grants this api checks are signed by `${INDEX_ORIGIN}/api/index/jwks`. INDEX_KEY is this app's key there, a
   // secret, the same both ways: the index presents it on this app's internal endpoints (`/api/internal/items/*`),
-  // and this app presents it to push a design's summary and to act for an API token's account. Unset, the design
+  // and this app presents it to push a site's summary and to act for an API token's account. Unset, the site
   // doors answer as missing and the internal endpoints 404.
   INDEX_ORIGIN?: string;
   // The index Worker, which the grant keys are fetched through (@liveworkspace/index-app service.ts), and accounts,
@@ -134,7 +134,7 @@ export type Env = {
   WRITE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   // Per-IP limiter for the anonymous telemetry relay (docs/specs/017-telemetry/telemetry.md "The relay"),
   // SEPARATE from WRITE_RATE_LIMITER so it never competes with users'
-  // real design writes. Keyed on CF-Connecting-IP. Optional: absent
+  // real site writes. Keyed on CF-Connecting-IP. Optional: absent
   // (when unbound) falls through to "allow", same as the write limiter.
   EVENTS_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   // Per-IP limiter for share-code resolution (GET /api/share/<code>),
@@ -215,20 +215,20 @@ export type Env = {
   ABUSE_EMAIL?: string;
 };
 
-// The env a design's own code runs with, inside its Durable Object (src/design-room/design-room.ts): the
-// worker's bindings plus `DESIGN_DB`, the design's own SQLite behind the D1 surface the room builds.
+// The env a site's own code runs with, inside its Durable Object (src/site-room/site-room.ts): the
+// worker's bindings plus `SITE_DB`, the site's own SQLite behind the D1 surface the room builds.
 // Only the Durable Object can make one, so a content read or write the worker attempts is a type error:
-// the worker reaches content through the design's Durable Object instead.
-// `ROOM_PEOPLE`: the person tags of the sessions in the design's room right now, so a phone notification skips
+// the worker reaches content through the site's Durable Object instead.
+// `ROOM_PEOPLE`: the person tags of the sessions in the site's room right now, so a phone notification skips
 // someone already looking at it (docs/specs/014-identity/phone-notifications.md).
 // `SNAPSHOT_REVERTED`: a snapshot's revert landed (docs/specs/013-workspace/snapshots.md), so the room forgets its
 // ledger and closes every socket with SNAPSHOT_REVERTED_CLOSE.
-// `AUTOMATIONS` (ItemHost): the design's rules engine (design-room/automations/), so a write a rule hears queues
+// `AUTOMATIONS` (ItemHost): the site's rules engine (site-room/automations/), so a write a rule hears queues
 // its trigger beside itself; `COLLAB`: the comment triggers' watch the outbox's drain hands each changed tab to. Both
 // absent outside a room (a test's env, the route probe), where nothing is heard.
-export type DesignEnv = Env &
+export type SiteEnv = Env &
   ItemHost & {
-    DESIGN_DB: D1Database;
+    SITE_DB: D1Database;
     ROOM_PEOPLE?: () => ReadonlySet<string>;
     SNAPSHOT_REVERTED?: (generation: number) => void;
   };

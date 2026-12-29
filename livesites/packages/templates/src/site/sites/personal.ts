@@ -11,7 +11,7 @@ export const PERSONAL_SITE: SiteTemplate = {
   category: 'Personal',
   theme: 'night',
   description:
-    'Rowan Hale is a freelance product designer in Bristol, designing calm software for complicated jobs in health, energy and public services.',
+    'Rowan Hale is a freelance product designer in Bristol, building calm software for complicated jobs in health, energy and public services.',
   header: {
     variant: 'header.classic',
     content: {
@@ -37,7 +37,7 @@ export const PERSONAL_SITE: SiteTemplate = {
       title: 'Home',
       route: '/',
       description:
-        'Rowan Hale, freelance product designer in Bristol. Ten years designing software for nurses, engineers and council teams. Available from March 2027.',
+        'Rowan Hale, freelance product designer in Bristol. Ten years building software for nurses, engineers and council teams. Available from March 2027.',
       sections: [
         {
           variant: 'hero.split',
@@ -272,7 +272,7 @@ export const PERSONAL_SITE: SiteTemplate = {
           variant: 'text.split',
           content: {
             eyebrow: 'CV',
-            heading: 'Ten years designing for people at work.',
+            heading: 'Ten years building for people at work.',
             body: 'I am a product designer who runs the research as well as the design. I have led design on health, energy and public sector services, run teams of up to six, and shipped native apps, web services and one physical kiosk.\n\nI work best embedded with a team for three to nine months.',
             buttons: [{ text: 'Ask for a PDF', link: rowan }],
             image: { art: 'portrait', alt: 'Rowan Hale' },

@@ -39,11 +39,11 @@ describe('inspectExportTab', () => {
 });
 
 describe('inspectExportName', () => {
-  it('names the design, the element and the scale', () => {
+  it('names the site, the element and the scale', () => {
     expect(inspectExportName('Checkout', 'Button · Pay', 2, 'png')).toMatch(
       /^Checkout - .+@2x\.png$/,
     );
-    expect(inspectExportName('', '', 3, 'svg')).toBe('design - element@3x.svg');
+    expect(inspectExportName('', '', 3, 'svg')).toBe('site - element@3x.svg');
   });
 });
 
@@ -71,8 +71,8 @@ describe('exportInspectedElement', () => {
     expect(exporters.downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'x@3x.png');
   });
 
-  it('draws an SVG, loading the design’s images when it has them', async () => {
-    const imageContext = { ownerId: 'o', designId: 'd', shareCode: null };
+  it('draws an SVG, loading the site’s images when it has them', async () => {
+    const imageContext = { ownerId: 'o', siteId: 'd', shareCode: null };
     await exportInspectedElement({ ...input, format: 'svg', fileName: 'x.svg', imageContext });
     expect(exporters.loadTabImages).toHaveBeenCalledOnce();
     expect(exporters.exportTabAsSvg).toHaveBeenCalledOnce();

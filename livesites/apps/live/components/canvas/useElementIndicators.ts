@@ -66,7 +66,7 @@ export function elementIndicatorItems(
   const link =
     element.type !== 'link-card' &&
     element.link &&
-    (element.link.kind === 'tab' || element.link.kind === 'design' || element.link.kind === 'url')
+    (element.link.kind === 'tab' || element.link.kind === 'site' || element.link.kind === 'url')
       ? element.link
       : undefined;
   const assignee = isOpenAction(element.action) ? element.action?.assignee : undefined;

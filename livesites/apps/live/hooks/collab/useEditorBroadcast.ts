@@ -6,7 +6,7 @@
 // many setters scattered across the page (next slice on deck).
 //
 // Throttle: both broadcasters cap at ~30 Hz (33 ms between sends).
-// That matches the cursor / laser packet rates the design-room
+// That matches the cursor / laser packet rates the site-room
 // Durable Object expects per docs/specs/015-api/api.md; faster sends would just be
 // dropped on the wire.
 
@@ -36,12 +36,12 @@ type EditorBroadcastDeps = {
   // realtime effect won't have opened the socket otherwise and we'd
   // be sending into the void.
   hydrated: boolean;
-  designId: string | null;
-  designShareable: boolean;
-  // The design's team (docs/specs/013-workspace/team-shared-designs.md), null for a personal design. A team
+  siteId: string | null;
+  siteShareable: boolean;
+  // The site's team (docs/specs/013-workspace/team-shared-sites.md), null for a personal site. A team
   // design is a live room for its members even without a share link,
   // so cursor / laser ops broadcast for it too.
-  designTeamId: string | null;
+  siteTeamId: string | null;
   // Which tab is currently active. Stamped on every cursor / laser
   // op so peers can filter trails by tab (a laser drawn on Tab 1
   // doesn't show on Tab 2).
@@ -125,7 +125,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   }
 
   const broadcastCursor = (pos: { x: number; y: number } | null) => {
-    if (!deps.hydrated || !deps.designId || (!deps.designShareable && !deps.designTeamId)) return;
+    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !deps.siteTeamId)) return;
     const send = (at: { x: number; y: number } | null) => {
       lastCursorSentRef.current = performance.now();
       deps.roomRef.current?.send({
@@ -177,7 +177,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     if (now - lastLaserSentRef.current < BROADCAST_THROTTLE_MS) return;
     lastLaserSentRef.current = now;
     setLocalLaserTrail((prev) => trimLaserBuffer([...prev, { x, y, t: now }]));
-    if (!deps.hydrated || !deps.designId || (!deps.designShareable && !deps.designTeamId)) return;
+    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !deps.siteTeamId)) return;
     deps.roomRef.current?.send({
       kind: 'op',
       // The pen rides the sample (docs/specs/008-canvas/laser-panel.md) so peers draw MY laser, not
@@ -193,7 +193,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     zoom: number,
     size: { width: number; height: number },
   ) => {
-    if (!deps.hydrated || !deps.designId || (!deps.designShareable && !deps.designTeamId)) return;
+    if (!deps.hydrated || !deps.siteId || (!deps.siteShareable && !deps.siteTeamId)) return;
     const send = (view: ViewportSample) => {
       lastViewportSentRef.current = performance.now();
       deps.roomRef.current?.send({

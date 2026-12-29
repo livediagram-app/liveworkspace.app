@@ -96,7 +96,7 @@
 
 /*
  * Editor fade-in (docs/specs/004-interface-design/motion.md "Editor arrival"): the editor's floating
- * chrome fades in as it mounts rather than popping into place, most visibly as a design opens.
+ * chrome fades in as it mounts rather than popping into place, most visibly as a site opens.
  * Opacity only, so a panel's own position is untouched; `fade-in` has no `to`, so a translucent
  * panel settles at its own opacity. In the components layer, so a surface's own entrance utility (a
  * panel's pop-in, a banner's fade) still wins. Reduced motion collapses it with every other
@@ -159,9 +159,9 @@
  * with [class] so it sits at (0,0,1,1), one notch above any pure
  * utility-class selector (0,0,1,0). The mobile media query keeps the
  * dense desktop chrome (text-xs / text-[10px] in tabs, palette,
- * settings dialog) at its design size. Anything explicitly larger
+ * settings dialog) at its site size. Anything explicitly larger
  * (text-base / text-lg) on mobile loses to this rule and forcibly
- * drops to 16px, which is fine because 16px is already the design
+ * drops to 16px, which is fine because 16px is already the site
  * floor for mobile-readable text and avoiding the focus-zoom is the
  * non-negotiable win.
  */
@@ -426,7 +426,7 @@
 /*
  * Explorer design-row enter / exit. Used by the Explorer to make
  * add + delete feel responsive when the list has many similarly-
- * named designs. Max-height collapse + horizontal translate +
+ * named sites. Max-height collapse + horizontal translate +
  * fade gives a real sense of motion; the row above slides up into
  * the gap as the deleted row collapses out.
  *

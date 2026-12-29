@@ -37,7 +37,7 @@ const FORM: SectionSource = {
   tabId: 't1',
   code: 'c'.repeat(22),
 };
-const DESIGN: SectionSource = {
+const SITE: SectionSource = {
   kind: 'design',
   app: 'livedesign',
   itemId: 'd1',
@@ -71,7 +71,7 @@ describe('source names and keys', () => {
     expect(store.sourceRef({ ...ARTICLES, folder: undefined })).not.toHaveProperty('folder');
     expect(store.sourceRef(DOCS)).toEqual({ kind: 'docs', itemId: 'kb1', name: 'Help' });
     expect(store.sourceRef(FORM)).toMatchObject({ kind: 'form', tabId: 't1', code: FORM.code });
-    expect(store.sourceRef(DESIGN)).toMatchObject({ kind: 'design', pages: ['a', 'b'] });
+    expect(store.sourceRef(SITE)).toMatchObject({ kind: 'design', pages: ['a', 'b'] });
   });
 
   it('keys a read by the parts that change it', () => {
@@ -79,7 +79,7 @@ describe('source names and keys', () => {
     expect(store.sourceKey({ ...ARTICLES, folder: undefined })).toBe('articles:folder1:one');
     expect(store.sourceKey(DOCS)).toBe('docs:kb1');
     expect(store.sourceKey(FORM)).toBe(`form:plan1:t1:${FORM.code}`);
-    expect(store.sourceKey(DESIGN)).toBe('design:d1:t2:a,b');
+    expect(store.sourceKey(SITE)).toBe('design:d1:t2:a,b');
   });
 });
 

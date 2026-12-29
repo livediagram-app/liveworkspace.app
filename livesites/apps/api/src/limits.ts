@@ -32,7 +32,7 @@ import { MAX_TAB_BYTES as MAX_TAB_BYTES_CAP } from '@livesites/api-schema';
 
 /**
  * A tab write refused for size at the storage layer (db/tabs.ts): every route that stores a tab
- * catches it and answers the named 413, so nothing reaches the design's SQLite that it would refuse.
+ * catches it and answers the named 413, so nothing reaches the site's SQLite that it would refuse.
  */
 /** The one log line for a tab refused for size: `[tab-size] refused`, its write, bytes and cap. */
 export function logTabRefused(write: string, tabId: string, bytes: number): void {

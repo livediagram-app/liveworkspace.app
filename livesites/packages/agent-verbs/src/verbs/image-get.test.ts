@@ -31,7 +31,7 @@ const PNG = new Uint8Array([
 ]);
 
 describe('image get', () => {
-  it('reads the design a name gives, then its picture by d=', async () => {
+  it('reads the site a name gives, then its picture by d=', async () => {
     const api = fakeApi({
       ...library,
       [`/images/img-1?d=${DOC_A}`]: () => new Response(PNG.slice().buffer),

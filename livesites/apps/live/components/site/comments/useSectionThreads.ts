@@ -12,7 +12,7 @@ import {
   type SectionThreadHost,
 } from '@livesites/design/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, siteEditorState } from '../site-editor-store';
 import { useSiteView } from '../site-view';

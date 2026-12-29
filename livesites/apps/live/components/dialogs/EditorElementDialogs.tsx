@@ -24,7 +24,7 @@ import {
 import { useConnectHost } from '@/components/connect/useConnectHost';
 import { canEditSankey } from '@/lib/sankey-edit';
 import { getTheme, themeChartPalette } from '@/lib/themes';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
@@ -83,8 +83,8 @@ export function EditorElementDialogs() {
     tabs,
     activeId,
     linkPickerInitialMode,
-    designList,
-    designId,
+    siteList,
+    siteId,
     applyElementLink,
     applyLiveEmbed,
     setLinkPickerOpenForId,
@@ -218,10 +218,10 @@ export function EditorElementDialogs() {
       {/* Remove Background's bar (liveworkspace/docs/specs/011-workbench/remove-background.md): drawn only while a
           run is up. */}
       <RemoveBackgroundBar />
-      {linkPickerOpenForId !== null && liveEmbedTarget && !isReadOnly && designId ? (
+      {linkPickerOpenForId !== null && liveEmbedTarget && !isReadOnly && siteId ? (
         <LiveEmbedPicker
           client={indexClient}
-          hostId={designId}
+          hostId={siteId}
           connectedIds={[...connectedTargets(tabs).keys()]}
           connect={embedConnect}
           onChoose={(choice) => {
@@ -234,7 +234,7 @@ export function EditorElementDialogs() {
       {/* Placing an Embed File opens it at once (live-embeds.md "Making one"). */}
       <EmbedFileOnPlace
         elements={activeTab.elements}
-        enabled={!isReadOnly && !!designId}
+        enabled={!isReadOnly && !!siteId}
         open={setLinkPickerOpenForId}
       />
       {linkPickerOpenForId !== null &&
@@ -250,8 +250,8 @@ export function EditorElementDialogs() {
           tabs={tabs.map((t) => ({ id: t.id, name: t.name }))}
           currentTabId={activeId}
           initialMode={linkPickerInitialMode ?? undefined}
-          recentDesigns={designList
-            .filter((d) => d.id !== designId)
+          recentSites={siteList
+            .filter((d) => d.id !== siteId)
             .slice(0, 8)
             .map((d) => ({ id: d.id, name: d.name }))}
           onCommit={(link) => {
@@ -263,8 +263,8 @@ export function EditorElementDialogs() {
                 'Linked',
                 link.kind === 'url'
                   ? 'Url'
-                  : link.kind === 'design'
-                    ? 'Design'
+                  : link.kind === 'site'
+                    ? 'Site'
                     : link.kind === 'page'
                       ? 'Screen'
                       : link.kind === 'back'
@@ -288,8 +288,8 @@ export function EditorElementDialogs() {
           })()}
           tabs={tabs.map((t) => ({ id: t.id, name: t.name }))}
           currentTabId={activeId}
-          recentDesigns={designList
-            .filter((d) => d.id !== designId)
+          recentSites={siteList
+            .filter((d) => d.id !== siteId)
             .slice(0, 8)
             .map((d) => ({ id: d.id, name: d.name }))}
           onCommit={(link) => {
@@ -299,7 +299,7 @@ export function EditorElementDialogs() {
               track(
                 'Element',
                 'Linked',
-                link.kind === 'url' ? 'Url' : link.kind === 'design' ? 'Design' : 'Tab',
+                link.kind === 'url' ? 'Url' : link.kind === 'site' ? 'Site' : 'Tab',
               );
           }}
           onClose={() => setCellLinkPickerOpenFor(null)}
@@ -363,10 +363,10 @@ export function EditorElementDialogs() {
           })()
         : null}
       {/* A Participant places images and swaps their pictures (docs/specs/013-workspace/share-roles.md). */}
-      {imagePickerOpenFor && designId && (!isReadOnly || can.addContent) ? (
+      {imagePickerOpenFor && siteId && (!isReadOnly || can.addContent) ? (
         <ImagePicker
           ownerId={selfParticipant.id}
-          designId={designId}
+          siteId={siteId}
           uploadOnly={workbenchMode}
           forElementId={imagePickerOpenFor.forElementId}
           currentImageId={(() => {

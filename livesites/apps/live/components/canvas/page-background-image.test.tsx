@@ -43,7 +43,7 @@ afterEach(() => {
   track.mockClear();
 });
 
-const ACCESS = { ownerId: 'o', designId: 'd', shareCode: null };
+const ACCESS = { ownerId: 'o', siteId: 'd', shareCode: null };
 const picture: PageImageFill = {
   kind: 'image',
   imageId: 'img-1',
@@ -215,7 +215,7 @@ describe('the Image category', () => {
   });
 });
 
-// docs/specs/007-editor/pages-mode.md "Image backgrounds", Blur, on a design's page: previewed while dragged, one
+// docs/specs/007-editor/pages-mode.md "Image backgrounds", Blur, on a site's page: previewed while dragged, one
 // commit on release, Off stored as none.
 describe('the Image category’s Blur', () => {
   it('previews the blur while dragged, commits it on release, and Off drops it', () => {

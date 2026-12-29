@@ -9,12 +9,12 @@ import {
   cpuRatioCeiling,
 } from '@liveworkspace/vitest-config/cpu-time';
 import { expandInstances } from './component-resolve';
-import { libraryLookup, libraryOf, type DesignComponent } from './components';
+import { libraryLookup, libraryOf, type CanvasComponent } from './components';
 import { box, instanceOf, text } from './components.test.fixtures';
 import type { Element } from './index';
 
 // A 12-element header: a bar, a brand, eight links and two icons.
-function header(): DesignComponent {
+function header(): CanvasComponent {
   const elements: Element[] = [
     box('bar', 0, 0, 1200, 64),
     text('brand', 16, 20, 'Acme'),

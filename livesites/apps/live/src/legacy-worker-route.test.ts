@@ -18,6 +18,6 @@ describe('live worker, the old editor address', () => {
   it('serves it for an old /diagram/<id> address during a deploy', async () => {
     const { env: e, seen } = env();
     await worker.fetch(new Request('https://livesites.app/diagram/abc'), e);
-    expect(seen).toEqual(['/design/placeholder']);
+    expect(seen).toEqual(['/site/placeholder']);
   });
 });

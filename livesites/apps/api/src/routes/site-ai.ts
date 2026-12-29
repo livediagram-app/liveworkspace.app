@@ -39,7 +39,7 @@ import {
 import { accountCredentials } from '../auth/accounts';
 import { json, methodNotAllowed, notFound, signInRequired } from '../responses';
 import type { RouteContext } from './context';
-import { resolveDesignGrant } from './design-grant';
+import { resolveSiteGrant } from './site-grant';
 
 type ModelRequest = Parameters<AiDraft['ask']>[0];
 
@@ -123,17 +123,17 @@ export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
       : signInRequired();
   const body = await bodyOf(ctx.request);
   if (!body) return refuse(400, 'site_ai_invalid', SITE_AI_WORDS.invalid);
-  const designId = idOf(body['designId']);
+  const siteId = idOf(body['siteId']);
   const purpose: SiteAiPurpose | null =
     body['purpose'] === 'section' || body['purpose'] === 'site' ? body['purpose'] : null;
   const words = typeof body['words'] === 'string' ? body['words'].trim() : '';
   const max = purpose === 'site' ? SITE_DESCRIBE_MAX : SECTION_DESCRIBE_MAX;
-  if (!designId || !purpose || !words || words.length > max)
+  if (!siteId || !purpose || !words || words.length > max)
     return refuse(400, 'site_ai_invalid', SITE_AI_WORDS.invalid);
 
   // The role is the index's grant on the site, never the request: only an Editor is answered. No grant is a site kept
   // in this browser only, which is the caller's own.
-  const grant = await resolveDesignGrant(ctx, designId);
+  const grant = await resolveSiteGrant(ctx, siteId);
   if (grant instanceof Response) return grant;
   if (grant && (grant.trashed || grant.level !== 'edit'))
     return refuse(403, 'site_ai_no_access', SITE_AI_WORDS.noAccess);
@@ -143,16 +143,16 @@ export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
     {
       request: ctx.request,
       accountId,
-      itemId: designId,
+      itemId: siteId,
       aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
       builtIn: env.AI ?? null,
-      spend: (who, now, cap) => spendAsk(env.DESIGN_ROOM, who, now, cap),
+      spend: (who, now, cap) => spendAsk(env.SITE_ROOM, who, now, cap),
       credits: askCreditsOf({
         env,
         app: 'livesites.app',
-        rooms: env.DESIGN_ROOM,
+        rooms: env.SITE_ROOM,
         teams: ctx.teams,
-        grant: (itemId) => resolveDesignGrant(ctx, itemId),
+        grant: (itemId) => resolveSiteGrant(ctx, itemId),
       }),
     },
     {

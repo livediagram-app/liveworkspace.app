@@ -98,7 +98,7 @@ export function pageThumbFor(pageId: string, tab: Tab, opts: PageThumbOptions): 
   const labels = elements.some((e) => e.type === 'arrow')
     ? (opts.labels ?? tabArrowLabels(tab))
     : undefined;
-  // The canvas's paint order (docs/specs/006-design/layers.md "Exports stack like the canvas"): layer bands bottom
+  // The canvas's paint order (docs/specs/006-site/layers.md "Exports stack like the canvas"): layer bands bottom
   // to top, a hidden layer left out, frames first within a band, then arrows and boxes interleaved by array order,
   // so an arrow sent behind a box stays behind it here too.
   const bands = layerBands(elements, tab.layers);

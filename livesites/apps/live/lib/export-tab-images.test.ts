@@ -24,7 +24,7 @@ describe('loadTabImages inline data URLs', () => {
 
   const tabWith = (imageId: string) =>
     ({ elements: [{ id: 'e', type: 'image', imageId }] }) as unknown as Tab;
-  const ctx = { ownerId: 'o', designId: 'd', shareCode: null };
+  const ctx = { ownerId: 'o', siteId: 'd', shareCode: null };
 
   it('skips an SVG or otherwise non-raster data URL', async () => {
     for (const id of [
@@ -50,7 +50,7 @@ describe('loadTabImages accepts a raster data URL', () => {
     );
     const id = 'data:image/png;base64,iVBORw0KGgo=';
     const tab = { elements: [{ id: 'e', type: 'image', imageId: id }] } as unknown as Tab;
-    const map = await loadTabImages(tab, { ownerId: 'o', designId: 'd', shareCode: null });
+    const map = await loadTabImages(tab, { ownerId: 'o', siteId: 'd', shareCode: null });
     expect(map.get(id)?.href).toBe(id);
   });
 });
@@ -85,7 +85,7 @@ describe('loadTabImages loads a page’s picture', () => {
         },
       ],
     } as unknown as Tab;
-    const map = await loadTabImages(tab, { ownerId: 'o', designId: 'd', shareCode: null });
+    const map = await loadTabImages(tab, { ownerId: 'o', siteId: 'd', shareCode: null });
     expect([...map.keys()].sort()).toEqual(['bg', 'el']);
     expect(vi.mocked(apiFetchImageDataUrl)).toHaveBeenCalledTimes(2);
   });

@@ -64,7 +64,7 @@ function harness() {
     setFormatSourceId: vi.fn(),
     connectSourceId: null,
     connectArrowTo: vi.fn(),
-    // A drag writes the design once, on release; its per-frame writes are counted above, on the
+    // A drag writes the site once, on release; its per-frame writes are counted above, on the
     // preview.
 
     tick: (m: (els: Element[]) => Element[]) => {
@@ -80,7 +80,7 @@ function harness() {
     isPinchingRef: { current: false },
   } as unknown as EditorDragDeps;
 
-  // The board as drawn: the design with the gesture's preview over it (docs/specs/008-canvas/drag-preview.md).
+  // The board as drawn: the site with the gesture's preview over it (docs/specs/008-canvas/drag-preview.md).
   const shown = () => {
     const o = localPreview();
     return o ? applyOverlay(elements, o) : elements;

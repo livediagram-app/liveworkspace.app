@@ -9,7 +9,7 @@ import { PublishStatusLine } from './PublishStatusLine';
 import { PublishPill } from './PublishPill';
 import {
   acceptStatus,
-  bindPublishDesign,
+  bindPublishSite,
   getPublishState,
   resetPublishStore,
   runAfter,
@@ -30,7 +30,7 @@ beforeEach(() => {
     new Response(JSON.stringify({ name: 'x', ok: true }), { status: 200 }),
   );
   vi.stubGlobal('fetch', fetchMock);
-  bindPublishDesign('site-1', { ownerId: 'user-1', shareCode: null });
+  bindPublishSite('site-1', { ownerId: 'user-1', shareCode: null });
 });
 afterEach(() => {
   cleanup();

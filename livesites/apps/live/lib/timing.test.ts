@@ -2,8 +2,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  designLoadOrigin,
-  noteDesignLoadEnded,
+  siteLoadOrigin,
+  noteSiteLoadEnded,
   resetTimingForTests,
   sampleSaveTiming,
   setTimingTrack,
@@ -21,7 +21,7 @@ const navigationTo = (url: string) =>
 
 beforeEach(() => {
   resetTimingForTests();
-  window.history.replaceState(null, '', '/design/abc');
+  window.history.replaceState(null, '', '/site/abc');
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -41,28 +41,28 @@ describe('startEditorTiming', () => {
   });
 });
 
-describe('designLoadOrigin', () => {
-  it('is the navigation start when the page opened on this design', () => {
-    navigationTo(`${window.location.origin}/design/abc?s=x`);
-    expect(designLoadOrigin()).toBe(0);
+describe('siteLoadOrigin', () => {
+  it('is the navigation start when the page opened on this site', () => {
+    navigationTo(`${window.location.origin}/site/abc?s=x`);
+    expect(siteLoadOrigin()).toBe(0);
   });
 
   it('is now for an in-app arrival', () => {
     navigationTo(`${window.location.origin}/explorer`);
-    expect(designLoadOrigin()).toBeUndefined();
+    expect(siteLoadOrigin()).toBeUndefined();
   });
 
   it("is now once the page's first load has ended, even back on the same address", () => {
-    navigationTo(`${window.location.origin}/design/abc`);
-    noteDesignLoadEnded();
-    expect(designLoadOrigin()).toBeUndefined();
+    navigationTo(`${window.location.origin}/site/abc`);
+    noteSiteLoadEnded();
+    expect(siteLoadOrigin()).toBeUndefined();
   });
 
   it('is now where there is no navigation timing', () => {
     vi.spyOn(performance, 'getEntriesByType').mockImplementation(() => {
       throw new Error('unsupported');
     });
-    expect(designLoadOrigin()).toBeUndefined();
+    expect(siteLoadOrigin()).toBeUndefined();
   });
 });
 

@@ -2,7 +2,7 @@
 
 import { elementKindLabel, isBoxed } from '@livesites/design';
 import { ElementResourcesDialog as SharedElementResourcesDialog } from '@liveworkspace/workbench/components/dialogs/ElementResourcesDialog';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { quickBarItems } from '@/components/palette/ElementMenuQuickBar';
 import { useElementPicture } from '@/hooks/ui/useElementPicture';
 import { track } from '@/lib/telemetry';
@@ -25,8 +25,8 @@ export function ElementResourcesDialog() {
       usePicture={useElementPicture}
       links={{
         app: 'livesites',
-        kind: 'design',
-        hostId: editor.designId ?? '',
+        kind: 'site',
+        hostId: editor.siteId ?? '',
         tabs: editor.tabs,
         currentTabId: editor.activeId,
         onLink: editor.applyElementLink,

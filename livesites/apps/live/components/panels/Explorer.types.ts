@@ -2,27 +2,27 @@ import type { MovablePanelPopoverProps } from '@/components/primitives/MovablePa
 
 // The editor's Explorer panel: the shared Explorer's panel (@liveworkspace/explorer `ExplorerPanel`) in the
 // editor's movable panel. It loads its own lists from the index, so the editor hands it only where its button is and
-// which design is open.
+// which site is open.
 export type ExplorerProps = {
-  // The design open in the editor, shown on top.
-  currentDesignId: string | null;
+  // The site open in the editor, shown on top.
+  currentSiteId: string | null;
   // The editor's own title for it (its header's rename, a collaborator's or an agent's through the live room): the
   // panel's Current card shows it (liveworkspace/docs/specs/004-index/one-explorer.md "The Current card").
   currentTitle?: string | null;
-  // The link the open design was reached through, so the panel reads it as that visitor.
+  // The link the open site was reached through, so the panel reads it as that visitor.
   currentShareCode?: string | null;
-  // The open design renamed from the panel (its card, or its row's menu): the editor's title follows.
+  // The open site renamed from the panel (its card, or its row's menu): the editor's title follows.
   onRenameCurrent?: (name: string) => void;
   // The Rename command's request: the Current card opens its name field once, then says so (one-explorer.md
   // "Rename from the search").
   renameCurrentRequest?: number;
   onRenameCurrentHandled?: () => void;
   // The editor's own New (the in-editor flow); without it New goes to /new.
-  onNewDesign?: () => void;
+  onNewSite?: () => void;
   // The header ⋯ menu's verbs beyond new / open. Each optional: an absent handler drops its row.
   menuActions?: ExplorerMenuActions;
-  // The open design's active tab and the canvas's Mark Done, so the Inbox's pane can mark an action there done in
-  // place (lib/explorer-inbox-host). Null where the design is read-only.
+  // The open site's active tab and the canvas's Mark Done, so the Inbox's pane can mark an action there done in
+  // place (lib/explorer-inbox-host). Null where the site is read-only.
   inboxOpenAction?: {
     tabId: string;
     markDone: (elementId: string, actionId: string) => void;

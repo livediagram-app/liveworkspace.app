@@ -2,9 +2,9 @@
 // E2E stack (docs/specs/003-system-architecture/e2e-smoke.md): the three-process stack the Playwright smoke suite
 // runs against, booted by the stack every product shares (scripts/e2e-stack/stack.mjs at the monorepo's root): the
 // real static `apps/live/out` build served with the production router/worker rewrites, the api worker
-// (each design's and each person's Durable Object keeps its own SQLite in wrangler's local storage), and liveworkspace's index on its own local D1. This file holds only livesites's settings.
+// (each site's and each person's Durable Object keeps its own SQLite in wrangler's local storage), and liveworkspace's index on its own local D1. This file holds only livesites's settings.
 //
-// The static server rewrites `/design/*` to the single placeholder, forwards `/api/index/*` to the index, serves
+// The static server rewrites `/site/*` to the single placeholder, forwards `/api/index/*` to the index, serves
 // liveworkspace's Explorer at `/explorer` when its site is built, and proxies the rest of `/api/*` (WebSocket upgrades included) to the api worker so the app is
 // same-origin. Its ports: E2E_LIVE_PORT (3702), E2E_API_PORT (9387), E2E_INDEX_PORT (8719), E2E_MARKETING_PORT (3713),
 // each wrangler's inspector beside its service.
@@ -63,7 +63,7 @@ runE2EStack({
   // The client id and secret only turn the guest handoff on; the stand-in checks neither.
   clientId: 'livesites-e2e',
   accountsRecords: false,
-  placeholders: ['/design', '/form'],
+  placeholders: ['/site', '/form'],
   workspaceFrame: { isPath: isWorkspaceFramePath, page: WORKSPACE_FRAME_PAGE },
   workspace: { paths: ['/explorer'] },
   editorOnly: process.env.E2E_LIVE_ONLY === '1',

@@ -14,7 +14,7 @@ import {
 // Account) draws none of its own.
 export type SettingsIconId =
   | 'account'
-  | 'designs'
+  | 'sites'
   | 'editor'
   | 'appearance'
   | 'keyboard'
@@ -33,7 +33,7 @@ export type SettingsCategoryId = SettingsIconId | SettingsSubcategoryId;
 // the derived catalogue (settings-site-catalogue.test.ts).
 export const SETTINGS_TILES: Record<SettingsIconId, SettingsTileId> = {
   account: 'account',
-  designs: 'folder',
+  sites: 'folder',
   editor: 'editor',
   appearance: 'appearance',
   keyboard: 'keyboard',

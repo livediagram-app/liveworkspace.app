@@ -11,7 +11,7 @@ import { expect, test, dismissQuickTour, expectNoPageErrors, startSite } from '.
 
 const CANVAS = '[data-canvas-a11y-root]';
 
-// The wizard's Skip path (docs/specs/007-editor/new-design-route.md): a blank design on the Default colour
+// The wizard's Skip path (docs/specs/007-editor/new-site-route.md): a blank site on the Default colour
 // scheme, in one click. What this suite needs is a default tab, not the wizard.
 async function startBlank(page: import('@playwright/test').Page): Promise<void> {
   // Straight to a blank canvas: the /new?blank=1 bypass (Start Blank).
@@ -101,7 +101,7 @@ test.describe('Appearance', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('changing the appearance never writes to the design', async ({ page, pageErrors }) => {
+  test('changing the appearance never writes to the site', async ({ page, pageErrors }) => {
     // The whole reason Default resolves per viewer instead of baking a half at
     // pick time: switching chrome is not an edit. If it were, one reader's
     // appearance would travel to everyone else on the tab.
@@ -122,7 +122,7 @@ test.describe('Appearance', () => {
 
     // A preference write is fine (it is the user's own setting); a write to the
     // design or its tabs is not.
-    expect(writes.filter((w) => /\/api\/designs/.test(w))).toEqual([]);
+    expect(writes.filter((w) => /\/api\/sites/.test(w))).toEqual([]);
     expectNoPageErrors(pageErrors);
   });
 

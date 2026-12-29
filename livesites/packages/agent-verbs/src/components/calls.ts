@@ -7,19 +7,19 @@ import type { ComponentResponse, ComponentsResponse } from '@livesites/api-schem
 import {
   MAX_COMPONENTS,
   MAX_COMPONENT_BYTES,
-  isValidDesignComponent,
+  isValidCanvasComponent,
   type ComponentPatch,
-  type DesignComponent,
+  type CanvasComponent,
   type Tab,
 } from '@livesites/design';
 import { apiRefusalOf } from '../api-refusal';
 import { planMakeComponent, type ComponentRefused, type MakePlan } from './plan';
 
-export type ComponentStored = { ok: true; component: DesignComponent };
+export type ComponentStored = { ok: true; component: CanvasComponent };
 
-const libraryPath = (designId: string) => `/designs/${encodeURIComponent(designId)}/components`;
-const mainPath = (designId: string, componentId: string) =>
-  `${libraryPath(designId)}/${encodeURIComponent(componentId)}`;
+const libraryPath = (siteId: string) => `/sites/${encodeURIComponent(siteId)}/components`;
+const mainPath = (siteId: string, componentId: string) =>
+  `${libraryPath(siteId)}/${encodeURIComponent(componentId)}`;
 
 const LS_HINT =
   'the components view lists the mains and their elements: livesites component ls <site>';
@@ -39,7 +39,7 @@ function messageOf(err: ApiError): string | null {
   }
 }
 
-// `main`: the call names one main, so its 404 is that main missing (the design was read to get here).
+// `main`: the call names one main, so its 404 is that main missing (the site was read to get here).
 function refusedBy(err: unknown, main = false): ComponentRefused {
   if (err instanceof ApiError && err.status < 500) {
     const code = err.code ?? `http_${err.status}`;
@@ -61,20 +61,20 @@ function refusedBy(err: unknown, main = false): ComponentRefused {
   return { ok: false, ...refusal };
 }
 
-/** The design's mains (a tab-scoped reader's: those its tab uses); a main that does not validate is left out. */
-export async function readLibrary(api: ApiClient, designId: string): Promise<DesignComponent[]> {
-  const { components } = await api.json<ComponentsResponse>(libraryPath(designId));
-  return components.filter(isValidDesignComponent);
+/** The site's mains (a tab-scoped reader's: those its tab uses); a main that does not validate is left out. */
+export async function readLibrary(api: ApiClient, siteId: string): Promise<CanvasComponent[]> {
+  const { components } = await api.json<ComponentsResponse>(libraryPath(siteId));
+  return components.filter(isValidCanvasComponent);
 }
 
 /** Stores a main (`PUT`); answers it as stored. */
 export async function storeComponent(
   api: ApiClient,
-  designId: string,
-  main: DesignComponent,
+  siteId: string,
+  main: CanvasComponent,
 ): Promise<ComponentStored | ComponentRefused> {
   try {
-    const { component } = await api.json<ComponentResponse>(mainPath(designId, main.id), {
+    const { component } = await api.json<ComponentResponse>(mainPath(siteId, main.id), {
       method: 'PUT',
       body: JSON.stringify(main),
     });
@@ -87,12 +87,12 @@ export async function storeComponent(
 /** Changes a main element by element (`PATCH`); answers it as stored. Every instance redraws. */
 export async function patchComponent(
   api: ApiClient,
-  designId: string,
+  siteId: string,
   componentId: string,
   patch: ComponentPatch,
 ): Promise<ComponentStored | ComponentRefused> {
   try {
-    const { component } = await api.json<ComponentResponse>(mainPath(designId, componentId), {
+    const { component } = await api.json<ComponentResponse>(mainPath(siteId, componentId), {
       method: 'PATCH',
       body: JSON.stringify(patch),
     });
@@ -106,29 +106,29 @@ export async function patchComponent(
  *  door then sends `plan.operations` as a changeset at `plan.base`. */
 export async function prepareMakeComponent(
   api: ApiClient,
-  designId: string,
+  siteId: string,
   tab: Tab & { rev: number },
   input: { refs: readonly string[]; name?: string; now: number },
-): Promise<{ ok: true; plan: MakePlan; component: DesignComponent } | ComponentRefused> {
-  let library: DesignComponent[];
+): Promise<{ ok: true; plan: MakePlan; component: CanvasComponent } | ComponentRefused> {
+  let library: CanvasComponent[];
   try {
-    library = await readLibrary(api, designId);
+    library = await readLibrary(api, siteId);
   } catch (err) {
     return refusedBy(err);
   }
   const plan = planMakeComponent(tab, input.refs, library, input);
   if (!plan.ok) return plan;
-  const stored = await storeComponent(api, designId, plan.component);
+  const stored = await storeComponent(api, siteId, plan.component);
   if (!stored.ok) return stored;
   return { ok: true, plan, component: stored.component };
 }
 
 /** What a refused tab write after a stored main says: the main is in the library, the tab did not change. */
-export const storedButNotPlaced = (component: DesignComponent) =>
+export const storedButNotPlaced = (component: CanvasComponent) =>
   `The component ${component.id} ("${component.name}") was stored, but the tab did not change; place it with an add of shape instance, componentId ${component.id}.`;
 
 /** A main as an answer names it: its id, name, frame, flag and how many elements it holds. */
-export function componentSummary(c: DesignComponent) {
+export function componentSummary(c: CanvasComponent) {
   return {
     id: c.id,
     name: c.name,

@@ -1,5 +1,5 @@
-// Components (docs/specs/009-elements/components.md): a piece of a design made once and used on many screens. A main
-// (`DesignComponent`) lives in the design's component library, never on a tab; an instance is ONE element
+// Components (docs/specs/009-elements/components.md): a piece of a site made once and used on many screens. A main
+// (`CanvasComponent`) lives in the site's component library, never on a tab; an instance is ONE element
 // (`shape: 'instance'`) that draws its main inside its box, with overrides as fields on it. This module holds the
 // vocabulary: types, limits, the instance test, what may go in a main, names and the refs a tab holds. Pure.
 //
@@ -12,7 +12,7 @@ import { cutText } from './text-cut';
 export const INSTANCE_SHAPE = 'instance' as const;
 /** Elements one main may hold. */
 export const MAX_COMPONENT_ELEMENTS = 200;
-/** Mains one design's library may hold (archived ones included). */
+/** Mains one site's library may hold (archived ones included). */
 export const MAX_COMPONENTS = 200;
 /** A main's JSON, at most. */
 export const MAX_COMPONENT_BYTES = 256 * 1024;
@@ -49,7 +49,7 @@ export const COMPONENT_OVERRIDE_FIELDS = [
 export type ComponentMember = { instanceId: string; elementId: string };
 
 /** A main: a name, a frame (its own box, top-left at 0, 0) and the elements it is made of, in the frame's space. */
-export type DesignComponent = {
+export type CanvasComponent = {
   id: string;
   name: string;
   width: number;
@@ -60,11 +60,11 @@ export type DesignComponent = {
   archived?: boolean;
 };
 
-/** The design's mains by id. */
-export type ComponentLibrary = ReadonlyMap<string, DesignComponent>;
+/** The site's mains by id. */
+export type ComponentLibrary = ReadonlyMap<string, CanvasComponent>;
 
 /** Finds a main by id, or undefined when the library has none (or has not loaded). */
-export type ComponentLookup = (componentId: string) => DesignComponent | undefined;
+export type ComponentLookup = (componentId: string) => CanvasComponent | undefined;
 
 export type InstanceElement = ShapeElement & { shape: typeof INSTANCE_SHAPE; componentId: string };
 
@@ -108,7 +108,7 @@ export function clampComponentName(name: string): string {
 }
 
 /** The name Make Component gives: `Component <n>`, n one more than the library's size, unique in it. */
-export function nextComponentName(library: Iterable<DesignComponent>): string {
+export function nextComponentName(library: Iterable<CanvasComponent>): string {
   const names = new Set<string>();
   let count = 0;
   for (const c of library) {
@@ -145,11 +145,11 @@ export function libraryLookup(library: ComponentLibrary | undefined | null): Com
 }
 
 /** The library as a map, from a list (later entries win). */
-export function libraryOf(components: readonly DesignComponent[]): Map<string, DesignComponent> {
+export function libraryOf(components: readonly CanvasComponent[]): Map<string, CanvasComponent> {
   return new Map(components.map((c) => [c.id, c] as const));
 }
 
 /** The mains the palette's band offers: not archived, newest first. */
-export function placeableComponents(library: Iterable<DesignComponent>): DesignComponent[] {
+export function placeableComponents(library: Iterable<CanvasComponent>): CanvasComponent[] {
   return [...library].filter((c) => !c.archived).sort((a, b) => b.updatedAt - a.updatedAt);
 }

@@ -31,7 +31,7 @@ describe('the api client fetch funnel', () => {
   it('sees the modules at all (guard against this test going blind)', () => {
     // The modules every editor shares (tokens) are the workbench's now, checked below.
     expect(modules.length).toBeGreaterThan(10);
-    expect(modules).toContain('designs.ts');
+    expect(modules).toContain('sites.ts');
   });
 
   it('routes every request through apiFetch', () => {

@@ -34,15 +34,15 @@ import { explorerCommunity } from '@/lib/explorer-community-host';
 import { API_BASE } from '@/lib/api-client';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { explorerInboxHost } from '@/lib/explorer-inbox-host';
-import { renderDesignThumbnail } from '@/lib/explorer-thumbnail';
-import { arrivedTrashed } from '@/lib/design-delete-undo';
+import { renderSiteThumbnail } from '@/lib/explorer-thumbnail';
+import { arrivedTrashed } from '@/lib/site-delete-undo';
 import { trackOrganise } from '@/lib/explorer-organise';
 import { track } from '@/lib/telemetry';
 import { commitUserPreferences, type UserPreferences } from '@/lib/user-preferences';
 import {
   explorerHelpHref,
   itemHref,
-  newDesignHref,
+  newSiteHref,
   shareUrl,
   useTokenTeams,
 } from '@/lib/explorer-host';
@@ -123,7 +123,7 @@ export function ExplorerHost({
   const onFirstRun = useCallback(() => {
     void loadWelcome().then(setWelcome);
   }, []);
-  // The Community tab for the person's own designs, a guest's included (lib/explorer-community-host.ts).
+  // The Community tab for the person's own sites, a guest's included (lib/explorer-community-host.ts).
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(
     () => ({
@@ -137,7 +137,7 @@ export function ExplorerHost({
     [accountUserId, accountDisplayName, communityOn, guestId],
   );
   const inboxHost = useMemo(() => explorerInboxHost(viewerId ?? null), [viewerId]);
-  // The open design deleted from the editor lands here with its Undo (lib/design-delete-undo.ts), taken once.
+  // The open site deleted from the editor lands here with its Undo (lib/site-delete-undo.ts), taken once.
   const [trashedOnArrival] = useState(arrivedTrashed);
   // The open item archived from the editor lands here too, said once (lib/archived).
   const [archivedOnArrival] = useState(() => arrivedArchived('livesites'));
@@ -170,7 +170,7 @@ export function ExplorerHost({
           options?.replace ? router.replace(href) : router.push(href)
         }
         itemHref={itemHref}
-        onCreate={(placement) => router.push(newDesignHref(placement))}
+        onCreate={(placement) => router.push(newSiteHref(placement))}
         onOpenItem={(href) =>
           href.startsWith('/') ? router.push(href) : window.location.assign(href)
         }
@@ -181,7 +181,7 @@ export function ExplorerHost({
         share={shareHost}
         inbox={inboxHost}
         helpHref={explorerHelpHref}
-        renderThumbnail={renderDesignThumbnail}
+        renderThumbnail={renderSiteThumbnail}
         onFolderShown={onFolderShown}
         trashedOnArrival={trashedOnArrival}
         archivedOnArrival={archivedOnArrival}

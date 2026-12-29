@@ -276,7 +276,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/site/connected-content/',
         title: 'Connected sections',
         description:
-          'Articles, Docs, Forms and Designs are filled from your other apps. Adding one opens Connect Content first, and on the canvas the section carries a Live badge.',
+          'Articles, Docs, Forms and Sites are filled from your other apps. Adding one opens Connect Content first, and on the canvas the section carries a Live badge.',
       },
     ],
   },
@@ -321,7 +321,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         art: <DesignsArt />,
         href: '/help/site/connected-content/',
-        title: 'Designs on a page',
+        title: 'Sites on a page',
         description:
           'Place a livedesign design’s pages on a page of the site as pictures, in a gallery or a showcase, chosen from the designs you can open.',
       },

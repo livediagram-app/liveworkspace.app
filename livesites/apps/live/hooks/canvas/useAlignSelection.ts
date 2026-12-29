@@ -1,5 +1,5 @@
-// Align and Distribute for a design (docs/specs/008-canvas/align-and-distribute.md): the shared write
-// (@liveworkspace/workbench/hooks/canvas/useAlignSelection) bound to a design: what holds still here (locked
+// Align and Distribute for a site (docs/specs/008-canvas/align-and-distribute.md): the shared write
+// (@liveworkspace/workbench/hooks/canvas/useAlignSelection) bound to a site: what holds still here (locked
 // elements, layers and pages, a stack's members), the page one element aligns to, and the arrow rebind after a move
 // when that preference is on.
 import type { RefObject } from 'react';

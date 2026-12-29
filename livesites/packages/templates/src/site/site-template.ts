@@ -4,7 +4,7 @@
 import {
   SITE_FOOTER,
   SITE_HEADER,
-  siteId,
+  siteNodeId,
   themePreset,
   defaultSiteTheme,
   type Site,
@@ -74,7 +74,7 @@ function relink<T>(value: T, ids: Map<string, string>): T {
 /** The site a template makes: its theme, pages, header, footer and sections, every id fresh. With `sample: false`
  *  no section takes its kind's sample words for what it leaves out. */
 export function buildSiteFromTemplate(t: SiteTemplate, opts: { sample?: boolean } = {}): Site {
-  const ids = new Map(t.pages.map((p) => [p.key, siteId('p')]));
+  const ids = new Map(t.pages.map((p) => [p.key, siteNodeId('p')]));
   const pages: SitePage[] = t.pages.map((p) => ({
     id: ids.get(p.key)!,
     route: p.route,
@@ -102,7 +102,7 @@ export function buildSiteFromTemplate(t: SiteTemplate, opts: { sample?: boolean 
 
 /** A blank site: one empty home page, a header and a footer in the default theme. */
 export function blankSite(name = 'Untitled Site'): Site {
-  const home = siteId('p');
+  const home = siteNodeId('p');
   return {
     v: 1,
     settings: { name },
@@ -118,4 +118,4 @@ export function blankSite(name = 'Untitled Site'): Site {
   };
 }
 
-export { siteId };
+export { siteNodeId };

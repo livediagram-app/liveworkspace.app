@@ -24,7 +24,7 @@ describe('buildParticipantsByTab', () => {
     activeId: 't1',
     selfParticipant: self,
     tabs: [{ id: 't1' }, { id: 't2' }],
-    designTeamId: null,
+    siteTeamId: null,
     now: 1000,
   };
 
@@ -34,7 +34,7 @@ describe('buildParticipantsByTab', () => {
     const m = buildParticipantsByTab({
       ...common,
       tabs: [{ id: 't1' }, { id: 't2' }, { id: 't3' }],
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map([['peer', 't2']]),
       remoteBesideTabs: new Map([['peer', 't1']]),
       selfBesideTabId: 't3',
@@ -52,7 +52,7 @@ describe('buildParticipantsByTab', () => {
   it('returns an empty map for a private (unshared) design', () => {
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: false,
+      siteShareable: false,
       remoteTabFocus: new Map(),
       livePresence: [self],
       livePresenceById: byId(self),
@@ -61,11 +61,11 @@ describe('buildParticipantsByTab', () => {
     expect(m.size).toBe(0);
   });
 
-  it('shows presence for a team design even when not shared (docs/specs/013-workspace/team-shared-designs.md)', () => {
+  it('shows presence for a team site even when not shared (docs/specs/013-workspace/team-shared-sites.md)', () => {
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: false,
-      designTeamId: 'team-1',
+      siteShareable: false,
+      siteTeamId: 'team-1',
       remoteTabFocus: new Map(),
       livePresence: [self],
       livePresenceById: byId(self),
@@ -77,7 +77,7 @@ describe('buildParticipantsByTab', () => {
   it('always puts self online on the active tab when shared', () => {
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map(),
       livePresence: [self],
       livePresenceById: byId(self),
@@ -91,7 +91,7 @@ describe('buildParticipantsByTab', () => {
     const b = p('b');
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map([
         ['a', 't1'],
         ['b', 't2'],
@@ -111,7 +111,7 @@ describe('buildParticipantsByTab', () => {
     const a = p('a');
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map([['a', 't1']]), // on my tab...
       livePresence: [self, a],
       livePresenceById: byId(self, a),
@@ -124,7 +124,7 @@ describe('buildParticipantsByTab', () => {
     const a = p('a');
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map(), // no focus op yet
       livePresence: [self, a],
       livePresenceById: byId(self, a),
@@ -140,7 +140,7 @@ describe('buildParticipantsByTab', () => {
     const m = buildParticipantsByTab({
       ...common,
       selfParticipant: me,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map([['sock-2', 't2']]),
       livePresence: [me, myOtherTab],
       livePresenceById: byId(me, myOtherTab),
@@ -154,7 +154,7 @@ describe('buildParticipantsByTab', () => {
     const fresh = p('sock-a2', { key: 'k-a' });
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map([
         ['sock-a1', 't1'],
         ['sock-a2', 't2'],
@@ -175,7 +175,7 @@ describe('buildParticipantsByTab', () => {
     const b = p('b');
     const m = buildParticipantsByTab({
       ...common,
-      designShareable: true,
+      siteShareable: true,
       remoteTabFocus: new Map([
         ['a', 't1'],
         ['b', 't1'],

@@ -3,21 +3,21 @@
 // The SDK validates every successful result against these on the way out, so a
 // shape here that stops matching tools.ts fails the call rather than shipping a
 // wrong contract. Error results are exempt and carry text only.
-import { EMPTY_DESIGN_STALE_DAYS, TRASH_REASONS } from '@livesites/api-schema';
+import { EMPTY_SITE_STALE_DAYS, TRASH_REASONS } from '@livesites/api-schema';
 import { z } from 'zod';
 import { foundArchived } from './archive-tools';
 import { listedTab } from './tab-folder-tools';
 
 const url = z.string().describe('Link that opens the site in the livesites editor.');
-const designId = z.string().describe('The site id.');
+const siteId = z.string().describe('The site id.');
 const tabId = z.string().describe('The tab id.');
 
-export const findDesignsOutput = {
+export const findSitesOutput = {
   count: z.number().int().describe('How many are listed: at most the limit, so more may match.'),
-  designs: z
+  sites: z
     .array(
       z.object({
-        id: designId,
+        id: siteId,
         name: z.string().describe('The site name.'),
         updatedAt: z.number().describe('When it was last saved, as a ms epoch.'),
         library: z
@@ -30,14 +30,14 @@ export const findDesignsOutput = {
     .describe('The matches, most relevant first.'),
 };
 
-export const readDesignOutput = {
-  id: designId,
+export const readSiteOutput = {
+  id: siteId,
   name: z.string().describe('The site name.'),
   tab: z
     .object({
       id: tabId,
       name: z.string().describe('The tab name.'),
-      rev: z.number().describe('The tab revision: pass it as rev to update_design.'),
+      rev: z.number().describe('The tab revision: pass it as rev to update_site.'),
       view: z.string().optional().describe('The view read (format "view").'),
       text: z.string().optional().describe('The view text (format "view").'),
       elements: z
@@ -92,7 +92,7 @@ export const listTemplatesOutput = {
         kind: z
           .string()
           .describe(
-            'The site template\'s id: pass as "template" on create_design, or start\'s template on change_site.',
+            'The site template\'s id: pass as "template" on create_site, or start\'s template on change_site.',
           ),
         title: z.string().describe('The name of the site it makes.'),
         description: z.string().describe('What the site is for and what it holds.'),
@@ -102,9 +102,9 @@ export const listTemplatesOutput = {
     .describe("Every site template, in the Start a Site gallery's order, then the Blank Site."),
 };
 
-export const createDesignOutput = {
-  id: designId,
-  designId: designId.describe('The site id again, under the name the other tools take it by.'),
+export const createSiteOutput = {
+  id: siteId,
+  siteId: siteId.describe('The site id again, under the name the other tools take it by.'),
   name: z.string().describe('The stored name (shortened if it was over the cap).'),
   tabCount: z.number().int().describe('How many tabs were created.'),
   tabIds: z.array(z.string()).describe('The new tab ids, in order.'),
@@ -117,7 +117,7 @@ export const createDesignOutput = {
   rev: z
     .number()
     .optional()
-    .describe('The first tab’s revision now, to pass as rev on the next update_design.'),
+    .describe('The first tab’s revision now, to pass as rev on the next update_site.'),
   url,
   lint: z
     .array(z.string())
@@ -138,20 +138,20 @@ export const createDesignOutput = {
 // (docs/specs/024-agents/page-lint.md).
 const changesetAnswer = {
   changesetId: z.string().nullable().describe('The changeset written; null when nothing changed.'),
-  rev: z.number().describe('The tab revision now, to pass as rev on the next update_design.'),
+  rev: z.number().describe('The tab revision now, to pass as rev on the next update_site.'),
   text: z.string().describe('What the changeset did, one line per element, and how to revert it.'),
   lint: z.string().describe('The page lint summary line of the tab as written.'),
 };
 
-export const updateDesignOutput = {
-  id: designId,
-  designId: designId.describe('The site id again, under the name the other tools take it by.'),
+export const updateSiteOutput = {
+  id: siteId,
+  siteId: siteId.describe('The site id again, under the name the other tools take it by.'),
   tabId: tabId.describe('The tab that was edited.'),
   url,
   ...changesetAnswer,
 };
 
-export const shareDesignOutput = {
+export const shareSiteOutput = {
   url: z
     .string()
     .describe('The share link. Opening it needs no sign-in unless the sign-in rule says so.'),
@@ -169,20 +169,20 @@ export const shareDesignOutput = {
     .number()
     .nullable()
     .describe('When the link stops working, as a ms epoch; null when it never expires.'),
-  designUrl: url,
+  siteItemUrl: url,
 };
 
-export const renameDesignOutput = {
+export const renameSiteOutput = {
   renamed: z
-    .literal('design')
+    .literal('site')
     .describe('The site was renamed (a site\u2019s one tab never is on its own).'),
   name: z.string().describe('The stored name (shortened if it was over the cap).'),
-  id: designId.describe('The renamed site id.'),
+  id: siteId.describe('The renamed site id.'),
   url: url.describe('Link that opens the site.'),
 };
 
-export const styleDesignOutput = {
-  designId,
+export const styleSiteOutput = {
+  siteId,
   tabs: z
     .array(
       z.object({
@@ -196,24 +196,24 @@ export const styleDesignOutput = {
   url,
 };
 
-export const deleteDesignOutput = {
+export const deleteSiteOutput = {
   deleted: z
-    .literal('design')
+    .literal('site')
     .describe('The site was deleted (a site\u2019s one tab never is on its own).'),
-  designId,
+  siteId,
   trashed: z.boolean().optional().describe('True when the site went to the Trash.'),
   restorableForDays: z
     .number()
     .int()
     .optional()
-    .describe('Days the site can be restored with restore_design before it is purged.'),
+    .describe('Days the site can be restored with restore_site before it is purged.'),
 };
 
 export const listTrashOutput = {
   trash: z
     .array(
       z.object({
-        id: designId,
+        id: siteId,
         name: z.string().describe('The site name.'),
         library: z
           .string()
@@ -221,7 +221,7 @@ export const listTrashOutput = {
         reason: z
           .enum(TRASH_REASONS)
           .describe(
-            `Why it is in the Trash: "deleted" by someone, or "empty" (moved automatically after ${EMPTY_DESIGN_STALE_DAYS} days with no content).`,
+            `Why it is in the Trash: "deleted" by someone, or "empty" (moved automatically after ${EMPTY_SITE_STALE_DAYS} days with no content).`,
           ),
         deletedAt: z.string().describe('When it was deleted, as an ISO timestamp.'),
         purgeAt: z.string().describe('When it is purged for good, as an ISO timestamp.'),
@@ -230,9 +230,9 @@ export const listTrashOutput = {
     .describe('The sites that can still be restored.'),
 };
 
-export const restoreDesignOutput = {
-  restored: z.literal('design').describe('Always "design": tabs have no Trash.'),
-  id: designId,
+export const restoreSiteOutput = {
+  restored: z.literal('site').describe('Always "design": tabs have no Trash.'),
+  id: siteId,
   name: z.string().nullable().describe('The restored site name, or null if unknown.'),
   url,
 };

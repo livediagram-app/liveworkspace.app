@@ -1,13 +1,13 @@
-// Element links written before the container became a design (docs/specs/006-design/design.md)
+// Element links written before the container became a site (docs/specs/006-site/site.md)
 // read `{ kind: 'diagram', diagramId, name }`. Stored rows are migrated in D1; this upgrades the
-// copies that can still arrive from elsewhere: exported files, offline designs, old clients.
+// copies that can still arrive from elsewhere: exported files, offline sites, old clients.
 // A link is told apart from a tab (whose kind 'diagram' is the tab kind) by its `diagramId`.
 
-// Also heals the half-renamed form {kind:'diagram', designId} that a key-only rename leaves.
+// Also heals the half-renamed form {kind:'diagram', siteId} that a key-only rename leaves.
 function legacyLinkTarget(value: Record<string, unknown>): string | null {
   if (value.kind !== 'diagram') return null;
   if (typeof value.diagramId === 'string') return value.diagramId;
-  if (typeof value.designId === 'string') return value.designId;
+  if (typeof value.siteId === 'string') return value.siteId;
   return null;
 }
 
@@ -26,8 +26,8 @@ export function upgradeLegacyLinks<T>(value: T): T {
   const record = value as Record<string, unknown>;
   const target = legacyLinkTarget(record);
   if (target !== null) {
-    const { diagramId: _old, designId: _new, kind: _kind, ...rest } = record;
-    return { kind: 'design', designId: target, ...rest } as T;
+    const { diagramId: _old, siteId: _new, kind: _kind, ...rest } = record;
+    return { kind: 'site', siteId: target, ...rest } as T;
   }
   let changed = false;
   const next: Record<string, unknown> = {};
@@ -40,7 +40,7 @@ export function upgradeLegacyLinks<T>(value: T): T {
 }
 
 // The reverse, for a client that still speaks the old names (the deprecated api alias): a
-// current link {kind: "design", designId} becomes {kind: "diagram", diagramId}.
+// current link {kind: "design", siteId} becomes {kind: "diagram", diagramId}.
 export function downgradeLinks<T>(value: T): T {
   if (Array.isArray(value)) {
     const items: readonly unknown[] = value;
@@ -48,9 +48,9 @@ export function downgradeLinks<T>(value: T): T {
   }
   if (value === null || typeof value !== 'object') return value;
   const record = value as Record<string, unknown>;
-  if (record.kind === 'design' && typeof record.designId === 'string') {
-    const { designId, kind: _kind, ...rest } = record;
-    return { kind: 'diagram', diagramId: designId, ...rest } as T;
+  if (record.kind === 'site' && typeof record.siteId === 'string') {
+    const { siteId, kind: _kind, ...rest } = record;
+    return { kind: 'diagram', diagramId: siteId, ...rest } as T;
   }
   return Object.fromEntries(Object.entries(record).map(([k, v]) => [k, downgradeLinks(v)])) as T;
 }

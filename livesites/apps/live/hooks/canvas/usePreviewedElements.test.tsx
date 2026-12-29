@@ -15,12 +15,12 @@ const doc: Element[] = [a, b];
 afterEach(() => resetDragPreviewForTests());
 
 describe('usePreviewedElements', () => {
-  it('is the design itself with no preview', () => {
+  it('is the site itself with no preview', () => {
     const { result } = renderHook(() => usePreviewedElements(doc, 't'));
     expect(result.current).toBe(doc);
   });
 
-  it('lays the preview over the design while it lasts', () => {
+  it('lays the preview over the site while it lasts', () => {
     const { result } = renderHook(() => usePreviewedElements(doc, 't'));
     const movedA = { ...a, x: 90 };
     act(() => setLocalPreview('t', [movedA, b], doc));

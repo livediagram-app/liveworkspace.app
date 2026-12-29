@@ -9,25 +9,25 @@ import {
   startSiteDialog,
   test,
 } from './fixtures';
-import type { StoredDesign, StoredTab } from './stored';
+import type { StoredSiteItem, StoredTab } from './stored';
 
 // A site's own flows end to end (docs/specs/004-interface-design/site-editor.md, docs/specs/030-site): Start a Site
 // from a template and blank, Style, the category bar's section flyouts, a breakpoint's own setting and the Pages sidebar's
 // order. Each is read back from the api, so what is checked is what was saved, not only what is drawn.
 
-// The site the design's first tab holds, as saved.
+// The site the site's first tab holds, as saved.
 async function savedSite(page: Page): Promise<Site | null> {
   const id = new URL(page.url()).pathname.split('/').filter(Boolean).pop()!;
   const headers = await pageOwnerHeaders(page, {}, id);
   return page.evaluate(
     async ({ id, headers }) => {
       const liveDoc = (await (
-        await fetch(`/api/designs/${id}`, { headers })
-      ).json()) as StoredDesign;
-      const tabId = liveDoc.design?.tabs?.[0]?.id;
+        await fetch(`/api/sites/${id}`, { headers })
+      ).json()) as StoredSiteItem;
+      const tabId = liveDoc.site?.tabs?.[0]?.id;
       if (!tabId) return null;
       const got = (await (
-        await fetch(`/api/designs/${id}/tabs/${tabId}`, { headers })
+        await fetch(`/api/sites/${id}/tabs/${tabId}`, { headers })
       ).json()) as StoredTab;
       return (got.tab?.site as Site | undefined) ?? null;
     },
@@ -137,7 +137,7 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  // A Start Blank link (`/new?blank=1`, docs/specs/007-editor/new-design-route.md "Start Blank") asked for nothing,
+  // A Start Blank link (`/new?blank=1`, docs/specs/007-editor/new-site-route.md "Start Blank") asked for nothing,
   // so it opens on the Blank Site already made, with no Start a Site and no templates over it.
   test('a Start Blank link opens on the Blank Site with no Start a Site', async ({
     page,
@@ -188,7 +188,7 @@ test.describe('a site', () => {
     );
     const added = onPage(after, home).at(-1)!;
     expect(added.kind).toBe('hero');
-    // Drawn in the frame and selected: the flyout closes, its toolbar is up and the right panel shows its Design.
+    // Drawn in the frame and selected: the flyout closes, its toolbar is up and the right panel shows its Site.
     await expect(
       pageRows(page).first().locator(`[data-site-frame="desktop"] [data-section="${added.id}"]`),
     ).toBeVisible();
@@ -232,15 +232,15 @@ test.describe('a site', () => {
     await addFromBar(page, 'Intro', 'Hero');
     const withHero = await saved(page, (s) => onPage(s, home).length === 1);
     const hero = onPage(withHero, home)[0]!;
-    const design = page.getByRole('complementary', { name: 'Design' });
+    const siteItem = page.getByRole('complementary', { name: 'Design' });
     // The device decides the breakpoint: an iPhone is Phone's, and the Design panel says so in its one line.
     await pickDevice(page, 'iphone-17');
-    const editing = design.locator('[data-site-editing]');
+    const editing = siteItem.locator('[data-site-editing]');
     await expect(editing).toHaveAttribute('data-site-editing', 'phone');
     await expect(editing).toContainText('Changes here override Desktop.');
     // Spacing at Phone: an override, never the section's own (Desktop) value.
     // Spacing is a slider over its named steps (None, Tight, Compact, Normal, Roomy).
-    const spacing = design.getByRole('slider', { name: 'Spacing' });
+    const spacing = siteItem.getByRole('slider', { name: 'Spacing' });
     const desktopSpacing = hero.root.props.spacing ?? 'normal';
     const pick = desktopSpacing === 'tight' ? 'Roomy' : 'Tight';
     await spacing.focus();
@@ -277,10 +277,10 @@ test.describe('a site', () => {
     // The first picture on the page, selected in the frame.
     const picture = pageRows(page).first().locator('[data-site-frame="desktop"] .ls-img').first();
     await picture.click();
-    const design = page.getByRole('complementary', { name: 'Design' });
+    const siteItem = page.getByRole('complementary', { name: 'Design' });
     const nodeId = await picture.getAttribute('data-node');
-    await expect(design.locator('[data-image-field]')).toContainText('Built In');
-    await design.getByRole('button', { name: 'Replace', exact: true }).click();
+    await expect(siteItem.locator('[data-image-field]')).toContainText('Built In');
+    await siteItem.getByRole('button', { name: 'Replace', exact: true }).click();
     const picker = page
       .getByRole('dialog')
       .filter({ has: page.getByRole('button', { name: 'Built In' }) });
@@ -292,7 +292,7 @@ test.describe('a site', () => {
     const next = current === 'Peaks' ? 'Waves' : 'Peaks';
     await picker.getByRole('button', { name: next, exact: true }).click();
     await expect(picker).toHaveCount(0);
-    await expect(design.locator('[data-image-field]')).toContainText(next);
+    await expect(siteItem.locator('[data-image-field]')).toContainText(next);
     // Stored by its id, never as an address.
     const find = (site: Site) => {
       const walk = (n: Site['sections'][number]['root']): typeof n | undefined =>

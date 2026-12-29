@@ -17,7 +17,7 @@ import {
   type Site,
 } from '@livesites/design/site';
 import type { PickedImage } from '@/lib/upload-image';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import type { PropEditor } from '../SiteDesignPanel';
 import { fitSitePicture } from '../pictures/fit-site-picture';
 import { parseSitePicture, sitePictureAddress, useShownPicture } from '../pictures/site-pictures';
@@ -52,7 +52,7 @@ export function ImageField({ editor }: { editor: PropEditor }) {
   const { node, props: p, set, site } = editor;
   const ctx = useOptionalEditorContext();
   const ownerId = ctx?.selfParticipant?.id ?? null;
-  const designId = ctx?.designId ?? null;
+  const siteId = ctx?.siteId ?? null;
   const [picking, setPicking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const shown = useShownPicture(ownerId, p.src);
@@ -69,8 +69,8 @@ export function ImageField({ editor }: { editor: PropEditor }) {
         return;
       }
       set({ src: fitted });
-    } else if (designId) {
-      set({ src: sitePictureAddress(image.id, designId) });
+    } else if (siteId) {
+      set({ src: sitePictureAddress(image.id, siteId) });
     }
   };
 
@@ -144,10 +144,10 @@ export function ImageField({ editor }: { editor: PropEditor }) {
           A picture on another site. Publishing keeps a copy, so it stays if that site changes.
         </p>
       </MoreOptions>
-      {picking && ownerId && designId ? (
+      {picking && ownerId && siteId ? (
         <ImagePicker
           ownerId={ownerId}
-          designId={designId}
+          siteId={siteId}
           uploadOnly={!!ctx?.workbenchMode}
           forElementId={null}
           builtIn={{

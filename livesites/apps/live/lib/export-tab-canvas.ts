@@ -113,7 +113,7 @@ export async function renderTabToCanvas(
   const tagColours = tagColoursOf(tab);
   const reaches = (el: Element) => !frame || frame.reaches(el, tab.elements);
   // Hidden layers drop out of the export (bounds included) unless the
-  // dialog's include-hidden option is on (docs/specs/006-design/layers.md). `ordered` is the
+  // dialog's include-hidden option is on (docs/specs/006-site/layers.md). `ordered` is the
   // paint order (layer bands bottom -> top, frames first per band),
   // with each element carrying its band's opacity factor.
   const els = (
@@ -275,7 +275,7 @@ export async function renderTabToCanvas(
       // Fall through to drawBoxed's plain box below.
     }
   }
-  // One pass in the canvas's paint order (docs/specs/006-design/layers.md): arrows and boxes
+  // One pass in the canvas's paint order (docs/specs/006-site/layers.md): arrows and boxes
   // interleave by array order, so an arrow sent behind a box stays behind it.
   // Arrows rasterise from the SAME markup the SVG export emits (heads, fans,
   // wrapped captions, knockouts, route-behind gaps), batched: each run of

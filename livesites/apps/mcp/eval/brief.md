@@ -18,9 +18,9 @@ Rules:
 
   Always prefix with `EVAL_LOG=<your log path> EVAL_IMG_DIR=<your shots dir>`.
 
-- Work as a careful assistant would: you may look at your result (read_design with image:true saves a PNG whose
+- Work as a careful assistant would: you may look at your result (read_site with image:true saves a PNG whose
   path is printed; open it with the Read tool) and improve it, as a user's assistant could.
-- When a scenario is done, ALWAYS render the final result once more with read_design image:true (each tab you
+- When a scenario is done, ALWAYS render the final result once more with read_site image:true (each tab you
   made) so the final picture is on disk.
 
 Report, per scenario:

@@ -9,8 +9,8 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
-import { useSelectTab } from '@/app/design/[id]/useSelectTab';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
+import { useSelectTab } from '@/app/site/[id]/useSelectTab';
 import { useBodyEndAnchor } from '@liveworkspace/workbench/hooks/ui/useBodyEndAnchor';
 import { useSplitView } from '@/hooks/ui/useSplitView';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
@@ -33,7 +33,7 @@ const SplitStaticPane = dynamic(() => import('./SplitStaticPane').then((m) => m.
   ssr: false,
 });
 
-// Side by side tabs (docs/specs/007-editor/split-view.md): two tabs of the design on screen, each
+// Side by side tabs (docs/specs/007-editor/split-view.md): two tabs of the site on screen, each
 // keeping its side, with one site header across the top and one tab bar across the bottom. The
 // editor (canvas, toolbars, panels) sits in the pane of the active tab; the other pane draws its tab
 // live. Clicking into the other pane, or resting the pointer there, moves the editor across, and
@@ -66,7 +66,7 @@ export function SplitViewFrame({
   const {
     tabs,
     activeId,
-    designId,
+    siteId,
     hydrated,
     loadedTabIds,
     loadAllTabs,
@@ -81,7 +81,7 @@ export function SplitViewFrame({
     tabs,
     activeId,
     selectTab,
-    designId,
+    siteId,
     hydrated,
     loadedTabIds,
     loadTabs: loadAllTabs,

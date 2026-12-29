@@ -58,7 +58,7 @@ vi.mock('./pages-tour-page', () => ({
     dom.page && unseen(dom.page.kind) ? dom.page : null,
 }));
 const ctx = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({
+vi.mock('@/app/site/[id]/EditorContext', () => ({
   useEditorContext: () => ctx.current,
   useOptionalEditorContext: () => ctx.current,
 }));

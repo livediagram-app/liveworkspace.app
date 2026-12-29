@@ -20,12 +20,12 @@ import {
   planReparent,
   reparentPage,
   siblingAbove,
-  siteId,
+  siteNodeId,
   updatePage,
 } from '@livesites/design/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { setSiteEditor, siteEditorState } from '../site-editor-store';
 import { useSite } from '../useSite';
 import { useSiteView } from '../site-view';
@@ -79,7 +79,7 @@ export function usePageActions() {
        *  out of the navigation: the header lists pages in one row, and a child is reached from its parent. */
       add(title: string, parentId?: string | null, route?: string) {
         if (!site || pages.length >= SITE_LIMITS.pages) return;
-        const id = siteId('p');
+        const id = siteNodeId('p');
         commit((s) => {
           const added = addPage(s, title, [], id).site;
           const placed = parentId

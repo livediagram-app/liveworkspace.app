@@ -23,7 +23,7 @@ import {
 } from '../db';
 import { TabTooLargeError } from '../limits';
 import { relayChangeset } from '../room-client';
-import type { DesignEnv } from '../types';
+import type { SiteEnv } from '../types';
 import { asTabWriter, queueAgentChanged, writerOf } from '@liveworkspace/automations/room';
 import { mintChangesetId } from './changeset-id';
 import { agentKeyFor, changesetRoomOp } from './room-op';
@@ -32,12 +32,12 @@ import type { StoredTab } from './stored-tab';
 // One changeset's write (docs/specs/024-agents/blueprints/agent-changesets.md "The pipeline" steps
 // 7 to 10), shared by a submit and a revert: the tab at the revision it was read, the record and
 // its three parts in ONE batch (the revision trigger aborts all of it when the tab moved), then the
-// relay to the design's room, which never fails the write.
+// relay to the site's room, which never fails the write.
 
 export type Author = { id: string; name: string; color: string };
 
 type ChangesetWrite = {
-  designId: string;
+  siteId: string;
   tabId: string;
   // The tab as read; null when the changeset creates it.
   stored: StoredTab | null;
@@ -64,7 +64,7 @@ type WriteOutcome =
   | { kind: 'stale' }
   | { kind: 'too_large' };
 
-export async function writeChangeset(env: DesignEnv, w: ChangesetWrite): Promise<WriteOutcome> {
+export async function writeChangeset(env: SiteEnv, w: ChangesetWrite): Promise<WriteOutcome> {
   const before = w.stored?.tab.elements ?? [];
   // What turns the stored elements into the next ones, so the record, the relay and the merge on
   // save all say exactly what landed (server rules included).
@@ -89,7 +89,7 @@ export async function writeChangeset(env: DesignEnv, w: ChangesetWrite): Promise
   });
   let record: ChangesetRecord = {
     id: mintChangesetId(),
-    designId: w.designId,
+    siteId: w.siteId,
     tabId: w.tabId,
     rev,
     baseRev: w.baseRev,
@@ -112,8 +112,8 @@ export async function writeChangeset(env: DesignEnv, w: ChangesetWrite): Promise
   for (let mint = 0; mint < 2; mint += 1) {
     try {
       const write = () =>
-        env.DESIGN_DB.batch([
-          ...tabWriteStatements(env, w.designId, w.next, w.orderIndex, { expected }, now),
+        env.SITE_DB.batch([
+          ...tabWriteStatements(env, w.siteId, w.next, w.orderIndex, { expected }, now),
           insertChangesetStatement(env, record),
           insertChangesetPartStatement(env, record.id, 'ops', parts.ops),
           insertChangesetPartStatement(env, record.id, 'inverse', parts.inverse),
@@ -152,7 +152,7 @@ export async function writeChangeset(env: DesignEnv, w: ChangesetWrite): Promise
   }
   await relayChangeset(
     env,
-    w.designId,
+    w.siteId,
     changesetRoomOp({
       id: record.id,
       tabId: w.tabId,

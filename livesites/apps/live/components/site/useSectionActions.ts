@@ -14,7 +14,7 @@ import {
   sectionRoot,
   sectionsOf,
   type SiteSection,
-  siteId,
+  siteNodeId,
 } from '@livesites/design/site';
 import {
   buildSection,
@@ -27,7 +27,7 @@ import {
 } from '@livesites/templates/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { setSiteEditor, siteEditorState } from './site-editor-store';
 import { useSite } from './useSite';
 import { useSiteView } from './site-view';
@@ -81,7 +81,7 @@ export function useSectionActions() {
       },
       duplicate(id: string) {
         // Named before the commit, so the copy is selected without reading the updater's result.
-        const copy = siteId('s');
+        const copy = siteNodeId('s');
         commit((s) => duplicateSection(s, id, copy).site);
         setSiteEditor({ selection: { sectionId: copy } });
         track('Element', 'Duplicated', 'SiteSection');

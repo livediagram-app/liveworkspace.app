@@ -3,20 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { NAME_MAX_LENGTH } from '@livesites/design';
 import {
-  createDesignShape,
-  createDesignTab,
+  createSiteShape,
+  createSiteTab,
   elementSchemaDoc,
-  findDesignsShape,
-  readDesignShape,
-  deleteDesignShape,
-  renameDesignShape,
+  findSitesShape,
+  readSiteShape,
+  deleteSiteShape,
+  renameSiteShape,
   SERVER_INSTRUCTIONS,
-  styleDesignShape,
-  updateDesignShape,
+  styleSiteShape,
+  updateSiteShape,
 } from './schema';
 import { resolveTemplate } from '@livesites/templates';
 import { changeComponentsShape } from './components-schema';
-import { findDesignsOutput } from './output-schema';
+import { findSitesOutput } from './output-schema';
 
 describe('elementSchemaDoc', () => {
   it('lists element types, the pinned-arrow convention, and the no-colour rule', () => {
@@ -52,13 +52,13 @@ describe('elementSchemaDoc', () => {
 
 describe('tool input shapes', () => {
   it('find: optional query, bounded limit', () => {
-    const s = z.object(findDesignsShape);
+    const s = z.object(findSitesShape);
     expect(s.parse({}).query).toBeUndefined();
     expect(() => s.parse({ limit: 100 })).toThrow();
   });
 
   it('create: accepts a tabs[] of the one tab or a single tab alias', () => {
-    const s = z.object(createDesignShape);
+    const s = z.object(createSiteShape);
     expect(() => s.parse({ name: 'x', tabs: [] })).toThrow(); // min 1 when tabs is given
     const one = s.parse({
       name: 'x',
@@ -70,17 +70,17 @@ describe('tool input shapes', () => {
   });
 
   it('create: takes a known theme id and refuses an unknown one', () => {
-    const c = z.object(createDesignShape);
+    const c = z.object(createSiteShape);
     expect(c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'brand' }).theme).toBe('brand');
     expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'Ocean' })).toThrow(
       /Unknown theme/,
     );
     expect(() => c.parse({ name: 'x', tabs: [{ elements: [], theme: 'nope' }] })).toThrow();
-    expect(createDesignTab.parse({ theme: 'brand' }).theme).toBe('brand');
+    expect(createSiteTab.parse({ theme: 'brand' }).theme).toBe('brand');
   });
 
   it('create: a tab may pass template instead of elements', () => {
-    const c = z.object(createDesignShape);
+    const c = z.object(createSiteShape);
     const viaTemplate = c.parse({ name: 'x', tabs: [{ name: 'Board', template: 'logo-design' }] });
     expect(viaTemplate.tabs?.[0]?.template).toBe('logo-design');
     expect(viaTemplate.tabs?.[0]?.elements).toBeUndefined();
@@ -90,20 +90,20 @@ describe('tool input shapes', () => {
     expect(c.parse({ name: 'x', tabs: [{ template: 'nope' }] }).tabs?.[0]?.template).toBe('nope');
   });
 
-  // A site has one tab (docs/specs/015-api/mcp-server.md §4.3a): create_design takes one, and no tool renames or
+  // A site has one tab (docs/specs/015-api/mcp-server.md §4.3a): create_site takes one, and no tool renames or
   // deletes a tab on its own.
   it('create takes one tab; rename and delete take no tab', () => {
-    const c = z.object(createDesignShape);
+    const c = z.object(createSiteShape);
     expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }, { elements: [] }] })).toThrow();
-    expect(Object.keys(renameDesignShape)).toEqual(['designId', 'name']);
-    expect(Object.keys(deleteDesignShape)).toEqual(['designId']);
+    expect(Object.keys(renameSiteShape)).toEqual(['siteId', 'name']);
+    expect(Object.keys(deleteSiteShape)).toEqual(['siteId']);
   });
 
   it('update: mode enum + optional ops', () => {
-    const s = z.object(updateDesignShape);
-    expect(() => s.parse({ designId: 'd', mode: 'nope' })).toThrow();
+    const s = z.object(updateSiteShape);
+    expect(() => s.parse({ siteId: 'd', mode: 'nope' })).toThrow();
     const ok = s.parse({
-      designId: 'd',
+      siteId: 'd',
       mode: 'ops',
       ops: [{ op: 'remove', elementId: 'x' }],
     });
@@ -111,29 +111,29 @@ describe('tool input shapes', () => {
   });
 
   it('create/update accept an optional layout enum', () => {
-    const c = z.object(createDesignShape);
+    const c = z.object(createSiteShape);
     expect(
       c.parse({ name: 'x', tabs: [{ name: 't', elements: [] }], layout: 'preserve' }).layout,
     ).toBe('preserve');
     expect(() =>
       c.parse({ name: 'x', tabs: [{ name: 't', elements: [] }], layout: 'nope' }),
     ).toThrow();
-    const u = z.object(updateDesignShape);
-    expect(u.parse({ designId: 'd', mode: 'replace', elements: [], layout: 'auto' }).layout).toBe(
+    const u = z.object(updateSiteShape);
+    expect(u.parse({ siteId: 'd', mode: 'replace', elements: [], layout: 'auto' }).layout).toBe(
       'auto',
     );
   });
 });
 
-// The name cap (docs/specs/006-design/name-length.md): the tools shorten a
+// The name cap (docs/specs/006-site/name-length.md): the tools shorten a
 // name with the shared truncateName, so what they report back is what the api
 // stores, and the advertised JSON Schema states the cap.
 describe('name fields', () => {
   const long = 'Quarterly platform migration plan for the payments team and friends';
   const capped = 'Quarterly platform migration plan for the payments team…';
 
-  it('create shortens the design name and every tab name', () => {
-    const parsed = z.object(createDesignShape).parse({
+  it('create shortens the site name and every tab name', () => {
+    const parsed = z.object(createSiteShape).parse({
       name: long,
       tabs: [{ name: long, elements: [] }],
       tab: { name: long, elements: [] },
@@ -141,25 +141,25 @@ describe('name fields', () => {
     expect(parsed.name).toBe(capped);
     expect(parsed.tabs?.[0]?.name).toBe(capped);
     // The single-tab alias is checked by the tool against the same tab shape, which caps it alike.
-    expect(createDesignTab.parse(parsed.tab).name).toBe(capped);
+    expect(createSiteTab.parse(parsed.tab).name).toBe(capped);
   });
 
   it('rename shortens the name', () => {
-    expect(z.object(renameDesignShape).parse({ designId: 'd', name: long }).name).toBe(capped);
+    expect(z.object(renameSiteShape).parse({ siteId: 'd', name: long }).name).toBe(capped);
   });
 
   it('leaves a fitting name as it is, whitespace collapsed', () => {
-    expect(z.object(renameDesignShape).parse({ designId: 'd', name: ' Q3\n plan ' }).name).toBe(
+    expect(z.object(renameSiteShape).parse({ siteId: 'd', name: ' Q3\n plan ' }).name).toBe(
       'Q3 plan',
     );
   });
 
   it('rename still refuses an empty name', () => {
-    expect(() => z.object(renameDesignShape).parse({ designId: 'd', name: '' })).toThrow();
+    expect(() => z.object(renameSiteShape).parse({ siteId: 'd', name: '' })).toThrow();
   });
 
   it('advertises the cap in the input JSON Schema', () => {
-    for (const shape of [createDesignShape, renameDesignShape]) {
+    for (const shape of [createSiteShape, renameSiteShape]) {
       const name = z.toJSONSchema(z.object(shape), { io: 'input' }).properties?.name;
       expect(typeof name === 'object' && name.type).toBe('string');
       expect(typeof name === 'object' && name.description).toContain(
@@ -172,8 +172,8 @@ describe('name fields', () => {
 // The benchmark's F1: the instructions once gave "retro" as an example, and models passed it as a template kind.
 describe('SERVER_INSTRUCTIONS template examples', () => {
   // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): each "<kind> makes
-  // <site>" it names is a kind create_design takes, mapped to that site.
-  it('names only kinds create_design takes, each with the site it makes', () => {
+  // <site>" it names is a kind create_site takes, mapped to that site.
+  it('names only kinds create_site takes, each with the site it makes', () => {
     const pairs = [
       ...SERVER_INSTRUCTIONS.matchAll(/(wireframe-[a-z-]+) (?:makes )?([a-z]+)[,;)]/g),
     ];
@@ -189,51 +189,51 @@ describe('SERVER_INSTRUCTIONS template examples', () => {
 describe('change_components', () => {
   it('takes make, patch or detach, each bounded', () => {
     const s = z.object(changeComponentsShape);
-    expect(s.parse({ designId: 'd', make: { elementIds: ['a'] } }).make?.elementIds).toEqual(['a']);
-    expect(() => s.parse({ designId: 'd', make: { elementIds: [] } })).toThrow();
-    expect(s.parse({ designId: 'd', patch: { componentId: 'c', remove: ['x'] } }).patch).toEqual({
+    expect(s.parse({ siteId: 'd', make: { elementIds: ['a'] } }).make?.elementIds).toEqual(['a']);
+    expect(() => s.parse({ siteId: 'd', make: { elementIds: [] } })).toThrow();
+    expect(s.parse({ siteId: 'd', patch: { componentId: 'c', remove: ['x'] } }).patch).toEqual({
       componentId: 'c',
       remove: ['x'],
     });
-    expect(() => s.parse({ designId: 'd', detach: { instance: '' } })).toThrow();
+    expect(() => s.parse({ siteId: 'd', detach: { instance: '' } })).toThrow();
   });
 
-  it('read_design takes the components view, and the element format names instances', () => {
-    expect(z.object(readDesignShape).parse({ designId: 'd', view: 'components' }).view).toBe(
+  it('read_site takes the components view, and the element format names instances', () => {
+    expect(z.object(readSiteShape).parse({ siteId: 'd', view: 'components' }).view).toBe(
       'components',
     );
     expect(elementSchemaDoc()).toContain('shape "instance"');
-    expect(updateDesignShape.edits.description).toContain('detach <instance>');
+    expect(updateSiteShape.edits.description).toContain('detach <instance>');
   });
 });
 
-describe('style_design', () => {
+describe('style_site', () => {
   it('takes a known font and refuses an unknown one, naming the fonts there are', () => {
-    const s = z.object(styleDesignShape);
-    expect(s.parse({ designId: 'd', font: 'inter' }).font).toBe('inter');
-    expect(s.parse({ designId: 'd' }).font).toBeUndefined();
-    const bad = s.safeParse({ designId: 'd', font: 'comic' });
+    const s = z.object(styleSiteShape);
+    expect(s.parse({ siteId: 'd', font: 'inter' }).font).toBe('inter');
+    expect(s.parse({ siteId: 'd' }).font).toBeUndefined();
+    const bad = s.safeParse({ siteId: 'd', font: 'comic' });
     expect(bad.success).toBe(false);
     expect(JSON.stringify(bad.error?.issues)).toContain('Unknown font. One of:');
   });
 });
 
 // docs/specs/024-agents/agent-changesets.md "The MCP server": the base's fingerprints come from the tool's own read at
-// call time, so a person's change since read_design is overwritten on the fields the ops set. The description the
+// call time, so a person's change since read_site is overwritten on the fields the ops set. The description the
 // model reads must say so, never promise a conflict that is not raised.
-describe('update_design rev', () => {
+describe('update_site rev', () => {
   it('says what a stale rev does, without promising a conflict', () => {
-    const text = updateDesignShape.rev.description ?? '';
+    const text = updateSiteShape.rev.description ?? '';
     expect(text).not.toMatch(/conflict/i);
     expect(text).toMatch(/kept on every field the ops do not set/);
   });
 });
 
-// find_designs answers one page of at most `limit`, so its count is the page's, never every match.
-describe('find_designs count', () => {
+// find_sites answers one page of at most `limit`, so its count is the page's, never every match.
+describe('find_sites count', () => {
   it('says it counts the page, not every match', () => {
-    const text = findDesignsOutput.count.description ?? '';
-    expect(text).not.toBe('How many designs matched.');
+    const text = findSitesOutput.count.description ?? '';
+    expect(text).not.toBe('How many sites matched.');
     expect(text).toMatch(/at most the limit/);
   });
 });

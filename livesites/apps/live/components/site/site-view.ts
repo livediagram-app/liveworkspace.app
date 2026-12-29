@@ -5,7 +5,7 @@
 // c + (p + offset - c) * zoom, and the offset that puts p at screen point s is (s - c) / zoom + c - p.
 import { useCallback } from 'react';
 import type { Breakpoint } from '@livesites/design/site';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { restingRect } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 

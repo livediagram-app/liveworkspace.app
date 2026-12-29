@@ -85,7 +85,7 @@ describe('capWorkbenchRole', () => {
 });
 
 describe('workbenchRouteVerdict', () => {
-  const session = { scope: 'design' as const, designId: 'doc1', ownerId: 'user_1' };
+  const session = { scope: 'site' as const, siteId: 'doc1', ownerId: 'user_1' };
   const verdict = (method: string, path: string) =>
     workbenchRouteVerdict(method, ['api', ...path.split('/')], session);
 
@@ -101,43 +101,43 @@ describe('workbenchRouteVerdict', () => {
     ['GET', 'preferences'],
     ['POST', 'images'],
     ['GET', 'images/img1'],
-    ['GET', 'designs/doc1'],
-    ['PUT', 'designs/doc1'],
-    ['GET', 'designs/doc1/tabs/t1'],
-    ['PUT', 'designs/doc1/tabs/t1'],
-    ['DELETE', 'designs/doc1/tabs/t1'],
-    ['PUT', 'designs/doc1/tabs/t1/name'],
-    ['POST', 'designs/doc1/tabs/t1/changesets'],
-    ['POST', 'designs/doc1/changesets/cs_1/revert'],
-    ['GET', 'designs/doc1/changesets'],
-    ['GET', 'designs/doc1/changesets/cs_1'],
-    ['GET', 'designs/doc1/comments'],
-    ['GET', 'designs/doc1/tabs/t1/render.svg'],
-    ['POST', 'designs/doc1/tabs/t1/comments'],
-    ['POST', 'designs/doc1/tabs/t1/comments/c1/reply'],
-    ['POST', 'designs/doc1/tabs/t1/comments/c1/resolve'],
-    ['POST', 'designs/doc1/tabs/t1/comments/c1/reopen'],
-    ['DELETE', 'designs/doc1/tabs/t1/comments/c1'],
-    ['POST', 'designs/doc1/room-ticket'],
+    ['GET', 'sites/doc1'],
+    ['PUT', 'sites/doc1'],
+    ['GET', 'sites/doc1/tabs/t1'],
+    ['PUT', 'sites/doc1/tabs/t1'],
+    ['DELETE', 'sites/doc1/tabs/t1'],
+    ['PUT', 'sites/doc1/tabs/t1/name'],
+    ['POST', 'sites/doc1/tabs/t1/changesets'],
+    ['POST', 'sites/doc1/changesets/cs_1/revert'],
+    ['GET', 'sites/doc1/changesets'],
+    ['GET', 'sites/doc1/changesets/cs_1'],
+    ['GET', 'sites/doc1/comments'],
+    ['GET', 'sites/doc1/tabs/t1/render.svg'],
+    ['POST', 'sites/doc1/tabs/t1/comments'],
+    ['POST', 'sites/doc1/tabs/t1/comments/c1/reply'],
+    ['POST', 'sites/doc1/tabs/t1/comments/c1/resolve'],
+    ['POST', 'sites/doc1/tabs/t1/comments/c1/reopen'],
+    ['DELETE', 'sites/doc1/tabs/t1/comments/c1'],
+    ['POST', 'sites/doc1/room-ticket'],
     ['DELETE', 'workbench/sessions/current'],
   ])('allows %s %s', (method, path) => {
     expect(verdict(method, path)).toBe('allow');
   });
 
   it.each([
-    ['DELETE', 'designs/doc1'],
-    ['POST', 'designs/doc1/copy'],
-    ['PUT', 'designs/doc1/folder'],
-    ['GET', 'designs/doc1/shared-tabs'],
-    ['GET', 'designs/doc1/share'],
-    ['POST', 'designs/doc1/share'],
-    ['PUT', 'designs/doc1/share-password'],
-    ['DELETE', 'designs/doc1/share/abc'],
-    ['PUT', 'designs/doc1/thumbnail'],
-    ['POST', 'designs/doc1/tabs/t1/link'],
-    ['PUT', 'designs/doc1/tabs/t1/presence'],
-    ['GET', 'designs'],
-    ['POST', 'designs'],
+    ['DELETE', 'sites/doc1'],
+    ['POST', 'sites/doc1/copy'],
+    ['PUT', 'sites/doc1/folder'],
+    ['GET', 'sites/doc1/shared-tabs'],
+    ['GET', 'sites/doc1/share'],
+    ['POST', 'sites/doc1/share'],
+    ['PUT', 'sites/doc1/share-password'],
+    ['DELETE', 'sites/doc1/share/abc'],
+    ['PUT', 'sites/doc1/thumbnail'],
+    ['POST', 'sites/doc1/tabs/t1/link'],
+    ['PUT', 'sites/doc1/tabs/t1/presence'],
+    ['GET', 'sites'],
+    ['POST', 'sites'],
     ['GET', 'folders'],
     ['GET', 'shared'],
     ['GET', 'home'],
@@ -161,18 +161,18 @@ describe('workbenchRouteVerdict', () => {
     ['POST', 'workbench/tickets'],
     ['POST', 'workbench/sessions'],
     ['GET', 'workbench/pairings'],
-    ['PATCH', 'designs/doc1'],
+    ['PATCH', 'sites/doc1'],
   ])('confines %s %s', (method, path) => {
     expect(verdict(method, path)).toBe('confined');
   });
 
   it.each([
-    ['GET', 'designs/doc2'],
-    ['PUT', 'designs/doc2/tabs/t1'],
-    ['GET', 'designs/doc2/share'],
-    ['DELETE', 'designs/doc2'],
-  ])('answers %s %s as another design', (method, path) => {
-    expect(verdict(method, path)).toBe('other-design');
+    ['GET', 'sites/doc2'],
+    ['PUT', 'sites/doc2/tabs/t1'],
+    ['GET', 'sites/doc2/share'],
+    ['DELETE', 'sites/doc2'],
+  ])('answers %s %s as another site', (method, path) => {
+    expect(verdict(method, path)).toBe('other-site');
   });
 });
 
@@ -191,17 +191,17 @@ describe('normaliseWorkbenchName', () => {
 });
 
 describe('pairingCoversScope', () => {
-  it('lets a workspace pairing through for both scopes, a design pairing for its own only', () => {
+  it('lets a workspace pairing through for both scopes, a site pairing for its own only', () => {
     expect(pairingCoversScope('workspace', 'workspace')).toBe(true);
-    expect(pairingCoversScope('workspace', 'design')).toBe(true);
-    expect(pairingCoversScope('design', 'design')).toBe(true);
-    expect(pairingCoversScope('design', 'workspace')).toBe(false);
+    expect(pairingCoversScope('workspace', 'site')).toBe(true);
+    expect(pairingCoversScope('site', 'site')).toBe(true);
+    expect(pairingCoversScope('site', 'workspace')).toBe(false);
   });
 });
 
 describe('workbenchAmbientHeaders', () => {
-  it('refuses every borrowed credential in the design scope, only the guest header in the workspace', () => {
-    expect(workbenchAmbientHeaders('design')).toEqual([
+  it('refuses every borrowed credential in the site scope, only the guest header in the workspace', () => {
+    expect(workbenchAmbientHeaders('site')).toEqual([
       'X-Share-Code',
       'X-Owner-Id',
       'X-Share-Password',
@@ -211,7 +211,7 @@ describe('workbenchAmbientHeaders', () => {
 });
 
 describe('workbenchRouteVerdict, workspace scope', () => {
-  const session = { scope: 'workspace' as const, designId: null, ownerId: 'user_1' };
+  const session = { scope: 'workspace' as const, siteId: null, ownerId: 'user_1' };
   const verdict = (method: string, path: string) =>
     workbenchRouteVerdict(method, ['api', ...path.split('/')], session);
 
@@ -224,18 +224,18 @@ describe('workbenchRouteVerdict, workspace scope', () => {
     ['GET', 'preferences'],
     ['GET', 'participants/user_1'],
     ['GET', 'share/abc123'],
-    ['GET', 'designs'],
-    ['POST', 'designs'],
-    ['GET', 'designs/any-doc'],
-    ['PUT', 'designs/any-doc/tabs/t1'],
-    ['DELETE', 'designs/any-doc'],
-    ['POST', 'designs/any-doc/copy'],
-    ['PUT', 'designs/any-doc/folder'],
-    ['GET', 'designs/any-doc/share'],
-    ['POST', 'designs/any-doc/share'],
-    ['PUT', 'designs/any-doc/share-password'],
-    ['POST', 'designs/any-doc/room-ticket'],
-    ['POST', 'designs/any-doc/tabs/t1/link'],
+    ['GET', 'sites'],
+    ['POST', 'sites'],
+    ['GET', 'sites/any-doc'],
+    ['PUT', 'sites/any-doc/tabs/t1'],
+    ['DELETE', 'sites/any-doc'],
+    ['POST', 'sites/any-doc/copy'],
+    ['PUT', 'sites/any-doc/folder'],
+    ['GET', 'sites/any-doc/share'],
+    ['POST', 'sites/any-doc/share'],
+    ['PUT', 'sites/any-doc/share-password'],
+    ['POST', 'sites/any-doc/room-ticket'],
+    ['POST', 'sites/any-doc/tabs/t1/link'],
     ['GET', 'folders'],
     ['POST', 'folders'],
     ['PUT', 'folders/f1'],
@@ -273,9 +273,9 @@ describe('workbenchRouteVerdict, workspace scope', () => {
     ['POST', 'teams/team1/members'],
     ['GET', 'teams/team1/invite-link'],
     ['GET', 'teams/invite-link/tok'],
-    ['PUT', 'designs/any-doc/tabs/t1/presence'],
+    ['PUT', 'sites/any-doc/tabs/t1/presence'],
     ['GET', 'telemetry'],
-    ['PATCH', 'designs/any-doc'],
+    ['PATCH', 'sites/any-doc'],
   ])('confines %s %s', (method, path) => {
     expect(verdict(method, path)).toBe('confined');
   });

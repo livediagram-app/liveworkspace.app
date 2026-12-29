@@ -40,7 +40,7 @@ export function useNoteRichTextSession({
     runStyle: noteRunStyle,
     // A note has no whole-element typography to inherit.
     defaults: PLAIN_RUN_DEFAULTS,
-    // A note is a design, not a one-line label: a command with no selection
+    // A note is a site, not a one-line label: a command with no selection
     // acts on the word (inline) or the line (block) under the caret, never on
     // the whole note.
     collapsedScope: 'word',
@@ -83,7 +83,7 @@ export function useNoteRichTextSession({
 
   // Mount: paint the initial runs, focus, and park the caret at the END so
   // reopening a note continues it rather than replacing it on the next
-  // keystroke (a note is a design; the label editor's select-all would put
+  // keystroke (a note is a site; the label editor's select-all would put
   // a paragraph one keypress away from being wiped). Mount-only: an effect event, run once.
   const openEditor = useEffectEvent(() => {
     const el = editorRef.current;

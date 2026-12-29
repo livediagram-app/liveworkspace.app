@@ -49,7 +49,7 @@ export type RemoteSelector = {
 // their active tab; remote peers without a tab-focus op yet default to the
 // first tab. Status is per-viewer (on my tab -> online, elsewhere -> away)
 // unless idle has dragged them to away/offline. Returns an empty map for
-// private (unshared) designs.
+// private (unshared) sites.
 //
 // One person, one avatar (docs/specs/012-collaboration/collaborator-enhancements.md): the room mints an id per socket, so the
 // same browser open in two tabs arrives as two peers. Every tab in a browser
@@ -58,11 +58,11 @@ export type RemoteSelector = {
 // a peer with several keeps only their most recently active connection,
 // which is the tab they are actually looking at.
 export function buildParticipantsByTab(input: {
-  designShareable: boolean;
-  // A team design (docs/specs/013-workspace/team-shared-designs.md) is collaborative for its members even
+  siteShareable: boolean;
+  // A team site (docs/specs/013-workspace/team-shared-sites.md) is collaborative for its members even
   // with no share link, so tab presence shows there too.
-  designTeamId: string | null;
-  // An agent is present (docs/specs/024-agents/agent-presence.md): a personal design's stack shows too, so its
+  siteTeamId: string | null;
+  // An agent is present (docs/specs/024-agents/agent-presence.md): a personal site's stack shows too, so its
   // owner sees their agent.
   agentsPresent?: boolean;
   activeId: string;
@@ -79,8 +79,8 @@ export function buildParticipantsByTab(input: {
   now: number;
 }): Map<string, Participant[]> {
   const {
-    designShareable,
-    designTeamId,
+    siteShareable,
+    siteTeamId,
     agentsPresent = false,
     activeId,
     selfParticipant,
@@ -94,7 +94,7 @@ export function buildParticipantsByTab(input: {
     now,
   } = input;
   const map = new Map<string, Participant[]>();
-  if (!designShareable && !designTeamId && !agentsPresent) return map;
+  if (!siteShareable && !siteTeamId && !agentsPresent) return map;
   map.set(activeId, [{ ...selfParticipant, status: 'online', lastActiveAt: now }]);
   if (selfBesideTabId && selfBesideTabId !== activeId)
     map.set(selfBesideTabId, [{ ...selfParticipant, status: 'online', lastActiveAt: now }]);
@@ -235,7 +235,7 @@ export const remoteSelectionOf = (op: {
 // Per-element map of which remote participants have it selected (for the
 // on-element badges). Drops self + null (deselected) entries, and, like
 // cursors and lasers, entries scoped to a DIFFERENT tab: element ids
-// aren't unique across tabs in older designs (tab duplication used to
+// aren't unique across tabs in older sites (tab duplication used to
 // copy them verbatim), so an unscoped badge also LOCKED the same-id
 // element on other tabs via the docs/specs/007-editor/live-app.md selection lock.
 export function buildRemoteSelectionsByElement(

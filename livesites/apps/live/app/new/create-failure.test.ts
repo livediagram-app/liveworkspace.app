@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/lib/api-client';
 import { createFailureCopy, createIdsFor } from './create-failure';
 
-// The card a failed create on /new shows (docs/specs/007-editor/new-design-route.md "Placement
+// The card a failed create on /new shows (docs/specs/007-editor/new-site-route.md "Placement
 // rides the create"): a refused placement will not clear on a retry, so it says why and offers
 // another place; anything else keeps the connection copy and Try Again.
 
-const refused = (code: string, status = 400) => new ApiError('create design', status, code);
+const refused = (code: string, status = 400) => new ApiError('create site', status, code);
 
 describe('createFailureCopy', () => {
   it('keeps the connection card for a network failure', () => {
@@ -21,7 +21,7 @@ describe('createFailureCopy', () => {
   });
 
   it('keeps the connection card for a server error', () => {
-    expect(createFailureCopy(new ApiError('create design', 503, null)).action).toBe('retry');
+    expect(createFailureCopy(new ApiError('create site', 503, null)).action).toBe('retry');
   });
 
   it.each([
@@ -52,8 +52,8 @@ describe('createIdsFor', () => {
   it('mints fresh ids for a new create', () => {
     const a = createIdsFor(null);
     const b = createIdsFor(null);
-    expect(a.designId).not.toBe(b.designId);
-    expect(a.tabId).not.toBe(a.designId);
+    expect(a.siteId).not.toBe(b.siteId);
+    expect(a.tabId).not.toBe(a.siteId);
   });
 
   it('keeps the failed attempt’s ids for its Retry, so a create that landed is not made twice', () => {

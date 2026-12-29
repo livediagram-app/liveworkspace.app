@@ -11,7 +11,7 @@ import {
   isInstance,
   mayGoInComponent,
   type ComponentMember,
-  type DesignComponent,
+  type CanvasComponent,
   type InstanceElement,
 } from './components';
 import { instanceScale, resolveInstance } from './component-resolve';
@@ -40,7 +40,7 @@ export function sessionMembers(elements: readonly Element[], instanceId: string)
 export function startComponentEdit(
   elements: Element[],
   instanceId: string,
-  main: DesignComponent,
+  main: CanvasComponent,
   by: string,
 ): Element[] {
   const at = elements.findIndex((e) => e.id === instanceId);
@@ -135,9 +135,9 @@ function lettingGo(kept: Element[], was: readonly Element[]): Element[] {
 export function deriveComponentFromSession(
   elements: readonly Element[],
   instanceId: string,
-  main: DesignComponent,
+  main: CanvasComponent,
   now: number,
-): DesignComponent | null {
+): CanvasComponent | null {
   const instance = elements.find((e) => e.id === instanceId);
   if (!isInstance(instance)) return null;
   const members = sessionMembers(elements, instanceId);
@@ -233,7 +233,7 @@ export function finishComponentEdit(elements: Element[], instanceId: string): El
   return lettingGo(out, elements);
 }
 
-/** The elements of a tab as a copy of it in the same design takes them: each open session folded away, so the copy
+/** The elements of a tab as a copy of it in the same site takes them: each open session folded away, so the copy
  *  shows the instance, as the main now draws it. Its members are the main being edited, not the tab's: copied along,
  *  they lay over the copied instance as loose elements. The same array with no session open. */
 export function withSessionsFolded(elements: Element[]): Element[] {
@@ -268,11 +268,11 @@ export function withSessionsAsDrawn(elements: Element[]): Element[] {
  *  copy of every element, so a peer's or an agent's change to an element the session never touched was reverted and
  *  an element they added was removed. Null when the session changed nothing. */
 export function sessionChangeOnto(
-  current: DesignComponent,
-  since: DesignComponent,
-  derived: DesignComponent,
+  current: CanvasComponent,
+  since: CanvasComponent,
+  derived: CanvasComponent,
   now: number,
-): DesignComponent | null {
+): CanvasComponent | null {
   const patch = diffComponent(since, derived);
   return patch ? applyComponentPatch(current, patch, now) : null;
 }

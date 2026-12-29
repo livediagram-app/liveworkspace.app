@@ -1,6 +1,6 @@
 // Telemetry wire-format (docs/specs/017-telemetry/telemetry.md): the closed category/action vocabulary,
 // the TelemetryEvent shape + validator, and the shared summary/window types
-// re-exported from @liveworkspace/telemetry. No design deps; split out of the schema barrel.
+// re-exported from @liveworkspace/telemetry. No site deps; split out of the schema barrel.
 
 // ---------------------------------------------------------------------
 // Telemetry (docs/specs/017-telemetry/telemetry.md)
@@ -56,7 +56,7 @@ export const TELEMETRY_CATEGORIES = [
   'Search',
   'UI',
   'Folder',
-  // Layers (docs/specs/006-design/layers.md): panel + layer lifecycle. 'Added'/'Deleted'/'Renamed'/
+  // Layers (docs/specs/006-site/layers.md): panel + layer lifecycle. 'Added'/'Deleted'/'Renamed'/
   // 'Reordered' for the layer rows, 'Toggled' with `type`
   // 'Hidden'/'Shown'/'Locked'/'Unlocked' for the eye + padlock,
   // 'Selected' for an active-layer switch, 'Moved' for move-selection-
@@ -83,7 +83,7 @@ export const TELEMETRY_CATEGORIES = [
   // via the consent screen, which mints a token under the hood).
   'Token',
   // MCP server tool calls (apps/mcp, docs/specs/015-api/mcp-server.md): 'Used' with `type` the tool
-  // name (CreateDesign, ReadDesign, ...). Emitted by the MCP, the
+  // name (CreateSite, ReadSite, ...). Emitted by the MCP, the
   // third app that reports telemetry.
   'Mcp',
   // CLI commands (apps/cli, docs/specs/015-api/cli.md "Telemetry"): 'Used' with `type` the verb (TabView, ElementSet), sent
@@ -109,27 +109,27 @@ export const TELEMETRY_CATEGORIES = [
   // Explorer Home (docs/specs/013-workspace/explorer-home.md): the landing view. 'Opened' with
   // `type` 'Landing' | 'Nav' (the page the Explorer opened on, or a later visit) ('Group', a
   // What happened summary expanded, is retired); 'Selected' with 'MostUsed' | 'Recent'
-  // (a design opened from Home's Most Used or Recent; 'JumpBackIn.MostUsed' | 'JumpBackIn.Recent' before
+  // (a site opened from Home's Most Used or Recent; 'JumpBackIn.MostUsed' | 'JumpBackIn.Recent' before
   // November 2026), 'SeeMore' (See More followed to the Recent page; 'JumpBackIn.SeeMore' before) | 'WhatHappened' (retired) | 'Hero.Designs' | 'Hero.Inbox' (a hero
-  // status pill followed) | 'Hero.NewDesign' (the hero's New design) | 'Welcome.Blank' | 'Welcome.Template' |
+  // status pill followed) | 'Hero.NewSite' (the hero's New site) | 'Welcome.Blank' | 'Welcome.Template' |
   // 'Welcome.AllTemplates' | 'Welcome.Search' | 'Welcome.StartBlank' | 'Welcome.SignIn' (a start taken from the
   // first-run Home); 'Opened' with 'Welcome' (the first-run Home shown); 'Loaded' with 'Retry' (a failed read
-  // retried). Never a design name or a person.
+  // retried). Never a site name or a person.
   'Home',
   // Inbox (docs/specs/013-workspace/inbox.md): the Explorer's cross-design inbox of open
   // actions + comment threads. 'Opened' once per visit; 'Selected' with
   // `type` 'Action' | 'Thread' on a row click (which kind of row sends
-  // people back into a design); 'Loaded'/'Retry' when a failed read is
+  // people back into a site); 'Loaded'/'Retry' when a failed read is
   // retried. Never an action name, comment text, or design name.
   'Activity',
   // Page views (docs/specs/017-telemetry/page-view-telemetry.md): 'View' with `type` the normalised page path
-  // ('/help/canvas/the-canvas', '/design'), reported by every
+  // ('/help/canvas/the-canvas', '/site'), reported by every
   // frontend on each path change. The one category whose `type` is a path,
   // so it validates against PAGE_VIEW_PATH_PATTERN instead of the token
   // pattern, and only ever pairs with 'View'.
   'Page',
   // Landing funnel (docs/specs/019-marketing/landing-funnel.md): a call to action on a public page brought
-  // somebody to /new ('Opened'), and that visit created a design
+  // somebody to /new ('Opened'), and that visit created a site
   // ('Created'). `type` is the CTA's source from the closed CTA_SOURCES
   // table ('Home.Hero', 'Feature.Closing'), never a visitor or a URL; the
   // editor sends both, the marketing site still sends only page views.
@@ -138,8 +138,8 @@ export const TELEMETRY_CATEGORIES = [
   // design delete. 'Opened' with `type` 'Settings' (its one way in);
   // 'Restored' / 'Deleted' (for good) / 'Cleared' (Empty
   // Trash) with `type` the Trash it happened in ('Personal' | 'Team' |
-  // 'Local'). Whether people ever come back for a deleted design is the
-  // question; never a design or team name.
+  // 'Local'). Whether people ever come back for a deleted site is the
+  // question; never a site or team name.
   'Trash',
   // The markers and the Fill tool (docs/specs/023-draw-mode/drawing-tools.md): a marker 'Changed'
   // ('PenColour' | 'PenWidth'), the Fill tool picked up, 'Toggled' ('Fill') and 'Changed' ('FillColour', and
@@ -154,7 +154,7 @@ export const TELEMETRY_CATEGORIES = [
   // Agent changesets (docs/specs/024-agents/agent-changesets.md "Observability and telemetry"):
   // 'Applied', 'Conflicted' and 'Held' for an agent's changeset, 'Reverted' for a revert of one,
   // typed by the front door ('Mcp' | 'Cli' | 'Api' | 'Editor'); 'Opened'·'Toast' when a person asks to
-  // see what changed; 'Viewed' for a design view the api answered, typed by the view. Never
+  // see what changed; 'Viewed' for a site view the api answered, typed by the view. Never
   // content, never an id.
   'Agent',
   // Community (docs/specs/025-community/community.md): publishing, Edit Listing and removal from the Share dialog
@@ -162,8 +162,8 @@ export const TELEMETRY_CATEGORIES = [
   // the Community app. Never a title, tag or id.
   'Community',
   // Timings (docs/specs/017-telemetry/timing-telemetry.md): how long a key moment of the experience took
-  // (a design opening, a tab switch, a save, the live room connecting, a page's Web Vitals). Only ever
-  // 'Measured', `type` the metric and the bucket its value fell in ('DesignLoad.Under1000ms'), checked
+  // (a site opening, a tab switch, a save, the live room connecting, a page's Web Vitals). Only ever
+  // 'Measured', `type` the metric and the bucket its value fell in ('SiteLoad.Under1000ms'), checked
   // against the closed list in timing-telemetry.ts. Never a raw number, never an id.
   'Timing',
   // Snapshots (liveworkspace/docs/specs/014-snapshots/snapshots.md "Telemetry"): 'Created' (one taken by hand),
@@ -219,7 +219,7 @@ export const TELEMETRY_ACTIONS = [
   'Undone',
   'Redone',
   'Cleared',
-  // Design / Tab (docs/specs/017-telemetry/telemetry.md): an existing design was opened, or a tab's
+  // Design / Tab (docs/specs/017-telemetry/telemetry.md): an existing site was opened, or a tab's
   // content was fetched for viewing (incl. switching to it). Fires on
   // every open, the counterpart to 'Created': an engagement/opens signal.
   'Loaded',
@@ -250,7 +250,7 @@ export const TELEMETRY_ACTIONS = [
   // later UTC day. Paired with 'Participant'/'Created', gated once per
   // UTC day client-side; type is 'Anonymous' | 'Authenticated'.
   'Returned',
-  // Trash (docs/specs/013-workspace/trash.md): a deleted design was brought
+  // Trash (docs/specs/013-workspace/trash.md): a deleted site was brought
   // back from the Trash.
   'Restored',
   // Agent changesets (docs/specs/024-agents/agent-changesets.md): a changeset applied.
@@ -261,7 +261,7 @@ export const TELEMETRY_ACTIONS = [
   // An agent's presence on a tab created by an explicit set (docs/specs/024-agents/agent-presence.md "Observability").
   'Present',
   'Held',
-  // Design views (docs/specs/024-agents/design-views.md): a view the api answered, typed by the
+  // Design views (docs/specs/024-agents/site-views.md): a view the api answered, typed by the
   // view ('Overview' | 'Components' | 'Outline' | 'Graph' | 'Layout' | 'Comments' | 'Show' | 'Find' | 'Pages' |
   // 'Lint').
   'Viewed',
@@ -287,17 +287,17 @@ export const TELEMETRY_ACTIONS = [
   'Abandoned',
   'Refused',
   'Played',
-  // Test Rule on a design's Automations screen (docs/specs/013-workspace/automations.md "Telemetry"), under the shared
+  // Test Rule on a site's Automations screen (docs/specs/013-workspace/automations.md "Telemetry"), under the shared
   // `Document` category, typed 'AutomationRule'.
   'Tested',
   // Automations (docs/specs/013-workspace/automations.md "Telemetry";
-  // liveworkspace/docs/specs/018-automations/automations.md "Telemetry"): what a design's rules did, counted by its
+  // liveworkspace/docs/specs/018-automations/automations.md "Telemetry"): what a site's rules did, counted by its
   // room, one batch a wake, under the shared `Document` category. Typed by the result ('AutomationDone',
   // 'AutomationFailed', 'AutomationSkipped', 'AutomationWaiting', 'AutomationNoMatch'), the trigger
   // ('AutomationTrigger.<Kind>'), and what else happened ('AutomationPaused', 'AutomationCrashed',
   // 'AutomationQueueFull', 'AutomationTimeMissed', 'AutomationWakeFailed', 'AutomationWakeGaveUp', the Incoming Webhook answers
   // 'AutomationHookAccepted' / 'Unauthorized' / 'RateLimited' / 'Budget' / 'Invalid', and Describe a Rule's
-  // 'AutomationAiDraft' / 'AutomationAiOffTopic'). Never a rule's name, a tab or the design.
+  // 'AutomationAiDraft' / 'AutomationAiOffTopic'). Never a rule's name, a tab or the site.
   'Ran',
 ] as const;
 export type TelemetryAction = (typeof TELEMETRY_ACTIONS)[number];
@@ -403,7 +403,7 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Card',
     'Badge',
     'Step',
-    // An instance of the design's own component (docs/specs/009-elements/components.md), placed from In This Design.
+    // An instance of the site's own component (docs/specs/009-elements/components.md), placed from In This Site.
     'Instance',
   ],
   // Concept graphics (docs/specs/009-elements/concept-graphics.md): the Concepts category.

@@ -37,7 +37,7 @@ const EXPORT_LABEL: Record<Format, string> = {
   pdf: 'PDF',
 };
 
-// A text format taken (downloaded or copied) counts as the design's export.
+// A text format taken (downloaded or copied) counts as the site's export.
 function trackTextExport(format: TextFormat): void {
   track('Document', 'Exported', EXPORT_LABEL[format]);
 }
@@ -67,7 +67,7 @@ const PAGES_CARD_COPY: Partial<Record<Format, string>> = {
 
 type ExportTabDialogProps = {
   tab: Tab;
-  designName: string;
+  siteName: string;
   onClose: () => void;
   // 'tab' (default) exports the whole active tab; 'selection' exports a
   // derived tab whose `elements` are just the multi-selection. The caller
@@ -77,17 +77,17 @@ type ExportTabDialogProps = {
   scope?: 'tab' | 'selection';
   // Owner / design / share context for fetching image bytes so PNG / SVG /
   // PDF embed image + avatar elements (the bitmaps live behind an
-  // authenticated endpoint). Absent (e.g. no design id) → images export as
+  // authenticated endpoint). Absent (e.g. no site id) → images export as
   // their placeholder, same as before.
-  imageContext?: { ownerId: string; designId: string; shareCode: string | null };
+  imageContext?: { ownerId: string; siteId: string; shareCode: string | null };
   // Pages mode's pages (docs/specs/007-editor/pages-mode.md "Export"): PDF, PNG and
   // SVG export all pages or one chosen page, each exactly its sheet. Absent elsewhere.
   pages?: LaidOutPage[];
-  // The design's tabs, for the name a stored tab window's frame shows (docs/specs/009-elements/tab-window.md).
-  designTabs?: readonly Tab[];
+  // The site's tabs, for the name a stored tab window's frame shows (docs/specs/009-elements/tab-window.md).
+  siteTabs?: readonly Tab[];
 };
 
-const NO_DESIGN_TABS: readonly Tab[] = [];
+const NO_SITE_TABS: readonly Tab[] = [];
 
 // The format keys ('file' is the livesites .json).
 export type Format = 'pdf' | 'png' | 'svg' | 'file';
@@ -157,12 +157,12 @@ const TEXT_PANELS: Record<
 // options bleed onto it.
 export function ExportTabDialog({
   tab,
-  designName,
+  siteName,
   onClose,
   scope = 'tab',
   imageContext,
   pages,
-  designTabs,
+  siteTabs,
 }: ExportTabDialogProps) {
   const titleId = useId();
   // null = the format grid; otherwise the picked format's sub-panel.
@@ -186,7 +186,7 @@ export function ExportTabDialog({
     : CARDS;
 
   const isSelection = scope === 'selection';
-  const baseName = tabExportBaseName(designName, tab.name, isSelection);
+  const baseName = tabExportBaseName(siteName, tab.name, isSelection);
 
   // Image / avatar bitmaps + icon catalogues for the image-format preview, loaded once an image format is picked
   // and reused by the export (export-tab-dialog.tsx).
@@ -210,8 +210,8 @@ export function ExportTabDialog({
   // three. Stable across renders so the panel can memoise on the toggles.
   // A stored tab window draws as its frame named for its tab, as on the canvas (docs/specs/009-elements/tab-window.md).
   const windowOpts = useMemo(
-    () => ({ resolveTabWindow: tabWindowNames(designTabs ?? NO_DESIGN_TABS) }),
-    [designTabs],
+    () => ({ resolveTabWindow: tabWindowNames(siteTabs ?? NO_SITE_TABS) }),
+    [siteTabs],
   );
   const renderPreview = useCallback(
     (opts: { pattern: boolean; hiddenLayers: boolean }) =>

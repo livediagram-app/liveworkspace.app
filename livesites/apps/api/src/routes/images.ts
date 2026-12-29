@@ -15,7 +15,7 @@ import {
 } from '@liveworkspace/media';
 import { imageUploadAllowance, readImageUpload } from '@liveworkspace/api-kit/image-upload';
 import { IMAGE_GRANT_IDS_MAX, parseImageGrantIds } from '@liveworkspace/media';
-import { designRoom } from '../design-client';
+import { siteRoom } from '../site-client';
 import { imageSummary, MEDIA_APP, mediaClient, mediaImageOwnerFor, mediaOwner } from '../media';
 import {
   badRequest,
@@ -26,7 +26,7 @@ import {
   notFound,
 } from '../responses';
 import { requireOwner, type RouteContext } from './context';
-import { resolveDesignGrant } from './design-grant';
+import { resolveSiteGrant } from './site-grant';
 import { clientFor } from './index-adapters';
 import {
   galleryDeleteAnswer,
@@ -53,17 +53,17 @@ const teamsOf =
       need,
     );
 
-// `?team=` is a person's or their token's, never a workbench session's (it reaches its one design only).
+// `?team=` is a person's or their token's, never a workbench session's (it reaches its one site only).
 const teamParam = (ctx: RouteContext): string | null =>
   ctx.workbench ? null : ctx.url.searchParams.get('team');
 
 // The caller's grant on `?d=`, read at most once a request (an upload's gallery and its allowance both ask).
 function itemGrantOf(ctx: RouteContext) {
   const d = ctx.url.searchParams.get('d');
-  let read: ReturnType<typeof resolveDesignGrant> | null = null;
+  let read: ReturnType<typeof resolveSiteGrant> | null = null;
   return async () => {
     if (!d) return null;
-    const grant = await (read ??= resolveDesignGrant(ctx, d));
+    const grant = await (read ??= resolveSiteGrant(ctx, d));
     return grant && !(grant instanceof Response) ? grant : null;
   };
 }
@@ -111,7 +111,7 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     // The largest image this caller may send: 10 MB, or with Pro on the better of their own tier and the tier of the
     // owner of the item named in `?d=` (liveworkspace/docs/specs/006-media/media.md "With Pro on"). Read from their
     // entitlements, never from the request, and checked before a byte of the body is read.
-    // The gallery it goes to: `?team=`, or the team of the design it is for, or the caller's own (media.md "Team
+    // The gallery it goes to: `?team=`, or the team of the site it is for, or the caller's own (media.md "Team
     // galleries"). A team's picture counts against the team's Image Storage.
     const itemGrant = itemGrantOf(ctx);
     const gallery = await uploadGalleryOf({
@@ -171,13 +171,13 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
         media,
         caller,
         index: () => usageLookup(ctx),
-        // Every design and item the caller can open that places it (docs/specs/009-elements/images.md).
+        // Every site and item the caller can open that places it (docs/specs/009-elements/images.md).
         everyItem: true,
       }),
     );
   }
 
-  // GET /api/images/unused?d=<designId>&ids=a,b: which of the caller's own pictures nothing but design `d` uses, in any
+  // GET /api/images/unused?d=<siteId>&ids=a,b: which of the caller's own pictures nothing but design `d` uses, in any
   // app (docs/specs/009-elements/images.md "Deleting an unused picture"). Signed in only: a guest, an API token and a
   // workbench session never get the offer. One read of the media service; the editor reads `d` itself.
   if (segments.length === 3 && segments[2] === 'unused' && request.method === 'GET') {
@@ -185,51 +185,51 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     if (owner instanceof Response) return owner;
     if (!ctx.accountUserId || ctx.token || ctx.workbench) return forbidden();
     const d = url.searchParams.get('d');
-    if (!d || d.length > MEDIA_ID_MAX) return badRequest('invalid_design');
+    if (!d || d.length > MEDIA_ID_MAX) return badRequest('invalid_site');
     const ids = parseUnusedImageIds(url.searchParams.get('ids'));
     if (!ids) return badRequest('invalid_ids');
     const answered = await media.unused(await mediaOwner(owner), d, ids);
     if (!answered.ok) return serviceAnswer(answered);
     // The service leaves `d`'s own reference out, and that reference counts what `d`'s kept snapshots name, which
-    // the editor, reading only the live tabs, never sees: the design itself answers those, so a restore never meets a
+    // the editor, reading only the live tabs, never sees: the site itself answers those, so a restore never meets a
     // picture deleted from storage (liveworkspace/docs/specs/006-media/media.md "Unused after a delete"). A room that
     // can't answer means no offer.
     const { unused } = answered.value;
     const retained =
       unused.length === 0
         ? []
-        : await designRoom(env, d)
+        : await siteRoom(env, d)
             .retainedImages(unused)
             .catch(() => null);
     if (retained === null) return imagesUnavailable();
     return json({ unused: withoutRetained(unused, retained) });
   }
 
-  // POST /api/images/grants?d=<designId>: a Participant's placement claim (docs/specs/009-elements/images.md
-  // "Placement grants"). Body `{ ids }`. Their placement reaches the design through its room, which knows no person,
-  // so it leaves no edit key to grant on; the editor claims the images before it sends the ops. The design grants
+  // POST /api/images/grants?d=<siteId>: a Participant's placement claim (docs/specs/009-elements/images.md
+  // "Placement grants"). Body `{ ids }`. Their placement reaches the site through its room, which knows no person,
+  // so it leaves no edit key to grant on; the editor claims the images before it sends the ops. The site grants
   // each of `ids` the caller uploaded, while the index lets the caller add to it (Participant or Editor). Anyone
   // else's image, or an unknown id, is left alone, so a claim can only share the caller's own pictures.
   if (segments.length === 3 && segments[2] === 'grants' && request.method === 'POST') {
     const owner = requireOwner(ctx);
     if (owner instanceof Response) return owner;
-    // A workbench session is its owner's, on their own design: their images serve there without a grant.
+    // A workbench session is its owner's, on their own site: their images serve there without a grant.
     if (ctx.workbench) return notFound();
     const d = url.searchParams.get('d');
     if (!d) return badRequest('missing d');
     const ids = parseImageGrantIds(await request.json().catch(() => null));
     if (!ids) return badRequest(`ids must be 1 to ${IMAGE_GRANT_IDS_MAX} image ids`);
-    const grant = await resolveDesignGrant(ctx, d);
+    const grant = await resolveSiteGrant(ctx, d);
     if (grant instanceof Response) return grant;
     if (!grant) return notFound();
     if (grant.level === 'view' || grant.trashed) return forbidden();
-    const granted = await designRoom(env, d).grantOwnImages(ids, owner);
+    const granted = await siteRoom(env, d).grantOwnImages(ids, owner);
     return json({ granted });
   }
 
   // GET /api/images/:id: byte read. Auth: owner of the
-  // image, OR caller has read access to the design named
-  // by `?d=<designId>` (owner or X-Share-Code) AND that
+  // image, OR caller has read access to the site named
+  // by `?d=<siteId>` (owner or X-Share-Code) AND that
   // design references this image.
   if (segments.length === 3 && request.method === 'GET') {
     const imageId = segments[2]!;
@@ -237,9 +237,9 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     const imageOwner = await mediaImageOwnerFor(media, imageId, callerOwner);
     if (imageOwner === null) return notFound();
     // A design-scope workbench session (docs/specs/013-workspace/workbench-embeds.md) never takes the owner
-    // shortcut and reads through its own design only, so it cannot walk its owner's gallery by id. A workspace
+    // shortcut and reads through its own site only, so it cannot walk its owner's gallery by id. A workspace
     // session reaches the gallery, as the Explorer does, so it reads as its person.
-    const workbench = ctx.workbench?.scope === 'design' ? ctx.workbench : null;
+    const workbench = ctx.workbench?.scope === 'site' ? ctx.workbench : null;
     let allowed = !workbench && callerOwner === imageOwner;
     // A team's picture, read by one of its members, as an owner reads their own (media.md "Team galleries").
     if (!allowed && !workbench && callerOwner && ctx.accountUserId) {
@@ -247,16 +247,16 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     }
     if (!allowed) {
       const d = url.searchParams.get('d');
-      if (d && (!workbench || d === workbench.designId)) {
-        // The reader may read design `d` (the index's grant, a share link's included), AND that design places
+      if (d && (!workbench || d === workbench.siteId)) {
+        // The reader may read design `d` (the index's grant, a share link's included), AND that site places
         // this image AND may serve it: the image's owner owns `d`, or `d` holds a placement grant (a teammate's
         // or collaborator's upload, or a copy). A tab-scoped visitor
         // (docs/specs/013-workspace/tab-scoped-share-links.md) reads the images their own tab uses, not every
-        // image in the design. Answered by the design's own object, from its reference index.
-        const grant = await resolveDesignGrant(ctx, d);
+        // image in the site. Answered by the site's own object, from its reference index.
+        const grant = await resolveSiteGrant(ctx, d);
         if (grant instanceof Response) return grant;
         if (grant) {
-          const room = designRoom(env, d);
+          const room = siteRoom(env, d);
           // A Community post's link opens nothing once the post is hidden or off the Community (grantOn's
           // rule, docs/specs/009-elements/images.md "Readers"): the image read runs outside the room, where
           // grantOn never sees the post, so it asks the room, beside the serve check. Only a link visitor's read
@@ -266,7 +266,7 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
             grant.shareCode ? room.community() : null,
           ]);
           allowed = serves && !(post && !post.open && post.code === grant.shareCode);
-          if (!allowed) console.warn('[images] not servable by design', { designId: d, imageId });
+          if (!allowed) console.warn('[images] not servable by design', { siteId: d, imageId });
         }
       }
     }

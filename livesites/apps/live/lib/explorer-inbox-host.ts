@@ -1,8 +1,8 @@
 'use client';
 
 // What the shared Explorer's Inbox (@liveworkspace/explorer `InboxHost`) needs from livesites beyond the index:
-// the rows of designs kept Offline, which never reach the index (lib/offline/offline-activity.ts), the help
-// article on actions, and telemetry. Designs hold no cards, so no card glyph. The editor's Explorer panel uses it.
+// the rows of sites kept Offline, which never reach the index (lib/offline/offline-activity.ts), the help
+// article on actions, and telemetry. Sites hold no cards, so no card glyph. The editor's Explorer panel uses it.
 
 import type { ActivityAction, ActivityThread } from '@livesites/api-schema';
 import type { InboxAction, InboxThread } from '@liveworkspace/index-client';
@@ -43,8 +43,8 @@ export const trackInbox: InboxTelemetry = (action, type) => {
 
 const placeOf = (r: ActivityAction | ActivityThread) => ({
   app: 'livesites' as const,
-  itemId: r.designId,
-  itemTitle: r.designName,
+  itemId: r.siteId,
+  itemTitle: r.siteName,
   itemTeamId: r.teamId,
   tabId: r.tabId,
   tabName: r.tabName,
@@ -78,14 +78,14 @@ export function localInboxRows(local: OfflineActivity, me: string): InboxLocalRo
     latestAuthorColor: t.latest.authorColor,
     mentionsYou: t.mentionsYou,
     youCommented: t.youCommented,
-    onYourItem: t.onYourDesign,
+    onYourItem: t.onYourSite,
     firstAt: t.firstAt,
     latestAt: t.latest.at,
   });
   return { actions: local.actions.map(action), threads: local.threads.map(thread) };
 }
 
-/** The Explorer's Inbox for this person: their Offline designs' rows, help and telemetry. */
+/** The Explorer's Inbox for this person: their Offline sites' rows, help and telemetry. */
 export function explorerInboxHost(ownerId: string | null): InboxHost {
   return {
     localRows: async () => {
@@ -115,7 +115,7 @@ function inboxApi(ownerId: string): InboxApi {
     });
 }
 
-/** The design the editor has open, its active tab, and the canvas's own Mark Done for an action there. */
+/** The site the editor has open, its active tab, and the canvas's own Mark Done for an action there. */
 type InboxOpenAction = {
   itemId: string;
   tabId: string;
@@ -123,7 +123,7 @@ type InboxOpenAction = {
 };
 
 /** The reading pane's verbs in the editor's panel (@liveworkspace/explorer/inbox-actions): Reply and Resolve on this
- *  app's threads through its comment routes, and Mark Done on an action on the open design's active tab, as the
+ *  app's threads through its comment routes, and Mark Done on an action on the open site's active tab, as the
  *  canvas marks it. Another app's rows through that app's api by the workspace token; Offline's are opened in their place instead. */
 export function explorerInboxActions(
   ownerId: string | null,

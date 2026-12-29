@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  folderNamesInDesign,
+  folderNamesInSite,
   groupTabsIntoRuns,
   normalizeFolderOrder,
   tabFolderName,
@@ -100,13 +100,13 @@ describe('groupTabsIntoRuns', () => {
   });
 });
 
-describe('folderNamesInDesign', () => {
+describe('folderNamesInSite', () => {
   it('lists distinct folder names in first-appearance order', () => {
     const input = [tab('a', 'Org'), tab('b', 'Plans'), tab('c', 'Org'), tab('d')];
-    expect(folderNamesInDesign(input)).toEqual(['Org', 'Plans']);
+    expect(folderNamesInSite(input)).toEqual(['Org', 'Plans']);
   });
 
   it('ignores loose and whitespace-only tabs', () => {
-    expect(folderNamesInDesign([tab('a'), tab('b', '  ')])).toEqual([]);
+    expect(folderNamesInSite([tab('a'), tab('b', '  ')])).toEqual([]);
   });
 });

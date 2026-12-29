@@ -200,7 +200,7 @@ export const INVITES_DECLINED_FROM_EMAIL: Metric = {
     "The recipient turned an invitation down from the email's Decline link, without signing in.",
 };
 
-export const TEAM_DESIGNS_MOVED = chart(
+export const TEAM_SITES_MOVED = chart(
   'Team',
   'Moved',
   'Team Sites Moved',
@@ -249,7 +249,7 @@ export const VIEW_LINKS_SHARED: Metric = {
   title: 'View Links Shared',
 };
 
-// Participant links: take part and write, never reshape the design.
+// Participant links: take part and write, never reshape the site.
 export const PARTICIPATE_LINKS_SHARED: Metric = {
   category: 'Document',
   action: 'Shared',
@@ -265,7 +265,7 @@ export const SHARE_SETTINGS = chart(
   { typeIn: (t) => t !== 'Edit' && t !== 'View' && t !== 'Participate' },
 );
 
-export const DESIGNS_SHARED_TO_A_TEAM: Metric = {
+export const SITES_SHARED_TO_A_TEAM: Metric = {
   category: 'Team',
   action: 'Added',
   type: 'Design',
@@ -368,8 +368,8 @@ export const TEAM_ACTIVITY: MetricStack = {
     INVITES_ACCEPTED,
     INVITES_DECLINED,
     INVITES_DECLINED_FROM_EMAIL,
-    DESIGNS_SHARED_TO_A_TEAM,
-    TEAM_DESIGNS_MOVED,
+    SITES_SHARED_TO_A_TEAM,
+    TEAM_SITES_MOVED,
     INVITE_LINKS_SHARED,
     TEAM_CHANGES,
     TEAM_REMOVALS,
@@ -415,7 +415,7 @@ export const ACTIVITY_RESOLVED = chart(
   "A thread resolved, an action marked done in the editor's panel, or an access request shared or declined, from the Explorer's Inbox reading pane.",
 );
 
-// Explorer Home (docs/specs/013-workspace/explorer-home.md): first-run arrivals, designs opened from each part of
+// Explorer Home (docs/specs/013-workspace/explorer-home.md): first-run arrivals, sites opened from each part of
 // Home, summaries expanded, and failed reads retried. The Landing and Nav arrivals stopped when the Explorer moved
 // to liveworkspace.app, so their charts went (_shared/retired-explorer.ts).
 export const HOME_WELCOMES = chart(
@@ -426,7 +426,7 @@ export const HOME_WELCOMES = chart(
   { types: ['Welcome'] },
 );
 
-export const HOME_DESIGNS_OPENED = chart(
+export const HOME_SITES_OPENED = chart(
   'Home',
   'Selected',
   'Starts Taken from Home',
@@ -461,7 +461,7 @@ export const HOME_AND_ACTIVITY: MetricStack = {
   blurb: "Keeping up with what changed: Explorer Home and the Explorer's Inbox.",
   members: [
     HOME_WELCOMES,
-    HOME_DESIGNS_OPENED,
+    HOME_SITES_OPENED,
     HOME_PICKS,
     HOME_LOADS,
     ACTIVITY_OPENED,

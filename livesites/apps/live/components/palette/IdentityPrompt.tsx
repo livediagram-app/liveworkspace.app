@@ -11,20 +11,20 @@ import { CanvasModalCard } from '@liveworkspace/workbench/components/palette/Can
 import { IdentityNameRow } from './IdentityNameRow';
 import { SparkleIcon } from '@liveworkspace/workbench/components/palette/template-picker-icons';
 
-// The visitor name prompt (docs/specs/007-editor/new-design-route.md): someone joining another person's design
+// The visitor name prompt (docs/specs/007-editor/new-site-route.md): someone joining another person's design
 // confirms the name others will see on their cursor and comments before they join. Join keeps the name typed, Cancel,
 // the X and Escape the one they had. A signed-in visitor's name is their account's, shown locked.
 export function IdentityPrompt({
   participant,
-  designName,
+  siteName,
   lockedName,
   canComment = true,
   onJoin,
   onCancel,
 }: {
   participant: Participant;
-  // Greets the visitor by the design ("Welcome to 'API sketch'").
-  designName?: string;
+  // Greets the visitor by the site ("Welcome to 'API sketch'").
+  siteName?: string;
   // The account's name: the input reads it, locked.
   lockedName?: string | null;
   // False for a Viewer, who never comments (docs/specs/013-workspace/share-roles.md): the name shows on its cursor
@@ -45,7 +45,7 @@ export function IdentityPrompt({
   }, [participant.name, nameLocked]);
   useEscape(onCancel);
   const effectiveName = name.trim() || participant.name;
-  const title = designName?.trim() ? `Welcome to '${designName.trim()}'` : 'Welcome to this site';
+  const title = siteName?.trim() ? `Welcome to '${siteName.trim()}'` : 'Welcome to this site';
   return (
     <CanvasModalCard label="Confirm your name" width="sm:w-[26rem]">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 pb-5 pt-6 dark:border-slate-800">

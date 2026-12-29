@@ -178,7 +178,7 @@ export function svgFontDefs(fontIds: readonly string[]): string {
 // The <defs> block for every distinct element shadow in the list (docs/specs/008-canvas/element-shadows.md):
 // one feDropShadow filter per unique value, ids matching what svgBoxed
 // references. Empty string when nothing carries a shadow, so shadow-less
-// designs stay byte-identical to before.
+// sites stay byte-identical to before.
 export function svgShadowDefs(elements: Element[]): string {
   const defs = new Map<string, string>();
   for (const el of elements) {
@@ -241,8 +241,8 @@ export function boxedNeedsSvgRaster(
 
 // Render a tab's elements to a complete SVG string on a solid background, sized
 // to the content bounds with padding. Layer bands paint bottom -> top with
-// frame sections behind their band-mates (docs/specs/006-design/layers.md + docs/specs/008-canvas/canvas-and-palette.md), everything else
-// in array order as on the canvas. Hidden layers are skipped, so server snapshots (docs/specs/006-design/design-snapshots.md) and
+// frame sections behind their band-mates (docs/specs/006-site/layers.md + docs/specs/008-canvas/canvas-and-palette.md), everything else
+// in array order as on the canvas. Hidden layers are skipped, so server snapshots (docs/specs/006-site/site-snapshots.md) and
 // MCP inline images match what the canvas shows. No backdrop pattern: that is an
 // in-app export extra (apps/live/lib/export-tab).
 export function renderElementsToSvg(
@@ -262,7 +262,7 @@ export function renderElementsToSvg(
 ): string {
   const frame = opts.frame;
   const padding = frame ? 0 : (opts.padding ?? EXPORT_PADDING);
-  // A section's comment host is never drawn (docs/specs/006-design/design-snapshots.md "Site tabs").
+  // A section's comment host is never drawn (docs/specs/006-site/site-snapshots.md "Site tabs").
   const visible = visibleLayerElements(tab.elements, tab.layers).filter(
     (el) => !isSectionThreadHost(el) && (!frame || frame.reaches(el, tab.elements)),
   );
@@ -302,7 +302,7 @@ export function renderElementsToSvg(
   if (shadowDefs) parts.push(shadowDefs);
   const sketchArtDefs = svgSketchArtDefs(visible, tab.finish);
   if (sketchArtDefs) parts.push(sketchArtDefs);
-  // Per band, in the canvas's paint order (docs/specs/006-design/layers.md): arrows and boxes
+  // Per band, in the canvas's paint order (docs/specs/006-site/layers.md): arrows and boxes
   // interleave by array order, so an arrow sent behind a box stays behind it.
   // A dimmed layer wraps its band in a <g opacity>.
   // The tab's tag colours (docs/specs/009-elements/tag-colours.md): a mapped card's edge and chips.

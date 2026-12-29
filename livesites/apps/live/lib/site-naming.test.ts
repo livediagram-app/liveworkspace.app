@@ -1,8 +1,8 @@
 // What a person makes in livesites is a Site (docs/specs/003-system-architecture/domain-language.md "Site"): every word
-// the editor shows says Site, never "design", though the code keeps the fork's design model (`/design/<id>`,
-// `apiNoun: 'design'`, the `designs` API paths, identifiers such as `designList`). This guard reads the editor's
+// the editor shows says Site, never "design", though the code keeps the fork's design model (`/site/<id>`,
+// `apiNoun: 'design'`, the `designs` API paths, identifiers such as `siteList`). This guard reads the editor's
 // copy, its string literals and JSX text, and fails on "design" used as the item noun. "document" is guarded for the
-// whole product by packages/design/src/design-naming.test.ts.
+// whole product by packages/design/src/site-naming.test.ts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -105,8 +105,8 @@ function copyByLine(src: string): string[] {
   });
 }
 
-// What is code inside a string, not copy: a path, a module or a slug the word is joined into (`/designs/<id>`,
-// `@/lib/recent-designs-snapshot`, `exporting-designs`), and a quoted identifier standing alone (a collection, a
+// What is code inside a string, not copy: a path, a module or a slug the word is joined into (`/sites/<id>`,
+// `@/lib/recent-sites-snapshot`, `exporting-designs`), and a quoted identifier standing alone (a collection, a
 // settings section id).
 const CODE = /[\w@./-]*(?:[-/_.@]designs?\b|designs?[-/_.](?=[\w@]))[\w@./-]*/gi;
 const IDENTIFIER = /(?:^|\u2016)\s*designs?\s*(?=\u2016|$)/g;
@@ -163,13 +163,13 @@ describe('the copy the guard reads', () => {
     ]);
     expect(words("const t = 'The design’s colours';")).toEqual(['The design']);
     expect(words("const t = 'Open this design.';")).toEqual(['this design']);
-    expect(words("import x from '@/lib/recent-designs-snapshot';")).toEqual([]);
+    expect(words("import x from '@/lib/recent-sites-snapshot';")).toEqual([]);
   });
 
   it('leaves the code, the comments and the Design panel alone', () => {
-    expect(words('const url = `${API_BASE}/designs/${id}`;')).toEqual([]);
+    expect(words('const url = `${API_BASE}/sites/${id}`;')).toEqual([]);
     expect(words("const c = { collection: 'designs' };")).toEqual([]);
-    expect(words('const { designs, teamDesigns } = input;')).toEqual([]);
+    expect(words('const { designs, teamSites } = input;')).toEqual([]);
     expect(words('// Opens this design in a new tab.\nconst a = 1;')).toEqual([]);
     expect(words("const t = 'Design';")).toEqual([]);
     expect(words("const t = 'Open the design panel';")).toEqual([]);

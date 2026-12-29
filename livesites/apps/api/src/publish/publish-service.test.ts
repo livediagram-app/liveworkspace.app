@@ -21,17 +21,17 @@ function setUp(site: Site = bakerySite()) {
   const now = () => t;
   const { env, sql } = sqliteD1();
   sql.exec(
-    `INSERT INTO design (id, saved_at, created_at, name, owner_id) VALUES ('site-1', 1, 1, 'Bakery', 'user_o')`,
+    `INSERT INTO site (id, saved_at, created_at, name, owner_id) VALUES ('site-1', 1, 1, 'Bakery', 'user_o')`,
   );
   const writeSite = (s: Site) => {
-    sql.prepare('DELETE FROM design_tabs').run();
+    sql.prepare('DELETE FROM site_tabs').run();
     sql.prepare('DELETE FROM tabs').run();
     sql
       .prepare('INSERT INTO tabs (id, name, data, updated_at) VALUES (?, ?, ?, 1)')
       .run('t1', 'Site', JSON.stringify({ id: 't1', name: 'Site', elements: [], site: s }));
     sql
       .prepare(
-        "INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('site-1', 't1', 0, 1)",
+        "INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES ('site-1', 't1', 0, 1)",
       )
       .run();
   };
@@ -49,7 +49,7 @@ function setUp(site: Site = bakerySite()) {
     placed: new Set<string>(),
   };
   const pc: PublishContext = {
-    db: env.DESIGN_DB,
+    db: env.SITE_DB,
     bucket,
     registry: registry.api,
     siteId: 'site-1',
@@ -68,7 +68,7 @@ function setUp(site: Site = bakerySite()) {
     writeSite,
     advance: (ms: number) => (t += ms),
     status: () =>
-      publishStatus(pc, { can: CAN, customDomainsAvailable: false, designName: 'Bakery' }),
+      publishStatus(pc, { can: CAN, customDomainsAvailable: false, siteName: 'Bakery' }),
   };
 }
 

@@ -1,6 +1,6 @@
 // Per-tab calls: lazy load, upsert (the autosave path), the unload flush, comments, cross-design link, and delete.
 // The calls live once in @liveworkspace/workbench/lib/api/tab-calls; this binds them to this editor's api core, its
-// `/designs` paths, its offline store and its own ways of marking an open and holding a grant.
+// `/sites` paths, its offline store and its own ways of marking an open and holding a grant.
 import {
   CHANGESET_SEEN_HEADER,
   TAB_SAVE_CHANGES_HEADER,
@@ -19,11 +19,11 @@ import {
   isOfflineIdSync,
   offlineDeleteTab,
   offlineLoadTab,
-  offlineFlushDesign,
+  offlineFlushSite,
   offlineSaveTab,
 } from '../offline/offline-store';
 import { offlineRecordOpen } from '../offline/offline-opens';
-import { heldDesignGrant } from './design-grants';
+import { heldSiteGrant } from './site-grants';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import {
   API_BASE,
@@ -40,20 +40,20 @@ import {
   saveTimeoutSignal,
 } from './core';
 
-// The unload flush's requests go at once, with the grant they hold (apiFetch `designGrant: false`).
-const NO_GRANT_WAIT = { designGrant: false } as const;
+// The unload flush's requests go at once, with the grant they hold (apiFetch `siteGrant: false`).
+const NO_GRANT_WAIT = { siteGrant: false } as const;
 
-/** The headers an unload request about one design carries, built synchronously: identity, the share link, the held
+/** The headers an unload request about one site carries, built synchronously: identity, the share link, the held
  *  grant and the share password. Null for a signed-in owner with no cached token, whose requests would only 401. */
 export const unloadHeaders = createUnloadHeaders({
   identityHeaders: (...args) => identityHeaders(...args),
   getLastKnownToken: () => getLastKnownToken(),
-  heldGrant: (...args) => heldDesignGrant(...args),
+  heldGrant: (...args) => heldSiteGrant(...args),
   grantHeader: INDEX_GRANT_HEADER,
   getSessionSharePassword: () => getSessionSharePassword(),
 });
 
-// This browser's drafts of the unload flush's tabs (docs/specs/006-design/delta-saves.md "Drafts of unsaved changes").
+// This browser's drafts of the unload flush's tabs (docs/specs/006-site/delta-saves.md "Drafts of unsaved changes").
 export const TAB_DRAFTS_DB = 'livesites-drafts';
 
 const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
@@ -72,8 +72,8 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     tabForWire: (tab) => tabForWire(tab),
     saveTimeoutSignal: (body) => saveTimeoutSignal(body),
   },
-  itemPath: 'designs',
-  idKey: 'designId',
+  itemPath: 'sites',
+  idKey: 'siteId',
   changesetSeenHeader: CHANGESET_SEEN_HEADER,
   offline: {
     isOfflineId: (id) => isOfflineId(id),
@@ -81,10 +81,10 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
     loadTab: (id, tabId) => offlineLoadTab(id, tabId),
     saveTab: (id, tab, now) => offlineSaveTab(id, tab, now),
     deleteTab: (id, tabId, now) => offlineDeleteTab(id, tabId, now),
-    flush: (id, change, now) => offlineFlushDesign(id, change, now),
+    flush: (id, change, now) => offlineFlushSite(id, change, now),
     recordOpen: (id, now) => offlineRecordOpen(id, now),
   },
-  // An open of the design is the index's to record, beside the tab read.
+  // An open of the site is the index's to record, beside the tab read.
   onOpen: (id, shareCode) => {
     const share = shareCode ? { code: shareCode, password: getSessionSharePassword() } : null;
     void indexClient.recordOpen(id, share).catch((err: unknown) => {
@@ -96,24 +96,24 @@ const calls = createTabCalls<Tab, typeof NO_GRANT_WAIT, TabSummary>({
   saveChangesHeader: TAB_SAVE_CHANGES_HEADER,
   unloadHeaders,
   noGrantWait: NO_GRANT_WAIT,
-  // The autosave sends the changed elements when a base copy is held (docs/specs/006-design/delta-saves.md).
+  // The autosave sends the changed elements when a base copy is held (docs/specs/006-site/delta-saves.md).
   delta: { diff: diffToElementOps },
   // The unload flush keeps a draft of each tab it sends in this browser (delta-saves.md "Drafts of unsaved changes").
   drafts: createTabDraftStore(TAB_DRAFTS_DB),
 });
 
 // The full tab and its revision (docs/specs/024-agents/agent-changesets.md "The tab revision"), lazily when the user
-// opens a tab; `open` declares the read an open of the design (docs/specs/013-workspace/explorer-home.md "Opens").
-// Every editor load reads this browser's draft of the tab beside it (docs/specs/006-design/delta-saves.md "Drafts
+// opens a tab; `open` declares the read an open of the site (docs/specs/013-workspace/explorer-home.md "Opens").
+// Every editor load reads this browser's draft of the tab beside it (docs/specs/006-site/delta-saves.md "Drafts
 // of unsaved changes"): one put back waits in apiTakeDraftReplay, one dropped is told to onTabDraft.
 export const apiLoadTabRevisioned = (
   ownerId: string,
-  designId: string,
+  siteId: string,
   tabId: string,
   shareCode: string | null,
   opts: { open?: boolean; hold?: boolean } = {},
 ): Promise<{ tab: Tab; rev: number; hold?: () => void; unanswered?: readonly Tab[] } | null> =>
-  calls.loadTabRevisioned(ownerId, designId, tabId, shareCode, { ...opts, draft: true });
+  calls.loadTabRevisioned(ownerId, siteId, tabId, shareCode, { ...opts, draft: true });
 
 // A draft a load put back, once, for the editor to put on screen as an unsaved edit; and every draft put back or
 // dropped (useTabDrafts).
@@ -121,7 +121,7 @@ export const apiTakeDraftReplay = calls.takeDraftReplay;
 export const apiDiscardDraft = calls.discardDraft;
 export const onTabDraft = calls.onDraft;
 
-// A peer's save moves the base copy (docs/specs/006-design/delta-saves.md): the digest a save of a tab that wrote a
+// A peer's save moves the base copy (docs/specs/006-site/delta-saves.md): the digest a save of a tab that wrote a
 // revision announces to the room (`tab-saved`), and a peer's announcement taken over the tab as the baseline holds it.
 export const apiSavedTabDigest = calls.savedDigest;
 export const apiAdoptPeerSave = calls.adoptPeerSave;
@@ -129,10 +129,10 @@ export const apiAdoptPeerSave = calls.adoptPeerSave;
 // The tab alone, for callers that need no revision (a duplicate, Take Offline, the Drive mirror).
 export const apiLoadTab = calls.loadTab;
 
-// Upsert a single tab: the active edit path (docs/specs/006-design/per-tab-storage.md).
+// Upsert a single tab: the active edit path (docs/specs/006-site/per-tab-storage.md).
 export const apiSaveTab: (
   ownerId: string,
-  designId: string,
+  siteId: string,
   tab: Tab,
   shareCode?: string | null,
   opts?: {
@@ -145,9 +145,9 @@ export const apiSaveTab: (
 ) => Promise<number | null> = calls.saveTab;
 
 // The last-ditch `beforeunload` flush of pending tab and meta writes, synchronous and keepalive.
-export function flushDesignSavesBeacon(args: {
+export function flushSiteSavesBeacon(args: {
   ownerId: string;
-  designId: string;
+  siteId: string;
   shareCode: string | null;
   changedTabs: Tab[];
   deletedIds: string[];
@@ -161,13 +161,13 @@ export function flushDesignSavesBeacon(args: {
   changesetSeen?: ReadonlyMap<string, number>;
   saveChanges?: ReadonlyMap<string, string>;
 }): void {
-  calls.flushSavesBeacon({ ...args, itemId: args.designId });
+  calls.flushSavesBeacon({ ...args, itemId: args.siteId });
 }
 
 // Append a comment to one element's thread on a tab: the view-role visitor's write path. Answers the new comment.
 export const apiAddComment: (
   ownerId: string,
-  designId: string,
+  siteId: string,
   tabId: string,
   elementId: string,
   text: string,

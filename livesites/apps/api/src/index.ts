@@ -12,7 +12,7 @@ import {
   WORKBENCH_SESSION_PREFIX,
 } from '@livesites/api-schema';
 import { handleTokens } from './routes/tokens';
-import { DesignRoom as DesignRoomObject } from './design-room/design-room';
+import { SiteRoom as SiteRoomObject } from './site-room/site-room';
 import { SiteRegistry as SiteRegistryObject } from './publish/site-registry';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
@@ -43,7 +43,7 @@ import { handleCapabilities } from './routes/capabilities';
 import { handleOpenapi } from './routes/openapi';
 import { handleUnfurl } from './routes/unfurl';
 import type { RouteContext, WorkbenchContext } from './routes/context';
-import { handleDesigns } from './routes/designs';
+import { handleSites } from './routes/sites';
 import { handleParticipants } from './routes/participants';
 import { handlePreferences } from './routes/preferences';
 import { handleFolders } from './routes/folders';
@@ -65,7 +65,7 @@ import type { Env } from './types';
 
 // Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
 // switches this Worker's senders, its handlers and Durable Objects read each key's new value.
-export const DesignRoom = serviceKeysObject(DesignRoomObject);
+export const SiteRoom = serviceKeysObject(SiteRoomObject);
 // The one registry of published sites (docs/specs/040-publishing/blueprints/publish-api.md "Where things live").
 export const SiteRegistry = serviceKeysObject(SiteRegistryObject);
 
@@ -99,12 +99,12 @@ async function routeApiRequest(
     return handleAuth(request, env, segments, (p) => executionCtx?.waitUntil(p));
   }
 
-  // The One Explorer index's server-to-server doors into a design's content (routes/internal-items.ts): their own
+  // The One Explorer index's server-to-server doors into a site's content (routes/internal-items.ts): their own
   // key, never a person's identity, so answered before identity and the per-owner limits.
   if (segments[1] === 'internal')
     return handleInternalItems(request, env, (p) => executionCtx?.waitUntil(p));
 
-  // An Incoming Webhook call to a design's rule (docs/specs/013-workspace/automations.md): its rule's secret, never
+  // An Incoming Webhook call to a site's rule (docs/specs/013-workspace/automations.md): its rule's secret, never
   // a person, so answered before identity, with its own body, type and network checks (routes/automation-hook-route.ts).
   if (segments[1] === 'hooks') return handleAutomationHook(request, env);
 
@@ -191,7 +191,7 @@ async function routeApiRequest(
   // a per-network 'anonymous' key so one unauthenticated client still
   // can't burn the global quota. The telemetry relay (/api/events)
   // is deliberately exempt: it's anonymous, high-frequency, and
-  // must never compete with a user's real design writes for the
+  // must never compete with a user's real site writes for the
   // per-owner write budget (docs/specs/017-telemetry/telemetry.md). Client-side batching keeps
   // its volume low instead.
   const isWrite =
@@ -209,7 +209,7 @@ async function routeApiRequest(
     request.method === 'DELETE' && segments[1] === 'tokens' && segments[2] === 'current';
   // Nor does a view-only room ticket (docs/specs/015-api/api.md, the MCP view's live updates): it writes nothing
   // and admits only a watcher, at view.
-  const isViewOnlyTicket = isViewOnlyRoomTicketMint(request.method, segments, url, 'designs');
+  const isViewOnlyTicket = isViewOnlyRoomTicketMint(request.method, segments, url, 'sites');
   if (tokenAuth?.readOnly && isWrite && !isSelfRevoke && !isViewOnlyTicket) {
     return forbidden('read_only_token');
   }
@@ -243,7 +243,7 @@ async function routeApiRequest(
   // whole session's realtime (the connector has no reconnect loop).
   // Mint volume is one per room join and the route does no
   // unbounded work, so it isn't a quota-exhaustion vector.
-  const isRoomTicketMint = segments[1] === 'designs' && segments[3] === 'room-ticket';
+  const isRoomTicketMint = segments[1] === 'sites' && segments[3] === 'room-ticket';
   // ...but not unthrottled: each mint may ask the index for a grant. Its own bucket per
   // caller network, or per API token for a token's mint (an MCP server's arrives over the service binding with no
   // address: api.md "Rate limiting"), so a flood is bounded without touching anyone's autosave budget.
@@ -339,8 +339,8 @@ async function routeApiRequest(
       return await handleImages(ctx);
     case 'walkthroughs':
       return await handleWalkthroughs(ctx);
-    case 'designs':
-      return await handleDesigns(ctx);
+    case 'sites':
+      return await handleSites(ctx);
     case 'library':
       return await handleLibrary(ctx);
     case 'folders':
@@ -407,7 +407,7 @@ const worker = {
     const response = await guardRequest(
       () => routeApiRequest(request, env, executionCtx),
       () => {
-        // The route by its words only (`Put.Designs.Tabs`), never an id.
+        // The route by its words only (`Put.Sites.Tabs`), never an id.
         const route = apiRouteLabel(request.method, request.url);
         return {
           route,
@@ -428,9 +428,9 @@ const worker = {
   },
 
   // Scheduled handler (wrangler.toml's one cron). The Trash, its purge and the empty-design sweep are the index's
-  // (liveworkspace/docs/specs/004-index/index-service.md); a design's changesets are kept by the design's own Durable
-  // Object, swept by its daily upkeep alarm (design-room.ts `maintain`); its images' references go to the media
-  // service from its outbox (design-outbox.ts); a person's workbench is liveworkspace's. What is
+  // (liveworkspace/docs/specs/004-index/index-service.md); a site's changesets are kept by the site's own Durable
+  // Object, swept by its daily upkeep alarm (site-room.ts `maintain`); its images' references go to the media
+  // service from its outbox (site-outbox.ts); a person's workbench is liveworkspace's. What is
   // left is the daily announce that this app's set of image references is complete, so a quiet day never holds the
   // media service's unused-image sweep up.
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {

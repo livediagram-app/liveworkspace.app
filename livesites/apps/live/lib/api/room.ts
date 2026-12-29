@@ -4,10 +4,10 @@
 // `RoomIncoming`) live in `@livesites/api-schema` so the editor and
 // (eventually) any other client share one definition. The client itself (the socket's lifecycle, its
 // keepalive, reconnect backoff, outbox and sequence acks) is shared with livedocuments in
-// `@liveworkspace/workbench/lib/room-client`; this door binds it to the design wire and keeps the exports.
+// `@liveworkspace/workbench/lib/room-client`; this door binds it to the site wire and keeps the exports.
 import {
   ACCESS_CHANGED_CLOSE,
-  DESIGN_TRASHED_CLOSE,
+  SITE_TRASHED_CLOSE,
   isMutationOpKind,
   ROOM_PING,
   ROOM_PONG,
@@ -24,7 +24,7 @@ import {
   type RoomConnectOptions,
 } from '@liveworkspace/workbench/lib/room-client';
 import { splitPresenceFrame } from '../agent-presence-rows';
-import { noteServerBuild, noteServerDesignFormat } from '../server-release';
+import { noteServerBuild, noteServerSiteFormat } from '../server-release';
 import { startEditorTiming } from '../timing';
 import { wsUrl } from './core';
 
@@ -37,18 +37,18 @@ export {
 } from '@liveworkspace/workbench/lib/room-client';
 
 export type RoomHandlers = RoomClientHandlers<RoomOp, ParticipantPresence> & {
-  // The design went to the Trash (docs/specs/013-workspace/trash.md): the room
-  // closed this socket with DESIGN_TRASHED_CLOSE and will refuse every
+  // The site went to the Trash (docs/specs/013-workspace/trash.md): the room
+  // closed this socket with SITE_TRASHED_CLOSE and will refuse every
   // reconnect, so the connector stops and says so, once.
-  onDesignTrashed?: () => void;
+  onSiteTrashed?: () => void;
 };
 
 /** Who this client says it is to the room: the room overrides `id` (see connectRoom). `picture`: the published
  *  Google picture (liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures"), which the room keeps only from an account. */
 type RoomSelf = { id: string; name: string; color: string; key?: string; picture?: string };
 
-const designWire: RoomClientWire<RoomOp, ParticipantPresence, RoomHandlers> = {
-  trashedClose: DESIGN_TRASHED_CLOSE,
+const siteWire: RoomClientWire<RoomOp, ParticipantPresence, RoomHandlers> = {
+  trashedClose: SITE_TRASHED_CLOSE,
   accessChangedClose: ACCESS_CHANGED_CLOSE,
   workbenchEndedClose: WORKBENCH_ENDED_CLOSE,
   ping: ROOM_PING,
@@ -56,15 +56,15 @@ const designWire: RoomClientWire<RoomOp, ParticipantPresence, RoomHandlers> = {
   isMutationOpKind,
   opForTheWire: (op) => opForTheWire(op) as RoomOp,
   splitPresenceFrame,
-  noteServerFormat: noteServerDesignFormat,
+  noteServerFormat: noteServerSiteFormat,
   noteServerBuild,
   startTiming: startEditorTiming,
-  socketUrl: (designId, qs) => wsUrl(`/designs/${designId}/ws${qs ? `?${qs}` : ''}`),
-  onTrashed: (handlers) => handlers.onDesignTrashed?.(),
+  socketUrl: (siteId, qs) => wsUrl(`/sites/${siteId}/ws${qs ? `?${qs}` : ''}`),
+  onTrashed: (handlers) => handlers.onSiteTrashed?.(),
 };
 
 export function connectRoom(
-  designId: string,
+  siteId: string,
   // The room OVERRIDES `id` with its own per-socket presence id (docs/specs/015-api/public-api-and-tokens.md §6).
   initialParticipant: RoomSelf,
   handlers: RoomHandlers,
@@ -77,8 +77,8 @@ export function connectRoom(
   updateSelf: (participant: RoomSelf) => void;
 } {
   return connectRoomClient<RoomOp, RoomOutgoing, ParticipantPresence, RoomSelf, RoomHandlers>(
-    designWire,
-    designId,
+    siteWire,
+    siteId,
     initialParticipant,
     handlers,
     options,

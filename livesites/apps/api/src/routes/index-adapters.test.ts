@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../types';
 import { handleFolders } from './folders';
-import { handleDesignIndexRoutes, handleDesignList } from './design-index-routes';
+import { handleSiteIndexRoutes, handleSiteList } from './site-index-routes';
 import { handleShare } from './share';
 import { handleTeams } from './teams';
 import { handleTrash } from './trash';
@@ -11,11 +11,11 @@ import type { RouteContext } from './context';
 // always read (index-adapters.ts): each is one index request per page, as the caller (an API token's account,
 // with this app's key).
 
-// A design with no Community post: the share resolve asks its room (routes/share.ts).
+// A site with no Community post: the share resolve asks its room (routes/share.ts).
 const ENV = {
   INDEX_ORIGIN: 'https://index.test',
   INDEX_KEY: 'k',
-  DESIGN_ROOM: {
+  SITE_ROOM: {
     idFromName: (name: string) => name,
     get: () => ({ community: async () => null }),
   },
@@ -83,19 +83,19 @@ function ctx(
   } as unknown as RouteContext;
 }
 
-describe('GET /api/designs', () => {
-  it("lists the caller's own designs in one request a page, as design summaries", async () => {
+describe('GET /api/sites', () => {
+  it("lists the caller's own sites in one request a page, as design summaries", async () => {
     routes['GET /items'] = () => Response.json({ items: [item('A'), item('B')], nextCursor: null });
-    const res = await handleDesignList(ctx('GET', '/api/designs'));
+    const res = await handleSiteList(ctx('GET', '/api/sites'));
     expect(res.status).toBe(200);
-    const { designs } = await res.json<{
-      designs: { id: string; name: string; stats: unknown }[];
+    const { sites: siteItems } = await res.json<{
+      sites: { id: string; name: string; stats: unknown }[];
     }>();
-    expect(designs.map((p) => [p.id, p.name])).toEqual([
+    expect(siteItems.map((p) => [p.id, p.name])).toEqual([
       ['A', 'Design A'],
       ['B', 'Design B'],
     ]);
-    expect(designs[0]!.stats).toMatchObject({ elements: 3, comments: 1 });
+    expect(siteItems[0]!.stats).toMatchObject({ elements: 3, comments: 1 });
     expect(calls).toHaveLength(1);
     expect(calls[0]!.search).toContain('app=livesites');
     expect(calls[0]!.search).toContain('team=personal');
@@ -103,26 +103,26 @@ describe('GET /api/designs', () => {
 
   it('reads at most five pages', async () => {
     routes['GET /items'] = () => Response.json({ items: [item('A')], nextCursor: 'more' });
-    await handleDesignList(ctx('GET', '/api/designs'));
+    await handleSiteList(ctx('GET', '/api/sites'));
     expect(calls).toHaveLength(5);
   });
 
   it("answers the index's refusal as its own, and 503 when the index cannot be reached", async () => {
     routes['GET /items'] = () => Response.json({ error: 'forbidden' }, { status: 403 });
-    expect((await handleDesignList(ctx('GET', '/api/designs'))).status).toBe(403);
+    expect((await handleSiteList(ctx('GET', '/api/sites'))).status).toBe(403);
     vi.stubGlobal('fetch', async () => {
       throw new Error('down');
     });
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect((await handleDesignList(ctx('GET', '/api/designs'))).status).toBe(503);
+    expect((await handleSiteList(ctx('GET', '/api/sites'))).status).toBe(503);
   });
 });
 
-describe('the index doors on one design', () => {
+describe('the index doors on one site', () => {
   it('takes an item offline for good, not to the Trash', async () => {
     routes['DELETE /items/P'] = () => new Response(null, { status: 204 });
-    const res = await handleDesignIndexRoutes(
-      ctx('DELETE', '/api/designs/P', { headers: { 'X-Design-Conversion': 'offline' } }),
+    const res = await handleSiteIndexRoutes(
+      ctx('DELETE', '/api/sites/P', { headers: { 'X-Site-Conversion': 'offline' } }),
     );
     expect(res!.status).toBe(204);
     // Its 204 carries the CORS headers every other answer does, so a cross-origin caller can read it.
@@ -132,12 +132,12 @@ describe('the index doors on one design', () => {
 
   it('trashes, and deletes for good on ?permanent=1', async () => {
     routes['DELETE /items/P'] = () => new Response(null, { status: 204 });
-    const trashed = (await handleDesignIndexRoutes(ctx('DELETE', '/api/designs/P')))!;
+    const trashed = (await handleSiteIndexRoutes(ctx('DELETE', '/api/sites/P')))!;
     expect(trashed.status).toBe(204);
     expect(trashed.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(
-      (await handleDesignIndexRoutes(ctx('DELETE', '/api/designs/P?permanent=1')))!.status,
-    ).toBe(204);
+    expect((await handleSiteIndexRoutes(ctx('DELETE', '/api/sites/P?permanent=1')))!.status).toBe(
+      204,
+    );
     expect(calls.map((c) => c.search)).toEqual(['?from=live', '?permanent=true']);
   });
 
@@ -157,14 +157,14 @@ describe('the index doors on one design', () => {
         },
         { status: 201 },
       );
-    const res = await handleDesignIndexRoutes(
-      ctx('POST', '/api/designs/P/share', { body: { role: 'view', expiry: 'week', tabId: 't1' } }),
+    const res = await handleSiteIndexRoutes(
+      ctx('POST', '/api/sites/P/share', { body: { role: 'view', expiry: 'week', tabId: 't1' } }),
     );
     expect(res!.status).toBe(201);
     expect(await res!.json()).toEqual({
       link: {
         code: 'CODE2345',
-        designId: 'P',
+        siteId: 'P',
         role: 'view',
         createdAt: 1,
         expiry: 'week',
@@ -183,7 +183,7 @@ describe('the index doors on one design', () => {
       [{ role: 'view', expiry: 7 }, 'invalid_expiry'],
       [{ role: 'view', tabId: 5 }, 'invalid_tab'],
     ] as const) {
-      const res = await handleDesignIndexRoutes(ctx('POST', '/api/designs/P/share', { body }));
+      const res = await handleSiteIndexRoutes(ctx('POST', '/api/sites/P/share', { body }));
       expect(res!.status).toBe(400);
       expect(await res!.json()).toEqual({ error });
     }
@@ -193,22 +193,22 @@ describe('the index doors on one design', () => {
   it('copies, the copy being the caller own', async () => {
     routes['POST /items/P/copy'] = () =>
       Response.json({ item: item('C', { title: 'Copy' }) }, { status: 201 });
-    const res = await handleDesignIndexRoutes(
-      ctx('POST', '/api/designs/P/copy', { body: { name: 'Copy' } }),
+    const res = await handleSiteIndexRoutes(
+      ctx('POST', '/api/sites/P/copy', { body: { name: 'Copy' } }),
     );
     expect(res!.status).toBe(201);
-    expect((await res!.json<{ design: { id: string } }>()).design.id).toBe('C');
+    expect((await res!.json<{ site: { id: string } }>()).site.id).toBe('C');
   });
 
-  it('leaves every other design route to the design', async () => {
-    expect(await handleDesignIndexRoutes(ctx('GET', '/api/designs/P'))).toBeNull();
-    expect(await handleDesignIndexRoutes(ctx('PUT', '/api/designs/P/tabs/t1'))).toBeNull();
+  it('leaves every other site route to the site', async () => {
+    expect(await handleSiteIndexRoutes(ctx('GET', '/api/sites/P'))).toBeNull();
+    expect(await handleSiteIndexRoutes(ctx('PUT', '/api/sites/P/tabs/t1'))).toBeNull();
     expect(calls).toEqual([]);
   });
 });
 
 describe('the Trash, folders, teams and links', () => {
-  it('lists the Trash with each design purge date and its team name', async () => {
+  it('lists the Trash with each site purge date and its team name', async () => {
     routes['GET /trash'] = () =>
       Response.json({
         items: [item('T', { teamId: 'team1', trashedAt: 1000, trashReason: 'deleted' })],
@@ -323,7 +323,7 @@ describe('the Trash, folders, teams and links', () => {
       Response.json({ item: item('P'), level: 'view', tabId: null });
     const res = await handleShare(ctx('GET', '/api/share/CODE2345'));
     expect(await res.json()).toEqual({
-      design: { id: 'P', name: 'Design P' },
+      site: { id: 'P', name: 'Design P' },
       role: 'view',
       tabId: null,
     });

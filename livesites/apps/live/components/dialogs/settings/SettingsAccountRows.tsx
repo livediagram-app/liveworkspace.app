@@ -70,7 +70,7 @@ export function SettingsResetSettingsRow({
 // Delete account. Signed-in only, and not because of the UI: the api's
 // DELETE /api/account is signed-in only by design (docs/specs/014-identity/profile-and-email-notifications.md), since the whole
 // point is wiping data bound to a VERIFIED identity. A guest's owner id is an
-// unverified header, so honouring it would let anyone wipe anyone's designs.
+// unverified header, so honouring it would let anyone wipe anyone's sites.
 // The row still renders for guests, saying why, rather than vanishing, so the
 // answer to "can I delete my data?" is in the panel either way.
 export const DELETE_ACCOUNT_SIGNED_IN =

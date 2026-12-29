@@ -21,7 +21,7 @@
   "dependencies": {
     "@livesites/api-schema": "workspace:*",
     "@livesites/design": "workspace:*",
-    "@livesites/design-views": "workspace:*",
+    "@livesites/site-views": "workspace:*",
     "@livesites/edit-operations": "workspace:*",
     "@livesites/page-lint": "workspace:*",
     "@livesites/templates": "workspace:*",

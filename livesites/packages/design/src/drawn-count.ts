@@ -1,4 +1,4 @@
-// What a tab has to draw (docs/specs/006-design/design-snapshots.md "Site tabs"), stored as `tabs.element_count`: an
+// What a tab has to draw (docs/specs/006-site/site-snapshots.md "Site tabs"), stored as `tabs.element_count`: an
 // empty tab is never asked for a picture. Its elements and its form, as every product with Form tabs counts them
 // (@liveworkspace/model-core/drawn-count), less a section's comment hosts, which are never drawn, plus a site's
 // sections, which are what a site tab draws.

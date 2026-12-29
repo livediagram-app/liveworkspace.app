@@ -153,7 +153,7 @@ export const PAGE_MOTION_CATALOGUE: readonly PageMotionEntry[] = [
   },
 ];
 
-// The theme colourings a motion comes in are the design's, so a theme change made anywhere moves a page on one
+// The theme colourings a motion comes in are the site's, so a theme change made anywhere moves a page on one
 // (page-theme-follow).
 export {
   colouringOf,

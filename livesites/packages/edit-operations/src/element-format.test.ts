@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENT_FIELD_NAMES } from '@livesites/design';
-import { estimateTokens } from '@livesites/design-views';
+import { estimateTokens } from '@livesites/site-views';
 import {
   addableKinds,
   elementFormatText,

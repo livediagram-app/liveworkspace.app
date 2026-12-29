@@ -56,18 +56,18 @@ export function capWorkbenchRole(role: WorkbenchRole, ceiling?: WorkbenchRole): 
 // Scopes (docs/specs/013-workspace/workbench-embeds.md "Two scopes")
 // ---------------------------------------------------------------------
 
-// What a ticket, session or pairing reaches: one design, or the person's whole workspace.
-export const WORKBENCH_SCOPES = ['design', 'workspace'] as const;
+// What a ticket, session or pairing reaches: one site, or the person's whole workspace.
+export const WORKBENCH_SCOPES = ['site', 'workspace'] as const;
 export type WorkbenchScope = (typeof WORKBENCH_SCOPES)[number];
 
 export function isWorkbenchScope(value: unknown): value is WorkbenchScope {
   return WORKBENCH_SCOPES.some((scope) => scope === value);
 }
 
-// A workspace pairing also covers the design scope; a design pairing never covers the workspace, so reaching
+// A workspace pairing also covers the site scope; a site pairing never covers the workspace, so reaching
 // the whole workspace is always its own approval.
 export function pairingCoversScope(pairing: WorkbenchScope, asked: WorkbenchScope): boolean {
-  return pairing === 'workspace' || asked === 'design';
+  return pairing === 'workspace' || asked === 'site';
 }
 
 // ---------------------------------------------------------------------
@@ -107,11 +107,11 @@ export function parseWorkbenchOrigin(
 
 // `scope` absent is `design`, so the callers from before scopes read unchanged.
 export type WorkbenchTicketRequest =
-  | { scope?: 'design'; designId: string; tabId?: string; origin: string }
+  | { scope?: 'site'; siteId: string; tabId?: string; origin: string }
   | { scope: 'workspace'; folderId?: string; origin: string };
 export type WorkbenchTicketResponse = {
   url: string;
-  designId: string;
+  siteId: string;
   tabId: string | null;
   expiresAt: number;
 };
@@ -139,10 +139,10 @@ export type WorkbenchSessionResponse = {
   expiresAt: number;
   person: WorkbenchPerson;
 } & (
-  | { scope: 'design'; designId: string; folderId: null; tabId: string | null }
-  | { scope: 'workspace'; designId: null; folderId: string | null; tabId: null }
+  | { scope: 'site'; siteId: string; folderId: null; tabId: string | null }
+  | { scope: 'workspace'; siteId: null; folderId: string | null; tabId: null }
 );
-export type WorkbenchDesignSessionResponse = Extract<WorkbenchSessionResponse, { scope: 'design' }>;
+export type WorkbenchSiteSessionResponse = Extract<WorkbenchSessionResponse, { scope: 'site' }>;
 export type WorkbenchWorkspaceSessionResponse = Extract<
   WorkbenchSessionResponse,
   { scope: 'workspace' }
@@ -192,18 +192,18 @@ export function normaliseWorkbenchName(value: unknown): string | null {
 // Confinement (blueprint "A request bearing lvw_", "The choke point by scope")
 // ---------------------------------------------------------------------
 
-type WorkbenchRouteVerdict = 'allow' | 'confined' | 'other-design';
+type WorkbenchRouteVerdict = 'allow' | 'confined' | 'other-site';
 
-// What the verdict reads of a session: its scope, its design (the design scope's only) and its owner.
+// What the verdict reads of a session: its scope, its site (the site scope's only) and its owner.
 export type WorkbenchConfinementSession =
-  | { scope: 'design'; designId: string; ownerId: string }
-  | { scope: 'workspace'; designId: null; ownerId: string };
+  | { scope: 'site'; siteId: string; ownerId: string }
+  | { scope: 'workspace'; siteId: null; ownerId: string };
 
-// Headers that would lend a session someone else's access. The design scope refuses all three; the workspace
-// scope lets a share link's code and password through, since a design shared with the person is reached by its
+// Headers that would lend a session someone else's access. The site scope refuses all three; the workspace
+// scope lets a share link's code and password through, since a site shared with the person is reached by its
 // link (WB53), and still refuses the guest header, so a session never acts as someone else.
 export function workbenchAmbientHeaders(scope: WorkbenchScope): readonly string[] {
-  return scope === 'design' ? ['X-Share-Code', 'X-Owner-Id', 'X-Share-Password'] : ['X-Owner-Id'];
+  return scope === 'site' ? ['X-Share-Code', 'X-Owner-Id', 'X-Share-Password'] : ['X-Owner-Id'];
 }
 
 // One allowed route shape: methods and a path under /api. `:doc` must be the session's design, `:owner` the
@@ -218,7 +218,7 @@ const shape = (methods: string, path: string): RouteShape => ({
 
 const ALL_METHODS = 'GET,POST,PUT,DELETE';
 
-// The design scope: what the editor of one design needs.
+// The site scope: what the editor of one site needs.
 const WORKBENCH_ROUTES: readonly RouteShape[] = [
   shape('GET', 'capabilities'),
   shape('GET', 'openapi.json'),
@@ -231,25 +231,25 @@ const WORKBENCH_ROUTES: readonly RouteShape[] = [
   shape('GET', 'preferences'),
   shape('POST', 'images'),
   shape('GET', 'images/:p'),
-  shape('GET,PUT', 'designs/:doc'),
-  shape('GET,PUT,DELETE', 'designs/:doc/tabs/:p'),
-  shape('PUT', 'designs/:doc/tabs/:p/name'),
-  shape('POST', 'designs/:doc/tabs/:p/changesets'),
-  shape('POST', 'designs/:doc/changesets/:p/revert'),
-  shape('GET', 'designs/:doc/changesets'),
-  shape('GET', 'designs/:doc/changesets/:p'),
-  shape('GET', 'designs/:doc/comments'),
-  shape('GET', 'designs/:doc/tabs/:p/render.svg'),
-  shape('POST', 'designs/:doc/tabs/:p/comments'),
-  shape('POST', 'designs/:doc/tabs/:p/comments/:p/reply'),
-  shape('POST', 'designs/:doc/tabs/:p/comments/:p/resolve'),
-  shape('POST', 'designs/:doc/tabs/:p/comments/:p/reopen'),
-  shape('DELETE', 'designs/:doc/tabs/:p/comments/:p'),
-  shape('POST', 'designs/:doc/room-ticket'),
+  shape('GET,PUT', 'sites/:doc'),
+  shape('GET,PUT,DELETE', 'sites/:doc/tabs/:p'),
+  shape('PUT', 'sites/:doc/tabs/:p/name'),
+  shape('POST', 'sites/:doc/tabs/:p/changesets'),
+  shape('POST', 'sites/:doc/changesets/:p/revert'),
+  shape('GET', 'sites/:doc/changesets'),
+  shape('GET', 'sites/:doc/changesets/:p'),
+  shape('GET', 'sites/:doc/comments'),
+  shape('GET', 'sites/:doc/tabs/:p/render.svg'),
+  shape('POST', 'sites/:doc/tabs/:p/comments'),
+  shape('POST', 'sites/:doc/tabs/:p/comments/:p/reply'),
+  shape('POST', 'sites/:doc/tabs/:p/comments/:p/resolve'),
+  shape('POST', 'sites/:doc/tabs/:p/comments/:p/reopen'),
+  shape('DELETE', 'sites/:doc/tabs/:p/comments/:p'),
+  shape('POST', 'sites/:doc/room-ticket'),
   shape('DELETE', 'workbench/sessions/current'),
 ];
 
-// The workspace scope: everything the Explorer does, and the editor of every design in it. Never the account
+// The workspace scope: everything the Explorer does, and the editor of every site in it. Never the account
 // (profile, preferences' writes, the guest migration, tokens and pairings, team administration, the account, the AI
 // assistant), and never a route the minting token could not call (WB51).
 const WORKSPACE_ROUTES: readonly RouteShape[] = [
@@ -261,7 +261,7 @@ const WORKSPACE_ROUTES: readonly RouteShape[] = [
   shape('GET', 'preferences'),
   shape('GET', 'participants/:owner'),
   shape('GET', 'share/**'),
-  ...['designs', 'folders', 'trash', 'images'].map((resource) =>
+  ...['sites', 'folders', 'trash', 'images'].map((resource) =>
     shape(ALL_METHODS, `${resource}/**`),
   ),
   shape('GET', 'teams'),
@@ -271,8 +271,8 @@ const WORKSPACE_ROUTES: readonly RouteShape[] = [
 
 // Inside an allowed workspace resource, the doors that stay closed: Community publishing and an agent's presence.
 const WORKSPACE_CLOSED: readonly RouteShape[] = [
-  shape(ALL_METHODS, 'designs/:p/community/**'),
-  shape(ALL_METHODS, 'designs/:p/tabs/:p/presence'),
+  shape(ALL_METHODS, 'sites/:p/community/**'),
+  shape(ALL_METHODS, 'sites/:p/tabs/:p/presence'),
 ];
 
 // Words a `:p` never matches: sibling routes that share a prefix with an allowed shape but are confined
@@ -295,7 +295,7 @@ function matches(
   if (wild ? rest.length < fixed.length : rest.length !== fixed.length) return false;
   return fixed.every((part, i) => {
     const seg = rest[i]!;
-    if (part === ':doc') return seg === session.designId;
+    if (part === ':doc') return seg === session.siteId;
     if (part === ':owner') return seg === session.ownerId;
     if (part === ':p') return seg.length > 0 && !WORKBENCH_RESERVED_SEGMENTS.has(seg);
     return seg === part;
@@ -309,9 +309,9 @@ const anyMatches = (
   session: WorkbenchConfinementSession,
 ) => routes.some((route) => route.methods.includes(method) && matches(route, rest, session));
 
-// `segments` as the api splits the path: `['api', 'designs', ...]`. In the design scope, a design route naming
-// any other design answers as if that design were absent, whatever follows, so nothing leaks its existence. In
-// the workspace scope every design is the person's to try: the route decides, with the owner's identity.
+// `segments` as the api splits the path: `['api', 'sites', ...]`. In the site scope, a site route naming
+// any other site answers as if that site were absent, whatever follows, so nothing leaks its existence. In
+// the workspace scope every site is the person's to try: the route decides, with the owner's identity.
 export function workbenchRouteVerdict(
   method: string,
   segments: readonly string[],
@@ -324,8 +324,8 @@ export function workbenchRouteVerdict(
       !anyMatches(WORKSPACE_CLOSED, method, rest, session);
     return allowed ? 'allow' : 'confined';
   }
-  if (rest[0] === 'designs' && rest.length >= 2 && rest[1] !== session.designId) {
-    return 'other-design';
+  if (rest[0] === 'sites' && rest.length >= 2 && rest[1] !== session.siteId) {
+    return 'other-site';
   }
   return anyMatches(WORKBENCH_ROUTES, method, rest, session) ? 'allow' : 'confined';
 }

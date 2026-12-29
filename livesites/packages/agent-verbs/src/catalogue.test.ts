@@ -11,7 +11,7 @@ import {
   verbById,
   verbsOf,
 } from './catalogue';
-import { estimateTokens } from '@livesites/design-views';
+import { estimateTokens } from '@livesites/site-views';
 import { GUIDE_TOPIC_MAX_TOKENS, GUIDE_TOPIC_NAMES, GUIDE_TOPICS, isGuideTopic } from './guides';
 import {
   renderSkill,
@@ -178,7 +178,7 @@ describe('the guides and the skill', () => {
       'livesites presence clear',
     ])
       expect(text, command).toContain(command);
-    // The tail of a long selection reads the live selection (design-views "show selected").
+    // The tail of a long selection reads the live selection (site-views "show selected").
     expect(text).toContain('… and 14 more');
     expect(text).toContain('--view show --ref selected');
   });
@@ -227,18 +227,15 @@ describe('the verbs the CLI handles', () => {
     ]);
     expect([pull.text!({ paths: ['a'] }), pull.quiet!({ paths: ['a'] })]).toEqual([['a'], ['a']]);
     expect(tabRender.text!({ lines: ['p'] })).toEqual(['p']);
-    expect(exportAll.text!({ paths: ['a'], designs: 1, exit: 0 })).toEqual([
-      'a',
-      '1 site · 1 file',
-    ]);
-    expect(exportAll.text!({ paths: ['a', 'b'], designs: 2, exit: 0 })).toEqual([
+    expect(exportAll.text!({ paths: ['a'], sites: 1, exit: 0 })).toEqual(['a', '1 site · 1 file']);
+    expect(exportAll.text!({ paths: ['a', 'b'], sites: 2, exit: 0 })).toEqual([
       'a',
       'b',
       '2 sites · 2 files',
     ]);
     expect([
-      exportAll.quiet!({ paths: ['a'], designs: 1, exit: 0 }),
-      exportAll.exitCode!({ paths: [], designs: 0, exit: 6 }),
+      exportAll.quiet!({ paths: ['a'], sites: 1, exit: 0 }),
+      exportAll.exitCode!({ paths: [], sites: 0, exit: 6 }),
     ]).toEqual([['a'], 6]);
     expect(
       authStatus.text!({

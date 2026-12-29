@@ -96,7 +96,7 @@ describe('both, on the shape of what they return', () => {
 
   it('hands an unparseable colour straight back', () => {
     // The documented failsafe. Tabs carry user-picked colours
-    // and older designs predate the hex-only rule, so a CSS name or an rgb()
+    // and older sites predate the hex-only rule, so a CSS name or an rgb()
     // string does reach here: it must pass through, not become '#NaNNaNNaN'.
     for (const bad of ['', 'rgb(1,2,3)', 'transparent', 'not a colour']) {
       expect(tint(bad, 0.5)).toBe(bad);

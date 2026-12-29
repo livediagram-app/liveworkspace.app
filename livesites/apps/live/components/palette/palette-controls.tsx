@@ -11,7 +11,7 @@ import {
   standardOptions,
 } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
-import { useDesignColours } from '@/hooks/ui/useDesignColours';
+import { useSiteColours } from '@/hooks/ui/useSiteColours';
 
 // The theme-tinted palette tile + its tint context moved to
 // PaletteIconButton.tsx; re-exported so existing imports keep working.
@@ -106,7 +106,7 @@ function useColourWell({
   // The trigger, held in state (a callback ref) so the popover can anchor to it during render.
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const appearance = useCanvasSurface();
-  const yours = useDesignColours();
+  const yours = useSiteColours();
   const standard =
     tones.length === 1
       ? [standardGroup(tones[0]!, appearance, 'hex')]

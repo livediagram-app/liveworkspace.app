@@ -14,7 +14,7 @@ import { TELEMETRY_TYPE_PATTERN, isValidTelemetryEvent } from './telemetry-schem
 describe('CTA_SOURCES', () => {
   // Pinned: renaming a source starts a fresh series on the public dashboard
   // and orphans every stored row, so it should be a deliberate edit here.
-  it('is the table docs/specs/019-marketing/landing-funnel.md designs', () => {
+  it('is the table docs/specs/019-marketing/landing-funnel.md sites', () => {
     expect(ALL_CTA_SOURCES).toEqual([
       'Home.Header',
       'Home.HeaderBlank',
@@ -171,7 +171,7 @@ describe('ctaSurfaceOfPath', () => {
 
   it('leaves the editor and other pages out', () => {
     expect(ctaSurfaceOfPath('/new')).toBeNull();
-    expect(ctaSurfaceOfPath('/design')).toBeNull();
+    expect(ctaSurfaceOfPath('/site')).toBeNull();
     expect(ctaSurfaceOfPath('/explorer/recent')).toBeNull();
     expect(ctaSurfaceOfPath('/features')).toBeNull();
     expect(ctaSurfaceOfPath('/terms')).toBeNull();

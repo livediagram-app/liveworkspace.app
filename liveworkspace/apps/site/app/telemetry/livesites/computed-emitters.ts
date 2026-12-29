@@ -81,7 +81,7 @@ const APPEARANCE_LABELS = tokensAfter(
   '};',
 );
 
-// The Trash a restored design sat in: useDesignTrashed's `from`.
+// The Trash a restored design sat in: useSiteTrashed's `from`.
 const TRASH_TYPES = ['Personal', 'Team'];
 
 // The image picker's search failures (@liveworkspace/workbench lib/image-search/telemetry.ts):
@@ -175,7 +175,7 @@ const ELEMENT_WHY = 'an element kind, as the palette catalogue spells it';
 const API_ERRORS = [
   'Http403.LoadTab.Forbidden',
   'Http500.SaveTab',
-  'Network.Put.Designs.Tabs',
+  'Network.Put.Sites.Tabs',
   'Auth.NoSessionToken',
   'SaveFailed.TypeError',
 ];
@@ -198,13 +198,13 @@ const UI_SCALE_PARTS = [
 
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
-  'apps/live/app/design/[id]/editor-state/useEditorElements.ts Element·Changed': {
+  'apps/live/app/site/[id]/editor-state/useEditorElements.ts Element·Changed': {
     values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
   },
   // The shared Resources dialog (packages/workbench ElementResourcesDialog) types a link by its place: a web
   // address, a tab, another file of this app, or another app's file.
   'packages/workbench/src/components/dialogs/ElementResourcesDialog.tsx Element·Linked': {
-    values: ['Url', 'Tab', 'Design', 'App'],
+    values: ['Url', 'Tab', 'Site', 'App'],
   },
   // The UI Scale slider's per-part rows (UI_SCALE_PARTS above).
   'apps/live/components/dialogs/settings/settings-catalogue.ts UI·Changed': {
@@ -237,7 +237,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // Agent presence (docs/specs/024-agents/agent-presence.md), typed by the same front door.
   'apps/api/src/routes/agent-presence-routes.ts Agent·Present': { values: AGENT_FRONT_DOORS },
   'apps/api/src/index.ts Error·Api': {
-    values: ['Internal.Put.Designs.Tabs', 'Internal.Get.Designs'],
+    values: ['Internal.Put.Sites.Tabs', 'Internal.Get.Sites'],
     open: 'Internal.<Method>.<Route>, the route the worker was serving',
   },
 
@@ -251,7 +251,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // The MCP worker.
   'apps/mcp/src/tool-annotations.ts Mcp·Used': { values: MCP_TOOLS },
   'apps/mcp/src/api.ts Error·Api': {
-    values: ['Http503.CreateDesign', 'Internal.ReadDesign'],
+    values: ['Http503.CreateSite', 'Internal.ReadSite'],
     open: 'a status or Internal, plus the tool that failed',
   },
 
@@ -280,8 +280,8 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   },
 
   // The Automations screen's templates (docs/specs/013-workspace/automations.md "Templates"): one per template id,
-  // DESIGN_TEMPLATES in @livesites/design/automations, written out as this app takes no dependency on it.
-  'apps/live/components/automations/design-plumbing.ts UI·Opened': {
+  // SITE_TEMPLATES in @livesites/design/automations, written out as this app takes no dependency on it.
+  'apps/live/components/automations/site-plumbing.ts UI·Opened': {
     values: [
       'feedback-slack',
       'feedback-done',
@@ -312,16 +312,16 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: SLUG_WHY,
   },
   'packages/ui/src/page-view-tracker.tsx Page·View': {
-    values: ['/', '/design', '/explorer/timeline', '/help/canvas/links', '/telemetry'],
+    values: ['/', '/site', '/explorer/timeline', '/help/canvas/links', '/telemetry'],
     open: 'the page path, ids and query strings stripped',
   },
 
   // The editor.
-  'apps/live/app/design/[id]/useElementCreation.ts Element·Added': {
+  'apps/live/app/site/[id]/useElementCreation.ts Element·Added': {
     values: ELEMENT_KINDS,
     open: ELEMENT_WHY,
   },
-  'apps/live/app/design/[id]/useTemplateFlow.ts Template·Used': {
+  'apps/live/app/site/[id]/useTemplateFlow.ts Template·Used': {
     values: TEMPLATES,
     open: TEMPLATE_WHY,
   },
@@ -331,14 +331,9 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   },
   // A section connected to another app's item (livesites/docs/specs/050-connected-content): one value per kind.
   'apps/live/components/site/connected/ConnectContentSheet.tsx Element·Added': {
-    values: [
-      'SiteConnectedArticle',
-      'SiteConnectedDoc',
-      'SiteConnectedForm',
-      'SiteConnectedDesign',
-    ],
+    values: ['SiteConnectedArticle', 'SiteConnectedDoc', 'SiteConnectedForm', 'SiteConnectedSite'],
   },
-  'apps/live/app/design/[id]/useDesignTrashed.ts Trash·Restored': { values: TRASH_TYPES },
+  'apps/live/app/site/[id]/useSiteTrashed.ts Trash·Restored': { values: TRASH_TYPES },
   // Home's first-run welcome, through the Explorer's welcome host, and a card picked from Most Used or Recent (or See
   // More followed) and a failed read of Home retried, through its onHome prop (@liveworkspace/explorer).
   'apps/live/app/embed/workbench/ExplorerHost.tsx Home·Selected': {
@@ -412,18 +407,18 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // the load named by its error.
   'packages/workbench/src/hooks/persistence/useIdentityBootstrapCore.ts Error·Warning': {
     values: [
-      'DesignLoad.TimedOut.Identity',
-      'DesignLoad.TimedOut.Participant',
-      'DesignLoad.TimedOut.Design',
-      'DesignLoad.TimedOut.Share',
-      'DesignLoad.TimedOut.FirstTab',
-      'DesignLoad.AutoReload',
-      'DesignLoad.Late',
+      'SiteLoad.TimedOut.Identity',
+      'SiteLoad.TimedOut.Participant',
+      'SiteLoad.TimedOut.Design',
+      'SiteLoad.TimedOut.Share',
+      'SiteLoad.TimedOut.FirstTab',
+      'SiteLoad.AutoReload',
+      'SiteLoad.Late',
     ],
   },
   'packages/workbench/src/hooks/persistence/useIdentityBootstrapCore.ts Error·Client': {
-    values: ['DesignLoad.TypeError', 'DesignLoad.Error'],
-    open: 'DesignLoad.<ErrorName>',
+    values: ['SiteLoad.TypeError', 'SiteLoad.Error'],
+    open: 'SiteLoad.<ErrorName>',
   },
   'apps/live/components/providers/ErrorTelemetryBoot.tsx Error·Warning': {
     values: ['OfflineStore.Unavailable', 'SessionToken.TimedOut', 'SessionToken.Unreachable'],

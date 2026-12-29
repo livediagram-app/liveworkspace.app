@@ -23,7 +23,7 @@ import { useAuthHrefs } from '@/components/chrome/auth-shared';
 import { BrandMark } from '@liveworkspace/brand';
 import { SITE_TEMPLATES, type SiteTemplate } from '@livesites/templates/site';
 import { SITE_DESCRIBE_MAX, siteFromDescription } from '@livesites/templates/site/describe';
-import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { track } from '@/lib/telemetry';
@@ -63,12 +63,12 @@ const CARD_OFF =
 export function StartSiteDialog() {
   const { replace: replaceSite, tabId } = useSite();
   const editor = useOptionalEditorContext();
-  const designName = editor?.designName;
+  const siteName = editor?.siteName;
   // The site a start makes, and the item named after it while still untitled (itemNameAfterStart).
   const replace = (site: Site) => {
     replaceSite(site);
-    const named = itemNameAfterStart(designName, site);
-    if (named) editor?.nameDesign(named);
+    const named = itemNameAfterStart(siteName, site);
+    if (named) editor?.nameSite(named);
   };
   const phone = useIsMobileViewport();
   const [way, setWay] = useState<StartWay>('template');
@@ -90,7 +90,7 @@ export function StartSiteDialog() {
   const close = () => {
     abort.current?.abort();
     closeStartForBlank(tabId, 'blank');
-    replace(makeStartSite('blank', null, designName));
+    replace(makeStartSite('blank', null, siteName));
   };
   const describe = async () => {
     const text = words.trim();
@@ -114,8 +114,8 @@ export function StartSiteDialog() {
     }
   };
   const fromWireframe = async () => {
-    const design = wire.design;
-    if (!ownerId || !design || !wire.pageId || busy) return;
+    const picked = wire.design;
+    if (!ownerId || !picked || !wire.pageId || busy) return;
     const controller = new AbortController();
     abort.current = controller;
     setBusy(true);
@@ -123,13 +123,13 @@ export function StartSiteDialog() {
     try {
       const elements = (await connectedApi.wireframe(
         ownerId,
-        design.itemId,
+        picked.itemId,
         wire.pageId,
         controller.signal,
       )) as WireframeElement[];
       const name =
-        siteNameFrom(designName) === 'Untitled Site' ? design.name : siteNameFrom(designName);
-      replace(siteFromWireframe(name, elements, { designId: design.itemId, name: design.name }));
+        siteNameFrom(siteName) === 'Untitled Site' ? picked.name : siteNameFrom(siteName);
+      replace(siteFromWireframe(name, elements, { designId: picked.itemId, name: picked.name }));
       track('Template', 'Used', START_TELEMETRY.wireframe);
     } catch (e) {
       if (!controller.signal.aborted)
@@ -150,7 +150,7 @@ export function StartSiteDialog() {
       void fromWireframe();
       return;
     }
-    replace(makeStartSite(chosenWay, chosenTemplate, designName));
+    replace(makeStartSite(chosenWay, chosenTemplate, siteName));
     track('Template', 'Used', START_TELEMETRY[chosenWay]);
   };
 

@@ -4,12 +4,12 @@
 // tab, one lookup and one resolve per instance whose main carries a link.
 import type { Element } from './index';
 import { isScreenLink, type ScreenLink } from './page-link';
-import { isInstance, type ComponentLookup, type DesignComponent } from './components';
+import { isInstance, type ComponentLookup, type CanvasComponent } from './components';
 import { resolveInstance } from './component-resolve';
 
 // A main's elements with a screen link, memoised by the main's object: a main is replaced, never changed in place.
-const linkedCache = new WeakMap<DesignComponent, readonly Element[]>();
-function linkedMembers(main: DesignComponent): readonly Element[] {
+const linkedCache = new WeakMap<CanvasComponent, readonly Element[]>();
+function linkedMembers(main: CanvasComponent): readonly Element[] {
   let got = linkedCache.get(main);
   if (!got) {
     got = main.elements.filter((el) => isScreenLink(el.link));
@@ -20,7 +20,7 @@ function linkedMembers(main: DesignComponent): readonly Element[] {
 
 // The main an instance plays links from: none while its edit session is open, as its members are then on the tab
 // themselves, links and all.
-function playingMain(el: Element, lookup: ComponentLookup | undefined): DesignComponent | null {
+function playingMain(el: Element, lookup: ComponentLookup | undefined): CanvasComponent | null {
   if (!lookup || !isInstance(el) || el.componentEditBy) return null;
   const main = lookup(el.componentId);
   return main && linkedMembers(main).length > 0 ? main : null;

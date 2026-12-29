@@ -19,7 +19,7 @@ export const scoreRound = createScoreRound({
   runChecks,
   parseTranscript,
   metricsOf,
-  emptySnapshot: { designs: [] },
+  emptySnapshot: { sites: [] },
 });
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))

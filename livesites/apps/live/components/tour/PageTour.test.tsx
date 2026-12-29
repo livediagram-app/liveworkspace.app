@@ -12,7 +12,7 @@ import { PagePanel, type PagePanelTab } from '@/components/canvas/PagePanel';
 import { PAGE_TOUR_HELP, PageShowMeButton, PageTourStage, usePageTour } from './PageTour';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
-// jsdom lays nothing out, so "on screen" is just "in the design" here.
+// jsdom lays nothing out, so "on screen" is just "in the site" here.
 vi.mock('@liveworkspace/workbench/components/tour/tour-dom', async (actual) => ({
   ...(await actual<typeof import('@liveworkspace/workbench/components/tour/tour-dom')>()),
   waitForSelector: async (selector: string) => document.querySelector<HTMLElement>(selector),

@@ -89,7 +89,7 @@ describe('OpenAPI manifest ↔ dispatch (method, path-template) parity', () => {
     expect(vocabulary.size).toBeGreaterThan(15);
     expect(sweep.stoodFor).toBeGreaterThan(1000);
     expect(results.filter((r) => r.outcome === 'routed').length).toBeGreaterThan(10);
-    // Fewer since folders, sharing and filing moved to the index: what is left reaches a design or a workbench.
+    // Fewer since folders, sharing and filing moved to the index: what is left reaches a site or a workbench.
     expect(results.filter((r) => r.outcome === 'storage').length).toBeGreaterThan(30);
   });
 
@@ -119,7 +119,7 @@ describe('OpenAPI manifest ↔ dispatch (method, path-template) parity', () => {
     expect(phantom, `documented but not dispatched: ${phantom.join(', ')}`).toEqual([]);
   });
 
-  it('designs every path the dispatch serves', () => {
+  it('sites every path the dispatch serves', () => {
     const undocumented = [
       ...new Set(
         results
@@ -131,7 +131,7 @@ describe('OpenAPI manifest ↔ dispatch (method, path-template) parity', () => {
     expect(undocumented, `dispatched but not documented: ${undocumented.join(', ')}`).toEqual([]);
   });
 
-  it('designs every method a handler answers before touching storage', () => {
+  it('sites every method a handler answers before touching storage', () => {
     // A `routed` outcome is definitive about the method as well as the path.
     // A `storage` outcome is not (the handler loaded something before
     // branching on the verb), which is what the per-segment verb check in
@@ -148,7 +148,7 @@ describe('OpenAPI manifest ↔ dispatch (method, path-template) parity', () => {
     expect(undocumented, `answered but not documented: ${undocumented.join(', ')}`).toEqual([]);
   });
 
-  it('designs every literal the dispatch discriminates on, at its position', () => {
+  it('sites every literal the dispatch discriminates on, at its position', () => {
     // A literal route shadowed by a parameter sibling (`/teams/stats` next to
     // `/teams/{id}`) matches the parameter's template above and would pass.
     // The route code comparing `segments[k] === 'stats'` is what gives it

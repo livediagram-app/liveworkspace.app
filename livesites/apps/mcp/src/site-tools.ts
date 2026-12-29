@@ -1,5 +1,5 @@
 // The site tools (docs/specs/024-agents/site-for-agents.md, docs/specs/015-api/mcp-server.md §4.9h): change_site and
-// publish_site, over the calls the CLI shares (@livesites/agent-verbs). The site view is read_design's view "site".
+// publish_site, over the calls the CLI shares (@livesites/agent-verbs). The site view is read_site's view "site".
 // A refusal is a tool error that names the change and what it takes.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
@@ -19,13 +19,13 @@ export const siteRefusalText = (r: { message: string; change?: number }) =>
   r.change === undefined ? r.message : `Change ${r.change + 1}: ${r.message}`;
 
 export const siteAnswerOf = (env: Env, done: SiteDone) => ({
-  designId: done.designId,
+  siteId: done.siteId,
   tabId: done.tabId,
   rev: done.tab.rev,
   lines: done.lines,
   pages: done.pages,
   checks: done.checks,
-  url: deepLink(env, done.designId),
+  url: deepLink(env, done.siteId),
 });
 
 export function registerSiteTools(server: McpServer, env: Env): void {
@@ -33,7 +33,7 @@ export function registerSiteTools(server: McpServer, env: Env): void {
     const api = clientFor(env, requireToken(extra));
     const done = await changeSite(
       api,
-      args.designId,
+      args.siteId,
       {
         ...(args.tabId ? { tabId: args.tabId } : {}),
         // The api reads each change strictly; the schema only names the fields.
@@ -47,13 +47,13 @@ export function registerSiteTools(server: McpServer, env: Env): void {
 
   registerTool(server, env, mcpPublishSite, async (args, extra) => {
     const api = clientFor(env, requireToken(extra));
-    const done = await publishSite(api, args.designId, {
+    const done = await publishSite(api, args.siteId, {
       ...(args.name ? { name: args.name } : {}),
       ...(args.unpublish ? { unpublish: true } : {}),
     });
     if (!done.ok) return errorResult(done.message);
     return textResult({
-      designId: done.designId,
+      siteId: done.siteId,
       state: done.state,
       url: done.url,
       changes: done.changes,

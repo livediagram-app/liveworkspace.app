@@ -1,8 +1,8 @@
-// Tab folders (docs/specs/006-design/tab-folders.md). A design's tabs are a single flat,
+// Tab folders (docs/specs/006-site/tab-folders.md). A site's tabs are a single flat,
 // ordered list; a folder is a maximal *run of adjacent tabs* that
 // share a folder name, drawn under one collapsible chip. There is
 // no second ordering dimension and no folder entity: a folder is
-// just the name string carried per-tab (on the design_tabs link).
+// just the name string carried per-tab (on the site_tabs link).
 //
 // This module is the single home for three pure helpers shared by
 // the tab-bar renderer, the client save path, and the server route:
@@ -11,7 +11,7 @@
 //     true after any reorder or membership change)
 //   - groupTabsIntoRuns:    turns a normalized list into render
 //     groups (loose tab | folder + its tabs)
-//   - folderNamesInDesign: distinct existing folder names
+//   - folderNamesInSite: distinct existing folder names
 
 import type { Tab } from './index';
 
@@ -30,7 +30,7 @@ export function tabFolderName(tab: Pick<Tab, 'folder'>): string | null {
 // the minimum original index among all tabs sharing that folder name
 // (loose tabs anchor on their own index). This is what lets membership
 // be menu-only: after any drag-reorder we re-normalize, so a tab
-// dragged out of its run snaps back into it (see docs/specs/006-design/tab-folders.md).
+// dragged out of its run snaps back into it (see docs/specs/006-site/tab-folders.md).
 //
 // Idempotent. Returns the SAME array reference when the input is
 // already normalized, and always reuses the SAME tab objects: the
@@ -94,10 +94,10 @@ export function groupTabsIntoRuns<T extends Pick<Tab, 'folder'>>(tabs: T[]): Tab
   return runs;
 }
 
-// Distinct folder names present in the design, in order of first
+// Distinct folder names present in the site, in order of first
 // appearance. Drives the "Organise in folder" menu list and the
 // uniqueness check when creating / renaming a folder.
-export function folderNamesInDesign(tabs: Pick<Tab, 'folder'>[]): string[] {
+export function folderNamesInSite(tabs: Pick<Tab, 'folder'>[]): string[] {
   const seen = new Set<string>();
   const names: string[] = [];
   for (const tab of tabs) {

@@ -4,22 +4,22 @@ import dynamic from 'next/dynamic';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { EditorHeader } from '@/components/chrome/EditorHeader';
 import { ApiErrorPage } from '@liveworkspace/workbench/components/chrome/ApiErrorPage';
-import type { NewDesignSettings } from './new-design-settings';
-import { DesignLoading } from '@/components/chrome/DesignLoading';
+import type { NewSiteSettings } from './new-site-settings';
+import { SiteLoading } from '@/components/chrome/SiteLoading';
 import { OpeningScreen } from '@/components/chrome/OpeningScreen';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useCtaAttribution } from './useCtaAttribution';
-import { apiCreateDesign, apiLoadSelf, apiSaveSelf } from '@/lib/api-client';
+import { apiCreateSite, apiLoadSelf, apiSaveSelf } from '@/lib/api-client';
 import {
   createFailureCopy,
   createIdsFor,
   type CreateFailure,
   type CreateIds,
 } from './create-failure';
-import { offlineCreateDesign } from '@/lib/offline/offline-store';
+import { offlineCreateSite } from '@/lib/offline/offline-store';
 import { moveThisBrowserItem, readThisBrowserNew } from '@liveworkspace/explorer/this-browser';
 import { isOfflineLocation } from '@/lib/save-locations';
-import { useNewDesignLocation } from './useNewDesignLocation';
+import { useNewSiteLocation } from './useNewSiteLocation';
 import { randomColor, randomName, type Participant } from '@/lib/identity';
 import { titleCaseType, track } from '@/lib/telemetry';
 import { trackDailyReturn } from '@/lib/daily-return';
@@ -32,33 +32,33 @@ import { isBlankTemplate, untitledNameForTemplate, type TemplateKind } from '@li
 import { creationIntentOf } from '@livesites/api-schema';
 import {
   choosePlacementAgainUrl,
-  newDesignKind,
-  newDesignQuery,
-  newDesignSiteTemplate,
-  newDesignStartsBlank,
+  newSiteKind,
+  newSiteQuery,
+  newSiteSiteTemplate,
+  newSiteStartsBlank,
   placementParamsFromSearch,
-} from '@/lib/new-design-params';
+} from '@/lib/new-site-params';
 import { useBackOutOnRestore } from '@liveworkspace/workbench/hooks/ui/useBackOutOnRestore';
 import { themeTelemetryLabel } from '@/lib/theme-telemetry-label';
 import { useResolveSelf } from '@liveworkspace/workbench/hooks/persistence/useResolveSelf';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
-import { NEW_DESIGN_THEME_ID, newDesignContent } from '@/lib/new-design-content';
+import { NEW_SITE_THEME_ID, newSiteContent } from '@/lib/new-site-content';
 import { START_TELEMETRY } from '@/components/site/start/start-site';
 
-// In-place handoff (docs/specs/007-editor/new-design-route.md): once a design is created, this page
-// renders the editor itself under the rewritten /design/<id> URL instead of paying for a second page
+// In-place handoff (docs/specs/007-editor/new-site-route.md): once a site is created, this page
+// renders the editor itself under the rewritten /site/<id> URL instead of paying for a second page
 // load. `loadEditor` is also called on mount to fetch the chunk ahead; if it still isn't in at
 // handoff, the opening screen holds at its "opening" stage.
-const loadEditor = () => import('@/app/design/[id]/editor-page');
+const loadEditor = () => import('@/app/site/[id]/editor-page');
 const EditorPage = dynamic(loadEditor, {
   ssr: false,
   loading: () => <OpeningScreen />,
 });
 
-// Dedicated create-new flow, see docs/specs/007-editor/new-design-route.md. Owns identity bootstrap and the
-// "commit a new design" handoff: it asks nothing, makes the design the URL names (`?template=`, `?blank=1`, or one
+// Dedicated create-new flow, see docs/specs/007-editor/new-site-route.md. Owns identity bootstrap and the
+// "commit a new site" handoff: it asks nothing, makes the site the URL names (`?template=`, `?blank=1`, or one
 // that opens on its start) as it mounts, and hands it to the editor in place.
 const PENDING_SELF: Participant = {
   id: 'pending',
@@ -67,7 +67,7 @@ const PENDING_SELF: Participant = {
   status: 'online',
 };
 
-export default function NewDesignPage() {
+export default function NewSitePage() {
   // Stable placeholder so the first paint matches the SSG render; the
   // real participant lands once the identity has resolved.
   // Sign-in wiring (token provider + guest to authed migration), the same
@@ -93,29 +93,29 @@ export default function NewDesignPage() {
         : PENDING_SELF;
   const [submitting, setSubmitting] = useState(false);
   // Set once the created design has been handed to the in-place editor. The ref mirrors it for the
-  // bfcache listener, which must stand down once this design IS the editor.
+  // bfcache listener, which must stand down once this site IS the editor.
   const [openedId, setOpenedId] = useState<string | null>(null);
   const handedOff = useRef(false);
   // Set when the create fails: the card's copy and action (create-failure.ts). Shows instead of
-  // navigating to the editor for a design that was never persisted (which would 404). The ref
+  // navigating to the editor for a site that was never persisted (which would 404). The ref
   // keeps the last attempt's args so Retry can re-run the exact same create.
   const [createError, setCreateError] = useState<CreateFailure | null>(null);
   const lastCreateArgs = useRef<{
     kind: TemplateKind | null;
     // string, not ThemeId: the picker hands back a theme id as a plain string.
-    // Where it goes (new-design-settings.ts): store and placement, decided at commit.
-    settings: NewDesignSettings;
+    // Where it goes (new-site-settings.ts): store and placement, decided at commit.
+    settings: NewSiteSettings;
     // The ids it wrote under, reused by its Retry (createIdsFor).
     ids: CreateIds;
   } | null>(null);
 
   // Landing funnel (docs/specs/019-marketing/landing-funnel.md): the public-page CTA that brought this visit
-  // here, if any. Counts the arrival now and the design once it's committed.
+  // here, if any. Counts the arrival now and the site once it's committed.
   const cta = useCtaAttribution();
 
-  // Where a new design is stored: Offline for a guest (docs/specs/006-design/save-locations.md), decided at
+  // Where a new site is stored: Offline for a guest (docs/specs/006-site/save-locations.md), decided at
   // commit.
-  const { resolveSaveLocation } = useNewDesignLocation({
+  const { resolveSaveLocation } = useNewSiteLocation({
     authLoaded,
     sessionAnswered,
     accountUserId,
@@ -167,32 +167,32 @@ export default function NewDesignPage() {
   // Identity for the commit path. The session's chunk loads deferred, so a fast
   // click-through (or an e2e robot) can reach Create while `self` is still
   // the 'pending' placeholder: the identity bootstrap above hasn't run.
-  // Creating then would file the design under the literal owner "pending":
+  // Creating then would file the site under the literal owner "pending":
   // a shared id every raced visitor collides on, and one the editor route
   // (fetching with the real id) 404s. So the commit resolves identity
   // itself: wait out the bootstrap (bounded: authLoaded flips by the
   // 5 s auth timeout at the latest), then fall back to the guest id.
   const { resolveSelf } = useResolveSelf(self, setSelf, ensureGuestIdentity);
 
-  // Single commit point, shared by the create on mount and Retry. Every new design starts on the Default theme; we
-  // persist the design so the editor route lands on a real row.
-  const themeId = NEW_DESIGN_THEME_ID;
-  const commitNewDesign = async (
+  // Single commit point, shared by the create on mount and Retry. Every new site starts on the Default theme; we
+  // persist the site so the editor route lands on a real row.
+  const themeId = NEW_SITE_THEME_ID;
+  const commitNewSite = async (
     templateKind: TemplateKind | null,
-    settings: NewDesignSettings,
+    settings: NewSiteSettings,
     // Set by Retry: the failed attempt's ids, so a create that did land is not made twice.
     retrying: CreateIds | null = null,
   ) => {
     if (submitting) return;
     setSubmitting(true);
-    // A `?q=` preset becomes the search in the new design's start (start-query.ts).
-    handStartQuery(newDesignQuery(window.location.search));
-    const startsBlank = newDesignStartsBlank(window.location.search);
-    // A site template's link (`?template=<site id>`) opens on that site, already built (new-design-route.md).
-    const siteTemplate = newDesignSiteTemplate(window.location.search);
-    // Save location (docs/specs/006-design/save-locations.md): only Offline takes the offline branch.
+    // A `?q=` preset becomes the search in the new site's start (start-query.ts).
+    handStartQuery(newSiteQuery(window.location.search));
+    const startsBlank = newSiteStartsBlank(window.location.search);
+    // A site template's link (`?template=<site id>`) opens on that site, already built (new-site-route.md).
+    const siteTemplate = newSiteSiteTemplate(window.location.search);
+    // Save location (docs/specs/006-site/save-locations.md): only Offline takes the offline branch.
     const offline = isOfflineLocation(settings.saveLocation);
-    const { designId, tabId } = createIdsFor(retrying);
+    const { siteId, tabId } = createIdsFor(retrying);
     // A blank asked for (`?blank=1`, `?start=blank`) opens with its start closed (close-start-for-blank.ts).
     if (startsBlank) closeStartForBlank(tabId, templateKind);
     // A blank in the cloud: the template picked later on its start may move it to that template's default folder
@@ -200,26 +200,26 @@ export default function NewDesignPage() {
     // A site template's site is chosen already: no later pick to hand on.
     handTemplatePick(
       !offline && !siteTemplate && (!templateKind || isBlankTemplate(templateKind))
-        ? { itemId: designId, tabId, placementChosen: settings.placementChosen === true }
+        ? { itemId: siteId, tabId, placementChosen: settings.placementChosen === true }
         : null,
     );
     // A Retry re-runs the create, not the preference write below.
-    lastCreateArgs.current = { kind: templateKind, settings, ids: { designId, tabId } };
+    lastCreateArgs.current = { kind: templateKind, settings, ids: { siteId, tabId } };
     // Named after its template ("Untitled Diagram"); renamed in the editor.
     // A site template's design is named after its site ("Harbour & Hearth"), as Start a Site names it.
     // A blank kind (`?template=blank-wireframe-phone`) makes the Blank Site, named as any blank is.
-    const designName =
+    const siteName =
       siteTemplate?.name ?? untitledNameForTemplate(startsBlank ? 'blank' : templateKind);
     markNameConfirmed();
     // Never create as the 'pending' placeholder: see resolveSelf above.
     const settleIdentity = resolveSelf;
-    // A design kept Offline has no owner on the server to wait for (docs/specs/006-design/offline-mode.md
+    // A site kept Offline has no owner on the server to wait for (docs/specs/006-site/offline-mode.md
     // "Instant open"): identity settles in the background while it opens. A cloud create needs the owner.
     const cloudOwner = offline ? null : await settleIdentity();
     if (offline) {
       // Except a first visit's guest token (offline-mode.md "Instant open"): fetching one leaves the page for the
       // accounts site and comes back to this /new address, so a create begun first would run again on the way back and
-      // leave the first design behind Offline. Taken first, the design is made once; a returning guest's token
+      // leave the first site behind Offline. Taken first, the site is made once; a returning guest's token
       // is already here and this answers at once.
       await ensureGuestToken();
       void settleIdentity().catch((err: unknown) =>
@@ -227,32 +227,29 @@ export default function NewDesignPage() {
       );
     }
     // The template's tabs, or one blank tab: its start open unless a blank was asked for, which opens on the Blank
-    // Site (new-design-content.ts).
-    const { tabs, tab } = await newDesignContent({
+    // Site (new-site-content.ts).
+    const { tabs, tab } = await newSiteContent({
       templateKind,
       themeId,
       tabId,
-      ...(startsBlank ? { blankSite: { name: designName } } : {}),
+      ...(startsBlank ? { blankSite: { name: siteName } } : {}),
       ...(siteTemplate ? { siteTemplateId: siteTemplate.id } : {}),
     });
     try {
       if (offline) {
-        // Offline Mode (docs/specs/006-design/offline-mode.md): create the design in IndexedDB only. This
+        // Offline Mode (docs/specs/006-site/offline-mode.md): create the site in IndexedDB only. This
         // also registers its id so every later load / save routes local.
-        await offlineCreateDesign(
-          { id: designId, name: designName, tabs: tabs ?? [tab] },
-          Date.now(),
-        );
+        await offlineCreateSite({ id: siteId, name: siteName, tabs: tabs ?? [tab] }, Date.now());
         // New in Offline: filed in the local folder it was made from (a folder gone by then leaves it at the root).
         if (settings.localFolderId)
-          moveThisBrowserItem('livesites', designId, settings.localFolderId);
+          moveThisBrowserItem('livesites', siteId, settings.localFolderId);
       } else {
-        // Placement rides the create (docs/specs/007-editor/new-design-route.md): a /new?folder= / ?team=
+        // Placement rides the create (docs/specs/007-editor/new-site-route.md): a /new?folder= / ?team=
         // context is filed by the same write, or the create is refused by name and nothing is written.
         const owner = cloudOwner ?? (await settleIdentity());
-        await apiCreateDesign(owner.id, {
-          id: designId,
-          name: designName,
+        await apiCreateSite(owner.id, {
+          id: siteId,
+          name: siteName,
           tabs: tabs ?? [tab],
           // Passed through as given: absent is no choice (a default folder may answer), a null
           // folder the root chosen on purpose (docs/specs/013-workspace/default-folders.md).
@@ -266,7 +263,7 @@ export default function NewDesignPage() {
       }
     } catch (err) {
       // Create FAILED (network / 5xx / a refused placement for cloud, or no IndexedDB for
-      // offline). Don't navigate to an editor for a design that was never persisted (that
+      // offline). Don't navigate to an editor for a site that was never persisted (that
       // lands on a 404). Surface the error card instead: Retry re-runs this exact create from
       // lastCreateArgs; a refused placement offers another place.
       const failure = createFailureCopy(err);
@@ -275,9 +272,9 @@ export default function NewDesignPage() {
       setCreateError(failure);
       return;
     }
-    // Anonymous telemetry (docs/specs/017-telemetry/telemetry.md): a design was created. No id or name is
-    // sent: the `type` records only whether it's an Offline or Cloud design
-    // (docs/specs/006-design/offline-mode.md). The chosen theme is recorded separately below.
+    // Anonymous telemetry (docs/specs/017-telemetry/telemetry.md): a site was created. No id or name is
+    // sent: the `type` records only whether it's an Offline or Cloud site
+    // (docs/specs/006-site/offline-mode.md). The chosen theme is recorded separately below.
     track('Document', 'Created', offline ? 'Offline' : 'Cloud');
     track('Theme', 'Changed', themeTelemetryLabel(themeId));
     if (templateKind) track('Template', 'Used', titleCaseType(templateKind));
@@ -290,37 +287,37 @@ export default function NewDesignPage() {
     // Hand off in place: the editor URL takes /new's history entry, and the editor mounts here,
     // reading the id from the rewritten path exactly as a direct visit would.
     handedOff.current = true;
-    window.history.replaceState(null, '', `/design/${designId}`);
-    setOpenedId(designId);
+    window.history.replaceState(null, '', `/site/${siteId}`);
+    setOpenedId(siteId);
   };
 
-  // Every create from /new goes where new designs go by default (docs/specs/007-editor/new-design-route.md): Offline
+  // Every create from /new goes where new sites go by default (docs/specs/007-editor/new-site-route.md): Offline
   // for a guest, livesites for a signed-in person or anyone with a /new?folder= / ?team= context
-  // (docs/specs/006-design/save-locations.md), and that context when there is one; without one the index files it at
+  // (docs/specs/006-site/save-locations.md), and that context when there is one; without one the index files it at
   // the root of the person's space.
   const createByDefault = async (kind: TemplateKind | null) => {
     // The Explorer's New in Offline (`?offline=`): kept in this browser whoever is creating, in that local folder.
     const local = readThisBrowserNew(window.location.search);
     if (local) {
-      await commitNewDesign(kind, { saveLocation: 'browser', localFolderId: local.folderId });
+      await commitNewSite(kind, { saveLocation: 'browser', localFolderId: local.folderId });
       return;
     }
     const placement = placementParamsFromSearch(window.location.search);
     const placed = !!(placement.folderId || placement.teamId);
     const saveLocation = await resolveSaveLocation(placed, resolveSelf);
-    await commitNewDesign(kind, { saveLocation, ...placement, placementChosen: placed });
+    await commitNewSite(kind, { saveLocation, ...placement, placementChosen: placed });
   };
 
-  // The create fires on mount: commitNewDesign waits out the identity bootstrap itself (resolveSelf), so firing at
+  // The create fires on mount: commitNewSite waits out the identity bootstrap itself (resolveSelf), so firing at
   // once is safe. The ref makes it once-only under Strict Mode's double-invoked effects.
   const created = useRef(false);
   const createOnMount = useEffectEvent(() => {
     // livesites has no start-first picker: a `/new?category=` link (Explorer Home's Site tiles) makes the site at once,
-    // and its tab's Start a Site is the start (new-design-route.md "Start first").
+    // and its tab's Start a Site is the start (new-site-route.md "Start first").
     // A site template's id is no template kind, so `kind` is null for it and the site is read at commit.
-    const kind = newDesignKind(window.location.search);
+    const kind = newSiteKind(window.location.search);
     // A template link's adoption signal (docs/specs/017-telemetry/telemetry.md): a fixed preset, never user content.
-    if (kind || newDesignSiteTemplate(window.location.search)) track('UI', 'Used', 'TemplateLink');
+    if (kind || newSiteSiteTemplate(window.location.search)) track('UI', 'Used', 'TemplateLink');
     void createByDefault(kind);
   });
   useEffect(() => {
@@ -351,7 +348,7 @@ export default function NewDesignPage() {
               }
               setCreateError(null);
               const a = lastCreateArgs.current;
-              if (a) void commitNewDesign(a.kind, a.settings, a.ids);
+              if (a) void commitNewSite(a.kind, a.settings, a.ids);
             }}
           />
         </main>
@@ -360,7 +357,7 @@ export default function NewDesignPage() {
   }
 
   // The opening screen, at its "creating" stage, holds the screen from mount to the handoff
-  // (docs/specs/007-editor/new-design-route.md). The editor's own load renders the same screen, so create → open reads
+  // (docs/specs/007-editor/new-site-route.md). The editor's own load renders the same screen, so create → open reads
   // as one moment. Create failures fall through to the retryable error card above.
-  return <DesignLoading stage="creating" />;
+  return <SiteLoading stage="creating" />;
 }

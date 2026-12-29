@@ -9,7 +9,7 @@ import type { Metric, MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
 import { elementTourTokens } from '../element-tour-kinds';
 
-// The one layer event still sent since the Layers panel went (2026-11-08, docs/specs/006-design/layers.md
+// The one layer event still sent since the Layers panel went (2026-11-08, docs/specs/006-site/layers.md
 // "Retired: the Layers panel"): a layer named from the first labelled element put on it (smart naming).
 export const LAYERS_NAMED = chart(
   'Layer',
@@ -275,7 +275,7 @@ export const PAGE_WORK: MetricStack = {
 };
 
 // ---- Editing tab -------------------------------------------------------------
-// Tools that organise the work rather than draw it. Tab folders (docs/specs/006-design/tab-folders.md) are
+// Tools that organise the work rather than draw it. Tab folders (docs/specs/006-site/tab-folders.md) are
 // typed rather than bare because the bare Tab/Folder events belong to
 // different subjects: see the type note in docs/specs/017-telemetry/telemetry.md's Folder entry.
 
@@ -372,7 +372,7 @@ export const DEFAULT_FOLDERS_CLEARED = chart(
   { rising: 'neutral' },
 );
 
-export const DESIGNS_FILED: Metric = {
+export const SITES_FILED: Metric = {
   category: 'Document',
   action: 'Moved',
   // The Offline Mode conversions are Document·Moved too, charted in their own
@@ -443,7 +443,7 @@ export const ORGANISATION: MetricStack = {
     FOLDERS_DELETED,
     DEFAULT_FOLDERS_SET,
     DEFAULT_FOLDERS_CLEARED,
-    DESIGNS_FILED,
+    SITES_FILED,
     FOLDERS_RENAMED,
     LAYERS_NAMED,
     EXPLORER_SIDEBAR_PICKS,
@@ -514,7 +514,7 @@ export const TOOLBAR_CATEGORY = chart(
 );
 
 // Tab Style's Element Colours row (docs/specs/011-theme/canvas-and-theme-dialog.md): whether a look or theme pick
-// recolours the design's elements or leaves them as they are.
+// recolours the site's elements or leaves them as they are.
 export const TAB_STYLE_ELEMENT_COLOURS = chart(
   'UI',
   'Changed',
@@ -678,7 +678,7 @@ export const AI_SOURCE_KEYS_ADDED = chart(
   { types: ['AiSourceKey'] },
 );
 
-// Ask AI in the footer's Tools (liveworkspace/docs/specs/020-ask/ask.md): questions asked of the open design, and an
+// Ask AI in the footer's Tools (liveworkspace/docs/specs/020-ask/ask.md): questions asked of the open site, and an
 // answer's sources looked at. Never a question, an answer or which AI.
 export const ASK_AI_QUESTIONS = chart(
   'UI',
@@ -872,7 +872,7 @@ export const LOOKS_FILTERED = chart(
   { types: ['LooksFinishFilter', 'LooksSeasonal'], rising: 'neutral' },
 );
 
-// A template's example content cleared or kept (docs/specs/006-design/template-examples.md, Work Tracker 1181):
+// A template's example content cleared or kept (docs/specs/006-site/template-examples.md, Work Tracker 1181):
 // how often people start a template fresh rather than over its examples.
 export const TEMPLATE_EXAMPLES = chart(
   'Template',

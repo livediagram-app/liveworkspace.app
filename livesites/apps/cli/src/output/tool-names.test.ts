@@ -17,25 +17,25 @@ describe('the CLI words for MCP tools', () => {
   });
 
   it('writes a tool in a message as the command', () => {
-    expect(inCliWords('That design has no page 4. Add one with change_pages.')).toBe(
-      'That design has no page 4. Add one with livesites page set.',
+    expect(inCliWords('That site has no page 4. Add one with change_pages.')).toBe(
+      'That site has no page 4. Add one with livesites page set.',
     );
-    expect(inCliWords('read_design lists its pages; read_designs stays')).toBe(
-      'livesites site view lists its pages; read_designs stays',
+    expect(inCliWords('read_site lists its pages; read_sites stays')).toBe(
+      'livesites site view lists its pages; read_sites stays',
     );
   });
 
-  it('writes read_design with a view as the command that shows it', () => {
-    expect(inCliWords('The main (an id read_design view "components" prints).')).toBe(
+  it('writes read_site with a view as the command that shows it', () => {
+    expect(inCliWords('The main (an id read_site view "components" prints).')).toBe(
       'The main (an id livesites component ls prints).',
     );
-    expect(inCliWords('Read them with read_design with view "pages".')).toBe(
+    expect(inCliWords('Read them with read_site with view "pages".')).toBe(
       'Read them with livesites page ls.',
     );
-    expect(inCliWords('See read_design view "layout".')).toBe(
+    expect(inCliWords('See read_site view "layout".')).toBe(
       'See livesites tab view --view layout.',
     );
-    expect(inCliWords('Restyle with style_design.')).toBe('Restyle with livesites tab style.');
+    expect(inCliWords('Restyle with style_site.')).toBe('Restyle with livesites tab style.');
   });
 
   it('prints an error in those words, text and JSON alike', () => {

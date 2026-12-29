@@ -151,7 +151,7 @@ export function attachDragListeners({
     }
     const activeTab = virtualTab();
     const { zoomRef } = depsRef.current;
-    // Every branch below writes through this: into the gesture's preview, never the design.
+    // Every branch below writes through this: into the gesture's preview, never the site.
     const tick = previewTick;
     // Screen-pixel delta into canvas-coord delta (invert the
     // current zoom).
@@ -275,7 +275,7 @@ export function attachDragListeners({
         if (!resize) return;
         if (resize.guides !== null) scheduleGuides(resize.guides);
         // A lone text box that fits or wraps hugs its text through the resize
-        // (docs/specs/006-design/design-structure.md, a text box's sizing).
+        // (docs/specs/006-site/site-structure.md, a text box's sizing).
         const textHug =
           drag.startBounds.size === 1
             ? {

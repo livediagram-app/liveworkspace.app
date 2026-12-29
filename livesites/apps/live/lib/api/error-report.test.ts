@@ -18,7 +18,7 @@ import { apiFetch, apiHeaders, ApiError, expectOkVoid, setTokenProvider } from '
 describe('apiErrorType', () => {
   it('appends the action as one PascalCase token', () => {
     expect(apiErrorType(403, 'save tab')).toBe('Http403.SaveTab');
-    expect(apiErrorType(500, 'create design')).toBe('Http500.CreateDesign');
+    expect(apiErrorType(500, 'create site')).toBe('Http500.CreateSite');
     expect(apiErrorType(429, 'resolve team invite link')).toBe('Http429.ResolveTeamInviteLink');
   });
 
@@ -44,9 +44,7 @@ describe('apiErrorType', () => {
   // Nothing user-typed reaches these strings today, but the filter is what
   // guarantees a future action string can't smuggle in a path or an id.
   it('keeps only letters and digits, so a path or id cannot leak', () => {
-    expect(apiErrorType(404, 'load /designs/8f3e-9a21/tabs')).toBe(
-      'Http404.LoadDesigns8f3e9a21Tabs',
-    );
+    expect(apiErrorType(404, 'load /sites/8f3e-9a21/tabs')).toBe('Http404.LoadSites8f3e9a21Tabs');
     expect(apiErrorType(403, 'share?code=SEKRIT')).toMatch(TELEMETRY_TYPE_PATTERN);
   });
 
@@ -95,8 +93,8 @@ describe('network failures', () => {
   });
 
   it('labels the route without ids', () => {
-    expect(networkErrorType('PUT', 'http://localhost:9387/api/designs/abc-123/tabs/t9')).toBe(
-      'Network.Put.Designs.Tabs',
+    expect(networkErrorType('PUT', 'http://localhost:9387/api/sites/abc-123/tabs/t9')).toBe(
+      'Network.Put.Sites.Tabs',
     );
     expect(networkErrorType('GET', '/api/share/SEKRIT')).toBe('Network.Get.Share');
   });
@@ -202,7 +200,7 @@ describe('reportSaveFailure', () => {
     const res = new Response('{}', { status: 500 });
     const apiErr = await expectOkVoid(res, 'save tab').catch((e: unknown) => e);
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
-    const netErr = await apiFetch('/api/designs/d/tabs/t', { method: 'PUT' }).catch(
+    const netErr = await apiFetch('/api/sites/d/tabs/t', { method: 'PUT' }).catch(
       (e: unknown) => e,
     );
     const noTokenErr = await apiHeaders('user_abc').catch((e: unknown) => e);

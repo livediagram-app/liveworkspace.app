@@ -7,7 +7,7 @@ import { COMMUNITY_APP_WORDS } from '@liveworkspace/community-ui/words';
 
 // The landing page's Community section (docs/specs/025-community/community.md "Featured on the home page";
 // docs/specs/019-marketing/marketing-site.md): every app's section (@liveworkspace/community-ui/landing), bound to
-// livesites's posts, words, card images (this app's api's: the design is this app's) and help link. It shows
+// livesites's posts, words, card images (this app's api's: the site is this app's) and help link. It shows
 // nothing while the Community is off or has nothing featured.
 
 const API_BASE = '/api';

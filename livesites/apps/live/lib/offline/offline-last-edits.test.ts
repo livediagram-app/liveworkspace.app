@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 import type { OfflineBackend } from './offline-store';
 import { testRecord, testTab } from './offline-test-utils';
 
-// docs/specs/006-design/offline-mode.md "The last edits as the page goes": the rules are the shared store's own tests;
+// docs/specs/006-site/offline-mode.md "The last edits as the page goes": the rules are the shared store's own tests;
 // here, that this editor's records take them. A closing page's database never answers it.
 let disk: Awaited<ReturnType<OfflineBackend['get']>> & object;
 
@@ -32,11 +32,11 @@ const page = async (closing: boolean) => {
 };
 const kept = () => Object.keys(localStorage).filter((k) => k.includes(':unsaved:'));
 
-it('puts the edits of a closing page into the design at its next open', async () => {
+it('puts the edits of a closing page into the site at its next open', async () => {
   const closing = await page(true);
-  await closing.offlineLoadDesign('d1');
+  await closing.offlineLoadSite('d1');
   await closing.offlineLoadTab('d1', 't1');
-  closing.offlineFlushDesign(
+  closing.offlineFlushSite(
     'd1',
     { tabs: [testTab('t1', { name: 'Renamed' })], meta: { name: 'New name' } },
     500,
@@ -47,13 +47,13 @@ it('puts the edits of a closing page into the design at its next open', async ()
   expect(kept()).toEqual([]);
 }, 30_000);
 
-it('puts a component made as the page goes into the design, over none another window changed', async () => {
+it('puts a component made as the page goes into the site, over none another window changed', async () => {
   const main = (id: string, name: string) =>
-    ({ id, name, width: 1, height: 1, elements: [], updatedAt: 1 }) as DesignComponent;
+    ({ id, name, width: 1, height: 1, elements: [], updatedAt: 1 }) as CanvasComponent;
   disk.components = [main('c1', 'Header'), main('c2', 'Footer')];
   const closing = await page(true);
   const { tellOfLeaving } = await import('@liveworkspace/workbench/lib/offline/leaving');
-  await closing.offlineLoadDesign('d1');
+  await closing.offlineLoadSite('d1');
   for (const c of [main('c1', 'Mine'), main('c2', 'Mine'), main('c3', 'New')])
     void closing.offlineSaveComponent('d1', c);
   tellOfLeaving(() => true)();

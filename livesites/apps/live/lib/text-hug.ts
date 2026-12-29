@@ -1,4 +1,4 @@
-// A text box that fits or wraps hugs its text (docs/specs/006-design/design-structure.md):
+// A text box that fits or wraps hugs its text (docs/specs/006-site/site-structure.md):
 // the box is the text's own line box plus a little padding, never a default size. This module
 // is the pure geometry: what the box is for a measured block of text, where a click or a drag
 // puts a new one, and what a resize handle does to it. The measuring itself is the DOM's

@@ -5,7 +5,7 @@
 import type { EditLog } from '@liveworkspace/edit-operations/parse';
 import type { EditRejection, EditWarning, JsonValue, ResultLine } from '@livesites/api-schema';
 import type {
-  DesignComponent,
+  CanvasComponent,
   ElementId,
   ElementOp,
   Finish,
@@ -130,9 +130,9 @@ export type ApplyOptions = {
   // Ids no slug can name; default crypto.randomUUID.
   makeId?: () => string;
   log?: EditLog;
-  // The design's mains, for placing (`add instance`) and detaching an instance; absent when the caller did not read the
+  // The site's mains, for placing (`add instance`) and detaching an instance; absent when the caller did not read the
   // library (`operationsNeedComponents` says when it must).
-  components?: readonly DesignComponent[];
+  components?: readonly CanvasComponent[];
 };
 
 // `themeId` names a created tab's theme by id; it wins over `theme`.
@@ -171,7 +171,7 @@ export type ResultFooter =
       rev: number;
       rebasedOver: number;
       changesetId: string;
-      // The design the changeset belongs to: the revert command names it (CLI26).
-      designId: string;
+      // The site the changeset belongs to: the revert command names it (CLI26).
+      siteId: string;
       lint: string;
     };

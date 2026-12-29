@@ -6,7 +6,7 @@ import {
   layOutPages,
   pagesOf,
   pageScreenRect,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type Page,
   type Tab,
@@ -20,7 +20,7 @@ const compiled = await vi.importActual<typeof import('./PrototypeScreen')>(
   './PrototypeScreen?compiled',
 );
 
-// docs/specs/007-editor/wireframe-pages.md "Sharing a prototype": a share link plays as the design opens, so the icon
+// docs/specs/007-editor/wireframe-pages.md "Sharing a prototype": a share link plays as the site opens, so the icon
 // catalogues and the component library can arrive after the screen was first drawn.
 const pages: Page[] = [{ id: 'p1', orientation: 'portrait', kind: 'wireframe', device: 'iphone' }];
 const laid = layOutPages(pagesOf({ pages }));
@@ -75,7 +75,7 @@ describe.each([
     } as Element;
     const drawn = play(module, instance);
     expect(drawn()).toContain('Missing');
-    const main: DesignComponent = {
+    const main: CanvasComponent = {
       id: 'hdr',
       name: 'Header',
       width: 200,

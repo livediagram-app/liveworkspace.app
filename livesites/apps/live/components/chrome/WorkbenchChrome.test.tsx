@@ -9,10 +9,10 @@ import { WorkbenchBackButton, WorkbenchOpenLink, WorkbenchReconnectLine } from '
 
 describe('WorkbenchOpenLink', () => {
   it('opens the site in livesites, in a new tab', async () => {
-    render(<WorkbenchOpenLink href="/design/doc%201" labelled />);
+    render(<WorkbenchOpenLink href="/site/doc%201" labelled />);
 
     const link = screen.getByRole('link', { name: 'Open in livesites (opens in a new tab)' });
-    expect(link.getAttribute('href')).toBe('/design/doc%201');
+    expect(link.getAttribute('href')).toBe('/site/doc%201');
     expect(link.textContent).toBe('Open in livesites');
     fireEvent.focus(link);
     expect(await screen.findByText('Opens this site in a full tab.')).toBeTruthy();

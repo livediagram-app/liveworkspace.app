@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type {
-  WorkbenchDesignSessionResponse,
+  WorkbenchSiteSessionResponse,
   WorkbenchWorkspaceSessionResponse,
 } from '@livesites/api-schema';
 import {
@@ -15,10 +15,10 @@ import {
 // every transition of the phase table.
 
 const TICKET = `Ab3_-xYz0123456789abcd.${'0f'.repeat(32)}`;
-const SESSION: WorkbenchDesignSessionResponse = {
+const SESSION: WorkbenchSiteSessionResponse = {
   session: `lvw_${'a'.repeat(43)}.${'0f'.repeat(32)}`,
-  scope: 'design',
-  designId: 'doc-1',
+  scope: 'site',
+  siteId: 'doc-1',
   folderId: null,
   tabId: null,
   origin: 'https://127.0.0.1:5175',
@@ -26,7 +26,7 @@ const SESSION: WorkbenchDesignSessionResponse = {
   expiresAt: 10_000,
   person: { id: 'user_1', name: 'Webber', color: '#0ea5e9' },
 };
-const RENEWED: WorkbenchDesignSessionResponse = {
+const RENEWED: WorkbenchSiteSessionResponse = {
   ...SESSION,
   session: `lvw_${'b'.repeat(43)}.${'0f'.repeat(32)}`,
 };
@@ -34,8 +34,8 @@ const RENEWED: WorkbenchDesignSessionResponse = {
 const redeeming: WorkbenchPhase = {
   phase: 'redeeming',
   ticket: TICKET,
-  scope: 'design',
-  designId: 'doc-1',
+  scope: 'site',
+  siteId: 'doc-1',
 };
 const binding: WorkbenchPhase = { phase: 'binding', session: SESSION };
 const mounted: WorkbenchPhase = { phase: 'mounted', session: SESSION, name: 'Acme Editor' };
@@ -52,8 +52,8 @@ describe('workbenchTransition', () => {
       run(INITIAL_WORKBENCH_PHASE, {
         type: 'read',
         ticket: TICKET,
-        scope: 'design',
-        designId: 'doc-1',
+        scope: 'site',
+        siteId: 'doc-1',
       }),
     ).toEqual(redeeming);
   });
@@ -63,8 +63,8 @@ describe('workbenchTransition', () => {
       run(INITIAL_WORKBENCH_PHASE, {
         type: 'read',
         ticket: null,
-        scope: 'design',
-        designId: 'doc-1',
+        scope: 'site',
+        siteId: 'doc-1',
       }),
     ).toEqual({
       phase: 'refused',
@@ -76,16 +76,14 @@ describe('workbenchTransition', () => {
     expect(run(redeeming, { type: 'redeemed', session: SESSION })).toEqual(binding);
   });
 
-  it('refuses a session for another design', () => {
-    expect(
-      run(redeeming, { type: 'redeemed', session: { ...SESSION, designId: 'doc-2' } }),
-    ).toEqual({
+  it('refuses a session for another site', () => {
+    expect(run(redeeming, { type: 'redeemed', session: { ...SESSION, siteId: 'doc-2' } })).toEqual({
       phase: 'refused',
       cause: 'mismatch',
     });
     expect(
       run(
-        { ...redeeming, designId: null },
+        { ...redeeming, siteId: null },
         {
           type: 'redeemed',
           session: SESSION,
@@ -116,15 +114,15 @@ describe('workbenchTransition', () => {
     });
   });
 
-  it('swaps a renewed session for the same design and origin', () => {
+  it('swaps a renewed session for the same site and origin', () => {
     expect(run(mounted, { type: 'renewed', session: RENEWED })).toEqual({
       ...mounted,
       session: RENEWED,
     });
   });
 
-  it('keeps the session when a renewal names another design or origin', () => {
-    expect(run(mounted, { type: 'renewed', session: { ...RENEWED, designId: 'doc-2' } })).toBe(
+  it('keeps the session when a renewal names another site or origin', () => {
+    expect(run(mounted, { type: 'renewed', session: { ...RENEWED, siteId: 'doc-2' } })).toBe(
       mounted,
     );
     expect(
@@ -148,7 +146,7 @@ describe('workbenchTransition', () => {
     { phase: 'failed' },
   ];
   const events: WorkbenchEvent[] = [
-    { type: 'read', ticket: TICKET, scope: 'design', designId: 'doc-1' },
+    { type: 'read', ticket: TICKET, scope: 'site', siteId: 'doc-1' },
     { type: 'redeemed', session: SESSION },
     { type: 'redeem-refused' },
     { type: 'redeem-failed' },
@@ -183,7 +181,7 @@ describe('workbenchTransition, workspace scope', () => {
   const WORKSPACE: WorkbenchWorkspaceSessionResponse = {
     ...SESSION,
     scope: 'workspace',
-    designId: null,
+    siteId: null,
     folderId: 'f1',
     tabId: null,
   };
@@ -191,7 +189,7 @@ describe('workbenchTransition, workspace scope', () => {
     phase: 'redeeming',
     ticket: TICKET,
     scope: 'workspace',
-    designId: null,
+    siteId: null,
   };
 
   it('reads a workspace address into redeeming', () => {
@@ -200,7 +198,7 @@ describe('workbenchTransition, workspace scope', () => {
         type: 'read',
         ticket: TICKET,
         scope: 'workspace',
-        designId: null,
+        siteId: null,
       }),
     ).toEqual(redeemingWorkspace);
   });

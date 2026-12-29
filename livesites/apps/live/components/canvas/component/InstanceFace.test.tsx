@@ -7,18 +7,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   endBrokenSessions,
   libraryLookup,
-  type DesignComponent,
+  type CanvasComponent,
   type Element,
   type ShapeElement,
 } from '@livesites/design';
 import { InstanceFace } from './InstanceFace';
 import { ComponentFaceContext, type ComponentFaceContextValue } from './component-face-context';
 import { ComponentSessionBar } from './ComponentSessionBar';
-import { useComponentSession } from '@/app/design/[id]/useComponentSession';
+import { useComponentSession } from '@/app/site/[id]/useComponentSession';
 
 afterEach(cleanup);
 
-const main: DesignComponent = {
+const main: CanvasComponent = {
   id: 'm',
   name: 'Header',
   width: 100,
@@ -49,7 +49,7 @@ function face(ctx: ComponentFaceContextValue | null, el: ShapeElement = instance
   );
 }
 
-const ctx = (mains: DesignComponent[], loaded = true): ComponentFaceContextValue => ({
+const ctx = (mains: CanvasComponent[], loaded = true): ComponentFaceContextValue => ({
   lookup: libraryLookup(new Map(mains.map((m) => [m.id, m]))),
   loaded,
   tab: {},
@@ -154,7 +154,7 @@ describe('useComponentSession', () => {
 
   it('ends the session as the last member is deleted: no bar, no instance, the main as it last stood', () => {
     const before = [open, member('Edited')];
-    // The trash on the last member, through the editor's commit (useEditorDesign runs endBrokenSessions).
+    // The trash on the last member, through the editor's commit (useEditorSite runs endBrokenSessions).
     const after = endBrokenSessions(before, [open]);
     expect(after.some((e) => e.id === 'i')).toBe(false);
     const s = session(after);

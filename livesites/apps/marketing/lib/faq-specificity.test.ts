@@ -49,7 +49,7 @@ const INTEGRATIONS: Record<string, string[]> = {
   'Can I connect my own AI assistant, like Claude?': ['liveworkspace'],
   // Every app's command line ships in one npm package, liveworkspace.
   'Is there a command-line tool?': ['liveworkspace'],
-  // A design connects and embeds the other apps' files, sends cards to a plan, and keeps a chart in step with one.
+  // A site connects and embeds the other apps' files, sends cards to a plan, and keeps a chart in step with one.
   'Does it work with my other liveworkspace apps?': [
     'liveworkspace',
     'liveplanner',

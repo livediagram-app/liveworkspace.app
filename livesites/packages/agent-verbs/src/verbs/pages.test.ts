@@ -9,7 +9,7 @@ import { pageLs, pageSet } from './pages';
 // "Which tab").
 const ONE = 'tab-one-0000';
 const TWO = 'tab-two-0000';
-const tabPath = (id: string) => `/designs/${DOC_A}/tabs/${id}`;
+const tabPath = (id: string) => `/sites/${DOC_A}/tabs/${id}`;
 
 const ANSWER: PagesAnswer = {
   tab: { id: ONE, rev: 5 },
@@ -67,12 +67,12 @@ describe('which tab', () => {
   });
 
   it('is past a connected tab, which stands for another file', async () => {
-    const doc = tabsOfA[`/designs/${DOC_A}`].design;
+    const doc = tabsOfA[`/sites/${DOC_A}`].site;
     const joined = { id: 'c', name: 'Plan', orderIndex: -1, connection: { id: 'c1' } };
     const api = fakeApi({
       ...library,
       ...tabsOfA,
-      [`/designs/${DOC_A}`]: { design: { ...doc, tabs: [joined, ...doc.tabs] } },
+      [`/sites/${DOC_A}`]: { site: { ...doc, tabs: [joined, ...doc.tabs] } },
       [tabPath(ONE)]: { tab: { id: ONE } },
     });
     expect(await pagesTabOf(api, DOC_A, undefined)).toMatchObject({ tabId: ONE });
@@ -83,7 +83,7 @@ describe('which tab', () => {
     expect(await pagesTabOf(api, DOC_A, 'details')).toMatchObject({ tabId: TWO });
   });
 
-  it('names the design’s tabs for a tab it does not hold, never blaming the design', async () => {
+  it('names the site’s tabs for a tab it does not hold, never blaming the site', async () => {
     const { api } = setUp();
     const out = await pagesTabOf(api, DOC_A, 'nope');
     expect(out).toMatchObject({ ok: false, code: 'unknown_tab' });
@@ -92,8 +92,8 @@ describe('which tab', () => {
     );
   });
 
-  it('keeps the api’s refusal when the design does hold the tab that answered 404', async () => {
-    // The tab is in the design's list but its own route is gone (deleted between the two reads).
+  it('keeps the api’s refusal when the site does hold the tab that answered 404', async () => {
+    // The tab is in the site's list but its own route is gone (deleted between the two reads).
     const { api } = setUp({ [TWO]: { id: TWO, elements: [] } });
     const out = await pagesTabOf(api, DOC_A, ONE);
     expect(out).toMatchObject({ ok: false, code: 'not_found' });
@@ -105,7 +105,7 @@ describe('which tab', () => {
       ok: false,
       code: 'not_found',
     });
-    // A named tab in a missing design: the design is what is missing, not the tab.
+    // A named tab in a missing site: the site is what is missing, not the tab.
     expect(await pagesTabOf(api, 'nope', ONE)).toMatchObject({ ok: false, code: 'not_found' });
   });
 });
@@ -119,7 +119,7 @@ describe('the calls', () => {
       { changes: [{ op: 'add', kind: 'wireframe' }] },
       'mcp',
     );
-    expect(done).toMatchObject({ ok: true, designId: DOC_A, tabId: ONE, tab: { rev: 5 } });
+    expect(done).toMatchObject({ ok: true, siteId: DOC_A, tabId: ONE, tab: { rev: 5 } });
     expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
   });
 
@@ -147,11 +147,11 @@ describe('the calls', () => {
 describe('the calls with no tab to act on', () => {
   it('answer the refusal rather than send anything', async () => {
     // Every tab of the site out of reach: no tab to fall back on.
-    const site = tabsOfA[`/designs/${DOC_A}`].design;
+    const site = tabsOfA[`/sites/${DOC_A}`].site;
     const unreachable = fakeApi({
       ...library,
-      [`/designs/${DOC_A}`]: {
-        design: { ...site, tabs: site.tabs.map((t) => ({ ...t, outOfScope: true })) },
+      [`/sites/${DOC_A}`]: {
+        site: { ...site, tabs: site.tabs.map((t) => ({ ...t, outOfScope: true })) },
       },
     });
     expect(
@@ -288,11 +288,11 @@ describe('page ls and page set', () => {
   });
 
   it('refuses a page ls with no tab to read', async () => {
-    const site = tabsOfA[`/designs/${DOC_A}`].design;
+    const site = tabsOfA[`/sites/${DOC_A}`].site;
     const api = fakeApi({
       ...library,
-      [`/designs/${DOC_A}`]: {
-        design: { ...site, tabs: site.tabs.map((t) => ({ ...t, outOfScope: true })) },
+      [`/sites/${DOC_A}`]: {
+        site: { ...site, tabs: site.tabs.map((t) => ({ ...t, outOfScope: true })) },
       },
     });
     const refused = await pageLs.run!(contextOf(api), pageLs.input.parse({ site: DOC_A })).catch(
@@ -366,7 +366,7 @@ describe('page ls and page set', () => {
   });
 
   it('refuses page ls on a tab whose route is gone, in the api’s words', async () => {
-    // The tab is in the design's list but its own route is gone (deleted between the two reads).
+    // The tab is in the site's list but its own route is gone (deleted between the two reads).
     const { ctx } = setUp({ [TWO]: { id: TWO, elements: [] } });
     const out = await pageLs.run!(ctx, pageLs.input.parse({ site: DOC_A, tab: ONE })).catch(
       (e: unknown) => e,

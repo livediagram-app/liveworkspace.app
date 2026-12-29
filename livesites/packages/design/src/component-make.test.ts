@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { detachInstance, makeComponent, makeComponentRefusal } from './component-make';
 import { arrow, box, instanceOf, navMain, text } from './components.test.fixtures';
-import { MAX_COMPONENT_ELEMENTS, type DesignComponent } from './components';
+import { MAX_COMPONENT_ELEMENTS, type CanvasComponent } from './components';
 import {
   createShape,
   settleChips,
@@ -143,14 +143,14 @@ describe('makeComponent', () => {
     expect(makeComponentRefusal(els, new Set(['a']))).toBe('locked');
     expect(makeComponentRefusal(els, new Set(['img']))).toBe('kind');
     expect(makeComponentRefusal(els, new Set(['inst']))).toBe('missing_main');
-    const withImage: DesignComponent = { ...navMain(), elements: [els[1]!] };
+    const withImage: CanvasComponent = { ...navMain(), elements: [els[1]!] };
     expect(makeComponentRefusal(els, new Set(['inst']), () => withImage)).toBe('kind');
     const many = Array.from({ length: MAX_COMPONENT_ELEMENTS + 1 }, (_, i) => box(`b${i}`, i, 0));
     expect(makeComponent(many, new Set(many.map((e) => e.id)), opts)).toEqual({
       ok: false,
       reason: 'too_many',
     });
-    const big: DesignComponent = { ...navMain(), elements: many.slice(0, MAX_COMPONENT_ELEMENTS) };
+    const big: CanvasComponent = { ...navMain(), elements: many.slice(0, MAX_COMPONENT_ELEMENTS) };
     expect(
       makeComponentRefusal([instanceOf(big), box('q', 0, 0)], new Set(['inst', 'q']), () => big),
     ).toBe('too_many');

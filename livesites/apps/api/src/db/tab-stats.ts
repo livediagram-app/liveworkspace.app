@@ -1,10 +1,10 @@
 // Tab stats storage (docs/specs/013-workspace/explorer-details-view.md "Where the numbers come
-// from"): per tab, what the Explorer's Details view sums over a design, kept in `tab_stats`
-// (the baseline migration) beside each tab so a design list reads them without reading any tab body.
+// from"): per tab, what the Explorer's Details view sums over a site, kept in `tab_stats`
+// (the baseline migration) beside each tab so a site list reads them without reading any tab body.
 import { tabStatsOf, type TabStats } from '@livesites/design';
-import type { DesignEnv } from '../types';
+import type { SiteEnv } from '../types';
 
-// The counting itself is the design model's, shared with the browser's own designs.
+// The counting itself is the site model's, shared with the browser's own sites.
 export { tabStatsOf, type TabStats };
 
 // A stored body's stats, parsing it. A body that is not a JSON object counts as an empty
@@ -23,7 +23,7 @@ export function tabStatsOfData(data: string): { stats: TabStats; corrupt: boolea
 // `ifStoredRev`: only when the tab is now at that revision, written at `writtenAt`, for a conditional write (a swap)
 // whose stats must land only if the write did.
 export function tabStatsStatement(
-  env: DesignEnv,
+  env: SiteEnv,
   tabId: string,
   stats: TabStats,
   writtenAt: number,
@@ -33,7 +33,7 @@ export function tabStatsStatement(
     ifStoredRev === undefined
       ? 'WHERE true'
       : 'WHERE EXISTS (SELECT 1 FROM tabs WHERE id = ?1 AND rev = ?7 AND updated_at = ?6)';
-  return env.DESIGN_DB.prepare(
+  return env.SITE_DB.prepare(
     `INSERT INTO tab_stats (tab_id, mode, element_count, comment_count, data_bytes, written_at)
      SELECT ?1, ?2, ?3, ?4, ?5, ?6 ${guard}
      ON CONFLICT(tab_id) DO UPDATE SET
@@ -53,24 +53,24 @@ export function tabStatsStatement(
   );
 }
 
-// A design's stats as a `doc_stats` column: JSON text, or NULL when the design links no tab or
-// a tab without stats. Reads `design_tabs` and `tab_stats` only, never a tab body. The mode is
-// the tab written last, ties to the earlier tab in the design's order.
-export function designStatsSql(designIdSql: string): string {
+// A site's stats as a `doc_stats` column: JSON text, or NULL when the site links no tab or
+// a tab without stats. Reads `site_tabs` and `tab_stats` only, never a tab body. The mode is
+// the tab written last, ties to the earlier tab in the site's order.
+export function siteStatsSql(siteIdSql: string): string {
   return `(SELECT CASE
              WHEN COUNT(*) = 0 OR COUNT(s.tab_id) < COUNT(*) THEN NULL
              ELSE json_object(
                'mode', (SELECT s2.mode
-                          FROM design_tabs dt2
+                          FROM site_tabs dt2
                           JOIN tab_stats s2 ON s2.tab_id = dt2.tab_id
-                         WHERE dt2.design_id = ${designIdSql}
+                         WHERE dt2.site_id = ${siteIdSql}
                          ORDER BY s2.written_at DESC, dt2.order_index ASC
                          LIMIT 1),
                'elements', SUM(s.element_count),
                'comments', SUM(s.comment_count),
                'bytes', SUM(s.data_bytes))
            END
-           FROM design_tabs dt
+           FROM site_tabs dt
            LEFT JOIN tab_stats s ON s.tab_id = dt.tab_id
-          WHERE dt.design_id = ${designIdSql}) AS doc_stats`;
+          WHERE dt.site_id = ${siteIdSql}) AS doc_stats`;
 }

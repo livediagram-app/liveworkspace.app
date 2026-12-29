@@ -17,7 +17,7 @@ export const FOLDER_FAILURE = {
   delete: failure('delete', 'the folder'),
 } as const satisfies Record<string, FailureCopy>;
 
-export const DESIGN_FAILURE = {
+export const SITE_FAILURE = {
   rename: failure('rename', 'the site'),
   move: failure('move', 'the site'),
   delete: failure('delete', 'the site'),

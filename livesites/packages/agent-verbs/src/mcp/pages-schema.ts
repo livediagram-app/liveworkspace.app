@@ -28,7 +28,7 @@ const layoutIds = (kind: PageKind) =>
     .join(', ');
 
 const url = z.string().describe('Link that opens the site in the livesites editor.');
-const designId = z.string().describe('The site (from find_designs).');
+const siteId = z.string().describe('The site (from find_sites).');
 const tabId = z.string().optional().describe('The tab. Absent: the first tab.');
 const pageRef = z
   .union([z.string(), z.number().int().min(1)])
@@ -203,7 +203,7 @@ const pageChange = z
   .describe('One page change.');
 
 export const changePagesShape = {
-  designId,
+  siteId,
   tabId,
   changes: z
     .array(pageChange)
@@ -226,7 +226,7 @@ const pageOut = z
     size: z.string().describe('Its size id.'),
     orientation: z.string().nullable().describe('portrait, landscape, or null for none.'),
     rect: canvasRect.describe(
-      'Where the page sits on the canvas: put elements inside it with update_design.',
+      'Where the page sits on the canvas: put elements inside it with update_site.',
     ),
     background: z.string().nullable().describe('Its background in words, or null for the paper.'),
     locked: z.boolean().describe('Whether it is locked.'),
@@ -260,7 +260,7 @@ const pageOut = z
   .describe('A page as it is now.');
 
 const answerOut = {
-  designId: z.string().describe('The site id.'),
+  siteId: z.string().describe('The site id.'),
   tabId: z.string().describe('The tab changed.'),
   lines: z.array(z.string()).describe('What was done, one line each.'),
   pages: z.array(pageOut).describe('Every page of the tab as it now is.'),

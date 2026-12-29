@@ -1,7 +1,7 @@
 // A livedesign wireframe page's elements, for Start a Site's From a livedesign Wireframe (docs/specs/030-site/
 // site-ai.md "From a livedesign Wireframe"): the design's first tab read with the person's grant, the page's
 // elements found by the same page layout livedesign draws with, and each reduced to what the conversion reads (its
-// box, its words and their size). Pictures come over as placeholders with their words: another design's pictures
+// box, its words and their size). Pictures come over as placeholders with their words: another site's pictures
 // are not the site's to publish.
 import { elementsOnPage, layOutPages, type Element, type Page } from '@livesites/design';
 

@@ -45,7 +45,7 @@ describe('ExplorerHeaderMenu', () => {
   });
 });
 
-// Open Explorer opens the place that holds the open design (liveworkspace/docs/specs/004-index/one-explorer.md
+// Open Explorer opens the place that holds the open site (liveworkspace/docs/specs/004-index/one-explorer.md
 // "Opening from an open item"); with none, the Explorer as before.
 describe('ExplorerHeaderMenu Open Explorer', () => {
   it.each([

@@ -1,7 +1,7 @@
 // docs/specs/014-identity/transactional-email.md: the email bodies livesites sends. Plain, inline-styled, email-client-safe HTML
 // (no external CSS, tables for layout where it matters). Each builder returns
 // { subject, html }; links resolve against APP_BASE_URL via appBaseUrl(env).
-// Content only: never a design's contents, only the user's own account facts
+// Content only: never a site's contents, only the user's own account facts
 // plus a team name the inviter already chose.
 
 import { xmlEscape } from '@liveworkspace/icons';
@@ -27,7 +27,7 @@ export { MENTION_QUOTE_CHARS, mentionQuote } from '@liveworkspace/email/layout';
 export type EmailKind =
   | 'Milestone'
   | 'FirstShare'
-  | 'DesignJoined'
+  | 'SiteJoined'
   | 'CommentNotification'
   | 'ActionAssigned'
   | 'ApprovalRequested'
@@ -55,7 +55,7 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
     html: shell(env, {
       heading: 'Your account has been deleted',
       intro:
-        'This confirms that your livesites designs and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
+        'This confirms that your livesites sites and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
       outro:
         'If this wasn’t you, or you change your mind, you’re always welcome back. The canvas is free and needs no account to start.',
       ctaText: 'Start a new site',
@@ -66,22 +66,22 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
   };
 }
 
-// docs/specs/014-identity/profile-and-email-notifications.md: a new person opened one of the owner's shared designs for the
-// first time. Sent to the design OWNER, so the design name is their own
+// docs/specs/014-identity/profile-and-email-notifications.md: a new person opened one of the owner's shared sites for the
+// first time. Sent to the site OWNER, so the site name is their own
 // content coming back to them (not a docs/specs/014-identity/transactional-email.md §7 leak). `joinerName` is the
 // visitor's display name when known (already visible to the owner in live
 // presence / the Shared list); null falls back to "Someone".
-export function designJoinedEmail(
+export function siteJoinedEmail(
   env: Env,
-  design: { id: string; name: string },
+  siteItem: { id: string; name: string },
   joinerName: string | null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named = design.name.trim() ? escapeHtml(design.name.trim()) : 'your site';
+  const named = siteItem.name.trim() ? escapeHtml(siteItem.name.trim()) : 'your site';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
-    kind: 'DesignJoined',
+    kind: 'SiteJoined',
     subject: `${whoText} opened one of your sites`,
     html: shell(env, {
       heading: 'Someone joined your site',
@@ -89,7 +89,7 @@ export function designJoinedEmail(
       outro:
         'Join notifications are on by default for sites you share. You can turn them off any time in your notification settings.',
       ctaText: 'Open the site',
-      ctaHref: `${base}/design/${encodeURIComponent(design.id)}`,
+      ctaHref: `${base}/site/${encodeURIComponent(siteItem.id)}`,
       footer: manageNotificationsFooter(
         env,
         'You’re receiving this because someone opened a site you shared.',
@@ -99,7 +99,7 @@ export function designJoinedEmail(
   };
 }
 
-// docs/specs/012-collaboration/assigned-actions.md: someone assigned the recipient an action on a design element.
+// docs/specs/012-collaboration/assigned-actions.md: someone assigned the recipient an action on a site element.
 // Sent to the assignee (a joined teammate of the assigner). Opt-out
 // (notifyActionAssigned). Everything user-influenced here (assigner name,
 // design name, action name, description) is either the assigner's own words
@@ -110,9 +110,9 @@ const ACTION_DESCRIPTION_PREVIEW_CHARS = 200;
 export function actionAssignedEmail(
   env: Env,
   assignerName: string | null,
-  // Null when the assignee cannot open the design (docs/specs/012-collaboration/assigned-actions.md §4): the
-  // email names no design and its button opens the Explorer instead of a page they would be refused.
-  design: { id: string; name: string } | null,
+  // Null when the assignee cannot open the site (docs/specs/012-collaboration/assigned-actions.md §4): the
+  // email names no site and its button opens the Explorer instead of a page they would be refused.
+  siteItem: { id: string; name: string } | null,
   actionName: string,
   description: string | null,
   // Its due day (`YYYY-MM-DD`), named in the intro; null for none.
@@ -122,7 +122,8 @@ export function actionAssignedEmail(
   const who = assignerName && assignerName.trim() ? escapeHtml(assignerName.trim()) : 'A teammate';
   const whoText =
     assignerName && assignerName.trim() ? escapeText(assignerName.trim()) : 'A teammate';
-  const liveDoc = design && design.name.trim() ? escapeHtml(design.name.trim()) : 'a shared site';
+  const liveDoc =
+    siteItem && siteItem.name.trim() ? escapeHtml(siteItem.name.trim()) : 'a shared site';
   const action = escapeHtml(actionName.trim());
   const detail = description?.trim()
     ? escapeHtml(
@@ -133,7 +134,7 @@ export function actionAssignedEmail(
     : null;
   const dueDay = dueDayWords(due);
   const dueText = dueDay ? `, due <strong>${dueDay}</strong>` : '';
-  const intro = design
+  const intro = siteItem
     ? `<strong>${who}</strong> assigned you an action on <strong>${liveDoc}</strong>: <strong>${action}</strong>${dueText}.`
     : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its site yet, so ask them to share it with you.`;
   return {
@@ -143,10 +144,10 @@ export function actionAssignedEmail(
       heading: 'You have a new action',
       intro,
       ...(detail ? { outro: detail } : {}),
-      ...(design
+      ...(siteItem
         ? {
             ctaText: 'Open the site',
-            ctaHref: `${base}/design/${encodeURIComponent(design.id)}`,
+            ctaHref: `${base}/site/${encodeURIComponent(siteItem.id)}`,
           }
         : { ctaText: 'Open livesites', ctaHref: `${base}/explorer` }),
       footer: manageNotificationsFooter(
@@ -161,8 +162,8 @@ export function actionAssignedEmail(
 // docs/specs/012-collaboration/comment-mentions.md: a teammate @-mentioned the recipient in a comment. The
 // author and design name come from server state (the comment post and tab save);
 // the quote is the author's own words, escaped and cut at a word.
-// Someone asked the recipient to approve a design (liveworkspace/docs/specs/004-index/approvals.md "The email"):
-// who asked, the design, the day hoped for and their note. Opt-out with assigned actions (notifyActionAssigned).
+// Someone asked the recipient to approve a site (liveworkspace/docs/specs/004-index/approvals.md "The email"):
+// who asked, the site, the day hoped for and their note. Opt-out with assigned actions (notifyActionAssigned).
 export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): RenderedEmail {
   const base = appBaseUrl(env);
   const name = input.requesterName?.trim();
@@ -187,7 +188,7 @@ export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): Ren
       intro: `<strong>${who}</strong> asked you to approve <strong>${item}</strong>${due ? ` by <strong>${due}</strong>` : ''}. Open it to approve it or request changes.`,
       ...(note ? { outro: note } : {}),
       ctaText: 'Review the site',
-      ctaHref: `${base}/design/${encodeURIComponent(input.item.id)}`,
+      ctaHref: `${base}/site/${encodeURIComponent(input.item.id)}`,
       footer: manageNotificationsFooter(
         env,
         'You’re receiving this because a teammate asked you to approve their work.',
@@ -208,23 +209,23 @@ const APPROVAL_DUE = new Intl.DateTimeFormat('en-GB', {
 export function mentionedEmail(
   env: Env,
   authorName: string | null,
-  designName: string,
-  designId: string,
+  siteName: string,
+  siteId: string,
   commentText: string,
   // The thread the comment is in (a site's section thread), for the button; null opens the site.
   at: { tabId: string; elementId: string } | null = null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const docHref = at
-    ? elementThreadUrl(env, designId, at.tabId, at.elementId)
-    : `${base}/design/${encodeURIComponent(designId)}`;
+    ? elementThreadUrl(env, siteId, at.tabId, at.elementId)
+    : `${base}/site/${encodeURIComponent(siteId)}`;
   const who = authorName && authorName.trim() ? escapeHtml(authorName.trim()) : 'A teammate';
   const whoText = authorName && authorName.trim() ? escapeText(authorName.trim()) : 'A teammate';
-  const liveDoc = designName && designName.trim() ? escapeHtml(designName.trim()) : 'a shared site';
-  const designText = designName && designName.trim() ? escapeText(designName.trim()) : 'a site';
+  const liveDoc = siteName && siteName.trim() ? escapeHtml(siteName.trim()) : 'a shared site';
+  const siteText = siteName && siteName.trim() ? escapeText(siteName.trim()) : 'a site';
   return {
     kind: 'Mentioned',
-    subject: `${whoText} mentioned you in ${designText}`,
+    subject: `${whoText} mentioned you in ${siteText}`,
     html: shell(env, {
       heading: 'You were mentioned',
       intro: `<strong>${who}</strong> mentioned you in a comment on <strong>${liveDoc}</strong>:`,
@@ -247,13 +248,13 @@ const escapeHtml = xmlEscape;
 
 const escapeText = subjectText;
 
-// docs/specs/014-identity/transactional-email.md (#1): someone other than the owner left a comment on a design the
+// docs/specs/014-identity/transactional-email.md (#1): someone other than the owner left a comment on a site the
 // recipient owns. Opt-out (notifyComments). Never includes the comment text
-// (privacy): just who, which design, and a link to open it.
+// (privacy): just who, which site, and a link to open it.
 export function commentNotificationEmail(
   env: Env,
-  designName: string,
-  designId: string,
+  siteName: string,
+  siteId: string,
   commenterName: string | null,
   // Written by an agent with the commenter's access: said as Generated by AI (agent-presence.md "Comments").
   ai = false,
@@ -261,9 +262,9 @@ export function commentNotificationEmail(
   const base = appBaseUrl(env);
   const whoText =
     commenterName && commenterName.trim() ? escapeText(commenterName.trim()) : 'Someone';
-  const nameText = designName && designName.trim() ? escapeText(designName.trim()) : 'your site';
+  const nameText = siteName && siteName.trim() ? escapeText(siteName.trim()) : 'your site';
   const who = commenterName && commenterName.trim() ? escapeHtml(commenterName.trim()) : 'Someone';
-  const name = designName && designName.trim() ? escapeHtml(designName.trim()) : 'your site';
+  const name = siteName && siteName.trim() ? escapeHtml(siteName.trim()) : 'your site';
   return {
     kind: 'CommentNotification',
     subject: `${whoText} commented on ${nameText}${ai ? ' (Generated by AI)' : ''}`,
@@ -271,7 +272,7 @@ export function commentNotificationEmail(
       heading: 'New comment on your site',
       intro: `<strong>${who}</strong> left a comment on <strong>${name}</strong>. ${ai ? 'The comment is marked <strong>Generated by AI</strong>: an AI assistant wrote it with their access. ' : ''}Open the site to read it and reply.`,
       ctaText: 'Open the site',
-      ctaHref: `${base}/design/${encodeURIComponent(designId)}`,
+      ctaHref: `${base}/site/${encodeURIComponent(siteId)}`,
       footer: manageNotificationsFooter(
         env,
         'You’re receiving this because someone commented on a site you own.',
@@ -334,7 +335,7 @@ export function firstShareEmail(env: Env): RenderedEmail {
 }
 
 // Request Access (liveworkspace/docs/specs/004-index/request-access.md "The emails"), worded once
-// (@liveworkspace/email/access-request) in this app's look: someone asked for access to a design the recipient manages
+// (@liveworkspace/email/access-request) in this app's look: someone asked for access to a site the recipient manages
 // (opt-out with the join switch), and a manager shared it with the person who asked (no switch: they asked for it).
 const ACCESS_WORDS = { noun: 'site', escape: xmlEscape };
 
@@ -363,7 +364,7 @@ export function accessGrantedEmail(env: Env, input: AccessGrantedEmailInput): Re
       granterName: input.granterName,
       itemTitle: input.item.name,
       level: input.level,
-      href: `${appBaseUrl(env)}/design/${encodeURIComponent(input.item.id)}`,
+      href: `${appBaseUrl(env)}/site/${encodeURIComponent(input.item.id)}`,
     },
     ACCESS_WORDS,
   );

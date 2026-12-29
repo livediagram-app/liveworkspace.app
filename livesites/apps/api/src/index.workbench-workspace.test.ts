@@ -31,7 +31,7 @@ vi.mock('./auth/workbench-session', async (original) => ({
 vi.mock('./routes/account', () => stub('handleAccount'));
 vi.mock('./routes/catalogues', () => stub('handleCatalogues'));
 vi.mock('./routes/capabilities', () => stub('handleCapabilities'));
-vi.mock('./routes/designs', () => stub('handleDesigns'));
+vi.mock('./routes/sites', () => stub('handleSites'));
 vi.mock('./routes/folders', () => stub('handleFolders'));
 vi.mock('./routes/participants', () => stub('handleParticipants'));
 vi.mock('./routes/preferences', () => stub('handlePreferences'));
@@ -51,7 +51,7 @@ const SESSION: WorkbenchContext = {
   tokenId: 'tok1',
   pairingId: 'pair1',
   scope: 'workspace',
-  designId: null,
+  siteId: null,
   folderId: null,
   tabId: null,
   origin: 'https://w.example',
@@ -82,14 +82,14 @@ describe('a workspace session at the front door', () => {
     ['GET', 'preferences', 'handlePreferences'],
     ['GET', 'participants/user_1', 'handleParticipants'],
     ['GET', 'share/CODE2345', 'handleShare'],
-    ['GET', 'designs', 'handleDesigns'],
-    ['POST', 'designs', 'handleDesigns'],
-    ['GET', 'designs/any-doc', 'handleDesigns'],
-    ['PUT', 'designs/any-doc/tabs/t1', 'handleDesigns'],
-    ['POST', 'designs/any-doc/copy', 'handleDesigns'],
-    ['POST', 'designs/any-doc/share', 'handleDesigns'],
-    ['DELETE', 'designs/any-doc', 'handleDesigns'],
-    ['POST', 'designs/any-doc/room-ticket', 'handleDesigns'],
+    ['GET', 'sites', 'handleSites'],
+    ['POST', 'sites', 'handleSites'],
+    ['GET', 'sites/any-doc', 'handleSites'],
+    ['PUT', 'sites/any-doc/tabs/t1', 'handleSites'],
+    ['POST', 'sites/any-doc/copy', 'handleSites'],
+    ['POST', 'sites/any-doc/share', 'handleSites'],
+    ['DELETE', 'sites/any-doc', 'handleSites'],
+    ['POST', 'sites/any-doc/room-ticket', 'handleSites'],
     ['GET', 'folders', 'handleFolders'],
     ['GET', 'trash', 'handleTrash'],
     ['POST', 'trash/doc1/restore', 'handleTrash'],
@@ -124,7 +124,7 @@ describe('a workspace session at the front door', () => {
     ['POST', 'teams/team1/members'],
     ['DELETE', 'teams/team1/members/user_2'],
     ['GET', 'teams/team1/invite-link'],
-    ['PUT', 'designs/any-doc/tabs/t1/presence'],
+    ['PUT', 'sites/any-doc/tabs/t1/presence'],
     ['GET', 'forms/abc'],
   ])('refuses %s %s as workbench_confined before any route runs', async (method, path) => {
     const res = await call(method, path);
@@ -145,7 +145,7 @@ describe('a workspace session at the front door', () => {
   });
 
   it('lets a share link reach the route', async () => {
-    const link = await call('GET', 'designs/any-doc', { 'X-Share-Code': 'CODE2345' });
+    const link = await call('GET', 'sites/any-doc', { 'X-Share-Code': 'CODE2345' });
 
     expect(link.status).toBe(204);
   });
@@ -156,8 +156,8 @@ describe('a workspace session at the front door', () => {
       workbench: { ...SESSION, level: 'view' },
     });
 
-    const write = await call('POST', 'designs/any-doc/copy');
-    const read = await call('GET', 'designs');
+    const write = await call('POST', 'sites/any-doc/copy');
+    const read = await call('GET', 'sites');
 
     expect([write.status, read.status]).toEqual([403, 204]);
     expect(await write.json()).toEqual({ error: 'workbench_read_only' });

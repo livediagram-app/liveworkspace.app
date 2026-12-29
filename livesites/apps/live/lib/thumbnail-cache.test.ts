@@ -1,4 +1,4 @@
-// The page-wide thumbnail cache (docs/specs/006-design/design-snapshots.md): bounded, least recently
+// The page-wide thumbnail cache (docs/specs/006-site/site-snapshots.md): bounded, least recently
 // used out first, and an evicted picture's blob URL is released.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,13 +11,13 @@ import {
 } from './thumbnail-cache';
 
 vi.mock('@/lib/api-client', () => ({
-  apiFetchDesignThumbnailUrl: async (_owner: string, id: string) => ({
+  apiFetchSiteThumbnailUrl: async (_owner: string, id: string) => ({
     url: `blob:${id}`,
     backgroundColor: null,
   }),
 }));
 
-const req = (designId: string) => ({ ownerId: 'me', designId, version: 1, shareCode: null });
+const req = (siteId: string) => ({ ownerId: 'me', siteId, version: 1, shareCode: null });
 
 beforeEach(() => {
   URL.revokeObjectURL = vi.fn();

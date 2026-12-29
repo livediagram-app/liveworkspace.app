@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { ChangesetRequest } from '@livesites/api-schema';
-import type { DesignComponent } from '@livesites/design';
+import type { CanvasComponent } from '@livesites/design';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { memoryCopies } from '../testing/memory-copies';
 import { box, plainTab, tabAnswer } from '../testing/tabs';
 import { componentLs, componentMake, componentSet, componentVerbs } from './component';
 
-const DESIGN = `/designs/${DOC_A}`;
-const TAB = `${DESIGN}/tabs/tab-one-0000`;
-const LIBRARY = `${DESIGN}/components`;
-const nav: DesignComponent = {
+const SITE = `/sites/${DOC_A}`;
+const TAB = `${SITE}/tabs/tab-one-0000`;
+const LIBRARY = `${SITE}/components`;
+const nav: CanvasComponent = {
   id: 'nav',
   name: 'Nav bar',
   width: 120,
@@ -33,8 +33,8 @@ describe('component ls', () => {
     const api = fakeApi({
       ...library,
       ...tabsOfA,
-      [`${DESIGN}?view=components&door=cli`]: { text: 'component nav "Nav bar"' },
-      [`${DESIGN}?view=components&door=cli&budget=50&json=1`]: { components: [] },
+      [`${SITE}?view=components&door=cli`]: { text: 'component nav "Nav bar"' },
+      [`${SITE}?view=components&door=cli&budget=50&json=1`]: { components: [] },
     });
     const ctx = contextOf(api);
     const text = await componentLs.run!(ctx, componentLs.input.parse({ site: 'Auth flow' }));

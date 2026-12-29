@@ -111,7 +111,7 @@ describe('mcpOpsToEditOperations', () => {
     ).toMatch(/^ops\[2\]: the added element: "colour" is not a field of a shape/);
   });
 
-  it('pins an added arrow by the refs read_design prints, and to an element added in the same call', () => {
+  it('pins an added arrow by the refs read_site prints, and to an element added in the same call', () => {
     const ops = mcpOpsToEditOperations(
       [
         {
@@ -186,7 +186,7 @@ describe('mcpOpsToEditOperations', () => {
     ]);
   });
 
-  it('takes a ref as read_design prints it, and passes a word naming nothing as given', () => {
+  it('takes a ref as read_site prints it, and passes a word naming nothing as given', () => {
     const uuid = '7f3a2c91-0000-4000-8000-000000000001';
     const withUuid: Tab = { ...tab, elements: [...tab.elements, box(uuid), box('frame')] };
     expect(
@@ -287,7 +287,7 @@ describe('changesetErrorText', () => {
           }),
         ),
       ),
-    ).toContain('read_design');
+    ).toContain('read_site');
   });
 });
 
@@ -303,12 +303,12 @@ describe('the tools on changesets', () => {
       if (custom) return custom;
       if (path.endsWith('/events')) return new Response(null, { status: 204 });
       if (/\/tabs\/[^/]+$/.test(path)) return Response.json({ tab });
-      return Response.json({ design: { id: 'd1', name: 'D', tabs: [{ id: 't1', name: 'T' }] } });
+      return Response.json({ site: { id: 'd1', name: 'D', tabs: [{ id: 't1', name: 'T' }] } });
     });
     return { client, sent };
   }
 
-  it('update_design ops submits one based changeset as the MCP client, and no whole-tab save', async () => {
+  it('update_site ops submits one based changeset as the MCP client, and no whole-tab save', async () => {
     const { client, sent } = await connect((path) =>
       path.endsWith('/changesets')
         ? Response.json({
@@ -326,11 +326,11 @@ describe('the tools on changesets', () => {
         : undefined,
     );
     const result = await client.callTool({
-      name: 'update_design',
-      arguments: { designId: 'd1', mode: 'ops', rev: 6, ops: [{ op: 'remove', elementId: 'b' }] },
+      name: 'update_site',
+      arguments: { siteId: 'd1', mode: 'ops', rev: 6, ops: [{ op: 'remove', elementId: 'b' }] },
     });
     expect(result.isError).not.toBe(true);
-    const submitted = sent.find((s) => s.path === '/designs/d1/tabs/t1/changesets')!;
+    const submitted = sent.find((s) => s.path === '/sites/d1/tabs/t1/changesets')!;
     expect(submitted).toMatchObject({
       method: 'POST',
       body: {
@@ -357,8 +357,8 @@ describe('the tools on changesets', () => {
         : undefined,
     );
     const result = await client.callTool({
-      name: 'update_design',
-      arguments: { designId: 'd1', mode: 'ops', ops: [{ op: 'remove', elementId: 'b' }] },
+      name: 'update_site',
+      arguments: { siteId: 'd1', mode: 'ops', ops: [{ op: 'remove', elementId: 'b' }] },
     });
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toContain('held by Bea');

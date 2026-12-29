@@ -25,7 +25,7 @@ import type { SettingsIllustrationId } from '@liveworkspace/workbench/components
 // One email notification switch (docs/specs/014-identity/profile-and-email-notifications.md): only
 // where the deployment sends email AND the reader is signed in, since a guest has no address.
 type EmailKey =
-  | 'notifyDesignJoin'
+  | 'notifySiteJoin'
   | 'notifyInviteResponse'
   | 'notifyComments'
   | 'notifyActionAssigned'
@@ -197,7 +197,7 @@ export type SettingsDeleteAccountRowSpec = RowBase & { kind: 'deleteAccount' };
 // Account in the Danger Zone. Not a preference itself: it clears them.
 export type SettingsResetSettingsRowSpec = RowBase & { kind: 'resetSettings' };
 
-// Default Folders (docs/specs/013-workspace/default-folders.md "Settings"): where new designs go when made without
+// Default Folders (docs/specs/013-workspace/default-folders.md "Settings"): where new sites go when made without
 // a place. Not a preference: the shared Explorer reads and writes them on the index.
 export type SettingsDefaultFoldersRowSpec = RowBase & { kind: 'defaultFolders' };
 
@@ -416,7 +416,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     label: 'Panels',
     // Each panel's settings were a sub-category of their own (Panels › Map) until they became its sections: their
     // old ids still land here. `layers` too, though the Layers panel and its section retired on 8 November 2026
-    // (docs/specs/006-design/layers.md "Retired: the Layers panel"), so an old link still opens Panels.
+    // (docs/specs/006-site/layers.md "Retired: the Layers panel"), so an old link still opens Panels.
     aliases: ['layers', 'quickStyle', 'map', 'collaborate'],
     rows: [
       {
@@ -499,10 +499,10 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     ],
   },
   {
-    id: 'designs',
+    id: 'sites',
     label: 'Explorer',
-    // Was its own category (Settings, Designs) beside the Explorer's: its old place in the panel still lands here.
-    aliases: ['/designs'],
+    // Was its own category (Settings, Sites) beside the Explorer's: its old place in the panel still lands here.
+    aliases: ['/sites'],
     rows: [
       {
         // Automatically Open Explorer, a common setting (liveworkspace/docs/specs/004-index/one-explorer.md "Opening on
@@ -632,8 +632,8 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         label: 'Someone Responds to a Team Invite',
         description: 'Someone you invited accepts or declines, for teams you are an admin of.',
       }),
-      emailSwitch('notifyDesignJoin', {
-        event: { category: 'UI', on: 'NotifyDesignJoinOn', off: 'NotifyDesignJoinOff' },
+      emailSwitch('notifySiteJoin', {
+        event: { category: 'UI', on: 'NotifySiteJoinOn', off: 'NotifySiteJoinOff' },
         keywords: 'email join collaborator opened',
         label: 'Someone Joins My Site',
         description: 'A new person opens one of your shared sites.',
@@ -730,9 +730,9 @@ export function visibleCategories(ctx: SettingsRowContext): SettingsCategorySpec
 }
 
 // What a workbench's Settings leave out (docs/specs/013-workspace/blueprints/workbench-embeds.md,
-// Surface table): the account and everything beyond the one design. A category nested under one
+// Surface table): the account and everything beyond the one site. A category nested under one
 // goes with it, so nothing is left without its parent.
-const WORKBENCH_HIDDEN_CATEGORIES = new Set(['designs', 'account', 'tokens']);
+const WORKBENCH_HIDDEN_CATEGORIES = new Set(['sites', 'account', 'tokens']);
 
 function hiddenInWorkbench(category: SettingsCategorySpec): boolean {
   return (

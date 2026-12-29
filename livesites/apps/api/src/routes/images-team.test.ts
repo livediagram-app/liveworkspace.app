@@ -9,7 +9,7 @@ import { mediaServiceFor } from '../test-media-service';
 // 404, as missing. An upload for a team's design goes to the team.
 
 const { resolveGrant } = vi.hoisted(() => ({ resolveGrant: vi.fn() }));
-vi.mock('./design-grant', () => ({ resolveDesignGrant: resolveGrant }));
+vi.mock('./site-grant', () => ({ resolveSiteGrant: resolveGrant }));
 
 import { handleImages } from './images';
 
@@ -138,7 +138,7 @@ describe("a team's gallery, by role", () => {
     expect(body.images).toEqual([]);
     expect(body.team).toMatchObject({ id: 't1', name: 'Design' });
     expect(body.team.images.map((i) => i.id)).toEqual([id]);
-    // Someone outside the team, on a link to that design, gets their own alone.
+    // Someone outside the team, on a link to that site, gets their own alone.
     const outside = await call('GET', '/api/images?d=d1', 'user_cy', OUTSIDER);
     expect(await outside.json()).not.toHaveProperty('team');
   });

@@ -334,7 +334,8 @@ export function describeAppRouter(facts: AppRouterFacts): void {
       expect(categories.length).toBeGreaterThan(10);
       const missed: string[] = [];
       for (const category of categories) {
-        if (category === 'explorer') continue;
+        // A category named like a live route (the Explorer, the editor's own segment) is the live app's address.
+        if (category === 'explorer' || category === facts.pageSegment) continue;
         const { env } = makeEnv();
         const res = await dispatch(`/${category}/an-article/`, env);
         if (res.status !== 308) missed.push(category);

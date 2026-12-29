@@ -54,7 +54,7 @@ export type CanvasProps = {
   // The link handle's drop on another screen, and its press without a drag (Link Element on its Screen mode).
   onLinkScreen?: (elementId: string, pageId: string) => void;
   onPickScreenLink?: (elementId: string) => void;
-  designName: string;
+  siteName: string;
   tabBackgroundPattern: BackgroundPattern;
   tabBackgroundColor: string;
   tabBackgroundOpacity: number;
@@ -81,7 +81,7 @@ export type CanvasProps = {
   onFitToScreen: () => void;
   isPinchingRef?: React.RefObject<boolean>;
   elements: Element[];
-  // The active tab's raw layers array (docs/specs/006-design/layers.md), undefined until the tab
+  // The active tab's raw layers array (docs/specs/006-site/layers.md), undefined until the tab
   // materialises one. Drives the band-aware paint order + hidden-layer
   // filtering in CanvasElementsLayer and the Minimap.
   tabLayers?: Layer[];
@@ -91,7 +91,7 @@ export type CanvasProps = {
   pagesMode?: import('@/hooks/editor/usePagesMode').PagesModeView | null;
   // The canvas ink for this appearance: what a marker's stroke draws in.
   whiteboardInk?: string;
-  // Element ids on a hidden or locked layer (docs/specs/006-design/layers.md): inert to every
+  // Element ids on a hidden or locked layer (docs/specs/006-site/layers.md): inert to every
   // selection surface, including the right-click context menu.
   layerInertIds: Set<string>;
   // Dragged element ids to render translucent while a shift-duplicate is
@@ -295,7 +295,7 @@ export type CanvasProps = {
   onCancelDraw: () => void;
   onUndo: () => void;
   onRedo: () => void;
-  // Lightweight id + name of this design's tabs, so a link badge's
+  // Lightweight id + name of this site's tabs, so a link badge's
   // hover card can name the tab/element a link points at (docs/specs/008-canvas/canvas-and-palette.md). Kept
   // minimal + memoised by the caller so element edits don't churn it.
   tabSummaries: { id: string; name: string }[];
@@ -308,7 +308,7 @@ export type CanvasProps = {
   mapPosition: { x: number; y: number } | null;
   onMoveMap: (x: number, y: number) => void;
   onResetMap: () => void;
-  // The tab's layers (docs/specs/006-design/layers.md), NORMALISED (bottom -> top, never empty), for Contents'
+  // The tab's layers (docs/specs/006-site/layers.md), NORMALISED (bottom -> top, never empty), for Contents'
   // page pictures; `tabLayers` above stays the raw field for the render-order helpers.
   layers: Layer[];
   // Per-user preferences (docs/specs/007-editor/user-preferences.md): where the Contents panel sits.
@@ -318,7 +318,7 @@ export type CanvasProps = {
   onOpenCanvasTheme?: () => void;
   // Floating Comments panel. Only mounted when commentRows is
   // non-empty: the panel exists to list discussion that already
-  // exists, so on designs without it the panel stays out of the
+  // exists, so on sites without it the panel stays out of the
   // chrome entirely.
   commentRows: import('@/components/panels/CollaboratePanel').CommentRow[];
   commentsPanelPosition: { x: number; y: number } | null;
@@ -335,14 +335,14 @@ export type CanvasProps = {
   // The Collaborate panel row's round check (docs/specs/012-collaboration/assigned-actions.md §5): complete
   // (done) or reopen the action in place. Absent for a read-only visitor.
   onToggleActionDone?: (elementId: string, done: boolean, actionId: string) => void;
-  currentDesignId: string | null;
-  // The link this session came in on, so the Explorer panel reads the open design as the link allows.
+  currentSiteId: string | null;
+  // The link this session came in on, so the Explorer panel reads the open site as the link allows.
   currentShareCode?: string | null;
-  // The open design renamed from the Explorer panel: the editor's title follows at once.
-  onRenameCurrentDesign?: (name: string) => void;
+  // The open site renamed from the Explorer panel: the editor's title follows at once.
+  onRenameCurrentSite?: (name: string) => void;
   // useEditorDialogs' Rename <Kind> nonce: each bump opens the Explorer panel on the open item's name field.
   renameCurrentNonce?: number;
-  onNewDesign: () => void;
+  onNewSite: () => void;
   // The Explorer panel's ⋯ menu verbs beyond new / open (docs/specs/013-workspace/folders.md).
   explorerMenuActions?: import('@/components/panels/Explorer.types').ExplorerMenuActions;
   onDeselect: () => void;
@@ -460,7 +460,7 @@ export type CanvasProps = {
   // identity / share-code are settled) can omit it.
   imageContext?: {
     ownerId: string;
-    designId: string;
+    siteId: string;
     shareCode: string | null;
     onOpenPicker?: (elementId: string) => void;
     // Done on a crop (docs/specs/009-elements/picture-crop-and-mask.md); an Editor's only.
@@ -479,7 +479,7 @@ export type CanvasProps = {
   // True after the page has resolved its initial identity + design
   // fetch. Used to suppress the empty-state card during the brief
   // window between "loader dropped" and "welcome modal mounted" so
-  // a fresh New Design doesn't flash the Empty Canvas message.
+  // a fresh New Site doesn't flash the Empty Canvas message.
   hydrated: boolean;
   // When non-null, the visitor is signed in to an account and their
   // display name is fixed to their account name: IdentityPrompt
@@ -527,18 +527,18 @@ export type CanvasProps = {
   // can stand down (one gesture, one answer).
   elementMenuOpen?: boolean;
   onDuplicateSelected: () => void;
-  // Intra-LAYER z-order from the selection popover (docs/specs/006-design/layers.md): stack the
+  // Intra-LAYER z-order from the selection popover (docs/specs/006-site/layers.md): stack the
   // selection within its own band, never between layers.
   onBringSelectedToFront: () => void;
   onSendSelectedToBack: () => void;
   onCanvasDoubleClick: (x: number, y: number) => void;
-  // Lazy per-tab load (docs/specs/006-design/per-tab-storage.md). While the active tab's content is being
+  // Lazy per-tab load (docs/specs/006-site/per-tab-storage.md). While the active tab's content is being
   // fetched ('loading') or after that fetch failed ('error'), Canvas
   // renders a blocking TabLoadOverlay so the user never edits a blank
   // placeholder whose autosave would wipe the real server row. 'ready'
   // (or undefined) renders the canvas normally. `onRetryTabLoad`
   // re-issues the fetch from the error card.
-  tabLoadState?: import('@/app/design/[id]/editor-page-helpers').TabLoadState;
+  tabLoadState?: import('@/app/site/[id]/editor-page-helpers').TabLoadState;
   onRetryTabLoad?: () => void;
   // Zen / focus mode (docs/specs/007-editor/zen-mode.md). When true, CanvasChrome hides every
   // floating panel + the history dock + the owner badge, keeping only

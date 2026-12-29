@@ -1,20 +1,20 @@
-import type { DesignStats } from '@livesites/api-schema';
+import type { SiteStats } from '@livesites/api-schema';
 import { tabStatsOf, type Tab } from '@livesites/design';
 
-// What the Explorer's Details view shows for a design saved only in this browser
+// What the Explorer's Details view shows for a site saved only in this browser
 // (docs/specs/013-workspace/explorer-details-view.md): its tabs counted with the api's own rule,
 // bytes as the JSON the api would store. Offline keeps no per-tab write time, so the mode is
-// the first tab's. Null for a design with no tab.
+// the first tab's. Null for a site with no tab.
 
 // Counting serialises every tab, so a record is counted once per save: keyed by id and savedAt.
 const CACHE_MAX = 500;
-const cache = new Map<string, DesignStats | null>();
+const cache = new Map<string, SiteStats | null>();
 
-export function offlineDesignStats(rec: {
+export function offlineSiteStats(rec: {
   id: string;
   savedAt: number;
   tabs: Tab[];
-}): DesignStats | null {
+}): SiteStats | null {
   const key = `${rec.id}:${rec.savedAt}`;
   if (cache.has(key)) return cache.get(key)!;
   const stats = count(rec.tabs);
@@ -23,7 +23,7 @@ export function offlineDesignStats(rec: {
   return stats;
 }
 
-function count(tabs: Tab[]): DesignStats | null {
+function count(tabs: Tab[]): SiteStats | null {
   if (tabs.length === 0) return null;
   let elements = 0;
   let comments = 0;

@@ -34,8 +34,8 @@ describe('parseWorkbenchMessage', () => {
       {
         type: 'livesites:ready',
         v: 1,
-        designId: 'doc-1',
-        designName: 'Home screen',
+        siteId: 'doc-1',
+        siteName: 'Home screen',
         tabId: 't1',
         tabName: 'Wireframe',
         role: 'edit',
@@ -47,8 +47,8 @@ describe('parseWorkbenchMessage', () => {
       {
         type: 'livesites:selection',
         v: 1,
-        designId: 'doc-1',
-        designName: 'Home screen',
+        siteId: 'doc-1',
+        siteName: 'Home screen',
         tabId: 't1',
         rev: 41,
         count: 0,
@@ -117,8 +117,8 @@ describe('parseWorkbenchMessage', () => {
       {
         type: 'livesites:ready',
         v: 1,
-        designId: 'd',
-        designName: 'n',
+        siteId: 'd',
+        siteName: 'n',
         tabId: 't',
         tabName: 'n',
         role: 'admin',
@@ -126,7 +126,7 @@ describe('parseWorkbenchMessage', () => {
     ],
     [
       'a ready missing its tab',
-      { type: 'livesites:ready', v: 1, designId: 'd', designName: 'n', role: 'view' },
+      { type: 'livesites:ready', v: 1, siteId: 'd', siteName: 'n', role: 'view' },
     ],
     ['a tab missing its name', { type: 'livesites:tab', v: 1, tabId: 't' }],
     [
@@ -134,8 +134,8 @@ describe('parseWorkbenchMessage', () => {
       {
         type: 'livesites:selection',
         v: 1,
-        designId: 'd',
-        designName: 'n',
+        siteId: 'd',
+        siteName: 'n',
         tabId: 't',
         rev: 1.5,
         count: 0,
@@ -147,8 +147,8 @@ describe('parseWorkbenchMessage', () => {
       {
         type: 'livesites:selection',
         v: 1,
-        designId: 'd',
-        designName: 'n',
+        siteId: 'd',
+        siteName: 'n',
         tabId: 't',
         rev: 1,
         count: -1,
@@ -160,8 +160,8 @@ describe('parseWorkbenchMessage', () => {
       {
         type: 'livesites:selection',
         v: 1,
-        designId: 'd',
-        designName: 'n',
+        siteId: 'd',
+        siteName: 'n',
         tabId: 't',
         rev: 1,
         count: 0,
@@ -180,9 +180,9 @@ describe('parseWorkbenchMessage, workspace scope', () => {
     view: 'folder',
     folderId: 'f1',
     folderName: 'Minigames',
-    designCount: 0,
-    designId: null,
-    designName: null,
+    siteCount: 0,
+    siteId: null,
+    siteName: null,
     tabId: null,
     tabName: null,
     role: 'edit',
@@ -195,18 +195,18 @@ describe('parseWorkbenchMessage, workspace scope', () => {
       'to-workbench',
       {
         ...place,
-        view: 'design',
-        designCount: null,
-        designId: 'doc-1',
-        designName: 'Home screen',
+        view: 'site',
+        siteCount: null,
+        siteId: 'doc-1',
+        siteName: 'Home screen',
         tabId: 't1',
         tabName: 'Wireframe',
       },
     ],
     ['to-page', { type: 'livesites:open', v: 1, to: { view: 'home' } }],
     ['to-page', { type: 'livesites:open', v: 1, to: { folderId: 'f1' } }],
-    ['to-page', { type: 'livesites:open', v: 1, to: { designId: 'doc-1' } }],
-    ['to-page', { type: 'livesites:open', v: 1, to: { designId: 'doc-1', tabId: 't1' } }],
+    ['to-page', { type: 'livesites:open', v: 1, to: { siteId: 'doc-1' } }],
+    ['to-page', { type: 'livesites:open', v: 1, to: { siteId: 'doc-1', tabId: 't1' } }],
   ] as const)('accepts a valid message travelling %s: %o', (direction, data) => {
     expect(parseWorkbenchMessage(data, direction)).toEqual(data);
   });
@@ -218,7 +218,7 @@ describe('parseWorkbenchMessage, workspace scope', () => {
     ],
     ['a ready of another scope', { type: 'livesites:ready', v: 1, scope: 'galaxy', role: 'edit' }],
     ['a place with no view', { ...place, view: '' }],
-    ['a place with a fractional count', { ...place, designCount: 1.5 }],
+    ['a place with a fractional count', { ...place, siteCount: 1.5 }],
     ['a place with a numeric folder', { ...place, folderId: 7 }],
     ['a place missing its role', { ...place, role: undefined }],
   ])('names %s invalid at the workbench', (_label, data) => {
@@ -231,11 +231,11 @@ describe('parseWorkbenchMessage, workspace scope', () => {
     ['an open to an empty folder id', { type: 'livesites:open', v: 1, to: { folderId: '' } }],
     [
       'an open to an overlong design id',
-      { type: 'livesites:open', v: 1, to: { designId: 'x'.repeat(65) } },
+      { type: 'livesites:open', v: 1, to: { siteId: 'x'.repeat(65) } },
     ],
     [
       'an open to a tab that is not a string',
-      { type: 'livesites:open', v: 1, to: { designId: 'd', tabId: 4 } },
+      { type: 'livesites:open', v: 1, to: { siteId: 'd', tabId: 4 } },
     ],
   ])('names %s invalid at the page', (_label, data) => {
     expect(parseWorkbenchMessage(data, 'to-page')).toEqual({ invalid: data.type });

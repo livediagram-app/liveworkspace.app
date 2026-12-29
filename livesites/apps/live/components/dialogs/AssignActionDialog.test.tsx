@@ -11,7 +11,7 @@ import type { SaveActionInput } from '@/hooks/collab/useEditorActions';
 import { AssignActionDialog } from './AssignActionDialog';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/design/d1' }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/site/d1' }));
 
 type Props = Parameters<typeof AssignActionDialog>[0];
 
@@ -37,7 +37,7 @@ function props(over: Partial<Props> = {}): Props {
     ownerId: null,
     selfUserId: 'me',
     selfName: 'Ada',
-    designTeamId: null,
+    siteTeamId: null,
     emailEnabled: false,
     onSubmit: vi.fn(),
     onClose: vi.fn(),

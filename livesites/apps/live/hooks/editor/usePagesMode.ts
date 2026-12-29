@@ -149,7 +149,7 @@ export type PagesModeView = {
   fitPageInView: () => string | undefined;
   // Backgrounds drawn from the tab's theme, offered first in the page panel.
   themeBackgrounds: ThemeBackgroundPreset[];
-  // The tab theme's accent: a design's accent unless it picked one of its own.
+  // The tab theme's accent: a site's accent unless it picked one of its own.
   themeAccent: string;
   // The tab theme's colours a wireframe page's frame is drawn in (docs/specs/007-editor/
   // wireframe-pages.md "Choosing the device").
@@ -174,9 +174,9 @@ export function usePagesMode(deps: {
   // on a tab (useTabEntryEffects) frames the page you were last on (else the first), not the
   // whole row of pages.
   frameFirstPageRef?: RefObject<(() => void) | null>;
-  // The design's id and the view's store, so the page you were last on is remembered per tab
+  // The site's id and the view's store, so the page you were last on is remembered per tab
   // in this browser (useLastPage); without either, landing frames the first page.
-  designId?: string;
+  siteId?: string;
   viewport?: { get: () => View; subscribe: (listener: () => void) => () => void };
   // The view is not this person's to snap onto a page: following someone.
   snapSuspended?: () => boolean;
@@ -184,7 +184,7 @@ export function usePagesMode(deps: {
   const { appearance } = useAppearance();
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
-  const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.designId });
+  const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.siteId });
   const theme = getTheme(activeTab.theme, appearance);
   const shared = {
     pages: core.pages,

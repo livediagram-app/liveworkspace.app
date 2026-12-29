@@ -1,6 +1,6 @@
 'use client';
 
-// What an instance on the canvas reads (docs/specs/009-elements/components.md "How an instance draws"): the design's
+// What an instance on the canvas reads (docs/specs/009-elements/components.md "How an instance draws"): the site's
 // library, whether it has loaded, and the tab's look its main is drawn in. Provided once by the canvas host rather
 // than threaded through every element.
 import { createContext, useContext } from 'react';

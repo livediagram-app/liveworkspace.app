@@ -10,7 +10,7 @@ describe('/offline', () => {
     const replace = vi.fn();
     vi.stubGlobal('location', { search: '?convert=sync&item=d1', hash: '#x', replace });
     render(<Page />);
-    expect(replace).toHaveBeenCalledWith('/design/d1?convert=sync&item=d1');
+    expect(replace).toHaveBeenCalledWith('/site/d1?convert=sync&item=d1');
   });
 
   it("sends anything else to the Explorer's Offline view, its query and hash kept", () => {

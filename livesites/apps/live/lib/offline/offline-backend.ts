@@ -1,17 +1,15 @@
-// Offline Mode's storage backend (docs/specs/006-design/offline-mode.md): one IndexedDB object
-// store of design records, behind a small interface so tests swap in an in-memory map. The
+// Offline Mode's storage backend (docs/specs/006-site/offline-mode.md): one IndexedDB object
+// store of site records, behind a small interface so tests swap in an in-memory map. The
 // record shape and every operation on it live in ./offline-store.ts.
 
-import { upgradeStores } from './legacy-offline-store';
 import { INDEXED_DB_PROBE_TIMEOUT_MS } from '@livesites/ui';
-import type { OfflineDesignRecord } from './offline-store';
+import type { OfflineSiteRecord } from './offline-store';
 import { APP_ITEMS } from '@liveworkspace/sites';
 
 // The names are the registry's, which the Explorer page deletes an offline item by.
 const DB_NAME = APP_ITEMS.livesites.offlineStore.db;
-// Version 2 renamed the object store (docs/specs/006-design/offline-mode.md);
-// ./legacy-offline-store moves every record across.
-const DB_VERSION = 2;
+// One object store, made when the database is first opened (docs/specs/006-site/offline-mode.md).
+const DB_VERSION = 1;
 const STORE = APP_ITEMS.livesites.offlineStore.store;
 
 // What a read-modify-write gets: the stored record (undefined when there is none), and what it
@@ -19,14 +17,14 @@ const STORE = APP_ITEMS.livesites.offlineStore.store;
 // commits a transaction the moment it is left with no pending request; a throw writes nothing
 // and rejects the update with the thrown error.
 export type OfflineRecordChange = (
-  rec: OfflineDesignRecord | undefined,
-) => OfflineDesignRecord | 'delete' | undefined;
+  rec: OfflineSiteRecord | undefined,
+) => OfflineSiteRecord | 'delete' | undefined;
 
 export type OfflineBackend = {
-  get(id: string): Promise<OfflineDesignRecord | undefined>;
-  put(rec: OfflineDesignRecord): Promise<void>;
+  get(id: string): Promise<OfflineSiteRecord | undefined>;
+  put(rec: OfflineSiteRecord): Promise<void>;
   delete(id: string): Promise<void>;
-  all(): Promise<OfflineDesignRecord[]>;
+  all(): Promise<OfflineSiteRecord[]>;
   // The read and the write in ONE transaction, so another browser tab's write cannot land between
   // them and be overwritten (two transactions let it: the module's write chain only orders this tab).
   update(id: string, change: OfflineRecordChange): Promise<void>;
@@ -50,7 +48,7 @@ function committed(tx: IDBTransaction): Promise<void> {
 }
 
 // How long opening the store may take (docs/specs/007-editor/load-recovery.md "The load always ends").
-// Every design load asks the store first, so a browser whose IndexedDB never answers `open` used to
+// Every site load asks the store first, so a browser whose IndexedDB never answers `open` used to
 // hold the load on the opening screen forever. Shared with the browser checks' probe so the
 // diagnostics report the same limit the load uses.
 export const OFFLINE_STORE_OPEN_TIMEOUT_MS = INDEXED_DB_PROBE_TIMEOUT_MS;
@@ -78,7 +76,10 @@ function openDb(): Promise<IDBDatabase> {
       reject(new OfflineStoreUnavailableError(reason));
     };
     const timer = setTimeout(() => giveUp('timeout'), OFFLINE_STORE_OPEN_TIMEOUT_MS);
-    req.onupgradeneeded = () => upgradeStores(req.result, req.transaction!, STORE);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE))
+        req.result.createObjectStore(STORE, { keyPath: 'id' });
+    };
     req.onblocked = () => giveUp('blocked');
     req.onsuccess = () => {
       // An open that lands after we gave up is closed at once, so it never holds a version lock.
@@ -119,7 +120,7 @@ async function idbUpdate(id: string, change: OfflineRecordChange): Promise<void>
       const tx = db.transaction(STORE, 'readwrite');
       const store = tx.objectStore(STORE);
       let thrown: { err: unknown } | null = null;
-      const read = store.get(id) as IDBRequest<OfflineDesignRecord | undefined>;
+      const read = store.get(id) as IDBRequest<OfflineSiteRecord | undefined>;
       read.onsuccess = () => {
         try {
           const next = change(read.result);
@@ -140,10 +141,10 @@ async function idbUpdate(id: string, change: OfflineRecordChange): Promise<void>
 }
 
 const indexedDbBackend: OfflineBackend = {
-  get: (id) => run('readonly', (s) => s.get(id) as IDBRequest<OfflineDesignRecord | undefined>),
+  get: (id) => run('readonly', (s) => s.get(id) as IDBRequest<OfflineSiteRecord | undefined>),
   put: (rec) => run('readwrite', (s) => s.put(rec)).then(() => undefined),
   delete: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
-  all: () => run('readonly', (s) => s.getAll() as IDBRequest<OfflineDesignRecord[]>),
+  all: () => run('readonly', (s) => s.getAll() as IDBRequest<OfflineSiteRecord[]>),
   update: idbUpdate,
 };
 

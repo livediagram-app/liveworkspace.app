@@ -2,7 +2,7 @@
 // the shared verbs (@liveworkspace/agent-verbs/verbs/folder) over this product's libraries.
 import { createFolderVerbs } from '@liveworkspace/agent-verbs/verbs/folder';
 import { AGENT_PRODUCT } from '../agent-product';
-import { readLibraries } from '../find-designs';
+import { readLibraries } from '../find-sites';
 
 export const { folderLs, folderCreate } = createFolderVerbs({
   product: AGENT_PRODUCT,

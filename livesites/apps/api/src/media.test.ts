@@ -5,17 +5,17 @@ import { mediaServiceFor, type TestMediaService } from './test-media-service';
 import { tabWith } from './db/test-image-fixtures';
 import { deleteTabRow, upsertTab } from './db/tabs';
 import { deleteAccount } from './db/account';
-import { drainOutbox } from './design-room/design-outbox';
+import { drainOutbox } from './site-room/site-outbox';
 import {
   announceMediaRefs,
-  forgetDesignMediaRefs,
+  forgetSiteMediaRefs,
   mergeMediaOwner,
   mediaOwner,
-  pushDesignMediaRefs,
+  pushSiteMediaRefs,
 } from './media';
 
-// livesites's side of the media service (liveworkspace/docs/specs/006-media/media.md): each design's own outbox queues it when
-// the images it places change, and its drain sends the design's whole set (whose each image is, for its serving
+// livesites's side of the media service (liveworkspace/docs/specs/006-media/media.md): each site's own outbox queues it when
+// the images it places change, and its drain sends the site's whole set (whose each image is, for its serving
 // rules, is db/image-grants.test.ts'); an account's images go with the account.
 
 let db: SqliteD1;
@@ -30,7 +30,7 @@ afterEach(() => vi.unstubAllGlobals());
 function start(id: string, owner: string) {
   db.sql
     .prepare(
-      'INSERT INTO test_designs (id, owner_id, name, saved_at, created_at) VALUES (?, ?, ?, 1, 1)',
+      'INSERT INTO test_sites (id, owner_id, name, saved_at, created_at) VALUES (?, ?, ?, 1, 1)',
     )
     .run(id, owner, id);
 }
@@ -46,8 +46,8 @@ const upload = (owner: string, sha: string) => {
   return id;
 };
 
-const queued = (design: string) =>
-  db.sql.prepare("SELECT 1 FROM outbox WHERE design_id = ? AND kind = 'media'").all(design).length >
+const queued = (siteItem: string) =>
+  db.sql.prepare("SELECT 1 FROM outbox WHERE site_id = ? AND kind = 'media'").all(siteItem).length >
   0;
 
 const serviceRefs = () =>
@@ -61,14 +61,14 @@ const serviceRefs = () =>
 const completed = () =>
   media.sql.prepare('SELECT app FROM ref_sync WHERE completed_at IS NOT NULL').all();
 
-// Drain the design's outbox as its alarm does, by direct call.
-async function drain(design: string) {
+// Drain the site's outbox as its alarm does, by direct call.
+async function drain(siteItem: string) {
   let more = true;
-  while (more) more = (await drainOutbox(db.env, design)).more;
+  while (more) more = (await drainOutbox(db.env, siteItem)).more;
 }
 
-describe("a design's references", () => {
-  it('queues the design when a save changes its images, and only then', async () => {
+describe("a site's references", () => {
+  it('queues the site when a save changes its images, and only then', async () => {
     start('D', 'user_ada');
     await upsertTab(db.env, 'D', tabWith('t1'), 0);
     await drain('D');
@@ -82,7 +82,7 @@ describe("a design's references", () => {
     expect(queued('D')).toBe(true);
   });
 
-  it("sends the design's whole set from its outbox, and says the app's set is complete", async () => {
+  it("sends the site's whole set from its outbox, and says the app's set is complete", async () => {
     start('D', 'user_ada');
     await upsertTab(db.env, 'D', tabWith('t1', 'img-1'), 0);
     await upsertTab(db.env, 'D', tabWith('t2', 'img-2', 'img-1'), 1);
@@ -92,7 +92,7 @@ describe("a design's references", () => {
     expect(completed()).toHaveLength(1);
   });
 
-  it('sends a tab dropped, and a design purged, as placing nothing', async () => {
+  it('sends a tab dropped, and a site purged, as placing nothing', async () => {
     start('D', 'user_ada');
     await upsertTab(db.env, 'D', tabWith('t1', 'img-1'), 0);
     await upsertTab(db.env, 'D', tabWith('t2', 'img-2'), 1);
@@ -100,13 +100,13 @@ describe("a design's references", () => {
     await deleteTabRow(db.env, 'D', 't2');
     await drain('D');
     expect(serviceRefs()).toEqual(['D:img-1']);
-    await forgetDesignMediaRefs(db.env, 'D');
+    await forgetSiteMediaRefs(db.env, 'D');
     expect(serviceRefs()).toEqual([]);
   });
 
-  it('holds every picture of a design past one list’s cap', async () => {
+  it('holds every picture of a site past one list’s cap', async () => {
     start('D', 'user_ada');
-    await pushDesignMediaRefs(
+    await pushSiteMediaRefs(
       db.env,
       'D',
       Array.from({ length: 1001 }, (_, i) => `img-${i}`),
@@ -120,7 +120,7 @@ describe("a design's references", () => {
     await upsertTab(db.env, 'D', tabWith('t1', 'img-1'), 0);
     const inner = globalThis.fetch;
     vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
-    await expect(pushDesignMediaRefs(db.env, 'D')).rejects.toThrow(/503/);
+    await expect(pushSiteMediaRefs(db.env, 'D')).rejects.toThrow(/503/);
     vi.stubGlobal('fetch', inner);
     expect(queued('D')).toBe(true);
   });

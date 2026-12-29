@@ -16,7 +16,7 @@ describe('rowSharedAcrossApps', () => {
 
   it('leaves a setting livesites keeps for itself unmarked', () => {
     expect(rowSharedAcrossApps('pagesTourSeen')).toBe(false);
-    expect(rowSharedAcrossApps('notifyDesignJoin')).toBe(false);
+    expect(rowSharedAcrossApps('notifySiteJoin')).toBe(false);
   });
 
   it('marks a setting two or more apps have (liveworkspace/docs/specs/003-accounts/accounts.md "Common settings")', () => {

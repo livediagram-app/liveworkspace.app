@@ -18,8 +18,8 @@ const granted = vi.hoisted(() => ({
   level: 'edit' as string | null,
   asked: [] as string[],
 }));
-vi.mock('./design-grant', () => ({
-  resolveDesignGrant: vi.fn(async (_ctx: unknown, itemId: string) => {
+vi.mock('./site-grant', () => ({
+  resolveSiteGrant: vi.fn(async (_ctx: unknown, itemId: string) => {
     granted.asked.push(itemId);
     return granted.level
       ? { item: itemId, level: granted.level, owner: 'user_owner', team: null }
@@ -28,7 +28,7 @@ vi.mock('./design-grant', () => ({
 }));
 
 // Ask AI's door in this app (liveworkspace/docs/specs/020-ask/ask.md "The route"): who may ask, that built-in AI
-// answers about a design through the app's own binding, and that its allowance is counted in the account's own room
+// answers about a site through the app's own binding, and that its allowance is counted in the account's own room
 // instance. The route itself is tested where it lives (packages/ask). No network.
 const passages = [
   {
@@ -69,7 +69,7 @@ beforeEach(() => {
         return { response: '<answer>It waits [1].</answer>' };
       },
     },
-    DESIGN_ROOM: rooms,
+    SITE_ROOM: rooms,
   } as unknown as Env;
 });
 afterEach(() => vi.restoreAllMocks());
@@ -95,7 +95,7 @@ const lastEvent = async (res: Response): Promise<AskEvent> => {
 };
 
 describe('POST /api/ask', () => {
-  it("answers a signed-in person on built-in AI, about a design, counting the account's allowance", async () => {
+  it("answers a signed-in person on built-in AI, about a site, counting the account's allowance", async () => {
     const res = await ask();
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toContain('text/event-stream');
@@ -105,7 +105,7 @@ describe('POST /api/ask', () => {
       provider: 'built-in',
       sources: [{ id: 't1:a', number: 1 }],
     });
-    expect(asked[0]!.messages[0]!.content).toContain('questions about one design');
+    expect(asked[0]!.messages[0]!.content).toContain('questions about one site');
     // Asked of accounts for the item's team; counted in the account's own instance, and nowhere else.
     expect(keyFor.mock.calls[0]![2]).toBe('team_1');
     expect([...stores.keys()]).toEqual([askCountName('user_a')]);

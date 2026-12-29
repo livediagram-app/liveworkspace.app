@@ -1,17 +1,17 @@
-// /api/walkthroughs: livesites's door onto its designs' walkthroughs (liveworkspace/docs/specs/006-media/
+// /api/walkthroughs: livesites's door onto its sites' walkthroughs (liveworkspace/docs/specs/006-media/
 // walkthroughs.md "Each app's door"; docs/specs/012-collaboration/walkthroughs.md). @liveworkspace/media's
 // handleWalkthroughDoor does the work; this binds what is livesites's: the caller's media owner, whether they are a
-// person in their own editor, and the index's grant on the design, closed to a tab-scoped link, a Community visit and
-// a design in the Trash.
+// person in their own editor, and the index's grant on the site, closed to a tab-scoped link, a Community visit and
+// a site in the Trash.
 
 import { handleWalkthroughDoor } from '@liveworkspace/media';
 import { itemPayerScope, proEnabled } from '@liveworkspace/subscription';
-import { designRoom } from '../design-client';
+import { siteRoom } from '../site-client';
 import { mediaClient, mediaOwner } from '../media';
 import { CORS_HEADERS, json } from '../responses';
 import type { RouteContext } from './context';
 import { clientFor, listItems, refusal } from './index-adapters';
-import { resolveDesignGrant } from './design-grant';
+import { resolveSiteGrant } from './site-grant';
 
 export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
   // The door's verbs (handleWalkthroughDoor): GET and POST the list, GET, PATCH (rename) and DELETE one, GET and PUT
@@ -37,9 +37,9 @@ export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
     owner: owner ? await mediaOwner(owner) : null,
     person: owner !== null && !ctx.token && !ctx.workbench,
     access: async (d) => {
-      const grant = await resolveDesignGrant(ctx, d);
+      const grant = await resolveSiteGrant(ctx, d);
       if (!grant || grant instanceof Response) return grant;
-      const post = grant.shareCode ? await designRoom(ctx.env, d).community() : null;
+      const post = grant.shareCode ? await siteRoom(ctx.env, d).community() : null;
       return {
         level: grant.level,
         closed:

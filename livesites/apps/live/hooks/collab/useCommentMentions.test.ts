@@ -2,7 +2,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// docs/specs/012-collaboration/comment-mentions.md: the design's team's people are who a comment can mention (never
+// docs/specs/012-collaboration/comment-mentions.md: the site's team's people are who a comment can mention (never
 // yourself), and a mention is counted. The email is the api's, sent from the stored comment, so nothing is asked.
 const api = vi.hoisted(() => ({ apiTeamMembers: vi.fn() }));
 vi.mock('@/lib/api-client', () => api);
@@ -33,19 +33,19 @@ beforeEach(() => {
   ]);
 });
 
-function hook(ownerId: string | null = 'me', designTeamId: string | null = 't1') {
+function hook(ownerId: string | null = 'me', siteTeamId: string | null = 't1') {
   return renderHook(() =>
     useCommentMentions({
       ownerId,
       teams: [{ id: 't1', name: 'Team' }],
-      designTeamId,
-      designId: 'd1',
+      siteTeamId,
+      siteId: 'd1',
     }),
   );
 }
 
 describe('useCommentMentions', () => {
-  it("offers the design's team's people, joined and invited, never yourself", async () => {
+  it("offers the site's team's people, joined and invited, never yourself", async () => {
     const { result } = hook();
     await waitFor(() => expect(result.current.candidates).toHaveLength(2));
     expect(api.apiTeamMembers).toHaveBeenCalledWith('me', 't1');

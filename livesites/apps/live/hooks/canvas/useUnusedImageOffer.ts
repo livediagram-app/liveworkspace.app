@@ -24,7 +24,7 @@ import type { UserPreferences } from '@/lib/user-preferences';
 type Deps = {
   // The person the gallery speaks for (the editor's own participant id).
   ownerId: string;
-  designId: string | null;
+  siteId: string | null;
   // The signed-in account; null or undefined for a guest, or before sign-in has answered.
   accountUserId: string | null | undefined;
   embedMode: boolean;
@@ -43,12 +43,12 @@ type Deps = {
 };
 
 export function useUnusedImageOffer(deps: Deps): (removed: Element[]) => void {
-  const { ownerId, designId, tabsRef, loadedTabIdsRef, loadAllTabs } = deps;
+  const { ownerId, siteId, tabsRef, loadedTabIdsRef, loadAllTabs } = deps;
   const offer = useUnusedImagePrompt({
     enabled: mayOfferUnusedImages({
-      itemId: designId,
+      itemId: siteId,
       signedIn: typeof deps.accountUserId === 'string',
-      offline: designId !== null && isOfflineIdSync(designId),
+      offline: siteId !== null && isOfflineIdSync(siteId),
       embedded: deps.embedMode,
       workbench: deps.workbenchMode,
       structureReadOnly: deps.isStructureReadOnly,
@@ -57,8 +57,8 @@ export function useUnusedImageOffer(deps: Deps): (removed: Element[]) => void {
     placed: () => picturesOfTabs(tabsRef.current, tabImageIds),
     allTabsLoaded: () => everyTabLoaded(tabsRef.current, loadedTabIdsRef.current),
     loadAllTabs: async () => (await loadAllTabs()).length === 0,
-    // The gate holds a design before anything is asked.
-    check: (ids) => apiUnusedImages(ownerId, designId ?? '', ids),
+    // The gate holds a site before anything is asked.
+    check: (ids) => apiUnusedImages(ownerId, siteId ?? '', ids),
     remove: (id) => apiDeleteImage(ownerId, id),
     choice: () => readUnusedImageChoice(deps.userPreferences),
     remember: (choice) =>

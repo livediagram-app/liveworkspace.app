@@ -5,7 +5,7 @@
 // (docs/specs/007-editor/start-diagramming.md "The first page").
 import { pagesOf, type EditorMode } from '@livesites/design';
 import { useEmptyCardDismissed } from '@liveworkspace/workbench/components/canvas/useEmptyCardDismissed';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { templateStartMode } from '@/components/start/template-start-mode';
 import { startClosedKey } from '@/components/start/start-closed-key';
 
@@ -13,7 +13,7 @@ export function useTemplateStartShown(): EditorMode | null {
   return useStartModeFor(false);
 }
 
-// Whether a Participant's or Viewer's empty tab shows the empty-canvas card (new-design-route.md "The empty-canvas
+// Whether a Participant's or Viewer's empty tab shows the empty-canvas card (new-site-route.md "The empty-canvas
 // hint"): the tab is as empty as an Editor's start asks for, and the person cannot edit it.
 export function useEmptyCardShown(): boolean {
   const { isReadOnly } = useEditorContext();

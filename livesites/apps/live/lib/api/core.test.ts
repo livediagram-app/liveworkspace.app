@@ -1,7 +1,7 @@
 import type { Tab } from '@livesites/design';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BUILD_ID_HEADER, DESIGN_FORMAT, DESIGN_FORMAT_HEADER } from '@livesites/api-schema';
-import { resetServerReleaseForTests, serverBuild, serverDesignFormat } from '../server-release';
+import { BUILD_ID_HEADER, SITE_FORMAT, SITE_FORMAT_HEADER } from '@livesites/api-schema';
+import { resetServerReleaseForTests, serverBuild, serverSiteFormat } from '../server-release';
 
 // The guest token is the only identity core.ts reads besides the session's (liveworkspace/docs/one-explorer-
 // contracts.md "Guests"); mock it so each case says whether there is one.
@@ -114,7 +114,7 @@ describe('apiHeaders (docs/specs/014-identity/auth-and-guest-access.md)', () => 
 });
 
 // docs/specs/007-editor/load-recovery.md "The load always ends": a session that never hands out a
-// token must not hold the request (and the design load behind it) open forever.
+// token must not hold the request (and the site load behind it) open forever.
 describe('session token limit', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -223,10 +223,10 @@ describe('apiDelete', () => {
   it('tolerates a 404 by default, and throws on one when asked', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
     await expect(
-      apiDelete(`${API_BASE}/designs/d1`, 'g', { action: 'delete design' }),
+      apiDelete(`${API_BASE}/sites/d1`, 'g', { action: 'delete site' }),
     ).resolves.toBeUndefined();
     await expect(
-      apiDelete(`${API_BASE}/designs/d1`, 'g', { action: 'delete design', allow404: false }),
+      apiDelete(`${API_BASE}/sites/d1`, 'g', { action: 'delete site', allow404: false }),
     ).rejects.toBeInstanceOf(ApiError);
     vi.unstubAllGlobals();
   });
@@ -276,17 +276,17 @@ describe('apiFetch and the design format header', () => {
   });
 
   it('notes the number every response carries, failed ones included', async () => {
-    const newer = String(DESIGN_FORMAT + 1);
+    const newer = String(SITE_FORMAT + 1);
     vi.stubGlobal(
       'fetch',
       vi
         .fn()
         .mockResolvedValue(
-          new Response('{}', { status: 404, headers: { [DESIGN_FORMAT_HEADER]: newer } }),
+          new Response('{}', { status: 404, headers: { [SITE_FORMAT_HEADER]: newer } }),
         ),
     );
-    await apiFetch(`${API_BASE}/designs/d1`);
-    expect(serverDesignFormat()).toBe(DESIGN_FORMAT + 1);
+    await apiFetch(`${API_BASE}/sites/d1`);
+    expect(serverSiteFormat()).toBe(SITE_FORMAT + 1);
   });
 
   it('notes the live build id beside it (docs/specs/016-platform/stale-builds.md)', async () => {
@@ -298,14 +298,14 @@ describe('apiFetch and the design format header', () => {
           new Response('{}', { status: 200, headers: { [BUILD_ID_HEADER]: 'b2' } }),
         ),
     );
-    await apiFetch(`${API_BASE}/designs`);
+    await apiFetch(`${API_BASE}/sites`);
     expect(serverBuild()).toBe('b2');
   });
 
   it('notes nothing from a response without the header', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
-    await apiFetch(`${API_BASE}/designs`);
-    expect(serverDesignFormat()).toBeNull();
+    await apiFetch(`${API_BASE}/sites`);
+    expect(serverSiteFormat()).toBeNull();
   });
 });
 
@@ -321,7 +321,7 @@ describe('apiFetch under a workbench session', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    setWorkbenchConfinement({ scope: 'design', designId: 'doc-1', ownerId: 'user_1' });
+    setWorkbenchConfinement({ scope: 'site', siteId: 'doc-1', ownerId: 'user_1' });
 
     await expect(
       apiFetch(`${API_BASE}/folders`, {

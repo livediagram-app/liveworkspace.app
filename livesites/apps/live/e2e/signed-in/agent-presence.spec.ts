@@ -13,14 +13,14 @@ test.use({ colorScheme: 'dark', viewport: { width: 1440, height: 860 } });
 const agent = (s: Setup) => ({ Authorization: `Bearer ${s.token}`, 'X-Livesites-Client': 'cli' });
 
 function setPresence(page: Page, s: Setup, data: unknown) {
-  return page.request.put(`/api/designs/${s.id}/tabs/${s.tabId}/presence`, {
+  return page.request.put(`/api/sites/${s.id}/tabs/${s.tabId}/presence`, {
     headers: agent(s),
     data,
   });
 }
 
 function comments(page: Page, s: Setup, path: string, data?: unknown) {
-  return page.request.post(`/api/designs/${s.id}/tabs/${s.tabId}/comments${path}`, {
+  return page.request.post(`/api/sites/${s.id}/tabs/${s.tabId}/comments${path}`, {
     headers: agent(s),
     ...(data === undefined ? {} : { data }),
   });

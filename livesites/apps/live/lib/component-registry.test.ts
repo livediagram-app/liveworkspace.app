@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import type { DesignComponent, Element, Tab } from '@livesites/design';
+import type { CanvasComponent, Element, Tab } from '@livesites/design';
 import {
   componentRegistry,
   expandForExport,
@@ -15,7 +15,7 @@ import {
   parseElementsPayload,
 } from './clipboard-payload';
 
-const main: DesignComponent = {
+const main: CanvasComponent = {
   id: 'hdr',
   name: 'Header',
   width: 200,

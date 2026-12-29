@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { MCP_TOOL_VERBS, mcpShareDesign } from './mcp-tools';
+import { MCP_TOOL_VERBS, mcpShareSite } from './mcp-tools';
 
 // The MCP's tools as verbs (docs/specs/015-api/cli.md "One catalogue for the CLI and the MCP"). The MCP's own
 // parity test checks the server registers each as declared; this checks the declarations themselves.
@@ -15,20 +15,20 @@ describe('the MCP tool verbs', () => {
       'list_images',
       'upload_image',
       'delete_image',
-      'find_designs',
-      'read_design',
+      'find_sites',
+      'read_site',
       'list_templates',
       'search_icons',
-      'create_design',
-      'update_design',
-      'style_design',
-      'share_design',
-      'rename_design',
-      'delete_design',
+      'create_site',
+      'update_site',
+      'style_site',
+      'share_site',
+      'rename_site',
+      'delete_site',
       'list_trash',
-      'archive_design',
-      'unarchive_design',
-      'restore_design',
+      'archive_site',
+      'unarchive_site',
+      'restore_site',
       'list_threads',
       'change_threads',
       'list_rules',
@@ -57,8 +57,8 @@ describe('the MCP tool verbs', () => {
     const reads = MCP_TOOL_VERBS.filter((v) => v.behaviour === 'read').map((v) => v.mcp.tool);
     expect(reads).toEqual([
       'list_images',
-      'find_designs',
-      'read_design',
+      'find_sites',
+      'read_site',
       'list_templates',
       'search_icons',
       'list_trash',
@@ -70,10 +70,10 @@ describe('the MCP tool verbs', () => {
   });
 });
 
-// docs/specs/015-api/mcp-server.md: share_design makes a Participant link when the agent names no level.
-describe('share_design', () => {
+// docs/specs/015-api/mcp-server.md: share_site makes a Participant link when the agent names no level.
+describe('share_site', () => {
   it('names the default level the api applies', () => {
-    expect(mcpShareDesign.description).toContain('"participate" (the default');
-    expect(mcpShareDesign.description).not.toMatch(/"view" \([^)]*default/);
+    expect(mcpShareSite.description).toContain('"participate" (the default');
+    expect(mcpShareSite.description).not.toMatch(/"view" \([^)]*default/);
   });
 });

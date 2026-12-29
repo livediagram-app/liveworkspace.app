@@ -116,7 +116,7 @@ beforeEach(() => {
 
 describe('readUserPreferences (no window)', () => {
   // SSR / static-export build code path. Both helpers degrade to
-  // safe no-ops so the design page can render server-side without
+  // safe no-ops so the site page can render server-side without
   // throwing on `localStorage` access.
   it('returns {} when window is undefined', () => {
     expect(readUserPreferences()).toEqual({});
@@ -233,7 +233,7 @@ describe('writeUserPreferences (server sync)', () => {
     expect(mockedPut).not.toHaveBeenCalled();
   });
 
-  // docs/specs/006-design/offline-mode.md "Instant open": a design kept Offline opens under the
+  // docs/specs/006-site/offline-mode.md "Instant open": a site kept Offline opens under the
   // 'self' placeholder, which is nobody's preferences row.
   it("keeps the write local under the 'self' placeholder", () => {
     mockBrowser();
@@ -246,7 +246,7 @@ describe('writeUserPreferences (server sync)', () => {
   // workbench-embeds.md, I9): the local write and the event stay.
   it('keeps the write local under a workbench session', () => {
     const { storage, events } = mockBrowser();
-    setWorkbenchConfinement({ scope: 'design', designId: 'doc-1', ownerId: 'user_1' });
+    setWorkbenchConfinement({ scope: 'site', siteId: 'doc-1', ownerId: 'user_1' });
     try {
       writeUserPreferences({ showMinimap: false }, 'user_1');
     } finally {

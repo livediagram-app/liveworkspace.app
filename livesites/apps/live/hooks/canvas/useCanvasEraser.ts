@@ -48,7 +48,7 @@ type EraserDeps = {
   // eraser: a one-pixel sweep that removes anything it touches, one element
   // at a time.
   config?: EraserConfig;
-  // Elements on a hidden or locked layer (docs/specs/006-design/layers.md): the eraser passes
+  // Elements on a hidden or locked layer (docs/specs/006-site/layers.md): the eraser passes
   // over them like element-locked ones.
   layerInertIds: Set<string>;
   activeId: string;
@@ -106,7 +106,7 @@ export function useCanvasEraser(deps: EraserDeps) {
         if (erasedRef.current.has(id)) continue;
         const el = activeTab.elements.find((e) => e.id === id);
         // Skip unknown ids (a wrapper for something on another layer) and
-        // locked / hidden-or-locked-LAYER elements (protected, docs/specs/006-design/layers.md).
+        // locked / hidden-or-locked-LAYER elements (protected, docs/specs/006-site/layers.md).
         if (!el || el.locked === true || layerInertIds.has(id)) continue;
         // And skip what the target filter protects: a sweep set to Drawings
         // passes straight over everything else on the canvas.

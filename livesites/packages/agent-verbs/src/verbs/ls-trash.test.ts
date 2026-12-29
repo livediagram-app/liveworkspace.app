@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextOf, DOC_A, DOC_C, fakeApi } from '../testing/fake-api';
-import { designLs } from './design';
+import { siteLs } from './site';
 
 // `site ls --trash`: the Trash, newest deleted first, each with how long it has left (GET /trash).
 
@@ -29,18 +29,18 @@ const trash = {
 describe('site ls --trash', () => {
   it('lists the Trash newest deleted first, narrowed by a query and cut by --limit', async () => {
     const ctx = contextOf(fakeApi({ '/trash': trash }));
-    const all = await designLs.run!(ctx, designLs.input.parse({ trash: true }));
-    expect(all.designs.map((d) => [d.name, d.library, d.updated])).toEqual([
+    const all = await siteLs.run!(ctx, siteLs.input.parse({ trash: true }));
+    expect(all.sites.map((d) => [d.name, d.library, d.updated])).toEqual([
       ['Team one', 'Platform', '2026-10-03'],
       ['Old one', 'personal', '2026-10-01'],
     ]);
-    expect(designLs.text!(all)[0]).toMatch(
+    expect(siteLs.text!(all)[0]).toMatch(
       /"Team one" {2}Platform {2}deleted 2026-10-03 · purged in .+$/,
     );
-    const one = await designLs.run!(ctx, designLs.input.parse({ trash: true, query: 'OLD' }));
+    const one = await siteLs.run!(ctx, siteLs.input.parse({ trash: true, query: 'OLD' }));
     expect(one).toMatchObject({ query: 'OLD', more: 0 });
-    expect(one.designs.map((d) => d.name)).toEqual(['Old one']);
-    const cut = await designLs.run!(ctx, designLs.input.parse({ trash: true, limit: '1' }));
+    expect(one.sites.map((d) => d.name)).toEqual(['Old one']);
+    const cut = await siteLs.run!(ctx, siteLs.input.parse({ trash: true, limit: '1' }));
     expect(cut.more).toBe(1);
   });
 });

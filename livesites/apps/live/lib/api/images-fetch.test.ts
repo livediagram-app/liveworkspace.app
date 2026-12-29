@@ -6,7 +6,7 @@ vi.mock('../guest-token', () => ({
 }));
 
 // One picture's bytes (docs/specs/009-elements/images.md "A data: id is its own bytes"): an offline
-// design's id is its data URL and is read in place; a synced design's id is fetched from the images api.
+// site's id is its data URL and is read in place; a synced site's id is fetched from the images api.
 
 // A 1x1 transparent PNG.
 const PNG_DATA_URL =
@@ -33,7 +33,7 @@ afterEach(() => {
 describe('apiFetchImageBlob', () => {
   it('reads an offline picture from its data URL, never the images api', async () => {
     const seen = stubFetch(404);
-    const blob = await apiFetchImageBlob('guest_1', PNG_DATA_URL, { designId: 'local-1' });
+    const blob = await apiFetchImageBlob('guest_1', PNG_DATA_URL, { siteId: 'local-1' });
     expect(seen).toEqual([]);
     expect(blob?.type).toBe('image/png');
     const bytes = new Uint8Array(await blob!.arrayBuffer());
@@ -46,9 +46,9 @@ describe('apiFetchImageBlob', () => {
     expect(seen).toEqual([]);
   });
 
-  it('fetches a synced picture from the images api, scoped to its design', async () => {
+  it('fetches a synced picture from the images api, scoped to its site', async () => {
     const seen = stubFetch(200);
-    const blob = await apiFetchImageBlob('guest_1', 'img_1', { designId: 'design-1' });
+    const blob = await apiFetchImageBlob('guest_1', 'img_1', { siteId: 'design-1' });
     expect(seen).toHaveLength(1);
     expect(seen[0]).toMatch(/\/api\/images\/img_1\?d=design-1$/);
     expect(await blob!.text()).toBe('png-bytes');

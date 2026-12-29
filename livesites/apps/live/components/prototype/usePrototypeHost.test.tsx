@@ -16,9 +16,9 @@ vi.mock('@liveworkspace/workbench/lib/index-client', () => ({
 }));
 vi.mock('@/lib/telemetry', () => ({ track: m.track }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => m.toast }));
-vi.mock('@/hooks/persistence/useIsOfflineDesign', () => ({ useIsOfflineDesign: () => m.offline }));
+vi.mock('@/hooks/persistence/useIsOfflineSite', () => ({ useIsOfflineSite: () => m.offline }));
 vi.mock('@/lib/explorer-host', () => ({
-  shareAddress: (code: string) => `https://www.livesites.app/design/shared?s=${code}`,
+  shareAddress: (code: string) => `https://www.livesites.app/site/shared?s=${code}`,
 }));
 vi.mock('@/lib/current-page-kind', () => ({ currentPageIdNow: () => m.pageId }));
 
@@ -37,9 +37,9 @@ function host(over: Partial<Parameters<typeof usePrototypeHost>[0]> = {}) {
     wireframeTab: true,
     ready: true,
     tabId: 't1',
-    designId: 'd1',
+    siteId: 'd1',
     sessionShareCode: null,
-    canShareDesign: true,
+    canShareSite: true,
     openShare,
     focusPage,
     ...over,
@@ -64,7 +64,7 @@ afterEach(() => {
 
 describe('a prototype link', () => {
   it('opens Prototype mode once on a wireframe tab, on its first screen', () => {
-    window.history.replaceState(null, '', '/design/shared?s=abc&prototype=1');
+    window.history.replaceState(null, '', '/site/shared?s=abc&prototype=1');
     const { view, input } = host();
     expect(view.result.current.open).toBe(true);
     expect(view.result.current.startId).toBeNull();
@@ -74,15 +74,15 @@ describe('a prototype link', () => {
     expect(view.result.current.open).toBe(false);
   });
 
-  it('opens under StrictMode with the design already loaded (a share link)', () => {
-    window.history.replaceState(null, '', '/design/shared?s=abc&prototype=1');
+  it('opens under StrictMode with the site already loaded (a share link)', () => {
+    window.history.replaceState(null, '', '/site/shared?s=abc&prototype=1');
     const input = {
       wireframeTab: true,
       ready: true,
       tabId: 't1',
-      designId: 'd1',
+      siteId: 'd1',
       sessionShareCode: 'abc',
-      canShareDesign: false,
+      canShareSite: false,
       openShare: vi.fn(),
       focusPage: vi.fn(),
     };
@@ -90,7 +90,7 @@ describe('a prototype link', () => {
     expect(view.result.current.open).toBe(true);
   });
 
-  it('waits for the design to load', () => {
+  it('waits for the site to load', () => {
     window.history.replaceState(null, '', '/?prototype');
     const { view, input } = host({ ready: false });
     expect(view.result.current.open).toBe(false);
@@ -138,23 +138,23 @@ describe('the player’s host', () => {
 
 describe('Copy Prototype Link', () => {
   it('copies a visitor’s own link with prototype', async () => {
-    const { view } = host({ sessionShareCode: 'visit', canShareDesign: false });
+    const { view } = host({ sessionShareCode: 'visit', canShareSite: false });
     await act(async () => view.result.current.copyLink!());
     expect(writeText).toHaveBeenCalledWith(
-      'https://www.livesites.app/design/shared?s=visit&prototype=1',
+      'https://www.livesites.app/site/shared?s=visit&prototype=1',
     );
     expect(m.toast.success).toHaveBeenCalledWith('Copied a link that opens the prototype');
     expect(m.track).toHaveBeenCalledWith('UI', 'Copied', 'PrototypeLink');
   });
 
-  it('copies the design’s Viewer link for its owner, and opens Share when there is none', async () => {
+  it('copies the site’s Viewer link for its owner, and opens Share when there is none', async () => {
     m.listShareLinks.mockResolvedValueOnce({
       links: [{ code: 'vw', level: 'view', tabId: null, expiresAt: null }],
     });
     const { view, openShare } = host();
     await act(async () => view.result.current.copyLink!());
     expect(writeText).toHaveBeenCalledWith(
-      'https://www.livesites.app/design/shared?s=vw&prototype=1',
+      'https://www.livesites.app/site/shared?s=vw&prototype=1',
     );
     m.listShareLinks.mockResolvedValueOnce({ links: [] });
     await act(async () => view.result.current.copyLink!());
@@ -163,12 +163,12 @@ describe('Copy Prototype Link', () => {
     expect(m.track).toHaveBeenCalledTimes(1);
   });
 
-  it('is not offered on a design kept Offline, or to a visitor who may not share', () => {
+  it('is not offered on a site kept Offline, or to a visitor who may not share', () => {
     m.offline = true;
     expect(host().view.result.current.copyLink).toBeNull();
     cleanup();
     m.offline = false;
-    expect(host({ canShareDesign: false }).view.result.current.copyLink).toBeNull();
+    expect(host({ canShareSite: false }).view.result.current.copyLink).toBeNull();
   });
 });
 

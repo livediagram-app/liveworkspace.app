@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { StartAgainTray } from '@liveworkspace/workbench/components/start/StartAgainTray';
 import { startClosedKey } from '@/components/start/start-closed-key';
@@ -29,15 +29,15 @@ export function EditorStartPanels() {
   const ctx = useEditorContext();
   const { activeTab } = ctx;
   // An editor's empty tab: its template start (docs/specs/007-editor/start-diagramming.md). A template picked from it
-  // on a design /new just made goes to its default folder (docs/specs/013-workspace/default-folders.md "A template
+  // on a site /new just made goes to its default folder (docs/specs/013-workspace/default-folders.md "A template
   // picked after creation").
   const moveOnTemplatePick = useTemplatePickMove({
-    designId: ctx.designId,
+    siteId: ctx.siteId,
     tabId: activeTab.id,
     tabHasContent: activeTab.elements.length > 0,
   });
   const templateStart = useTemplateStartShown();
-  // A Participant's or Viewer's empty tab: the empty-canvas card (new-design-route.md "The empty-canvas hint").
+  // A Participant's or Viewer's empty tab: the empty-canvas card (new-site-route.md "The empty-canvas hint").
   const emptyCard = useEmptyCardShown();
   return templateStart ? (
     <>

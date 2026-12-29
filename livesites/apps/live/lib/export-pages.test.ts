@@ -31,11 +31,11 @@ describe('page export', () => {
     expect(pageFileLabel(pages[1]!, 2)).not.toMatch(/[():]/);
   });
 
-  it('names a tab export after the design and tab, falling back to "design"', () => {
+  it('names a tab export after the site and tab, falling back to "site"', () => {
     expect(tabExportBaseName('Acme', 'Logo (v2)?', false)).toBe('Acme - Logo v2');
     expect(tabExportBaseName('Acme', 'a/b', true)).toBe('Acme - a-b - selection');
-    expect(tabExportBaseName('', '', false)).toBe('design - tab');
+    expect(tabExportBaseName('', '', false)).toBe('site - tab');
     expect(tabExportBaseName('会議', 'メモ', false)).toBe('会議 - メモ');
-    expect(tabExportBaseName('?', '!', false)).toBe('design');
+    expect(tabExportBaseName('?', '!', false)).toBe('site');
   });
 });

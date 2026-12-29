@@ -14,7 +14,7 @@ For tight bios, badges, app subtitles.
 
 - Logos, wireframes, photos. [26]
 - Design together, no sign-in. [28]
-- Open a link, start designing. [29]
+- Open a link, start building. [29]
 - Multiplayer page design. [24]
 
 ## Short, <= 40 characters

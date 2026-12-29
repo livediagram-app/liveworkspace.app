@@ -1,5 +1,5 @@
 // A runtime colour under readable text in both modes (docs/specs/004-interface-design/color-scheme.md, Dark palette
-// rules): @liveworkspace/ui's identity fill, on this product's colour maths (@livesites/design's shade and contrastRatio).
+// rules): @liveworkspace/ui's identity fill, on this product's colour maths (@livesites/site's shade and contrastRatio).
 import { contrastRatio, shade } from '@livesites/design';
 import { createIdentityFill } from '@liveworkspace/ui/identity-fill';
 

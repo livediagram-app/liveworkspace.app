@@ -1,5 +1,5 @@
 // livesites's ready-made rules (docs/specs/013-workspace/automations.md "Templates"; blueprint automations.md
-// "Editor"): the Templates gallery of the Automations screen, by category. Each builds a rule over the open design,
+// "Editor"): the Templates gallery of the Automations screen, by category. Each builds a rule over the open site,
 // leaving empty what is the person's to pick (a connection), which the screen marks until it is picked. Pure: a
 // template's id is its telemetry type (`UI·Opened·AutomationTemplate.<id>`), so each stays short.
 
@@ -65,7 +65,7 @@ const template = (
 });
 
 /** Every template, in the spec's order; the gallery groups them by category. */
-export const DESIGN_TEMPLATES: readonly Template[] = [
+export const SITE_TEMPLATES: readonly Template[] = [
   template(
     'feedback-slack',
     'feedback',
@@ -93,7 +93,7 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     'ready-for-build',
     'feedback',
     'Ready for Build',
-    'Run it by hand when a design is ready: take a snapshot for the handoff and post the link to Slack.',
+    'Run it by hand when a site is ready: take a snapshot for the handoff and post the link to Slack.',
     { kind: 'manual' },
     [
       { kind: 'take_snapshot', name: 'Handoff {{now.date}}' },
@@ -114,7 +114,7 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     'snapshot-friday',
     'safe',
     'Snapshot Every Friday',
-    'Every Friday at 5 pm, take a snapshot of the whole design named for the week.',
+    'Every Friday at 5 pm, take a snapshot of the whole site named for the week.',
     { kind: 'scheduled', every: 'week', days: [5], at: '17:00' },
     [{ kind: 'take_snapshot', name: 'Week of {{now.date}}' }],
     [],
@@ -123,7 +123,7 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     'weekly-summary',
     'loop',
     'Weekly Summary by Email',
-    'Every Friday at 4 pm, summarise the design with AI and email the owner the summary.',
+    'Every Friday at 4 pm, summarise the site with AI and email the owner the summary.',
     { kind: 'scheduled', every: 'week', days: [5], at: '16:00' },
     [
       { kind: 'ai', task: 'summarise' },
@@ -149,7 +149,7 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     'still-current',
     'safe',
     'Is This Still Current?',
-    'When nothing has changed for 90 days, ask the owner to check the design is still current.',
+    'When nothing has changed for 90 days, ask the owner to check the site is still current.',
     { kind: 'not_edited', days: 90, at: '09:00' },
     [
       toOwner(

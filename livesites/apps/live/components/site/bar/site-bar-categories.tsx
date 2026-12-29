@@ -48,7 +48,7 @@ export const DESCRIBE_CATEGORY = 'describe';
 const NOT_EDITOR = { reason: 'Only an Editor can add sections.' };
 const IN_USE = 'In Use';
 
-/** The design widths of the flyouts that lay out their own body (CategoryBar's GRID_PX). */
+/** The site widths of the flyouts that lay out their own body (CategoryBar's GRID_PX). */
 export const OWN_BODY_FLYOUT_PX = 416;
 
 /** A gallery category's kinds and their cards, for the bar to draw as its flyout (SectionGallery). */

@@ -1,6 +1,6 @@
-// Shared domain types for designs. Consumed by the live app's canvas today,
+// Shared domain types for sites. Consumed by the live app's canvas today,
 // and (later) by the persistence store, API workers, and any other code that
-// handles design data. See docs/specs/006-design/design-structure.md and
+// handles design data. See docs/specs/006-site/site-structure.md and
 // docs/specs/008-canvas/canvas-and-palette.md.
 
 export type { Anchor, ArrowEnds, ArrowElement, Endpoint } from './arrow-types';
@@ -207,9 +207,9 @@ export * from '@liveworkspace/model-core/selection-mode';
 export * from './comments';
 export * from './collab-index-rows';
 export * from '@liveworkspace/element-model/comment-thread';
-// The whole-design `livesites.design` envelope and the per-tab JSON and Markdown export (the editor and the
+// The whole-design `livesites.site` envelope and the per-tab JSON and Markdown export (the editor and the
 // CLI's pull files).
-export * from './design-envelope';
+export * from './site-envelope';
 export * from './export-tab-text';
 export * from '@liveworkspace/model-core/comment-mentions';
 // Comment reactions (docs/specs/012-collaboration/comment-reactions.md): the six, the stored shape and the toggle.
@@ -285,7 +285,7 @@ export * from './component-factories';
 export * from '@liveworkspace/element-model/table';
 
 // Runtime structural validation for Element + Tab (the trust-boundary guard
-// the API uses to vet incoming tabs / designs). See validate.ts.
+// the API uses to vet incoming tabs / sites). See validate.ts.
 export * from './validate';
 export * from './savable';
 
@@ -374,13 +374,13 @@ export type ElementGrid = SharedElementGrid<Element>;
 export type ElementIndex = SharedElementIndex<Element>;
 import type { ElementIndex as SharedElementIndex } from '@liveworkspace/element-model/geometry';
 import type { ElementGrid as SharedElementGrid } from '@liveworkspace/element-model/element-grid';
-// Tab + design name length cap (docs/specs/006-design/name-length.md).
+// Tab + design name length cap (docs/specs/006-site/name-length.md).
 export * from '@liveworkspace/model-core/names';
 export * from '@liveworkspace/element-model/geometry-snapping';
 export * from '@liveworkspace/element-model/arrow-snapping';
 export * from '@liveworkspace/element-model/geometry-guides';
 
-// Layer order + union bounds, and the load-time migration of designs saved
+// Layer order + union bounds, and the load-time migration of sites saved
 // while groups existed (docs/specs/009-elements/web-components-and-no-groups.md).
 export * from '@liveworkspace/element-model/layer-order';
 export * from '@liveworkspace/element-model/legacy-groups';
@@ -397,7 +397,7 @@ export {
   migrateRetiredScheme,
 } from '@liveworkspace/element-model/retired-schemes';
 
-// Photoshop-style layers (docs/specs/006-design/layers.md): the Layer type used by the Tab field
+// Photoshop-style layers (docs/specs/006-site/layers.md): the Layer type used by the Tab field
 // above, band-aware render ordering, and the pure layer operations.
 export * from './layers';
 export * from './layer-operations';
@@ -417,7 +417,7 @@ export * from './element-deltas';
 // the room saw (docs/specs/012-collaboration/collab-race-hardening.md phase 3).
 export * from './collab-ledger';
 
-// Tab-folder grouping + order normalization (docs/specs/006-design/tab-folders.md). One home
+// Tab-folder grouping + order normalization (docs/specs/006-site/tab-folders.md). One home
 // shared by the tab-bar renderer, the client save path, and the
 // server route so the contiguous-run invariant has a single
 // implementation.
@@ -440,7 +440,7 @@ export {
 // MCP as well as the browser.
 export * from './fonts';
 
-// Refs, slug ids, kind words, derived containment and the style keys (docs/specs/024-agents/design-views.md):
+// Refs, slug ids, kind words, derived containment and the style keys (docs/specs/024-agents/site-views.md):
 // how views, edit operations and the lint name and place elements alike.
 export * from './element-refs';
 export * from './text-cut';

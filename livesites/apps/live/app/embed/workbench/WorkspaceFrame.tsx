@@ -1,10 +1,10 @@
 'use client';
 
 // The mounted workspace frame (docs/specs/013-workspace/workbench-embeds.md "What renders", blueprint "The workspace
-// frame"): the Explorer (@liveworkspace/explorer) as it is at /explorer, without the app's surroundings, or the editor of the design opened
+// frame"): the Explorer (@liveworkspace/explorer) as it is at /explorer, without the app's surroundings, or the editor of the site opened
 // in it, with Back. The place is the frame's own address; every move is the frame's own (useWorkspaceNavigation),
 // told to the workbench as `livesites:place`, and the workbench may move it with `livesites:open`. The
-// Explorer unmounts while a design is open, so the editor's shortcuts and panels are the only ones listening.
+// Explorer unmounts while a site is open, so the editor's shortcuts and panels are the only ones listening.
 import dynamic from 'next/dynamic';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -14,7 +14,7 @@ import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 import {
   useWorkbenchSession,
   WorkbenchSessionContext,
-  type DesignPlace,
+  type SitePlace,
   type WorkbenchSession,
 } from '@/components/providers/workbench-session-context';
 import { useToast } from '@/hooks/ui/useToast';
@@ -31,25 +31,25 @@ import {
 } from './useWorkspacePlaceMessages';
 import { WorkbenchStatus } from './WorkbenchStatus';
 
-const EditorPage = dynamic(() => import('../../design/[id]/editor-page'), {
+const EditorPage = dynamic(() => import('../../site/[id]/editor-page'), {
   ssr: false,
   loading: () => <WorkbenchStatus phase={{ phase: 'reading' }} scope="workspace" />,
 });
 
 const CREATE_FAILED = 'Couldn’t create the site. Try again.';
-const DESIGN_TRASHED = 'That site is in the Trash.';
+const SITE_TRASHED = 'That site is in the Trash.';
 
 // The place `livesites:open` asks for.
 function placeOfOpen(to: WorkbenchOpenTarget): WorkspacePlace {
   if ('view' in to) return { kind: 'explorer', node: { kind: 'home' } };
   if ('folderId' in to) return { kind: 'explorer', node: { kind: 'folder', id: to.folderId } };
-  return { kind: 'design', designId: to.designId, tabId: to.tabId ?? null, shareCode: null };
+  return { kind: 'site', siteId: to.siteId, tabId: to.tabId ?? null, shareCode: null };
 }
 
 const openKindOf = (to: WorkbenchOpenTarget) =>
-  'view' in to ? 'home' : 'folderId' in to ? 'folder' : 'design';
+  'view' in to ? 'home' : 'folderId' in to ? 'folder' : 'site';
 
-// What Back says it returns to: the view the design was opened from.
+// What Back says it returns to: the view the site was opened from.
 function backTitleOf(win: Window): string {
   const from = (win.history.state as { workbenchFrom?: string } | null)?.workbenchFrom;
   if (!from) return VIEW_TITLES.home;
@@ -118,36 +118,36 @@ function MountedFrame({ session }: { session: WorkbenchSession }) {
   );
 
   const { back } = nav;
-  const designSession = useMemo<WorkbenchSession | null>(() => {
-    if (place.kind !== 'design') return null;
-    const reportDesignPlace = (at: DesignPlace) =>
+  const siteSession = useMemo<WorkbenchSession | null>(() => {
+    if (place.kind !== 'site') return null;
+    const reportSitePlace = (at: SitePlace) =>
       report({
-        view: 'design',
+        view: 'site',
         folderId: null,
         folderName: null,
-        designCount: null,
+        siteCount: null,
         ...at,
       });
     return {
       ...session,
-      designId: place.designId,
+      siteId: place.siteId,
       tabId: place.tabId,
       shareCode: place.shareCode,
-      // A trashed design ends nothing here: the frame returns to the Explorer (WB60).
+      // A trashed site ends nothing here: the frame returns to the Explorer (WB60).
       end: (reason) => {
         if (reason !== 'trashed') return session.end(reason);
-        toast.info(DESIGN_TRASHED);
+        toast.info(SITE_TRASHED);
         back();
       },
-      frame: { back, backTitle: backTitleOf(window), reportDesignPlace },
+      frame: { back, backTitle: backTitleOf(window), reportSitePlace },
     };
   }, [place, session, report, back, toast]);
 
   return (
     <div ref={rootRef}>
-      {designSession && place.kind === 'design' ? (
-        <WorkbenchSessionContext.Provider value={designSession}>
-          <EditorPage key={`${place.designId}:${place.shareCode ?? ''}`} surface="workbench" />
+      {siteSession && place.kind === 'site' ? (
+        <WorkbenchSessionContext.Provider value={siteSession}>
+          <EditorPage key={`${place.siteId}:${place.shareCode ?? ''}`} surface="workbench" />
         </WorkbenchSessionContext.Provider>
       ) : (
         <>
@@ -167,7 +167,7 @@ function MountedFrame({ session }: { session: WorkbenchSession }) {
 }
 
 // Tells the workbench which Explorer view the frame shows, and on a folder, once its list is in, its name and how many
-// designs sit directly in it, so a workbench can offer something of its own beside an empty folder.
+// sites sit directly in it, so a workbench can offer something of its own beside an empty folder.
 function ExplorerPlaceReporter({
   view,
   shown,
@@ -183,11 +183,11 @@ function ExplorerPlaceReporter({
     view.kind === 'folder' ? view.id : view.kind === 'team' ? (view.folderId ?? null) : null;
   const known = folderId !== null && shown?.folderId === folderId ? shown : null;
   const folderName = known?.name ?? null;
-  const designCount = known?.itemCount ?? null;
+  const siteCount = known?.itemCount ?? null;
   useEffect(() => {
     // A folder waits for its list, so the workbench hears its name and count in one place message.
     if (folderId !== null && !known) return;
-    report(explorerPlaceFields({ view: view.kind, folderId, folderName, designCount, role }));
-  }, [report, view.kind, folderId, known, folderName, designCount, role]);
+    report(explorerPlaceFields({ view: view.kind, folderId, folderName, siteCount, role }));
+  }, [report, view.kind, folderId, known, folderName, siteCount, role]);
   return null;
 }

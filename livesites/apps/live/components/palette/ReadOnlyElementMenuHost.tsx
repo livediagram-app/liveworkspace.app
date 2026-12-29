@@ -17,7 +17,7 @@ import {
   readOnlyElementMenuFacts,
   readOnlyElementMenuItems,
 } from '@liveworkspace/workbench/lib/read-only-element-menu';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 
 export function ReadOnlyElementMenuHost() {
   const {

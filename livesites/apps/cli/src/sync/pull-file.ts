@@ -1,5 +1,5 @@
 // The pull file (docs/specs/015-api/blueprints/cli.md "The pull file", CLI27, CLI28): the editor's
-// `livesites.design` envelope, so "Import a copy" reads it, plus `livesitesSync`, which the envelope parser
+// `livesites.site` envelope, so "Import a copy" reads it, plus `livesitesSync`, which the envelope parser
 // ignores: the host it came from and each tab's revision and hashes. `hash` covers a tab's elements, which push sends;
 // `settingsHash` covers everything else, which push names as not pushed.
 
@@ -7,15 +7,15 @@ import {
   canonicalJson,
   isRecord,
   isValidTab,
-  parseDesignEnvelope,
-  type DesignEnvelope,
+  parseSiteEnvelope,
+  type SiteEnvelope,
   type Tab,
 } from '@livesites/design';
 import { sha256Hex } from '@livesites/api-schema';
 
 export type PulledTab = { rev: number; hash: string; settingsHash: string };
 export type PullSync = { host: string; pulledAt: number; tabs: Record<string, PulledTab> };
-export type PullFile = DesignEnvelope & { livesitesSync: PullSync };
+export type PullFile = SiteEnvelope & { livesitesSync: PullSync };
 
 export const PULL_FILE_SUFFIX = '.livesites.json';
 const SLUG_MAX = 60;
@@ -96,12 +96,12 @@ const FAILURES = {
 export function parsePullFile(
   text: string,
 ): { ok: true; file: PullFile } | { ok: false; message: string } {
-  const parsed = parseDesignEnvelope(text);
+  const parsed = parseSiteEnvelope(text);
   if (!parsed.ok) return { ok: false, message: FAILURES[parsed.failure] };
   // The envelope parse has already proved the text is a JSON object.
   const sync = syncOf(Reflect.get(Object(JSON.parse(text)), 'livesitesSync'));
   if (!sync) return { ok: false, message: 'not pulled by the CLI (no livesitesSync)' };
-  const { tabs } = parsed.envelope.design;
+  const { tabs } = parsed.envelope.site;
   const invalid = tabs.findIndex((tab: unknown) => !isValidTab(tab));
   if (invalid >= 0)
     return { ok: false, message: `tab ${JSON.stringify(tabs[invalid]!.name)} is not a valid tab` };

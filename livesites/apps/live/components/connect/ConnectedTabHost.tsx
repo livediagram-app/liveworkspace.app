@@ -7,8 +7,8 @@ import {
   connectionOf,
   targetNameOf,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
-import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
+import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
 
 const ConnectedTabPage = dynamic(
   () =>
@@ -19,9 +19,9 @@ const ConnectedTabPage = dynamic(
 );
 
 export function ConnectedTabHost() {
-  const { activeTab, connectedTabs, isStructureReadOnly, followConnectedTab, deleteTab, designId } =
+  const { activeTab, connectedTabs, isStructureReadOnly, followConnectedTab, deleteTab, siteId } =
     useEditorContext();
-  const offline = useIsOfflineDesign(designId);
+  const offline = useIsOfflineSite(siteId);
   const connection = connectionOf(activeTab);
   if (!connection) return null;
   return (

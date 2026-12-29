@@ -11,14 +11,14 @@ import { purgeOwnItems } from '@liveworkspace/index-app';
 import { indexFor, INDEX_APP } from '../index-service';
 import type { RouteContext } from './context';
 
-// The person's own designs, gone for good through the index (which has each design's Durable Object drop its
+// The person's own sites, gone for good through the index (which has each site's Durable Object drop its
 // content), ROOM_PURGE_CONCURRENCY at a time and at most 1,000 a run (@liveworkspace/index-app `purgeOwnItems`).
-// Team designs stay with the team. Answers how many went and whether some are left.
-async function purgeOwnDesigns(ctx: RouteContext): Promise<{ designs: number; more: boolean }> {
+// Team sites stay with the team. Answers how many went and whether some are left.
+async function purgeOwnSites(ctx: RouteContext): Promise<{ sites: number; more: boolean }> {
   const client = indexFor(ctx.env, { kind: 'bearer', token: ctx.bearer ?? null });
-  if (!client) return { designs: 0, more: false };
+  if (!client) return { sites: 0, more: false };
   const { count, more } = await purgeOwnItems(client, INDEX_APP, ctx.accountUserId);
-  return { designs: count, more };
+  return { sites: count, more };
 }
 
 // Deleting the person's account: their livesites data, then their liveworkspace account, which
@@ -53,10 +53,10 @@ export async function handleAccount(ctx: RouteContext): Promise<Response> {
         headers: { 'Cache-Control': 'no-store' },
       });
     }
-    const purged = await purgeOwnDesigns(ctx);
-    if (purged.more) return json({ error: 'designs_remaining', deleted: purged }, { status: 409 });
+    const purged = await purgeOwnSites(ctx);
+    if (purged.more) return json({ error: 'sites_remaining', deleted: purged }, { status: 409 });
     await deleteAccount(env, accountUserId);
-    const deleted = { designs: purged.designs };
+    const deleted = { sites: purged.sites };
     try {
       await confirmed.closeAccount();
     } catch (err) {

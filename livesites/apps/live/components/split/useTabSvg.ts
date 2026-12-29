@@ -11,7 +11,7 @@ import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useComponentRegistry } from '@/hooks/ui/useComponentRegistry';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
-import { useEditorContext } from '@/app/design/[id]/EditorContext';
+import { useEditorContext } from '@/app/site/[id]/EditorContext';
 
 type TabSvg = {
   markup: string;

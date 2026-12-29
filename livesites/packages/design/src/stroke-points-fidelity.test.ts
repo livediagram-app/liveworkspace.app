@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/model-core/stroke-points';
 import type { Element, FreehandElement } from './index';
 
-// Export fidelity (docs/specs/006-design/stroke-points.md "Precision guarantee";
+// Export fidelity (docs/specs/006-site/stroke-points.md "Precision guarantee";
 // docs/specs/020-import-export/export-fidelity.md): the SVG export of a packed stroke is the SVG of
 // the samples it was drawn from, every number within the packing bound plus the export's own
 // rounding to hundredths. PNG and PDF rasterise this same markup, so they inherit it.

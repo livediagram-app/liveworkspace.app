@@ -1,7 +1,7 @@
 // What livesites's notification emails ask of liveworkspace (liveworkspace/docs/specs/003-accounts/accounts.md "Notification
 // emails"; the shared rules are @liveworkspace/auth-client's notify.ts): who gets one (a verified address and
 // the switch not off, for many people in two requests), a team's people (whom a mention or an assignment may
-// reach), a once-per-account milestone claim, and how many designs someone has made (the index). livesites
+// reach), a once-per-account milestone claim, and how many sites someone has made (the index). livesites
 // keeps none of it. None of these throws: without the accounts Worker or the index, or when one can't be
 // reached, each answers as though there were nobody (and logs).
 
@@ -21,7 +21,7 @@ import { ACCOUNTS_APP, isAccountOwner } from './client';
 
 // The email switches livesites reads at accounts (docs/specs/014-identity/profile-and-email-notifications.md).
 export type NotifySetting =
-  'notifyMilestones' | 'notifyDesignJoin' | 'notifyActionAssigned' | 'notifyMentions';
+  'notifyMilestones' | 'notifySiteJoin' | 'notifyActionAssigned' | 'notifyMentions';
 
 // The verified addresses of these accounts who have not turned `setting` off, by id. Guests are dropped.
 export async function notifyRecipients(
@@ -73,9 +73,9 @@ export async function claimOwnerMilestone(
   }
 }
 
-// How many designs this person has made (the index's count, the Trash's included), up to `limit`. Null when the
+// How many sites this person has made (the index's count, the Trash's included), up to `limit`. Null when the
 // index can't be asked.
-export async function designsMadeBy(
+export async function sitesMadeBy(
   env: Env,
   ownerId: string,
   limit: number,
@@ -85,7 +85,7 @@ export async function designsMadeBy(
   try {
     return await countOwnedItems({ app: INDEX_APP, key: env.INDEX_KEY, baseUrl }, ownerId, limit);
   } catch (error) {
-    console.warn('[notify] design_count_failed', { error: String(error) });
+    console.warn('[notify] site_count_failed', { error: String(error) });
     return null;
   }
 }

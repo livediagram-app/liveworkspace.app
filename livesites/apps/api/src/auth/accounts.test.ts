@@ -190,7 +190,7 @@ describe('getPersonIdentity (the Explorer’s reads)', () => {
 
   it('takes any app’s token for an item’s tabs', async () => {
     verifyMock.mockResolvedValue(claims());
-    await getPersonIdentity(LIVE, at('/api/designs/x1/tabs'));
+    await getPersonIdentity(LIVE, at('/api/sites/x1/tabs'));
     const audiences = createVerifierMock.mock.calls.map(([o]) => o.audience);
     expect(audiences).toContainEqual([
       'https://livediagram.app/api',
@@ -205,8 +205,8 @@ describe('getPersonIdentity (the Explorer’s reads)', () => {
 
   it('takes only its own for anything else, a write to the tabs included', async () => {
     verifyMock.mockResolvedValue(claims());
-    await getPersonIdentity(LIVE, at('/api/designs/x2'));
-    await getPersonIdentity(LIVE, at('/api/designs/x2/tabs', 'PUT'));
+    await getPersonIdentity(LIVE, at('/api/sites/x2'));
+    await getPersonIdentity(LIVE, at('/api/sites/x2/tabs', 'PUT'));
     expect(createVerifierMock.mock.calls.map(([o]) => o.audience)).toEqual([
       'https://livesites.app/api',
     ]);

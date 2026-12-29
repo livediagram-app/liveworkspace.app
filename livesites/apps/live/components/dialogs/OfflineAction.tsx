@@ -4,7 +4,7 @@ import { OfflineActionPage } from '@liveworkspace/workbench/components/offline-a
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useSignedGuestId } from '@/hooks/persistence/useSignedGuestId';
 import { saveOfflineToCloud } from '@/lib/offline/offline-convert';
-import { offlineDeleteDesign } from '@/lib/offline/offline-store';
+import { offlineDeleteSite } from '@/lib/offline/offline-store';
 
 // The action page the Explorer on liveworkspace.app sends an Offline site's Sync, Delete, Move and Archive to
 // (liveworkspace/docs/specs/004-index/one-explorer.md "Offline on liveworkspace.app"): only a page on this origin can
@@ -23,7 +23,7 @@ export function OfflineAction() {
       app="livesites"
       noun="site"
       identity={identity}
-      remove={offlineDeleteDesign}
+      remove={offlineDeleteSite}
       sync={saveOfflineToCloud}
     />
   );

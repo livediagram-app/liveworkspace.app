@@ -2,10 +2,10 @@ import type { Browser, Page } from '@playwright/test';
 import { buildSiteFromTemplate, siteTemplate } from '@livesites/templates/site';
 import {
   adoptGuest,
-  designHeaders,
+  siteHeaders,
   expect,
   ownerHeaders,
-  seedDesign as createDesign,
+  seedSite as createSiteItem,
   test,
 } from './fixtures';
 
@@ -26,10 +26,10 @@ export async function darkVisitor(page: Page, owner?: string): Promise<void> {
 
 // A site shaped like a real one: the bakery template's pages, words and theme, on the tab the editor opens, so the
 // audits read the site editor as an Editor first sees it (docs/specs/004-interface-design/site-editor.md).
-export async function seedDesign(page: Page, owner: string, origin: string): Promise<string> {
+export async function seedSite(page: Page, owner: string, origin: string): Promise<string> {
   const id = crypto.randomUUID();
   const site = buildSiteFromTemplate(siteTemplate('bakery')!);
-  const res = await createDesign(page.request, ownerHeaders(owner, { Origin: origin }), {
+  const res = await createSiteItem(page.request, ownerHeaders(owner, { Origin: origin }), {
     id,
     name: 'Harbour & Hearth',
     tabs: [{ id: crypto.randomUUID(), name: 'Site', elements: [], site }],
@@ -44,8 +44,8 @@ export async function shareLink(
   origin: string,
   id: string,
 ): Promise<string> {
-  const res = await page.request.post(`${apiBase}/designs/${id}/share`, {
-    headers: await designHeaders(page.request, owner, id, {
+  const res = await page.request.post(`${apiBase}/sites/${id}/share`, {
+    headers: await siteHeaders(page.request, owner, id, {
       Origin: origin,
       'Content-Type': 'application/json',
     }),

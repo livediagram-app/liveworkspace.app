@@ -24,7 +24,7 @@ test("an agent's site change reaches the open editor live, and the person's next
   await expect(map.locator('[data-site-map-row]')).toHaveCount(1);
 
   // The agent adds a page; the person sees it arrive in the site map without a reload.
-  const added = await page.request.post(`/api/designs/${s.id}/tabs/${s.tabId}/site`, {
+  const added = await page.request.post(`/api/sites/${s.id}/tabs/${s.tabId}/site`, {
     headers: { Authorization: `Bearer ${s.token}`, 'X-Livesites-Client': 'cli' },
     data: { changes: [{ op: 'add_page', title: 'Payments' }] },
   });
@@ -34,7 +34,7 @@ test("an agent's site change reaches the open editor live, and the person's next
   // The person adds a section: their autosave writes the site with the agent's page still in it.
   await addSection(page);
   const stored = async () => {
-    const res = await page.request.get(`/api/designs/${s.id}/tabs/${s.tabId}`, {
+    const res = await page.request.get(`/api/sites/${s.id}/tabs/${s.tabId}`, {
       headers: { Authorization: `Bearer ${s.token}` },
     });
     return ((await res.json()) as StoredSite).tab.site;

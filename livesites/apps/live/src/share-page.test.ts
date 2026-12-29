@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './worker';
-import { UNTITLED_DESIGN_NAME } from '@livesites/templates';
+import { UNTITLED_SITE_NAME } from '@livesites/templates';
 import { isSharePagePath, SHARE_PITCH, UNTITLED_SITE } from './share-page';
 
 // The share page's head (docs/specs/013-workspace/share-link-previews.md "The share page's head"): the live worker
@@ -68,15 +68,15 @@ afterEach(() => {
 
 describe('live worker: the share page', () => {
   it('is the share page, with or without its slash, and its legacy address', () => {
-    expect(isSharePagePath('/design/shared')).toBe(true);
+    expect(isSharePagePath('/site/shared')).toBe(true);
     expect(isSharePagePath('/diagram/shared/')).toBe(true);
-    expect(isSharePagePath('/design/abc')).toBe(false);
+    expect(isSharePagePath('/site/abc')).toBe(false);
   });
 
-  it("names the design the link opens, from liveworkspace's previews, in the live page's headers", async () => {
+  it("names the site the link opens, from liveworkspace's previews, in the live page's headers", async () => {
     const { env, assets } = makeEnv();
-    const res = await get('/design/shared?s=CODE1234', env);
-    expect(assets).toEqual(['/design/placeholder']);
+    const res = await get('/site/shared?s=CODE1234', env);
+    expect(assets).toEqual(['/site/placeholder']);
     expect(asked).toEqual(['https://www.liveworkspace.app/api/previews/share/CODE1234/card']);
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
     const edits = (await res.json()) as Record<string, string>;
@@ -90,19 +90,19 @@ describe('live worker: the share page', () => {
 
   it('asks the previews origin it is given (staging)', async () => {
     const { env } = makeEnv('https://staging.liveworkspace.app');
-    await get('/design/shared?s=C', env);
+    await get('/site/shared?s=C', env);
     expect(asked).toEqual(['https://staging.liveworkspace.app/api/previews/share/C/card']);
   });
 
-  it("never asks about a design's own address, which only its owner can open", async () => {
+  it("never asks about a site's own address, which only its owner can open", async () => {
     const { env } = makeEnv();
-    expect(await (await get('/design/abc?s=C', env)).text()).toBe(SHELL);
+    expect(await (await get('/site/abc?s=C', env)).text()).toBe(SHELL);
     expect(asked).toEqual([]);
   });
 });
 
 describe("the share page's untitled name", () => {
   it('is the name the editor gives a site no one has named', () => {
-    expect(UNTITLED_SITE).toBe(UNTITLED_DESIGN_NAME);
+    expect(UNTITLED_SITE).toBe(UNTITLED_SITE_NAME);
   });
 });

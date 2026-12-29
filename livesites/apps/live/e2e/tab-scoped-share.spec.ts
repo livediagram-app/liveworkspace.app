@@ -5,7 +5,7 @@ import {
   adoptGuest,
   mintGuest,
   ownerHeaders,
-  seedDesign,
+  seedSite,
   putStartSiteAway,
 } from './fixtures';
 
@@ -31,7 +31,7 @@ test("a site's Share dialog offers no tab choice", async ({ page, baseURL }) => 
     label,
   });
   // Three stored tabs, as old data might hold: the editor shows one, and so does Share.
-  const seeded = await seedDesign(
+  const seeded = await seedSite(
     page.request,
     ownerHeaders(owner, { Origin: new URL(baseURL!).origin }),
     {
@@ -48,7 +48,7 @@ test("a site's Share dialog offers no tab choice", async ({ page, baseURL }) => 
 
   await adoptGuest(page, owner);
   await page.addInitScript(() => localStorage.setItem('livesites:v2:name-confirmed', '1'));
-  await page.goto(`/design/${liveDoc}`);
+  await page.goto(`/site/${liveDoc}`);
   // The seeded tabs hold wireframes and no site: Start a Site, which the owner puts away.
   await putStartSiteAway(page);
   await page.getByRole('button', { name: /^Share, / }).click();

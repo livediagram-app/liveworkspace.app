@@ -25,7 +25,7 @@ const sticky = (id: string, extra: Record<string, unknown> = {}) => ({
   label: 'x',
   ...extra,
 });
-const req = (op: unknown) => ({ designId: 'd1', tabId: 't1', op: op as never, adderKey: ME });
+const req = (op: unknown) => ({ siteId: 'd1', tabId: 't1', op: op as never, adderKey: ME });
 
 // A stored row as the swap reads it: its body at a revision.
 const row = (data: string | null) => (data === null ? null : { data, rev: 1, updatedAt: 1 });
@@ -46,8 +46,8 @@ describe('writeParticipantOp', () => {
     );
     expect(out).toMatchObject({ ok: true, outcome: { result: 'applied', changed: true } });
     const swap: unknown[] = db.swapTabData.mock.calls[0]!;
-    const [, designId, tabId, expected, next, body] = swap;
-    expect([designId, tabId, expected]).toEqual(['d1', 't1', row(before)]);
+    const [, siteId, tabId, expected, next, body] = swap;
+    expect([siteId, tabId, expected]).toEqual(['d1', 't1', row(before)]);
     // The body handed over is the one the next data serialises: its stats and references are read from it.
     expect(body).toEqual(JSON.parse(next as string));
     expect(tabStatsOfData(next as string).stats).toMatchObject({ elementCount: 2 });
@@ -97,7 +97,7 @@ describe('writeParticipantReaction', () => {
   const comment = { id: 'c1', text: 'hi', createdAt: 1, authorName: 'Bea', authorColor: '#f00' };
   const withThread = sticky('s1', { commentThread: { comments: [comment], resolved: false } });
   const react = (elementId = 's1', commentId = 'c1') => ({
-    designId: 'd1',
+    siteId: 'd1',
     tabId: 't1',
     elementId,
     delta: {

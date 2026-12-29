@@ -1,17 +1,17 @@
-// Image re-homing for the Offline Mode conversions (docs/specs/006-design/offline-mode.md + docs/specs/009-elements/images.md).
+// Image re-homing for the Offline Mode conversions (docs/specs/006-site/offline-mode.md + docs/specs/009-elements/images.md).
 //
-// A cloud design's images live in R2 and elements carry an opaque
-// `imageId`; an offline design must be self-contained, so its images are
+// A cloud site's images live in R2 and elements carry an opaque
+// `imageId`; an offline site must be self-contained, so its images are
 // embedded straight into the element as a base64 `data:` URI (the renderer
 // and exporters treat a data-URI imageId as the bytes themselves). The two
 // conversions therefore re-home images in opposite directions:
 //
 //   Take Offline: download each referenced R2 image and embed it, BEFORE the
-//   server copy is deleted. Without this the design row's deletion makes the
+//   server copy is deleted. Without this the site row's deletion makes the
 //   images "unused", and the api's 30-day retention reaper would delete the
-//   bytes out from under the offline design.
+//   bytes out from under the offline site.
 //
-//   Sync Design: upload each embedded image to the gallery (dedup by
+//   Sync Site: upload each embedded image to the gallery (dedup by
 //   SHA-256 server-side) and swap the data URI back to the returned R2 id,
 //   so the cloud copy gets real gallery images instead of bloated tab JSON.
 //
@@ -93,7 +93,7 @@ export function dataUrlToFile(dataUrl: string, name = 'offline-image'): File | n
 // server copy goes away) and embed it as a data URI.
 export async function embedTabImages(
   tabs: Tab[],
-  ctx: { ownerId: string; designId: string; shareCode: string | null },
+  ctx: { ownerId: string; siteId: string; shareCode: string | null },
 ): Promise<Tab[]> {
   const ids = collectImageIds(tabs, (id) => !isDataImageId(id));
   if (ids.length === 0) return tabs;
@@ -101,7 +101,7 @@ export async function embedTabImages(
   await Promise.all(
     ids.map(async (id) => {
       const href = await apiFetchImageDataUrl(ctx.ownerId, id, {
-        designId: ctx.designId,
+        siteId: ctx.siteId,
         shareCode: ctx.shareCode,
       }).catch(() => null);
       if (href) mapping.set(id, href);
@@ -110,11 +110,11 @@ export async function embedTabImages(
   return rewriteImageIds(tabs, mapping);
 }
 
-// Sync Design: upload each embedded image to the gallery and swap the data
+// Sync Site: upload each embedded image to the gallery and swap the data
 // URI for the stored image's id. The server dedupes by SHA-256, so syncing
 // the same picture twice lands on one gallery entry.
 // Also hands back the mapping (data URI -> gallery id), so an editor that already holds these tabs can
-// re-point its own copy without reading them back (docs/specs/006-design/offline-mode.md "Syncing in
+// re-point its own copy without reading them back (docs/specs/006-site/offline-mode.md "Syncing in
 // place").
 export async function uploadEmbeddedImages(
   ownerId: string,

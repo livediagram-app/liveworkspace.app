@@ -6,16 +6,16 @@ import {
   planTabDelta,
 } from '@liveworkspace/api-schema/tab-delta';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
-import type { DesignGrant } from '../index-service';
+import type { SiteGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
-// The delta save (docs/specs/006-design/blueprints/delta-saves.md): the element ops since the stored copy, rebuilt
+// The delta save (docs/specs/006-site/blueprints/delta-saves.md): the element ops since the stored copy, rebuilt
 // over it, proved by a digest and saved as the whole-tab PUT would have saved the whole tab; anything that does not
 // line up refused 409 delta_refused, with nothing written, for the editor to save whole.
 
 const OWNER = 'user_owner';
-const PATH = '/api/designs/D/tabs/t1/delta';
+const PATH = '/api/sites/D/tabs/t1/delta';
 const TAB = { id: 't1', name: 'Board' };
 const box = (id: string, label = id): Element =>
   ({
@@ -37,11 +37,11 @@ function call(
     body?: unknown;
     headers?: Record<string, string>;
     token?: boolean;
-    visitor?: { owner: string; grant: DesignGrant };
+    visitor?: { owner: string; grant: SiteGrant };
   } = {},
 ) {
   if (opts.visitor) {
-    return handleDesigns(
+    return handleSites(
       makeTestRouteContext(method, path, {
         env: db.env,
         owner: opts.visitor.owner,
@@ -51,7 +51,7 @@ function call(
       }),
     );
   }
-  return handleDesigns(
+  return handleSites(
     makeTestRouteContext(method, path, {
       env: db.env,
       owner: OWNER,
@@ -65,7 +65,7 @@ function call(
 }
 
 // A share link's grant on D at `level`, scoped to `tab` when given.
-const grantAt = (level: DesignGrant['level'], tab: string | null = null): DesignGrant => ({
+const grantAt = (level: SiteGrant['level'], tab: string | null = null): SiteGrant => ({
   item: 'D',
   level,
   tab,
@@ -78,7 +78,7 @@ const grantAt = (level: DesignGrant['level'], tab: string | null = null): Design
 
 async function itemWith(elements: Element[]): Promise<SqliteD1> {
   const db = sqliteD1();
-  const res = await call(db, 'POST', '/api/designs', {
+  const res = await call(db, 'POST', '/api/sites', {
     body: { id: 'D', name: 'Board', tabs: [{ id: 't1', name: 'Board', elements }] },
   });
   expect(res.status).toBe(201);
@@ -124,7 +124,7 @@ describe('the delta path', () => {
     expect(await res.json()).toEqual({ rev, digest: await elementsDigest(next) });
     expect(stored(db)).toEqual(next);
     expect(info).toHaveBeenCalledWith('[tab-delta] saved', {
-      designId: 'D',
+      siteId: 'D',
       tabId: 't1',
       ops: 3,
       matched: true,
@@ -222,11 +222,11 @@ describe('refusals fall back', () => {
     expect(stored(db)).toEqual(base);
     expect(revOf(db)).toBe(rev);
     expect(info).toHaveBeenCalledWith('[tab-delta] refused', {
-      designId: 'D',
+      siteId: 'D',
       tabId: 't1',
       reason,
     });
-    const whole = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+    const whole = await call(db, 'PUT', '/api/sites/D/tabs/t1', {
       body: { ...TAB, elements: [box('a', 'x')] },
     });
     expect(whole.status).toBe(200);
@@ -236,7 +236,7 @@ describe('refusals fall back', () => {
   it('refuses a tab it does not store: a new tab is saved whole', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const db = await itemWith([box('a')]);
-    const res = await call(db, 'POST', '/api/designs/D/tabs/t2/delta', {
+    const res = await call(db, 'POST', '/api/sites/D/tabs/t2/delta', {
       body: await deltaFor([], [box('b')], 0),
     });
     expect(await answer(res)).toEqual({
@@ -314,7 +314,7 @@ describe('share roles', () => {
 
   it('answers a missing item as the PUT does', async () => {
     const db = await itemWith([box('a')]);
-    const res = await call(db, 'POST', '/api/designs/NOPE/tabs/t1/delta', {
+    const res = await call(db, 'POST', '/api/sites/NOPE/tabs/t1/delta', {
       body: await deltaFor([box('a')], [box('a', 'x')], 1),
     });
     expect(res.status).toBe(404);

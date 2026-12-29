@@ -19,9 +19,9 @@ const isArgs = (value: unknown): value is Args =>
 /** What a tool that is still here no longer takes: the refusal for a call that asks it, or null. */
 export function retiredArgumentRefusal(name: string, args: unknown): string | null {
   if (!isArgs(args)) return null;
-  if ((name === 'rename_design' || name === 'delete_design') && args['tabId'] !== undefined)
+  if ((name === 'rename_site' || name === 'delete_site') && args['tabId'] !== undefined)
     return NO_TAB_ON_ITS_OWN_WORDS;
-  if (name === 'create_design' && Array.isArray(args['tabs']) && args['tabs'].length > 1)
+  if (name === 'create_site' && Array.isArray(args['tabs']) && args['tabs'].length > 1)
     return ONE_TAB_CREATE_WORDS;
   return null;
 }

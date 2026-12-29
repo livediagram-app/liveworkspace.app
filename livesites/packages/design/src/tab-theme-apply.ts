@@ -67,7 +67,7 @@ export function tabWithTheme(
   // preserve-customs walk would treat them all as user overrides and recolour nothing, the tab reading as "stuck on
   // the unknown theme". Hard-reset to the new theme instead so picking a theme always visibly applies.
   //
-  // A tab whose theme was simply NEVER SET (a fresh design, an added tab, the Blank template) is NOT that case: its
+  // A tab whose theme was simply NEVER SET (a fresh site, an added tab, the Blank template) is NOT that case: its
   // baseline is the default theme, and the preserve-customs walk against it works; hard-resetting here wiped a
   // user's hand-picked colours on their FIRST theme pick. Only a named theme that fails to resolve takes the
   // hard-reset branch.
@@ -106,8 +106,8 @@ export function tabWithTheme(
   // Per-field, preserve-customs walk (switchThemeElement's rule: a field is replaced when it's unset or still matches
   // the previous theme's value, and kept when someone set it to something else). The graph-aware wrapper also
   // rainbows the branches when either side is a multi-colour theme (docs/specs/011-theme/multicolour-themes.md).
-  // Arrows follow the same rule (docs/specs/011-theme/canvas-and-theme-dialog.md "Element colours"): a design's
-  // hand-coloured connector is part of the design, so a theme pick no longer re-tints every arrow as livediagram's
+  // Arrows follow the same rule (docs/specs/011-theme/canvas-and-theme-dialog.md "Element colours"): a site's
+  // hand-coloured connector is part of the site, so a theme pick no longer re-tints every arrow as livediagram's
   // does; an arrow still on the old theme's stroke takes the new one.
   const elements = switchThemeElements(t.elements, prevTheme, theme);
   // The backdrop follows the same preserve-customs rule: a deliberately chosen pattern or colour survives.

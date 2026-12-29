@@ -73,7 +73,7 @@ export type PendingDraw =
   // gestural by definition) and the gesture collects a
   // stream of pointer samples during the drag, simplified +
   // smoothed on release into a FreehandElement (see docs/specs/008-canvas/canvas-and-palette.md Pencil
-  // (freehand) subsection, docs/specs/006-design/design-structure.md FreehandElement).
+  // (freehand) subsection, docs/specs/006-site/site-structure.md FreehandElement).
   //
   // 'shape-pen' (docs/specs/008-canvas/two-pens.md) is the same gesture WITH recognition: a rough
   // circle becomes a circle. Recognition used to be a toggle in the pen's

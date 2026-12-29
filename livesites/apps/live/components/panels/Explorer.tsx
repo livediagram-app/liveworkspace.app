@@ -23,7 +23,7 @@ import { SignInPrompt } from '@/components/chrome/SignInPrompt';
 import { ExplorerHeaderMenu } from '@/components/panels/ExplorerHeaderMenu';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useThisBrowserHost } from '@/hooks/persistence/useThisBrowserHost';
-import { useIsOfflineDesign } from '@/hooks/persistence/useIsOfflineDesign';
+import { useIsOfflineSite } from '@/hooks/persistence/useIsOfflineSite';
 import { useOfflineItemMenu } from '@/hooks/persistence/useOfflineItemMenu';
 import { useSignedGuestId } from '@/hooks/persistence/useSignedGuestId';
 import { useAppNavigation } from '@liveworkspace/workbench/hooks/navigation/useAppNavigation';
@@ -31,13 +31,13 @@ import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { explorerLibrary } from '@/lib/explorer-library';
 import { explorerTeamsHost } from '@liveworkspace/workbench/lib/explorer-teams-host';
-import { itemHref, newDesignHref, shareUrl, useTokenTeams } from '@/lib/explorer-host';
+import { itemHref, newSiteHref, shareUrl, useTokenTeams } from '@/lib/explorer-host';
 import { explorerShareHost } from '@/lib/explorer-share-host';
 import { explorerCommunity } from '@/lib/explorer-community-host';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
 import { explorerInboxActions, explorerInboxHost } from '@/lib/explorer-inbox-host';
-import { renderDesignThumbnail } from '@/lib/explorer-thumbnail';
-import { trashOpenDesign } from '@/lib/design-delete-undo';
+import { renderSiteThumbnail } from '@/lib/explorer-thumbnail';
+import { trashOpenSite } from '@/lib/site-delete-undo';
 import { cloudSyncHost } from '@/components/dialogs/settings/settings-panel-host';
 import type { ExplorerProps } from './Explorer.types';
 
@@ -49,17 +49,17 @@ const NO_MOVE = () => {};
 
 // The editor's floating Explorer panel: the shared Explorer's panel (@liveworkspace/explorer, drawn as this panel
 // always was, with the same lists, menus and dialogs as the /explorer page, from the index) inside the editor's
-// movable panel, opened only as the canvas menu button's popover. The open design shows on top, from the
+// movable panel, opened only as the canvas menu button's popover. The open site shows on top, from the
 // index and the editor's own title; every list is one request a page, loaded only once its section is chosen.
 function ExplorerImpl({
-  currentDesignId,
+  currentSiteId,
   currentTitle = null,
   inboxOpenAction = null,
   currentShareCode = null,
   onRenameCurrent,
   renameCurrentRequest = 0,
   onRenameCurrentHandled,
-  onNewDesign,
+  onNewSite,
   menuActions,
   popoverOpen,
   onPopoverClose,
@@ -73,10 +73,10 @@ function ExplorerImpl({
   // name their own doings as theirs.
   const guestId = useSignedGuestId(authLoaded, accountUserId);
   const viewerId = accountUserId ?? guestId;
-  // Take Offline and Sync Design on a design's menu.
+  // Take Offline and Sync Site on a site's menu.
   const itemMenu = useOfflineItemMenu(viewerId);
-  const thisBrowser = useThisBrowserHost(viewerId, !!accountUserId, currentDesignId ?? null);
-  // The Community tab for the person's own designs (lib/explorer-community-host.ts), a guest's included (with Sign
+  const thisBrowser = useThisBrowserHost(viewerId, !!accountUserId, currentSiteId ?? null);
+  // The Community tab for the person's own sites (lib/explorer-community-host.ts), a guest's included (with Sign
   // In to Share), so whether the Community is on is asked for a guest too.
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(
@@ -91,15 +91,15 @@ function ExplorerImpl({
     [accountUserId, accountDisplayName, communityOn, guestId],
   );
   const inboxBase = useMemo(() => explorerInboxHost(viewerId), [viewerId]);
-  // The Inbox's verbs: this app's threads, and an action on the open design's active tab.
+  // The Inbox's verbs: this app's threads, and an action on the open site's active tab.
   const inboxActions = useMemo(
     () =>
       explorerInboxActions(
         viewerId,
-        currentDesignId && inboxOpenAction ? { itemId: currentDesignId, ...inboxOpenAction } : null,
+        currentSiteId && inboxOpenAction ? { itemId: currentSiteId, ...inboxOpenAction } : null,
         !!accountUserId,
       ),
-    [viewerId, currentDesignId, inboxOpenAction, accountUserId],
+    [viewerId, currentSiteId, inboxOpenAction, accountUserId],
   );
   const inboxHost = useMemo(
     () => ({ ...inboxBase, actions: inboxActions }),
@@ -116,11 +116,11 @@ function ExplorerImpl({
   const shown = popoverOpen === true;
   // Kept only in this browser? Then the index is not asked and the card is Offline's, with its Offline
   // pill, before the list has heard of it too (one-explorer.md "The Current card"). An opening asks the index again
-  // while it had nothing for the design (a new one registered since).
-  const offline = useIsOfflineDesign(currentDesignId ?? null);
+  // while it had nothing for the site (a new one registered since).
+  const offline = useIsOfflineSite(currentSiteId ?? null);
   const current = useOpenItem(
     indexClient,
-    currentDesignId,
+    currentSiteId,
     currentShareCode,
     getSessionSharePassword,
     { offline, open: shown },
@@ -131,7 +131,7 @@ function ExplorerImpl({
     return () => document.body.removeAttribute('data-explorer-open');
   }, [shown]);
 
-  const trashCurrent = useCallback((item: Item) => trashOpenDesign(item.id, item.title), []);
+  const trashCurrent = useCallback((item: Item) => trashOpenSite(item.id, item.title), []);
   // Archived is closed: the item open here, once archived from the panel, leaves for the Explorer, which says so.
   const archivedCurrent = useCallback(
     (item: { id: string; title: string | null }) => leaveArchivedItem('livesites', item),
@@ -167,9 +167,9 @@ function ExplorerImpl({
             <ExplorerPanelHeaderSlot />
             {sheet ? null : (
               <ExplorerHeaderMenu
-                onNewDesign={onNewDesign}
+                onNewSite={onNewSite}
                 actions={menuActions}
-                itemId={currentDesignId}
+                itemId={currentSiteId}
               />
             )}
           </>
@@ -187,11 +187,11 @@ function ExplorerImpl({
           app="livesites"
           client={indexClient}
           itemHref={itemHref}
-          current={currentDesignId ? current : null}
-          currentId={currentDesignId ?? null}
+          current={currentSiteId ? current : null}
+          currentId={currentSiteId ?? null}
           currentTitle={currentTitle}
           currentOffline={offline}
-          // The open design stops saving before it goes, then the editor leaves for the Explorer and its Undo.
+          // The open site stops saving before it goes, then the editor leaves for the Explorer and its Undo.
           onTrashCurrent={trashCurrent}
           onArchivedCurrent={archivedCurrent}
           // Renamed from the Explorer's current item, the editor's one rename since the header bar went (experiment).
@@ -206,11 +206,11 @@ function ExplorerImpl({
               : undefined
           }
           // New <Kind> left of Edit Widgets, where this editor offers a New (as its ⋯ menu's).
-          canCreate={Boolean(onNewDesign)}
+          canCreate={Boolean(onNewSite)}
           onCreate={(placement) =>
-            onNewDesign && !placement.folderId && !placement.teamId
-              ? onNewDesign()
-              : go(newDesignHref(placement))
+            onNewSite && !placement.folderId && !placement.teamId
+              ? onNewSite()
+              : go(newSiteHref(placement))
           }
           // The whole Explorer page, on the same view (@liveworkspace/workbench/lib/explorer-href.ts says where it is).
           onOpenExplorer={(view) => {
@@ -218,7 +218,7 @@ function ExplorerImpl({
             window.location.assign(explorerHref(path.replace(/^\/?explorer\/?/, ''), query));
           }}
           onOpenItem={(href) => go(href)}
-          renderThumbnail={renderDesignThumbnail}
+          renderThumbnail={renderSiteThumbnail}
           drive={drive}
           Link={Link}
           teams={teams}
@@ -226,7 +226,7 @@ function ExplorerImpl({
           shareUrl={shareUrl}
           share={shareHost}
           inbox={inboxHost}
-          // The designs kept only in this browser, which no index list holds: This card for one kept only here.
+          // The sites kept only in this browser, which no index list holds: This card for one kept only here.
           thisBrowser={thisBrowser}
           itemMenu={itemMenu}
           // The Library section: the Image Gallery over this app's API.

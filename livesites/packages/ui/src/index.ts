@@ -23,7 +23,7 @@ export { SiteFooter } from './SiteFooter';
 // The Explorer footer's product links, with the Community while it is on; overrides @liveworkspace/ui's below.
 export { ProductNavLinks, type ProductNavKey } from './ProductNav';
 export { CommunityHelpLink } from './community/CommunityHelpLink';
-export { DesignBuildAnimation } from './DesignBuildAnimation';
+export { SiteBuildAnimation } from './SiteBuildAnimation';
 export { PageViewTracker } from './PageViewTracker';
 export { PageViewBoot } from './PageViewBoot';
 export { WebVitalsBoot, WebVitalsTracker } from './WebVitalsTracker';

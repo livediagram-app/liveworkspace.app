@@ -16,8 +16,8 @@ vi.mock('@liveworkspace/auth-client/silent', () => ({ retrySilentSignIn }));
 import type { DeferredAuthState } from '@liveworkspace/workbench/components/providers/deferred-auth';
 
 const forgetRecent = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('@/lib/recent-designs-snapshot', () => ({ forgetRecentDesigns: forgetRecent }));
-// The last seen copies a cloud design warm-opens from are the account's (offline-mode.md "Warm open of a cloud design").
+vi.mock('@/lib/recent-sites-snapshot', () => ({ forgetRecentSites: forgetRecent }));
+// The last seen copies a cloud site warm-opens from are the account's (offline-mode.md "Warm open of a cloud site").
 const forgetAll = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('@/lib/last-seen', () => ({ lastSeenCopies: { forgetAll } }));
 

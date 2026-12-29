@@ -4,7 +4,7 @@ import type { Element, Tab } from '@livesites/design';
 // The rasteriser is WASM; what reaches it is under test.
 vi.mock('@liveworkspace/mcp-kit/render', () => ({ svgToPngBase64: async () => 'cG5n' }));
 
-// The design's mains, or a failure, as the components route answers.
+// The site's mains, or a failure, as the components route answers.
 let answer: () => Response = () => Response.json({ components: [] });
 const fetched: string[] = [];
 vi.mock('./api', () => ({
@@ -29,20 +29,20 @@ const INSTANCE = {
   height: 80,
 } as Element;
 const tabOf = (elements: Element[]): Tab => ({ id: 't', name: 'T', elements });
-const auth = { env: {} as never, token: 'tok', designId: 'd1' };
+const auth = { env: {} as never, token: 'tok', siteId: 'd1' };
 
 // docs/specs/015-api/mcp-server.md §4.9e "Previews": an instance draws as its main.
 describe('withMains', () => {
-  it('expands every instance with the design’s mains, read once', async () => {
+  it('expands every instance with the site’s mains, read once', async () => {
     fetched.length = 0;
     answer = () => Response.json({ components: [MAIN, { id: 'broken' }] });
     const tab = tabOf([INSTANCE]);
     const out = await withMains(tab, auth);
     expect(out).not.toBe(tab);
-    expect(fetched).toEqual(['/designs/d1/components']);
+    expect(fetched).toEqual(['/sites/d1/components']);
   });
 
-  it('reads nothing for a tab without instances, or without a design', async () => {
+  it('reads nothing for a tab without instances, or without a site', async () => {
     fetched.length = 0;
     const plain = tabOf([BAR as Element]);
     expect(await withMains(plain, auth)).toBe(plain);

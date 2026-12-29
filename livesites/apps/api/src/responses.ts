@@ -9,9 +9,9 @@ import {
   TAB_SAVE_CHANGES_HEADER,
   CLIENT_HEADER,
   COMMUNITY_KEY_HEADER,
-  DESIGN_CONVERSION_HEADER,
-  DESIGN_FORMAT_HEADER,
-  DESIGN_TRASHED_ERROR,
+  SITE_CONVERSION_HEADER,
+  SITE_FORMAT_HEADER,
+  SITE_TRASHED_ERROR,
 } from '@livesites/api-schema';
 import { corsHeaders, createResponses, type CorsHeaders } from '@liveworkspace/api-kit/responses';
 import type { PutAwayAnswers } from '@liveworkspace/index-app';
@@ -29,8 +29,8 @@ export const CORS_HEADERS = withPatch(
       'X-Image-Width',
       'X-Image-Height',
       'X-Image-Original-Name',
-      // Take Offline and Sync Design declare themselves with the conversion header.
-      DESIGN_CONVERSION_HEADER,
+      // Take Offline and Sync Site declare themselves with the conversion header.
+      SITE_CONVERSION_HEADER,
       CHANGESET_SEEN_HEADER,
       TAB_BASE_REV_HEADER,
       // What a tab save changed, merged over the stored tab (docs/specs/012-collaboration/collab-race-hardening.md).
@@ -39,7 +39,7 @@ export const CORS_HEADERS = withPatch(
       // My Shares passes the page's community key on (docs/specs/025-community/community.md "My Shares").
       COMMUNITY_KEY_HEADER,
     ],
-    exposeHeaders: [DESIGN_FORMAT_HEADER, BUILD_ID_HEADER, 'ETag'],
+    exposeHeaders: [SITE_FORMAT_HEADER, BUILD_ID_HEADER, 'ETag'],
   }),
 );
 
@@ -70,15 +70,15 @@ export function imagesUnavailable(): Response {
   return json({ error: 'images_unavailable' }, { status: 503 });
 }
 
-// A design in the Trash (docs/specs/013-workspace/trash.md), answered only to a
+// A site in the Trash (docs/specs/013-workspace/trash.md), answered only to a
 // caller who could have opened it: the deleted state, not a not-found.
-export function designTrashed(): Response {
-  return json({ error: DESIGN_TRASHED_ERROR }, { status: 410 });
+export function siteTrashed(): Response {
+  return json({ error: SITE_TRASHED_ERROR }, { status: 410 });
 }
 
-// A grant from before the design was archived or trashed, as its room refuses it (Work Tracker 1323): the
+// A grant from before the site was archived or trashed, as its room refuses it (Work Tracker 1323): the
 // index's `409 archived`, and the trashed answer above.
 export const PUT_AWAY_ANSWERS: PutAwayAnswers = {
   archived: () => conflict('archived'),
-  trashed: designTrashed,
+  trashed: siteTrashed,
 };

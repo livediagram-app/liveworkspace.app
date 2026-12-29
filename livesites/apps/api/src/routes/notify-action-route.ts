@@ -1,29 +1,36 @@
-// POST /api/designs/<id>/notify-action: email a teammate about an action just assigned to them on this design
-// (docs/specs/012-collaboration/assigned-actions.md "The email"). Answered inside the design's Durable Object, which
-// keeps the email's once-only claim. The assignment itself is already in the design (the tab save); this only says so.
+// POST /api/sites/<id>/notify-action: email a teammate about an action just assigned to them on this site
+// (docs/specs/012-collaboration/assigned-actions.md "The email"). Answered inside the site's Durable Object, which
+// keeps the email's once-only claim. The assignment itself is already in the site (the tab save); this only says so.
 //
 //   body: { teamId, assigneeUserId? | assigneeMemberId?, actionName, description?, email?, tabId?, elementId? }
 //
 // `email: false` (the dialog's Email box unticked) sends no email; the phone notification goes either way, to an
-// assignee with an account who can open the design, linking `tabId` and `elementId` when given
+// assignee with an account who can open the site, linking `tabId` and `elementId` when given
 // (docs/specs/014-identity/phone-notifications.md).
 //
 // The server establishes every fact that matters itself. The caller is a signed-in person (never an API token)
-// who can open the design (its grant) and has joined `teamId` (their token's teams). The assignee is one of that
-// team's joined or invited people (accounts), and never the caller. The design's name, the assigner's name and the
-// assignee's address come from server state, never the body. Whether the assignee can open the design decides
+// who can open the site (its grant) and has joined `teamId` (their token's teams). The assignee is one of that
+// team's joined or invited people (accounts), and never the caller. The site's name, the assigner's name and the
+// assignee's address come from server state, never the body. Whether the assignee can open the site decides
 // whether the email names it. 404, never 403, for anyone or anything the caller cannot name, so the route cannot
 // probe who exists. Answered 202 at once; the email goes in the background.
 
 import { teamTargets, type TeamPerson } from '@liveworkspace/auth-client';
-import { getDesignMeta } from '../db';
+import { getSiteMeta } from '../db';
 import { notifyActionAssigned } from '../email/notifications';
 import { teamPeople } from '../accounts/notify';
 import { isAccountOwner } from '../accounts/client';
 import { getParticipant } from '../accounts/profiles';
-import { designUrl, elementUrl, itemReaders, pusher, pushItemOf, pushTag } from '../accounts/push';
+import {
+  siteItemUrl,
+  elementUrl,
+  itemReaders,
+  pusher,
+  pushItemOf,
+  pushTag,
+} from '../accounts/push';
 import { badRequest, forbidden, json, notFound } from '../responses';
-import { gateEdit, gateRead, readBody, requireOwner, type DesignRouteContext } from './context';
+import { gateEdit, gateRead, readBody, requireOwner, type SiteRouteContext } from './context';
 
 // Body caps: generous against any real action, tight against abuse.
 const ACTION_NAME_MAX = 200;
@@ -37,23 +44,23 @@ const optionalId = (value: unknown): string | null | false =>
       ? value
       : false;
 
-// Can the assignee open the design (assigned-actions.md §4)? It is in the assigning team's library (an invited
+// Can the assignee open the site (assigned-actions.md §4)? It is in the assigning team's library (an invited
 // person gets in on accepting), they own it, they have joined its own team, or they opened it through a share
 // link before (the index, asked for them with no team).
 async function assigneeCanOpen(
-  ctx: DesignRouteContext,
-  design: { id: string; ownerId: string; teamId: string | null },
+  ctx: SiteRouteContext,
+  siteItem: { id: string; ownerId: string; teamId: string | null },
   teamId: string,
   assignee: TeamPerson,
 ): Promise<boolean> {
-  if (design.teamId === teamId) return true;
+  if (siteItem.teamId === teamId) return true;
   const userId = assignee.userId;
   if (!userId) return false;
-  // The shared check (item-readers.ts): a team design's maker only while they are one of its team's joined people.
-  return itemReaders.mayRead(ctx.env, design, userId);
+  // The shared check (item-readers.ts): a team site's maker only while they are one of its team's joined people.
+  return itemReaders.mayRead(ctx.env, siteItem, userId);
 }
 
-export async function handleNotifyAction(ctx: DesignRouteContext, id: string): Promise<Response> {
+export async function handleNotifyAction(ctx: SiteRouteContext, id: string): Promise<Response> {
   if (ctx.request.method !== 'POST') return notFound();
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
@@ -82,14 +89,14 @@ export async function handleNotifyAction(ctx: DesignRouteContext, id: string): P
   if (description && description.length > ACTION_DESCRIPTION_MAX) {
     return badRequest('description too long');
   }
-  // The caller has joined the team (their token says so) and can open the design (their grant).
+  // The caller has joined the team (their token says so) and can open the site (their grant).
   if (!(ctx.teams ?? []).some((t) => t.id === teamId)) return notFound();
   if (!(await gateRead(ctx, id))) return notFound();
-  // Assigning is an edit (assigned-actions.md §2, §7): a Viewer or Participant, who can open the design and so name
+  // Assigning is an edit (assigned-actions.md §2, §7): a Viewer or Participant, who can open the site and so name
   // it, is refused outright rather than allowed to send email in someone else's name.
   if (!(await gateEdit(ctx, id))) return forbidden();
-  const design = await getDesignMeta(ctx.env, id);
-  if (!design) return notFound();
+  const siteItem = await getSiteMeta(ctx.env, id);
+  if (!siteItem) return notFound();
   const people = await teamPeople(ctx.env, teamId);
   // The token's claim, confirmed by the team as accounts holds it now (someone removed since stays out).
   if (!people?.some((p) => p.userId === userId && p.status === 'joined')) return notFound();
@@ -100,22 +107,22 @@ export async function handleNotifyAction(ctx: DesignRouteContext, id: string): P
   );
   if (!assignee) return notFound();
   const [canOpen, assigner] = await Promise.all([
-    assigneeCanOpen(ctx, design, teamId, assignee),
+    assigneeCanOpen(ctx, siteItem, teamId, assignee),
     getParticipant(ctx.env, userId),
   ]);
   const assignerName = assigner?.name ?? ctx.accountEmail ?? null;
   if (canOpen && assignee.userId)
     ctx.waitUntil?.(
       pusher.pushActionAssigned(ctx.env, {
-        item: pushItemOf(design),
+        item: pushItemOf(siteItem),
         assignerId: userId,
         assignerName,
         assigneeUserId: assignee.userId,
         url:
           tabId && elementId
-            ? elementUrl(ctx.env, design.id, tabId, elementId)
-            : designUrl(ctx.env, design.id),
-        tag: pushTag(design.id, elementId || 'action'),
+            ? elementUrl(ctx.env, siteItem.id, tabId, elementId)
+            : siteItemUrl(ctx.env, siteItem.id),
+        tag: pushTag(siteItem.id, elementId || 'action'),
       }),
     );
   if (!email) return json({ ok: true }, { status: 202 });
@@ -124,7 +131,7 @@ export async function handleNotifyAction(ctx: DesignRouteContext, id: string): P
       assignee,
       assignerUserId: userId,
       assignerName,
-      design: { id: design.id, name: design.name },
+      site: { id: siteItem.id, name: siteItem.name },
       assigneeCanOpen: canOpen,
       actionName,
       description,

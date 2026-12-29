@@ -89,16 +89,16 @@ describe('what each ranking leaves out', () => {
 describe('error predicates', () => {
   it('reads a server crash in both the old and the located form', () => {
     expect(isServerCrash('Internal')).toBe(true); // before #112
-    expect(isServerCrash('Internal.Put.Designs.Tabs')).toBe(true);
+    expect(isServerCrash('Internal.Put.Sites.Tabs')).toBe(true);
     expect(isServerCrash('Internal.Get.Unknown')).toBe(true);
   });
 
   it('keeps caller-observed failures out of the server crash count', () => {
     expect(isServerCrash('Http500')).toBe(false);
     expect(isServerCrash('Http500.SaveTab')).toBe(false);
-    expect(isServerCrash('Network.Put.Designs.Tabs')).toBe(false);
+    expect(isServerCrash('Network.Put.Sites.Tabs')).toBe(false);
     // The MCP worker's call to the api never completed: seen by the caller.
-    expect(isServerCrash('Internal.FindDesigns')).toBe(false);
+    expect(isServerCrash('Internal.FindSites')).toBe(false);
     expect(isServerCrash(null)).toBe(false);
   });
 

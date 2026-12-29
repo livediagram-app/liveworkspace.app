@@ -60,14 +60,14 @@ describe('a new page', () => {
   const own = { newPageBackground: { fill: mint, pattern: 'dots' as const } };
 
   it('starts on the tab’s own background, the paper when that is chosen', () => {
-    const design = tabOf([wireframe('a', { background: { fill: steel } })], own);
-    const added = pageAdded(design, 'wireframe', 'b');
+    const siteItem = tabOf([wireframe('a', { background: { fill: steel } })], own);
+    const added = pageAdded(siteItem, 'wireframe', 'b');
     if (!('tab' in added)) throw new Error('refused');
     expect(backgrounds(added.tab).b).toEqual({ fill: mint, pattern: 'dots' });
-    const like = pageAddedLike(design, 'a', 'c');
+    const like = pageAddedLike(siteItem, 'a', 'c');
     if (!('tab' in like)) throw new Error('refused');
     expect(backgrounds(like.tab).c).toEqual({ fill: mint, pattern: 'dots' });
-    const paper = pageAdded({ ...design, newPageBackground: {} }, 'wireframe', 'b');
+    const paper = pageAdded({ ...siteItem, newPageBackground: {} }, 'wireframe', 'b');
     if (!('tab' in paper)) throw new Error('refused');
     expect(backgrounds(paper.tab).b).toBeUndefined();
   });

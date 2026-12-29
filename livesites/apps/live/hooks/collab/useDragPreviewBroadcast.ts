@@ -40,7 +40,7 @@ function patchOf(el: Element): DragPreviewPatch {
 
 export function useDragPreviewBroadcast(deps: {
   roomRef: RefObject<{ send: (msg: RoomOutgoing) => void } | null>;
-  // The room is open for this design (hydrated, and shared or a team's).
+  // The room is open for this site (hydrated, and shared or a team's).
   live: boolean;
   activeId: string;
 }): void {

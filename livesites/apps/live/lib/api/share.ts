@@ -1,6 +1,6 @@
-// Opening a design through a share link (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access"). The link
-// is the index's: its grant on the design says what the link allows (the level, and the tab it is scoped to), and
-// the design is then read with that grant. A Community post's link (docs/specs/025-community/community.md
+// Opening a site through a share link (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access"). The link
+// is the index's: its grant on the site says what the link allows (the level, and the tab it is scoped to), and
+// the site is then read with that grant. A Community post's link (docs/specs/025-community/community.md
 // "Viewing a post's design") also carries its post, which the api says on `GET /api/share/<code>`. Managing links is
 // the shared Explorer's Share dialog (@liveworkspace/explorer `ShareDialog`), straight to the index.
 import { isIndexRefusal } from '@liveworkspace/index-client';
@@ -8,7 +8,7 @@ import {
   COMMUNITY_UNKNOWN_AUTHOR,
   parseStoredLevel,
   type CommunityShareInfo,
-  type DesignResponse,
+  type SiteResponse,
 } from '@livesites/api-schema';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
 import { shareGateOf, shareGateOfGrant } from '@liveworkspace/workbench/lib/share-restriction';
@@ -18,48 +18,48 @@ import {
   apiHeaders,
   expectOkOrNull,
   getSessionSharePassword,
-  type SharedDesignResolution,
+  type SharedSiteResolution,
   apiFetch,
 } from './core';
-import { designGrant, designGrantRefusal, designGrantRefusalDomains } from './design-grants';
+import { siteGrant, siteGrantRefusal, siteGrantRefusalDomains } from './site-grants';
 
-// Resolve a share code to the design it opens, the level it grants and its tab. With the design's id (the address
-// `/design/<id>?s=<code>` carries it) this is the grant, which the page asked for while its code loaded, and the
-// design's one read; without it, the index resolves the code first. Null for a code that opens nothing.
+// Resolve a share code to the site it opens, the level it grants and its tab. With the site's id (the address
+// `/site/<id>?s=<code>` carries it) this is the grant, which the page asked for while its code loaded, and the
+// site's one read; without it, the index resolves the code first. Null for a code that opens nothing.
 async function _apiLoadShared(
   code: string,
   ownerId: string,
   knownId: string | null = null,
-): Promise<SharedDesignResolution | null> {
+): Promise<SharedSiteResolution | null> {
   const password = getSessionSharePassword();
-  let designId = knownId;
-  if (!designId) {
+  let siteId = knownId;
+  if (!siteId) {
     try {
-      designId = (await indexClient.resolveShare(code, password)).item.id;
+      siteId = (await indexClient.resolveShare(code, password)).item.id;
     } catch (err) {
       if (isIndexRefusal(err)) return shareGateOf(err.code, err.domains);
       throw err;
     }
   }
   const share = { code, password };
-  const grant = await designGrant(designId, share, { fresh: true });
+  const grant = await siteGrant(siteId, share, { fresh: true });
   if (!grant)
     return shareGateOfGrant(
-      designGrantRefusal(designId, share),
-      designGrantRefusalDomains(designId, share),
+      siteGrantRefusal(siteId, share),
+      siteGrantRefusalDomains(siteId, share),
     );
   // A community link is a view link to every tab, so only such a link can be one: its post is asked beside the read.
   const maybeCommunity = grant.level === 'view' && grant.tabId === null;
   const [res, community] = await Promise.all([
-    apiFetch(`${API_BASE}/designs/${encodeURIComponent(designId)}`, {
+    apiFetch(`${API_BASE}/sites/${encodeURIComponent(siteId)}`, {
       headers: await apiHeaders(ownerId, { share: code }),
     }),
     maybeCommunity ? apiLoadCommunityPostOf(code, ownerId) : Promise.resolve(null),
   ]);
-  const body = await expectOkOrNull<DesignResponse>(res, 'load shared');
+  const body = await expectOkOrNull<SiteResponse>(res, 'load shared');
   if (!body) return null;
   return {
-    design: body.design,
+    site: body.site,
     role: parseStoredLevel(grant.level),
     tabId: grant.tabId,
     community,
@@ -103,6 +103,6 @@ export function readCommunityShareInfo(raw: unknown): CommunityShareInfo | null 
 }
 
 export const apiLoadShared = dedupeInFlight<
-  [code: string, ownerId: string, designId?: string | null],
-  SharedDesignResolution | null
->(_apiLoadShared, (code, ownerId, designId) => `${code}|${ownerId}|${designId ?? ''}`);
+  [code: string, ownerId: string, siteId?: string | null],
+  SharedSiteResolution | null
+>(_apiLoadShared, (code, ownerId, siteId) => `${code}|${ownerId}|${siteId ?? ''}`);

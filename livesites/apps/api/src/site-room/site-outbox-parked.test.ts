@@ -1,0 +1,151 @@
+import { DatabaseSync } from 'node:sqlite';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  OUTBOX_MAX_ATTEMPTS,
+  outboxDueAt,
+  PARKED_RETRY_MS,
+  recordItemEditor,
+  RETRY_MAX_MS,
+} from '@liveworkspace/index-app';
+import { nodeItemSql, nodeSql } from '@liveworkspace/index-app/testing';
+import { IndexError, type IndexAppClient, type ItemSummary } from '@liveworkspace/index-client';
+import { upsertTab } from '../db/tabs';
+import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
+import { SITE_OUTBOX, drainOutbox } from './site-outbox';
+import { SITE_SCHEMA_VERSION, migrateSiteSchema } from './site-schema';
+
+// The outbox's parked keys in a site's room (@liveworkspace/index-app outbox-parked.ts;
+// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "When a push fails"): let back in after a healthy
+// drain, and added to an old room by the parking step (V23). Real SQLite (test-sqlite-d1.ts); the index is a
+// recording fake.
+
+const T0 = 1_700_000_000_000;
+
+function item(): SqliteD1 {
+  const db = sqliteD1();
+  db.sql.exec(`INSERT INTO test_sites (id, owner_id, name, saved_at, created_at)
+               VALUES ('P', 'owner', 'P', ${T0}, ${T0})`);
+  return db;
+}
+
+const stored = (db: SqliteD1) =>
+  db.sql
+    .prepare("SELECT kind || ':' || key AS k, attempts FROM outbox WHERE site_id = 'P' ORDER BY id")
+    .all()
+    .map((r) => ({ k: String(r.k), attempts: Number(r.attempts) }));
+
+function fakeIndex(fail: () => Error | null) {
+  const collab: string[] = [];
+  const summaries: ItemSummary[] = [];
+  const client = {
+    pushEvents: async () => {
+      const err = fail();
+      if (err) throw err;
+    },
+    pushCollab: async (_id: string, tab: string) => {
+      const err = fail();
+      if (err) throw err;
+      collab.push(tab);
+    },
+    pushSummary: async (_id: string, summary: ItemSummary) => {
+      const err = fail();
+      if (err) throw err;
+      summaries.push(summary);
+    },
+  } as unknown as IndexAppClient;
+  return { client, collab, summaries };
+}
+
+describe("a site's parked outbox keys", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('delivers keys parked during an outage once the index is healthy, without a write to the tab', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(T0);
+    const db = item();
+    await upsertTab(db.env, 'P', { id: 't1', name: 'Board', elements: [] }, 0);
+    let down = true;
+    const index = fakeIndex(() => (down ? new IndexError(503, 'unavailable') : null));
+    for (let i = 0; i < OUTBOX_MAX_ATTEMPTS; i++) {
+      await drainOutbox(db.env, 'P', index.client);
+      vi.setSystemTime(Date.now() + RETRY_MAX_MS);
+    }
+    expect(stored(db).every((r) => r.attempts === OUTBOX_MAX_ATTEMPTS)).toBe(true);
+    expect(stored(db).map((r) => r.k)).toContain('tab:t1');
+    expect(outboxDueAt(nodeSql(db.sql))).toBeNull();
+
+    // The index is back, a day on. Someone's write elsewhere drains in full, which lets the parked keys back in.
+    down = false;
+    vi.setSystemTime(Date.now() + PARKED_RETRY_MS);
+    recordItemEditor(
+      (q, ...b) => db.sql.prepare(q).run(...b),
+      SITE_OUTBOX,
+      'P',
+      'user_b',
+      Date.now(),
+    );
+    await drainOutbox(db.env, 'P', index.client);
+    expect(stored(db).every((r) => r.attempts === OUTBOX_MAX_ATTEMPTS - 1)).toBe(true);
+    await drainOutbox(db.env, 'P', index.client);
+    expect(index.collab).toEqual(['t1']);
+    expect(stored(db)).toEqual([]);
+  });
+
+  it('queues a fresh summary key for a Community change over a parked one, and one in a push', () => {
+    const db = item();
+    for (const change of [
+      `INSERT INTO community_post (share_code, author_id, post_id, title)
+         VALUES ('CODE2345', 'owner', 'post1', 'P')`,
+      'UPDATE community_post SET hidden_at = 7',
+      'DELETE FROM community_post',
+    ])
+      for (const attempts of [OUTBOX_MAX_ATTEMPTS, 0]) {
+        db.sql.exec('DELETE FROM outbox; DELETE FROM community_post');
+        if (!change.startsWith('INSERT'))
+          db.sql.exec(`INSERT INTO community_post (share_code, author_id, post_id, title)
+                       VALUES ('CODE2345', 'owner', 'post1', 'P')`);
+        // Parked, or claimed by the push that is out (claimOutbox).
+        db.sql.exec(`DELETE FROM outbox;
+                     INSERT INTO outbox (site_id, kind, key, attempts, retry_at)
+                     VALUES ('P', 'summary', '', ${attempts}, ${T0})`);
+        db.sql.exec(change);
+        expect(db.sql.prepare('SELECT kind, attempts, retry_at FROM outbox').all()).toEqual([
+          { kind: 'summary', attempts: 0, retry_at: 0 },
+        ]);
+      }
+  });
+
+  it('adds parked_at to an old room and parks the rows already at the attempt cap', () => {
+    const raw = new DatabaseSync(':memory:');
+    const sql = nodeItemSql(raw);
+    const exec = (q: string) => sql.exec(q);
+    migrateSiteSchema(exec);
+    // A room from just before the parking step: no parked_at, its due index on the older columns.
+    raw.exec('DROP INDEX outbox_due');
+    raw.exec('ALTER TABLE outbox DROP COLUMN parked_at');
+    raw.exec('CREATE INDEX outbox_due ON outbox (retry_at)');
+    raw.exec(`UPDATE _site_schema SET version = ${SITE_SCHEMA_VERSION - 2}`);
+    raw.exec(`INSERT INTO outbox (site_id, kind, key, attempts)
+              VALUES ('P', 'summary', '', ${OUTBOX_MAX_ATTEMPTS}), ('P', 'tab', 't1', 2)`);
+    expect(() => raw.prepare('SELECT parked_at FROM outbox').all()).toThrow();
+
+    migrateSiteSchema(exec);
+
+    const rows = raw
+      .prepare('SELECT kind, parked_at FROM outbox ORDER BY id')
+      .all()
+      .map((r) => ({ kind: String(r.kind), parked: Number(r.parked_at) > 0 }));
+    expect(rows).toEqual([
+      { kind: 'summary', parked: true },
+      { kind: 'tab', parked: false },
+    ]);
+    expect(Number(raw.prepare('SELECT version FROM _site_schema').get()!.version)).toBe(
+      SITE_SCHEMA_VERSION,
+    );
+  });
+});

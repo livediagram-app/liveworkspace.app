@@ -1,5 +1,5 @@
 // The wire shapes of an agent's Pages edits (docs/specs/024-agents/pages-for-agents.md):
-// the page changes `POST /api/designs/:id/tabs/:tabId/pages` takes,
+// the page changes `POST /api/sites/:id/tabs/:tabId/pages` takes,
 // and what it answers. Shared by the api route, the engine (@livesites/edit-operations), the
 // verbs (CLI and MCP) and the views.
 import type {
@@ -89,7 +89,7 @@ export type PageChange =
   // Every other page of the page's kind takes its background, as the Background tab's Apply to All.
   | { op: 'apply_background_to_all'; page: PageRef }
   // The tab's style, as the Tab Style dialog sets it (docs/specs/024-agents/pages-for-agents.md "tab_style"): at
-  // least one field. style_design sends it; change_pages does not offer it.
+  // least one field. style_site sends it; change_pages does not offer it.
   | { op: 'tab_style'; theme?: string; finish?: Finish; font?: string };
 
 type PageChangeOp = PageChange['op'];

@@ -74,7 +74,7 @@ function draw(
           <ImageElementView
             element={el}
             ownerId="o"
-            designId="d"
+            siteId="d"
             shareCode={null}
             onOpenPicker={canPick ? onOpenPicker : undefined}
             fontFamily={fontFamily}
@@ -181,7 +181,7 @@ describe('image placeholder ink', () => {
         <ImageElementView
           element={image()}
           ownerId="o"
-          designId="d"
+          siteId="d"
           shareCode={null}
           onOpenPicker={() => {}}
         />
@@ -542,7 +542,7 @@ describe('the white under a picture', () => {
     const view = (imageId: string, src: string) => {
       blob.state = { status: 'ready', src } as never;
       return (
-        <ImageElementView element={image({ imageId })} ownerId="o" designId="d" shareCode={null} />
+        <ImageElementView element={image({ imageId })} ownerId="o" siteId="d" shareCode={null} />
       );
     };
     const { container, rerender } = render(view('x', 'blob:x'));

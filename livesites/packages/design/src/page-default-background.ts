@@ -22,7 +22,7 @@ export const STEEL_GRADIENT = { from: '#f1f5f9', to: '#cbd5e1' } as const;
 const isHex = (c: string | null | undefined): c is string => !!c && /^#[0-9a-f]{6}$/i.test(c);
 
 /** The tab theme's accent: its element stroke, else its first palette colour, else the brand blue.
- *  What theme backgrounds and a design's accent are drawn from. */
+ *  What theme backgrounds and a site's accent are drawn from. */
 export function themeAccent(
   theme: Partial<Pick<ThemeDefinition, 'elementStroke' | 'palette'>>,
 ): string {

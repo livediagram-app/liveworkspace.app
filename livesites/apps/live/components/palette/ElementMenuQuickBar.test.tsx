@@ -55,7 +55,7 @@ describe('quickBarItems', () => {
     expect(link.choices?.slice(0, 3).map((c) => [c.key, !!c.current])).toEqual([
       ['url', true],
       ['tab', false],
-      ['design', false],
+      ['site', false],
     ]);
     expect(link.choices?.some((c) => c.key.startsWith('app:'))).toBe(true);
     expect(link.choices?.at(-1)?.key).toBe('remove');
@@ -74,7 +74,7 @@ describe('quickBarItems', () => {
         .find((i) => i.key === 'link')
         ?.choices?.slice(0, 3)
         .map((c) => c.key),
-    ).toEqual(['url', 'tab', 'design']);
+    ).toEqual(['url', 'tab', 'site']);
   });
 
   it('leaves Add Link to a link card’s own Link category', () => {

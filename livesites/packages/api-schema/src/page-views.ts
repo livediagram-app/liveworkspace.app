@@ -5,10 +5,10 @@
 // router can't disagree about who serves a path.
 
 // The live app's top-level page route segments. These serve at clean URLs
-// (`/design`, `/explorer`, ...), and the router forwards them to the live
+// (`/site`, `/explorer`, ...), and the router forwards them to the live
 // worker (docs/specs/016-platform/router-app.md). Marketing owns every other first segment.
 export const LIVE_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
-  'design',
+  'site',
   // The guest handoff's way back, /auth/guest (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Guests").
   'auth',
   // A rule email's unsubscribe page, /email-optout (docs/specs/013-workspace/automations.md "Unsubscribing").
@@ -54,7 +54,7 @@ function looksLikeId(segment: string): boolean {
 /**
  * Reduce a browser pathname to the page it is, for a `Page·View` event.
  * An id, and everything after it, is dropped: what follows an id is about
- * that one thing, not a different page. So every design is `/design`.
+ * that one thing, not a different page. So every site is `/site`.
  * Returns null when the path can't be expressed safely: deny-by-default, so
  * an odd path is lost rather than leaked. The query string and hash are never
  * part of a pathname, so they cannot reach here.
@@ -70,9 +70,9 @@ export function pageViewPath(pathname: string): string | null {
     .toLowerCase()
     .split('/')
     .filter((s) => s !== '');
-  // Every `/design/...` URL is the editor on one design (docs/specs/007-editor/new-design-route.md), and
-  // whatever follows the segment is the design's id.
-  if (segments[0] === 'design') segments = ['design'];
+  // Every `/site/...` URL is the editor on one site (docs/specs/007-editor/new-site-route.md), and
+  // whatever follows the segment is the site's id.
+  if (segments[0] === 'site') segments = ['site'];
   const last = segments[segments.length - 1];
   if (last === 'index.html') segments.pop();
   else if (last?.endsWith('.html')) segments[segments.length - 1] = last.slice(0, -5);

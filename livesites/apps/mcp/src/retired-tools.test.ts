@@ -28,7 +28,7 @@ async function connect() {
     API: {
       fetch: async (request: Request) => {
         sent.push(`${request.method} ${new URL(request.url).pathname}`);
-        return Response.json({ design: { id: 'd1', name: 'Site', tabs: [{ id: 't1' }] } });
+        return Response.json({ site: { id: 'd1', name: 'Site', tabs: [{ id: 't1' }] } });
       },
     },
   } as unknown as Env;
@@ -60,7 +60,7 @@ describe('the tab tools a site no longer has', () => {
     const { client, sent } = await connect();
     const r = await client.callTool({
       name: 'add_tab',
-      arguments: { designId: 'd1', name: 'About', elements: [] },
+      arguments: { siteId: 'd1', name: 'About', elements: [] },
     });
     expect(r.isError).toBe(true);
     expect(textOf(r)).toBe(
@@ -74,7 +74,7 @@ describe('the tab tools a site no longer has', () => {
     const { client, sent } = await connect();
     const r = await client.callTool({
       name: 'change_tabs',
-      arguments: { designId: 'd1', changes: [{ op: 'move', tab: 't1', folder: 'Plans' }] },
+      arguments: { siteId: 'd1', changes: [{ op: 'move', tab: 't1', folder: 'Plans' }] },
     });
     expect(r.isError).toBe(true);
     expect(textOf(r)).toBe(NO_TAB_FOLDERS_WORDS);
@@ -90,11 +90,11 @@ describe('the tab tools a site no longer has', () => {
 });
 
 describe('a tab argument a tool no longer takes', () => {
-  it('refuses rename_design and delete_design given a tabId, before the unknown-argument check', async () => {
+  it('refuses rename_site and delete_site given a tabId, before the unknown-argument check', async () => {
     const { client, sent } = await connect();
     for (const [name, args] of [
-      ['rename_design', { designId: 'd1', tabId: 't1', name: 'New' }],
-      ['delete_design', { designId: 'd1', tabId: 't1' }],
+      ['rename_site', { siteId: 'd1', tabId: 't1', name: 'New' }],
+      ['delete_site', { siteId: 'd1', tabId: 't1' }],
     ] as const) {
       const r = await client.callTool({ name, arguments: args });
       expect(r.isError, name).toBe(true);
@@ -103,10 +103,10 @@ describe('a tab argument a tool no longer takes', () => {
     expect(sent).toEqual([]);
   });
 
-  it('refuses create_design given two tabs, and makes no site', async () => {
+  it('refuses create_site given two tabs, and makes no site', async () => {
     const { client, sent } = await connect();
     const r = await client.callTool({
-      name: 'create_design',
+      name: 'create_site',
       arguments: {
         name: 'Site',
         tabs: [
@@ -123,17 +123,17 @@ describe('a tab argument a tool no longer takes', () => {
   it('lets the calls a site still has through', async () => {
     const { client, sent } = await connect();
     const r = await client.callTool({
-      name: 'rename_design',
-      arguments: { designId: 'd1', name: 'New' },
+      name: 'rename_site',
+      arguments: { siteId: 'd1', name: 'New' },
     });
     expect(r.isError).toBeFalsy();
-    expect(sent).toContain('PUT /api/designs/d1');
+    expect(sent).toContain('PUT /api/sites/d1');
   });
 
   it('words only what it refuses', () => {
-    expect(retiredArgumentRefusal('rename_design', { designId: 'd1' })).toBeNull();
-    expect(retiredArgumentRefusal('create_design', { name: 'x', tabs: [{}] })).toBeNull();
-    expect(retiredArgumentRefusal('read_design', { designId: 'd1', tabId: 't1' })).toBeNull();
-    expect(retiredArgumentRefusal('rename_design', 'junk')).toBeNull();
+    expect(retiredArgumentRefusal('rename_site', { siteId: 'd1' })).toBeNull();
+    expect(retiredArgumentRefusal('create_site', { name: 'x', tabs: [{}] })).toBeNull();
+    expect(retiredArgumentRefusal('read_site', { siteId: 'd1', tabId: 't1' })).toBeNull();
+    expect(retiredArgumentRefusal('rename_site', 'junk')).toBeNull();
   });
 });

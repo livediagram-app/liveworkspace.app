@@ -67,7 +67,7 @@ export type UserPreferences = {
   // unless stored `false`. Off removes the panel and the chrome that reaches
   // it, never the feature underneath. Read them through `panelEnabled`.
   // (The Layers panel's switch and options retired with the panel,
-  // docs/specs/006-design/layers.md "Retired: the Layers panel": their stored keys are read by nothing.)
+  // docs/specs/006-site/layers.md "Retired: the Layers panel": their stored keys are read by nothing.)
   //
   // Collaborate: the panel and its button. Comments and actions stay.
   collaboratePanelEnabled?: boolean;
@@ -119,7 +119,7 @@ export type UserPreferences = {
   reduceMotion?: boolean;
   // Toast notifications (docs/specs/007-editor/user-preferences.md). When `false`, the editor suppresses
   // the confirmation / status toasts (success + info tones) it shows
-  // for consequential, otherwise-silent actions (a design moved to a
+  // for consequential, otherwise-silent actions (a site moved to a
   // folder, a tab linked, etc.). ERROR toasts are NOT gated by this:
   // a failure the user would otherwise never see still surfaces, so
   // turning notifications off quiets the chatter without hiding
@@ -163,14 +163,14 @@ export type UserPreferences = {
   // Missing / undefined / true === notify (opt-out); an explicit false
   // suppresses that email.
   //
-  // "Someone first opened one of my shared designs."
-  notifyDesignJoin?: boolean;
+  // "Someone first opened one of my shared sites."
+  notifySiteJoin?: boolean;
   // "Someone accepted / declined a team invite I sent" (to the team's admins).
   notifyInviteResponse?: boolean;
   notifyComments?: boolean;
   notifyTips?: boolean;
   notifyMilestones?: boolean;
-  // "A teammate assigned me an action on an element in a design" (docs/specs/012-collaboration/assigned-actions.md).
+  // "A teammate assigned me an action on an element in a site" (docs/specs/012-collaboration/assigned-actions.md).
   notifyActionAssigned?: boolean;
   // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
   notifyMentions?: boolean;
@@ -188,7 +188,7 @@ export type UserPreferences = {
   // writes it, as the retired Power user mode's preset did.
   elementToursSeen?: boolean;
   // DEAD as of docs/specs/004-interface-design/colour-picker.md: Custom colours are the colours
-  // picked with + in the design, kept with its tabs, not a per-user list. Nothing reads or writes this any
+  // picked with + in the site, kept with its tabs, not a per-user list. Nothing reads or writes this any
   // more; it stays in the type because it is already stored for existing users.
   customSwatches?: string[];
   // The Quick Style bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md "Custom

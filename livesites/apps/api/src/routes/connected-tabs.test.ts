@@ -8,21 +8,21 @@ import {
 import { connectionLeftKeyOf } from '@liveworkspace/index-app';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { deleteTabRow } from '../db/tabs';
-import type { DesignGrant as ItemGrant } from '../index-service';
+import type { SiteGrant as ItemGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 import {
   addConnectedDesignTab,
   connectedTabArrival,
   removeConnectedDesignTab,
-} from '../design-room/connected-tab';
-import { exportDesignCopy, importDesignCopy } from '../design-room/design-content';
-import { exportDesignFile, readDesignFile } from '../design-room/design-file';
-import { redactDesignForCommunity, redactDesignForScope } from '../redact-design';
+} from '../site-room/connected-tab';
+import { exportSiteCopy, importSiteCopy } from '../site-room/site-content';
+import { exportSiteFile, readSiteFile } from '../site-room/site-file';
+import { redactSiteForCommunity, redactSiteForScope } from '../redact-site';
 import { opForScope } from '../room-scope';
-import { drainOutbox } from '../design-room/design-outbox';
+import { drainOutbox } from '../site-room/site-outbox';
 
-// Connected tabs in a design (liveworkspace/docs/specs/004-index/connected-tabs.md, blueprint "Each app"): the
+// Connected tabs in a site (liveworkspace/docs/specs/004-index/connected-tabs.md, blueprint "Each app"): the
 // column, the editor's save that adds one and the index's confirm, the removal the index hears, the reverse write,
 // scope and Community redaction, copies, exports, and who may do each (Editor, Participant, Viewer).
 
@@ -57,7 +57,7 @@ async function call(
   opts: { body?: unknown; token?: boolean; grant?: ItemGrant; owner?: string } = {},
 ) {
   const waits: Promise<unknown>[] = [];
-  const res = await handleDesigns(
+  const res = await handleSites(
     makeTestRouteContext(method, path, {
       env: db.env,
       owner: opts.owner ?? OWNER,
@@ -73,9 +73,9 @@ async function call(
   return res;
 }
 
-async function design(): Promise<SqliteD1> {
+async function siteItem(): Promise<SqliteD1> {
   const db = sqliteD1();
-  const res = await call(db, 'POST', '/api/designs', {
+  const res = await call(db, 'POST', '/api/sites', {
     body: { id: 'D', name: 'Board', tabs: [{ id: 't1', name: 'Board', elements: [] }] },
   });
   expect(res.status).toBe(201);
@@ -112,7 +112,7 @@ function drainIndex(down: () => boolean) {
 }
 
 const addConnected = (db: SqliteD1, tabId = 't2', connection = CONNECTION, grant?: ItemGrant) =>
-  call(db, 'PUT', `/api/designs/D/tabs/${tabId}`, {
+  call(db, 'PUT', `/api/sites/D/tabs/${tabId}`, {
     body: { id: tabId, name: 'Plan', elements: [], connection: { ...connection, code: 'secret' } },
     ...(grant ? { grant } : {}),
   });
@@ -125,7 +125,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the editor adds a connected tab', () => {
   it('keeps exactly { id, app, itemId } in the column, never in the body, and confirms it', async () => {
-    const db = await design();
+    const db = await siteItem();
     const res = await addConnected(db);
     expect(res.status).toBe(200);
     expect((await res.json<{ tab: { connection: unknown } }>()).tab.connection).toEqual(CONNECTION);
@@ -135,49 +135,49 @@ describe('the editor adds a connected tab', () => {
     expect(told.confirm).toHaveBeenCalledWith('D', CONNECTION.id, 't2');
   });
 
-  it('reads it back on the tab, in the outline, and in the design', async () => {
-    const db = await design();
+  it('reads it back on the tab, in the outline, and in the site', async () => {
+    const db = await siteItem();
     await addConnected(db);
     const tab = await (
-      await call(db, 'GET', '/api/designs/D/tabs/t2')
+      await call(db, 'GET', '/api/sites/D/tabs/t2')
     ).json<{
       tab: { connection?: TabConnection };
     }>();
     expect(tab.tab.connection).toEqual(CONNECTION);
     const doc = await (
-      await call(db, 'GET', '/api/designs/D')
+      await call(db, 'GET', '/api/sites/D')
     ).json<{
-      design: { tabs: { id: string; connection?: TabConnection }[] };
+      site: { tabs: { id: string; connection?: TabConnection }[] };
     }>();
-    expect(doc.design.tabs.find((t) => t.id === 't2')?.connection).toEqual(CONNECTION);
-    expect(doc.design.tabs.find((t) => t.id === 't1')?.connection).toBeUndefined();
+    expect(doc.site.tabs.find((t) => t.id === 't2')?.connection).toEqual(CONNECTION);
+    expect(doc.site.tabs.find((t) => t.id === 't1')?.connection).toBeUndefined();
   });
 
   // A fresh load (liveworkspace/docs/specs/004-index/connected-tabs.md "A tab's own name"): a renamed connected tab's
   // summary names its file before its body loads; a tab that follows its file, and a tab of content, carry none.
   it("names a renamed connected tab's file in the outline, before its body loads", async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
     await addConnected(db, 't3', AGAIN);
-    await call(db, 'PUT', '/api/designs/D/tabs/t2', {
+    await call(db, 'PUT', '/api/sites/D/tabs/t2', {
       body: { id: 't2', name: 'Roadmap', targetName: 'Launch plan', elements: [] },
     });
     const doc = await (
-      await call(db, 'GET', '/api/designs/D')
+      await call(db, 'GET', '/api/sites/D')
     ).json<{
-      design: { tabs: { id: string; name: string; targetName?: string }[] };
+      site: { tabs: { id: string; name: string; targetName?: string }[] };
     }>();
-    const summary = (id: string) => doc.design.tabs.find((t) => t.id === id);
+    const summary = (id: string) => doc.site.tabs.find((t) => t.id === id);
     expect(summary('t2')).toMatchObject({ name: 'Roadmap', targetName: 'Launch plan' });
     expect(summary('t3')).not.toHaveProperty('targetName');
     expect(summary('t1')).not.toHaveProperty('targetName');
   });
 
   it('keeps it through an autosave that leaves it out, and confirms only a new one', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
     told.confirm.mockReset();
-    await call(db, 'PUT', '/api/designs/D/tabs/t2', {
+    await call(db, 'PUT', '/api/sites/D/tabs/t2', {
       body: { id: 't2', name: 'Plan', elements: [] },
     });
     expect(JSON.parse(column(db, 't2')!.connection!)).toEqual(CONNECTION);
@@ -190,15 +190,15 @@ describe('the editor adds a connected tab', () => {
   });
 
   it('never turns a tab of content into a connected one', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db, 't1');
     expect(column(db, 't1')!.connection).toBeNull();
     expect(told.confirm).not.toHaveBeenCalled();
   });
 
   it('drops a malformed connection', async () => {
-    const db = await design();
-    await call(db, 'PUT', '/api/designs/D/tabs/t2', {
+    const db = await siteItem();
+    await call(db, 'PUT', '/api/sites/D/tabs/t2', {
       body: { id: 't2', name: 'Plan', elements: [], connection: { id: 'nope', app: 'x' } },
     });
     expect(column(db, 't2')!.connection).toBeNull();
@@ -207,10 +207,10 @@ describe('the editor adds a connected tab', () => {
 
 describe('share roles', () => {
   it('lets an Editor add one, and neither a Participant nor a Viewer', async () => {
-    const db = await design();
+    const db = await siteItem();
     const other = 'guest_00000000-0000-4000-8000-000000000002';
     for (const level of ['view', 'participate'] as const) {
-      const res = await call(db, 'PUT', '/api/designs/D/tabs/t2', {
+      const res = await call(db, 'PUT', '/api/sites/D/tabs/t2', {
         body: { id: 't2', name: 'Plan', elements: [], connection: CONNECTION },
         grant: grantAt(level),
         owner: other,
@@ -218,7 +218,7 @@ describe('share roles', () => {
       expect(res.status).toBe(403);
       expect(column(db, 't2')).toBeUndefined();
     }
-    const res = await call(db, 'PUT', '/api/designs/D/tabs/t2', {
+    const res = await call(db, 'PUT', '/api/sites/D/tabs/t2', {
       body: { id: 't2', name: 'Plan', elements: [], connection: CONNECTION },
       grant: grantAt('edit'),
       owner: other,
@@ -228,11 +228,11 @@ describe('share roles', () => {
   });
 
   it('shows every role the connected tab, and only an Editor removes it', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
     const other = 'guest_00000000-0000-4000-8000-000000000002';
     for (const level of ['view', 'participate', 'edit'] as const) {
-      const read = await call(db, 'GET', '/api/designs/D/tabs/t2', {
+      const read = await call(db, 'GET', '/api/sites/D/tabs/t2', {
         grant: grantAt(level),
         owner: other,
       });
@@ -241,14 +241,14 @@ describe('share roles', () => {
       );
     }
     for (const level of ['view', 'participate'] as const) {
-      const res = await call(db, 'DELETE', '/api/designs/D/tabs/t2', {
+      const res = await call(db, 'DELETE', '/api/sites/D/tabs/t2', {
         grant: grantAt(level),
         owner: other,
       });
       expect(res.status).toBe(403);
     }
     expect(removals(db)).toEqual([]);
-    const res = await call(db, 'DELETE', '/api/designs/D/tabs/t2', {
+    const res = await call(db, 'DELETE', '/api/sites/D/tabs/t2', {
       grant: grantAt('edit'),
       owner: other,
     });
@@ -260,14 +260,14 @@ describe('share roles', () => {
 
 describe('removing', () => {
   it('keys the removal in the outbox once a connected tab has left, and nothing for any other tab', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
-    await call(db, 'PUT', '/api/designs/D/tabs/t3', {
+    await call(db, 'PUT', '/api/sites/D/tabs/t3', {
       body: { id: 't3', name: 'Other', elements: [] },
     });
-    expect((await call(db, 'DELETE', '/api/designs/D/tabs/t3')).status).toBe(204);
+    expect((await call(db, 'DELETE', '/api/sites/D/tabs/t3')).status).toBe(204);
     expect(removals(db)).toEqual([]);
-    expect((await call(db, 'DELETE', '/api/designs/D/tabs/t2')).status).toBe(204);
+    expect((await call(db, 'DELETE', '/api/sites/D/tabs/t2')).status).toBe(204);
     expect(removals(db)).toEqual([LEFT_T2]);
     expect(told.remove).not.toHaveBeenCalled();
     expect(column(db, 't2')).toBeUndefined();
@@ -275,9 +275,9 @@ describe('removing', () => {
 
   it('retries a removal the index did not take, with backoff, until it is told', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
-    expect((await call(db, 'DELETE', '/api/designs/D/tabs/t2')).status).toBe(204);
+    expect((await call(db, 'DELETE', '/api/sites/D/tabs/t2')).status).toBe(204);
     let down = true;
     const index = drainIndex(() => down);
     const t0 = Date.now();
@@ -303,7 +303,7 @@ describe('removing', () => {
 describe('agents and the API', () => {
   it('keep no connection on a create', async () => {
     const db = sqliteD1();
-    const res = await call(db, 'POST', '/api/designs', {
+    const res = await call(db, 'POST', '/api/sites', {
       token: true,
       body: {
         id: 'D',
@@ -317,7 +317,7 @@ describe('agents and the API', () => {
 
   it('keep a well-formed one on an editor’s create (an Offline Mode sync), out of the body', async () => {
     const db = sqliteD1();
-    await call(db, 'POST', '/api/designs', {
+    await call(db, 'POST', '/api/sites', {
       body: {
         id: 'D',
         name: 'Board',
@@ -332,7 +332,7 @@ describe('agents and the API', () => {
 
 describe('the reverse write', () => {
   it('appends an empty, loose tab holding the connection, once per connection', async () => {
-    const db = await design();
+    const db = await siteItem();
     const write = { name: 'Roadmap', connection: CONNECTION };
     const made = await addConnectedDesignTab(db.env, 'D', write);
     expect(made).toMatchObject({ made: true });
@@ -340,7 +340,7 @@ describe('the reverse write', () => {
     expect(await addConnectedDesignTab(db.env, 'D', write)).toEqual({ tabId, made: false });
     const row = db.sql
       .prepare(
-        'SELECT t.name, t.data, t.connection, dt.order_index, dt.folder FROM tabs t JOIN design_tabs dt ON dt.tab_id = t.id WHERE t.id = ?',
+        'SELECT t.name, t.data, t.connection, dt.order_index, dt.folder FROM tabs t JOIN site_tabs dt ON dt.tab_id = t.id WHERE t.id = ?',
       )
       .get(tabId) as Record<string, unknown>;
     expect(row).toMatchObject({ name: 'Roadmap', order_index: 1, folder: null });
@@ -348,7 +348,7 @@ describe('the reverse write', () => {
     expect(JSON.parse(row.connection as string)).toEqual(CONNECTION);
     // What open editors hear: the tab bar with it at the end.
     expect(await connectedTabArrival(db.env, 'D')).toEqual({
-      kind: 'design-meta',
+      kind: 'site-meta',
       name: 'Board',
       tabs: [
         { id: 't1', name: 'Board', orderIndex: 0 },
@@ -357,7 +357,7 @@ describe('the reverse write', () => {
     });
   });
 
-  it('is not_found for a design not started', async () => {
+  it('is not_found for a site not started', async () => {
     const db = sqliteD1();
     expect(await addConnectedDesignTab(db.env, 'none', { name: 'x', connection: CONNECTION })).toBe(
       'not_found',
@@ -368,7 +368,7 @@ describe('the reverse write', () => {
 
 describe("the index's removal of a linked tab (Connect as tabs)", () => {
   it('removes the tab holding the connection, keys its leaving, and sends the tab bar without it', async () => {
-    const db = await design();
+    const db = await siteItem();
     const made = await addConnectedDesignTab(db.env, 'D', {
       name: 'Roadmap',
       connection: CONNECTION,
@@ -384,7 +384,7 @@ describe("the index's removal of a linked tab (Connect as tabs)", () => {
   });
 
   it('gives an item whose only tab it is an empty Tab 1 first (Work Tracker 1599)', async () => {
-    const db = await design();
+    const db = await siteItem();
     const made = await addConnectedDesignTab(db.env, 'D', {
       name: 'Roadmap',
       connection: CONNECTION,
@@ -402,26 +402,26 @@ describe("the index's removal of a linked tab (Connect as tabs)", () => {
     expect(removals(db)).toEqual([connectionLeftKeyOf({ connectionId: CONNECTION.id, tabId })]);
   });
 
-  it('is not_found for a design not started', async () => {
+  it('is not_found for a site not started', async () => {
     expect(await removeConnectedDesignTab(sqliteD1().env, 'none', CONNECTION.id)).toBe('not_found');
   });
 });
 
 describe('scope and Community', () => {
   it('drops a connection with its name outside a tab-scoped visitor’s scope', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
     const doc = await (
-      await call(db, 'GET', '/api/designs/D')
+      await call(db, 'GET', '/api/sites/D')
     ).json<{
-      design: Parameters<typeof redactDesignForScope>[0];
+      site: Parameters<typeof redactSiteForScope>[0];
     }>();
-    const scoped = redactDesignForScope(doc.design, 't1');
+    const scoped = redactSiteForScope(doc.site, 't1');
     expect(scoped.tabs.find((t) => t.id === 't2')).not.toHaveProperty('connection');
-    expect(redactDesignForCommunity(doc.design).tabs.some((t) => 'connection' in t)).toBe(false);
+    expect(redactSiteForCommunity(doc.site).tabs.some((t) => 'connection' in t)).toBe(false);
     const op = opForScope(
       {
-        kind: 'design-meta',
+        kind: 'site-meta',
         name: 'Board',
         tabs: [{ id: 't2', name: 'Plan', orderIndex: 1, connection: CONNECTION }],
       },
@@ -433,27 +433,27 @@ describe('scope and Community', () => {
 
 describe('copies and exports', () => {
   it('carry exactly { id, app, itemId }, and nothing through a Community link', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
-    const copy = (await exportDesignCopy(db.env, 'D', null, null))!;
+    const copy = (await exportSiteCopy(db.env, 'D', null, null))!;
     const copied = copy.tabs.find((t) => t.name === 'Plan')!;
     expect(copied.connection).toEqual(CONNECTION);
     expect(copied.data).not.toContain('connection');
-    const community = (await exportDesignCopy(db.env, 'D', null, null, true))!;
+    const community = (await exportSiteCopy(db.env, 'D', null, null, true))!;
     expect(community.tabs.find((t) => t.name === 'Plan')!.connection).toBeNull();
-    await importDesignCopy(db.env, 'C', copy);
+    await importSiteCopy(db.env, 'C', copy);
     expect(JSON.parse(column(db, copied.id)!.connection!)).toEqual(CONNECTION);
   });
 
   it('writes it into the Drive file, and reads it back from one', async () => {
-    const db = await design();
+    const db = await siteItem();
     await addConnected(db);
-    const file = await exportDesignFile(db.env, 'D', null);
+    const file = await exportSiteFile(db.env, 'D', null);
     expect(file.status).toBe('ok');
     const text = (file as { body: string }).body;
     expect(text).toContain('"connection"');
     expect(text).not.toContain('secret');
-    const read = readDesignFile(text);
+    const read = readSiteFile(text);
     expect(read.ok).toBe(true);
     const tabs = (read as { content: { copy: { tabs: { connection?: unknown; data: string }[] } } })
       .content.copy.tabs;

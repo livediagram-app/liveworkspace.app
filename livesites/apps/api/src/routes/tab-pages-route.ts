@@ -1,37 +1,31 @@
-// POST /api/designs/<id>/tabs/<tabId>/pages: an agent's Pages edit, its page changes
+// POST /api/sites/<id>/tabs/<tabId>/pages: an agent's Pages edit, its page changes
 // (docs/specs/024-agents/pages-for-agents.md "The route"), for the CLI, the MCP and
 // any script. Gated like a changeset: anyone who may edit the tab, a read-only token refused.
 import { parsePagesRequest } from '@livesites/edit-operations';
-import { getDesign } from '../db';
+import { getSite } from '../db';
 import { afterChangeset } from '../changesets/after';
 import { frontDoorOf } from '../changesets/front-door';
 import { submitPages } from '../changesets/pages';
 import { json } from '../responses';
 import { authorOf, refreshAfterWrite } from './changesets';
-import {
-  deniedEdit,
-  gateEdit,
-  missingDesign,
-  requireOwner,
-  type DesignRouteContext,
-} from './context';
+import { deniedEdit, gateEdit, missingSite, requireOwner, type SiteRouteContext } from './context';
 
 export async function handleTabPages(
-  ctx: DesignRouteContext,
+  ctx: SiteRouteContext,
   id: string,
   tabId: string,
 ): Promise<Response> {
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const design = await getDesign(ctx.env, id);
-  if (!design) return missingDesign(ctx, id);
-  if (!(await gateEdit(ctx, id, design.ownerId, design.teamId, tabId)))
+  const siteItem = await getSite(ctx.env, id);
+  if (!siteItem) return missingSite(ctx, id);
+  if (!(await gateEdit(ctx, id, siteItem.ownerId, siteItem.teamId, tabId)))
     return deniedEdit(ctx, id, tabId);
   const parsed = parsePagesRequest(await ctx.request.json().catch(() => undefined));
   if ('refusal' in parsed) {
     const { code, ...rest } = parsed.refusal;
     console.info('[pages-agent] refused', {
-      designId: id,
+      siteId: id,
       tabId,
       code,
       change: rest.change ?? null,
@@ -41,7 +35,7 @@ export async function handleTabPages(
   const author = await authorOf(ctx, owner);
   const result = await submitPages({
     env: ctx.env,
-    design,
+    site: siteItem,
     tabId,
     request: parsed,
     author,

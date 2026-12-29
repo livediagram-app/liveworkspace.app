@@ -71,11 +71,11 @@ For longer listing bodies and "about this project" sections.
 > livesites is a collaborative page editor that runs entirely in the browser,
 > made for four kinds of page: logos, wireframes, photos and 3D models. Its defining
 > choice: the editor always works without signing in. A visitor can open a link
-> and make a real design before being asked to create anything.
+> and make a real site before being asked to create anything.
 >
-> Collaboration is real time and built in, not bolted on. Everyone on a design
+> Collaboration is real time and built in, not bolted on. Everyone on a site
 > sees live cursors and selections, and comment threads with mentions; Follow
-> keeps a group on the same view. Each design gets its own realtime room, so
+> keeps a group on the same view. Each site gets its own realtime room, so
 > presence and edits stay snappy.
 >
 > Each kind of page has the tools it needs. A logo artboard has guides,
@@ -107,21 +107,21 @@ detailed GitHub / Product Hunt write-up.
 > livesites is a collaborative page editor that lives in the browser, for
 > logos, wireframes, photos and 3D models. It is built around one stubborn principle: the
 > editor always works without signing in. A visitor can open a link and make a
-> real design before being asked to create an account, because the easiest way
-> to get a team designing together is to remove every step between them and the
+> real site before being asked to create an account, because the easiest way
+> to get a team building together is to remove every step between them and the
 > page.
 >
 > #### Real-time multiplayer, built in
 >
-> Collaboration is the product, not a feature. Everyone on a design sees live
+> Collaboration is the product, not a feature. Everyone on a site sees live
 > cursors, selections and comment threads as they happen, with mentions to pull
-> someone in, and Follow to keep a group on one view. Each design runs in its
+> someone in, and Follow to keep a group on one view. Each site runs in its
 > own realtime room, and concurrent edits merge per element, so nobody clobbers
 > anyone else.
 >
 > #### Three kinds of page
 >
-> A design holds tabs, and every tab is a run of pages of one kind. A logo
+> A site holds tabs, and every tab is a run of pages of one kind. A logo
 > artboard gives you guides, mirroring and shape combining, and exports a Logo
 > Kit: the files a brand needs. A wireframe page is a screen of an app or a
 > site, sized to its device, with ready-made layouts and web components that lay
@@ -141,8 +141,8 @@ detailed GitHub / Product Hunt write-up.
 >
 > Every change saves on its own as you work, and undo and redo step back and
 > forth through your own recent edits without touching anyone else's work. Share
-> a design with Editor, Participant or Viewer links and revoke them whenever you want.
-> Teams get a shared library of designs, and AI tools can read and write designs
+> a site with Editor, Participant or Viewer links and revoke them whenever you want.
+> Teams get a shared library of sites, and AI tools can read and write sites
 > through the MCP server, the CLI or the REST API.
 >
 > #### Free, open, and yours

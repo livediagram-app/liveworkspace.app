@@ -1,5 +1,5 @@
-// POST /api/designs/<id>/tabs/<tabId>/delta: the editor's tab save sent as the element ops since a base copy
-// (docs/specs/006-design/delta-saves.md; blueprint "Behaviour and state"). The whole tab is rebuilt from the stored
+// POST /api/sites/<id>/tabs/<tabId>/delta: the editor's tab save sent as the element ops since a base copy
+// (docs/specs/006-site/delta-saves.md; blueprint "Behaviour and state"). The whole tab is rebuilt from the stored
 // copy and the ops, proved by a digest to be exactly the tab the editor holds, and saved through the whole-tab save's
 // own path (@liveworkspace/api-kit/tab-delta-door, every product's). Anything that does not line up is refused
 // `409 delta_refused`, and the editor saves the tab whole.
@@ -8,14 +8,14 @@ import { answerTabDelta } from '@liveworkspace/api-kit/tab-delta-door';
 import { applyElementOps, type Element, type ElementOp } from '@livesites/design';
 import { getTab } from '../db';
 import { badRequest, json } from '../responses';
-import type { TabSaveDesign } from '../db/tab-save-design';
-import { readBody, type DesignRouteContext } from './context';
+import type { TabSaveSite } from '../db/tab-save-site';
+import { readBody, type SiteRouteContext } from './context';
 import { writeTabSave } from './tab-put-route';
 
 // The caller has passed the whole-tab save's doors: not a token, and the edit gate for this tab.
 export async function handleTabDelta(
-  ctx: DesignRouteContext,
-  saving: TabSaveDesign,
+  ctx: SiteRouteContext,
+  saving: TabSaveSite,
   tabId: string,
   owner: string,
 ): Promise<Response> {
@@ -23,7 +23,7 @@ export async function handleTabDelta(
   if (read instanceof Response) return read;
   return answerTabDelta({
     body: read,
-    idKey: 'designId',
+    idKey: 'siteId',
     itemId: saving.id,
     tabId,
     readStored: () => getTab(ctx.env, saving.id, tabId),

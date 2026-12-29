@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RECENT_DESIGNS_KEY } from '@livesites/api-schema';
+import { RECENT_SITES_KEY } from '@livesites/api-schema';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { seededRandom } from '@livesites/design';
 import { HERO_FAN_OPENING, HERO_FAN_SLOTS, shuffleFan } from '@/lib/hero-starts';
@@ -10,7 +10,7 @@ import { Hero } from './Hero';
 import { HERO_FAN_SWAP_MS } from './HeroFan';
 
 // docs/specs/019-marketing/marketing-site.md "Hero": the badge and the question, the template search
-// with Start Blank in its bar, a returning visitor's recent designs, and the dealing fan.
+// with Start Blank in its bar, a returning visitor's recent sites, and the dealing fan.
 
 let reduceMotion = false;
 // Whether the window is wider than a phone (the fan's outer pair shows).
@@ -195,14 +195,14 @@ describe('the hero', () => {
     const note = (n: number) =>
       JSON.stringify({
         v: 1,
-        designs: Array.from({ length: n }, (_, i) => ({
+        sites: Array.from({ length: n }, (_, i) => ({
           id: `d${i + 1}`,
           name: `Design ${i + 1}`,
           savedAt: Date.now() - (i + 1) * 3600e3,
           mode: 'pages',
         })),
       });
-    localStorage.setItem(RECENT_DESIGNS_KEY, note(6));
+    localStorage.setItem(RECENT_SITES_KEY, note(6));
     render(<Hero />);
     expect(fanTitles()).toHaveLength(HERO_FAN_SLOTS - 1);
     expect(screen.queryByRole('link', { name: /Explorer Home/ })).toBeNull();

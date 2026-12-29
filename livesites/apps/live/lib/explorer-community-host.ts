@@ -1,8 +1,8 @@
 'use client';
 
-// The Explorer's Share gets the Community tab for the person's own designs while the Community is on
+// The Explorer's Share gets the Community tab for the person's own sites while the Community is on
 // (docs/specs/025-community/community.md "Publishing"): `ShareHost.community(item)`. Apart from explorer-share-host.ts,
-// which the design page loads eagerly for its own Share, so the Community's binding loads only with the Explorer.
+// which the site page loads eagerly for its own Share, so the Community's binding loads only with the Explorer.
 
 import type { ShareHost } from '@liveworkspace/explorer';
 import { COMMUNITY_UNKNOWN_AUTHOR } from '@livesites/api-schema';
@@ -22,15 +22,15 @@ export function explorerCommunity(
       return undefined;
     }
     return communityShareInput({
-      // The snapshot's version is the design's last change, so the card preview is read once per change.
+      // The snapshot's version is the site's last change, so the card preview is read once per change.
       host: livesitesCommunityHost({
         ownerId,
-        designId: item.id,
+        siteId: item.id,
         version: item.updatedAt,
       }),
       ownerId,
-      designId: item.id,
-      designName: item.title,
+      siteId: item.id,
+      siteName: item.title,
       signedIn: !!account,
       communityOn,
       // The Explorer has no participant colour to hand; the listing takes the account's own on publish.

@@ -4,7 +4,7 @@
 // design (Document·Joined, once per visitor and design), a new signed-in session
 // or account (Session·SignedIn / SignedUp, once per authentication whatever
 // the method), a realtime room first holding two people (Document·Used, the
-// Multiplayer count, once per session by the design room rather than once
+// Multiplayer count, once per session by the site room rather than once
 // per participant).
 //
 // POST /api/events drops these, so an old cached editor bundle that still

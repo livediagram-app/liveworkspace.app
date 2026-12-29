@@ -1,9 +1,9 @@
 // Display names and presence colours (docs/specs/014-identity/auth-and-guest-access.md "Identity display name"), kept by the liveworkspace
 // accounts Worker as each person's profile, one for every app (liveworkspace/docs/specs/003-accounts/accounts.md "Profiles").
 //
-// Reads are batched: a list that names several people (a page of shared designs, a team's members, Home's
+// Reads are batched: a list that names several people (a page of shared sites, a team's members, Home's
 // events) asks once for all of them, and the accounts Worker answers up to 100 ids a request. Each answer
-// is remembered per isolate for PROFILE_TTL_MS, so the reads on hot paths (a design fetch, every autosave
+// is remembered per isolate for PROFILE_TTL_MS, so the reads on hot paths (a site fetch, every autosave
 // that stamps comment authors) cost one accounts call a minute per person rather than one a request. A
 // rename made in another isolate, or on liveworkspace.app, shows here within that minute; live presence
 // carries it at once, since the room broadcasts what each editor says.

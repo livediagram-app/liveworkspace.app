@@ -22,7 +22,7 @@ const layout = createEmailLayout({
   canvas: '#ecfeff',
   // `pnpm icons:brand` writes it into the marketing app's public/email/. 64px, 2x the slot.
   logoPath: '/email/livesites-mark-64.png',
-  wordmarkTail: 'design',
+  wordmarkTail: 'sites',
   tagline: 'Build websites together, live. Free and open source.',
   accountFooter:
     'You’re receiving this because you have a livesites account. The editor is free and open source.',
@@ -50,7 +50,7 @@ export function automationEmailLook(env: Env): ItemEmailLook {
     shell: (section) => shell(env, section),
     manageNotificationsFooter: (reason) => manageNotificationsFooter(env, reason),
     profileUrl: profilePath(env),
-    noun: 'design',
+    noun: 'site',
     product: 'livesites',
     linkColour: BRAND,
   };

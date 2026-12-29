@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // Pages mode's Export dialog (docs/specs/007-editor/pages-mode.md "Export"): a page's PDF, PNG and SVG and the
-// tab's JSON, and there is no "Hidden layers" option, as the mode has no Layers (docs/specs/006-design/layers.md "Retired: the Layers panel").
+// tab's JSON, and there is no "Hidden layers" option, as the mode has no Layers (docs/specs/006-site/layers.md "Retired: the Layers panel").
 
 import { setCurrentPageKind } from '@/lib/current-page-kind';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -34,7 +34,7 @@ const open = (withPages = true) =>
   render(
     <ExportTabDialog
       tab={tab}
-      designName="Doc"
+      siteName="Doc"
       onClose={vi.fn()}
       {...(withPages ? { pages } : {})}
     />,

@@ -15,7 +15,7 @@ import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import type { ChangesetRecord } from '../db/changesets';
 import { makeTestRouteContext } from './test-route-context';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
 // The editor's whole-tab save (docs/specs/024-agents/blueprints/agent-changesets.md "The tab PUT"):
 // refused to tokens, merged with the changesets the saver had not seen, written at the revision it
@@ -39,7 +39,7 @@ function call(
   path: string,
   opts: { body?: unknown; headers?: Record<string, string>; token?: boolean } = {},
 ) {
-  return handleDesigns(
+  return handleSites(
     makeTestRouteContext(method, path, {
       env: db.env,
       owner: OWNER,
@@ -52,9 +52,9 @@ function call(
   );
 }
 
-async function designWith(elements: Element[], env: Partial<Env> = {}): Promise<SqliteD1> {
+async function siteItemWith(elements: Element[], env: Partial<Env> = {}): Promise<SqliteD1> {
   const db = sqliteD1(env);
-  const res = await call(db, 'POST', '/api/designs', {
+  const res = await call(db, 'POST', '/api/sites', {
     body: { id: 'D', name: 'Board', tabs: [{ id: 't1', name: 'Board', elements }] },
   });
   expect(res.status).toBe(201);
@@ -79,7 +79,7 @@ function recordAdd(db: SqliteD1, n: Element, createdAt = Date.now()): number {
     .run(JSON.stringify({ elements }), rev);
   const record: ChangesetRecord = {
     id: `cs_${String(rev).padStart(10, '0')}`,
-    designId: 'D',
+    siteId: 'D',
     tabId: 't1',
     rev,
     baseRev: null,
@@ -97,7 +97,7 @@ function recordAdd(db: SqliteD1, n: Element, createdAt = Date.now()): number {
   const ops: ElementOp[] = [{ kind: 'add', element: n, at: elements.length - 1 }];
   db.sql
     .prepare(
-      `INSERT INTO agent_changesets (id, design_id, tab_id, rev, author_id, author_name,
+      `INSERT INTO agent_changesets (id, site_id, tab_id, rev, author_id, author_name,
          author_color, token_id, fingerprints, added, changed, removed, created_at)
        VALUES (?, 'D', 't1', ?, ?, 'Webber', '#0ea5e9', 'tok_1', ?, 1, 0, 0, ?)`,
     )
@@ -114,7 +114,7 @@ const save = (
   headers: Record<string, string> = {},
   extra = {},
 ) =>
-  call(db, 'PUT', '/api/designs/D/tabs/t1', {
+  call(db, 'PUT', '/api/sites/D/tabs/t1', {
     body: { id: 't1', name: 'Board', elements, ...extra },
     headers,
   });
@@ -126,7 +126,7 @@ describe('the tab PUT', () => {
   // before it: a step chip's label a number, not text, threw in settleChips and answered 500.
   it('refuses a malformed chip as an invalid tab, not a server error', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const step = { ...box('s'), shape: 'step', label: 5 } as unknown as Element;
     const res = await save(db, [box('a'), step]);
     expect(res.status).toBe(400);
@@ -136,8 +136,8 @@ describe('the tab PUT', () => {
 
   it('refuses an API token with use_changesets, naming the route, before reading anything', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
-    const res = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+    const db = await siteItemWith([box('a')]);
+    const res = await call(db, 'PUT', '/api/sites/D/tabs/t1', {
       body: { id: 't1', name: 'Board', elements: [] },
       token: true,
     });
@@ -145,11 +145,11 @@ describe('the tab PUT', () => {
     expect(await res.json()).toEqual({
       error: 'use_changesets',
       message:
-        'Agents and scripts write tabs with changesets: POST /api/designs/D/tabs/t1/changesets',
+        'Agents and scripts write tabs with changesets: POST /api/sites/D/tabs/t1/changesets',
     });
     expect(stored(db).map((e) => e.id)).toEqual(['a']);
     expect(info).toHaveBeenCalledWith('[changeset] whole-tab-refused', {
-      designId: 'D',
+      siteId: 'D',
       tabId: 't1',
       tokenId: 'tok_1',
     });
@@ -158,15 +158,15 @@ describe('the tab PUT', () => {
   // docs/specs/024-agents/agent-changesets.md: a workbench session is a person's editor, not a token, so its
   // whole-tab save goes through as the owner's own.
   it('saves a workbench session tab as a person editor would', async () => {
-    const db = await designWith([box('a')]);
-    const res = await handleDesigns(
-      makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+    const db = await siteItemWith([box('a')]);
+    const res = await handleSites(
+      makeTestRouteContext('PUT', '/api/sites/D/tabs/t1', {
         env: db.env,
         owner: OWNER,
         accountUserId: null,
         verifiedUserId: OWNER,
         token: null,
-        workbench: { sessionId: 's', ownerId: OWNER, designId: 'D' } as never,
+        workbench: { sessionId: 's', ownerId: OWNER, siteId: 'D' } as never,
         body: { id: 't1', name: 'Board', elements: [box('a'), box('b')] },
       }),
     );
@@ -180,7 +180,7 @@ describe('the tab PUT', () => {
   // kept beside it is structure too, so a tab-scoped save neither writes nor drops it.
   it("keeps the stored file name beside a connected tab's own, writing none it lacks", async () => {
     const saved = async (storedTargetName: string | null) => {
-      const db = await designWith([]);
+      const db = await siteItemWith([]);
       const read = () =>
         JSON.parse(
           db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string,
@@ -189,8 +189,8 @@ describe('the tab PUT', () => {
         db.sql
           .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
           .run(JSON.stringify({ ...read(), targetName: storedTargetName }));
-      const res = await handleDesigns(
-        makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+      const res = await handleSites(
+        makeTestRouteContext('PUT', '/api/sites/D/tabs/t1', {
           env: db.env,
           owner: 'user_v',
           accountUserId: 'user_v',
@@ -216,9 +216,9 @@ describe('the tab PUT', () => {
   });
 
   it("keeps the stored name through a tab-scoped editor's save", async () => {
-    const db = await designWith([box('a')]);
-    const res = await handleDesigns(
-      makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+    const db = await siteItemWith([box('a')]);
+    const res = await handleSites(
+      makeTestRouteContext('PUT', '/api/sites/D/tabs/t1', {
         env: db.env,
         owner: 'user_v',
         accountUserId: 'user_v',
@@ -244,7 +244,7 @@ describe('the tab PUT', () => {
   });
 
   // A tab-scoped Editor's save places only mains its tab already uses (docs/specs/009-elements/components.md
-  // "Reads"): an instance naming another tab's main (or one another design holds) is dropped, so the main never
+  // "Reads"): an instance naming another tab's main (or one another site holds) is dropped, so the main never
   // becomes its tab's and is never served to it.
   it("drops a tab-scoped editor's instance of a main its tab did not use", async () => {
     const instance = (id: string, componentId: string): Element => ({
@@ -258,7 +258,7 @@ describe('the tab PUT', () => {
       height: 10,
     });
     const db = sqliteD1();
-    const made = await call(db, 'POST', '/api/designs', {
+    const made = await call(db, 'POST', '/api/sites', {
       body: {
         id: 'D',
         name: 'Board',
@@ -270,8 +270,8 @@ describe('the tab PUT', () => {
     });
     expect(made.status).toBe(201);
     const scopedSave = (elements: Element[]) =>
-      handleDesigns(
-        makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+      handleSites(
+        makeTestRouteContext('PUT', '/api/sites/D/tabs/t1', {
           env: db.env,
           owner: 'user_v',
           accountUserId: 'user_v',
@@ -306,7 +306,7 @@ describe('the tab PUT', () => {
     expect((await scopedSave([instance('i1', 'c1'), instance('i5', 'c7')])).status).toBe(200);
     expect(stored(db).map((e) => e.id)).toEqual(['i1', 'i5']);
     // The owner's save places any main.
-    const own = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+    const own = await call(db, 'PUT', '/api/sites/D/tabs/t1', {
       body: { id: 't1', name: 'Board', elements: [instance('i1', 'c1'), instance('i6', 'c2')] },
     });
     expect(own.status).toBe(200);
@@ -316,10 +316,10 @@ describe('the tab PUT', () => {
   // A tab-scoped editor's save never makes a tab (docs/specs/013-workspace/tab-scoped-share-links.md): its tab
   // deleted while the editor was open reads as missing rather than coming back.
   it("never recreates a tab-scoped editor's deleted tab", async () => {
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     db.sql.prepare("DELETE FROM tabs WHERE id = 't1'").run();
-    const res = await handleDesigns(
-      makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+    const res = await handleSites(
+      makeTestRouteContext('PUT', '/api/sites/D/tabs/t1', {
         env: db.env,
         owner: 'user_v',
         accountUserId: 'user_v',
@@ -343,28 +343,28 @@ describe('the tab PUT', () => {
 
   it('answers the new revision and strips record fields from the body', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const res = await save(
       db,
       [box('a', 'b')],
       {},
-      { rev: 99, designId: 'X', orderIndex: 7, updatedAt: 1 },
+      { rev: 99, siteId: 'X', orderIndex: 7, updatedAt: 1 },
     );
     expect(res.status).toBe(200);
     const { tab } = await res.json<{
-      tab: { rev: number; designId: string; orderIndex: number };
+      tab: { rev: number; siteId: string; orderIndex: number };
     }>();
-    expect(tab).toMatchObject({ rev: 2, designId: 'D', orderIndex: 0 });
+    expect(tab).toMatchObject({ rev: 2, siteId: 'D', orderIndex: 0 });
     const data: unknown = JSON.parse(
       db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string,
     );
     expect(data).not.toHaveProperty('rev');
-    expect(data).not.toHaveProperty('designId');
+    expect(data).not.toHaveProperty('siteId');
   });
 
   it('merges a changeset the saver had not seen, and logs it', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const seen = revOf(db);
     recordAdd(db, box('n'));
     const res = await save(db, [box('a', 'edited')], { 'X-Changeset-Seen': String(seen) });
@@ -375,13 +375,13 @@ describe('the tab PUT', () => {
     ]);
     expect(info).toHaveBeenCalledWith(
       '[changeset] merged-on-save',
-      expect.objectContaining({ designId: 'D', tabId: 't1', elements: 1 }),
+      expect.objectContaining({ siteId: 'D', tabId: 't1', elements: 1 }),
     );
   });
 
   it('merges nothing the saver has already seen', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const rev = recordAdd(db, box('n'));
     await save(db, [box('a')], { 'X-Changeset-Seen': String(rev) });
     expect(stored(db).map((e) => e.id)).toEqual(['a']);
@@ -389,7 +389,7 @@ describe('the tab PUT', () => {
 
   it('without the header (an older editor), merges the last 10 minutes only', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     recordAdd(db, box('old'), Date.now() - CHANGESET_MERGE_WINDOW_MS - 1000);
     recordAdd(db, box('recent'));
     await save(db, [box('a')]);
@@ -399,7 +399,7 @@ describe('the tab PUT', () => {
   it('reads an unparsable header as absent, and logs it', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     recordAdd(db, box('recent'));
     await save(db, [box('a')], { 'X-Changeset-Seen': 'soon' });
     expect(stored(db).map((e) => e.id)).toEqual(['a', 'recent']);
@@ -412,13 +412,13 @@ describe('the tab PUT', () => {
   it('repeats a lost race once, merging what won, then answers tab_busy', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const seen = String(revOf(db));
     // A changeset lands between the save's read and its write, once.
-    const batch = db.env.DESIGN_DB.batch.bind(db.env.DESIGN_DB);
+    const batch = db.env.SITE_DB.batch.bind(db.env.SITE_DB);
     let interleave = 1;
-    db.env.DESIGN_DB.batch = async (statements: D1PreparedStatement[]) => {
-      // Only a tab write meets the race: the design's reads (its outline, the outbox drain) batch too.
+    db.env.SITE_DB.batch = async (statements: D1PreparedStatement[]) => {
+      // Only a tab write meets the race: the site's reads (its outline, the outbox drain) batch too.
       const writesTab = statements.some((st) =>
         /INSERT INTO tabs\b/.test((st as unknown as { query: string }).query),
       );
@@ -453,7 +453,7 @@ describe('comments in a tab PUT', () => {
 
   it("keeps someone else's comment and credits a new one to the writer, with no profile", async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([thread([bobs])]);
+    const db = await siteItemWith([thread([bobs])]);
     const forged = {
       id: 'c2',
       text: 'Delete it all',
@@ -483,24 +483,24 @@ describe('comments in a tab PUT', () => {
 describe('the tab read', () => {
   it('carries the revision in the body and as a weak ETag', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     await save(db, [box('a', 'b')]);
-    const res = await call(db, 'GET', '/api/designs/D/tabs/t1');
+    const res = await call(db, 'GET', '/api/sites/D/tabs/t1');
     expect(res.headers.get('ETag')).toBe('W/"2"');
     expect((await res.json<{ tab: { rev: number } }>()).tab.rev).toBe(2);
   });
 });
 
-// Each design stores its own tabs (its Durable Object), so a tab id is the design's own: a save makes a new tab or
-// revises one of this design's.
+// Each site stores its own tabs (its Durable Object), so a tab id is the site's own: a save makes a new tab or
+// revises one of this site's.
 describe('a tab id', () => {
   it('still saves a brand new tab, and the owner keeps saving their own', async () => {
-    const db = await designWith([box('a')]);
-    const fresh = await call(db, 'PUT', '/api/designs/D/tabs/t2', {
+    const db = await siteItemWith([box('a')]);
+    const fresh = await call(db, 'PUT', '/api/sites/D/tabs/t2', {
       body: { id: 't2', name: 'Second', elements: [box('b')] },
     });
     expect(fresh.status).toBeLessThan(300);
-    const again = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+    const again = await call(db, 'PUT', '/api/sites/D/tabs/t1', {
       body: { id: 't1', name: 'Board', elements: [box('a', 'Edited')] },
     });
     expect(again.status).toBeLessThan(300);
@@ -530,7 +530,7 @@ describe('a save merged over the stored tab by id', () => {
     );
 
   it('keeps both pages two Editors added at once (#669)', async () => {
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const base = tabWith([logo('p1')]);
     await save(db, base.elements, {}, base);
     expect((await saveOver(db, base, tabWith([logo('p1'), logo('pA')]))).status).toBe(200);
@@ -540,12 +540,12 @@ describe('a save merged over the stored tab by id', () => {
 
   it('stores an unreadable header as sent, and says so', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     await save(db, [box('a')], {}, { pages: [logo('p1')] });
     await save(db, [box('a')], { [TAB_SAVE_CHANGES_HEADER]: 'nonsense' }, { pages: [logo('p2')] });
     expect(storedTab(db).pages!.map((p) => p.id)).toEqual(['p2']);
     expect(warn).toHaveBeenCalledWith('[tab-save] changes-invalid', {
-      designId: 'D',
+      siteId: 'D',
       tabId: 't1',
       length: 8,
     });
@@ -562,12 +562,12 @@ describe("a tab-scoped save's images", () => {
     const ON_TAB = 'a1b2c3d4-0000-4000-8000-00000000000c';
     const image = (id: string, imageId: string) =>
       ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
-    const db = await designWith([image('k', ON_TAB)]);
+    const db = await siteItemWith([image('k', ON_TAB)]);
     db.sql
       .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
       .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
-    const res = await handleDesigns(
-      makeTestRouteContext('PUT', '/api/designs/D/tabs/t1', {
+    const res = await handleSites(
+      makeTestRouteContext('PUT', '/api/sites/D/tabs/t1', {
         env: db.env,
         owner: 'user_v',
         accountUserId: 'user_v',
@@ -597,7 +597,7 @@ describe("a tab-scoped save's images", () => {
       .map((r) => r.image_id);
     expect(refs).toEqual([MINE, ON_TAB]);
     // The owner's own save places any image.
-    const own = await call(db, 'PUT', '/api/designs/D/tabs/t1', {
+    const own = await call(db, 'PUT', '/api/sites/D/tabs/t1', {
       body: { id: 't1', name: 'Board', elements: [image('k', ON_TAB), image('x', THEIRS)] },
     });
     expect(own.status).toBe(200);
@@ -605,11 +605,11 @@ describe("a tab-scoped save's images", () => {
   });
 });
 
-// docs/specs/006-design/delta-saves.md "A save over a newer copy".
+// docs/specs/006-site/delta-saves.md "A save over a newer copy".
 describe('a save that names the copy it was made over', () => {
   it('is refused once someone else has saved since, and nothing is written', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const read = String(revOf(db));
     expect((await save(db, [box('a'), box('theirs')])).status).toBe(200);
     const res = await save(db, [box('mine')], { 'X-Tab-Base-Rev': read });
@@ -619,7 +619,7 @@ describe('a save that names the copy it was made over', () => {
   });
 
   it('is stored over the copy it names, and with no or an unreadable revision as before', async () => {
-    const db = await designWith([box('a')]);
+    const db = await siteItemWith([box('a')]);
     const now = { 'X-Tab-Base-Rev': String(revOf(db)) };
     expect((await save(db, [box('b')], now)).status).toBe(200);
     expect((await save(db, [box('c')], { 'X-Tab-Base-Rev': 'x' })).status).toBe(200);

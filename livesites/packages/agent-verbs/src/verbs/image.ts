@@ -4,7 +4,7 @@
 import { createImageVerbs } from '@liveworkspace/agent-verbs/verbs/image';
 import { createImageGetVerb } from '@liveworkspace/agent-verbs/verbs/image-get';
 import { AGENT_PRODUCT } from '../agent-product';
-import { resolveDesign } from '../addressing';
+import { resolveSite } from '../addressing';
 
 export const { imageLs, imageAdd, imageRm } = createImageVerbs(AGENT_PRODUCT);
 
@@ -12,5 +12,5 @@ export const imageGet = createImageGetVerb({
   cli: AGENT_PRODUCT.cli,
   app: 'livesites.app',
   word: 'site',
-  resolveItem: (ctx, input) => resolveDesign(ctx.api, input, ctx.host, ctx.log),
+  resolveItem: (ctx, input) => resolveSite(ctx.api, input, ctx.host, ctx.log),
 });

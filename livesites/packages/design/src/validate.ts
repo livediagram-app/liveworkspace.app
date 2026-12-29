@@ -1,6 +1,6 @@
 // Runtime structural validation for Element + Tab. The TypeScript types are
 // compile-time only; this is the runtime guard for data crossing a trust
-// boundary: chiefly the API worker accepting tabs / designs from
+// boundary: chiefly the API worker accepting tabs / sites from
 // (eventually untrusted, token-authenticated) callers, but reusable by AI
 // ingest and import paths too. One source so the API and the app agree on
 // "what a valid tab is".
@@ -76,13 +76,13 @@ import {
 
 export type { ElementValidationIssue } from '@liveworkspace/model-core/validate-primitives';
 
-// Bounds. Generous vs any real design, tight vs an abuse payload.
+// Bounds. Generous vs any real site, tight vs an abuse payload.
 export const MAX_ELEMENTS_PER_TAB = 10_000;
 // A path (docs/specs/023-draw-mode/path-tool.md): a drawn one rarely passes 50 nodes.
 export const MAX_PATH_NODES = 5_000;
 // A normalised path coordinate: handles may reach beyond the box, never absurdly far.
 export const PATH_COORD_MAX = 1e6;
-// A Shift-resized text box's scale on its label (docs/specs/006-design/design-structure.md):
+// A Shift-resized text box's scale on its label (docs/specs/006-site/site-structure.md):
 // a 14 px label reads from 1.4 px to 560 px, past any real board, short of an abuse payload.
 export const TEXT_SCALE_MIN = 0.1;
 export const TEXT_SCALE_MAX = 40;
@@ -193,7 +193,7 @@ const COMMON_FIELD_CHECKS: readonly FieldCheck[] = [
   // stay unchecked, as they always were.
   { field: 'link', valid: isWellFormedLinkField, rule: SCREEN_LINK_RULE },
   // Quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md): a slot 1-6 or absent. A junk
-  // slot has no business being written into a design, though the re-derive would ignore it.
+  // slot has no business being written into a site, though the re-derive would ignore it.
   { field: 'strokeSwatch', valid: isQuickSwatchSlot, rule: 'a quick-swatch slot 1 to 6' },
   { field: 'fillSwatch', valid: isQuickSwatchSlot, rule: 'a quick-swatch slot 1 to 6' },
   { field: 'textSwatch', valid: isQuickSwatchSlot, rule: 'a quick-swatch slot 1 to 6' },
@@ -354,7 +354,7 @@ const FREEHAND_FIELD_CHECKS: readonly FieldCheck[] = [
 
 function freehandIssue(el: Record<string, unknown>): ElementValidationIssue | null {
   if (!isBool(el.closed)) return issue('closed', 'a boolean');
-  // Packed points (docs/specs/006-design/stroke-points.md): the block must decode, and the
+  // Packed points (docs/specs/006-site/stroke-points.md): the block must decode, and the
   // former fields never pass (every entry point migrates them first).
   if (!parseStrokePoints(el.packedPoints).ok)
     return issue('packedPoints', 'packed stroke points that decode');
@@ -371,7 +371,7 @@ const TEXT_SCALE_CHECK: FieldCheck = {
 };
 const SHAPE_SCALE_CHECKS: readonly FieldCheck[] = [TEXT_SCALE_CHECK];
 
-// A text box's sizing and Shift scale (docs/specs/006-design/design-structure.md).
+// A text box's sizing and Shift scale (docs/specs/006-site/site-structure.md).
 const TEXT_FIELD_CHECKS: readonly FieldCheck[] = [
   { field: 'sizing', valid: (v) => v === 'fit' || v === 'wrap', rule: oneOfRule(['fit', 'wrap']) },
   TEXT_SCALE_CHECK,

@@ -38,7 +38,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 // The email offer is the shared iOS-style Switch, default on, and
 // is hidden entirely for a self-assignment: you don't email yourself
 // about your own action. Picking a teammate also fires a REAL access
-// check (docs/specs/012-collaboration/assigned-actions.md §4) so the "can't open this design" hint only shows
+// check (docs/specs/012-collaboration/assigned-actions.md §4) so the "can't open this site" hint only shows
 // when the server says so.
 
 // What the per-open seed last filled the fields from; a new object per seed.
@@ -64,14 +64,14 @@ type AssignActionDialogProps = {
   selfName: string | null;
   // The assigner's participant colour, as their cursor wears it (the Myself row's disc).
   selfColor?: string | null;
-  // The design's team-library team (null for a personal design). Drives the access check: picking a
-  // teammate asks the server whether they can actually open this design
+  // The site's team-library team (null for a personal site). Drives the access check: picking a
+  // teammate asks the server whether they can actually open this site
   // (docs/specs/012-collaboration/assigned-actions.md §4).
-  designTeamId: string | null;
+  siteTeamId: string | null;
   // capabilities.emailEnabled: hides the email offer on a deployment
   // whose api has no `EMAIL` binding (never advertise a send we can't perform).
   emailEnabled: boolean;
-  // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the design into the
+  // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the site into the
   // picked team's library root so teammates become assignable without an
   // Explorer round-trip. Resolves false on failure (the picker shows a
   // retry-able error line).
@@ -93,7 +93,7 @@ export function AssignActionDialog({
   selfUserId,
   selfName,
   selfColor,
-  designTeamId,
+  siteTeamId,
   emailEnabled,
   onSubmit,
   onDelete,
@@ -125,7 +125,7 @@ export function AssignActionDialog({
     selfUserId,
     selfName,
     selfColor,
-    itemTeamId: designTeamId,
+    itemTeamId: siteTeamId,
     assignee,
     setAssignee,
     loadTeamMembers: apiTeamMembers,
@@ -192,7 +192,7 @@ export function AssignActionDialog({
     !(assignee.userId !== null && assignee.userId === selfUserId) &&
     (assigneeAccess === 'no' ||
       assigneeAccess === 'invited' ||
-      (assigneeAccess === 'error' && assignee.teamId !== designTeamId));
+      (assigneeAccess === 'error' && assignee.teamId !== siteTeamId));
 
   const canSubmit = name.trim().length > 0 && assignee !== null;
   const submit = () => {
@@ -290,7 +290,7 @@ export function AssignActionDialog({
             members={members}
             noun="site"
             memberOfItemTeam={memberOfItemTeam}
-            itemTeamId={designTeamId}
+            itemTeamId={siteTeamId}
             assignee={assignee}
             onPick={setAssignee}
             signInHref={signInHref}
@@ -305,7 +305,7 @@ export function AssignActionDialog({
                     void onMoveToTeam(teamId).then((ok) => {
                       setMovingToTeamId(null);
                       if (!ok) setMoveFailed(true);
-                      else track('Action', 'Moved', 'DesignToTeam');
+                      else track('Action', 'Moved', 'SiteToTeam');
                     });
                   }
                 : undefined

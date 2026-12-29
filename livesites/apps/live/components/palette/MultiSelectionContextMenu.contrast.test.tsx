@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createShape, createText, layOutPages, type Element } from '@livesites/design';
-import { EditorContext } from '@/app/design/[id]/EditorContext';
+import { EditorContext } from '@/app/site/[id]/EditorContext';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 

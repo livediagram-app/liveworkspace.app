@@ -33,7 +33,7 @@ const fresh = (): Ctx => ({
   activeTab: { id: 't', elements: [], pages: undefined },
 });
 const ctx = vi.hoisted((): { value: Ctx } => ({ value: undefined as unknown as Ctx }));
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => ctx.value }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useEditorContext: () => ctx.value }));
 
 afterEach(() => {
   ctx.value = fresh();

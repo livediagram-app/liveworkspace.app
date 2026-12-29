@@ -1,15 +1,15 @@
 // The Community end to end, this api and the liveworkspace Community service both real (docs/specs/025-community/
 // community.md; liveworkspace/docs/specs/007-community/community.md): the owner's publish guards and Edit Listing,
-// My Shares, the design's check that keeps the service in step with where it stands at the index, the off switch,
-// and how a community link behaves on the share resolve, the design read, the drawing the design gives
+// My Shares, the site's check that keeps the service in step with where it stands at the index, the off switch,
+// and how a community link behaves on the share resolve, the site read, the drawing the site gives
 // liveworkspace's previews and the copy route. The service's own rules are tested with the service, and the shared
 // route logic with @liveworkspace/community/app; the index's share links, passwords and Trash are faked here over
 // `test_share_links`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, type IndexClient } from '@liveworkspace/index-client';
-import { designRoom } from '../design-client';
+import { siteRoom } from '../site-client';
 import { ACCOUNTS_ENV, fakeAccounts, type FakeAccounts } from '../test-accounts';
-import type { DesignGrant, GrantCaller } from '../index-service';
+import type { SiteGrant, GrantCaller } from '../index-service';
 import {
   sqliteD1,
   testIndexFor,
@@ -18,10 +18,10 @@ import {
   type TestGrantCaller,
 } from '../test-sqlite-d1';
 import { communityServiceFor, type TestCommunityService } from '../test-community-service';
-import type { DesignEnv, Env } from '../types';
+import type { SiteEnv, Env } from '../types';
 
 const { index } = vi.hoisted(() => ({
-  // Where each design stands at the index: in the Trash, behind a share password; and the codes made as public
+  // Where each site stands at the index: in the Trash, behind a share password; and the codes made as public
   // links (a post's).
   index: { trashed: new Set<string>(), password: new Set<string>(), public: new Set<string>() },
 }));
@@ -29,24 +29,24 @@ const { index } = vi.hoisted(() => ({
 vi.mock('../thumbnail', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../thumbnail')>()),
   renderTabSvg: vi.fn(async () => '<svg/>'),
-  drawDesign: vi.fn(async () => '<svg/>'),
+  drawSite: vi.fn(async () => '<svg/>'),
 }));
 vi.mock('../index-service', async (importOriginal) => {
   const original = await importOriginal<typeof import('../index-service')>();
   // The grants a request fetches (a link visitor's) as the index would give them (test-sqlite-d1.ts), verified as
   // the index signed them.
-  const grants = new Map<string, DesignGrant>();
+  const grants = new Map<string, SiteGrant>();
   const requestGrant = async (
     env: unknown,
     caller: GrantCaller,
-    designId: string,
+    siteId: string,
     share: { code: string } | null,
   ) => {
     const hook = (env as Record<string, unknown>)[TEST_GRANT_HOOK] as (
       id: string,
       who: TestGrantCaller,
-    ) => DesignGrant | null;
-    const grant = hook(designId, {
+    ) => SiteGrant | null;
+    const grant = hook(siteId, {
       person: caller.kind === 'delegate' ? caller.personId : null,
       teams: caller.kind === 'delegate' ? caller.teams : [],
       code: share?.code ?? null,
@@ -64,9 +64,9 @@ vi.mock('../index-service', async (importOriginal) => {
       },
     };
   };
-  const verifyGrant = async (_env: unknown, token: string, designId: string) => {
+  const verifyGrant = async (_env: unknown, token: string, siteId: string) => {
     const grant = grants.get(token);
-    return grant && grant.item === designId ? grant : null;
+    return grant && grant.item === siteId ? grant : null;
   };
   return {
     ...original,
@@ -76,14 +76,14 @@ vi.mock('../index-service', async (importOriginal) => {
   };
 });
 
-import { checkCommunityPost } from '../design-room/community-post';
-import { readDesignMeta } from '../design-room/design-content';
+import { checkCommunityPost } from '../site-room/community-post';
+import { readSiteMeta } from '../site-room/site-content';
 import { makeTestRouteContext } from './test-route-context';
 import { handleCommunityOwnerRoutes } from './community-owner-routes';
 import { handleCommunity } from './community';
 import { handleShare } from './share';
 import { handleCapabilities } from './capabilities';
-import { handleDesigns } from './designs';
+import { handleSites } from './sites';
 
 const AUTHOR = 'user_author';
 
@@ -96,14 +96,13 @@ let env: Env;
 let service: TestCommunityService;
 
 // The index's doors this flow calls, over the test's tables: its share links (made, listed, revoked, resolved,
-// refusing a design in the Trash or behind a password), the design as it stands, and a copy.
+// refusing a site in the Trash or behind a password), the site as it stands, and a copy.
 function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
   const base = testIndexFor(env, caller);
   if (!base) return null;
   const item = (id: string) => {
-    const row = db.sql
-      .prepare('SELECT owner_id, team_id, name FROM design WHERE id = ?')
-      .get(id) as { owner_id: string; team_id: string | null; name: string } | undefined;
+    const row = db.sql.prepare('SELECT owner_id, team_id, name FROM site WHERE id = ?').get(id) as
+      { owner_id: string; team_id: string | null; name: string } | undefined;
     if (!row) throw new IndexError(404, 'not_found');
     return {
       id,
@@ -117,7 +116,7 @@ function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
     getItem: async (id) => ({ item: item(id) as never }),
     listShareLinks: async (id) => ({
       links: (
-        db.sql.prepare('SELECT code FROM test_share_links WHERE design_id = ?').all(id) as {
+        db.sql.prepare('SELECT code FROM test_share_links WHERE site_id = ?').all(id) as {
           code: string;
         }[]
       ).map((l) => ({ code: l.code }) as never),
@@ -127,7 +126,7 @@ function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
       const code = `CODE${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
       db.sql
         .prepare(
-          'INSERT INTO test_share_links (code, design_id, role, tab_id, created_at) VALUES (?, ?, ?, NULL, 1)',
+          'INSERT INTO test_share_links (code, site_id, role, tab_id, created_at) VALUES (?, ?, ?, NULL, 1)',
         )
         .run(code, id, input.level ?? 'view');
       if (input.public) index.public.add(code);
@@ -138,16 +137,16 @@ function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
     },
     resolveShare: async (code, password) => {
       const link = db.sql
-        .prepare('SELECT design_id, role, tab_id FROM test_share_links WHERE code = ?')
-        .get(code) as { design_id: string; role: string; tab_id: string | null } | undefined;
-      if (!link || index.trashed.has(link.design_id)) throw new IndexError(404, 'not_found');
+        .prepare('SELECT site_id, role, tab_id FROM test_share_links WHERE code = ?')
+        .get(code) as { site_id: string; role: string; tab_id: string | null } | undefined;
+      if (!link || index.trashed.has(link.site_id)) throw new IndexError(404, 'not_found');
       // A public link never asks for a password: behind one it is closed.
-      if (index.password.has(link.design_id) && index.public.has(code))
+      if (index.password.has(link.site_id) && index.public.has(code))
         throw new IndexError(404, 'not_found');
-      if (index.password.has(link.design_id) && !password)
+      if (index.password.has(link.site_id) && !password)
         throw new IndexError(401, 'password_required');
       return {
-        item: item(link.design_id) as never,
+        item: item(link.site_id) as never,
         level: link.role as never,
         tabId: link.tab_id,
       };
@@ -189,7 +188,7 @@ function owner(method: string, path: string, opts: { body?: unknown; clerk?: str
 }
 
 const community = (method: string, opts: { body?: unknown; clerk?: string | null } = {}) =>
-  handleDesigns(owner(method, '/api/designs/d1/community', opts));
+  handleSites(owner(method, '/api/sites/d1/community', opts));
 
 async function publish(): Promise<{ id: string; shareCode: string }> {
   const res = await community('PUT', { body });
@@ -203,13 +202,13 @@ async function gallery(): Promise<string[]> {
   return (await res.json<{ posts: { id: string }[] }>()).posts.map((p) => p.id);
 }
 
-// The design's own check of where its post stands (its alarm, design-room.ts).
+// The site's own check of where its post stands (its alarm, site-room.ts).
 async function check(): Promise<void> {
-  const store = env as Env & DesignEnv;
-  await checkCommunityPost(store, 'd1', await readDesignMeta(store, 'd1'), Date.now());
+  const store = env as Env & SiteEnv;
+  await checkCommunityPost(store, 'd1', await readSiteMeta(store, 'd1'), Date.now());
 }
 
-// Reports hide a post on the service; the design's next check closes its link.
+// Reports hide a post on the service; the site's next check closes its link.
 async function hideOnService(postId: string) {
   service.sql.prepare("UPDATE posts SET state = 'hidden', hidden_at = 77 WHERE id = ?").run(postId);
   await check();
@@ -217,12 +216,12 @@ async function hideOnService(postId: string) {
 
 const count = (sql: string) => (db.sql.prepare(sql).get() as { n: number }).n;
 
-// The worker's side of a request: no design store, so it settles the grant and hands the design's room the
-// request, which answers it with the room's Community post's link (design-room.ts `route`).
+// The worker's side of a request: no site store, so it settles the grant and hands the site's room the
+// request, which answers it with the room's Community post's link (site-room.ts `route`).
 function worker(): Env {
   return new Proxy(env, {
-    has: (target, key) => key !== 'DESIGN_DB' && key in target,
-    get: (target, key) => (key === 'DESIGN_DB' ? undefined : (Reflect.get(target, key) as unknown)),
+    has: (target, key) => key !== 'SITE_DB' && key in target,
+    get: (target, key) => (key === 'SITE_DB' ? undefined : (Reflect.get(target, key) as unknown)),
   });
 }
 const viaWorker = (ctx: ReturnType<typeof makeTestRouteContext>) =>
@@ -231,7 +230,7 @@ const viaWorker = (ctx: ReturnType<typeof makeTestRouteContext>) =>
   >;
 
 const visitor = (method: string, path: string, code: string, extra: { body?: unknown } = {}) =>
-  handleDesigns(
+  handleSites(
     viaWorker(
       makeTestRouteContext(method, path, {
         env,
@@ -248,11 +247,11 @@ const share = (code: string) =>
     makeTestRouteContext('GET', `/api/share/${code}`, { env: worker(), owner: 'guest-visitor' }),
   );
 
-// What the design's export door answers liveworkspace's previews for a link's code
-// (liveworkspace/docs/specs/006-media/previews.md): only the design's own part, its Community post.
+// What the site's export door answers liveworkspace's previews for a link's code
+// (liveworkspace/docs/specs/006-media/previews.md): only the site's own part, its Community post.
 const drawnFor = async (code: string) =>
   (
-    await designRoom(env, 'd1').exportImage({
+    await siteRoom(env, 'd1').exportImage({
       format: 'svg',
       tabId: null,
       code,
@@ -261,11 +260,11 @@ const drawnFor = async (code: string) =>
     })
   ).status;
 
-// The design's first tab, holding `count` elements on its first page (publishing refuses an empty first page).
+// The site's first tab, holding `count` elements on its first page (publishing refuses an empty first page).
 // With no stored pages, the tab's one page is centred on the origin.
-function setFirstTab(designId: string, count: number, at = 0) {
-  const tabId = `tab-${designId}`;
-  db.sql.prepare('DELETE FROM design_tabs WHERE design_id = ?').run(designId);
+function setFirstTab(siteId: string, count: number, at = 0) {
+  const tabId = `tab-${siteId}`;
+  db.sql.prepare('DELETE FROM site_tabs WHERE site_id = ?').run(siteId);
   db.sql.prepare('DELETE FROM tabs WHERE id = ?').run(tabId);
   const elements = Array.from({ length: count }, (_, i) => ({
     id: `e${i}`,
@@ -282,10 +281,8 @@ function setFirstTab(designId: string, count: number, at = 0) {
     )
     .run(tabId, JSON.stringify({ elements }), count);
   db.sql
-    .prepare(
-      'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)',
-    )
-    .run(designId, tabId);
+    .prepare('INSERT INTO site_tabs (site_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)')
+    .run(siteId, tabId);
 }
 
 beforeEach(() => {
@@ -300,7 +297,7 @@ beforeEach(() => {
   service = communityServiceFor(env);
   db.sql
     .prepare(
-      "INSERT INTO test_designs (id, owner_id, name, created_at) VALUES ('d1', ?, 'Doc d1', 1)",
+      "INSERT INTO test_sites (id, owner_id, name, created_at) VALUES ('d1', ?, 'Doc d1', 1)",
     )
     .run(AUTHOR);
   setFirstTab('d1', 1);
@@ -348,12 +345,12 @@ describe('owner routes', () => {
   });
 
   it('refuses a guest, a password, bad input and an empty first page, leaving no link behind', async () => {
-    const guest = makeTestRouteContext('PUT', '/api/designs/d1/community', {
+    const guest = makeTestRouteContext('PUT', '/api/sites/d1/community', {
       env,
       owner: AUTHOR,
       body,
     });
-    expect(await (await handleDesigns(guest)).json()).toEqual({ error: 'sign_in_required' });
+    expect(await (await handleSites(guest)).json()).toEqual({ error: 'sign_in_required' });
 
     index.password.add('d1');
     const pw = await community('PUT', { body });
@@ -382,14 +379,14 @@ describe('owner routes', () => {
       )
       .run();
     expect((await community('PUT', { body })).status).toBe(409);
-    db.sql.prepare("DELETE FROM design_tabs WHERE design_id = 'd1'").run();
+    db.sql.prepare("DELETE FROM site_tabs WHERE site_id = 'd1'").run();
     expect((await community('PUT', { body })).status).toBe(409);
   });
 
-  it('refuses a team design', async () => {
-    db.sql.prepare("UPDATE design SET team_id = 'team-1' WHERE id = 'd1'").run();
-    const res = await handleDesigns(
-      makeTestRouteContext('PUT', '/api/designs/d1/community', {
+  it('refuses a team site', async () => {
+    db.sql.prepare("UPDATE site SET team_id = 'team-1' WHERE id = 'd1'").run();
+    const res = await handleSites(
+      makeTestRouteContext('PUT', '/api/sites/d1/community', {
         env,
         owner: AUTHOR,
         accountUserId: AUTHOR,
@@ -400,7 +397,7 @@ describe('owner routes', () => {
     expect([res.status, await res.json()]).toEqual([409, { error: 'team_document' }]);
   });
 
-  // Someone without the design's grant learns nothing of it, a post included.
+  // Someone without the site's grant learns nothing of it, a post included.
   it('is not someone else’s to publish', async () => {
     const res = await community('PUT', { body, clerk: 'user_other' });
     expect(res.status).toBe(404);
@@ -408,8 +405,8 @@ describe('owner routes', () => {
   });
 
   it('ignores other paths', async () => {
-    expect(await handleCommunityOwnerRoutes(owner('POST', '/api/designs/d1/community'))).toBeNull();
-    expect(await handleCommunityOwnerRoutes(owner('GET', '/api/designs/d1/share'))).toBeNull();
+    expect(await handleCommunityOwnerRoutes(owner('POST', '/api/sites/d1/community'))).toBeNull();
+    expect(await handleCommunityOwnerRoutes(owner('GET', '/api/sites/d1/share'))).toBeNull();
   });
 
   it('has no Community without the service key, and says so', async () => {
@@ -456,15 +453,15 @@ describe('My Shares', () => {
 });
 
 describe('keeping in step', () => {
-  it("carries the post's state on the owner's read of the design, for the header badge", async () => {
+  it("carries the post's state on the owner's read of the site, for the header badge", async () => {
     const stateOf = async () =>
       (
         await (
-          await handleDesigns(owner('GET', '/api/designs/d1'))
+          await handleSites(owner('GET', '/api/sites/d1'))
         ).json<{
-          design: { communityState: string | null };
+          site: { communityState: string | null };
         }>()
-      ).design.communityState;
+      ).site.communityState;
     expect(await stateOf()).toBeNull();
     const post = await publish();
     expect(await stateOf()).toBe('listed');
@@ -473,7 +470,7 @@ describe('keeping in step', () => {
   });
 
   // liveworkspace community.md "What lives where": the Trash removes the post, and restoring never republishes it.
-  it('removes a trashed design’s post, and does not bring it back on restore', async () => {
+  it('removes a trashed site’s post, and does not bring it back on restore', async () => {
     const post = await publish();
     index.trashed.add('d1');
     await check();
@@ -491,12 +488,12 @@ describe('keeping in step', () => {
 
   it('closes a post whose design moved into a team library, and deletes one whose link is gone', async () => {
     await publish();
-    db.sql.prepare("UPDATE design SET team_id = 'team-1' WHERE id = 'd1'").run();
+    db.sql.prepare("UPDATE site SET team_id = 'team-1' WHERE id = 'd1'").run();
     await check();
     expect(service.sql.prepare('SELECT document_state FROM posts').get()).toEqual({
       document_state: 'closed',
     });
-    db.sql.prepare('UPDATE design SET team_id = NULL').run();
+    db.sql.prepare('UPDATE site SET team_id = NULL').run();
     db.sql.prepare('DELETE FROM test_share_links').run();
     await check();
     expect(service.sql.prepare('SELECT COUNT(*) AS n FROM posts').get()).toEqual({ n: 0 });
@@ -509,7 +506,7 @@ describe('keeping in step', () => {
       .prepare('SELECT COUNT(*) AS n FROM community_post WHERE hidden_at IS NULL')
       .get();
     expect(listed).toEqual({ n: 1 });
-    const summary = await import('../design-room/design-outbox').then((m) =>
+    const summary = await import('../site-room/site-outbox').then((m) =>
       m.itemSummaryOf({ elements: 1, communityListed: true } as never),
     );
     expect(summary).toMatchObject({ public: true });
@@ -537,7 +534,7 @@ describe('the community link', () => {
     expect([res.status, await res.json()]).toEqual([404, { error: 'not_found' }]);
   });
 
-  it('reads the design with nobody named, and refuses the live room', async () => {
+  it('reads the site with nobody named, and refuses the live room', async () => {
     const res = await community('PUT', { body: { ...body, anonymous: true } });
     const { shareCode } = (await res.json<{ post: { shareCode: string } }>()).post;
     const resolved = await (
@@ -546,9 +543,9 @@ describe('the community link', () => {
       community: { author: { name: string } };
     }>();
     expect(resolved.community.author.name).toBe('Anonymous');
-    const read = await visitor('GET', '/api/designs/d1', shareCode);
+    const read = await visitor('GET', '/api/sites/d1', shareCode);
     expect(read.status).toBe(200);
-    expect((await read.json<{ design: Record<string, unknown> }>()).design).toMatchObject({
+    expect((await read.json<{ site: Record<string, unknown> }>()).site).toMatchObject({
       ownerId: '',
       communityState: null,
       ownerName: null,
@@ -556,7 +553,7 @@ describe('the community link', () => {
       folderId: null,
       source: null,
     });
-    const ticket = await visitor('POST', '/api/designs/d1/room-ticket', shareCode);
+    const ticket = await visitor('POST', '/api/sites/d1/room-ticket', shareCode);
     expect([ticket.status, await ticket.json()]).toEqual([403, { error: 'community_link' }]);
   });
 
@@ -572,7 +569,7 @@ describe('the community link', () => {
     db.sql
       .prepare("UPDATE tabs SET data = ?, element_count = 3, rev = rev + 1 WHERE id = 'tab-d1'")
       .run(JSON.stringify({ elements }));
-    const read = await visitor('GET', '/api/designs/d1/tabs/tab-d1', shareCode);
+    const read = await visitor('GET', '/api/sites/d1/tabs/tab-d1', shareCode);
     expect(read.status).toBe(200);
     const text = await read.text();
     expect(text).toContain('"componentEditBy":"someone"');
@@ -581,12 +578,10 @@ describe('the community link', () => {
 
   it('counts a copy taken through it once per person, and names the copy after the post', async () => {
     const post = await publish();
-    const copy = () => visitor('POST', '/api/designs/d1/copy', post.shareCode, { body: {} });
+    const copy = () => visitor('POST', '/api/sites/d1/copy', post.shareCode, { body: {} });
     const first = await copy();
     expect(first.status).toBe(201);
-    expect((await first.json<{ design: { name: string } }>()).design.name).toBe(
-      'Harbour Studio site',
-    );
+    expect((await first.json<{ site: { name: string } }>()).site.name).toBe('Harbour Studio site');
     await copy();
     await vi.waitFor(() =>
       expect(service.sql.prepare('SELECT copy_count FROM posts').get()).toEqual({ copy_count: 1 }),
@@ -617,11 +612,11 @@ describe('switched off', () => {
   });
 });
 
-describe('a design that changes hands', () => {
+describe('a site that changes hands', () => {
   it("closes its previous owner's post, and lets the new owner publish their own", async () => {
     const post = await publish();
     accounts.profiles.set('user_bob', profileOf('Bob', '#000000'));
-    db.sql.prepare("UPDATE design SET owner_id = 'user_bob' WHERE id = 'd1'").run();
+    db.sql.prepare("UPDATE site SET owner_id = 'user_bob' WHERE id = 'd1'").run();
     await check();
     expect((await share(post.shareCode)).status).toBe(404);
     expect(await gallery()).toEqual([]);

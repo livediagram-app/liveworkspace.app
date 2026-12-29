@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/ui/useToast';
 // (lib/community-share-host.tsx). The header's Public badge follows the post through the community state store.
 export function ShareDialogWithCommunity({
   ownerId,
-  designName,
+  siteName,
   signedIn,
   firstTabEmpty = false,
   author,
@@ -24,14 +24,14 @@ export function ShareDialogWithCommunity({
 }: ShareDialogProps & {
   // The person sharing: the post's owner.
   ownerId: string;
-  designName: string;
+  siteName: string;
   signedIn: boolean;
-  // The design's first tab is open and has nothing on it (docs/specs/025-community/community.md "Publishing").
+  // The site's first tab is open and has nothing on it (docs/specs/025-community/community.md "Publishing").
   firstTabEmpty?: boolean;
   // Who the listing shows as its author.
   author: { name: string; color: string };
 }) {
-  const designId = share.item.id;
+  const siteId = share.item.id;
   // Switched off, the Community is not offered at all (docs/specs/025-community/community.md "Turning the Community
   // off"): the plain Share dialog, with nothing read.
   const communityOn = useCommunityEnabled(API_BASE);
@@ -42,11 +42,11 @@ export function ShareDialogWithCommunity({
     () =>
       livesitesCommunityHost({
         ownerId,
-        designId,
+        siteId,
         version,
         notify: (text, tone) => (tone === 'error' ? toast.error(text) : toast.success(text)),
       }),
-    [ownerId, designId, version, toast],
+    [ownerId, siteId, version, toast],
   );
   return (
     <SharedShareDialogWithCommunity
@@ -54,13 +54,13 @@ export function ShareDialogWithCommunity({
       community={communityShareInput({
         host,
         ownerId,
-        designId,
-        designName,
+        siteId,
+        siteName,
         signedIn,
         communityOn,
         firstTabEmpty,
         author,
-        onStateChange: (state) => setCommunityState(designId, state),
+        onStateChange: (state) => setCommunityState(siteId, state),
       })}
     />
   );

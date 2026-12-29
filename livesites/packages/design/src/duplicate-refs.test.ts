@@ -54,7 +54,7 @@ describe('remapTabLinks', () => {
     const els: Element[] = [
       shape('a', { link: { kind: 'tab', tabId: 't1' } }),
       shape('b', { link: { kind: 'element', tabId: 't1', elementId: 'a' } }),
-      shape('c', { link: { kind: 'design', designId: 'd', name: 'D' } }),
+      shape('c', { link: { kind: 'site', siteId: 'd', name: 'D' } }),
       shape('d', { link: { kind: 'url', url: 'https://x' } }),
       shape('e', { link: { kind: 'tab', tabId: 'elsewhere' } }),
     ];
@@ -62,7 +62,7 @@ describe('remapTabLinks', () => {
     expect(out.map((e) => e.link)).toEqual([
       { kind: 'tab', tabId: 'T1' },
       { kind: 'element', tabId: 'T1', elementId: 'a' },
-      { kind: 'design', designId: 'd', name: 'D' },
+      { kind: 'site', siteId: 'd', name: 'D' },
       { kind: 'url', url: 'https://x' },
       { kind: 'tab', tabId: 'elsewhere' },
     ]);

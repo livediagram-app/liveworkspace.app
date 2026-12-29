@@ -1,4 +1,4 @@
-// What an empty tab's template start offers (docs/specs/007-editor/start-diagramming.md): Start Designing on a
+// What an empty tab's template start offers (docs/specs/007-editor/start-diagramming.md): Start Building on a
 // Pages tab. Every listed template, a rail over them (Recommended, then groups) and the search across them. The
 // start groups them as the catalogue does, by what each site is for, after Blank Pages (OWN_GROUPS). Drawn from the template catalogue, so a new template joins its group with no change here. Pure: the
 // panel draws what these return.

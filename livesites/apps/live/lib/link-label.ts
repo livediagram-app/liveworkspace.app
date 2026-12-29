@@ -2,7 +2,7 @@ import { describeScreenLink, type ElementLink, type Page } from '@livesites/desi
 
 // Human-readable destination for a link, shown in the hover card on a
 // link badge so a user can see WHERE a link goes before clicking it.
-// `tabs` (id + name of this design's tabs) lets tab / element links
+// `tabs` (id + name of this site's tabs) lets tab / element links
 // name their target tab instead of a generic phrase; pass it wherever
 // the tab list is on hand. The URL + design name cases stand alone.
 // `pages` (the tab's pages) lets a screen link name its screen, or read as broken when its page
@@ -18,7 +18,7 @@ export function describeLink(
       return pages ? describeScreenLink(link, pages) : 'Goes to a screen on this tab';
     case 'url':
       return link.url;
-    case 'design':
+    case 'site':
       return `Design: ${link.name}`;
     case 'tab':
     case 'element': {

@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ctx: { value: Record<string, unknown> | null } = { value: null };
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useOptionalEditorContext: () => ctx.value }));
+vi.mock('@/app/site/[id]/EditorContext', () => ({ useOptionalEditorContext: () => ctx.value }));
 
 const view = await import('./site-view');
 

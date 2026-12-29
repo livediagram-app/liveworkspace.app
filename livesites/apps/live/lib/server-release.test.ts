@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DESIGN_FORMAT, parseBuildId } from '@livesites/api-schema';
+import { SITE_FORMAT, parseBuildId } from '@livesites/api-schema';
 import {
   EDITOR_BUILD_ID,
   isStaleBuild,
   noteServerBuild,
   serverBuild,
-  noteServerDesignFormat,
+  noteServerSiteFormat,
   resetServerReleaseForTests,
-  serverDesignFormat,
+  serverSiteFormat,
   subscribeServerRelease,
 } from './server-release';
 
@@ -16,34 +16,34 @@ afterEach(() => resetServerReleaseForTests());
 
 describe('the server design format', () => {
   it('starts unknown', () => {
-    expect(serverDesignFormat()).toBeNull();
+    expect(serverSiteFormat()).toBeNull();
   });
 
   it('keeps a number equal to or lower than this editor as heard', () => {
-    noteServerDesignFormat(String(DESIGN_FORMAT));
-    expect(serverDesignFormat()).toBe(DESIGN_FORMAT);
-    noteServerDesignFormat(DESIGN_FORMAT - 1);
-    expect(serverDesignFormat()).toBe(DESIGN_FORMAT);
-    noteServerDesignFormat(String(DESIGN_FORMAT + 1));
-    expect(serverDesignFormat()).toBe(DESIGN_FORMAT + 1);
+    noteServerSiteFormat(String(SITE_FORMAT));
+    expect(serverSiteFormat()).toBe(SITE_FORMAT);
+    noteServerSiteFormat(SITE_FORMAT - 1);
+    expect(serverSiteFormat()).toBe(SITE_FORMAT);
+    noteServerSiteFormat(String(SITE_FORMAT + 1));
+    expect(serverSiteFormat()).toBe(SITE_FORMAT + 1);
   });
 
   it('keeps the highest number heard and tells listeners only when it rises', () => {
     const listener = vi.fn();
     const unsubscribe = subscribeServerRelease(listener);
-    noteServerDesignFormat(DESIGN_FORMAT + 1);
-    noteServerDesignFormat(DESIGN_FORMAT);
-    noteServerDesignFormat(DESIGN_FORMAT + 1);
-    expect(serverDesignFormat()).toBe(DESIGN_FORMAT + 1);
+    noteServerSiteFormat(SITE_FORMAT + 1);
+    noteServerSiteFormat(SITE_FORMAT);
+    noteServerSiteFormat(SITE_FORMAT + 1);
+    expect(serverSiteFormat()).toBe(SITE_FORMAT + 1);
     expect(listener).toHaveBeenCalledTimes(1);
     unsubscribe();
-    noteServerDesignFormat(DESIGN_FORMAT + 2);
+    noteServerSiteFormat(SITE_FORMAT + 2);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it('ignores anything that is not a format number', () => {
-    for (const junk of [null, undefined, '', 'two', -3, 0, 2.5, {}]) noteServerDesignFormat(junk);
-    expect(serverDesignFormat()).toBeNull();
+    for (const junk of [null, undefined, '', 'two', -3, 0, 2.5, {}]) noteServerSiteFormat(junk);
+    expect(serverSiteFormat()).toBeNull();
   });
 });
 

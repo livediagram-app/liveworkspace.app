@@ -1,9 +1,9 @@
 'use client';
 
 // Who a comment can @-mention, and what follows a mention (docs/specs/012-collaboration/comment-mentions.md). The
-// candidates are the people of the team whose library holds this design, joined and invited, except yourself: the
-// Assign Action picker's rule, for the same reason (a mention should reach someone who can open the design). A
-// personal design or a guest has none. The team is one the account's token names (liveworkspace/docs/specs/003-accounts/accounts.md
+// candidates are the people of the team whose library holds this site, joined and invited, except yourself: the
+// Assign Action picker's rule, for the same reason (a mention should reach someone who can open the site). A
+// personal site or a guest has none. The team is one the account's token names (liveworkspace/docs/specs/003-accounts/accounts.md
 // "Teams"); its people come from the api, which reads them from liveworkspace.
 //
 // The email itself is the api's: it sends one to each person a comment mentions when the comment is saved (a
@@ -22,17 +22,17 @@ const NONE: MentionCandidate[] = [];
 export function useCommentMentions({
   ownerId,
   teams,
-  designTeamId,
+  siteTeamId,
 }: {
   // The signed-in account; null for a guest (no teams, no mentions).
   ownerId: string | null;
   teams: readonly { id: string; name: string }[];
-  designTeamId: string | null;
-  designId: string | null;
+  siteTeamId: string | null;
+  siteId: string | null;
 }) {
   const team = useMemo(
-    () => (ownerId ? (teams.find((t) => t.id === designTeamId) ?? null) : null),
-    [ownerId, teams, designTeamId],
+    () => (ownerId ? (teams.find((t) => t.id === siteTeamId) ?? null) : null),
+    [ownerId, teams, siteTeamId],
   );
   const key = team && ownerId ? `${ownerId}:${team.id}` : null;
   const [loaded, setLoaded] = useState<{ key: string; list: MentionCandidate[] } | null>(null);

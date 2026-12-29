@@ -42,7 +42,7 @@ describe("The panel's Take Offline and Sync Site", () => {
     expect(renderHook(() => useOfflineItemMenu(null)).result.current).toBeUndefined();
   });
 
-  it('offers Take Offline on a design in the library, and runs it on that document', () => {
+  it('offers Take Offline on a site in the library, and runs it on that document', () => {
     const menu = renderHook(() => useOfflineItemMenu('user_ada')).result.current;
     const [verb] = menu!(item());
     expect(verb!.label).toBe('Take Offline');
@@ -50,7 +50,7 @@ describe("The panel's Take Offline and Sync Site", () => {
     expect(state.takeOffline).toHaveBeenCalledWith({ id: 'design-1', name: 'Plan' });
   });
 
-  it('offers Sync Site on a design this browser holds', () => {
+  it('offers Sync Site on a site this browser holds', () => {
     state.offline.add('design-1');
     const menu = renderHook(() => useOfflineItemMenu('user_ada')).result.current;
     const [verb] = menu!(item());

@@ -6,7 +6,7 @@
 // a lingering image so the next paste didn't re-drop it. That works inside one
 // editor instance, and only there: the buffer is component state, so elements
 // could not cross a browser tab, a second window, or a reload, which is exactly
-// where "copy this and put it in that design" happens.
+// where "copy this and put it in that site" happens.
 //
 // So the real elements go on the clipboard now, as text. Text rather than a
 // custom MIME type because `navigator.clipboard.writeText` is the one write
@@ -19,16 +19,16 @@
 // message instead of pasting nonsense.
 
 import {
-  isValidDesignComponent,
+  isValidCanvasComponent,
   isValidElement,
   MAX_COMPONENTS,
   migrateIncomingElements,
-  type DesignComponent,
+  type CanvasComponent,
   ORIGINAL_ONLY_FIELDS,
   type Element,
 } from '@livesites/design';
 
-// 2: freehand points are packed (docs/specs/006-design/stroke-points.md); an older editor
+// 2: freehand points are packed (docs/specs/006-site/stroke-points.md); an older editor
 // refuses a version 2 payload rather than pasting strokes it cannot draw.
 export const CLIPBOARD_SCHEMA_VERSION = 2;
 export const CLIPBOARD_KIND = 'livesites.elements';
@@ -54,7 +54,7 @@ type ClipboardEnvelope = {
   inAppCopy?: string;
   // The mains the copied instances draw (docs/specs/009-elements/components.md "Clipboard"), so a paste into another
   // design adds the ones its library lacks. Absent from a copy holding no instance, and ignored by an older editor.
-  components?: DesignComponent[];
+  components?: CanvasComponent[];
 };
 
 // Fields that carry WHO did something rather than WHAT the element is. They are
@@ -63,7 +63,7 @@ type ClipboardEnvelope = {
 // else's name against a comment.
 //
 // Comments go entirely rather than being anonymised: a thread is a conversation
-// about the original element, and re-attaching it to a copy in another design
+// about the original element, and re-attaching it to a copy in another site
 // misrepresents it whether or not the names survive.
 // An assigned `action` (docs/specs/012-collaboration/assigned-actions.md) is work handed to a person, and carries its own
 // id into the Activity index: a pasted copy made a second action under the
@@ -84,7 +84,7 @@ export function stripIdentity(el: Element): Element {
 /** The clipboard text for a selection. */
 export function serialiseElements(
   elements: Element[],
-  components: readonly DesignComponent[] = [],
+  components: readonly CanvasComponent[] = [],
 ): string {
   const envelope: ClipboardEnvelope = {
     schemaVersion: CLIPBOARD_SCHEMA_VERSION,
@@ -108,7 +108,7 @@ type ClipboardWrite = { text: string; inAppOnly: boolean };
 export function clipboardWriteFor(
   elements: Element[],
   copyId: string,
-  components: readonly DesignComponent[] = [],
+  components: readonly CanvasComponent[] = [],
 ): ClipboardWrite {
   if (elements.length <= MAX_CLIPBOARD_ELEMENTS) {
     const text = serialiseElements(elements, components);
@@ -187,7 +187,7 @@ export function parseElementsPayload(text: string | null | undefined): Element[]
   // Per-element validation, dropping failures rather than refusing the payload:
   // one unreadable element out of forty should cost you that element, not the
   // paste. isValidElement is the same guard the api uses. A payload from an
-  // older editor carries former stored shapes, migrated first (docs/specs/006-design/stroke-points.md).
+  // older editor carries former stored shapes, migrated first (docs/specs/006-site/stroke-points.md).
   const elements = migrateIncomingElements(env.elements).filter(isValidElement);
   if (elements.length === 0) return null;
 
@@ -203,12 +203,12 @@ export function parseElementsPayload(text: string | null | undefined): Element[]
 
 /** The mains a clipboard string carries (each one that validates), or [] when it carries none or is not ours. Never
  *  throws. Read only after parseElementsPayload accepted the same text. */
-export function parseComponentsPayload(text: string | null | undefined): DesignComponent[] {
+export function parseComponentsPayload(text: string | null | undefined): CanvasComponent[] {
   if (!text || text.length > MAX_CLIPBOARD_BYTES || !text.includes('"components"')) return [];
   try {
     const env = JSON.parse(text) as Partial<ClipboardEnvelope>;
     if (env.kind !== CLIPBOARD_KIND || !Array.isArray(env.components)) return [];
-    return env.components.slice(0, MAX_COMPONENTS).filter(isValidDesignComponent);
+    return env.components.slice(0, MAX_COMPONENTS).filter(isValidCanvasComponent);
   } catch {
     return [];
   }

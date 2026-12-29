@@ -60,11 +60,11 @@ describe('getNotificationPrefs', () => {
   it('reads both scopes: only an explicit false turns one off', async () => {
     accounts.settings.set('user_ann', {
       all: { notifyComments: false, notifyMentions: 'no' },
-      app: { notifyDesignJoin: false },
+      app: { notifySiteJoin: false },
       updatedAt: 1,
     });
     expect(await getNotificationPrefs(env, 'user_ann')).toEqual({
-      notifyDesignJoin: false,
+      notifySiteJoin: false,
       notifyInviteResponse: true,
       notifyComments: false,
       notifyMilestones: true,

@@ -1,5 +1,5 @@
 import { titleCase } from '@livesites/api-schema';
-import { UNTITLED_DESIGN_NAME, isUntitledDesignName } from './legacy-untitled';
+import { UNTITLED_SITE_NAME, isUntitledSiteName } from './legacy-untitled';
 
 // The Pages templates (docs/specs/008-canvas/canvas-and-palette.md "Templates"): every template opens in Pages,
 // on pages of its own.
@@ -116,7 +116,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
 
 // True when `value` names a template in the catalogue. The guard for a kind
 // that arrives as a plain string from outside the type system: the MCP
-// `template` argument, the `/new?template=<kind>` query (docs/specs/007-editor/new-design-route.md).
+// `template` argument, the `/new?template=<kind>` query (docs/specs/007-editor/new-site-route.md).
 export function isTemplateKind(value: unknown): value is TemplateKind {
   return typeof value === 'string' && TEMPLATES.some((t) => t.kind === value);
 }
@@ -141,7 +141,7 @@ export function templateKindOf(value: unknown): TemplateKind | null {
 }
 
 // The editor URL that creates this template without the wizard and opens it
-// (docs/specs/007-editor/new-design-route.md): what an outside surface links to, such as the marketing site's
+// (docs/specs/007-editor/new-site-route.md): what an outside surface links to, such as the marketing site's
 // template gallery (docs/specs/019-marketing/marketing-site.md). The route is the editor's; the builder lives
 // here so every caller spells the query the same way `isTemplateKind` reads.
 export function templateCreateHref(kind: TemplateKind): string {
@@ -151,13 +151,13 @@ export function templateCreateHref(kind: TemplateKind): string {
 // Default name for a freshly-created site: "Untitled <Template Title>" in
 // title case so a templated site is recognisable in the Explorer (e.g.
 // "Untitled Portfolio"), while a blank one (or no template) keeps the plain
-// "Untitled design" (UNTITLED_DESIGN_NAME, legacy-untitled.ts).
+// "Untitled design" (UNTITLED_SITE_NAME, legacy-untitled.ts).
 
 export function untitledNameForTemplate(kind: TemplateKind | null): string {
-  if (!kind || kind === 'blank') return UNTITLED_DESIGN_NAME;
+  if (!kind || kind === 'blank') return UNTITLED_SITE_NAME;
   // A blank names what it makes ("Untitled Desktop Page"), not the card ("Blank Desktop Page").
   const title = TEMPLATES.find((t) => t.kind === kind)?.title.replace(/^Blank /, '');
-  return title ? `Untitled ${titleCase(title)}` : UNTITLED_DESIGN_NAME;
+  return title ? `Untitled ${titleCase(title)}` : UNTITLED_SITE_NAME;
 }
 
 // Every name a design is given before anyone names it: each template's untitled name, plus "Untitled design" and
@@ -167,13 +167,13 @@ let DEFAULT_NAMES: ReadonlySet<string> | null = null;
 const RETIRED_UNTITLED_NAMES: readonly string[] = ['Untitled Illustration'];
 
 /**
- * Whether a design still has a default name (docs/specs/007-editor/new-design-route.md "What `/new` makes"), so a
+ * Whether a design still has a default name (docs/specs/007-editor/new-site-route.md "What `/new` makes"), so a
  * template picked on its first tab may name it after itself. A name someone gave it is never default.
  */
-export function isDefaultDesignName(name: string): boolean {
+export function isDefaultSiteName(name: string): boolean {
   DEFAULT_NAMES ??= new Set([
     ...TEMPLATES.map((t) => untitledNameForTemplate(t.kind)),
     ...RETIRED_UNTITLED_NAMES,
   ]);
-  return isUntitledDesignName(name) || DEFAULT_NAMES.has(name);
+  return isUntitledSiteName(name) || DEFAULT_NAMES.has(name);
 }

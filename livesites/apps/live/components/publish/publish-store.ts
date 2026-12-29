@@ -1,5 +1,5 @@
 // What the pill, the bottom strip's line and the sheet share (docs/specs/040-publishing/blueprints/publish-panel.md):
-// the open design's publish status, whether the sheet is open, and the publish running now with its steps. One
+// the open site's publish status, whether the sheet is open, and the publish running now with its steps. One
 // module-level store, so the three read one truth wherever each is mounted.
 import { useSyncExternalStore } from 'react';
 import {
@@ -32,7 +32,7 @@ export type PublishRun = {
 };
 
 export type PublishState = {
-  designId: string | null;
+  siteId: string | null;
   who: PublishWho | null;
   status: PublishStatus | null;
   /** Why the status could not be read, or null. */
@@ -43,7 +43,7 @@ export type PublishState = {
 };
 
 const EMPTY: PublishState = {
-  designId: null,
+  siteId: null,
   who: null,
   status: null,
   loadError: null,
@@ -77,19 +77,19 @@ export function usePublishState<T>(pick: (s: PublishState) => T): T {
   );
 }
 
-/** The design the panel speaks for: a new one starts from nothing. */
-export function bindPublishDesign(designId: string | null, who: PublishWho | null) {
-  if (designId !== state.designId) {
-    state = { ...EMPTY, designId, who };
+/** The site the panel speaks for: a new one starts from nothing. */
+export function bindPublishSite(siteId: string | null, who: PublishWho | null) {
+  if (siteId !== state.siteId) {
+    state = { ...EMPTY, siteId, who };
     for (const l of listeners) l();
     return;
   }
   if (who?.ownerId !== state.who?.ownerId || who?.shareCode !== state.who?.shareCode) set({ who });
 }
 
-/** A status the server answered (a door's reply, a refresh). Ignored once another design is open. */
-export function acceptStatus(designId: string, status: PublishStatus) {
-  if (designId !== state.designId) return;
+/** A status the server answered (a door's reply, a refresh). Ignored once another site is open. */
+export function acceptStatus(siteId: string, status: PublishStatus) {
+  if (siteId !== state.siteId) return;
   set({ status, loadError: null });
 }
 
@@ -97,16 +97,16 @@ let loadSeq = 0;
 
 /** Reads the status again. A failure keeps the last status it had and says why. */
 export async function refreshPublishStatus(): Promise<void> {
-  const { designId, who } = state;
-  if (!designId || !who) return;
+  const { siteId, who } = state;
+  if (!siteId || !who) return;
   const seq = ++loadSeq;
   set({ loading: true });
   try {
-    const status = await loadPublishStatus(who, designId);
-    if (seq !== loadSeq || designId !== state.designId) return;
+    const status = await loadPublishStatus(who, siteId);
+    if (seq !== loadSeq || siteId !== state.siteId) return;
     set({ status, loadError: null, loading: false });
   } catch (err) {
-    if (seq !== loadSeq || designId !== state.designId) return;
+    if (seq !== loadSeq || siteId !== state.siteId) return;
     set({
       loadError: err instanceof PublishRequestError ? err.refusal.error : 'publish_failed',
       loading: false,
@@ -162,10 +162,10 @@ export function runAfter(run: PublishRun, event: PublishEvent): PublishRun {
   };
 }
 
-/** Publishes the open design, the run's steps going into the store as they arrive. */
+/** Publishes the open site, the run's steps going into the store as they arrive. */
 export async function startPublish(name?: string): Promise<void> {
-  const { designId, who } = state;
-  if (!designId || !who || (state.run && state.run.outcome === null)) return;
+  const { siteId, who } = state;
+  if (!siteId || !who || (state.run && state.run.outcome === null)) return;
   let run: PublishRun = {
     steps: [],
     percent: 2,
@@ -175,12 +175,12 @@ export async function startPublish(name?: string): Promise<void> {
     startedAt: Date.now(),
   };
   set({ run });
-  const last = await publishSite(who, designId, name, (event) => {
-    if (designId !== state.designId) return;
+  const last = await publishSite(who, siteId, name, (event) => {
+    if (siteId !== state.siteId) return;
     run = runAfter(run, event);
     set({ run });
   });
-  if (designId !== state.designId) return;
+  if (siteId !== state.siteId) return;
   if (last.type === 'done') {
     // A publish that went live, as the closed vocabulary words an item sent out (Document·Exported); never a name.
     track('Document', 'Exported', 'Publish');

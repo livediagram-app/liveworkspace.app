@@ -5,7 +5,7 @@ import type { Element, ElementId, Tab } from './index';
 import { boardPart } from '@liveworkspace/element-model/geometry';
 import { holdsAsContainer } from '@liveworkspace/element-model/containment';
 
-// Photoshop-style layers (docs/specs/006-design/layers.md). A tab optionally carries an ordered
+// Photoshop-style layers (docs/specs/006-site/layers.md). A tab optionally carries an ordered
 // `layers` array (BOTTOM -> TOP: index 0 paints lowest) and each element
 // points into it via `layerId`. Everything here is pure: helpers take a
 // tab (or an element list + the raw layers array) and return a new value,
@@ -14,7 +14,7 @@ import { holdsAsContainer } from '@liveworkspace/element-model/containment';
 export type Layer = {
   id: string;
   name: string;
-  // Hidden layers don't render, hit-test, or export (docs/specs/006-design/layers.md). Absent =
+  // Hidden layers don't render, hit-test, or export (docs/specs/006-site/layers.md). Absent =
   // visible, so untouched layers stay byte-light in the stored JSON.
   visible?: boolean;
   // Elements on a locked layer behave like `element.locked` (selectable
@@ -30,7 +30,7 @@ export type Layer = {
 // The lazily-materialised base layer. A FIXED sentinel id (not a random
 // uuid) so two clients that materialise the array concurrently converge
 // on the same base layer, and so elements with a missing `layerId`
-// (everything authored before docs/specs/006-design/layers.md) resolve to it wherever it moves
+// (everything authored before docs/specs/006-site/layers.md) resolve to it wherever it moves
 // in the stack.
 export const DEFAULT_LAYER_ID = 'layer:default';
 export const DEFAULT_LAYER_NAME = 'Layer 1';
@@ -148,7 +148,7 @@ export function visibleLayerElements(elements: Element[], layers: Layer[] | unde
   return elements.filter((el) => !hidden.has(resolveLayerId(el.layerId, ls)));
 }
 
-// What snapping lines up with (docs/specs/006-design/layers.md "Visibility"): the tab's elements minus hidden layers, in array
+// What snapping lines up with (docs/specs/006-site/layers.md "Visibility"): the tab's elements minus hidden layers, in array
 // order, so an arrow end never pins to, and a guide never lines up with, something no one can see. A LOCKED layer stays
 // in (a sequence diagram's messages hang off its locked lifelines). Ids still resolve against the whole tab, so an arrow
 // on a shown layer pinned to a box on a hidden one is a target where it is drawn. One list per element list and layers.
@@ -213,7 +213,7 @@ export function layerElementCounts(tab: Pick<Tab, 'elements' | 'layers'>): Map<s
 }
 
 // The active layer for a tab given the user's remembered choice: the
-// remembered layer when it still exists, else the TOP layer (docs/specs/006-design/layers.md's
+// remembered layer when it still exists, else the TOP layer (docs/specs/006-site/layers.md's
 // default). Session-scoped UI state, never persisted.
 export function resolveActiveLayerId(
   layers: Layer[] | undefined,
@@ -239,7 +239,7 @@ export function isDefaultLayerName(name: string): boolean {
 }
 
 // Stamp the active layer onto elements that appeared in a commit without
-// a valid layer (docs/specs/006-design/layers.md: "every new element lands on the active layer").
+// a valid layer (docs/specs/006-site/layers.md: "every new element lands on the active layer").
 // Called at the editor's single commit choke point so no individual
 // creation path (draw, paste, AI, template, import) carries layer
 // logic. A tab that has never materialised `layers` is left untouched:

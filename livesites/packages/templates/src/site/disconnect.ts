@@ -50,7 +50,7 @@ const ARTICLE_LAYOUT: Readonly<Record<ArticlesShow, string>> = {
 };
 
 /** The ordinary gallery each Designs Show leaves its frames in. */
-const DESIGN_LAYOUT: Readonly<Record<DesignShow, string>> = {
+const SITE_LAYOUT: Readonly<Record<DesignShow, string>> = {
   gallery: 'gallery.grid',
   showcase: 'gallery.grid',
   browser: 'gallery.grid',
@@ -154,7 +154,7 @@ function designSection(
   const items: ItemContent[] = content.pages
     .slice(0, DISCONNECT_MAX_ITEMS)
     .map((p) => ({ title: p.name, image: { alt: p.name } }));
-  const variant = DESIGN_LAYOUT[section.source.show];
+  const variant = SITE_LAYOUT[section.source.show];
   return {
     kind: 'gallery' as const,
     variant,

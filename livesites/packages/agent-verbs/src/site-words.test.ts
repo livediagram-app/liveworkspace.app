@@ -36,10 +36,11 @@ ${text.text}`;
     expect(found(texts)).toEqual([]);
   });
 
-  it('names the item resource site, keeping design and doc as its aliases', async () => {
+  it('names the item resource site, keeping doc as its alias', async () => {
     const { RESOURCE_ALIASES } = await import('./catalogue');
     expect(RESOURCES[0]!.name).toBe('site');
-    expect(RESOURCE_ALIASES).toMatchObject({ design: 'site', doc: 'site' });
+    expect(RESOURCE_ALIASES).toMatchObject({ doc: 'site' });
+    expect(RESOURCE_ALIASES).not.toHaveProperty('design');
     expect(VERBS.filter((v) => v.id.startsWith('design.'))).toEqual([]);
   });
 });
@@ -54,16 +55,16 @@ describe('the guard', () => {
   });
 
   it('leaves the contract alone', () => {
-    expect(itemAsDesign('find_designs lists them; create_design makes one')).toEqual([]);
-    expect(itemAsDesign('The site (designId from find_designs)')).toEqual([]);
-    expect(itemAsDesign('POST /api/designs/<id>/share at /design/shared?s=')).toEqual([]);
+    expect(itemAsDesign('find_sites lists them; create_site makes one')).toEqual([]);
+    expect(itemAsDesign('The site (siteId from find_sites)')).toEqual([]);
+    expect(itemAsDesign('POST /api/sites/<id>/share at /site/shared?s=')).toEqual([]);
     expect(itemAsDesign('archived: Always "design".')).toEqual([]);
     expect(itemAsDesign('Design rules for pages that read well')).toEqual([]);
   });
 
   it('reads a code word whole, wherever its design part sits, and a quoted literal', () => {
     expect(itemAsDesign('see a-b.c/x_design-y and the designs')).toEqual(['the designs']);
-    expect(itemAsDesign('pass designFor or “designs” to the designs')).toEqual(['the designs']);
+    expect(itemAsDesign('pass siteFor or “designs” to the designs')).toEqual(['the designs']);
     expect(itemAsDesign('the design-y and the design.')).toEqual(['the design']);
   });
 

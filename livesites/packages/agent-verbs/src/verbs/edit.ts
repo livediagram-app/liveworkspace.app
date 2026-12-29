@@ -3,7 +3,7 @@
 
 import { z } from 'zod';
 import type { ChangesetResponse } from '@livesites/api-schema';
-import { diffView } from '@livesites/design-views';
+import { diffView } from '@livesites/site-views';
 import { argvToOperationLine } from '@liveworkspace/agent-verbs/argv-line';
 import { readPlainTab } from '../copies';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
@@ -32,7 +32,7 @@ const outputOf = (response: ChangesetResponse) => ({
 
 async function targetOf(ctx: VerbContext, site: string, tab: string | undefined) {
   const found = await tabOf(ctx, site, tab);
-  return { designId: found.design.id, tabId: found.tab.id, tabName: found.tab.name, site };
+  return { siteId: found.site.id, tabId: found.tab.id, tabName: found.tab.name, site };
 }
 
 export const changesetApply = defineVerb({
@@ -182,11 +182,11 @@ export const tabDiff = defineVerb({
   output: z.object({ text: z.string(), json: z.unknown() }),
   run: async (ctx, input) => {
     const found = await tabOf(ctx, input.site, input.tab);
-    const designId = found.design.id;
+    const siteId = found.site.id;
     const tabId = found.tab.id;
-    const before = await ctx.copies?.at(designId, tabId, input.since);
+    const before = await ctx.copies?.at(siteId, tabId, input.since);
     if (!before) {
-      const held = (await ctx.copies?.revisions(designId, tabId)) ?? [];
+      const held = (await ctx.copies?.revisions(siteId, tabId)) ?? [];
       throw new VerbRefusal({
         status: 404,
         code: 'no_copy',
@@ -195,10 +195,10 @@ export const tabDiff = defineVerb({
         hint: `livesites tab view ${JSON.stringify(input.site)} --tab ${JSON.stringify(found.tab.name)}`,
       });
     }
-    const after = await readPlainTab(ctx, designId, tabId);
+    const after = await readPlainTab(ctx, siteId, tabId);
     if (!after) throw new Error('the tab read carried no revision');
-    await ctx.copies!.record(designId, tabId, after);
-    const tabIds = found.design.tabs.map((t) => t.id);
+    await ctx.copies!.record(siteId, tabId, after);
+    const tabIds = found.site.tabs.map((t) => t.id);
     const view = diffView(
       before.tab,
       after.tab,
