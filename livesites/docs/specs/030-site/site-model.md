@@ -236,7 +236,7 @@ editor shows is what publishes (`site/render-page.ts`):
   inert). Every node carries `data-node` (its id) and every section `data-section`, which the editor reads to select.
 - **A Design background is a picture in the stylesheet** (`designCss`, `site-designs.ts`): the published page's
   policy allows a `data:` picture and nothing inline, so each design the page shows is an SVG document
-  (`pageDesignSvg`) in a custom property, `--ls-dz-<hash>` of its design and settings, which every box wearing it
+  (`pageDesignImage`) in a custom property, `--ls-dz-<hash>` of its design and settings, which every box wearing it
   names (`background: var(--ls-dz-…, none) center/cover no-repeat, var(--ls-background)`). The section's own rules
   name only that, so they never change with the theme and the editor's sections stay cached while it is edited. The
   root holds a wide drawing (1440 by 810), a phone's boxes a tall one (780 by 1170, under the Phone container

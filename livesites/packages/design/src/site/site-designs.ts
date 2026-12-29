@@ -10,7 +10,7 @@ import {
   PAGE_DESIGN_FAMILIES,
   DESIGN_RANGES,
   paintPageDesign,
-  pageDesignSvg,
+  pageDesignImage,
   svgDataUrl,
   type DesignPalette,
   type PageDesignFamily,
@@ -96,7 +96,7 @@ export function siteDesignSvg(
     height: size.height,
     font: 'system-ui, sans-serif',
   });
-  return pageDesignSvg(painted, options);
+  return pageDesignImage(painted, options);
 }
 
 /** A design's picture as an image address: its document as a `data:` URL. */

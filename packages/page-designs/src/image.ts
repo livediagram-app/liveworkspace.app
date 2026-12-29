@@ -54,7 +54,7 @@ export const designMoves = (d: Pick<PaintedDesign, 'layers'>): boolean =>
  * moving layer (SMIL) at the design's speed; else it is the still frame every export draws. The document fills
  * whatever box shows it and is cropped to it, centred (`slice`), as a background's `cover` would.
  */
-export function pageDesignSvg(
+export function pageDesignImage(
   d: PaintedDesign,
   options: { animate?: boolean; idPrefix?: string } = {},
 ): string {

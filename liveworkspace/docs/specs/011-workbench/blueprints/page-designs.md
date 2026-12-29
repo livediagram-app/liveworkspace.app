@@ -16,7 +16,7 @@ The engineering detail of [Page Designs](../page-designs.md).
 - `draw-<family>.ts` and `drawers.ts`: each family's drawers, joined by id (typed against the catalogue).
 - `render.ts`: `paintPageDesign` (memoised, `DESIGN_CACHE_MAX` 160 drawings), `pageDesignSvg` (the still frame as a
   group), `calmStops`, `calmMaskCss`, `grainLayerSvg`, `scrimsSvg`, `hashKey`.
-- `image.ts`: `motionMarkup(svg, motion, size)` (a layer's motion as SMIL), `pageDesignSvg(painted, { animate,
+- `image.ts`: `motionMarkup(svg, motion, size)` (a layer's motion as SMIL), `pageDesignImage(painted, { animate,
 idPrefix })` (the whole SVG document, `preserveAspectRatio="xMidYMid slice"`), `svgDataUrl(svg)`, `designMoves`.
 
 livedocuments' `packages/document/src/page-designs/index.ts` re-exports the catalogue, tuning and render modules and
