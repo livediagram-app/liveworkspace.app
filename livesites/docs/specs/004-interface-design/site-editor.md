@@ -343,7 +343,7 @@ touch), and a choice that is visual is picked by its picture, never by a word li
 - **Look** (a section): its kind's variants, as chips; choosing one swaps the layout, words kept.
 - **Content** (text, a button, a link): the words, live as they are typed (one line for a button or link, so Enter
   ends it; a growing box for text). Text adds **Style**, a list of the site's text styles each drawn in its own face,
-  weight and case, with how many places use the one chosen, and **Align**, three alignment glyphs. A button adds
+  weight and case, with how many places use the one chosen, and **Align**, three alignment glyphs (aligned words fill their column's width, so the choice always shows). A button adds
   **Look**, three small buttons drawn as the site draws them (Filled, Outline, Plain).
 - **Link** (a button or link): **Goes To**, as segments, **None**, **Page**, **Website** or **Email**; then the page
   (a list of the site's pages, each with its address, ending with **New Page…**) or the address. New Page… asks for a
@@ -367,6 +367,8 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
   Swipe Row or Two Up); with a whole section selected at Phone, On Phone sets the section's main row or grid (its
   Items, else its first row of two or more), so the choice o1-phone shows is one tap away.
+- **Icon** (an icon): the site's icon set as one grid of glyph tiles, six across, the current one raised; a press
+  swaps the glyph and keeps its colour and size (Thomas, 2026-12-29: "how to change this icon?").
 - **Colour**: **Background** (a group or section) and **Text** (text, an icon, a group or section), each a full-width
   field showing the colour in force (its chip and name) that opens the one
   [colour picker](colour-picker.md) beside the panel: **Auto** (no colour) leading, the site's palette roles as its
@@ -428,7 +430,9 @@ multiple tabs"). The storage keeps the platform's shape (an item holds tabs), bu
 **1**, **2** and **3** show Desktop 1440, iPad Pro 11" and iPhone 17, unless the device shown is already in that
 breakpoint (anyone, any role; [Device preview](device-preview.md)). Escape steps out (words, then a part of an item
 to its item, then a node to its section, then nothing; it also ends Compare and closes Style). Enter types into the
-selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. With an
+selected words, and Mod+V with words selected (a heading, a paragraph, a button's label) puts the clipboard's plain
+text in their place, one change Undo takes back, folded to one blank line at most and cut to the words limit
+(Thomas, 2026-12-29: "click an element on a page and then click paste to replace the text"). Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. With an
 item or a part of one selected these act on the item instead ([Items in a section](#items-in-a-section)): Alt and an
 arrow moves it, Mod+D duplicates it, and Delete removes it when the item itself is selected. Shift+S
 shuffles the look. **C** opens the selected section's comment thread, or with nothing selected starts comment mode

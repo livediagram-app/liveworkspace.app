@@ -13,6 +13,7 @@ import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
 import { ColourField, Field, PictureChoice, SwitchField, swatchReadout } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
+import { IconChoice } from './IconChoice';
 import { ImageControls } from './ImageControls';
 import { LayoutControls } from './LayoutControls';
 import { LinkField } from './LinkField';
@@ -137,6 +138,13 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
               onChange={(link) => set({ link })}
               onNewPage={editor.linkToNewPage}
             />
+          </Field>
+        </PanelSection>
+      ) : null}
+      {node.type === 'icon' ? (
+        <PanelSection title="Icon">
+          <Field label="Icon" k="icon" editor={editor}>
+            <IconChoice value={p.icon} onChange={(icon) => set({ icon })} />
           </Field>
         </PanelSection>
       ) : null}

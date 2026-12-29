@@ -3,7 +3,7 @@
 // node to its section, then nothing selected, and ends Compare); Enter types into the selected words; Delete removes
 // the selected section; Alt+Up and Alt+Down move it; Mod+D duplicates it (with an item or a part of one selected these
 // act on the item: Alt and an arrow moves it, Mod+D duplicates it, Delete removes the item itself); Shift+S shuffles
-// the look; 1, 2 and 3 show
+// the look; Mod+V on selected words puts the clipboard's text in their place; 1, 2 and 3 show
 // Desktop, Tablet and Phone (useSiteViewKeys, every role's). Never while
 // typing in a field, and never on a key pressed inside a panel or a sheet, save Escape, which closes Connect Content
 // first (site-keys.ts).
@@ -16,6 +16,7 @@ import { useShuffle } from './useShuffle';
 import { useSite } from './useSite';
 import { selectedItem } from './items/selected-item';
 import { useItemActions } from './items/useItemActions';
+import { pasteWords } from './paste-words';
 
 /** The keys that act on a selected item: Delete, Mod+D, and Alt with an arrow. */
 function itemKey(e: KeyboardEvent, mod: boolean): boolean {
@@ -32,7 +33,7 @@ function typing(target: EventTarget | null): boolean {
 export function useSiteKeys(on: boolean): void {
   const actions = useSectionActions();
   const shuffle = useShuffle();
-  const { site, canEdit } = useSite();
+  const { site, canEdit, commit } = useSite();
   const items = useItemActions();
   useEffect(() => {
     if (!on) return;
@@ -84,10 +85,26 @@ export function useSiteKeys(on: boolean): void {
       e.preventDefault();
       e.stopImmediatePropagation();
     };
+    // Paste onto selected words (paste-words.ts): the paste event carries the clipboard without asking for it.
+    const onPaste = (e: ClipboardEvent) => {
+      if (e.defaultPrevented || !site || !canEdit) return;
+      if (typing(e.target) || typing(document.activeElement) || panelOwnsKey(e.target)) return;
+      const s = siteEditorState();
+      if (s.editing) return;
+      const raw = e.clipboardData?.getData('text/plain') ?? '';
+      if (!pasteWords(site, s.selection, raw)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      commit((current) => pasteWords(current, s.selection, raw) ?? current);
+    };
     // Capture: ahead of the canvas's own keys, which act on elements a site tab has none of.
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [on, actions, items, shuffle, site, canEdit]);
+    window.addEventListener('paste', onPaste, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('paste', onPaste, true);
+    };
+  }, [on, actions, items, shuffle, site, canEdit, commit]);
 }
 
 /** 1, 2 and 3 show Desktop, Tablet and Phone, for every role: they move the view and change nothing on the site. */

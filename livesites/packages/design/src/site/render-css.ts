@@ -219,13 +219,19 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
           const [k, val] = decl.split(':');
           out[k!] = val!;
         }
-      if (p.textAlign) out['text-align'] = p.textAlign === 'center' ? 'center' : p.textAlign;
+      if (p.textAlign) {
+        out['text-align'] = p.textAlign === 'center' ? 'center' : p.textAlign;
+        // Words as wide as their column, so the alignment has room to show: a text sized to its words looks the same
+        // at every alignment (Thomas, 2026-12-29: "align option does nothing here").
+        out['align-self'] = 'stretch';
+      }
       if (p.measure) out['max-width'] = `${p.measure}ch`;
       if (p.nowrap) {
         out['white-space'] = 'nowrap';
         out['flex-shrink'] = '0';
       }
       if (p.textAlign === 'center' && p.measure) out['margin-inline'] = 'auto';
+      if (p.textAlign === 'end' && p.measure) out['margin-inline-start'] = 'auto';
       boxDecls(p, bp, out, 'leaf');
       break;
     }
