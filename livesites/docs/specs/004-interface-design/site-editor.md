@@ -135,6 +135,12 @@ What an item is, each layout's limits and what a new one holds are the Section L
   caret, and Alt+Up and Alt+Down move a focused row. **Add Plan** sits under the rows. Rows slide in and out as they
   come and go ([motion](motion.md) "Rows that come and go"). A contact section with a form lists its Fields as a
   second group.
+- **A plan's features** are a list of their own (Thomas, 2026-12-29: "I can't add or remove items from the pricing
+  lists inside them?"): pressing a feature line, or its tick, selects that feature, so it takes the item toolbar
+  ("Feature 2 of 4", pressing it selects the line with its tick) and the + handles, and Alt and an arrow, Mod+D and
+  Delete act on it as on any item. With a plan, or any part of it, selected, the Design panel lists that plan's
+  **Features** after the Plans, the plan marked in Plans while one of its features is selected; Add Feature sits
+  under its rows. The other plans' features are not listed, so the panel holds one short list, not every plan's.
 - **The header's Links** are its navigation: the pages it shows, in the site's page order. Their rows reorder those
   pages (the order the Pages sidebar shows too), More holds Move Earlier, Move Later and **Hide from Navigation**,
   and **Add Link** opens a menu of the pages the navigation leaves out (each Shows in Navigation) and **New Page**.
@@ -420,6 +426,10 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
   Swipe Row or Two Up); with a whole section selected at Phone, On Phone sets the section's main row or grid (its
   Items, else its first row of two or more), so the choice o1-phone shows is one tap away.
+  A group turned to Grid starts with a column for each thing it holds, two to three (a card's icon and words take
+  two, never one beside an empty column). Turning a card Side by Side or Grid keeps its icon tile the size it is
+  stacked, at the top of the words, never stretched to their height nor squeezed narrower (Thomas, 2026-12-29: "side
+  by side and grid breaks layout?"): the one renderer's, so the published page matches.
 - **Icon** (an icon): the site's icon set as one grid of glyph tiles, six across, the current one raised; a press
   swaps the glyph and keeps its colour and size (Thomas, 2026-12-29: "how to change this icon?").
 - **Colour**: **Text** (text, an icon, a group or section), a full-width

@@ -21,6 +21,8 @@ export type SelectedItem = {
   noun: [string, string];
   /** The item itself is selected, not a part of it. */
   whole: boolean;
+  /** For a point (a plan's feature), the item whose points they are. */
+  scope?: string;
 };
 
 export function selectedItem(
@@ -31,16 +33,18 @@ export function selectedItem(
   const section = site.sections.find((s) => s.id === selection.sectionId);
   if (!section || isConnectedKind(section.kind)) return null;
   const root = sectionRoot(site, section);
-  const hit = itemOfNode(root, selection.nodeId);
+  const hit = itemOfNode(root, selection.nodeId, { nested: true });
   if (!hit) return null;
+  const owner = hit.scope ? groupItems(root).find((n) => n.id === hit.scope) : undefined;
   return {
     section,
     group: hit.group,
     id: hit.id,
     index: hit.index,
-    ids: groupItems(root, hit.group).map((n) => n.id),
+    ids: groupItems(owner ?? root, hit.group).map((n) => n.id),
     limits: itemLimits(section, hit.group),
     noun: itemNoun(section.kind, hit.group),
     whole: hit.id === selection.nodeId,
+    ...(hit.scope ? { scope: hit.scope } : {}),
   };
 }

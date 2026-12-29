@@ -75,21 +75,30 @@ export function SectionItemsGroups({
   site,
   section,
   selectedId,
+  scope = null,
 }: {
   site: Site;
   section: SiteSection;
   selectedId: string | null;
+  /** With a point selected (a plan's feature), its plan. */
+  scope?: string | null;
 }) {
   if (section.pageId === SITE_HEADER) return <HeaderLinks site={site} />;
   // A section's own paragraphs and buttons list only while one of them is selected: every section has a paragraph,
-  // and a list of one on each would crowd the panel.
-  const groups = sectionItemGroups(site, section).filter(
+  // and a list of one on each would crowd the panel. A plan's features list while the plan, or one of them, is.
+  const plan = scope ?? selectedId;
+  const groups = sectionItemGroups(site, section, { within: plan }).filter(
     (g) => !OWN_GROUPS.has(g.group) || (selectedId !== null && g.ids.includes(selectedId)),
   );
   return (
     <>
       {groups.map((g) => (
-        <ItemsList key={g.group} section={section} list={g} selectedId={selectedId} />
+        <ItemsList
+          key={g.group === 'points' ? `points:${g.scope}` : g.group}
+          section={section}
+          list={g}
+          selectedId={g.group === 'items' && scope ? scope : selectedId}
+        />
       ))}
     </>
   );
@@ -110,7 +119,7 @@ function ItemsList({
   const motion = useRowMotion();
   const [menu, setMenu] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const ol = useRef<HTMLOListElement>(null);
-  const { ids, labels, limits, noun, group } = list;
+  const { ids, labels, limits, noun, group, scope } = list;
   const count = ids.length;
   const one = titleNoun(noun[0]);
   const many = titleNoun(noun[1]);
@@ -146,7 +155,7 @@ function ItemsList({
   };
   const add = () => {
     if (full) return;
-    actions.add(section.id, group);
+    actions.add(section.id, group, undefined, scope);
     motion.enter(count);
   };
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {

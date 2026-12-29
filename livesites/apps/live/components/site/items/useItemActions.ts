@@ -34,21 +34,34 @@ export function useItemActions() {
   const undo = useOptionalEditorContext()?.undo;
   return useMemo(() => {
     const sectionOf = (sectionId: string) => site?.sections.find((s) => s.id === sectionId);
-    const itemsOf = (sectionId: string, group: ItemGroup) => {
+    const itemsOf = (sectionId: string, group: ItemGroup, itemId: string) => {
       const section = sectionOf(sectionId);
-      return section && site ? groupItems(sectionRoot(site, section), group) : [];
+      if (!section || !site) return [];
+      const root = sectionRoot(site, section);
+      if (group !== 'points') return groupItems(root, group);
+      // A point's list is its plan's.
+      const owner = groupItems(root).find((p) =>
+        groupItems(p, 'points').some((r) => r.id === itemId),
+      );
+      return owner ? groupItems(owner, 'points') : [];
     };
     /** The item selected, so the panel and the canvas both mark it. */
     const select = (sectionId: string, itemId: string) =>
       setSiteEditor({ selection: { sectionId, nodeId: itemId }, editing: null, menu: null });
     return {
       select,
-      /** A new item at place `at` (absent: the end), with its sibling's structure and placeholder words; selected. */
-      add(sectionId: string, group: ItemGroup, at?: number) {
+      /** A new item at place `at` (absent: the end), with its sibling's structure and placeholder words; selected.
+       *  A point (a plan's feature) names its plan as `scope`. */
+      add(sectionId: string, group: ItemGroup, at?: number, scope?: string) {
         const id = siteNodeId();
         commit(
           (s) =>
-            addSectionItem(s, sectionId, { group, id, ...(at === undefined ? {} : { at }) }).site,
+            addSectionItem(s, sectionId, {
+              group,
+              id,
+              ...(at === undefined ? {} : { at }),
+              ...(scope ? { scope } : {}),
+            }).site,
         );
         select(sectionId, id);
         track('Element', 'Added', 'SiteItem');
@@ -61,7 +74,7 @@ export function useItemActions() {
       },
       remove(sectionId: string, itemId: string, group: ItemGroup) {
         const section = sectionOf(sectionId);
-        const items = itemsOf(sectionId, group);
+        const items = itemsOf(sectionId, group, itemId);
         const at = items.findIndex((it) => it.id === itemId);
         if (!section || at < 0 || items.length <= itemLimits(section, group).min) return;
         const name = toastName(itemLabel(items[at]!));

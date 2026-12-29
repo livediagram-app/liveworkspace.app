@@ -26,12 +26,14 @@ import { extractContent, type ItemContent, type SectionContent } from './section
 import { KEPT_GROUP, keepLeftovers } from './section-keep';
 import { fillFromSample, sampleContent, sectionVariant } from './section-library';
 import { MOST_BUTTONS, mostParagraphs, ownSlotNodes } from './section-more';
+import { NEW_POINT, POINT_LIMITS, pointNoun, pointRows, setPointWords } from './section-points';
 
 /** A section's repeating groups: its items, a contact form's fields, and its own paragraphs and buttons. */
 export const ITEM_GROUPS = ['items', 'fields', 'paragraphs', 'buttons'] as const;
-export type ItemGroup = (typeof ITEM_GROUPS)[number];
+/** The section's groups, and `points`: the list inside one item (a plan's features), scoped to that item. */
+export type ItemGroup = (typeof ITEM_GROUPS)[number] | 'points';
 
-const SLOT: Record<ItemGroup, string> = {
+const SLOT: Record<(typeof ITEM_GROUPS)[number], string> = {
   items: SLOTS.item,
   fields: SLOTS.field,
   paragraphs: SLOTS.body,
@@ -63,6 +65,7 @@ export function itemNoun(kind: SectionKind, group: ItemGroup = 'items'): [string
   if (group === 'fields') return ['field', 'fields'];
   if (group === 'paragraphs') return ['paragraph', 'paragraphs'];
   if (group === 'buttons') return ['button', 'buttons'];
+  if (group === 'points') return pointNoun(kind);
   return NOUNS[kind] ?? ['item', 'items'];
 }
 
@@ -104,6 +107,7 @@ export function itemLimits(
   group: ItemGroup = 'items',
 ): ItemLimits {
   if (group === 'fields') return FIELD_LIMITS;
+  if (group === 'points') return POINT_LIMITS;
   if (group === 'paragraphs') return { min: 1, max: mostParagraphs(section.kind) };
   if (group === 'buttons') return { min: 1, max: mostButtons(section.variant) };
   return (
@@ -131,8 +135,10 @@ function mostButtons(variantId: string | undefined): number {
 
 // --- Reading -------------------------------------------------------------------------------------------------------
 
-/** A group's items in the order the page shows them, leaving out what Swap Layout keeps hidden. */
+/** A group's items in the order the page shows them, leaving out what Swap Layout keeps hidden. For `points`, `root`
+ *  is the item whose points they are. */
 export function groupItems(root: SiteNode, group: ItemGroup = 'items'): SiteNode[] {
+  if (group === 'points') return pointRows(root)?.rows ?? [];
   const slot = SLOT[group];
   if (isOwnGroup(group)) return ownSlotNodes(root, slot);
   const out: SiteNode[] = [];
@@ -147,11 +153,21 @@ export function groupItems(root: SiteNode, group: ItemGroup = 'items'): SiteNode
   return out;
 }
 
-/** The item a node is, or is inside: its group, id and place. Null for a node in no item. */
+export type ItemHit = {
+  group: ItemGroup;
+  id: string;
+  index: number;
+  /** For a point, the item whose points they are. */
+  scope?: string;
+};
+
+/** The item a node is, or is inside: its group, id and place. Null for a node in no item. With `nested`, a point of an
+ *  item's list (a plan's feature), or a node inside one, is that point, its item its scope. */
 export function itemOfNode(
   root: SiteNode,
   nodeId: string,
-): { group: ItemGroup; id: string; index: number } | null {
+  opts: { nested?: boolean } = {},
+): ItemHit | null {
   const path: SiteNode[] = [];
   const find = (n: SiteNode): boolean => {
     path.push(n);
@@ -162,6 +178,14 @@ export function itemOfNode(
   };
   if (!find(root)) return null;
   if (path.some((n) => n.name === KEPT_GROUP)) return null;
+  if (opts.nested) {
+    const at = path.findLastIndex((n) => n.name === SLOTS.item);
+    const rows = at >= 0 ? groupItems(path[at]!, 'points') : [];
+    for (let i = path.length - 1; i > at && rows.length; i--) {
+      const index = rows.findIndex((r) => r.id === path[i]!.id);
+      if (index >= 0) return { group: 'points', id: rows[index]!.id, index, scope: path[at]!.id };
+    }
+  }
   for (let i = path.length - 1; i > 0; i--) {
     const n = path[i]!;
     for (const group of ITEM_GROUPS) {
@@ -189,6 +213,7 @@ export function itemLabel(item: SiteNode): string {
   walk(item);
   for (const slot of [
     SLOTS.itemTitle,
+    SLOTS.itemPoint,
     SLOTS.itemText,
     SLOTS.itemMeta,
     SLOTS.itemImage,
@@ -207,10 +232,17 @@ export type SectionItems = {
   limits: ItemLimits;
   /** One and many ("plan", "plans"). */
   noun: [string, string];
+  /** For `points`, the item whose points they are. */
+  scope?: string;
 };
 
-/** The groups a section's items can be changed in, items first. None for a connected section, or one with none. */
-export function sectionItemGroups(site: Site, section: SiteSection): SectionItems[] {
+/** The groups a section's items can be changed in, items first. None for a connected section, or one with none.
+ *  With `within` (an item's id), that item's points follow its items, when it has any. */
+export function sectionItemGroups(
+  site: Site,
+  section: SiteSection,
+  opts: { within?: string | null } = {},
+): SectionItems[] {
   if (isConnectedKind(section.kind)) return [];
   const root = sectionRoot(site, section);
   const out: SectionItems[] = [];
@@ -224,6 +256,18 @@ export function sectionItemGroups(site: Site, section: SiteSection): SectionItem
       limits: itemLimits(section, group),
       noun: itemNoun(section.kind, group),
     });
+    if (group !== 'items' || !opts.within) continue;
+    const owner = items.find((n) => n.id === opts.within);
+    const points = owner ? groupItems(owner, 'points') : [];
+    if (points.length)
+      out.push({
+        group: 'points',
+        ids: points.map((n) => n.id),
+        labels: points.map(itemLabel),
+        limits: POINT_LIMITS,
+        noun: pointNoun(section.kind),
+        scope: owner!.id,
+      });
   }
   return out;
 }
@@ -392,35 +436,12 @@ function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): SiteNod
  *  off for fewer. */
 function withPoints(item: SiteNode, points: string[]): SiteNode {
   if (!points.length) return item;
-  const paths: SiteNode[][] = [];
-  const walk = (n: SiteNode, path: SiteNode[]) => {
-    const here = [...path, n];
-    if (n.name === SLOTS.itemPoint) paths.push(here);
-    for (const c of n.children ?? []) walk(c, here);
-  };
-  walk(item, []);
-  if (!paths.length) return item;
-  // The node holding one row per point: the points' common parent, or with one point the parent of its row (a tick
-  // and its words) when it has one.
-  let holder: SiteNode;
-  if (paths.length > 1) {
-    let d = 0;
-    while (paths.every((p) => p[d] && p[d] === paths[0]![d])) d++;
-    holder = paths[0]![d - 1]!;
-  } else {
-    const p = paths[0]!;
-    const parent = p[p.length - 2]!;
-    holder = (parent.children?.length ?? 0) > 1 && p.length >= 3 ? p[p.length - 3]! : parent;
-  }
+  const found = pointRows(item);
+  if (!found) return item;
+  const { holder, rows } = found;
   const kids = holder.children ?? [];
-  const rows = kids.filter((c) => c.name === SLOTS.itemPoint || hasPoint(c));
-  if (!rows.length) return item;
-  const setPoint = (row: SiteNode, words: string): SiteNode =>
-    row.name === SLOTS.itemPoint
-      ? { ...row, props: { ...row.props, text: words } }
-      : { ...row, children: row.children?.map((c) => setPoint(c, words)) };
   const next = points.map((words, i) =>
-    setPoint(i < rows.length ? rows[i]! : cloneTree(rows[rows.length - 1]!), words),
+    setPointWords(i < rows.length ? rows[i]! : cloneTree(rows[rows.length - 1]!), words),
   );
   const first = kids.indexOf(rows[0]!);
   const others = kids.filter((c) => !rows.includes(c));
@@ -433,9 +454,6 @@ function withPoints(item: SiteNode, points: string[]): SiteNode {
         : n;
   return swap(item);
 }
-
-const hasPoint = (n: SiteNode): boolean =>
-  n.name === SLOTS.itemPoint || (n.children ?? []).some(hasPoint);
 
 /** A field made new: its label, a line of text, no placeholder of its own. */
 function freshField(field: SiteNode, content: ItemContent): SiteNode {
@@ -511,10 +529,25 @@ type Plan = {
   limits: ItemLimits;
 };
 
-function planOf(site: Site, sectionId: string, group: ItemGroup): Plan | null {
+/** The item `nodeId` is, or is inside, in the section's tree. */
+function ownerItem(root: SiteNode, nodeId: string): SiteNode | null {
+  const hit = itemOfNode(root, nodeId);
+  if (!hit || hit.group !== 'items') return null;
+  return groupItems(root).find((n) => n.id === hit.id) ?? null;
+}
+
+/** A group's plan. For `points`, `anchor` names the item whose points they are, or a point or a node inside one. */
+function planOf(site: Site, sectionId: string, group: ItemGroup, anchor?: string): Plan | null {
   const section = site.sections.find((s) => s.id === sectionId);
   if (!section || isConnectedKind(section.kind)) return null;
   const root = sectionRoot(site, section);
+  if (group === 'points') {
+    const owner = anchor ? ownerItem(root, anchor) : null;
+    const items = owner ? groupItems(owner, 'points') : [];
+    if (!owner || !items.length) return null;
+    const shape = { spread: false, ruled: false, columnsFollow: false };
+    return { section, root, items, shape, limits: POINT_LIMITS };
+  }
   const items = groupItems(root, group);
   if (!items.length) return null;
   // A form's fields, and a section's paragraphs and buttons, always sit in one group, side by side.
@@ -641,10 +674,17 @@ function insertAt(site: Site, plan: Plan, at: number, made: SiteNode): Site {
 export function addSectionItem(
   site: Site,
   sectionId: string,
-  opts: { group?: ItemGroup; at?: number; content?: ItemContent; id?: string } = {},
+  opts: {
+    group?: ItemGroup;
+    at?: number;
+    content?: ItemContent;
+    id?: string;
+    /** For `points`, the item whose points they are. */
+    scope?: string;
+  } = {},
 ): ItemEdit {
   const group = opts.group ?? 'items';
-  const plan = planOf(site, sectionId, group);
+  const plan = planOf(site, sectionId, group, opts.scope);
   if (!plan || plan.items.length >= plan.limits.max) return { site, id: null };
   const n = plan.items.length;
   const at = Math.max(0, Math.min(n, opts.at ?? n));
@@ -661,6 +701,13 @@ export function addSectionItem(
     const template = templateFor(plan.items, at);
     if (countNodes(plan.root) + 1 > SITE_LIMITS.nodes) return { site, id: null };
     const made = { ...freshOwn(cloneTree(template), group, opts.content ?? {}), id };
+    return { site: insertAt(site, plan, at, made), id };
+  }
+  if (group === 'points') {
+    const template = templateFor(plan.items, at);
+    if (countNodes(plan.root) + countNodes(template) > SITE_LIMITS.nodes) return { site, id: null };
+    const words = opts.content?.text ?? opts.content?.title ?? NEW_POINT;
+    const made = { ...setPointWords(cloneTree(template), words), id };
     return { site: insertAt(site, plan, at, made), id };
   }
   const words: ItemContent = { ...placeholderItem(plan.section.kind), ...opts.content };
@@ -686,7 +733,7 @@ export function duplicateSectionItem(
   opts: { group?: ItemGroup; id?: string } = {},
 ): ItemEdit {
   const group = opts.group ?? groupOfItem(site, sectionId, itemId);
-  const plan = group ? planOf(site, sectionId, group) : null;
+  const plan = group ? planOf(site, sectionId, group, itemId) : null;
   if (!plan || plan.items.length >= plan.limits.max) return { site, id: null };
   const k = plan.items.findIndex((it) => it.id === itemId);
   if (k < 0) return { site, id: null };
@@ -707,7 +754,7 @@ export function duplicateSectionItem(
 /** An item taken away; never below the layout's fewest. */
 export function removeSectionItem(site: Site, sectionId: string, itemId: string): Site {
   const group = groupOfItem(site, sectionId, itemId);
-  const plan = group ? planOf(site, sectionId, group) : null;
+  const plan = group ? planOf(site, sectionId, group, itemId) : null;
   if (!plan || plan.items.length <= plan.limits.min) return site;
   const k = plan.items.findIndex((it) => it.id === itemId);
   if (k < 0) return site;
@@ -736,7 +783,7 @@ export function removeSectionItem(site: Site, sectionId: string, itemId: string)
 /** An item moved to place `to` (0 first) among its group's. */
 export function moveSectionItem(site: Site, sectionId: string, itemId: string, to: number): Site {
   const group = groupOfItem(site, sectionId, itemId);
-  const plan = group ? planOf(site, sectionId, group) : null;
+  const plan = group ? planOf(site, sectionId, group, itemId) : null;
   if (!plan) return site;
   const from = plan.items.findIndex((it) => it.id === itemId);
   const target = Math.max(0, Math.min(plan.items.length - 1, to));
@@ -771,5 +818,6 @@ export function groupOfItem(site: Site, sectionId: string, itemId: string): Item
   const root = sectionRoot(site, section);
   for (const group of ITEM_GROUPS)
     if (groupItems(root, group).some((it) => it.id === itemId)) return group;
-  return null;
+  const hit = itemOfNode(root, itemId, { nested: true });
+  return hit?.group === 'points' && hit.id === itemId ? 'points' : null;
 }

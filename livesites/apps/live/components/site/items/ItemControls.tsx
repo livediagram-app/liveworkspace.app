@@ -239,7 +239,9 @@ export function ItemControls({
             aria-label={label}
             data-item-add={where}
             onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => actions.add(section.id, group, where === 'before' ? index : index + 1)}
+            onClick={() =>
+              actions.add(section.id, group, where === 'before' ? index : index + 1, item.scope)
+            }
             className="relative touch-target flex size-[22px] cursor-pointer items-center justify-center rounded-full border border-cyan-600 bg-white text-cyan-700 shadow-sm outline-none transition-[background-color,color,box-shadow] duration-micro hover:bg-cyan-600 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-1 dark:border-cyan-400 dark:bg-slate-900 dark:text-cyan-300 dark:hover:bg-cyan-500 dark:hover:text-slate-950"
           >
             <Plus />

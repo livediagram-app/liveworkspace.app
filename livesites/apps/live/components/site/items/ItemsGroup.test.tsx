@@ -68,6 +68,36 @@ describe('a section’s items', () => {
     ).toBe(id);
   });
 
+  it('lists a selected plan’s features after the plans, with the plan marked while a feature is', () => {
+    const { site, section } = pricing();
+    const none = render(<SectionItemsGroups site={site} section={section} selectedId={null} />);
+    expect(none.queryByRole('list', { name: 'Features' })).toBeNull();
+    cleanup();
+    const plan = section.root.children!.flatMap(function walk(n): (typeof n)[] {
+      return n.name === 'Item' ? [n] : (n.children ?? []).flatMap(walk);
+    })[1]!;
+    const rows = render(<SectionItemsGroups site={site} section={section} selectedId={plan.id} />);
+    const features = rows.getByRole('list', { name: 'Features' });
+    const ids = [...features.querySelectorAll('[data-site-item-row]')].map((r) =>
+      r.getAttribute('data-site-item-row'),
+    );
+    expect(ids.length).toBeGreaterThan(1);
+    cleanup();
+    const onFeature = render(
+      <SectionItemsGroups site={site} section={section} selectedId={ids[0]!} scope={plan.id} />,
+    );
+    const plans = onFeature.getByRole('list', { name: 'Plans' });
+    expect(plans.querySelector('[aria-current="true"]')!.getAttribute('data-site-item-row')).toBe(
+      plan.id,
+    );
+    const list = onFeature.getByRole('list', { name: 'Features' });
+    expect(list.querySelector('[aria-current="true"]')!.getAttribute('data-site-item-row')).toBe(
+      ids[0],
+    );
+    fireEvent.click(onFeature.container.querySelector('[data-items-add="points"]')!);
+    expect(actions.add).toHaveBeenCalledWith(section.id, 'points', undefined, plan.id);
+  });
+
   it('shows only the count where a layout has room for many', () => {
     const { site, section } = withSection('gallery.grid');
     const { container } = render(
@@ -93,7 +123,7 @@ describe('a section’s items', () => {
     fireEvent.click(row, { timeStamp: 1 });
     expect(actions.select).toHaveBeenCalledWith(section.id, row.getAttribute('data-site-item-row'));
     fireEvent.click(container.querySelector('[data-items-add]')!);
-    expect(actions.add).toHaveBeenCalledWith(section.id, 'items');
+    expect(actions.add).toHaveBeenCalledWith(section.id, 'items', undefined, undefined);
   });
 
   it('disables Add at the layout’s most, and a press adds nothing', () => {

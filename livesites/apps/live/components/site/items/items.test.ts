@@ -42,6 +42,17 @@ describe('selectedItem', () => {
     expect(selectedItem(site, { sectionId: section.id, nodeId: second.id })!.whole).toBe(true);
   });
 
+  it('answers a plan’s feature, or its words, as a feature of that plan', () => {
+    const rows = groupItems(second, 'points');
+    const words = (rows[1]!.children ?? []).find((n) => n.name === 'Item Point')!;
+    const got = selectedItem(site, { sectionId: section.id, nodeId: words.id })!;
+    expect(got).toMatchObject({ group: 'points', id: rows[1]!.id, index: 1, scope: second.id });
+    expect(got.ids).toEqual(rows.map((n) => n.id));
+    expect(got.noun).toEqual(['feature', 'features']);
+    expect(got.whole).toBe(false);
+    expect(selectedItem(site, { sectionId: section.id, nodeId: rows[1]!.id })!.whole).toBe(true);
+  });
+
   it('answers nothing for a section, a heading outside the items, or no site', () => {
     expect(selectedItem(site, { sectionId: section.id })).toBeNull();
     expect(selectedItem(site, { sectionId: section.id, nodeId: section.root.id })).toBeNull();

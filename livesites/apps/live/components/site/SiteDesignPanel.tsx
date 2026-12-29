@@ -166,7 +166,12 @@ export function SiteDesignPanel() {
         />
       ) : null}
       {node === root || item || node.type === 'nav' ? (
-        <SectionItemsGroups site={site} section={section} selectedId={item?.id ?? null} />
+        <SectionItemsGroups
+          site={site}
+          section={section}
+          selectedId={item?.id ?? null}
+          scope={item?.scope ?? null}
+        />
       ) : null}
       <NodeControls
         editor={editor}

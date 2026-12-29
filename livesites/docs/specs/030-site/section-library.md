@@ -282,6 +282,14 @@ changes the component's tree, on every page.
   `moreBody` the rest, in order; `buttons` all of them. What a layout has no room for (a header's second button,
   paragraphs in a layout with no Body) is kept hidden as everything else is.
 
+- **A plan's features** are a list inside each plan (Thomas, 2026-12-29: "I can't add or remove items from the
+  pricing lists inside them?"): the group `points`, scoped to its plan, each feature its row (a tick and its words,
+  the Item Point) or its words alone where a layout draws no tick (`section-points.ts`, `pointRows`). It takes the
+  same four edits, naming its plan as the scope for Add; a new feature is built like its neighbour, reading
+  "Another thing it includes". Its room is 1 to 12 in every Pricing layout (Cards, Rows, Split, Highlighted, Ruled
+  Columns, Price List). An edit changes that plan's tree alone, in every layout (a spotlight's too), and Swap Layout
+  keeps the features as `ItemContent.points`. Pricing is the only kind with a list inside its items. An agent
+  still sets a plan's features through its content; the `points` group is the editor's.
 - **Add** puts a new item after the one named (or at the end), built like its sibling (the same parts, styles and
   overrides, fresh ids) with **placeholder words** for its kind, never a copy of the sibling's: "New Plan", "Price",
   "What this plan includes.", "Choose Plan"; "New Question" and "The answer, in a sentence or two."; a picture keeps

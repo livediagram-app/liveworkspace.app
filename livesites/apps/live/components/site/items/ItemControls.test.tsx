@@ -149,9 +149,9 @@ describe('the item controls', () => {
     mount();
     select(1);
     fireEvent.click(screen.getByRole('button', { name: 'Add Plan Before' }));
-    expect(actions.add).toHaveBeenCalledWith(sectionId, 'items', 1);
+    expect(actions.add).toHaveBeenCalledWith(sectionId, 'items', 1, undefined);
     fireEvent.click(screen.getByRole('button', { name: 'Add Plan After' }));
-    expect(actions.add).toHaveBeenCalledWith(sectionId, 'items', 2);
+    expect(actions.add).toHaveBeenCalledWith(sectionId, 'items', 2, undefined);
   });
 
   it('draw no outline when the whole item is selected, and stop at the first and last places', () => {
@@ -321,9 +321,9 @@ describe('a section’s paragraphs and buttons', () => {
     expect(document.querySelector('[data-item-outline]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Remove' }).hasAttribute('disabled')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Add Paragraph After' }));
-    expect(actions.add).toHaveBeenCalledWith(sectionId, 'paragraphs', 1);
+    expect(actions.add).toHaveBeenCalledWith(sectionId, 'paragraphs', 1, undefined);
     fireEvent.click(screen.getByRole('button', { name: 'Add Paragraph Before' }));
-    expect(actions.add).toHaveBeenCalledWith(sectionId, 'paragraphs', 0);
+    expect(actions.add).toHaveBeenCalledWith(sectionId, 'paragraphs', 0, undefined);
   });
 
   it('give a hero’s buttons theirs, up to three', () => {
