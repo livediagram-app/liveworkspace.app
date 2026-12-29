@@ -102,7 +102,9 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 Every repeating group a layout has is a list a person changes by hand, as in Framer's stacks and Squarespace's list
 sections (Thomas, 2026-12-20: every layout "customisable, unique, top quality"): a section's **Items** (features,
 projects, pictures, quotes, people, plans, questions, contact details, logos, figures, footer columns), a contact
-form's **Fields**, and the header's **Links** (its navigation). Each can be added, duplicated, removed and reordered.
+form's **Fields**, the header's **Links** (its navigation), and every section's own **Paragraphs** and **Buttons**
+(Thomas, 2026-12-29: "let me add new paragraphs like we can with things like FAQ items, same with buttons below in
+the hero"). Each can be added, duplicated, removed and reordered.
 What an item is, each layout's limits and what a new one holds are the Section Library's
 ([Items](../030-site/section-library.md#items)); the editor's side is here.
 
@@ -113,14 +115,20 @@ What an item is, each layout's limits and what a new one holds are the Section L
   ("Plan 2 of 3"; pressing it selects the item itself), then **Move Earlier**, **Move Later**, **Duplicate** and,
   after a hairline, **Remove** (not red). The arrows point the way the items run: left and right in a row or grid,
   up and down in a column.
+- **A paragraph or a button is its own item**: pressing a hero's words selects the paragraph itself, so it takes the
+  item toolbar ("Paragraph 1 of 2", "Button 3 of 3") and the + handles with no dashed outline (the selection's own
+  outline is the item's). Enter or a double press still edits its words; Delete removes it while it is not the last.
 - **+ handles**: two small round **+** buttons on the item's edges in the way the items run (the middles of its left
   and right edges in a row or grid; its top and bottom edges, near its right, in a column) add a new item **before**
-  or **after** it, with its sibling's structure and placeholder words. The new item is selected.
+  or **after** it, with its sibling's structure and placeholder words. The new item is selected. On an item
+  shorter than they are (a line of words) they stand a little apart round its middle, and the item toolbar rises
+  clear of the one above it.
 - **Limits**: at a layout's most, the + handles go and Duplicate and Add are greyed with why ("Cards shows 4 plans
   at most"); at its fewest, Remove is greyed with why. The section toolbar steps aside: it never covers the item
   toolbar or the item.
 - **Right panel**: the Design panel of a section, or of an item or any part of one, has an **Items** group named for
-  what they are (Plans, Questions, Fields, Links) after Look, its count and the layout's most in its label row
+  what they are (Plans, Questions, Fields, Links; Paragraphs and Buttons only while one of them is selected, as
+  every section has a paragraph) after Look, its count and the layout's most in its label row
   ("3 of 4"). One row per item: a grip, the item's name (its title, else its words, else "Plan 2"), and a More
   button with Move Earlier, Move Later, Duplicate and Remove. Pressing a row selects that item on the canvas; the
   selected one is marked. Rows drag to reorder (a mouse drags the row, a finger its grip) with the Pages sidebar's
