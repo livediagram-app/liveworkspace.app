@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SITE_TEMPLATES } from '@livesites/templates/site';
 import { makeTestRouteContext } from './test-route-context';
 import { CATALOGUE_CACHE_CONTROL, handleCatalogues, ICON_SEARCH_DEFAULT_LIMIT } from './catalogues';
 
@@ -19,12 +20,7 @@ describe('GET /api/templates', () => {
     expect(res.headers.get('Cache-Control')).toBe(CATALOGUE_CACHE_CONTROL);
     const body = await res.json<{ categories: unknown[]; templates: { kind: string }[] }>();
     expect(body.templates.map((t) => t.kind)).toEqual([
-      'bakery',
-      'saas',
-      'architect',
-      'event',
-      'journal',
-      'personal',
+      ...SITE_TEMPLATES.map((t) => t.id),
       'blank',
     ]);
     expect(logs).toEqual(['[catalogues] templates 200']);
