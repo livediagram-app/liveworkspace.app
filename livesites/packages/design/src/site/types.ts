@@ -283,6 +283,23 @@ export type NodeProps = {
   width?: ContentWidth;
   /** The section fills the window's height (a hero). */
   tall?: boolean;
+  // Background picture or video (section, stack): behind the content, over the background colour
+  /** Picture or video behind the content; absent is none (the other bg props are kept, unshown). */
+  bgMedia?: BgMedia;
+  /** The background picture (a picture address, as `src`), or a video's poster. */
+  bgSrc?: string;
+  /** The built-in picture drawn while `bgSrc` is absent. */
+  bgArt?: ArtKind;
+  /** An https address of an MP4 or WebM file: muted, looping, inline; never on a phone or under reduced motion. */
+  bgVideo?: string;
+  /** `cover` fills the box, cropped; `contain` shows all of it. Absent is cover. */
+  bgFit?: 'cover' | 'contain';
+  /** The part kept in view when cropped. Absent is center. */
+  bgFocus?: BgFocus;
+  /** A tint over the picture so the words read; the words follow it. Absent is none. */
+  bgOverlay?: ColourRef;
+  /** The tint's strength, 0 to 90 per cent. Absent is 50. */
+  bgOverlayOpacity?: number;
   // Appearance (every node)
   background?: SiteBackground;
   color?: ColourRef;
@@ -317,23 +334,6 @@ export type NodeProps = {
   // Field
   fieldKind?: 'text' | 'email' | 'textarea' | 'select';
   placeholder?: string;
-  // Background picture or video (section, stack): behind the content, over the background colour
-  /** Picture or video behind the content; absent is none (the other bg props are kept, unshown). */
-  bgMedia?: BgMedia;
-  /** The background picture (a picture address, as `src`), or a video's poster. */
-  bgSrc?: string;
-  /** The built-in picture drawn while `bgSrc` is absent. */
-  bgArt?: ArtKind;
-  /** An https address of an MP4 or WebM file: muted, looping, inline; never on a phone or under reduced motion. */
-  bgVideo?: string;
-  /** `cover` fills the box, cropped; `contain` shows all of it. Absent is cover. */
-  bgFit?: 'cover' | 'contain';
-  /** The part kept in view when cropped. Absent is center. */
-  bgFocus?: BgFocus;
-  /** A tint over the picture so the words read; the words follow it. Absent is none. */
-  bgOverlay?: ColourRef;
-  /** The tint's strength, 0 to 90 per cent. Absent is 50. */
-  bgOverlayOpacity?: number;
   // Motion
   /** The reveal as this node scrolls in: `theme` follows the theme's motion. Absent is none. */
   reveal?: 'theme' | 'none';

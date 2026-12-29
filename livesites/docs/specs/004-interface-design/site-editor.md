@@ -161,7 +161,7 @@ pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab st
 | Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                                                                  |
 | Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                                  |
 | Top centre   | The site toolbar, centred over the frame: the **device selector** at its far left, then the **category bar** (five galleries of sections, More), then Preview Dark while the theme's Dark Mode for Visitors is not Always |
-| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                              |
+| Top right    | Who is here (presence avatars), Preview, Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                     |
 | Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                                     |
 | Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
@@ -412,16 +412,6 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   [colour picker](colour-picker.md) beside the panel: **Auto** (no colour) leading, the site's palette roles as its
   Theme Palette (picked as roles, so they follow the Theme), the standard colours, and Custom colours with the custom
   colour editor (any colour, its hex, the eyedropper). The label row names it (a role's name, or a custom colour's).
-- **Motion** (every section and node; [Animation](../030-site/animation.md); Thomas, 2026-12-29: "make it possible to
-  add the sort of animations one might expect on a website, like fades etc and then let me configure them in the
-  right sidebar"): **Play** at the group's top right replays it on the canvas. **Entrance** as twelve small tiles,
-  four across, each a glyph of its movement with its name inside it (no readout above): **None**, **Fade**, **Fade
-  Up**, **Fade Down**, **Fade Left**, **Fade Right**, **Zoom In**, **Zoom Out**, **Blur In**, **Slide Up**, **Flip**
-  and **Rise**; a tile's glyph plays its movement while it is hovered. With one chosen: **Duration** (a slider, 0.2 s
-  to 2 s, the theme's until moved, read out as "0.7 s Theme"), **Delay** (a slider, None to 2 s), **Easing** (Theme,
-  Smooth, Bouncy, Snappy, Linear, each a curve glyph), **Plays** (Once or Every Time, the words inside the tiles) and,
-  for a group or section, **Stagger Children**, a switch, with **Step** (a slider, 40 ms to 300 ms) while on. For a
-  button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
 - **Background** (a group or section, its own group after Colour; Thomas, 2026-12-29: "I want to be able to set
   picture or video backgrounds on sections optionally", and "I want background to be a whole seciton where I can
   choose colour, picture, video or even the things in livedocuments like designs"): **Show** as six tiles, three
@@ -445,8 +435,18 @@ touch), and a choice that is visual is picked by its picture, never by a word li
     The picture, the poster and the video are set on Desktop's base whichever breakpoint is shown (the same at every
     size); Overlay, Strength, Fit and Position are set at the breakpoint shown, with their dots and Reset to Desktop.
     A fill chosen after keeps the picture and video, so choosing Picture or Video again brings them back.
-    on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
-    the canvas; nothing plays as the canvas redraws.
+- **Motion** (every section and node; [Animation](../030-site/animation.md); Thomas, 2026-12-29: "make it possible to
+  add the sort of animations one might expect on a website, like fades etc and then let me configure them in the
+  right sidebar"): **Play** at the group's top right replays it on the canvas. **Entrance** as twelve small tiles,
+  four across, each a glyph of its movement with its name inside it (no readout above): **None**, **Fade**, **Fade
+  Up**, **Fade Down**, **Fade Left**, **Fade Right**, **Zoom In**, **Zoom Out**, **Blur In**, **Slide Up**, **Flip**
+  and **Rise**; a tile's glyph plays its movement while it is hovered. With one chosen: **Duration** (a slider, 0.2 s
+  to 2 s, the theme's until moved, read out as "0.7 s Theme"), **Delay** (a slider, None to 2 s), **Easing** (Theme,
+  Smooth, Bouncy, Snappy, Linear, each a curve glyph), **Plays** (Once or Every Time, the words inside the tiles) and,
+  for a group or section, **Stagger Children**, a switch, with **Step** (a slider, 40 ms to 300 ms) while on. For a
+  button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
+  on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
+  the canvas; nothing plays as the canvas redraws.
 - **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).
 
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
@@ -548,6 +548,35 @@ A sheet that picks what a connected section shows: the app (livedocuments, livek
 then the item from the person's Explorer (as Connect File does), then how it shows (for Articles: the latest few or
 a chosen list, and whether each gets its own page under a route). Connected sections carry the source's mark and an
 Open in &lt;app&gt; link.
+
+## Preview
+
+**Preview** sits directly left of Publish in the corner card (Thomas, 2026-12-29: "I need a preview button to the left
+of publish which shows me the site on /preview so I can interact with it before publishing to test it"). It is drawn
+as Publish is: an eye glyph beside its label, the label trimmed to the cap band, the glyph alone where the card is
+compact and on a phone. Its hover card says what it does ("Try the site as a visitor would, before you publish."). An
+Editor sees it wherever they see Publish, gated or not; on a site with no pages yet it is disabled, and its hover card
+says why ("Add a page to preview the site.").
+
+- **Where it opens:** the site's draft at `/site/<id>/preview` in a tab of its own, as every "see it live" link in the
+  editor opens (the Publish panel's Open, a connected section's source), so the editor stays as it was. One tab per
+  site: pressing Preview again brings the same tab back to the page, not a second one.
+- **What it shows:** the latest saved draft, as a visitor would see it, full width and interactive, drawn by the
+  renderer the published build uses (the site model's `renderSitePage`), with the site's theme, fonts, pictures and
+  connected content as the editor reads them. It follows the draft live: an edit in the editor redraws the preview,
+  keeping the place it was scrolled to.
+- **Links:** a link to another page of the site goes to that page inside the preview
+  (`/site/<id>/preview/<route>`, so Back and Forward step through the pages tried and a reload stays on the page); a
+  link to a section scrolls to it; the phone menu opens; a link out of the site opens in a new tab.
+- **Forms:** nothing is sent. Pressing a form's button shows a short notice ("Forms don't send in preview. Publish the
+  site to take answers."), and while the page has a form the bar says **Forms are off**.
+- **The bar:** a thin pill at the bottom centre, over the page, saying **Preview**, with the device switch (Desktop,
+  Tablet, Phone: the page at that width, centred) and **Back to Editor**, which closes the preview tab and returns to
+  the editor that opened it (or opens the editor, when the preview was opened on its own). Its **Hide** tucks it to a
+  small **Preview** chip in the bottom left corner, which brings it back.
+- **Who:** only someone who can open the site in the editor: the preview loads as the editor does, with its sign in,
+  its grants and its refusals, and is never public. A page route the site does not have shows a short "No page at
+  this address" with a way to the home page.
 
 ## Publish
 

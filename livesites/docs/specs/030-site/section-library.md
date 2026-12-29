@@ -181,6 +181,12 @@ navigation into the menu from Tablet too, and hides its button from Tablet, sinc
 there. Centred and Two Rows put the navigation on a line of its own, so they keep their links at Tablet; on a phone
 Two Rows folds back into one row, the brand and the menu.
 
+**The site's name follows a rename** (Thomas, 2026-12-29: "if I change my sites name and the header text is "Untitled
+Site" it should update it there and in footers automatically, unless I customised the name in the content already").
+Renaming the site while it is open changes every header and footer word that still reads its old name, and the
+footer's "© <old name>", to the new one, with the site's own name (`settings.name`), as one change
+(`followSiteName`). Words worded otherwise are the person's and stay, so a template's brand keeps its own name.
+
 **A header's logo sits left of its name** (Thomas, 2026-12-29: "Headers should allow me to have a logo to the left of
 the site name"). The brand (the link in the Brand slot every header and footer variant draws) may carry a picture,
 its `src`: drawn inside the link before the name, in the same row and vertically centred, as tall as the name's line
@@ -190,12 +196,6 @@ alone, with no gap. The logo is the same at every breakpoint and stays on a phon
 Show on Phone hides both. It is content (`SectionContent.logo`, read from the brand), so Swap Layout and Shuffle keep
 it, and every header variant draws it. A site whose header was made before logos gets one the same way: the brand it
 already has takes the picture. The published page and the editor draw it with the one renderer.
-
-**The site's name follows a rename** (Thomas, 2026-12-29: "if I change my sites name and the header text is "Untitled
-Site" it should update it there and in footers automatically, unless I customised the name in the content already").
-Renaming the site while it is open changes every header and footer word that still reads its old name, and the
-footer's "© <old name>", to the new one, with the site's own name (`settings.name`), as one change
-(`followSiteName`). Words worded otherwise are the person's and stay, so a template's brand keeps its own name.
 
 ## Content
 
