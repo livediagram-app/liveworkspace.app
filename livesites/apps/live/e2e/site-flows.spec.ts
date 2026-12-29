@@ -53,7 +53,7 @@ const mapRows = (page: Page) => siteMap(page).locator('[data-site-map-row]');
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Site' });
 const flyout = (page: Page) => page.locator('[data-category-flyout]');
 // A kind's flyout on the category bar, then its first card: added after the selection, else at the page's end.
-// Opens a gallery on the bar (Intro, Content, Proof, Conversion, Footers), turns to a kind down its side if one is
+// Opens a gallery on the bar (Intro, Content, Proof, Convert, Footers), turns to a kind down its side if one is
 // named, and adds that kind's first layout.
 async function addFromBar(page: Page, gallery: string, kind?: string) {
   await toolbar(page).getByRole('button', { name: gallery, exact: true }).click();
@@ -145,7 +145,9 @@ test.describe('a site', () => {
     pageErrors,
   }) => {
     await page.goto(await serverNewUrl(page, '/new?blank=1'));
-    await expect(page.locator('[data-site-frame]').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-site-frame]').first()).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(startSiteDialog(page)).toHaveCount(0);
     const site = await saved(page, () => true);
     expect(site.pages.map((p) => p.route)).toEqual(['/']);
@@ -392,7 +394,10 @@ test.describe('a site', () => {
     const sections = onPage(site, menu.id);
     expect(sections.length).toBeGreaterThan(1);
     await siteMap(page)
-      .getByRole('button', { name: `Show Sections of ${menu.title}`, exact: true })
+      .getByRole('button', {
+        name: `Show Sections of ${menu.title}`,
+        exact: true,
+      })
       .click();
     const list = page.getByRole('list', { name: `Sections of ${menu.title}` });
     await expect(list.getByRole('button')).toHaveCount(sections.length);

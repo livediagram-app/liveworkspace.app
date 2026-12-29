@@ -22,14 +22,14 @@ import {
   INK,
 } from './scene-kit';
 
-export type GalleryName = 'Heroes' | 'Content' | 'Proof' | 'Conversion' | 'More';
+export type GalleryName = 'Intro' | 'Content' | 'Proof' | 'Convert' | 'More';
 
 /** The bar's galleries, each at its place along the bar as the editor sets it at 1440. */
 const GALLERIES: { name: GalleryName; glyph: GlyphName; x: number }[] = [
-  { name: 'Heroes', glyph: 'sparkles', x: 115 },
+  { name: 'Intro', glyph: 'sparkles', x: 115 },
   { name: 'Content', glyph: 'layers', x: 197 },
   { name: 'Proof', glyph: 'quote', x: 284 },
-  { name: 'Conversion', glyph: 'arrowRight', x: 355 },
+  { name: 'Convert', glyph: 'arrowRight', x: 355 },
   { name: 'More', glyph: 'ellipsis', x: 464 },
 ];
 

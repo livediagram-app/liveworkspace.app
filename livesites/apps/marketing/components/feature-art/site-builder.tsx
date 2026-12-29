@@ -171,7 +171,7 @@ export function BreakpointsArt() {
             strokeWidth={0.7}
           />
           {/* The galleries. */}
-          {['Heroes', 'Content', 'Proof'].map((name, i) => (
+          {['Intro', 'Content', 'Proof'].map((name, i) => (
             <text
               key={name}
               x={70 + i * 24}

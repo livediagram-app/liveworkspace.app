@@ -316,7 +316,7 @@ The library has no panel of its own: the category bar is the library ([Site edit
 is in the bar, so nothing keeps it reachable.
 
 - **The galleries**: Intro (Header, Hero), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
-  Logos, Stats), Conversion (Pricing, Call to Action, Contact) and Footers (Footer) on the bar, and Connected
+  Logos, Stats), Convert (Pricing, Call to Action, Contact; Thomas, 2026-12-29: "Conversion -> Convert") and Footers (Footer) on the bar, and Connected
   (Articles, Docs, Forms, Sites) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
   Every kind is in exactly one gallery.
 - **A gallery's flyout**: its kinds down the side, the open kind's variants as cards **one to a row** (Thomas,

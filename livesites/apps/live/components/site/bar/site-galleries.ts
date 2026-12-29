@@ -39,7 +39,7 @@ export const SITE_GALLERIES: readonly SiteGallery[] = [
   },
   {
     id: 'conversion',
-    label: 'Conversion',
+    label: 'Convert',
     icon: 'arrow-right',
     blurb: 'Where a visitor acts: prices, a call to action, a way to get in touch.',
     kinds: ['pricing', 'cta', 'contact'],

@@ -67,7 +67,7 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
   footer: at its end), a dashed line across the frame with an Add Section pill. The pill aims the next section at
-  that place and opens a short menu at the pill: the bar's galleries (Intro, Content, Proof, Conversion, Footers), then
+  that place and opens a short menu at the pill: the bar's galleries (Intro, Content, Proof, Convert, Footers), then
   Connected, then Saved when the site has components, a grid of two columns (368 px wide), one boxed tile each, its glyph, name and kinds centred in it, the kinds in a quiet line under the name
   (Proof: Testimonials, Logos, Stats), never a long list of every kind. Choosing one opens that gallery, its kinds on
   the rail down its side, still aimed there, so a press on a card
@@ -205,13 +205,13 @@ added ([The Section Library](../030-site/section-library.md)).
 
 - **The galleries**, in the bar's order, each one word, its kinds its sub-categories (`SITE_GALLERIES`):
 
-  | Gallery    | Its kinds, down the side                 |
-  | ---------- | ---------------------------------------- |
-  | Intro      | Header, Hero                             |
-  | Content    | Features, Text, Gallery, Work, Team, FAQ |
-  | Proof      | Testimonials, Logos, Stats               |
-  | Conversion | Pricing, Call to Action, Contact         |
-  | Footers    | Footer                                   |
+  | Gallery | Its kinds, down the side                 |
+  | ------- | ---------------------------------------- |
+  | Intro   | Header, Hero                             |
+  | Content | Features, Text, Gallery, Work, Team, FAQ |
+  | Proof   | Testimonials, Logos, Stats               |
+  | Convert | Pricing, Call to Action, Contact         |
+  | Footers | Footer                                   |
 
 - **More** (named "More" while the bar is named) holds **Connected** (Articles, Docs, Forms, Sites, the
   same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then **Saved**
