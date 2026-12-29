@@ -258,19 +258,20 @@ test('a Title saved just before a Verify and a reload is kept, and so is the Ver
     data: { reviewEvery: 30 },
   });
   expect(period.ok(), `review period: ${period.status()}`).toBe(true);
-  // The save that lands the Title, whichever page sends it.
-  const saved = page.waitForResponse(
-    (r) =>
-      r.ok() &&
-      r.request().method() === 'PUT' &&
-      /\/api\/documents\/[^/]+\/tabs\//.test(r.url()) &&
-      (r.request().postData() ?? '').includes('Runbook'),
-  );
   await page.reload();
   await expect(titleOf(page)).toHaveText('Runbook');
   await expect(pageRow(page, 'Runbook, Review Due')).toBeVisible();
-  // And on the server: a second reload, once the Title's save has landed, reads the same.
-  await saved;
+  // And on the server, read from the api: which save lands it depends on the race (the autosave over the read-again
+  // tab, or the restored draft's), and one sent as a page reloads is never answered to it, so the stored tab is asked.
+  await expect
+    .poll(
+      async () => {
+        const res = await page.request.get(`/api/documents/${id}/tabs/${tab}`, { headers });
+        return res.ok() ? JSON.stringify(((await res.json()) as { tab?: unknown }).tab) : '';
+      },
+      { message: 'the stored tab holds the Title' },
+    )
+    .toContain('Runbook');
   await page.reload();
   await expect(titleOf(page)).toHaveText('Runbook');
   await expect(pageRow(page, 'Runbook, Review Due')).toBeVisible();
