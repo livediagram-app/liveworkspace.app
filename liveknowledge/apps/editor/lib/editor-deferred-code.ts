@@ -1,3 +1,4 @@
+import { createLazyEngine } from '@liveworkspace/workbench/lib/lazy-engine';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 
 // The editor's code that loads on demand (docs/specs/016-platform/web-performance.md), in one place so each
@@ -29,7 +30,12 @@ export const loadToolPanels = () => import('@/components/canvas/tool-panels');
 
 export const DOCUMENT_CONTENT_CODE = [ArticleFlows.preload, loadTableView] as const;
 
+// The Concepts gallery's pictures (docs/specs/010-palette/palette-top-level-categories.md "Concepts is a gallery of
+// previews"): their builder and the export's renderer, kept out of the first load and drawn once the category opens.
+export const conceptPreviews = createLazyEngine(() => import('@/lib/diagram-previews'));
+
 export const EDITOR_SURFACE_CODE = [
+  conceptPreviews.load,
   loadExplorerPanel,
   loadEditorSearchPanel,
   loadToolPanels,

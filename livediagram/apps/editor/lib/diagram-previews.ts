@@ -7,6 +7,12 @@ import {
   type Element,
   type Tab,
 } from '@livediagram/document';
+import {
+  createDiagramPreviews,
+  PREVIEW_PADDING,
+  previewLookKey,
+  type DiagramPreview,
+} from '@liveworkspace/workbench/components/palette/diagram-previews';
 import { buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
 import { grownPreviewSample } from '@/lib/structure-starters';
 import { getTheme, resolveTabBackdrop, themeViewMap } from '@/lib/themes';
@@ -27,7 +33,8 @@ type PaletteTileAction = PaletteTileDef['action'];
 // A tile that places the first node of a structure (Mind Node, Org Chart, Flowchart) shows its starter: the nodes
 // grown from it by the editor's own growth that adding it drops (structure-starters, Work Tracker 1958 and 1978).
 //
-// Cached by tile and look, so reopening the category, or turning back to a group, draws nothing again.
+// Cached by tile and look (the shared diagram-previews cache), so reopening the category, or turning back to a group,
+// draws nothing again.
 
 /** The tab fields a preview is drawn in: its scheme, canvas and type. */
 export type PreviewLook = Pick<
@@ -42,14 +49,19 @@ export type PreviewLook = Pick<
   | 'defaultTextSize'
 >;
 
-// The canvas units around what is drawn: a hairline of canvas, so the diagram fills its card's plate and its labels
-// are drawn as big as the plate allows.
-export const PREVIEW_PADDING = 6;
+export { PREVIEW_PADDING, type DiagramPreview };
 
-// A big picture this much wider than tall (a row of chevrons, a timeline) is a strip: its card takes a row of its own,
-// so its labels read at twice the size. A small one (a mind node, an org card) reads at half a row already.
-const WIDE_ASPECT = 2.5;
-const WIDE_MIN_UNITS = 480;
+// The fields a look is drawn in, and so its identity.
+const LOOK_FIELDS = [
+  'theme',
+  'backgroundColor',
+  'backgroundPattern',
+  'patternColor',
+  'backgroundOpacity',
+  'font',
+  'finish',
+  'defaultTextSize',
+] as const satisfies readonly (keyof PreviewLook)[];
 
 /** Whether a tile's action places something a preview can draw: a shape (its kind and preset) or a component. */
 export function hasDiagramPreview(action: PaletteTileAction): boolean {
@@ -103,13 +115,13 @@ export function diagramPreviewSvg(
   });
 }
 
-/** A drawn preview: the picture as an image source, the canvas colour it is drawn on (the card's plate), and whether
- *  it is a strip (its card takes a row). */
-export type DiagramPreview = { src: string; paper: string; wide: boolean };
-
-const cache = new Map<string, DiagramPreview>();
-// A preview is a few kilobytes; this many covers every Diagrams tile in both halves and several looks.
-const CACHE_LIMIT = 120;
+const previews = createDiagramPreviews<PaletteTileAction, PreviewLook, Appearance>({
+  draw: (action, look, appearance) => ({
+    svg: diagramPreviewSvg(action, look, appearance),
+    paper: previewPaper(look, appearance),
+  }),
+  lookKey,
+});
 
 /** The preview of a tile's action, drawn once per tile, look and appearance and kept. */
 export function diagramPreview(
@@ -118,19 +130,7 @@ export function diagramPreview(
   look: PreviewLook,
   appearance: Appearance,
 ): DiagramPreview {
-  const key = `${tileId}|${appearance}|${lookKey(look)}`;
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const svg = diagramPreviewSvg(action, look, appearance);
-  const preview = {
-    src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
-    paper: previewPaper(look, appearance),
-    wide: isStrip(svg),
-  };
-  // The oldest out first, so a long session of theme changes never grows it past the limit.
-  if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value!);
-  cache.set(key, preview);
-  return preview;
+  return previews.preview(tileId, action, look, appearance);
 }
 
 /** The canvas colour this viewer sees the tab on, which a preview is drawn on. */
@@ -140,31 +140,12 @@ export function previewPaper(look: PreviewLook, appearance: Appearance): string 
 
 /** Empties the preview cache (tests). */
 export function clearDiagramPreviews(): void {
-  cache.clear();
+  previews.clear();
 }
 
 /** A look's identity: two looks with the same key draw the same previews. */
 export function lookKey(look: PreviewLook): string {
-  return [
-    look.theme,
-    look.backgroundColor,
-    look.backgroundPattern,
-    look.patternColor,
-    look.backgroundOpacity,
-    look.font,
-    look.finish,
-    look.defaultTextSize,
-  ]
-    .map((v) => v ?? '')
-    .join('|');
-}
-
-// Whether a drawn picture is a big strip, from its root's size (no size: not).
-function isStrip(svg: string): boolean {
-  const size = /^<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/.exec(svg);
-  if (!size) return false;
-  const [width, height] = [Number(size[1]), Number(size[2])];
-  return width >= WIDE_MIN_UNITS && width / height >= WIDE_ASPECT;
+  return previewLookKey(look, LOOK_FIELDS);
 }
 
 function previewTab(look: PreviewLook, elements: Element[]): Tab {

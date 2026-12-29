@@ -1,3 +1,4 @@
+import { createLazyEngine } from '@liveworkspace/workbench/lib/lazy-engine';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import type { PresentationOverlay as PresentationOverlayComponent } from '@/components/canvas/PresentationOverlay';
 
@@ -53,7 +54,12 @@ export const DOCUMENT_CONTENT_CODE = [
   loadTableView,
 ] as const;
 
+// The Concepts gallery's pictures (docs/specs/010-palette/palette-top-level-categories.md "Concepts is a gallery of
+// previews"): their builder and the export's renderer, kept out of the first load and drawn once the category opens.
+export const conceptPreviews = createLazyEngine(() => import('@/lib/diagram-previews'));
+
 export const EDITOR_SURFACE_CODE = [
+  conceptPreviews.load,
   loadExplorerPanel,
   loadEditorSearchPanel,
   QuickStyleBar.preload,

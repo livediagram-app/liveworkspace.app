@@ -77,6 +77,18 @@ export function asShapesGallery<
     : category;
 }
 
+/** The bar's Diagrams category (Concepts outside livediagram's Diagram mode, id `concepts`) as its gallery of previews
+ *  (`content`, DiagramsGalleryTab, Work Trackers 1922 and 1955) rather than its tiles: a catalogue, its groups down
+ *  the rail, at the preview gallery's width so its pictures read. Its tiles stay the category's everywhere else
+ *  (Search, the Palette panel's layouts). */
+export function asDiagramsGallery<
+  C extends { id: string; tiles: unknown; width?: number | undefined },
+>(category: C): C {
+  return category.id === 'concepts'
+    ? { ...category, tiles: null, width: PREVIEW_GALLERY_FLYOUT_PX }
+    : category;
+}
+
 /** A flyout's design width in px: a catalogue's (no tiles) two panes, a grid of picture tiles, or its cards in one
  *  column or two. The editor knows which categories lay out as cards and how many columns their count takes. */
 export function flyoutWidthPx(

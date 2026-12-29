@@ -1149,6 +1149,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone opened the tab's look-and-feel dialog on its Canvas tab, to change the background.",
   'UI|Opened|Collaborators':
     "Someone opened the Collaborators dialog, either from a tab's presence stack or from a command.",
+  'UI|Opened|DiagramGroup':
+    "Someone opened a group (Layers, Process or Relationships) inside the palette's Concepts gallery of previews.",
   'UI|Opened|IconGroup': "Someone opened a category inside the palette's Icons tab.",
   'UI|Opened|ShapeGroup':
     "Someone opened a set of shapes (Basic, Flowchart, BPMN or Other) on the rail of the palette's Shapes gallery.",
@@ -1261,6 +1263,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone removed a tile from their Favourites in the shape palette. No longer recorded: Favourites is gone.',
   'UI|Removed|Slide': 'Someone deleted a slide from the Slide Deck.',
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|DiagramSearch':
+    "Someone searched within the palette's Concepts gallery of previews.",
   'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',
