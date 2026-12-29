@@ -24,7 +24,8 @@ import type { BuildFile, BuildInput, BuildProblem, BuildResult, PageWeight } fro
 /** The site model's page limit (`SITE_LIMITS.pages`). */
 export const MAX_PAGES = 60;
 
-/** The canonical address of a route: `https://x.livesites.app/`, `https://x.livesites.app/menu`. */
+/** The canonical address of a route on its origin: a free address's (`https://www.livesites.app/live/x` gives
+ *  `…/live/x/` and `…/live/x/menu`, the paths the host serves) or a custom domain's (`https://www.x.com/`). */
 export function canonicalOf(origin: string, route: string): string {
   return route === '/' ? `${origin}/` : `${origin}${route}`;
 }
