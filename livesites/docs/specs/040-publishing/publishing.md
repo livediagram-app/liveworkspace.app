@@ -350,7 +350,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                      |
    | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."      |
 
-   Each names its page and has **Show Me** where it is one element. At most three show, the rest behind
+   Each names its page and has **Show Me** where it is one element: the panel closes, the canvas opens the page,
+   selects the element and glides its section into view, as adding a section does. At most three show, the rest behind
    **Show All**; with none, the section says "Nothing to fix" with a tick. The build's own checks still decide
    ([What a publish is](#what-a-publish-is) 3): this is a heads-up, not the gate, so only a site with no pages
    disables Publish here.
