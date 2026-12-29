@@ -145,6 +145,11 @@ button of a screen inside it, and what it hangs from, and places itself as "Plac
   A press outside the popover closes it, inside counted by the component tree (a picker it opens elsewhere, such as
   the colour picker, is inside), except on what the product names to keep it open (the bottom-right cluster, the
   toasts). The product may own Escape itself (livesites' site keys step a part back to the home, then close).
+  **It goes see-through while the mouse is away** (Thomas, 2026-12-29: "if I hover outside it fade the opacity down so
+  I can mostly see through it to review the style change applied, restore when I hover back to it with animation not
+  jarring"): as a popover (not the phone sheet), a mouse leaving it with no button held fades it to 18% opacity
+  after a 150 ms pause, over 300 ms; coming back over it, or focus moving into it, brings it back over 200 ms. It
+  stays live and clickable throughout. Under reduced motion the fade is near instant (75 ms).
 
 Either way the focus moves into it as it opens, Tab stays inside it, and closing hands focus back to what had it,
 unless the person has since pressed somewhere else.
