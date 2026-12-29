@@ -1,4 +1,4 @@
-// Risograph's variations in the Texture family (docs/specs/011-theme/page-designs.md "The twelve added on
+// Risograph's variations in the Texture family (livedocuments/docs/specs/011-theme/page-designs.md "The twelve added on
 // 2026-11-25"): flat overprinted inks, a dot screen fading across the page, and line screens. Each is printed out of
 // register and under a print's grain, as Risograph is; the grain is a turbulence filter on a still layer only, drawn
 // once into the cached markup. Pure.

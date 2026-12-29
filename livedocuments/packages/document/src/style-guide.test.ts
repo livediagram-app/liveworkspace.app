@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FINISHES } from '@liveworkspace/element-model/finish';
 import { FONTS } from '@liveworkspace/model-core/fonts';
 import { THEMES } from './themes';
-import { PAGE_DESIGN_IDS } from './page-designs/catalogue';
+import { PAGE_DESIGN_IDS } from '@liveworkspace/page-designs/catalogue';
 import {
   DESIGN_GUIDE,
   FINISH_GUIDE,

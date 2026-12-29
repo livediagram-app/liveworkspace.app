@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { PAGE_DESIGN_BY_ID, PAGE_DESIGN_IDS, type PageDesignId } from './catalogue';
+import {
+  PAGE_DESIGN_BY_ID,
+  PAGE_DESIGN_IDS,
+  type PageDesignId,
+} from '@liveworkspace/page-designs/catalogue';
 import { designPalette } from './palette';
-import { clearPageDesignCache, pageDesignSvg, paintPageDesign } from './render';
+import {
+  clearPageDesignCache,
+  pageDesignSvg,
+  paintPageDesign,
+} from '@liveworkspace/page-designs/render';
 import { DESIGN_GUIDE } from '../style-guide';
 import { designGuard } from './guard';
 

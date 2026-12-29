@@ -10,7 +10,7 @@ import {
   tabPageDesignOf,
 } from './tuning';
 
-describe('page design tuning (docs/specs/011-theme/blueprints/page-designs.md "Data and persistence")', () => {
+describe('page design tuning (livedocuments/livedocuments/docs/specs/011-theme/blueprints/page-designs.md "Data and persistence")', () => {
   it('drops a design whose id is not in the catalogue', () => {
     expect(parsePageDesign({ id: 'nope' })).toBeUndefined();
     expect(parsePageDesign('aurora')).toBeUndefined();

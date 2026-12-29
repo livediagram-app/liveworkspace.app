@@ -1,4 +1,4 @@
-// The Bold family's poster designs (docs/specs/011-theme/page-designs.md "The twelve added on 2026-11-25"): a band
+// The Bold family's poster designs (livedocuments/docs/specs/011-theme/page-designs.md "The twelve added on 2026-11-25"): a band
 // of Bauhaus tiles, painterly brush strokes and a retro sunburst. Flat shapes and gradients only, no filters. Pure.
 import {
   between,

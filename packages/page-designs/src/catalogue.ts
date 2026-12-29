@@ -1,4 +1,4 @@
-// The page design catalogue (docs/specs/011-theme/page-designs.md "The catalogue"): every design's name, family,
+// The page design catalogue (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): every design's name, family,
 // controls, styles, defaults and what it can do, in the picker's order. Pure data, exempt from the line target; each
 // design's drawing is its family's (drawers.ts).
 

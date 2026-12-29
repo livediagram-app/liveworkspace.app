@@ -1,4 +1,4 @@
-// The Bold family (docs/specs/011-theme/page-designs.md "The catalogue"): flat blocks, Memphis confetti, a Swiss grid,
+// The Bold family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): flat blocks, Memphis confetti, a Swiss grid,
 // split fields and one oversized decorative glyph. Pure.
 import { between, n, pick, trio, unit, type Drawer } from './draw-kit';
 

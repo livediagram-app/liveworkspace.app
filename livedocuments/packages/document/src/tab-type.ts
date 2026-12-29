@@ -9,7 +9,7 @@ import type { Finish } from '@liveworkspace/element-model/finish';
 import type { TabId, TextSize } from '@liveworkspace/model-core/basics';
 import type { BackgroundPattern } from './retired-patterns';
 import type { Element } from './element-union';
-import type { PageDesign } from './page-designs/tuning';
+import type { PageDesign } from '@liveworkspace/page-designs/tuning';
 
 export type Tab = {
   id: TabId;

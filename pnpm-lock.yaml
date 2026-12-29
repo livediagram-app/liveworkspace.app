@@ -3345,6 +3345,9 @@ importers:
       '@liveworkspace/page-background':
         specifier: workspace:*
         version: link:../../../packages/page-background
+      '@liveworkspace/page-designs':
+        specifier: workspace:*
+        version: link:../../../packages/page-designs
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -7865,6 +7868,9 @@ importers:
       '@liveworkspace/page-background':
         specifier: workspace:*
         version: link:../../../packages/page-background
+      '@liveworkspace/page-designs':
+        specifier: workspace:*
+        version: link:../../../packages/page-designs
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -11443,6 +11449,31 @@ importers:
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/page-background:
+    dependencies:
+      '@liveworkspace/model-core':
+        specifier: workspace:^
+        version: link:../model-core
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../vitest-config
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.98.0
+        version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/page-designs:
     dependencies:
       '@liveworkspace/model-core':
         specifier: workspace:^

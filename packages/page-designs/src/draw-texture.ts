@@ -1,4 +1,4 @@
-// The Texture family (docs/specs/011-theme/page-designs.md "The catalogue"): grain, noise, weave, print, drafting and
+// The Texture family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): grain, noise, weave, print, drafting and
 // stone chips (Risograph's variations are draw-riso.ts).
 // The grain and noise are SVG turbulence on static layers only (never a moving one), and the weave and dots are
 // patterns. Pure.

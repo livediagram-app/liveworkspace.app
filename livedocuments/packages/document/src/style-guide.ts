@@ -2,7 +2,7 @@
 // typeface, finish) and whole looks that go together by occasion, so an agent dresses a document for its content and
 // tone as a person would in Tab Style. Pure data; the catalogues it describes stay the source of their ids, and the
 // tests hold it to them (every id described, none unknown).
-import type { PageDesignId } from './page-designs/catalogue';
+import type { PageDesignId } from '@liveworkspace/page-designs/catalogue';
 import type { Finish } from '@liveworkspace/element-model/finish';
 import {
   pickByKeywords,

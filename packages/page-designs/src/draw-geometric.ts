@@ -1,4 +1,4 @@
-// The Geometric family (docs/specs/011-theme/page-designs.md "The catalogue"): lattices, tilings and rings. Repeating
+// The Geometric family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): lattices, tilings and rings. Repeating
 // parts are SVG patterns (one node however large the page), so a big page costs what a small one does. Pure.
 import { mixHex } from '@liveworkspace/model-core/color-wash';
 import { between, n, pageRect, pick, trio, unit, type DesignLayer, type Drawer } from './draw-kit';

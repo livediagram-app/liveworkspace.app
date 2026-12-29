@@ -3,9 +3,14 @@
 // strip. Pure.
 import type { Element } from '../index';
 import type { LaidOutPage } from '../page';
-import { PAGE_DESIGN_BY_ID } from './catalogue';
-import { isNoDesign, resolveTuning, type DesignTuning, type PageDesign } from './tuning';
-import type { DesignStrip } from './render';
+import { PAGE_DESIGN_BY_ID } from '@liveworkspace/page-designs/catalogue';
+import {
+  isNoDesign,
+  resolveTuning,
+  type DesignTuning,
+  type PageDesign,
+} from '@liveworkspace/page-designs/tuning';
+import type { DesignStrip } from '@liveworkspace/page-designs/render';
 
 export const RHYTHM_QUIET_INTENSITY = 0.55;
 export const RHYTHM_QUIET_CALM = 0.7;

@@ -1,4 +1,4 @@
-// The Gradients family (docs/specs/011-theme/page-designs.md "The catalogue"): soft washes of the palette's colours.
+// The Gradients family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): soft washes of the palette's colours.
 // Soft edges are radial gradients, never blur filters, so a moving layer never repaints. Pure.
 import {
   between,

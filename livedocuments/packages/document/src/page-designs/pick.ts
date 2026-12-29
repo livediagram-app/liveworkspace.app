@@ -1,6 +1,6 @@
 // Picking a design for a tab's words (docs/specs/011-theme/blueprints/page-designs.md "Pick"): what an agent's
 // "auto" design means. Each design's keywords against the words; most matches wins, ties to catalogue order. Pure.
-import { PAGE_DESIGNS, type PageDesignId } from './catalogue';
+import { PAGE_DESIGNS, type PageDesignId } from '@liveworkspace/page-designs/catalogue';
 
 const FALLBACK: PageDesignId = 'soft-mesh';
 

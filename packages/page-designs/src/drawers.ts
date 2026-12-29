@@ -1,4 +1,4 @@
-// Every design's drawing by id (docs/specs/011-theme/blueprints/page-designs.md "Drawing"), joined from the families'
+// Every design's drawing by id (livedocuments/livedocuments/docs/specs/011-theme/blueprints/page-designs.md "Drawing"), joined from the families'
 // files. Typed against the catalogue, so a design without a drawer fails the build.
 import type { PageDesignId } from './catalogue';
 import { BOLD_DRAWERS } from './draw-bold';

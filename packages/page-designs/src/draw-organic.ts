@@ -1,4 +1,4 @@
-// The Organic family (docs/specs/011-theme/page-designs.md "The catalogue"): blobs (with their echoes and a lava
+// The Organic family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): blobs (with their echoes and a lava
 // lamp's), waves, contour lines, ribbons and marbling, drawn from smooth curves. The ones that flow are worked out along the strip, so they run on from page to
 // page. Pure.
 import {

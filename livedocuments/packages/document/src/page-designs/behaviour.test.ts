@@ -13,9 +13,9 @@ import {
   pageDesignCacheSize,
   pageDesignSvg,
   DESIGN_CACHE_MAX,
-} from './render';
+} from '@liveworkspace/page-designs/render';
 import { RHYTHM_QUIET_CALM, RHYTHM_QUIET_INTENSITY, resolvePageDesigns } from './resolve';
-import { resolveTuning } from './tuning';
+import { resolveTuning } from '@liveworkspace/page-designs/tuning';
 
 const slide = (id: string, extra: Partial<Page> = {}): Page => ({
   id,

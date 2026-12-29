@@ -1,4 +1,4 @@
-// What every page design draws with (docs/specs/011-theme/blueprints/page-designs.md "Drawing"): the context a
+// What every page design draws with (livedocuments/livedocuments/docs/specs/011-theme/blueprints/page-designs.md "Drawing"): the context a
 // drawer is handed, its layers, a seeded random source and small SVG helpers. Every number is rounded to two places
 // and every colour is a hex the palette made, so the markup is ours alone (builder markup). Pure.
 import type { DesignTuning } from './tuning';
@@ -66,6 +66,10 @@ export type DrawCtx = {
 };
 
 export type Drawer = (c: DrawCtx) => DesignLayer[];
+
+/** A page's margin as a share of its short side: livedocuments lays its pages' content inside it (its page-layout.ts
+ *  re-exports it), and a frame that keeps to the margin draws inside it. */
+export const PAGE_MARGIN_FRACTION = 0.07;
 
 /** A seeded generator (mulberry32): the same numbers for the same seed on every machine. */
 export function seeded(seed: number): () => number {

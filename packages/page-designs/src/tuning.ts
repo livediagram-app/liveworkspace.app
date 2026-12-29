@@ -1,4 +1,4 @@
-// A page design as stored (docs/specs/011-theme/page-designs.md "Stored data", "Fine tuning"): a catalogue id and its
+// A page design as stored (livedocuments/docs/specs/011-theme/page-designs.md "Stored data", "Fine tuning"): a catalogue id and its
 // tuning, every field absent at the design's default. Read leniently: an id the catalogue does not hold drops the
 // design, and a field of the wrong type or out of range drops that field. Pure.
 import { PAGE_DESIGN_BY_ID, isPageDesignId, type PageDesignId } from './catalogue';
@@ -35,7 +35,7 @@ export const PAGE_DESIGN_NONE = 'none';
 export type PageDesignNone = { id: typeof PAGE_DESIGN_NONE };
 export type PageDesignOverride = PageDesign | PageDesignNone;
 
-/** Each tuning number's range (docs/specs/011-theme/blueprints/page-designs.md "Constants and configuration"). */
+/** Each tuning number's range (livedocuments/livedocuments/docs/specs/011-theme/blueprints/page-designs.md "Constants and configuration"). */
 export const DESIGN_RANGES = {
   intensity: [0.1, 1],
   scale: [0.5, 2],

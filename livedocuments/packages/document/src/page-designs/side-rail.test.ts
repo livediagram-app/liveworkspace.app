@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { pageMargin } from '../page-layout';
 import { pageDimensions } from '../page-sizes';
 import type { Page } from '../page';
-import { seeded, type DrawCtx } from './draw-kit';
-import { DESIGN_DRAWERS } from './drawers';
-import { sideRailGeometry } from './draw-frames';
+import { seeded, type DrawCtx } from '@liveworkspace/page-designs/draw-kit';
+import { DESIGN_DRAWERS } from '@liveworkspace/page-designs/drawers';
+import { sideRailGeometry } from '@liveworkspace/page-designs/draw-frames';
 
 const PAGES: Pick<Page, 'orientation' | 'size'>[] = [
   { orientation: 'landscape', size: 'slide' },

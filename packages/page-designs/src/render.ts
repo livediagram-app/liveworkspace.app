@@ -1,4 +1,4 @@
-// Drawing a page design (docs/specs/011-theme/blueprints/page-designs.md "Drawing", "Still frame"): its layers for a
+// Drawing a page design (livedocuments/livedocuments/docs/specs/011-theme/blueprints/page-designs.md "Drawing", "Still frame"): its layers for a
 // page, memoised so a deck of same-sized pages draws once, and the still frame every export, thumbnail and preview
 // paints. Pure.
 import { PAGE_DESIGN_BY_ID, type PageDesignId } from './catalogue';

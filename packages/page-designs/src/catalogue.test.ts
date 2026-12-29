@@ -10,13 +10,27 @@ import {
   pageDesignLabel,
 } from './catalogue';
 import { DESIGN_DRAWERS } from './drawers';
-import { designPalette } from './palette';
+import type { DesignPalette } from './draw-kit';
 import { clearPageDesignCache, paintPageDesign } from './render';
 import { resolveTuning } from './tuning';
 
-const theme = { elementStroke: '#2563eb' };
-const light = designPalette(theme, {}, false);
-const dark = designPalette(theme, {}, true);
+// A blue theme's palettes on a light page and a dark one (livedocuments' designPalette for `#2563eb`).
+const light: DesignPalette = {
+  a: '#2563eb',
+  b: '#1c4ab0',
+  c: '#143681',
+  ink: '#0f172a',
+  base: '#ffffff',
+  dark: false,
+};
+const dark: DesignPalette = {
+  a: '#467aee',
+  b: '#3e65bc',
+  c: '#375494',
+  ink: '#ffffff',
+  base: '#0f172a',
+  dark: true,
+};
 const SIZES: [number, number][] = [
   [1920, 1080],
   [794, 1123],
@@ -26,7 +40,7 @@ const SIZES: [number, number][] = [
 // Counts the SVG elements in markup: what a page's DOM carries for the design.
 const nodes = (svg: string) => (svg.match(/<[a-zA-Z]/g) ?? []).length;
 
-describe('page design catalogue (docs/specs/011-theme/page-designs.md "The catalogue")', () => {
+describe('page design catalogue (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue")', () => {
   it('holds 55 designs over eight families, ids unique and in catalogue order', () => {
     expect(PAGE_DESIGNS.length).toBe(55);
     expect(new Set(PAGE_DESIGN_IDS).size).toBe(PAGE_DESIGN_IDS.length);
@@ -95,7 +109,7 @@ describe('page design catalogue (docs/specs/011-theme/page-designs.md "The catal
   });
 
   it('draws every design at 1920 x 1080 within its CPU budget', () => {
-    // docs/specs/011-theme/blueprints/page-designs.md "Performance": a cold draw of the whole catalogue well under a
+    // livedocuments/docs/specs/011-theme/blueprints/page-designs.md "Performance": a cold draw of the whole catalogue well under a
     // frame per design; x10 for CI and coverage.
     const all = () => {
       clearPageDesignCache();

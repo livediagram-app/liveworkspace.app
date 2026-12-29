@@ -3,7 +3,7 @@
 import type { Element } from '../index';
 import type { PageRect } from '../page';
 import { backdropOf } from '../text-backdrop';
-import type { DesignScrim } from './render';
+import type { DesignScrim } from '@liveworkspace/page-designs/render';
 
 // The plate's reach past the text box, and its strength.
 export const SCRIM_PAD = 14;

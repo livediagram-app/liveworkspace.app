@@ -1,4 +1,4 @@
-// The Light family (docs/specs/011-theme/page-designs.md "The catalogue"): frosted glass, a spotlight,
+// The Light family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): frosted glass, a spotlight,
 // out-of-focus lights, soft shadows and things lifted off the page (cards and instant photos). Shadows are stacked
 // translucent shapes and soft lights radial gradients, never blur filters, so nothing here needs a filter to draw. Pure.
 import {

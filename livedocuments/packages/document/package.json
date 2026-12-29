@@ -17,7 +17,8 @@
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
-    "@liveworkspace/page-background": "workspace:*"
+    "@liveworkspace/page-background": "workspace:*",
+    "@liveworkspace/page-designs": "workspace:*"
   },
   "scripts": {
     "lint": "oxlint",

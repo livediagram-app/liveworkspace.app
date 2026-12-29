@@ -1,8 +1,7 @@
-// The Frames family (docs/specs/011-theme/page-designs.md "The catalogue"): decoration held to the page's edges and
+// The Frames family (livedocuments/docs/specs/011-theme/page-designs.md "The catalogue"): decoration held to the page's edges and
 // corners, leaving its whole middle to the content. Pure.
 import { mixHex } from '@liveworkspace/model-core/color-wash';
-import { PAGE_MARGIN_FRACTION } from '../page-layout';
-import { between, n, unit, type DrawCtx, type Drawer } from './draw-kit';
+import { between, n, PAGE_MARGIN_FRACTION, unit, type DrawCtx, type Drawer } from './draw-kit';
 
 // Corner Accents: brackets, arcs or triangles in two opposite corners.
 const cornerAccents: Drawer = (c) => {

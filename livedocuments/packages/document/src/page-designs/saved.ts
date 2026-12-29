@@ -2,7 +2,11 @@
 // liveworkspace/docs/specs/006-media/libraries.md "Saved Page Designs"): an item whose one element carries the design
 // and its tuning, of a kind no app places, and whose preview carries the same design in its `<metadata>`, so the list
 // alone draws and applies every saved design. Pure.
-import { compactPageDesign, parsePageDesign, type PageDesign } from './tuning';
+import {
+  compactPageDesign,
+  parsePageDesign,
+  type PageDesign,
+} from '@liveworkspace/page-designs/tuning';
 
 /** The Library kind of a saved design's one element. */
 export const SAVED_DESIGN_KIND = 'page-design';
