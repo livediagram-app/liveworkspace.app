@@ -37,6 +37,7 @@ import type { SectionThreadHost } from '@livesites/design/site';
 import { FRAME_LABEL } from './site-frame';
 import { frameDeviceLabel, frameSize } from './devices';
 import { useSiteView } from './site-view';
+import { EmptyPageCard, emptySlotHeight, pageIsEmpty, withEmptySlot } from './EmptyPageCard';
 
 /** World layout: a label band above the frame, room under it to scroll past the page's end. */
 export const LABEL_BAND = 40;
@@ -247,6 +248,14 @@ function PageFrame(props: {
     () => renderEditorPage(site, pageId, connected, scheme),
     [site, pageId, connected, scheme],
   );
+  // A page with nothing of its own keeps room between its header and footer for its first-section card (an Editor's
+  // canvas only): the slot as tall as the card drawn at screen size, with room round it.
+  const [emptyCard, setEmptyCard] = useState(320);
+  const empty = props.canEdit && !props.commenting && pageIsEmpty(render);
+  const drawn = useMemo(
+    () => (empty ? withEmptySlot(render, emptySlotHeight(emptyCard, zoom)) : render),
+    [empty, render, emptyCard, zoom],
+  );
   const own = pageSections(site, pageId);
   // A drop lands among the page's own sections, never around its header or footer (insertSection's index).
   const ownBody = useMemo(() => sectionsOf(site, pageId), [site, pageId]);
@@ -322,7 +331,7 @@ function PageFrame(props: {
       >
         <div className="overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12),0_12px_32px_rgb(15_23_42/0.10)] ring-1 ring-slate-900/5 dark:shadow-[0_1px_3px_rgb(0_0_0/0.4),0_12px_32px_rgb(0_0_0/0.35)] dark:ring-white/10">
           <SiteFrame
-            render={render}
+            render={drawn}
             breakpoint={bp}
             width={width}
             updated={updated}
@@ -366,6 +375,13 @@ function PageFrame(props: {
             pageId={pageId}
             zoom={zoom}
             frame={bp}
+          />
+        ) : null}
+        {empty ? (
+          <EmptyPageCard
+            zoom={zoom}
+            onAdd={(variantId) => props.onDropVariant(pageId, variantId, 0)}
+            onHeight={(h) => setEmptyCard((was) => (Math.abs(was - h) < 1 ? was : Math.round(h)))}
           />
         ) : null}
         {drop ? <DropMarker y={drop.y} words={dropWords(ownBody, drop.index)} zoom={zoom} /> : null}
