@@ -20,7 +20,7 @@ import { frameSiteKey, openingFrame } from './site-frame';
 import { frameBreakpoint } from './devices';
 import { rightPanelContent, useSiteRightPanel } from './chrome/right-panel';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
-import { siteIdFromPath } from '@/lib/legacy-editor-path';
+import { useAddressSiteId } from '@/hooks/editor/useAddressSiteId';
 import { useOneSiteTab } from './chrome/useOneSiteTab';
 import { RemixSheet } from './RemixSheet';
 import { SiteDesignPanel } from './SiteDesignPanel';
@@ -63,9 +63,8 @@ export function SitePanels() {
   // The site's id, from the address until the load has set it: the device the site was left at is remembered by it,
   // and the frame must open on that device at once, not switch to it as the load lands (the page jumped from Desktop
   // to a remembered Tablet a moment after it was drawn).
-  const siteId =
-    editorCtx?.siteId ??
-    (typeof window === 'undefined' ? null : siteIdFromPath(window.location.pathname).id);
+  const addressSiteId = useAddressSiteId();
+  const siteId = editorCtx?.siteId ?? addressSiteId;
   const viewport = editorCtx?.viewport;
   // A site opens with nothing selected, on the device it was left at (a phone on a phone), framed to its first page.
   useEffect(() => {

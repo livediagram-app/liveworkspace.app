@@ -6,6 +6,7 @@
 // component's rows, so every page that shows it changes (conceptOf, setSectionConcept).
 import { useId } from 'react';
 import { CONCEPT_LABEL_MAX, CONCEPT_ROWS } from '@livesites/design';
+import { isComposingKey } from '@livesites/ui';
 import {
   conceptGraphicCentre,
   conceptGraphicNotes,
@@ -76,6 +77,7 @@ function CentreField({ value, onChange }: { value: string; onChange: (v: string)
           if (draft !== value) onChange(draft.trim());
         }}
         onKeyDown={(e) => {
+          if (isComposingKey(e.nativeEvent)) return;
           if (e.key === 'Enter') e.currentTarget.blur();
           if (e.key === 'Escape') setDraft(value);
         }}
