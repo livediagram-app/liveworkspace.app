@@ -114,6 +114,20 @@ describe('the popover', () => {
   });
 });
 
+// site-editor.md "Pages sidebar": Add Page's fields carry their labels inside them, as the Design panel's do.
+describe('Add Page’s fields', () => {
+  it('holds each label inside its field, never in a row above it', () => {
+    env.send = null;
+    open();
+    for (const name of ['Title', 'Address']) {
+      const input = screen.getByRole('textbox', { name });
+      const label = input.parentElement!.querySelector('[data-inside-label]')!;
+      expect(label.textContent).toBe(name);
+      expect(input.parentElement!.className).toContain('h-8');
+    }
+  });
+});
+
 describe('Build with AI', () => {
   it('is not drawn where AI cannot be reached', () => {
     env.send = null;

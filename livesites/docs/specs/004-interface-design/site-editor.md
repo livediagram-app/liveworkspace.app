@@ -398,7 +398,8 @@ editor').
   so it never overhangs the sidebar at any width it is dragged to: **Title**, and **Address**, which
   follows the title (`suggestRoute`, or under the parent for Add Page Inside) until it is typed into and is then
   checked as typed with the reason when it cannot be used; Enter or **Add Page** adds it, Escape, Cancel or a press
-  outside drops it. Add Page Inside opens the same popover at the row's More. Under Address, for an Editor who can
+  outside drops it. Its fields, and Page Settings', carry their labels inside them, as the Design panel's do, one
+  32 px height and one focus ring. Add Page Inside opens the same popover at the row's More. Under Address, for an Editor who can
   describe with AI, **Build with AI** is a row with a switch (off by default, the last choice remembered): on, Add
   Page adds and opens the page as ever, then fills it with sections written from its title and the rest of the site
   ([Describing with AI](../030-site/site-ai.md) "Build with AI's page"); a guest's switch stays off and asks them to
@@ -469,7 +470,9 @@ press that travels more than 4 px pans and closes nothing (`useCanvasClickAway`)
   Pages) and what the selection is starts open (Content, its picture, icon, logo or link, its items, its Template, where
   its answers go) (Thomas, 2026-12-29: "collapse categories in the right sidebar by default except the most critical
   ones"). A group eases open and shut, its height and its settings' opacity over 200 ms, still under reduced motion
-  (Thomas: "they should animate open and closing").
+  (Thomas: "they should animate open and closing"). The fold's chevron always ends the heading row, after any count or Play beside the name, so every
+  group's chevron sits on one line at the card's edge. An Items group's rows wrap a long name to two lines rather than
+  cutting it to one, and their grips read at the same weight as their numbers.
 - **A Concept Graphic section's Rows**: with the whole section selected, a group named for its graphic ("Pyramid",
   "Hub and Spoke"), open at first, holds the graphic's rows in the canvas's own row editor as cards (one per stage,
   tier or step: its number, the label as its first line, the note where the graphic draws one under it, both growing

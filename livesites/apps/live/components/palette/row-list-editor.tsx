@@ -159,7 +159,7 @@ export function RowListEditor<T>({
               aria-hidden
               data-row-grip=""
               onPointerDown={(e) => reorder.beginDrag(e, String(i))}
-              className={`flex shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 transition-colors duration-micro hover:text-slate-600 active:cursor-grabbing motion-reduce:transition-none dark:text-slate-500 dark:hover:text-slate-300 ${card ? 'absolute inset-0 opacity-0 group-hover/row:opacity-100 pointer-coarse:opacity-100' : 'h-9 w-5'}`}
+              className={`flex shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 transition-colors duration-micro hover:text-slate-600 active:cursor-grabbing motion-reduce:transition-none dark:text-slate-400 dark:hover:text-slate-200 ${card ? 'absolute inset-0 opacity-0 group-hover/row:opacity-100 pointer-coarse:opacity-100' : 'h-9 w-5'}`}
             >
               <Grip />
             </span>

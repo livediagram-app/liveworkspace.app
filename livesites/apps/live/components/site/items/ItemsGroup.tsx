@@ -213,7 +213,7 @@ function ItemsList({
                   if ((e.target as Element).closest('[data-row-more]')) return;
                   reorder.beginDrag(e, id);
                 }}
-                className={`group/row relative flex min-h-8 cursor-grab items-center gap-1 rounded-lg pl-1 pr-1 transition-colors duration-micro active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none ${
+                className={`group/row relative flex min-h-8 cursor-grab items-start gap-1 pointer-coarse:items-center rounded-lg pl-1 pr-1 transition-colors duration-micro active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none ${
                   on
                     ? 'bg-brand-50 text-brand-950 dark:bg-brand-400/10 dark:text-brand-50'
                     : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
@@ -224,7 +224,7 @@ function ItemsList({
                   onPointerDown={(e) => {
                     if (e.pointerType === 'touch') reorder.beginDrag(e, id);
                   }}
-                  className="flex h-full w-4 shrink-0 touch-none items-center justify-center text-slate-300 dark:text-slate-600"
+                  className="flex h-8 w-4 shrink-0 touch-none items-center justify-center text-slate-400 dark:text-slate-400"
                 >
                   <Grip />
                 </span>
@@ -237,16 +237,16 @@ function ItemsList({
                     if (!reorder.consumeDragClick(e.timeStamp)) actions.select(section.id, id);
                   }}
                   onKeyDown={(e) => onKey(e, i)}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-start gap-2 self-stretch rounded-md py-1.5 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:items-center"
                 >
                   <span
                     aria-hidden
-                    className="w-4 shrink-0 text-right text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400"
+                    className="w-4 shrink-0 text-right text-[11px] font-medium leading-5 tabular-nums text-slate-500 dark:text-slate-400"
                   >
                     {i + 1}
                   </span>
                   <span
-                    className={`min-w-0 flex-1 truncate text-[13px] leading-5 ${on ? 'font-semibold' : 'font-medium'} ${labels[i] ? '' : 'text-slate-500 dark:text-slate-400'}`}
+                    className={`line-clamp-2 min-w-0 flex-1 break-words text-[13px] leading-5 ${on ? 'font-semibold' : 'font-medium'} ${labels[i] ? '' : 'text-slate-500 dark:text-slate-400'}`}
                   >
                     {name(i)}
                   </span>
@@ -258,7 +258,7 @@ function ItemsList({
                   aria-haspopup="menu"
                   aria-expanded={menu?.id === id}
                   onClick={(e) => setMenu({ id, anchor: e.currentTarget })}
-                  className={`relative touch-target flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-300/60 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:active:bg-slate-600 ${
+                  className={`relative touch-target mt-1 flex size-6 pointer-coarse:mt-0 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-300/60 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:active:bg-slate-600 ${
                     menu?.id === id || on
                       ? 'opacity-100'
                       : 'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100'
@@ -431,14 +431,14 @@ function HeaderLinks({ site }: { site: Site }) {
                   if ((e.target as Element).closest('[data-row-more]')) return;
                   reorder.beginDrag(e, page.id);
                 }}
-                className="group/row relative flex min-h-8 cursor-grab items-center gap-1 rounded-lg pl-1 pr-1 text-slate-700 transition-colors duration-micro hover:bg-slate-100 active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-slate-800/70"
+                className="group/row relative flex min-h-8 cursor-grab items-start gap-1 pointer-coarse:items-center rounded-lg pl-1 pr-1 text-slate-700 transition-colors duration-micro hover:bg-slate-100 active:cursor-grabbing pointer-coarse:min-h-11 motion-reduce:transition-none dark:text-slate-200 dark:hover:bg-slate-800/70"
               >
                 <span
                   aria-hidden
                   onPointerDown={(e) => {
                     if (e.pointerType === 'touch') reorder.beginDrag(e, page.id);
                   }}
-                  className="flex h-full w-4 shrink-0 touch-none items-center justify-center text-slate-300 dark:text-slate-600"
+                  className="flex h-8 w-4 shrink-0 touch-none items-center justify-center text-slate-400 dark:text-slate-400"
                 >
                   <Grip />
                 </span>
@@ -454,12 +454,12 @@ function HeaderLinks({ site }: { site: Site }) {
                     e.preventDefault();
                     move(i, e.key === 'ArrowUp' ? -1 : 1);
                   }}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-start gap-2 self-stretch rounded-md py-1.5 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:items-center"
                 >
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium leading-5">
+                  <span className="line-clamp-2 min-w-0 flex-1 break-words text-[13px] font-medium leading-5">
                     {title}
                   </span>
-                  <span className="max-w-24 shrink-0 truncate text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="max-w-24 shrink-0 truncate text-[11.5px] leading-5 tabular-nums text-slate-500 dark:text-slate-400">
                     {page.route}
                   </span>
                 </button>
@@ -470,7 +470,7 @@ function HeaderLinks({ site }: { site: Site }) {
                   aria-haspopup="menu"
                   aria-expanded={menu?.id === page.id}
                   onClick={(e) => setMenu({ id: page.id, anchor: e.currentTarget })}
-                  className={`relative touch-target flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white ${
+                  className={`relative touch-target mt-1 flex size-6 pointer-coarse:mt-0 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white ${
                     menu?.id === page.id
                       ? 'opacity-100'
                       : 'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100'

@@ -62,3 +62,39 @@ describe('a Design panel group folds from its name', () => {
     expect(head(mount('Colour').host).getAttribute('aria-expanded')).toBe('true');
   });
 });
+
+// site-editor.md "Groups in containers": the chevron always ends the heading row, past any aside, and a control in the
+// aside is its own press.
+describe('a Design panel group’s heading row', () => {
+  it('ends with its chevron after the aside, and a press on an aside button does not fold it', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    let played = 0;
+    act(() =>
+      root.render(
+        <PanelSection
+          title="Questions"
+          aside={
+            <button type="button" data-play onClick={() => (played += 1)}>
+              Play
+            </button>
+          }
+        >
+          <p>Entrance</p>
+        </PanelSection>,
+      ),
+    );
+    const row = host.querySelector('[data-panel-section] > div')!;
+    const last = row.lastElementChild!;
+    expect(last.tagName.toLowerCase()).toBe('svg');
+    expect(row.querySelector('[data-panel-aside]')!.nextElementSibling).toBe(last);
+    act(() => host.querySelector<HTMLButtonElement>('[data-play]')!.click());
+    expect(played).toBe(1);
+    expect(host.querySelector('h3 button')!.getAttribute('aria-expanded')).toBe('true');
+    // Anywhere else on the row folds it, the aside's own box included.
+    act(() => (row.querySelector('[data-panel-aside]') as HTMLElement).click());
+    expect(host.querySelector('h3 button')!.getAttribute('aria-expanded')).toBe('false');
+    act(() => root.unmount());
+  });
+});

@@ -230,24 +230,36 @@ export function PanelSection({
       data-panel-section={title}
       className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-100/60 last:mb-3 panel-even:border-slate-200 panel-even:bg-white panel-even:shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:panel-even:shadow-none dark:border-slate-700/50 dark:bg-slate-950/25 dark:panel-even:border-slate-700/80 dark:panel-even:bg-slate-800/90"
     >
-      {/* The whole heading row is the fold's button, edge to edge of the card, so a folded group opens from anywhere on
-          it and an open one closes from anywhere along its top (Thomas, 2026-12-29). */}
-      <div className="flex items-center gap-2">
+      {/* The whole heading row folds it, edge to edge of the card, so a folded group opens from anywhere on it and an
+          open one closes from anywhere along its top (Thomas, 2026-12-29); its chevron always ends the row, past any
+          aside (a count, Play), so every group's sits on one line. A press on a control in the aside is its own. */}
+      <div
+        className="group/fold flex cursor-pointer items-center gap-2 pr-3.5"
+        onClick={(e) => {
+          if ((e.target as Element).closest('[data-panel-aside] button, [data-panel-aside] a'))
+            return;
+          setPanelFolded(title, !folded);
+        }}
+      >
         <h3 className="min-w-0 flex-1">
           <button
             type="button"
             aria-expanded={!folded}
-            onClick={() => setPanelFolded(title, !folded)}
-            className={`group/fold flex w-full cursor-pointer items-center gap-1.5 py-3 pl-3.5 text-left text-xs font-semibold text-slate-500 outline-none transition-colors duration-micro hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 motion-reduce:transition-none dark:text-slate-400 dark:hover:text-slate-100 ${folded || !aside ? 'rounded-xl pr-3.5' : 'rounded-tl-xl pr-1'}`}
+            className="flex w-full cursor-pointer items-center gap-1.5 rounded-tl-xl py-3 pl-3.5 text-left text-xs font-semibold text-slate-500 outline-none transition-colors duration-micro group-hover/fold:text-slate-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 motion-reduce:transition-none dark:text-slate-400 dark:group-hover/fold:text-slate-100"
           >
             <Glyph className="shrink-0 opacity-80" />
             <span className="min-w-0 flex-1 truncate">{title}</span>
-            <FoldChevron
-              className={`shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${folded ? '-rotate-90' : ''}`}
-            />
           </button>
         </h3>
-        {folded || !aside ? null : <div className="shrink-0 pr-3.5">{aside}</div>}
+        {folded || !aside ? null : (
+          <div data-panel-aside="" className="shrink-0">
+            {aside}
+          </div>
+        )}
+        <FoldChevron
+          aria-hidden
+          className={`shrink-0 text-slate-500 transition-[transform,color] duration-200 ease-out group-hover/fold:text-slate-800 motion-reduce:transition-none dark:text-slate-400 dark:group-hover/fold:text-slate-100 ${folded ? '-rotate-90' : ''}`}
+        />
       </div>
       {/* Its settings ease open and shut (the KB's UI Motion rule): the row's height runs from 0fr to 1fr, still under
           reduced motion. Kept mounted and inert while folded; clipped only while folded or moving, so focus rings and

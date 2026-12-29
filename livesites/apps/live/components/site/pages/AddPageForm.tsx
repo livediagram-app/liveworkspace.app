@@ -19,7 +19,8 @@ import {
   type Site,
 } from '@livesites/design/site';
 import { useDescribeSender } from '../library/describe-client';
-import { PAGE_FIELD } from './PageSettingsForm';
+import { INSIDE_BOX, INSIDE_INPUT, InsideLabel } from '../design/fields';
+import { FIELD_NOTE } from './PageSettingsForm';
 import { readBuildWithAi, writeBuildWithAi } from './page-build';
 
 const Sparkles = lucideGlyph(lucideSparkles, 14);
@@ -89,43 +90,41 @@ export function AddPageForm({
           <span className="font-medium text-slate-700 dark:text-slate-200">{parent.title}</span>
         </p>
       ) : null}
-      <label className="block" htmlFor={`${ids}-title`}>
-        <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
-          Title
-        </span>
+      {/* Each field's label inside it, as the Design panel's are (site-editor.md "Right panel"). */}
+      <div className={`${INSIDE_BOX} h-8`}>
+        <InsideLabel htmlFor={`${ids}-title`}>Title</InsideLabel>
         <input
           id={`${ids}-title`}
           autoFocus
-          className={PAGE_FIELD}
+          className={`${INSIDE_INPUT} h-full`}
           placeholder="Like Menu or Contact"
           value={title}
           maxLength={SITE_LIMITS.titleLength}
           onChange={(e) => setTitle(e.currentTarget.value)}
           onKeyDown={cancelKey}
         />
-      </label>
+      </div>
       <div>
-        <label
-          htmlFor={`${ids}-route`}
-          className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300"
+        <div
+          className={`${INSIDE_BOX} h-8 ${problem ? 'border-rose-400 dark:border-rose-400/70' : ''}`}
         >
-          Address
-        </label>
-        <input
-          id={`${ids}-route`}
-          className={`${PAGE_FIELD} font-mono text-[13px]`}
-          placeholder="/menu"
-          value={route}
-          aria-invalid={!!problem}
-          aria-describedby={`${ids}-route-note`}
-          maxLength={SITE_LIMITS.routeLength}
-          onChange={(e) => setTyped(e.currentTarget.value)}
-          onKeyDown={cancelKey}
-        />
+          <InsideLabel htmlFor={`${ids}-route`}>Address</InsideLabel>
+          <input
+            id={`${ids}-route`}
+            className={`${INSIDE_INPUT} h-full font-mono`}
+            placeholder="/menu"
+            value={route}
+            aria-invalid={!!problem}
+            aria-describedby={`${ids}-route-note`}
+            maxLength={SITE_LIMITS.routeLength}
+            onChange={(e) => setTyped(e.currentTarget.value)}
+            onKeyDown={cancelKey}
+          />
+        </div>
         <span
           id={`${ids}-route-note`}
           role={problem ? 'alert' : undefined}
-          className={`mt-1 block text-xs ${problem ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+          className={FIELD_NOTE(!!problem)}
         >
           {problem
             ? ROUTE_PROBLEM_TEXT[problem]
