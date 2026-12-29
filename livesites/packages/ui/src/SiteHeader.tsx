@@ -1,6 +1,6 @@
 import type { CtaSurface } from '@livesites/api-schema';
 import { createSiteHeader } from '@liveworkspace/ui/site-header';
-import { Brand } from './Brand';
+import { BrandWithBeta } from './Brand';
 import { ExplorerLink } from './ExplorerLink';
 import { ShareRail } from './ShareRail';
 import { SiteAccount } from './SiteAccount';
@@ -15,7 +15,7 @@ import { StartBlankLink } from './StartBlankLink';
 export const SiteHeader = /* @__PURE__ */ createSiteHeader<CtaSurface, typeof SITE_ID>({
   siteId: SITE_ID,
   SiteSwitcher,
-  Brand,
+  Brand: BrandWithBeta,
   ExplorerLink,
   StartBlankLink,
   ShareRail,

@@ -4,7 +4,7 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
 import type { Ref } from 'react';
 
-import { Brand } from '@livesites/ui';
+import { BetaBadge, Brand } from '@livesites/ui';
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
@@ -74,16 +74,20 @@ export function ToolbarExplorerButton({
                 wordmarkClassName="hidden"
                 className="relative touch-target"
               />
+              <BetaBadge />
               <SiteNameButton />
             </span>
           ) : (
-            <Brand
-              href={explorerItemHref(itemId)}
-              size="sm"
-              // Heading the Contents sidebar the wordmark stays, the sidebar being as wide as ever.
-              wordmarkClassName="hidden lg:inline [[data-logo-in-band]_&]:inline"
-              className="relative touch-target"
-            />
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Brand
+                href={explorerItemHref(itemId)}
+                size="sm"
+                // Heading the Contents sidebar the wordmark stays, the sidebar being as wide as ever.
+                wordmarkClassName="hidden lg:inline [[data-logo-in-band]_&]:inline"
+                className="relative touch-target"
+              />
+              <BetaBadge />
+            </span>
           )
         }
       >
