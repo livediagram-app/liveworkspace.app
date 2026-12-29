@@ -106,7 +106,7 @@ export const PLUMBER_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.list',
           content: {
             eyebrow: 'What we do',
             heading: 'Most of what goes wrong with water and heat.',
@@ -161,7 +161,7 @@ export const PLUMBER_SITE: SiteTemplate = {
             heading: 'What Leeds says about us',
             items: [
               {
-                text: 'Boiler died on Christmas Eve with two toddlers in the house. Callum was here within the hour, had it going in forty minutes and charged exactly what he said on the phone.',
+                text: 'Boiler died on Christmas Eve with two toddlers in the house. Callum was here within the hour and charged exactly what he said on the phone.',
                 title: 'Hannah Pritchard',
                 meta: 'Boiler repair, Horsforth',
                 image: { art: 'portrait' },
@@ -184,7 +184,7 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'cta.card',
           content: {
-            eyebrow: 'No heating, no hot water, water where it should not be?',
+            eyebrow: 'Emergencies',
             heading: 'Ring us first. We answer from 7am to 10pm.',
             body: 'Turn off the water at the stopcock (usually under the kitchen sink) and call. We will talk you through what to do while we are on our way.',
             buttons: [
