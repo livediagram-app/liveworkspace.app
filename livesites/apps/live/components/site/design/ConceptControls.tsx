@@ -47,6 +47,8 @@ export function ConceptControls({
         max={bounds.max}
         noun={bounds.noun}
         notes={conceptGraphicNotes(graphic)}
+        noteNoun={bounds.noteNoun ?? 'Note'}
+        stacked
         onChange={(rows) => set({ rows })}
       />
     </PanelSection>

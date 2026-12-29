@@ -18,11 +18,25 @@ import { contrastRatio, isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { treeHasLogos } from './render-logo';
-import { baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
+import {
+  baseCss,
+  BASE_LAYER,
+  CONTAINER_NAME,
+  ROOT_CLASS,
+  sectionCss,
+  textStylesCss,
+} from './render-css';
 import { escapeHtml, renderSectionHtml, sectionRoot, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
 import { darkPalette, paletteVariables, themeFonts, themeVariables } from './theme';
-import { SITE_FOOTER, SITE_HEADER, type Site, type SiteSection, type SiteTheme } from './types';
+import {
+  BREAKPOINT_MAX_WIDTH,
+  SITE_FOOTER,
+  SITE_HEADER,
+  type Site,
+  type SiteSection,
+  type SiteTheme,
+} from './types';
 
 export type RenderedPage = {
   /** The page's body: one `.ls-site` root holding the header, the sections and the footer. */
@@ -104,7 +118,11 @@ export function bandDarkCss(theme: SiteTheme, options: { editor?: boolean } = {}
 /** A Concept Graphic section's rules (section-library.md "Concept graphics"): its picture's width, and its dark
  *  picture under the theme's dark scope. */
 export function conceptSectionCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
-  return conceptCss(`.${ROOT_CLASS}`, darkScope(theme, options));
+  return conceptCss(
+    `.${ROOT_CLASS}`,
+    darkScope(theme, options),
+    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px)`,
+  );
 }
 
 /** The rules every page of `site` shares (base, text styles and the dark palette). */

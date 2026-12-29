@@ -251,6 +251,8 @@ export function ConceptRowsEditor({
   max,
   noun,
   notes,
+  noteNoun = 'note',
+  stacked = false,
   onChange,
 }: {
   rows: ConceptRow[];
@@ -258,6 +260,10 @@ export function ConceptRowsEditor({
   max: number;
   noun: string;
   notes: boolean;
+  // What a row's note is called, its placeholder: a milestone's is its When.
+  noteNoun?: string;
+  // The note under the label rather than beside it, for a narrow panel (a site's Design panel).
+  stacked?: boolean;
   onChange: (rows: ConceptRow[]) => void;
 }) {
   return (
@@ -269,30 +275,37 @@ export function ConceptRowsEditor({
       addLabel={`Add ${noun}`}
       newRow={(count) => ({ label: `${noun} ${count + 1}` })}
       onChange={onChange}
-      cells={(row, i, { update, commit }) => (
-        <>
-          <input
-            className={`${CELL} flex-1`}
-            value={row.label}
-            placeholder={noun}
-            aria-label={`${noun} ${i + 1}`}
-            maxLength={CONCEPT_LABEL_MAX}
-            onChange={(e) => update((r) => ({ ...r, label: e.target.value }))}
-            onBlur={commit}
-          />
-          {notes ? (
+      cells={(row, i, { update, commit }) => {
+        const cells = (
+          <>
             <input
-              className={`${CELL} w-24`}
-              value={row.note ?? ''}
-              placeholder="note"
-              aria-label={`${noun} ${i + 1} note`}
-              maxLength={CONCEPT_NOTE_MAX}
-              onChange={(e) => update((r) => ({ ...r, note: e.target.value }))}
+              className={`${CELL} ${stacked ? 'w-full' : 'flex-1'}`}
+              value={row.label}
+              placeholder={noun}
+              aria-label={`${noun} ${i + 1}`}
+              maxLength={CONCEPT_LABEL_MAX}
+              onChange={(e) => update((r) => ({ ...r, label: e.target.value }))}
               onBlur={commit}
             />
-          ) : null}
-        </>
-      )}
+            {notes ? (
+              <input
+                className={`${CELL} ${stacked ? 'w-full' : 'w-24'}`}
+                value={row.note ?? ''}
+                placeholder={noteNoun}
+                aria-label={`${noun} ${i + 1} note`}
+                maxLength={CONCEPT_NOTE_MAX}
+                onChange={(e) => update((r) => ({ ...r, note: e.target.value }))}
+                onBlur={commit}
+              />
+            ) : null}
+          </>
+        );
+        return stacked ? (
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">{cells}</div>
+        ) : (
+          cells
+        );
+      }}
     />
   );
 }

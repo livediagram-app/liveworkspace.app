@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CONCEPT_GRAPHICS,
   conceptAlt,
+  conceptPhoneSize,
+  CONCEPT_PHONE_WIDTH,
   conceptGraphicOf,
   conceptHtml,
   defaultSiteTheme,
@@ -99,11 +101,34 @@ describe('Concept Graphic sections', () => {
     expect(off.html).not.toContain('ls-gx-d');
     const theme = { ...defaultSiteTheme(), darkMode: 'system' as const };
     const page = renderSitePage(site(theme), 'home');
-    expect(page.html).toMatch(/<img[^>]*alt=""[^>]*aria-hidden="true"[^>]*class="ls-gx-d"/);
-    expect(decode(page.html)).toHaveLength(2);
+    expect(page.html).toMatch(/<img[^>]*alt=""[^>]*aria-hidden="true"[^>]*class="ls-gx-d ls-gx-w"/);
+    // Light and dark, each at its own size and a phone's.
+    expect(decode(page.html)).toHaveLength(4);
     expect(page.css).toContain(
-      '@media (prefers-color-scheme: dark){html .ls-site .ls-gx .ls-gx-d{display:block}}',
+      '@media (prefers-color-scheme: dark){html .ls-site .ls-gx .ls-gx-d.ls-gx-w{display:block}}',
     );
+  });
+
+  it('draws it again at a phone’s width, its words at their own size, shown by the Phone container query', () => {
+    setConceptDrawer(drawConcept);
+    const page = renderSitePage(site(), 'home');
+    const pyramid = conceptGraphicOf('concept.pyramid');
+    const phone = conceptPhoneSize(pyramid);
+    expect(phone).toEqual({ width: CONCEPT_PHONE_WIDTH, height: 255 });
+    expect(page.html).toContain(
+      `width="${phone.width}" height="${phone.height}" alt="" aria-hidden="true" class="ls-gx-l ls-gx-n"`,
+    );
+    expect(page.css).toContain(
+      '@container ls-page (max-width: 639px){.ls-site .ls-gx .ls-gx-l.ls-gx-w{display:none}.ls-site .ls-gx .ls-gx-l.ls-gx-n{display:block}}',
+    );
+    // A strip keeps a width its stages fit and swipes sideways.
+    const chevrons = conceptGraphicOf('concept.chevrons');
+    expect(conceptPhoneSize(chevrons).width).toBeGreaterThan(CONCEPT_PHONE_WIDTH);
+    const strip = conceptHtml(
+      { variant: 'concept.chevrons' },
+      { light: defaultSiteTheme().palette, dark: null },
+    );
+    expect(strip).toMatch(/<div class="ls-gx-swipe"><img[^>]*class="ls-gx-l ls-gx-n"/);
   });
 
   it('keeps the picture’s room at its shape until a drawer is in', () => {
@@ -129,6 +154,7 @@ describe('Concept Graphic sections', () => {
         graphic: g,
         concept: g.sample,
         palette: defaultSiteTheme().palette,
+        size: { width: g.width, height: g.height },
       });
       expect(svg, g.id).toContain(`>${g.sample.rows[0]!.label}<`);
     }

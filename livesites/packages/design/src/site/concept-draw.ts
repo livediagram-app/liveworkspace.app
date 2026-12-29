@@ -15,14 +15,14 @@ const PADDING = 4;
 // The renderer paints its paper first; the picture is laid on the section's own background instead.
 const PAPER = /^(<svg[^>]*>\s*)<rect [^>]*\/>/;
 
-/** A graphic as an SVG document, `graphic.width` by `graphic.height` plus a hairline of room. */
-export function drawConcept({ graphic, concept, palette }: ConceptDraw): string {
+/** A graphic as an SVG document at `size`, plus a hairline of room. */
+export function drawConcept({ graphic, concept, palette, size }: ConceptDraw): string {
   const made = applyShapeVariant(createShape(graphic.shape, 0, 0), graphic.variant);
   const el: ShapeElement = {
     ...made,
     id: 'concept',
-    width: graphic.width,
-    height: graphic.height,
+    width: size.width,
+    height: size.height,
     // Its rows step from the accent (the first) toward a soft tint of it (the last), as the canvas's ramp runs.
     strokeColor: palette.accent,
     fillColor: mix(palette.accent, palette.background, 0.82),

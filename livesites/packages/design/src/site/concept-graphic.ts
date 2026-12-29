@@ -210,7 +210,24 @@ export type ConceptDraw = {
   graphic: ConceptGraphic;
   concept: SiteConcept;
   palette: Pick<ThemePalette, 'accent' | 'background' | 'text'>;
+  /** The size it is drawn at, in CSS px: its own on a wide page, its phone size on a phone (conceptPhoneSize). */
+  size: { width: number; height: number };
 };
+
+/** A phone's column for a graphic, at Phone width (a 402 px phone less the page's gutters). */
+export const CONCEPT_PHONE_WIDTH = 340;
+/** A strip's width on a phone, swiped sideways: its words keep their size rather than shrinking to the column. */
+export const CONCEPT_PHONE_STRIP_WIDTH = 760;
+
+/** The size a graphic is drawn at for a phone: drawn again at the phone's column, its words at their own size, never
+ *  shrunk with the picture; a strip at a width its stages fit, to swipe. */
+export function conceptPhoneSize(g: ConceptGraphic): { width: number; height: number } {
+  if (g.strip) return { width: CONCEPT_PHONE_STRIP_WIDTH, height: g.height };
+  return {
+    width: CONCEPT_PHONE_WIDTH,
+    height: Math.round((g.height * CONCEPT_PHONE_WIDTH) / g.width),
+  };
+}
 
 /** Draws a graphic as an SVG document at its size (./concept-draw.ts: the canvas export's renderer). */
 export type ConceptDrawer = (draw: ConceptDraw) => string;
@@ -240,9 +257,10 @@ const graphicClass = (g: ConceptGraphic) => `ls-gx-${g.id.slice('concept.'.lengt
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The section's picture, after its tree: the graphic in the light palette and, where the dark one applies, a second
- *  in it, which the dark scope shows instead (conceptCss). A class per graphic gives it its width; no style
- *  attribute (the published page's policy allows none). */
+/** The section's picture, after its tree: the graphic in the light palette and, where the dark one applies, again in
+ *  it, which the dark scope shows instead; each drawn at its own size (`ls-gx-w`) and at a phone's (`ls-gx-n`), which
+ *  the Phone container query shows instead (conceptCss), a strip's in a row to swipe. A class per graphic gives it
+ *  its width; no style attribute (the published page's policy allows none). */
 export function conceptHtml(
   section: Pick<SiteSection, 'variant' | 'concept'>,
   palettes: {
@@ -252,26 +270,43 @@ export function conceptHtml(
 ): string {
   const g = conceptGraphicOf(section.variant);
   const concept = section.concept ?? g.sample;
-  const size = ` width="${g.width}" height="${g.height}"`;
   const cls = `ls-gx ${graphicClass(g)}`;
   if (!drawer)
     return `<figure class="${cls} ls-gx-wait" aria-hidden="true"><span class="ls-gx-room"></span></figure>`;
-  const img = (palette: ConceptDraw['palette'], extra: string) =>
-    `<img src="${esc(svgDataUrl(drawer!({ graphic: g, concept, palette })))}"${size}${extra} decoding="async">`;
-  const light = img(palettes.light, ` alt="${esc(conceptAlt(g, concept))}" class="ls-gx-l"`);
-  const dark = palettes.dark
-    ? img(palettes.dark, ' alt="" aria-hidden="true" class="ls-gx-d"')
-    : '';
-  return `<figure class="${cls}">${light}${dark}</figure>`;
+  const draw = drawer;
+  const wide = { width: g.width, height: g.height };
+  const phone = conceptPhoneSize(g);
+  const alt = esc(conceptAlt(g, concept));
+  // Only the light wide picture is read; the others are the same words, drawn for another size or palette.
+  const img = (
+    palette: ConceptDraw['palette'],
+    size: ConceptDraw['size'],
+    cls: string,
+    read: boolean,
+  ) =>
+    `<img src="${esc(svgDataUrl(draw({ graphic: g, concept, palette, size })))}" width="${size.width}" height="${size.height}" alt="${read ? alt : ''}"${read ? '' : ' aria-hidden="true"'} class="${cls}" decoding="async">`;
+  const at = (palette: ConceptDraw['palette'], tone: string) => ({
+    wide: img(palette, wide, `${tone} ls-gx-w`, tone === 'ls-gx-l'),
+    phone: img(palette, phone, `${tone} ls-gx-n`, false),
+  });
+  const light = at(palettes.light, 'ls-gx-l');
+  const dark = palettes.dark ? at(palettes.dark, 'ls-gx-d') : { wide: '', phone: '' };
+  const phones = `${light.phone}${dark.phone}`;
+  return `<figure class="${cls}">${light.wide}${dark.wide}${g.strip ? `<div class="ls-gx-swipe">${phones}</div>` : phones}</figure>`;
 }
 
 /** The rules a page with a Concept Graphic carries: the picture centred under the intro at its own width (a strip at
  *  the column's), never wider than the column; the dark picture shown in the light one's place under the dark scope. */
-export function conceptCss(root: string, dark: DarkRule | null): string {
+export function conceptCss(root: string, dark: DarkRule | null, phoneQuery: string): string {
+  const g = `${root} .ls-gx`;
   const rules = [
-    `${root} .ls-gx{margin:0 auto;width:100%;display:flex;justify-content:center}`,
-    `${root} .ls-gx img{display:block;width:100%;height:auto}`,
-    `${root} .ls-gx .ls-gx-d{display:none}`,
+    `${g}{margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center}`,
+    `${g} img{display:none;width:100%;height:auto}`,
+    `${g} .ls-gx-l.ls-gx-w{display:block}`,
+    // A strip on a phone keeps its words' size and swipes sideways, snapped to its start.
+    `${g} .ls-gx-swipe{width:100%;overflow-x:auto;overscroll-behavior-x:contain}`,
+    `${g} .ls-gx-swipe img{width:auto;max-width:none}`,
+    `${phoneQuery}{${g} .ls-gx-l.ls-gx-w{display:none}${g} .ls-gx-l.ls-gx-n{display:block}}`,
     // The room kept while the drawer loads: the graphic's own shape, so the page does not move when it draws.
     `${root} .ls-gx-room{display:block;width:100%}`,
     ...CONCEPT_GRAPHICS.flatMap((g) => {
@@ -283,8 +318,11 @@ export function conceptCss(root: string, dark: DarkRule | null): string {
     }),
   ];
   if (dark) {
-    rules.push(dark('display:none', '.ls-gx .ls-gx-l'));
-    rules.push(dark('display:block', '.ls-gx .ls-gx-d'));
+    rules.push(dark('display:none!important', '.ls-gx .ls-gx-l'));
+    rules.push(dark('display:block', '.ls-gx .ls-gx-d.ls-gx-w'));
+    rules.push(
+      `${phoneQuery}{${dark('display:none', '.ls-gx .ls-gx-d.ls-gx-w')}${dark('display:block', '.ls-gx .ls-gx-d.ls-gx-n')}}`,
+    );
   }
   return rules.join('\n');
 }

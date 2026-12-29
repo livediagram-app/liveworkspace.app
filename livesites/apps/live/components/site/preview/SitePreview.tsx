@@ -10,6 +10,8 @@ import { BREAKPOINT_WIDTHS, type Breakpoint } from '@livesites/design/site';
 import { previewPage, previewPageOf, siteOfTabs } from '@livesites/site-build';
 import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { editorHref, previewHref, previewRouteFromPath } from '@/lib/preview-path';
+import { useConceptDrawer } from '@/lib/concept-drawer';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 import { useConnectedReads } from '../connected/useConnectedReads';
 import { PreviewBar } from './PreviewBar';
 import { PreviewFrame } from './PreviewFrame';
@@ -67,17 +69,27 @@ export function SitePreview() {
   );
   const onFormTried = useCallback(() => setNotice(Date.now()), []);
   const page = site ? previewPageOf(site, route) : null;
+  // A Concept Graphic is drawn by the canvas export's renderer, loaded once a site has one (lib/concept-drawer.ts).
+  const concepts = useConceptDrawer(!!site?.sections.some((s) => s.kind === 'concept'));
   const doc = useMemo(
     () =>
-      site && page && siteId
-        ? previewPage(site, page.id, {
-            pageHref: (r) => previewHref(siteId, r),
-            connected,
-          })
-        : null,
-    [site, page, siteId, connected],
+      readAt(concepts, () =>
+        site && page && siteId
+          ? previewPage(site, page.id, {
+              pageHref: (r) => previewHref(siteId, r),
+              connected,
+            })
+          : null,
+      ),
+    [site, page, siteId, connected, concepts],
   );
   const back = () => siteId && backToEditor(siteId);
+  const theme = site?.theme;
+  const pages = site?.pages;
+  const transition = useMemo(
+    () => (theme && pages ? { theme, routes: pages.map((p) => p.route) } : undefined),
+    [theme, pages],
+  );
   const width = device === 'desktop' ? null : BREAKPOINT_WIDTHS[device];
   return (
     <main
@@ -93,6 +105,7 @@ export function SitePreview() {
           width={width}
           onPage={goTo}
           onFormTried={onFormTried}
+          transition={transition}
         />
       ) : (
         <NoPage

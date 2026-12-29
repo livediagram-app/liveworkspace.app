@@ -481,7 +481,11 @@ A **Concept Graphic** section (`kind: 'concept'`) is the canvas palette's Concep
   Objectives"). Where the theme has a dark palette, a second picture drawn in it sits beside the first, `aria-hidden`,
   and the dark palette's scope (`darkScope`) shows it in the light one's place. A picture is as wide as its graphic
   (a Pyramid 640 px, Chevrons and Timeline the column's width), never wider than its column, its height following.
-  Only a page holding one carries its rules.
+  On a phone (the Phone container query) each is drawn again at the phone's column (340 px, `conceptPhoneSize`), so
+  its words keep their size rather than shrinking with the picture; Chevrons and Timeline are drawn 760 px wide
+  instead and swipe sideways in their row. Only the wide light picture is read; the others are `aria-hidden`. Only a
+  page holding one carries its rules. The editor's canvas, its gallery cards and its Preview load the drawer once
+  they show one (`lib/concept-drawer.ts`).
 
 ## In the category bar
 
