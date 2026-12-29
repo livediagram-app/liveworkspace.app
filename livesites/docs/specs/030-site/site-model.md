@@ -51,6 +51,10 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - A section carries its library `kind` and `variant` (`hero.split`), so Swap Layout can move to the kind's next
   variant, keeping its words and pictures.
 - **Layout and look controls** a node may carry beside its type's own (`NodeProps`):
+  - its **Opacity** (`opacity`, 0 to 100 per cent, absent 100), any node's, a section's included (the whole of it,
+    its background with it): how much of it shows over what is behind it (Thomas, 2026-12-29: "On images and other
+    elements I want to be able to configure opacity"). It may differ at Tablet and Phone, like any look. An agent's
+    value need not be a step of the panel's slider;
   - a row's **Reverse** (`reverse`): drawn right to left, its last child first, as alternating feature rows are. A
     reversed row that becomes a column on a phone stacks in its own order, so every row of an alternating run stacks
     the same way (picture, then words);
@@ -132,6 +136,10 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     picture always fills, from its centre.
   - **Overlay** (`bgOverlay`, a palette role or a colour; absent: no tint) laid over the picture at a **strength**
     (`bgOverlayOpacity`, 0 to 90 per cent, absent 50), so the words stay readable.
+  - **Picture Opacity** (`bgOpacity`, 0 to 100 per cent, absent 100): how much of the picture or video shows over
+    the background colour, apart from the content's own Opacity, so a faint picture can sit behind words drawn at
+    full strength (Thomas, 2026-12-29: "On images and other elements I want to be able to configure opacity"). The
+    overlay keeps its own strength over it. A Design background's equivalent is its own Strength.
   - **The words follow the overlay**: a section with an overlay draws its content in the ink that reads on it, unless
     it sets its own Text colour. On a Text or Muted overlay (dark on a light theme, light on a dark one) the words take
     the page's background colour, quieter words the same a little faded, rules and tinted surfaces a veil of it, and
@@ -280,8 +288,14 @@ editor shows is what publishes (`site/render-page.ts`):
   everything else and filling the box: the picture as an `<img>` (`alt=""`, `aria-hidden`), so the static build
   sizes it, gives it its `srcset` and preloads it as the hero picture when it is the page's first; a built-in picture
   as its SVG; a video as a `<video autoplay muted loop playsinline>` over the poster, its `<source>` carrying
-  `media="(min-width: 640px) and (prefers-reduced-motion: no-preference)"`; then the overlay. The words-follow-the-
+  `media="(min-width: 640px) and (prefers-reduced-motion: no-preference)"`; then the overlay. Picture Opacity is the
+  host's `--ls-bgo`, read by the picture and the video (not the overlay), written only when it is under 100. The words-follow-the-
   overlay colours are custom properties on the box's other children, so every token inside reads on the overlay.
+- **Opacity** is the node rule's `opacity` (a class rule, never a `style` attribute), written only under 100, so it
+  multiplies with every box around it. It composes with motion: an entrance fades from nothing to the node's own
+  opacity, never to full ([Animation](animation.md) "Rendering"). A logo's is `--ls-op`, which its Colours' soft
+  greyscale and its full strength under the pointer are multiplied by, so a 50% logo is 31% at rest and 50% pointed
+  at.
 - **Dark Mode for Visitors** ([Theme Studio](theme-studio.md)) adds the dark palette's variables
   (`darkModeCss`): inside `@media (prefers-color-scheme: dark)` for Follow System, for every visitor for Always, and
   in the editor only under the frame root's `ls-dark` class, so the frames follow their own light and dark switch,

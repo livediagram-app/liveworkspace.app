@@ -536,10 +536,12 @@ that is visual is picked by its picture, never by a word list.
     "when using video background I see two url fields?").
   - **Overlay**: a colour field (None leading, then the theme's roles and any colour) and, while there is one,
     **Strength**, a slider (None, 20%, 35%, 50%, 65%, 80%).
+  - **Picture Opacity**: a slider (0% to 100% in steps of 10, read out above it), how much of the picture or video
+    shows, apart from the section's own Opacity (Visibility), so words over a faint picture stay at full strength.
   - **Fit** (Fill or Fit) and **Position** (a three by three grid of the part kept in view), each tile its picture
     with its name inside it.
     The picture, the poster and the video are set on Desktop's base whichever breakpoint is shown (the same at every
-    size); Overlay, Strength, Fit and Position are set at the breakpoint shown, with their dots and Reset to Desktop.
+    size); Overlay, Strength, Picture Opacity, Fit and Position are set at the breakpoint shown, with their dots and Reset to Desktop.
     A fill chosen after keeps the picture and video, so choosing Picture or Video again brings them back.
 - **Motion** (every section and node; [Animation](../030-site/animation.md); Thomas, 2026-12-29: "make it possible to
   add the sort of animations one might expect on a website, like fades etc and then let me configure them in the
@@ -553,7 +555,12 @@ that is visual is picked by its picture, never by a word list.
   button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
   on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
   the canvas; nothing plays as the canvas redraws.
-- **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).
+- **Visibility**: a switch, **Show on Desktop** (Tablet, Phone), and **Opacity** (every node and the whole section;
+  Thomas, 2026-12-29: "On images and other elements I want to be able to configure opacity"), a slider from 0% to
+  100% in steps of 10, its step read out above it ("60%"), an agent's value read as the nearest step. Opacity is set
+  at the breakpoint shown, with its dot and Reset to Desktop; a section's fades the whole of it, its background with
+  it (a background picture's own is Picture Opacity). It shows on the canvas, in Preview and on the published page
+  alike.
   On the canvas a section switched off at the breakpoint shown stays in its place, faded (35% opacity, its colours
   greyed) with a **Hidden on Desktop** (Tablet, Phone) tag at its top left (under its Live badge when it has one), so
   it can still be hovered and picked and shown again from its panel (Thomas, 2026-12-29: hidden sections vanished from

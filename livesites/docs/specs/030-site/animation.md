@@ -66,6 +66,10 @@ Plain data attributes and CSS, the same in the editor and on the published page 
   `transform` and `filter` only, never a box's size or place, so nothing on the page moves around it (no layout
   shift). The entrance is one keyframe (`ls-a`) played when the node gets `.ls-a-in`, filled backwards so it waits
   out its delay in its first frame.
+- **A node's own Opacity** ([Site model](site-model.md) "Opacity") is kept: the entrance and the theme's reveal fade
+  from nothing to the opacity the node is set to (their keyframes name no end opacity), so a 60% picture fades in to
+  60%, never to full and back. Its waiting state is transparent over the node's own rule (`!important` in the base
+  layer). Hovers never change opacity; a logo's own Colours do, multiplied by its Opacity.
 - **Visible without script.** Nothing is hidden by the CSS alone: a node waiting for its entrance is transparent only
   under `.ls-site.ls-anim-ready`, the class the script puts on the root once it runs. A crawler, a visitor without
   script, a script that fails and a printed page see everything.
