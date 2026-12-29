@@ -185,7 +185,7 @@ Written once for the one centre (`@liveworkspace/help-site` owns the code, `apps
   cards come from `src/lib/help-cards.ts` through `app/og/[...card]/route.tsx` and the shared `renderSocialCard`
   (1200x630, `/help/og/<route>.png`); dates from `src/lib/article-dates.ts` (one `git log` pass over `app/`, page
   files only); `collectionJsonLd` (rendered by `FeatureCategoryIndex` and by `BrowsePage` given a `listing`),
-  `breadcrumbJsonLd` through `JsonLd` from `Breadcrumb`; parent crumb and `TechArticle` url from
+  the BreadcrumbList from `Breadcrumb` (a thin wrapper over `BreadcrumbBar`, `@liveworkspace/ui`, with `layout="help"` and `jsonLdOrigin` the help URL); parent crumb and `TechArticle` url from
   `src/lib/article-route.ts`. Tests: `seo-canonical.test.ts` (every article's path matches its route; the canonical
   follows `apps`), `meta-descriptions.test.ts` (50 to 160 characters, unique titles), `article-route.test.ts`.
 - **Header.** `SiteHeader` (`@liveworkspace/ui`) with `wide`, no ShareRail, a fixed 72px (`h-18`) at every breakpoint,

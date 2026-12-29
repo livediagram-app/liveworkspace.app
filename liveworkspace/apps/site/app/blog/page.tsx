@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { BlogList } from '@/components/blog/BlogList';
 import { BLOG_ARTICLES, BLOG_PATH } from '@/lib/blog';
-import { blogJsonLd, blogMetadata, listBreadcrumbJsonLd } from '@/lib/blog/seo';
+import { listCrumbs } from '@/lib/blog/crumbs';
+import { blogJsonLd, blogMetadata } from '@/lib/blog/seo';
 
 // The blog's front page (liveworkspace/docs/specs/010-site/site.md "The Blog"): Thomas picked Option 1, Front Page,
 // of the blog's designs: the lead guide, then the rest in a grid, filtered by app.
@@ -19,7 +20,8 @@ export default function BlogPage() {
     <BlogList
       articles={BLOG_ARTICLES}
       current="all"
-      jsonLd={[blogJsonLd(BLOG_ARTICLES), listBreadcrumbJsonLd()]}
+      crumbs={listCrumbs()}
+      jsonLd={[blogJsonLd(BLOG_ARTICLES)]}
     />
   );
 }

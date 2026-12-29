@@ -407,6 +407,10 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
 - **Structured data.** Category landings carry `CollectionPage` whose `ItemList` names the articles the landing
   lists, in order; a home carries `WebSite` with no `SearchAction` (Google retired the sitelinks search box, and the
   `q` carry is not an indexed search page). Every page but a home carries a `BreadcrumbList` rooted at the home.
+- **The breadcrumb bar is shared.** It is `BreadcrumbBar` in `@liveworkspace/ui` (the sticky slate band, home-icon
+  root, chevron separators, truncating labels, the page open last as text, and the BreadcrumbList from the same trail),
+  the one the liveworkspace Blog draws too ([site.md](../010-site/site.md) "The Blog", Work Tracker 2044). Here it is
+  rooted at **Help**, routes with `next/link` and sticks under the 72px header (`top-18`, `md:px-8`).
 - **A home has no breadcrumb bar.** The home is the trail's root, so its bar held only the Help icon, a link to the
   page already open; every other page keeps the sticky bar.
 - **A sub-article's parent crumb and its `TechArticle` url come from its route**, one folder up and its own route,
