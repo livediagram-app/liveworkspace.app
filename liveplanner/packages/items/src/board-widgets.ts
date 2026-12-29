@@ -107,6 +107,17 @@ export function removeWidget(
   return widgets.filter((k) => k !== kind);
 }
 
+// A widget changed in place (a field widget's view, from its menu's Customise: board-widgets.md "The widget menu"):
+// `to` takes `from`'s place. Unchanged when the board lacks `from` or already holds `to`.
+export function replaceWidget(
+  widgets: readonly BoardWidgetId[],
+  from: BoardWidgetId,
+  to: BoardWidgetId,
+): BoardWidgetId[] {
+  if (from === to || !widgets.includes(from) || widgets.includes(to)) return [...widgets];
+  return widgets.map((k) => (k === from ? to : k));
+}
+
 // The gallery's press on a widget (board-widgets.md "The widget gallery"): added at the end, or taken off when the
 // board has it. A field widget past FIELD_WIDGETS_MAX is not added.
 export function toggleWidget(

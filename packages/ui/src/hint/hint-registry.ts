@@ -33,6 +33,14 @@ export function releaseHint(token: HintToken, kind: HintKind, now: number): void
   if (holder?.token === token) holder = null;
 }
 
+// Close whichever hint is open: something opened over its trigger that says more (a long press that opened a menu
+// naming the control, where the hint's own long press fired with it).
+export function closeOpenHint(): void {
+  const open = holder;
+  holder = null;
+  open?.close();
+}
+
 // A tooltip or a preview may skip its delay while another of its kind is open
 // or has just closed: scanning a row of controls reads each name at once, and
 // moving down a table shows each row's preview at once. A hover card has no

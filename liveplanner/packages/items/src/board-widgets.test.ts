@@ -7,6 +7,7 @@ import {
   placeWidget,
   readBoardWidgets,
   removeWidget,
+  replaceWidget,
   widgetsOf,
 } from './board-widgets';
 import { normaliseBoardSetup } from './board';
@@ -49,6 +50,16 @@ describe('board widgets', () => {
 
   it('removes a widget', () => {
     expect(removeWidget(['count', 'filter'], 'count')).toEqual(['filter']);
+  });
+
+  // board-widgets.md "The widget menu": Customise changes a field widget's view where it sits.
+  it('replaces a widget in place, and changes nothing it cannot', () => {
+    const a = 'field:sum:budget' as const;
+    const b = 'field:average:budget' as const;
+    expect(replaceWidget(['count', a, 'filter'], a, b)).toEqual(['count', b, 'filter']);
+    expect(replaceWidget(['count', 'filter'], a, b)).toEqual(['count', 'filter']);
+    expect(replaceWidget(['count', a, b], a, b)).toEqual(['count', a, b]);
+    expect(replaceWidget(['count', a], a, a)).toEqual(['count', a]);
   });
 
   it('keeps a board’s widgets through the set-up check', () => {
