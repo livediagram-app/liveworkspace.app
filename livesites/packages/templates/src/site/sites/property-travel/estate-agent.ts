@@ -109,7 +109,7 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'work.grid',
+          variant: 'work.feature',
           content: {
             eyebrow: 'Just listed',
             heading: 'New to the market',
@@ -119,7 +119,7 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
                 title: 'Lonsdale Road, Summertown',
                 meta: '£1,250,000 · 4 bed semi-detached',
                 text: 'A bay-fronted Edwardian family house with a 90ft west-facing garden, a short walk from the Summertown shops.',
-                image: { art: 'arches', alt: 'An Edwardian semi-detached house with a bay window' },
+                image: { art: 'peaks', alt: 'The gables of an Edwardian semi-detached house' },
                 link: pageLink('buy'),
               },
               {
@@ -140,7 +140,7 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.list',
           content: {
             eyebrow: 'Why Ashby & Wren',
             heading: 'How we are different',
@@ -562,7 +562,7 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
               { text: 'Call 01632 960 963', link: phone },
               { text: 'How We Sell', link: pageLink('sell') },
             ],
-            image: { art: 'arches', alt: 'A valuer measuring a sitting room' },
+            image: { art: 'grid', alt: 'A floor plan sketched during a valuation visit' },
           },
         },
         {
