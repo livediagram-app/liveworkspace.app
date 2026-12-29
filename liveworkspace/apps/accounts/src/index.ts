@@ -5,7 +5,8 @@ import {
 } from '@better-auth/oauth-provider';
 import { ACCOUNT_API_PATH, handleAccountApi } from './account-api.ts';
 import { AUTH_BASE_PATH, SEND_CODE_PATH, SIGN_IN_CODE_PATH } from './auth-options.ts';
-import { getAuth, getGoogleAuthFor } from './auth.ts';
+import { AUTH_NOT_READY } from '@liveworkspace/auth-client';
+import { AuthSetupError, forgetAuthAfter, getAuth, settleAuth, settleGoogleAuth } from './auth.ts';
 import { appOriginOfProxy, signInOnAppAddress } from './handoff.ts';
 import { BENCH_ACCOUNTS_PATH, benchAccounts } from './bench-accounts.ts';
 import { CLIENTS_PATH, registerClient } from './clients.ts';
@@ -177,6 +178,14 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
       return betterAuthErrorPage(request, env, routeLabel(request.method, request.url));
     }
     if (pathname === `${AUTH_BASE_PATH}${SIGN_IN_OPTIONS_PATH}`) return signInOptions(env);
+  }
+
+  // Every route below may use Better Auth: its instance's setup settles inside this request, never in one that may
+  // have ended (auth.ts settleAuth). Google on an app's address settles its own below. A setup that fails throws
+  // AuthSetupError, answered below (authSetupFailed).
+  await settleAuth(env);
+
+  if (request.method === 'GET') {
     if (pathname === `${AUTH_BASE_PATH}${GUEST_PATH}`) {
       if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
         return Response.json({ error: 'rate_limited' }, { status: 429 });
@@ -270,7 +279,7 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
       (route === '/sign-in/social' || route.startsWith('/callback/google'))
         ? appOriginOfProxy(request, env.ENVIRONMENT)
         : null;
-    const auth = googleOrigin ? getGoogleAuthFor(env, googleOrigin) : getAuth(env);
+    const auth = googleOrigin ? await settleGoogleAuth(env, googleOrigin) : getAuth(env);
     // liveworkspace.app's own Sign out, and Settings › Security's, end every app's session from the sessions they
     // end too (end-session.ts).
     if (request.method === 'POST' && SESSION_ENDING_ROUTES.has(route)) {
@@ -328,6 +337,14 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   return new Response('Not found', { status: 404 });
 }
 
+// The sign-in instance could not be set up (auth.ts AuthSetupError): 503, before Better Auth read anything the request
+// carries, so an app may ask again at once (@liveworkspace/auth-client withUnusedRetry). Nothing is kept, so the next
+// request builds afresh.
+function authSetupFailed(err: AuthSetupError): Response {
+  console.error('[accounts] Better Auth setup failed', err.cause);
+  return failureJson({ error: AUTH_NOT_READY }, { status: 503, headers: { 'Retry-After': '1' } });
+}
+
 const worker = {
   // One guard for the whole request (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails").
   // A browser page load on a sign-in route that fails, by a throw or an error answer, gets a page with a way back
@@ -336,7 +353,15 @@ const worker = {
     const pageLoad = isAuthPageLoad(request);
     const route = () => routeLabel(request.method, request.url);
     const response = await guardRequest(
-      () => withD1OutageWatch(() => serve(request, env, ctx)),
+      () =>
+        withD1OutageWatch(() =>
+          serve(request, env, ctx).catch((err: unknown) => {
+            if (err instanceof AuthSetupError) return authSetupFailed(err);
+            // The runtime's cross-request failure: the kept instances go, so the next request builds afresh.
+            forgetAuthAfter(err);
+            throw err;
+          }),
+        ),
       () => ({
         route: route(),
         json: failureJson,
