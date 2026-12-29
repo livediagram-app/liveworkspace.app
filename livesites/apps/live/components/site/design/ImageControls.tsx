@@ -1,6 +1,6 @@
 'use client';
 // An image's groups in the Design panel (site-editor.md "Right panel", Image): the picture and its Alt Text, then its
-// Frame: Fit and Shape as pictures, Width as a slider from Column (no fixed width) to 1280px.
+// Frame: Fit as pictures named inside their tiles, Shape as pictures, Width as a slider from Column (no fixed width) to 1280px.
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
 import { Field, PictureChoice } from './fields';
@@ -63,16 +63,16 @@ export function ImageControls({ editor }: { editor: PropEditor }) {
         </Field>
       </PanelSection>
       <PanelSection title="Frame">
-        <Field
-          label="Fit"
-          k="fit"
-          editor={editor}
-          readout={{ name: FITS.find((f) => f.value === fit)!.label }}
-        >
+        <Field label="Fit" k="fit" editor={editor}>
           <PictureChoice
             label="Fit"
             value={fit}
-            options={FITS.map((f) => ({ ...f, picture: <FitGlyph fit={f.value} /> }))}
+            tall
+            options={FITS.map((f) => ({
+              ...f,
+              caption: true,
+              picture: <FitGlyph fit={f.value} />,
+            }))}
             onChange={(v) => set({ fit: v })}
           />
         </Field>
