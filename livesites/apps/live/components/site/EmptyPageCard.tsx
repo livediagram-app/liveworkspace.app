@@ -4,7 +4,8 @@
 // and its footer (an editor-only slot in the frame, never in Preview or a published page), and this card sits centred
 // in it: Add Your First Section, four quick picks that add their kind's layout at the top of the page, and Browse All
 // Sections, which opens the Intro gallery. It is drawn at screen size whatever the zoom, as the Add Section pill is,
-// and fades and rises in (at once under reduced motion).
+// and fades and rises in (at once under reduced motion). While Build with AI writes the page (pages/page-build.ts) the
+// card is PageBuildCard instead: the skeleton and Cancel, or why it failed.
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Button, EmptyState } from '@liveworkspace/ui';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
@@ -14,6 +15,8 @@ import { LIBRARY_KINDS, variantsOf } from '@livesites/templates/site';
 import type { EditorPageRender, RenderedSection } from './site-render-cache';
 import { kindGlyph } from './bar/kind-icons';
 import { requestBarFlyout } from './site-editor-store';
+import { PageBuildCard } from './pages/PageBuildCard';
+import { usePageBuild } from './pages/page-build';
 
 const Plus = lucideGlyph(lucidePlus, 18);
 
@@ -70,10 +73,13 @@ const screenScale = (zoom: number) => Math.min(1 / zoom, 6);
 /** The card, over the frame's slot: placed where the slot is drawn (measured from the frame's shadow root), told its
  *  own height so the slot keeps room for it. */
 export function EmptyPageCard({
+  pageId,
   zoom,
   onAdd,
   onHeight,
 }: {
+  /** The page it stands on, for its build (Build with AI). */
+  pageId?: string;
   zoom: number;
   /** A quick pick pressed: its layout, to add at the top of the page. */
   onAdd: (variantId: string) => void;
@@ -83,6 +89,7 @@ export function EmptyPageCard({
   const box = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ top: number; height: number } | null>(null);
+  const build = usePageBuild(pageId);
   const report = useRef(onHeight);
   useLayoutEffect(() => {
     report.current = onHeight;
@@ -136,42 +143,46 @@ export function EmptyPageCard({
               : 'invisible'
           }
         >
-          <EmptyState
-            icon={<Plus />}
-            title="Add Your First Section"
-            description="Start with one of these, or browse every kind of section."
-          >
-            <div className="flex flex-col items-center gap-3">
-              <div
-                role="group"
-                aria-label="Quick Picks"
-                className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-              >
-                {EMPTY_PAGE_PICKS.map((pick) => (
-                  <button
-                    key={pick.kind}
-                    type="button"
-                    data-empty-pick={pick.kind}
-                    onClick={() => onAdd(pick.variant)}
-                    className="flex h-[4.5rem] w-[5.25rem] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl bg-white text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:-translate-y-px hover:text-slate-900 hover:shadow-md hover:ring-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:text-white dark:hover:ring-slate-600"
-                  >
-                    <span aria-hidden className="text-brand-600 dark:text-brand-300">
-                      {kindGlyph(LIBRARY_KINDS.find((k) => k.kind === pick.kind)?.icon ?? '')}
-                    </span>
-                    <span>{pick.label}</span>
-                  </button>
-                ))}
+          {build ? (
+            <PageBuildCard build={build} />
+          ) : (
+            <EmptyState
+              icon={<Plus />}
+              title="Add Your First Section"
+              description="Start with one of these, or browse every kind of section."
+            >
+              <div className="flex flex-col items-center gap-3">
+                <div
+                  role="group"
+                  aria-label="Quick Picks"
+                  className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                >
+                  {EMPTY_PAGE_PICKS.map((pick) => (
+                    <button
+                      key={pick.kind}
+                      type="button"
+                      data-empty-pick={pick.kind}
+                      onClick={() => onAdd(pick.variant)}
+                      className="flex h-[4.5rem] w-[5.25rem] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl bg-white text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:-translate-y-px hover:text-slate-900 hover:shadow-md hover:ring-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:text-white dark:hover:ring-slate-600"
+                    >
+                      <span aria-hidden className="text-brand-600 dark:text-brand-300">
+                        {kindGlyph(LIBRARY_KINDS.find((k) => k.kind === pick.kind)?.icon ?? '')}
+                      </span>
+                      <span>{pick.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  data-empty-browse=""
+                  onClick={(e) => requestBarFlyout(BROWSE_GALLERY, e.detail === 0)}
+                >
+                  Browse All Sections
+                </Button>
               </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                data-empty-browse=""
-                onClick={(e) => requestBarFlyout(BROWSE_GALLERY, e.detail === 0)}
-              >
-                Browse All Sections
-              </Button>
-            </div>
-          </EmptyState>
+            </EmptyState>
+          )}
         </div>
       </div>
     </div>

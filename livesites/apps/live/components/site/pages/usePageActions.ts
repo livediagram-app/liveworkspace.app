@@ -76,9 +76,10 @@ export function usePageActions() {
       },
       full: pages.length >= SITE_LIMITS.pages,
       /** A new page (inside `parentId`'s page when given), shown once it lands. A page added inside another starts
-       *  out of the navigation: the header lists pages in one row, and a child is reached from its parent. */
-      add(title: string, parentId?: string | null, route?: string) {
-        if (!site || pages.length >= SITE_LIMITS.pages) return;
+       *  out of the navigation: the header lists pages in one row, and a child is reached from its parent. Its id, or
+       *  null when none can be added. */
+      add(title: string, parentId?: string | null, route?: string): string | null {
+        if (!site || pages.length >= SITE_LIMITS.pages) return null;
         const id = siteNodeId('p');
         commit((s) => {
           const added = addPage(s, title, [], id).site;
@@ -93,6 +94,7 @@ export function usePageActions() {
         });
         track('Element', 'Added', parentId ? 'SiteChildPage' : 'SitePage');
         go(id);
+        return id;
       },
       rename(id: string, title: string) {
         const clean = title.trim().slice(0, SITE_LIMITS.titleLength);

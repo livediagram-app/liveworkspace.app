@@ -380,6 +380,7 @@ function PageFrame(props: {
         ) : null}
         {empty ? (
           <EmptyPageCard
+            pageId={pageId}
             zoom={zoom}
             onAdd={(variantId) => props.onDropVariant(pageId, variantId, 0)}
             onHeight={(h) => setEmptyCard((was) => (Math.abs(was - h) < 1 ? was : Math.round(h)))}

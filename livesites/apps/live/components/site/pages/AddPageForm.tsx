@@ -1,10 +1,13 @@
 'use client';
 // Add Page's fields (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): the page's Title, and its Address,
 // which follows the title (inside the page it is added to, for Add Page Inside) until it is typed into, and is checked
-// as it is typed with the reason when it cannot be used. Enter adds it, Escape cancels.
+// as it is typed with the reason when it cannot be used. Enter adds it, Escape cancels. Where the host offers it and AI
+// can be reached, Build with AI (docs/specs/030-site/site-ai.md "Build with AI's page"): a switch row, off until turned
+// on, its last choice remembered in this browser. On a phone (`phone`) Add Page is the drawer's full-width foot.
 import { isComposingKey } from '@liveworkspace/ui';
+import { lucideSparkles } from '@liveworkspace/icons/lucide';
 import { useId, useState } from 'react';
-import { Button } from '@livesites/ui';
+import { Button, SwitchRow, lucideGlyph } from '@livesites/ui';
 import {
   ROUTE_PROBLEM_TEXT,
   SITE_LIMITS,
@@ -15,22 +18,36 @@ import {
   tidyRoute,
   type Site,
 } from '@livesites/design/site';
+import { useDescribeSender } from '../library/describe-client';
 import { PAGE_FIELD } from './PageSettingsForm';
+import { readBuildWithAi, writeBuildWithAi } from './page-build';
 
-export type NewPage = { title: string; route: string };
+const Sparkles = lucideGlyph(lucideSparkles, 14);
+
+/** A page to add; `build` when Build with AI was on. */
+export type NewPage = { title: string; route: string; build?: true };
 
 export function AddPageForm({
   site,
   parentId,
   onDone,
   className = 'space-y-2',
+  buildable = false,
+  phone = false,
 }: {
   site: Site;
   parentId: string | null;
   onDone: (page: NewPage | null) => void;
   className?: string;
+  /** Offers Build with AI (the Pages sidebar's, the rail's and the phone's Add Page; a link's keeps two fields). */
+  buildable?: boolean;
+  /** In a phone's drawer: Add Page full width at its foot, the drawer's own swipe and scrim its cancel. */
+  phone?: boolean;
 }) {
   const [title, setTitle] = useState('');
+  // Drawn only where describing with AI is (an Editor with a site open), as the wand is.
+  const canBuild = !!useDescribeSender('page') && buildable;
+  const [build, setBuild] = useState(readBuildWithAi);
   // Null while the address follows the title.
   const [typed, setTyped] = useState<string | null>(null);
   const ids = useId();
@@ -52,7 +69,9 @@ export function AddPageForm({
       className={className}
       onSubmit={(e) => {
         e.preventDefault();
-        if (ready) onDone({ title: title.trim(), route: typed === null ? suggested : tidy });
+        if (!ready) return;
+        const page = { title: title.trim(), route: typed === null ? suggested : tidy };
+        onDone(canBuild && build ? { ...page, build: true } : page);
       }}
     >
       {parent ? (
@@ -106,14 +125,47 @@ export function AddPageForm({
               : 'Lowercase words joined by hyphens.'}
         </span>
       </div>
-      <div className="flex items-center justify-end gap-2 pt-1">
-        <Button variant="ghost" size="xs" type="button" onClick={() => onDone(null)}>
-          Cancel
-        </Button>
-        <Button size="xs" type="submit" disabled={!ready}>
-          Add Page
-        </Button>
-      </div>
+      {canBuild ? (
+        <SwitchRow
+          checked={build}
+          data-build-with-ai=""
+          aria-describedby={`${ids}-build-note`}
+          onChange={(on) => {
+            setBuild(on);
+            writeBuildWithAi(on);
+          }}
+          className="min-h-9 py-1 text-[13px] font-medium text-slate-700 dark:text-slate-200"
+        >
+          <span className="flex items-center gap-2">
+            <span aria-hidden className="text-brand-600 dark:text-brand-300">
+              <Sparkles />
+            </span>
+            Build with AI
+          </span>
+          <span
+            id={`${ids}-build-note`}
+            className="mt-0.5 block text-xs font-normal text-slate-500 dark:text-slate-400"
+          >
+            Writes its sections from your other pages.
+          </span>
+        </SwitchRow>
+      ) : null}
+      {phone ? (
+        <div className="pt-2">
+          <Button type="submit" disabled={!ready} className="min-h-11 w-full">
+            Add Page
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <Button variant="ghost" size="xs" type="button" onClick={() => onDone(null)}>
+            Cancel
+          </Button>
+          <Button size="xs" type="submit" disabled={!ready}>
+            Add Page
+          </Button>
+        </div>
+      )}
     </form>
   );
 }
