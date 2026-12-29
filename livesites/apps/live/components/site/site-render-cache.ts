@@ -107,7 +107,7 @@ export function renderEditorPage(
   if (shared === undefined) {
     // Every connected kind's rules: small, and a section connected later draws without a new sheet.
     // The animation rules too, so Play and a changed animation play on the canvas (animation.md "The editor").
-    shared = `${siteSharedCss(site, { motion: false, editor: true, animation: true })}\n${connectedCss(ALL_CONNECTED)}`;
+    shared = `${siteSharedCss(site, { motion: false, editor: true, animation: true, logos: true })}\n${connectedCss(ALL_CONNECTED)}`;
     sharedCache.set(site.theme, shared);
   }
   const sections = pageSections(site, pageId).map((s) => renderSection(site, s, pageId, connected));

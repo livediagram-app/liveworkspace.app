@@ -201,15 +201,16 @@ export const SECTION_SAMPLES: Partial<Record<SectionKind, SectionContent>> = {
     body: 'Book a feasibility visit and we will tell you honestly what is possible.',
     buttons: [{ text: 'Book a Visit' }, { text: 'Call the Studio' }],
   },
+  // Invented names, each with a built-in mark, so the gallery and a new section show a logo cloud.
   logos: {
     eyebrow: 'Clients and partners',
     items: [
-      { title: 'Leeds Libraries' },
-      { title: 'Calder Trust' },
-      { title: 'Northern Timber' },
-      { title: 'RIBA Yorkshire' },
-      { title: 'Kirkstall Academy' },
-      { title: 'Mill Lane Works' },
+      { title: 'Northfold', image: { mark: 'orbit' } },
+      { title: 'Halden', image: { mark: 'summit' } },
+      { title: 'Millrace', image: { mark: 'bloom' } },
+      { title: 'Oakbank', image: { mark: 'strata' } },
+      { title: 'Calder', image: { mark: 'tide' } },
+      { title: 'Kestrel', image: { mark: 'hexa' } },
     ],
   },
   stats: {

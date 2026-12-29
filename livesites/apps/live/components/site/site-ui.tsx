@@ -194,7 +194,7 @@ const GROUP_GLYPHS: Record<string, ReturnType<typeof lucideGlyph>> = {
   Link: lucideGlyph(lucideLink, 14),
   Links: lucideGlyph(lucideLink, 14),
   Logo: lucideGlyph(lucideShapes, 14),
-  Logos: lucideGlyph(lucideBuilding2, 14),
+  'Logo Style': lucideGlyph(lucideBuilding2, 14),
   Template: lucideGlyph(lucideBrush, 14),
   Motion: lucideGlyph(lucideSparkles, 14),
   Orientation: lucideGlyph(lucideSmartphone, 14),

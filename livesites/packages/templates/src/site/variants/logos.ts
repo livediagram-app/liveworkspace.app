@@ -1,26 +1,57 @@
-// Logos sections (docs/specs/030-site/section-library.md "Logos"): who the studio works with, names set as wordmarks.
-import { SLOTS, divider, grid, row, section, stack, text } from '../section-kit';
+// Logos sections (docs/specs/030-site/section-library.md "Logos" and "A logo may be a picture"): who the studio works
+// with. Each logo is a picture (the person's own, or a built-in mark) named by the company's name, which shows as
+// words while it has none.
+import type { NodeProps, SiteNode } from '@livesites/design/site';
+import { SLOTS, divider, grid, node, row, section, stack, text } from '../section-kit';
 import type { SectionVariant } from '../section-variant';
 import type { ItemContent, SectionContent } from '../section-content';
 
-// A name in the heading face, quiet, so the row reads as marks rather than a list.
+/** An item's logo: its picture or mark, drawn as a logo. With neither it draws nothing and its words show. */
+const picture = (item: ItemContent): SiteNode => {
+  const img = item.image;
+  return node('image', SLOTS.itemImage, {
+    logo: true,
+    ...(img?.src ? { src: img.src } : {}),
+    ...(img?.alt ? { alt: img.alt } : {}),
+    ...(img?.art ? { art: img.art } : {}),
+    ...(img?.mark ? { mark: img.mark } : {}),
+  });
+};
+
+/** The section's Colours and Logo Height, the content's, else the layout's own height. */
+const look = (c: SectionContent, height?: number): NodeProps => ({
+  ...(c.logoLook?.tone ? { logoTone: c.logoLook.tone } : {}),
+  ...(c.logoLook?.height
+    ? { logoHeight: c.logoLook.height }
+    : height
+      ? { logoHeight: height }
+      : {}),
+});
+
+// A logo, or its name in the heading face, quiet, so the row reads as marks rather than a list.
 const mark = (item: ItemContent, props: { textAlign?: 'center' } = {}) =>
   stack(
     { gap: 'none', align: props.textAlign === 'center' ? 'center' : 'start' },
-    [text(SLOTS.itemTitle, item.title, 'h3', { color: { token: 'muted' }, ...props })],
+    [
+      picture(item),
+      text(SLOTS.itemTitle, item.title, 'h3', { color: { token: 'muted' }, ...props }),
+    ],
     SLOTS.item,
   );
 
 const items = (c: SectionContent) => c.items ?? [];
+
+/** A ruled wall's columns: four, or three where that fills every row (six, nine), never more than the logos. */
+const wallColumns = (n: number) => Math.max(1, Math.min(n, n % 4 !== 0 && n % 3 === 0 ? 3 : 4));
 
 export const LOGOS_VARIANTS: readonly SectionVariant[] = [
   {
     id: 'logos.row',
     kind: 'logos',
     label: 'Row',
-    blurb: 'Names in one quiet, even row under a line.',
+    blurb: 'Logos in one quiet, even row under a line.',
     build: (c) =>
-      section({ spacing: 'compact', width: 'wide', align: 'center', gap: 'xl' }, [
+      section({ spacing: 'compact', width: 'wide', align: 'center', gap: 'xl', ...look(c) }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
           color: { token: 'muted' },
           textAlign: 'center',
@@ -40,9 +71,9 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.grid',
     kind: 'logos',
     label: 'Grid',
-    blurb: 'Names in a grid of tiles.',
+    blurb: 'Logos in a grid of tiles.',
     build: (c) =>
-      section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
+      section({ spacing: 'normal', width: 'wide', gap: '2xl', ...look(c) }, [
         stack({ gap: 'md' }, [
           text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
           text(SLOTS.heading, c.heading, 'h2', { measure: 22 }),
@@ -61,6 +92,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
                 radius: 'theme',
               },
               [
+                picture(item),
                 text(SLOTS.itemTitle, item.title, 'h3', {
                   color: { token: 'muted' },
                   textAlign: 'center',
@@ -79,9 +111,9 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.band',
     kind: 'logos',
     label: 'Band',
-    blurb: 'A heading beside the names, on a tinted band.',
+    blurb: 'A heading beside the logos, on a tinted band.',
     build: (c) =>
-      section({ spacing: 'compact', width: 'wide', background: { token: 'surface' } }, [
+      section({ spacing: 'compact', width: 'wide', background: { token: 'surface' }, ...look(c) }, [
         row(
           { gap: '3xl', align: 'center', justify: 'between' },
           [
@@ -105,9 +137,10 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.badges',
     kind: 'logos',
     label: 'Badges',
-    blurb: 'Names in outlined pills, centred.',
+    blurb: 'Logos in outlined pills, centred.',
     build: (c) =>
-      section({ spacing: 'normal', width: 'wide', align: 'center', gap: 'xl' }, [
+      // Smaller logos, so a pill stays a pill.
+      section({ spacing: 'normal', width: 'wide', align: 'center', gap: 'xl', ...look(c, 24) }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
           color: { token: 'accent' },
           textAlign: 'center',
@@ -124,7 +157,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
                 border: { token: 'muted' },
                 radius: 'pill',
               },
-              [text(SLOTS.itemTitle, item.title, 'lead', { nowrap: true })],
+              [picture(item), text(SLOTS.itemTitle, item.title, 'lead', { nowrap: true })],
               SLOTS.item,
               { phone: { padding: 'sm' } },
             ),
@@ -138,9 +171,9 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.list',
     kind: 'logos',
     label: 'Ruled List',
-    blurb: 'A heading beside the names in two ruled columns.',
+    blurb: 'A heading beside the logos in two ruled columns.',
     build: (c) =>
-      section({ spacing: 'normal', width: 'wide' }, [
+      section({ spacing: 'normal', width: 'wide', ...look(c) }, [
         row(
           { gap: '4xl', align: 'start' },
           [
@@ -156,6 +189,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
                   { gap: 'md' },
                   [
                     divider(),
+                    picture(item),
                     text(SLOTS.itemTitle, item.title, 'h3', {}, { phone: { textStyle: 'lead' } }),
                   ],
                   SLOTS.item,
@@ -174,38 +208,105 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.wall',
     kind: 'logos',
     label: 'Big Names',
-    blurb: 'The names set large in a run of words.',
+    blurb: 'The logos set large in a centred run.',
     build: (c) => {
       const list = items(c);
-      return section({ spacing: 'roomy', width: 'wide', align: 'center', gap: '2xl' }, [
-        text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
-          color: { token: 'accent' },
-          textAlign: 'center',
-        }),
-        text(SLOTS.heading, c.heading, 'h3', { textAlign: 'center', measure: 32 }),
-        row(
-          { gap: '2xl', align: 'center', justify: 'center', wrap: true },
-          // Every other name a shade quieter, so the run reads as names, not one sentence. A long name in a big type
-          // scale wraps at its space rather than running off the page.
-          list.map((item, i) =>
+      // Large logos, as large as the names beside them.
+      return section(
+        { spacing: 'roomy', width: 'wide', align: 'center', gap: '2xl', ...look(c, 48) },
+        [
+          text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+            color: { token: 'accent' },
+            textAlign: 'center',
+          }),
+          text(SLOTS.heading, c.heading, 'h3', { textAlign: 'center', measure: 32 }),
+          row(
+            { gap: '2xl', align: 'center', justify: 'center', wrap: true },
+            // Every other name a shade quieter, so the run reads as names, not one sentence. A long name in a big type
+            // scale wraps at its space rather than running off the page.
+            list.map((item, i) =>
+              stack(
+                { gap: 'none' },
+                [
+                  picture(item),
+                  text(
+                    SLOTS.itemTitle,
+                    item.title,
+                    'h1',
+                    i % 2 ? { color: { token: 'muted' } } : {},
+                    { tablet: { textStyle: 'h2' }, phone: { textStyle: 'h3' } },
+                  ),
+                ],
+                SLOTS.item,
+              ),
+            ),
+            SLOTS.items,
+            { tablet: { gap: 'lg' }, phone: { direction: 'row', gap: 'md' } },
+          ),
+        ],
+      );
+    },
+  },
+  {
+    id: 'logos.tiles',
+    kind: 'logos',
+    label: 'Ruled Wall',
+    blurb: 'Logos in a wall of tiles, ruled between.',
+    build: (c) => {
+      const list = items(c);
+      const columns = wallColumns(list.length);
+      return section({ spacing: 'normal', width: 'wide', gap: '2xl', ...look(c) }, [
+        stack({ gap: 'md', align: 'center' }, [
+          text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+            color: { token: 'accent' },
+            textAlign: 'center',
+          }),
+          text(SLOTS.heading, c.heading, 'h2', { textAlign: 'center', measure: 26 }),
+        ]),
+        // Hairlines in the rule colour between and round the tiles; each tile as tall as its row's tallest.
+        grid(
+          columns,
+          { gap: 'none', ruled: true, phoneLayout: 'two-up' },
+          list.map((item) =>
             stack(
-              { gap: 'none' },
+              { gap: 'none', padding: '2xl', align: 'center', justify: 'center' },
               [
-                text(
-                  SLOTS.itemTitle,
-                  item.title,
-                  'h1',
-                  i % 2 ? { color: { token: 'muted' } } : {},
-                  { tablet: { textStyle: 'h2' }, phone: { textStyle: 'h3' } },
-                ),
+                picture(item),
+                text(SLOTS.itemTitle, item.title, 'h3', {
+                  color: { token: 'muted' },
+                  textAlign: 'center',
+                }),
               ],
               SLOTS.item,
+              { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
             ),
           ),
           SLOTS.items,
-          { tablet: { gap: 'lg' }, phone: { direction: 'row', gap: 'md' } },
+          { tablet: { columns: columns === 4 ? 2 : 3 } },
         ),
       ]);
     },
+  },
+  {
+    id: 'logos.marquee',
+    kind: 'logos',
+    label: 'Marquee',
+    blurb: 'Logos gliding past in one endless row.',
+    build: (c) =>
+      section({ spacing: 'compact', width: 'wider', align: 'center', gap: 'xl', ...look(c) }, [
+        text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+          color: { token: 'muted' },
+          textAlign: 'center',
+        }),
+        text(SLOTS.heading, c.heading, 'h3', { textAlign: 'center', measure: 32 }),
+        // One row that scrolls without end and pauses under the pointer; still and wrapped where motion is not
+        // wanted. It stays a row on a phone.
+        row(
+          { gap: '3xl', align: 'center', marquee: true },
+          items(c).map((item) => mark(item, { textAlign: 'center' })),
+          SLOTS.items,
+          { tablet: { gap: '2xl' }, phone: { direction: 'row', gap: 'xl' } },
+        ),
+      ]),
   },
 ];

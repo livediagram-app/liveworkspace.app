@@ -1,7 +1,7 @@
 // A section's words and pictures apart from its layout (docs/specs/030-site/section-library.md "Content"): what every
 // variant of a kind is built from, and what is read back out of a section by its slots, so Swap Layout and Shuffle keep
 // what a person wrote.
-import type { SiteLink, SiteNode } from '@livesites/design/site';
+import type { NodeProps, SiteLink, SiteNode } from '@livesites/design/site';
 import { SLOTS, type ButtonContent, type ImageContent } from './section-kit';
 
 export type ItemContent = {
@@ -36,13 +36,18 @@ export type SectionContent = {
   logo?: ImageContent;
   /** A form's fields: each item's title is the label, its meta the kind (`email`, `textarea`). */
   fields?: ItemContent[];
+  /** A Logos section's Colours and Logo Height (section-library.md "A logo may be a picture"). */
+  logoLook?: LogoLook;
 };
+
+export type LogoLook = { tone?: NodeProps['logoTone']; height?: number };
 
 const textOf = (n: SiteNode) => n.props.text ?? '';
 const imageOf = (n: SiteNode): ImageContent => ({
   ...(n.props.src ? { src: n.props.src } : {}),
   ...(n.props.alt ? { alt: n.props.alt } : {}),
   ...(n.props.art ? { art: n.props.art } : {}),
+  ...(n.props.mark ? { mark: n.props.mark } : {}),
 });
 const buttonOf = (n: SiteNode): ButtonContent => ({
   text: textOf(n),
@@ -125,6 +130,11 @@ export function extractContent(root: SiteNode): SectionContent {
     for (const c of n.children ?? []) walk(c);
   };
   walk(root);
+  const look = {
+    ...(root.props.logoTone ? { tone: root.props.logoTone } : {}),
+    ...(root.props.logoHeight ? { height: root.props.logoHeight } : {}),
+  };
+  if (Object.keys(look).length) out.logoLook = look;
   return out;
 }
 

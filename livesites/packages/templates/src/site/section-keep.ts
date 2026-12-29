@@ -22,6 +22,7 @@ const imageNode = (slot: string, img: ImageContent | undefined): SiteNode | null
         ...(img.src ? { src: img.src } : {}),
         ...(img.alt ? { alt: img.alt } : {}),
         ...(img.art ? { art: img.art } : {}),
+        ...(img.mark ? { mark: img.mark } : {}),
         ...hide,
       })
     : null;
@@ -48,7 +49,8 @@ const sameImage = (a: ImageContent | undefined, b: ImageContent | undefined) =>
   (!!b &&
     (a.src ?? '') === (b.src ?? '') &&
     (a.alt ?? '') === (b.alt ?? '') &&
-    (!a.art || a.src || a.art === b.art));
+    (!a.art || a.src || a.art === b.art) &&
+    (!a.mark || a.src || a.mark === b.mark));
 
 /** What of `item` the shown item lacks: the fields to keep hidden inside it. */
 function itemLeftover(item: ItemContent, shown: ItemContent | undefined): ItemContent {
@@ -102,7 +104,7 @@ const ITEM_NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   work: ['project', 'projects'],
   gallery: ['picture', 'pictures'],
   stats: ['figure', 'figures'],
-  logos: ['name', 'names'],
+  logos: ['logo', 'logos'],
   footer: ['column', 'columns'],
   header: ['link', 'links'],
 };

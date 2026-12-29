@@ -13,6 +13,7 @@ import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { animationCss, treeAnimates } from './animation';
+import { treeHasLogos } from './render-logo';
 import { baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, sectionRoot, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
@@ -74,7 +75,7 @@ export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
 export function siteSharedCss(
   site: Pick<Site, 'theme'>,
-  options: { motion: boolean; editor?: boolean; animation?: boolean },
+  options: { motion: boolean; editor?: boolean; animation?: boolean; logos?: boolean },
 ): string {
   const dark = darkModeCss(site.theme, { editor: options.editor });
   // A node's own animations' rules, only where a node animates (animation.md "Rendering"); the editor's always.
@@ -195,6 +196,7 @@ export function renderSitePage(
     motion: !options.editor && site.theme.motion !== 'none',
     editor: options.editor,
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
+    logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
   });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);

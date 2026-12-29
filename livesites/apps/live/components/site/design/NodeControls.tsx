@@ -161,7 +161,8 @@ export function NodeControls({
           <IconChoice value={p.icon} onChange={(icon) => set({ icon })} />
         </PanelSection>
       ) : null}
-      {node.type === 'image' ? <ImageControls editor={editor} /> : null}
+      {/* A logo's picture is its Logo group's (LogoItemControls.tsx): no Frame or Alt Text of its own. */}
+      {node.type === 'image' && !node.props.logo ? <ImageControls editor={editor} /> : null}
       {box ? <LayoutControls editor={editor} main={main} /> : null}
       {node.type === 'text' || node.type === 'icon' || box ? (
         <PanelSection title="Colour">

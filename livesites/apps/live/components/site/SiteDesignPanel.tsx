@@ -34,6 +34,8 @@ import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
 import { headerBrand } from './design/LogoControls';
+import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
+import { LogosLook } from './design/LogosLook';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
 import { selectedItem } from './items/selected-item';
@@ -121,6 +123,10 @@ export function SiteDesignPanel() {
   // A header, or its brand, offers its Logo (site-editor.md "Right panel", Logo).
   const brand = headerBrand(section, root);
   const logo = brand && (node === root || node === brand) ? editorFor(brand, 'desktop') : null;
+  // A Logos item's logo, its picture or its words selected (site-editor.md "Right panel", Logo in a Logos section).
+  const logoItem = node === root ? null : logoItemOf(root, node.id);
+  // A whole section that draws logos offers its Colours and Logo Height.
+  const logosLook = node === root && section.kind === 'logos';
   // The item the selection is, or is inside: its list shows with it marked (site-editor.md "Items in a section").
   const item = selectedItem(site, selection);
   // A whole section on a phone offers On Phone for its main row or grid (its cards, people, plans), as o1-phone draws.
@@ -171,6 +177,14 @@ export function SiteDesignPanel() {
           section={section}
           selectedId={item?.id ?? null}
           scope={item?.scope ?? null}
+        />
+      ) : null}
+      {logosLook ? <LogosLook editor={editorFor(root, 'desktop')} /> : null}
+      {logoItem ? (
+        <LogoItemControls
+          picture={editorFor(logoItem.picture, 'desktop')}
+          name={logoItem.name ? editorFor(logoItem.name, 'desktop') : null}
+          showName={node.type !== 'text'}
         />
       ) : null}
       <NodeControls

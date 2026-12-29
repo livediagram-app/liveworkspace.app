@@ -105,7 +105,13 @@ export function text(
 }
 
 export type ButtonContent = { text: string; link?: SiteLink };
-export type ImageContent = { src?: string; alt?: string; art?: NodeProps['art'] };
+export type ImageContent = {
+  src?: string;
+  alt?: string;
+  art?: NodeProps['art'];
+  /** A logo's built-in mark (a Logos section's: section-library.md "A logo may be a picture"). */
+  mark?: NodeProps['mark'];
+};
 
 export function button(
   b: ButtonContent | undefined,

@@ -5,7 +5,9 @@
 // the picker is kept as its picture address (site-pictures.ts); an Offline site keeps the picture itself, made small
 // enough (fit-site-picture.ts). Remove goes back to the built-in picture. Use a Link, closed at first, takes a web
 // address instead. As a header's Logo (`logo`), it has no built-in picture: with none it offers Choose a Logo, the
-// picker has no Built In, and Remove leaves the name alone (site-editor.md "Right panel", Logo).
+// picker has no Built In, and Remove leaves the name alone (site-editor.md "Right panel", Logo). As a Logos item's
+// logo (`marks`), its Built In is the logo marks, each drawn with the logo's name, and Remove leaves the name as words
+// (site-editor.md "Right panel", Logo in a Logos section).
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button, builtMarkup, htmlProps } from '@livesites/ui';
@@ -13,8 +15,12 @@ import {
   artSvg,
   BUILT_IN_IMAGES,
   builtInImage,
+  LOGO_MARKS,
+  logoMark,
+  logoMarkSvg,
   themeVariables,
   type ArtKind,
+  type LogoMarkId,
   type Site,
 } from '@livesites/design/site';
 import type { PickedImage } from '@/lib/upload-image';
@@ -42,6 +48,54 @@ export function BuiltInPreview({ site, id, seed }: { site: Site; id: ArtKind; se
   );
 }
 
+// A mark's lettering, as the site draws it (render-logo.ts `.ls-lw-*`), at panel size.
+const LETTERING: Record<1 | 2 | 3 | 4, string> = {
+  1: 'font-bold tracking-tight',
+  2: 'text-[0.78em] font-bold uppercase tracking-[0.14em]',
+  3: 'font-medium italic [font-family:Georgia,serif]',
+  4: 'font-extrabold lowercase tracking-tighter',
+};
+
+/** A built-in logo mark drawn in the site's colours with the logo's name beside it, centred in its box. */
+export function LogoMarkPreview({
+  site,
+  id,
+  name,
+  size = 13,
+}: {
+  site: Site;
+  id: LogoMarkId;
+  name: string;
+  size?: number;
+}) {
+  const mark = logoMark(id);
+  return (
+    <span
+      aria-hidden
+      className="flex size-full items-center justify-center gap-[0.35em] overflow-hidden px-2"
+      style={{
+        ...themeVariables(site.theme),
+        background: 'var(--ls-background)',
+        color: 'var(--ls-text)',
+        fontSize: size,
+      }}
+    >
+      <span
+        className="block size-[1.9em] shrink-0 [&>svg]:block [&>svg]:size-full"
+        {...htmlProps(builtMarkup(logoMarkSvg(id)))}
+      />
+      {name ? (
+        <span
+          className={`min-w-0 truncate leading-none ${LETTERING[mark?.lettering ?? 1]}`}
+          style={mark?.lettering === 3 ? undefined : { fontFamily: 'var(--ls-heading-font)' }}
+        >
+          {name}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** What a picture is, in words for its card. */
 function pictureKind(src: string): string {
   if (parseSitePicture(src)) return 'Your Picture';
@@ -52,10 +106,13 @@ function pictureKind(src: string): string {
 export function ImageField({
   editor,
   logo = false,
+  marks,
   noLink = false,
 }: {
   editor: PropEditor;
   logo?: boolean;
+  /** A Logos item's logo: its Built In is the logo marks, drawn with `name`, the logo's name. */
+  marks?: { name: string };
   /** Leaves out Use a Link (a video's poster: the video's own link is the one link field). */
   noLink?: boolean;
 }) {
@@ -68,6 +125,9 @@ export function ImageField({
   const shown = useShownPicture(ownerId, p.src);
   const art = builtInImage(p.art);
   const linked = !!p.src && !parseSitePicture(p.src) && !p.src.startsWith('data:');
+  const mark = marks ? logoMark(p.mark) : null;
+  // A logo with neither a picture nor a mark shows its name as words.
+  const words = !!marks && !p.src && !mark;
 
   const takePicked = async (image: PickedImage) => {
     setPicking(false);
@@ -91,7 +151,7 @@ export function ImageField({
           type="button"
           onClick={() => setPicking(true)}
           aria-label={
-            logo
+            logo || marks
               ? p.src
                 ? 'Replace Logo'
                 : 'Choose a Logo'
@@ -99,18 +159,32 @@ export function ImageField({
                 ? 'Replace Picture'
                 : 'Choose a Picture'
           }
-          className="group relative h-[72px] w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-slate-100 outline-none ring-1 ring-slate-900/10 transition-shadow duration-micro hover:ring-2 hover:ring-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:bg-slate-800 dark:ring-white/10"
+          className="group relative h-[66px] w-[88px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-slate-100 outline-none ring-1 ring-slate-900/10 transition-shadow duration-micro hover:ring-2 hover:ring-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:bg-slate-800 dark:ring-white/10"
         >
           {p.src ? (
             shown ? (
               <img
                 src={shown}
                 alt=""
-                className={`size-full ${logo || p.fit === 'contain' ? 'object-contain' : 'object-cover'}`}
+                className={`size-full ${logo || marks || p.fit === 'contain' ? 'object-contain' : 'object-cover'}`}
               />
             ) : (
               <span className="block size-full animate-pulse bg-slate-200 motion-reduce:animate-none dark:bg-slate-700" />
             )
+          ) : mark ? (
+            <LogoMarkPreview site={site} id={mark.id} name={marks?.name ?? ''} size={11} />
+          ) : words ? (
+            <span
+              className="grid size-full place-items-center overflow-hidden px-2 text-center text-[12px] font-semibold leading-tight"
+              style={{
+                ...themeVariables(site.theme),
+                background: 'var(--ls-background)',
+                color: 'var(--ls-muted)',
+                fontFamily: 'var(--ls-heading-font)',
+              }}
+            >
+              <span className="line-clamp-2">{marks?.name || 'No Name'}</span>
+            </span>
           ) : logo ? (
             <span className="grid size-full place-items-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
               No Logo
@@ -121,28 +195,33 @@ export function ImageField({
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {p.src ? pictureKind(p.src) : logo ? 'Logo' : 'Built In'}
+            {p.src ? pictureKind(p.src) : logo || words ? 'Logo' : 'Built In'}
           </p>
           <p className="truncate text-[13px] font-medium text-slate-800 dark:text-slate-100">
             {p.src
               ? linked
                 ? p.src.replace(/^https?:\/\//, '')
                 : 'Uploaded Picture'
-              : logo
-                ? 'Beside the Site Name'
-                : art.label}
+              : mark
+                ? mark.label
+                : words
+                  ? 'Shown as Words'
+                  : logo
+                    ? 'Beside the Site Name'
+                    : art.label}
           </p>
           <div className="mt-1.5 flex gap-1.5">
             <Button variant="secondary" size="xs" onClick={() => setPicking(true)}>
-              {logo && !p.src ? 'Choose' : 'Replace'}
+              {(logo && !p.src) || words ? 'Choose' : 'Replace'}
             </Button>
-            {p.src ? (
+            {p.src || mark ? (
               <Button
                 variant="ghost"
                 size="xs"
                 onClick={() => {
                   setProblem(null);
-                  set({ src: undefined });
+                  // A logo's Remove leaves its name as words; any other picture goes back to its built-in one.
+                  set(marks ? { src: undefined, mark: undefined } : { src: undefined });
                 }}
               >
                 Remove
@@ -181,21 +260,35 @@ export function ImageField({
           uploadOnly={!!ctx?.workbenchMode}
           forElementId={null}
           builtIn={
-            logo
-              ? undefined
-              : {
-                  current: p.src ? null : art.id,
-                  items: BUILT_IN_IMAGES.map((b) => ({
-                    id: b.id,
-                    label: b.label,
-                    preview: <BuiltInPreview site={site} id={b.id} seed={node.id} />,
+            marks
+              ? {
+                  current: p.src ? null : (mark?.id ?? null),
+                  items: LOGO_MARKS.map((m) => ({
+                    id: m.id,
+                    label: m.label,
+                    preview: <LogoMarkPreview site={site} id={m.id} name={marks.name || m.label} />,
                   })),
                   onPick: (id) => {
                     setPicking(false);
                     setProblem(null);
-                    set({ src: undefined, art: id as ArtKind });
+                    set({ src: undefined, mark: id as LogoMarkId });
                   },
                 }
+              : logo
+                ? undefined
+                : {
+                    current: p.src ? null : art.id,
+                    items: BUILT_IN_IMAGES.map((b) => ({
+                      id: b.id,
+                      label: b.label,
+                      preview: <BuiltInPreview site={site} id={b.id} seed={node.id} />,
+                    })),
+                    onPick: (id) => {
+                      setPicking(false);
+                      setProblem(null);
+                      set({ src: undefined, art: id as ArtKind });
+                    },
+                  }
           }
           onSelect={(image) => void takePicked(image)}
           onClose={() => setPicking(false)}

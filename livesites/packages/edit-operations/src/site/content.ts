@@ -4,6 +4,7 @@
 // cut silently.
 import {
   BUILT_IN_IMAGES,
+  LOGO_MARKS,
   SITE_LIMITS,
   parseProps,
   safeSrc,
@@ -46,7 +47,7 @@ function words(
 
 function picture(v: unknown, field: string): ImageContent | undefined {
   if (v === undefined || v === null) return undefined;
-  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt, art }.`);
+  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt, art, mark }.`);
   const src = words(v.src, `${field}.src`, 2000);
   if (src !== undefined && src !== '' && !safeSrc(src))
     throw new SiteRefused('invalid_change', `${field}.src is an https address of a picture.`);
@@ -61,7 +62,22 @@ function picture(v: unknown, field: string): ImageContent | undefined {
       'invalid_change',
       `${field}.art is a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}.`,
     );
-  return { ...(src ? { src } : {}), ...(alt ? { alt } : {}), ...(art ? { art } : {}) };
+  // A logo's built-in mark (section-library.md "A logo may be a picture"), shown while there is no src.
+  const mark =
+    v.mark === undefined || v.mark === null
+      ? undefined
+      : LOGO_MARKS.find((m) => m.id === v.mark)?.id;
+  if (v.mark !== undefined && v.mark !== null && !mark)
+    throw new SiteRefused(
+      'invalid_change',
+      `${field}.mark is a built-in logo mark: ${LOGO_MARKS.map((m) => m.id).join(', ')}.`,
+    );
+  return {
+    ...(src ? { src } : {}),
+    ...(alt ? { alt } : {}),
+    ...(art ? { art } : {}),
+    ...(mark ? { mark } : {}),
+  };
 }
 
 /** A link as an agent names it: `{ page }`, `{ url }`, `{ email }` or `{ section }`, or the model's own shape. */
@@ -209,6 +225,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   grow: 'a number 0 to 6',
   reverse: 'true or false',
   equalHeight: 'true or false',
+  ruled: 'true or false: a grid with hairlines between and round its children, no gap',
+  marquee: 'true or false: a row that scrolls sideways without end, pausing under the pointer',
   spacing: 'none, tight, compact, normal or roomy',
   width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',
@@ -231,6 +249,11 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   aspect: '"16/9", "4/3", "1/1", "3/4", "21/9" (any w/h) or "auto"',
   fit: 'cover or contain',
   imageWidth: 'px, 24 to 1280',
+  logo: "true: the picture is drawn as a logo (a Logos section's), as tall as its section's logoHeight",
+  mark: `a built-in logo mark a logo draws while it has no picture: ${LOGO_MARKS.map((m) => m.id).join(', ')}`,
+  logoTone:
+    "original or mono: a Logos section's logo colours (mono, the default, greys them until pointed at)",
+  logoHeight: 'px, 20 to 96: how tall a Logos section draws its logos (36 by default)',
   icon: 'an icon id',
   fieldKind: 'text, email, textarea or select',
   placeholder: 'words',

@@ -14,6 +14,7 @@ import {
   boxesWithGround,
   hasBackdrop,
 } from './render-backdrop';
+import { logoBaseRules, logoLookDecls, marqueeDecls } from './render-logo';
 import {
   BREAKPOINT_MAX_WIDTH,
   TEXT_STYLES,
@@ -142,6 +143,7 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
     out['flex-wrap'] = direction === 'row' && p.wrap ? 'wrap' : 'nowrap';
   }
   out.gap = gap;
+  if (p.marquee) marqueeDecls(node, gap, out);
   // A row that became a column on a phone keeps its children's full width (cards stay cards).
   // Its main axis turns, so its sideways placement (justify) becomes the column's: a centred row of buttons stays
   // centred, any other fills the width (full-width buttons and cards on a phone).
@@ -232,12 +234,14 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       }
       boxDecls({ ...p, padding: undefined }, bp, out, 'box');
       backdropDecls(p, out);
+      logoLookDecls(p, out);
       break;
     }
     case 'stack':
       layoutDecls(node, p, bp, out);
       boxDecls(p, bp, out, 'box', !holdsNav(node));
       backdropDecls(p, out);
+      logoLookDecls(p, out);
       break;
     case 'text': {
       // A style changed at this breakpoint: its declarations, since the element's class is the Desktop one's.
@@ -308,7 +312,8 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
   )
     out['min-width'] = 'auto';
   // A child of a column that is a box (a card, a picture) fills the column's width.
-  if (parentDirection === 'column' && (node.type === 'stack' || node.type === 'image'))
+  // A logo keeps its own width, placed by its column's alignment.
+  if (parentDirection === 'column' && (node.type === 'stack' || (node.type === 'image' && !p.logo)))
     out['align-self'] = out['align-self'] ?? 'stretch';
   return out;
 }
@@ -417,7 +422,7 @@ export function textStylesCss(theme: SiteTheme): string {
 
 /** The rules every site shares: the root, sections, stacks and leaves, buttons, the nav and its phone menu, fields,
  *  pictures, and motion (only where motion is wanted and allowed). */
-export function baseCss(options: { motion: boolean }): string {
+export function baseCss(options: { motion: boolean; logos?: boolean }): string {
   const R = `.${ROOT_CLASS}`;
   const rules = [
     `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
@@ -488,6 +493,10 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-field textarea{min-height:120px;resize:vertical}`,
     `${R} .ls-wordmark{text-decoration:none}`,
     ...backdropBaseRules(R, CONTAINER_NAME),
+    // Logos, ruled walls and marquees, only on a page that draws one (render-logo.ts).
+    ...(options.logos
+      ? logoBaseRules(R, CONTAINER_NAME, BREAKPOINT_MAX_WIDTH.phone, options.motion)
+      : []),
   ];
   rules.push(...patternBaseRules(R));
   if (options.motion) rules.push(...fillBaseRules(R));

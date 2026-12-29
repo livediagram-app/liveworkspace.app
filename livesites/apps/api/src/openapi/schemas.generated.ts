@@ -5001,6 +5001,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "LogoMarkId": {
+    "enum": [
+      "orbit",
+      "summit",
+      "bloom",
+      "strata",
+      "tide",
+      "hexa",
+      "spark",
+      "arch",
+      "link",
+      "facet",
+      "sprout",
+      "quad"
+    ],
+    "type": "string"
+  },
   "MediaAnimation": {
     "enum": [
       "kenburns",
@@ -5166,6 +5183,30 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "link": {
         "$ref": "#/components/schemas/SiteLink"
       },
+      "logo": {
+        "description": "Drawn as a logo: as tall as its section's Logo Height, its width its own, never cropped, no ground. With no picture and no mark it draws nothing, and its item's words show in its place.",
+        "type": "boolean"
+      },
+      "logoHeight": {
+        "description": "A Logos section's logo height in px, 20 to 96. Absent is 36.",
+        "type": "number"
+      },
+      "logoTone": {
+        "description": "A Logos section's colours: `original` as drawn, `mono` greyscale and soft until pointed at. Absent is mono.",
+        "enum": [
+          "original",
+          "mono"
+        ],
+        "type": "string"
+      },
+      "mark": {
+        "$ref": "#/components/schemas/LogoMarkId",
+        "description": "The built-in logo mark a logo draws while it has no picture (logo-marks.ts)."
+      },
+      "marquee": {
+        "description": "A row that scrolls sideways without end, its children repeated, pausing under the pointer; still and wrapped under reduced motion, a still theme and in the editor.",
+        "type": "boolean"
+      },
       "measure": {
         "description": "Longest line, in characters (a readable measure).",
         "type": "number"
@@ -5203,6 +5244,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "reverse": {
         "description": "A row drawn right to left: its last child first (alternating feature rows). A row that becomes a column on a phone stacks in its own order, so the words still come before or after the picture the same way each time.",
+        "type": "boolean"
+      },
+      "ruled": {
+        "description": "A grid drawn as a ruled wall: no gap, hairlines in the rule colour between and round its children.",
         "type": "boolean"
       },
       "spacing": {

@@ -33,3 +33,5 @@ export * from './connected-form';
 export * from './connected-css';
 export * from './section-threads';
 export * from './built-in-images';
+export * from './logo-marks';
+export * from './render-logo';

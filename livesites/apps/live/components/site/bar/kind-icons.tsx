@@ -198,6 +198,8 @@ const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
   'logos.badges': g(lucideTag),
   'logos.list': g(lucideList),
   'logos.wall': g(lucideALargeSmall),
+  'logos.tiles': g(lucideTable),
+  'logos.marquee': g(lucideArrowLeftRight),
   'stats.row': g(lucideHash),
   'stats.cards': g(lucidePanelsTopLeft),
   'stats.split': g(lucideColumns2),

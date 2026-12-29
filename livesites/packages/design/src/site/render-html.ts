@@ -7,6 +7,7 @@ import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html
 import { animAttrs, risesByWord, riseWordsHtml } from './animation';
 import { artSvg, iconSvg } from './render-art';
 import { backdropHtml } from './render-backdrop';
+import { isLogo, logoHtml, logoShows, marqueeHtml } from './render-logo';
 import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute } from './routes';
 import { pageParents } from './site-map';
@@ -220,7 +221,9 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // box of its own.
         return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}<div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`;
       }
-      return `<div ${attrs(node, `ls-stack${eq}`, ctx)}>${bg()}${kids()}</div>`;
+      const look = `${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}`;
+      const inner = logoItemHtml(node, ctx) ?? kids();
+      return `<div ${attrs(node, `ls-stack${eq}${look}`, ctx)}>${bg()}${p.marquee ? marqueeHtml(inner, !!ctx.options.editor) : inner}</div>`;
     }
     case 'text': {
       const style = p.textStyle ?? 'body';
@@ -259,6 +262,8 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;
     }
     case 'image': {
+      if (p.logo)
+        return logoHtml(node, (cls) => attrs(node, cls, ctx), p.alt ?? '', escapeHtml, safeSrc);
       const src = p.src ? safeSrc(p.src) : null;
       const inner = src
         ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
@@ -284,6 +289,26 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       return `<label ${attrs(node, 'ls-field', ctx)}><span>${label}</span>${control}</label>`;
     }
   }
+}
+
+/** A logo's item (a stack holding a logo): its logo named by its words, which it stands in for while it draws a
+ *  picture (section-library.md "A logo may be a picture"). Null for any other stack. */
+function logoItemHtml(node: SiteNode, ctx: Ctx): string | null {
+  const kids = node.children ?? [];
+  const logo = kids.find(isLogo);
+  if (!logo) return null;
+  const shows = logoShows(logo, safeSrc) && !hiddenEverywhere(logo);
+  // Its words name it; a picture carried in from another layout keeps its own description for when it has none.
+  const name =
+    kids.find((c) => c.type === 'text' && c.props.text)?.props.text || logo.props.alt || '';
+  return kids
+    .map((c) => {
+      if (c === logo)
+        return shows ? logoHtml(c, (cls) => attrs(c, cls, ctx), name, escapeHtml, safeSrc) : '';
+      if (shows && c.type === 'text') return '';
+      return nodeHtml(c, ctx);
+    })
+    .join('');
 }
 
 const CONNECTED_CLASS = {

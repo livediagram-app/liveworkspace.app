@@ -26,6 +26,7 @@ import { extractContent, type ItemContent, type SectionContent } from './section
 import { KEPT_GROUP, keepLeftovers } from './section-keep';
 import { fillFromSample, sampleContent, sectionVariant } from './section-library';
 import { MOST_BUTTONS, mostParagraphs, ownSlotNodes } from './section-more';
+import { newLogoImage } from './logo-items';
 import { NEW_POINT, POINT_LIMITS, pointNoun, pointRows, setPointWords } from './section-points';
 
 /** A section's repeating groups: its items, a contact form's fields, and its own paragraphs and buttons. */
@@ -55,7 +56,7 @@ const NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   pricing: ['plan', 'plans'],
   faq: ['question', 'questions'],
   contact: ['detail', 'details'],
-  logos: ['name', 'names'],
+  logos: ['logo', 'logos'],
   stats: ['figure', 'figures'],
   footer: ['column', 'columns'],
   header: ['link', 'links'],
@@ -372,7 +373,7 @@ const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
   },
   faq: { title: 'New Question', text: 'The answer, in a sentence or two.' },
   contact: { title: 'New Detail', text: 'How to reach you' },
-  logos: { title: 'New Name' },
+  logos: { title: 'New Logo' },
   stats: { title: '00', text: 'What the figure counts' },
   footer: { title: 'New Column', text: 'A link\nAnother link' },
 };
@@ -405,6 +406,7 @@ function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): SiteNod
           if (content.image.src) props.src = content.image.src;
           if (content.image.alt) props.alt = content.image.alt;
           if (content.image.art) props.art = content.image.art;
+          if (content.image.mark && props.logo) props.mark = content.image.mark;
         } else if (fresh) {
           delete props.src;
           delete props.alt;
@@ -494,7 +496,7 @@ function freshOwn(n: SiteNode, group: ItemGroup, content: ItemContent): SiteNode
 
 // --- The sibling a new item copies -----------------------------------------------------------------------------------
 
-const CONTENT_KEYS = new Set(['text', 'src', 'alt', 'link', 'icon', 'art', 'placeholder']);
+const CONTENT_KEYS = new Set(['text', 'src', 'alt', 'link', 'icon', 'art', 'mark', 'placeholder']);
 function signature(n: SiteNode): string {
   const props = Object.entries(n.props).filter(([k]) => !CONTENT_KEYS.has(k));
   return `${n.type}:${n.name ?? ''}:${JSON.stringify(props)}:${JSON.stringify(n.overrides ?? {})}(${(n.children ?? []).map(signature).join(',')})`;
@@ -711,6 +713,10 @@ export function addSectionItem(
     return { site: insertAt(site, plan, at, made), id };
   }
   const words: ItemContent = { ...placeholderItem(plan.section.kind), ...opts.content };
+  if (plan.section.kind === 'logos' && !words.image) {
+    const image = newLogoImage(plan.items);
+    if (image) words.image = image;
+  }
   if (plan.shape.spread) {
     const list = itemContents(plan);
     list.splice(at, 0, words);

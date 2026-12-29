@@ -220,6 +220,23 @@ export const ART_KINDS = [
 ] as const;
 export type ArtKind = (typeof ART_KINDS)[number];
 
+/** The built-in logo marks a logo may draw (logo-marks.ts holds their drawings and names). */
+export const LOGO_MARK_IDS = [
+  'orbit',
+  'summit',
+  'bloom',
+  'strata',
+  'tide',
+  'hexa',
+  'spark',
+  'arch',
+  'link',
+  'facet',
+  'sprout',
+  'quad',
+] as const;
+export type LogoMarkId = (typeof LOGO_MARK_IDS)[number];
+
 /** How a row of like things (cards, people, logos) lays out on a phone (the Design panel's On Phone). */
 export const PHONE_LAYOUTS = ['stack', 'swipe', 'two-up'] as const;
 export type PhoneLayout = (typeof PHONE_LAYOUTS)[number];
@@ -278,6 +295,11 @@ export type NodeProps = {
   reverse?: boolean;
   /** A row's or grid's children all as tall as the tallest, each one's last button or link at its foot. */
   equalHeight?: boolean;
+  /** A grid drawn as a ruled wall: no gap, hairlines in the rule colour between and round its children. */
+  ruled?: boolean;
+  /** A row that scrolls sideways without end, its children repeated, pausing under the pointer; still and wrapped
+   *  under reduced motion, a still theme and in the editor. */
+  marquee?: boolean;
   // Section
   spacing?: SectionSpacing;
   width?: ContentWidth;
@@ -329,6 +351,16 @@ export type NodeProps = {
   fit?: 'cover' | 'contain';
   /** A fixed width in px (at most the space it sits in); absent fills the width it is given. */
   imageWidth?: number;
+  // Logo (an image drawn as a logo, a Logos section's: section-library.md "A logo may be a picture")
+  /** Drawn as a logo: as tall as its section's Logo Height, its width its own, never cropped, no ground. With no
+   *  picture and no mark it draws nothing, and its item's words show in its place. */
+  logo?: boolean;
+  /** The built-in logo mark a logo draws while it has no picture (logo-marks.ts). */
+  mark?: LogoMarkId;
+  /** A Logos section's colours: `original` as drawn, `mono` greyscale and soft until pointed at. Absent is mono. */
+  logoTone?: 'original' | 'mono';
+  /** A Logos section's logo height in px, 20 to 96. Absent is 36. */
+  logoHeight?: number;
   // Icon
   icon?: string;
   // Field

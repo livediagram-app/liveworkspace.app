@@ -10,6 +10,7 @@ import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
 import {
   ART_KINDS,
+  LOGO_MARK_IDS,
   BG_FOCI,
   BG_MEDIA,
   CONTENT_WIDTHS,
@@ -92,6 +93,8 @@ export function parseProps(v: unknown): NodeProps {
   set('grow', num(v.grow, 0, 6));
   if (typeof v.reverse === 'boolean') out.reverse = v.reverse;
   if (typeof v.equalHeight === 'boolean') out.equalHeight = v.equalHeight;
+  if (typeof v.ruled === 'boolean') out.ruled = v.ruled;
+  if (typeof v.marquee === 'boolean') out.marquee = v.marquee;
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
@@ -114,6 +117,10 @@ export function parseProps(v: unknown): NodeProps {
     out.aspect = v.aspect;
   set('fit', oneOf(['cover', 'contain'] as const, v.fit));
   set('imageWidth', num(v.imageWidth, 24, 1280) && Math.round(num(v.imageWidth, 24, 1280)!));
+  if (v.logo === true) out.logo = true;
+  set('mark', oneOf(LOGO_MARK_IDS, v.mark));
+  set('logoTone', oneOf(['original', 'mono'] as const, v.logoTone));
+  set('logoHeight', num(v.logoHeight, 20, 96) && Math.round(num(v.logoHeight, 20, 96)!));
   set('icon', str(v.icon, 40));
   set('fieldKind', oneOf(['text', 'email', 'textarea', 'select'] as const, v.fieldKind));
   set('placeholder', str(v.placeholder, 200));

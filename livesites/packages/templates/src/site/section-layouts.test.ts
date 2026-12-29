@@ -104,7 +104,8 @@ describe('every library layout', () => {
       if (phone.direction === 'grid') expect(phone.columns, `${id} phone`).toBeLessThanOrEqual(2);
       // A row that stays a row on a phone holds few things (a picture and its words, a number and its line), unless it
       // wraps (a run of names).
-      if (phone.direction === 'row' && !n.props.wrap)
+      // A marquee scrolls instead.
+      if (phone.direction === 'row' && !n.props.wrap && !n.props.marquee)
         expect((n.children ?? []).length, `${id} phone row`).toBeLessThanOrEqual(3);
     }
   });
