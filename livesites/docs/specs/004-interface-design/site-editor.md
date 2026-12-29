@@ -362,6 +362,12 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   **Frame**: **Fit** (Fill or Fit, each a glyph), **Shape** (Original, Square, 4:3, Tall, Wide, Banner, each a small
   frame of that shape) and **Width** (a slider from 160 px to 1280 px with **Column** at its left end, which is no
   fixed width).
+- **Logo** (a header, or its brand, selected): the logo left of the site name ([Section library](../030-site/section-library.md)
+  "A header's logo sits left of its name"; Thomas, 2026-12-29: "Headers should allow me to have a logo to the left
+  of the site name"). The same thumbnail card as Image, with **Choose a Logo** while there is none, else
+  **Replace** and **Remove**; Replace opens the same image picker, without Built In (a logo is the person's own
+  picture), and Use a Link takes a web address. Remove takes the logo away, leaving the name. The logo is the same
+  at every size, so it is set on the brand's Desktop base whichever breakpoint is shown.
 - **Layout** (a group or section): **Direction** (Stack, Row, Grid, each a glyph); **Columns** for a grid; **Gap**;
   **Padding** for a group, a section's **Spacing** and **Width**; **Corners**. Under **More Layout**, closed at first:
   **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
@@ -430,7 +436,8 @@ multiple tabs"). The storage keeps the platform's shape (an item holds tabs), bu
 **1**, **2** and **3** show Desktop 1440, iPad Pro 11" and iPhone 17, unless the device shown is already in that
 breakpoint (anyone, any role; [Device preview](device-preview.md)). Escape steps out (words, then a part of an item
 to its item, then a node to its section, then nothing; it also ends Compare and closes Style). Enter types into the
-selected words, and Mod+V with words selected (a heading, a paragraph, a button's label) puts the clipboard's plain
+selected words, Mod+C with words selected copies them, for any role (Thomas, 2026-12-29: "if I click a textbox and copy, it should
+copy the text into my clipboard"), and Mod+V with words selected (a heading, a paragraph, a button's label) puts the clipboard's plain
 text in their place, one change Undo takes back, folded to one blank line at most and cut to the words limit
 (Thomas, 2026-12-29: "click an element on a page and then click paste to replace the text"). Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. With an
 item or a part of one selected these act on the item instead ([Items in a section](#items-in-a-section)): Alt and an

@@ -8,7 +8,7 @@ import {
   type Site,
   type SiteNode,
 } from '@livesites/design/site';
-import { pasteWords, pastedWords } from './paste-words';
+import { pasteWords, pastedWords, selectedWords } from './paste-words';
 
 function heroSite() {
   const base = blankSite('Test');
@@ -58,5 +58,14 @@ describe('paste onto selected words', () => {
     expect(pastedWords('x'.repeat(SITE_LIMITS.textLength + 50))!.length).toBe(
       SITE_LIMITS.textLength,
     );
+  });
+});
+
+describe('copy selected words', () => {
+  it('gives the words of a node that holds them, else null', () => {
+    const { site, section, words, box } = heroSite();
+    expect(selectedWords(site, { sectionId: section.id, nodeId: words.id })).toBe(words.props.text);
+    expect(selectedWords(site, { sectionId: section.id, nodeId: box.id })).toBeNull();
+    expect(selectedWords(site, { sectionId: section.id })).toBeNull();
   });
 });

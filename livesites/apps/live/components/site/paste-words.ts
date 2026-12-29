@@ -1,5 +1,5 @@
-// Paste onto selected words (docs/specs/004-interface-design/site-editor.md "Keyboard"): with a node that holds words
-// selected and nothing being typed, Mod+V puts the clipboard's plain text in place of its words, one change. Pure.
+// Copy and paste on selected words (docs/specs/004-interface-design/site-editor.md "Keyboard"): with a node that holds words
+// selected and nothing being typed, Mod+C copies its words and Mod+V puts the clipboard's plain text in place of its words, one change. Pure.
 import {
   SITE_LIMITS,
   findNode,
@@ -32,4 +32,13 @@ export function pasteWords(site: Site, selection: Selection, raw: string): Site 
   const text = pastedWords(raw);
   if (text === null || text === node.props.text) return null;
   return setNodeProps(site, section.id, node.id, 'desktop', { text });
+}
+
+/** The selected node's words, for Mod+C; null when the selection holds no words. */
+export function selectedWords(site: Site, selection: Selection): string | null {
+  if (!selection?.nodeId) return null;
+  const section = site.sections.find((s) => s.id === selection.sectionId);
+  if (!section) return null;
+  const node = findNode(sectionRoot(site, section), selection.nodeId);
+  return node && typeof node.props.text === 'string' && node.props.text ? node.props.text : null;
 }

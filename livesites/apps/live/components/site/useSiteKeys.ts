@@ -3,7 +3,7 @@
 // node to its section, then nothing selected, and ends Compare); Enter types into the selected words; Delete removes
 // the selected section; Alt+Up and Alt+Down move it; Mod+D duplicates it (with an item or a part of one selected these
 // act on the item: Alt and an arrow moves it, Mod+D duplicates it, Delete removes the item itself); Shift+S shuffles
-// the look; Mod+V on selected words puts the clipboard's text in their place; 1, 2 and 3 show
+// the look; Mod+C on selected words copies them and Mod+V puts the clipboard's text in their place; 1, 2 and 3 show
 // Desktop, Tablet and Phone (useSiteViewKeys, every role's). Never while
 // typing in a field, and never on a key pressed inside a panel or a sheet, save Escape, which closes Connect Content
 // first (site-keys.ts).
@@ -16,7 +16,7 @@ import { useShuffle } from './useShuffle';
 import { useSite } from './useSite';
 import { selectedItem } from './items/selected-item';
 import { useItemActions } from './items/useItemActions';
-import { pasteWords } from './paste-words';
+import { pasteWords, selectedWords } from './paste-words';
 
 /** The keys that act on a selected item: Delete, Mod+D, and Alt with an arrow. */
 function itemKey(e: KeyboardEvent, mod: boolean): boolean {
@@ -97,10 +97,27 @@ export function useSiteKeys(on: boolean): void {
       e.stopImmediatePropagation();
       commit((current) => pasteWords(current, s.selection, raw) ?? current);
     };
+    // Copy selected words, for every role: copying changes nothing. A selection of the page's own text (dragged
+    // across words) is the browser's to copy.
+    const onCopy = (e: ClipboardEvent) => {
+      if (e.defaultPrevented || !site || !e.clipboardData) return;
+      if (typing(e.target) || typing(document.activeElement) || panelOwnsKey(e.target)) return;
+      const s = siteEditorState();
+      if (s.editing) return;
+      const picked = window.getSelection();
+      if (picked && !picked.isCollapsed && picked.toString().trim()) return;
+      const words = selectedWords(site, s.selection);
+      if (!words) return;
+      e.clipboardData.setData('text/plain', words);
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
     // Capture: ahead of the canvas's own keys, which act on elements a site tab has none of.
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('paste', onPaste, true);
+    window.addEventListener('copy', onCopy, true);
     return () => {
+      window.removeEventListener('copy', onCopy, true);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('paste', onPaste, true);
     };
