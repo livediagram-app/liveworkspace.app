@@ -337,6 +337,8 @@ export type NodeProps = {
   bgMedia?: BgMedia;
   /** The background picture (a picture address, as `src`), or a video's poster. */
   bgSrc?: string;
+  /** The background picture `bgSrc` was cut out of by Remove Background, for Restore Background (as `originalSrc`). */
+  bgOriginalSrc?: string;
   /** The built-in picture drawn while `bgSrc` is absent. */
   bgArt?: ArtKind;
   /** An https address of an MP4 or WebM file: muted, looping, inline; never on a phone or under reduced motion. */
@@ -370,6 +372,9 @@ export type NodeProps = {
   link?: SiteLink;
   // Image (and a link's logo: a link with a `src` draws that picture before its words, a header's logo)
   src?: string;
+  /** The picture `src` was cut out of by Remove Background (site-editor.md "Right panel", Remove Background): a
+   *  picture address as `src`, kept so Restore Background brings it back. Never published. */
+  originalSrc?: string;
   alt?: string;
   art?: ArtKind;
   /** Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'), or 'auto' for the picture's own; absent is 4:3. */

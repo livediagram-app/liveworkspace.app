@@ -5094,6 +5094,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/BgMedia",
         "description": "Picture or video behind the content; absent is none (the other bg props are kept, unshown)."
       },
+      "bgOriginalSrc": {
+        "description": "The background picture `bgSrc` was cut out of by Remove Background, for Restore Background (as `originalSrc`).",
+        "type": "string"
+      },
       "bgOverlay": {
         "$ref": "#/components/schemas/ColourRef",
         "description": "A tint over the picture so the words read; the words follow it. Absent is none."
@@ -5214,6 +5218,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "nowrap": {
         "description": "Kept on one line, never broken (a price, a date, a short label beside a title).",
         "type": "boolean"
+      },
+      "originalSrc": {
+        "description": "The picture `src` was cut out of by Remove Background (site-editor.md \"Right panel\", Remove Background): a picture address as `src`, kept so Restore Background brings it back. Never published.",
+        "type": "string"
       },
       "padding": {
         "$ref": "#/components/schemas/SpaceToken"

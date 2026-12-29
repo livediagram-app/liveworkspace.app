@@ -1748,6 +1748,19 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     responseSchema: 'UnfurlResult',
     statuses: [200, 400, 429],
   },
+  {
+    method: 'GET',
+    path: '/picture-link',
+    segment: 'picture-link',
+    tag: 'Images',
+    summary:
+      "A picture on another site, read for the editor's Remove Background (SSRF-safe, rate-limited, never stored).",
+    auth: 'guest-or-account',
+    tokenUsable: true,
+    query: [{ name: 'url', required: true, description: 'The https address of the picture.' }],
+    responseSchema: { type: 'string', format: 'binary' },
+    statuses: [200, 400, 422, 429],
+  },
 
   // ---- Telemetry ----
   {

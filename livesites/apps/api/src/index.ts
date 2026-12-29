@@ -42,6 +42,7 @@ import { handleCatalogues } from './routes/catalogues';
 import { handleCapabilities } from './routes/capabilities';
 import { handleOpenapi } from './routes/openapi';
 import { handleUnfurl } from './routes/unfurl';
+import { handlePictureLink } from './routes/picture-link';
 import type { RouteContext, WorkbenchContext } from './routes/context';
 import { handleSites } from './routes/sites';
 import { handleParticipants } from './routes/participants';
@@ -329,6 +330,9 @@ async function routeApiRequest(
       return handleOpenapi(ctx);
     case 'unfurl':
       return await handleUnfurl(ctx);
+    // A picture on another site, read for Remove Background (docs/specs/009-elements/images.md "Remove Background").
+    case 'picture-link':
+      return await handlePictureLink(ctx);
     case 'events':
       return await handleEvents(ctx);
     case 'share':

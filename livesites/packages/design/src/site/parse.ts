@@ -111,6 +111,7 @@ export function parseProps(v: unknown): NodeProps {
   set('variant', oneOf(['primary', 'secondary', 'ghost'] as const, v.variant));
   set('link', parseLink(v.link));
   set('src', str(v.src, 200_000));
+  set('originalSrc', str(v.originalSrc, 200_000));
   set('alt', str(v.alt, 300));
   set('art', oneOf(ART_KINDS, v.art));
   if (typeof v.aspect === 'string' && (ASPECT.test(v.aspect) || v.aspect === 'auto'))
@@ -129,6 +130,7 @@ export function parseProps(v: unknown): NodeProps {
   set('hover', parseHover(v.hover));
   set('bgMedia', oneOf(BG_MEDIA, v.bgMedia));
   set('bgSrc', str(v.bgSrc, 200_000));
+  set('bgOriginalSrc', str(v.bgOriginalSrc, 200_000));
   set('bgArt', oneOf(ART_KINDS, v.bgArt));
   set(
     'bgVideo',

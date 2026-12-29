@@ -244,6 +244,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   variant: 'primary, secondary or ghost',
   link: '{ "page": <page ref> }, { "url" }, { "email" } or { "section": <id> }',
   src: 'an https address of a picture, or a gallery picture /api/images/<id>?d=<site>',
+  originalSrc:
+    'the picture src was cut out of by Remove Background (a picture address as src); set null to forget it',
   alt: 'words describing the picture',
   art: `a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
   aspect: '"16/9", "4/3", "1/1", "3/4", "21/9" (any w/h) or "auto"',
@@ -263,6 +265,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   bgMedia: 'picture or video, behind a section or group (null for none)',
   bgSrc:
     "the background picture or a video's poster: an https address, or a gallery picture /api/images/<id>?d=<site>",
+  bgOriginalSrc:
+    'the background picture bgSrc was cut out of by Remove Background (as originalSrc); set null to forget it',
   bgArt: `a built-in background picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
   bgVideo: 'an https address of an MP4 or WebM file (muted, looping; never on a phone)',
   bgFit: 'cover or contain',
@@ -296,7 +300,7 @@ export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
         `text is ${value.length} characters; it holds ${SITE_LIMITS.textLength}.`,
       );
     if (
-      (key === 'src' || key === 'bgSrc') &&
+      (key === 'src' || key === 'bgSrc' || key === 'originalSrc' || key === 'bgOriginalSrc') &&
       (typeof value !== 'string' || (value !== '' && !safeSrc(value)))
     )
       throw new SiteRefused('prop_invalid', `${key} takes ${takes}.`);
