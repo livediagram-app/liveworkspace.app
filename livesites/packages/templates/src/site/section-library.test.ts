@@ -207,3 +207,22 @@ describe('Swap Layout keeps everything', () => {
     },
   );
 });
+
+describe('A swap takes no words from the sample', () => {
+  it('leaves an eyebrow, body and note the section never had empty in every other layout', () => {
+    for (const kind of ['hero', 'features', 'testimonials', 'cta'] as const) {
+      const [first, ...others] = variantsOf(kind);
+      const section = {
+        ...buildSection(first!.id, { heading: 'Tea by the harbour' }, { sample: false }),
+        pageId: 'p',
+      };
+      const sample = sampleContent(kind);
+      for (const v of others) {
+        const swapped = extractContent(swapLayout(section, v.id)!.root);
+        expect(swapped.heading).toBe('Tea by the harbour');
+        for (const key of ['eyebrow', 'body', 'note'] as const)
+          if (sample[key]) expect(swapped[key], `${v.id} ${key}`).toBeUndefined();
+      }
+    }
+  });
+});

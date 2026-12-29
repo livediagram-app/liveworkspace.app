@@ -239,6 +239,19 @@ export function fillFromSample(kind: SectionKind, content: SectionContent): Sect
   return withSample(content, words);
 }
 
+/** The words a swap never takes from the sample: a section that had none keeps none, so another business's sentences
+ *  never land on a site (section-library.md "Swap Layout"). */
+const SWAP_UNFILLED = ['eyebrow', 'heading', 'body', 'moreBody', 'note'] as const;
+
+/** Content laid over its kind's sample for a section swapped to another layout: as fillFromSample, but only the
+ *  sample's pictures, icons and items fill what the section lacks, never its words. */
+function fillForSwap(kind: SectionKind, content: SectionContent): SectionContent {
+  const filled = fillFromSample(kind, content);
+  for (const key of SWAP_UNFILLED)
+    if (content[key] === undefined || content[key] === '') delete filled[key];
+  return filled;
+}
+
 /** A new section from a variant: the given content, or the kind's sample. With `sample: false` the content is built
  *  as given, its gaps left empty (Describe It: site-ai.md "Describe It's site"). */
 export function buildSection(
@@ -268,11 +281,7 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   // (./section-backdrop.ts).
   const current = section.variant ? BY_ID.get(section.variant) : undefined;
   const content = contentWithBackdrop(section.root, current, extractContent(section.root));
-  const built = carryBackdrop(
-    section.root,
-    current,
-    next.build(fillFromSample(next.kind, content)),
-  );
+  const built = carryBackdrop(section.root, current, next.build(fillForSwap(next.kind, content)));
   // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
   const show = connectedShowOf(next.id);
   const source =
