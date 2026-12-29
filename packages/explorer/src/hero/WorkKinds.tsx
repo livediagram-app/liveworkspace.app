@@ -85,14 +85,19 @@ function LabelText({ label }: { label: string }) {
 }
 
 const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 ${WORK_SURFACE}`;
+/** Four to a row the tile keeps 2px less padding a side, so "Knowledgebase" stays whole at 21rem. */
+const TILE_FOUR = TILE.replace('sm:p-1.5', 'sm:p-1 sm:px-[3px]');
 
 function Tile({
   tile,
   mixed,
   small,
+  four = false,
   href,
 }: {
   tile: WorkTile;
+  /** All's tiles four to a row (allLayout): a tighter padding. */
+  four?: boolean;
   /** The set holds more than one app's tiles: the name says which app each opens in. */
   mixed: boolean;
   /** All's grid, three to a row: narrower tiles, smaller names on a phone. */
@@ -132,33 +137,55 @@ function Tile({
         href={href}
         aria-label={name}
         style={rampOf(app)}
-        className={`${TILE} ${WORK_LINK}`}
+        className={`${four ? TILE_FOUR : TILE} ${WORK_LINK}`}
         {...data}
       >
         {body}
       </a>
     </Tooltip>
   ) : (
-    <div role="img" aria-label={label} style={rampOf(app)} className={TILE} {...data}>
+    <div
+      role="img"
+      aria-label={label}
+      style={rampOf(app)}
+      className={four ? TILE_FOUR : TILE}
+      {...data}
+    >
       {body}
     </div>
   );
 }
 
 // The set's grid: an app's four two by two in the hero's right column once the hero is 56rem wide (`@4xl`) and four across below it, a phone
-// included; All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
-// ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them, so a last row of one
-// (All's seven, one per app since livesites) stands centred under the rows above (LAST_ALONE).
-// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay three to a row with
+// included. All's tiles keep one size and spacing, three to a row, or four when three would leave one tile alone on the
+// last row (All's seven, one per app since livesites: four over three, never six over one; Thomas, 2026-12-29). The rows
+// are half-columns, each tile two of them, so a short last row stands centred under the rows above (allLayout).
+// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay as they are, with
 // room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {
   app: 'grid-cols-4 gap-2 @4xl:grid-cols-2 @[100rem]:grid-cols-4',
-  all: 'grid-cols-6 gap-1',
+  three: 'grid-cols-6 gap-1',
+  four: 'grid-cols-8 gap-1',
 } as const;
-/** All's tile: two of the row's six half-columns. */
+/** All's tile: two of the row's half-columns. */
 const ALL_TILE = 'col-span-2';
-/** The one tile of a last row that holds only it, centred: the third and fourth half-columns. */
-const LAST_ALONE = 'col-start-3';
+/** Where a short last row's first tile starts, so the row stands centred, by tiles per row and tiles on that row. */
+const CENTRED_START: Record<string, string> = {
+  '3:1': 'col-start-3',
+  '3:2': 'col-start-2',
+  '4:2': 'col-start-3',
+  '4:3': 'col-start-2',
+};
+
+/** All's row length and the class of each tile: three to a row unless that leaves one alone, then four. */
+export function allLayout(count: number): { perRow: 3 | 4; startOf: (i: number) => string } {
+  const perRow = count % 3 === 1 && count > 3 ? 4 : 3;
+  const last = count % perRow;
+  const first = count - last;
+  const start = last > 0 ? (CENTRED_START[`${perRow}:${last}`] ?? '') : '';
+  return { perRow, startOf: (i) => (i === first ? start : '') };
+}
+
 // Beside the hero's words (a wide pane, the sidebar beside it) the six tiles are narrow again, so the names set small.
 // The column keeps its 21rem however wide the hero runs (the pane's whole width on a wide monitor, Work Tracker 1568),
 // so the names stay small there too: at 13px "Knowledgebase" broke mid-word.
@@ -207,6 +234,7 @@ export function WorkKinds({
   const small = tiles.length > WORK_KINDS_PER_APP;
   const mixed = new Set(tiles.map((t) => t.app)).size > 1;
   const extras = tiles.filter((t) => t.extra).length;
+  const all = allLayout(tiles.length);
   return (
     <section
       aria-labelledby={HEADING_ID}
@@ -226,18 +254,20 @@ export function WorkKinds({
           </p>
         )}
       </div>
-      <ul className={`grid ${small ? GRID.all : GRID.app} sm:gap-3`}>
+      <ul
+        data-per-row={small ? all.perRow : undefined}
+        className={`grid ${small ? (all.perRow === 4 ? GRID.four : GRID.three) : GRID.app} sm:gap-3`}
+      >
         {tiles.map((tile, i) => (
           <li
             key={`${tile.app}:${tile.kind.id}`}
-            className={`min-w-0 ${small ? ALL_TILE : ''} ${
-              small && tiles.length % 3 === 1 && i === tiles.length - 1 ? LAST_ALONE : ''
-            }`}
+            className={`min-w-0 ${small ? `${ALL_TILE} ${all.startOf(i)}` : ''}`}
           >
             <Tile
               tile={tile}
               mixed={mixed}
               small={small}
+              four={small && all.perRow === 4}
               href={hrefOf(tile.app, workKindQuery(tile.kind))}
             />
           </li>

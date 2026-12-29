@@ -381,11 +381,13 @@ colour with its name under it (`WorkKinds` in `@liveworkspace/explorer`, fed per
 pictures are `@liveworkspace/ui/work-art`, the same miniatures every help centre draws a product's work with). They
 follow the app the person came from, as New does, though the list holds every app's items: in an app, that app's
 four. In no app it shows one per app, that app's first kind in that app's colour, named by the app's kind (Canvas,
-Plan, Document, Design, Space, Knowledgebase). Every app's set has the same layout, size and spacing: from `lg` up
+Plan, Document, Design, Space, Knowledgebase, Site). Every app's set has the same layout, size and spacing: from `lg` up
 the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
 phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
-tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three
-over three, each tile the same size. The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
+tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three to
+a row, each tile the same size, or four to a row when three would leave one tile alone on the last row (seven, with
+livesites: four over three, the three centred; Thomas, 2026-12-29), its tiles' padding then 2 px tighter a side so
+"Knowledgebase" breaks only where it should, Knowledge and base (`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
 Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
 below, so it never covers the What You Can Make heading over the tiles (Work Tracker 1757).
 

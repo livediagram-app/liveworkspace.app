@@ -285,31 +285,32 @@ describe('WorkKinds', () => {
     expect(WORK_KINDS.liveknowledge).toHaveLength(1);
   });
 
-  it('lays an app’s four two by two once the hero is wide, and All’s seven three to a row, the last centred', () => {
+  it('lays an app’s four two by two once the hero is wide, and All’s seven four over three, the three centred', () => {
     const { container: one } = render(
       <WorkKinds app="livehuddle" apps={['livehuddle']} startHref={href} />,
     );
     expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2 @4xl:grid-cols-2');
     const { container: all } = render(<WorkKinds app="livehuddle" apps={null} startHref={href} />);
     const grid = all.querySelector('ul')!.className;
-    expect(grid).toContain('grid-cols-6');
+    expect(grid).toContain('grid-cols-8');
     expect(grid).not.toContain('@4xl:grid-cols');
-    // Seven tiles: three, three, and the seventh alone under them, centred (the third and fourth half-columns).
+    // Seven tiles: four, then three under them, centred (the fifth starts at the second half-column). Never one alone.
     const cells = [...all.querySelectorAll('li')].map((li) => li.className);
     expect(cells).toHaveLength(7);
     expect(cells.every((c) => c.includes('col-span-2'))).toBe(true);
-    expect(cells.map((c) => c.includes('col-start-3'))).toEqual([
-      false,
-      false,
+    expect(cells.map((c) => c.includes('col-start-2'))).toEqual([
       false,
       false,
       false,
       false,
       true,
+      false,
+      false,
     ]);
-    // Every tile is the same tile as an app's own; only the grid, and on a phone the name's size, differ.
+    // Every tile is the same tile as an app's own; only the grid, the padding four to a row, and on a phone the
+    // name's size, differ.
     const tileClass = (root: HTMLElement) => root.querySelector('[data-work-kind]')!.className;
-    expect(tileClass(all)).toBe(tileClass(one));
+    expect(tileClass(all).replace('sm:p-1 sm:px-[3px]', 'sm:p-1.5')).toBe(tileClass(one));
     expect(all.querySelector('[data-work-kind] span')!.className).toContain('text-[11px]');
     expect(one.querySelector('[data-work-kind] span')!.className).toContain('text-xs');
   });
@@ -486,5 +487,24 @@ describe('the tiles’ hover, press and focus', () => {
     expect(tile.getAttribute('role')).toBe('img');
     expect(tile.className).not.toMatch(/hover:/);
     expect(tile.querySelector('svg')!.getAttribute('class')).not.toMatch(/group-hover/);
+  });
+});
+
+describe('All apps never leaves one tile alone on a row', () => {
+  it('sets seven four over three, centred, and six three over three', async () => {
+    const { allLayout } = await import('./WorkKinds');
+    const seven = allLayout(7);
+    expect(seven.perRow).toBe(4);
+    expect(seven.startOf(4)).toBe('col-start-2');
+    expect([0, 1, 2, 3, 5, 6].map(seven.startOf).every((c) => c === '')).toBe(true);
+    const six = allLayout(6);
+    expect(six.perRow).toBe(3);
+    expect([0, 1, 2, 3, 4, 5].map(six.startOf).every((c) => c === '')).toBe(true);
+    expect(allLayout(5)).toMatchObject({ perRow: 3 });
+    expect(allLayout(5).startOf(3)).toBe('col-start-2');
+    for (let n = 4; n <= 12; n += 1) {
+      const { perRow } = allLayout(n);
+      expect(n % perRow).not.toBe(1);
+    }
   });
 });
