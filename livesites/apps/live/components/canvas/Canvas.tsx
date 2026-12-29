@@ -475,7 +475,11 @@ function CanvasView(props: CanvasProps) {
           canvas AND the floating palette, blocking any edit that would
           otherwise overwrite an unfetched tab's real content. */}
             {tabLoadState && tabLoadState !== 'ready' ? (
-              <TabLoadOverlay state={tabLoadState} onRetry={() => onRetryTabLoad?.()} />
+              <TabLoadOverlay
+                state={tabLoadState}
+                skeleton="page"
+                onRetry={() => onRetryTabLoad?.()}
+              />
             ) : null}
             {/* Drag-to-add ghost (docs/specs/010-palette/palette-drag-ghost.md): previews where a dragged palette shape
           will land, following the cursor over the canvas. */}
