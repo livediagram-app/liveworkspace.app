@@ -388,7 +388,11 @@ function CanvasView(props: CanvasProps) {
             canvas AND the floating palette, blocking any edit that would
             otherwise overwrite an unfetched tab's real content. */}
           {tabLoadState && tabLoadState !== 'ready' ? (
-            <TabLoadOverlay state={tabLoadState} onRetry={() => onRetryTabLoad?.()} />
+            <TabLoadOverlay
+              state={tabLoadState}
+              skeleton="board"
+              onRetry={() => onRetryTabLoad?.()}
+            />
           ) : null}
           {/* Touch long-press "hold" ring at the finger: the docs/specs/008-canvas/canvas-and-palette.md
             press-and-hold affordance that opens the context menu on touch. */}
