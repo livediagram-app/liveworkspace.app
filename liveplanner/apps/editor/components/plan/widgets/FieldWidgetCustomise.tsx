@@ -88,6 +88,8 @@ export function FieldWidgetCustomise({
               label: FIELD_WIDGET_VIEW_INFO[v].label,
               icon: <FieldWidgetArt view={v} size={16} />,
               detail: taken ? VIEW_ON_BOARD : FIELD_WIDGET_VIEW_INFO[v].description,
+              // A sentence, read in full: two lines rather than cut short at the popover's width.
+              wrapDetail: true,
               disabled: taken,
             };
           })}

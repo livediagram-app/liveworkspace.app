@@ -77,12 +77,15 @@ function ZoneButton({
       type="button"
       data-widget-control=""
       {...rest}
-      className={`flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-dashed transition hover:bg-black/5 dark:hover:bg-white/10 ${
+      // Its focus ring inset: the + ends the zone, which clips across, so a ring drawn outside it loses its right edge.
+      className={`flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-dashed outline-none transition hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-inset dark:hover:bg-white/10 ${
         ZONE_BUTTON_SIZE[size]
       } ${enter === undefined ? '' : HEADER_ARRIVAL_CLASS}`}
       style={{
         borderColor: palette.border,
         color: palette.muted,
+        // The widgets' focus colour (their wrappers set the same).
+        ['--tw-ring-color' as string]: palette.focus,
         ...(enter === undefined ? {} : headerArrivalIndex(enter)),
       }}
       onPointerDown={(e) => e.stopPropagation()}
