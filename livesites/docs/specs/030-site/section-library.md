@@ -123,6 +123,12 @@ navigation into the menu from Tablet too, and hides its button from Tablet, sinc
 there. Centred and Two Rows put the navigation on a line of its own, so they keep their links at Tablet; on a phone
 Two Rows folds back into one row, the brand and the menu.
 
+**The site's name follows a rename** (Thomas, 2026-12-29: "if I change my sites name and the header text is "Untitled
+Site" it should update it there and in footers automatically, unless I customised the name in the content already").
+Renaming the site while it is open changes every header and footer word that still reads its old name, and the
+footer's "© <old name>", to the new one, with the site's own name (`settings.name`), as one change
+(`followSiteName`). Words worded otherwise are the person's and stay, so a template's brand keeps its own name.
+
 ## Content
 
 A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand,

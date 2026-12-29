@@ -143,9 +143,7 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
       ) : null}
       {node.type === 'icon' ? (
         <PanelSection title="Icon">
-          <Field label="Icon" k="icon" editor={editor}>
-            <IconChoice value={p.icon} onChange={(icon) => set({ icon })} />
-          </Field>
+          <IconChoice value={p.icon} onChange={(icon) => set({ icon })} />
         </PanelSection>
       ) : null}
       {node.type === 'image' ? <ImageControls editor={editor} /> : null}

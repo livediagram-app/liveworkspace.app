@@ -13,5 +13,6 @@ export * from './connect-actions';
 export * from './disconnect';
 export * from './library-edits';
 export * from './site-start';
+export * from './site-name-follow';
 export * from './kind-sites';
 export * from './site-catalogue';

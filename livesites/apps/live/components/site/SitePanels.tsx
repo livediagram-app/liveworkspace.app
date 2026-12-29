@@ -26,6 +26,7 @@ import { CompareBar } from './CompareBar';
 import { ConnectContentSheet } from './connected/ConnectContentSheet';
 import { StartSiteDialog } from './StartSiteDialog';
 import { useSiteKeys, useSiteViewKeys } from './useSiteKeys';
+import { useSiteNameFollows } from './useSiteNameFollows';
 import { siteFitRef, useSiteView } from './site-view';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { sectionOfThreadId } from '@livesites/design/site';
@@ -71,6 +72,7 @@ export function SitePanels() {
     };
   }, [hasSite, fit]);
   useSiteKeys(hasSite && canEdit);
+  useSiteNameFollows(hasSite && canEdit);
   useSiteViewKeys(hasSite);
   // Comments on a section (docs/specs/030-site/section-comments.md): C for anyone who may comment, and a thread named
   // by its host's id (the Comments panel, the Inbox) opens on its section.
