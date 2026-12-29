@@ -98,6 +98,17 @@ describe('API tokens', () => {
     expect(lastUsed()).toBe(now + 2 + LAST_USED_STAMP_WINDOW_MS);
   });
 
+  // Settings flags a token not used in 14 days (accounts.md "API tokens"); using it again is what clears that.
+  it('moves a long-idle token’s last use to now when it is used again, and lists it so', async () => {
+    const day = 86_400_000;
+    const made = Date.now() - 40 * day;
+    const token = await mintApiToken(db, 'user_ada', { name: 'Monthly', readOnly: false }, made);
+    await verifyApiToken(db, token!.secret, made + day);
+    const now = made + 31 * day;
+    await verifyApiToken(db, token!.secret, now);
+    expect((await listApiTokens(db, 'user_ada', now))[0]).toMatchObject({ lastUsedAt: now });
+  });
+
   it('goes with its account', async () => {
     await mintApiToken(db, 'user_ada', { name: 'x', readOnly: false });
     sql.prepare(`DELETE FROM "user" WHERE id = 'user_ada'`).run();
