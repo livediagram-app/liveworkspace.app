@@ -55,9 +55,11 @@ export const NEXT_SUFFIX = '_NEXT';
  */
 export const PLAIN = new Set([
   // livesites's publishing (livesites/docs/specs/040-publishing): where reports are mailed, the host's local api and
-  // its local hostnames, and the Cloudflare for SaaS zone's id. Vars, never secrets.
+  // its local hostnames and router (where the person check's page is), and the Cloudflare for SaaS zone's id. Vars,
+  // never secrets.
   'ABUSE_EMAIL',
   'API_ORIGIN',
+  'APP_ORIGIN',
   'LOCAL_HOSTS',
   'SAAS_ZONE_ID',
   'SITES_DEV_ORIGIN',
