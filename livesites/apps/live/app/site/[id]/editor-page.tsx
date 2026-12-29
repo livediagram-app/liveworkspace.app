@@ -43,6 +43,8 @@ import { archivedByIndex, archivedChangeFolderHref } from '@liveworkspace/workbe
 import { useArchivedAddress } from '@liveworkspace/workbench/lib/useArchivedAddress';
 import { UNTITLED_SITE_NAME } from '@livesites/templates';
 import { previewRouteFromPath } from '@/lib/preview-path';
+import { useSiteEditor } from '@/components/site/site-editor-store';
+import { siteTabTitlePart } from '@/lib/site-tab-title';
 
 const NotFound = dynamic(() => import('@/components/chrome/NotFound').then((m) => m.NotFound), {
   ssr: false,
@@ -116,13 +118,14 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
     'livesites',
     (path) => siteIdFromPath(path).id,
   );
-  // Tab title reflects the site and its open tab: "<name> | <tab> | livesites" (falls back to
-  // Untitled when the site has no name yet). Updates as the user renames.
+  // Tab title reflects the site and its open page: "<name> | <page> | livesites" (siteTabTitlePart). Falls back to
+  // Untitled when the site has no name yet; updates as the user renames.
   // "Loading | livesites" until the load (or a warm open) names it, never the Untitled placeholder.
+  const openPageId = useSiteEditor((s) => s.pageId);
   useBrowserTabTitle(
     editorTabTitle(
       state.siteName?.trim() || UNTITLED_SITE_NAME,
-      preview ? 'Preview' : state.activeTab?.name,
+      siteTabTitlePart(state.activeTab?.site, openPageId, preview),
       'livesites',
       { loading: state.loadingSite },
     ),
