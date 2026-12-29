@@ -94,12 +94,12 @@ export function backdropHost(root: SiteNode): SiteNode | null {
 const pick = (p: NodeProps | undefined, keys: readonly (keyof NodeProps)[]): NodeProps => {
   const out: Record<string, unknown> = {};
   for (const k of keys) if (p?.[k] !== undefined) out[k] = p[k];
-  return out as NodeProps;
+  return out;
 };
 const without = (p: NodeProps | undefined, keys: readonly (keyof NodeProps)[]): NodeProps => {
   const out: Record<string, unknown> = { ...p };
   for (const k of keys) delete out[k];
-  return out as NodeProps;
+  return out;
 };
 
 /** The new layout's root with the old section's background carried over: the person's own background whole, else

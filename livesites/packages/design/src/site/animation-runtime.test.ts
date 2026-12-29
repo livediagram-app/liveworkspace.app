@@ -80,7 +80,7 @@ const runScript = (p: ReturnType<typeof page>): void =>
     IntersectionObserver: p.FakeIO,
   });
 const runTwin = (p: ReturnType<typeof page>) =>
-  startAnimations(p.doc as unknown as Document, p.FakeIO as never);
+  startAnimations(p.doc, p.FakeIO as never);
 
 describe.each([
   ['the published script', runScript],
@@ -142,7 +142,7 @@ describe('replayAnimation', () => {
   it('plays a node again from its start, shown or played before', () => {
     const e = el(0);
     e.classList.add('ls-a-seen');
-    replayAnimation(e as unknown as Element);
+    replayAnimation(e);
     expect([...e.classList]).toEqual(['ls-a-in']);
   });
 });

@@ -14,7 +14,6 @@ import {
   THEME_PRESETS,
   walkNodes,
   type NodeProps,
-  type SiteNode,
   type SiteSection,
   type ThemePalette,
 } from '@livesites/design/site';
@@ -213,7 +212,7 @@ describe('the background through Swap Layout', () => {
       expect(backdropHost(s.root)?.props.bgSrc, kind).toBe(PHOTO);
       const kept = s.root.children?.find((c) => c.name === KEPT_GROUP);
       const keptPhoto = kept
-        ? [...walkNodes(kept as SiteNode)].some((n) => n.type === 'image' && n.props.src === PHOTO)
+        ? [...walkNodes(kept)].some((n) => n.type === 'image' && n.props.src === PHOTO)
         : false;
       expect(keptPhoto, kind).toBe(false);
     }
