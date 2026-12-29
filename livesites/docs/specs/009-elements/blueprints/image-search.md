@@ -7,27 +7,27 @@ storage path is the [Import image pipeline](../../020-import-export/import-image
 
 Scope, by file:
 
-| File                                                                       | Role                                                                    |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `packages/design/src/image-credit.ts`                                      | `ImageCredit`, its two limits, `isCreditUrl`, `isImageCredit`           |
-| `packages/design/src/element-types.ts`                                     | `ImageElement.credit`                                                   |
-| `packages/design/src/validate.ts`                                          | Image branch calls `isImageCredit` on `credit`                          |
-| `apps/live/lib/upload-image.ts`                                            | `PickedImage`: what every picker tab hands back                         |
-| `../packages/workbench/src/lib/image-search/openverse.ts`                  | Pure: `openverseSearchUrl`, `parseOpenverseSearch`, `creditFor`         |
-| `../packages/workbench/src/lib/image-search/search.ts`                     | `searchOpenverse`: one page over an injected `fetch`, typed errors      |
-| `../packages/workbench/src/lib/image-search/telemetry.ts`                  | `searchWarningType`, `pickWarningType`: failure → `Error·Warning` token |
-| `../packages/workbench/src/lib/image-search/pick.ts`                       | `storeSearchResult`: download (full, else thumbnail) and store          |
-| `../packages/workbench/src/lib/image-search/read-capped.ts`                | `readCapped`: read a body, refusing past a byte cap                     |
-| `apps/live/hooks/ui/useImageSearch.ts`                                     | Search tab state: query, pages, status, picking                         |
-| `apps/live/components/panels/ImageSearchPane.tsx`                          | The Search tab's form, grid, states and footer credit                   |
-| `apps/live/components/panels/ImagePicker.tsx`                              | Third tab; `onSelect(image: PickedImage)` carries the credit            |
-| `apps/live/hooks/canvas/useEditorImages.ts`                                | `applyImageToElement` sets / drops `credit`; detach drops it            |
-| `../packages/workbench/src/components/palette/ImageCreditRow.tsx`          | Credit line, mounted in `ElementContentSections`' Image section         |
-| `apps/live/lib/telemetry-manifest.ts`                                      | `Element·Searched` in the emitted-pairs manifest                        |
-| `../liveworkspace/apps/site/app/telemetry/livesites/catalogue/content.ts`  | `IMAGE_SEARCHES`, `IMAGE_SEARCH_PICKS` in Element Editing               |
-| `../liveworkspace/apps/site/app/telemetry/livesites/event-explanations.ts` | Sentences for the two events                                            |
-| `liveworkspace/apps/help/app/palette/tools/images/page.mdx`                | "Searching for an image" section                                        |
-| liveworkspace.app/privacy (the shared policy, in the liveworkspace site)   | Openverse named under Service providers                                 |
+| File                                                                       | Role                                                                                                                                                                                   |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/design/src/image-credit.ts`                                      | `ImageCredit`, its two limits, `isCreditUrl`, `isImageCredit`                                                                                                                          |
+| `packages/design/src/element-types.ts`                                     | `ImageElement.credit`                                                                                                                                                                  |
+| `packages/design/src/validate.ts`                                          | Image branch calls `isImageCredit` on `credit`                                                                                                                                         |
+| `apps/live/lib/upload-image.ts`                                            | `PickedImage`: what every picker tab hands back                                                                                                                                        |
+| `../packages/workbench/src/lib/image-search/openverse.ts`                  | Pure: `openverseSearchUrl`, `parseOpenverseSearch`, `creditFor`                                                                                                                        |
+| `../packages/workbench/src/lib/image-search/search.ts`                     | `searchOpenverse`: one page over an injected `fetch`, typed errors                                                                                                                     |
+| `../packages/workbench/src/lib/image-search/telemetry.ts`                  | `searchWarningType`, `pickWarningType`: failure → `Error·Warning` token                                                                                                                |
+| `../packages/workbench/src/lib/image-search/pick.ts`                       | `storeSearchResult`: download (full, else thumbnail) and store                                                                                                                         |
+| `../packages/workbench/src/lib/image-search/read-capped.ts`                | `readCapped`: read a body, refusing past a byte cap                                                                                                                                    |
+| `apps/live/hooks/ui/useImageSearch.ts`                                     | Search tab state (query, pages, status, picking): `createImageSearch` from `../packages/workbench/src/hooks/ui/useImageSearch.ts`, bound to this editor's telemetry and import session |
+| `apps/live/components/panels/ImageSearchPane.tsx`                          | The Search tab's form, grid, states and footer credit: `createImageSearchPane` from `../packages/workbench/src/components/image-search/ImageSearchPane.tsx`, bound to the hook         |
+| `apps/live/components/panels/ImagePicker.tsx`                              | Third tab; `onSelect(image: PickedImage)` carries the credit                                                                                                                           |
+| `apps/live/hooks/canvas/useEditorImages.ts`                                | `applyImageToElement` sets / drops `credit`; detach drops it                                                                                                                           |
+| `../packages/workbench/src/components/palette/ImageCreditRow.tsx`          | Credit line, mounted in `ElementContentSections`' Image section                                                                                                                        |
+| `apps/live/lib/telemetry-manifest.ts`                                      | `Element·Searched` in the emitted-pairs manifest                                                                                                                                       |
+| `../liveworkspace/apps/site/app/telemetry/livesites/catalogue/content.ts`  | `IMAGE_SEARCHES`, `IMAGE_SEARCH_PICKS` in Element Editing                                                                                                                              |
+| `../liveworkspace/apps/site/app/telemetry/livesites/event-explanations.ts` | Sentences for the two events                                                                                                                                                           |
+| `liveworkspace/apps/help/app/palette/tools/images/page.mdx`                | "Searching for an image" section                                                                                                                                                       |
+| liveworkspace.app/privacy (the shared policy, in the liveworkspace site)   | Openverse named under Service providers                                                                                                                                                |
 
 ## Domain and naming
 
@@ -66,7 +66,7 @@ Transitions:
    `pickError = null`, track `Element / Searched / Image`, request page 1. Success replaces `results`,
    sets `query`, `page = 1`, `pageCount`, `status = 'ready'`. Failure: `status = 'error'`,
    `error = err.kind`; previous results are kept (they stay dimmed only while loading).
-2. **Load more.** Allowed when `status === 'ready'` and `page < pageCount`. Sets
+2. **Load more.** Allowed while no load runs (`status !== 'loading'`) and `page < pageCount`, so a page that failed is asked for again. Sets
    `pending = { query, more: true }` (exposed as `loadingMore`). Requests `page + 1` of
    `query`; success appends results, dropping any whose `id` is already shown (D148).
 3. **Stale answers.** Each request takes a sequence number; an answer whose number is not the latest
