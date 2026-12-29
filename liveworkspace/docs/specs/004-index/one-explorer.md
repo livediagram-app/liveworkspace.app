@@ -2161,8 +2161,8 @@ its ⋯ menu. The host's notice (the sign-in bar) sits under it. The index's cop
 draws it when the index has the item. An item kept only Offline, which the index never holds, is drawn from
 Offline's list instead: its title, the app's picture of a local item (`LocalPreview`), the **Offline** pill
 and "Updated <relative time>". Its name renames it through the editor's own rename (the app's offline store, which
-writes Offline's list), and its ⋯ menu and right-click are Offline's (**Open**, **Sync <Kind>** signed in,
-**Delete <Kind>** asked first, for good). Nothing about it is sent to the index. The editors read the index's copy
+writes Offline's list), and its ⋯ menu and right-click are Offline's (**Open**, **Rename**, which opens the same name field, **Sync <Kind>**
+signed in, **Delete <Kind>** asked first, for good; Thomas, 2026-12-29: "I can't rename my site in the ... menu"). Nothing about it is sent to the index. The editors read the index's copy
 through the package's `useOpenItem`.
 
 - **Which card.** The editor says whether the open item is kept only in this browser (its own offline check, the

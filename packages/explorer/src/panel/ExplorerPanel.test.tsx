@@ -333,6 +333,20 @@ describe("the panel's Offline", () => {
     expect(screen.queryByRole('region', { name: 'Current plan' })).toBeNull();
   });
 
+  it("renames an offline item from its menu's Rename, which opens the same name field", async () => {
+    const index = createFakeIndex({ items: [] });
+    const onRenameCurrent = vi.fn();
+    renderPanel(index, { thisBrowser: host(), currentId: 'l1', onRenameCurrent });
+    const card = screen.getByRole('region', { name: 'Current plan' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Plan menu' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+    const input = within(card).getByRole('textbox', { name: 'Rename Kept here' });
+    fireEvent.change(input, { target: { value: 'From the menu' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onRenameCurrent).toHaveBeenCalledWith('From the menu');
+    expect(index.count('updateItem')).toBe(0);
+  });
+
   it("renames an offline item through the editor's own rename, never the index", () => {
     const index = createFakeIndex({ items: [] });
     const onRenameCurrent = vi.fn();
