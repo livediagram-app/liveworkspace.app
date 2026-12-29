@@ -65,6 +65,7 @@ export { Spinner } from './Spinner';
 export { placeHint, type HintLayout, type HintPlacement } from './hint/place-hint';
 export { HINT_CARD_SURFACE } from './hint/hint-constants';
 export { isHoverPointer } from './hint/input-modality';
+export { closeOpenHint } from './hint/hint-registry';
 export { isTouchTap } from './touch-tap';
 export { Dialog, type DialogProps } from './dialog/Dialog';
 export { DialogHeader } from './dialog/DialogHeader';

@@ -31,16 +31,16 @@ header; they are not in the palette.
   than running on under the top-right corner card. With room for less than More and the buttons (a 450 px Requests
   header), the zone draws nothing rather than a More cut off at its edge, and comes back as the room does; a widget
   holding a press keeps More (with its dot), so a filter never narrows the cards with nothing on screen to say so:
-  - **More** is a header-sized button after the last widget that fits, before the **+** and Edit Widgets: "More", a
+  - **More** is a header-sized button after the last widget that fits, before the **+**: "More", a
     count of the widgets it holds and a chevron, named "More widgets, 3 more". It shows only while some widget does
     not fit; with room again (the window widened, widgets taken off, a count shrinking) every widget is back in the
     row and More is gone. Which widgets go is worked out from the widgets' own widths and the room the zone has, so the
     row never flips back and forth on the same widths, in a header band too, where the zone is only as wide as its
-    widgets up to its cap. While More shows, the zone packs to its end, so the + and Edit Widgets keep their
-    place at the header's edge however many widgets a press moves into More.
+    widgets up to its cap. While More shows, the zone packs to its end, so the + keeps its place at the header's
+    edge however many widgets a press moves into More.
   - **The Filter** holds the zone's start while More shows, so it is always in the row however many widgets there are
     (the others keep their order after it, and drag and Alt+← / Alt+→ move them among themselves; the Filter stays
-    put, its Delete and edit mode's × still taking it off). With room again it is back in its own place.
+    put, its Delete and its menu's Remove still taking it off). With room again it is back in its own place.
     In a narrow room (a header band at a narrow window), each step taken only when the one before cannot fit even
     with no other widget in the row:
     1. **The Filter goes compact**: one header-sized button, still first, the filter glyph and, while it narrows the
@@ -53,9 +53,9 @@ header; they are not in the palette.
        title, so the zone's room is what the header has left, not its cap.
   - **Pressing More** opens a panel under it, **More Widgets**, holding the widgets that did not fit, live and in their
     order, one to a line, each working exactly as it does in the row: a pressed value, a "+n" legend, Set Done Column,
-    Show all. Escape, a press outside or More again closes it; it closes by itself once every widget fits. In edit mode
-    each widget there shows its × as in the row, and Delete and Alt+← / Alt+→ work on a focused one; dragging is the
-    row's alone.
+    Show all. Escape, a press outside or More again closes it; it closes by itself once every widget fits. Each widget
+    there opens its menu as in the row, and Delete and Alt+← / Alt+→ work on a focused one; dragging is the row's
+    alone.
   - **A pressed value inside More shows on More**: while a widget More holds narrows the board (a pressed person,
     type, priority, due count, Unassigned, Only Mine, or a field value, its "+n" included), More reads pressed (the
     brand outline and tint every pressed value wears) and names it in place of "More" ("Severity: High"; "Severity:
@@ -63,7 +63,7 @@ header; they are not in the palette.
     name adds it: "More widgets, 3 more, pressed: Severity: High".
   - **Share roles**: everyone who sees the widgets sees More and opens it, a Viewer too, and reads the pressed values
     there; what each widget lets a person do inside it is what it lets them do in the row (a Viewer presses nothing,
-    only an Editor sees ×).
+    only an Editor opens a widget's menu).
   - <a id="press-keeps-the-row"></a>**A press never reshuffles the row** (Work Tracker 1087): with the same room and
     the same widgets, the row keeps which widgets it holds and how the Filter sits as long as they still fit, More
     marking a press it holds with its dot when there is no room for the name. A press (a value pressed or released, a word typed in the Filter, a count changing) moves
@@ -83,11 +83,12 @@ header; they are not in the palette.
 - **Not in a Dashboard slot**: a board shown in a slot draws no widgets (and no filter they set narrows it), for
   anyone, so a small slot keeps its room for the cards; maximised from the slot they are its own again
   ([Dashboard tab](plan-tabs.md#dashboard-tab) "A board in a slot is simplified").
-- **On a phone** (below 640 px) the widgets show and work, the board's filter with them, without the **+** and
-  **Edit Widgets**: arranging them is a wider screen's job ([Plan board](plan-board.md#on-a-phone)).
+- **On a phone** (below 640 px) the widgets show and work, the board's filter with them, without the **+** and with
+  no dragging: adding and ordering them is a wider screen's job ([Plan board](plan-board.md#on-a-phone)). A long press
+  still opens a widget's menu there, so an Editor can customise or remove one from a phone.
 - The zone ends in a **+** (for someone who may edit, tooltip-free, named "Add a widget") that opens the widget
-  gallery below it, then, while the board has widgets, **Edit Widgets** (a pencil, with a tooltip, drawn as large as the **+**) that puts the zone
-  in edit mode (see **Remove**).
+  gallery below it. There is no pencil and no edit mode: a widget is changed or taken off from its own menu
+  ([The widget menu](#the-widget-menu)).
 - A press on the zone's empty space selects (and moves) the board, as the rest of the header does.
 - A board holds each kind **at most once**: a filter is the board's filter, not one of several.
 - **Widgets that narrow the board**: pressing a person in People, a type in Card Types, the overdue or due-soon
@@ -248,21 +249,54 @@ A team that opens the same slice every standup ("My Bugs", "Due This Week") save
   focus, and never lands in a corner of the screen.
 - **Reorder**: drag a widget left or right along the zone; the others make way at the bar, and it lands there.
   From the keyboard, a focused widget moves with Alt+← and Alt+→, and the focus stays on it for the next move.
-- **Remove**: **Edit Widgets** puts the zone in **edit mode**: every widget shows a × at its top right, on any
-  pointer and on any board (selected or not, on the canvas, maximised or filling its tab), and the pencil becomes
-  **Done** (a check in the brand colour, named "Done Editing Widgets", pressed). A × takes its widget off at once and
-  the zone stays in edit mode for the next; **Done**, Escape, a press anywhere outside the widget zone (and its More
-  panel), or the last
-  widget going ends it. Edit mode is this person's alone and never saved. Out of edit mode no widget shows a ×, so the
-  header stays clean. Delete or Backspace still takes a focused widget off, in or out of edit mode.
-  Once one is taken off, the keyboard focus moves on rather than dropping to the page: to the same control (its ×,
-  or the widget itself after Delete) on the widget that took its place, or on the one before when the last in the
-  row went. When no widget is left, edit mode has ended and Done has gone with it, so the focus goes to the zone's
-  **+**, which then shows for this person even on an unselected board, to add one back.
-  (Before edit mode the × showed only while the board was selected, and then only on hover, keyboard focus or a tap;
-  a board filling its tab is seldom selected, so on a desktop the × hardly ever appeared.)
+- **Remove**: the widget's menu **Remove** ([The widget menu](#the-widget-menu)), or Delete or Backspace on a focused
+  widget, takes it off at once, and a toast says so with **Undo**. No widget wears a ×, so the header stays clean
+  (Work Tracker 2031 took away the pencil's edit mode, whose × on every widget was the only way to remove one).
+  Once one is taken off, the keyboard focus moves on rather than dropping to the page: to the widget that took its
+  place, or the one before when the last in the row went. When no widget is left, the focus goes to the zone's **+**,
+  which then shows for this person even on an unselected board, to add one back.
 - Each placement, move and removal is one board edit: undoable, live for everyone, and saved with the board.
 - Only someone who may edit the board places, moves or removes widgets; everyone sees and uses them.
+
+## The widget menu
+
+Every widget has a menu of its own (Work Tracker 2031), so a widget is changed or taken off where it sits.
+
+- **Opening it**: right-click on a widget, a long press on it on a touch screen, or, with the widget focused, the
+  Menu key, Shift+F10 or Enter. It opens at the press (at the widget's lower left from the keyboard), as the card
+  menu does: a card under the pointer on a wider screen, a bottom sheet on a phone. It is the widget's menu, never
+  the board's, the canvas's or the browser's: a right-click on the widget opens nothing else.
+- **What stays the widget's own**: a right-click in the Filter's words keeps the browser's text menu (copy, paste,
+  spelling); a press on a widget's value, chip, +n or Show all still does what it did. A long press is a press that
+  stays put for half a second: a finger that moves (a drag of the board, a scroll, a widget dragged to reorder on a
+  tablet) lets it go, and the lift that ends a long press presses nothing under it. On Completion and WIP Alerts,
+  whose long press shows their hover card, an Editor's long press opens the menu instead (its header names the
+  widget); anyone else's still shows the hover card.
+- **Its rows**, under a header naming the widget ("Budget Sum", "Completion"):
+  - **Customise…** (a sliders glyph), only where the widget has something to customise. Today that is a field widget
+    whose field offers more than one view (a Number's Sum, Average, Range and Spread; a Choice's Breakdown and Donut):
+    it opens **Customise <name>**, a popover hung from the widget, holding **Show As**, the field's views as one option
+    list (each view's glyph, its name and its line, the line wrapping to a second rather than cut short; the widget's
+    own view marked). Picking one changes the widget to
+    that view in place, one board edit, and closes the popover; a view of that field already on the board is listed
+    turned off ("On the board already"). Escape or a press outside closes it. No built-in widget has settings of its
+    own, so none shows Customise; a widget whose field is gone or changed kind shows none either.
+  - **Remove** (a trash glyph), last, under a separator, styled like the rows above it: takes the widget off the
+    board at once, one board edit, and a toast says "Removed <name>." with **Undo**, which puts it back where it was
+    with its settings (its view, and the narrowing taking it off cleared: the Filter's words and chips, Only Mine, a
+    pressed person, type, priority or due count). Ctrl/Cmd+Z takes it back too, as any board edit. Once the widget
+    is back, however it came back (the toast's Undo, the editor's Undo or Ctrl/Cmd+Z), the toast closes, so no toast
+    offers to undo what is already undone.
+- **Keyboard**: the Up and Down arrows move between its rows, wrapping at either end, Enter presses one, Escape closes it and puts the focus back on
+  the widget. A widget is in the Tab order for an Editor, named "<Name> widget", its shortcuts announced
+  (`Enter Shift+F10 Alt+ArrowLeft Alt+ArrowRight Delete`).
+- **Share roles** ([Share roles](../013-workspace/share-roles.md)): only an **Editor** has the menu, as only an
+  Editor places, moves and removes widgets. A **Participant** and a **Viewer** see neither Customise nor Remove: a
+  right-click on a widget does what it did before (the board's menu), and a long press shows the hover card where
+  the widget has one.
+- **Dashboards**: a Dashboard slot is the dashboard's widget, and opens the same menu, built once
+  ([Dashboard tab](plan-tabs.md#dashboard-tab) "The slot's menu").
+- **Telemetry**: Remove and Customise send the set-up part `Widgets`, as every widget change does.
 
 ## Field widgets
 
