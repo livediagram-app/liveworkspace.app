@@ -39,7 +39,7 @@ export function TabLoadSkeleton({ shape }: { shape: TabSkeletonShape }) {
     <div
       aria-hidden="true"
       data-tab-load-skeleton={shape}
-      className={`absolute inset-0 overflow-hidden ${ground} motion-safe:transition-opacity motion-safe:duration-300 motion-safe:starting:opacity-0`}
+      className={`absolute inset-0 overflow-hidden ${ground} motion-safe:transition-opacity motion-safe:duration-200 motion-safe:starting:opacity-0`}
     >
       {shape === 'canvas' ? <CanvasFace /> : null}
       {shape === 'board' ? <BoardFace /> : null}
