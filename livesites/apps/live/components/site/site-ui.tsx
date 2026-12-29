@@ -4,7 +4,7 @@
 // desktop a panel is the right panel, docked down the canvas's right and joined to the Share card above it
 // ("Joined to the corners"); on a phone, a bottom sheet.
 import type { ReactNode } from 'react';
-import { CountBadge, HoverCard } from '@livesites/ui';
+import { CountBadge, HoverCard, lucideGlyph } from '@livesites/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { DockedSidebar } from '@liveworkspace/workbench/components/canvas/DockedSidebar';
@@ -14,6 +14,8 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
 import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel';
 import { useSite } from './useSite';
+import { setPanelFolded, usePanelFolded } from './panel-folds';
+import { lucideChevronDown } from '@liveworkspace/icons/lucide';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   TOOLBAR_CONTROL_PRESSED,
@@ -155,6 +157,9 @@ export function SitePanel({
 }
 
 /** A labelled group inside a panel. */
+const FoldChevron = lucideGlyph(lucideChevronDown, 14);
+
+/** A group of the Design panel: its name folds and unfolds it (panel-folds.ts). */
 export function PanelSection({
   title,
   aside,
@@ -164,6 +169,7 @@ export function PanelSection({
   aside?: ReactNode;
   children: ReactNode;
 }) {
+  const folded = usePanelFolded(title);
   return (
     // Each group of related settings in a container of its own, so the categories read apart at a glance
     // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together").
@@ -171,11 +177,23 @@ export function PanelSection({
       data-panel-section={title}
       className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 last:mb-3 dark:border-slate-700/50 dark:bg-slate-800/35"
     >
-      <div className="mb-2.5 flex items-center gap-2">
-        <h3 className="flex-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{title}</h3>
-        {aside}
+      <div className={`flex items-center gap-2 ${folded ? '' : 'mb-2.5'}`}>
+        <h3 className="min-w-0 flex-1">
+          <button
+            type="button"
+            aria-expanded={!folded}
+            onClick={() => setPanelFolded(title, !folded)}
+            className="-mx-1 flex w-[calc(100%+0.5rem)] cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-xs font-semibold text-slate-500 outline-none transition-colors duration-micro hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:text-slate-400 dark:hover:text-slate-100"
+          >
+            <span className="min-w-0 flex-1 truncate">{title}</span>
+            <FoldChevron
+              className={`shrink-0 transition-transform duration-micro motion-reduce:transition-none ${folded ? '-rotate-90' : ''}`}
+            />
+          </button>
+        </h3>
+        {folded ? null : aside}
       </div>
-      {children}
+      {folded ? null : children}
     </section>
   );
 }
