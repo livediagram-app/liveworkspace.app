@@ -113,7 +113,13 @@ to read results, investigate and fix"). The rules live in the type system, not i
   and named for its type pairing; no two tiles side by side share a pairing where the roll allows it (only with Type
   kept do they all), and the name wraps to a second line rather than being cut. The site changes only when a tile is pressed: that applies the look, one undo step
   with the theme toast, and with Layout unkept moves each section to another site of its kind. A roll holds while
-  Style is open and the site changes under it, and is not saved. Each look is drawn by `shuffleTheme`: a type
+  Style is open and the site changes under it, and is not saved. **A tile is exactly what pressing it gives**
+  (Thomas, 2026-12-29: "what I get isn't what I clicked, it constantly changes the shuffled looks"): each tile's
+  look and, with Layout unkept, its sections' layouts are rolled once, from the site as it was when Shuffle was
+  pressed (`rolledLooks`, `rolledLayouts`); the tile draws those layouts, and pressing it applies that theme and moves
+  each section to the layout its tile drew (`applyLook`), never a fresh draw from the layouts the site has now. So
+  applying a tile leaves every tile as it was, pressing another gives that one, pressing one twice changes nothing
+  more, and the tile in use is ringed, as a preset is. Each look is drawn by `shuffleTheme`: a type
   pairing from the curated pairings with its scale nudged within 1.25 to 1.7, a palette (mostly one made around a
   random hue, a preset's about one time in seven, the locked roles kept and the rest built around them), and a shape
   and motion, all passing the contrast check. **Every press is a new random look, never a fixed sequence** (Thomas,
