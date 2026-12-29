@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Start a Site (docs/specs/004-interface-design/site-editor.md "The chrome"; docs/specs/030-site/site-ai.md): Cancel
-// makes the Blank Site rather than leaving the fork's wireframe page, and Describe It tells a guest that describing
-// needs an account, with a Sign In link that comes back here. From a Template's list filters by category and words
+// makes the Blank Site rather than leaving the fork's wireframe page; a guest's Describe It opens the Sign In screen at
+// once, and the api's refusal (the backstop) still shows with a Sign In link that comes back here. From a Template's list filters by category and words
 // (docs/specs/030-site/site-templates.md "In Start a Site").
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ const host = vi.hoisted(() => ({
   made: [] as Site[],
   closed: [] as string[],
   send: null as null | ((words: string, signal: AbortSignal) => Promise<string>),
+  guest: false,
 }));
 vi.mock('./useSite', () => ({
   useSite: () => ({ replace: (s: Site) => host.made.push(s), tabId: 'tab-1', canEdit: true }),
@@ -25,6 +26,14 @@ vi.mock('@/app/site/[id]/EditorContext', () => ({
   }),
 }));
 vi.mock('./library/describe-client', () => ({ useDescribeSender: () => host.send }));
+vi.mock('@liveworkspace/workbench/components/providers/deferred-auth', () => ({
+  useDeferredAuth: () => ({ authLoaded: true, isSignedIn: !host.guest }),
+}));
+vi.mock('@liveworkspace/workbench/components/gate/GateDialog', () => ({
+  GateDialog: ({ tool }: { tool: string }) => (
+    <div role="dialog" aria-label={`Sign In for ${tool}`} />
+  ),
+}));
 vi.mock('@/components/chrome/auth-shared', () => ({
   useAuthHrefs: () => ({ signInHref: '/sign-in?next=%2Fdesign%2Fdesign-1' }),
 }));
@@ -41,11 +50,14 @@ vi.mock('./start/WireframeStart', () => ({ WireframeStart: () => null }));
 vi.mock('./start/template-preview', () => ({ SiteTemplatePreview: () => null }));
 
 import { StartSiteDialog } from './StartSiteDialog';
+import { DescribeSignInDoor, resetDescribeSignInForTests } from './library/DescribeSignInGate';
 
 beforeEach(() => {
   host.made = [];
   host.closed = [];
   host.send = null;
+  host.guest = false;
+  resetDescribeSignInForTests();
   window.matchMedia ??= ((q: string) => ({
     matches: false,
     media: q,
@@ -83,6 +95,21 @@ describe('Start a Site', () => {
     const signIn = screen.getByRole('link', { name: 'Sign In' });
     expect(signIn.getAttribute('href')).toBe('/sign-in?next=%2Fdesign%2Fdesign-1');
     await waitFor(() => expect(host.made).toEqual([]));
+  });
+
+  it("opens the Sign In screen at once on a guest's Describe It, never the field", async () => {
+    host.guest = true;
+    host.send = vi.fn(() => Promise.resolve('{}'));
+    render(
+      <>
+        <StartSiteDialog />
+        <DescribeSignInDoor />
+      </>,
+    );
+    fireEvent.click(screen.getByText('Describe It'));
+    expect(await screen.findByRole('dialog', { name: 'Sign In for Describe a Site' })).toBeTruthy();
+    expect(screen.queryByLabelText('What Is the Site For?')).toBeNull();
+    expect(host.send).not.toHaveBeenCalled();
   });
 
   it('narrows the templates by category and by words, and makes only a template in view', () => {

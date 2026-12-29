@@ -39,6 +39,7 @@ import { SectionMenu } from './comments/SectionMenu';
 import { CommentModePill } from './comments/CommentModePill';
 import { AddSectionMenu } from './AddSectionMenu';
 import { usePagesRail } from './pages/pages-rail';
+import { DescribeSignInDoor } from './library/DescribeSignInGate';
 
 // Start a Site, with every site template's words and pages, loads only for a tab with no site yet: the templates are
 // most of its weight, and a tab that has a site never draws it (docs/specs/030-site/site-templates.md).
@@ -125,7 +126,15 @@ export function SitePanels() {
   if (!tabId) return null;
   // A tab with no site yet: an Editor starts one; anyone else sees the empty-canvas card the start panels keep for
   // them (first-edit.md).
-  if (!site) return canEdit ? <StartSiteDialog /> : <EditorStartPanels />;
+  if (!site)
+    return canEdit ? (
+      <>
+        <StartSiteDialog />
+        <DescribeSignInDoor />
+      </>
+    ) : (
+      <EditorStartPanels />
+    );
   // A desktop's right panel holds one thing at a time; a phone's sheets, likewise.
   const right = rightPanelContent({ panel, selection }, canEdit);
   const siteItem = phone ? canEdit && selection && panel === 'design' : right === 'design';
@@ -152,6 +161,8 @@ export function SitePanels() {
       <SectionMenu />
       <CommentModePill />
       <AddSectionMenu />
+      {/* A guest's Sign In screen for describing with AI, whichever way in asked (site-ai.md "A guest"). */}
+      {canEdit ? <DescribeSignInDoor /> : null}
     </>
   );
 }

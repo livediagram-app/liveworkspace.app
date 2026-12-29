@@ -8,10 +8,16 @@
 import { PortalMenu, MenuHeader } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useId, useLayoutEffect, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Site } from '@livesites/design/site';
 import { useDescribeSender } from '../library/describe-client';
-import { setSiteEditor, useSiteEditor } from '../site-editor-store';
+import { useDescribeSignIn } from '../library/DescribeSignInGate';
+import {
+  setSiteEditor,
+  siteEditorState,
+  useSiteEditor,
+  type SitePanel,
+} from '../site-editor-store';
 import { useSite } from '../useSite';
 import { AddPageForm, type NewPage } from './AddPageForm';
 import { startPageBuild } from './page-build';
@@ -42,6 +48,21 @@ export function AddPagePopover({
   const phone = useIsMobileViewport();
   const { commit } = useSite();
   const send = useDescribeSender('page');
+  // A guest's Build with AI: the Sign In screen takes Add Page's place, and a phone's Pages sheet steps aside with it
+  // (a menu or a sheet sits above a dialog); Not Now puts them back (site-ai.md "A guest").
+  const askedFrom = useRef<{
+    adding: { parentId: string | null; title: string };
+    panel: SitePanel;
+  } | null>(null);
+  const buildGate = useDescribeSignIn('Build with AI', () => {
+    const from = askedFrom.current;
+    if (!from) return;
+    // A phone's sheet first, then Add Page over it in the next frame: drawn in one step, Add Page's drawer would
+    // land under the sheet.
+    if (siteEditorState().panel === from.panel) return setSiteEditor({ addingPage: from.adding });
+    setSiteEditor({ panel: from.panel });
+    requestAnimationFrame(() => setSiteEditor({ addingPage: from.adding }));
+  });
   const titleId = useId();
   // Found once the sidebar has drawn (Add Page from the rail expands it in the same step). A phone's drawer hangs from
   // nothing.
@@ -54,6 +75,16 @@ export function AddPagePopover({
   const { parentId } = adding;
   const parent = parentId ? site.pages.find((p) => p.id === parentId) : null;
   const close = () => setSiteEditor({ addingPage: null });
+  const gate = {
+    guest: buildGate.guest,
+    ask: (title: string) => {
+      const panel = siteEditorState().panel;
+      if (!buildGate.ask()) return false;
+      askedFrom.current = { adding: { parentId, title }, panel };
+      setSiteEditor({ addingPage: null, panel: phone ? null : panel });
+      return true;
+    },
+  };
   const label = parent ? `Add Page Inside ${parent.title}` : 'Add Page';
   const done = (page: NewPage | null) => {
     close();
@@ -81,6 +112,8 @@ export function AddPagePopover({
             site={site}
             parentId={parentId}
             buildable
+            buildGate={gate}
+            initialTitle={adding.title}
             phone
             className="space-y-3 px-4 pb-4 pt-2"
             onDone={done}
@@ -102,6 +135,8 @@ export function AddPagePopover({
         site={site}
         parentId={parentId}
         buildable
+        buildGate={gate}
+        initialTitle={adding.title}
         className="space-y-3 px-3 pb-3 pt-1"
         onDone={done}
       />

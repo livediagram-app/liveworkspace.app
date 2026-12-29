@@ -42,7 +42,8 @@ export type SiteEditorState = {
    *  decides (a rail under 1200 px). */
   pagesCollapsed: boolean | null;
   /** Add Page's name field is open: at the top level (parentId null) or inside a page. */
-  addingPage: { parentId: string | null } | null;
+  // `title`: the words typed so far, when Add Page comes back after a guest's Sign In screen (site-ai.md "A guest").
+  addingPage: { parentId: string | null; title?: string } | null;
   /** The page the Pages panel and a new section aim at. */
   pageId: string | null;
   /** Where the category bar's next section goes (an Add Section line's place): a page and an index among its

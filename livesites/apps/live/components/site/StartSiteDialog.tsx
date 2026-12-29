@@ -39,6 +39,7 @@ import { track } from '@/lib/telemetry';
 import { useSite } from './useSite';
 import type { Site } from '@livesites/design/site';
 import { useDescribeSender } from './library/describe-client';
+import { useDescribeSignIn } from './library/DescribeSignInGate';
 import {
   START_TELEMETRY,
   itemNameAfterStart,
@@ -94,6 +95,8 @@ export function StartSiteDialog() {
     () => new Set(SITE_TEMPLATES.map((t) => t.id)),
   );
   const send = useDescribeSender('site');
+  // A guest's Describe It opens the Sign In screen, the way left as it was (site-ai.md "A guest").
+  const describeGate = useDescribeSignIn('Describe a Site');
   const [words, setWords] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -222,7 +225,9 @@ export function StartSiteDialog() {
               title="Describe It"
               compact={phone}
               line={wayLine('describe', SITE_TEMPLATES.length)}
-              onPick={() => setWay('describe')}
+              onPick={() => {
+                if (!describeGate.ask()) setWay('describe');
+              }}
             />
           ) : null}
           <WayCard
@@ -284,7 +289,8 @@ export function StartSiteDialog() {
               stay as samples to replace.
             </p>
             {error === SITE_AI_WORDS.needsAccount ? (
-              // A guest (site-ai.md): the words say why, and Sign In comes back to this site.
+              // The api's refusal, the backstop should a guest reach it before sign-in answered (site-ai.md "A
+              // guest"): the words say why, and Sign In comes back to this site.
               <div
                 role="alert"
                 className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60"

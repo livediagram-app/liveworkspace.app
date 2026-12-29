@@ -3,13 +3,14 @@
 // 030-site/site-ai.md "Build with AI's page"): Build with AI only where AI can be reached, off until turned on and
 // then remembered; on, Add Page adds and opens the page and starts its build. On a phone the same fields are a drawer
 // with Add Page full width at its foot.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blankSite } from '@livesites/templates/site';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
 
 const env = vi.hoisted(() => ({
   phone: false,
+  guest: false,
   send: null as null | ((w: string, s: AbortSignal) => Promise<string>),
 }));
 const ctx = { site: null as ReturnType<typeof blankSite> | null, canEdit: true, commit: vi.fn() };
@@ -20,12 +21,27 @@ vi.mock('../library/describe-client', () => ({ useDescribeSender: () => env.send
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => env.phone,
 }));
+vi.mock('@liveworkspace/workbench/components/providers/deferred-auth', () => ({
+  useDeferredAuth: () => ({ authLoaded: true, isSignedIn: !env.guest }),
+}));
+// The platform's Sign In screen, drawn by name (DescribeSignInGate).
+vi.mock('@liveworkspace/workbench/components/gate/GateDialog', () => ({
+  GateDialog: ({ tool, onClose }: { tool: string; onClose: () => void }) => (
+    <div role="dialog" aria-label={`Sign In for ${tool}`}>
+      <button type="button" onClick={onClose}>
+        Not Now
+      </button>
+    </div>
+  ),
+}));
 vi.mock('./page-build', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./page-build')>()),
   startPageBuild: start,
 }));
 
 const { AddPagePopover } = await import('./AddPagePopover');
+const { DescribeSignInDoor, resetDescribeSignInForTests } =
+  await import('../library/DescribeSignInGate');
 
 const actions = { add: vi.fn(() => 'p-new') };
 
@@ -36,10 +52,13 @@ function open() {
   document.body.append(anchor);
   setSiteEditor({ addingPage: { parentId: null } });
   return render(
-    <AddPagePopover
-      site={ctx.site!}
-      actions={actions as unknown as Parameters<typeof AddPagePopover>[0]['actions']}
-    />,
+    <>
+      <AddPagePopover
+        site={ctx.site!}
+        actions={actions as unknown as Parameters<typeof AddPagePopover>[0]['actions']}
+      />
+      <DescribeSignInDoor />
+    </>,
   );
 }
 
@@ -53,6 +72,8 @@ beforeEach(() => {
   localStorage.clear();
   ctx.site = blankSite('Shop');
   env.phone = false;
+  env.guest = false;
+  resetDescribeSignInForTests();
   env.send = vi.fn(async () => '{}');
 });
 afterEach(() => {
@@ -95,6 +116,59 @@ describe('Build with AI', () => {
     expect(screen.getByRole('switch', { name: /Build with AI/ }).getAttribute('aria-checked')).toBe(
       'true',
     );
+  });
+});
+
+describe("a guest's Build with AI", () => {
+  it('opens the Sign In screen in place of Add Page; Not Now puts Add Page back, the switch off, adding without a build', async () => {
+    env.guest = true;
+    open();
+    name('Our Story');
+    fireEvent.click(screen.getByRole('switch', { name: /Build with AI/ }));
+    expect(await screen.findByRole('dialog', { name: 'Sign In for Build with AI' })).toBeTruthy();
+    expect(siteEditorState().addingPage).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Not Now' }));
+    expect(screen.queryByRole('dialog', { name: /Sign In for/ })).toBeNull();
+    // The words typed so far come back with it.
+    expect(siteEditorState().addingPage).toEqual({ parentId: null, title: 'Our Story' });
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Title' }).value).toBe(
+      'Our Story',
+    );
+    expect(screen.getByRole('switch', { name: /Build with AI/ }).getAttribute('aria-checked')).toBe(
+      'false',
+    );
+    name('Pricing');
+    fireEvent.click(screen.getByRole('button', { name: 'Add Page' }));
+    expect(actions.add).toHaveBeenCalledWith('Pricing', null, '/pricing');
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('on a phone, the Pages sheet steps aside with Add Page and both come back on Not Now', async () => {
+    env.guest = true;
+    env.phone = true;
+    setSiteEditor({ panel: 'pages' });
+    open();
+    fireEvent.click(screen.getByRole('switch', { name: /Build with AI/ }));
+    expect(await screen.findByRole('dialog', { name: 'Sign In for Build with AI' })).toBeTruthy();
+    expect(siteEditorState().panel).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Not Now' }));
+    // The sheet first, Add Page over it a frame later.
+    expect(siteEditorState()).toMatchObject({ panel: 'pages', addingPage: null });
+    await waitFor(() =>
+      expect(siteEditorState().addingPage).toEqual({ parentId: null, title: '' }),
+    );
+  });
+
+  it('never builds from a choice remembered while signed in', () => {
+    localStorage.setItem('livesites:build-with-ai', 'on');
+    env.guest = true;
+    open();
+    expect(screen.getByRole('switch', { name: /Build with AI/ }).getAttribute('aria-checked')).toBe(
+      'false',
+    );
+    name('Pricing');
+    fireEvent.click(screen.getByRole('button', { name: 'Add Page' }));
+    expect(start).not.toHaveBeenCalled();
   });
 });
 

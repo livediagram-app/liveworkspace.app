@@ -49,6 +49,7 @@ import { useSectionThreads } from './comments/useSectionThreads';
 import { currentPageId, inUseOn } from './library/library-model';
 import { DescribeNewOne } from './library/DescribeNewOne';
 import { useDescribeSender } from './library/describe-client';
+import { useDescribeSignIn } from './library/DescribeSignInGate';
 import {
   DESCRIBE_CATEGORY,
   cardFooterLine,
@@ -97,6 +98,8 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const insertAt = useSiteEditor((s) => s.insertAt);
   const barRequest = useSiteEditor((s) => s.barRequest);
   const describeSender = useDescribeSender('section');
+  // A guest's wand opens the Sign In screen, never the field (site-ai.md "A guest").
+  const describeGate = useDescribeSignIn('Describe a Section');
 
   const pageId = currentPageId(site, storePage);
   const inUse = useMemo(() => inUseOn(site, pageId), [site, pageId]);
@@ -225,7 +228,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
             aria-expanded={describeOpen}
             onClick={(e) => {
               if (describeOpen) bar.close(false);
-              else bar.open(describeCategory, e.detail === 0);
+              else if (!describeGate.ask()) bar.open(describeCategory, e.detail === 0);
             }}
             // Its wand alone at every width, the size of Preview Dark beside it (Thomas, 2026-12-20: "remove the label
             // from describe"); its name and HoverCard say "Describe".

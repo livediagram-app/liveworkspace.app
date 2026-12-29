@@ -33,6 +33,8 @@ export function AddPageForm({
   onDone,
   className = 'space-y-2',
   buildable = false,
+  buildGate,
+  initialTitle = '',
   phone = false,
 }: {
   site: Site;
@@ -41,13 +43,20 @@ export function AddPageForm({
   className?: string;
   /** Offers Build with AI (the Pages sidebar's, the rail's and the phone's Add Page; a link's keeps two fields). */
   buildable?: boolean;
+  /** A guest's Build with AI: the switch stays off and asks them to sign in (site-ai.md "A guest"). The host draws
+   *  the Sign In screen, so a press on it never closes Add Page. */
+  buildGate?: { guest: boolean; ask: (title: string) => boolean };
+  /** The words typed before a guest's Sign In screen took Add Page's place. */
+  initialTitle?: string;
   /** In a phone's drawer: Add Page full width at its foot, the drawer's own swipe and scrim its cancel. */
   phone?: boolean;
 }) {
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(initialTitle);
   // Drawn only where describing with AI is (an Editor with a site open), as the wand is.
   const canBuild = !!useDescribeSender('page') && buildable;
-  const [build, setBuild] = useState(readBuildWithAi);
+  const [stored, setBuild] = useState(readBuildWithAi);
+  // A guest's switch stays off, and turning it on opens the Sign In screen.
+  const build = stored && !buildGate?.guest;
   // Null while the address follows the title.
   const [typed, setTyped] = useState<string | null>(null);
   const ids = useId();
@@ -131,6 +140,7 @@ export function AddPageForm({
           data-build-with-ai=""
           aria-describedby={`${ids}-build-note`}
           onChange={(on) => {
+            if (on && buildGate?.ask(title)) return;
             setBuild(on);
             writeBuildWithAi(on);
           }}
