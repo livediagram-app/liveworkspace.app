@@ -22,6 +22,9 @@ On every address, whatever the tier:
 - No script the author wrote runs on a published page. Custom Code's head snippet is checked: only `<meta>` and
   `<link rel="preconnect|dns-prefetch">` elements are kept; anything else stops the publish with the line it is on.
 - A link to `javascript:`, `data:` or `vbscript:` is dropped from the build and the check names it.
+- Every form post (a Form or Contact section's) needs a Cloudflare Turnstile token the api checks, beside the
+  honeypot, the time trap and the limits ([Hosting](hosting.md) "The person check"), so a script can't fill a site's
+  form, or its owner's inbox or plan, by posting straight to it.
 
 ## Names that look like someone else's
 
