@@ -4,8 +4,6 @@ import { useMemo, type Ref } from 'react';
 
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ToolbarMenuCard } from './ToolbarMenuCard';
-import { Brand } from '@livediagram/ui';
-import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
 import { EditorModeSwitch } from './editor-mode/EditorModeSwitch';
 import { PhoneModePicker } from './editor-mode/PhoneModePicker';
@@ -61,7 +59,7 @@ export function ToolbarExplorerButton({
     [switchable, mode, setMode],
   );
   usePhoneAppsSection(picker, phone);
-  // The hamburger, or on a phone the logo and Apps (phone-apps-drawer.md), which then holds the logo itself.
+  // The logo, which opens the Explorer panel (Work Tracker 2042), or on a phone the logo as Apps (phone-apps-drawer.md).
   const button = (
     <ExplorerMenuButtons
       app="livediagram"
@@ -74,21 +72,7 @@ export function ToolbarExplorerButton({
   );
   return (
     <>
-      <ToolbarMenuCard
-        inline={inline}
-        dockButton
-        tourId="dock-explorer"
-        logo={
-          phone ? undefined : (
-            <Brand
-              href={explorerItemHref(itemId)}
-              size="sm"
-              wordmarkClassName="hidden lg:inline"
-              className="relative touch-target"
-            />
-          )
-        }
-      >
+      <ToolbarMenuCard inline={inline} dockButton tourId="dock-explorer">
         {/* No hover card: it got in the way of switching apps, and the aria-label names it. */}
         {button}
         {phone ? null : <EditorModeSwitch iconOnly={inline} />}

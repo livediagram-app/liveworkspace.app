@@ -1,11 +1,8 @@
 'use client';
 
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
 import type { Ref } from 'react';
 
-import { Brand } from '@livedesign/ui';
-import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { ToolbarMenuCard } from '@liveworkspace/workbench/components/chrome/ToolbarMenuCard';
@@ -42,8 +39,7 @@ export function ToolbarExplorerButton({
   // The open design: the logo opens the Explorer on the place that holds it (at its root with no editor around it).
   const itemId = useOptionalEditorContext()?.designId ?? null;
   const inbox = useEditorInbox('livedesign');
-  const phone = useIsMobileViewport();
-  // The hamburger, or on a phone the logo and Apps (phone-apps-drawer.md), which then holds the logo itself.
+  // The logo, which opens the Explorer panel (Work Tracker 2042), or on a phone the logo as Apps (phone-apps-drawer.md).
   const button = (
     <ExplorerMenuButtons
       app="livedesign"
@@ -52,6 +48,8 @@ export function ToolbarExplorerButton({
       buttonRef={buttonRef}
       itemId={itemId}
       inbox={inbox}
+      // Heading the Contents sidebar the wordmark stays, the sidebar being as wide as ever.
+      wordmarkClassName="hidden lg:inline [[data-menu-joined]_&]:inline"
     />
   );
   return (
@@ -61,17 +59,6 @@ export function ToolbarExplorerButton({
         dockButton
         tourId="dock-explorer"
         {...(joinedWidth === undefined ? {} : { joinedWidth })}
-        logo={
-          phone ? undefined : (
-            <Brand
-              href={explorerItemHref(itemId)}
-              size="sm"
-              // Heading the Contents sidebar the wordmark stays, the sidebar being as wide as ever.
-              wordmarkClassName="hidden lg:inline [[data-logo-in-band]_&]:inline"
-              className="relative touch-target"
-            />
-          )
-        }
       >
         {/* No hover card: it got in the way of switching apps, and the aria-label names it. */}
         {button}

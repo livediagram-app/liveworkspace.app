@@ -3,7 +3,7 @@ import { expect, expectNoPageErrors, openStartBlank, test } from './fixtures';
 // The top row fits every width (docs/specs/007-editor/editor-app.md "Header actions"; Work Tracker 731). With no header
 // bar (experiment) the top row is the logo, the menu card, the palette and the corner card (Share and the account),
 // floating over the canvas: none of them may run into another, from a 320 px phone up, and the page never scrolls
-// sideways. The cards are one copy for every editor (@liveworkspace/workbench ToolbarMenuCard, MenuCardLogo,
+// sideways. The cards are one copy for every editor (@liveworkspace/workbench ToolbarMenuCard,
 // EditorCornerActions), so this sweep, run here, holds them for all five.
 
 const WIDTHS = Array.from({ length: (1440 - 320) / 10 + 1 }, (_, i) => 320 + i * 10);
@@ -49,12 +49,10 @@ test('the top row’s logo, menu, palette and corner card never overlap from 320
         }
         return { left, right, top, bottom };
       };
+      // The logo leads the menu card (Work Tracker 2042), so the card's box holds it.
       const menu = document.querySelector('[data-toolbar-menu]');
-      // The logo's own card beside the menu card (MenuCardLogo), where it shows.
-      const logo = menu?.parentElement?.querySelector(':scope > :not([data-toolbar-menu])');
       const strip = document.querySelector('[data-toolbar-palette]:not(.hidden)');
       const parts = [
-        ['logo', box(logo && !logo.contains(menu) ? logo : null)],
         ['menu', box(menu)],
         // A phone's strip row holds the menu too: its other cards are the palette's.
         ...[...(strip?.children ?? [])]

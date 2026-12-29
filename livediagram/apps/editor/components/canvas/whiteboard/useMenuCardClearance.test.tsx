@@ -72,14 +72,12 @@ describe('useMenuCardClearance', () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
-  it('follows the card as the logo before it changes width, or the window resizes', () => {
+  it('follows the card as the logo in it changes width, or the window resizes', () => {
     const row = document.createElement('div');
-    const logo = document.createElement('div');
-    logo.setAttribute('data-logo-card', '');
     const card = document.createElement('div');
     card.setAttribute('data-toolbar-menu', '');
     card.getBoundingClientRect = () => rect(170, 100);
-    row.append(logo, card);
+    row.append(card);
     document.body.append(row);
     const observe = vi.fn();
     vi.stubGlobal(
@@ -91,9 +89,9 @@ describe('useMenuCardClearance', () => {
     );
     const values: (number | null)[] = [];
     const { rerender } = render(<Probe active onValue={(v) => values.push(v)} />);
-    expect(observe).toHaveBeenCalledWith(logo);
+    expect(observe).toHaveBeenCalledWith(card);
     expect(values.at(-1)).toBe(278);
-    // The logo's wordmark goes below lg: the card moves left.
+    // The logo's wordmark goes below lg: the card's right edge moves left.
     card.getBoundingClientRect = () => rect(66, 100);
     act(() => {
       fireEvent(window, new Event('resize'));
