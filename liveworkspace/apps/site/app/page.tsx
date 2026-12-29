@@ -38,7 +38,7 @@ export default function Home() {
                 </span>{' '}
                 in one workspace.
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed sm:mx-0 sm:text-xl text-slate-600 dark:text-slate-300">
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed sm:mx-0 sm:text-xl text-balance text-slate-600 dark:text-slate-300">
                 Every app on one free account, all real-time. Every link opens straight into the
                 work, with your team and your AI agents already in it.
               </p>
