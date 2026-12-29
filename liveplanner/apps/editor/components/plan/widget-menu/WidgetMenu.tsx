@@ -4,7 +4,7 @@
 // built once. A header naming the widget, **Customise…** where it has something to customise, then **Remove** last
 // under a separator, styled like the row above it. On the shared ContextMenu, as the card menu is: it opens at the
 // press, re-clamps to the window, is a bottom sheet on a phone, and Escape or a press outside closes it.
-import type { SyntheticEvent } from 'react';
+import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { TrashIcon, lucideGlyph } from '@liveplanner/ui';
 import { lucideSlidersHorizontal } from '@liveworkspace/icons/lucide';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
@@ -19,6 +19,22 @@ const CustomiseIcon = lucideGlyph(lucideSlidersHorizontal, 16);
 
 // A portal's events still bubble up the React tree to the board, the slot and the canvas.
 const stop = (e: SyntheticEvent) => e.stopPropagation();
+
+// Above the More Widgets panel and the other popovers, which a widget in them opens this menu from.
+const ABOVE_POPOVERS = 'z-[calc(var(--z-popover)+1)]';
+
+// ArrowDown and ArrowUp move between the rows, wrapping (board-widgets.md "The widget menu", keyboard).
+function moveRow(e: KeyboardEvent<HTMLElement>) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const menu = (e.target as HTMLElement).closest('[data-context-menu]');
+  const rows = [...(menu?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])];
+  if (rows.length === 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const at = rows.indexOf(document.activeElement as HTMLElement);
+  const next = e.key === 'ArrowDown' ? at + 1 : at - 1;
+  rows[(next + rows.length) % rows.length]!.focus();
+}
 
 export function WidgetMenu({
   at,
@@ -46,12 +62,13 @@ export function WidgetMenu({
       onClick={stop}
       onDoubleClick={stop}
       onPointerDown={stop}
+      onKeyDown={moveRow}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
       }}
     >
-      <ContextMenu position={at} label="Widget menu" onClose={onClose}>
+      <ContextMenu position={at} label="Widget menu" onClose={onClose} zClassName={ABOVE_POPOVERS}>
         <MenuHeader title={title} />
         {onCustomise ? (
           <>

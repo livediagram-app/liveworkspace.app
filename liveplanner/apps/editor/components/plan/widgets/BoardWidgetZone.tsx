@@ -511,7 +511,14 @@ export function BoardWidgetZone({
           title={labelOf(menu.kind)}
           onCustomise={
             customisableViews(menu.kind, fields)
-              ? () => setCustomise({ kind: menu.kind, el: menu.el })
+              ? () =>
+                  // A widget in More Widgets goes when its panel closes: the popover hangs from More's button then.
+                  setCustomise({
+                    kind: menu.kind,
+                    el: menu.el.closest('[data-widget-more-panel]')
+                      ? (zone.current?.querySelector<HTMLElement>('[data-widget-more]') ?? menu.el)
+                      : menu.el,
+                  })
               : undefined
           }
           onRemove={() => remove(menu.kind, menu.source)}
