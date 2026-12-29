@@ -53,7 +53,7 @@ export const TUTOR_SITE: SiteTemplate = {
   header: {
     variant: 'header.stacked',
     content: {
-      brand: 'Clear Maths Tutoring',
+      brand: 'Clear Maths',
       buttons: [{ text: 'Book a Trial Lesson', link: pageLink('book') }],
     },
   },

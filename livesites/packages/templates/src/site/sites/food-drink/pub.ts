@@ -54,7 +54,7 @@ export const PUB_SITE: SiteTemplate = {
   header: {
     variant: 'header.stacked',
     content: {
-      brand: 'The Plough at Ashwell',
+      brand: 'The Plough',
       buttons: [{ text: 'Book a Table', link: pageLink('find') }],
     },
   },
