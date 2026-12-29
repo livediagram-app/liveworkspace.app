@@ -8,6 +8,10 @@ export const KIND_APP = {
   docs: 'liveknowledge',
   form: 'liveplanner',
   design: 'livedesign',
+  diagram: 'livediagram',
+  cards: 'liveplanner',
+  deck: 'livedocuments',
+  infographic: 'livedocuments',
 } as const satisfies Record<ConnectedSectionKind, string>;
 export type ConnectedAppName = (typeof KIND_APP)[ConnectedSectionKind];
 
@@ -19,6 +23,10 @@ export const SEARCH_LABEL: Record<ConnectedSectionKind, string> = {
   docs: 'Search Knowledgebases',
   form: 'Search Plans',
   design: 'Search livedesign',
+  diagram: 'Search Diagrams',
+  cards: 'Search Plans',
+  deck: 'Search Slide Decks',
+  infographic: 'Search Infographics',
 };
 
 /** The list's own name, for a screen reader. */
@@ -27,6 +35,10 @@ export const LIST_LABEL: Record<ConnectedSectionKind, string> = {
   docs: 'Your Knowledgebases',
   form: 'Your Plans',
   design: 'Your Work in livedesign',
+  diagram: 'Your Diagrams',
+  cards: 'Your Plans',
+  deck: 'Your Slide Decks',
+  infographic: 'Your Infographics',
 };
 
 export const EMPTY: Record<ConnectedSectionKind, { title: string; line: string; action: string }> =
@@ -51,6 +63,26 @@ export const EMPTY: Record<ConnectedSectionKind, { title: string; line: string; 
       line: 'What you make in livedesign shows here.',
       action: 'Start One in livedesign',
     },
+    diagram: {
+      title: 'No diagrams yet',
+      line: 'Diagrams you draw in livediagram show here.',
+      action: 'Draw One in livediagram',
+    },
+    cards: {
+      title: 'No plans yet',
+      line: 'Plans you keep in liveplanner show here, with their cards.',
+      action: 'Start One in liveplanner',
+    },
+    deck: {
+      title: 'No slide decks yet',
+      line: 'Slide decks you make in livedocuments show here.',
+      action: 'Make One in livedocuments',
+    },
+    infographic: {
+      title: 'No infographics yet',
+      line: 'Infographics you make in livedocuments show here.',
+      action: 'Make One in livedocuments',
+    },
   };
 
 /** The sentence under the preview: publishing makes what it shows public. */
@@ -64,7 +96,15 @@ export function publicSentence(source: Pick<SectionSource, 'kind'> & { folder?: 
         ? 'these knowledgebase pages'
         : source.kind === 'form'
           ? 'this form'
-          : 'these design pages';
+          : source.kind === 'diagram'
+            ? 'this diagram'
+            : source.kind === 'cards'
+              ? 'these cards'
+              : source.kind === 'deck'
+                ? 'these slides'
+                : source.kind === 'infographic'
+                  ? 'this infographic'
+                  : 'these design pages';
   return `Publishing shows ${what} to anyone who visits the site.`;
 }
 
@@ -84,7 +124,13 @@ export function disconnectToast(source: Pick<SectionSource, 'kind' | 'name'>): s
         ? 'Its pages are links you can edit.'
         : source.kind === 'form'
           ? 'It points to the form’s own page.'
-          : 'Its pages are a gallery to fill.';
+          : source.kind === 'cards'
+            ? 'Its cards are items you can edit.'
+            : source.kind === 'diagram'
+              ? 'Its tabs are a gallery to fill.'
+              : source.kind === 'deck'
+                ? 'Its slides are a gallery to fill.'
+                : 'Its pages are a gallery to fill.';
   return `${shown ? `“${shown}”` : 'The section'} disconnected. ${what}`;
 }
 

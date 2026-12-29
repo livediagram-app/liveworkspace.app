@@ -59,7 +59,7 @@ export const CONNECTED_GALLERY: SiteGallery = {
   label: 'Connected',
   icon: 'link',
   blurb: 'Sections filled from your other apps. Adding one opens Connect Content.',
-  kinds: ['articles', 'docs', 'form', 'design'],
+  kinds: ['articles', 'docs', 'form', 'design', 'diagram', 'cards', 'deck', 'infographic'],
 };
 
 const ALL = [...SITE_GALLERIES, CONNECTED_GALLERY];

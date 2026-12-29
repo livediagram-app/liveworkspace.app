@@ -2,6 +2,12 @@
 // source and content of the kind, so the tile shows the section's real shape in the site's theme before anything is
 // connected, in the Show its card stands for (connected-content.md "Layouts"). Never saved and never published.
 import type { ConnectedSectionKind, ConnectedState, SectionSource } from '@livesites/design/site';
+import {
+  SAMPLE_CARDS,
+  SAMPLE_DECK,
+  SAMPLE_DIAGRAM,
+  SAMPLE_INFOGRAPHIC,
+} from './connected-samples-more';
 
 const DAY = 86_400_000;
 const AT = Date.UTC(2026, 10, 2);
@@ -139,6 +145,46 @@ export function sampleSource(kind: ConnectedSectionKind, show?: string): Section
         pages: [],
         show: (show as Extract<SectionSource, { kind: 'design' }>['show']) ?? 'gallery',
       };
+    case 'diagram': {
+      const s = (show as Extract<SectionSource, { kind: 'diagram' }>['show']) ?? 'full';
+      const many = s === 'gallery' || s === 'tabs';
+      return {
+        kind,
+        app: 'livediagram',
+        itemId: 'sample',
+        name: 'Platform',
+        tabs: many ? SAMPLE_DIAGRAM.tabs.map((t) => t.id) : [SAMPLE_DIAGRAM.tabs[0]!.id],
+        show: s,
+      };
+    }
+    case 'cards':
+      return {
+        kind,
+        app: 'liveplanner',
+        itemId: 'sample',
+        name: 'Spring Menu',
+        sort: show === 'agenda' ? 'date' : 'board',
+        // A tile shows a handful: a menu's two courses, a grid's row, a board's columns.
+        count: show === 'grid' || show === undefined ? 3 : show === 'list' ? 3 : 0,
+        ...(show === 'menu' || show === 'table' ? { hideDone: true as const } : {}),
+        show: (show as Extract<SectionSource, { kind: 'cards' }>['show']) ?? 'grid',
+      };
+    case 'deck':
+      return {
+        kind,
+        app: 'livedocuments',
+        itemId: 'sample',
+        name: 'Spring Launch',
+        show: (show as Extract<SectionSource, { kind: 'deck' }>['show']) ?? 'slideshow',
+      };
+    case 'infographic':
+      return {
+        kind,
+        app: 'livedocuments',
+        itemId: 'sample',
+        name: 'Year in Numbers',
+        show: (show as Extract<SectionSource, { kind: 'infographic' }>['show']) ?? 'full',
+      };
   }
 }
 
@@ -214,6 +260,10 @@ export function sampleContent(kind: ConnectedSectionKind): ConnectedState {
         height: 400,
       })),
     },
+    diagram: SAMPLE_DIAGRAM,
+    cards: SAMPLE_CARDS,
+    deck: SAMPLE_DECK,
+    infographic: SAMPLE_INFOGRAPHIC,
   };
   return samples[kind];
 }

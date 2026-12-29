@@ -9,10 +9,25 @@ import type {
   FormChoice,
   CardTargetChoice,
   ListedSource,
+  SlotField,
   SourceRef,
 } from '@liveworkspace/connected-content';
 import { shownUrl } from '@liveworkspace/workbench/lib/image-display';
 import { API_BASE, apiFetch, apiHeaders } from './core';
+
+/** A diagram's tabs, for Connect Content's tab choice. */
+export type DiagramTabChoice = { id: string; name: string };
+/** A plan's boards, card types and the fields a Cards section may show (`/api/connected/plan-cards`). */
+export type PlanCardsOutline = {
+  boards: {
+    id: string;
+    name: string;
+    columns: { status: string; name: string; done?: true }[];
+    types: string[] | null;
+  }[];
+  types: { id: string; label: string }[];
+  fields: SlotField[];
+};
 
 const FAILED = "Couldn't reach livesites. Check your connection and try again.";
 
@@ -80,6 +95,16 @@ export const connectedApi = {
       `design-pages?designId=${encodeURIComponent(designId)}`,
       { ...(signal ? { signal } : {}) },
     ),
+  diagramTabs: (ownerId: string, diagramId: string, signal?: AbortSignal) =>
+    call<{ tabs: DiagramTabChoice[] }>(
+      ownerId,
+      `diagram-tabs?diagramId=${encodeURIComponent(diagramId)}`,
+      { ...(signal ? { signal } : {}) },
+    ).then((b) => b.tabs),
+  planCards: (ownerId: string, planId: string, signal?: AbortSignal) =>
+    call<PlanCardsOutline>(ownerId, `plan-cards?planId=${encodeURIComponent(planId)}`, {
+      ...(signal ? { signal } : {}),
+    }),
   read: (ownerId: string, source: SourceRef & { name?: string }, signal?: AbortSignal) =>
     call<{ content: ConnectedContent }>(ownerId, 'read', {
       method: 'POST',
@@ -94,15 +119,19 @@ export const connectedApi = {
     ).then((b) => b.elements),
 };
 
-/** An article's cover for the canvas, fetched with the person's token: a blob address, or null when it can't be. */
+/** An article's cover (or with `plan`, a card's picture) for the canvas, fetched with the person's token: a blob
+ *  address, or null when it can't be. */
 export async function connectedPictureUrl(
   ownerId: string,
   item: string,
   image: string,
   tab?: string,
+  plan = false,
 ): Promise<string | null> {
   try {
-    const query = new URLSearchParams({ item, image, ...(tab ? { tab } : {}) });
+    const query = new URLSearchParams(
+      plan ? { plan: item, image } : { item, image, ...(tab ? { tab } : {}) },
+    );
     const res = await apiFetch(`${API_BASE}/connected/picture?${query.toString()}`, {
       headers: await apiHeaders(ownerId),
     });

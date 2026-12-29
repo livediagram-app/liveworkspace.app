@@ -44,6 +44,29 @@ export function sourceRef(source: SectionSource): SourceRef & { name: string } {
         pages: source.pages,
         name: source.name,
       };
+    case 'diagram':
+      return { kind: 'diagram', itemId: source.itemId, tabs: source.tabs, name: source.name };
+    // Which cards alone: the sort, the count and the slots are drawn, so changing them reads nothing again.
+    case 'cards':
+      return {
+        kind: 'cards',
+        itemId: source.itemId,
+        ...(source.board ? { board: source.board } : {}),
+        ...(source.column ? { column: source.column } : {}),
+        ...(source.type ? { type: source.type } : {}),
+        ...(source.hideDone ? { hideDone: true } : {}),
+        name: source.name,
+      };
+    // A deck's notes are read only for Featured, the one Show that draws them.
+    case 'deck':
+      return {
+        kind: 'deck',
+        itemId: source.itemId,
+        ...(source.show === 'featured' ? { featured: true } : {}),
+        name: source.name,
+      };
+    case 'infographic':
+      return { kind: 'infographic', itemId: source.itemId, name: source.name };
   }
 }
 
@@ -58,6 +81,16 @@ export function sourceKey(source: SectionSource | SourceRef): string {
       return `form:${source.itemId}:${source.tabId}:${source.code}`;
     case 'design':
       return `design:${source.itemId}:${source.tabId}:${source.pages.join(',')}`;
+    case 'diagram':
+      return `diagram:${source.itemId}:${source.tabs.join(',')}`;
+    case 'cards':
+      return `cards:${source.itemId}:${source.board ?? ''}:${source.column ?? ''}:${source.type ?? ''}:${source.hideDone ? 'open' : 'all'}`;
+    case 'deck': {
+      const featured = 'featured' in source ? source.featured : 'show' in source && source.show === 'featured';
+      return `deck:${source.itemId}:${featured ? 'notes' : 'plain'}`;
+    }
+    case 'infographic':
+      return `infographic:${source.itemId}`;
   }
 }
 
@@ -73,7 +106,7 @@ function emit(): void {
   for (const l of listeners) l();
 }
 
-const PICTURE = /^\/api\/images\/([^?]+)\?d=([^&]+)(?:&t=([^&]+))?$/;
+const PICTURE = /^\/api\/images\/([^?]+)\?([dp])=([^&]+)(?:&t=([^&]+))?$/;
 
 /** A picture address of the content (`/api/images/<id>?d=<item>[&t=<tab>]`) as a blob address, fetched once with the
  *  person's token; null when it can't be. */
@@ -84,8 +117,13 @@ function pictureFetcher(ownerId: string) {
     if (!m) return Promise.resolve(null);
     let got = kept.get(address);
     if (!got) {
-      const tab = m[3] ? decodeURIComponent(m[3]) : undefined;
-      got = connectedPictureUrl(ownerId, decodeURIComponent(m[2]!), m[1]!, tab);
+      const tab = m[4] ? decodeURIComponent(m[4]) : undefined;
+      // `p` names a plan: a card's picture.
+      const item = decodeURIComponent(m[3]!);
+      got =
+        m[2] === 'p'
+          ? connectedPictureUrl(ownerId, item, m[1]!, undefined, true)
+          : connectedPictureUrl(ownerId, item, m[1]!, tab);
       kept.set(address, got);
     }
     return got;
@@ -119,6 +157,21 @@ async function withPictures(ownerId: string, content: ConnectedContent): Promise
       })),
     );
     return { ...content, pages };
+  }
+  if (content.kind === 'cards') {
+    const cards = await Promise.all(
+      content.cards.map(async (c) => {
+        const values = { ...c.values };
+        for (const [id, v] of Object.entries(values)) {
+          if (typeof v !== 'string' || !PICTURE.test(v)) continue;
+          const blob = await fetchPicture(v);
+          if (blob) values[id] = blob;
+          else delete values[id];
+        }
+        return { ...c, values };
+      }),
+    );
+    return { ...content, cards };
   }
   if (content.kind !== 'articles') return content;
   const articles = await Promise.all(

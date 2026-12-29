@@ -3,13 +3,12 @@
 // connected section to its source. A side sheet on the canvas's right on a desktop, a bottom sheet on a phone. Pick
 // one of the person's items, choose how it shows, see it drawn in the site's theme, read the sentence on making it
 // public, then Connect: the link (and an Articles section's post page) as one undo step.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { useEscape } from '@liveworkspace/ui';
 import { isConnectedKind, type Site, type SiteSection } from '@livesites/design/site';
 import { connectedShowOf, kindLabel } from '@livesites/templates/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
-import { connectedApi, ConnectedError } from '@/lib/api/connected';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { SitePanel } from '../site-ui';
@@ -26,6 +25,7 @@ import { KIND_APP, SHEET_LINE, publicSentence } from './connected-words';
 import { ConnectedPreview } from './ConnectedPreview';
 import { ShowOptions } from './ShowOptions';
 import { SourceList } from './SourceList';
+import { useConnectChoices } from './useConnectChoices';
 import { useConnectedOwner } from './useConnectedReads';
 
 export function ConnectContentSheet() {
@@ -58,61 +58,16 @@ function Sheet({
       connectedShowOf(section.variant),
     ),
   );
-  const [answered, setAnswered] = useState<{ key: string; error: string | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
   const patch = (p: Partial<ConnectDraft>) => setDraft((d) => ({ ...d, ...p }));
   // Escape closes the sheet wherever focus is: in it, on the canvas, or nowhere after a click on its preview. It is
   // the sheet's alone, ahead of the editor's own Escape (which would clear the selection), as a popover's is.
   useEscape(onClose, { capture: true, stopPropagation: true });
 
-  // A plan's forms or a design's pages, once one is picked.
+  // A plan's forms or cards, a design's pages, a diagram's tabs, once one is picked.
   const pickedId = draft.picked?.itemId ?? null;
-  const needsChoices = kind === 'form' || kind === 'design';
-  const choicesKey = `${pickedId ?? ''}\n${attempt}`;
-  const choices: 'idle' | 'loading' | { error: string } =
-    !needsChoices || !pickedId
-      ? 'idle'
-      : answered?.key !== choicesKey
-        ? 'loading'
-        : answered.error
-          ? { error: answered.error }
-          : 'idle';
-  useEffect(() => {
-    if (!ownerId || !pickedId || (kind !== 'form' && kind !== 'design')) return;
-    const ctl = new AbortController();
-    const fail = (err: unknown) => {
-      if (ctl.signal.aborted) return;
-      setAnswered({
-        key: choicesKey,
-        error: err instanceof ConnectedError ? err.message : "Couldn't open it. Try again.",
-      });
-    };
-    if (kind === 'form')
-      connectedApi.forms(ownerId, pickedId, ctl.signal).then((forms) => {
-        setAnswered({
-          key: choicesKey,
-          error: forms.length
-            ? null
-            : 'This plan has no published form. Publish one in liveplanner first.',
-        });
-        setDraft((d) => ({
-          ...d,
-          formChoices: forms,
-          form: forms.find((f) => f.tabId === d.form?.tabId) ?? forms[0] ?? null,
-        }));
-      }, fail);
-    else
-      connectedApi.designPages(ownerId, pickedId, ctl.signal).then(({ tabId, pages }) => {
-        setAnswered({ key: choicesKey, error: null });
-        setDraft((d) => ({
-          ...d,
-          designTab: tabId,
-          designPages: pages,
-          pages: d.designTab === tabId ? d.pages.filter((p) => pages.some((x) => x.id === p)) : [],
-        }));
-      }, fail);
-    return () => ctl.abort();
-  }, [ownerId, pickedId, kind, choicesKey]);
+  const { state: choices, retry } = useConnectChoices(kind, ownerId, pickedId, (fn) =>
+    setDraft((d) => ({ ...d, ...fn(d) })),
+  );
 
   const source = useMemo(() => draftSource(kind, draft), [kind, draft]);
   const state = useSourceState(source);
@@ -126,7 +81,21 @@ function Sheet({
       ...d,
       picked: item,
       ...(item.itemId !== d.picked?.itemId
-        ? { form: null, formChoices: [], designTab: null, designPages: [], pages: [] }
+        ? {
+            form: null,
+            formChoices: [],
+            designTab: null,
+            designPages: [],
+            pages: [],
+            diagramChoices: [],
+            diagramTabs: [],
+            cardsOutline: null,
+            board: '',
+            column: '',
+            cardType: '',
+            slots: {},
+            slide: '',
+          }
         : {}),
     }));
 
@@ -138,7 +107,7 @@ function Sheet({
         postsUnder: kind === 'articles' && draft.postsOn ? draft.postsUnder : null,
       }),
     );
-    track('Element', 'Added', `SiteConnected${kindLabel(kind).replace(/s$/, '')}`);
+    track('Element', 'Added', `SiteConnected${kindLabel(kind).replace(/s$/, '').replace(/\s+/g, '')}`);
     setSiteEditor({ panel: null, connectFor: null, selection: { sectionId: section.id } });
   };
 
@@ -193,7 +162,7 @@ function Sheet({
                 <p>{choices.error}</p>
                 <button
                   type="button"
-                  onClick={() => setAttempt((n) => n + 1)}
+                  onClick={retry}
                   className="mt-2 cursor-pointer font-semibold underline-offset-2 hover:underline"
                 >
                   Try Again
@@ -206,6 +175,7 @@ function Sheet({
                 onChange={patch}
                 routeProblem={routeProblem}
                 loadingChoices={choices === 'loading'}
+                state={state}
               />
             )}
             {source && state ? (

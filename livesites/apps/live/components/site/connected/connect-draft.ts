@@ -2,13 +2,20 @@
 // the picked item and how it shows, as the link it becomes. Pure.
 import type {
   ArticlesShow,
+  CardSlot,
+  CardsShow,
+  CardsSort,
   ConnectedSectionKind,
+  DeckShow,
   DesignShow,
+  DiagramShow,
   DocsShow,
   FormShow,
+  InfographicShow,
   SectionSource,
 } from '@livesites/design/site';
 import type { DesignPageChoice, FormChoice, ListedSource } from '@liveworkspace/connected-content';
+import type { DiagramTabChoice, PlanCardsOutline } from '@/lib/api/connected';
 
 export type ConnectDraft = {
   picked: ListedSource | null;
@@ -30,6 +37,25 @@ export type ConnectDraft = {
   designPages: DesignPageChoice[];
   pages: string[];
   designShow: DesignShow;
+  // Diagrams: its layout, the diagram's tabs and which are shown, in the order chosen.
+  diagramShow: DiagramShow;
+  diagramChoices: DiagramTabChoice[];
+  diagramTabs: string[];
+  // Cards: its layout, which cards, how they're ordered and how many, and each slot's field.
+  cardsShow: CardsShow;
+  cardsOutline: PlanCardsOutline | null;
+  board: string;
+  column: string;
+  cardType: string;
+  hideDone: boolean;
+  sort: CardsSort;
+  cardsCount: number;
+  slots: Partial<Record<CardSlot, string>>;
+  // Slides: its layout and Featured's slide.
+  deckShow: DeckShow;
+  slide: string;
+  // Infographics: its layout.
+  infographicShow: InfographicShow;
 };
 
 // Each kind's Shows (connected-content.md "Layouts"), with the line their hover card says.
@@ -80,6 +106,56 @@ export const SITE_SHOW_CHOICES: ShowChoice<DesignShow>[] = [
   { id: 'mosaic', label: 'Mosaic', words: 'One page large, the rest filling in around it.' },
 ];
 
+export const DIAGRAM_SHOW_CHOICES: ShowChoice<DiagramShow>[] = [
+  { id: 'full', label: 'Full Width', words: 'The tab drawn crisp across the width.' },
+  { id: 'framed', label: 'Framed', words: 'On a raised card, its name as the caption.' },
+  { id: 'split', label: 'Split', words: 'Your words on the left, the diagram on the right.' },
+  { id: 'gallery', label: 'Gallery', words: 'Several tabs two across, each with its name.' },
+  { id: 'zoom', label: 'Zoomable', words: 'Pan and zoom on the published site.' },
+  { id: 'tabs', label: 'Tabs', words: 'The tab names as a switcher.' },
+];
+export const CARDS_SHOW_CHOICES: ShowChoice<CardsShow>[] = [
+  { id: 'grid', label: 'Grid', words: 'Cards three across, with their pictures.' },
+  { id: 'list', label: 'List', words: 'One card to a row.' },
+  { id: 'menu', label: 'Menu', words: 'Names and prices with dotted leaders, by column.' },
+  { id: 'table', label: 'Table', words: 'A table of the fields, one card to a row.' },
+  { id: 'board', label: 'Board', words: 'The columns side by side.' },
+  { id: 'checklist', label: 'Reminders', words: 'Round ticks and due dates, done struck through.' },
+  { id: 'agenda', label: 'Agenda', words: 'Cards under their dates.' },
+];
+export const DECK_SHOW_CHOICES: ShowChoice<DeckShow>[] = [
+  { id: 'slideshow', label: 'Slideshow', words: 'One slide at a time, with arrows and dots.' },
+  { id: 'filmstrip', label: 'Filmstrip', words: 'Large slides in a row that scrolls sideways.' },
+  { id: 'grid', label: 'Grid', words: 'Every slide as a numbered thumbnail.' },
+  { id: 'featured', label: 'Featured', words: 'One slide large, its speaker notes beside it.' },
+  { id: 'stack', label: 'Stack', words: 'Every slide full width, one under another.' },
+  { id: 'split', label: 'Split', words: 'Your words on the left, the slideshow right.' },
+];
+export const INFOGRAPHIC_SHOW_CHOICES: ShowChoice<InfographicShow>[] = [
+  { id: 'full', label: 'Full Width', words: 'The infographic across the width, whole.' },
+  { id: 'framed', label: 'Framed', words: 'On a raised card, with its caption.' },
+  { id: 'split', label: 'Split', words: 'Your words on the left, the infographic right.' },
+  { id: 'scroll', label: 'Scroll Panel', words: 'A tall infographic in a panel that scrolls.' },
+  { id: 'gallery', label: 'Gallery', words: 'Every page three across.' },
+  { id: 'lightbox', label: 'Lightbox', words: 'Thumbnails that open full size.' },
+];
+export const CARDS_SORT_CHOICES: { id: CardsSort; label: string }[] = [
+  { id: 'board', label: 'Board Order' },
+  { id: 'title', label: 'Title' },
+  { id: 'date', label: 'Date' },
+  { id: 'newest', label: 'Newest' },
+  { id: 'changed', label: 'Recently Changed' },
+];
+export const CARDS_COUNTS: { id: number; label: string }[] = [
+  { id: 6, label: '6' },
+  { id: 12, label: '12' },
+  { id: 24, label: '24' },
+  { id: 48, label: '48' },
+  { id: 0, label: 'All' },
+];
+/** The diagram Shows that draw several tabs; the rest draw the first. */
+export const MANY_TABS: readonly DiagramShow[] = ['gallery', 'tabs'];
+
 const isOf = <T extends string>(list: ShowChoice<T>[], v: string | undefined): v is T =>
   list.some((c) => c.id === v);
 
@@ -95,6 +171,14 @@ export function linkShows(source: SectionSource): Partial<ConnectDraft> {
       return { formShow: source.show ?? 'stacked' };
     case 'design':
       return { designShow: source.show };
+    case 'diagram':
+      return { diagramShow: source.show };
+    case 'cards':
+      return { cardsShow: source.show };
+    case 'deck':
+      return { deckShow: source.show };
+    case 'infographic':
+      return { infographicShow: source.show };
   }
 }
 
@@ -120,6 +204,21 @@ export function draftFrom(
     designPages: [],
     pages: [],
     designShow: isOf(SITE_SHOW_CHOICES, preset) ? preset : 'gallery',
+    diagramShow: isOf(DIAGRAM_SHOW_CHOICES, preset) ? preset : 'full',
+    diagramChoices: [],
+    diagramTabs: [],
+    cardsShow: isOf(CARDS_SHOW_CHOICES, preset) ? preset : 'grid',
+    cardsOutline: null,
+    board: '',
+    column: '',
+    cardType: '',
+    hideDone: false,
+    sort: 'board',
+    cardsCount: 12,
+    slots: {},
+    deckShow: isOf(DECK_SHOW_CHOICES, preset) ? preset : 'slideshow',
+    slide: '',
+    infographicShow: isOf(INFOGRAPHIC_SHOW_CHOICES, preset) ? preset : 'full',
   };
   if (!source) return draft;
   draft.picked = {
@@ -147,6 +246,25 @@ export function draftFrom(
     draft.pages = [...source.pages];
     draft.designShow = source.show;
   }
+  if (source.kind === 'diagram') {
+    draft.diagramShow = source.show;
+    draft.diagramTabs = [...source.tabs];
+  }
+  if (source.kind === 'cards') {
+    draft.cardsShow = source.show;
+    draft.board = source.board ?? '';
+    draft.column = source.column ?? '';
+    draft.cardType = source.type ?? '';
+    draft.hideDone = !!source.hideDone;
+    draft.sort = source.sort;
+    draft.cardsCount = source.count;
+    draft.slots = { ...source.slots };
+  }
+  if (source.kind === 'deck') {
+    draft.deckShow = source.show;
+    draft.slide = source.slide ?? '';
+  }
+  if (source.kind === 'infographic') draft.infographicShow = source.show;
   return draft;
 }
 
@@ -192,6 +310,45 @@ export function draftSource(kind: ConnectedSectionKind, d: ConnectDraft): Sectio
         tabId: d.designTab,
         pages: d.pages.slice(0, 12),
         show: d.designShow,
+      };
+    case 'diagram': {
+      const tabs = MANY_TABS.includes(d.diagramShow)
+        ? d.diagramTabs.slice(0, 12)
+        : d.diagramTabs.slice(0, 1);
+      if (!tabs.length) return null;
+      return { kind, app: 'livediagram', itemId: p.itemId, name: p.name, tabs, show: d.diagramShow };
+    }
+    case 'cards':
+      return {
+        kind,
+        app: 'liveplanner',
+        itemId: p.itemId,
+        name: p.name,
+        ...(d.board ? { board: d.board } : {}),
+        ...(d.board && d.column ? { column: d.column } : {}),
+        ...(d.cardType ? { type: d.cardType } : {}),
+        ...(d.hideDone ? { hideDone: true as const } : {}),
+        sort: d.sort,
+        count: d.cardsCount,
+        ...(Object.keys(d.slots).length ? { slots: { ...d.slots } } : {}),
+        show: d.cardsShow,
+      };
+    case 'deck':
+      return {
+        kind,
+        app: 'livedocuments',
+        itemId: p.itemId,
+        name: p.name,
+        ...(d.deckShow === 'featured' && d.slide ? { slide: d.slide } : {}),
+        show: d.deckShow,
+      };
+    case 'infographic':
+      return {
+        kind,
+        app: 'livedocuments',
+        itemId: p.itemId,
+        name: p.name,
+        show: d.infographicShow,
       };
   }
 }

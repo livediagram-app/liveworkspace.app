@@ -20,7 +20,9 @@ import { updatedWords } from './connected-words';
 import { openPublish } from '@/components/publish/publish-store';
 import { useChangedSourcesToPublish } from '@/components/publish/usePublishStatus';
 import { ShowOptions } from './ShowOptions';
+import { useConnectChoices } from './useConnectChoices';
 import { useConnectedActions } from './useConnectedActions';
+import { useConnectedOwner } from './useConnectedReads';
 
 const LINK =
   'cursor-pointer text-xs font-semibold text-cyan-700 underline-offset-2 hover:underline dark:text-cyan-300';
@@ -61,6 +63,10 @@ function Linked({
   const postsUnder = site ? (postsUnderOf(site, source) ?? '/journal') : '/journal';
   const [own, setDraft] = useState<ConnectDraft>(() => draftFrom(source, postsUnder));
   const draft = { ...own, ...linkShows(source) };
+  // A diagram's tab names and a plan's boards, for their choices here; what the link shows stays.
+  const ownerId = useConnectedOwner();
+  const listsFor = source.kind === 'diagram' || source.kind === 'cards' ? source.itemId : null;
+  useConnectChoices(source.kind, ownerId, listsFor, (fn) => setDraft((d) => ({ ...d, ...fn(d) })), true);
   if (!site) return null;
   const kind = source.kind;
   const routeProblem =
@@ -116,7 +122,13 @@ function Linked({
       ) : null}
       {kind === 'docs' ? null : (
         <div className="mb-3">
-          <ShowOptions kind={kind} draft={draft} onChange={change} routeProblem={routeProblem} />
+          <ShowOptions
+            kind={kind}
+            draft={draft}
+            onChange={change}
+            routeProblem={routeProblem}
+            state={state}
+          />
         </div>
       )}
       <div className="flex flex-wrap gap-x-4 gap-y-2">

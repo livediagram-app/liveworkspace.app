@@ -3,41 +3,20 @@
 // kind's own choices, shared by Connect Content and the Design panel's From. Every kind: its Show, the layout.
 // Articles: how many and A Page per Article with its route. Forms: which form and the button's words. Designs: which
 // pages.
-import type { ReactNode } from 'react';
-import { SegmentedToggle } from '@liveworkspace/ui';
-import type { ConnectedSectionKind } from '@livesites/design/site';
+import { ChoiceSkeleton, Field, INPUT, SELECT, ShowToggle } from './option-parts';
+import type { ConnectedSectionKind, ConnectedState } from '@livesites/design/site';
+import { CardsOptions } from './CardsOptions';
+import { DiagramOptions } from './DiagramOptions';
 import {
   ARTICLE_COUNTS,
   ARTICLE_SHOWS,
+  DECK_SHOW_CHOICES,
+  INFOGRAPHIC_SHOW_CHOICES,
   SITE_SHOW_CHOICES,
   DOCS_SHOW_CHOICES,
   FORM_SHOW_CHOICES,
   type ConnectDraft,
-  type ShowChoice,
 } from './connect-draft';
-
-const SELECT =
-  'w-full cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
-const INPUT =
-  'w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
-
-function Field({
-  label,
-  children,
-  hint,
-}: {
-  label: string;
-  children: ReactNode;
-  hint?: string | null;
-}) {
-  return (
-    <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-      {label}
-      {children}
-      {hint ? <span className="font-normal text-amber-700 dark:text-amber-300">{hint}</span> : null}
-    </label>
-  );
-}
 
 export function ShowOptions({
   kind,
@@ -45,6 +24,7 @@ export function ShowOptions({
   onChange,
   routeProblem,
   loadingChoices,
+  state,
 }: {
   kind: ConnectedSectionKind;
   draft: ConnectDraft;
@@ -53,7 +33,63 @@ export function ShowOptions({
   routeProblem?: string | null;
   /** A form's tabs or a design's pages still loading. */
   loadingChoices?: boolean;
+  /** The source's last read: a Cards section's fields and a deck's slides come from it. */
+  state?: ConnectedState | null | undefined;
 }) {
+  if (kind === 'diagram')
+    return loadingChoices ? (
+      <ChoiceSkeleton />
+    ) : (
+      <DiagramOptions draft={draft} onChange={onChange} />
+    );
+  if (kind === 'cards')
+    return loadingChoices ? (
+      <ChoiceSkeleton />
+    ) : (
+      <CardsOptions draft={draft} onChange={onChange} state={state} />
+    );
+  if (kind === 'deck') {
+    const slides = state && typeof state === 'object' && 'kind' in state && state.kind === 'deck' ? state.slides : [];
+    return (
+      <div className="flex flex-col gap-3">
+        <ShowToggle
+          choices={DECK_SHOW_CHOICES}
+          value={draft.deckShow}
+          onChange={(deckShow) => onChange({ deckShow })}
+        />
+        {draft.deckShow === 'featured' ? (
+          <>
+            {slides.length > 1 ? (
+              <Field label="Slide">
+                <select
+                  className={SELECT}
+                  value={draft.slide || slides[0]!.id}
+                  onChange={(e) => onChange({ slide: e.currentTarget.value })}
+                >
+                  {slides.map((sl, i) => (
+                    <option key={sl.id} value={sl.id}>
+                      {`${i + 1}. ${sl.name}`}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ) : null}
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Featured shows this slide's speaker notes on the site.
+            </p>
+          </>
+        ) : null}
+      </div>
+    );
+  }
+  if (kind === 'infographic')
+    return (
+      <ShowToggle
+        choices={INFOGRAPHIC_SHOW_CHOICES}
+        value={draft.infographicShow}
+        onChange={(infographicShow) => onChange({ infographicShow })}
+      />
+    );
   if (kind === 'articles')
     return (
       <div className="flex flex-col gap-3">
@@ -202,36 +238,4 @@ export function ShowOptions({
       />
     );
   return null;
-}
-
-/** A kind's Show: its layouts as segments, each with its line in a hover card. */
-function ShowToggle<T extends string>({
-  choices,
-  value,
-  onChange,
-}: {
-  choices: ShowChoice<T>[];
-  value: T;
-  onChange: (next: T) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Show</span>
-      <SegmentedToggle<T>
-        label="Show"
-        value={value}
-        onChange={onChange}
-        options={choices.map((o) => ({ value: o.id, label: o.label, description: o.words }))}
-      />
-    </div>
-  );
-}
-
-function ChoiceSkeleton() {
-  return (
-    <div role="status" aria-busy="true" aria-label="Loading" className="flex flex-col gap-2">
-      <span className="h-3 w-24 animate-pulse rounded bg-slate-100 motion-reduce:animate-none dark:bg-slate-800" />
-      <span className="h-8 w-full animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none dark:bg-slate-800" />
-    </div>
-  );
 }
