@@ -24,6 +24,10 @@ describeTrustedTypesSinks({
     'apps/live/components/site/SiteFrame.tsx',
     // A Built In picture's thumbnail: artSvg (@livesites/templates) draws it from a fixed id and a number seed alone.
     'apps/live/components/site/design/ImageField.tsx',
+    // The Preview's page (site-editor.md "Preview"): the same renderer's page as a document (@livesites/site-build
+    // previewDocument over renderSitePage), every word, address and colour escaped or checked, into a sandboxed
+    // frame that runs no script.
+    'apps/live/components/site/preview/PreviewFrame.tsx',
     // The same page drawn off screen for Export Site's PNG and PDF.
     'apps/live/lib/site-export.ts',
     'apps/live/lib/stale-html-guard.ts',
