@@ -247,7 +247,8 @@ the slot's rank, nothing with no row, Make a Copy), `KnowledgeViewHost.test.tsx`
 - **The loader** (`components/page-surface/PageLoadVeil.tsx`), shown by `Canvas.tsx` for `tabLoadState ===
 'loading'` in place of the workbench's `TabLoadOverlay`: `absolute inset-0 z-[1]` over the scroll container and
   under the chrome (`z-[var(--z-panel)]` and up), so the tree, the top row and the rail stay live; it takes every
-  press from the first frame and shows its spinner and "Loading page…" after `PAGE_LOAD_VEIL_DELAY_MS` (300). The
+  press from the first frame, says "Loading page…" to a screen reader from then (`role="status"`, `sr-only`), and
+  shows the workbench's `TabLoadSkeleton` in its `article` shape after `PAGE_LOAD_VEIL_DELAY_MS` (300). The
   keyboard, paste and every commit are shut by `editsBlocked` as before. `tabLoadState === 'error'` keeps
   `TabLoadOverlay`'s error card and Retry.
 - **What is captured.** `Canvas.tsx` wraps the page's scroll container (`data-page-scroller`) in `<ViewTransition

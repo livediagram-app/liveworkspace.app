@@ -392,8 +392,8 @@ though the whole page reloads, even though only the middle content really change
   window: a page not opened yet this session is fetched first while the page before stays on screen, and the switch
   runs once its content is here (rework after the browser check: on a synced knowledgebase a first visit showed
   "Loading tab…" over the whole window, tree and rails with it, for a few frames). A fetch still not back after 1.5
-  s switches anyway, onto the page's own loader: in the page area alone, under the tree and the rails, its spinner
-  only after 300 ms. A failed load shows the error card with Retry, as before.
+  s switches anyway, onto the page's own loader: in the page area alone, under the tree and the rails, a skeleton of
+  the page column (its title and lines blocked out, never a spinner) only after 300 ms. A failed load shows the error card with Retry, as before.
 - **The right rail updates in place.** Page Health, On This Page and the rest of the rail keep their layout and
   change once, to the new page's figures, when its content has loaded; never to an empty page's figures first (the
   score dipping and coming back, On This Page emptying and refilling). Page Health's score also waits for the page's
