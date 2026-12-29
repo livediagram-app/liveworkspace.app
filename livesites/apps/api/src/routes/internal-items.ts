@@ -44,6 +44,7 @@ import { indexAppClient } from '../index-service';
 import { capStoredName } from '../names';
 import type { Env } from '../types';
 import { relaySiteRename } from '../room-client';
+import { forgetPublishedSite } from '../publish/forget-site';
 
 export function handleInternalItems(
   request: Request,
@@ -62,6 +63,8 @@ export function handleInternalItems(
       // Where Community posts' items stand, as the index reads them, for the Community's sweep.
       communityStates: (posts) => askIndexCommunityStates(indexAppClient(env), posts),
       purge: async (id) => {
+        // Nothing of a site deleted for good stays published (publish/forget-site.ts).
+        await forgetPublishedSite(env, id);
         await siteRoom(env, id).purge();
         await purgeSitePreviews(env, id);
       },

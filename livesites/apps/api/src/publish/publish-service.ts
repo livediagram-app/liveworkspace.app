@@ -535,7 +535,7 @@ function problemOf(p: BuildProblem): PublishProblem {
   };
 }
 
-async function deletePrefix(bucket: R2Bucket, prefix: string): Promise<void> {
+export async function deletePrefix(bucket: R2Bucket, prefix: string): Promise<void> {
   let cursor: string | undefined;
   do {
     const page = await bucket.list({ prefix, ...(cursor ? { cursor } : {}) });

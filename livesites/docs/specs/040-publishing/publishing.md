@@ -90,6 +90,11 @@ engines are told it is gone (`410`). The confirmation says so in those words, an
 site for 30 days so publishing again brings it back. The builds are kept, so publishing again can Roll Back.
 After 30 days unpublished, the address is released and the builds are deleted.
 
+A site **deleted for good** (emptied from Trash, or its owner's account closed) is unpublished the same way at once,
+by the api's purge (`publish/forget-site.ts`): its custom domain is removed at Cloudflare and freed, and every file
+it published (builds, pictures, videos) is deleted. Its free address is held for the 30 days as after Unpublish, so
+nobody can take it over and pose as the site. A site in Trash stays as it was until then.
+
 ### Changes to publish
 
 The editor shows how many **changes** the live site is behind the saved site: "3 changes to publish".

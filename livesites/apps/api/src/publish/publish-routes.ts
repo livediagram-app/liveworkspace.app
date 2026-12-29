@@ -21,7 +21,7 @@ import { getParticipant } from '../accounts/profiles';
 import { getSiteMeta } from '../db';
 import { siteImageIds, mediaClient, mediaOwner } from '../media';
 import { json } from '../responses';
-import type { SiteEnv } from '../types';
+import type { Env, SiteEnv } from '../types';
 import { grantOn, readOptionalBody, type SiteRouteContext } from '../routes/context';
 import {
   createCustomHostname,
@@ -99,7 +99,9 @@ async function proOf(
   return entitlement === null ? null : entitlement.limits.customDomains;
 }
 
-function saasOf(env: SiteEnv): SaasConfig | null {
+export function saasOf(
+  env: Pick<Env, 'CUSTOM_DOMAINS' | 'SAAS_ZONE_ID' | 'CLOUDFLARE_SAAS_TOKEN'>,
+): SaasConfig | null {
   if (!customDomainsOn(env)) return null;
   return { zoneId: env.SAAS_ZONE_ID!, token: env.CLOUDFLARE_SAAS_TOKEN! };
 }

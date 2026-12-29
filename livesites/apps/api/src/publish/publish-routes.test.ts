@@ -7,6 +7,7 @@ import { handleSites } from '../routes/sites';
 import { sqliteD1 } from '../test-sqlite-d1';
 import type { SiteGrant } from '../index-service';
 import type { Env } from '../types';
+import { forgetPublishedSite } from './forget-site';
 import { handleModeration } from './moderation';
 import { handleSiteReports } from './site-reports';
 import { fontsFetch, memoryBucket, memoryKv, testRegistry } from './testing';
@@ -51,7 +52,7 @@ const ids: Record<Who, string | null> = {
 
 async function setUp(extra: Partial<Env> = {}) {
   const registry = testRegistry();
-  const { bucket } = memoryBucket();
+  const { bucket, objects } = memoryBucket();
   const kv = memoryKv();
   const stub = {
     ...registry.api,
@@ -96,7 +97,7 @@ async function setUp(extra: Partial<Env> = {}) {
         ...(headers ? { headers } : {}),
       }),
     );
-  return { db, registry, call };
+  return { db, registry, call, objects };
 }
 
 const fonts = fontsFetch();
@@ -302,6 +303,24 @@ describe('custom domains', () => {
     const removed = await (await call('owner', 'DELETE', '/domain')).json<PublishStatus>();
     expect(removed.domain).toBeNull();
     expect(cf.calls.at(-1)?.method).toBe('DELETE');
+  });
+
+  it('leaves nothing published when the site is deleted for good', async () => {
+    const cf = cloudflare([{ status: 'active', ssl: 'active' }]);
+    vi.stubGlobal('fetch', cf.fetch);
+    const { call, db, registry, objects } = await setUp(SAAS);
+    await call('owner', 'POST', '', { name: 'bakery-gone' });
+    await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' });
+    expect((await registry.api.site('D'))?.domain?.cfId).toBe('cf1');
+    expect([...objects.keys()].some((k) => k.startsWith('sites/D/'))).toBe(true);
+    await forgetPublishedSite(db.env as Env, 'D');
+    const after = await registry.api.site('D');
+    expect(after?.state).toBe('unpublished');
+    expect(after?.domain ?? null).toBeNull();
+    expect(cf.calls.at(-1)).toMatchObject({ method: 'DELETE' });
+    expect([...objects.keys()].filter((k) => k.startsWith('sites/D/'))).toEqual([]);
+    // A site never published has nothing to forget.
+    await forgetPublishedSite(db.env as Env, 'never');
   });
 
   it("is Pro's: a Free owner is refused", async () => {
