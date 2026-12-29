@@ -1501,6 +1501,45 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/connected/card-targets',
+    segment: 'connected',
+    tag: 'Sites',
+    summary:
+      'Where a Contact form’s cards may go in a liveplanner plan (`planId`): the card types its boards show, each with the columns its cards can be in, read with the caller’s own grant. An Editor of the whole plan only. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'POST',
+    path: '/connected/contact-plan',
+    segment: 'connected',
+    tag: 'Sites',
+    summary:
+      'Makes a liveplanner plan for a Contact form’s answers, as the signed-in caller (`siteName`, and the form’s `fields`, each a `label` and a `kind`: text, email, textarea or select): named “<site name> Enquiries”, one board of New, Replied and Done, and a card type, Enquiry, with the form’s fields. Answers the plan, its card type and its first status. A signed-in account only: a guest or an API token is 401.',
+    auth: 'account',
+    requestSchema: {
+      type: 'object',
+      properties: {
+        siteName: { type: 'string', maxLength: 200 },
+        fields: {
+          type: 'array',
+          maxItems: 50,
+          items: {
+            type: 'object',
+            properties: {
+              label: { type: 'string', maxLength: 200 },
+              kind: { type: 'string', enum: ['text', 'email', 'textarea', 'select'] },
+            },
+            required: ['label', 'kind'],
+          },
+        },
+      },
+      required: ['siteName', 'fields'],
+    },
+    statuses: [201, 400, 401, 405, 429, 502, 503],
+  },
+  {
+    method: 'GET',
     path: '/connected/wireframe',
     segment: 'connected',
     tag: 'Sites',

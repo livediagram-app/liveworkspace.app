@@ -91,6 +91,8 @@ async function toPlan(
     status: send.status,
     title: cardTitleOf(rows, siteName),
     description: rows.map((r) => `${r.label}: ${r.value}`).join('\n\n'),
+    // Each answer by its label, for the card type's fields of the same names (hosting.md "Contact answers").
+    answers: rows.map((r) => ({ label: r.label, value: r.value })),
     ...(replyTo ? { replyTo } : {}),
     siteId,
     siteName,

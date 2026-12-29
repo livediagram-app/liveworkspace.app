@@ -12,7 +12,7 @@ import { relay } from '../routes/item-route-kit';
 import type { PlanRouteContext } from '../routes/context';
 import { reportServerEvent } from '../server-telemetry';
 import type { PlanEnv } from '../types';
-import { siteContactCardCreate, sitePerson } from './contact-card';
+import { siteContactCardCreate, sitePerson, type SiteContactAnswer } from './contact-card';
 
 export type SiteContactDelivery = {
   siteId: string;
@@ -22,6 +22,7 @@ export type SiteContactDelivery = {
   title: string;
   description: string;
   replyTo: string | null;
+  answers?: SiteContactAnswer[];
 };
 
 /** `made`; `gone` (the plan, its card type or its column isn't there any more); `full`; `busy`; `failed`. */
@@ -75,11 +76,10 @@ export async function deliverSiteContact(
     types,
   );
   if (!target) return 'gone';
-  const create = siteContactCardCreate({
-    ...delivery,
-    typeId: target.typeId,
-    status: target.status,
-  });
+  const create = siteContactCardCreate(
+    { ...delivery, typeId: target.typeId, status: target.status },
+    types.find((t) => t.id === target.typeId)?.custom ?? [],
+  );
   if (typeof create === 'string') {
     console.error('[site-contact] card.unmade', { rejection: create });
     return 'failed';

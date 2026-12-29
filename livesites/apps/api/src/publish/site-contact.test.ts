@@ -110,6 +110,11 @@ describe('POST /api/site-contact', () => {
       title: 'Ada Lovelace',
       description: 'Your Name: Ada  Lovelace\n\nEmail: ada@example.com\n\nMessage: Two loaves',
       replyTo: 'ada@example.com',
+      answers: [
+        { label: 'Your Name', value: 'Ada  Lovelace' },
+        { label: 'Email', value: 'ada@example.com' },
+        { label: 'Message', value: 'Two loaves' },
+      ],
       siteId: 's1',
       siteName: 'Bakery',
     });

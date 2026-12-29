@@ -3,6 +3,7 @@
 // edit the plan whole (the index's grant for them, asked with this app's key): a plan they lost, or one in the Trash,
 // takes nothing. Then the plan's room makes one card in the type and status the site chose.
 //
+//   Body `answers?` ([{ label, value }]) fills the type's custom fields of the same labels.
 //   201 { made: true }; 401 bad key; 400 invalid; 403 not_editor; 409 gone; 413 full; 429 busy; 503 unavailable
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { levelAtLeast } from '@liveplanner/api-schema';
@@ -19,6 +20,22 @@ const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 const refuse = (status: number, error: string) => json({ error }, { status });
 
 const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
+
+const ANSWERS_MAX = 50;
+const LABEL_MAX = 200;
+
+/** Each answer by its field's label (absent is none), or null for a malformed list. */
+export function answersOf(v: unknown): { label: string; value: string }[] | null {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > ANSWERS_MAX) return null;
+  const out: { label: string; value: string }[] = [];
+  for (const a of v as unknown[]) {
+    const r = (a ?? {}) as Record<string, unknown>;
+    if (typeof r.label !== 'string' || typeof r.value !== 'string') return null;
+    out.push({ label: r.label.slice(0, LABEL_MAX), value: r.value.slice(0, TEXT_MAX) });
+  }
+  return out;
+}
 
 export async function handleSiteContact(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return methodNotAllowed();
@@ -40,6 +57,8 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
   const siteId = typeof body.siteId === 'string' && ID.test(body.siteId) ? body.siteId : '';
   if (!owner || !planId || !typeId || !status || !siteId) return refuse(400, 'invalid');
   const replyTo = text(body.replyTo, 254);
+  const answers = answersOf(body.answers);
+  if (!answers) return refuse(400, 'invalid');
   // Whether the site's owner edits the whole plan now.
   let grant;
   try {
@@ -63,6 +82,7 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
     title: text(body.title, 500),
     description: text(body.description, TEXT_MAX),
     replyTo: EMAIL.test(replyTo) ? replyTo : null,
+    answers,
   });
   switch (outcome) {
     case 'made':

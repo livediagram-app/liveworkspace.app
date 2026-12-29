@@ -2,6 +2,7 @@
 // under /api/connected, for the editor's Connect Content sheet, its canvas and Start a Site: the person's items of a
 // kind, a plan's forms, a design's pages, a read of one source, and a wireframe page's elements. Every read is the
 // person's own (their grant from the index); a caller without their own token is asked to sign in. Nothing is kept.
+// One door makes something: a plan for a Contact form's answers, as the signed-in person (connected/contact-plan.ts).
 import {
   CONNECTED_KIND_LIST,
   fixturePicture,
@@ -9,6 +10,7 @@ import {
   type ConnectedKind,
   type SourceRef,
 } from '@liveworkspace/connected-content';
+import { handleContactPlan } from '../connected/contact-plan';
 import { connectedFixturesOn, readerFor } from '../connected/reader-env';
 import { wireframeElements } from '../connected/wireframe';
 import { mediaClient } from '../media';
@@ -105,6 +107,12 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
   const { request, segments, env } = ctx;
   const door = segments[2] ?? '';
   const url = new URL(request.url);
+  // A plan made for a Contact form's answers (section-library.md "A plan made for the answers"): it reads nothing, and
+  // says in its own words who may make one.
+  if (segments[2] === 'contact-plan' && segments.length === 3) {
+    if (request.method !== 'POST') return methodNotAllowed();
+    return handleContactPlan(ctx, await bodyOf(request));
+  }
   const reader = readerFor(env, ctx.token || ctx.workbench ? null : ctx.bearer);
   if (!reader) return refuse(401, 'signed_out', 'Sign in to connect content.');
   try {

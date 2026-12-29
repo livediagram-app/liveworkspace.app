@@ -9,7 +9,7 @@ const siteContact = vi.fn();
 vi.mock('../plan-client', () => ({ planRoom: () => ({ siteContact }) }));
 
 const { handleSiteContact } = await import('./contact-route');
-const { siteContactCardCreate, sitePerson } = await import('./contact-card');
+const { answerFields, siteContactCardCreate, sitePerson } = await import('./contact-card');
 
 const env = { LIVEPLANNER_KEY_LIVESITES: 'k-live' } as unknown as Env;
 const BODY = {
@@ -58,7 +58,16 @@ describe('POST /api/internal/site-contact', () => {
       title: 'Ada',
       description: 'Message: Two loaves',
       replyTo: 'ada@example.com',
+      answers: [],
     });
+  });
+
+  it('passes each answer by label, and refuses a malformed list', async () => {
+    const answers = [{ label: 'Message', value: 'Two loaves' }];
+    await post({ ...BODY, answers });
+    expect((siteContact.mock.calls[0]![0] as { answers: unknown }).answers).toEqual(answers);
+    expect((await post({ ...BODY, answers: [{ label: 'Message' }] })).status).toBe(400);
+    expect((await post({ ...BODY, answers: 'Two loaves' })).status).toBe(400);
   });
 
   it('refuses a wrong key before anything else', async () => {
@@ -111,6 +120,56 @@ describe('the card', () => {
       fromEmail: 'ada@example.com',
     });
   });
+  it('fills the custom fields of the same labels, an email only when it reads as one', () => {
+    const custom = [
+      { id: 'f-email', label: 'Email', kind: 'email' },
+      { id: 'f-message', label: 'Message', kind: 'longtext' },
+      { id: 'f-budget', label: 'Budget', kind: 'number' },
+    ] as const;
+    const made = siteContactCardCreate(
+      {
+        title: 'Ada',
+        description: 'Email: ada@example.com',
+        replyTo: null,
+        typeId: 'lead',
+        status: 'new',
+        answers: [
+          { label: ' email ', value: 'Ada@Example.com' },
+          { label: 'MESSAGE', value: ' Two loaves ' },
+          { label: 'Budget', value: '12' },
+          { label: 'Phone', value: '0123' },
+        ],
+      },
+      custom,
+    );
+    const fields = (made as { fields: Record<string, unknown> }).fields;
+    expect(fields['f-email']).toBe('ada@example.com');
+    expect(fields['f-message']).toBe('Two loaves');
+    expect(fields['f-budget']).toBeUndefined();
+    expect(answerFields([{ label: 'Email', value: 'nope' }], custom)).toEqual({});
+  });
+
+  it('keeps only the description when the answers are too large to keep twice', () => {
+    const long = 'é'.repeat(9_000);
+    const custom = Array.from({ length: 12 }, (_, i) => ({
+      id: `f-a${i}`,
+      label: `A${i}`,
+      kind: 'longtext' as const,
+    }));
+    const made = siteContactCardCreate(
+      {
+        title: 'Ada',
+        description: long,
+        replyTo: null,
+        typeId: 'lead',
+        status: 'new',
+        answers: custom.map((f) => ({ label: f.label, value: long })),
+      },
+      custom,
+    );
+    expect(typeof made).not.toBe('string');
+  });
+
   it("is made by the site's contact form", () => {
     expect(sitePerson('s1', 'Bakery')).toMatchObject({
       id: 'site:s1',
