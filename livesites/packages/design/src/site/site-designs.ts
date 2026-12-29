@@ -16,7 +16,7 @@ import {
   type PageDesignFamily,
   type PageDesignMeta,
 } from '@liveworkspace/page-designs';
-import { hexToOklch, isDark, oklchToHex } from './colour';
+import { contrastRatio, hexToOklch, isDark, mix, oklchToHex } from './colour';
 import { CONTAINER_NAME, ROOT_CLASS } from './render-css';
 import { darkPalette } from './theme';
 import { darkScope } from './dark-scope';
@@ -76,6 +76,22 @@ export function designPaletteOf(p: ThemePalette): DesignPalette {
     base: p.background.toLowerCase(),
     dark: isDark(p.background),
   };
+}
+
+// How strongly a design lays its colours over the page at most (a Soft Mesh glow's centre), for the accent check.
+const DESIGN_STRENGTH = 0.85;
+
+/** The colour accent words (an eyebrow, a link) take over a design background for `palette` (site-model.md "Accent
+ *  words on a design background"): the accent where it stands 4.5:1 against every colour the design lays over the
+ *  page, and the page itself; else whichever of the text and background colours stands out more there. */
+export function designAccent(palette: DesignPalette): string {
+  const grounds = [
+    palette.base,
+    ...[palette.a, palette.b, palette.c].map((c) => mix(palette.base, c, DESIGN_STRENGTH)),
+  ];
+  const least = (ink: string) => Math.min(...grounds.map((g) => contrastRatio(ink, g)));
+  if (least(palette.a) >= 4.5) return palette.a;
+  return least(palette.ink) >= least(palette.base) ? palette.ink : palette.base;
 }
 
 /** A design's SVG document for a palette, at a size, still or moving. */
@@ -150,8 +166,12 @@ export function designCss(
       own
         .map((f) => `${designVar(f)}:${siteDesignUrl(f, palette, DESIGN_SIZES[size], { animate })}`)
         .join(';');
-    const out = [`${R}{${decls(palettes.light, 'wide')}}`];
-    if (dark && palettes.dark) out.push(dark(decls(palettes.dark, 'wide')));
+    // The still rules also carry the accent words' colour over a design, for each palette.
+    const accent = (palette: DesignPalette) =>
+      animate ? '' : `;--ls-design-accent:${designAccent(palette)}`;
+    const out = [`${R}{${decls(palettes.light, 'wide')}${accent(palettes.light)}}`];
+    if (dark && palettes.dark)
+      out.push(dark(`${decls(palettes.dark, 'wide')}${accent(palettes.dark)}`));
     const phone = [`${R} ${BOXES}{${decls(palettes.light, 'phone')}}`];
     if (dark && palettes.dark) phone.push(dark(decls(palettes.dark, 'phone'), BOXES));
     out.push(`${phoneQuery}{${phone.join('')}}`);

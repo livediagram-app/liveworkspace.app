@@ -172,6 +172,10 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
 }
 
 /** Whether a node holds the navigation, whose dropdowns hang below it and must not be clipped. */
+/** The colour words in the accent take: the accent (`--ls-at`, "accent text", short for the page budget: the root's default, reset by a band), unless a design background
+ *  under them sets one that shows. */
+const ACCENT_TEXT = 'var(--ls-at)';
+
 function holdsNav(node: SiteNode): boolean {
   return node.type === 'nav' || (node.children ?? []).some(holdsNav);
 }
@@ -190,8 +194,11 @@ function boxDecls(
   if (ground && 'token' in ground && ground.token === 'text') {
     out['--ls-accent'] = 'var(--ls-band-accent)';
     out['--ls-accent-ink'] = 'var(--ls-band-accent-ink)';
+    out['--ls-at'] = 'var(--ls-band-accent)';
   }
-  const fg = colourCss(p.color);
+  // Words in the accent take the accent words' colour, which a design background sets (designAccent).
+  const fg =
+    p.color && 'token' in p.color && p.color.token === 'accent' ? ACCENT_TEXT : colourCss(p.color);
   if (fg) out.color = fg;
   const border = colourCss(p.border);
   if (border) out.border = `1px solid ${border}`;
@@ -426,7 +433,7 @@ export function textStylesCss(theme: SiteTheme): string {
 export function baseCss(options: { motion: boolean; logos?: boolean }): string {
   const R = `.${ROOT_CLASS}`;
   const rules = [
-    `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
+    `${R}{--ls-at:var(--ls-accent);container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
     `${R} *,${R} *::before,${R} *::after{box-sizing:border-box}`,
     `${R} :where(h1,h2,h3,p,figure,ul){margin:0}`,
     `${R} .ls-sec{position:relative;padding-inline:clamp(20px,5cqi,64px)}`,
@@ -453,7 +460,7 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
     `${R} .ls-btn-primary{background:var(--ls-accent);color:var(--ls-accent-ink)}`,
     `${R} .ls-btn-secondary{border-color:currentColor;color:inherit;background:transparent}`,
     `${R} .ls-btn-ghost{padding-inline:0;min-height:40px;color:inherit;text-decoration:underline;text-underline-offset:4px}`,
-    `${R} .ls-link{color:var(--ls-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}`,
+    `${R} .ls-link{color:${ACCENT_TEXT};font-weight:600;text-decoration:underline;text-underline-offset:3px}`,
     `${R} .ls-link.ls-plain{color:inherit;text-decoration:none}`,
     // A plain link that goes somewhere (a footer column's line) is underlined under the pointer; a brand is not.
     `${R} a.ls-plain:not(.ls-has-logo,.ls-t-h3,.ls-t-display):hover{text-decoration:underline;text-underline-offset:3px}`,
