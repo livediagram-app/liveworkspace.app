@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_NAMES,
   APP_SITES,
-  HELD_IN_PRODUCTION,
+  UNLISTED_APPS,
   heldIn,
   isListedApp,
   LISTED_APP_NAMES,
@@ -10,21 +10,21 @@ import {
   listedAppSitesIn,
 } from './index';
 
-// liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Held in production only".
-describe('apps held in production only', () => {
-  it('holds livesites in production alone', () => {
-    expect(HELD_IN_PRODUCTION.has('livesites.app')).toBe(true);
+// liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Unlisted until launch".
+describe('apps unlisted until launch', () => {
+  it('holds livesites out of staging and production, and no other app', () => {
+    expect(UNLISTED_APPS.has('livesites.app')).toBe(true);
     expect(heldIn({ id: 'livesites.app' }, 'production')).toBe(true);
-    expect(heldIn({ id: 'livesites.app' }, 'staging')).toBe(false);
+    expect(heldIn({ id: 'livesites.app' }, 'staging')).toBe(true);
     expect(heldIn({ id: 'livesites.app' }, undefined)).toBe(false);
     expect(heldIn({ id: 'liveplanner.app' }, 'production')).toBe(false);
   });
 
-  it('leaves a held app out of production’s lists and in every other’s', () => {
+  it('leaves an unlisted app out of staging’s and production’s lists, and in a local stack’s', () => {
     const ids = (sites: readonly { id: string }[]) => sites.map((s) => s.id);
     expect(ids(listedAppSitesIn('production'))).not.toContain('livesites.app');
     expect(listedAppSitesIn('production')).toHaveLength(APP_SITES.length - 1);
-    expect(ids(listedAppSitesIn('staging'))).toEqual(ids(APP_SITES));
+    expect(ids(listedAppSitesIn('staging'))).not.toContain('livesites.app');
     expect(ids(listedAppSitesIn('development'))).toEqual(ids(APP_SITES));
   });
 

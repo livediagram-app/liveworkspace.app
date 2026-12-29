@@ -286,13 +286,13 @@ export function appGroup(site: Site, env: StatusEnvironment): ServiceGroup {
 }
 
 /** Every group the service checks: liveworkspace first, then every app in the shared order, held ones included, so
- *  an app held in production is watched there before it is listed. */
+ *  an app unlisted until launch is watched there before it is listed. */
 export function statusGroups(env: StatusEnvironment): ServiceGroup[] {
   return [platformGroup(env), ...APP_SITES.map((site) => appGroup(site, env))];
 }
 
 /** The groups the page shows: statusGroups less an app held in `env` (liveworkspace/docs/specs/002-architecture/
- *  integrating-an-app.md "Held in production only"), which the page never names. */
+ *  integrating-an-app.md "Unlisted until launch"), which the page never names. */
 export function shownStatusGroups(env: StatusEnvironment): ServiceGroup[] {
   const listed = new Set(listedAppSitesIn(env).map((site) => site.id));
   return statusGroups(env).filter((g) => g.site.id === PLATFORM_SITE.id || listed.has(g.site.id));

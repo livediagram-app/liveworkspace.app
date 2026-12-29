@@ -69,7 +69,7 @@ function homeOf(env: Pick<Env, 'ENVIRONMENT' | 'BASE_URL'>, recipient: Recipient
 
 // The apps, each a line with a link: what one account opens.
 function appLines(env: Pick<Env, 'ENVIRONMENT'>): { html: string[]; text: string[] } {
-  // The listed apps in this environment: one held in production is named only on staging.
+  // The listed apps in this environment: an unlisted one (UNLISTED_APPS) is named only in a local stack.
   const listed = listedAppSitesIn(env.ENVIRONMENT);
   const html = listed.map(
     (site) =>

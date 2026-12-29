@@ -26,7 +26,7 @@ export const APP_ORDER: readonly AppId[] = [
 ];
 
 /** The apps a help page's pickers show (All Apps' Pick an App, its footer, the app switch): APP_ORDER less an app
- *  held in this build's environment (HELD_IN_PRODUCTION in @liveworkspace/sites). The catalogue and the scopes keep
+ *  held in this build's environment (UNLISTED_APPS in @liveworkspace/sites). The catalogue and the scopes keep
  *  every app, so a held app's own help still builds and serves. */
 export const LISTED_APP_ORDER: readonly AppId[] = APP_ORDER.filter((app) =>
   isListedApp(`${app}.app` as SiteId),

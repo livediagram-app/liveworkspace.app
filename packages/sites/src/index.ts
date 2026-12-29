@@ -182,10 +182,10 @@ export const APP_SITES: readonly Site[] = [
   },
 ];
 
-// Apps held in production alone (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Held in production
-// only"): deployed to both environments, listed only on staging and in a local stack. Launch in production removes the
-// id here. livesites until its production launch.
-export const HELD_IN_PRODUCTION: ReadonlySet<SiteId> = new Set<SiteId>(['livesites.app']);
+// Apps unlisted until launch (liveworkspace/docs/specs/002-architecture/integrating-an-app.md "Unlisted until launch"):
+// deployed to staging and production and working in full on their own addresses, listed by neither, only by a local
+// stack. Launch removes the id here. livesites until its launch.
+export const UNLISTED_APPS: ReadonlySet<SiteId> = new Set<SiteId>(['livesites.app']);
 
 /** The environment a build or Worker is for: `NEXT_PUBLIC_DEPLOY_ENV` (a site's build) or `DEPLOY_ENV` (a Worker's
  *  bundle, where the bundler defines it), both set by deploy-group.mjs; unset in a local stack and a fork's deploy. */
@@ -194,9 +194,9 @@ const DEPLOY_ENV =
     ? (process.env.NEXT_PUBLIC_DEPLOY_ENV ?? process.env.DEPLOY_ENV)
     : undefined;
 
-/** Whether `site` is held out of the lists in `environment` (production: those in HELD_IN_PRODUCTION). */
+/** Whether `site` is held out of the lists in `environment` (staging and production: those in UNLISTED_APPS). */
 export function heldIn(site: Pick<Site, 'id'>, environment: string | undefined): boolean {
-  return environment === 'production' && HELD_IN_PRODUCTION.has(site.id);
+  return (environment === 'production' || environment === 'staging') && UNLISTED_APPS.has(site.id);
 }
 
 /** The apps a list people see shows: APP_SITES less those held in this build's environment. Every list a person sees
@@ -508,7 +508,7 @@ export const APP_NAMES = (Object.keys(APP_ITEMS) as AppName[]).filter((app) =>
   APP_SITES.some((site) => site.id === APP_ITEMS[app].site),
 );
 
-/** The apps a list people see names: APP_NAMES less those held in this build's environment (HELD_IN_PRODUCTION).
+/** The apps a list people see names: APP_NAMES less those held in this build's environment (UNLISTED_APPS).
  *  Every list a person sees reads this; routing and isAppName keep APP_NAMES, so a held app still works. */
 export const LISTED_APP_NAMES: readonly AppName[] = APP_NAMES.filter(
   (app) => !heldIn({ id: APP_ITEMS[app].site }, DEPLOY_ENV),

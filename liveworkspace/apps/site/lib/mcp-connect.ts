@@ -19,7 +19,7 @@ export const MCP_APPS = [
 
 export type McpApp = (typeof MCP_APPS)[number]['app'];
 
-/** The apps the consent lists and ticks: those listed in this build's environment (an app held in production is
+/** The apps the consent lists and ticks: those listed in this build's environment (an app unlisted until launch is
  *  neither shown nor granted there; a CLI still gets every app). */
 export const LISTED_MCP_APPS = MCP_APPS.filter((a) => isListedApp(a.site));
 

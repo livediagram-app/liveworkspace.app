@@ -183,7 +183,7 @@ export function DoorsStep({
   const connectLineId = useId();
   // The two others behind the suggestion: the first kinds of the gallery that are of other apps.
   const behind = BESIDE_KIND_IDS.map((id) => BESIDE_KINDS[id])
-    // An app held in this build's environment (HELD_IN_PRODUCTION) is not offered.
+    // An app held in this build's environment (UNLISTED_APPS) is not offered.
     .filter((k) => k.app !== suggested.app && isListedApp(k.app))
     .slice(0, 2);
   return (
