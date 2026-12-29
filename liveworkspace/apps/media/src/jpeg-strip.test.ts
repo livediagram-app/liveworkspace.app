@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { exifOrientation, orientationSegment, stripJpegMetadata } from './jpeg-strip';
+import {
+  exifOrientation,
+  MalformedJpegError,
+  orientationSegment,
+  stripJpegMetadata,
+} from './jpeg-strip';
 
 // Build a JPEG byte sequence by spelling out the segments we want.
 // Returns an ArrayBuffer (the strip helper's input contract). Each
@@ -125,8 +130,12 @@ describe('stripJpegMetadata', () => {
   it('copies a scan with no EOI to the end, and refuses a scan header cut short', () => {
     const open = bytes([SOI, DQT, SOS, SCAN_DATA, [0xff]]);
     expect(new Uint8Array(stripJpegMetadata(open))).toEqual(new Uint8Array(open));
-    expect(() => stripJpegMetadata(bytes([SOI, DQT, [0xff, 0xda, 0x00]]))).toThrow();
-    expect(() => stripJpegMetadata(bytes([SOI, DQT, [0xff, 0xda, 0x00, 0x09, 0x01]]))).toThrow();
+    expect(() => stripJpegMetadata(bytes([SOI, DQT, [0xff, 0xda, 0x00]]))).toThrow(
+      MalformedJpegError,
+    );
+    expect(() => stripJpegMetadata(bytes([SOI, DQT, [0xff, 0xda, 0x00, 0x09, 0x01]]))).toThrow(
+      MalformedJpegError,
+    );
   });
 
   // The upload cap's worth of scan, every byte a stuffed 0xFF (the worst case for the scan's walk): well inside a
@@ -148,7 +157,7 @@ describe('stripJpegMetadata', () => {
     // structural error; the helper must throw rather than silently
     // truncate (which could leak partial metadata).
     const input = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0xff, 0x45]).buffer;
-    expect(() => stripJpegMetadata(input)).toThrow();
+    expect(() => stripJpegMetadata(input)).toThrow(MalformedJpegError);
   });
 
   it('preserves RST markers (no payload, no length) in the stream', () => {

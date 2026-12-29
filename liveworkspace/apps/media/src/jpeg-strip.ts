@@ -66,6 +66,12 @@ function isMetadata(marker: number): boolean {
 // orientation.ts).
 export { exifOrientation, orientationSegment };
 
+// What the walk throws for a JPEG whose structure doesn't hold, the one failure the upload answers malformed_jpeg
+// for. Anything else thrown is a fault of the service's own (a 500 with its stack in the log), never the file's.
+export class MalformedJpegError extends Error {
+  override name = 'MalformedJpegError';
+}
+
 // Strip metadata from a JPEG byte buffer. Returns the rewritten
 // buffer. If the input doesn't start with the JPEG SOI marker (i.e.
 // it's not a JPEG at all), returns the input unchanged (callers
@@ -102,13 +108,13 @@ export function stripJpegMetadata(input: ArrayBuffer): ArrayBuffer {
     // marker fill (used for alignment / padding); skip until the
     // first non-FF byte.
     if (src[i] !== 0xff) {
-      throw new Error(
+      throw new MalformedJpegError(
         `stripJpegMetadata: expected marker at offset ${i}, got 0x${src[i]!.toString(16)}`,
       );
     }
     while (i < src.length && src[i] === 0xff) i++;
     if (i >= src.length) {
-      throw new Error('stripJpegMetadata: truncated input, expected marker code');
+      throw new MalformedJpegError('stripJpegMetadata: truncated input, expected marker code');
     }
     const marker = src[i]!;
     i++;
@@ -126,10 +132,13 @@ export function stripJpegMetadata(input: ArrayBuffer): ArrayBuffer {
       // or fill (FFFF). The walk goes on from there: a progressive JPEG's later scans, the tables and
       // metadata between them, and EOI. A stream that never ends (no EOI) is copied to the end of the file.
       if (i + 1 >= src.length) {
-        throw new Error('stripJpegMetadata: truncated input, expected scan header length');
+        throw new MalformedJpegError(
+          'stripJpegMetadata: truncated input, expected scan header length',
+        );
       }
       const headerEnd = i + ((src[i]! << 8) | src[i + 1]!);
-      if (headerEnd > src.length) throw new Error('stripJpegMetadata: scan header overruns input');
+      if (headerEnd > src.length)
+        throw new MalformedJpegError('stripJpegMetadata: scan header overruns input');
       let end = headerEnd;
       for (;;) {
         end = src.indexOf(0xff, end);
@@ -161,16 +170,18 @@ export function stripJpegMetadata(input: ArrayBuffer): ArrayBuffer {
     // Every other marker is length-prefixed (big-endian 16-bit,
     // inclusive of the length bytes themselves).
     if (i + 1 >= src.length) {
-      throw new Error('stripJpegMetadata: truncated input, expected segment length');
+      throw new MalformedJpegError('stripJpegMetadata: truncated input, expected segment length');
     }
     const len = (src[i]! << 8) | src[i + 1]!;
     if (len < 2) {
-      throw new Error(`stripJpegMetadata: invalid segment length ${len} at offset ${i}`);
+      throw new MalformedJpegError(
+        `stripJpegMetadata: invalid segment length ${len} at offset ${i}`,
+      );
     }
     const segStart = i; // points at length bytes
     const segEnd = i + len; // exclusive
     if (segEnd > src.length) {
-      throw new Error('stripJpegMetadata: segment overruns input');
+      throw new MalformedJpegError('stripJpegMetadata: segment overruns input');
     }
 
     // The first Exif segment is the one readers honour.

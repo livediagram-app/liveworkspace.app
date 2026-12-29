@@ -3,14 +3,19 @@
 // JPEG's metadata (jpeg-strip.ts), and an editor turns a picture by uploading it again with the tag rewritten, so a
 // JPEG turned ten times is the same pixels as one never turned. Pure: no DOM, runs in Workers, Node and the browser.
 
-const SOI = 0xd8;
-const SOS = 0xda;
-const APP1 = 0xe1;
+// Functions and types only at the top level, never a `const`, `let` or `var`. A Worker that also imports
+// @liveworkspace/render-png lazily (the media service's share card) reaches this file through that import() too, so
+// wrangler's esbuild wraps it in a lazy initialiser, and for its static importers in this `sideEffects: false`
+// package drops the call that runs it: each top-level constant was undefined, and the media service refused every
+// JPEG as malformed. Function declarations are hoisted out of the wrapper. orientation.test.ts holds this file to it,
+// and the media service's bundle.test.ts strips a JPEG through its bundle.
+//
+// Markers read here: SOI 0xD8, SOS 0xDA, APP1 (Exif) 0xE1; and Exif's Orientation tag, 0x0112, one SHORT (type 3).
 
-const ascii = (text: string) => Array.from(text, (c) => c.charCodeAt(0));
-const EXIF_ID = ascii('Exif\0\0');
-const ORIENTATION_TAG = 0x0112;
-const SHORT = 3;
+/** "Exif\0\0": what an Exif APP1 payload opens with. */
+function exifId(): number[] {
+  return [0x45, 0x78, 0x69, 0x66, 0x00, 0x00];
+}
 
 function opensWith(src: Uint8Array, start: number, end: number, id: number[]) {
   if (end - start < id.length) return false;
@@ -22,8 +27,9 @@ function opensWith(src: Uint8Array, start: number, end: number, id: number[]) {
  * or an Exif too broken to read (never an error: the picture is fine without it).
  */
 export function exifOrientation(src: Uint8Array, start: number, end: number): number | null {
-  if (!opensWith(src, start, end, EXIF_ID)) return null;
-  const tiff = start + EXIF_ID.length;
+  const id = exifId();
+  if (!opensWith(src, start, end, id)) return null;
+  const tiff = start + id.length;
   if (tiff + 8 > end) return null;
   const little = src[tiff] === 0x49 && src[tiff + 1] === 0x49; // "II"
   const big = src[tiff] === 0x4d && src[tiff + 1] === 0x4d; // "MM"
@@ -41,8 +47,8 @@ export function exifOrientation(src: Uint8Array, start: number, end: number): nu
   for (let n = 0; n < entries; n++) {
     const entry = ifd + 2 + n * 12;
     if (entry + 12 > end) return null;
-    if (u16(entry) !== ORIENTATION_TAG) continue;
-    if (u16(entry + 2) !== SHORT || u32(entry + 4) !== 1) return null;
+    if (u16(entry) !== 0x0112) continue; // Orientation
+    if (u16(entry + 2) !== 3 || u32(entry + 4) !== 1) return null; // one SHORT
     const value = u16(entry + 8);
     return value >= 2 && value <= 8 ? value : null;
   }
@@ -52,7 +58,7 @@ export function exifOrientation(src: Uint8Array, start: number, end: number): nu
 /** A minimal Exif APP1 segment (marker included) holding the Orientation tag alone. */
 export function orientationSegment(orientation: number): number[] {
   const payload = [
-    ...EXIF_ID,
+    ...exifId(),
     // TIFF header, big-endian: "MM", 42, the first IFD at offset 8.
     0x4d,
     0x4d,
@@ -68,7 +74,7 @@ export function orientationSegment(orientation: number): number[] {
     0x01,
     0x12,
     0x00,
-    SHORT,
+    0x03,
     0x00,
     0x00,
     0x00,
@@ -84,7 +90,7 @@ export function orientationSegment(orientation: number): number[] {
     0x00,
   ];
   const len = payload.length + 2;
-  return [0xff, APP1, (len >> 8) & 0xff, len & 0xff, ...payload];
+  return [0xff, 0xe1, (len >> 8) & 0xff, len & 0xff, ...payload];
 }
 
 /** How a picture is turned, as people see it: a quarter turn left or right, or mirrored left to right. */
@@ -93,14 +99,16 @@ export type PictureTurn = 'left' | 'right' | 'flip';
 // EXIF's eight orientations, each read as "mirror left to right (or not), then turn clockwise k quarter turns":
 // [mirror][k] is the tag. 1 as it is, 6 a quarter turn clockwise, 3 half, 8 a quarter anticlockwise; 2 mirrored,
 // 7 the transverse (mirror, then a quarter clockwise), 4 upside-down mirror, 5 the transpose.
-const ORIENTATIONS = [
-  [1, 6, 3, 8],
-  [2, 7, 4, 5],
-] as const;
+function orientations(): readonly [readonly number[], readonly number[]] {
+  return [
+    [1, 6, 3, 8],
+    [2, 7, 4, 5],
+  ];
+}
 
 function partsOf(orientation: number): { mirror: 0 | 1; quarter: number } {
   for (const mirror of [0, 1] as const) {
-    const quarter = (ORIENTATIONS[mirror] as readonly number[]).indexOf(orientation);
+    const quarter = orientations()[mirror].indexOf(orientation);
     if (quarter >= 0) return { mirror, quarter };
   }
   return { mirror: 0, quarter: 0 };
@@ -113,14 +121,16 @@ function partsOf(orientation: number): { mirror: 0 | 1; quarter: number } {
  */
 export function orientationAfter(orientation: number, turn: PictureTurn): number {
   const { mirror, quarter } = partsOf(orientation);
-  if (turn === 'right') return ORIENTATIONS[mirror][(quarter + 1) % 4]!;
-  if (turn === 'left') return ORIENTATIONS[mirror][(quarter + 3) % 4]!;
-  return ORIENTATIONS[mirror === 0 ? 1 : 0][(4 - quarter) % 4]!;
+  const table = orientations();
+  if (turn === 'right') return table[mirror][(quarter + 1) % 4]!;
+  if (turn === 'left') return table[mirror][(quarter + 3) % 4]!;
+  return table[mirror === 0 ? 1 : 0][(4 - quarter) % 4]!;
 }
 
 /** Whether `bytes` open as a JPEG (its start-of-image marker). */
-export const isJpegBytes = (bytes: Uint8Array): boolean =>
-  bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === SOI;
+export function isJpegBytes(bytes: Uint8Array): boolean {
+  return bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8; // SOI
+}
 
 type Segment = { marker: number; start: number; end: number; payload: number };
 
@@ -135,7 +145,7 @@ function* headerSegments(src: Uint8Array): Generator<Segment, boolean> {
     if (i >= src.length) return false;
     const marker = src[i]!;
     i++;
-    if (marker === SOS) return true;
+    if (marker === 0xda) return true; // SOS
     // A marker with no length (RSTn, TEM) carries nothing to keep apart.
     if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
       yield { marker, start, end: i, payload: i };
@@ -150,8 +160,9 @@ function* headerSegments(src: Uint8Array): Generator<Segment, boolean> {
   return false;
 }
 
-const isExif = (bytes: Uint8Array, s: Segment) =>
-  s.marker === APP1 && opensWith(bytes, s.payload, s.end, EXIF_ID);
+function isExif(bytes: Uint8Array, s: Segment): boolean {
+  return s.marker === 0xe1 && opensWith(bytes, s.payload, s.end, exifId()); // APP1
+}
 
 /**
  * The orientation (1..8) a JPEG is shown with: its first Exif's, 1 when it has none or isn't a JPEG. Reads no further
@@ -173,9 +184,10 @@ export function pngOrientation(b: Uint8Array): number {
     const end = at + 8 + length;
     if (end > b.length) return 1;
     if (b[at + 4] === 0x65 && b[at + 5] === 0x58 && b[at + 6] === 0x49 && b[at + 7] === 0x66) {
-      const exif = new Uint8Array(EXIF_ID.length + length);
-      exif.set(EXIF_ID);
-      exif.set(b.subarray(at + 8, end), EXIF_ID.length);
+      const id = exifId();
+      const exif = new Uint8Array(id.length + length);
+      exif.set(id);
+      exif.set(b.subarray(at + 8, end), id.length);
       return exifOrientation(exif, 0, exif.length) ?? 1;
     }
     at = end + 4;
