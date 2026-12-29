@@ -12,7 +12,12 @@ const ctx = {
   tabId: 't1' as string | null,
   canEdit: true,
 };
-const state: { phone: boolean; lane: boolean; content: string | null } = {
+const state: {
+  phone: boolean;
+  lane: boolean;
+  content: string | null;
+  viewport?: { get: () => unknown } | undefined;
+} = {
   phone: false,
   lane: false,
   content: null,
@@ -36,11 +41,12 @@ vi.mock('./chrome/right-panel', async (orig) => ({
 }));
 vi.mock('./chrome/useOneSiteTab', () => ({ useOneSiteTab: vi.fn() }));
 vi.mock('@/app/site/[id]/EditorContext', () => ({
-  useOptionalEditorContext: () => ({ siteId: 'd1' }),
+  useOptionalEditorContext: () => ({ siteId: 'd1', viewport: state.viewport }),
 }));
 vi.mock('./site-view', () => ({
   useSiteView: () => view,
   siteFitRef: { current: null as null | (() => void) },
+  viewIsFit: () => true,
 }));
 vi.mock('./useSiteKeys', () => ({
   useSiteKeys: (on: boolean) => keys.site(on),
@@ -189,6 +195,27 @@ describe('opening a site', () => {
     render(<SitePanels />);
     expect(siteEditorState().breakpoint).toBe('desktop');
     expect(view.fit).not.toHaveBeenCalled();
+  });
+
+  it('fits again, gliding, when the Pages sidebar folds to its rail or opens', () => {
+    state.viewport = { get: () => ({}), subscribe: () => () => {} } as never;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      cb(0);
+      return 1;
+    });
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    render(<SitePanels />);
+    act(() => void vi.advanceTimersByTime(400));
+    // Opened as the person left it (the window decides until they choose): here, the sidebar.
+    act(() => setSiteEditor({ pagesCollapsed: false }));
+    view.fit.mockClear();
+    act(() => setSiteEditor({ pagesCollapsed: true }));
+    expect(view.fit).toHaveBeenCalledWith(siteEditorState().pageId, true);
+    view.fit.mockClear();
+    act(() => setSiteEditor({ pagesCollapsed: false }));
+    expect(view.fit).toHaveBeenCalledWith(siteEditorState().pageId, true);
+    vi.unstubAllGlobals();
+    state.viewport = undefined;
   });
 
   it('hands the editor its Fit and its keys while a site is open, and takes them back', () => {

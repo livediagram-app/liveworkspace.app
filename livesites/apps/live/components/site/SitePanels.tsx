@@ -38,6 +38,7 @@ import { SectionThreadPopover } from './comments/SectionThreadPopover';
 import { SectionMenu } from './comments/SectionMenu';
 import { CommentModePill } from './comments/CommentModePill';
 import { AddSectionMenu } from './AddSectionMenu';
+import { usePagesRail } from './pages/pages-rail';
 
 // Start a Site, with every site template's words and pages, loads only for a tab with no site yet: the templates are
 // most of its weight, and a tab that has a site never draws it (docs/specs/030-site/site-templates.md).
@@ -91,6 +92,17 @@ export function SitePanels() {
     const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true));
     return () => cancelAnimationFrame(frame);
   }, [laneRoom, hasSite, viewport, fit]);
+  // The Pages sidebar folding to its rail or opening again fits the same way (site-editor.md "Fit"), so the frame
+  // takes the room it gave back or steps out from under it.
+  const rail = usePagesRail();
+  const railWas = useRef(rail);
+  useEffect(() => {
+    if (railWas.current === rail) return;
+    railWas.current = rail;
+    if (!hasSite || phone || !viewport || !viewIsFit(viewport.get())) return;
+    const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true));
+    return () => cancelAnimationFrame(frame);
+  }, [rail, hasSite, phone, viewport, fit]);
   useSiteKeys(hasSite && canEdit);
   useSiteNameFollows(hasSite && canEdit);
   useSiteScrollBounds(hasSite);
