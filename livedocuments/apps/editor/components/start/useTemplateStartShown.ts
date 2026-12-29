@@ -30,13 +30,16 @@ export function templateStartShownOf(
     | 'activeTab'
     | 'isReadOnly'
     | 'activeTabConnected'
+    | 'activeTabLoadState'
   >,
 ): boolean {
   const { hydrated, zenMode, embedMode, pendingDraw, activeTab, isReadOnly, activeTabConnected } =
     editor;
   return showsTemplateStart({
-    // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks").
-    hydrated: hydrated && !activeTabConnected,
+    // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks"). A tab whose
+    // content has not landed is an empty placeholder: it shows the tab loader (or its error card), never the start
+    // (per-tab-storage.md "No start over a loading tab").
+    hydrated: hydrated && !activeTabConnected && editor.activeTabLoadState === 'ready',
     zen: zenMode,
     embed: embedMode,
     readOnly: isReadOnly,

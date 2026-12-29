@@ -20,6 +20,7 @@ type Ctx = {
   pendingDraw: unknown;
   isReadOnly: boolean;
   activeTabConnected?: boolean;
+  activeTabLoadState: 'loading' | 'error' | 'ready';
   activeTab: Tab;
 };
 const fresh = (id = 't'): Tab => ({
@@ -35,6 +36,7 @@ const ctx = vi.hoisted((): { value: Ctx } => ({
     embedMode: false,
     pendingDraw: null,
     isReadOnly: false,
+    activeTabLoadState: 'ready',
     activeTab: undefined as unknown as Tab,
   },
 }));
@@ -78,6 +80,17 @@ describe('useTemplateStartShown', () => {
     ctx.value.activeTabConnected = true;
     expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
     ctx.value.activeTabConnected = false;
+  });
+
+  // per-tab-storage.md "No start over a loading tab": a page whose content has not landed, or failed to, shows the
+  // tab loader or its error card from the first frame, never the start.
+  it('is off while the page has not loaded or its load failed, and on once it has loaded untouched', () => {
+    ctx.value.activeTabLoadState = 'loading';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
+    ctx.value.activeTabLoadState = 'error';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
+    ctx.value.activeTabLoadState = 'ready';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(true);
   });
 });
 
@@ -123,5 +136,9 @@ describe('emptyCardShownOf', () => {
   it('is off on a connected tab or in zen', () => {
     expect(emptyCardShownOf(view({ isReadOnly: true, activeTabConnected: true }))).toBe(false);
     expect(emptyCardShownOf(view({ isReadOnly: true, zenMode: true }))).toBe(false);
+    expect(
+      emptyCardShownOf(view({ isReadOnly: true, activeTabLoadState: 'loading' })),
+      'loading',
+    ).toBe(false);
   });
 });

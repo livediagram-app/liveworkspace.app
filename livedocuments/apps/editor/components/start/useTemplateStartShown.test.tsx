@@ -18,6 +18,7 @@ type Ctx = {
   pendingDraw: unknown;
   isReadOnly: boolean;
   activeTabConnected?: boolean;
+  activeTabLoadState: 'loading' | 'error' | 'ready';
   activeTab: { id: string; elements: unknown[]; pages: unknown };
 };
 const ctx = vi.hoisted((): { value: Ctx } => ({
@@ -27,6 +28,7 @@ const ctx = vi.hoisted((): { value: Ctx } => ({
     embedMode: false,
     pendingDraw: null,
     isReadOnly: false,
+    activeTabLoadState: 'ready',
     activeTab: { id: 't', elements: [], pages: undefined },
   },
 }));
@@ -56,6 +58,20 @@ describe('useTemplateStartShown', () => {
     expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
     ctx.value.activeTabConnected = false;
   });
+
+  // per-tab-storage.md "No start over a loading tab": a tab whose content has not landed, or failed to, shows the tab
+  // loader or its error card from the first frame; once loaded and empty, the start.
+  it('is off while the tab has not loaded or its load failed, and on once it has loaded empty', () => {
+    ctx.value.activeTabLoadState = 'loading';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
+    ctx.value.activeTabLoadState = 'error';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
+    ctx.value.activeTabLoadState = 'ready';
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(true);
+    ctx.value.activeTab = { id: 't', elements: [{ id: 'e' }], pages: undefined };
+    expect(renderHook(() => useTemplateStartShown()).result.current).toBe(false);
+    ctx.value.activeTab = { id: 't', elements: [], pages: undefined };
+  });
 });
 
 // An explicit blank's start opens closed, its one page drawn to ask its kind ("Bringing it back").
@@ -82,6 +98,7 @@ describe('emptyCardShownOf', () => {
       pendingDraw: null,
       isReadOnly: true,
       activeTabConnected: false,
+      activeTabLoadState: 'ready',
       activeTab: { id: 't', elements: [], pages: undefined },
       ...over,
     }) as unknown as Parameters<typeof emptyCardShownOf>[0];
@@ -89,6 +106,11 @@ describe('emptyCardShownOf', () => {
   it('is on for a Participant or Viewer on an empty tab, never for an Editor (who sees the start)', () => {
     expect(emptyCardShownOf(view())).toBe(true);
     expect(emptyCardShownOf(view({ isReadOnly: false }))).toBe(false);
+  });
+
+  it('is off over a tab still loading or whose load failed', () => {
+    expect(emptyCardShownOf(view({ activeTabLoadState: 'loading' }))).toBe(false);
+    expect(emptyCardShownOf(view({ activeTabLoadState: 'error' }))).toBe(false);
   });
 
   it('is off once the tab has a chosen page, in zen or an embed', () => {

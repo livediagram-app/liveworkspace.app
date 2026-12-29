@@ -27,11 +27,14 @@ export function EditorStartPanels() {
   const { hydrated, embedMode, pendingDraw, activeTab, isReadOnly } = ctx;
   // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks").
   const connected = ctx.activeTabConnected;
+  // A tab whose content has not landed is an empty placeholder: it shows the tab loader (or its error card), never a
+  // start or the empty-canvas card (docs/specs/006-document/per-tab-storage.md "No start over a loading tab").
+  const tabReady = ctx.activeTabLoadState === 'ready';
   // Empty-canvas hint (docs/specs/007-editor/new-document-route.md "The empty-canvas hint"): a card in the middle of
   // the canvas while the active tab has no elements. Not dismissible: it goes once there's content. The sign-in nudge
   // sits at the bottom, clear of it, so the two show together.
   const showEmptyCanvasBanner = showsEmptyCanvasCard({
-    hydrated: hydrated && !connected,
+    hydrated: hydrated && !connected && tabReady,
     embed: embedMode,
     drawToolArmed: !!pendingDraw,
     elementCount: activeTab.elements.length,
@@ -49,6 +52,7 @@ export function EditorStartPanels() {
   // (docs/specs/013-workspace/share-roles.md), read from `can`.
   const templateStart: TemplateStartMode | null =
     hydrated &&
+    tabReady &&
     !connected &&
     !embedMode &&
     roleGates(ctx.can, false).shape &&

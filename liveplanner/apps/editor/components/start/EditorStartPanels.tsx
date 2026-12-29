@@ -110,9 +110,12 @@ export function EditorStartPanels() {
     () => (isSession ? readSessionTab(activeTab.session) : null),
     [isSession, activeTab.session],
   );
-  // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks").
+  // A connected tab is empty but shows its own page, never a start (connected-tabs.md "How it looks"). A tab whose
+  // content has not landed is an empty placeholder: it shows the tab loader (or its error card), never the start
+  // (docs/specs/006-project/per-tab-storage.md "No start over a loading tab").
   const tabEmpty =
     hydrated &&
+    ctx.activeTabLoadState === 'ready' &&
     !ctx.activeTabConnected &&
     !zenMode &&
     !embedMode &&

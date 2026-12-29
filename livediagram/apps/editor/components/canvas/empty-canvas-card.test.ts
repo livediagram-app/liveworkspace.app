@@ -5,6 +5,7 @@ import { showsEmptyCanvasCard } from './empty-canvas-card';
 // docs/specs/007-editor/new-document-route.md "The empty-canvas hint".
 const empty = {
   hydrated: true,
+  tabReady: true,
   zen: false,
   embed: false,
   drawToolArmed: false,
@@ -24,5 +25,7 @@ describe('the empty-canvas card', () => {
     expect(showsEmptyCanvasCard({ ...empty, embed: true })).toBe(false);
     expect(showsEmptyCanvasCard({ ...empty, drawToolArmed: true })).toBe(false);
     expect(showsEmptyCanvasCard({ ...empty, hydrated: false })).toBe(false);
+    // per-tab-storage.md "No start over a loading tab": a tab not loaded yet shows the tab loader.
+    expect(showsEmptyCanvasCard({ ...empty, tabReady: false })).toBe(false);
   });
 });

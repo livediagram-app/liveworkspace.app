@@ -50,7 +50,9 @@ Start Planning is the panel's one start: there is no mode switch and no other mo
 ## When it shows
 
 To someone who can edit (an **Editor**), after hydration, outside zen and an embed, while the tab is empty (no
-elements; a Dashboard with no rows, a Form tab with no form). A **Participant** or **Viewer** sees an empty tab as it is.
+elements; a Dashboard with no rows, a Form tab with no form) and its content has loaded (its load state is `ready`,
+[Per-tab storage](../006-project/per-tab-storage.md) "No start over a loading tab"): a tab not loaded yet shows the
+loader, never the start. A **Participant** or **Viewer** sees an empty tab as it is.
 A new tab and a new Project open on it.
 
 ## Default folders
