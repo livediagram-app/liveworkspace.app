@@ -48,10 +48,8 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await expect(sheet(page).getByText('Published. The site is live.')).toBeVisible({
     timeout: 60_000,
   });
-  // The Publish line at the Pages sidebar's foot says where.
-  await expect(
-    page.getByRole('button', { name: new RegExp(`^Live at .*/live/${name}$`) }),
-  ).toBeVisible();
+  // The corner card's Publish button turns green: live and up to date (site-editor.md "Corner card").
+  await expect(pill(page)).toHaveAttribute('data-publish-tone', 'live', { timeout: 15_000 });
   await expect.poll(async () => (await served(page, name)).status, { timeout: 15_000 }).toBe(200);
   const first = await served(page, name);
   // The template's home page, its nav naming the template's pages under the free address's path, and none of the
@@ -81,7 +79,10 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
     .poll(async () => (await served(page, name)).html.includes(renamed), { timeout: 75_000 })
     .toBe(true);
   expect((await served(page, name)).title).toBe(firstTitle);
-  await expect(sheet(page).getByText('The live site matches what you see here.')).toBeVisible();
+  await expect(sheet(page).locator('[data-state-chip="live"]')).toHaveText('Live', {
+    timeout: 15_000,
+  });
+  await expect(pill(page)).toHaveAttribute('data-publish-tone', 'live');
 
   // Roll Back to the first publish: the host serves its nav again.
   await sheet(page)
