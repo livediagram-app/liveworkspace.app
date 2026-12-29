@@ -452,7 +452,9 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-logo{display:block;flex:none;height:clamp(32px,1.3em,40px);width:auto;max-width:160px;object-fit:contain}`,
     `${R} .ls-img{position:relative;overflow:hidden;background:var(--ls-surface);aspect-ratio:4 / 3;min-height:0}`,
     `${R} .ls-img>img,${R} .ls-img>svg{display:block;width:100%;height:100%;object-fit:var(--ls-fit,cover)}`,
-    `${R} .ls-icon{display:inline-grid;place-items:center;width:fit-content;color:var(--ls-accent)}`,
+    // An icon (and its tile) keeps its own size wherever it sits: a row or grid that stretches its children (a card
+    // turned Side by Side) neither stretches it to the words' height nor squeezes it narrower; it sits at their top.
+    `${R} .ls-icon{display:inline-grid;place-items:center;width:fit-content;height:fit-content;flex:none;color:var(--ls-accent)}`,
     `${R} .ls-icon>svg{width:28px;height:28px}`,
     `${R} .ls-rule{border:0;border-top:1px solid var(--ls-border);width:100%;margin:0}`,
     `${R} .ls-nav{display:flex;align-items:center;gap:28px;font-weight:500}`,

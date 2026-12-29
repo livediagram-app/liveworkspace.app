@@ -54,6 +54,11 @@ const DIRECTIONS = [
   { value: 'grid', label: 'Grid', picture: <GridGlyph /> },
 ] as const;
 
+/** A group turned into a grid starts with a column for each thing it holds, two to three: a card's icon and words
+ *  sit side by side in two, never one beside an empty column. */
+export const gridColumnsFor = (node: { children?: readonly unknown[] }) =>
+  Math.max(2, Math.min(3, node.children?.length ?? 3));
+
 /** A slider Field: the label row reads out the step. */
 function SliderField<T extends string | number>({
   label,
@@ -117,7 +122,10 @@ export function LayoutControls({ editor, main }: { editor: PropEditor; main?: Pr
             value={direction}
             options={DIRECTIONS}
             onChange={(v) =>
-              set({ direction: v, ...(v === 'grid' && !p.columns ? { columns: 3 } : {}) })
+              set({
+                direction: v,
+                ...(v === 'grid' && !p.columns ? { columns: gridColumnsFor(node) } : {}),
+              })
             }
           />
         </Field>

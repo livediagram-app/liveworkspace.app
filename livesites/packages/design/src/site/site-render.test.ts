@@ -205,6 +205,13 @@ describe('words in narrow columns', () => {
   });
 });
 
+describe('an icon in a row or a grid', () => {
+  it('keeps its own size: never stretched to its row’s height nor squeezed narrower', () => {
+    const out = renderSitePage(siteWith([text('t', 'Swaps')]), 'home');
+    expect(out.css).toMatch(/\.ls-icon\{[^}]*width:fit-content;height:fit-content;flex:none/);
+  });
+});
+
 describe('a node hidden everywhere', () => {
   const kept: SiteNode = {
     ...text('kept', 'Kept for later'),
