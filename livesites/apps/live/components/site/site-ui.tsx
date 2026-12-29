@@ -264,7 +264,9 @@ export function PanelSection({
         onTransitionEnd={(e) => {
           if (e.target === e.currentTarget && !folded) setMoving(false);
         }}
-        className={`grid px-3.5 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${folded ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
+        // One column no wider than the card: an auto column would grow to its widest line's own width (a long
+        // paragraph's row in Paragraphs), pushing the rows' More past the panel's edge.
+        className={`grid grid-cols-[minmax(0,1fr)] px-3.5 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${folded ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
       >
         <div className={`min-h-0 ${folded || moving ? 'overflow-hidden' : ''}`}>
           <div className="pb-3">{children}</div>

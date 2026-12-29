@@ -44,6 +44,11 @@ describe('a Design panel group folds from its name', () => {
     expect(body(again.host).className).toContain('grid-rows-[1fr]');
   });
 
+  it("keeps its settings to the card's width, however long a line inside them", () => {
+    // An auto grid column grows to its content's own width, so a long truncated row would run past the panel.
+    expect(body(mount().host).className).toContain('grid-cols-[minmax(0,1fr)]');
+  });
+
   it('starts the finer settings folded and what the selection is open', () => {
     expect(head(mount('Layout').host).getAttribute('aria-expanded')).toBe('false');
     expect(head(mount('Motion').host).getAttribute('aria-expanded')).toBe('false');
