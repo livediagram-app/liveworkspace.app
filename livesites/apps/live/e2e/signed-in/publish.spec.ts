@@ -4,17 +4,15 @@ import { freshUserId, installSession } from './session';
 
 // Publishing from the editor end to end (docs/specs/040-publishing/publishing.md): a signed-in owner publishes a site
 // at a free address through the Publish panel, the host Worker serves it from the api's local bucket and namespace
-// (scripts/e2e-stack.mjs E2E_HOST_PORT), a change counts as one to publish, Roll Back puts the earlier publish live,
-// and Unpublish takes the site down.
+// at `/live/<name>` on the editor's own origin, as the router forwards it (scripts/e2e-stack.mjs E2E_HOST_PORT), a
+// change counts as one to publish, Roll Back puts the earlier publish live, and Unpublish takes the site down.
 
-const HOST = `http://localhost:${process.env.E2E_HOST_PORT ?? '3717'}`;
-
-// The host's answer for a site, by its free address's name (`?site=` stands for `<name>.<SITES_DOMAIN>` locally).
+// The host's answer for a site at its free address, a path on the app's origin (hosting.md "Addresses").
 async function served(
   page: Page,
   name: string,
 ): Promise<{ status: number; title: string; html: string }> {
-  const res = await page.request.get(`${HOST}/?site=${name}`);
+  const res = await page.request.get(`/live/${name}/`);
   const html = await res.text();
   return { status: res.status(), title: /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '', html };
 }
@@ -51,12 +49,15 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
     timeout: 60_000,
   });
   // The Publish line at the Pages sidebar's foot says where.
-  await expect(page.getByRole('button', { name: `Live at ${name}.livesites.app` })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: new RegExp(`^Live at .*/live/${name}$`) }),
+  ).toBeVisible();
   await expect.poll(async () => (await served(page, name)).status, { timeout: 15_000 }).toBe(200);
   const first = await served(page, name);
-  // The template's home page, its nav naming the template's pages, and none of the editor's code.
+  // The template's home page, its nav naming the template's pages under the free address's path, and none of the
+  // editor's code.
   expect(first.title).toBe('Harbour &amp; Hearth');
-  expect(first.html).toContain('<a href="/menu">Menu</a>');
+  expect(first.html).toContain(`<a href="/live/${name}/menu">Menu</a>`);
   expect(first.html).not.toContain('/_next/');
   const firstTitle = first.title;
   await page.keyboard.press('Escape');
@@ -75,7 +76,7 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await pill(page).click();
   await sheet(page).getByRole('button', { name: 'Publish 1 Change', exact: true }).click();
   // The home page keeps the site's name as its <title> (search results and tabs); its nav link takes the new title.
-  const renamed = '<a href="/" aria-current="page">Fresh Bread Daily</a>';
+  const renamed = `<a href="/live/${name}/" aria-current="page">Fresh Bread Daily</a>`;
   await expect
     .poll(async () => (await served(page, name)).html.includes(renamed), { timeout: 75_000 })
     .toBe(true);
@@ -90,7 +91,9 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await expect
     .poll(async () => (await served(page, name)).html.includes(renamed), { timeout: 75_000 })
     .toBe(false);
-  expect((await served(page, name)).html).toContain('<a href="/" aria-current="page">Home</a>');
+  expect((await served(page, name)).html).toContain(
+    `<a href="/live/${name}/" aria-current="page">Home</a>`,
+  );
 
   // Unpublish: confirmed, and the address answers that the site isn't published.
   await sheet(page).getByRole('button', { name: 'Unpublish', exact: true }).click();
@@ -99,7 +102,7 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await expect
     .poll(
       async () => {
-        const res = await page.request.get(`${HOST}/?site=${name}`);
+        const res = await page.request.get(`/live/${name}/`);
         return res.status() === 410 && (await res.text()).includes("This site isn't published");
       },
       { timeout: 75_000 },

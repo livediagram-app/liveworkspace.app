@@ -17,14 +17,16 @@
 //   E2E_WORKBENCH=1  the workbench embed e2e (docs/specs/013-workspace/blueprints/workbench-embeds.md, "Testing").
 //   E2E_CACHE_POLICY=off, E2E_WORKSPACE_SITE_OUT: see scripts/e2e-stack/static-serving.mjs and stack.mjs.
 //   E2E_HOST_PORT    also run the host Worker (apps/host, docs/specs/040-publishing/hosting.md) on this port, on the
-//                    api's own local bucket and namespace, so a publish made in the editor is served at
-//                    http://localhost:<port>/?site=<name>; the api's Open goes there (SITES_DEV_ORIGIN). The signed-in
-//                    run sets it (playwright.config.ts) for its publish spec.
+//                    api's own local bucket and namespace, and forward /live/<name> on the editor's origin to it as
+//                    the router does, so a publish made in the editor is served at
+//                    http://localhost:<editor port>/live/<name>/ (the api's Open goes there, APP_BASE_URL). The
+//                    signed-in run sets it (playwright.config.ts) for its publish spec.
 //
 // The stack always acts as the liveworkspace accounts Worker (scripts/e2e-stack/accounts-stand-in.mjs): a key made at
 // boot, its JWKS, the guest handoff, minted access and guest tokens, and the account's API tokens and profiles.
 // Test-only: nothing outside this stack trusts the key.
 
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectorPortOf } from '../../scripts/e2e-stack/inspector-ports.mjs';
@@ -68,15 +70,37 @@ runE2EStack({
   workspace: { paths: ['/explorer'] },
   editorOnly: process.env.E2E_LIVE_ONLY === '1',
   workbench: true,
-  // The guest handoff comes back to this stack's editor, never the router a developer's .dev.vars names.
+  // A published site's free address, /live/<name>, is the host's, as the router forwards it.
+  routes: HOST_PORT ? forwardFreeAddress : undefined,
+  // The guest handoff comes back to this stack's editor, never the router a developer's .dev.vars names; so do free
+  // addresses, which are paths on the app's origin.
   apiVars: [
     `AUTH_ORIGIN:http://localhost:${EDITOR_PORT}`,
-    ...(HOST_PORT ? [`SITES_DEV_ORIGIN:http://localhost:${HOST_PORT}/?site={name}`] : []),
+    ...(HOST_PORT ? [`APP_BASE_URL:http://localhost:${EDITOR_PORT}`] : []),
   ],
 });
 
+// The router's step for published sites (apps/router/src/published-sites.ts): `/live/<name>` and everything under it
+// to the host Worker, path and query kept. `/live/_next/*` starts with `_`, which no name can.
+function forwardFreeAddress(req, res, pathname) {
+  if (!/^\/live\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\/|$)/.test(pathname)) return false;
+  const upstream = http.request(
+    { host: '127.0.0.1', port: HOST_PORT, method: req.method, path: req.url, headers: req.headers },
+    (hostRes) => {
+      res.writeHead(hostRes.statusCode ?? 502, hostRes.headers);
+      hostRes.pipe(res);
+    },
+  );
+  upstream.on('error', () => {
+    res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('host_unreachable');
+  });
+  req.pipe(upstream);
+  return true;
+}
+
 // The host Worker beside the api: the same local R2 bucket and KV namespace (the api's default `.wrangler/state`), and
-// LOCAL_HOSTS so `?site=<name>` picks a site. Stopped with the stack (processes.mjs).
+// LOCAL_HOSTS so any host's `/live/<name>` is that free address. Stopped with the stack (processes.mjs).
 if (HOST_PORT && process.env.E2E_LIVE_ONLY !== '1') {
   run(
     'pnpm',
