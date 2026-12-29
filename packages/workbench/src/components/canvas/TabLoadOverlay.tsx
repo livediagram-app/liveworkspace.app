@@ -1,7 +1,12 @@
 'use client';
 
 import { ApiErrorPage } from '../chrome/ApiErrorPage';
-import { Glyph } from '@liveworkspace/ui';
+import {
+  TAB_LOAD_SKELETON_DELAY_MS,
+  TabLoadSkeleton,
+  useShownAfter,
+  type TabSkeletonShape,
+} from './TabLoadSkeleton';
 
 // Blocking overlay shown over the canvas while the ACTIVE tab's content
 // is still being fetched (docs/specs/006-document/per-tab-storage.md lazy per-tab load), or after that
@@ -12,7 +17,8 @@ import { Glyph } from '@liveworkspace/ui';
 //      canvas" prompt and assumes their document was lost.
 //   2. If they then add an element to that placeholder, the autosave
 //      persists the empty-plus-new tab and WIPES the real server row.
-//      An opaque, pointer-capturing backdrop makes that impossible.
+//      A pointer-capturing overlay makes that impossible (the start and
+//      the empty-canvas card wait for `ready` too, per-tab-storage.md).
 // It renders as the last child of the canvas <main> (which is
 // `relative`), so `absolute inset-0` covers the whole surface including
 // the floating palette. The header + TabBar live outside <main>, so they
@@ -23,12 +29,22 @@ import { Glyph } from '@liveworkspace/ui';
 // EditorHeader is z-modal — an equal z-modal here let this later-DOM
 // overlay paint over the header's site switcher, so the one menu
 // that navigates away from a failed load opened invisibly behind it.
+//
+// Loading takes every press from the first frame but shows nothing for
+// TAB_LOAD_SKELETON_DELAY_MS, so a tab that loads at once never flashes;
+// after that, the skeleton shaped like the tab's content (TabLoadSkeleton,
+// `skeleton` naming the shape) fades in over the placeholder (Work Tracker
+// 2026). Nothing a reader needs is drawn: "Loading tab…" is for a screen
+// reader, from the first frame.
 export function TabLoadOverlay({
   state,
   onRetry,
+  skeleton = 'canvas',
 }: {
   state: 'loading' | 'error';
   onRetry: () => void;
+  /** The shape of the content coming: an editor's canvas, board, page or page column. */
+  skeleton?: TabSkeletonShape;
 }) {
   if (state === 'error') {
     // The opaque backdrop both hides the misleading empty canvas behind
@@ -46,20 +62,21 @@ export function TabLoadOverlay({
       </div>
     );
   }
+  return <TabLoadingOverlay skeleton={skeleton} />;
+}
+
+function TabLoadingOverlay({ skeleton }: { skeleton: TabSkeletonShape }) {
+  const shown = useShownAfter(TAB_LOAD_SKELETON_DELAY_MS);
   return (
-    <div className="absolute inset-0 z-[var(--z-overlay)] flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-      <div className="flex flex-col items-center gap-3">
-        <Glyph
-          size={32}
-          units={32}
-          className="animate-spin text-brand-500 dark:text-brand-400"
-          strokeLinejoin="miter"
-        >
-          <circle cx="16" cy="16" r="12" strokeOpacity="0.18" />
-          <path d="M28 16a12 12 0 0 0-12-12" />
-        </Glyph>
-        <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Loading tab…</p>
-      </div>
+    <div
+      data-tab-load-overlay=""
+      aria-busy="true"
+      className="absolute inset-0 z-[var(--z-overlay)]"
+    >
+      <p role="status" className="sr-only">
+        Loading tab…
+      </p>
+      {shown ? <TabLoadSkeleton shape={skeleton} /> : null}
     </div>
   );
 }
