@@ -337,7 +337,9 @@ Pages button.
 ### Right panel
 
 Down the canvas's right on a desktop, joined to the corner card ("Joined to the corners"), 300 px at the panels' UI
-scale. It holds one thing at a time. **A selection takes it over** (Thomas, 2026-12-28: "that should take precedence
+scale, and 380 px while it holds Style, so the theme previews are bigger, still two to a row (Thomas, 2026-12-29: "I
+want the style sidebar to be wider, so I can show bigger previews, still 2 per row"); Fit keeps the lane at that
+width. It holds one thing at a time. **A selection takes it over** (Thomas, 2026-12-28: "that should take precedence
 if I click an element while style bar is open"): picking a section or element while Style is open closes Style and
 shows that selection's Design panel.
 

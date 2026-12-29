@@ -9,6 +9,13 @@ import { useSiteEditor, type SiteEditorState } from '../site-editor-store';
 
 /** The panel's width, in its own px (at the panels' UI scale). */
 export const SITE_RIGHT_PANEL_WIDTH = 300;
+/** Style's, wider so its theme previews are bigger, still two to a row (Thomas, 2026-12-29). */
+export const SITE_STYLE_PANEL_WIDTH = 380;
+
+/** The panel's width, in its own px, for what it shows. */
+export function rightPanelWidth(content: RightPanelContent): number {
+  return content === 'style' ? SITE_STYLE_PANEL_WIDTH : SITE_RIGHT_PANEL_WIDTH;
+}
 
 /** From this window width up, an Editor's Fit keeps the panel's lane free; narrower, the panel floats over the frame. */
 export const SITE_RIGHT_LANE_MIN_WINDOW = 1200;
@@ -38,7 +45,7 @@ export function useSiteRightPanel(canEdit: boolean): {
   const content = useSiteEditor((s) => rightPanelContent(s, canEdit));
   return {
     content: phone ? null : content,
-    width: SITE_RIGHT_PANEL_WIDTH * scale,
+    width: rightPanelWidth(content) * scale,
     lane: !phone && canEdit && wide,
   };
 }

@@ -12,7 +12,7 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
-import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel';
+import { rightPanelWidth, useSiteRightPanel } from './chrome/right-panel';
 import { useSite } from './useSite';
 import { setPanelFolded, usePanelFolded } from './panel-folds';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
@@ -155,7 +155,7 @@ export function SitePanel({
       side="right"
       label={name}
       top={toolbarTopClearancePx(toolbarScale)}
-      width={SITE_RIGHT_PANEL_WIDTH}
+      width={rightPanelWidth(right.content)}
       scale={panelScale}
       joined
       data={{
