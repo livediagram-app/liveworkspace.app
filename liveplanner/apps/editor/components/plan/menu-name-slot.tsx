@@ -53,15 +53,16 @@ const getEpoch = () => bandEpoch;
 const HEADER_BAND_SELECTOR = '[data-header-band]';
 
 // The slot in the menu box, after the logo (the menu button since Work Tracker 2042) with no hairline between them but
-// 8px of room (the row's 4px gap and 4px more), so the name never touches the logo (owner, 2026-12-29), the chrome's
-// own ink, hidden while it holds nothing. Its width is
+// 8px of room (the row's 4px gap and the logo's own 4px while something follows it, ExplorerMenuButtons LOGO_BTN, Work
+// Tracker 2052), so the name never touches the logo or its wash (owner, 2026-12-29), the chrome's own ink, hidden while
+// it holds nothing. Its width is
 // left out of the room the band needs (canvas-layer-insets MENU_NAME_SLOT_SELECTOR).
 export function MenuNameSlot() {
   return (
     <span
       ref={setMenuNameSlot}
       data-menu-name-slot=""
-      className="ml-1 flex min-w-0 items-center gap-1.5 pr-2 text-slate-800 empty:hidden dark:text-slate-100"
+      className="flex min-w-0 items-center gap-1.5 pr-2 text-slate-800 empty:hidden dark:text-slate-100"
     />
   );
 }

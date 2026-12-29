@@ -155,6 +155,16 @@ describe('on a desktop', () => {
     fireEvent.click(menu);
     expect(onToggle).toHaveBeenCalledWith(menu);
   });
+
+  // Work Tracker 2052: what follows the logo in the menu box (a tab's name, the mode switch) stands 8px clear of its
+  // wash, the row's 4px gap and the logo's own 4px, only while that sibling holds something.
+  it('keeps the logo 8px clear of a name or switch after it, never of an empty slot', () => {
+    phone(false);
+    editor();
+    const logo = screen.getByRole('button', { name: 'Explorer, 3 in Inbox' });
+    expect(logo.className).toContain('[&:has(+*:not(:empty))]:mr-1');
+    expect(logo.className).toContain('shrink-0');
+  });
 });
 
 describe('on a phone', () => {

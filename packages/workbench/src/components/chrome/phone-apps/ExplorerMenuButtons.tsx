@@ -23,8 +23,12 @@ const MENU_BTN =
   'relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition';
 const MENU_OPEN = 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100';
 // The logo as a button: the mark and, where there is room, the wordmark, on the menu button's own height and washes.
+// Whatever follows it in the menu box (a tab's name, the mode switch) stands 8px clear of its wash, the strip's own gap
+// (the row's 4px and 4px more), so neither the wordmark nor the hover and open wash ever touches it (Work Tracker 2052,
+// owner 2026-12-29: "we need a little spacing after the liveplanner logo between it and the tab name, they touch").
+// Only while that sibling holds something: an empty name slot leaves the box's padding even.
 const LOGO_BTN =
-  'relative flex h-9 shrink-0 cursor-pointer items-center rounded-md px-1.5 transition touch-target';
+  'relative flex h-9 shrink-0 cursor-pointer items-center rounded-md px-1.5 transition touch-target [&:has(+*:not(:empty))]:mr-1';
 const LOGO_REST =
   'hover:bg-slate-100 active:bg-slate-200/80 dark:hover:bg-slate-800 dark:active:bg-slate-700/80';
 
