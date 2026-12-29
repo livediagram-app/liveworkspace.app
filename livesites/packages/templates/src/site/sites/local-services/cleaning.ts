@@ -23,7 +23,7 @@ export const CLEANING_SITE: SiteTemplate = {
     'airbnb',
   ],
   theme: templateTheme({
-    type: themeType('outfit', 'dm-sans', 600, 1.25, { headingTracking: -0.025 }),
+    type: themeType('outfit', 'dm-sans', 600, 1.28, { headingTracking: -0.025 }),
     palette: {
       background: '#ecf7f1',
       surface: '#ffffff',
@@ -100,41 +100,63 @@ export const CLEANING_SITE: SiteTemplate = {
               {
                 icon: 'users',
                 title: 'One cleaner, not a rota',
+                image: {
+                  art: 'portrait',
+                  alt: 'Magda, one of our cleaners, in a green Spruce polo at a customer’s front door',
+                },
                 text: 'You meet your cleaner before the first clean. If they are ill or on holiday, we ask before sending anyone else.',
               },
               {
                 icon: 'shield',
                 title: 'Checked and insured',
+                image: {
+                  art: 'stack',
+                  alt: 'A folder of DBS certificates and insurance papers on the office desk',
+                },
                 text: 'Every cleaner is employed by us, DBS-checked, trained for two weeks and covered by £2m public liability insurance.',
               },
               {
                 icon: 'leaf',
                 title: 'Kind products',
+                image: {
+                  art: 'leaf',
+                  alt: 'Refillable glass bottles of plant-based cleaner on a kitchen worktop',
+                },
                 text: 'Plant-based, refillable products that are safe around children and pets. We bring everything, including the hoover.',
               },
               {
                 icon: 'check',
                 title: 'Missed a bit? We come back',
+                image: { art: 'rings', alt: 'A freshly polished hob, its rings shining' },
                 text: 'Tell us within 24 hours and we will put it right for free, usually the next day.',
               },
               {
                 icon: 'calendar',
                 title: 'No contract',
+                image: {
+                  art: 'grid',
+                  alt: 'A kitchen calendar with Thursday cleans marked in green',
+                },
                 text: 'Pause for a holiday or stop altogether with a week’s notice. No fees, no awkward phone calls.',
               },
               {
                 icon: 'heart',
                 title: 'Fair pay',
+                image: {
+                  art: 'sun',
+                  alt: 'Two Spruce cleaners laughing over a cup of tea at the office',
+                },
                 text: 'Our cleaners earn the Real Living Wage or above, with paid holidays and travel time. It is why they stay.',
               },
             ],
           },
         },
         {
-          variant: 'stats.row',
+          variant: 'stats.band',
           content: {
             eyebrow: 'Since 2019',
             heading: 'Spruce in numbers',
+            body: 'Anna Rowe started Spruce in 2019 with one hoover and a borrowed Fiat Panda.',
             items: [
               { title: '640', text: 'Homes cleaned every fortnight' },
               { title: '38', text: 'Cleaners on our team' },
@@ -169,12 +191,12 @@ export const CLEANING_SITE: SiteTemplate = {
           variant: 'testimonials.centred',
           content: {
             eyebrow: 'A customer since 2021',
-            heading: 'What it is like',
+            heading: 'Four years of Thursdays',
             items: [
               {
                 text: 'Magda has cleaned for us every Thursday for four years. She knows which plants to water, that the cat hides under the bed, and she has never once missed a skirting board.',
                 title: 'Rachel Okonjo',
-                meta: 'Fortnightly clean, Hove',
+                meta: 'Weekly clean, Hove',
                 image: { art: 'portrait' },
               },
             ],
