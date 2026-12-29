@@ -250,7 +250,7 @@ export const MEMORIAL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'team.circles',
+          variant: 'team.list',
           content: {
             eyebrow: 'Her family',
             heading: 'Those she leaves',
@@ -338,7 +338,7 @@ export const MEMORIAL_SITE: SiteTemplate = {
               },
             ],
             image: {
-              art: 'arches',
+              art: 'stripes',
               alt: 'Inside St Columba’s, the choir stalls and a window of plain glass',
             },
             fields: [],
@@ -346,7 +346,7 @@ export const MEMORIAL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'Flowers and donations',
             heading: 'Giving in her name',
@@ -396,7 +396,7 @@ export const MEMORIAL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.card',
+          variant: 'cta.centred',
           content: {
             heading: 'Arrangements by J. Whitaker & Sons',
             body: 'For anything about the day, please call the funeral directors, who know our wishes.',
