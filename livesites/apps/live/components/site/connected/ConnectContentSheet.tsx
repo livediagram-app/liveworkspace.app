@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { useEscape } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { isConnectedKind, type Site, type SiteSection } from '@livesites/design/site';
 import { connectedShowOf, kindLabel } from '@livesites/templates/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
@@ -157,19 +158,14 @@ function Sheet({
           <>
             <div className="h-px bg-slate-100 dark:bg-slate-800" />
             {typeof choices === 'object' ? (
-              <div
+              <Callout
+                tone="warning"
+                size="md"
                 role="alert"
-                className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"
+                action={{ label: 'Try Again', onSelect: retry }}
               >
-                <p>{choices.error}</p>
-                <button
-                  type="button"
-                  onClick={retry}
-                  className="mt-2 cursor-pointer font-semibold underline-offset-2 hover:underline"
-                >
-                  Try Again
-                </button>
-              </div>
+                {choices.error}
+              </Callout>
             ) : (
               <ShowOptions
                 kind={kind}

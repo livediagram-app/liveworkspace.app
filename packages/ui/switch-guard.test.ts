@@ -21,6 +21,7 @@ const ROOTS = [
     'livedesign',
     'livehuddle',
     'liveknowledge',
+    'livesites',
   ].flatMap((p) => [`${p}/apps`, `${p}/packages`]),
 ];
 const SKIP_DIRS = new Set([
@@ -83,7 +84,8 @@ function strayRoleSwitches(): string[] {
 }
 
 describe('one switch', () => {
-  it('writes role="switch" only in packages/ui/src/Switch.tsx', () => {
+  // It reads every UI source in the repository: give it room on a loaded machine.
+  it('writes role="switch" only in packages/ui/src/Switch.tsx', { timeout: 30_000 }, () => {
     expect(strayRoleSwitches()).toEqual([]);
   });
 

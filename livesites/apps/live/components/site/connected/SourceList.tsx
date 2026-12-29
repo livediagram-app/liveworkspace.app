@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { isComposingKey } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import type { ConnectedSectionKind } from '@livesites/design/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
 import { connectedApi, ConnectedError } from '@/lib/api/connected';
@@ -118,19 +119,14 @@ export function SourceList({
           ))}
         </div>
       ) : state.status === 'error' ? (
-        <div
+        <Callout
+          tone="warning"
+          size="md"
           role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"
+          action={{ label: 'Try Again', onSelect: () => setAttempt((n) => n + 1) }}
         >
-          <p>{state.message}</p>
-          <button
-            type="button"
-            onClick={() => setAttempt((n) => n + 1)}
-            className="mt-2 cursor-pointer font-semibold text-amber-900 underline-offset-2 hover:underline dark:text-amber-100"
-          >
-            Try Again
-          </button>
-        </div>
+          {state.message}
+        </Callout>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 px-4 py-5 text-center dark:border-slate-700">
           {q.trim() ? (

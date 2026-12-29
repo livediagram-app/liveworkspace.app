@@ -3,7 +3,7 @@
 // that commits once on release, and an on/off switch.
 import { useState } from 'react';
 import { SHUFFLE_KEEP_LABELS } from '@livesites/design/site';
-import { HoverCard } from '@livesites/ui';
+import { HoverCard, SwitchRow } from '@livesites/ui';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 
 const KEEP_HINTS: Record<string, string> = {
@@ -96,7 +96,7 @@ export function CommitSlider({
   );
 }
 
-/** An on/off switch with its label. */
+/** An on/off switch with its label: the house SwitchRow, its words named by a hover card. */
 export function Switch({
   label,
   description,
@@ -110,27 +110,13 @@ export function Switch({
 }) {
   return (
     <HoverCard title={label} description={description} block>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        onClick={() => onChange(!on)}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md text-left text-xs font-medium text-slate-600 md:min-h-8 dark:text-slate-300"
+      <SwitchRow
+        checked={on}
+        onChange={onChange}
+        className="min-h-11 text-xs font-medium text-slate-600 md:min-h-8 dark:text-slate-300"
       >
         {label}
-        <span
-          aria-hidden
-          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-            on ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-600'
-          }`}
-        >
-          <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-              on ? 'translate-x-4' : 'translate-x-0.5'
-            }`}
-          />
-        </span>
-      </button>
+      </SwitchRow>
     </HoverCard>
   );
 }
