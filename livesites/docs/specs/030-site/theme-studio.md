@@ -87,6 +87,13 @@ to read results, investigate and fix"). The rules live in the type system, not i
   carry one), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
   way every pair passes the contrast check, and the panel shows the dark palette's six swatches with the same
   "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
+- **A band in the text colour stays a dark band** (a Statement hero, a Big footer, an Inset Card, any box painted in
+  the text colour; Thomas, 2026-12-29, the template review): where the dark palette is drawn on a light theme, its
+  text and background colours swap to the dark palette's surface and text inside it (`bandDarkCss`, the band's
+  `ls-band` class), so it reads as a dark band with light words, never a near-white slab on a dark page; its accent
+  is the dark palette's where that shows on the surface (3:1), else the dark text. The Bar header keeps its own rule
+  (the surface, with the text colour). A theme whose own palette is dark draws such bands as they are, so no
+  template whose palette is dark uses them (site-templates.md "Quality bar").
 - Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
   colour changed by hand drops a dark pair made for the old palette, so it is derived afresh.
 - **Preview**: with Off or Follow System the site toolbar (on a phone, where it has no room, Style's Dark Mode for Visitors itself)

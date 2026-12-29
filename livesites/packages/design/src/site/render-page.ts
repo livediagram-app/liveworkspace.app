@@ -13,7 +13,7 @@ import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { darkScope } from './dark-scope';
-import { isDark } from './colour';
+import { contrastRatio, isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { treeHasLogos } from './render-logo';
@@ -83,6 +83,23 @@ export function headerBandCss(theme: SiteTheme, options: { editor?: boolean } = 
   return darkScope(theme, options)?.(HEADER_BAND_DARK, '.ls-hd-band') ?? '';
 }
 
+/** A band in the text colour (a Statement hero, a Big footer, an Inset Card) where the dark palette is drawn on a light
+ *  theme (theme-studio.md "Dark Mode for Visitors"): its text and background colours swap to the dark palette's
+ *  surface and text, so it stays a dark band with light words rather than turning into a near-white slab, and its
+ *  accent is the dark palette's where that shows on the surface. A theme whose own palette is dark draws its bands as
+ *  they are (sites.test.ts keeps them out of its templates). */
+export function bandDarkCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
+  if (isDark(theme.palette.background)) return '';
+  const scope = darkScope(theme, options);
+  if (!scope) return '';
+  const d = darkPalette(theme);
+  const shows = contrastRatio(d.accent, d.surface) >= 3;
+  return scope(
+    `--ls-text:${d.surface};--ls-background:${d.text};--ls-band-accent:${shows ? d.accent : d.text};--ls-band-accent-ink:${shows ? d['accent-ink'] : d.surface}`,
+    '.ls-band',
+  );
+}
+
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
 export function siteSharedCss(
   site: Pick<Site, 'theme'>,
@@ -91,6 +108,7 @@ export function siteSharedCss(
   const dark = [
     darkModeCss(site.theme, { editor: options.editor }),
     headerBandCss(site.theme, options),
+    bandDarkCss(site.theme, options),
   ]
     .filter(Boolean)
     .join('\n');

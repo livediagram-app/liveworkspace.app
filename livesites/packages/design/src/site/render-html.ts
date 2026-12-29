@@ -224,6 +224,12 @@ function navHtml(node: SiteNode, ctx: Ctx): string {
   return `<nav ${attrs(node, 'ls-nav', ctx)} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${menuLinks}${ctx.menuButtons ?? ''}</div></details></nav>`;
 }
 
+/** Whether a box is painted in the text colour (a dark band on a light page). */
+function inkGround(p: SiteNode['props']): boolean {
+  const ground = groundOf(p.background);
+  return !!ground && 'token' in ground && ground.token === 'text';
+}
+
 function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
   if (!section && hiddenEverywhere(node)) return '';
   const p = node.props;
@@ -235,9 +241,9 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const tag =
         section?.kind === 'header' ? 'header' : section?.kind === 'footer' ? 'footer' : 'section';
       const width = p.width && p.width !== 'normal' ? ` ls-w-${p.width}` : '';
-      // A header band in the text colour (the Bar header), which a dark palette draws in its surface (headerBandCss).
-      const ground = section?.kind === 'header' ? groundOf(p.background) : undefined;
-      const band = ground && 'token' in ground && ground.token === 'text' ? ' ls-hd-band' : '';
+      // A band in the text colour, which a dark palette keeps dark: the Bar header in its surface (headerBandCss),
+      // any other band with its colours swapped (bandDarkCss).
+      const band = !inkGround(p) ? '' : section?.kind === 'header' ? ' ls-hd-band' : ' ls-band';
       const sid = section
         ? ` id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}"`
         : '';
@@ -286,7 +292,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // box of its own.
         return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
       }
-      const look = `${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}`;
+      const look = `${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}${inkGround(p) ? ' ls-band' : ''}`;
       const inner = logoItemHtml(node, ctx) ?? kids();
       return `<div ${attrs(node, `ls-stack${eq}${look}`, ctx)}>${bg()}${p.marquee ? marqueeHtml(inner, !!ctx.options.editor) : inner}</div>`;
     }
