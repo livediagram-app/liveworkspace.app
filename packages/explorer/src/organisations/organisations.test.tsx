@@ -254,6 +254,59 @@ describe("an organisation's page", () => {
     expect(within(orgPane).getByRole('button', { name: 'Invite People' })).toBeTruthy();
   });
 
+  it('draws its Audit Log with the team’s toolbar: Help and Export CSV at the tab bar’s right end from lg', async () => {
+    const was = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('min-width: 1024px'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const at = Date.UTC(2026, 10, 30, 12);
+      render(
+        <Explorer
+          app="liveplanner"
+          client={
+            createFakeIndex({
+              audit: [
+                {
+                  team: ORG,
+                  id: 'e1',
+                  type: 'organisation_changed',
+                  app: 'liveworkspace',
+                  actor: { id: 'user_me', name: 'Sam Doe' },
+                  subject: null,
+                  itemId: null,
+                  title: 'Northwind',
+                  detail: { change: 'renamed' },
+                  occurredAt: at,
+                },
+              ],
+            }).client
+          }
+          view={{ kind: 'organisation', id: ORG, tab: 'audit' }}
+          onNavigate={vi.fn()}
+          itemHref={(i) => `/p/${i.id}`}
+          onCreate={vi.fn()}
+          viewerId="user_me"
+          heroHidden
+          teams={[{ id: 't1', name: 'Design' }]}
+          teamsHost={fakeHost('admin')}
+          helpHref={() => 'https://x.test/help/explorer/organisations/'}
+        />,
+      );
+      await waitFor(() => expect(document.querySelector('[data-audit-event]')).toBeTruthy());
+      const bar = document.querySelector<HTMLElement>('[data-organisation-tabs-controls]')!;
+      expect(
+        within(bar).getByRole('link', { name: 'Help: the Audit Log' }).getAttribute('href'),
+      ).toBe('https://x.test/help/collaboration/teams/audit-log/');
+      expect(within(bar).getByRole('button', { name: 'Export CSV' })).toBeTruthy();
+    } finally {
+      window.matchMedia = was;
+    }
+  });
+
   it("gives its member the directory alone, and asks to join a team they're not in", async () => {
     const host = fakeHost('member');
     page({ kind: 'organisation', id: ORG }, host);

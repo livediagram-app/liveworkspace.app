@@ -27,6 +27,7 @@ import {
 import { isAbort } from '../data/errors';
 import { useExplorer } from '../explorer/context';
 import { NotFoundCard } from '../explorer/NotFoundCard';
+import { registerControlsSlot } from '../explorer/space-tabs/controls-slot';
 import { NewTeamDialog } from '../teams/NewTeamDialog';
 import { useTeams } from '../teams/context';
 import { initialsOf } from '../teams/team-details';
@@ -433,69 +434,78 @@ function OrganisationView({
         ) : null}
       </header>
 
-      <div
-        role="tablist"
-        aria-label={organisation.name}
-        data-organisation-tabs=""
-        className="relative -mx-1 flex gap-1 overflow-x-auto border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] max-sm:gap-0 dark:border-slate-700"
-      >
-        {tabs.map((t) => {
-          const on = t === shown;
-          const count =
-            t === 'requests'
-              ? page.requests.length
-              : t === 'teams'
-                ? page.teams.length
-                : t === 'courses'
-                  ? toDo
-                  : null;
-          return (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              id={`organisation-tab-${t}`}
-              aria-selected={on}
-              aria-controls={`organisation-panel-${t}`}
-              tabIndex={on ? 0 : -1}
-              data-organisation-tab={t}
-              onClick={() => go(t)}
-              onKeyDown={(e) => {
-                const at = tabs.indexOf(t);
-                const next =
-                  e.key === 'ArrowRight'
-                    ? tabs[(at + 1) % tabs.length]
-                    : e.key === 'ArrowLeft'
-                      ? tabs[(at - 1 + tabs.length) % tabs.length]
-                      : e.key === 'Home'
-                        ? tabs[0]
-                        : e.key === 'End'
-                          ? tabs[tabs.length - 1]
-                          : undefined;
-                if (!next) return;
-                e.preventDefault();
-                go(next);
-                requestAnimationFrame(() =>
-                  document.getElementById(`organisation-tab-${next}`)?.focus(),
-                );
-              }}
-              className={`${TAB} ${on ? TAB_ON : TAB_OFF}`}
-            >
-              <span className="text-optical-line">{ORGANISATION_TAB_LABELS[t]}</span>
-              {count ? (
-                <span
-                  className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
-                    on
-                      ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  <span className="text-optical-line">{count.toLocaleString()}</span>
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
+      {/* The bar: the tabs, and from `lg` the open tab's controls at its right end (the Audit Log's Help and Export
+          CSV), in the slot a space's tab bar keeps (space-tabs/controls-slot.ts), the row's line running under both. */}
+      <div className="-mx-1 flex min-w-0" data-organisation-tabs-bar="">
+        <div
+          role="tablist"
+          aria-label={organisation.name}
+          data-organisation-tabs=""
+          className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] max-sm:gap-0 dark:border-slate-700"
+        >
+          {tabs.map((t) => {
+            const on = t === shown;
+            const count =
+              t === 'requests'
+                ? page.requests.length
+                : t === 'teams'
+                  ? page.teams.length
+                  : t === 'courses'
+                    ? toDo
+                    : null;
+            return (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                id={`organisation-tab-${t}`}
+                aria-selected={on}
+                aria-controls={`organisation-panel-${t}`}
+                tabIndex={on ? 0 : -1}
+                data-organisation-tab={t}
+                onClick={() => go(t)}
+                onKeyDown={(e) => {
+                  const at = tabs.indexOf(t);
+                  const next =
+                    e.key === 'ArrowRight'
+                      ? tabs[(at + 1) % tabs.length]
+                      : e.key === 'ArrowLeft'
+                        ? tabs[(at - 1 + tabs.length) % tabs.length]
+                        : e.key === 'Home'
+                          ? tabs[0]
+                          : e.key === 'End'
+                            ? tabs[tabs.length - 1]
+                            : undefined;
+                  if (!next) return;
+                  e.preventDefault();
+                  go(next);
+                  requestAnimationFrame(() =>
+                    document.getElementById(`organisation-tab-${next}`)?.focus(),
+                  );
+                }}
+                className={`${TAB} ${on ? TAB_ON : TAB_OFF}`}
+              >
+                <span className="text-optical-line">{ORGANISATION_TAB_LABELS[t]}</span>
+                {count ? (
+                  <span
+                    className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+                      on
+                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
+                        : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <span className="text-optical-line">{count.toLocaleString()}</span>
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          ref={registerControlsSlot}
+          data-organisation-tabs-controls=""
+          className="hidden shrink-0 items-center gap-2 border-b border-slate-200 pb-1 pl-3 pr-1 pt-1 empty:pl-0 lg:flex dark:border-slate-700"
+        />
       </div>
 
       <div
