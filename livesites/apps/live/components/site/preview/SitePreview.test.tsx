@@ -12,7 +12,7 @@ import {
   PreviewButton,
   previewStartRoute,
 } from './PreviewButton';
-import { PREVIEW_SANDBOX, wirePreviewDocument } from './PreviewFrame';
+import { PREVIEW_SANDBOX, wirePreviewPage } from './PreviewFrame';
 import { backToEditor, FORMS_NOTICE, SitePreview } from './SitePreview';
 
 const ctx: {
@@ -130,12 +130,19 @@ describe('the Preview view', () => {
   });
 });
 
+// A blank page of its own, as the preview's frame holds: a detached frame's document.
+function blankPage(): Document {
+  const holder = document.createElement('iframe');
+  document.body.appendChild(holder);
+  return holder.contentDocument!;
+}
+
 describe('the preview page’s presses', () => {
   function page(body: string) {
-    const doc = document.implementation.createHTMLDocument('p');
+    const doc = blankPage();
     doc.body.innerHTML = body;
     const handlers = { current: { onPage: vi.fn(), onFormTried: vi.fn() } };
-    wirePreviewDocument(doc, handlers);
+    wirePreviewPage(doc, handlers);
     const press = (el: Element, init: MouseEventInit = {}) => {
       const e = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
       el.dispatchEvent(e);
@@ -199,7 +206,7 @@ describe('the forms notice', () => {
       expect(screen.queryByText(FORMS_NOTICE)).toBeNull();
       // The frame's document is the view's to wire; here its handler is called as a press on the form would.
       const f = document.querySelector<HTMLIFrameElement>('iframe[data-site-preview]')!;
-      const doc = document.implementation.createHTMLDocument('p');
+      const doc = blankPage();
       doc.body.innerHTML = '<form><button type="submit">Send</button></form>';
       Object.defineProperty(f, 'contentDocument', { value: doc });
       act(() => {

@@ -32,11 +32,11 @@ export { REPORT_PATH } from './page-shell';
 export { sha256Hex } from './hash';
 // The editor's Preview of the unpublished draft (docs/specs/004-interface-design/site-editor.md "Preview").
 export {
-  previewDocument,
+  previewPage,
   previewLinkFor,
   previewPageOf,
   withFormsOff,
   PREVIEW_FORM_ATTR,
-  type PreviewDocument,
+  type PreviewPage,
   type PreviewOptions,
 } from './preview';

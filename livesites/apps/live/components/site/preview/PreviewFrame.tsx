@@ -7,6 +7,7 @@
 // opens a tab of its own, and a form's button says forms are off. An edit redraws it where it was scrolled to.
 import { useEffect, useRef } from 'react';
 import { builtMarkup, setSrcdoc } from '@livesites/ui';
+import { startAnimations } from '@livesites/design/site';
 import { deferPictures, fillPictures } from '../pictures/site-pictures';
 import { previewLinkAction } from './preview-links';
 
@@ -30,7 +31,7 @@ type Props = {
 type Handlers = Pick<Props, 'onPage' | 'onFormTried'>;
 
 /** Wires a freshly loaded preview document's presses. Its listeners go with it when the next document replaces it. */
-export function wirePreviewDocument(doc: Document, handlers: { current: Handlers }): void {
+export function wirePreviewPage(doc: Document, handlers: { current: Handlers }): void {
   doc.addEventListener('click', (e) => {
     // The target is the frame's own node, from another window, so `instanceof Element` never holds: test for closest.
     const target = e.target as Element | null;
@@ -85,9 +86,13 @@ export function PreviewFrame({ html, route, ownerId, title, width, onPage, onFor
         frame.removeEventListener('load', onLoad);
         const doc = frame.contentDocument;
         if (!doc) return;
-        wirePreviewDocument(doc, handlers);
+        wirePreviewPage(doc, handlers);
         fillPictures(doc, ownerId);
         if (y) frame.contentWindow?.scrollTo(0, y);
+        // The page's entrances, as its published script plays them, from here: the sandbox runs no script
+        // (docs/specs/030-site/animation.md "The editor and Preview"). Run after the scroll, so what is in view
+        // shows as it is.
+        startAnimations(doc);
       };
       frame.addEventListener('load', onLoad);
       // The renderer's own markup: every piece of content in it escaped (builtMarkup's contract). The editor's own

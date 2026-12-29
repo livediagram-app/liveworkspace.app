@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { scanTags } from './html';
 import {
   PREVIEW_FORM_ATTR,
-  previewDocument,
+  previewPage,
   previewLinkFor,
   previewPageOf,
   withFormsOff,
@@ -13,9 +13,9 @@ import { bakerySite } from './testing/fixture-site';
 
 const pageHref = (route: string) => `/site/abc/preview${route === '/' ? '' : route}`;
 
-describe('previewDocument', () => {
+describe('previewPage', () => {
   it('draws a whole document with the build base rules, the theme and its fonts', () => {
-    const doc = previewDocument(bakerySite(), 'home', { pageHref });
+    const doc = previewPage(bakerySite(), 'home', { pageHref });
     expect(doc.html.startsWith('<!doctype html>')).toBe(true);
     expect(doc.html).toContain('<main');
     expect(doc.html).toContain('@layer ls-reset,ls-base;');
@@ -25,7 +25,7 @@ describe('previewDocument', () => {
   });
 
   it('points page links at the preview, never at the bare route', () => {
-    const { html } = previewDocument(bakerySite(), 'home', { pageHref });
+    const { html } = previewPage(bakerySite(), 'home', { pageHref });
     const hrefs = scanTags(html)
       .filter((t) => !t.closing && t.name === 'a')
       .map((t) => t.attrs.get('href'));
@@ -35,8 +35,8 @@ describe('previewDocument', () => {
   });
 
   it('switches every form off: no address, no method, marked', () => {
-    const doc = previewDocument(bakerySite(), 'visit', { pageHref });
-    const home = previewDocument(bakerySite(), 'home', { pageHref });
+    const doc = previewPage(bakerySite(), 'visit', { pageHref });
+    const home = previewPage(bakerySite(), 'home', { pageHref });
     const withForm = [doc, home].find((d) => d.hasForms)!;
     expect(withForm).toBeTruthy();
     const forms = scanTags(withForm.html).filter((t) => !t.closing && t.name === 'form');
@@ -50,7 +50,7 @@ describe('previewDocument', () => {
   });
 
   it('carries no script', () => {
-    const { html } = previewDocument(bakerySite(), 'home', { pageHref });
+    const { html } = previewPage(bakerySite(), 'home', { pageHref });
     expect(scanTags(html).some((t) => t.name === 'script')).toBe(false);
   });
 });

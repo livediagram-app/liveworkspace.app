@@ -25,7 +25,7 @@ export type PreviewOptions = {
   connected?: Readonly<Record<string, ConnectedState>>;
 };
 
-export type PreviewDocument = {
+export type PreviewPage = {
   /** The whole document, for an iframe's `srcdoc`. */
   html: string;
   /** The browser tab's words, as the published page's. */
@@ -79,11 +79,7 @@ export function withFormsOff(html: string): string {
 }
 
 /** One page of the draft as a visitor would see it, its links kept inside the preview and its forms off. */
-export function previewDocument(
-  site: Site,
-  pageId: string,
-  options: PreviewOptions,
-): PreviewDocument {
+export function previewPage(site: Site, pageId: string, options: PreviewOptions): PreviewPage {
   const rendered = renderSitePage(site, pageId, {
     linkFor: previewLinkFor(site, options.pageHref),
     ...(options.connected ? { connected: options.connected } : {}),

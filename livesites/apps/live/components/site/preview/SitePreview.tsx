@@ -2,12 +2,12 @@
 
 // The Preview (docs/specs/004-interface-design/site-editor.md "Preview"): the editor page at `/site/<id>/preview`
 // draws this in the editor's place, under the editor's own load, sign in and grants, so only someone who can open the
-// site sees it. The latest draft, drawn by the published build's renderer (@livesites/site-build's previewDocument),
+// site sees it. The latest draft, drawn by the published build's renderer (@livesites/site-build's previewPage),
 // full width and interactive; it follows the draft live, as the editor's room brings each edit. Its pages are
 // addresses of their own, so Back, Forward and a reload work as on the published site.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BREAKPOINT_WIDTHS, type Breakpoint } from '@livesites/design/site';
-import { previewDocument, previewPageOf, siteOfTabs } from '@livesites/site-build';
+import { previewPage, previewPageOf, siteOfTabs } from '@livesites/site-build';
 import { useEditorContext } from '@/app/site/[id]/EditorContext';
 import { editorHref, previewHref, previewRouteFromPath } from '@/lib/preview-path';
 import { useConnectedReads } from '../connected/useConnectedReads';
@@ -70,7 +70,7 @@ export function SitePreview() {
   const doc = useMemo(
     () =>
       site && page && siteId
-        ? previewDocument(site, page.id, {
+        ? previewPage(site, page.id, {
             pageHref: (r) => previewHref(siteId, r),
             connected,
           })
