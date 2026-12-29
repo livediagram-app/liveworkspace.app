@@ -106,7 +106,7 @@ export const APP_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.cards',
           content: {
             eyebrow: 'What it does',
             heading: 'Everything your plants would tell you, if they could.',
@@ -116,34 +116,40 @@ export const APP_SITE: SiteTemplate = {
                 icon: 'image',
                 title: 'Name it from a photo',
                 text: 'Point your camera at a leaf and get the species, its quirks and a care plan in seconds.',
-                image: { art: 'leaf', alt: 'The camera naming a peace lily from one leaf' },
+                image: { art: 'blob', alt: 'The camera naming a peace lily from one leaf' },
               },
               {
                 icon: 'calendar',
                 title: 'Reminders that adapt',
                 text: 'Watering slows in winter and speeds up in a heatwave, automatically.',
+                image: {
+                  art: 'waves',
+                  alt: 'A watering reminder that moved a day later in the cold',
+                },
               },
               {
                 icon: 'stethoscope',
                 title: 'Plant doctor',
                 text: 'Yellow leaves, brown tips or tiny flies? Photograph it and find out why.',
+                image: { art: 'leaf', alt: 'A yellowing leaf checked by the plant doctor' },
               },
               {
                 icon: 'lightbulb',
                 title: 'Light meter',
                 text: 'Your phone measures the light by each window, so plants go where they will thrive.',
+                image: { art: 'sun', alt: 'The light meter reading a sunny windowsill' },
               },
             ],
           },
         },
         {
-          variant: 'testimonials.centred',
+          variant: 'testimonials.single',
           content: {
             eyebrow: 'From the App Store',
             heading: 'What people say',
             items: [
               {
-                text: 'I have killed every plant I have ever owned. Eight months on Pocket Garden and my flat looks like a garden centre. The reminders are the only notifications I do not ignore.',
+                text: 'I had killed every plant I ever owned. Eight months on, my flat looks like a garden centre.',
                 title: 'Tilly R.',
                 meta: 'Five-star review, App Store',
                 image: { art: 'portrait', alt: 'Tilly with a shelf of thriving houseplants' },
@@ -152,7 +158,7 @@ export const APP_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.row',
+          variant: 'logos.badges',
           content: {
             eyebrow: 'As seen in',
             heading: 'Recommended by the people who know plants',
@@ -161,7 +167,6 @@ export const APP_SITE: SiteTemplate = {
               { title: 'The Potting Bench' },
               { title: 'Green Living Weekly' },
               { title: 'Urban Jungle Podcast' },
-              { title: 'The Allotment Show' },
             ],
           },
         },
@@ -196,7 +201,7 @@ export const APP_SITE: SiteTemplate = {
               { text: 'See the Plans', link: pageLink('pricing') },
             ],
             image: {
-              art: 'leaf',
+              art: 'stack',
               alt: 'Three phones showing the plant list, a reminder and a diagnosis',
             },
           },
@@ -279,31 +284,6 @@ export const APP_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'gallery.story',
-          content: {
-            eyebrow: 'A week with the app',
-            heading: 'What using it looks like',
-            items: [
-              {
-                image: { art: 'leaf', alt: 'Monday: photographing a new pothos' },
-                title: 'Monday: a new plant, named and added',
-              },
-              {
-                image: { art: 'waves', alt: 'Wednesday: a watering reminder for the ferns' },
-                title: 'Wednesday: the ferns need a drink',
-              },
-              {
-                image: { art: 'blob', alt: 'Friday: the plant doctor checking a yellow leaf' },
-                title: 'Friday: a yellow leaf, explained',
-              },
-              {
-                image: { art: 'sun', alt: 'Sunday: the light meter on the bedroom windowsill' },
-                title: 'Sunday: finding the sunniest spot',
-              },
-            ],
-          },
-        },
-        {
           variant: 'cta.split',
           content: {
             heading: 'Try everything free for 14 days',
@@ -333,7 +313,7 @@ export const APP_SITE: SiteTemplate = {
               { text: 'Download on the App Store', link: appStore },
               { text: 'Get It on Google Play', link: googlePlay },
             ],
-            image: { art: 'leaf', alt: 'A windowsill of small potted succulents' },
+            image: { art: 'arches', alt: 'A windowsill of small potted succulents' },
           },
         },
         {
@@ -437,7 +417,10 @@ export const APP_SITE: SiteTemplate = {
               { text: 'Email Support', link: support },
               { text: 'See Features', link: pageLink('features') },
             ],
-            image: { art: 'leaf', alt: 'A support person repotting a plant at the Bristol office' },
+            image: {
+              art: 'portrait',
+              alt: 'A support person repotting a plant at the Bristol office',
+            },
           },
         },
         {
