@@ -171,9 +171,9 @@ The glue between the apps: what liveworkspace is, each app in its own colours, h
 moves between them, and the one account that joins them.
 
 1. **Hero** (Thomas picked Option 1, "Quiet Orbit", of the hero's redesign review): "Everything your team makes,
-   live in one workspace", then one sentence, never a paragraph naming the apps: "Seven real-time apps on one free
-   account. Every link opens straight into the work, with everyone already in it." (the count in words from the
-   listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
+   live in one workspace", then one sentence, never a paragraph naming the apps: "Every app on one free account,
+   all real-time. Every link opens straight into the work, with your team and your AI agents already in it."
+   (owner, 2026-12-29: it never counts the apps, so a new app needs no copy change). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
    here after) and **Explore the apps**; signed in, the same two places show **Open Explorer** (primary, `/explorer`) and
    **Our Apps** (secondary, `#apps`) instead, in boxes of the same size and position (a fixed width from `sm`, full
    width on a phone), so nothing moves when the session resolves. Under them, one row: three ticked promises
