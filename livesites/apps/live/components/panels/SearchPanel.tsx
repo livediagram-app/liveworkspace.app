@@ -398,8 +398,8 @@ export function SearchPanel({
             {...ask.field({
               label: 'Search',
               placeholder: tabs
-                ? 'Search sites, folders, teams, tabs, elements, help...'
-                : 'Search sites, folders, teams, help...',
+                ? 'Search sites, folders, teams, tabs, elements, help…'
+                : 'Search sites, folders, teams, help…',
               controls: listId,
               expanded: flatItems.length > 0,
               activeDescendant: flatItems.length > 0 ? optionId(activeIndex) : undefined,

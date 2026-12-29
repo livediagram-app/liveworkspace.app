@@ -81,7 +81,7 @@ export function ImageDropZone({
       >
         <UploadIcon />
         <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-          {uploading ? 'Uploading...' : prompt}
+          {uploading ? 'Uploading…' : prompt}
         </p>
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
           {hint ?? imageSizeHint(IMAGE_TYPES_LABEL, MAX_IMAGE_MB)}
