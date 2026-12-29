@@ -206,11 +206,14 @@ The content of the editor's floating Explorer panel, a mini dashboard (liveworks
   (`panel/PanelWidget.tsx`): Comments Here, Here Now and Recent (`explorer/space-dash/ItemCards.tsx`), Waiting on Me
   and Due Soon (`MoreCards.tsx`, their headings leading to the Inbox), Live Now (Home's), and any of Home's added
   kinds (`home/AddedWidget.tsx`); each a chunk of its own;
-- New <Kind> (`panel/PanelNew.tsx`), Home's New, left of Edit Widgets and hidden while arranging or where the host
-  passes `canCreate={false}`;
-- Edit Widgets, which the host's header holds (`ExplorerPanelHeaderSlot` among its `headerActions`; without one it
-  keeps a row of its own): Home's `LayoutBar`, `WidgetEditBar` and Add Widget, saved per person in this browser
-  (`panel/usePanelLayout.ts`, `liveworkspace:explorer-panel-layout:<person>`);
+- New <Kind> (`panel/PanelNew.tsx`), Home's New, then Open Explorer (`panel/PanelOpenExplorer.tsx`, a link to the one
+  Explorer on liveworkspace.app on the open item's place, Work Tracker 2042), which the host's header holds
+  (`ExplorerPanelHeaderSlot` among its `headerActions`; without one they keep a row of its own); New is not drawn
+  where the host passes `canCreate={false}`;
+- the widget menu on every widget and on This <Kind> (Work Tracker 2039, no Edit Widgets mode): the workbench's one
+  `WidgetMenu` and opener, which the host hands in as `widgetMenu` (`panel/widget-menu-kit.ts`), with Customise…, the
+  moves, Add Widget…, Reset Widgets and Remove, each saved at once per person in this browser
+  (`panel/usePanelLayout.ts`, `liveworkspace:explorer-panel-layout:<person>`), Remove and Reset with an Undo;
 - the host's `footer`, with the Inbox link and its count at its end (`panel/PanelInboxLink.tsx`; none where the app
   has no Inbox).
 

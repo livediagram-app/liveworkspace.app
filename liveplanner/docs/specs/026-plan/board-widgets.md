@@ -260,7 +260,9 @@ A team that opens the same slice every standup ("My Bugs", "Due This Week") save
 
 ## The widget menu
 
-Every widget has a menu of its own (Work Tracker 2031), so a widget is changed or taken off where it sits.
+Every widget has a menu of its own (Work Tracker 2031), so a widget is changed or taken off where it sits. It is the one widget menu every app's widgets share, the
+editors' Explorer panel's too (Work Tracker 2039), from the workbench
+([liveworkspace widget-menu.md](../../../../liveworkspace/docs/specs/011-workbench/widget-menu.md)).
 
 - **Opening it**: right-click on a widget, a long press on it on a touch screen, or, with the widget focused, the
   Menu key, Shift+F10 or Enter. It opens at the press (at the widget's lower left from the keyboard), as the card

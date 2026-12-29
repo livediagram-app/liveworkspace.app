@@ -3,17 +3,17 @@
 Derived from [phone-apps-drawer.md](../phone-apps-drawer.md). The spec decides; this file only adds engineering
 precision. Paths are relative to the repository root.
 
-| File                                                                          | Role                                                                                                                                            |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/workbench/src/components/chrome/phone-apps/phone-apps-store.ts`     | The module store the corner actions publish to on a phone; `usePublishPhoneApps`, `usePhoneApps`                                                |
-| `packages/workbench/src/components/chrome/phone-apps/phone-apps-tiles.ts`     | `phoneAppsTiles`: which tiles show, from the published actions, the call, the Inbox and the app (pure)                                          |
-| `packages/workbench/src/components/chrome/phone-apps/ExplorerMenuButtons.tsx` | The menu card's buttons: the hamburger from the phone breakpoint up, the logo and Apps below it; Apps, its unread dot and the drawer while open |
-| `packages/workbench/src/components/chrome/phone-apps/AppsDrawer.tsx`          | The drawer's header, tiles, the item's own actions and the Account row, in `PhoneDrawer`                                                        |
-| `packages/workbench/src/components/item-call/useItemCallAction.ts`            | Start or join the item's call: shared by `ItemCallButton` and the Call tile                                                                     |
-| `packages/workbench/src/components/chrome/EditorCornerActions.tsx`            | On a phone draws no card (clears its room) and publishes its props instead                                                                      |
-| `liveknowledge/apps/editor/components/chrome/TopRowActions.tsx`               | The same for liveknowledge's top-row actions                                                                                                    |
-| `packages/workbench/src/components/chrome/phone-toolbar-items.ts`             | `PHONE_TOP_ROW_CARD`: a phone's 56 px card, 44 px items                                                                                         |
-| Each editor's `components/chrome/ToolbarExplorerButton.tsx`                   | Draws `ExplorerMenuButtons`; on a phone passes no `logo` to its menu card (the logo is in the card)                                             |
+| File                                                                          | Role                                                                                                                                                                           |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/workbench/src/components/chrome/phone-apps/phone-apps-store.ts`     | The module store the corner actions publish to on a phone; `usePublishPhoneApps`, `usePhoneApps`                                                                               |
+| `packages/workbench/src/components/chrome/phone-apps/phone-apps-tiles.ts`     | `phoneAppsTiles`: which tiles show, from the published actions, the call, the Inbox and the app (pure)                                                                         |
+| `packages/workbench/src/components/chrome/phone-apps/ExplorerMenuButtons.tsx` | The menu card's buttons: the app's logo as the Explorer panel's button from the phone breakpoint up, the logo as Apps below it; Apps, its unread dot and the drawer while open |
+| `packages/workbench/src/components/chrome/phone-apps/AppsDrawer.tsx`          | The drawer's header, tiles, the item's own actions and the Account row, in `PhoneDrawer`                                                                                       |
+| `packages/workbench/src/components/item-call/useItemCallAction.ts`            | Start or join the item's call: shared by `ItemCallButton` and the Call tile                                                                                                    |
+| `packages/workbench/src/components/chrome/EditorCornerActions.tsx`            | On a phone draws no card (clears its room) and publishes its props instead                                                                                                     |
+| `liveknowledge/apps/editor/components/chrome/TopRowActions.tsx`               | The same for liveknowledge's top-row actions                                                                                                                                   |
+| `packages/workbench/src/components/chrome/phone-toolbar-items.ts`             | `PHONE_TOP_ROW_CARD`: a phone's 56 px card, 44 px items                                                                                                                        |
+| Each editor's `components/chrome/ToolbarExplorerButton.tsx`                   | Draws `ExplorerMenuButtons` in its menu card, which leads with the logo at every width                                                                                         |
 
 ## The store
 
@@ -53,11 +53,15 @@ and `--corner-card-span` and sends `CORNER_CARD_EVENT` (`sayCornerCard(null)` a 
 
 ## The menu card
 
-- `ExplorerMenuButtons({ app, open, onToggle, buttonRef, itemId, inbox })`. From the phone breakpoint up it is the
-  hamburger (`h-9 w-9`, the Inbox badge, `aria-label` `Explorer, n in Inbox`). On a phone: the logo button
+- `ExplorerMenuButtons({ app, open, onToggle, buttonRef, itemId, inbox, wordmarkClassName })`. From the phone
+  breakpoint up it is the app's logo as a button (`data-explorer-logo`, `data-dock-button`, `h-9`, the shared `Brand`
+  with no `href`, its wordmark `hidden lg:inline` unless the host passes its own, the Inbox badge, `aria-label`
+  `Explorer` or `Explorer, n in Inbox`, `aria-haspopup="dialog"`, `aria-expanded`), toggling the panel with itself as
+  the anchor (Work Tracker 2042: no hamburger, and no link to the Explorer page; `MenuCardLogo` and the menu cards'
+  `logo` prop are gone). On a phone: the logo button
   (`BrandMark` in an `h-9 w-9` button, which `PHONE_TOP_ROW_CARD` grows to 44 px; `aria-label="Explorer"`,
   `aria-expanded`, the same `onToggle` with itself as the anchor, `data-phone-logo`) and `AppsButton`.
-- Both track `UI·Opened·ToolbarExplorer` on opening, as the hamburger did.
+- Both track `UI·Opened·ToolbarExplorer` on opening, as the hamburger did before them.
 - `AppsButton`: `aria-label` `Apps` or `Apps, n in Inbox`, `aria-haspopup="dialog"`, `aria-expanded`; the dot is a
   `span` with `data-unread-dot`. Opening tracks `UI·Opened·PhoneApps`.
 
@@ -82,7 +86,7 @@ the link` when refused.
   the corner card's props, Call only with a call source that may start or a live call, Copy Link hidden Offline, Inbox
   only signed in and never for livehuddle.
 - `phone-apps-store.test.ts`: shape listeners hear a change of words or tiles, not a new closure; live ones hear both.
-- `ExplorerMenuButtons.test.tsx`: the hamburger on a desktop; the logo (opening the panel) and Apps on a phone; the
+- `ExplorerMenuButtons.test.tsx` and each editor's `ToolbarExplorerButton.test.tsx`: the logo as the panel's button on a desktop (no hamburger, no link); the logo (opening the panel) and Apps on a phone; the
   unread dot and its name.
 - `AppsDrawer.test.tsx`: the header words, Explorer is a link to the Explorer page (no panel opens), Share closes and
   opens Share, Copy Link copies, the Account row opens Account, Sign In for a guest.
