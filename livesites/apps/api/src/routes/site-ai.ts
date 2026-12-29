@@ -1,6 +1,7 @@
 // Describing with AI, `POST /api/site-ai` (docs/specs/030-site/site-ai.md): the person's words for one section (the
-// Section Library's Describe a New One) or a whole first site (Start a Site's Describe It) go to a model with the
-// library's kinds, variants, templates and themes as context (@livesites/templates/site/describe), and the reply is
+// Section Library's Describe a New One), a whole first site (Start a Site's Describe It) or a new page (Add Page's
+// Build with AI, whose words are the page's brief) go to a model with the library's kinds, variants, templates and
+// themes as context (@livesites/templates/site/describe), and the reply is
 // read before it is answered, asked once more when it does not read. The request is built here from `purpose`: the
 // caller sends only its words, never a prompt. Which AI answers is Ask's rule (@liveworkspace/ask/server openAiDraft):
 // the person's or the team's key unless built-in AI was picked, else built-in AI on Ask's daily count and, with Pro on,
@@ -28,12 +29,16 @@ import {
   type SiteAiResponse,
 } from '@livesites/api-schema';
 import {
+  PAGE_BRIEF_MAX,
   SECTION_DESCRIBE_MAX,
   SITE_DESCRIBE_MAX,
+  describePageMessage,
+  describePageSystem,
   describePrompt,
   describeSiteMessage,
   describeSiteSystem,
   parseDescribed,
+  parseDescribedPage,
   parseDescribedSite,
 } from '@livesites/templates/site/describe';
 import { accountCredentials } from '../auth/accounts';
@@ -46,8 +51,18 @@ type ModelRequest = Parameters<AiDraft['ask']>[0];
 const ID_MAX = 200;
 // The first ask, and one more when its reply does not read.
 const ASKS_MAX = 2;
-// Built-in AI's wait for one answer: a section's is short; a whole site's every word is longer (site-ai.md "The route").
-const BUILT_IN_TIMEOUT_MS = { section: 30_000, site: 60_000 } as const;
+// Built-in AI's wait for one answer: a section's is short; a page's longer; a whole site's every word longer still
+// (site-ai.md "The route").
+const BUILT_IN_TIMEOUT_MS = { section: 30_000, page: 45_000, site: 60_000 } as const;
+// The reply's cap in tokens.
+const MAX_TOKENS = { section: 1_500, page: 4_000, site: 8_000 } as const;
+// The longest words each purpose takes: a page's are its brief.
+const WORDS_MAX = {
+  section: SECTION_DESCRIBE_MAX,
+  page: PAGE_BRIEF_MAX,
+  site: SITE_DESCRIBE_MAX,
+} as const;
+const PURPOSES: readonly SiteAiPurpose[] = ['section', 'site', 'page'];
 
 const CODES: AiDraftCodes<Exclude<SiteAiError, AiDraftSharedCode>> = {
   unavailable: 'site_ai_unavailable',
@@ -94,8 +109,16 @@ export function siteAiRequest(
   previous?: string,
 ): ModelRequest {
   const section = purpose === 'section' ? describePrompt(words) : null;
-  const system = section ? section.system : describeSiteSystem();
-  const message = section ? section.message : describeSiteMessage(words);
+  const system = section
+    ? section.system
+    : purpose === 'page'
+      ? describePageSystem()
+      : describeSiteSystem();
+  const message = section
+    ? section.message
+    : purpose === 'page'
+      ? describePageMessage(words)
+      : describeSiteMessage(words);
   const messages: ModelRequest['messages'] = [{ role: 'user', content: message }];
   if (previous !== undefined) {
     messages.push({ role: 'assistant', content: previous.slice(0, 6_000) });
@@ -105,12 +128,16 @@ export function siteAiRequest(
         'That reply could not be read. Answer again with the JSON alone, in the shape asked for, using only the ids listed.',
     });
   }
-  return { system, messages, maxTokens: purpose === 'section' ? 1_500 : 8_000, effort: 'low' };
+  return { system, messages, maxTokens: MAX_TOKENS[purpose], effort: 'low' };
 }
 
 /** Whether a reply reads for its purpose. */
 export const readsAs = (purpose: SiteAiPurpose, reply: string): boolean =>
-  purpose === 'section' ? parseDescribed(reply) !== null : parseDescribedSite(reply) !== null;
+  purpose === 'section'
+    ? parseDescribed(reply) !== null
+    : purpose === 'page'
+      ? parseDescribedPage(reply) !== null
+      : parseDescribedSite(reply) !== null;
 
 export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
   if (ctx.segments.length !== 2) return notFound();
@@ -124,11 +151,9 @@ export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
   const body = await bodyOf(ctx.request);
   if (!body) return refuse(400, 'site_ai_invalid', SITE_AI_WORDS.invalid);
   const siteId = idOf(body['siteId']);
-  const purpose: SiteAiPurpose | null =
-    body['purpose'] === 'section' || body['purpose'] === 'site' ? body['purpose'] : null;
+  const purpose = PURPOSES.find((p) => p === body['purpose']) ?? null;
   const words = typeof body['words'] === 'string' ? body['words'].trim() : '';
-  const max = purpose === 'site' ? SITE_DESCRIBE_MAX : SECTION_DESCRIBE_MAX;
-  if (!siteId || !purpose || !words || words.length > max)
+  if (!siteId || !purpose || !words || words.length > WORDS_MAX[purpose])
     return refuse(400, 'site_ai_invalid', SITE_AI_WORDS.invalid);
 
   // The role is the index's grant on the site, never the request: only an Editor is answered. No grant is a site kept

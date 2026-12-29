@@ -1,9 +1,9 @@
 // Describing with AI, `POST /api/site-ai` (docs/specs/030-site/site-ai.md): the body, the answer and the fixed words of
 // every refusal. The api builds the model's request itself from `purpose`; the caller sends only the person's words.
 
-/** What is being described: one section (the Section Library's Describe a New One) or a whole first site (Start a
- *  Site's Describe It). */
-export type SiteAiPurpose = 'section' | 'site';
+/** What is being described: one section (the Section Library's Describe a New One), a whole first site (Start a
+ *  Site's Describe It), or a new page's sections (Add Page's Build with AI, whose words are the page's brief). */
+export type SiteAiPurpose = 'section' | 'site' | 'page';
 
 export type SiteAiRequest = {
   siteId: string;

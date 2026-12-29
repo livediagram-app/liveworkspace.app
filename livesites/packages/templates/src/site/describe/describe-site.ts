@@ -114,7 +114,7 @@ function fencedBlock(reply: string): string | undefined {
 }
 
 /** The JSON object in a reply: the whole reply, a fenced block, or the outermost braces. */
-function jsonOf(reply: string): unknown {
+export function jsonOf(reply: string): unknown {
   const tries = [
     reply,
     fencedBlock(reply),
@@ -299,11 +299,12 @@ export function mergeContent(base: SectionContent, words: SectionContent): Secti
 
 // --- The guard: nothing of the template's business is left --------------------------------------------------------
 
-const PHONE = /(?:\+\d{1,3}[\s-]?|\b0)\d[\d\s-]{7,13}\d\b/g;
-const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/g;
-const STREET =
+/** A phone number in running text (nine digits or more is a number, fewer a time or a count). */
+export const PHONE = /(?:\+\d{1,3}[\s-]?|\b0)\d[\d\s-]{7,13}\d\b/g;
+export const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/g;
+export const STREET =
   /^\d+[a-z]?\s+[A-Z][\w'’ .-]*\b(?:Street|Road|Lane|Yard|Way|Avenue|Place|Square|Row|Hill|Close|Court|Terrace|Quay|Wharf|Mews|Drive|Gardens|Parade|Walk)$/;
-const digitsIn = (s: string) => s.replace(/\D/g, '').length;
+export const digitsIn = (s: string) => s.replace(/\D/g, '').length;
 /** `s` without the sentence's punctuation at its end: a scan, not `/[.!?,:;]+$/`, which retried a run of it. */
 function withoutEndPunctuation(s: string): string {
   let end = s.length;
@@ -441,7 +442,7 @@ function tidyItem(i: ItemContent): ItemContent {
 }
 
 /** Content without empty words, buttons, items or fields; a form the reply gave no fields keeps the plain ones. */
-function tidy(c: SectionContent, hadFields: boolean): SectionContent {
+export function tidy(c: SectionContent, hadFields: boolean): SectionContent {
   const out: SectionContent = { ...c };
   for (const k of TEXT_KEYS) if (!out[k]?.trim()) delete out[k];
   if (out.image && !out.image.alt) delete out.image.alt;
@@ -452,7 +453,8 @@ function tidy(c: SectionContent, hadFields: boolean): SectionContent {
   return out;
 }
 
-const hasWords = (c: SectionContent) =>
+/** Whether a section has any words a visitor reads. */
+export const hasWords = (c: SectionContent) =>
   !!(c.eyebrow || c.heading || c.body || c.note || c.items?.length);
 
 // --- The site ---------------------------------------------------------------------------------------------------
