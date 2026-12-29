@@ -699,4 +699,20 @@ describe('item changes on a section with no lists', () => {
     expect(out.code).toBe('not_allowed');
     expect(out.message).toMatch(/has no items to change\.$/);
   });
+
+  it('names a section with no layout by its kind', () => {
+    const site = bakery();
+    const page = site.pages[0]!;
+    const target = sectionsOf(site, page.id).find(
+      (x) => x.id !== SITE_HEADER && x.id !== SITE_FOOTER,
+    )!;
+    const bare: Site = {
+      ...site,
+      sections: site.sections.map((x) =>
+        x.id === target.id ? { ...x, variant: undefined, root: { ...x.root, children: [] } } : x,
+      ),
+    };
+    const out = refused([{ op: 'duplicate_item', section: target.id, item: 1 }], withSite(bare));
+    expect(out.message).toBe(`Section ${target.id} (${target.kind}) has no items to change.`);
+  });
 });

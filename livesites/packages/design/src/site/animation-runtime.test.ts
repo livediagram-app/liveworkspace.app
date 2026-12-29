@@ -79,8 +79,7 @@ const runScript = (p: ReturnType<typeof page>): void =>
     innerHeight: 800,
     IntersectionObserver: p.FakeIO,
   });
-const runTwin = (p: ReturnType<typeof page>) =>
-  startAnimations(p.doc, p.FakeIO as never);
+const runTwin = (p: ReturnType<typeof page>) => startAnimations(p.doc, p.FakeIO as never);
 
 describe.each([
   ['the published script', runScript],
