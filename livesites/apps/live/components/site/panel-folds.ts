@@ -1,35 +1,51 @@
 'use client';
 // Which Design panel groups are folded (site-editor.md "Design panel", "Groups in containers"): by the group's name,
-// the same for every selection, kept in this browser so a group folded stays folded.
+// the same for every selection, kept in this browser so a group folded or opened stays so. A group the person has not
+// touched follows FOLDED_AT_FIRST: the finer settings start folded, what the selection is (its words, picture, items,
+// look and where its answers go) starts open (Thomas, 2026-12-29: "collapse categories in the right sidebar by default
+// except the most critical ones").
 import { useSyncExternalStore } from 'react';
 
-const KEY = 'livesites.panel-folded';
-const listeners = new Set<() => void>();
-let folded: ReadonlySet<string> | null = null;
+/** The groups that start folded until the person opens them. */
+export const FOLDED_AT_FIRST: ReadonlySet<string> = new Set([
+  'Layout',
+  'Background',
+  'Colour',
+  'Frame',
+  'Size',
+  'Orientation',
+  'Visibility',
+  'Motion',
+  'Around the Pages',
+]);
 
-function read(): ReadonlySet<string> {
-  if (folded) return folded;
+const KEY = 'livesites.panel-folds';
+const listeners = new Set<() => void>();
+type Folds = Readonly<Record<string, boolean>>;
+let folds: Folds | null = null;
+
+function read(): Folds {
+  if (folds) return folds;
+  const out: Record<string, boolean> = {};
   try {
     const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);
-    const list: unknown = raw ? JSON.parse(raw) : [];
-    folded = new Set(
-      Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [],
-    );
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+      for (const [k, v] of Object.entries(parsed)) if (typeof v === 'boolean') out[k] = v;
   } catch {
-    folded = new Set();
+    // Unreadable: every group as it starts.
   }
-  return folded;
+  folds = out;
+  return folds;
 }
 
-const EMPTY: ReadonlySet<string> = new Set();
+const isFolded = (all: Folds, title: string): boolean => all[title] ?? FOLDED_AT_FIRST.has(title);
 
 export function setPanelFolded(title: string, fold: boolean): void {
-  const next = new Set(read());
-  if (fold) next.add(title);
-  else next.delete(title);
-  folded = next;
+  const next = { ...read(), [title]: fold };
+  folds = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify([...next]));
+    localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     // Private mode or full storage: the fold still holds for this visit.
   }
@@ -42,14 +58,14 @@ export function usePanelFolded(title: string): boolean {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => read().has(title),
-    () => EMPTY.has(title),
+    () => isFolded(read(), title),
+    () => isFolded({}, title),
   );
 }
 
-/** Tests start with every group open. */
+/** Tests start with nothing touched. */
 export function resetPanelFoldsForTests(): void {
-  folded = new Set();
+  folds = {};
   try {
     localStorage.removeItem(KEY);
   } catch {

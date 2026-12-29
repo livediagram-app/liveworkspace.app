@@ -14,6 +14,7 @@ import { blankSite } from '@livesites/templates/site';
 import type { PropEditor } from '../SiteDesignPanel';
 import { MotionControls } from './MotionControls';
 import { playOnCanvas } from './motion-play';
+import { resetPanelFoldsForTests, setPanelFolded } from '../panel-folds';
 
 const set = vi.fn();
 
@@ -35,7 +36,12 @@ const node = (type: SiteNode['type'], props: NodeProps = {}): SiteNode => ({
   props,
 });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  // Motion starts folded (panel-folds.ts FOLDED_AT_FIRST); these tests work in it open.
+  resetPanelFoldsForTests();
+  setPanelFolded('Motion', false);
+});
 afterEach(cleanup);
 
 describe('Motion', () => {

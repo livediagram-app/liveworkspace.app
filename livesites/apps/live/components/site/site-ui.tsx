@@ -3,7 +3,7 @@
 // and the panel shell, built from the toolbar surface, the docked sidebar and the phone drawer every editor uses. On a
 // desktop a panel is the right panel, docked down the canvas's right and joined to the Share card above it
 // ("Joined to the corners"); on a phone, a bottom sheet.
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CountBadge, HoverCard, lucideGlyph } from '@livesites/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
@@ -15,6 +15,7 @@ import type { HelpArticleKey } from '@/lib/help-articles';
 import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel';
 import { useSite } from './useSite';
 import { setPanelFolded, usePanelFolded } from './panel-folds';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { lucideChevronDown } from '@liveworkspace/icons/lucide';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
@@ -170,6 +171,13 @@ export function PanelSection({
   children: ReactNode;
 }) {
   const folded = usePanelFolded(title);
+  // Clipped while it moves: from a fold until it has finished opening.
+  const [moving, setMoving] = useState(folded);
+  useEffect(() => {
+    if (folded) setMoving(true);
+    // No transition runs under reduced motion, so nothing would say it has finished.
+    else if (prefersReducedMotion()) setMoving(false);
+  }, [folded]);
   return (
     // Each group of related settings in a container of its own, so the categories read apart at a glance
     // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together").
@@ -177,7 +185,7 @@ export function PanelSection({
       data-panel-section={title}
       className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 last:mb-3 dark:border-slate-700/50 dark:bg-slate-800/35"
     >
-      <div className={`flex items-center gap-2 ${folded ? '' : 'mb-2.5'}`}>
+      <div className="flex items-center gap-2">
         <h3 className="min-w-0 flex-1">
           <button
             type="button"
@@ -187,13 +195,27 @@ export function PanelSection({
           >
             <span className="min-w-0 flex-1 truncate">{title}</span>
             <FoldChevron
-              className={`shrink-0 transition-transform duration-micro motion-reduce:transition-none ${folded ? '-rotate-90' : ''}`}
+              className={`shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${folded ? '-rotate-90' : ''}`}
             />
           </button>
         </h3>
         {folded ? null : aside}
       </div>
-      {folded ? null : children}
+      {/* Its settings ease open and shut (the KB's UI Motion rule): the row's height runs from 0fr to 1fr, still under
+          reduced motion. Kept mounted and inert while folded; clipped only while folded or moving, so focus rings and
+          slider thumbs are never cut off once it is open. */}
+      <div
+        data-panel-body=""
+        inert={folded || undefined}
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && !folded) setMoving(false);
+        }}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${folded ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
+      >
+        <div className={`min-h-0 ${folded || moving ? 'overflow-hidden' : ''}`}>
+          <div className="pt-2.5">{children}</div>
+        </div>
+      </div>
     </section>
   );
 }

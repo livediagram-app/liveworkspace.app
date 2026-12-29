@@ -353,7 +353,12 @@ shows that selection's Design panel.
   Colour, Frame, Visibility and the rest) sits in a container of its own, a rounded tinted card with a hairline
   border and its name at its top, 12 px from its neighbours and the panel's sides.
   A group's name folds and unfolds it, a chevron at its right (Thomas, 2026-12-29: "let me collapse and expand the
-  categories in the right sidebar"); which are folded is kept in this browser, by name, for every selection.
+  categories in the right sidebar"); which are folded is kept in this browser, by name, for every selection. Untouched,
+  the finer groups start folded (Layout, Background, Colour, Frame, Size, Orientation, Visibility, Motion, Around the
+  Pages) and what the selection is starts open (Content, its picture, icon, logo or link, its items, its Look, where
+  its answers go) (Thomas, 2026-12-29: "collapse categories in the right sidebar by default except the most critical
+  ones"). A group eases open and shut, its height and its settings' opacity over 200 ms, still under reduced motion
+  (Thomas: "they should animate open and closing").
 - **Style**, while it is open from the bottom-right Style button (an Editor's): see [Style](#style) below. Opening
   Style shows it in the panel's place; closing it (its X, Escape, or the Style button again) brings back Design if
   something is still selected.

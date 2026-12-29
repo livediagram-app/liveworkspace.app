@@ -12,13 +12,13 @@ afterEach(() => {
   resetPanelFoldsForTests();
 });
 
-function mount() {
+function mount(title = 'Content') {
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
   act(() =>
     root.render(
-      <PanelSection title="Layout">
+      <PanelSection title={title}>
         <p>Gap</p>
       </PanelSection>,
     ),
@@ -27,18 +27,33 @@ function mount() {
 }
 
 describe('a Design panel group folds from its name', () => {
-  it('hides and shows its settings, and remembers the fold', () => {
+  const body = (host: HTMLElement) => host.querySelector('[data-panel-body]')!;
+  const head = (host: HTMLElement) => host.querySelector('button')!;
+  it('folds and opens, its settings kept but inert while folded, and remembers it', () => {
     const { host, root } = mount();
-    const head = host.querySelector('button')!;
-    expect(head.getAttribute('aria-expanded')).toBe('true');
-    expect(host.textContent).toContain('Gap');
-    act(() => head.click());
-    expect(head.getAttribute('aria-expanded')).toBe('false');
-    expect(host.textContent).not.toContain('Gap');
+    expect(head(host).getAttribute('aria-expanded')).toBe('true');
+    expect(body(host).hasAttribute('inert')).toBe(false);
+    act(() => head(host).click());
+    expect(head(host).getAttribute('aria-expanded')).toBe('false');
+    expect(body(host).hasAttribute('inert')).toBe(true);
+    expect(body(host).className).toContain('grid-rows-[0fr]');
     act(() => root.unmount());
     const again = mount();
-    expect(again.host.textContent).not.toContain('Gap');
-    act(() => again.host.querySelector('button')!.click());
-    expect(again.host.textContent).toContain('Gap');
+    expect(head(again.host).getAttribute('aria-expanded')).toBe('false');
+    act(() => head(again.host).click());
+    expect(body(again.host).className).toContain('grid-rows-[1fr]');
+  });
+
+  it('starts the finer settings folded and what the selection is open', () => {
+    expect(head(mount('Layout').host).getAttribute('aria-expanded')).toBe('false');
+    expect(head(mount('Motion').host).getAttribute('aria-expanded')).toBe('false');
+    expect(head(mount('Content').host).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps a group the person opened open, even one that starts folded', () => {
+    const { host, root } = mount('Colour');
+    act(() => head(host).click());
+    act(() => root.unmount());
+    expect(head(mount('Colour').host).getAttribute('aria-expanded')).toBe('true');
   });
 });
