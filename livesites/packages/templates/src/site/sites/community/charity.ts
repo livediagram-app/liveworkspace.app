@@ -100,7 +100,7 @@ export const CHARITY_SITE: SiteTemplate = {
               { text: 'I Need Help', link: pageLink('help') },
             ],
             image: {
-              art: 'rings',
+              art: 'arches',
               alt: 'The open front door of the day centre on Old Market Street, morning light inside',
             },
           },
@@ -161,7 +161,7 @@ export const CHARITY_SITE: SiteTemplate = {
             heading: 'Darren, housed in 2025',
             items: [
               {
-                text: 'Kemi from outreach found me under the M32 three mornings running and never once told me what to do. Eight months later I had a key. I still see her for a brew every other Thursday.',
+                text: 'Kemi found me under the M32 three mornings running and never told me what to do. Eight months later I had a key.',
                 title: 'Darren',
                 meta: 'Now volunteers at the day centre breakfast',
                 image: { art: 'portrait' },
@@ -170,7 +170,7 @@ export const CHARITY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.row',
+          variant: 'logos.band',
           content: {
             eyebrow: 'Funded and supported by',
             heading: 'With thanks to',
@@ -318,7 +318,7 @@ export const CHARITY_SITE: SiteTemplate = {
         'If you are homeless or about to be in Bristol, Open Door Trust can help today. Call the outreach line or come to the day centre in Old Market. Free and confidential.',
       sections: [
         {
-          variant: 'hero.centred',
+          variant: 'hero.split',
           content: {
             eyebrow: 'Get help',
             heading: 'Nowhere to sleep tonight? Ring us now.',
@@ -574,7 +574,7 @@ export const CHARITY_SITE: SiteTemplate = {
               { text: 'Apply to Volunteer', link: volunteer },
               { text: 'How We Work', link: pageLink('what') },
             ],
-            image: { art: 'rings', alt: 'Volunteers serving breakfast at the day centre hatch' },
+            image: { art: 'plate', alt: 'Volunteers serving breakfast at the day centre hatch' },
           },
         },
         {
@@ -619,12 +619,8 @@ export const CHARITY_SITE: SiteTemplate = {
                 text: 'Two references, and a DBS check for befrienders, which we pay for.',
               },
               {
-                title: 'Induction',
-                text: 'A Saturday morning of training on boundaries, safety and listening.',
-              },
-              {
-                title: 'Shadow, then start',
-                text: 'Your first shift alongside someone who has done it for years.',
+                title: 'Induction, then start',
+                text: 'A Saturday morning of training, then a first shift beside someone who has done it for years.',
               },
             ],
           },
