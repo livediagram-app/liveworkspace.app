@@ -44,7 +44,7 @@ export const PERSONAL_SITE: SiteTemplate = {
           variant: 'hero.split',
           content: {
             eyebrow: 'Product designer, Bristol',
-            heading: 'I design calm software for complicated jobs.',
+            heading: 'I design calm tools for difficult work.',
             body: 'For ten years I have worked with nurses, engineers and council teams on the tools they use all day. I make hard things feel obvious, then I test them with the people who will use them.',
             buttons: [
               { text: 'See My Work', link: pageLink('work') },
@@ -189,36 +189,6 @@ export const PERSONAL_SITE: SiteTemplate = {
                 text: 'Twelve forms became one, and residents now see when their pothole is booked in. Calls to the contact centre fell by a third.',
                 image: { art: 'peaks' },
               },
-            ],
-          },
-        },
-        {
-          variant: 'gallery.grid',
-          content: {
-            eyebrow: 'Process',
-            heading: 'From the sketchbook',
-            items: [
-              {
-                image: { art: 'grid', alt: 'Paper prototypes on a ward desk' },
-                title: 'Paper prototypes on the ward',
-              },
-              {
-                image: { art: 'stack', alt: 'A stack of sketchbooks' },
-                title: 'A year of sketchbooks',
-              },
-              {
-                image: { art: 'waves', alt: 'A wireframe flow pinned up' },
-                title: 'The repair journey',
-              },
-              {
-                image: { art: 'sun', alt: 'A workshop with engineers' },
-                title: 'Workshop with engineers',
-              },
-              {
-                image: { art: 'blob', alt: 'Colour studies for a dark mode' },
-                title: 'Night-shift colours',
-              },
-              { image: { art: 'rings', alt: 'Icon sketches' }, title: 'Icons for gloved hands' },
             ],
           },
         },
