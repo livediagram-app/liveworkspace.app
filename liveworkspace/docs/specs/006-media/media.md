@@ -237,7 +237,10 @@ profile (APP2), its Adobe colour transform (APP14) and its Exif Orientation, wri
 one tag, so a phone's portrait photo still stands up (and an editor turns a JPEG without re-encoding it by uploading it again with that tag rewritten: `@liveworkspace/media` orientation.ts, liveplanner's item-types.md "Turning a picture"). The segments between a progressive JPEG's scans go the same
 way, and whatever follows its end of image (a phone's second picture with its own Exif and GPS, a motion photo's
 video) is dropped: only the first picture is shown. A malformed JPEG is refused (`415 malformed_jpeg`) rather than
-stored with what it should have lost.
+stored with what it should have lost. Only a JPEG whose segments don't hold is answered so: a fault in the service
+itself is a `500` with its stack in the log, never blamed on the file. The stripper is tested as wrangler bundles the
+Worker (`bundle.test.ts`), as well as file by file: the bundle once left orientation.ts's constants unset, and every
+JPEG was refused as malformed.
 
 A PNG, WebP or GIF loses its metadata the same way (Work Tracker 1950), every chunk walked left to right with its
 length checked against the bytes there are, kept chunks copied as they were, never re-encoded:
