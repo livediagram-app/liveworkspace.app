@@ -19,7 +19,8 @@ button keeps the top-left corner, and Undo/Redo, the Plan strip and zoom sit in 
 - While a board, Sheet, view or Dashboard fills the tab (or is maximised), its own name rides in the box
   ([The name rides in the menu box](../026-plan/plan-board.md)): the chrome's ink, 14 px at regular weight (never
   bold), cut short with an ellipsis past 16rem (`IN_BOX_TITLE_CLASS`, `menu-name-slot.tsx`), a name alone, never an
-  icon beside it.
+  icon beside it, 8 px clear of the logo before it (owner, 2026-12-29: "after the liveplanner logo we need spacing
+  between it and the tab name").
 - Every name in the box renames on a single click, whichever it is (a board's, a Sheet's, a chart's, a
   Dashboard's): in the box a click has nothing else to do. In an element's own header a press moves the element, so
   there a double-click renames, as before.
