@@ -120,8 +120,6 @@ function Sheet({
       name="Connect Content"
       title="Connect Content"
       help="dataElements"
-      side="right"
-      width={440}
       onClose={onClose}
       footer={
         <div className="flex shrink-0 items-center gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
