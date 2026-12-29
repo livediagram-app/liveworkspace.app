@@ -66,7 +66,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Selected projects',
             heading: 'Recent work',
             body: 'Three buildings finished in the last two years.',
             items: [
@@ -143,7 +142,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Work',
             heading: 'Fifteen years, sixty buildings, one way of working.',
             body: 'A selection of finished projects, from a two-room bothy to a public library. Each one began with a walk around the site.',
             buttons: [
@@ -156,7 +154,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'Built',
             heading: 'Selected projects',
             body: 'Photographs by the people who live and work in them, wherever we can.',
             items: [
@@ -202,7 +199,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Details',
             heading: 'Close up',
             items: [
               {
@@ -231,7 +227,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Archive',
             heading: 'Earlier projects',
             body: 'Every building since we opened the studio.',
             items: [
@@ -288,7 +283,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'The studio',
             heading: 'Eleven of us, above a stonemason’s yard.',
             body: 'Isla Quarry and Euan Lane founded the practice in 2011 in the loft above the yard where we still work. You can hear the chisels most mornings, which keeps us honest about materials.\n\nWe are small enough that the person who draws your building is the person who visits the site.',
             buttons: [{ text: 'Start a Project', link: pageLink('contact') }],
@@ -311,7 +305,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'team.cards',
           content: {
-            eyebrow: 'People',
             heading: 'Who you will work with',
             body: 'Every project has a director and a project architect from the first visit to the last snag.',
             items: [
@@ -345,7 +338,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'How we work',
             heading: 'From first visit to handover',
             body: 'Every project follows the same four stages, at its own pace.',
             items: [
@@ -375,7 +367,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Clients',
             heading: 'In their words',
             items: [
               {
@@ -411,7 +402,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Contact',
             heading: 'Tell us about your site.',
             body: 'A few lines, a location and a rough budget are plenty to start. We reply to every enquiry within a week.',
             items: [
@@ -436,7 +426,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Before you write',
             heading: 'Questions we are often asked',
             items: [
               {
@@ -461,7 +450,6 @@ export const ARCHITECT_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'From the studio',
             heading: 'Euan Lane, director',
             body: 'The best brief we were ever given was one line: make it somewhere we will want to stay.',
             buttons: [],

@@ -99,7 +99,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Latest',
             heading: 'This month’s episodes',
             body: 'Out at 5am every Thursday, an hour or so each.',
             buttons: [{ text: 'Every Episode', link: pageLink('episodes') }],
@@ -143,7 +142,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Reviews',
             heading: 'Heard on the night shift',
             items: [
               {
@@ -277,7 +275,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'Start here',
             heading: 'Listener favourites',
             body: 'If you are new, these are the four episodes people ask for most.',
             buttons: [{ text: 'Listen Now', link: pageLink('listen') }],
@@ -329,7 +326,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'About the show',
             heading: 'Made by two people who used to work nights.',
             body: 'We met producing the overnight phone-in on local radio, where the best callers were always the ones on shift. In 2023 we bought two microphones and started asking them about it properly.',
             buttons: [
@@ -345,7 +341,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'What we believe',
             heading: 'Why one guest an hour',
             body: 'Nobody who works at 3am has been asked a long question about it. We give them an hour, record where they work, and cut nothing for time.',
             buttons: [{ text: 'Hear an Episode', link: pageLink('episodes') }],
@@ -355,7 +350,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'Who makes it',
             heading: 'Four people, one studio',
             body: 'Recorded at Kelham Sound in Sheffield and on location.',
             items: [
@@ -389,7 +383,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Press',
             heading: 'What they wrote',
             items: [
               {
@@ -413,7 +406,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'cta.centred',
           content: {
-            eyebrow: 'Say hello',
             heading: 'We read every email, usually at 2am.',
             body: 'Guest ideas, corrections and kind words all go to the same inbox.',
             buttons: [
@@ -450,7 +442,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Where to listen',
             heading: 'Every app we are on',
             body: 'All free, same episodes, same 5am on Thursday.',
             items: [
@@ -497,7 +488,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'New to podcasts?',
             heading: 'Three steps, two minutes',
             body: 'If your phone came with a podcast app, start there.',
             items: [
@@ -516,7 +506,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'Listening questions',
             items: [
               {
@@ -563,7 +552,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Sponsorship',
             heading: 'Reach people who listen right to the end.',
             body: 'Our listeners are nurses, drivers, carers and early risers who play a whole episode in one go. We read every ad ourselves and only take sponsors we would use.',
             buttons: [
@@ -579,7 +567,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'Audience',
             heading: 'Who is listening',
             body: 'From our host’s figures and 2,400 listener survey replies, autumn 2026.',
             items: [
@@ -593,7 +580,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Rates',
             heading: 'Host-read, every time',
             body: 'Read by Nadia or Owen in their own words, never a script read cold.',
             items: [
@@ -625,7 +611,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Our rules',
             heading: 'How we take sponsors',
             body: 'So listeners keep trusting the reads.',
             items: [
@@ -650,7 +635,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'logos.row',
           content: {
-            eyebrow: 'Past sponsors',
             heading: 'Brands that have backed the show',
             items: [
               { title: 'Hallam Coffee' },
@@ -663,7 +647,6 @@ export const PODCAST_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Book a slot',
             heading: 'Tell us about your brand',
             body: 'Owen replies within two working days with dates and the media kit.',
             items: [

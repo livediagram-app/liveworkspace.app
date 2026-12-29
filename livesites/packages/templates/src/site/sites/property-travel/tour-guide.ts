@@ -100,7 +100,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Along the way',
             heading: 'Where we walk',
             items: [
               { title: 'Edinburgh Castle' },
@@ -117,7 +116,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Our tours',
             heading: 'Three walks, every day',
             body: 'Groups of fourteen at most, so you can always hear and always ask.',
             items: [
@@ -151,7 +149,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'Your guides',
             heading: 'Locals, historians and very good storytellers.',
             body: 'Every Old Town Walks guide is a Scottish Blue Badge or Green Badge guide, trained and examined on the city’s history. Most of us were born within a mile of the Mercat Cross.\n\nWe are not reading from a script. Ask us anything.',
             buttons: [{ text: 'Private Tours', link: pageLink('private') }],
@@ -164,7 +161,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'testimonials.centred',
           content: {
-            eyebrow: 'Guests',
             heading: 'Rated 4.9 by over 3,000 walkers',
             items: [
               {
@@ -199,7 +195,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Tours',
             heading: 'Pick your walk.',
             body: 'All tours leave from the Mercat Cross on the High Street, beside St Giles’ Cathedral. Wear comfortable shoes: the Old Town is steep and cobbled.',
             buttons: [
@@ -261,7 +256,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'The Old Town Story',
             heading: 'The route, stop by stop',
             items: [
               {
@@ -295,7 +289,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'On the day',
             heading: 'Before you walk',
             items: [
               {
@@ -328,7 +321,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Private tours',
             heading: 'Your own guide, your own pace.',
             body: 'For families, school trips, company days and anyone with a particular passion, from the Scottish Enlightenment to the cafes where today’s best-loved children’s books were written.',
             buttons: [
@@ -344,7 +336,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Private tour prices',
             heading: 'One price for the whole group',
             body: 'Up to 15 people per guide. Larger groups are split with two or more guides.',
             items: [
@@ -379,7 +370,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Themes',
             heading: 'Popular private routes',
             body: 'Or tell us what you love and we will build a walk around it.',
             items: [
@@ -409,7 +399,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Recent private groups',
             heading: 'Who we have walked with',
             items: [
               { title: 'Hen and stag parties' },
@@ -442,7 +431,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Reviews',
             heading: 'Three thousand walkers, one opinion.',
             body: 'We read every review and pass the kind ones to our guides. Here are a few of our favourites from 2026.',
             buttons: [
@@ -455,7 +443,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'stats.cards',
           content: {
-            eyebrow: 'By the numbers',
             heading: 'Since our first walk in 2014',
             items: [
               { title: '4.9', text: 'Average rating' },
@@ -495,7 +482,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Groups',
             heading: 'Schools and private groups',
             items: [
               {
@@ -539,7 +525,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Book',
             heading: 'Save your place.',
             body: 'Pick a tour and a date. We confirm by email within the hour in the day, and you pay on the day or by the link we send.',
             buttons: [
@@ -555,7 +540,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Booking request',
             heading: 'Book a walk',
             body: 'For groups of more than eight, choose a private tour or email us first.',
             items: [
@@ -594,7 +578,6 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Booking and cancelling',
             items: [
               {

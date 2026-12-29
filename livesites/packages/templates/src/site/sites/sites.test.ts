@@ -260,7 +260,8 @@ describe('site templates', () => {
     it('fills every part of a section its sample has, so no sample words leak in', () => {
       for (const s of allSections(t)) {
         const sample = SECTION_SAMPLES[kindOf(s.variant)] ?? {};
-        for (const key of Object.keys(sample)) {
+        // An eyebrow is optional: a section without one never takes the sample's (section-library.md "Content").
+        for (const key of Object.keys(sample).filter((k) => k !== 'eyebrow')) {
           expect(
             s.content,
             `${s.variant} ${s.content.heading ?? s.content.brand ?? ''} lacks ${key}`,

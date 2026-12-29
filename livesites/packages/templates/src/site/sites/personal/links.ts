@@ -99,7 +99,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'Links',
             heading: 'Where to find me',
             body: 'Tap a card. New video every Wednesday at 6pm.',
             items: [
@@ -139,7 +138,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'Most watched',
             heading: 'Start here',
             body: 'The videos people send to their friends.',
             items: [
@@ -196,7 +194,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'The shop',
             heading: 'Stencils, swatches and a guide.',
             body: 'Everything I use in the videos, plus my guide to keeping your deposit, made in small batches and posted from Bristol by me and my sister Lu. Order by email and we send a payment link.',
             buttons: [
@@ -212,7 +209,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Bestsellers',
             heading: 'What people buy most',
             body: 'Reusable, washable and posted flat.',
             items: [
@@ -243,7 +239,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Little things',
             heading: 'Stocking fillers',
             body: 'Good for a first flat, or a friend who just moved.',
             items: [
@@ -266,7 +261,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Orders',
             heading: 'Shop questions',
             items: [
               {
@@ -304,7 +298,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Collabs',
             heading: 'Brands I would use anyway, made to be watched.',
             body: 'I work with about ten brands a year, mostly paint, homeware and tools. Every partnership is marked as an ad, and I only say yes to things I would buy myself.',
             buttons: [
@@ -320,7 +313,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'Audience',
             heading: 'Who watches',
             items: [
               { title: '410k', text: 'Followers across three platforms' },
@@ -347,7 +339,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Packages',
             heading: 'Ways to work together',
             body: 'Starting rates for 2027. Usage rights and exclusivity are quoted separately.',
             items: [
@@ -384,7 +375,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Brands say',
             heading: 'What partners say',
             items: [
               {
@@ -411,7 +401,6 @@ export const LINKS_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Get in touch',
             heading: 'Tell me about your brand',
             body: 'I reply within three working days. My manager, Tash, handles contracts.',
             items: [

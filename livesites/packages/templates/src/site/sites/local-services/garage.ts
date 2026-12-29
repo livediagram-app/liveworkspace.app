@@ -140,7 +140,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'In the workshop',
             heading: 'Most of what a car needs, under one roof',
             body: 'Any make, petrol, diesel, hybrid or electric. We keep your warranty valid.',
             items: [
@@ -180,7 +179,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Approved',
             heading: 'Checked by people who check garages',
             items: [
               { title: 'DVSA approved MOT centre' },
@@ -195,7 +193,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Reviews',
             heading: '4.8 from 930 drivers',
             items: [
               {
@@ -222,7 +219,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Find us',
             heading: 'Five minutes from the city centre',
             body: 'Off Neath Road in Hafod, by the old copperworks. Park on our forecourt, and if you are leaving the car we will run you into town or to the station.',
             image: {
@@ -265,7 +261,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Servicing and repairs',
             heading: 'We ring first. Always.',
             body: 'If we find something while your car is in, we call you, explain it in plain words, send a photo and give you a price. Nothing extra is done until you say yes.',
             buttons: [
@@ -281,7 +276,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'The main jobs',
             heading: 'What keeps the ramps busy',
             body: 'Our technicians are IMI qualified and trained on hybrids and electric cars.',
             items: [
@@ -318,7 +312,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Also',
             heading: 'The other repairs we do every week',
             body: 'Book online, or ring for a price first.',
             items: [
@@ -348,7 +341,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'Leaving your car with us',
             items: [
               {
@@ -386,7 +378,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'MOT',
             heading: 'Class 4 MOTs for £39, while you wait.',
             body: 'The legal fee is up to £54.85. Ours is £39, the test takes about forty-five minutes, and you are welcome to watch from the viewing window.',
             buttons: [
@@ -402,7 +393,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'On the day',
             heading: 'How your MOT goes',
             body: 'Our testers are DVSA certified and the bay is inspected every year.',
             items: [
@@ -441,7 +431,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'MOT questions',
             heading: 'What drivers ask us',
             body: 'For anything else about MOTs, ring reception.',
             buttons: [{ text: 'Email the Workshop', link: email }],
@@ -485,7 +474,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Servicing prices',
             heading: 'Three services, one price each',
             body: 'For cars with engines up to 2.0 litres. Bigger engines and vans add £20 to £40, and we tell you when you book.',
             note: 'Add an MOT to any service for £30 instead of £39. Synthetic oils to your maker’s specification included.',
@@ -526,7 +514,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Common repairs',
             heading: 'Typical prices, fitted',
             body: 'For a typical family hatchback such as a Fiesta, Corsa or Golf, including parts, labour and VAT.',
             note: 'Your car may differ. We confirm the price on the phone before any work starts.',
@@ -578,7 +565,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Paying',
             heading: 'Money questions',
             items: [
               {
@@ -623,7 +609,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Book',
             heading: 'Book your car in',
             body: 'Choose a day and tell us your registration. We confirm by text within two working hours, and the day before we send a reminder.',
             note: 'We only use your details to book and remind you. We never share them.',
@@ -654,7 +639,6 @@ export const GARAGE_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Before you come',
             heading: 'Dropping off and collecting',
             items: [
               {

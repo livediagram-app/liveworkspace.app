@@ -127,7 +127,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What we do',
             heading: 'Four things, done properly',
             body: 'Everything is free, confidential and open to anyone over 18 with nowhere safe to sleep.',
             items: [
@@ -157,7 +156,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'In his words',
             heading: 'Darren, housed in 2025',
             items: [
               {
@@ -172,7 +170,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'logos.band',
           content: {
-            eyebrow: 'Funded and supported by',
             heading: 'With thanks to',
             items: [
               { title: 'Avonside Community Fund' },
@@ -210,7 +207,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'What we do',
             heading: 'From the first conversation to the first year in a home.',
             body: 'Most people we meet have been let down by services before. So we keep it simple: the same person, for as long as it takes, and no one is ever turned away for missing an appointment.',
             buttons: [
@@ -223,7 +219,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'How it works',
             heading: 'Three teams, one plan for each person',
             body: 'Every person we work with has one named caseworker who stays with them throughout.',
             items: [
@@ -254,7 +249,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'stats.split',
           content: {
-            eyebrow: 'Where the money goes',
             heading: 'Of every £1 we spent in 2025–26',
             body: 'Our full accounts are filed with the Charity Commission every year, and we are happy to send them to anyone who asks.',
             buttons: [{ text: 'Ask for Our Accounts', link: hello }],
@@ -268,7 +262,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'team.split',
           content: {
-            eyebrow: 'The people',
             heading: 'Twenty-six staff, 140 volunteers',
             body: 'A third of our team have been homeless themselves. It is the best training there is.',
             items: [
@@ -282,7 +275,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'What people ask us',
             items: [
               {
@@ -320,7 +312,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Get help',
             heading: 'Nowhere to sleep tonight? Ring us now.',
             body: 'Call 01632 960 300 between 7am and 11pm and we will come to you. Or walk in to the day centre: no appointment, no ID, nobody asking you to fill in a form first.',
             buttons: [
@@ -336,7 +327,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Ways to reach us',
             heading: 'However suits you',
             body: 'If you are in danger right now, call 999.',
             items: [
@@ -392,7 +382,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Before you come',
             heading: 'You might be wondering',
             items: [
               {
@@ -434,7 +423,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Donate',
             heading: 'Your money keeps someone’s door open.',
             body: 'We do not get paid by results or by headcount. We get paid by people like you, which is why we can stay with someone for a year, not a week.',
             buttons: [
@@ -450,7 +438,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'What it pays for',
             heading: 'Choose an amount',
             body: 'These are real costs from last year. Your gift goes wherever it is needed most.',
             items: [
@@ -489,7 +476,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'From our chief executive',
             heading: 'Why we ask for monthly gifts',
             body: 'When someone gets their keys, the hardest part is often still to come. The first winter, the first bill, the first time an old friend knocks on the door.\n\nA monthly gift means we can promise to be there for all of it, because we know the money will be there too. Thank you for thinking about it.\n\nSarah Okonjo',
             buttons: [{ text: 'Give Monthly', link: give }],
@@ -499,7 +485,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Other ways to give',
             heading: 'Make it go further',
             body: 'Ask our giving team about any of these.',
             items: [
@@ -525,7 +510,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Giving questions',
             heading: 'Before you give',
             items: [
               {
@@ -567,7 +551,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Volunteer',
             heading: 'Two hours a week can be someone’s whole week.',
             body: 'One hundred and forty volunteers cook, sort, befriend and fundraise with us. No experience needed, just turning up when you said you would.',
             buttons: [
@@ -605,7 +588,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Getting started',
             heading: 'From application to first shift',
             body: 'Usually about four weeks.',
             items: [
@@ -628,7 +610,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Volunteers',
             heading: 'Why they stay',
             items: [
               {
@@ -655,7 +636,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Apply',
             heading: 'Volunteer with us',
             body: 'Our volunteer coordinator, Amy, replies to every application within a week.',
             items: [
@@ -682,7 +662,6 @@ export const CHARITY_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Volunteering',
             heading: 'Common questions',
             items: [
               {

@@ -89,7 +89,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'The numbers',
             heading: 'A night of nice round figures',
             items: [
               { title: '40', text: 'Years, apparently' },
@@ -102,7 +101,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What’s happening',
             heading: 'The short version',
             body: 'The long version, with times, is on The Plan.',
             items: [
@@ -127,7 +125,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Forty years in pictures',
             heading: 'The evidence',
             items: [
               {
@@ -156,7 +153,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Character references',
             heading: 'What people say about Ollie',
             items: [
               {
@@ -200,7 +196,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'The plan',
             heading: 'Seven till one, and a bacon roll for the brave.',
             body: 'The whole upstairs room is ours for the night, with its own bar, a stage and a balcony over Stokes Croft.',
             buttons: [
@@ -216,7 +211,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Running order',
             heading: 'How the night goes',
             body: 'Roughly. It is a party, not a train timetable.',
             items: [
@@ -243,7 +237,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Food and drink',
             heading: 'What’s on, and what’s on us',
             body: 'Tell us about allergies on your reply and the kitchen will make you something safe.',
             items: [
@@ -277,7 +270,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'Things people have asked',
             items: [
               {
@@ -319,7 +311,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Getting there',
             heading: 'Top of Stokes Croft, up the green stairs.',
             body: 'The Wheelwright is ten minutes’ walk from Broadmead. Go in through the pub and up the stairs at the back, past the photo booth.',
             buttons: [
@@ -335,7 +326,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Where',
             heading: 'Upstairs at The Wheelwright',
             body: 'There is a lift for anyone who would rather not do the stairs: ask at the bar and they will take you up.',
             items: [
@@ -351,7 +341,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Getting home',
             heading: 'Plan your way back before you arrive',
             body: 'Taxis get busy after midnight on a Saturday in Bristol.',
             items: [
@@ -381,7 +370,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Staying over',
             heading: 'Beds within stumbling distance',
             body: 'Prices for a double on the Saturday, roughly, in January.',
             items: [
@@ -439,7 +427,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Your reply',
             heading: 'Tell us who is coming',
             body: 'We will email to say we have it, and again the week before with anything that has changed.',
             items: [
@@ -473,7 +460,6 @@ export const PARTY_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Replying',
             heading: 'Quick answers',
             items: [
               {

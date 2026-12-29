@@ -162,7 +162,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'From the vicar',
             heading: 'The Revd Canon Helen Ashby',
             body: 'Church is not for people who have it all worked out. It is for people who would like some company while they work it out.',
             buttons: [],
@@ -172,7 +171,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'Life at St Aidan’s',
             heading: 'A year in the parish',
             items: [
               {
@@ -224,7 +222,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Sundays',
             heading: 'Three services, one welcome.',
             body: 'Whether you would like an hour of quiet or a full choir and a crowd of children, there is a Sunday service for you.',
             buttons: [
@@ -237,7 +234,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'The services',
             heading: 'What each one is like',
             body: 'Large-print service books and a hearing loop at every service.',
             items: [
@@ -267,7 +263,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Your first visit',
             heading: 'What to expect',
             body: 'If anything worries you, email Helen beforehand and she will meet you at the door.',
             items: [
@@ -297,7 +292,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'People often ask',
             items: [
               {
@@ -339,7 +333,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Groups and activities',
             heading: 'Something on most days, for every age.',
             body: 'From toddlers on a Monday to the lunch club on a Thursday, our groups are open to everyone in Gilesgate, church-goer or not.',
             buttons: [
@@ -355,7 +348,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'The week',
             heading: 'Groups and when they meet',
             body: 'All in the church hall unless it says otherwise. Term time only where marked.',
             items: [
@@ -395,7 +387,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'Who’s who',
             heading: 'Clergy and staff',
             body: 'Supported by a team of churchwardens, readers and around eighty volunteers.',
             items: [
@@ -447,7 +438,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Getting married',
             heading: 'From first email to the aisle',
             body: 'Allow at least six months, more for a summer Saturday.',
             items: [
@@ -512,7 +502,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'Can we, and how?',
             items: [
               {
@@ -537,7 +526,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Enquire',
             heading: 'Tell us about your day',
             body: 'Helen or Samuel will reply within a week.',
             items: [
@@ -569,7 +557,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Visit',
             heading: 'Open every day, for a look or a quiet minute.',
             body: 'The church is open from 9am to 4pm daily. Light a candle, sit for a while, or look for the medieval stone in the north aisle.',
             buttons: [
@@ -585,7 +572,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Finding us',
             heading: 'At the top of Gilesgate bank',
             body: 'A fifteen-minute walk uphill from Durham Market Place, or the 20 bus to Sherburn Road.',
             items: [
@@ -605,7 +591,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Access',
             heading: 'Everyone can get in',
             body: 'Tell us if anything else would help, and we will do our best.',
             items: [
@@ -631,7 +616,6 @@ export const CHURCH_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'Inside',
             heading: 'Things to look for',
             items: [
               {

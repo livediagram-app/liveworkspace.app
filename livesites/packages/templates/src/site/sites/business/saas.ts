@@ -79,7 +79,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Everything the rota needs',
             heading: 'One place for shifts, swaps, leave and hours.',
             body: 'Built with managers who run a team and a till at the same time.',
             items: [
@@ -119,7 +118,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'What changes',
             heading: 'What a calmer rota looks like',
             items: [
               { title: '4 hrs', text: 'Saved on the rota each week, on average' },
@@ -132,7 +130,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'From a customer',
             heading: 'Sunday evenings are mine again',
             items: [
               {
@@ -167,7 +164,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Features',
             heading: 'Everything a rota needs, nothing it does not.',
             body: 'We leave out the HR suite and the forty settings. What is left is the part of the week you actually spend time on.',
             buttons: [
@@ -180,7 +176,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'The three big ones',
             heading: 'Plan it, share it, pay it',
             body: 'Most teams start with the rota and find they never open the spreadsheet again.',
             items: [
@@ -208,7 +203,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'And the small things',
             heading: 'The details managers asked for',
             body: 'Most of these started as an email from a customer.',
             items: [
@@ -248,7 +242,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'Who it is for',
             heading: 'For teams with no HR department.',
             body: 'Shiftwell is made for the café with eight staff, the dental practice with three surgeries and the bookshop that opens late on Thursdays. If you run the rota and the till, it is for you.\n\nWe are not trying to be enterprise software. We answer support emails ourselves, usually within the hour.',
             buttons: [{ text: 'See Our Customers', link: pageLink('customers') }],
@@ -278,7 +271,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Pricing',
             heading: 'One price per person. No contract.',
             body: 'Pay monthly for the people on your rota, and stop whenever you like. Prices exclude VAT.',
             items: [
@@ -353,7 +345,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'About paying',
             items: [
               {
@@ -375,7 +366,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Worth it?',
             heading: 'What teams say it pays for',
             items: [
               {
@@ -419,7 +409,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Customer stories',
             heading: 'Small teams, calmer weeks.',
             body: 'Bakeries, vets, nurseries and kitchens across the country plan their rotas on Shiftwell. Here are a few of them, in their own words.',
             buttons: [
@@ -432,7 +421,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'stats.cards',
           content: {
-            eyebrow: 'Across every customer',
             heading: 'Last year on Shiftwell',
             items: [
               { title: '2.1m', text: 'Shifts planned' },
@@ -445,7 +433,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Stories',
             heading: 'How they use it',
             body: 'Three teams, three very different weeks.',
             items: [
@@ -473,7 +460,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'In their words',
             heading: 'What managers tell us',
             items: [
               {
@@ -531,7 +517,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'About us',
             heading: 'We built Shiftwell after a summer of rotas on a fridge.',
             body: 'Our founder Priya ran her family’s café in Levenshulme for six summers. Every week the rota lived on a whiteboard, a spreadsheet and a group chat, and none of them agreed.\n\nIn 2019 she and Joel built the first version for that café and two neighbours. Today eleven of us look after it for thousands of teams, from one office above a bike shop in Manchester.',
             buttons: [{ text: 'Join Us', link: jobs }],
@@ -541,7 +526,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'What we believe',
             heading: 'How we run the company',
             body: 'Four promises we make to our customers and to each other.',
             items: [
@@ -571,7 +555,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'team.grid',
           content: {
-            eyebrow: 'The team',
             heading: 'Eleven people, one office',
             body: 'Half of us have worked a shift job. The other half have been rota’d by one.',
             items: [
@@ -622,7 +605,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Contact',
             heading: 'Talk to a person, not a ticket.',
             body: 'Ask a question, book a demo or send us your spreadsheet. Most emails get a reply within the hour, Monday to Saturday.',
             items: [
@@ -650,7 +632,6 @@ export const SAAS_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Before you write',
             heading: 'Questions we get every day',
             items: [
               {

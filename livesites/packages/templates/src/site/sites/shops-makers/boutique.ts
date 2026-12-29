@@ -92,7 +92,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'New in',
             heading: 'Arrived this week',
             body: 'Reserve anything by email and we will hold it for three days.',
             buttons: [{ text: 'All New In', link: pageLink('new-in') }],
@@ -142,7 +141,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'In the shop',
             heading: 'More than a rail of clothes',
             body: 'Two things we do that the high street does not.',
             items: [
@@ -167,7 +165,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Kind words',
             heading: 'From the fitting room',
             items: [
               {
@@ -191,7 +188,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Visit',
             heading: 'Halfway up Broad Street',
             body: 'Between the Buttercross and the Broad Gate, with a fitting room big enough for a friend.',
             buttons: [{ text: 'Get Directions', link: map }],
@@ -251,7 +247,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'In the shop',
             heading: 'This week’s arrivals',
             body: 'Prices include VAT. Sizes 6 to 20 unless we say.',
             items: [
@@ -310,7 +305,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'gallery.framed',
           content: {
-            eyebrow: 'Up close',
             heading: 'Details worth a look',
             items: [
               {
@@ -331,7 +325,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Reserving',
             heading: 'How reserving works',
             items: [
               {
@@ -369,7 +362,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Lookbook',
             heading: 'Autumn, around town.',
             body: 'Shot on a grey October morning by the castle walls and down Mill Street, on Hattie’s friends and two of our customers.',
             buttons: [
@@ -385,7 +377,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Seven looks',
             heading: 'The season in pictures',
             items: [
               {
@@ -425,7 +416,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'The idea',
             heading: 'Hattie Morgan, owner',
             body: 'Buy less, buy well, wear it for ten years. Every look here is built from pieces that go with half the shop.',
             buttons: [{ text: 'About the Shop', link: pageLink('about') }],
@@ -435,7 +425,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Shop the look',
             heading: 'What each look costs',
             body: 'Every piece is in the shop now. Reserve a whole look and we will hang it in the fitting room.',
             items: [
@@ -470,7 +459,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'cta.split',
           content: {
-            eyebrow: 'Try it on',
             heading: 'Wear a look home.',
             body: 'Book an hour and Hattie will have your size of any look ready in the fitting room.',
             buttons: [
@@ -495,7 +483,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Visit the shop',
             heading: 'Open six days, coffee always on.',
             body: 'Tuesday to Saturday 9.30am to 5.30pm and Sunday 11am to 4pm. Park at Castle Street or Galdeford, both five minutes’ walk; the shop has a step at the door and we have a ramp.',
             buttons: [
@@ -511,7 +498,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'Styling',
             heading: 'Personal styling appointments',
             body: 'With Hattie, in the shop or at home. Tell us what it is for when you book.',
             items: [
@@ -543,7 +529,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Alterations',
             heading: 'Alterations by Ruth',
             body: 'In the workroom upstairs. Clothes from anywhere, ready in about a week.',
             items: [
@@ -560,7 +545,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you come',
             body: 'Anything else, call 01632 960 418.',
             buttons: [{ text: 'Email Us', link: shop }],
@@ -583,7 +567,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Book',
             heading: 'Book styling or ask a question',
             body: 'We reply the same day, Tuesday to Sunday.',
             items: [
@@ -637,7 +620,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'How we buy',
             heading: 'We wear it before we stock it',
             body: 'Every label in the shop is one we have visited, and every piece has been worn for a week by one of us first. If it bobbles, fades or fits strangely, it does not come in.\n\nMost of what we sell is made in Britain and Ireland, and the rest in small European workshops. Nothing is made for a season and thrown away.',
             buttons: [{ text: 'Meet the Labels', link: pageLink('new-in') }],
@@ -650,7 +632,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'team.split',
           content: {
-            eyebrow: 'In the shop',
             heading: 'Three of us, most days',
             body: 'Usually two on the shop floor and Ruth upstairs.',
             items: [
@@ -684,7 +665,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'Thirteen years',
             heading: 'The shop in numbers',
             items: [
               { title: '20', text: 'Small labels stocked' },
@@ -697,7 +677,6 @@ export const BOUTIQUE_SITE: SiteTemplate = {
         {
           variant: 'cta.type',
           content: {
-            eyebrow: 'Come in',
             heading: 'Try everything on.',
             body: 'Halfway up Broad Street, Tuesday to Sunday.',
             buttons: [

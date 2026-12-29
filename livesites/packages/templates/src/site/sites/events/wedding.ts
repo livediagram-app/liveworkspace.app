@@ -97,7 +97,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'A note from us',
             heading: 'Dear everyone,',
             body: 'Six years ago Daniel got us lost on the way up Pike of Blisco and we ended up eating chips in the rain in a car park at the head of the valley. It was the best day either of us could remember, so we are going back to the valley to do it properly.\n\nThis site has everything we could think of: when to arrive, where to stay, what to wear and what not to buy us. If we have missed something, ask Grace (she is in charge, and far more organised than either of us).\n\nWith love, Rosa and Daniel',
             buttons: [{ text: 'Where to Stay', link: pageLink('travel') }],
@@ -107,7 +106,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'The essentials',
             heading: 'What to put in the diary',
             body: 'The full running order is on The Day page. These are the three things worth remembering.',
             items: [
@@ -135,7 +133,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'gallery.framed',
           content: {
-            eyebrow: 'Six years in pictures',
             heading: 'How we got here',
             items: [
               {
@@ -182,7 +179,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Our day',
             heading: 'From the orchard at two to the last dance at midnight.',
             body: 'Everything happens in one place, so once you have arrived you can stop looking at your phone. Here is how the day runs.',
             buttons: [
@@ -228,7 +224,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Dinner',
             heading: 'The wedding breakfast',
             body: 'Cooked in the barn by Herdwick Kitchen. Tell us about allergies and dietary needs on the reply form and they will look after you.',
             items: [
@@ -262,7 +257,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'Who is who',
             heading: 'The people to find if you need anything',
             body: 'Look for the sage-green ribbon on their lapels.',
             items: [
@@ -288,7 +282,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Good to know',
             heading: 'What people have asked so far',
             items: [
               {
@@ -330,7 +323,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Travel and stay',
             heading: 'Make a weekend of it.',
             body: 'Langdale is beautiful and a little out of the way. Book somewhere early, because June is busy, and leave the car behind if you can.',
             buttons: [
@@ -371,7 +363,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Getting there',
             heading: 'Three ways in',
             body: 'However you come, aim to arrive by 1:30pm.',
             items: [
@@ -399,7 +390,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Where to stay',
             heading: 'Places our families have booked',
             body: 'Prices are for a double room on the Friday and Saturday, roughly, as of January. Mention the wedding and some will hold a room for you.',
             items: [
@@ -448,7 +438,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'RSVP',
             heading: 'Will you be there?',
             body: 'One form per invitation, please. Reply by Monday 1 March 2027 and we will email to say we have it.',
             buttons: [
@@ -461,7 +450,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Your reply',
             heading: 'Tell us who is coming',
             body: 'If you cannot make it, we would still love to hear from you, and we will save you some cake.',
             items: [
@@ -495,7 +483,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Before you send',
             heading: 'Replying',
             items: [
               {
@@ -533,7 +520,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Gifts',
             heading: 'You coming is the present. Honestly.',
             body: 'We have lived together for four years and own two of everything. If you would still like to give something, here are the ideas we love.',
             buttons: [
@@ -546,7 +532,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'If you would like to',
             heading: 'Three ideas, none of them required',
             body: 'There will be a card box on the table by the barn door.',
             items: [
@@ -571,7 +556,6 @@ export const WEDDING_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'The honeymoon fund',
             heading: 'How to give, if you want to',
             body: 'Pop a cheque or a note in a card on the day, or ask Grace for our bank details by email. Please do not post anything to the barn.\n\nWhatever you choose, the card is the part we will keep.',
             buttons: [{ text: 'Email Grace', link: email }],

@@ -98,7 +98,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Checked and covered',
             heading: 'The paperwork that protects you',
             items: [
               { title: 'Federation of Master Builders' },
@@ -113,7 +112,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'features.bento',
           content: {
-            eyebrow: 'What we build',
             heading: 'More room, without moving house.',
             body: 'Every job run by one site manager, from the first spade to Building Control’s completion certificate.',
             items: [
@@ -151,7 +149,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Recent projects',
             heading: 'Finished this year',
             body: 'Every one signed off by Building Control, and every client happy to show you round.',
             items: [
@@ -202,7 +199,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Reviews',
             heading: 'From the people we built for',
             items: [
               {
@@ -253,7 +249,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Services',
             heading: 'Extensions, lofts and the big jobs in between.',
             body: 'We work on homes within twenty miles of Derby. We do not take on more than six jobs at once, so the site manager is on your site every day.',
             buttons: [
@@ -269,7 +264,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Our main work',
             heading: 'What we build most',
             body: 'We can draw it too: our architectural technician prepares plans and Building Regulations drawings for £1,450.',
             items: [
@@ -306,7 +300,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Guide costs',
             heading: 'What jobs usually cost',
             body: 'Guides from our jobs in 2026, including VAT, for the building work up to plaster. Your written quote is fixed and specific to your house.',
             note: 'Kitchens, bathrooms and flooring are extra unless you ask us to supply them.',
@@ -342,7 +335,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Also',
             heading: 'Smaller jobs we take on',
             body: 'Booked into gaps between bigger builds, usually within six weeks.',
             items: [
@@ -384,7 +376,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'work.showcase',
           content: {
-            eyebrow: 'Projects',
             heading: 'Houses we have made bigger',
             body: 'A few of the forty or so jobs we finish each year. Ask us and we will put you in touch with the owners.',
             items: [
@@ -421,7 +412,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'gallery.grid',
           content: {
-            eyebrow: 'On site',
             heading: 'How they go up',
             items: [
               {
@@ -487,7 +477,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'How we work',
             heading: 'No surprises, in writing, from day one.',
             body: 'Building work goes wrong when nobody wrote it down. So we write everything down: the quote, the contract, the programme, every change and what it costs.',
             buttons: [
@@ -503,7 +492,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'The process',
             heading: 'Four stages, one site manager',
             body: 'The same person is with you from the first visit to the last snag.',
             items: [
@@ -542,7 +530,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'team.split',
           content: {
-            eyebrow: 'Who you will see',
             heading: 'The people on your job',
             body: 'All employed by us, all with CSCS cards, and most of them have been with us for over five years.',
             items: [
@@ -564,7 +551,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'What people ask before they sign',
             body: 'If yours is not here, ring Lisa in the office.',
             buttons: [{ text: 'Call the Office', link: call }],
@@ -611,7 +597,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Get a quote',
             heading: 'Book a free site visit',
             body: 'Tell us about your house and what you have in mind. Lisa will ring you within two working days to book Gary in.',
             note: 'Monday to Friday, 7:30am to 5pm. We only use your details to arrange your quote.',
@@ -642,7 +627,6 @@ export const BUILDER_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'What happens next',
             heading: 'After you send this',
             items: [
               {

@@ -104,7 +104,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'In the salon',
             heading: 'Hair on the ground floor, beauty upstairs',
             body: 'Book one, or a morning of both. We will time it so nothing is rushed.',
             items: [
@@ -141,7 +140,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Prices',
             heading: 'What most people book',
             body: 'Hair prices are with a Senior Stylist. Our Stylists are less, and our Creative Directors a little more.',
             note: 'Every price list is on the Prices page. New colour clients need a patch test 48 hours before.',
@@ -182,7 +180,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Reviews',
             heading: 'Rated 4.9 by 1,180 clients',
             items: [
               {
@@ -209,7 +206,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'The team',
             heading: 'Who you will sit with',
             body: 'Every stylist trains with us every month, and every one of them specialises in something.',
             items: [
@@ -243,7 +239,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Find us',
             heading: 'Behind the caryatids, Montpellier',
             body: 'Two minutes from the Promenade. The Montpellier car park is round the corner, and the D bus stops outside.',
             image: {
@@ -290,7 +285,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Services',
             heading: 'A consultation first, every single time.',
             body: 'Before scissors or colour, your stylist sits with you, looks at your hair in daylight and asks how you really wear it. Then we tell you what it will cost and how long it will take.',
             buttons: [
@@ -383,7 +377,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Before your appointment',
             items: [
               {
@@ -425,7 +418,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Prices',
             heading: 'Priced by stylist, agreed before we start.',
             body: 'Our hair prices depend on who you see. Colour prices are a guide, because hair length and thickness change how much colour and time a service takes. Your stylist confirms the price at your consultation.',
             buttons: [
@@ -472,7 +464,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Colour',
             heading: 'Colour and lightening',
             body: 'Prices include Olaplex in lightening services. Add a cut and finish from the list above.',
             note: 'Very long or thick hair may cost more. We tell you at consultation, never at the till.',
@@ -523,7 +514,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Paying',
             heading: 'Price questions',
             body: 'If anything on the list is unclear, ask at reception or ring us.',
             buttons: [{ text: 'Email Reception', link: email }],
@@ -566,7 +556,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'Our team',
             heading: 'Eight stylists and two therapists',
             body: 'Rosie opened Ivy Row in 2014 with two chairs and a borrowed dryer. Today the team is ten, and most of them trained here.',
             items: [
@@ -593,7 +582,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'From the owner',
             heading: 'Rosie Ward, who opened Ivy Row in 2014',
             body: 'Good hair is not a trend. It is a cut that sits right when you have dried it yourself, on a Tuesday, in the rain.',
             buttons: [],
@@ -603,7 +591,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'Also in the salon',
             heading: 'Stylists and beauty',
             body: 'Book any of them by name online, or ask reception who would suit you.',
             items: [
@@ -673,7 +660,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Book',
             heading: 'Book an appointment',
             body: 'Tell us what you would like and when, and reception will confirm by text within two hours of opening. New colour clients, we will book your patch test too.',
             note: 'We use your details to manage your appointments, and only send offers if you ask us to.',
@@ -704,7 +690,6 @@ export const SALON_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Before you come',
             heading: 'Booking, patch tests and cancelling',
             items: [
               {

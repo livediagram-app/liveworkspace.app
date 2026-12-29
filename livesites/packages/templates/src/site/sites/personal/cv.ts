@@ -96,7 +96,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'In short',
             heading: 'At a glance',
             items: [
               { title: '9', text: 'Years in analytics' },
@@ -109,7 +108,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What I do',
             heading: 'What I bring to a team',
             body: 'The things previous managers say they would hire me again for.',
             items: [
@@ -149,7 +147,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'References',
             heading: 'People I have worked with',
             items: [
               {
@@ -190,7 +187,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Experience',
             heading: 'Nine years, one kind of problem.',
             body: 'Most recent first. The PDF has the same in two pages, if you prefer it.',
             buttons: [
@@ -206,7 +202,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Roles',
             heading: 'Where I have worked',
             body: 'Permanent roles only. Contract work is under Projects.',
             items: [
@@ -236,7 +231,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Skills',
             heading: 'Tools I use daily',
             items: [
               { title: 'SQL (BigQuery, Snowflake)' },
@@ -253,7 +247,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'Education',
             heading: 'Study and certificates',
             items: [
               { title: '2016', text: 'BSc Mathematics, University of Leeds, first class' },
@@ -288,7 +281,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Projects',
             heading: 'Work I am proud of, with the numbers.',
             body: 'Three pieces of work told properly: the question, what I did and what changed. Details are shared with each employer’s permission.',
             buttons: [
@@ -304,7 +296,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Case studies',
             heading: 'Three projects',
             body: 'Each one written up in under a minute’s read.',
             items: [
@@ -335,7 +326,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'How I work',
             heading: 'Sam Whitfield',
             body: 'A good analysis ends with a decision someone can make on Monday morning.',
             buttons: [{ text: 'Get in Touch', link: pageLink('contact') }],
@@ -365,7 +355,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Contact',
             heading: 'The quickest ways to reach me',
             body: 'I reply to every message within a day.',
             items: [
@@ -381,7 +370,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Before we talk',
             heading: 'What I am looking for',
             items: [
               {
@@ -400,7 +388,6 @@ export const CV_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Send a message',
             heading: 'Tell me about the role',
             body: 'A link to the job description is perfect.',
             items: [{ icon: 'mail', title: 'Email', text: 'sam@samwhitfield.co.uk' }],

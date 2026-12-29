@@ -93,7 +93,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Why people stay with us',
             heading: 'Small things, done every single time.',
             body: 'Most of our customers have been with us for over three years. These are the reasons they give.',
             items: [
@@ -168,7 +167,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Getting started',
             heading: 'Three steps to a clean home',
             body: 'Most people have their first clean within a week of asking for a quote.',
             items: [
@@ -225,7 +223,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Services',
             heading: 'Regular cleans, and the big jobs in between.',
             body: 'Most of our customers have a regular clean, and call us in for a deep clean in spring or when they move. We do both with the same care.',
             buttons: [
@@ -241,7 +238,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Every regular clean',
             heading: 'What your cleaner does each visit',
             body: 'Your cleaner works through the same list every time, then spends any spare minutes on whatever you have asked for that week.',
             items: [
@@ -271,7 +267,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'One-off cleans',
             heading: 'When it needs more than a regular clean',
             body: 'Done by a team of two or three, with all the equipment, so a whole house takes a day, not a week.',
             items: [
@@ -329,7 +324,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'What people ask about our services',
             items: [
               {
@@ -382,7 +376,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Prices',
             heading: 'Simple prices, and nothing added on the day.',
             body: 'Regular cleans are charged by the hour, with a minimum of two hours. One-off cleans have a fixed price by the size of your home. Everything includes products and equipment.',
             buttons: [
@@ -482,7 +475,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'Our promise',
             heading: 'If it is not right, we come back.',
             body: 'We would rather fix something than argue about it. If anything we have cleaned is not up to standard, tell us within 24 hours (72 for end of tenancy) and we will come back and do it again, free, usually the next day.\n\nAnd if you ever decide we are not for you, a week’s notice is all it takes. No cancellation fee, no questions you do not want to answer.\n\nAnna Rowe, founder',
             buttons: [{ text: 'Get a Quote', link: pageLink('quote') }],
@@ -509,7 +501,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'How it works',
             heading: 'From quote to clean home in about a week.',
             body: 'No sign-up form, no app to download. A short chat, a cleaner you have met, and the same slot every week or fortnight.',
             buttons: [
@@ -525,7 +516,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Step by step',
             heading: 'What happens when',
             body: 'You will speak to the same person in our office the whole way through.',
             items: [
@@ -555,7 +545,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'team.grid',
           content: {
-            eyebrow: 'Your cleaners',
             heading: 'Some of the team you might meet',
             body: 'All employed by us, never agency staff, and all paid the Real Living Wage or more.',
             items: [
@@ -569,7 +558,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Questions about getting started',
             items: [
               {
@@ -615,7 +603,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Get a quote',
             heading: 'Tell us about your home.',
             body: 'Two minutes of questions, and a price back from us the same working day. No obligation, and we will never pass your details on.',
             buttons: [
@@ -631,7 +618,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Your quote',
             heading: 'A price by the end of the day',
             body: 'Send it before 3pm on a weekday and we will reply the same day.',
             note: 'We use these details only to send your quote.',
@@ -659,7 +645,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'From a customer',
             heading: 'Worth the two minutes',
             items: [
               {
@@ -674,7 +659,6 @@ export const CLEANING_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'About quotes',
             heading: 'Before you send',
             items: [
               {

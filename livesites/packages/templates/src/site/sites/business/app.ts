@@ -94,7 +94,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'Loved by plant people',
             heading: 'Half a million gardens and counting',
             body: 'From one cactus on a desk to a conservatory jungle.',
             items: [
@@ -108,7 +107,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'What it does',
             heading: 'Everything your plants would tell you, if they could.',
             body: 'Pocket Garden works out a care plan for each plant from its species, its pot and the light where it lives.',
             items: [
@@ -145,7 +143,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'From the App Store',
             heading: 'What people say',
             items: [
               {
@@ -160,7 +157,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'As seen in',
             heading: 'Recommended by the people who know plants',
             items: [
               { title: 'Houseplant Monthly' },
@@ -193,7 +189,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Features',
             heading: 'A gardener in your pocket, who never forgets.',
             body: 'Built with horticulturists from a botanic garden and tested on more than 2,000 real houseplants, including some very stubborn calatheas.',
             buttons: [
@@ -209,7 +204,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'How it helps',
             heading: 'From the day you bring it home',
             body: 'Each plant gets its own page, its own schedule and a history you can look back on.',
             items: [
@@ -246,7 +240,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'And the small things',
             heading: 'Details our users asked for',
             body: 'Most of these started as an email to our help inbox.',
             items: [
@@ -306,7 +299,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Pricing',
             heading: 'Free for your first ten plants. Forever.',
             body: 'Most people never need to pay. When your collection outgrows the free plan, Plus costs less than a small pot of compost a month.',
             buttons: [
@@ -319,7 +311,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Plans',
             heading: 'Choose your garden size',
             body: 'Prices include VAT. Subscriptions are managed in the App Store or Google Play.',
             items: [
@@ -357,7 +348,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Plans and billing',
             heading: 'Questions about paying',
             items: [
               {
@@ -410,7 +400,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Help centre',
             heading: 'Answers for you, and for your plants.',
             body: 'Most questions are answered below. If yours is not, our small support team in Bristol replies within a working day.',
             buttons: [
@@ -426,7 +415,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Getting started',
             heading: 'Set up in three minutes',
             body: 'You can do all of this before your kettle boils.',
             items: [
@@ -456,7 +444,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Common questions',
             heading: 'What people ask us most',
             items: [
               {
@@ -485,7 +472,6 @@ export const APP_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Still stuck?',
             heading: 'Ask the support team',
             body: 'Tell us your phone model and what happened. Screenshots help; reply to our email with them.',
             items: [

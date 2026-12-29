@@ -93,7 +93,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'The big three',
             heading: 'Most people start here',
             body: 'Every bao is £5.50, or any three for £15.',
             items: [
@@ -143,7 +142,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'gallery.grid',
           content: {
-            eyebrow: 'From the hatch',
             heading: 'What you’ll be eating',
             items: [
               {
@@ -176,7 +174,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'Wedding review',
             heading: 'What a bride said',
             items: [
               {
@@ -211,7 +208,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Menu',
             heading: 'Everything £5.50. Any three for £15.',
             body: 'Our bao are steamed to order and made with an egg-free, dairy-free dough. Card only, no cash, because we lost a float in the Aire once and never again.',
             buttons: [
@@ -267,7 +263,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'On the side',
             heading: 'Fries, sides and drinks',
             body: 'Our fryer is shared, so nothing fried is safe for a coeliac. Sorry.',
             items: [
@@ -292,7 +287,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Ordering',
             heading: 'At the hatch',
             items: [
               {
@@ -386,7 +380,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Get in touch',
             heading: 'Can’t find us?',
             body: 'We are closed on Mondays, and for two weeks in January while the truck has its service.',
             items: [
@@ -402,7 +395,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Finding us',
             heading: 'Questions from the queue',
             items: [
               {
@@ -432,7 +424,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Book the truck',
             heading: 'Bao at your wedding, party or office.',
             body: 'We bring the truck, the steamers, the napkins and the noise, and we leave your field the way we found it.',
             buttons: [
@@ -448,7 +439,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Packages',
             heading: 'Per head, for fifty guests or more',
             body: 'Prices include VAT, the truck, two or three staff and compostable packaging.',
             items: [
@@ -485,7 +475,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'From first email to last bao',
             body: 'Most weddings book eight to twelve months ahead.',
             items: [
@@ -515,7 +504,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Events',
             heading: 'What planners ask',
             items: [
               {
@@ -540,7 +528,6 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Book',
             heading: 'Check a date',
             body: 'Mei replies within two days with availability and a quote.',
             items: [

@@ -99,7 +99,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'How we can help',
             heading: 'For the moments that need a solicitor',
             body: 'Most of our clients come to us for one of these, and stay with us for the next.',
             items: [
@@ -152,7 +151,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'From our clients',
             heading: 'What people say after their matter is closed',
             items: [
               {
@@ -176,7 +174,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Accreditations',
             heading: 'Held to the standards of our profession',
             items: [
               { title: 'Conveyancing Quality Scheme' },
@@ -209,7 +206,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Our services',
             heading: 'Practical help with the law, from the first call to the final letter.',
             body: 'We are a general practice, which means one firm for your home, your family and your affairs. Where a matter needs a specialist we do not have, we will say so and refer you to one we trust.',
             buttons: [
@@ -278,7 +274,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'What people ask at a first appointment',
             items: [
               {
@@ -320,7 +315,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Our fees',
             heading: 'What our most common work costs, before you ask.',
             body: 'We publish these prices as the Solicitors Regulation Authority expects, and because you should be able to compare firms. Every client gets a written quote that matches them. All fees include VAT at 20% unless marked.',
             buttons: [
@@ -422,7 +416,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'text.prose',
           content: {
-            eyebrow: 'Who does the work',
             heading: 'Your lawyer, and what is not included',
             body: 'Conveyancing is carried out by Claire Ashworth, a solicitor with 18 years’ experience, and her team of two licensed conveyancers, under the supervision of Robert Hartley. Probate is handled by Harriet Rowe, a STEP-qualified solicitor, and our private client team.\n\nOur fees do not include work if a matter becomes contested, such as a dispute about a will or a defect in a lease that needs separate advice. If anything changes, we tell you in writing before we do any more work.',
             buttons: [{ text: 'Meet Our People', link: pageLink('people') }],
@@ -432,7 +425,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Fees questions',
             heading: 'What clients ask about cost',
             items: [
               {
@@ -462,7 +454,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Our people',
             heading: 'Fourteen lawyers, most of whom live within five miles.',
             body: 'You will be looked after by a named person from your first call, with a direct line and an email address that reaches them, not a call centre.',
             buttons: [
@@ -478,7 +469,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'The partners',
             heading: 'Who leads each team',
             body: 'Every matter is supervised by one of our four partners.',
             items: [
@@ -512,7 +502,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'The teams',
             heading: 'Solicitors, legal executives and conveyancers',
             body: 'Direct lines are on every letter we send you.',
             items: [
@@ -552,7 +541,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'How we work',
             heading: 'Harriet Rowe, partner',
             body: 'Most people see a solicitor two or three times in their life, usually on a hard day. Our job is to make that day a little easier.',
             buttons: [],
@@ -582,7 +570,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Contact us',
             heading: 'Ask for a quote or an appointment',
             body: 'Tell us briefly what you need. We reply the same working day with a quote or a time to talk, and we never pass your details to anyone else.',
             items: [
@@ -612,7 +599,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Visiting us',
             heading: 'Getting to the office',
             body: 'We are inside the city walls, a few doors from the Watergate.',
             items: [
@@ -642,7 +628,6 @@ export const LAW_FIRM_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'If something goes wrong',
             heading: 'Our complaints procedure',
             body: 'We want to hear if you are unhappy with our service or our bill. Please write to Robert Hartley, our complaints partner, at the office or by email. We will acknowledge your complaint within three working days and give you our full answer within eight weeks.\n\nIf you are still not satisfied, you can ask the Legal Ombudsman to look into it, normally within six months of our final answer. If you are concerned about our behaviour, you can raise it with the Solicitors Regulation Authority.',
             buttons: [{ text: 'Email the Complaints Partner', link: email }],

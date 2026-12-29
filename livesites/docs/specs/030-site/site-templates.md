@@ -176,6 +176,11 @@ Chosen and ordered the way a designer would for that trade, never one layout twi
   really ask. No lorem ipsum, nothing generic, no em dashes, and British spelling ("colour", "centre", "organise").
 - Contact details are fictional but well formed: `01632 960 xxx` phone numbers (Ofcom's drama range), `.co.uk`
   emails, real towns with made-up street numbers.
+- **Eyebrows only where they add something** (Thomas, 2026-12-29): the small line over a heading says what the
+  heading does not, a date, an event's time and place, a category among several on a page ("Probate", "Hair"), the
+  trade and town in a home hero ("Barbers · Argyle Street, Finnieston"), or a label for a heading-less logo row.
+  Never a restatement of the heading ("Questions" over "What people ask") or a page's name over its own hero
+  ("Pricing" on the Pricing page); most sections have none.
 - Each template carries a one-line `blurb` (the card's hover and the agents' catalogue), a short `label` ("Village
   pub"), and `keywords` people search for it by ("pub", "gastropub", "sunday roast").
 

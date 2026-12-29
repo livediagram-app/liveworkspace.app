@@ -34,7 +34,9 @@ import { NodeControls } from './design/NodeControls';
 import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
+import { ConceptControls } from './design/ConceptControls';
 import { FooterBuiltWith } from './design/FooterBuiltWith';
+import { AddEyebrow } from './design/AddEyebrow';
 import { headerBrand } from './design/LogoControls';
 import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
@@ -154,6 +156,14 @@ export function SiteDesignPanel() {
         <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
       ) : null}
       {node === root ? <SectionLooks section={section} /> : null}
+      {/* An eyebrow is optional: a section, or its heading, without one offers it back (site-editor.md "Right panel"). */}
+      {node === root || node.name === 'Heading' ? (
+        <AddEyebrow site={site} sectionId={section.id} />
+      ) : null}
+      {/* A Concept Graphic's rows (section-library.md "Concept graphics"). */}
+      {node === root && section.kind === 'concept' ? (
+        <ConceptControls section={section} commit={commit} />
+      ) : null}
       {node === root && isContactForm(site, section) ? (
         <ContactSendTo
           section={section}

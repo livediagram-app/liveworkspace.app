@@ -95,7 +95,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Lately',
             heading: 'Fresh off the drawing board',
             items: [
               {
@@ -136,7 +135,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What I draw',
             heading: 'Hire me for',
             body: 'If it can be printed, painted or posted, I can probably draw it.',
             items: [
@@ -180,7 +178,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Kind words',
             heading: 'From editors and clients',
             items: [
               {
@@ -231,7 +228,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Portfolio',
             heading: 'Drawings, sorted by where they ended up.',
             body: 'Books, magazines, packaging and walls. Ask and I can send a PDF portfolio for your sector.',
             buttons: [
@@ -247,7 +243,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'Picture books',
             heading: 'Books I have illustrated',
             body: 'All with Little Lantern Books, and all still in print.',
             items: [
@@ -284,7 +279,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'gallery.grid',
           content: {
-            eyebrow: 'Editorial',
             heading: 'Covers and spots',
             items: [
               {
@@ -320,7 +314,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'gallery.strip',
           content: {
-            eyebrow: 'Walls',
             heading: 'Murals',
             items: [
               {
@@ -368,7 +361,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Shop',
             heading: 'Prints, cards and other small joys.',
             body: 'Risograph printed two streets away, in soy inks on recycled paper. Order by email, and I post every Tuesday and Friday, wrapped in last week’s offcuts.',
             buttons: [
@@ -384,7 +376,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Prints',
             heading: 'Risograph prints',
             body: 'Signed and numbered, editions of fifty.',
             items: [
@@ -419,7 +410,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Smaller things',
             heading: 'Cards, totes and zines',
             body: 'Good for presents, or a present to yourself.',
             items: [
@@ -448,7 +438,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Ordering',
             heading: 'Posting and collecting',
             items: [
               {
@@ -490,7 +479,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Clients',
             heading: 'Thirty clients, and most of them come back.',
             body: 'From a two-day newspaper spot to a two-year picture book series, here is who I have drawn for and how it went.',
             buttons: [
@@ -522,7 +510,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Two projects in full',
             heading: 'How a commission goes',
             body: 'From the first sketch to the thing on the shelf.',
             items: [
@@ -550,7 +537,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'In their words',
             heading: 'What clients say',
             items: [
               {
@@ -597,7 +583,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Commissions',
             heading: 'From a pencil rough to the finished thing.',
             body: 'Every commission has two rounds of roughs and one round of colour changes in the fee. You see the idea before I spend a day on it.',
             buttons: [
@@ -613,7 +598,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'Four steps',
             body: 'The same for a spot illustration as for a wall.',
             items: [
@@ -639,7 +623,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Rates',
             heading: 'What it usually costs',
             body: 'A guide. Fees depend on use, so I quote every job in writing.',
             items: [
@@ -670,7 +653,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you commission',
             items: [
               {
@@ -691,7 +673,6 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Send a brief',
             heading: 'What would you like drawn?',
             body: 'I reply within one working day.',
             items: [

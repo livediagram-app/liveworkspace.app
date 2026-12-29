@@ -94,7 +94,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Recognised for the care we give',
             heading: 'Inspected, accredited and cat friendly',
             items: [
               { title: 'RCVS Accredited Practice' },
@@ -108,7 +107,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What we do',
             heading: 'Everything from first jabs to old age',
             body: 'With our own operating theatre, X-ray, ultrasound and laboratory on site, most pets never need to be referred.',
             items: [
@@ -161,7 +159,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'From our clients',
             heading: 'What pet owners say',
             items: [
               {
@@ -188,7 +185,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Visit us',
             heading: 'On Hollybank Road, with parking at the door',
             body: 'Eight free parking spaces behind the practice. Bus 4 stops opposite.',
             items: [
@@ -240,7 +236,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Services',
             heading: 'A full hospital, in a house on Hollybank Road.',
             body: 'Behind the front door are two consulting rooms, an operating theatre, digital X-ray, ultrasound, a laboratory and separate wards for dogs, cats and small pets.',
             buttons: [
@@ -256,7 +251,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Who we see',
             heading: 'Dogs, cats and the smaller ones too',
             body: 'We do not see horses, farm animals or reptiles, but we are happy to recommend vets who do.',
             items: [
@@ -290,7 +284,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Fees',
             heading: 'Our everyday fees',
             body: 'Prices include VAT. For surgery and longer treatment, we always give you a written estimate first.',
             note: 'Members of our Pet Health Plan get free consultations and 10% off most treatment.',
@@ -329,7 +322,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'About appointments and treatment',
             body: 'Anything else, ring reception and they will ask a vet or nurse for you.',
             buttons: [{ text: 'Call Reception', link: call }],
@@ -389,7 +381,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Plans',
             heading: 'Pick your pet',
             body: 'Paid by direct debit. Cancel any time after the first twelve months.',
             note: 'Savings worked out against our current fees, paying for each item separately.',
@@ -437,7 +428,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Why join',
             heading: 'What members tell us they value',
             body: 'The plan is not insurance. It covers routine care; we recommend insurance for accidents and illness too.',
             items: [
@@ -467,7 +457,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'About the plan',
             heading: 'Plan questions',
             items: [
               {
@@ -505,7 +494,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Our team',
             heading: 'Six vets, nine nurses and Moss, the practice cat.',
             body: 'All our vets are members of the Royal College of Veterinary Surgeons, and our nurses are registered veterinary nurses (RVN). Many of us have pets on the plan.',
             buttons: [
@@ -521,7 +509,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'team.split',
           content: {
-            eyebrow: 'The vets',
             heading: 'Our vets',
             body: 'Ask for any vet by name. If you like continuity, we will book you with the same one each time.',
             items: [
@@ -551,7 +538,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'team.grid',
           content: {
-            eyebrow: 'The nurses',
             heading: 'Registered veterinary nurses',
             body: 'They run our free clinics and sit with every pet waking up from an anaesthetic.',
             items: [
@@ -573,7 +559,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'How we work',
             heading: 'Independent, and staying that way.',
             body: 'Hollybank is owned by the vets who work here, not a group. That means we choose our own medicines, set our own prices, and nobody tells us how many appointments to fit into an hour.',
             buttons: [{ text: 'Register Your Pet', link: email }],
@@ -600,7 +585,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Emergencies',
             heading: 'Worried? Ring 01632 960 999, at any hour.',
             body: 'In opening hours you will reach our own vets. At night, weekends and bank holidays, calls go to our out-of-hours partner, Sheffield Pet Emergency Hospital, who have your pet’s records.',
             buttons: [{ text: 'Call 01632 960 999', link: emergency }],
@@ -613,7 +597,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'When to call',
             heading: 'Ring straight away if your pet',
             items: [
               {
@@ -642,7 +625,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'What to do',
             heading: 'In an emergency',
             body: 'Staying calm helps your pet more than anything.',
             items: [
@@ -665,7 +647,6 @@ export const VET_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Numbers',
             heading: 'Where to go, and when',
             body: 'Save these in your phone now, before you need them.',
             note: 'Out-of-hours consultations are charged at the partner hospital’s own rates, from £185.',

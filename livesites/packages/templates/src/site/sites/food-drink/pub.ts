@@ -101,7 +101,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'At the Plough',
             heading: 'What brings people back',
             body: 'A pub for everybody in the village, and for the walkers coming off the Icknield Way.',
             items: [
@@ -147,7 +146,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'From the kitchen',
             heading: 'Pub classics, done properly',
             body: 'Everything is made here by Dan and his team, from the pastry to the ketchup.',
             items: [
@@ -173,7 +171,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Locals and visitors',
             heading: 'What people say at the bar',
             items: [
               {
@@ -200,7 +197,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Opening hours',
             heading: 'When we’re open',
             body: 'Bank holiday Mondays we open from noon to 6pm.',
             items: [
@@ -236,7 +232,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Food',
             heading: 'Proper pub food, made in the kitchen behind the bar.',
             body: 'Dan buys from the butcher in Baldock and the farm shop up the road, and he changes the specials board every Thursday. Children’s portions of most dishes at half price.',
             buttons: [
@@ -341,7 +336,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Eating here',
             heading: 'Questions about food',
             items: [
               {
@@ -371,7 +365,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Drinks',
             heading: 'Five pumps, all looked after properly.',
             body: 'Our cellar is a cool chalk room under the bar, and every cask is tasted before it goes on. Ask for a taster before you choose; it costs nothing.',
             buttons: [
@@ -418,7 +411,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Behind the bar',
             heading: 'Ciders, wines and softs',
             body: 'Wine is by the 175ml glass or the bottle.',
             items: [
@@ -448,7 +440,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Breweries we pour',
             heading: 'Friends of the cellar',
             items: [
               { title: 'Morden Green Ales' },
@@ -480,7 +471,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'What’s on',
             heading: 'Something on most nights.',
             body: 'Quiz on Tuesdays, steak on Wednesdays and the fiddles out on the first Thursday of the month. All free to come along.',
             buttons: [
@@ -587,7 +577,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Find us',
             heading: 'At the top of the High Street, opposite the church.',
             body: 'Ashwell is four miles north of Baldock. There is a car park behind the pub and ten bike racks by the garden gate.',
             buttons: [
@@ -603,7 +592,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Book a table',
             heading: 'Send us a booking',
             body: 'We reply by email within the day. For tables today, please ring the bar.',
             items: [
@@ -628,7 +616,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Dogs, walkers and wheelchairs welcome',
             body: 'The pub is old, but we have done what we can to make it easy.',
             items: [
@@ -656,7 +643,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Inside and out',
             heading: 'Around the pub',
             items: [
               {
@@ -679,7 +665,6 @@ export const PUB_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Visiting',
             heading: 'Before you come',
             body: 'Anything else, ask Rob or Jess behind the bar.',
             buttons: [{ text: 'Email Us', link: email }],

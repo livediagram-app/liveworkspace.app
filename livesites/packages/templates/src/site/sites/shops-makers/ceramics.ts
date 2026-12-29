@@ -100,7 +100,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'How the pots are made',
             heading: 'Slow work you can feel in your hand.',
             body: 'Each piece takes about three weeks from a lump of clay to your shelf.',
             items: [
@@ -130,7 +129,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'On the shelves now',
             heading: 'From the last firing',
             body: 'Made in batches of twenty or so. Ask and I will put one aside for a week.',
             buttons: [{ text: 'See Everything', link: pageLink('shop') }],
@@ -200,7 +198,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'From people who use them',
             heading: 'Kind words',
             items: [
               {
@@ -248,7 +245,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Shop',
             heading: 'What is on the shelves this month.',
             body: 'There is no basket here yet. Email me with what you would like and I will reply with the total and postage, and hold it for you.',
             buttons: [
@@ -375,7 +371,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Ordering',
             heading: 'Before you order',
             items: [
               {
@@ -409,7 +404,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Commissions',
             heading: 'A set made for your table, and nobody else’s.',
             body: 'I take on eight commissions a year alongside the shop, from a dozen plates for a family to a whole service for a restaurant.',
             buttons: [
@@ -425,7 +419,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'Four steps, about ten weeks',
             body: 'You see and hold samples before I make the full set.',
             items: [
@@ -455,7 +448,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Past commissions',
             heading: 'Recent tables',
             body: 'A few of the sets that have left the studio this year.',
             buttons: [],
@@ -487,7 +479,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Guide prices',
             heading: 'What commissions cost',
             body: 'A firm quote follows our first conversation. Prices include VAT.',
             note: 'A 30% deposit secures your place in the making calendar.',
@@ -519,7 +510,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Start a commission',
             heading: 'Tell me about your table',
             body: 'A few lines is plenty. I reply within three working days, often sooner.',
             items: [
@@ -553,7 +543,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Workshops',
             heading: 'Get your hands in the clay.',
             body: 'Small classes of six at most, on proper wheels, with tea and a lot of laughing at the first wobble. No experience needed.',
             buttons: [
@@ -566,7 +555,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Classes',
             heading: 'Choose your workshop',
             body: 'All clay, glazes, firing and aprons are included. Your pots are ready to collect, or post, four weeks later.',
             note: 'Gift vouchers for any workshop, posted or emailed, valid for a year.',
@@ -632,7 +620,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Questions people ask',
             buttons: [{ text: 'Ask Something Else', link: email }],
             items: [
@@ -667,7 +654,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'About',
             heading: 'Hello, I am Tamsin.',
             body: 'I trained at Falmouth, spent four years throwing for a pottery in Bovey Tracey, and came home in 2018 with a second-hand kick wheel and a kiln I could barely afford.\n\nKiln & Clay is still just me, with my partner Ben packing orders on Fridays. I make what I want to eat from, and I hope you will too.',
             buttons: [
@@ -680,7 +666,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'The studio',
             heading: 'Since 2018',
             items: [
               { title: '3 weeks', text: 'From a lump of clay to your shelf' },
@@ -693,7 +678,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Where else to find the pots',
             heading: 'Stockists and memberships',
             items: [
               { title: 'Cornwall Crafts Association' },
@@ -707,7 +691,6 @@ export const CERAMICS_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Visit',
             heading: 'The studio shop',
             body: 'Up the steps beside the chandlery. If the door is shut on an open day, I am at the kiln: knock loudly.',
             image: {

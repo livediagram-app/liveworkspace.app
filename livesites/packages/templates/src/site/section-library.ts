@@ -231,9 +231,10 @@ export function sampleContent(kind: SectionKind): SectionContent {
 
 /** Content laid over its kind's sample for a section on a site. A header or footer takes the sample's words but never
  *  its buttons: the sample's Get in Touch names /contact, a page a site may not have, so a header with no button keeps
- *  none and a Blank Site stays publishable through any swap, shuffle or new header. */
+ *  none and a Blank Site stays publishable through any swap, shuffle or new header. No section takes the sample's
+ *  eyebrow: an eyebrow is optional, so a section without one keeps none (section-library.md "Content", Eyebrow). */
 export function fillFromSample(kind: SectionKind, content: SectionContent): SectionContent {
-  const sample = sampleContent(kind);
+  const { eyebrow: _eyebrow, ...sample } = sampleContent(kind);
   if (kind !== 'header' && kind !== 'footer') return withSample(content, sample);
   const { buttons: _, ...words } = sample;
   return withSample(content, words);

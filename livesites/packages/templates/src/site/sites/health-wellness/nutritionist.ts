@@ -92,7 +92,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'How I can help',
             heading: 'What people come to me for',
             body: 'Most clients come with one thing and leave having sorted three.',
             items: [
@@ -146,7 +145,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Working together',
             heading: 'How it works',
             body: 'In person in Bath or by video, whichever suits you.',
             items: [
@@ -172,7 +170,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Clients',
             heading: 'What changed for them',
             items: [
               {
@@ -219,7 +216,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Programmes',
             heading: 'Support that lasts long enough to stick.',
             body: 'Real change takes a few weeks, so most of my clients choose a programme. You can also book a single consultation if you just want a plan and some answers.',
             buttons: [
@@ -235,7 +231,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Ways to work with me',
             heading: 'Programmes and prices',
             body: 'All include a written plan, recipes and resources tailored to you.',
             items: [
@@ -286,7 +281,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Included in every programme',
             heading: 'What you get',
             body: 'Prices include everything below. Blood tests, if helpful, are arranged through your GP or a private lab at cost.',
             items: [
@@ -316,7 +310,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you choose',
             items: [
               {
@@ -350,7 +343,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'About Hannah',
             heading: 'I used to work in a lab. Now I work in kitchens.',
             body: 'I spent six years researching gut bacteria at the University of Bristol before deciding I wanted to help people with what I had learned, one plate at a time.',
             buttons: [
@@ -366,7 +358,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'My story',
             heading: 'Why Root & Rise',
             body: 'After years of reading studies, I kept meeting friends who were confused by wellness influencers and miserable on diets that never lasted. I set up Root & Rise in 2021 to offer something calmer: proper science, explained kindly, with food that tastes good.\n\nI live in Larkhall with my partner, our two boys and a sourdough starter called Gerald. Most weekends you will find me at Green Park market or running up Lansdown Hill.',
             buttons: [],
@@ -376,7 +367,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Qualifications',
             heading: 'Training and registration',
             items: [
               { title: 'Registered Nutritionist (RNutr), AfN' },
@@ -391,7 +381,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'What I believe',
             heading: 'Hannah Clarke RNutr',
             body: 'You do not need more willpower. You need a plan that fits your life, and someone in your corner.',
             buttons: [],
@@ -410,7 +399,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Recipes',
             heading: 'Twenty minutes, thirty plants a week.',
             body: 'Simple recipes I give to clients, shared here for everyone. Each one is high in fibre, easy to double and fine to freeze.',
             buttons: [
@@ -460,7 +448,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'From my kitchen',
             heading: 'What we ate this week',
             items: [
               {
@@ -509,7 +496,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Book a call',
             heading: 'Twenty minutes, free, no strings.',
             body: 'Tell me a little about what is going on and when suits you, and I will send you a link to book within a working day.',
             buttons: [
@@ -522,7 +508,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Discovery call',
             heading: 'Request your free call',
             body: 'Everything you share is confidential and only read by me.',
             items: [
@@ -560,7 +545,6 @@ export const NUTRITIONIST_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Before the call',
             heading: 'Good to know',
             items: [
               {

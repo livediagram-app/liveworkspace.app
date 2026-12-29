@@ -94,7 +94,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'Why we made it',
             heading: 'Most lamps light a room. Halo lights an evening.',
             body: 'We wanted the soft, low light of a candle without the smoke or the worry, in something beautiful enough to leave on the table when it is off. It took three years and forty-one prototypes.',
             buttons: [],
@@ -104,7 +103,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Three ideas',
             heading: 'What makes it Halo',
             body: 'Small things, done carefully.',
             items: [
@@ -129,7 +127,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'Halo at home',
             heading: 'Wherever the evening goes',
             items: [
               {
@@ -161,7 +158,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'stats.spotlight',
           content: {
-            eyebrow: 'In numbers',
             heading: 'Small lamp, long evenings',
             items: [
               { title: '40 hrs', text: 'Of light on a single charge, on its lowest glow' },
@@ -174,7 +170,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Early reviews',
             heading: 'From the first people to live with it',
             items: [
               {
@@ -218,7 +213,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'The design story',
             heading: 'It started with a candle that kept going out.',
             body: 'In the winter of 2023, Esme Calder was trying to make a long Sunday dinner last in a draughty Sheffield terrace. The candles kept blowing out and the ceiling light was too harsh. She went to the workshop on Monday and started sketching.',
             buttons: [
@@ -263,7 +257,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'The details',
             heading: 'Decisions we did not compromise on',
             body: 'Each made Halo slower or dearer to make. Each was worth it.',
             items: [
@@ -294,7 +287,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'A note from the studio',
             heading: 'Why we are making it here',
             body: 'We could have made Halo cheaper abroad. We chose to turn the wood in Sheffield and assemble each lamp at our workshop on Ball Street, because we want to see every one before it leaves and fix anything that ever goes wrong.\n\nIt means a smaller first batch and a fair price rather than a cheap one. We hope you think it is worth the wait.\n\nEsme Calder and Ade Johnson, founders',
             buttons: [],
@@ -304,7 +296,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'The studio',
             heading: 'The five people making Halo',
             body: 'A designer, an engineer, a wood turner and two people who make sure it reaches you.',
             items: [
@@ -336,7 +327,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Specifications',
             heading: 'Everything inside, measured.',
             body: 'Final figures from production samples, tested in our workshop and at an independent lab in Sheffield.',
             buttons: [
@@ -349,7 +339,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'At a glance',
             heading: 'The numbers',
             items: [
               { title: '24 cm', text: 'Tall, with a shade 16 cm across' },
@@ -364,7 +353,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Materials and parts',
             heading: 'What it is made of',
             body: 'Chosen to last, and to come apart when they need to.',
             items: [
@@ -404,7 +392,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'In the box',
             heading: 'What arrives, and what you can add',
             body: 'Packed in recycled card and wool felt, with no plastic.',
             items: [
@@ -434,7 +421,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Technical questions',
             heading: 'What engineers and electricians ask',
             items: [
               {
@@ -521,7 +507,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'What happens next',
             heading: 'From deposit to your door',
             body: 'We email you at every step, and you can change your finish until February.',
             items: [
@@ -551,7 +536,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Pre-order questions',
             heading: 'Before you reserve',
             items: [
               {
@@ -576,7 +560,6 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Reserve yours',
             heading: 'Pre-order Halo',
             body: 'Send us your details and we email a secure link for the £30 deposit within one working day.',
             items: [

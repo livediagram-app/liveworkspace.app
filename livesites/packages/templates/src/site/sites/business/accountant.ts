@@ -95,7 +95,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'logos.band',
           content: {
-            eyebrow: 'Some of our clients',
             heading: 'Small businesses we keep the books for',
             items: [
               { title: 'Clarendon Park Dental' },
@@ -110,7 +109,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What we do',
             heading: 'Everything a small business needs from an accountant',
             body: 'Most clients start with accounts and tax, then hand us the rest once they see how much time it saves.',
             items: [
@@ -153,7 +151,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Clients',
             heading: 'Why people switch to us',
             items: [
               {
@@ -200,7 +197,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Services',
             heading: 'One practice for your books, your tax and your payroll.',
             body: 'Pick what you need, or let us do the lot. Everything is included in a fixed monthly fee, so you never think twice before picking up the phone.',
             buttons: [
@@ -216,7 +212,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'In detail',
             heading: 'What we take off your plate',
             body: 'We work in Xero, QuickBooks and FreeAgent, and we will train you on whichever suits.',
             items: [
@@ -286,7 +281,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'Asked at almost every first call',
             items: [
               {
@@ -328,7 +322,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Pricing',
             heading: 'Fixed monthly fees, with unlimited advice by phone and email.',
             body: 'Spread the cost evenly across the year, so January’s tax return is not a shock. Prices exclude VAT at 20% and are fixed for twelve months.',
             buttons: [
@@ -422,7 +415,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'Our promise',
             heading: 'If we ever miss a deadline, we pay the penalty.',
             body: 'Send us your records on time and we will file on time. In fifteen years we have only had to pay one late filing penalty, a £100 fine in 2014, and we paid it straight away.',
             buttons: [{ text: 'Book a Free Call', link: pageLink('contact') }],
@@ -432,7 +424,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'About our fees',
             heading: 'Fee questions',
             items: [
               {
@@ -477,7 +468,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'About us',
             heading: 'Small business accountants, run as a small business.',
             body: 'Tasneem Ali and Mark Ellison left a big practice in 2011 to start the firm they wished their clients had. Fifteen years on there are eleven of us, still above the same shop on Granby Street.',
             buttons: [
@@ -493,7 +483,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'How we work',
             heading: 'One named accountant who knows your business',
             body: 'You will not be passed around a team. Your accountant reads your figures every month, spots problems early and rings you before HMRC does.\n\nWe meet every client at least once a year, here, at your premises or on video, to talk about the year ahead rather than the one gone.',
             buttons: [],
@@ -503,7 +492,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'team.cards',
           content: {
-            eyebrow: 'The team',
             heading: 'Who looks after you',
             body: 'Chartered accountants, a chartered tax adviser and bookkeepers who love a tidy bank reconciliation.',
             items: [
@@ -550,7 +538,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Memberships',
             heading: 'Qualified and regulated',
             items: [
               { title: 'ICAEW Chartered Accountants' },
@@ -581,7 +568,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Contact',
             heading: 'Book a free call or ask for a quote',
             body: 'Tell us roughly what your business does and what you need. We reply within one working day, and the first call is free and comes with a fixed fee.',
             items: [
@@ -622,7 +608,6 @@ export const ACCOUNTANT_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Before the call',
             heading: 'Useful to have to hand',
             items: [
               {

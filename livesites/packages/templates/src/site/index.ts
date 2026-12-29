@@ -6,6 +6,7 @@ export * from './section-keep';
 export * from './section-motion';
 export * from './section-backdrop';
 export * from './section-items';
+export * from './section-eyebrow';
 export * from './footer-links';
 export * from './section-library';
 export { CONNECTED_SHOWS, connectedShowOf, connectedVariantOf } from './variants/connected';

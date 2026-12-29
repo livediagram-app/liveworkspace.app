@@ -117,7 +117,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'features.bento',
           content: {
-            eyebrow: 'Football for',
             heading: 'Find your game',
             body: 'Every team trains once a week and plays most weekends from September to May.',
             items: [
@@ -149,7 +148,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'Latest',
             heading: 'Club news',
             body: 'Results, match reports and the odd bit of good news from the committee.',
             items: [
@@ -183,7 +181,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'logos.row',
           content: {
-            eyebrow: 'Our sponsors',
             heading: 'Backed by local business',
             items: [
               { title: 'Skerne Motors' },
@@ -217,7 +214,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Teams',
             heading: 'A team for every age, and a coach who knows your name.',
             body: 'Junior teams are grouped by school year, so mates play together. All training is at Harrowgate Hill Rec unless it says otherwise.',
             buttons: [
@@ -273,7 +269,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'team.grid',
           content: {
-            eyebrow: 'Coaches',
             heading: 'Some of the people on the touchline',
             body: 'Every coach is a volunteer with an enhanced DBS check, FA safeguarding training and an in-date first aid certificate.',
             items: [
@@ -291,7 +286,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'How we coach',
             heading: 'What every team signs up to',
             body: 'We are England Football Accredited, which means we are checked on all of this.',
             items: [
@@ -333,7 +327,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Fixtures',
             heading: 'Come and shout for the claret.',
             body: 'Home games are free to watch. Pitch closures are posted here and on the club WhatsApp by 8am on match days.',
             buttons: [
@@ -443,7 +436,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Join Rovers',
             heading: 'Two free sessions, then decide.',
             body: 'Tell us your age or your child’s school year and we will put you in touch with the right coach. No trials for juniors: everyone who wants to play, plays.',
             buttons: [
@@ -459,7 +451,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How to join',
             heading: 'From taster to first match',
             body: 'Most new players are signed and playing within three weeks.',
             items: [
@@ -517,7 +508,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Book a taster',
             heading: 'Tell us who wants to play',
             body: 'Parents or carers, please fill this in for anyone under 18.',
             items: [
@@ -544,7 +534,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Safeguarding and welfare',
             heading: 'Keeping players safe',
             items: [
               {
@@ -569,7 +558,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Club contacts',
             heading: 'Who to ask',
             body: 'All volunteers, so please allow a day or two for a reply.',
             items: [
@@ -601,7 +589,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Sponsorship',
             heading: 'Put your name on a shirt that 340 families wash.',
             body: 'Sponsorship keeps our subs low and our kit decent. In return, your business is part of the most loyal crowd in north Darlington.',
             buttons: [
@@ -632,7 +619,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Packages',
             heading: 'Sponsorship for 2027–28',
             body: 'Shirt deals run for two seasons, the life of a kit.',
             items: [
@@ -667,7 +653,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'stats.split',
           content: {
-            eyebrow: 'Your audience',
             heading: 'Who sees your name',
             body: 'Figures from our 2026 season.',
             buttons: [{ text: 'Ask for a Pack', link: sponsorship }],
@@ -681,7 +666,6 @@ export const SPORTS_CLUB_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Sponsors',
             heading: 'Why they sponsor',
             items: [
               {

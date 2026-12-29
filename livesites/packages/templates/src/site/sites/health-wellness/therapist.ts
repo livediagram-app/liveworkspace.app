@@ -96,7 +96,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Who I help',
             heading: 'People come to me with all sorts, often more than one thing at once.',
             body: 'You do not need to know exactly what is wrong before you get in touch. Many people start with “I just do not feel right”, and that is plenty.',
             items: [
@@ -131,7 +130,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'A note before you decide',
             heading: 'Reaching out is often the hardest part.',
             body: 'If you are reading this, you may have been thinking about therapy for a while. That is very normal. Most people wait months, sometimes years, before they send the first email.\n\nThere is no pressure in a first call. We talk for fifteen minutes, you ask me anything you like, and then you go away and think about it. If I am not the right person for you, I will help you find someone who is.\n\nWarmly, Maya',
             buttons: [{ text: 'Send a Message', link: pageLink('contact') }],
@@ -144,7 +142,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Registered and accountable',
             heading: 'Qualifications and memberships',
             items: [
               { title: 'HCPC registered practitioner psychologist' },
@@ -158,7 +155,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.centred',
           content: {
-            eyebrow: 'In clients’ words',
             heading: 'Shared with permission',
             items: [
               {
@@ -193,7 +189,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'How I work',
             heading: 'Gentle, practical and led by you.',
             body: 'I draw on a few well-researched approaches and fit them to the person in front of me, rather than the other way round.',
             buttons: [
@@ -206,7 +201,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Getting started',
             heading: 'From first email to first session',
             body: 'Usually about a week, sometimes sooner.',
             items: [
@@ -232,7 +226,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Approaches',
             heading: 'What we might use',
             body: 'You do not need to choose. I will explain anything we try, and we drop what does not help.',
             items: [
@@ -262,7 +255,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'Your first session',
             heading: 'What the first hour is actually like',
             body: 'You arrive at Gillygate (or log in to a private video link), I make you a tea if you would like one, and we sit down. I will ask about what brings you, your life now and a little about your past, but you choose how much to say.\n\nMany people feel nervous beforehand and relieved afterwards. Some cry, some laugh, most do both. There is a box of tissues on the table and no wrong way to do it.',
             buttons: [{ text: 'Book an Assessment', link: pageLink('contact') }],
@@ -275,7 +267,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Questions',
             heading: 'Things people often ask',
             items: [
               {
@@ -313,7 +304,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Fees',
             heading: 'Clear fees, agreed before we start.',
             body: 'Sessions are fifty minutes. You pay after each session by bank transfer, and there are no packages to commit to.',
             buttons: [
@@ -326,7 +316,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Sessions',
             heading: 'What each session costs',
             body: 'The same fee whether we meet in person or online.',
             items: [
@@ -361,7 +350,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'The practical side',
             heading: 'Paying, cancelling and insurance',
             body: 'Nothing hidden, nothing in small print.',
             items: [
@@ -403,7 +391,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'About me',
             heading: 'Hello, I’m Maya.',
             body: 'I have worked as a psychologist for fourteen years, first in NHS talking therapy services across Leeds and York, and in private practice since 2019.',
             buttons: [
@@ -419,7 +406,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'text.prose',
           content: {
-            eyebrow: 'Why this work',
             heading: 'I became a therapist because someone once listened to me properly.',
             body: 'In my twenties I went through a hard few years after my father died, and a counsellor at university helped me find my feet again. I have never forgotten how much it mattered to be taken seriously.\n\nI trained in counselling psychology at the University of Manchester, then spent ten years in the NHS working with people from every walk of life. I still bring that grounded, practical outlook into my room on Gillygate.\n\nOutside work I sing (badly) in a community choir, walk the city walls with my dog, Juniper, and read far too many crime novels.',
             buttons: [],
@@ -429,7 +415,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'Experience',
             heading: 'Training and practice',
             items: [
               { title: '14 years', text: 'As a qualified psychologist' },
@@ -462,7 +447,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Get in touch',
             heading: 'A few lines is enough.',
             body: 'Tell me as much or as little as you like. I reply to every message personally within two working days.',
             buttons: [
@@ -475,7 +459,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Enquiry',
             heading: 'Ask for a free call',
             body: 'Your message comes only to me and is never shared. Please do not include anything you would not want in an email.',
             items: [
@@ -505,7 +488,6 @@ export const THERAPIST_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Finding the room',
             heading: 'Getting to Gillygate',
             body: 'The practice is on the first floor of a quiet building just outside Bootham Bar.',
             items: [

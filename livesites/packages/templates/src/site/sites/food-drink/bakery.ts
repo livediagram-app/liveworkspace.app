@@ -67,7 +67,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'How we bake',
             heading: 'Slow bread, shaped by hand, eaten the same day.',
             body: 'Nothing here is made in a factory or frozen overnight. If it is on the counter, it came out of our oven that morning.',
             items: [
@@ -97,7 +96,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'On the counter',
             heading: 'What to come in for',
             body: 'The four things people queue for. Everything else is on the Menu page.',
             items: [
@@ -132,7 +130,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'gallery.strip',
           content: {
-            eyebrow: 'From the bakehouse',
             heading: 'This morning’s bake',
             items: [
               {
@@ -161,7 +158,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Regulars',
             heading: 'What the queue says',
             items: [
               {
@@ -188,7 +184,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Opening hours',
             heading: 'Six mornings a week',
             body: 'Closed on Mondays so the bakers can sleep.',
             items: [
@@ -224,7 +219,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Menu',
             heading: 'Baked this morning, gone by the afternoon.',
             body: 'The counter changes with the season and the flour, so treat this as a good guide rather than a promise. Prices include VAT, to eat in or take away.',
             buttons: [
@@ -240,7 +234,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Bread',
             heading: 'Loaves',
             body: 'Out of the oven by seven every day we are open. Sliced for free if you ask.',
             items: [
@@ -285,7 +278,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Counter',
             heading: 'Buns, pastries and coffee',
             body: 'Vegan choices are marked on the counter every day. Ask us about allergens; we will always tell you exactly what is in something.',
             items: [
@@ -327,7 +319,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Questions at the counter',
             items: [
               {
@@ -361,7 +352,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Visit',
             heading: 'At the harbour end of the high street.',
             body: 'The door is propped open, with twenty-four seats inside, two benches out front facing the boats, and a counter you can see the ovens from.',
             buttons: [
@@ -380,7 +370,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Find us',
             heading: 'Hours and where we are',
             body: 'Closed on Mondays so the bakers can sleep. We open on bank holidays except Christmas Day and Boxing Day.',
             items: [
@@ -404,7 +393,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Before you come',
             heading: 'A few things worth knowing',
             body: 'If anything here makes a visit harder for you, give us a ring and we will sort it out.',
             items: [
@@ -434,7 +422,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Inside',
             heading: 'The shop',
             items: [
               { image: { art: 'arches', alt: 'The bread oven’s brick arch' }, title: 'The oven' },
@@ -471,7 +458,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Journal',
             heading: 'Notes from the bakehouse',
             body: 'Recipes, flour, the people we buy from and the odd story from the early shift. A new note most months.',
             buttons: [
@@ -484,7 +470,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'Latest',
             heading: 'Recent notes',
             body: 'Written by Nell at the counter and Marcus in the bakehouse, usually after the lunch rush.',
             items: [
@@ -518,7 +503,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'From the bakehouse',
             heading: 'Marcus Fenn, head baker',
             body: 'Good bread is mostly waiting. The trick is to wait on purpose.',
             buttons: [],
@@ -548,7 +532,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Order ahead',
             heading: 'Order by noon, collect the next morning.',
             body: 'Loaves, boxes of buns and celebration bakes, wrapped and waiting with your name on them. You pay when you collect.',
             buttons: [
@@ -561,7 +544,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'Three steps, no account',
             body: 'We keep it simple, because we would rather be baking.',
             items: [
@@ -589,7 +571,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Boxes and bakes',
             heading: 'For the weekend, the office or a party',
             body: 'Everything is made to order. Give us 48 hours for boxes and a week for cakes.',
             items: [
@@ -634,7 +615,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Ordering',
             heading: 'Before you order',
             items: [
               {
@@ -659,7 +639,6 @@ export const BAKERY_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Place an order',
             heading: 'What can we bake for you?',
             body: 'We reply to every order by email to confirm it. Nothing is final until we do.',
             items: [

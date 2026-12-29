@@ -96,7 +96,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'Welcome',
             heading: 'We bought The Linden in 2018 and spent two years restoring it room by room.',
             body: 'Big enough for a little luxury, small enough to know your name and how you take your eggs.',
             buttons: [{ text: 'Our Rooms', link: pageLink('rooms') }],
@@ -109,7 +108,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'The rooms',
             heading: 'Stay in a room with a story',
             body: 'Each of our nine rooms is different. All have a king or super-king bed, a rainfall shower and Yorkshire tea on the tray.',
             items: [
@@ -140,7 +138,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Around the house',
             heading: 'Inside The Linden',
             items: [
               {
@@ -169,7 +166,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Guests',
             heading: 'What our guests say',
             items: [
               {
@@ -216,7 +212,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Rooms',
             heading: 'Rest well.',
             body: 'Handmade beds, Egyptian cotton, blackout blinds and windows that open. Every rate includes our full breakfast.',
             buttons: [
@@ -232,7 +227,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Choose your room',
             heading: 'Three kinds of room',
             body: 'Rates are per room per night, for two people sharing, breakfast included.',
             items: [
@@ -291,7 +285,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'In every room',
             heading: 'The details',
             body: 'And if you have forgotten something, just ask at reception.',
             items: [
@@ -317,7 +310,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Staying with us',
             heading: 'Before you arrive',
             items: [
               {
@@ -351,7 +343,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Breakfast',
             heading: 'Worth getting up for.',
             body: 'Served in the bay-windowed breakfast room from 7:30 to 10am (8 to 10:30am at weekends). Eggs from a farm in Nidderdale, sausages from the butcher on Cold Bath Road.',
             buttons: [
@@ -432,7 +423,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'Breakfast reviews',
             heading: 'What everyone talks about',
             items: [
               {
@@ -456,7 +446,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Offers',
             heading: 'A few reasons to come sooner.',
             body: 'Our packages are only available when you book direct, by email or on the phone.',
             buttons: [
@@ -469,7 +458,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Packages',
             heading: 'Current offers',
             body: 'Prices are for two people, per stay.',
             items: [
@@ -508,7 +496,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'Gift vouchers',
             heading: 'Give someone a night at The Linden.',
             body: 'Vouchers for any amount from £50, or for a named package. Valid for two years and posted in a linen envelope, or emailed the same day.',
             buttons: [{ text: 'Order a Voucher', link: email }],
@@ -535,7 +522,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Book direct',
             heading: 'Your room, confirmed by a real person.',
             body: 'Send your dates and we will reply within a few hours, or call reception any day between 7am and 10pm.',
             buttons: [
@@ -551,7 +537,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Booking request',
             heading: 'Request a room',
             body: 'We hold your card details only to guarantee the booking. Nothing is charged until 7 days before you arrive.',
             items: [
@@ -583,7 +568,6 @@ export const HOTEL_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Policies',
             heading: 'Booking terms',
             items: [
               {

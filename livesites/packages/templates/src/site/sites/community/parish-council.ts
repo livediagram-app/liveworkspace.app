@@ -119,7 +119,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Who does what',
             heading: 'Three councils, three different jobs',
             body: 'Most of what people ask us about is looked after by the district or the county. Here is who to contact first.',
             items: [
@@ -144,7 +143,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'stats.split',
           content: {
-            eyebrow: 'The precept',
             heading: 'What the parish costs you',
             body: 'The precept is the parish share of your council tax, set every January at a public meeting.',
             buttons: [{ text: 'How It Is Spent', link: pageLink('news') }],
@@ -159,7 +157,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'News',
             heading: 'Latest from the council',
             body: 'Notices, decisions and things happening in the village.',
             buttons: [{ text: 'All News', link: pageLink('news') }],
@@ -205,7 +202,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Meetings',
             heading: 'Every meeting is open to the public.',
             body: 'Full council meets on the second Tuesday of each month, except August, at 7:30pm in the Village Hall. Agendas are published at least three clear days before, and draft minutes within a month.',
             buttons: [
@@ -268,7 +264,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Having your say',
             heading: 'How to speak at a meeting',
             body: 'You do not need to book, but it helps the chair to know.',
             items: [
@@ -294,7 +289,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'About meetings',
             items: [
               {
@@ -340,7 +334,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Councillors',
             heading: 'Seven volunteers, all living in the village.',
             body: 'Parish councillors are unpaid and elected every four years; the next election is in May 2027. Each looks after a few things, so you know who to ask.',
             buttons: [
@@ -356,7 +349,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'Your councillors',
             heading: 'Who looks after what',
             body: 'Write to any councillor through the clerk, who passes every message on.',
             items: [
@@ -408,7 +400,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'A seat is free',
             heading: 'Could you be a councillor?',
             body: 'We have one vacancy, filled by co-option until the May 2027 election. You need to be 18 or over and live or work in or near the parish. It takes about four hours a month.\n\nNo experience needed: the Oxfordshire Association of Local Councils runs free training for new councillors.',
             buttons: [{ text: 'Ask the Clerk', link: clerk }],
@@ -421,7 +412,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Contact',
             heading: 'Getting hold of us',
             body: 'The clerk answers every message within three working days.',
             items: [
@@ -456,7 +446,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Report a problem',
             heading: 'Tell the right council, and it gets fixed sooner.',
             body: 'Roads and lights belong to the county, bins and fly-tipping to the district, and the green and play area to us. If you are not sure, tell the clerk, who will pass it on.',
             buttons: [
@@ -472,7 +461,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Where to report',
             heading: 'Who fixes what',
             body: 'FixMyStreet sends a report with a photo and a pin on a map to the right council for you.',
             items: [
@@ -512,7 +500,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Report to the parish',
             heading: 'Something on parish land?',
             body: 'For the green, play area, allotments, benches, bus shelter and our footpath lights.',
             items: [],
@@ -547,7 +534,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'News',
             heading: 'What the council has been doing.',
             body: 'Decisions from our meetings, notices from the district and county, and what is coming up in the village.',
             buttons: [
@@ -563,7 +549,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Recent',
             heading: 'Notices and decisions',
             body: 'The newest first. Older news is in the minutes.',
             buttons: [],
@@ -592,7 +577,6 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Where the money goes',
             heading: 'The 2026 to 2027 budget',
             body: 'How the £38,400 precept is spent this year.',
             note: 'The full accounts and annual governance return are published each July.',

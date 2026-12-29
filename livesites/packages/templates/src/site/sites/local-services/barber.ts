@@ -100,7 +100,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'The usual',
             heading: 'What most people sit down for',
             body: 'Every cut includes a hot towel, a wash if you want one, and a styling product of your choice.',
             note: 'Every cut, beard and shave is on the Services page.',
@@ -137,7 +136,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'gallery.framed',
           content: {
-            eyebrow: 'In the chair',
             heading: 'Recent work',
             items: [
               {
@@ -185,7 +183,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'From the first chair',
             heading: 'Davie Low, founder',
             body: 'A barbershop should be the one place nobody looks at their phone for forty-five minutes.',
             buttons: [{ text: 'Meet the Barbers', link: pageLink('barbers') }],
@@ -222,7 +219,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Find the shop',
             heading: 'Two minutes from Exhibition Centre station',
             body: 'Look for the red-and-cream pole between the cafe and the record shop. Walk-ins welcome, but weekends are busy, so book if you can.',
             items: [
@@ -274,7 +270,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Price list',
             heading: 'Cuts, beards and shaves.',
             body: 'Prices are the same whichever barber you book. Every appointment is forty-five minutes, so there is time to talk about what you want and get it right.',
             buttons: [
@@ -331,7 +326,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'Beards and shaves',
             heading: 'The razor work',
             body: 'Our straight razors are single-use blades, changed for every customer. Hot towels are washed at 90 degrees after every use.',
             items: [
@@ -362,7 +356,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Every appointment',
             heading: 'What comes with the chair',
             body: 'Small things, but they are why people drive across the city to sit in ours.',
             items: [
@@ -398,7 +391,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'Asked at the till',
             items: [
               {
@@ -443,7 +435,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'The barbers',
             heading: 'Five chairs, five people worth knowing.',
             body: 'Between us we have cut hair for over sixty years. Book anyone; you will get the same price and the same forty-five minutes.',
             buttons: [
@@ -459,7 +450,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'Who is who',
             heading: 'Pick your barber',
             body: 'Everyone can do everything, but we all have the cuts we love most.',
             items: [
@@ -509,7 +499,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'The shop',
             heading: 'Inside 1147 Argyle Street',
             items: [
               {
@@ -556,7 +545,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Book',
             heading: 'Pick a barber, pick a time.',
             body: 'Tell us what you are after and when suits, and we will text you back to confirm within the hour while we are open.',
             buttons: [
@@ -572,7 +560,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Ask for a chair',
             heading: 'Your booking',
             body: 'Tuesday to Sunday. Last bookings an hour before we close.',
             note: 'Running late? Ring us. After fifteen minutes we may have to give your chair to a walk-in.',
@@ -598,7 +585,6 @@ export const BARBER_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'House rules',
             heading: 'Keeping it fair for everyone',
             body: 'We keep these short because we rarely need them.',
             items: [

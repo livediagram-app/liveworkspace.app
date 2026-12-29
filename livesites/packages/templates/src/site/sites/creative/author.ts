@@ -116,7 +116,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'The books',
             heading: 'Three novels',
             body: 'Each one stands on its own.',
             buttons: [{ text: 'All Books', link: pageLink('books') }],
@@ -145,7 +144,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Come and say hello',
             heading: 'Next events',
             body: 'Readings, conversations and signings.',
             items: [
@@ -187,7 +185,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Books',
             heading: 'Three novels about families and what they keep.',
             body: 'All published by Calder & Finch in hardback, paperback, ebook and audio. Please buy from an independent bookshop if you can.',
             buttons: [
@@ -200,7 +197,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'In print',
             heading: 'Buy the books',
             body: 'Prices are the publisher’s; your bookshop may be kinder.',
             items: [
@@ -242,7 +238,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'Readers ask',
             body: 'Anything else, write to me. I answer every letter, slowly.',
             items: [
@@ -289,7 +284,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'About',
             heading: 'Born in Lagos, raised in Ipswich, writing in Norwich.',
             body: 'I was a hospital pharmacist for twelve years before my first novel was published, and I still think a good sentence should be as exact as a dose.',
             buttons: [
@@ -305,7 +299,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'text.prose',
           content: {
-            eyebrow: 'A longer version',
             heading: 'How I came to write',
             body: 'I moved to Ipswich when I was seven and spent most of my childhood in the library on Northgate Street, reading anything with a family in it. I trained as a pharmacist, married, had two children, and wrote in the early mornings for ten years before anyone read a word.\n\nThe Orchard Keepers began as a short story for a competition I did not win. It became a novel, then a book, then, to my continuing surprise, a career. I now teach on the creative writing MA at the university in Norwich two days a week, and write on the other three.',
             buttons: [{ text: 'See the Books', link: pageLink('books') }],
@@ -333,7 +326,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Ask me anything',
             heading: 'What people ask at events',
             items: [
               {
@@ -373,7 +365,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Events',
             heading: 'Readings, festivals and the occasional village hall.',
             body: 'I love meeting readers. Here is where I will be this spring, and how to ask me to your festival, library or reading group.',
             buttons: [
@@ -423,7 +414,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Book Ruth',
             heading: 'I can come to',
             body: 'I follow the Society of Authors’ guidance on fees, and I am glad to talk to small organisers.',
             items: [
@@ -453,7 +443,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Invite Ruth',
             heading: 'Tell me about your event',
             body: 'I reply within a week. I book about three months ahead.',
             items: [{ icon: 'mail', title: 'Events', text: 'events@ruthadeyemi.co.uk' }],
@@ -487,7 +476,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'The letter',
             heading: 'A letter from my desk, once a month.',
             body: 'Free, short, and never sold on. Four thousand readers so far, and I read every reply.',
             buttons: [
@@ -503,7 +491,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Inside',
             heading: 'What you get',
             body: 'Usually on the first Sunday of the month.',
             items: [
@@ -543,7 +530,6 @@ export const AUTHOR_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Readers say',
             heading: 'Why people stay',
             items: [
               {

@@ -345,6 +345,12 @@ Item, Item Title, ...: `SLOTS`). `extractContent` reads them back. So:
   to show them."), and each kept node can be shown from the Design panel's Visibility too.
 - **Shuffle** with Layout unkept ([Theme Studio](theme-studio.md)) swaps each section to a random other variant the
   same way.
+- **An eyebrow is optional** (Thomas, 2026-12-29: keep eyebrows "only where they add something"): the small line
+  over a section's heading is there to say what the heading does not, a date, an event's time and place, a category
+  on a page of several, a step, a place a hero names, and a section without one is complete. So no section on a site
+  takes its sample's eyebrow (`fillFromSample` leaves it out, as a swap always has), a sample's eyebrow may be empty,
+  and a section without one offers **Add Eyebrow** in the editor ([Site editor](../004-interface-design/site-editor.md)
+  "Right panel"), which sets one just before the heading, drawn as that layout draws its own (`addSectionEyebrow`).
 - A fresh section shows its kind's **sample** (`SECTION_SAMPLES`): real sentences for one believable studio, never
   lorem ipsum. Prices are the exception: a pricing sample's plans (Starter, Standard, Complete) read **Price**,
   a placeholder in no currency and short enough for a price's display size in a third of Desktop, so neither a library tile nor an inserted section puts a figure on a site. On a site the sample only fills what a section lacks (`fillFromSample`), and a swap (Swap Layout,

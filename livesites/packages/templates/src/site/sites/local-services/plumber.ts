@@ -93,7 +93,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Registered, insured and checked',
             heading: 'The paperwork, done properly',
             items: [
               { title: 'Gas Safe registered 571204' },
@@ -108,7 +107,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'What we do',
             heading: 'Most of what goes wrong with water and heat.',
             body: 'Gas, water and heating in homes and small shops, from a dripping tap to a whole new system.',
             items: [
@@ -143,7 +141,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'Kettle & Sons in numbers',
             heading: 'Three generations, one phone number',
             body: 'The number on the van has been the same since Grandad Ron painted it on in 1988.',
             items: [
@@ -157,7 +154,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Reviews',
             heading: 'What Leeds says about us',
             items: [
               {
@@ -205,7 +201,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Services',
             heading: 'Gas, water and heating, done by people who sign their work.',
             body: 'Every job is done by one of our own six engineers. We do not subcontract, and the person who quotes is the person who turns up.',
             buttons: [
@@ -311,7 +306,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Areas we cover',
             heading: 'Leeds and twelve miles around it',
             items: [
               { title: 'Headingley and Kirkstall' },
@@ -345,7 +339,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Prices',
             heading: 'The price on the phone is the price on the invoice.',
             body: 'All prices include VAT and parts unless we say otherwise. If a job turns out bigger than we thought, we stop and agree the new price with you before we carry on.',
             buttons: [
@@ -361,7 +354,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Everyday rates',
             heading: 'Repairs, servicing and certificates',
             body: 'No call-out charge on weekdays. Parts are charged at the price on our list, shown to you before they go in.',
             note: 'Evenings after 6pm, weekends and bank holidays add £45 to the first hour. Our labour is guaranteed for twelve months.',
@@ -443,7 +435,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Paying',
             heading: 'Money questions',
             body: 'Ask us anything about a price. We would much rather explain it than surprise you.',
             buttons: [{ text: 'Email the Office', link: email }],
@@ -487,7 +478,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Reviews',
             heading: '4.9 out of 5, from 612 households.',
             body: 'We ask every customer for a review the day after the job, good or bad. These are some of the most recent, unedited apart from surnames.',
             buttons: [
@@ -503,7 +493,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Boilers',
             heading: 'Heating',
             items: [
               {
@@ -530,7 +519,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'The last twelve months',
             heading: 'How we did in 2026',
             items: [
               { title: '1,904', text: 'Jobs completed' },
@@ -543,7 +531,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Plumbing and bathrooms',
             heading: 'Everything else',
             items: [
               {
@@ -594,7 +581,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Book a visit',
             heading: 'Tell us what is wrong and when you are in.',
             body: 'We reply to every request within two working hours with a time slot and a price. For anything that cannot wait, ring us instead.',
             buttons: [
@@ -610,7 +596,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Request a visit',
             heading: 'Book an engineer',
             body: 'Morning slots are 8am to 12pm, afternoons 12pm to 5pm. We text you when the engineer is thirty minutes away.',
             note: 'We use your details only to arrange this job. We never pass them on.',
@@ -641,7 +626,6 @@ export const PLUMBER_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Before we come',
             heading: 'What to expect on the day',
             items: [
               {

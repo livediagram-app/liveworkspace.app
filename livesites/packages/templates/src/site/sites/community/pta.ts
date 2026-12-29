@@ -112,7 +112,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Where it went',
             heading: 'What your cake money bought',
             body: 'The staff tell us what would help most, and the committee votes in the open each term.',
             items: [
@@ -171,7 +170,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'testimonials.centred',
           content: {
-            eyebrow: 'From the head',
             heading: 'Why it matters',
             items: [
               {
@@ -216,7 +214,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'The big three',
             heading: 'Our main events',
             body: 'These raise about two thirds of the year’s money, and need the most hands.',
             items: [
@@ -244,7 +241,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Prices',
             heading: 'What things cost',
             body: 'We keep everything cheap on purpose. If cost is ever a worry, have a quiet word with the school office and it is sorted, no questions.',
             items: [
@@ -275,7 +271,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Event questions',
             items: [
               {
@@ -317,7 +312,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Volunteer',
             heading: 'One hour, once, is a real help.',
             body: 'Nobody has to come to meetings or sign up for the year. Tell us what you can do and when, and we will only ask when it fits.',
             buttons: [
@@ -330,7 +324,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Ways to help',
             heading: 'Pick whatever suits you',
             body: 'Working parents: plenty of these can be done from home or on a Saturday.',
             items: [
@@ -360,7 +353,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'From our chair',
             heading: 'Dear Elmwood grown-ups,',
             body: 'I joined the PTA because my daughter came home from a disco covered in glitter and happier than I had seen her all term. I stayed because it is the easiest way to meet other parents.\n\nWe are not cliquey, I promise. Come and say hello at the gate, or just sign up for one hour below.\n\nFarah Siddiqui, chair (mum of Zara, Year 3)',
             buttons: [{ text: 'Email Farah', link: pta }],
@@ -370,7 +362,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'The committee',
             heading: 'Who keeps it ticking',
             body: 'Elected at the AGM every September. Anyone can stand.',
             items: [
@@ -384,7 +375,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Sign up',
             heading: 'Tell us how you could help',
             body: 'We keep your details only to ask you about PTA jobs, and never share them.',
             items: [
@@ -412,7 +402,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Volunteering and safeguarding',
             heading: 'Before you help',
             items: [
               {
@@ -442,7 +431,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Fundraising',
             heading: 'Every penny, counted and spent on the children.',
             body: 'We are a registered charity, our accounts are checked every year by an independent examiner, and we publish what we spend here.',
             buttons: [
@@ -469,7 +457,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Easy ways to give',
             heading: 'Regular giving',
             body: 'Small, regular amounts help us plan. Gift Aid adds 25% if you pay UK tax.',
             items: [
@@ -523,7 +510,6 @@ export const PTA_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Contacts',
             heading: 'Who to ask',
             body: 'For anything about your child’s learning or welfare, talk to the school, not the PTA.',
             items: [

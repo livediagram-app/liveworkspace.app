@@ -92,7 +92,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'At a glance',
             heading: 'The house in numbers',
             items: [
               { title: '6', text: 'Guests' },
@@ -105,7 +104,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'Inside and out',
             heading: 'Have a look round',
             items: [
               {
@@ -138,7 +136,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Why guests come back',
             heading: 'Everything you need, nothing you don’t',
             body: 'We have stayed here ourselves for twenty summers, so we know what makes a holiday easy.',
             items: [
@@ -178,7 +175,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Guest book',
             heading: 'From the visitors’ book',
             items: [
               {
@@ -226,7 +222,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'The house',
             heading: 'Built for boats in 1840, for families since 2003.',
             body: 'Thick stone walls, wide oak floors and windows that frame the harbour. It is snug in January and full of light in June.',
             buttons: [
@@ -242,7 +237,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Room by room',
             heading: 'Where you will sleep, cook and sit',
             body: 'All bedrooms are upstairs. Bed linen and towels are included.',
             items: [
@@ -279,7 +273,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'gallery.framed',
           content: {
-            eyebrow: 'Details',
             heading: 'The little things',
             items: [
               {
@@ -312,7 +305,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Facilities',
             heading: 'What is in the house',
             items: [
               { title: 'Range cooker and dishwasher' },
@@ -346,7 +338,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Rates',
             heading: 'Prices by season, everything included.',
             body: 'Heating, logs, linen, towels, wifi, the welcome hamper and the cleaning are all in the price. The only extra is £25 per dog per stay.',
             buttons: [
@@ -394,7 +385,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Also good to know',
             heading: 'Short breaks and extras',
             body: 'Short breaks are three or four nights, outside July and August.',
             items: [
@@ -425,7 +415,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'House rules',
             heading: 'Rules and policies',
             items: [
               {
@@ -463,7 +452,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Local guide',
             heading: 'Twenty summers of favourite places.',
             body: 'Castles, beaches and pubs we love, most of them within a ten-minute drive. A printed copy waits on the kitchen table.',
             buttons: [
@@ -485,7 +473,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'A perfect day',
             heading: 'Our favourite day out, from the door',
             items: [
               {
@@ -514,7 +501,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Further afield',
             heading: 'Worth the drive',
             body: 'All within half an hour of Craster.',
             items: [
@@ -544,7 +530,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'From Kate and Rob',
             heading: 'Our one piece of advice',
             body: 'Leave the car behind for at least one day. The coast path runs from our front door in both directions, and every mile is beautiful.\n\nIf the weather turns, light the fire, open a board game and watch the waves hit the harbour wall. It is our favourite kind of day here.',
             buttons: [{ text: 'Email Us a Question', link: email }],
@@ -563,7 +548,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Book direct',
             heading: 'Send us your dates.',
             body: 'Tell us when you would like to come and who is coming, and we will reply within a day with availability and the exact price.',
             buttons: [
@@ -579,7 +563,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Booking enquiry',
             heading: 'Check availability',
             body: 'There is nothing to pay until we confirm your dates.',
             items: [
@@ -605,7 +588,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How booking works',
             heading: 'From enquiry to arrival',
             body: 'Simple, personal and with no booking fees.',
             items: [
@@ -622,7 +604,6 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Getting here',
             heading: 'Travel and arrival',
             items: [
               {

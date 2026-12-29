@@ -99,7 +99,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'From her family',
             heading: 'Thank you for being here.',
             body: 'Mum would have been astonished by how many of you have called, written and knocked on the door with a casserole. She never thought of herself as anyone special. She just turned up, for everyone, for eighty-eight years.\n\nWe have made this page so that the people who loved her can find the funeral details, read a little about her life, and leave a memory for us to keep. Please do.',
             buttons: [{ text: 'Read Her Life', link: pageLink('life') }],
@@ -109,7 +108,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'The funeral',
             heading: 'Thursday 14 January 2027',
             body: 'Everyone who knew Margaret is welcome. Please wear a splash of colour; she could not bear to see people in black.',
             items: [
@@ -134,7 +132,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Memories',
             heading: 'Some of what you have shared',
             items: [
               {
@@ -178,7 +175,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Her life',
             heading: 'Eighty-eight years, most of them spent looking after somebody.',
             body: 'Margaret Ann Ellis, née Barraclough, was born in Sheffield in 1938, the eldest of four. She brought around three thousand babies into the world, grew prize-winning sweet peas, and never missed a Sunday.',
             buttons: [
@@ -194,7 +190,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'Her story',
             heading: 'A life in chapters',
             items: [
               {
@@ -242,7 +237,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'In her words',
             heading: 'Margaret, to every new mother',
             body: 'Put the kettle on, love. Babies come when they are ready, and so does everything else.',
             buttons: [],
@@ -252,7 +246,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'Her family',
             heading: 'Those she leaves',
             body: 'The much-loved wife of the late Peter, Margaret is remembered with love by her family.',
             items: [
@@ -305,7 +298,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'The funeral',
             heading: 'Thursday 14 January 2027, at eleven o’clock.',
             body: 'A service of thanksgiving at St Columba’s Methodist Church, where Margaret sang for forty years, followed by a private committal for the family. Everyone is welcome.',
             buttons: [
@@ -321,7 +313,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'The day',
             heading: 'Where and when',
             body: 'Please arrive by 10.45am. The church seats two hundred, and there will be a screen in the hall next door.',
             items: [
@@ -348,7 +339,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Flowers and donations',
             heading: 'Giving in her name',
             body: 'Margaret spent her last month at home because of the Nidd Valley Hospice at Home nurses. Nothing would have pleased her more.',
             items: [
@@ -373,7 +363,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Questions',
             heading: 'If you are coming',
             items: [
               {
@@ -418,7 +407,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Memories',
             heading: 'What she meant to you.',
             body: 'Stories from family, friends, the choir, the allotment and the many families Margaret helped bring into the world. Please add yours.',
             buttons: [
@@ -431,7 +419,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'From family and friends',
             heading: 'Remembering Margaret',
             items: [
               {
@@ -460,7 +447,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'From colleagues',
             heading: 'At the hospital',
             items: [
               {
@@ -487,7 +473,6 @@ export const MEMORIAL_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Share a memory',
             heading: 'Tell us about Margaret',
             body: 'A line or a page. The family reads each memory before it is added here, and will keep every one.',
             items: [

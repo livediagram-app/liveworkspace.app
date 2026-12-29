@@ -98,7 +98,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'How we cook',
             heading: 'Owain Pryce, chef and owner',
             body: 'We light the grill at ten each morning and let it burn down to embers by service. Everything on the menu has met that fire somehow: a leek charred black and peeled, hake cooked on the bone, a peach blistered for pudding.',
             buttons: [{ text: 'Read Our Story', link: pageLink('story') }],
@@ -141,7 +140,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'The room',
             heading: 'Brick, oak and a lot of candles',
             items: [
               {
@@ -179,7 +177,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Guests',
             heading: 'What people say after dinner',
             items: [
               {
@@ -226,7 +223,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Menus',
             heading: 'A set menu, or à la carte from the grill.',
             body: 'Our menus change with what arrives on Monday morning. These are this week’s, and prices include VAT. A list of the fourteen allergens in every dish is always at the pass.',
             buttons: [
@@ -242,7 +238,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Set menus',
             heading: 'Three ways to eat with us',
             body: 'The Fire Menu is served to the whole table. Wine pairings are poured by Ines, our sommelier.',
             items: [
@@ -355,7 +350,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Allergies and diets',
             heading: 'Eating with us when you can’t eat everything',
             items: [
               {
@@ -389,7 +383,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Private dining',
             heading: 'A long table by the fire, all to yourselves.',
             body: 'Birthdays, rehearsal dinners, the team’s Christmas or a wake that deserves a proper meal. We cook a menu for your party and look after everything else.',
             buttons: [
@@ -402,7 +395,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'The spaces',
             heading: 'Three rooms for parties of eight to sixty',
             body: 'Every space has its own server for the night and a menu agreed with Owain beforehand.',
             items: [
@@ -427,7 +419,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Menus for parties',
             heading: 'Per guest, before drinks and service',
             body: 'We send a draft menu three weeks before, and change it for every dietary need in your party.',
             items: [
@@ -464,7 +455,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Planning',
             heading: 'Questions organisers ask',
             items: [
               {
@@ -489,7 +479,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Enquire',
             heading: 'Tell us about your party',
             body: 'Clara, our events manager, replies within one working day with dates, a draft menu and a price.',
             items: [
@@ -523,7 +512,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'Our story',
             heading: 'It started with a grill in a back garden.',
             body: 'In 2019 I cooked a supper club for twelve strangers on a barbecue I had welded myself, in a garden in Bedminster. It rained, the fire stayed lit, and people kept coming back.\n\nFennel & Fire opened on Gloucester Road in 2022 with the same grill, rebuilt properly. We still cook almost everything over wood, we still buy from people we know by name, and we still wash up together at the end of the night.\n\nThank you for coming to eat with us. Owain',
             buttons: [{ text: 'Book a Table', link: pageLink('book') }],
@@ -533,7 +521,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'The team',
             heading: 'The people in the kitchen and on the floor',
             body: 'Fourteen of us, a four-day week for everyone, and a staff meal at four every afternoon.',
             items: [
@@ -557,7 +544,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Who we buy from',
             heading: 'Our suppliers, most within fifty miles',
             body: 'We print who grew or caught what on the back of every menu. These are the people we lean on most.',
             items: [
@@ -624,7 +610,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Reservations',
             heading: 'Book a table',
             body: 'We take bookings up to eight weeks ahead for parties of up to seven. For eight or more, see Private Dining.',
             buttons: [
@@ -637,7 +622,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Request a table',
             heading: 'When would you like to come?',
             body: 'We confirm every booking by email within a few hours. Bookings for six or seven need a card to hold them.',
             items: [
@@ -664,7 +648,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Opening hours',
             heading: 'When the grill is lit',
             body: 'Closed Monday and Tuesday. We close for the first two weeks of January to rest and clean the chimney.',
             items: [
@@ -695,7 +678,6 @@ export const RESTAURANT_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Bookings',
             heading: 'Before you book',
             items: [
               {

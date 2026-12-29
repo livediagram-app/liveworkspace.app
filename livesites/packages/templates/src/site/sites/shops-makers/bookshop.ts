@@ -99,7 +99,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'From the counter',
             heading: 'We stock what we would press into a friend’s hands.',
             body: 'Not everything, on purpose. Esther, Rhodri and Mai read most of what is on the tables, and anything else in print we will order in by tomorrow.',
             buttons: [{ text: 'Ask Us to Order', link: email }],
@@ -144,7 +143,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'The shop',
             heading: 'Castle Street since 2009',
             items: [
               { title: '40,000', text: 'Books on three floors' },
@@ -157,7 +155,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Readers',
             heading: 'Why people make the trip',
             items: [
               {
@@ -204,7 +201,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Books',
             heading: 'Chosen by people who read them.',
             body: 'We have no website shop, on purpose. Email or ring us and we will put a copy aside, order one in, or post it to you the same day.',
             buttons: [
@@ -295,7 +291,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'How to buy',
             heading: 'Without a basket, but quickly',
             body: 'Most orders take one email and arrive the next day.',
             items: [
@@ -342,7 +337,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Events',
             heading: 'Readings among the shelves.',
             body: 'Forty chairs in the back room, a glass of wine and an author who has come a long way to meet you. Tickets are £5 and come off the book.',
             buttons: [
@@ -392,7 +386,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'Recent guests',
             heading: 'Who has read here lately',
             body: 'Thank you to every author who has made the trip up Castle Street.',
             items: [
@@ -436,7 +429,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Book club',
             heading: 'One book a month, and plenty of disagreement.',
             body: 'We meet on the last Tuesday of the month at 7pm in the back room. Members get the book at 15% off and a slice of Mai’s bara brith.',
             buttons: [
@@ -478,7 +470,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Membership',
             heading: 'Come once, or every month',
             body: 'You do not have to finish the book. Truly.',
             items: [
@@ -514,7 +505,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Members',
             heading: 'What it is like',
             items: [
               {
@@ -550,7 +540,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Visit',
             heading: 'The red door on Castle Street',
             body: 'Opposite the clock tower, two minutes’ walk from the main car park on Oxford Road.',
             image: {
@@ -577,7 +566,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Inside',
             heading: 'Three floors and a cellar',
             body: 'Floor plans by the till if you get lost. People do.',
             items: [
@@ -617,7 +605,6 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Before you come',
             heading: 'Visitors ask',
             items: [
               {

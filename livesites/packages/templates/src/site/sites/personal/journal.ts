@@ -57,7 +57,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Lately',
             heading: 'Recent letters',
             body: 'The three most read this autumn.',
             items: [
@@ -88,7 +87,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'From the latest letter',
             heading: 'From “The last coble in Craster”',
             body: 'A boat that old is less a thing you own than a promise you keep to everyone who rowed it before you.',
             buttons: [{ text: 'Read the Essay', link: pageLink('essays') }],
@@ -131,7 +129,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'Essays',
             heading: 'Every letter, newest first.',
             body: 'Most are about one walk, one person or one kind of weather. Some are about all three. Paid supporters also get the long winter series and the audio versions.',
             buttons: [{ text: 'Subscribe Free', link: pageLink('subscribe') }],
@@ -141,7 +138,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'The archive',
             heading: 'Recent essays',
             body: 'Older letters go back to March 2021.',
             items: [
@@ -181,7 +177,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'gallery.strip',
           content: {
-            eyebrow: 'From the walks',
             heading: 'Pictures I took along the way',
             items: [
               {
@@ -207,7 +202,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'Series',
             heading: 'Longer journeys',
             body: 'Letters that run over a season. The winter series is for paid supporters.',
             items: [
@@ -258,7 +252,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'About',
             heading: 'I spent twenty years watching this coast for a living.',
             body: 'I was a coastguard at Seahouses until 2020, when I retired and found I could not stop looking at the sea. So I started writing down what I saw, and sending it to a few friends.\n\nFive years later the few friends are eight thousand readers, and I still write every letter at the kitchen table in Craster, with the window open whatever the weather.',
             buttons: [{ text: 'Write to Me', link: morag }],
@@ -268,7 +261,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'text.prose',
           content: {
-            eyebrow: 'Why I write',
             heading: 'Slow attention, mostly.',
             body: 'Most of what happens on a coast happens slowly, then all at once: a dune shifts, a family sells a boat, the geese come back. I write to notice the slow part.\n\nI do not chase the news and I do not post every day. A letter arrives every other Sunday, about two thousand words, and it asks nothing of you but a cup of tea’s worth of time.',
             buttons: [],
@@ -278,7 +270,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Letters back',
             heading: 'What readers write',
             items: [
               {
@@ -335,7 +326,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Subscribe',
             heading: 'One letter a fortnight. No algorithm.',
             body: 'Every letter is free to read. If you would like to keep me in walking boots, you can also support the writing and get a little more in return.',
             buttons: [
@@ -348,7 +338,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'Ways to read',
             heading: 'Free, or a little more',
             body: 'About one reader in ten supports the letter. That is what pays for it.',
             items: [
@@ -387,7 +376,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you sign up',
             items: [
               {
@@ -412,7 +400,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Sign up',
             heading: 'Get the free letter',
             body: 'Your address is only ever used to send you the letter.',
             items: [{ icon: 'mail', title: 'Questions', text: 'morag@weatherpermitting.co.uk' }],
@@ -426,7 +413,6 @@ export const JOURNAL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'A reader writes',
             heading: 'Why people stay',
             items: [
               {

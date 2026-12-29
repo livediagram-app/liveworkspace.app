@@ -97,7 +97,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'stats.split',
           content: {
-            eyebrow: 'Our record',
             heading: 'Selling Oxford homes since 2009',
             body: 'Figures from our sales in the twelve months to November 2026.',
             items: [
@@ -111,7 +110,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Just listed',
             heading: 'New to the market',
             body: 'A few of the homes we have listed this month. See them all on Buy.',
             items: [
@@ -142,7 +140,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Why Ashby & Wren',
             heading: 'How we are different',
             body: 'Independent, local and accountable, with no call centre in between.',
             items: [
@@ -167,7 +164,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Reviews',
             heading: 'What our clients say',
             items: [
               {
@@ -214,7 +210,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Homes for sale',
             heading: 'Find your next Oxford home.',
             body: 'Register with us and hear about new homes before they reach the portals, often a day or two ahead.',
             buttons: [
@@ -227,7 +222,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'For sale',
             heading: 'Available now',
             body: 'Prices are guide prices. Call to arrange a viewing, including evenings and Saturdays.',
             items: [
@@ -273,7 +267,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Buying with us',
             heading: 'From viewing to keys',
             body: 'We look after buyers too. It is how a sale gets over the line.',
             items: [
@@ -287,7 +280,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Buyers’ questions',
             heading: 'Before you offer',
             items: [
               {
@@ -318,7 +310,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Sell with us',
             heading: 'Sold well, not just sold quickly.',
             body: 'Selling a home is one of the biggest decisions you will make. We give you an honest price, beautiful marketing and someone to call every step of the way.',
             buttons: [
@@ -334,7 +325,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Our fees',
             heading: 'Selling fees',
             body: 'All fees include VAT. No sale, no fee, and no tie-in after twelve weeks.',
             items: [
@@ -376,7 +366,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'How we market your home',
             heading: 'Everything included',
             body: 'Your home only gets one first week on the market. We make it count.',
             items: [
@@ -404,7 +393,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'A seller’s view',
             heading: 'Sold in a week',
             items: [
               {
@@ -440,7 +428,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Lettings',
             heading: 'Letting, done properly.',
             body: 'We manage 180 homes across Oxford for landlords who want good tenants, a well-kept property and no surprises.',
             buttons: [
@@ -453,7 +440,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Landlord fees',
             heading: 'Landlord services',
             body: 'A percentage of the monthly rent, including VAT.',
             items: [
@@ -497,7 +483,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'To let',
             heading: 'Homes to rent',
             body: 'Rents are per calendar month. Holding deposit one week’s rent; security deposit five weeks’ rent.',
             items: [
@@ -525,7 +510,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'For tenants',
             heading: 'Renting with us',
             items: [
               {
@@ -555,7 +539,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Free valuation',
             heading: 'A real price, with the evidence.',
             body: 'One of our valuers visits, looks round properly and sends you a written appraisal with comparable sales. Free, and with no obligation to instruct us.',
             buttons: [
@@ -568,7 +551,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Book a valuation',
             heading: 'Tell us about your home',
             body: 'We will call you within a working day to arrange a time.',
             items: [
@@ -607,7 +589,6 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Regulated and protected',
             heading: 'Memberships',
             items: [
               { title: 'Propertymark NAEA' },

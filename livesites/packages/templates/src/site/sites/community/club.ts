@@ -134,7 +134,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Why walk with us',
             heading: 'The hills are free. Company makes them better.',
             body: 'Most people come on their own the first time.',
             items: [
@@ -177,7 +176,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Members',
             heading: 'What members say',
             items: [
               {
@@ -238,7 +236,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'The programme',
             heading: 'January and February',
             body: 'Grade, distance and climb are a guide. The leader may change the route on the day for weather.',
             items: [
@@ -309,7 +306,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'On a walk',
             heading: 'Before your first walk',
             items: [
               {
@@ -351,7 +347,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Join the club',
             heading: 'Three walks free, then less than £2 a month.',
             body: 'Membership pays for our insurance, leader first aid training and the room for club night. That is all it pays for: everyone who runs the club is a volunteer.',
             buttons: [
@@ -367,7 +362,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Membership',
             heading: 'One year, January to December',
             body: 'Joining after 1 September? Your membership runs to the end of the next year.',
             items: [
@@ -402,7 +396,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How to join',
             heading: 'Simple as a stile',
             body: 'Well, simpler than some stiles.',
             items: [
@@ -422,7 +415,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Join',
             heading: 'Become a member',
             body: 'Our secretary, Alison, will email you the payment details and a welcome note.',
             items: [
@@ -446,7 +438,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'New members ask',
             heading: 'Joining questions',
             items: [
               {
@@ -476,7 +467,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'About the club',
             heading: 'Six friends and a borrowed map, in 1971.',
             body: 'Peak Ramblers began with a walk from Hope to Castleton and an argument about the route. Fifty-six years on, we are still walking, and still arguing about the route.',
             buttons: [
@@ -489,7 +479,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'How we run',
             heading: 'Volunteers, a committee and a kettle',
             body: 'The club is run by a committee of eight, elected every March at our AGM. Every member can vote and every member can stand.\n\nOn the first Monday of the month we meet at Hope Valley Community Hall at 7:30pm for a talk, a slideshow of recent walks and planning the next programme. Visitors are always welcome.',
             buttons: [{ text: 'Come to Club Night', link: secretary }],
@@ -499,7 +488,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'The committee',
             heading: 'Who runs the club',
             body: 'Elected at the 2026 AGM.',
             items: [
@@ -539,7 +527,6 @@ export const CLUB_SITE: SiteTemplate = {
         {
           variant: 'gallery.grid',
           content: {
-            eyebrow: 'From the hills',
             heading: 'Recent walks',
             items: [
               {

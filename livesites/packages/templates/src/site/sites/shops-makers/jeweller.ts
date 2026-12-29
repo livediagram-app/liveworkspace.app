@@ -99,7 +99,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'The studio',
             heading: 'Ana Lisowska, goldsmith',
             body: 'I trained at the School of Jewellery around the corner and spent nine years at other people’s benches. Now every piece that leaves this studio has passed through my hands, start to finish.',
             buttons: [
@@ -112,7 +111,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Collections',
             heading: 'Made in small runs',
             body: 'Three collections, each made to order in your size.',
             buttons: [{ text: 'All Collections', link: pageLink('collections') }],
@@ -141,7 +139,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'Made responsibly',
             heading: 'What goes into every piece',
             items: [
               { title: '100%', text: 'Recycled gold and platinum, certified' },
@@ -154,7 +151,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Clients',
             heading: 'Kind words',
             items: [
               {
@@ -201,7 +197,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Collections',
             heading: 'Furnace, Canal and Seed.',
             body: 'Every piece is made to order within four weeks, in yellow, rose or white 18ct gold. Ask about anything you see and I will reply with sizes, metals and a time to come and try it on.',
             buttons: [
@@ -282,7 +277,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Every piece',
             heading: 'What comes with it',
             body: 'From the moment you order to years after you wear it.',
             items: [
@@ -325,7 +319,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Bespoke',
             heading: 'Your ring, from the first sketch.',
             body: 'Engagement rings, matching wedding bands and heirlooms remade. You choose the stone with me, see the design in wax, and watch it come to life.',
             buttons: [
@@ -341,7 +334,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'The process',
             heading: 'Six to eight weeks, in four steps',
             body: 'You can stop at any point before the gold is cast, and only pay for what is done.',
             items: [
@@ -371,7 +363,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Guide prices',
             heading: 'Where bespoke begins',
             body: 'Stone prices vary most; I will always show you options at different budgets.',
             note: 'Prices include VAT and hallmarking. Payment in two halves: at approval and at collection.',
@@ -403,7 +394,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Recent commissions',
             heading: 'Rings with a story',
             body: 'Shared with their owners’ blessing.',
             buttons: [],
@@ -465,7 +455,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Care and repairs',
             heading: 'Jewellery is meant to be worn. That is how it wears.',
             body: 'I clean, check and repair jewellery from any maker, not only my own. Bring it in on any open day; most small repairs are ready within a week.',
             buttons: [
@@ -478,7 +467,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Repair prices',
             heading: 'Common repairs',
             body: 'Prices are for gold; silver is usually a little less. I always quote before starting.',
             items: [
@@ -513,7 +501,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'At home',
             heading: 'Looking after gold',
             body: 'A few habits keep everything bright between visits.',
             items: [
@@ -572,7 +559,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Appointments',
             heading: 'Come to the studio',
             body: 'Appointments are an hour, free, and just you and me. Walk-ins are welcome for repairs and browsing.',
             image: { art: 'arches', alt: 'The studio’s arched shop window on Vyse Street at dusk' },
@@ -598,7 +584,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Opening hours',
             heading: 'When the studio is open',
             body: 'Closed Sunday and Monday, and the first week of January.',
             items: [
@@ -617,7 +602,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Finding the studio',
             heading: 'In the heart of the Quarter',
             body: 'Opposite the Chamberlain Clock, on the corner of Vyse Street and Warstone Lane.',
             items: [
@@ -642,7 +626,6 @@ export const JEWELLER_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Memberships',
             heading: 'Trained, registered and hallmarked',
             items: [
               { title: 'National Association of Jewellers' },

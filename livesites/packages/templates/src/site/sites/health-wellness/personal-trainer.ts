@@ -110,7 +110,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'features.bento',
           content: {
-            eyebrow: 'Why Forge',
             heading: 'No ego. No guesswork.',
             body: 'Just a coach, a plan and a gym that is never crowded.',
             items: [
@@ -145,7 +144,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Results',
             heading: 'Real people, real numbers',
             body: 'Shared with permission. Your results are yours, and we never post a photo without asking.',
             items: [
@@ -169,7 +167,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Clients',
             heading: 'What they say',
             items: [
               {
@@ -216,7 +213,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Training',
             heading: 'Pick how you train.',
             body: 'Every option starts with the same thing: an assessment, a goal and a plan written for you.',
             buttons: [
@@ -229,7 +225,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Ways to train',
             heading: 'Three ways in',
             body: 'Most people start one-to-one, then move to groups once the basics are solid.',
             items: [
@@ -257,7 +252,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Your first month',
             heading: 'How we start',
             body: 'We go slowly so you can go a long way.',
             items: [
@@ -280,7 +274,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Qualified and insured',
             heading: 'Jordan’s qualifications',
             items: [
               { title: 'CIMSPA registered' },
@@ -311,7 +304,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Results',
             heading: 'Progress you can measure.',
             body: 'No before-and-after selfies. Just stronger lifts, better sleep, lower blood pressure and people who feel at home in their bodies.',
             buttons: [
@@ -324,7 +316,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'stats.spotlight',
           content: {
-            eyebrow: 'Average first year',
             heading: 'What a year at Forge looks like',
             items: [
               { title: '+48%', text: 'Average gain on a client’s deadlift in twelve months' },
@@ -337,7 +328,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'work.showcase',
           content: {
-            eyebrow: 'Client stories',
             heading: 'In their words',
             body: 'Each one started with a free consultation.',
             items: [
@@ -365,7 +355,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Reviews',
             heading: 'Five stars, in plain words',
             items: [
               {
@@ -409,7 +398,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Prices',
             heading: 'Monthly. No contracts.',
             body: 'Pay monthly by card, cancel with thirty days’ notice. Pause for holidays and illness whenever you need.',
             buttons: [
@@ -422,7 +410,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Memberships',
             heading: 'Choose your plan',
             body: 'Every plan includes the Forge app and a review every four weeks.',
             items: [
@@ -479,7 +466,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'Straight answers',
             items: [
               {
@@ -521,7 +507,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Start now',
             heading: 'Your first session is free.',
             body: 'Fill in the form and Jordan will call you within one working day to book your consultation. It takes 45 minutes and there is no pressure to sign up.',
             buttons: [
@@ -534,7 +519,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Free consultation',
             heading: 'Tell us about you',
             body: 'Everything stays between you and your coach.',
             image: {
@@ -567,7 +551,6 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'What happens next',
             heading: 'After you hit send',
             body: 'Three simple steps. Nothing to pay until you decide.',
             items: [

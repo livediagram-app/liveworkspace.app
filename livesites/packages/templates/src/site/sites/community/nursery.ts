@@ -106,7 +106,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'At a glance',
             heading: 'Small enough to know every family',
             items: [
               { title: '72', text: 'Places across three rooms' },
@@ -119,7 +118,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Our rooms',
             heading: 'A room for each stage',
             body: 'Children move up when they are ready, not on a birthday, after a few short visits with their key person.',
             items: [
@@ -157,7 +155,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'Fees',
             heading: 'Clear day rates, funding taken off',
             body: 'Every rate includes breakfast, a hot lunch, tea, nappies and wipes.',
             note: 'Funded hours come straight off your invoice. We will work out your monthly cost with you at your visit.',
@@ -182,7 +179,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'From parents',
             heading: 'What families say',
             items: [
               {
@@ -226,7 +222,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Our rooms',
             heading: 'Three rooms, each made for the age in it.',
             body: 'Low shelves children can reach, real plants, wooden toys and a door to the garden from every room. Each has its own room leader and a key person for every child.',
             buttons: [
@@ -242,7 +237,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Room by room',
             heading: 'Where your child will spend their day',
             body: 'Children move up after a few visits with their key person, when they are ready.',
             items: [
@@ -289,7 +283,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Outside',
             heading: 'The garden, rain or shine',
             items: [
               {
@@ -338,7 +331,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'A day here',
             heading: 'Busy mornings, slow lunches, muddy knees.',
             body: 'Every day follows a gentle rhythm, so children know what comes next, with plenty of room for whatever they get excited about.',
             buttons: [
@@ -354,7 +346,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'The rhythm',
             heading: 'A typical day in the Saplings room',
             body: 'Babies in Seedlings follow their own feeds and naps from home.',
             items: [
@@ -406,7 +397,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Looking after them',
             heading: 'The things parents ask about first',
             body: 'If your child has a routine at home, we will keep to it.',
             items: [
@@ -446,7 +436,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Starting',
             heading: 'Settling in, step by step',
             body: 'All free, and arranged around your work.',
             items: [
@@ -505,7 +494,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Day rates',
             heading: 'Fees from September 2026',
             body: 'Invoiced monthly in advance, the same each month across the year.',
             note: 'Closed for bank holidays and between Christmas and New Year, which are not charged.',
@@ -570,7 +558,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'Money questions, answered',
             items: [
               {
@@ -616,7 +603,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Visit us',
             heading: 'Come and play for an hour.',
             body: 'Bring your little one, have a look round every room, meet the team and ask us anything. No forms, no pressure.',
             buttons: [
@@ -632,7 +618,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Book a visit',
             heading: 'Pick a morning or afternoon',
             body: 'We will reply within one working day to confirm, and add you to our waiting list if you like.',
             items: [
@@ -658,7 +643,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'Who you will meet',
             heading: 'The team that runs the rooms',
             body: 'Our staff stay: most have been with us more than five years.',
             items: [
@@ -676,7 +660,6 @@ export const NURSERY_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Before your visit',
             items: [
               {

@@ -96,7 +96,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'Motion in numbers',
             heading: 'Busy, but never rushed',
             items: [
               { title: '3 days', text: 'Average wait for a first appointment' },
@@ -109,7 +108,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'What we treat',
             heading: 'From a stiff neck to an ACL rebuild',
             body: 'If it hurts when you move, we can almost certainly help, and if we cannot, we will tell you who can.',
             items: [
@@ -170,7 +168,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Your first visit',
             heading: 'What happens at an assessment',
             body: 'Wear something you can move in. Shorts are handy for knees and hips.',
             items: [
@@ -196,7 +193,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Patients',
             heading: 'Back doing what they love',
             items: [
               {
@@ -257,7 +253,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Treatments',
             heading: 'Everything you need to recover, under one roof.',
             body: 'Hands-on treatment gets you moving; exercise keeps you moving. Most plans use a bit of both.',
             buttons: [
@@ -273,7 +268,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Our treatments',
             heading: 'What a session might include',
             body: 'Your physio will recommend what suits your injury. You are always welcome to ask why.',
             items: [
@@ -310,7 +304,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Also at Motion',
             heading: 'Specialist clinics',
             body: 'Run by physios with extra postgraduate training in each area.',
             items: [
@@ -360,7 +353,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Conditions',
             heading: 'Find your problem, see how we help.',
             body: 'These are the things we see every week. If yours is not here, call us: it probably still is something we treat.',
             buttons: [
@@ -373,7 +365,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'By body area',
             heading: 'What we treat most',
             body: 'Typical recovery times are a guide, not a promise. We will give you your own at your assessment.',
             items: [
@@ -413,7 +404,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you book',
             items: [
               {
@@ -455,7 +445,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Prices',
             heading: 'One clear price list. No surprises.',
             body: 'Pay at the end of each session by card. Insured? We bill most insurers directly.',
             buttons: [
@@ -507,7 +496,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Other treatments',
             heading: 'Massage, shockwave and classes',
             body: 'Shockwave needs a physio assessment first, so we know it is right for you.',
             items: [
@@ -539,7 +527,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'Insurance',
             heading: 'Claiming on your health insurance',
             body: 'We are recognised by Bupa, AXA Health, Aviva, Vitality, WPA and Simplyhealth. Call your insurer for an authorisation number before your first visit, then give it to us when you book.\n\nWe bill the insurer directly. If your policy has an excess, you pay that to us at the end of your first session.',
             buttons: [{ text: 'Email Reception', link: email }],
@@ -549,7 +536,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Payments',
             heading: 'Paying and cancelling',
             items: [
               {
@@ -579,7 +565,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Book an appointment',
             heading: 'Pick a time. We will do the rest.',
             body: 'Tell us roughly what is wrong and when suits, and we will confirm a time with the right physio by text within two hours in clinic hours.',
             buttons: [
@@ -592,7 +577,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Booking request',
             heading: 'Request an appointment',
             body: 'New patients start with a 45-minute initial assessment.',
             items: [
@@ -619,7 +603,6 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Getting here',
             heading: 'Finding the clinic',
             body: 'A Victorian townhouse on Cathedral Road, opposite the bowling green.',
             items: [

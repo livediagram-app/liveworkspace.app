@@ -95,7 +95,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Latest',
             heading: 'New and recent',
             body: 'Our most recent feature, and two shorter films.',
             buttons: [{ text: 'All Films', link: pageLink('films') }],
@@ -151,7 +150,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'Clients say',
             heading: 'Working with Northlight',
             items: [
               {
@@ -186,7 +184,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Films',
             heading: 'People, places and the work they do.',
             body: 'Our own films, made over months and sometimes years, and the best of our commissioned films.',
             buttons: [
@@ -202,7 +199,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'work.showcase',
           content: {
-            eyebrow: 'Features',
             heading: 'Feature films',
             body: 'Festival screeners available to programmers and press on request.',
             items: [
@@ -224,7 +220,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Shorts and commissions',
             heading: 'Shorter films',
             body: 'Most are online in full. Ask and we will send a link.',
             items: [
@@ -258,7 +253,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'Review',
             heading: 'Northern Screen Review, on Low Water',
             body: 'The most tender film about work I have seen in years, and the funniest.',
             buttons: [{ text: 'Ask for a Screener', link: email }],
@@ -285,7 +279,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Commissions',
             heading: 'Films for people with something real to say.',
             body: 'We make films for charities, councils, universities and companies, with the same care as our own films: real people, no actors, and no stock footage.',
             buttons: [
@@ -301,7 +294,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'What it costs',
             heading: 'Three kinds of film',
             body: 'Every quote is fixed and in writing, after a first call.',
             items: [
@@ -342,7 +334,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'From a call to a premiere',
             body: 'Most commissions take six to ten weeks.',
             items: [
@@ -372,7 +363,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'Clients ask',
             items: [
               {
@@ -422,7 +412,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'About',
             heading: 'Two directors and a studio in the Ouseburn.',
             body: 'Kit Armstrong and Ali Hussain met on a BA in film at the university in Sunderland, worked in television for six years and started Northlight in 2015 to make the films they wanted to watch.',
             buttons: [
@@ -438,7 +427,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'The crew',
             heading: 'Who makes the films',
             body: 'A core of four, with freelancers we have worked with for years.',
             items: [
@@ -472,7 +460,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'By the numbers',
             heading: 'Northlight so far',
             items: [
               { title: '2015', text: 'Founded on Lime Street' },
@@ -485,7 +472,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'gallery.strip',
           content: {
-            eyebrow: 'Behind the camera',
             heading: 'On set',
             items: [
               {
@@ -536,7 +522,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Start a project',
             heading: 'Tell us about your film',
             body: 'A few lines about who it is for and when you need it. We reply within two working days, and we are honest if we are not the right people.',
             image: { art: 'peaks', alt: 'The Tyne bridges at dusk from the studio roof' },
@@ -562,7 +547,6 @@ export const FILM_MAKER_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Before you write',
             heading: 'Quick answers',
             body: 'Or call the studio on weekdays, 9.30am to 5.30pm.',
             items: [

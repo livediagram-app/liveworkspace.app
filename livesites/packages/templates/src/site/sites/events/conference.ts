@@ -62,7 +62,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'Offcut in numbers',
             heading: 'Our seventh year',
             items: [
               { title: '2', text: 'Days' },
@@ -75,7 +74,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'What’s on',
             heading: 'Talks are only half of it.',
             body: 'Every ticket gets you into everything below, apart from the supper.',
             items: [
@@ -138,7 +136,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Last year',
             heading: 'What people said about 2026',
             items: [
               {
@@ -185,7 +182,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Programme',
             heading: 'Two days, one hall, twelve rooms.',
             body: 'Talks run in the main hall from 10am. Workshops run alongside and need booking on the day, first come, first served.',
             buttons: [
@@ -238,7 +234,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'Our one rule',
             heading: 'The Offcut organisers',
             body: 'Every talk has to show something the speaker made with their own hands.',
             buttons: [],
@@ -305,7 +300,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Speakers',
             heading: 'People who make things, talking about how.',
             body: 'We pick speakers for what they have made, not how many followers they have. About half have never given a talk before.',
             buttons: [
@@ -364,7 +358,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'Hosts',
             heading: 'Your hosts for the weekend',
             body: 'Rosa Achterberg and Dan Whitely started Offcut in a pub back room in 2019 with sixty chairs and a borrowed projector. They will be on stage between every talk, keeping time badly.',
             buttons: [{ text: 'Write to Us', link: hello }],
@@ -374,7 +367,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'Workshops',
             heading: 'Workshop leaders',
             body: 'Twelve rooms, twelve makers, twelve people per session.',
             items: [
@@ -407,7 +399,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Venue',
             heading: 'An old cutlery works on the river Don.',
             body: 'The Plate Works made knives and forks for a hundred years. Now it has a main hall under the old roof trusses, twelve workshop rooms and a cobbled yard.',
             buttons: [
@@ -426,7 +417,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Access',
             heading: 'Built for everyone to get in.',
             body: 'If anything would make your day easier, email us before you come and we will sort it.',
             items: [
@@ -456,7 +446,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'gallery.grid',
           content: {
-            eyebrow: 'The space',
             heading: 'Around the works',
             items: [
               {
@@ -483,7 +472,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'Getting there',
             heading: 'Finding the works',
             body: 'There is no parking at the venue. The tram stops five minutes away and the station is a twenty-minute walk.',
             items: [
@@ -515,7 +503,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'On the day',
             heading: 'Practical questions',
             items: [
               {
@@ -549,7 +536,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Tickets',
             heading: 'Six hundred seats. Pick yours.',
             body: 'Every ticket includes talks, one workshop a day, lunch, coffee and the fair. Prices include VAT and booking fees.',
             items: [
@@ -594,7 +580,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Fair tickets, fairly sold',
             body: 'We are a community interest company. Every penny over costs goes into next year’s free places.',
             items: [
@@ -629,7 +614,6 @@ export const EVENT_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'About tickets',
             items: [
               {

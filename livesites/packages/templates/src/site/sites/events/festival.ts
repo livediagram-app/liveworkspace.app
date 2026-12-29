@@ -117,7 +117,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'stats.band',
           content: {
-            eyebrow: 'Our ninth year',
             heading: 'Small on purpose',
             items: [
               { title: '3', text: 'Days and nights' },
@@ -130,7 +129,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Not just music',
             heading: 'Something on at every hour',
             body: 'Every ticket includes all of it.',
             items: [
@@ -279,7 +277,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'Ones to watch',
             heading: 'Get there early for these',
             body: 'Our programmer’s picks from the Orchard stage, where most of our headliners first played.',
             items: [
@@ -313,7 +310,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'The stages',
             heading: 'Four stages, five minutes apart',
             body: 'No clashes between headliners, ever.',
             items: [
@@ -360,7 +356,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Tickets',
             heading: 'One price, camping included.',
             body: 'Weekend tickets are sold in tiers: when one sells out, the next is £20 more. Spread the cost over four payments at no extra charge.',
             buttons: [
@@ -412,7 +407,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Extras',
             heading: 'Add-ons and other tickets',
             body: 'Add them to your order, or later from your account until 1 July.',
             items: [
@@ -452,7 +446,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Ticket questions',
             heading: 'Buying, changing and selling on',
             items: [
               {
@@ -494,7 +487,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Festival info',
             heading: 'Read this once, then forget about it till August.',
             body: 'How to get here, where to pitch, what to pack, and how we make the weekend work for everyone.',
             buttons: [
@@ -507,7 +499,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Getting here',
             heading: 'Leave the car if you can',
             body: 'The lanes round Bruton are narrow, and every shuttle seat is a car not queueing.',
             items: [
@@ -560,7 +551,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Accessibility',
             heading: 'Built in, not bolted on',
             body: 'Tell us what you need by email and our access team will plan it with you before you arrive.',
             items: [
@@ -590,7 +580,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Packing',
             heading: 'What to bring, and what not to',
             items: [
               {
@@ -611,7 +600,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Ask us',
             heading: 'Who to contact',
             body: 'We answer within two working days, and a lot faster in August.',
             items: [
@@ -639,7 +627,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Get involved',
             heading: 'Three shifts, a free weekend and a crew T-shirt.',
             body: 'About 600 volunteers make Fieldsong happen. Give us three six-hour shifts and the rest of the weekend is yours, with crew camping and hot showers.',
             buttons: [
@@ -655,7 +642,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Crew roles',
             heading: 'Pick what suits you',
             body: 'Over-18s, with a £50 deposit returned after your last shift.',
             items: [
@@ -705,7 +691,6 @@ export const FESTIVAL_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Apply',
             heading: 'Volunteer or trade at Fieldsong',
             body: 'Applications close on 31 May. We reply to everyone by mid-June.',
             items: [

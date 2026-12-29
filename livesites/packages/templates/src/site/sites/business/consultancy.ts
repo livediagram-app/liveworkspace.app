@@ -87,7 +87,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Recent clients',
             heading: 'Boards we have sat beside since 2019',
             items: [
               { title: 'Ashcombe Foods' },
@@ -104,7 +103,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What we do',
             heading: 'Four kinds of work, all of it at board level.',
             body: 'We keep our offer narrow on purpose. If a question is better answered by someone else, we will tell you who.',
             items: [
@@ -134,7 +132,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Case studies',
             heading: 'What changed, and what it was worth',
             body: 'Each client agreed to be named. The figures are theirs, checked by their finance directors.',
             items: [
@@ -165,7 +162,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'From a client',
             heading: 'Why boards come back',
             items: [
               {
@@ -200,7 +196,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Services',
             heading: 'We take on six engagements at a time, so a partner leads every one.',
             body: 'Most of our work is one of four kinds. Each starts with a short diagnostic, so you know what you are buying before you commit to the rest.',
             buttons: [
@@ -213,7 +208,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'In detail',
             heading: 'What each engagement looks like',
             body: 'Lengths are typical. We agree the scope in writing before any work begins.',
             items: [
@@ -247,7 +241,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Fees',
             heading: 'What our work usually costs',
             body: 'Fixed fees for a fixed scope, invoiced in stages. Expenses at cost. VAT is added at 20%.',
             items: [
@@ -287,7 +280,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'What clients ask before they sign',
             items: [
               {
@@ -332,7 +324,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Our approach',
             heading: 'We work with your team, in your building, on your numbers.',
             body: 'No slide factory in another city. We spend most of an engagement at your offices, talking to the people who know where the problems are.',
             buttons: [
@@ -348,7 +339,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Four stages',
             heading: 'How an engagement runs',
             body: 'Each stage ends with a board decision, so you can stop at any point and keep what you have paid for.',
             items: [
@@ -378,7 +368,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'What we believe',
             heading: 'A strategy is a list of things you will stop doing.',
             body: 'Most plans we are asked to review add work and take nothing away. Ours always end with the projects, products or markets you should let go, because that is where the money and the time for the new plan come from.',
             buttons: [],
@@ -388,7 +377,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'team.feature',
           content: {
-            eyebrow: 'The partners',
             heading: 'Four partners, each leading one engagement at a time',
             body: 'Between us, sixty years in boardrooms, family firms and the occasional crisis.',
             items: [
@@ -453,7 +441,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Insights',
             heading: 'Notes for directors, written by people who sit on boards.',
             body: 'Short essays on the decisions mid-sized and family firms find hardest. No gated downloads; read what you like.',
             buttons: [
@@ -466,7 +453,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Latest',
             heading: 'Recent essays',
             body: 'One a month, usually from whichever partner has just had the hardest week.',
             items: [
@@ -503,7 +489,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'From the essays',
             heading: 'Eleanor Marsh, managing partner',
             body: 'The hardest board meeting is the one where you agree what you will no longer do. Every good plan we have seen started there.',
             buttons: [],
@@ -533,7 +518,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Contact',
             heading: 'Start with an hour and a question',
             body: 'Tell us a little about your firm and what is on the board’s mind. A partner replies within two working days to arrange a time, here or at your offices.',
             items: [
@@ -559,7 +543,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'What happens next',
             heading: 'From your message to a proposal',
             body: 'Nothing is charged until you have a written proposal and have said yes to it.',
             items: [
@@ -584,7 +567,6 @@ export const CONSULTANCY_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Before you get in touch',
             heading: 'Practical questions',
             items: [
               {

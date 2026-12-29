@@ -95,7 +95,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'Recent weddings',
             heading: 'From this summer',
             items: [
               {
@@ -150,7 +149,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Kind words',
             heading: 'From the couples',
             items: [
               {
@@ -211,7 +209,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Portfolio',
             heading: 'Real days, real people, honest light.',
             body: 'A few favourite weddings told in full, then portraits and families. Most of these couples found me through a friend’s gallery.',
             buttons: [
@@ -227,7 +224,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Weddings in full',
             heading: 'Three days I still think about',
             body: 'Each one a whole day, from getting ready to the last song.',
             items: [
@@ -258,7 +254,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'gallery.framed',
           content: {
-            eyebrow: 'Portraits',
             heading: 'People, close up',
             items: [
               {
@@ -306,7 +301,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'Families',
             heading: 'At home and outdoors',
             items: [
               {
@@ -355,7 +349,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Weddings',
             heading: 'You enjoy the day. I will remember it for you.',
             body: 'From the first coffee to the last dance, I keep to the edges and catch what happens. A few relaxed portraits, a family group list we agree beforehand, and the rest is yours.',
             buttons: [
@@ -371,7 +364,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'From hello to album',
             heading: 'How it works',
             body: 'Simple, and the same for every couple.',
             items: [
@@ -401,7 +393,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'A day in pictures',
             heading: 'Lizzie and Tom’s day, in order',
             items: [
               {
@@ -438,7 +429,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'What couples ask me',
             items: [
               {
@@ -487,7 +477,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Pricing',
             heading: 'Every price on one page.',
             body: 'No packages hidden behind a form. Every collection includes a private online gallery, a printing licence and travel within sixty miles of Bath.',
             buttons: [
@@ -503,7 +492,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Weddings',
             heading: 'Wedding collections',
             body: 'Prices for 2027. A £400 retainer holds your date.',
             items: [
@@ -545,7 +533,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Portraits and extras',
             heading: 'Families, portraits and add-ons',
             body: 'Book any of these on their own or add them to a wedding.',
             items: [
@@ -588,7 +575,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Paying',
             heading: 'The small print, plainly',
             items: [
               {
@@ -633,7 +619,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Check your date',
             heading: 'Tell me about your plans',
             body: 'I reply to every enquiry within two working days, with whether I am free and a gallery to look through.',
             items: [
@@ -663,7 +648,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'What happens next',
             heading: 'After you write',
             body: 'No hard sell, ever. If I am not right for you, I will happily suggest someone who is.',
             items: [
@@ -688,7 +672,6 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.centred',
           content: {
-            eyebrow: 'One more',
             heading: 'Why couples book',
             items: [
               {

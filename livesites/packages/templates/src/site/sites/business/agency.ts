@@ -87,7 +87,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Clients',
             heading: 'Who we have worked with lately',
             items: [
               { title: 'Mersey Maritime Museum' },
@@ -104,7 +103,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Selected work',
             heading: 'Recent projects',
             body: 'A few of the forty or so things we shipped in the last two years.',
             buttons: [{ text: 'All Work', link: pageLink('work') }],
@@ -136,7 +134,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'What we do',
             heading: 'One team, first workshop to last line of code',
             body: 'Strategists, designers and developers sit at the same tables, so nothing gets lost in a hand-off.',
             items: [
@@ -181,7 +178,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'In their words',
             heading: 'What it is like to work with us',
             items: [
               {
@@ -225,7 +221,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Work',
             heading: 'Every project, the problem, what we made and what happened next.',
             body: 'We only write up work we can put numbers to. These are a few of our favourites.',
             buttons: [
@@ -241,7 +236,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Case studies',
             heading: 'Problems we were brought in to solve',
             body: 'Each was led by one team, start to finish.',
             items: [
@@ -272,7 +266,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'More work',
             heading: 'From the last two years',
             body: 'Smaller projects and long-running ones, a line each. Ask and we will walk you through any of them.',
             buttons: [{ text: 'Ask Us', link: newBusiness }],
@@ -313,7 +306,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'In their words',
             heading: 'From the people we made it for',
             items: [
               {
@@ -357,7 +349,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Services',
             heading: 'Four things we do, and the prices we usually charge.',
             body: 'We publish our typical fees because it saves everyone a week. Every project gets a fixed quote after a free scoping call.',
             buttons: [
@@ -370,7 +361,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Typical projects',
             heading: 'Where most clients start',
             body: 'Prices exclude VAT. Most projects are paid in three stages: start, design sign-off and launch.',
             items: [
@@ -410,7 +400,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How a project runs',
             heading: 'Four stages, the same team throughout',
             body: 'You get one lead, one Slack channel and a demo every other Friday.',
             items: [
@@ -436,7 +425,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'What clients ask us first',
             items: [
               {
@@ -486,7 +474,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'About the studio',
             heading: 'Twenty-two people, one big room in an old cotton mill.',
             body: 'We started Fieldwork in 2015 in a spare bedroom in Levenshulme. We are still independent, still in Manchester and still the people who answer the phone.',
             buttons: [
@@ -499,7 +486,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'From the founders',
             heading: 'Why we called it Fieldwork',
             body: 'Because the best ideas we have ever had came from leaving the studio: standing in a museum queue, sitting with a GP receptionist at 8am, packing coffee at 5pm on a Friday.\n\nSo every project starts in the field, with the people who will use what we make. It costs a few days. It saves months.\n\nPriya Nandra and Josh Whitehead, founders',
             buttons: [],
@@ -509,7 +495,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'The team',
             heading: 'Some of the people you would work with',
             body: 'Every project has a named lead from this list.',
             items: [
@@ -527,7 +512,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'The studio',
             heading: 'Where the work happens',
             items: [
               {
@@ -556,7 +540,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'How we run the business',
             heading: 'Commitments we are held to',
             items: [
               { title: 'Certified B Corp' },
@@ -591,7 +574,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Start a project',
             heading: 'Tell us what you are trying to change',
             body: 'A few lines is plenty. A budget range helps us suggest the right shape of project, and it stays between us.',
             items: [
@@ -625,7 +607,6 @@ export const AGENCY_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Before you send it',
             heading: 'Good to know',
             items: [
               {

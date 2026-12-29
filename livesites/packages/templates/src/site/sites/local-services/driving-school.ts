@@ -107,7 +107,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Why learn with us',
             heading: 'Built around learners, not the diary.',
             body: 'We give every pupil the same instructor from first lesson to test day, and we never book you a test you are not ready for.',
             items: [
@@ -142,7 +141,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Prices',
             heading: 'Pay as you go, or save with a block',
             body: 'Lessons are usually two hours. Prices are the same for every instructor and every area we cover.',
             note: 'Automatic lessons are £2 an hour more.',
@@ -179,7 +177,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'Recent passes',
             heading: 'This month’s new drivers',
             body: 'Four of the pupils who passed in December, shared with their permission.',
             items: [
@@ -193,7 +190,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Pupils',
             heading: 'What new drivers say',
             items: [
               {
@@ -240,7 +236,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Lessons',
             heading: 'From first time behind the wheel to the motorway.',
             body: 'Whether you are seventeen and starting out, getting back behind the wheel after twenty years, or need to pass fast for a new job, there is a way of learning that suits you.',
             buttons: [
@@ -256,7 +251,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'work.showcase',
           content: {
-            eyebrow: 'Ways to learn',
             heading: 'Pick the one that fits your life',
             body: 'Not sure? Your first lesson includes a short assessment, and your instructor will suggest one.',
             items: [
@@ -302,7 +296,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Your road to a licence',
             heading: 'How learning to drive works',
             body: 'We help with every step, including booking the theory and practical tests.',
             items: [
@@ -332,7 +325,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'The cars',
             heading: 'Dual controls, and a brake on our side.',
             body: 'Every car has a dual brake and clutch for the instructor, so you are always safe while you learn. They are serviced every three months and fully insured for learners.\n\nManual pupils learn in a Ford Fiesta, automatic pupils in a Toyota Yaris hybrid, both with large mirrors and good visibility.',
             buttons: [{ text: 'Book a Lesson', link: pageLink('book') }],
@@ -345,7 +337,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'What learners ask before starting',
             body: 'Something else on your mind? Give the office a ring.',
             buttons: [{ text: 'Call the Office', link: call }],
@@ -389,7 +380,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Prices',
             heading: 'One price, every instructor, all of Nottingham.',
             body: 'Pick-up, drop-off, fuel and insurance are always included. There are no joining fees and nothing to pay until your first lesson.',
             buttons: [
@@ -402,7 +392,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Lessons',
             heading: 'Weekly lessons',
             body: 'Manual prices shown. Automatic lessons are £2 an hour more.',
             note: 'Unused block hours are refunded at the pay as you go rate if you stop.',
@@ -443,7 +432,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Courses and extras',
             heading: 'Everything else',
             body: 'All with the same instructors and cars as our weekly lessons.',
             note: 'DVSA test fees are paid by you directly: £62 for a weekday practical test, £23 for the theory test.',
@@ -484,7 +472,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Paying',
             heading: 'Price questions',
             items: [
               {
@@ -526,7 +513,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Instructors',
             heading: 'Nine instructors, every one of them DVSA approved.',
             body: 'All our instructors are Approved Driving Instructors (ADI), graded A or B in their last DVSA standards check, enhanced DBS-checked, and employed by us, not franchised.',
             buttons: [
@@ -542,7 +528,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'team.cards',
           content: {
-            eyebrow: 'Meet them',
             heading: 'Our instructors',
             body: 'Tell us when you book if you would like a particular instructor, or someone who teaches in a language other than English.',
             items: [
@@ -576,7 +561,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Areas and test centres',
             heading: 'Where we teach',
             items: [
               { title: 'Nottingham city centre' },
@@ -593,7 +577,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Pupils on their instructors',
             heading: 'In their words',
             items: [
               {
@@ -641,7 +624,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Book',
             heading: 'Book your first lesson.',
             body: 'Send the form and the office will ring you back the same day (until 8pm) to match you with an instructor near you.',
             buttons: [
@@ -657,7 +639,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Your details',
             heading: 'Tell us about you',
             body: 'We only need a few details to find you the right instructor.',
             note: 'You will need your provisional licence number at your first lesson.',
@@ -689,7 +670,6 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Before your first lesson',
             heading: 'Good to know',
             items: [
               {

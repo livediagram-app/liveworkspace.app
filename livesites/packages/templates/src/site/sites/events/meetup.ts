@@ -167,7 +167,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'From the room',
             heading: 'Why people keep coming back',
             items: [
               {
@@ -194,7 +193,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Fed and housed by',
             heading: 'Our sponsors',
             items: [
               { title: 'Hatch Works' },
@@ -228,7 +226,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Events',
             heading: 'Second Thursday of the month, every month but August.',
             body: 'Tickets open two weeks before each night and are always free. If you cannot come after all, release yours so someone on the waiting list can.',
             buttons: [
@@ -269,7 +266,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Running order',
             heading: 'How a night goes',
             body: 'We finish on time, because the last trains to Wakefield and Harrogate do not wait.',
             items: [
@@ -310,7 +306,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before your first one',
             items: [
               {
@@ -335,7 +330,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'The venue',
             heading: 'Hatch Works, Holbeck',
             body: 'Twelve minutes’ walk from Leeds station, through Granary Wharf and under the arches.',
             items: [
@@ -381,7 +375,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'From an idea to the stage',
             body: 'Usually six to eight weeks, at your pace.',
             items: [
@@ -408,7 +401,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What we give speakers',
             heading: 'You give us a talk, we look after you',
             body: 'Nobody makes money from Leeds JS, but nobody should be out of pocket for speaking either.',
             items: [
@@ -433,7 +425,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Pitch a talk',
             heading: 'Tell us your idea',
             body: 'We reply to every pitch within a fortnight, including the ones that are not right this time.',
             items: [
@@ -457,7 +448,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Speaker questions',
             heading: 'What speakers ask us',
             items: [
               {
@@ -487,7 +477,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Sponsors',
             heading: 'Keep a free meetup free.',
             body: 'Our sponsors pay for the pizza, the captions and the speakers’ train fares. In return, a room of developers knows your name and likes you for it.',
             buttons: [
@@ -515,7 +504,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Packages',
             heading: 'Three ways to help',
             body: 'Prices are plus VAT. Leeds JS is run as a not-for-profit community interest company, and every penny is spent on the nights.',
             items: [
@@ -558,7 +546,6 @@ export const MEETUP_SITE: SiteTemplate = {
         {
           variant: 'stats.split',
           content: {
-            eyebrow: 'Who comes',
             heading: 'The room, roughly',
             body: 'From our 2026 survey of 340 people who came at least once.',
             buttons: [{ text: 'Email for the Full Survey', link: sponsors }],

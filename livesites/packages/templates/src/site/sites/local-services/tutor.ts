@@ -96,7 +96,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'What I teach',
             heading: 'From KS3 to Further Maths',
             items: [
               { title: 'GCSE Maths' },
@@ -111,7 +110,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Why one to one',
             heading: 'An hour that is all about your child.',
             body: 'In a class of thirty, a gap in understanding can sit unnoticed for years. In a lesson with me, we find it in the first ten minutes and fill it.',
             items: [
@@ -156,7 +154,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Parents and students',
             heading: 'What families say',
             items: [
               {
@@ -207,7 +204,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Subjects',
             heading: 'From Year 7 algebra to A-level mechanics.',
             body: 'I teach the subjects I taught in school, to every exam board used in Reading’s schools. If you need English, history or languages, I will happily recommend a tutor I trust.',
             buttons: [
@@ -223,7 +219,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'features.bento',
           content: {
-            eyebrow: 'What I teach',
             heading: 'Subjects and levels',
             body: 'Lessons follow your exam board’s specification and your school’s order of topics.',
             items: [
@@ -271,7 +266,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'About subjects',
             items: [
               {
@@ -321,7 +315,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'How it works',
             heading: 'A plan, a weekly hour and steady progress.',
             body: 'Most students see me once a week in term time, for an hour. Lessons are in my study in Caversham, with parking outside, or online with a shared whiteboard.',
             buttons: [
@@ -337,7 +330,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Getting started',
             heading: 'From first email to first lesson',
             body: 'Usually within a fortnight, though spaces in exam terms go quickly.',
             items: [
@@ -363,7 +355,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'A typical lesson',
             heading: 'Inside an hour with me',
             items: [
               {
@@ -392,7 +383,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'Good to know',
             heading: 'Practical questions',
             items: [
               {
@@ -433,7 +423,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Prices',
             heading: 'One price an hour, online or in person.',
             body: 'Pay as you go after each lesson, or book a block of ten for a saving. The trial lesson is always free.',
             buttons: [
@@ -510,7 +499,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Paying and cancelling',
             heading: 'The small print, kept short',
             body: 'Ask me anything about prices before you book.',
             buttons: [{ text: 'Email Hannah', link: email }],
@@ -550,7 +538,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Book a lesson',
             heading: 'Book a free trial lesson.',
             body: 'Fill in the form and I will reply within a day with times. I teach after school on weekdays from 4pm to 8pm, and Saturday mornings.',
             buttons: [
@@ -566,7 +553,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Your details',
             heading: 'Tell me about the student',
             body: 'The more you tell me, the more useful the trial will be.',
             note: 'I keep your details only for arranging lessons, and delete them if we do not go ahead.',
@@ -593,7 +579,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'testimonials.centred',
           content: {
-            eyebrow: 'A student',
             heading: 'After the trial',
             items: [
               {
@@ -608,7 +593,6 @@ export const TUTOR_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Before the trial',
             heading: 'What to bring',
             items: [
               {

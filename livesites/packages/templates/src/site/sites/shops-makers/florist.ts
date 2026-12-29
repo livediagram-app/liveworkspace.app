@@ -148,7 +148,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Why Wild Stems',
             heading: 'Grown nearby, never flown in for the sake of it',
             body: 'We buy British from March to November and say so when we cannot.',
             items: [
@@ -173,7 +172,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Kind words',
             heading: 'Sent with love',
             items: [
               {
@@ -220,7 +218,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Flowers',
             heading: 'Choose a size, we choose the flowers.',
             body: 'We make every bouquet from what is freshest that day, in the colours you pick. Tell us who it is for and we will do the rest.',
             buttons: [
@@ -236,7 +233,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Hand-tied bouquets',
             heading: 'Three sizes, any colour',
             body: 'Delivered in an aqua pack of water with a handwritten card.',
             items: [
@@ -272,7 +268,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'Also in the shop',
             heading: 'Vases, posies and dried flowers',
             items: [
               {
@@ -339,7 +334,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you order',
             buttons: [{ text: 'Ask Us Anything', link: email }],
             items: [
@@ -370,7 +364,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Weddings',
             heading: 'Flowers for your day, gathered from the fields around it.',
             body: 'We take one wedding a weekend from April to October, so the person you meet is the person who arranges your flowers, and is there on the day.',
             buttons: [
@@ -386,7 +379,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'gallery.story',
           content: {
-            eyebrow: 'One wedding',
             heading: 'Georgia and Sam, Elsing Hall',
             items: [
               {
@@ -418,7 +410,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Packages',
             heading: 'Where most couples start',
             body: 'Every wedding is quoted after we meet; these are honest starting points.',
             note: 'Our minimum spend for a Saturday in June to September is £1,500.',
@@ -464,7 +455,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'From first coffee to the last petal',
             body: 'Most couples book nine to twelve months ahead.',
             items: [
@@ -494,7 +484,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Book a consultation',
             heading: 'Tell us about your wedding',
             body: 'Lottie replies to every wedding enquiry herself, within two working days.',
             items: [
@@ -527,7 +516,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Subscriptions',
             heading: 'Fresh flowers every Friday, without remembering to order.',
             body: 'A seasonal bouquet delivered weekly or fortnightly, different every time. Pause it when you are away, stop it whenever you like.',
             buttons: [
@@ -543,7 +531,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Plans',
             heading: 'For the home or the office',
             body: 'Delivery inside the Norwich ring road is included.',
             note: 'Outside the ring road, add £4 a delivery up to ten miles.',
@@ -580,7 +567,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'What arrives',
             heading: 'A little of each season, all year round.',
             body: 'Tulips and narcissi in spring, sweet peas and roses in summer, dahlias in autumn, and in winter dried grasses, amaryllis and evergreens.\n\nEach bouquet comes with a card naming every flower and where it grew.',
             buttons: [{ text: 'Start a Subscription', link: email }],
@@ -624,7 +610,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Order flowers',
             heading: 'Tell us who, when and what colours.',
             body: 'Fill in the form and we will call or email to take payment and confirm. Orders before 1pm go out the same day.',
             buttons: [
@@ -637,7 +622,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Your order',
             heading: 'Order a bouquet',
             body: 'We confirm every order by email within an hour while the shop is open.',
             items: [
@@ -666,7 +650,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Delivery',
             heading: 'Delivery and collection',
             body: 'Monday to Saturday. We cannot deliver on Sundays or bank holidays.',
             items: [
@@ -692,7 +675,6 @@ export const FLORIST_SITE: SiteTemplate = {
         {
           variant: 'contact.details',
           content: {
-            eyebrow: 'The shop',
             heading: 'Come and choose in person',
             body: 'Just up from Anglia Square. Bring a jar and we will fill it for £10.',
             image: {

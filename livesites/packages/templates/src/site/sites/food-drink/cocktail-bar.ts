@@ -97,7 +97,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'House signatures',
             heading: 'Start with one of these',
             body: 'Four from a list of twelve. Every one is made with something we have made ourselves.',
             items: [
@@ -129,7 +128,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'Low Tide',
             heading: 'Why people stay for a second',
             body: 'A bar for long conversations, first dates and the last drink of a good night.',
             items: [
@@ -154,7 +152,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'gallery.strip',
           content: {
-            eyebrow: 'After dark',
             heading: 'Inside Low Tide',
             items: [
               {
@@ -183,7 +180,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Overheard',
             heading: 'What people say on the way out',
             items: [
               {
@@ -230,7 +226,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Drinks',
             heading: 'Twelve of ours, and every classic.',
             body: 'The list changes with the seasons, twice a year. If you do not see what you fancy, tell the bartender what you like and they will make you something.',
             buttons: [
@@ -342,7 +337,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'At the bar',
             heading: 'Good to know',
             items: [
               {
@@ -372,7 +366,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Booths',
             heading: 'Your own corner of the bar.',
             body: 'Eight curved velvet booths, each with table service and a lamp you can dim. The minimum spend all goes on drinks and snacks; there is no booking fee.',
             buttons: [
@@ -385,7 +378,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Booth sizes',
             heading: 'Minimum spends, per booth',
             body: 'Sunday to Thursday spends are half the Friday and Saturday price shown.',
             items: [
@@ -421,7 +413,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Request a booth',
             heading: 'Tell us when you’re coming',
             body: 'We confirm by email within a few hours and take a £20 card deposit, which comes off your bill.',
             items: [
@@ -447,7 +438,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Booking',
             heading: 'Booth questions',
             items: [
               {
@@ -489,7 +479,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Private hire',
             heading: 'The whole bar, just your guests.',
             body: 'Birthdays, engagements, product launches and the team’s Christmas. We will plan the drinks, the records and the timings with you.',
             buttons: [
@@ -505,7 +494,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'stats.spotlight',
           content: {
-            eyebrow: 'The space',
             heading: 'What fits downstairs',
             items: [
               { title: '90', text: 'Guests standing, for the whole bar' },
@@ -518,7 +506,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Included',
             heading: 'Everything comes with the room',
             body: 'Hire is free on a minimum spend: Sunday to Wednesday from £1,500, Thursday from £2,500, Friday and Saturday from £5,000.',
             items: [
@@ -558,7 +545,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Recently hosted',
             heading: 'Parties we have thrown this year',
             items: [
               { title: 'A record label launch' },
@@ -573,7 +559,6 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'contact.picture',
           content: {
-            eyebrow: 'Enquire',
             heading: 'Tell us about your night',
             body: 'Lou, who runs our events, will come back to you within two working days with dates and a quote.',
             items: [

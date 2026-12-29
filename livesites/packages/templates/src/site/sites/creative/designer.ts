@@ -88,7 +88,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Selected work',
             heading: 'Three recent projects',
             body: 'Each one from a first workshop to launch, with the same small team.',
             buttons: [{ text: 'All Work', link: pageLink('work') }],
@@ -140,7 +139,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Clients say',
             heading: 'Working with Theo',
             items: [
               {
@@ -187,7 +185,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Work',
             heading: 'Twelve years of making things clearer.',
             body: 'Identities, products and the odd book. Each project is shown as it shipped, with the problem it set out to solve.',
             buttons: [
@@ -203,7 +200,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'work.showcase',
           content: {
-            eyebrow: 'In depth',
             heading: 'Featured projects',
             body: 'The brief, what I made, and what changed after launch.',
             items: [
@@ -237,7 +233,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Archive',
             heading: 'More projects',
             body: 'Smaller jobs and earlier work, most recent first.',
             items: [
@@ -288,7 +283,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'About',
             heading: 'One designer, start to finish.',
             body: 'I worked at two London agencies for seven years before going on my own in 2019. Now the person you meet is the person who does the work, with a developer and a copywriter I trust when a job needs them.',
             buttons: [
@@ -304,7 +298,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'What I do',
             heading: 'Four things, done properly',
             body: 'Most projects mix two or three of these.',
             items: [
@@ -347,7 +340,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Working together',
             heading: 'Three ways to start',
             body: 'Fixed fees, agreed before we begin, paid in three stages.',
             items: [
@@ -404,7 +396,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Start a project',
             heading: 'Tell me what you are making',
             body: 'A few lines is plenty. I reply within two working days with questions, a rough fee and when I could start.',
             items: [
@@ -433,7 +424,6 @@ export const DESIGNER_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Before you write',
             heading: 'Good to know',
             items: [
               {

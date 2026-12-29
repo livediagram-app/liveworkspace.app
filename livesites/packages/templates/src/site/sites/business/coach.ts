@@ -98,7 +98,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'logos.row',
           content: {
-            eyebrow: 'Clients',
             heading: 'Coaching paid for by people and by their employers',
             items: [
               { title: 'Seafield Press', image: { mark: 'bloom' } },
@@ -112,7 +111,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Who I work with',
             heading: 'Most people arrive at a turning point',
             body: 'You do not need a clear goal to start. Working one out is often the first few sessions.',
             items: [
@@ -142,7 +140,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Coaching',
             heading: 'Three ways to work together',
             body: 'Sessions are online or at my studio in Kemptown. Prices include VAT for individuals.',
             items: [
@@ -181,7 +178,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'How it works',
             heading: 'From first call to last session',
             body: 'You can stop at any point, with no fee for sessions not used.',
             items: [
@@ -207,7 +203,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Clients',
             heading: 'What people say afterwards',
             items: [
               {
@@ -274,7 +269,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'What we work on',
             heading: 'Three kinds of coaching',
             body: 'Most clients start in one and drift into another, which is fine.',
             items: [
@@ -302,7 +296,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Prices',
             heading: 'Every fee, in one place',
             body: 'Pay in full or in monthly instalments, at no extra cost.',
             note: 'Employer-funded programmes are invoiced to the company at the same price plus VAT.',
@@ -343,7 +336,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you decide',
             items: [
               {
@@ -401,7 +393,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'What I offer',
             heading: 'Three ways to bring coaching in',
             body: 'Each one starts with a call with whoever owns learning and development.',
             items: [
@@ -439,7 +430,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Prices for organisations',
             heading: 'Plain fees, plus VAT',
             body: 'Travel within Sussex and London is included.',
             items: [
@@ -474,7 +464,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'From HR leaders',
             heading: 'Why they bring me back',
             items: [
               {
@@ -521,7 +510,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'About',
             heading: 'Hello, I’m Hana.',
             body: 'Before coaching I spent fourteen years in publishing and software, the last five as Director of People at a 400-person tech company. I trained as a coach in 2018 and have done nothing else since.',
             buttons: [
@@ -537,7 +525,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'Why coaching',
             heading: 'I watched good people leave jobs they could have loved.',
             body: 'In HR I saw the same thing again and again: talented people promoted, left to sink or swim, and then gone within two years. The ones who stayed had usually had someone to think things through with.\n\nI coach the way I would have wanted to be coached: warm, plain-spoken and practical. I will ask hard questions, and I will also tell you when you are being too hard on yourself.',
             buttons: [{ text: 'How Coaching Works', link: pageLink('coaching') }],
@@ -547,7 +534,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'logos.badges',
           content: {
-            eyebrow: 'Credentials',
             heading: 'Trained, accredited and supervised',
             items: [
               { title: 'ICF Professional Certified Coach (PCC)' },
@@ -561,7 +547,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'In numbers',
             heading: 'Experience behind the sessions',
             items: [
               { title: '1,600', text: 'Hours of coaching since 2018' },
@@ -574,7 +559,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'What I believe',
             heading: 'A note from Hana',
             body: 'You already know more about what you want than you think. My job is to help you hear it, and then do something about it.',
             buttons: [],
@@ -604,7 +588,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Book a call',
             heading: 'Thirty minutes, free, and no pitch.',
             body: 'Tell me a little about what is going on, pick a time, and I will send a video link. If coaching is not right for you, I will say so and point you somewhere better.',
             buttons: [
@@ -617,7 +600,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Request a call',
             heading: 'Ask for a chemistry call',
             body: 'I reply within one working day with three times to choose from.',
             items: [
@@ -650,7 +632,6 @@ export const COACH_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'The call',
             heading: 'What to expect',
             items: [
               {

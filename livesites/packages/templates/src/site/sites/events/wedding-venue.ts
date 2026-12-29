@@ -94,7 +94,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'stats.row',
           content: {
-            eyebrow: 'At a glance',
             heading: 'The farm in numbers',
             items: [
               { title: '150', text: 'Guests seated for dinner' },
@@ -107,7 +106,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'features.cards',
           content: {
-            eyebrow: 'The spaces',
             heading: 'Three places for one day',
             body: 'Vows, drinks and dinner, a short walk from each other across the yard.',
             items: [
@@ -138,7 +136,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Prices',
             heading: 'Exclusive use, priced by season',
             body: 'Saturday prices for 2027 and 2028. Weekdays and winter cost less.',
             items: [
@@ -188,7 +185,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'gallery.strip',
           content: {
-            eyebrow: 'Weddings here',
             heading: 'Through the year',
             items: [
               {
@@ -243,7 +239,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Your wedding here',
             heading: 'Vows, dinner and dancing, without moving your guests.',
             body: 'Thornbury is licensed for civil ceremonies and partnerships, so you can marry in the orchard or the Cart Lodge, eat in the barn and dance until midnight, all on one farm. Celebrants and blessings are welcome too.',
             buttons: [
@@ -259,7 +254,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'The day',
             heading: 'How a Thornbury day runs',
             body: 'A Saturday in summer. Every wedding is planned with Jo, so yours can be different.',
             items: [
@@ -285,7 +279,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'text.letter',
           content: {
-            eyebrow: 'From Jo',
             heading: 'Why we only do one a day',
             body: 'When Tom and I restored the barn in 2015 we promised ourselves it would never feel like a conveyor belt. So there is one wedding a day, I am with you from the first viewing to the last dance, and we never rush you out.\n\nWe have hosted 412 weddings now. I still cry at most of them.',
             buttons: [
@@ -298,7 +291,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Questions',
             heading: 'What couples ask us',
             items: [
               {
@@ -323,7 +315,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'cta.band',
           content: {
-            eyebrow: 'Dates',
             heading: 'Summer 2028 Saturdays are going.',
             body: 'Ask Jo which dates are free and she will hold one for a week.',
             buttons: [
@@ -344,7 +335,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'The spaces',
             heading: 'Green oak, old brick and an orchard.',
             body: 'Four buildings and an orchard around a cobbled yard, restored by the family who have farmed here since 1931. Everything is a short walk from everything else.',
             buttons: [
@@ -360,7 +350,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'work.cases',
           content: {
-            eyebrow: 'Each space',
             heading: 'Where each part of the day happens',
             body: 'All included in exclusive use.',
             buttons: [{ text: 'Ask for the Floor Plan', link: weddings }],
@@ -395,7 +384,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'stats.ledger',
           content: {
-            eyebrow: 'Capacities',
             heading: 'How many fit where',
             items: [
               { title: '150', text: 'Seated dinner in the barn, on long or round tables' },
@@ -408,7 +396,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'Around the farm',
             heading: 'Corners couples love',
             items: [
               {
@@ -467,7 +454,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.highlight',
           content: {
-            eyebrow: 'Packages',
             heading: 'Three ways to marry here',
             body: 'Most couples take the wedding day; the weekend is the one they tell us they are glad they chose.',
             items: [
@@ -504,7 +490,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Venue hire',
             heading: 'The wedding day, by season and day',
             body: 'Exclusive use, 11am to midnight. Bank holiday Sundays are priced as Saturdays.',
             items: [
@@ -545,7 +530,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'features.list',
           content: {
-            eyebrow: 'Included',
             heading: 'What every wedding has',
             body: 'No hidden hire charges.',
             items: [
@@ -575,7 +559,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Questions',
             heading: 'About paying',
             items: [
               {
@@ -600,7 +583,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'cta.band',
           content: {
-            eyebrow: 'Next step',
             heading: 'Hold a date for a week, free.',
             body: 'Tell Jo the date and roughly how many guests.',
             buttons: [
@@ -621,7 +603,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Come and see',
             heading: 'Viewings and open days',
             body: 'Private viewings take about an hour, Tuesday to Saturday, with Jo. Open days show the barn dressed for a wedding with our caterers and florists there to meet.',
             buttons: [
@@ -637,7 +618,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Open days',
             heading: 'Open days in 2027',
             body: 'Free. Book a time so we can show you round properly.',
             items: [
@@ -671,7 +651,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'work.grid',
           content: {
-            eyebrow: 'Staying over',
             heading: 'Rooms for sixteen on the farm',
             body: 'Included in the whole weekend, or from £650 a night with a wedding day.',
             buttons: [{ text: 'Ask About Rooms', link: weddings }],
@@ -694,7 +673,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'logos.list',
           content: {
-            eyebrow: 'Suppliers',
             heading: 'People who know the barn',
             items: [
               { title: 'Hearth & Harvest, catering' },
@@ -709,7 +687,6 @@ export const WEDDING_VENUE_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Book a viewing',
             heading: 'Tell us about your wedding',
             body: 'Jo replies within a day with free dates and a time to visit.',
             items: [

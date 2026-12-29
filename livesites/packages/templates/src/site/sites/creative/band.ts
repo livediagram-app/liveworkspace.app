@@ -137,7 +137,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'Records',
             heading: 'Three albums and a Christmas single',
             body: 'All on Harbour Lights Records, all on vinyl.',
             buttons: [{ text: 'All Music', link: pageLink('music') }],
@@ -172,7 +171,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Press',
             heading: 'What they wrote',
             items: [
               {
@@ -216,7 +214,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'The new album',
             heading: 'Salt & Tallow',
             body: 'Our third album, produced by Ciara Doyle and recorded live, no clicks and no overdubs, in the Ballycastle church hall where Aoife’s granny was married. Pre-order the vinyl and we will send you a download on the day.',
             buttons: [
@@ -229,7 +226,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Tracklist',
             heading: 'Side A and side B',
             body: 'Eleven songs, forty-four minutes.',
             items: [
@@ -258,7 +254,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Discography',
             heading: 'Everything so far',
             body: 'Vinyl and CDs come signed if you buy from us.',
             buttons: [{ text: 'Buy Records', link: records }],
@@ -293,7 +288,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'text.quote',
           content: {
-            eyebrow: 'On the record',
             heading: 'Rory Quinn, fiddle',
             body: 'We wanted it to sound like the room. If the rain got on the tape, it stayed on the tape.',
             buttons: [{ text: 'Listen Now', link: listen }],
@@ -340,7 +334,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Dates',
             heading: 'Every show',
             body: 'On sale now. List members got a code two days early, so join for the summer dates.',
             items: [
@@ -399,7 +392,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Before the show',
             heading: 'Good to know',
             body: 'Venues differ a little, so check your ticket too.',
             items: [
@@ -429,7 +421,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'Ticket questions',
             body: 'Anything else, email hello@thelanternsociety.co.uk.',
             items: [
@@ -468,7 +459,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'About the band',
             heading: 'Five friends, three albums, a lot of motorway.',
             body: 'We met at a session in a Belfast bar in 2018 and never really left. Folk songs played too loud, with a fiddle, a banjo and a drummer who used to be in a punk band.',
             buttons: [
@@ -481,7 +471,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'The band',
             heading: 'Who plays what',
             body: 'And who drives the van.',
             items: [
@@ -516,7 +505,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'The story',
             heading: 'Why lanterns?',
             body: 'Aoife and Rory’s grandfather fished out of Ballycastle and carried a storm lantern to the harbour every morning for forty years. It hangs above the stage at every show.\n\nWe have played over four hundred gigs, from a back room in Portrush to the main stage at Glens Fest, and we still load the van ourselves.',
             buttons: [{ text: 'Hear the Records', link: pageLink('music') }],
@@ -526,7 +514,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'gallery.mosaic',
           content: {
-            eyebrow: 'On the road',
             heading: 'From the last tour',
             items: [
               {
@@ -578,7 +565,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Contact',
             heading: 'Who to write to',
             body: 'The right inbox gets the quickest answer.',
             items: [
@@ -595,7 +581,6 @@ export const BAND_SITE: SiteTemplate = {
         {
           variant: 'contact.form',
           content: {
-            eyebrow: 'Booking enquiries',
             heading: 'Festivals, venues and private shows',
             body: 'Tell us the date, the place and the kind of night, and Siobhán will be in touch within a week.',
             items: [{ icon: 'mail', title: 'Booking', text: 'booking@thelanternsociety.co.uk' }],

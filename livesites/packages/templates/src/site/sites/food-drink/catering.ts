@@ -93,7 +93,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'logos.row',
           content: {
-            eyebrow: 'Recommended caterer at',
             heading: 'Venues we cook at most',
             items: [
               { title: 'Hill Barn Estate' },
@@ -107,7 +106,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'What we do',
             heading: 'Three kinds of day, one kitchen',
             body: 'Whatever the event, the same team cooks it and the same team serves it.',
             items: [
@@ -151,7 +149,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Couples and clients',
             heading: 'After the day',
             items: [
               {
@@ -198,7 +195,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Sample menus',
             heading: 'A starting point, then we cook it for you.',
             body: 'These are examples from this year. Every menu is written for your day, your season and your guests, and changes as many times as you need.',
             buttons: [
@@ -282,7 +278,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'text.split',
           content: {
-            eyebrow: 'Where it comes from',
             heading: 'We cook what the fields around us grow.',
             body: 'Lamb from a farm near Bourton, vegetables from a walled garden in Moreton, cheese from the Cotswolds and Oxfordshire, and flour milled a few miles down the Windrush. In March we will talk you out of strawberries, and you will thank us.',
             buttons: [{ text: 'Meet the Kitchen', link: pageLink('enquire') }],
@@ -295,7 +290,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Dietary needs',
             heading: 'Cooking for everyone',
             items: [
               {
@@ -325,7 +319,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'Weddings',
             heading: 'A wedding breakfast your guests will talk about for years.',
             body: 'We cook about forty weddings a year and never two on the same day, so the person you plan with is the person in the kitchen on the day.',
             buttons: [
@@ -341,7 +334,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Planning together',
             heading: 'From first email to the last dance',
             body: 'Most couples book twelve to eighteen months ahead.',
             items: [
@@ -371,7 +363,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'pricing.table',
           content: {
-            eyebrow: 'Extras',
             heading: 'Evening food and the bar',
             body: 'Add any of these to a wedding menu. Prices per guest including VAT.',
             items: [
@@ -401,7 +392,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'gallery.framed',
           content: {
-            eyebrow: 'Recent weddings',
             heading: 'A few long tables from 2026',
             items: [
               {
@@ -440,7 +430,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'testimonials.spotlight',
           content: {
-            eyebrow: 'Couples',
             heading: 'In their words',
             items: [
               {
@@ -484,7 +473,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Corporate catering',
             heading: 'Lunch that makes people glad they came in.',
             body: 'Delivered boxes and platters for meetings, staffed buffets for away days, and dinners for clients you want to impress. Monday to Friday, with 48 hours’ notice.',
             buttons: [
@@ -533,7 +521,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Working with us',
             heading: 'Made easy for whoever is organising',
             body: 'We know you have other things to do.',
             items: [
@@ -563,7 +550,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'logos.grid',
           content: {
-            eyebrow: 'Clients',
             heading: 'We feed teams at',
             items: [
               { title: 'Cotswold Rural Trust' },
@@ -598,7 +584,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Enquire',
             heading: 'Tell us about your day.',
             body: 'A few details are enough to start. We will check the date, send a sample menu and a quote within three working days, and then talk it all through on the phone.',
             buttons: [
@@ -611,7 +596,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'contact.panel',
           content: {
-            eyebrow: 'Check your date',
             heading: 'Your event',
             body: 'Nothing is booked until you have a quote and pay a deposit.',
             items: [
@@ -638,7 +622,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'team.cards',
           content: {
-            eyebrow: 'Who you’ll talk to',
             heading: 'The people planning your day',
             body: 'A small team, so you deal with the same people from first call to the last plate.',
             items: [
@@ -666,7 +649,6 @@ export const CATERING_SITE: SiteTemplate = {
         {
           variant: 'faq.numbered',
           content: {
-            eyebrow: 'Booking',
             heading: 'Before you enquire',
             items: [
               {

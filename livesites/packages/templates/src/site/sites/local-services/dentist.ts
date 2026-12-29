@@ -112,7 +112,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Treatments',
             heading: 'Everything most families need, under one roof',
             body: 'From a child’s first visit to replacing a missing tooth, with prices on our website before you book.',
             items: [
@@ -152,7 +151,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'text.image',
           content: {
-            eyebrow: 'Nervous of the dentist?',
             heading: 'You are not alone, and you are in good hands.',
             body: 'About one in three of our patients tells us they are anxious. We start with a chat in a room without a chair, agree a signal to stop, and never do anything you have not agreed to.\n\nFor longer treatments we offer conscious sedation with Dr Marsh, who has been trained in it for twelve years.',
             buttons: [{ text: 'Talk to Us First', link: call }],
@@ -178,7 +176,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'From a patient',
             heading: 'Twenty years of avoiding the dentist',
             items: [
               {
@@ -193,7 +190,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'contact.directory',
           content: {
-            eyebrow: 'Reach us',
             heading: 'We are here until 7pm',
             body: 'Ring reception for anything at all. On Fridays we close at 5pm, and we open alternate Saturdays from 9am to 1pm.',
             note: 'Out of hours dental pain: call NHS 111, who will arrange urgent care near you.',
@@ -242,7 +238,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Treatments',
             heading: 'Healthy teeth first, then the ones you want.',
             body: 'We always start with prevention. If you need treatment, you will get a written plan with every option, its cost and what happens if you leave it, so you can choose.',
             buttons: [
@@ -342,7 +337,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'faq.tiles',
           content: {
-            eyebrow: 'Questions',
             heading: 'About treatment',
             items: [
               {
@@ -392,7 +386,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Fees',
             heading: 'Know what it costs before you sit down.',
             body: 'You get a written estimate before any treatment. Most of our adult patients join a care plan, which spreads routine care into a fixed monthly payment.',
             buttons: [
@@ -408,7 +401,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.columns',
           content: {
-            eyebrow: 'Riverside Care plans',
             heading: 'Routine care for a monthly fee',
             body: 'Every plan includes worldwide dental emergency cover and 10% off any treatment. Cancel with a month’s notice.',
             note: 'An initial examination (£65) is needed before joining. Prices per adult, paid by direct debit.',
@@ -445,7 +437,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Private fees',
             heading: 'Treatment prices',
             body: 'For patients not on a plan. Plan members save 10% on everything below.',
             note: 'Children under 18 are seen on the NHS free of charge.',
@@ -476,7 +467,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'faq.panel',
           content: {
-            eyebrow: 'Paying',
             heading: 'Questions about money',
             body: 'Our practice manager, Helen, is happy to talk through any estimate with you.',
             buttons: [{ text: 'Email Helen', link: email }],
@@ -520,7 +510,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Our team',
             heading: 'Fourteen people who like looking after teeth.',
             body: 'Our dentists and hygienists are all registered with the General Dental Council. Most of us have worked here for over a decade, so you will see the same faces year after year.',
             buttons: [
@@ -536,7 +525,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'team.circles',
           content: {
-            eyebrow: 'Dentists',
             heading: 'The dentists',
             body: 'GDC numbers are listed so you can check any of us on the register.',
             items: [
@@ -570,7 +558,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'team.list',
           content: {
-            eyebrow: 'Hygiene and nursing',
             heading: 'The rest of the team',
             body: 'The people you will see most, and the ones who remember your children’s names.',
             items: [
@@ -604,7 +591,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'testimonials.cards',
           content: {
-            eyebrow: 'Patients',
             heading: 'What patients say about the team',
             items: [
               {
@@ -652,7 +638,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'hero.cover',
           content: {
-            eyebrow: 'New patients',
             heading: 'Joining us is easy, and the first visit is unhurried.',
             body: 'Fill in the form and reception will ring you within one working day to find a time. Most new patients are seen within two weeks.',
             buttons: [
@@ -668,7 +653,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Your first visit',
             heading: 'What happens, and how long it takes',
             body: 'Allow forty minutes. Bring a list of any medicines you take.',
             items: [
@@ -694,7 +678,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Register',
             heading: 'Ask to join the practice',
             body: 'One form per person. For a family, list everyone in the notes and we will book you together.',
             note: 'Your details are kept securely and used only to arrange your care, in line with our privacy notice.',
@@ -730,7 +713,6 @@ export const DENTIST_SITE: SiteTemplate = {
         {
           variant: 'faq.stacked',
           content: {
-            eyebrow: 'New patient questions',
             heading: 'Before your first visit',
             items: [
               {

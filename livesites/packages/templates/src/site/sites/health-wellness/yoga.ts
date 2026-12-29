@@ -94,7 +94,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'text.statement',
           content: {
-            eyebrow: 'Why Stillwater',
             heading: 'We opened in 2019 because we wanted a studio that felt like a breath out.',
             body: 'Eighteen mats, never more. Teachers who learn your name. No mirrors, no music you have to keep up with, no one watching but you.',
             buttons: [{ text: 'Meet the Teachers', link: pageLink('teachers') }],
@@ -104,7 +103,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Classes',
             heading: 'Find the class for today',
             body: 'Every class is open to beginners unless it says otherwise.',
             items: [
@@ -144,7 +142,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'gallery.feature',
           content: {
-            eyebrow: 'The studio',
             heading: 'A room full of light',
             items: [
               {
@@ -174,7 +171,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Students',
             heading: 'From the mats',
             items: [
               {
@@ -221,7 +217,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'hero.split',
           content: {
-            eyebrow: 'Classes',
             heading: 'Strong days, soft days, and the days in between.',
             body: 'Each class is graded from gentle to strong so you can pick what you need. Not sure? Start with hatha.',
             buttons: [
@@ -234,7 +229,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'features.alternating',
           content: {
-            eyebrow: 'Our classes',
             heading: 'What each one feels like',
             body: 'All classes are 60 or 75 minutes, unless shown on the timetable.',
             items: [
@@ -268,7 +262,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'features.steps',
           content: {
-            eyebrow: 'Your first class',
             heading: 'What to expect',
             body: 'Arrive ten minutes early the first time so we can say hello.',
             items: [
@@ -311,7 +304,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'hero.statement',
           content: {
-            eyebrow: 'Timetable',
             heading: 'Seven days a week, from 6:45am.',
             body: 'This is our regular week. Book a place online up to seven days ahead, or turn up and take a spare mat.',
             buttons: [
@@ -408,7 +400,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'faq.grid',
           content: {
-            eyebrow: 'Booking',
             heading: 'Booking and changes',
             items: [
               {
@@ -450,7 +441,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'hero.panel',
           content: {
-            eyebrow: 'Prices',
             heading: 'Come once, or come every day.',
             body: 'Passes are valid for every class on the timetable, except courses and workshops.',
             buttons: [
@@ -463,7 +453,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'pricing.cards',
           content: {
-            eyebrow: 'Memberships',
             heading: 'Passes and memberships',
             body: 'Memberships roll monthly. Pause or cancel with a month’s notice.',
             items: [
@@ -498,7 +487,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'pricing.menu',
           content: {
-            eyebrow: 'Single classes and courses',
             heading: 'Everything else',
             body: 'Concessions are a third off for students, over-65s and anyone on Universal Credit.',
             items: [
@@ -526,7 +514,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Visit',
             heading: 'Find the studio',
             body: 'Up the stone stairs beside the bookshop. Sadly there is no lift, so call us about private sessions on the ground floor.',
             items: [
@@ -558,7 +545,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'hero.centred',
           content: {
-            eyebrow: 'Teachers',
             heading: 'Three teachers, one quiet room.',
             body: 'Every teacher at Stillwater has at least 500 hours of training and teaches what they love most.',
             buttons: [
@@ -574,7 +560,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'team.cards',
           content: {
-            eyebrow: 'Meet them',
             heading: 'Who will be at the front of the room',
             body: 'All Yoga Alliance or BWY qualified, first-aid trained and fully insured.',
             items: [
@@ -602,7 +587,6 @@ export const YOGA_SITE: SiteTemplate = {
         {
           variant: 'testimonials.single',
           content: {
-            eyebrow: 'A word from Grace',
             heading: 'Why we teach',
             items: [
               {

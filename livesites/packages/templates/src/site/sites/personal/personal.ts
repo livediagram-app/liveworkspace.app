@@ -56,7 +56,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'work.carousel',
           content: {
-            eyebrow: 'Selected work',
             heading: 'Recent projects',
             body: 'Four projects from the last three years.',
             items: [
@@ -107,7 +106,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'testimonials.columns',
           content: {
-            eyebrow: 'Kind words',
             heading: 'From people I have worked with',
             items: [
               {
@@ -154,7 +152,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'hero.editorial',
           content: {
-            eyebrow: 'Work',
             heading: 'Software for people who are busy doing something else.',
             body: 'Nurses between patients, engineers up a pole, a resident with a broken streetlight. My work is to get out of their way.',
             buttons: [
@@ -167,7 +164,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'work.feature',
           content: {
-            eyebrow: 'Case studies',
             heading: 'Three projects in depth',
             body: 'What the problem was, what I did, and what changed.',
             items: [
@@ -195,7 +191,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'More',
             heading: 'Smaller projects',
             body: 'Workshops, audits and things I made for fun.',
             items: [
@@ -252,7 +247,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'work.index',
           content: {
-            eyebrow: 'Experience',
             heading: 'Where I have worked',
             body: 'Freelance since 2023, before that in-house.',
             items: [
@@ -282,7 +276,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'features.grid',
           content: {
-            eyebrow: 'Skills',
             heading: 'What I bring',
             body: 'The parts of the job I am best at, and enjoy most.',
             items: [
@@ -312,7 +305,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'text.prose',
           content: {
-            eyebrow: 'Education and talks',
             heading: 'Learning and teaching',
             body: 'BA (Hons) Graphic Communication, 2016, with a year in industry at a Bristol print studio.\n\nI have spoken at design festivals in Bristol, Cardiff and Leeds, and I mentor two junior designers each year through a local scheme.',
             buttons: [],
@@ -342,7 +334,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'contact.split',
           content: {
-            eyebrow: 'Contact',
             heading: 'Tell me about the work.',
             body: 'Who it is for, what is hard about it and roughly when. I reply to every message within two working days.',
             items: [
@@ -365,7 +356,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'pricing.simple',
           content: {
-            eyebrow: 'Ways to work together',
             heading: 'Rates',
             body: 'Prices exclude VAT. Charities and public bodies get ten per cent off.',
             items: [
@@ -390,7 +380,6 @@ export const PERSONAL_SITE: SiteTemplate = {
         {
           variant: 'faq.list',
           content: {
-            eyebrow: 'Questions',
             heading: 'Before you write',
             items: [
               {
