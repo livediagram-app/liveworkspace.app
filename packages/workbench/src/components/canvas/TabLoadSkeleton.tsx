@@ -75,9 +75,9 @@ function CanvasFace() {
 const BOARD_COLUMNS = [3, 2, 4, 1];
 function BoardFace() {
   return (
-    <div className={`flex h-full gap-4 px-5 pt-20 sm:gap-5 sm:px-10 sm:pt-24 ${BREATHE}`}>
+    <div className={`flex h-full gap-3 px-5 pt-[4.75rem] sm:px-6 ${BREATHE}`}>
       {BOARD_COLUMNS.map((cards, c) => (
-        <div key={c} className="flex w-60 shrink-0 flex-col gap-3 sm:w-64">
+        <div key={c} className="flex w-60 shrink-0 flex-col gap-3 sm:w-[16.75rem]">
           <div className={`mb-1 h-3.5 w-24 rounded-full ${BLOCK}`} />
           {Array.from({ length: cards }, (_, i) => (
             <div key={i} className={`flex flex-col gap-2 rounded-xl p-3.5 ${SHEET}`}>
