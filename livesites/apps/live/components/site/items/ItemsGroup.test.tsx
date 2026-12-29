@@ -238,3 +238,17 @@ describe('the header’s links', () => {
     expect(siteEditorState().addingPage).toEqual({ parentId: null });
   });
 });
+
+describe('a section’s own paragraphs and buttons', () => {
+  it('list only while one of them is selected', async () => {
+    const { groupItems } = await import('@livesites/templates/site');
+    const { sectionRoot } = await import('@livesites/design/site');
+    const { site, section } = withSection('hero.split');
+    const body = groupItems(sectionRoot(site, section), 'paragraphs')[0]!;
+    const { container } = render(
+      <SectionItemsGroups site={site} section={section} selectedId={body.id} />,
+    );
+    expect(screen.getByRole('list', { name: 'Paragraphs' })).toBeTruthy();
+    expect(container.querySelector('[data-site-items="buttons"]')).toBeNull();
+  });
+});

@@ -9525,10 +9525,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "type": "object"
   },
   "SiteItemGroupInput": {
-    "description": "Which of a section's lists: its items (the default), or a contact form's fields.",
+    "description": "Which of a section's lists: its items (the default), a contact form's fields, or its own paragraphs or buttons.",
     "enum": [
       "items",
-      "fields"
+      "fields",
+      "paragraphs",
+      "buttons"
     ],
     "type": "string"
   },

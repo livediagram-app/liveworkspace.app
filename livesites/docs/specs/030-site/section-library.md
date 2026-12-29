@@ -142,9 +142,9 @@ footer's "© <old name>", to the new one, with the site's own name (`settings.na
 
 ## Content
 
-A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand, the
-brand's logo, fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item Title, ...: `SLOTS`).
-`extractContent` reads them back. So:
+A section's words and pictures (`SectionContent`: eyebrow, heading, body and moreBody (its paragraphs), note,
+image, buttons, items, brand, the brand's logo, fields) live in its nodes, each named by its **slot** (Heading, Body,
+Item, Item Title, ...: `SLOTS`). `extractContent` reads them back. So:
 
 - **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The
   section keeps its id, page and place; one undo step.
@@ -195,6 +195,33 @@ changes the component's tree, on every page.
   | Footer       | columns         | 1 to 4 (Columns 1 to 3, beside the brand)         |
 
   Hero, Text and Call to Action have no items; a connected section's are its source's.
+
+- **Paragraphs and Buttons** are two more groups, in every section that draws them (Thomas, 2026-12-29: "let me add
+  new paragraphs like we can with things like FAQ items, same with buttons below in the hero"). A section's
+  **Paragraphs** are its own nodes named `Body`, and its **Buttons** its own nodes named `Button`, never an item's
+  (an Item Text or Item Button belongs to its item). Each is changed with the same four edits and the same chrome as
+  items. Their room:
+
+  | Group      | Fewest to most                                                                                    |
+  | ---------- | ------------------------------------------------------------------------------------------------- |
+  | Paragraphs | 1 to 6 (a footer's 1 to 2)                                                                        |
+  | Buttons    | 1 to 3 where the layout sets a row of two (Hero, Call to Action, Text); 1 to 1 where it draws one |
+
+  A layout that draws one button (FAQ's quiet link, Work's See All, a header's call, a form's Send) holds one: its
+  place has room for no other. The fewest is one, not none: every layout reads fine with one, the one is what the +
+  handles add from, and a section with none would have no way to get one back. To show none, hide it
+  ([Site editor](../004-interface-design/site-editor.md) "Visibility").
+
+  A new paragraph is built like the one it follows (its style, measure and colour) with placeholder words, "Another
+  paragraph, with words to replace."; a new button like the one before it (so a hero's third button takes its
+  second's Secondary style), reading "New Button" and linking nowhere until a person sets it.
+
+- **Every paragraph and button goes where the first goes.** A variant draws one Body and its row of buttons; every
+  variant's build (`section-more.ts`, wrapped round each in `SECTION_VARIANTS`) lays out the section's other
+  paragraphs straight after its Body, each a copy of it, and its third button after its last, a copy of that. So
+  Swap Layout and Shuffle keep every paragraph and button in place. `SectionContent.body` is the first paragraph and
+  `moreBody` the rest, in order; `buttons` all of them. What a layout has no room for (a header's second button,
+  paragraphs in a layout with no Body) is kept hidden as everything else is.
 
 - **Add** puts a new item after the one named (or at the end), built like its sibling (the same parts, styles and
   overrides, fresh ids) with **placeholder words** for its kind, never a copy of the sibling's: "New Plan", "Price",

@@ -61,6 +61,11 @@ describe('item geometry', () => {
       before: { x: 10, y: 70 },
       after: { x: 110, y: 70 },
     });
+    // A line of words keeps them a little more than the inset apart, round its middle.
+    expect(handlePoints(box(0, 100, 400, 10), 'column', 24)).toEqual({
+      before: { x: 376, y: 90 },
+      after: { x: 376, y: 120 },
+    });
     expect(handlePoints(box(0, 0, 400, 100), 'column', 24)).toEqual({
       before: { x: 376, y: 0 },
       after: { x: 376, y: 100 },

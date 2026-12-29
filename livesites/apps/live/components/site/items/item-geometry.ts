@@ -17,7 +17,8 @@ export function flowOf(item: Box, neighbour: Box | null, fallback: Flow): Flow {
 }
 
 /** The + handles' centres, before and after the item: the middles of its left and right edges in a row, its top and
- *  bottom edges near its right in a column (clear of the item toolbar over its top-left). */
+ *  bottom edges near its right in a column (clear of the item toolbar over its top-left), never nearer each other than
+ *  a little more than `inset`. */
 export function handlePoints(
   item: Box,
   flow: Flow,
@@ -29,7 +30,10 @@ export function handlePoints(
       after: { x: item.left + item.width, y: centreY(item) },
     };
   const x = item.left + Math.max(item.width / 2, item.width - inset);
-  return { before: { x, y: item.top }, after: { x, y: item.top + item.height } };
+  // A short item (a line of words) holds them a little more than the inset apart, round its middle, so they never
+  // crowd each other.
+  const half = Math.max(item.height, inset * 1.25) / 2;
+  return { before: { x, y: centreY(item) - half }, after: { x, y: centreY(item) + half } };
 }
 
 /** Where the item toolbar sits: above the item's top-left, or inside its top when there is no room above (the frame's

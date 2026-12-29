@@ -1,5 +1,6 @@
 // A section's items as a list people and agents change (docs/specs/030-site/section-library.md "Items"): the nodes
-// named `Item` (a feature, a plan, a question, a footer column ...) and a form's nodes named `Field`, each group added
+// named `Item` (a feature, a plan, a question, a footer column ...), a form's nodes named `Field`, and the section's
+// own paragraphs (`Body`) and buttons (`Button`), each group added
 // to, duplicated, removed and reordered within its layout's fewest and most. Pure edits of a site, so the editor's
 // commit makes each one undo step that reaches the room, and agents' change_site applies the same ones.
 //
@@ -24,12 +25,21 @@ import { SLOTS } from './section-kit';
 import { extractContent, type ItemContent, type SectionContent } from './section-content';
 import { KEPT_GROUP, keepLeftovers } from './section-keep';
 import { fillFromSample, sampleContent, sectionVariant } from './section-library';
+import { MOST_BUTTONS, mostParagraphs, ownSlotNodes } from './section-more';
 
-/** A section's repeating groups: its items, and a contact form's fields. */
-export const ITEM_GROUPS = ['items', 'fields'] as const;
+/** A section's repeating groups: its items, a contact form's fields, and its own paragraphs and buttons. */
+export const ITEM_GROUPS = ['items', 'fields', 'paragraphs', 'buttons'] as const;
 export type ItemGroup = (typeof ITEM_GROUPS)[number];
 
-const SLOT: Record<ItemGroup, string> = { items: SLOTS.item, fields: SLOTS.field };
+const SLOT: Record<ItemGroup, string> = {
+  items: SLOTS.item,
+  fields: SLOTS.field,
+  paragraphs: SLOTS.body,
+  buttons: SLOTS.button,
+};
+
+/** The groups of a section's own nodes, not its items': its paragraphs and buttons. */
+const isOwnGroup = (group: ItemGroup) => group === 'paragraphs' || group === 'buttons';
 
 export type ItemLimits = { min: number; max: number };
 
@@ -51,6 +61,8 @@ const NOUNS: Partial<Record<SectionKind, [string, string]>> = {
 
 export function itemNoun(kind: SectionKind, group: ItemGroup = 'items'): [string, string] {
   if (group === 'fields') return ['field', 'fields'];
+  if (group === 'paragraphs') return ['paragraph', 'paragraphs'];
+  if (group === 'buttons') return ['button', 'buttons'];
   return NOUNS[kind] ?? ['item', 'items'];
 }
 
@@ -91,6 +103,8 @@ export function itemLimits(
   group: ItemGroup = 'items',
 ): ItemLimits {
   if (group === 'fields') return FIELD_LIMITS;
+  if (group === 'paragraphs') return { min: 1, max: mostParagraphs(section.kind) };
+  if (group === 'buttons') return { min: 1, max: mostButtons(section.variant) };
   return (
     (section.variant ? VARIANT_LIMITS[section.variant] : undefined) ??
     KIND_LIMITS[section.kind] ??
@@ -98,11 +112,28 @@ export function itemLimits(
   );
 }
 
+const BUTTON_ROOM = new Map<string, number>();
+
+/** How many buttons a layout lays out: built with the most a section has, the ones it draws. A section from no layout
+ *  has room for the most. */
+function mostButtons(variantId: string | undefined): number {
+  const v = sectionVariant(variantId);
+  if (!v) return MOST_BUTTONS;
+  const known = BUTTON_ROOM.get(v.id);
+  if (known !== undefined) return known;
+  const buttons = Array.from({ length: MOST_BUTTONS }, (_, i) => ({ text: `Button ${i + 1}` }));
+  const drawn = ownSlotNodes(v.build({ ...sampleContent(v.kind), buttons }), SLOTS.button).length;
+  const room = Math.max(1, Math.min(MOST_BUTTONS, drawn));
+  BUTTON_ROOM.set(v.id, room);
+  return room;
+}
+
 // --- Reading -------------------------------------------------------------------------------------------------------
 
 /** A group's items in the order the page shows them, leaving out what Swap Layout keeps hidden. */
 export function groupItems(root: SiteNode, group: ItemGroup = 'items'): SiteNode[] {
   const slot = SLOT[group];
+  if (isOwnGroup(group)) return ownSlotNodes(root, slot);
   const out: SiteNode[] = [];
   const walk = (n: SiteNode) => {
     for (const c of n.children ?? []) {
@@ -145,7 +176,8 @@ const firstLine = (s: string | undefined) => (s ?? '').split('\n')[0]!.trim();
 
 /** An item's name in a list: its title, else its words, else its picture's description. Empty when it has none. */
 export function itemLabel(item: SiteNode): string {
-  if (item.type === 'field') return firstLine(item.props.text);
+  if (item.type === 'field' || item.name === SLOTS.body || item.name === SLOTS.button)
+    return firstLine(item.props.text);
   const bySlot = new Map<string, string>();
   const walk = (n: SiteNode) => {
     if (n.props.hidden === true && n !== item) return;
@@ -420,6 +452,27 @@ function freshField(field: SiteNode, content: ItemContent): SiteNode {
   };
 }
 
+/** The words a new paragraph starts with. */
+export const NEW_PARAGRAPH = 'Another paragraph, with words to replace.';
+/** What a new button reads. */
+export const NEW_BUTTON = 'New Button';
+
+/** A paragraph or button made new: its sibling's style, placeholder words (or `content`'s), and no link until set. */
+function freshOwn(n: SiteNode, group: ItemGroup, content: ItemContent): SiteNode {
+  const { link: _gone, ...props } = n.props;
+  if (group === 'paragraphs')
+    return { ...n, props: { ...props, text: content.text ?? content.title ?? NEW_PARAGRAPH } };
+  const link = content.button?.link ?? content.link;
+  return {
+    ...n,
+    props: {
+      ...props,
+      text: content.button?.text || content.title || NEW_BUTTON,
+      ...(link ? { link } : {}),
+    },
+  };
+}
+
 // --- The sibling a new item copies -----------------------------------------------------------------------------------
 
 const CONTENT_KEYS = new Set(['text', 'src', 'alt', 'link', 'icon', 'art', 'placeholder']);
@@ -463,9 +516,9 @@ function planOf(site: Site, sectionId: string, group: ItemGroup): Plan | null {
   const root = sectionRoot(site, section);
   const items = groupItems(root, group);
   if (!items.length) return null;
-  // A form's fields always sit in one group, side by side.
+  // A form's fields, and a section's paragraphs and buttons, always sit in one group, side by side.
   const shape =
-    group === 'fields'
+    group !== 'items'
       ? { spread: false, ruled: false, columnsFollow: false }
       : shapeOf(section, root, items);
   return { section, root, items, shape, limits: itemLimits(section, group) };
@@ -591,6 +644,12 @@ export function addSectionItem(
       templateFor(plan.items, at);
     if (countNodes(plan.root) + 1 > SITE_LIMITS.nodes) return { site, id: null };
     const made = { ...freshField(cloneTree(template), opts.content ?? {}), id };
+    return { site: insertAt(site, plan, at, made), id };
+  }
+  if (isOwnGroup(group)) {
+    const template = templateFor(plan.items, at);
+    if (countNodes(plan.root) + 1 > SITE_LIMITS.nodes) return { site, id: null };
+    const made = { ...freshOwn(cloneTree(template), group, opts.content ?? {}), id };
     return { site: insertAt(site, plan, at, made), id };
   }
   const words: ItemContent = { ...placeholderItem(plan.section.kind), ...opts.content };
