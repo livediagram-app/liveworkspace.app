@@ -1,8 +1,9 @@
 'use client';
 
-// The free address's field (docs/specs/040-publishing/hosting.md "Addresses"): the name typed before `.livesites.app`,
-// tidied as typed, checked against the registry a moment after typing stops, and its verdict said under it.
+// The free address's field (docs/specs/040-publishing/hosting.md "Addresses"): the name typed after
+// `livesites.app/live/`, tidied as typed, checked against the registry a moment after typing stops, and its verdict said under it.
 import { useEffect, useId, useState } from 'react';
+import { freeAddressLabel } from '@livesites/api-schema/publish';
 import { checkAddress, type NameCheck } from './publish-client';
 import { getPublishState } from './publish-store';
 import { tidyName } from './publish-words';
@@ -54,13 +55,14 @@ export function useAddressCheck(value: string, current: string | null): AddressC
 export function AddressField({
   value,
   onChange,
-  sitesDomain,
+  base,
   check,
   autoFocus = false,
 }: {
   value: string;
   onChange: (name: string) => void;
-  sitesDomain: string;
+  /** What the name is typed after, a free address's URL without its name (`https://www.livesites.app/live/`). */
+  base: string;
   check: AddressCheck;
   autoFocus?: boolean;
 }) {
@@ -76,7 +78,7 @@ export function AddressField({
           refused ? 'border-red-400 dark:border-red-500' : 'border-slate-300 dark:border-slate-600'
         }`}
       >
-        <span className="pl-3 text-slate-400 dark:text-slate-400">https://</span>
+        <span className="shrink-0 pl-3 text-slate-500 dark:text-slate-400">{`${freeAddressLabel(base)}/`}</span>
         <input
           id={id}
           value={value}
@@ -88,9 +90,8 @@ export function AddressField({
           aria-invalid={refused ? true : undefined}
           aria-describedby={`${id}-verdict`}
           onChange={(e) => onChange(tidyName(e.target.value))}
-          className="h-full min-w-0 flex-1 bg-transparent px-0.5 font-medium text-slate-900 outline-none dark:text-slate-100"
+          className="h-full min-w-0 flex-1 bg-transparent px-0.5 pr-3 font-medium text-slate-900 outline-none dark:text-slate-100"
         />
-        <span className="pr-3 text-slate-500 dark:text-slate-400">.{sitesDomain}</span>
       </div>
       <p
         id={`${id}-verdict`}

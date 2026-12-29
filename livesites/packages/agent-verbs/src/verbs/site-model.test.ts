@@ -18,7 +18,7 @@ const ANSWER: SiteChangesAnswer = {
 };
 const STATUS = {
   state: 'live',
-  address: { url: 'https://harbour.livesites.app' },
+  address: { url: 'https://www.livesites.app/live/harbour/' },
   changes: 1,
   can: { publish: true, manage: true, signedIn: true },
 };
@@ -54,7 +54,7 @@ describe('site outline', () => {
     const out = await siteOutline.run!(ctx, siteOutline.input.parse({ site: 'Auth flow' }));
     expect(out.text).toMatch(/^site "Harbour/);
     expect(out.text).toContain(
-      'publishing: live at https://harbour.livesites.app, 1 change not yet live',
+      'publishing: live at https://www.livesites.app/live/harbour/, 1 change not yet live',
     );
   });
 
@@ -133,7 +133,7 @@ describe('site publish', () => {
       sitePublish.input.parse({ site: 'Auth flow', name: 'harbour' }),
     );
     expect(sent[0]).toEqual({ path: 'publish', body: { name: 'harbour' } });
-    expect(sitePublish.text!(out)).toEqual(['live  https://harbour.livesites.app']);
+    expect(sitePublish.text!(out)).toEqual(['live  https://www.livesites.app/live/harbour/']);
     const down = await sitePublish.run!(
       ctx,
       sitePublish.input.parse({ site: 'Auth flow', unpublish: true }),
@@ -282,10 +282,10 @@ describe('site verbs: what each refusal and flag does', () => {
     });
     const out = await sitePublish.run!(ctx, sitePublish.input.parse({ site: 'Auth flow' }));
     expect(sitePublish.text!(out)).toEqual([
-      'live  https://harbour.livesites.app',
+      'live  https://www.livesites.app/live/harbour/',
       '! /menu: No description.',
     ]);
-    expect(sitePublish.quiet!(out)).toEqual(['https://harbour.livesites.app']);
+    expect(sitePublish.quiet!(out)).toEqual(['https://www.livesites.app/live/harbour/']);
     expect(sitePublish.quiet!({ ...out, url: null })).toEqual([]);
     expect(sitePublish.text!({ ...out, url: null, warnings: [] })).toEqual(['live']);
   });

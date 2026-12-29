@@ -11,7 +11,7 @@ import { Button, Portal, Switch, useFocusTrap } from '@livesites/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
-import type { PublishStatus } from '@livesites/api-schema/publish';
+import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { AddressField, useAddressCheck } from './AddressField';
 import { setBadgeShown, unpublishSite } from './publish-client';
 import {
@@ -264,12 +264,7 @@ function FirstPublish({ status, running }: { status: PublishStatus; running: boo
         void startPublish(name);
       }}
     >
-      <AddressField
-        value={name}
-        onChange={setName}
-        sitesDomain={status.sitesDomain}
-        check={check}
-      />
+      <AddressField value={name} onChange={setName} base={status.freeAddressBase} check={check} />
       <p className="text-slate-600 dark:text-slate-300">
         Your site goes live at this address in a few seconds. You can change it later, or connect
         your own domain.
@@ -324,7 +319,7 @@ function SiteSettings({ status, running }: { status: PublishStatus; running: boo
   const action = usePublishAction();
   const [confirming, setConfirming] = useState(false);
   if (!status.can.manage) return null;
-  const host = status.address?.host ?? 'its address';
+  const host = status.address ? freeAddressLabel(status.address.freeUrl) : 'its address';
   return (
     <section
       aria-label="Site settings"

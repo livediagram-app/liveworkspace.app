@@ -216,7 +216,7 @@ export const sitePublish = defineVerb({
   id: 'site.publish',
   summary: 'Publish or unpublish',
   description:
-    'Publishes the site to its address as the Publish panel does (signed in, an Editor of the site), or takes it down with --unpublish. The first publish takes --name for <name>.livesites.app.',
+    'Publishes the site to its address as the Publish panel does (signed in, an Editor of the site), or takes it down with --unpublish. The first publish takes --name for livesites.app/live/<name>.',
   behaviour: 'destructive',
   input: z.object({
     site: siteArg,

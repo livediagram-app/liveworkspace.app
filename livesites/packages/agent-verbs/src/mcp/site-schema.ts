@@ -103,7 +103,10 @@ export const changeSiteOutput = {
 
 export const publishSiteShape = {
   siteId,
-  name: z.string().optional().describe('First publish: the address, <name>.livesites.app.'),
+  name: z
+    .string()
+    .optional()
+    .describe('First publish: the free address name, livesites.app/live/<name>.'),
   unpublish: z.literal(true).optional().describe('Take the site down instead.'),
 };
 

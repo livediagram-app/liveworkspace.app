@@ -12,7 +12,7 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 
 const FREE = [
   'Every feature of the editor, Style and the Section Library',
-  'Publish at your own name.livesites.app address',
+  'Publish at your own livesites.app/live/name address',
   'Connected articles, docs, forms and sites',
   'Real-time collaboration, no account needed to build',
 ];

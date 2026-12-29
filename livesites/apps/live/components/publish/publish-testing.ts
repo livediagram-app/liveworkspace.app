@@ -6,7 +6,8 @@ export const liveStatus = (over: Partial<PublishStatus> = {}): PublishStatus => 
   address: {
     name: 'harbour-and-hearth',
     host: 'harbour-and-hearth.livesites.app',
-    url: 'https://harbour-and-hearth.livesites.app',
+    freeUrl: 'https://www.livesites.app/live/harbour-and-hearth/',
+    url: 'https://www.livesites.app/live/harbour-and-hearth/',
   },
   liveBuild: null,
   changes: 3,
@@ -17,6 +18,7 @@ export const liveStatus = (over: Partial<PublishStatus> = {}): PublishStatus => 
   badge: { shown: true, canHide: true },
   suggestion: 'harbour-and-hearth',
   sitesDomain: 'livesites.app',
+  freeAddressBase: 'https://www.livesites.app/live/',
   skipped: [],
   ...over,
 });

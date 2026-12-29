@@ -3,17 +3,18 @@ import { galleryTemplate } from '@/lib/template-gallery';
 import { TEMPLATE_SHOT_SIZE, templateShot, templateShotSrcSet } from '@/lib/template-shots';
 
 // A template page's picture, drawn large in its hero (docs/specs/019-marketing/marketing-site.md "Template pages"):
-// the template's home page at Desktop in a browser window at its own livesites.app address, its Phone page standing in
+// the template's home page at Desktop in a browser window at its own free address, its Phone page standing in
 // front at the corner, both photographs of the real site in its theme (lib/template-shots.ts). One picture to
 // assistive tech, named for what it shows. Above the fold, so it loads at once.
 
-/** The address a template's site would publish at: its name, in the form a livesites.app address takes. */
+/** The address a template's site would publish at: its name, in the form a free address takes
+ *  (`livesites.app/live/<name>`). */
 export const templateAddress = (name: string): string =>
-  `${name
+  `livesites.app/live/${name
     .toLowerCase()
     .replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')}.livesites.app`;
+    .replace(/^-|-$/g, '')}`;
 
 export function TemplateHeroPicture({ kind }: { kind: string }) {
   const t = galleryTemplate(kind);

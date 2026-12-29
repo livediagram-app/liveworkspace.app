@@ -306,7 +306,7 @@ describe('readSiteItem, a site', () => {
   const SITE_TAB = { ...TAB, site };
   const STATUS = {
     state: 'live',
-    address: { url: 'https://harbour.livesites.app' },
+    address: { url: 'https://www.livesites.app/live/harbour/' },
     changes: 0,
     can: { publish: true, manage: true, signedIn: true },
   };
@@ -318,7 +318,7 @@ describe('readSiteItem, a site', () => {
     expect(requests.some((r) => r.searchParams.has('view'))).toBe(false);
     const text = (result.content[0] as { text: string }).text;
     expect(text).toMatch(/^site "Harbour/);
-    expect(text).toContain('publishing: live at https://harbour.livesites.app');
+    expect(text).toContain('publishing: live at https://www.livesites.app/live/harbour/');
     expect(result.structuredContent).toMatchObject({ tab: { id: 't1', rev: 41, view: 'site' } });
   });
 

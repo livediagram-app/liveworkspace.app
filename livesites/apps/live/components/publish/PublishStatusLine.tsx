@@ -1,7 +1,7 @@
 'use client';
 
 // The bottom strip's line (docs/specs/040-publishing/publishing.md "The Publish panel"): where the site is live and how
-// many changes are waiting, "Live at harbour-and-hearth.livesites.app · 3 changes to publish". A press opens the
+// many changes are waiting, "Live at livesites.app/live/harbour-and-hearth · 3 changes to publish". A press opens the
 // Publish sheet. Nothing shows until the status is read, and nothing on a phone, where the pill carries the dot.
 import { openPublish } from './publish-store';
 import { usePublishStatus } from './usePublishStatus';

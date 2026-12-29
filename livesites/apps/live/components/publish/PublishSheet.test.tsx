@@ -62,6 +62,9 @@ describe('the Publish sheet', () => {
   it('offers the address and Publish before the first publish', () => {
     show(liveStatus({ state: 'never', address: null, changes: null }));
     expect(screen.getByLabelText<HTMLInputElement>('Address').value).toBe('harbour-and-hearth');
+    // The name is typed after the free address's path on the app's host, never before a subdomain.
+    expect(screen.getByText('livesites.app/live/')).toBeTruthy();
+    expect(screen.queryByText(/\.livesites\.app/)).toBeNull();
     expect(screen.getByText(/goes live at this address/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Publish' })).toBeTruthy();
   });
@@ -126,7 +129,10 @@ describe('the Publish sheet', () => {
       }),
     );
     expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();
-    expect(screen.getByText('harbour-and-hearth.livesites.app')).toBeTruthy();
+    expect(screen.getByText('livesites.app/live/harbour-and-hearth')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open Site' }).getAttribute('href')).toBe(
+      'https://www.livesites.app/live/harbour-and-hearth/',
+    );
     expect(screen.getByText('Live · free address')).toBeTruthy();
     expect(screen.getByText('0.9 s')).toBeTruthy();
     expect(screen.getByText('Estimated')).toBeTruthy();
@@ -244,7 +250,7 @@ describe('the pill and the strip line', () => {
     );
     expect(screen.getByRole('button', { name: 'Publish, 3 changes to publish' })).toBeTruthy();
     const line = screen.getByRole('button', {
-      name: 'Live at harbour-and-hearth.livesites.app · 3 changes to publish',
+      name: 'Live at livesites.app/live/harbour-and-hearth · 3 changes to publish',
     });
     fireEvent.click(line);
     expect(getPublishState().open).toBe(true);

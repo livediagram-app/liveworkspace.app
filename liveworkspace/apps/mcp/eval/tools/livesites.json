@@ -503,7 +503,7 @@
       "properties": {
         "siteId": { "type": "string", "description": "The site (from find_sites)." },
         "name": {
-          "description": "First publish: the address, <name>.livesites.app.",
+          "description": "First publish: the free address name, livesites.app/live/<name>.",
           "type": "string"
         },
         "unpublish": {

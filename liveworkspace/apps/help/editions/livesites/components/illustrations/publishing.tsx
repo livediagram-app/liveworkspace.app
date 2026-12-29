@@ -47,7 +47,7 @@ export function PublishPanelScene() {
           ADDRESSES
         </Label>
         <Label x={76} y={196} size={9} weight={600} tone="strong">
-          harbour-and-hearth.livesites.app
+          livesites.app/live/harbour-and-hearth
         </Label>
         <Chip x={276} y={188} label="Live" tone="emerald" h={16} size={8} />
       </Card>
@@ -176,7 +176,7 @@ export function SeoScene() {
     <Scene>
       <Card x={16} y={30} w={196} h={110} r={10}>
         <Label x={28} y={50} size={8} tone="muted">
-          harbour-and-hearth.livesites.app › menu
+          livesites.app › live › harbour › menu
         </Label>
         <Label
           x={28}
@@ -197,7 +197,7 @@ export function SeoScene() {
       <Card x={228} y={18} w={158} h={150} r={10}>
         <SitePage x={234} y={24} w={146} h={86} at="desktop" />
         <Label x={238} y={128} size={8} tone="muted">
-          harbour-and-hearth.livesites.app
+          livesites.app/live/harbour
         </Label>
         <Label x={238} y={146} size={9.5} weight={700} tone="strong">
           Menu · Harbour &amp; Hearth
@@ -222,7 +222,7 @@ export function ReportScene() {
   return (
     <Scene>
       <Window x={14} y={24} w={176} h={190}>
-        <AddressBar x={22} y={52} w={160} address="cheap-deals.livesites.app" />
+        <AddressBar x={22} y={52} w={160} address="livesites.app/live/cheap-deals" />
         <SitePage x={24} y={76} w={156} h={112} at="desktop" />
         <Label x={102} y={202} anchor="middle" size={8} tone="muted">
           Made with livesites · Report

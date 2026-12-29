@@ -63,7 +63,7 @@ const SITE = {
 };
 const STATUS = {
   state: 'live',
-  address: { url: 'https://harbour.livesites.app' },
+  address: { url: 'https://www.livesites.app/live/harbour/' },
   changes: 0,
   can: { publish: true, manage: true, signedIn: true },
 };

@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Button, lucideGlyph, useCopiedFlash } from '@livesites/ui';
 import { lucideCheck, lucideCopy, lucideExternalLink } from '@liveworkspace/icons/lucide';
-import type { PublishStatus } from '@livesites/api-schema/publish';
+import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { AddressField, useAddressCheck } from './AddressField';
 import { changeAddress } from './publish-client';
 import { CustomDomainRow } from './CustomDomainRow';
@@ -32,8 +32,8 @@ export function PublishAddresses({
       <PanelHeading id="publish-addresses">Addresses</PanelHeading>
       <FreeAddress
         status={status}
-        host={address.host}
-        url={`https://${address.host}`}
+        label={freeAddressLabel(address.freeUrl)}
+        url={address.freeUrl}
         line={
           !live
             ? 'Not live · free address'
@@ -50,13 +50,13 @@ export function PublishAddresses({
 
 function FreeAddress({
   status,
-  host,
+  label,
   url,
   line,
   tone,
 }: {
   status: PublishStatus;
-  host: string;
+  label: string;
   url: string;
   line: string;
   tone: 'live' | 'idle';
@@ -81,7 +81,7 @@ function FreeAddress({
       <div className="flex items-center gap-2.5">
         <StateDot tone={tone} />
         <div className="min-w-0 flex-1 leading-snug">
-          <p className="truncate font-semibold text-slate-900 dark:text-slate-100">{host}</p>
+          <p className="truncate font-semibold text-slate-900 dark:text-slate-100">{label}</p>
           <p className="text-[13px] text-slate-600 dark:text-slate-400">{line}</p>
         </div>
         <RowButton label={copied ? 'Copied' : 'Copy Address'} onClick={copy}>
@@ -121,7 +121,7 @@ function FreeAddress({
           <AddressField
             value={name}
             onChange={setName}
-            sitesDomain={status.sitesDomain}
+            base={status.freeAddressBase}
             check={check}
             autoFocus
           />

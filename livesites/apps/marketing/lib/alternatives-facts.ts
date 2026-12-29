@@ -20,7 +20,8 @@ export const US = {
     'No CMS of its own: articles from livedocuments, docs from liveknowledge, forms from liveplanner and designs from livedesign, connected',
   publishing:
     'Static pages on Cloudflare with no editor code, speed checks for every page, and titles, descriptions, a sitemap and social cards',
-  domains: 'A free <name>.livesites.app address, and your own domain with automatic HTTPS on Pro',
+  domains:
+    'A free livesites.app/live/<name> address, and your own domain with automatic HTTPS on Pro',
   commerce: 'None built in: a link out to your shop',
   visitors: 'No visitor accounts or members’ areas, and no database for a site’s visitors',
   ai: 'Ask AI about the site, and an MCP server and a CLI so your AI tool can make and edit sites',
@@ -35,7 +36,7 @@ export const row = (label: string, us: string, them: string): ComparisonRow => (
 /** The pages' shared question about price, told straight (packages/comparisons/README.md). */
 export const FREE_FAQ: Faq = {
   q: 'Is livesites free?',
-  a: 'It is MIT-licensed open source, and the hosted version is free to build with and to publish at a <name>.livesites.app address. Pro, the liveworkspace subscription, adds custom domains and raises a few limits. Building a site needs no account at all; publishing it at a lasting address needs a free one.',
+  a: 'It is MIT-licensed open source, and the hosted version is free to build with and to publish at a livesites.app/live/<name> address. Pro, the liveworkspace subscription, adds custom domains and raises a few limits. Building a site needs no account at all; publishing it at a lasting address needs a free one.',
 };
 
 /** There is no importer from any site builder, and the pages say so. */

@@ -76,7 +76,7 @@ export function AddressArt() {
         <rect x={48} y={18} width={204} height={12} rx={6} className={WELL} />
         <Padlock x={56} y={20.6} />
         <text x={66} y={26.6} fontSize={6} className={TEXT}>
-          northwind.livesites.app
+          livesites.app/live/northwind
         </text>
         <MiniSite x={48} y={34} w={204} h={46} site={SOFTWARE} />
         <g className="fa-e-pop" style={at(0.5)}>
@@ -118,7 +118,7 @@ export function CustomDomainArt() {
           </text>
           <rect x={40} y={48} width={220} height={14} rx={3} className={WELL} />
           <text x={46} y={57.4} fontSize={5.8} fontFamily={MONO} className={TEXT}>
-            CNAME www → northwind.livesites.app
+            CNAME www → sites.livesites.app
           </text>
           <text
             x={252}
@@ -165,7 +165,7 @@ export function DnsErrorArt() {
           www points at an old host (192.0.2.10).
         </text>
         <text x={40} y={66} fontSize={5.8} className={SOFT}>
-          Change it to a CNAME for northwind.livesites.app.
+          Change it to a CNAME for sites.livesites.app.
         </text>
         <g className="fa-e-pop" style={at(0.6)}>
           <rect x={40} y={71} width={52} height={11} rx={5.5} fill={CYAN} />
@@ -232,7 +232,7 @@ export function SeoArt() {
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
         <rect x={20} y={14} width={150} height={68} rx={6} className={CHROME} strokeWidth={0.7} />
         <text x={28} y={28} fontSize={5.2} className={SOFT}>
-          northwind.livesites.app › docs
+          livesites.app › live › northwind › docs
         </text>
         <text
           x={28}

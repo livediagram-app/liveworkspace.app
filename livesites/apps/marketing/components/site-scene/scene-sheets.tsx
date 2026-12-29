@@ -92,7 +92,7 @@ export function PublishSheet({
   const w = SHEET_W - pad * 2;
   const tick = (i: number) => start + 0.5 + i * 0.32;
   const done = tick(STEPS.length - 1) + 0.2;
-  const domain = site.address.replace('.livesites.app', '.com');
+  const domain = `${site.address.replace('livesites.app/live/', '')}.com`;
   return (
     <g>
       <rect
@@ -235,7 +235,7 @@ export function PublishSheet({
                 />
                 {[
                   ['Type', 'Name', 'Value'],
-                  ['CNAME', 'www', site.address],
+                  ['CNAME', 'www', 'sites.livesites.app'],
                 ].map((row, r) =>
                   row.map((cell, c) => (
                     <text

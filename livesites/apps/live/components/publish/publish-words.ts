@@ -1,14 +1,15 @@
 // Every sentence the Publish panel says (docs/specs/040-publishing/publishing.md "The Publish panel"), pure so each is
 // tested on its own and the components hold no wording of their own.
-import type {
-  BuildSummary,
-  DomainState,
-  PageSpeed,
-  PublishError,
-  PublishProblem,
-  PublishStatus,
-  PublishStep,
-  Rating,
+import {
+  freeAddressLabel,
+  type BuildSummary,
+  type DomainState,
+  type PageSpeed,
+  type PublishError,
+  type PublishProblem,
+  type PublishStatus,
+  type PublishStep,
+  type Rating,
 } from '@livesites/api-schema/publish';
 import { formatRelativeTime } from '@liveworkspace/ui/relative-time';
 
@@ -44,7 +45,10 @@ export function changesWords(n: number): string {
 /** The bottom strip's line, or null when it says nothing (a site never published, a status not loaded). */
 export function statusLine(status: PublishStatus | null): string | null {
   if (!status) return null;
-  const host = status.domain?.state === 'live' ? status.domain.hostname : status.address?.host;
+  const host =
+    status.domain?.state === 'live'
+      ? status.domain.hostname
+      : status.address && freeAddressLabel(status.address.freeUrl);
   switch (status.state) {
     case 'never':
       return 'Not Published';

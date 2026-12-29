@@ -341,7 +341,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore Publishing',
     title: 'Live at a free address, fast',
     description:
-      'Publish builds the site into plain static pages and serves them from Cloudflare at its free name.livesites.app address. With Pro, add your own domain and HTTPS comes with it. What a visitor loads is the page and nothing else: no editor code, titles and a sitemap for search, and a speed check on every page.',
+      'Publish builds the site into plain static pages and serves them from Cloudflare at its free livesites.app/live/name address. With Pro, add your own domain and HTTPS comes with it. What a visitor loads is the page and nothing else: no editor code, titles and a sitemap for search, and a speed check on every page.',
     metaDescription:
       'Publish a website at a free livesites.app address or your own domain with Pro: static, fast pages, speed checks, a sitemap and social cards.',
     highlights: [
@@ -365,7 +365,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Publish',
         title: 'A free address',
         description:
-          'Every published site has its own name.livesites.app address over HTTPS, free and always on. Publishing at a lasting address asks for a free account, so every site has an owner who can be reached.',
+          'Every published site has its own livesites.app/live/name address over HTTPS, free and always on. Publishing at a lasting address asks for a free account, so every site has an owner who can be reached.',
       },
       {
         art: <CustomDomainArt />,

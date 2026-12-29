@@ -18,12 +18,14 @@ import {
 describe('the strip line', () => {
   it('says where the site is live and the changes waiting', () => {
     expect(statusLine(liveStatus())).toBe(
-      'Live at harbour-and-hearth.livesites.app · 3 changes to publish',
+      'Live at livesites.app/live/harbour-and-hearth · 3 changes to publish',
     );
     expect(statusLine(liveStatus({ changes: 1 }))).toBe(
-      'Live at harbour-and-hearth.livesites.app · 1 change to publish',
+      'Live at livesites.app/live/harbour-and-hearth · 1 change to publish',
     );
-    expect(statusLine(liveStatus({ changes: 0 }))).toBe('Live at harbour-and-hearth.livesites.app');
+    expect(statusLine(liveStatus({ changes: 0 }))).toBe(
+      'Live at livesites.app/live/harbour-and-hearth',
+    );
   });
   it('names a Live custom domain over the free address', () => {
     const domain = {

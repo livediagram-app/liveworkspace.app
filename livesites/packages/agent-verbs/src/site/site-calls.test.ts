@@ -20,7 +20,7 @@ const TAB = `${SITE}/tabs/${ONE}`;
 const site = buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!);
 const STATUS = {
   state: 'live',
-  address: { url: 'https://harbour.livesites.app' },
+  address: { url: 'https://www.livesites.app/live/harbour/' },
   changes: 1,
   can: { publish: true, manage: true, signedIn: true },
 };
@@ -88,7 +88,7 @@ describe('siteViewOf and readSite', () => {
     const read = await readSite(fakeApi(routes()), DOC_A, { budget: 8000 });
     expect(read).toMatchObject({ ok: true, hasSite: true, rev: 4, tabId: ONE });
     expect('text' in read && read.text).toContain(
-      'publishing: live at https://harbour.livesites.app',
+      'publishing: live at https://www.livesites.app/live/harbour/',
     );
     const none = await readSite(
       fakeApi(routes({ [TAB]: { tab: { id: ONE, rev: 1, elements: [] } } })),
@@ -230,9 +230,9 @@ describe('publishSite', () => {
     expect(await publishSite(publishing(), DOC_A, { name: 'harbour' })).toMatchObject({
       ok: true,
       state: 'live',
-      url: 'https://harbour.livesites.app',
+      url: 'https://www.livesites.app/live/harbour/',
       warnings: ['/menu: No description.', 'No logo.'],
-      lines: ['+ the site is live at https://harbour.livesites.app'],
+      lines: ['+ the site is live at https://www.livesites.app/live/harbour/'],
     });
   });
 
