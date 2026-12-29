@@ -345,8 +345,10 @@ Pages button.
   so); dropped between rows, it takes the place and the parent of the rows it lands between.
 - **The foot row**, pinned under the scrolling list as livedocuments' Contents foot is (Thomas, 2026-12-20: "Add Page
   should be sticky bottom like in livedocuments, and the collapse button should be there also"): **Add Page**, a wide
-  outlined button with its +, and **Collapse Pages**, a 38 px square at its right, both in the workbench's
-  `contents-foot` outline. **Add Page opens a popover** above it (Thomas, 2026-12-28: "Add Page should use a popover
+  outlined button with its +, then **Preview** and **Collapse Pages**, 38 px squares at its right (Thomas, 2026-12-29:
+  "I want a preview button next to Add Page in the left sidebar"), all in the workbench's `contents-foot` outline,
+  evenly spaced; Add Page gives up the room, so the row never wraps at the sidebar's narrowest. Preview is the eye
+  alone and opens the Publish panel's own Preview ([Preview](#preview)). **Add Page opens a popover** above it (Thomas, 2026-12-28: "Add Page should use a popover
   that lets me choose the title and url"), as Page Settings is, never inline: **Title**, and **Address**, which
   follows the title (`suggestRoute`, or under the parent for Add Page Inside) until it is typed into and is then
   checked as typed with the reason when it cannot be used; Enter or **Add Page** adds it, Escape, Cancel or a press
@@ -358,10 +360,11 @@ Pages button.
   2026-12-29: "I also want the Add Page to be a modal or drawer on mobile, rather than a popover"): the grab handle,
   the title **Add Page**, the same Title, Address and Build with AI, and **Add Page** full width at its foot above the
   safe area; it rises in (at once under reduced motion), and a field being typed in stays above the keyboard
-  (`useFloatingKeyboardAvoidance`). Someone who cannot edit has Collapse Pages alone at the row's right.
+  (`useFloatingKeyboardAvoidance`). Someone who cannot edit has Preview and Collapse Pages alone at the row's right.
 - **Collapse** folds it to a **slim rail**, a floating card under the menu card holding one button per page (the
   house for Home, a page or collection glyph otherwise, named in its hover card), the current page pressed, then at
-  its foot **Add Page** (a +, which opens the sidebar with Add Page's popover) and **Expand Pages**, just above
+  its foot **Add Page** (a +, which opens the sidebar with Add Page's popover), **Preview** (the eye) and **Expand
+  Pages**, just above
   the editor's controls. The choice is remembered in this browser
   (`livesites:pages-sidebar`). Collapsed, the menu card stands alone and Fit uses the room the sidebar gave back.
 - **A peek** (Thomas, 2026-12-28: "hovering over it should temporarily open it, clicking it should open it
@@ -377,7 +380,8 @@ Pages button.
   the same space between every two (Thomas, 2026-12-20: "the icons are randomly spaced"), the first lined up with
   the rows' glyphs. The bell and Light and Dark are each their own place in the row, not a pair.
 - **Phone**: no sidebar; the toolbar's **Pages** button opens the same site map as a bottom sheet
-  (`SitePagesSheet`), its foot holding Add Page pinned under the list, in the same outline, and the editor's controls.
+  (`SitePagesSheet`), its foot holding Add Page pinned under the list, in the same outline, with Preview a 44 px square
+  at its right, and the editor's controls.
 - **Participant and Viewer** see the site map read-only and move between pages with it; no More menu, no drag, no
   Add Page.
 
@@ -692,9 +696,11 @@ Open in &lt;app&gt; link.
 **Preview** lives in the Publish panel's foot, a step before publishing (Thomas, 2026-12-29: "move the preview into
 the publish menu, so they can preview first to check it"; it first sat left of Publish in the corner card, from "I
 need a preview button to the left of publish which shows me the site on /preview so I can interact with it before
-publishing to test it"). The corner card has no Preview of its own. In the foot it is a secondary button, an eye
+publishing to test it"). The corner card has no Preview of its own. It is also in the Pages sidebar's foot row beside
+Add Page, its rail and the phone's Pages sheet (Thomas, 2026-12-29: "I want a preview button next to Add Page in the
+left sidebar"): the eye alone in a square, with the same hover card, opening the same tab. In the Publish foot it is a secondary button, an eye
 glyph beside its label, directly left of the primary Publish button, with a hover card that says what it does ("Try
-the site as a visitor would, before you publish."). It shows wherever the foot shows Publish; on a site with no pages
+the whole site as visitors will, before you publish."). It shows wherever the foot shows Publish; on a site with no pages
 yet it is disabled, and its hover card says why ("Add a page to preview the site.").
 
 - **Where it opens:** the site's draft at `/site/<id>/preview` in a tab of its own, as every "see it live" link in the

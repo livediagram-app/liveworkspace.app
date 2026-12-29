@@ -295,7 +295,7 @@ to measure them.
 ### Preview before publishing
 
 **Preview**, left of Publish (Thomas, 2026-12-29: "I need a preview button to the left of publish which shows me the
-site on /preview so I can interact with it before publishing to test it"), opens the unpublished draft at
+site on /preview so I can interact with it before publishing to test it"), and beside Add Page in the Pages sidebar, opens the unpublished draft at
 `/site/<id>/preview`, drawn by the same renderer as the static build, for the people who can open the site in the
 editor and no one else. Its links stay inside the preview, and its forms send nothing
 ([Site editor](../004-interface-design/site-editor.md) "Preview"). It publishes nothing and changes nothing.
