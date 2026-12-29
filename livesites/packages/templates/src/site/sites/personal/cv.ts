@@ -191,7 +191,7 @@ export const CV_SITE: SiteTemplate = {
           variant: 'hero.centred',
           content: {
             eyebrow: 'Experience',
-            heading: 'Nine years, three companies, one kind of problem.',
+            heading: 'Nine years, one kind of problem.',
             body: 'Most recent first. The PDF has the same in two pages, if you prefer it.',
             buttons: [
               { text: 'Ask for the PDF', link: email },
