@@ -100,7 +100,8 @@ export const SITE_ICON_IDS = Object.keys(SITE_ICONS);
 
 export function iconSvg(id: string | undefined): string {
   const prims = SITE_ICONS[id ?? ''] ?? SITE_ICONS.sparkles!;
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPrimsMarkup(prims)}</svg>`;
+  // Its stroke is the stylesheet's (`.ls-icon>svg`), written once rather than on every icon of the page.
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${iconPrimsMarkup(prims)}</svg>`;
 }
 
 const A = 'var(--ls-accent)';
