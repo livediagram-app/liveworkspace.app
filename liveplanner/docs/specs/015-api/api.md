@@ -428,8 +428,11 @@ the media or the Drive key. Each is one RPC to the plan's object.
 A published livesites Contact form's card (livesites's hosting spec,
 "Contact answers") comes through `POST /api/internal/site-contact`, answered before the caller is resolved and opened by
 livesites's key alone (`LIVEPLANNER_KEY_LIVESITES`; a wrong key is 401). Body `{ owner, planId, typeId, status, title,
-description, replyTo?, siteId, siteName }`. The site's owner must still edit the whole plan (the index's delegate grant
-for them: edit, no tab, not in the Trash), else 403 `not_editor`; the type and status must still be on a board of the
+description, replyTo?, siteId, siteName }`. `owner` is the person who chose the plan for the form (livesites's
+`sendTo.chosenBy`, else the site's owner; livesites's section library, "Who chose the plan"), who must still edit the
+whole plan (the index's delegate grant for them: edit, no tab, not in the Trash), else 403 `not_editor`, and livesites
+emails the message to the site's owner instead. With `check: true` the door stops there: 200 `{ reachable: true }` and
+no card, the editor's reach check; the type and status must still be on a board of the
 plan, as an Email to Board address's are, else 409 `gone`. Then the plan's object makes one card at the foot of that
 column (title on one line, the answers as its description, `replyTo` as its From email, and each of `answers?`
 (`[{ label, value }]`, at most 50) in the custom field of the card's type whose label is the same, ignoring case and

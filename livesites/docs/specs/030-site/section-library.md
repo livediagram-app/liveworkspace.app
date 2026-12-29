@@ -174,11 +174,31 @@ the section lays them out). In the editor the form stays a drawing and sends not
   boards show (liveplanner's `GET /api/projects/:id/card-targets`). Choosing a plan picks its first type and column.
   The card's title is the answer to a field whose label says Name, else the first answer; its description is every
   answer by label; the visitor's address, when there is one, is its From email; it is made by "<site name> contact
-  form" at the foot of its column. A plan the owner can no longer edit whole, or a type or column that is gone, takes
-  nothing, and the visitor is told it couldn't be sent. Until a plan, type and status are all chosen, the published
+  form" at the foot of its column. The card is made for the person who chose the plan (`sendTo.chosenBy`, below),
+  never for whoever owns the site. A type or column that is gone takes nothing, and the visitor is told it couldn't
+  be sent. Until a plan, type and status are all chosen, the published
   form emails the owner. Choosing Plan is kept as soon as it is chosen, before any plan is picked (a reload or another
   editor still sees Plan), and What Gets Published says the form sends to email until its plan is chosen
   ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5).
+
+**Who chose the plan** (Thomas, 2026-12-29, security review decision B). The plan a form sends to is someone's: the
+Editor who picked it, who may not be the site's owner. The api stamps that person on the section as
+`sendTo.chosenBy` (their account id) whenever the site is saved, by any path (an editor's save, an agent's change, a
+template): a Plan destination whose plan the stored site already sends to keeps its chooser, and any other is the
+writer's. What the client sends there is never read, and a copy of the site carries no chooser, so the copy's
+owner is asked for. A form saved before the stamp existed has none, and is read as its owner's.
+
+- When a message arrives, its card is written for the chooser only while they can still edit that plan whole (the
+  plan's grant for them, which liveplanner checks on every card). An Editor who made a plan for the answers (below)
+  is that plan's chooser, so their own plan is never refused for not being the site owner's.
+- When the chooser can't (they left the plan, it was trashed, they left the team), no card is made: the message is
+  emailed to the site owner's verified account email instead, as an Email form's is, saying the plan couldn't be
+  reached, and the visitor is told it was sent.
+- The editor says so before a message is lost to it: the form's **Send Answers To** shows "The plan this form sends to
+  can't be reached." under its dropdowns, in the notice style, and What Gets Published lists it
+  ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5), both from the api's reach check
+  (`GET /api/sites/<id>/publish/contact-reach`, asked when the panel opens). Choosing the plan again, as an Editor who
+  can edit it, makes them its chooser and clears it.
 
 **A plan made for the answers** (Thomas, 2026-12-29: "should offer to create one configured correctly for them"). With
 Plan chosen, the panel offers to make the plan rather than send the person to liveplanner first:
