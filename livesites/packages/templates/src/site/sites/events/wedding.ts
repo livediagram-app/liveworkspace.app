@@ -115,16 +115,19 @@ export const WEDDING_SITE: SiteTemplate = {
                 icon: 'calendar',
                 title: 'Saturday 12 June 2027',
                 text: 'Please arrive by 1:30pm. The ceremony starts at 2pm sharp, because Rosa’s nonna will not wait.',
+                image: { art: 'rings', alt: 'Two rings on the order of the day' },
               },
               {
                 icon: 'map',
                 title: 'Fellside Barn, Great Langdale',
                 text: 'Ceremony in the orchard, dinner and dancing in the barn. There is a coach back to Ambleside at midnight.',
+                image: { art: 'arches', alt: 'The barn doors open onto the orchard' },
               },
               {
                 icon: 'sparkles',
                 title: 'Summer garden smart',
                 text: 'Bright colours welcome. The orchard is grass, so leave the stilettos at home and bring a layer for the evening.',
+                image: { art: 'leaf', alt: 'Apple leaves over the orchard lawn' },
               },
             ],
           },
@@ -193,11 +196,11 @@ export const WEDDING_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.steps',
+          variant: 'features.list',
           content: {
             eyebrow: 'Running order',
             heading: 'Saturday 12 June',
-            body: 'Timings are a good guide. The bagpipes are a joke, there will not be bagpipes.',
+            body: 'Timings are a good guide, give or take a speech.',
             items: [
               {
                 title: '1:30pm · Arrive',
