@@ -23,7 +23,7 @@ export const DENTIST_SITE: SiteTemplate = {
     'clinic',
   ],
   theme: templateTheme({
-    type: themeType('plus-jakarta-sans', 'plus-jakarta-sans', 600, 1.25, {
+    type: themeType('plus-jakarta-sans', 'plus-jakarta-sans', 600, 1.3, {
       headingTracking: -0.02,
       baseSize: 17,
     }),
@@ -101,7 +101,7 @@ export const DENTIST_SITE: SiteTemplate = {
           content: {
             eyebrow: 'Registered, inspected and trusted',
             items: [
-              { title: 'General Dental Council registered' },
+              { title: 'GDC registered' },
               { title: 'CQC rated Good' },
               { title: 'BDA Good Practice' },
               { title: 'Invisalign Gold Provider' },
@@ -182,7 +182,7 @@ export const DENTIST_SITE: SiteTemplate = {
             heading: 'Twenty years of avoiding the dentist',
             items: [
               {
-                text: 'I had not been to a dentist since school. Dr Marsh took it one step at a time, let me stop whenever I wanted, and after six visits I can smile in photos again.',
+                text: 'I had not been to a dentist since school. Dr Marsh took it one step at a time, and after six visits I can smile in photos again.',
                 title: 'Steve Partridge',
                 meta: 'Patient since 2024, Heavitree',
                 image: { art: 'portrait' },
@@ -195,7 +195,7 @@ export const DENTIST_SITE: SiteTemplate = {
           content: {
             eyebrow: 'Reach us',
             heading: 'We are here until 7pm',
-            body: 'Ring reception for anything at all. Out of hours, our answerphone gives the number for urgent care.',
+            body: 'Ring reception for anything at all. On Fridays we close at 5pm, and we open alternate Saturdays from 9am to 1pm.',
             note: 'Out of hours dental pain: call NHS 111, who will arrange urgent care near you.',
             items: [
               { icon: 'phone', title: 'Reception', text: '01632 960 630' },
@@ -208,7 +208,7 @@ export const DENTIST_SITE: SiteTemplate = {
               {
                 icon: 'clock',
                 title: 'Hours',
-                text: 'Monday to Thursday 8am to 7pm, Friday 8am to 5pm, alternate Saturdays 9am to 1pm',
+                text: '8am to 7pm, Monday to Thursday',
               },
             ],
             fields: [
@@ -334,7 +334,7 @@ export const DENTIST_SITE: SiteTemplate = {
             body: 'Children under 18 are seen free on the NHS here, and we recommend coming when the first tooth appears. Early visits are mostly a ride in the chair and a look in the mirror, so the dentist becomes ordinary.\n\nWe apply fluoride varnish from age three and fissure sealants on new adult molars, both free for children.',
             buttons: [{ text: 'Register Your Child', link: pageLink('new-patients') }],
             image: {
-              art: 'leaf',
+              art: 'arches',
               alt: 'A toddler sitting on a parent’s lap in the dental chair, laughing',
             },
           },
