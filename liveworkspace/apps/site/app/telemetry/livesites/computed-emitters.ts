@@ -392,7 +392,8 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/live/hooks/ui/usePageContents.ts UI·Used': {
     values: ['PageContentsJump', 'PageContentsReorder'],
   },
-  'apps/live/hooks/ui/useImageSearch.ts Error·Warning': {
+  // Image Search's warnings (the workbench's shared createImageSearch).
+  'packages/workbench/src/hooks/ui/useImageSearch.ts Error·Warning': {
     values: IMAGE_SEARCH_WARNINGS,
   },
   'packages/workbench/src/components/primitives/AreaErrorBoundary.tsx Error·Client': {
