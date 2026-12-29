@@ -30,6 +30,7 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'schema',
   'openapi.json',
   'unfurl',
+  'picture-link',
   'events',
   'share',
   'community',

@@ -114,6 +114,16 @@ describe('contentOf', () => {
     );
   });
 
+  it('keeps a built-in logo mark named by its id, refusing an unknown one', () => {
+    expect(contentOf(site, { image: { mark: 'orbit' } }, none)).toEqual({
+      image: { mark: 'orbit' },
+    });
+    expect(contentOf(site, { image: { mark: null } }, none)).toEqual({ image: {} });
+    expect(refusal(() => contentOf(site, { image: { mark: 'swoosh' } }, none)).message).toMatch(
+      /^content\.image\.mark is a built-in logo mark: orbit, /,
+    );
+  });
+
   it('refuses a list that is not a list or is too long, and an entry that is not an object', () => {
     expect(refusal(() => contentOf(site, { buttons: 'Menu' }, none)).code).toBe('invalid_change');
     expect(
