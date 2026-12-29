@@ -11,8 +11,9 @@ import {
   telemetryRedirectTo,
 } from '@liveworkspace/sites/app-router';
 import { TELEMETRY_DASHBOARD_URL } from '@liveworkspace/telemetry';
+import { type HostEnv, routeToHost } from './published-sites';
 
-export interface Env extends AppRouterEnv {
+export interface Env extends AppRouterEnv, HostEnv {
   // The editor Worker: a service binding in production, an origin in local dev.
   LIVE?: Fetcher;
   LIVE_ORIGIN?: string;
@@ -51,6 +52,8 @@ export default createAppRouter<Env, Parameters<typeof routeCommunity>[1]['site']
   ],
   editorBinding: (env) => env.LIVE,
   editorOrigin: (env) => env.LIVE_ORIGIN,
+  // Published sites' free addresses, `/live/<name>` (router-app.md "Published sites"), ahead of the editor's `/live/*`.
+  ownRoutes: routeToHost,
   oembed: createOEmbed({ app: 'livesites', untitled: 'Untitled site' }),
   routeCommunity,
   communitySite: {

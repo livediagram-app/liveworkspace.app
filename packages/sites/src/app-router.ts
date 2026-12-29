@@ -105,6 +105,12 @@ export type AppRouterConfig<E extends AppRouterEnv, S> = {
   telemetryRedirect: (env: E) => Response;
   /** A path besides /api that the api serves and sets the caching of (liveknowledge's public site). */
   apiServedPath?: string;
+  /** The product's own routes: its answer for a path it owns, else null for the table to carry on. Asked after the
+   *  bare domain's 301 and the https redirect, before every other route (the editor's `/live/*` assets included), so
+   *  a product may take paths under a prefix another route owns (livesites's published sites at `/live/<name>`,
+   *  docs/specs/016-platform/router-app.md "Published sites"). Its answers pass as the product made them: the caching
+   *  rules never touch them, though staging still marks them noindex. Routing only: a forward, never logic. */
+  ownRoutes?: (request: Request, env: E) => Promise<Response> | null;
   /** Redirects for a product's own old addresses, each null for a path it does not own. */
   legacy?: {
     /** Asked right after /telemetry, before the bare-domain hop. */
@@ -125,6 +131,9 @@ const HELP_PATH = '/help';
 // Root-served live assets that don't ride the `assetPrefix` (Next's
 // metadata icon). Routed to the editor worker by exact path.
 const LIVE_ROOT_ASSETS = new Set(['/icon.svg']);
+
+// The answers a product's `ownRoutes` made, which the caching rules pass untouched.
+const productAnswers = new WeakSet<Response>();
 
 // The one help centre (liveworkspace/docs/specs/017-help/help-centre.md "Where it is shown") serves every app's help
 // from one Worker, liveworkspace-help, and picks the scope from this header: the app's help, on the app's address.
@@ -233,6 +242,7 @@ export function createAppRouter<E extends AppRouterEnv, S>(
   config: AppRouterConfig<E, S>,
 ): { fetch: (request: Request, env: E) => Promise<Response> } {
   const { app, liveRouteSegments, editorBinding, editorOrigin, apiServedPath, legacy } = config;
+  const { ownRoutes } = config;
   const { signedInCookie, routeCommunity, communitySite, telemetryRedirect } = config;
   const { isOEmbedPath, oembed } = config.oembed;
 
@@ -277,7 +287,7 @@ export function createAppRouter<E extends AppRouterEnv, S>(
   async function withCachePolicy(request: Request, env: E): Promise<Response> {
     const { pathname } = new URL(request.url);
     const response = await route(request, env);
-    if (servedByApi(pathname)) return response;
+    if (servedByApi(pathname) || productAnswers.has(response)) return response;
     // Locally the router fronts `next dev`, whose chunks are not content-hashed (cache-policy.ts).
     return applyCachePolicy(response, pathname, { hashedAssets: env.DEPLOY_ENV !== 'local' });
   }
@@ -308,6 +318,13 @@ export function createAppRouter<E extends AppRouterEnv, S>(
     // the public hosts, the same host, path and query, 301 (308 for a method with a body). Staging too; never locally.
     const https = env.DEPLOY_ENV === 'local' ? null : httpsRedirect(request, url);
     if (https) return https;
+    // The product's own routes (`ownRoutes`), ahead of the table, their caching left as they set it.
+    const own = ownRoutes?.(request, env);
+    if (own) {
+      const answer = await own;
+      productAnswers.add(answer);
+      return answer;
+    }
     // Automatically Open Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "Opening on the Explorer"): the
     // homepage, arrived at from outside the site by a signed-in person whose switch is on, opens their Explorer. A
     // header test on the request's cookies, no fetch; `/?home` always shows the homepage.

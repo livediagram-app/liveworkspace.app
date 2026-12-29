@@ -37,6 +37,12 @@ service = "livesites-api"
 binding = "HELP"
 service = "liveworkspace-help"
 
+# Published sites' free addresses, /live/<name> (docs/specs/016-platform/router-app.md "Published sites"): the host
+# Worker, which must deploy before this router (it does: the host is in the second tier).
+[[services]]
+binding = "HOST"
+service = "livesites-host"
+
 # liveworkspace's Workers, reached over bindings rather than their public routes, which can stall Worker to
 # Worker (liveworkspace/docs/specs/002-architecture/blueprints/architecture.md "Which Worker a forward reaches").
 # Each name must be a deployed Worker on this account, or the deploy fails.
@@ -93,6 +99,8 @@ COMMUNITY_URL = "http://localhost:3000/api/community"
 MARKETING_ORIGIN = "http://127.0.0.1:3701"
 LIVE_ORIGIN = "http://127.0.0.1:3702"
 API_ORIGIN = "http://127.0.0.1:9387"
+# The host Worker (`corepack pnpm --filter @livesites/host dev`): published sites at /live/<name>.
+HOST_ORIGIN = "http://127.0.0.1:3820"
 # /telemetry redirects to the central dashboard (liveworkspace/docs/specs/008-telemetry/telemetry.md), run locally by
 # liveworkspace/apps/site; production's needs no var.
 TELEMETRY_DASHBOARD_URL = "http://localhost:3000/telemetry"
@@ -112,10 +120,10 @@ PREVIEWS_ORIGIN = "http://127.0.0.1:8792"
 # non-inheritable, so production's two never reach staging).
 #
 # EVERY `service` below carries the `-staging` suffix. Service bindings are
-# non-inheritable, so these ten are the staging router's only downstreams,
+# non-inheritable, so these eleven are the staging router's only downstreams,
 # but a suffix dropped from one of them is the worst failure this repo can
 # produce: a staging frontend writing to the PRODUCTION database, with
-# nothing in the UI to say so. Read them against the ten above before
+# nothing in the UI to say so. Read them against the eleven above before
 # changing anything here; `pnpm staging:check` prints the resolved binding table.
 # ---------------------------------------------------------------------------
 
@@ -143,6 +151,10 @@ service = "livesites-api-staging"
 [[env.staging.services]]
 binding = "HELP"
 service = "liveworkspace-help-staging"
+
+[[env.staging.services]]
+binding = "HOST"
+service = "livesites-host-staging"
 
 # liveworkspace's Workers, reached over bindings rather than their public routes, which can stall Worker to
 # Worker (liveworkspace/docs/specs/002-architecture/blueprints/architecture.md "Which Worker a forward reaches").

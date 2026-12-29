@@ -86,6 +86,43 @@ describe('createAppRouter', () => {
     expect(await location({})).toBeNull();
   });
 
+  it("asks a product's own routes after the redirects, before the table, and passes their caching", async () => {
+    const editor = recording();
+    const asked: string[] = [];
+    const ownRoutes = (request: Request) => {
+      const { pathname } = new URL(request.url);
+      asked.push(pathname);
+      if (!pathname.startsWith('/live/x')) return null;
+      return Promise.resolve(
+        new Response('<p>site</p>', {
+          headers: { 'Content-Type': 'text/html', 'Cache-Control': 'public, max-age=0' },
+        }),
+      );
+    };
+    const router = routerWith({ ownRoutes });
+    const env = { EDITOR: editor.binding, MARKETING: recording().binding };
+    // Its answer, as it made it: the caching rules would have made this HTML no-store.
+    const own = await router.fetch(get('/live/x/menu'), env);
+    expect(await own.text()).toBe('<p>site</p>');
+    expect(own.headers.get('Cache-Control')).toBe('public, max-age=0');
+    // A path it leaves goes on down the table: the editor's assets under the same /live prefix.
+    await router.fetch(get('/live/_next/static/a.js'), env);
+    expect(editor.urls).toEqual(['https://www.livediagram.app/_next/static/a.js']);
+    // The bare domain's hop and the https redirect come first, never asking it.
+    asked.length = 0;
+    const bare = await router.fetch(new Request('https://livediagram.app/live/x'), env);
+    expect(bare.headers.get('Location')).toBe('https://www.livediagram.app/live/x');
+    const plain = await router.fetch(new Request('http://www.livediagram.app/live/x'), env);
+    expect(plain.headers.get('Location')).toBe('https://www.livediagram.app/live/x');
+    expect(asked).toEqual([]);
+  });
+
+  it('marks a product route noindex on staging', async () => {
+    const ownRoutes = () => Promise.resolve(new Response('site'));
+    const res = await routerWith({ ownRoutes }).fetch(get('/live/x'), { DEPLOY_ENV: 'staging' });
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+  });
+
   it("lands the bare domain's one hop where a product's old address points", async () => {
     const bare = new Request('https://livediagram.app/old');
     const viaHelp = await routerWith({ legacy: { help: to('/help/a') } }).fetch(bare, {});
