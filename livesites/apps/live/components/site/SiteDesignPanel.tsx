@@ -40,7 +40,7 @@ import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
-import { selectedItem } from './items/selected-item';
+import { selectedItem, type SelectedItem } from './items/selected-item';
 import { titleNoun } from './items/useItemActions';
 
 const NODE_LABEL: Record<SiteNode['type'], string> = {
@@ -137,7 +137,7 @@ export function SiteDesignPanel() {
   const title =
     node === root
       ? `${kindLabel(section.kind)} Section`
-      : `${partName(node.name ?? NODE_LABEL[node.type], item?.noun[0])} in ${kindLabel(section.kind)}`;
+      : `${selectionName(node.name ?? NODE_LABEL[node.type], item)} in ${kindLabel(section.kind)}`;
   return (
     <SitePanel
       name="Design"
@@ -211,6 +211,15 @@ export function SiteDesignPanel() {
 export function partName(name: string, noun: string | undefined): string {
   if (!noun || !/^Item\b/.test(name)) return name;
   return `${titleNoun(noun)}${name.slice(4)}`;
+}
+
+/** What the panel's title calls a selected node: an item itself by what the items are ("Feature", "Paragraph"), a
+ *  part of one by partName, anything else by its own name. */
+export function selectionName(
+  name: string,
+  item: Pick<SelectedItem, 'whole' | 'noun'> | null,
+): string {
+  return item?.whole ? titleNoun(item.noun[0]) : partName(name, item?.noun[0]);
 }
 
 /** A section's main row or grid: its Items when it has them, else the first row or grid of two or more, searched

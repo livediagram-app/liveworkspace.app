@@ -14,7 +14,7 @@ import { switchFrame } from './site-frame';
 import { useSectionActions } from './useSectionActions';
 import { useShuffle } from './useShuffle';
 import { useSite } from './useSite';
-import { selectedItem } from './items/selected-item';
+import { escapeTarget, selectedItem } from './items/selected-item';
 import { useItemActions } from './items/useItemActions';
 import { pasteWords, selectedWords } from './paste-words';
 
@@ -47,7 +47,7 @@ export function useSiteKeys(on: boolean): void {
       if (e.key === 'Escape') {
         // Inside a panel, Escape is the panel's own unless it is Connect Content or Style, which it steps out of.
         if (panelOwnsKey(e.target) && !s.connectFor && s.panel !== 'style') return;
-        const step = escapeStep(s, (sel) => selectedItem(site, sel)?.id ?? null);
+        const step = escapeStep(s, (sel) => escapeTarget(selectedItem(site, sel)));
         if (!step) return;
         setSiteEditor(step);
       } else if (panelOwnsKey(e.target)) {

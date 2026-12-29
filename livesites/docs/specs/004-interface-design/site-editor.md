@@ -162,7 +162,7 @@ What an item is, each layout's limits and what a new one holds are the Section L
   offers Undo ("“Complete” removed").
 - **Keys**: with an item or a part of one selected, **Alt+Up** or **Alt+Left** moves the item earlier and
   **Alt+Down** or **Alt+Right** later, **Mod+D** duplicates it, and with the item itself selected **Delete** removes
-  it. Escape steps from a part to its item, then to the section.
+  it. Escape steps from a part to its item (a plan's feature to its plan), then to the section.
 - **Phone**: the item toolbar and the + handles show on the phone frame and on a phone, their buttons finger-sized;
   the Site sheet carries the same Items group.
 - **Connected sections** have no Items group: their items are their source's
@@ -363,8 +363,8 @@ if I click an element while style bar is open"): picking a section or element wh
 shows that selection's Design panel.
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
-  Section"), an item and its parts by what the items are ("Quote in Testimonials", "Plan Title in Pricing"), never
-  the library's generic "Item". It has **no Desktop, Tablet and Phone tabs** (Thomas, 2026-12-20: "I don't like how I can select desktop
+  Section"), an item and its parts by what the items are ("Quote in Testimonials", "Plan Title in Pricing",
+  "Feature in Pricing" for a plan's feature line, "Paragraph in Hero"), never the library's generic "Item". It has **no Desktop, Tablet and Phone tabs** (Thomas, 2026-12-20: "I don't like how I can select desktop
   tablet phone in the right sidebar"): it edits the breakpoint the device shown falls in, and its first line says which,
   read only: the breakpoint as a small chip with its glyph, then what an edit there does. **Desktop**: "The base for
   every size." **Tablet** or **Phone** with nothing of its own: "Changes here override Desktop." With overrides: a dot,
@@ -589,7 +589,9 @@ arrow moves it, Mod+D duplicates it, and Delete removes it when the item itself 
 shuffles the look. **C** opens the selected section's comment thread, or with nothing selected starts comment mode
 (the next press on a section opens its thread; Escape leaves it), for an Editor and a Participant
 ([Comments on a section](../030-site/section-comments.md#on-the-canvas)). None act while typing in a field, nor on a
-key pressed inside a panel or a sheet, which keeps its own keys; Escape there closes Connect Content, leaving its
+key pressed inside a panel or a sheet, which keeps its own keys; a press on the frame takes the keys back, so after
+choosing a page in the Pages sidebar or a setting in a panel, a press on a section and then Escape, Delete or an
+arrow acts on that section at once; Escape there closes Connect Content, leaving its
 section selected.
 
 The fork's single-letter tool and element keys (R for a square, K for the laser, E for the eraser, N for a note and

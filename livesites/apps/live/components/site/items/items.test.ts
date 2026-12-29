@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSiteTheme, sectionRoot, type Site, type SiteNode } from '@livesites/design/site';
 import { buildSection, groupItems } from '@livesites/templates/site';
-import { selectedItem } from './selected-item';
+import { escapeTarget, selectedItem } from './selected-item';
 import { caretBox, dropSlot, flowOf, handlePoints, toolbarPoint, type Box } from './item-geometry';
 import { escapeStep } from '../site-keys';
 
@@ -128,6 +128,18 @@ describe('item geometry', () => {
 
 describe('Escape from a part of an item', () => {
   const none = { connectFor: null, compare: null };
+  it('steps from a plan’s feature to its plan, and from the plan to the section', () => {
+    const site = siteWith('pricing.cards');
+    const section = site.sections[0]!;
+    const plan = groupItems(sectionRoot(site, section), 'items')[1]!;
+    const feature = groupItems(plan, 'points')[0]!;
+    const at = (nodeId: string) =>
+      escapeTarget(selectedItem(site, { sectionId: section.id, nodeId }));
+    expect(at(feature.id)).toBe(plan.id);
+    expect(at(plan.id)).toBe(plan.id);
+    expect(escapeTarget(null)).toBeNull();
+  });
+
   it('selects the item first, then the section', () => {
     const itemOf = () => 'item1';
     expect(

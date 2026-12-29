@@ -26,7 +26,7 @@ import { BREAKPOINT_WIDTHS } from '@livesites/design/site';
 import { escapeStep, frameForKey } from './site-keys';
 import { themeToastText } from './useShuffle';
 import { renderEditorPage } from './site-render-cache';
-import { partName, propWord } from './SiteDesignPanel';
+import { partName, propWord, selectionName } from './SiteDesignPanel';
 
 describe('the site editor store', () => {
   beforeEach(() => resetSiteEditorForTests());
@@ -188,6 +188,14 @@ describe('the Design panel’s title', () => {
     expect(partName('Heading', 'plan')).toBe('Heading');
     expect(partName('Items', undefined)).toBe('Items');
     expect(partName('Itemised', 'plan')).toBe('Itemised');
+  });
+
+  it('names an item itself by what the items are: a plan’s feature line, a hero’s paragraph', () => {
+    const noun = (n: string): [string, string] => [n, `${n}s`];
+    expect(selectionName('Item Point', { whole: true, noun: noun('feature') })).toBe('Feature');
+    expect(selectionName('Body', { whole: true, noun: noun('paragraph') })).toBe('Paragraph');
+    expect(selectionName('Item Text', { whole: false, noun: noun('quote') })).toBe('Quote Text');
+    expect(selectionName('Heading', null)).toBe('Heading');
   });
 });
 

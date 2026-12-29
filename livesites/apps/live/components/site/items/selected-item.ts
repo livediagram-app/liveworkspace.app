@@ -52,3 +52,10 @@ export function selectedItem(
 /** A list that holds exactly one (Big Quote's quote, an FAQ's button): nothing to add, move or remove, so it has no
  *  item toolbar, handles or Items group. */
 export const onlyOne = (limits: ItemLimits): boolean => limits.max <= 1 && limits.min >= 1;
+
+/** Where Escape steps to from a selection inside an item (site-editor.md "Items in a section"): a part to its item, a
+ *  plan's feature to its plan, then (the item itself, answered as its own id) on to the section. */
+export function escapeTarget(item: SelectedItem | null): string | null {
+  if (!item) return null;
+  return item.whole && item.scope ? item.scope : item.id;
+}
