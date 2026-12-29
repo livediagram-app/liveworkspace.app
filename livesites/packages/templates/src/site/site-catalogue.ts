@@ -16,14 +16,15 @@ export const BLANK_SITE_ID = 'blank';
 const CATEGORY_DESCRIPTIONS: Readonly<Record<SiteTemplateCategory, string>> = {
   'Food & Drink': 'Sites for a restaurant, a cafe, a bar, a food truck or a caterer.',
   'Local Services':
-    'Sites for a trade or a local service: a plumber, a cleaner, a salon, a clinic, a tutor.',
+    'Sites for a trade or a local service: a plumber, a builder, a garage, a salon, a clinic, a tutor.',
   'Health & Wellness': 'Sites for a therapist, a coach, a physio, a gym or a yoga studio.',
-  'Shops & Makers': 'Sites that show a small shop’s or a maker’s products, to order or ask about.',
+  'Shops & Makers':
+    'Sites that show a small shop’s, a boutique’s or a maker’s products, to order or ask about.',
   Creative:
-    'Portfolios for a photographer, a designer, an illustrator, a band, a writer or a studio.',
-  Business: 'Sites for a firm, an agency, a start-up or a product launch.',
-  Events: 'Sites for a wedding, a conference, a meetup, a festival or a party.',
-  Community: 'Sites for a charity, a club, a church, a school or a sports team.',
+    'Portfolios for a photographer, a designer, an illustrator, a band, a writer, a podcast or a studio.',
+  Business: 'Sites for a firm, an agency, a coach, a start-up or a product launch.',
+  Events: 'Sites for a wedding, a wedding venue, a conference, a meetup, a festival or a party.',
+  Community: 'Sites for a charity, a club, a church, a nursery, a parish council or a sports team.',
   'Property & Travel': 'Sites for a holiday let, an estate agent, a hotel or a tour.',
   Personal: 'Sites about one person: a CV, a homepage, a blog, a link-in-bio, a memorial.',
 };
