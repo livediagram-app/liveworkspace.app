@@ -368,16 +368,24 @@ export function sectionCss(root: SiteNode): string {
   const phone: string[] = [];
   // Boxes with their own ground inside a background whose words follow its overlay (render-backdrop.ts).
   const grounded = new Set<string>();
-  const walk = (node: SiteNode, parentDirection: Partial<Record<Breakpoint, string>>) => {
+  // `inked`: inside a box whose words follow its overlay, whose saved palette (`--ls-o-*`) is the theme's.
+  const walk = (
+    node: SiteNode,
+    parentDirection: Partial<Record<Breakpoint, string>>,
+    inked = false,
+  ) => {
     if (node !== root && hiddenEverywhere(node)) return;
     const sel = `.${nodeClass(node.id)}`;
     const d = nodeDecls(node, 'desktop', parentDirection.desktop);
     const t = nodeDecls(node, 'tablet', parentDirection.tablet);
     const ph = nodeDecls(node, 'phone', parentDirection.phone);
     const ink = hasBackdrop(node.props) ? inkAt(node) : null;
-    if (ink && ink.some(Boolean)) {
+    const inks = !!ink && ink.some(Boolean);
+    if (inks) {
       const boxes = boxesWithGround(node);
-      if (boxes.length) for (const x of [d, t, ph]) backdropSavedDecls(x);
+      // Saved only by the outermost: an overlaid box inside another would save the outer one's ink, and a card
+      // inside it would get back the colour it is painted in.
+      if (boxes.length && !inked) for (const x of [d, t, ph]) backdropSavedDecls(x);
       for (const b of boxes) grounded.add(b.id);
     }
     if (grounded.has(node.id)) for (const x of [d, t, ph]) backdropRestoreDecls(x);
@@ -402,7 +410,7 @@ export function sectionCss(root: SiteNode): string {
       const dir = (bp: Breakpoint) =>
         node.type === 'section' ? 'column' : effectiveLayout(node, bp).direction;
       const next = { desktop: dir('desktop'), tablet: dir('tablet'), phone: dir('phone') };
-      for (const c of node.children) walk(c, next);
+      for (const c of node.children) walk(c, next, inked || inks);
     }
   };
   walk(root, {});

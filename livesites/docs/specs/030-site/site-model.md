@@ -147,7 +147,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     included; on an Accent overlay the words take
     the accent's ink and the buttons turn over; on a Background or Surface overlay the words stay as they are; on a
     custom colour, white words on a dark one and the text colour on a light one. Being palette roles, they swap with
-    Dark Mode for Visitors and keep reading.
+    Dark Mode for Visitors and keep reading. A box with its own background colour inside reads the theme's palette
+    again (a card of the page's colour over a dark tint keeps its own words), however many overlaid boxes it sits in:
+    a picture put behind a group inside an overlaid section never turns that card's words the colour of the card.
   - The picture and the video are the same at every breakpoint (Desktop's base); Fit, Position and the overlay may
     differ at Tablet and Phone.
   - **Where a video plays**: never on a phone page (under 640 px) and never for a visitor who asks for reduced motion:

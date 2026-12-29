@@ -236,6 +236,29 @@ describe("a background's look", () => {
     expect(css.indexOf('.n-c1{')).toBeGreaterThan(css.indexOf('.n-r1>:where'));
   });
 
+  it('keeps the theme palette for a card inside an overlaid group inside an overlaid section', () => {
+    const card: SiteNode = {
+      id: 'c1',
+      type: 'stack',
+      props: { background: { token: 'background' } },
+      children: [words('t2')],
+    };
+    const group: SiteNode = {
+      id: 'g1',
+      type: 'stack',
+      props: { bgMedia: 'picture', bgOverlay: { token: 'text' } },
+      children: [card],
+    };
+    const css = sectionCss(
+      sectionOf({ bgMedia: 'picture', bgOverlay: { token: 'text' } }, [group]),
+    );
+    // Only the outermost overlaid box saves the palette: the group's copy would be the section's ink, the very
+    // colour the card is painted in.
+    expect(css).toMatch(/\.n-r1\{[^}]*--ls-o-text:var\(--ls-text\)/);
+    expect(css).not.toMatch(/\.n-g1\{[^}]*--ls-o-text/);
+    expect(css).toMatch(/\.n-c1\{[^}]*--ls-text:var\(--ls-o-text\)/);
+  });
+
   it('draws the same page for the editor as for the published site', () => {
     const site = siteWith(
       sectionOf({ bgMedia: 'picture', bgArt: 'peaks', bgOverlay: { token: 'text' } }),
