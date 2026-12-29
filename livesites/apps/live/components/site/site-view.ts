@@ -78,9 +78,7 @@ export function siteSideInsets(canvas: Pick<DOMRect, 'left' | 'right' | 'width'>
   // the right as between the sidebar and the frame.
   if (lane) {
     const open = lane.dataset.open !== undefined;
-    right = open
-      ? Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP)
-      : left - taken;
+    right = open ? Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP) : left - taken;
   } else if (panel && panel.dataset.floating === undefined)
     right = Math.max(right, canvas.right - restingRect(panel).left + SIDE_GAP);
   // Never so much that nothing is left for the frame.
