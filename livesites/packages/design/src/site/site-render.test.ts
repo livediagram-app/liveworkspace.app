@@ -182,6 +182,15 @@ describe('words in narrow columns', () => {
     expect(out.html).toContain('lang="en-GB"');
   });
 
+  it('caps a text’s measure at its column, so a big heading never runs under the picture beside it', () => {
+    const measured: SiteNode = {
+      id: 't',
+      type: 'text',
+      props: { text: 'I design calm software', textStyle: 'display', measure: 14 },
+    };
+    expect(nodeDecls(measured, 'desktop')['max-width']).toBe('min(14ch,100%)');
+  });
+
   it('keeps words in a row whole, so the row squeezes its boxes and pictures instead', () => {
     expect(nodeDecls(text('t', 'Words'), 'desktop', 'row')['min-width']).toBe('auto');
     expect(nodeDecls(text('t', 'Words'), 'desktop', 'grid')['min-width']).toBeUndefined();

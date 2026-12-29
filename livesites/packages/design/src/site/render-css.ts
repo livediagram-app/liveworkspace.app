@@ -256,7 +256,8 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         // at every alignment (Thomas, 2026-12-29: "align option does nothing here").
         out['align-self'] = 'stretch';
       }
-      if (p.measure) out['max-width'] = `${p.measure}ch`;
+      // Never past the column, however wide the measure (site-model.md "Words never break mid-letter").
+      if (p.measure) out['max-width'] = `min(${p.measure}ch,100%)`;
       if (p.nowrap) {
         out['white-space'] = 'nowrap';
         out['flex-shrink'] = '0';

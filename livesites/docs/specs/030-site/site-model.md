@@ -255,7 +255,7 @@ editor shows is what publishes (`site/render-page.ts`):
 - **Words never break mid-letter in a narrow column.** The root carries the site's `lang`, and text hyphenates by
   that language's rules (headings: `hyphens: auto`, at least 7 letters, 3 each side; running text wraps at whole words), breaking inside a word only as a last
   resort (`overflow-wrap: break-word`, never `anywhere`), at the column's edge: a text box never grows past
-  its column (`max-width: 100%`), which matters for a capitalised word, a name or a place, that browsers never
+  its column (`max-width: 100%`, and a measure set on it in `ch` is capped there too, `min(<n>ch, 100%)`, so a big heading in a half-width column, uppercase in Brutal, breaks at the column's edge rather than running under the picture beside it), which matters for a capitalised word, a name or a place, that browsers never
   hyphenate. Words in a row keep their longest part whole
   (`min-width: auto`), so the row's boxes and pictures give way instead. Headings balance their lines, other text
   avoids a lone last word. The type is never shrunk to fit. An email or web address in words breaks only after its
