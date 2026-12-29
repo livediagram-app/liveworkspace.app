@@ -1,5 +1,5 @@
 'use client';
-// A section's Look (site-editor.md "Design panel"; on a phone, the sheet's Look row): its kind's variants as chips,
+// A section's Template (site-editor.md "Design panel"; on a phone, the sheet's Template row): its kind's variants as chips,
 // the one in use pressed. Choosing one is Swap Layout to that variant (useSectionActions.swap): everything kept, and
 // what the new layout has no place for kept hidden, which its toast says.
 import type { SiteSection } from '@livesites/design/site';
@@ -12,7 +12,7 @@ export function SectionLooks({ section }: { section: SiteSection }) {
   const variants = variantsOf(section.kind);
   if (variants.length < 2 || section.componentId) return null;
   return (
-    <PanelSection title="Look">
+    <PanelSection title="Template">
       <div className="grid grid-cols-2 gap-1.5">
         {variants.map((v) => {
           const on = v.id === section.variant;

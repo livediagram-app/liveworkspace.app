@@ -367,7 +367,7 @@ shows that selection's Design panel.
   A group's name folds and unfolds it, a chevron at its right (Thomas, 2026-12-29: "let me collapse and expand the
   categories in the right sidebar"); which are folded is kept in this browser, by name, for every selection. Untouched,
   the finer groups start folded (Layout, Background, Colour, Frame, Size, Orientation, Visibility, Motion, Around the
-  Pages) and what the selection is starts open (Content, its picture, icon, logo or link, its items, its Look, where
+  Pages) and what the selection is starts open (Content, its picture, icon, logo or link, its items, its Template, where
   its answers go) (Thomas, 2026-12-29: "collapse categories in the right sidebar by default except the most critical
   ones"). A group eases open and shut, its height and its settings' opacity over 200 ms, still under reduced motion
   (Thomas: "they should animate open and closing").
@@ -384,7 +384,8 @@ same shape: its label on the left of a 20 px label row, what it is set to on tha
 its size, a swatch's colour name), the control full width below it; every control is 32 px tall (44 px hit areas on
 touch), and a choice that is visual is picked by its picture, never by a word list.
 
-- **Look** (a section): its kind's variants, as chips; choosing one swaps the layout, words kept.
+- **Template** (a section; Thomas, 2026-12-29: "Look -> Template"): its kind's variants, as chips; choosing one swaps
+  the layout, words kept.
 - **Content** (text, a button, a link): the words, live as they are typed (one line for a button or link, so Enter
   ends it; a growing box for text). Text adds **Style**, a list of the site's text styles each drawn in its own face,
   weight and case, with how many places use the one chosen, and **Align**, three alignment glyphs (aligned words fill their column's width, so the choice always shows). A button adds
