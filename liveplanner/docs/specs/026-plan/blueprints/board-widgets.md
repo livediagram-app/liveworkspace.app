@@ -101,7 +101,7 @@ apps/editor/components/plan/FilterEmptyHint.tsx              the hint when the f
   (`quickLeft`); the toast reads "Removed <name>." with Undo named "Undo removing <name>", which writes
   `placeWidget(latest widgets, kind, index)` with `quickRestored(latest quick, before, kept)` (nothing when the widget
   is back already). The gone pill's Remove uses it too. The toast is keyed `widgetRemovedKey(boardId, kind)`
-  (`widget-menu/undo-toast-keys.ts`, through `useUndoableAction`'s `key`), and `useCloseRemovedToasts` over the keys of
+  (`apps/editor/components/plan/widget-menu/undo-toast-keys.ts`, through `useUndoableAction`'s `key`), and `useCloseRemovedToasts` over the keys of
   `widgets` closes it once the widget is back by any path (its Undo, the editor's Undo, Ctrl/Cmd+Z); DashboardPage does
   the same for each filled slot (`slotRemovedKey(slot.id)`).
 - `WidgetMenu`'s `onKeyDown` moves the focus between the menu's enabled rows on ArrowDown and ArrowUp, wrapping. It
