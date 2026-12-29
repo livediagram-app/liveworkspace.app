@@ -139,7 +139,12 @@ export { lucideGlyph } from './icons/lucide-glyph';
 export { Prims } from './icons/Prims';
 // The breadcrumb trail every marketing site and help centre draws, and the BreadcrumbList JSON-LD that
 // describes it.
-export { BreadcrumbTrail, type BreadcrumbItem } from './Breadcrumb';
+export {
+  BreadcrumbBar,
+  BreadcrumbTrail,
+  type BreadcrumbBarLayout,
+  type BreadcrumbItem,
+} from './Breadcrumb';
 export { breadcrumbJsonLd, type BreadcrumbCrumb } from './breadcrumb-json-ld';
 // The chrome icons (icons/chrome.ts): edit actions, navigation, status, badges, the drawing kinds' and modes'
 // marks, the editor's bottom chrome and the Community heart.

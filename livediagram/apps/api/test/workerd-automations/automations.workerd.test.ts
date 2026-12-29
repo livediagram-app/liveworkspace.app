@@ -338,8 +338,11 @@ describe('what the triggers cost a tab save', () => {
         `${best.with.toFixed(1)} with the triggers, ${best.without.toFixed(1)} without; ` +
         `compiled afresh each time: ${best.withFresh.toFixed(1)} with, ${best.withoutFresh.toFixed(1)} without`,
     );
-    // Reused: the triggers add no more than noise to a save (measured 14 against 14 µs, 2026-11-20).
-    expect(best.with).toBeLessThan(best.without * 1.5 + 5);
+    // Reused: the triggers add no more than noise to a save (measured 14 against 14 µs, 2026-11-20). Held against what
+    // they add when compiled afresh, on the same runner in the same rounds, since that is what every save would pay were
+    // the statement not kept. A limit in µs, or as a share of the save, failed on a busy runner with nothing changed (40
+    // against 20 µs, and 35 against 17, 2026-12-29), when compiling afresh added 117 and 86.
+    expect(best.with - best.without).toBeLessThan((best.withFresh - best.withoutFresh) / 2);
     // Compiled afresh they would cost tens of microseconds each time, which is what the reuse saves.
     expect(best.withFresh).toBeGreaterThan(best.with);
   }, 120_000);

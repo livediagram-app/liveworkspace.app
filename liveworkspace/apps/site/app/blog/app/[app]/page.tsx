@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BlogList } from '@/components/blog/BlogList';
 import { BLOG_APPS, appPath, articlesForApp, isBlogApp } from '@/lib/blog';
-import { blogMetadata, listBreadcrumbJsonLd } from '@/lib/blog/seo';
+import { listCrumbs } from '@/lib/blog/crumbs';
+import { blogMetadata } from '@/lib/blog/seo';
 
 // An app's guides at /blog/app/<app> (liveworkspace/docs/specs/010-site/site.md "The Blog", Filters): the front
 // page with its chip on. Every app has its page, so its chip always leads somewhere; one with no guides yet says so
@@ -36,7 +37,7 @@ export default async function AppGuidesPage({ params }: Props) {
       articles={articlesForApp(app)}
       current={app}
       emptyApp={app}
-      jsonLd={[listBreadcrumbJsonLd({ name: `${app} Guides`, path: appPath(app) })]}
+      crumbs={listCrumbs(`${app} Guides`)}
     />
   );
 }

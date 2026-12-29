@@ -1,15 +1,16 @@
 import type { BrandApp } from '@liveworkspace/brand';
-import { JsonLd } from '@liveworkspace/ui';
+import { JsonLd, type BreadcrumbItem } from '@liveworkspace/ui';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { ClosingBanner } from '@/components/landing/ClosingBanner';
 import { BLOG_FEED_PATH, type BlogArticle } from '@/lib/blog';
+import { BlogBreadcrumb } from './BlogBreadcrumb';
 import { BlogClosingActions } from './BlogClosing';
 import { BlogHero, GuideCard, LeadGuide, listedApp } from './BlogParts';
 import { AppMark } from '@/components/landing/AppLogo';
 import { BUTTON } from './ArticleBody';
 
-// A list of guides (liveworkspace/docs/specs/010-site/site.md "The Blog", Front page): the hero with its filters,
+// A list of guides (liveworkspace/docs/specs/010-site/site.md "The Blog", Front page): the breadcrumb bar, the hero with its filters,
 // the lead guide the width of the page, then Latest Guides two to a row (one on a phone), and the closing banner. The
 // front page, each app's filter and each topic are this page with their own guides; an app with none yet says so.
 
@@ -31,7 +32,8 @@ export function BlogList({
   title = BLOG_TITLE,
   lede = BLOG_LEDE,
   emptyApp,
-  jsonLd,
+  crumbs,
+  jsonLd = [],
 }: {
   articles: readonly BlogArticle[];
   current: 'all' | BrandApp | null;
@@ -40,12 +42,15 @@ export function BlogList({
   lede?: string;
   /** The app whose filter this is, for its empty state. */
   emptyApp?: BrandApp;
-  jsonLd: readonly unknown[];
+  /** The breadcrumb after Home (lib/blog/crumbs.ts). */
+  crumbs: BreadcrumbItem[];
+  jsonLd?: readonly unknown[];
 }) {
   const [lead, ...rest] = articles;
   return (
     <>
       <Header />
+      <BlogBreadcrumb items={crumbs} />
       {jsonLd.map((data, i) => (
         <JsonLd key={i} data={data} />
       ))}

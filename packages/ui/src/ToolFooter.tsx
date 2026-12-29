@@ -30,7 +30,7 @@ const BASE =
 const LOOK = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:hover:bg-brand-700',
   secondary:
-    'border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700 disabled:hover:border-slate-200 disabled:hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200',
+    'border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700 disabled:hover:border-slate-200 disabled:hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-brand-400 dark:hover:text-brand-300 dark:disabled:hover:border-slate-700 dark:disabled:hover:text-slate-200',
 } as const;
 
 /** One of a ToolFooter's full-width buttons: the main action (primary) or the one beside it (secondary). */
