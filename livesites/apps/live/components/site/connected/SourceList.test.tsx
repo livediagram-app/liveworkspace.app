@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const items = vi.fn();
 vi.mock('@/lib/api/connected', () => ({
-  connectedApi: { items: (...a: unknown[]) => items(...a) },
+  connectedApi: { items: (...a: unknown[]): unknown => items(...a) },
   ConnectedError: class extends Error {},
 }));
 
