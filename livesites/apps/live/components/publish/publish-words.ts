@@ -67,7 +67,7 @@ export function pillDescription(status: PublishStatus | null): string {
   switch (status.state) {
     case 'live':
       return status.changes
-        ? `${changesWords(status.changes)} not published. Publish to put them live.`
+        ? `${changesWords(status.changes)} not published. Publish to put ${status.changes === 1 ? 'it' : 'them'} live.`
         : 'Live, up to date. See its address, speed and history.';
     case 'unpublished':
       return 'Unpublished. Publish to put it back on the web.';

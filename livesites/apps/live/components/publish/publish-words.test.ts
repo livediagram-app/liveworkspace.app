@@ -49,6 +49,10 @@ describe('the pill', () => {
   it('describes what it does next', () => {
     expect(pillDescription(null)).toMatch(/free address/);
     expect(pillDescription(liveStatus())).toMatch(/^3 changes not published\./);
+    expect(pillDescription(liveStatus())).toMatch(/put them live\.$/);
+    expect(pillDescription(liveStatus({ changes: 1 }))).toBe(
+      '1 change not published. Publish to put it live.',
+    );
     expect(pillDescription(liveStatus({ changes: 0 }))).toMatch(/^Live, up to date\./);
     expect(pillDescription(liveStatus({ state: 'never', changes: null }))).toMatch(
       /^Not published yet\./,
