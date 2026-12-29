@@ -97,7 +97,9 @@ to read results, investigate and fix"). The rules live in the type system, not i
 
 - **Corners**: Square, Soft, Round, as three tiles each drawing a card and a button in that shape.
 - **Motion**: None, Calm, Lively, Snappy. Motion is drawn on the published site and in Preview; the editor's frames
-  stay still so editing never waits on a reveal. Under `prefers-reduced-motion` the site does not move.
+  stay still so editing never waits on a reveal. Under `prefers-reduced-motion` the site does not move. Motion also
+  gives each node's own animation its default duration and easing ([Animation](animation.md)); it does not switch
+  them off.
 
 ## Shuffle and Remix
 

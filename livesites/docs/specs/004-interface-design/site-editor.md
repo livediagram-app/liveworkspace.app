@@ -392,6 +392,18 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   [colour picker](colour-picker.md) beside the panel: **Auto** (no colour) leading, the site's palette roles as its
   Theme Palette (picked as roles, so they follow the Theme), the standard colours, and Custom colours with the custom
   colour editor (any colour, its hex, the eyedropper). The label row names it (a role's name, or a custom colour's).
+- **Motion** (every section and node; [Animation](../030-site/animation.md); Thomas, 2026-12-29: "make it possible to
+  add the sort of animations one might expect on a website, like fades etc and then let me configure them in the
+  right sidebar"): **Play** at the group's top right replays it on the canvas. **Entrance** as twelve small tiles,
+  four across, each a glyph of its movement with its name inside it (no readout above): **None**, **Fade**, **Fade
+  Up**, **Fade Down**, **Fade Left**, **Fade Right**, **Zoom In**, **Zoom Out**, **Blur In**, **Slide Up**, **Flip**
+  and **Rise**; a tile's glyph plays its movement while it is hovered. With one chosen: **Duration** (a slider, 0.2 s
+  to 2 s, the theme's until moved, read out as "0.7 s Theme"), **Delay** (a slider, None to 2 s), **Easing** (Theme,
+  Smooth, Bouncy, Snappy, Linear, each a curve glyph), **Plays** (Once or Every Time, the words inside the tiles) and,
+  for a group or section, **Stagger Children**, a switch, with **Step** (a slider, 40 ms to 300 ms) while on. For a
+  button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
+  on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
+  the canvas; nothing plays as the canvas redraws.
 - **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).
 
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for

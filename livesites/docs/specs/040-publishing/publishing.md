@@ -217,7 +217,9 @@ A published page carries **no script** unless a connected section needs one. The
 `<details>` element and motion is CSS under `prefers-reduced-motion: no-preference`
 ([The site model](../030-site/site-model.md) "Rendering"). Two features add one small file each, only to the pages
 that use them, within the budget below, and work without it: the docs search and a connected form
-([Connected content](../050-connected-content/connected-content.md)).
+([Connected content](../050-connected-content/connected-content.md)). A page with an animated node links the motion
+script (`_assets/motion.<hash>.js`, under 1 KB), which starts the entrances; without it every node shows where it
+is ([Animation](../030-site/animation.md) "The script").
 
 ### Budgets
 

@@ -117,7 +117,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   (the text on the accent). A role may be **locked**, so Shuffle and Remix keep it.
 - **Shape**: `square`, `soft` or `round`: every radius the theme governs (`radius: 'theme'`) follows it.
 - **Motion**: `none`, `calm`, `lively` or `snappy`: the reveal of nodes with `reveal: 'theme'` and the hover of
-  buttons. Under `prefers-reduced-motion` nothing moves.
+  buttons, and the default duration and easing of every node's own animation ([Animation](animation.md)). Under
+  `prefers-reduced-motion` nothing moves.
 - **Dark Mode for Visitors** (`darkMode`): `off` (absent), `system` or `always`, and an optional `dark` palette, the
   same six roles. Absent, the dark palette is derived from the light one (`darkPalette`, `deriveDarkPalette`): the
   page and surfaces deep in the background's own hue, the text near white, the accent kept in hue and lifted until
@@ -157,6 +158,8 @@ editor shows is what publishes (`site/render-page.ts`):
 - Links to pages render as their route (`href="/menu"`); `options.linkFor` may change that (the editor keeps them
   inert). Every node carries `data-node` (its id) and every section `data-section`, which the editor reads to select.
 - The output has no script. Motion is CSS: `@media (prefers-reduced-motion: no-preference)` around every animation.
+  A node's own entrance and hover ([Animation](animation.md)) are data attributes and CSS too; on a published page
+  one small script starts the entrances, and without it everything shows.
 - **A node hidden at every breakpoint** (hidden at Desktop, and neither Tablet nor Phone shows it again) is left out of
   the page altogether, its words and its rules with it (`hiddenEverywhere`). It stays in the tree, to be shown again;
   Swap Layout keeps content a layout has no place for this way ([Section Library](section-library.md)).
