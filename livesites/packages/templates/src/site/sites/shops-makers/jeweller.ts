@@ -26,9 +26,8 @@ export const JEWELLER_SITE: SiteTemplate = {
     'repairs',
   ],
   theme: templateTheme({
-    type: themeType('cormorant-garamond', 'work-sans', 500, 1.4, {
-      headingTracking: 0.06,
-      headingUpper: true,
+    type: themeType('cormorant-garamond', 'work-sans', 500, 1.36, {
+      headingTracking: 0,
       baseSize: 16,
     }),
     palette: {
@@ -64,7 +63,7 @@ export const JEWELLER_SITE: SiteTemplate = {
     variant: 'footer.statement',
     content: {
       brand: 'Ana Lis',
-      body: 'Made by hand in the Jewellery Quarter, hallmarked at the Birmingham Assay Office.',
+      body: 'Made by hand on Vyse Street, in the Jewellery Quarter.',
       note: '© 2026 Ana Lis Jewellery Ltd · Member of the National Association of Jewellers',
       items: [
         { title: 'Studio', text: '64 Vyse Street\nBirmingham B18 6HF' },
@@ -82,7 +81,7 @@ export const JEWELLER_SITE: SiteTemplate = {
         'Handmade fine jewellery in recycled gold from Ana Lis, a goldsmith in Birmingham’s Jewellery Quarter. Collections, bespoke engagement rings and repairs.',
       sections: [
         {
-          variant: 'hero.cover',
+          variant: 'hero.centred',
           content: {
             eyebrow: 'Goldsmith, Jewellery Quarter, Birmingham',
             heading: 'Gold, worked by hand, to be worn for a lifetime.',
@@ -98,7 +97,7 @@ export const JEWELLER_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'text.statement',
+          variant: 'text.image',
           content: {
             eyebrow: 'The studio',
             heading: 'Ana Lisowska, goldsmith',
@@ -140,20 +139,20 @@ export const JEWELLER_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'stats.spotlight',
+          variant: 'stats.row',
           content: {
             eyebrow: 'Made responsibly',
             heading: 'What goes into every piece',
             items: [
               { title: '100%', text: 'Recycled gold and platinum, certified' },
-              { title: '1', text: 'Pair of hands from sketch to polish' },
-              { title: '250 years', text: 'Of hallmarking at the Birmingham Assay Office' },
-              { title: 'Lifetime', text: 'Free cleaning and checks on anything I make' },
+              { title: '4 weeks', text: 'From your order to your hand' },
+              { title: '1773', text: 'The year the Assay Office that hallmarks each piece opened' },
+              { title: 'Free', text: 'Cleaning and checks for life on anything I make' },
             ],
           },
         },
         {
-          variant: 'testimonials.centred',
+          variant: 'testimonials.cards',
           content: {
             eyebrow: 'Clients',
             heading: 'Kind words',
@@ -161,14 +160,26 @@ export const JEWELLER_SITE: SiteTemplate = {
               {
                 text: 'Ana turned my grandmother’s old ring into the engagement ring I had been picturing for years. I still cannot stop looking at it.',
                 title: 'Rachel Okonjo',
-                meta: 'Bespoke engagement ring, 2026',
+                meta: 'Bespoke engagement ring',
+                image: { art: 'portrait' },
+              },
+              {
+                text: 'Our wedding bands were forged from the same bar of gold. She sent photos at every stage.',
+                title: 'Tom and Priya Ward',
+                meta: 'Matching wedding bands',
+                image: { art: 'portrait' },
+              },
+              {
+                text: 'I wear my Canal hoops every day and she cleans them for nothing every spring.',
+                title: 'Helen Achebe',
+                meta: 'Canal earrings',
                 image: { art: 'portrait' },
               },
             ],
           },
         },
         {
-          variant: 'cta.card',
+          variant: 'cta.band',
           content: {
             heading: 'An engagement ring, made for one person.',
             body: 'Book an hour at the studio. No charge, no pressure, and tea.',
@@ -500,7 +511,7 @@ export const JEWELLER_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.alternating',
+          variant: 'features.grid',
           content: {
             eyebrow: 'At home',
             heading: 'Looking after gold',
