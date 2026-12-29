@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: null,
 };
 
-// The six apps, in a gentle arc: everything that went, and everything still here to come back to.
+// Every app, in a gentle arc: everything that went, and everything still here to come back to.
 const ARC = [10, 3, 0, 0, 3, 10];
 
 const SECTION_TITLE = 'text-sm font-semibold text-slate-900 dark:text-slate-100';
