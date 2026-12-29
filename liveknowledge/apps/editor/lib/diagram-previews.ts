@@ -17,6 +17,7 @@ import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-proje
 import { elementsInTheme } from '@/lib/knowledge-style/styled-elements';
 import { themeViewMap } from '@/lib/themes';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
+import { PREVIEW_LOOK_FIELDS } from '@/components/palette/diagram-preview-look';
 import type { PaletteTileDef } from '@/components/palette/tile-defs/types';
 
 type PaletteTileAction = PaletteTileDef['action'];
@@ -39,14 +40,6 @@ type PaletteTileAction = PaletteTileDef['action'];
  *  "Knowledgebase Style": a tab has none of its own, so the host gives the style's) and the tab's type. The page's
  *  ground follows the viewer's half alone (view-backdrop), so no canvas field is read. */
 export type PreviewLook = Pick<Tab, 'theme' | 'font' | 'finish' | 'defaultTextSize'>;
-
-/** The fields a look is drawn in, and so its identity. */
-export const PREVIEW_LOOK_FIELDS = [
-  'theme',
-  'font',
-  'finish',
-  'defaultTextSize',
-] as const satisfies readonly (keyof PreviewLook)[];
 
 export { PREVIEW_PADDING, type DiagramPreview };
 

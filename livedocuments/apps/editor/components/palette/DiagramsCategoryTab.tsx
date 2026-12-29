@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { createDiagramsGalleryTab } from '@liveworkspace/workbench/components/palette/DiagramsGalleryTab';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import type { PendingDraw } from '@/lib/draw-mode';
-import { diagramPreview, hasDiagramPreview } from '@/lib/diagram-previews';
+import { conceptPreviews } from '@/lib/editor-deferred-code';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 import { PaletteCategoryBrowser } from './PaletteCategoryBrowser';
 import { useDiagramPreviewLook } from './diagram-preview-look';
@@ -45,12 +46,20 @@ export const CONCEPTS_GROUPS = [
 // The group last opened, kept in this browser: Layers the first time, then the group last used.
 export const CONCEPTS_GROUP_KEY = 'palette:concepts-group';
 
-/** The card's picture for a tile, in the active tab's look and the viewer's half. */
+/** The card's picture for a tile, in the active tab's look and the viewer's half. The pictures' code (their builder
+ *  and the export's renderer) loads on the gallery's first opening, if the idle prefetch has not brought it in
+ *  already (editor-deferred-code); until then a card shows its glyph. */
 function useDiagramPreview() {
   const look = useDiagramPreviewLook();
   const { appearance } = useAppearance();
+  const [previews, setPreviews] = useState(conceptPreviews.current);
+  useEffect(() => {
+    if (!previews) void conceptPreviews.load().then(setPreviews);
+  }, [previews]);
   return (def: PaletteTileDef) =>
-    hasDiagramPreview(def.action) ? diagramPreview(def.id, def.action, look, appearance) : null;
+    previews?.hasDiagramPreview(def.action)
+      ? previews.diagramPreview(def.id, def.action, look, appearance)
+      : null;
 }
 
 export const { PaletteDiagramsTab, diagramsGalleryGroups } = createDiagramsGalleryTab<

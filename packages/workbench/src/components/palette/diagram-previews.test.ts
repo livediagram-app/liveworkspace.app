@@ -53,6 +53,7 @@ describe('a strip', () => {
 describe('a look’s key', () => {
   it('reads every field it is drawn in, unset as empty', () => {
     expect(previewLookKey({ theme: 'a', font: undefined }, ['theme', 'font'])).toBe('a|');
-    expect(previewLookKey({ theme: 'a' }, ['theme'])).not.toBe(previewLookKey({}, ['theme']));
+    const unset: { theme?: string } = {};
+    expect(previewLookKey({ theme: 'a' }, ['theme'])).not.toBe(previewLookKey(unset, ['theme']));
   });
 });

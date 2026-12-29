@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   CONCEPTS_GROUP_KEY,
   diagramsGalleryGroups,
@@ -79,7 +79,7 @@ describe('the Concepts gallery’s cards', () => {
     expect(await screen.findByRole('button', { name: 'Sankey' })).toBeTruthy();
   });
 
-  it('draws each card as a picture of what it places, in the tab’s look', () => {
+  it('draws each card as a picture of what it places, in the tab’s look, once its code is in', async () => {
     render(
       <DiagramPreviewLookProvider tab={{ theme: 'forest' }}>
         <BrowseLayoutContext.Provider value="rail">
@@ -88,7 +88,19 @@ describe('the Concepts gallery’s cards', () => {
       </DiagramPreviewLookProvider>,
     );
     const card = screen.getByRole('button', { name: 'Pyramid' });
-    expect(card.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    await waitFor(() =>
+      expect(card.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/),
+    );
+    // Drawn in the tab's look: the same picture the previews draw for it.
+    const { diagramPreview } = await import('@/lib/diagram-previews');
+    expect(card.querySelector('img')?.getAttribute('src')).toBe(
+      diagramPreview(
+        'concepts:pyramid',
+        tile('concepts:pyramid').action,
+        { theme: 'forest' },
+        'light',
+      ).src,
+    );
   });
 
   it('places the graphic on a press, as its tile does', () => {

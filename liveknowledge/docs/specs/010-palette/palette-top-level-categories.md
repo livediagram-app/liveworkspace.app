@@ -88,7 +88,10 @@ was built as.
   viewer's appearance, and the tab's type, on the page's ground (white in light, the dark chrome's ground in dark),
   as the page draws its drawings.
 - **Fast to open**: each preview is drawn once per tile, look and appearance and then kept for the session (at most
-  120 kept, the oldest dropped), as an image (`data:image/svg+xml`) decoded off the main path. Drawing all nine cold
+  120 kept, the oldest dropped), as an image (`data:image/svg+xml`) decoded off the main path. Their code (the builder
+  and the export's renderer) stays out of the editor's first load: it is fetched once the page is idle
+  (`conceptPreviews` in `lib/editor-deferred-code.ts`, with the editor's other surfaces) or on the gallery's first
+  opening, whichever comes first, a card showing its glyph until it is in. Drawing all nine cold
   stays inside a 150 ms CPU budget on the slowest runner and a warm reopen inside 5 ms
   (`apps/editor/lib/diagram-previews.test.ts`); in practice a few milliseconds.
 - **One search** (placeholder "Search…", accessible name "Search concept graphics") looks through every group; its

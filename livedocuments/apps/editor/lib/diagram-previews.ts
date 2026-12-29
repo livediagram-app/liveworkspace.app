@@ -16,6 +16,7 @@ import { buildDrawnBoxed } from '@/lib/draw-commit';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { themeViewMap } from '@/lib/themes';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
+import { PREVIEW_LOOK_FIELDS } from '@/components/palette/diagram-preview-look';
 import type { PaletteTileDef } from '@/components/palette/tile-defs/types';
 
 type PaletteTileAction = PaletteTileDef['action'];
@@ -46,18 +47,6 @@ export type PreviewLook = Pick<
   | 'finish'
   | 'defaultTextSize'
 >;
-
-/** The fields a look is drawn in, and so its identity. */
-export const PREVIEW_LOOK_FIELDS = [
-  'theme',
-  'backgroundColor',
-  'backgroundPattern',
-  'patternColor',
-  'backgroundOpacity',
-  'font',
-  'finish',
-  'defaultTextSize',
-] as const satisfies readonly (keyof PreviewLook)[];
 
 export { PREVIEW_PADDING, type DiagramPreview };
 
