@@ -368,7 +368,7 @@ export const articles: Article[] = [
     description:
       'One press makes every file a project needs, in every app, in a new folder, all connected.',
     keywords:
-      'start a project kit kits template templates project setup software project product launch team workshop website build connected files folder all apps one click',
+      'start a project kit kits template templates project setup software project product launch team workshop website build business launch event freelance portfolio job search course club community study project hiring pieces switch search site livesites connected files folder all apps one click',
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Your Library',
