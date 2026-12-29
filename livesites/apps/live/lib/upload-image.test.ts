@@ -211,6 +211,15 @@ describe('uploadImageFile, happy path', () => {
     expect((err as ImageUploadError).message).toContain('gallery is full');
   });
 
+  it('says in words that a JPEG the service could not read was refused', async () => {
+    apiUploadImageMock.mockRejectedValue(new ApiError('upload image', 415, 'malformed_jpeg'));
+    const file = makeFile([1, 2, 3, 4], 'image/png');
+    const err = await uploadImageFile('owner-a', file).catch((e: unknown) => e);
+    expect((err as ImageUploadError).message).toBe(
+      'This JPEG could not be read. Save it again, or use a PNG.',
+    );
+  });
+
   it('returns null-dimension failure as a friendly ImageUploadError, not as a thrown raw error', async () => {
     // Override the global Image to fire onerror instead of onload
     // so readImageDimensions resolves null.

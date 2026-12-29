@@ -73,6 +73,8 @@ Resizing aspect-locks by default (the image's `naturalWidth:naturalHeight` ratio
 
 Server-side enforcement: the upload endpoint checks `Content-Type` against the whitelist + sniffs the first ~16 bytes against the expected magic numbers, so a malicious client can't slip an SVG through by lying about its `Content-Type`. Rejected requests return 415 with `{ error: 'unsupported-type', acceptedTypes: [...] }` so the client can rebuild its picker error copy without hardcoding the list.
 
+A JPEG the media service cannot walk to strip its metadata answers 415 `{ error: 'malformed_jpeg' }`; the picker says so in words ("This JPEG could not be read. Save it again, or use a PNG."), never the raw status.
+
 ### Size cap
 
 - **Per-file cap: 10 MB.** Sits comfortably above typical phone JPEGs (2–4 MB) and 4K screenshots (~3–6 MB as PNG), while staying well below the Workers request-body limit (100 MB). Going higher hurts the picker UX (long uploads on slow networks) without serving real diagram content; canvas images render at thumbnail or modest sizes, so an 8K original is wasted bytes.

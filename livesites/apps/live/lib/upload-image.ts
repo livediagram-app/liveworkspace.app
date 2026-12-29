@@ -27,6 +27,7 @@ import {
 const UPLOAD_ERROR_MESSAGES: Record<string, string> = {
   gallery_full: 'Your image gallery is full. Delete some images and try again.',
   unsupported_type: `Unsupported file type. Use ${IMAGE_TYPES_LABEL}.`,
+  malformed_jpeg: 'This JPEG could not be read. Save it again, or use a PNG.',
   file_too_large: `Too large. Limit is ${MAX_IMAGE_MB} MB.`,
   images_unavailable: 'Image uploads are not available on this server.',
 };
