@@ -439,8 +439,10 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
     // wraps at whole words. Never by shrinking the type. A box never grows past its column for a word it cannot hold
     // (a column that does not stretch sizes its words to their longest word): it stops at the column's edge, where
     // the word breaks. Browsers do not hyphenate a capitalised word (a name, a place), so that is the case it is for.
+    // A heading hyphenates only a long word (10 letters, 4 each side): set large, a short one (soft-ware) split
+    // across two lines reads as a mistake, and it fits a column on its own.
     `${R} .ls-text{white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;max-width:100%}`,
-    `${R} :is(h1,h2,h3).ls-text{hyphens:auto;text-wrap:balance}`,
+    `${R} :is(h1,h2,h3).ls-text{hyphens:auto;hyphenate-limit-chars:10 4 4;text-wrap:balance}`,
     `${R} .ls-btn,${R} .ls-link{overflow-wrap:break-word;text-wrap:balance;max-width:100%}`,
     // An address breaks only where render-html.ts `wordsHtml` lets it (after its @ or a slash, before a dot), never
     // between letters and never hyphenated: hello@ / fieldwork / .studio.

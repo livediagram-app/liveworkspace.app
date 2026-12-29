@@ -175,7 +175,7 @@ describe('words in narrow columns', () => {
   it('breaks words only at hyphenation points or as a last resort, in the page language', () => {
     const out = renderSitePage(siteWith([text('t', 'Quiet buildings')]), 'home');
     expect(out.css).toContain('.ls-text{white-space:pre-line;overflow-wrap:break-word;');
-    expect(out.css).toContain(':is(h1,h2,h3).ls-text{hyphens:auto;');
+    expect(out.css).toContain(':is(h1,h2,h3).ls-text{hyphens:auto;hyphenate-limit-chars:10 4 4;');
     expect(out.css).not.toContain('overflow-wrap:anywhere');
     // A name no browser hyphenates still stops at the column's edge.
     expect(out.css).toMatch(/\.ls-text\{[^}]*max-width:100%/);
