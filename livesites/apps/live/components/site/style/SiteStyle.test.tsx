@@ -120,6 +120,21 @@ describe('Style', () => {
     expect(siteEditorState().stylePicks).toBeNull();
   });
 
+  it('keeps every tile’s name to one line, a preset or a shuffled look, so Shuffle never moves the tiles', () => {
+    const names = () =>
+      presets().map((b) => b.querySelector<HTMLElement>('[data-style-preset-name]'));
+    const oneLine = (els: (HTMLElement | null)[]) =>
+      els.every(
+        (el) => !!el && el.className.includes('truncate') && !el.className.includes('line-clamp'),
+      );
+    const { rerender } = render(<SiteStyle />);
+    expect(oneLine(names())).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Shuffle' }));
+    rerender(<SiteStyle />);
+    expect(screen.getByRole('region', { name: 'Shuffled Looks' })).toBeTruthy();
+    expect(oneLine(names())).toBe(true);
+  });
+
   it('applies exactly the shuffled tile pressed, ringing it, and leaves every tile as it was', () => {
     const site = held.site!;
     const home = site.pages[0]!.id;

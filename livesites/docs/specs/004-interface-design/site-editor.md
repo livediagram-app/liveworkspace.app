@@ -615,7 +615,9 @@ parts"). See [Theme Studio](../030-site/theme-studio.md) for every control.
   type, palette and shape) with its name and its type pairing under it. One press applies it as one undo step, with
   the toast's **Compare** and **Undo**; the one in use is ringed. **Shuffle** sits at the right of the Presets heading
   (and Shift+S), rolling Shuffled Looks into the carousel, with **Back to Presets** beside it while they show;
-  **Keep While Shuffling** sits under the carousel.
+  **Keep While Shuffling** sits under the carousel. Every tile is the same height, a preset or a shuffled look, on
+  every page of the carousel: a name too long for its tile is cut (whole in the tile's spoken label), so Shuffle
+  and Back to Presets never move the popover or the tiles in it.
 - **A part** opens in place, sliding in from the right (back slides from the left; a fade under reduced motion): the
   header names it, with its own line, and its mark becomes a back button to Style. Nothing Theme Studio did is lost:
   pairings and sizes, the palette with its locks and the shared colour picker, From a Photo and the contrast check,

@@ -370,9 +370,11 @@ function Presets({ theme }: { theme: SiteTheme }) {
             >
               {tile.cut ? <PresetPreview cut={tile.cut} theme={tile.look} width={TILE} /> : null}
             </span>
-            {/* A shuffled look's name is its pairing, which wraps to a second line rather than being cut. */}
+            {/* One line, cut, for a preset and a shuffled look alike (a shuffled look's name is its pairing, whole in
+                the tile's label): a name that wrapped made that page of tiles taller, and Shuffle moved the popover. */}
             <span
-              className={`px-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 ${rolled ? 'line-clamp-2' : 'truncate'}`}
+              data-style-preset-name
+              className="truncate px-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-200"
             >
               {tile.label}
             </span>
