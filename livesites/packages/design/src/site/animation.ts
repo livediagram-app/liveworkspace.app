@@ -245,7 +245,11 @@ export function animationCss(
 }
 
 /** The props a node's Motion group edits, for copying between nodes (Swap Layout, carryMotion). */
-export const MOTION_KEYS = ['anim', 'hover'] as const satisfies readonly (keyof NodeProps)[];
+export const MOTION_KEYS = [
+  'anim',
+  'hover',
+  'reveal',
+] as const satisfies readonly (keyof NodeProps)[];
 
 /** Takes a patch's Motion props out of it, for Desktop's base: they are the same at every size. Null for none. */
 export function splitMotion(patch: NodeProps): NodeProps | null {

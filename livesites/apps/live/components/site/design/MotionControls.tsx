@@ -1,7 +1,8 @@
 'use client';
 // The Design panel's Motion (site-editor.md "Right panel", Motion; docs/specs/030-site/animation.md; Thomas,
 // 2026-12-29: "make it possible to add the sort of animations one might expect on a website, like fades etc and then
-// let me configure them in the right sidebar"): the entrance as small tiles, each its movement's glyph with its name
+// let me configure them in the right sidebar"): the Theme Reveal switch (the theme's own reveal, never with an
+// entrance), the entrance as small tiles, each its movement's glyph with its name
 // inside it (the glyph plays its movement on hover), then its Duration, Delay, Easing and Plays, Stagger Children for
 // a group or section, and Hover for a button, a group or a picture. Play, at the group's top, replays it on the
 // canvas; so does every change. Motion is the same at every size: `editor` is the node's Desktop base.
@@ -185,7 +186,8 @@ export function MotionControls({ editor }: { editor: PropEditor }) {
   const theme = themeAnimTiming(editor.site.theme);
   // Every change plays it once on the canvas, once the canvas has drawn it (animation.md "The editor and Preview").
   const change = (anim: SiteAnim | undefined) => {
-    set({ anim });
+    // An entrance takes the theme's reveal off: the two would play at once.
+    set(anim && node.props.reveal === 'theme' ? { anim, reveal: undefined } : { anim });
     if (anim) playAfterEdit(node.id);
   };
   const patch = (p: Partial<SiteAnim>) => {
@@ -195,11 +197,27 @@ export function MotionControls({ editor }: { editor: PropEditor }) {
     change(next as SiteAnim);
   };
   const hovers = HOVER_TYPES.includes(node.type);
+  // The theme's reveal or the node's own entrance, never both: each turns the other off (animation.md "The model").
+  const reveals = node.props.reveal === 'theme';
+  const still = editor.site.theme.motion === 'none';
+  const revealHint = `Rises in with the theme's Motion, so the whole site moves alike.${
+    still
+      ? " Still while the theme's Motion is None. Choose one in Style."
+      : reveals
+        ? ' Choosing an Entrance turns it off.'
+        : a
+          ? ' Turning it on replaces the Entrance.'
+          : ''
+  }`;
+  const setReveal = (on: boolean) => {
+    set(on ? { reveal: 'theme', anim: undefined } : { reveal: undefined });
+    if (on) playAfterEdit(node.id);
+  };
   return (
     <PanelSection
       title="Motion"
       aside={
-        a ? (
+        a || reveals ? (
           <Tooltip label="Play on the canvas">
             <button
               type="button"
@@ -215,6 +233,7 @@ export function MotionControls({ editor }: { editor: PropEditor }) {
       }
     >
       <style>{GLYPH_CSS}</style>
+      <SwitchField label="Theme Reveal" hint={revealHint} checked={reveals} onChange={setReveal} />
       <Field label="Entrance" inside>
         <PictureChoice
           inside="Entrance"

@@ -61,7 +61,7 @@ describe('the model', () => {
     });
   });
 
-  it('reads anim and hover as props, and drops them from Tablet and Phone', () => {
+  it('reads anim, hover and reveal as props, and drops them from Tablet and Phone', () => {
     expect(parseProps({ anim: { effect: 'flip' }, hover: 'lift' })).toEqual({
       anim: { effect: 'flip' },
       hover: 'lift',
@@ -72,7 +72,9 @@ describe('the model', () => {
         id: 'r1',
         type: 'section',
         props: { anim: { effect: 'fade' } },
-        overrides: { phone: { anim: { effect: 'flip' }, hover: 'grow', hidden: true } },
+        overrides: {
+          phone: { anim: { effect: 'flip' }, hover: 'grow', reveal: 'theme', hidden: true },
+        },
         children: [],
       }),
       defaultSiteTheme(),

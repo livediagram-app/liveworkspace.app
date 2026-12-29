@@ -611,7 +611,13 @@ that is visual is picked by its picture, never by a word list.
     A fill chosen after keeps the picture and video, so choosing Picture or Video again brings them back.
 - **Motion** (every section and node; [Animation](../030-site/animation.md); Thomas, 2026-12-29: "make it possible to
   add the sort of animations one might expect on a website, like fades etc and then let me configure them in the
-  right sidebar"): **Play** at the group's top right replays it on the canvas. **Entrance** as twelve small tiles,
+  right sidebar"): **Play** at the group's top right replays it on the canvas. **Theme Reveal** first, a switch
+  (Thomas, 2026-12-29: a person can turn on the theme's reveal without the AI): its hint says what it is, "Rises in
+  with the theme's Motion, so the whole site moves alike.", and what it does to an Entrance: with one chosen, "Turning
+  it on replaces the Entrance."; while on, "Choosing an Entrance turns it off."; with the theme's Motion None, "Still
+  while the theme's Motion is None. Choose one in Style.". A node has a reveal or an entrance, never both: switching
+  it on takes the Entrance off (back to None) and choosing an Entrance switches it off, each one undo step, and
+  either plays once on the canvas. **Entrance** as twelve small tiles,
   four across, each a glyph of its movement with its name inside it (no readout above): **None**, **Fade**, **Fade
   Up**, **Fade Down**, **Fade Left**, **Fade Right**, **Zoom In**, **Zoom Out**, **Blur In**, **Slide Up**, **Flip**
   and **Rise**; a tile's glyph plays its movement while it is hovered. With one chosen: **Duration** (a slider, 0.2 s

@@ -13,8 +13,9 @@ the same keyframes played from the editor's side in Preview and on the canvas, a
 
 ## The model
 
-`NodeProps.anim` (absent: none) and `NodeProps.hover` (absent: none), on Desktop's props only: an animation is the
-same at every size, so an override never holds one (`parseProps` drops them from Tablet and Phone).
+`NodeProps.anim` (absent: none), `NodeProps.hover` (absent: none) and `NodeProps.reveal` (absent: none), on Desktop's
+props only: an animation is the same at every size, so an override never holds one (`parseOverrides` drops them from
+Tablet and Phone, and `MOTION_KEYS` writes an agent's to Desktop's base).
 
 - `anim.effect`, the entrance, from `ANIM_EFFECTS`:
 
@@ -47,6 +48,11 @@ same at every size, so an override never holds one (`parseProps` drops them from
   Twelve steps at most: a thirteenth child and on start with the twelfth.
 - `hover`, from `HOVER_EFFECTS`, on a button, a group or a picture: **Lift** (up 4 px with a soft shadow), **Grow**
   (to 103%), **Glow** (an accent halo) or **Tilt** (a slight turn in 3D).
+- `reveal: 'theme'`, the **Theme Reveal**: the node fades and rises in as it comes into view with the theme's own
+  Motion (its duration, rise and easing), so every node with it moves alike and follows a change of Motion in Style,
+  where an entrance is the node's own and keeps its settings. With the theme's Motion None it stays still. A node has
+  one or the other: both would play at once, so the Design panel turns the other off when one is chosen; a node an
+  agent gave both plays its entrance.
 
 The theme's Motion ([Theme Studio](theme-studio.md) "Shape and Motion") gives each animation its default duration
 and easing, and is not a switch over them: an animation chosen on a node plays whatever the Motion, None included.

@@ -154,3 +154,45 @@ describe('Play', () => {
     host.remove();
   });
 });
+
+describe('Theme Reveal', () => {
+  it('is a switch that says what it is, and turns the theme reveal on and off', () => {
+    render(<MotionControls editor={editorFor(node('text', { text: 'Hi' }))} />);
+    const sw = screen.getByRole('switch', { name: 'Theme Reveal' });
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    expect(
+      screen.getByText("Rises in with the theme's Motion, so the whole site moves alike."),
+    ).toBeTruthy();
+    fireEvent.click(sw);
+    expect(set).toHaveBeenCalledWith({ reveal: 'theme', anim: undefined });
+  });
+
+  it('replaces an entrance, and says so before it does', () => {
+    render(<MotionControls editor={editorFor(node('text', { anim: { effect: 'fade' } }))} />);
+    expect(screen.getByText(/Turning it on replaces the Entrance\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole('switch', { name: 'Theme Reveal' }));
+    expect(set).toHaveBeenCalledWith({ reveal: 'theme', anim: undefined });
+  });
+
+  it('is turned off by choosing an entrance, which it says while on; Play replays it', () => {
+    render(<MotionControls editor={editorFor(node('text', { reveal: 'theme' }))} />);
+    expect(screen.getByRole('switch', { name: 'Theme Reveal' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(screen.getByText(/Choosing an Entrance turns it off\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Play/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Fade Up' }));
+    expect(set).toHaveBeenCalledWith({ anim: { effect: 'fade-up' }, reveal: undefined });
+    fireEvent.click(screen.getByRole('switch', { name: 'Theme Reveal' }));
+    expect(set).toHaveBeenCalledWith({ reveal: undefined });
+  });
+
+  it("says it stays still while the theme's Motion is None", () => {
+    const editor = editorFor(node('text', { text: 'Hi' }));
+    editor.site = { ...editor.site, theme: { ...editor.site.theme, motion: 'none' } };
+    render(<MotionControls editor={editor} />);
+    expect(
+      screen.getByText(/Still while the theme's Motion is None\. Choose one in Style\./),
+    ).toBeTruthy();
+  });
+});

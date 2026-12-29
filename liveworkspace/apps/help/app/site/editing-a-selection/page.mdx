@@ -4,13 +4,13 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'Editing a Selection',
   description:
-    'Change what you select on a livesites page: its words, link, picture, layout, colours and visibility, and add, copy, remove and reorder the items in a section.',
+    'Change what you select on a livesites page: its words, link, picture, layout, colours and motion, and add, copy, remove and reorder the items in a section.',
   path: '/help/site/editing-a-selection/',
 });
 
 <ArticleLayout path="site/editing-a-selection" title="Editing a Selection" description="Change the words, link, picture, layout and colours of what you select." categoryTitle="Your Site" categorySlug="site">
 
-Select anything on the page, a whole section or one heading, button or picture in it, and the **Design** panel on the right shows its settings. On a phone, press **Design** in the toolbar and they open as a sheet. Only what applies to your selection is shown, in groups: **Content**, **Link**, **Image** and **Frame**, a section's items, **Layout**, **Colour** and **Visibility**.
+Select anything on the page, a whole section or one heading, button or picture in it, and the **Design** panel on the right shows its settings. On a phone, press **Design** in the toolbar and they open as a sheet. Only what applies to your selection is shown, in groups: **Content**, **Link**, **Image** and **Frame**, a section's items, **Layout**, **Colour**, **Motion** and **Visibility**.
 
 Every setting has the same shape: its name on the left, what it is set to on the right of that line, and the control below. A choice you can see is picked by its picture: alignment, direction, how a picture fits and its shape, and a button's look. The panel edits the breakpoint of the device shown; see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
 
@@ -65,6 +65,17 @@ The header's links are your pages. Its **Links** list moves them, **Hide from Na
 ## Colour
 
 **Background** and **Text** are your site's colours, so a change of style carries through. **Auto**, the slashed circle, leaves the colour to the section. Rest on a swatch to see its name.
+
+## Motion
+
+How the selection moves as it comes into view, and as the pointer rests on it. It is the same at every device size, and every change plays once on the canvas; **Play**, at the top of the group, plays it again.
+
+- **Theme Reveal**: a switch. The selection rises in with your site's own Motion, set in [Style](/help/site/style/), so everything with it moves alike and changes together when you pick another Motion. With the site's Motion set to **None** it stays still.
+- **Entrance**: the selection's own movement, such as **Fade Up**, **Slide Up** or **Rise** (a heading's words one by one), with its **Duration**, **Delay**, **Easing** and whether it **Plays** once or every time it comes into view. A group or section can **Stagger Children**, so a grid cascades.
+- A selection has a Theme Reveal or an Entrance, not both: turning Theme Reveal on takes the Entrance off, and choosing an Entrance turns Theme Reveal off. The switch's note says which will happen.
+- **Hover**, for a button, a group or a picture: **Lift**, **Grow**, **Glow** or **Tilt**.
+
+Everything plays on the canvas as you work, as it will for visitors. Anything already in view is shown at once, and nothing waits hidden while you edit. With reduced motion on your device, or **Reduce Motion** in Settings, nothing moves.
 
 ## Visibility
 
