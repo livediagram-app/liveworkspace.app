@@ -27,7 +27,7 @@ export const CLUB_SITE: SiteTemplate = {
     'outdoors',
   ],
   theme: templateTheme({
-    type: themeType('space-grotesk', 'dm-sans', 700, 1.4, {
+    type: themeType('space-grotesk', 'dm-sans', 700, 1.36, {
       headingTracking: -0.025,
       baseSize: 17,
     }),
