@@ -21,8 +21,6 @@
     "@livesites/api-schema": "workspace:*",
     "@livesites/design": "workspace:*",
     "@livesites/templates": "workspace:*",
-    "@liveworkspace/ai": "workspace:^",
-    "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/edit-operations": "workspace:*",
     "@liveworkspace/icons": "workspace:*"
   },
