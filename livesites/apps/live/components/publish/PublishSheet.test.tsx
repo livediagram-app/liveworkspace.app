@@ -339,6 +339,17 @@ describe('the Publish sheet', () => {
     expect(screen.getByRole('button', { name: 'Check Again' })).toBeTruthy();
   });
 
+  it('says how many days a domain that never connected has left, and nothing once Live', () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const { unmount } = show(
+      liveStatus({ domain: domain({ releasesAt: Date.now() + 5.5 * DAY }) }),
+    );
+    expect(screen.getByText("6 days left to connect it, then it's released.")).toBeTruthy();
+    unmount();
+    show(liveStatus({ domain: domain({ state: 'live', releasesAt: Date.now() + DAY }) }));
+    expect(screen.queryByText(/left to connect it/)).toBeNull();
+  });
+
   it('shows Issuing Certificate, an error with its detail, and Live', () => {
     const { unmount } = show(liveStatus({ domain: domain({ state: 'issuing' }) }));
     expect(screen.getByText(/Issuing certificate/)).toBeTruthy();
