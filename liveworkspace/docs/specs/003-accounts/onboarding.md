@@ -130,7 +130,7 @@ owner, 2026-12-11).
    checkout. It comes back to the welcome at Start (subscription.md "Back from the checkout"). **Not Now** is
    Continue, with nothing started. Someone already on Pro sees "You're on Pro" in its place, and Continue. With Pro
    off in the build the step isn't there, and the flow is five steps.
-7. **Start: "Create your first masterpiece."** (owner, 2026-12-12). The picture shows the seven apps by name only, none
+7. **Start: "Create your first masterpiece."** (owner, 2026-12-12). The picture shows every app by name only, none
    chosen at first; pressing one chooses it (raised and lit), pressing it again shows every app again. Nothing is
    picked for the person: the button reads **Pick a Starting Point** and waits until a tile is chosen, then reads
    **Open <template>**. Each tile is a start from that app's welcome manifest (`@<app>/templates/welcome.json`), opened

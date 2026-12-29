@@ -96,7 +96,7 @@ export function AllAppsHome({
       home={home}
       lede={lede}
       title="Help for every app"
-      note="One help centre for all six apps"
+      note="One help centre for every app"
       afterHero={<PickAnApp counts={site.facts.guideCounts ?? {}} />}
     />
   );

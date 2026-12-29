@@ -191,7 +191,7 @@ moves between them, and the one account that joins them.
    columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
    closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
    orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and every listed app's prism
-   (seven since livesites) evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
+   evenly spaced on one ring round it, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
    its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
    or focus; each is a link to its site that lifts and rings in its accent on hover. Two people are at work on the
@@ -421,8 +421,8 @@ sentence is that calls are never recorded, and livehuddle's "Relayed, never reco
 The terms have a Calls section saying the same in a sentence, and that calls may be limited to audio or paused (the
 [calls kill switch](../../../../livehuddle/docs/specs/016-platform/calls-kill-switch.md)). Every app is MIT-licensed, and the terms say so app by app. Wherever
 either page names all the apps (each page's description, the terms' opening and The software), it names every listed
-app, seven today (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites), and so do the site's own
-description (`app/layout.tsx`) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
+app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesites), and so do the site's own
+description (`app/layout.tsx`, which the Open Graph and X cards reuse; it says the apps are shared with your team and your AI agents, in its first sentence so a search result's cut never drops that) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
 any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. livesites's
 part, in both pages, says that a site its owner publishes (at `<name>.livesites.app`) is public web content its owner
 is responsible for, that anyone can report one, and that one may be taken down

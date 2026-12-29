@@ -1,4 +1,4 @@
-// The new tab's own backdrop (extension.md "New tab"): liveworkspace as one place. Six threads, one per app in its own
+// The new tab's own backdrop (extension.md "New tab"): liveworkspace as one place. A thread for each app in its own
 // colour, rise out of the calm left (where the words sit), each carrying a small piece of its app's work (a flowchart,
 // a board, a page, shapes, a table of people, a page tree) along the open strip under the box, then sweep up and away
 // behind What you can make, crossing as they go. Static SVG in the apps' ramps (@liveworkspace/brand): no motion,

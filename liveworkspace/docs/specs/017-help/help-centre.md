@@ -131,7 +131,7 @@ shared title, and the layout takes the shown title and description from the regi
   and Tricks cards beside it; the app's category sections, each card with its scene; and the dark Still Stuck band.
   Each app keeps its own home layout (`HelpHomeLayout`), now naming categories from the one catalogue.
 - **The All Apps home** (`www.liveworkspace.app/help`): "Help for every app", the guide count across apps, search
-  and Popular chips; **Pick an App**, a tile for each of the seven apps, each with its mark on a band in its palette,
+  and Popular chips; **Pick an App**, a tile for each app, each with its mark on a band in its palette,
   its line and its guide count, linking to its help, three across on a computer and two from `sm`, the last tile
   centred on its row, as the Explorer's All Apps tiles are; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
   and sharing); **Written once, for every app**, the shared categories with their scenes in slate and the five-app
