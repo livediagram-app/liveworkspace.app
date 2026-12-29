@@ -5,6 +5,7 @@ import {
   articleBySlug,
   articlesForApp,
   articlesForTopic,
+  blogAppsIn,
   isBlogApp,
   lastChanged,
   longDate,
@@ -30,6 +31,20 @@ describe('the blog’s lookups', () => {
     expect(articlesForTopic('knowledge').map((a) => a.slug)).toEqual(['move-wiki-from-notion']);
     expect(isBlogApp('liveplanner')).toBe(true);
     expect(isBlogApp('liveworkspace')).toBe(false);
+  });
+
+  it('lists an app held until launch only in a local stack', () => {
+    const six = [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ];
+    expect(blogAppsIn('production')).toEqual(six);
+    expect(blogAppsIn('staging')).toEqual(six);
+    expect(blogAppsIn('development')).toEqual([...six, 'livesites']);
   });
 
   it('files every guide under a topic, and every topic has a guide', () => {

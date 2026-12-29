@@ -1099,11 +1099,13 @@ and date, with **RSS Feed** at the heading's end. Last, the front door's closing
 "Every app, on one free account." and **Create Your Free Account** (back to the page after), **Open Explorer** for
 someone signed in, in the same box.
 
-**Filters.** An app's page is the front page with its chip on and only its guides. One with no guides yet keeps its
-hero and chips and says so in a card: the app's mark, "No <app> Guides Yet", "The first ones are on their way. Until
-then, start from a template or see what others have made.", **Browse Templates** (the app's `/templates`) and **See the
-Community**; it is `noindex` and left out of the sitemap until it has a guide. A topic's page names the topic in the
-hero (the eyebrow **Blog**, a link back), its line under it, and no chip on.
+**Filters.** An app's page is the front page with its chip on and only its guides. The apps are the listed ones: an app
+unlisted until launch ([Unlisted until launch](../002-architecture/integrating-an-app.md#unlisted-until-launch)) has no
+chip, filter page, share card or sitemap row in staging and production (`blogAppsIn`), only in a local stack. One with
+no guides yet keeps its hero and chips and says so in a card: the app's mark, "No <app> Guides Yet", "The first ones are
+on their way. Until then, start from a template or see what others have made.", **Browse Templates** (the app's
+`/templates`) and **See the Community**; it is `noindex` and left out of the sitemap until it has a guide. A topic's
+page names the topic in the hero (the eyebrow **Blog**, a link back), its line under it, and no chip on.
 
 **The guide page** (`/blog/<slug>`): a breadcrumb (**Blog** / its topic), its apps, the title, the lede, "By the
 liveworkspace Team · Updated <day> · <n> min read" and its picture beside them from `lg`. Then three columns from
