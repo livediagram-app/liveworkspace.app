@@ -72,6 +72,12 @@ shard adds `--shard=n/3`).
 - `@liveworkspace/vitest-config/react-compiled`: `reactCompiled()`, the Vite plugin (in `baseConfig`) that runs a
   module imported as `./useThing?compiled` through the React Compiler, for a test of what the editors' build
   memoises. A config that does not build on `defineProject` lists it in its own `plugins`.
+- `@liveworkspace/vitest-config/local-paths`: `localPaths()`, the Vite plugin (in `baseConfig`) that rewrites
+  `vitest related <files>` and `--coverage.include=<files>` to the package's own paths. Both read a path from the
+  package (`src/x.ts`), so a path from the repo root (`packages/x/src/x.ts`) or an absolute one, as an agent in a
+  worktree under `.claude/worktrees/` gives them, found no tests and covered 0 files (Work Tracker 2040). The same
+  command now works in a worktree and in the main checkout. A config that does not build on `defineProject` lists it
+  in its own `plugins`.
 - `@liveworkspace/vitest-config/axe`: `axeViolations(options?)`, axe-core over the rendered document in jsdom, as
   `rule: target` strings (empty when clean). It leaves out colour contrast and the whole-page rules a component test
   cannot meet; render the component inside a `<main>` so the "region" rule judges only what the component portals.

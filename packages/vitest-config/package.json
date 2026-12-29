@@ -39,6 +39,10 @@
       "types": "./react-compiled.d.ts",
       "default": "./react-compiled.js"
     },
+    "./local-paths": {
+      "types": "./local-paths.d.ts",
+      "default": "./local-paths.js"
+    },
     "./appearance-reads": {
       "types": "./appearance-reads.d.ts",
       "default": "./appearance-reads.js"
