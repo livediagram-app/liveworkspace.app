@@ -11,6 +11,7 @@ import {
   type CanvasComponent,
   type Element,
 } from '@livesites/design';
+import { withoutContactChoosers } from '@livesites/design/site';
 import { redactTabDataForCommunity } from '@liveworkspace/community/app';
 import { redactTabDataAuthors } from '../comments';
 import { copyDataWithoutPeople, ownIdIs } from '@liveworkspace/api-kit/hidden-people';
@@ -340,7 +341,8 @@ export async function exportSiteCopy(
   // Every fresh tab id minted up front, so a tab or element link on one tab can be re-pointed at its sibling's copy.
   const tabIdMap = new Map(rows.map((row) => [row.id, crypto.randomUUID()]));
   const tabs = rows.map((row) => {
-    const remapped = remapTabDataLinks(row.data, tabIdMap);
+    // A copy names no one as a Contact form's plan chooser (section-library.md "Who chose the plan").
+    const remapped = withoutChoosersInData(remapTabDataLinks(row.data, tabIdMap));
     return {
       id: tabIdMap.get(row.id)!,
       name: row.name,
@@ -384,6 +386,18 @@ export async function exportSiteCopy(
     ...(components.length > 0 ? { components } : {}),
     ...(rules ? { automations: rules } : {}),
   };
+}
+
+// A tab's stored `data` with no Contact form's `chosenBy`: parsed only when it names one.
+export function withoutChoosersInData(data: string): string {
+  if (!data.includes('"chosenBy"')) return data;
+  try {
+    const tab = JSON.parse(data) as { site?: { sections?: { id?: unknown; sendTo?: unknown }[] } };
+    const site = withoutContactChoosers(tab.site);
+    return site === tab.site ? data : JSON.stringify({ ...tab, site });
+  } catch {
+    return data;
+  }
 }
 
 // Re-point the tab / element links inside one tab's stored `data` JSON at the copy's tab ids. The data is only

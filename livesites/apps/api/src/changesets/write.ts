@@ -12,6 +12,7 @@ import {
   type ElementOp,
   type Tab,
 } from '@livesites/design';
+import { stampContactChoosers } from '@livesites/design/site';
 import {
   insertChangesetPartStatement,
   insertChangesetStatement,
@@ -75,6 +76,9 @@ export async function writeChangeset(env: SiteEnv, w: ChangesetWrite): Promise<W
   const expected = w.stored?.rev ?? 0;
   const rev = expected + 1;
   const now = Date.now();
+  // Who chose each Contact form's plan (section-library.md "Who chose the plan"): the stored site's, else this author.
+  const site = stampContactChoosers(w.next.site, w.stored?.tab.site, w.author.id);
+  const stamped = site === w.next.site ? w.next : { ...w.next, site };
   const writtenAs = (id: string): ChangesetWritten => ({
     id,
     tabId: w.tabId,
@@ -113,7 +117,7 @@ export async function writeChangeset(env: SiteEnv, w: ChangesetWrite): Promise<W
     try {
       const write = () =>
         env.SITE_DB.batch([
-          ...tabWriteStatements(env, w.siteId, w.next, w.orderIndex, { expected }, now),
+          ...tabWriteStatements(env, w.siteId, stamped, w.orderIndex, { expected }, now),
           insertChangesetStatement(env, record),
           insertChangesetPartStatement(env, record.id, 'ops', parts.ops),
           insertChangesetPartStatement(env, record.id, 'inverse', parts.inverse),

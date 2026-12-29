@@ -1,9 +1,11 @@
 // POST /api/internal/site-contact (docs/specs/015-api/api.md "Internal"): a published livesites Contact form's card,
-// from livesites's api with its key (LIVEPLANNER_KEY_LIVESITES), never a person's identity. The site's owner must still
-// edit the plan whole (the index's grant for them, asked with this app's key): a plan they lost, or one in the Trash,
-// takes nothing. Then the plan's room makes one card in the type and status the site chose.
+// from livesites's api with its key (LIVEPLANNER_KEY_LIVESITES), never a person's identity. `owner` is the person who
+// chose the plan for the form (livesites's `sendTo.chosenBy`, else the site's owner), who must still edit the plan
+// whole (the index's grant for them, asked with this app's key): a plan they lost, or one in the Trash, takes nothing.
+// Then the plan's room makes one card in the type and status the site chose.
 //
-//   Body `answers?` ([{ label, value }]) fills the type's custom fields of the same labels.
+//   Body `answers?` ([{ label, value }]) fills the type's custom fields of the same labels; `check: true` only asks
+//   whether the card could be made for them (200 { reachable: true }, or the same 403), and makes none.
 //   201 { made: true }; 401 bad key; 400 invalid; 403 not_editor; 409 gone; 413 full; 429 busy; 503 unavailable
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { levelAtLeast } from '@liveplanner/api-schema';
@@ -74,6 +76,8 @@ export async function handleSiteContact(request: Request, env: Env): Promise<Res
     grant.grant.trashed
   )
     return refuse(403, 'not_editor');
+  // A reach check (livesites's editor asking whether the form's chooser still edits the plan): no card.
+  if (body.check === true) return json({ reachable: true }, { status: 200 });
   const outcome = await planRoom(env, planId).siteContact({
     siteId,
     siteName: text(body.siteName, 200),

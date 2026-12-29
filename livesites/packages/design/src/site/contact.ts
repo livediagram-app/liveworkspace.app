@@ -14,6 +14,8 @@ function sectionRoot(site: Pick<Site, 'components'>, section: SiteSection): Site
 }
 
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
+/** An account id, as the api stamps it. */
+const PERSON = /^[A-Za-z0-9_.:@-]{1,200}$/;
 const NAME_MAX = 200;
 const STATUS_MAX = 100;
 
@@ -32,8 +34,19 @@ export function parseSendTo(v: unknown): ContactSendTo | undefined {
   const status = str(r.status, STATUS_MAX);
   if (!planId || !cardTypeId || !status) return undefined;
   const planName = str(r.planName, NAME_MAX);
-  return { kind: 'plan', planId, cardTypeId, status, ...(planName ? { planName } : {}) };
+  const chosenBy = chooserOf(r);
+  return {
+    kind: 'plan',
+    planId,
+    cardTypeId,
+    status,
+    ...(planName ? { planName } : {}),
+    ...(chosenBy ? { chosenBy } : {}),
+  };
 }
+
+const chooserOf = (r: Record<string, unknown>): string | null =>
+  typeof r.chosenBy === 'string' && PERSON.test(r.chosenBy) ? r.chosenBy : null;
 
 /** A section's stored destination: a complete one, or Plan chosen with its plan, type or column still to pick (kept
  *  so the choice sticks; the build reads it with parseSendTo, which sends an incomplete one to email). */
@@ -45,13 +58,65 @@ export function parseStoredSendTo(v: unknown): ContactSendTo | undefined {
   const id = (x: unknown) => (typeof x === 'string' && ID.test(x) ? x : '');
   const planId = id(r.planId);
   const planName = planId ? str(r.planName, NAME_MAX) : null;
+  const chosenBy = planId ? chooserOf(r) : null;
   return {
     kind: 'plan',
     planId,
     cardTypeId: planId ? id(r.cardTypeId) : '',
     status: planId ? (str(r.status, STATUS_MAX) ?? '') : '',
     ...(planName ? { planName } : {}),
+    ...(chosenBy ? { chosenBy } : {}),
   };
+}
+
+type StoredSection = { id?: unknown; sendTo?: unknown };
+type SectionsOnly = { sections?: readonly StoredSection[] } | null | undefined;
+
+const planOf = (section: StoredSection | undefined): Record<string, unknown> | null => {
+  const send = section?.sendTo;
+  if (!send || typeof send !== 'object') return null;
+  const r = send as Record<string, unknown>;
+  return r.kind === 'plan' ? r : null;
+};
+
+/**
+ * The api's stamp on a site it is about to store (section-library.md "Who chose the plan"): each Plan destination's
+ * `chosenBy` is the stored site's for the same section and plan, else the writer's. Whatever `next` itself says there
+ * is never kept. Answers `next` itself when nothing changes, so a caller comparing sites sees no change.
+ */
+export function stampContactChoosers<T extends SectionsOnly>(
+  next: T,
+  stored: SectionsOnly,
+  writer: string,
+): T {
+  const list: readonly StoredSection[] | undefined = next?.sections;
+  if (!next || !list) return next;
+  const before = new Map<unknown, Record<string, unknown>>();
+  for (const s of stored?.sections ?? []) {
+    const plan = planOf(s);
+    if (plan) before.set(s.id, plan);
+  }
+  const mine = PERSON.test(writer) ? writer : null;
+  let changed = false;
+  const sections = list.map((s): StoredSection => {
+    const plan = planOf(s);
+    if (!plan) return s;
+    const was = before.get(s.id);
+    const kept =
+      was && was.planId === plan.planId && typeof was.chosenBy === 'string' ? was.chosenBy : null;
+    const chosenBy = kept ?? mine;
+    if (chosenBy === null ? !('chosenBy' in plan) : plan.chosenBy === chosenBy) return s;
+    changed = true;
+    const rest = { ...plan };
+    delete rest.chosenBy;
+    return { ...s, sendTo: chosenBy ? { ...rest, chosenBy } : rest };
+  });
+  return changed ? { ...next, sections } : next;
+}
+
+/** A site with no chooser on any form: what a copy carries, so its new owner is asked for, never the source's people. */
+export function withoutContactChoosers<T extends SectionsOnly>(site: T): T {
+  return stampContactChoosers(site, null, '');
 }
 
 /** Where the section's answers go: its own choice, else the owner's account email. */

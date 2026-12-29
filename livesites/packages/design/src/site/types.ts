@@ -635,7 +635,16 @@ export type SiteSection = {
 /** A Contact form's destination: the owner's verified account email, or one card in a liveplanner plan. */
 export type ContactSendTo =
   | { kind: 'email' }
-  | { kind: 'plan'; planId: string; planName?: string; cardTypeId: string; status: string };
+  | {
+      kind: 'plan';
+      planId: string;
+      planName?: string;
+      cardTypeId: string;
+      status: string;
+      /** Who chose the plan (their account id): stamped by the api on every save, never read from a client
+       *  (section-library.md "Who chose the plan"). Absent on a form saved before it, or on a copy: its owner. */
+      chosenBy?: string;
+    };
 
 export type SiteSeo = {
   /** The meta description and social card text; absent uses the site's. */

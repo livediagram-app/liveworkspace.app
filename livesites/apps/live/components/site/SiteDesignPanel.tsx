@@ -159,6 +159,7 @@ export function SiteDesignPanel() {
       {node === root && isContactForm(site, section) ? (
         <ContactSendTo
           section={section}
+          site={site}
           form={{
             siteName: site.settings.name,
             fields: contactFields(sectionRoot(site, section)).map(({ label, kind }) => ({

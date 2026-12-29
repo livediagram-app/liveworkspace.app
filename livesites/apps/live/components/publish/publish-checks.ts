@@ -2,7 +2,7 @@
 // what the editor can already see would stop it or make the site worse, from the site as it is now. A heads-up, not
 // the gate: the build's own checks still decide. Pure.
 import type { PublishProblem } from '@livesites/api-schema/publish';
-import { kindLabel } from '@livesites/templates/site';
+import { isPlaceholderLink, kindLabel } from '@livesites/templates/site';
 import {
   isConnected,
   isConnectedKind,
@@ -54,7 +54,12 @@ export function pagesLine(titles: readonly string[]): string {
 
 type Found = { route: string; nodeId: string };
 
-export function publishContents(site: Site): PublishContents {
+/** `unreachablePlans`: the Contact forms, by section id, whose plan its chooser can no longer edit (the api's reach
+ *  check, useContactReach). */
+export function publishContents(
+  site: Site,
+  unreachablePlans: ReadonlySet<string> = new Set(),
+): PublishContents {
   const pages = site.pages.length;
   const notes: PublishNote[] = [];
   if (pages === 0) {
@@ -71,8 +76,12 @@ export function publishContents(site: Site): PublishContents {
   const home = site.pages.find((p) => p.route === '/')?.route ?? site.pages[0]!.route;
   const remote: Found[] = [];
   const undescribed: Found[] = [];
+  const placeholders: Found[] = [];
   const seenRemote = new Set<string>();
   const walk = (node: SiteNode, route: string) => {
+    // A social site's bare home page a footer line was built with, not yet the person's own page.
+    if ((node.type === 'link' || node.type === 'button') && isPlaceholderLink(node.props.link))
+      placeholders.push({ route, nodeId: node.id });
     if (node.type === 'image') {
       const src = node.props.src;
       if (isRemotePicture(src) && !seenRemote.has(src!)) {
@@ -110,6 +119,15 @@ export function publishContents(site: Site): PublishContents {
         blocking: false,
       });
     }
+    if (isContactForm(site, section) && unreachablePlans.has(section.id)) {
+      notes.push({
+        code: 'contact_plan_unreached',
+        route,
+        nodeId: sectionRoot(site, section).id,
+        message: `The plan the form on ${where(route)} sends to can’t be reached. Its messages go to your email until it is chosen again.`,
+        blocking: false,
+      });
+    }
     // A connected section left unconnected publishes its "Nothing to show yet" note to every visitor.
     if (isConnectedKind(section.kind) && !isConnected(section)) {
       notes.push({
@@ -142,6 +160,19 @@ export function publishContents(site: Site): PublishContents {
       message: single
         ? `A picture on ${where(single.route)} has no description for screen readers.`
         : `${plural(undescribed.length, 'picture')} have no description for screen readers.`,
+      blocking: false,
+    });
+  }
+
+  if (placeholders.length > 0) {
+    const single = one(placeholders);
+    notes.push({
+      code: 'link_placeholder',
+      route: single?.route ?? null,
+      ...(single ? { nodeId: single.nodeId } : {}),
+      message: single
+        ? `A link on ${where(single.route)} still goes to a placeholder, a social site’s home page. Point it at your own page.`
+        : `${plural(placeholders.length, 'link')} still go to a placeholder, a social site’s home page. Point them at your own pages.`,
       blocking: false,
     });
   }

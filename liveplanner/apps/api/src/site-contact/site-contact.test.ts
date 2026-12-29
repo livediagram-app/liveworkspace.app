@@ -89,6 +89,21 @@ describe('POST /api/internal/site-contact', () => {
     expect(siteContact).not.toHaveBeenCalled();
   });
 
+  it('answers a reach check for the chooser without making a card', async () => {
+    const res = await post({ ...BODY, owner: 'u2', check: true });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ reachable: true });
+    expect(requestGrant).toHaveBeenCalledWith(
+      env,
+      { kind: 'delegate', personId: 'u2', teams: [] },
+      'p1',
+      null,
+    );
+    expect(siteContact).not.toHaveBeenCalled();
+    requestGrant.mockResolvedValueOnce({ ok: true, grant: { level: 'view', tabId: null } });
+    expect((await post({ ...BODY, check: true })).status).toBe(403);
+  });
+
   it('refuses a body without a plan, type or column, and says what the room said', async () => {
     expect((await post({ ...BODY, status: '' })).status).toBe(400);
     siteContact.mockResolvedValueOnce('gone');

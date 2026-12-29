@@ -52,9 +52,11 @@ import {
   publishSite,
   publishStatus,
   rollBack,
+  savedSite,
   type PublishContext,
   type RegistryApi,
 } from './publish-service';
+import { unreachablePlans } from './site-contact';
 import { siteRegistry } from './site-registry';
 
 /** Publishes under way, by design: one at a time per site. */
@@ -268,6 +270,14 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
           'Cache-Control': 'no-store',
         },
       });
+    }
+
+    // The Contact forms whose plan its chooser can no longer edit (section-library.md "Who chose the plan").
+    if (rest === 'contact-reach' && method === 'GET') {
+      if (!access.edit) return FORBIDDEN();
+      const site = await savedSite(pc.db, siteId);
+      const unreachable = site ? await unreachablePlans(env, site, meta.ownerId, siteId) : [];
+      return json({ unreachable }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     if (rest === 'rollback' && method === 'POST') {

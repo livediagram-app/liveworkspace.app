@@ -57,10 +57,11 @@ const base = (siteId: string) => `${API_BASE}/sites/${encodeURIComponent(siteId)
 async function call<T>(
   who: PublishWho,
   url: string,
-  init: { method?: string; body?: unknown } = {},
+  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
   const res = await apiFetch(url, {
     method: init.method ?? 'GET',
+    ...(init.signal ? { signal: init.signal } : {}),
     headers: await apiHeaders(who.ownerId, {
       share: who.shareCode,
       ...(init.body === undefined ? {} : { body: true }),
@@ -74,6 +75,11 @@ async function call<T>(
 
 export const loadPublishStatus = (who: PublishWho, siteId: string) =>
   call<PublishStatus>(who, base(siteId));
+
+/** The Contact forms whose plan its chooser can no longer edit, by section id (section-library.md "Who chose the
+ *  plan"). */
+export const loadContactReach = (who: PublishWho, siteId: string, signal?: AbortSignal) =>
+  call<{ unreachable: string[] }>(who, `${base(siteId)}/contact-reach`, { signal });
 
 export const rollBackTo = (who: PublishWho, siteId: string, buildId: string) =>
   call<PublishStatus>(who, `${base(siteId)}/rollback`, { method: 'POST', body: { buildId } });

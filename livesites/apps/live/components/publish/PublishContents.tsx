@@ -14,6 +14,7 @@ import {
 import type { PublishProblem } from '@livesites/api-schema/publish';
 import { useSite } from '@/components/site/useSite';
 import { publishContents } from './publish-checks';
+import { useContactReach } from './useContactReach';
 import { PanelHeading, Reveal } from './publish-ui';
 import { pagesWords } from './publish-words';
 
@@ -40,7 +41,11 @@ export function PublishContents({
   showMe: (problem: PublishProblem) => (() => void) | null;
 }) {
   const { site } = useSite();
-  const contents = useMemo(() => (site ? publishContents(site) : null), [site]);
+  const unreached = useContactReach(site);
+  const contents = useMemo(
+    () => (site ? publishContents(site, unreached) : null),
+    [site, unreached],
+  );
   const [all, setAll] = useState(false);
   if (!contents) return null;
   const { notes } = contents;

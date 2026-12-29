@@ -49,6 +49,7 @@ import { capStoredName } from '../names';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
 import { applyRoomLedger, fetchRoomLedger } from '../room-client';
 import type { TabSaveSite } from '../db/tab-save-site';
+import { stampContactChoosers } from '@livesites/design/site';
 import { grantOn, readBody, type SiteRouteContext } from './context';
 
 // Fields of the stored record, not of the tab body; a client echoing them back never stores them
@@ -213,8 +214,12 @@ export async function writeTabSave(
     // asked before the loop, so that ask overlaps the tab's own reads. With no profile (a guest who set no name, or
     // the accounts Worker out of reach) the writer is still the owner: the comments already stored stay locked.
     const writerParticipant = await writer;
+    // Who chose each Contact form's plan is the server's to say (section-library.md "Who chose the plan"): kept from
+    // the stored site for the same plan, else this writer, never what the save claims.
+    const site = stampContactChoosers(body.site, existingTab?.site, owner);
     const sanitised: Tab = {
       ...body,
+      ...(site ? { site } : {}),
       elements: rewriteCommentAuthors(
         body.elements,
         existingTab?.elements ?? [],

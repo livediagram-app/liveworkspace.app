@@ -4,18 +4,24 @@
 // with its card type and its column. The plans are the person's own (their token), and a plan's types and columns
 // are read from it. A form does one or the other. With none to choose, or from the dropdown's last option, it makes a
 // plan set up for the form ("A plan made for the answers") and sends to it.
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, Select } from '@livesites/ui';
 import { CompactEmptyState, PlanIcon } from '@liveworkspace/ui';
 import { useRowMotion } from '@liveworkspace/workbench/hooks/ui/useRowMotion';
 import type { ContactPlanAnswer, ContactPlanRequest } from '@livesites/api-schema';
 import type { CardTargetChoice, ListedSource } from '@liveworkspace/connected-content';
-import { sendToOf, type ContactSendTo as SendTo, type SiteSection } from '@livesites/design/site';
+import {
+  sendToOf,
+  type ContactSendTo as SendTo,
+  type Site,
+  type SiteSection,
+} from '@livesites/design/site';
 import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import { ConnectedError, connectedApi } from '@/lib/api/connected';
 import { PanelSection } from '../site-ui';
 import { useConnectedOwner } from '../connected/useConnectedReads';
 import { useContactPlanCreate } from './useContactPlanCreate';
+import { useContactReach } from '../../publish/useContactReach';
 
 type Kind = SendTo['kind'];
 const KINDS: readonly { id: Kind; label: string }[] = [
@@ -32,16 +38,21 @@ const NEW_PLAN = '__new_plan__';
 
 export function ContactSendTo({
   section,
+  site = null,
   form,
   onChange,
 }: {
   section: SiteSection;
+  /** The site, for the api's reach check of the form's plan. */
+  site?: Site | null;
   /** The site's name and the form's fields, for a plan made for it. */
   form: ContactPlanRequest;
   onChange: (next: SendTo) => void;
 }) {
   const ownerId = useConnectedOwner();
   const value = sendToOf(section);
+  // The person who chose the plan can no longer edit it (section-library.md "Who chose the plan").
+  const unreached = useContactReach(site).has(section.id);
   const planId = value.kind === 'plan' ? value.planId : '';
   const [plans, setPlans] = useState<{ list: ListedSource[]; error: string | null } | null>(null);
   const [targets, setTargets] = useState<{
@@ -199,6 +210,9 @@ export function ContactSendTo({
                 ) : null}
               </Select>
             )}
+            {unreached ? (
+              <Problem>The plan this form sends to can&rsquo;t be reached.</Problem>
+            ) : null}
             {plans?.error ? <Problem>{plans.error}</Problem> : null}
             {maker.error ? <Problem>{maker.error}</Problem> : null}
             {shown?.error ? <Problem>{shown.error}</Problem> : null}
@@ -253,7 +267,7 @@ export function ContactSendTo({
   );
 }
 
-function Problem({ children }: { children: string }) {
+function Problem({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="animate-slide-row-in text-xs text-red-700 dark:text-red-300">
       {children}

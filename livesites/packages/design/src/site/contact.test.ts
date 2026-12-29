@@ -9,6 +9,8 @@ import {
   parseStoredSendTo,
   parseSite,
   renderSitePage,
+  stampContactChoosers,
+  withoutContactChoosers,
   type Site,
   type SiteNode,
   type SiteSection,
@@ -175,5 +177,55 @@ describe('where the answers go', () => {
 
   it('has no forms to name on a site without a Contact form', () => {
     expect(hostContacts(siteWith({ kind: 'features' }))).toBeNull();
+  });
+});
+
+describe('who chose the plan (section-library.md "Who chose the plan")', () => {
+  const plan = (planId: string, chosenBy?: string) => ({
+    kind: 'plan' as const,
+    planId,
+    cardTypeId: 'lead',
+    status: 'new',
+    ...(chosenBy ? { chosenBy } : {}),
+  });
+  const siteOf = (...sections: { id: string; sendTo?: unknown }[]) => ({ sections });
+
+  it('keeps the stored chooser for the same plan, whatever the save claims', () => {
+    const stored = siteOf({ id: 'a', sendTo: plan('p1', 'u1') });
+    const next = siteOf({ id: 'a', sendTo: plan('p1', 'mallory') });
+    expect(stampContactChoosers(next, stored, 'u2').sections[0]!.sendTo).toEqual(plan('p1', 'u1'));
+  });
+
+  it('names the writer for a new plan, a changed plan, or a form the stored site lacks', () => {
+    const stored = siteOf({ id: 'a', sendTo: plan('p1', 'u1') });
+    const next = siteOf(
+      { id: 'a', sendTo: plan('p2', 'u1') },
+      { id: 'b', sendTo: plan('p1') },
+      { id: 'c', sendTo: { kind: 'email' } },
+    );
+    const out = stampContactChoosers(next, stored, 'u2');
+    expect(out.sections.map((s) => s.sendTo)).toEqual([
+      plan('p2', 'u2'),
+      plan('p1', 'u2'),
+      { kind: 'email' },
+    ]);
+  });
+
+  it('answers the same site when nothing changes', () => {
+    const stored = siteOf({ id: 'a', sendTo: plan('p1', 'u1') }, { id: 'c' });
+    const next = siteOf({ id: 'a', sendTo: plan('p1', 'u1') }, { id: 'c' });
+    expect(stampContactChoosers(next, stored, 'u2')).toBe(next);
+    expect(stampContactChoosers(undefined, stored, 'u2')).toBeUndefined();
+  });
+
+  it('takes every chooser off a copy', () => {
+    const out = withoutContactChoosers(siteOf({ id: 'a', sendTo: plan('p1', 'u1') }));
+    expect(out.sections[0]!.sendTo).toEqual(plan('p1'));
+  });
+
+  it('reads a stored chooser back, and drops one that is no account id', () => {
+    expect(parseSendTo(plan('p1', 'u1'))).toEqual(plan('p1', 'u1'));
+    expect(parseSendTo({ ...plan('p1'), chosenBy: '<x>' })).toEqual(plan('p1'));
+    expect(parseStoredSendTo(plan('p1', 'u1'))).toEqual(plan('p1', 'u1'));
   });
 });

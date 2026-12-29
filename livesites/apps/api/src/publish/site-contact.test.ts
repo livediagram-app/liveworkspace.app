@@ -1,6 +1,7 @@
 // A published Contact form's answers (docs/specs/040-publishing/hosting.md "Contact answers"): the live build names
 // the form and where it sends, the owner's own email or one card in a plan, never anything the post says.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Site } from '@livesites/design/site';
 import type { Env } from '../types';
 
 const site = vi.fn();
@@ -13,7 +14,8 @@ vi.mock('../email/client', async (real) => ({
   sendEmail: (...a: unknown[]) => sendEmail(...(a as [])),
 }));
 
-const { handleSiteContact, cardTitleOf, replyToOf } = await import('./site-contact');
+const { handleSiteContact, cardTitleOf, replyToOf, unreachablePlans } =
+  await import('./site-contact');
 
 const FIELDS = [
   { id: 'f_name', label: 'Your Name', kind: 'text' },
@@ -121,7 +123,39 @@ describe('POST /api/site-contact', () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
-  it("says a plan that refuses the card couldn't take it", async () => {
+  it("makes the card for the Editor who chose the plan, not the site's owner", async () => {
+    contactFile = {
+      siteName: 'Bakery',
+      contacts: {
+        sec_1: {
+          fields: FIELDS,
+          sendTo: { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new', chosenBy: 'u2' },
+        },
+      },
+    };
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
+    expect(((await planner.mock.calls[0]![0].json()) as { owner: string }).owner).toBe('u2');
+  });
+
+  it("emails the owner when the plan's chooser can no longer edit it, saying so", async () => {
+    contactFile = {
+      siteName: 'Bakery',
+      contacts: {
+        sec_1: {
+          fields: FIELDS,
+          sendTo: { kind: 'plan', planId: 'p1', cardTypeId: 'lead', status: 'new', chosenBy: 'u2' },
+        },
+      },
+    };
+    planner.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(201);
+    expect(emailOf).toHaveBeenCalledWith(expect.anything(), 'u1');
+    const msg = (sendEmail.mock.calls[0] as unknown[])[1] as Record<string, string>;
+    expect(msg.html).toContain('Two loaves');
+    expect(msg.html).toMatch(/The plan this form sends to can.{1,6}t be reached/);
+  });
+
+  it("says a plan whose type or column is gone couldn't take it", async () => {
     contactFile = {
       contacts: {
         sec_1: {
@@ -130,8 +164,38 @@ describe('POST /api/site-contact', () => {
         },
       },
     };
-    planner.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    planner.mockResolvedValueOnce(new Response(null, { status: 409 }));
     expect((await post({ siteId: 's1', sectionId: 'sec_1', answers })).status).toBe(409);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("names the forms whose plan its chooser can't edit, asking liveplanner's check and making no card", async () => {
+    const field = { id: 'f', type: 'field', props: { text: 'Name' } };
+    const form = (id: string, chosenBy?: string) => ({
+      id,
+      kind: 'contact',
+      pageId: 'pg',
+      root: { id: `${id}_r`, type: 'stack', props: {}, children: [field] },
+      sendTo: {
+        kind: 'plan',
+        planId: `p_${id}`,
+        cardTypeId: 'lead',
+        status: 'new',
+        ...(chosenBy ? { chosenBy } : {}),
+      },
+    });
+    const theSite = {
+      sections: [form('a', 'u2'), form('b'), { ...form('c'), sendTo: { kind: 'email' } }],
+    } as unknown as Site;
+    planner = vi.fn(async (req: Request) => {
+      const body = (await req.json()) as { owner: string; check?: boolean };
+      expect(body.check).toBe(true);
+      return new Response(null, { status: body.owner === 'u2' ? 403 : 200 });
+    });
+    expect(await unreachablePlans(env(), theSite, 'u1', 's1')).toEqual(['a']);
+    expect(planner).toHaveBeenCalledTimes(2);
+    planner = vi.fn(async () => new Response(null, { status: 503 }));
+    expect(await unreachablePlans(env(), theSite, 'u1', 's1')).toEqual([]);
   });
 
   it('refuses a site not live, a section the build does not name, an empty form, and a busy network', async () => {

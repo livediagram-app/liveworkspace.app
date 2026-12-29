@@ -11,6 +11,8 @@ import {
   type Page,
   type Tab,
 } from '@livesites/design';
+import { bakerySite } from '@livesites/site-build/testing';
+import type { Site } from '@livesites/design/site';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import type { ChangesetRecord } from '../db/changesets';
@@ -360,6 +362,27 @@ describe('the tab PUT', () => {
     );
     expect(data).not.toHaveProperty('rev');
     expect(data).not.toHaveProperty('siteId');
+  });
+
+  it("stamps who chose a Contact form's plan as the writer, never what the save claims, and keeps it after", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await siteItemWith([]);
+    const site = bakerySite();
+    const contact = site.sections.find((s) => s.kind === 'contact')!;
+    const plan = { kind: 'plan' as const, planId: 'p1', cardTypeId: 'lead', status: 'new' };
+    contact.sendTo = { ...plan, chosenBy: 'mallory' };
+    const sendToOf = () =>
+      (
+        JSON.parse(
+          db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string,
+        ) as { site: Site }
+      ).site.sections.find((s) => s.id === contact.id)!.sendTo;
+    expect((await save(db, [], { 'X-Allow-Empty': '1' }, { site })).status).toBe(200);
+    expect(sendToOf()).toEqual({ ...plan, chosenBy: OWNER });
+    // Another save claiming someone else keeps the stored chooser while the plan is the same.
+    contact.sendTo = { ...plan, chosenBy: 'user_other' };
+    expect((await save(db, [], { 'X-Allow-Empty': '1' }, { site })).status).toBe(200);
+    expect(sendToOf()).toEqual({ ...plan, chosenBy: OWNER });
   });
 
   it('merges a changeset the saver had not seen, and logs it', async () => {

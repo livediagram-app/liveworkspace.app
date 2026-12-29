@@ -16,6 +16,8 @@ const api = vi.hoisted(() => ({
 vi.mock('@/app/site/[id]/EditorContext', () => ({
   useOptionalEditorContext: () => ({ selfParticipant: { id: 'user_1' } }),
 }));
+const reach = vi.hoisted(() => ({ unreachable: new Set<string>() }));
+vi.mock('../../publish/useContactReach', () => ({ useContactReach: () => reach.unreachable }));
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/telemetry', () => ({ track }));
 vi.mock('@/lib/api/connected', () => {
@@ -65,6 +67,7 @@ const PLAN: SendTo = { kind: 'plan', planId: '', cardTypeId: '', status: '' };
 
 beforeEach(() => {
   seen.length = 0;
+  reach.unreachable = new Set();
   api.items.mockReset().mockResolvedValue([]);
   api.cardTargets.mockReset().mockResolvedValue(TARGETS);
   api.contactPlan.mockReset().mockResolvedValue(MADE);
@@ -73,6 +76,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Send Answers To, Plan', () => {
+  it("says when the plan's chooser can no longer edit it", async () => {
+    api.items.mockResolvedValue([
+      { kind: 'form', app: 'liveplanner', itemId: 'p1', name: 'Leads' },
+    ]);
+    reach.unreachable = new Set(['s1']);
+    render(
+      <Host start={{ kind: 'plan', planId: 'p1', cardTypeId: 'sc-enquiry', status: 'sc-new' }} />,
+    );
+    expect(
+      (await screen.findAllByRole('alert')).some((a) =>
+        /The plan this form sends to can.t be reached/.test(a.textContent ?? ''),
+      ),
+    ).toBe(true);
+  });
+
   it('offers to make a plan when there are none, in place of a dead end', async () => {
     render(<Host start={PLAN} />);
     expect(await screen.findByText('No plans yet')).toBeTruthy();

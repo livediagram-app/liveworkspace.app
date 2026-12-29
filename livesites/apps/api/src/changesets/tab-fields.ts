@@ -4,6 +4,7 @@
 // exists.
 import type { RoomOp } from '@livesites/api-schema';
 import { pageStepsOf, type Tab } from '@livesites/design';
+import { stampContactChoosers } from '@livesites/design/site';
 import { isTabRevStale, upsertTabAtRev } from '../db';
 import { TabTooLargeError } from '../limits';
 import type { SiteEnv } from '../types';
@@ -75,8 +76,11 @@ export async function writeTabAtRev(
     tokenName: string | null;
   },
 ): Promise<TabWrite> {
+  // Who chose each Contact form's plan (section-library.md "Who chose the plan"): the stored site's, else this author.
+  const site = stampContactChoosers(w.next.site, w.stored.tab.site, w.author.id);
+  const next = site === w.next.site ? w.next : { ...w.next, site };
   try {
-    const rev = await upsertTabAtRev(env, w.siteId, w.next, w.stored.orderIndex, w.stored.rev);
+    const rev = await upsertTabAtRev(env, w.siteId, next, w.stored.orderIndex, w.stored.rev);
     // Agent Made Changes for a write no changeset records (writeChangeset queues its own).
     if (w.tokenId)
       queueAgentChanged(env, {

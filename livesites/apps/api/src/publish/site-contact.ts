@@ -2,9 +2,17 @@
 // answers"): POST /api/site-contact, public, from the host's `/_contact/<section id>` (forwarded with the visitor's
 // network). The live build's `_host/contact.json` names the form's fields and where its answers go, so nothing the
 // post says chooses a destination: the site owner's verified account email, or one card in a liveplanner plan
-// through its internal door (LIVEPLANNER_KEY). Limited per network and per site. Nothing is kept here.
+// through its internal door (LIVEPLANNER_KEY), made for the person who chose the plan while they can still edit it,
+// else emailed to the owner (section-library.md "Who chose the plan"). Limited per network and per site. Nothing is
+// kept here.
 import { clientIp, clientNetwork } from '@liveworkspace/api-kit/client-ip';
-import type { ContactSendTo, HostContact } from '@livesites/design/site';
+import {
+  isContactForm,
+  parseSendTo,
+  type ContactSendTo,
+  type HostContact,
+  type Site,
+} from '@livesites/design/site';
 import { emailOf } from '../accounts/people';
 import { sendEmail } from '../email/client';
 import { contactEmail } from '../email/templates';
@@ -70,22 +78,82 @@ export function cardTitleOf(rows: readonly { label: string; value: string }[], s
   return (line || `Message from ${siteName}`).slice(0, TITLE_MAX);
 }
 
-async function toPlan(
-  env: Env,
-  owner: string,
-  send: Extract<ContactSendTo, { kind: 'plan' }>,
-  siteId: string,
-  siteName: string,
-  rows: { label: string; value: string }[],
-  replyTo: string | null,
-): Promise<number> {
+type PlanSend = Extract<ContactSendTo, { kind: 'plan' }>;
+
+/** Whose the card is (section-library.md "Who chose the plan"): the person who chose the plan, else, on a form saved
+ *  before the stamp or a copy, the site's owner. */
+export const chooserOf = (send: PlanSend, siteOwner: string): string => send.chosenBy ?? siteOwner;
+
+/** liveplanner's internal door, with livesites's key: its answer, or a status of our own when it isn't reached. */
+async function askPlanner(env: Env, body: Record<string, unknown>): Promise<number> {
   const key = env.LIVEPLANNER_KEY;
   if (!key || !env.LIVEPLANNER_API) {
     console.warn('[site-contact] plan not reached', { reason: 'no_key_or_binding' });
     return 503;
   }
+  try {
+    const res = await env.LIVEPLANNER_API.fetch(
+      new Request('https://planner.internal/api/internal/site-contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify(body),
+      }),
+    );
+    return res.status;
+  } catch (err) {
+    console.warn('[site-contact] plan not reached', { reason: String(err) });
+    return 502;
+  }
+}
+
+/** Whether the person who chose a form's plan can still edit it whole (liveplanner's `check`, which makes no card):
+ *  true, false when liveplanner says they can't, null when it couldn't say. */
+export async function planReachable(
+  env: Env,
+  send: PlanSend,
+  siteOwner: string,
+  siteId: string,
+): Promise<boolean | null> {
+  const status = await askPlanner(env, {
+    check: true,
+    owner: chooserOf(send, siteOwner),
+    planId: send.planId,
+    typeId: send.cardTypeId,
+    status: send.status,
+    siteId,
+  });
+  return status === 200 ? true : status === 403 ? false : null;
+}
+
+/** The Contact forms whose plan its chooser can no longer edit, by section id, for the editor's Send Answers To and
+ *  What Gets Published (`GET /api/sites/<id>/publish/contact-reach`). One whose reach liveplanner couldn't say is left
+ *  out: the editor warns only of what it knows. */
+export async function unreachablePlans(
+  env: Env,
+  site: Site,
+  siteOwner: string,
+  siteId: string,
+): Promise<string[]> {
+  const plans = site.sections.flatMap((s) => {
+    const send = isContactForm(site, s) ? parseSendTo(s.sendTo) : undefined;
+    return send?.kind === 'plan' ? [{ id: s.id, send }] : [];
+  });
+  const reach = await Promise.all(plans.map((p) => planReachable(env, p.send, siteOwner, siteId)));
+  return plans.filter((_, i) => reach[i] === false).map((p) => p.id);
+}
+
+/** 201 made; 403 the chooser can't edit the plan (the caller emails instead); else the refusal to pass on. */
+async function toPlan(
+  env: Env,
+  person: string,
+  send: PlanSend,
+  siteId: string,
+  siteName: string,
+  rows: { label: string; value: string }[],
+  replyTo: string | null,
+): Promise<number> {
   const body = {
-    owner,
+    owner: person,
     planId: send.planId,
     typeId: send.cardTypeId,
     status: send.status,
@@ -97,20 +165,14 @@ async function toPlan(
     siteId,
     siteName,
   };
-  try {
-    const res = await env.LIVEPLANNER_API.fetch(
-      new Request('https://planner.internal/api/internal/site-contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify(body),
-      }),
-    );
-    if (!res.ok) console.warn('[site-contact] plan refused', { status: res.status });
-    return res.ok ? 201 : res.status === 429 ? 429 : res.status === 413 ? 413 : 409;
-  } catch (err) {
-    console.warn('[site-contact] plan not reached', { reason: String(err) });
-    return 502;
-  }
+  const status = await askPlanner(env, body);
+  if (status >= 500) return status;
+  if (status !== 201) console.warn('[site-contact] plan refused', { status });
+  return status === 201 || status === 200
+    ? 201
+    : status === 403 || status === 429 || status === 413
+      ? status
+      : 409;
 }
 
 export async function handleSiteContact(
@@ -158,9 +220,15 @@ export async function handleSiteContact(
   if (!rows.length) return reply(400, 'empty');
   const replyTo = replyToOf(rows);
   const send = found.contact.sendTo;
+  let planUnreached = false;
   if (send?.kind === 'plan') {
-    const status = await toPlan(env, site.owner, send, siteId, found.siteName, rows, replyTo);
-    return status === 201 ? reply(201) : reply(status, 'not_sent');
+    const person = chooserOf(send, site.owner);
+    const status = await toPlan(env, person, send, siteId, found.siteName, rows, replyTo);
+    if (status === 201) return reply(201);
+    // The person who chose the plan can't edit it any more: no card, and the message goes to the owner's email.
+    if (status !== 403) return reply(status, 'not_sent');
+    console.info('[site-contact] plan unreached, emailed', { siteId });
+    planUnreached = true;
   }
   const to = await emailOf(env, site.owner);
   if (!to) {
@@ -174,6 +242,7 @@ export async function handleSiteContact(
         siteName: found.siteName,
         host: site.primary ? addressUrlOf(env, site.primary) : null,
         rows,
+        planUnreached,
       }),
       ...(replyTo ? { replyTo } : {}),
     }),
