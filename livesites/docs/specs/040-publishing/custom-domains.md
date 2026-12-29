@@ -13,11 +13,40 @@ issues a certificate and sends the domain's traffic to the host ([Hosting](hosti
 - **With Pro off** (`PRO_ENABLED` unset), a deployment that has set custom domains up has them for every site, as the
   legacy limits do; one that has not shows nothing about them.
 - **Set up or not.** Nothing calls Cloudflare until `CUSTOM_DOMAINS` is on and the zone id and API token are set
-  ("Setting it up"). Until then the panel shows no custom domain row and the api answers `404` on its doors.
+  ("Setting it up"). Until then the api answers `404` on its doors, and the panel still shows the Custom Domain
+  section, so an owner knows it is coming, with its field and **Connect Domain** disabled and "Custom domains aren't
+  switched on yet." under them (Thomas, 2026-12-29: the publish screen "doesn't offer me the pro custom domain").
 - **One per site.** A site has at most one custom domain beside its free address (the Free and the custom address
   both serve it). Several domains for one site, and apex redirects, are not in this build.
 - **The owner** adds and removes it ([Publishing](publishing.md) "Who may publish"). A site must be published before
   a domain can be added, because the domain serves the live build.
+
+## The panel
+
+The Publish panel's **Custom Domain** section ([Publishing](publishing.md) "The Publish panel" 4), for the owner;
+an Editor who is not the owner sees a connected domain's state and nothing else.
+
+| Situation                              | The section shows                                                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Not set up on this deployment          | "Connect a domain you own, like www.example.com.", the field and **Connect Domain** disabled, "Custom domains aren't switched on yet." |
+| Free, with Pro on                      | The outline Pro badge on the heading, "Put this site at www.yourname.com, with HTTPS included.", **Upgrade to Pro**, which opens the account's Subscription settings (the platform's upgrade path) |
+| Pro (or Pro off), not yet published    | The same sentence, **Connect Domain** disabled, "Publish the site first, then connect your domain."                 |
+| Pro (or Pro off), published, no domain | **Connect Domain**, which opens the field in place (its placeholder `www.example.com`, no label over it), **Connect** and **Cancel** |
+| A domain connected                     | Its card: the hostname, a status chip, the sentence for its state, the records, and its actions                      |
+
+The card's **status chip** says the state in one word, its sentence the detail ("States" below):
+
+| State               | Chip          | Colour |
+| ------------------- | ------------- | ------ |
+| Waiting for DNS     | **Pending**   | amber  |
+| Issuing Certificate | **Verifying** | cyan   |
+| Live                | **Active**    | green  |
+| DNS Error           | **Problem**   | red    |
+| Certificate Error   | **Problem**   | red    |
+
+While it is not Active the card shows the records to add as a table (Type, Name, Value), each value with its own
+**Copy**, then **Copy Record** (**Copy Records** when there are two) for all of them, **Check Again**, and "checked 2 minutes ago". Active shows **Open**.
+**Remove** (the owner) asks first, in the card: "Remove www.example.com? The site goes back to its free address."
 
 ## The domain
 
@@ -42,7 +71,7 @@ What the panel asks the domain's owner to add at their DNS provider:
 - When Cloudflare asks for ownership proof by TXT (it does when the domain is already proxied by another Cloudflare
   account), the panel adds the TXT row Cloudflare names (`_cf-custom-hostname.www.example.com`, its value) under the
   CNAME, and says why.
-- Each row has **Copy**; **Copy Record** copies the whole record as text.
+- Each row's value has **Copy**; **Copy Record** copies the whole record as text (**Copy Records** with the TXT row too).
 - Certificates are validated over HTTP once the CNAME is in place, so no record beyond the CNAME is usually needed.
 
 ## States

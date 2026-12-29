@@ -6,7 +6,11 @@ Derived from [Publishing](../publishing.md) "The Publish panel" and [Custom doma
 
 `apps/live/components/publish/`: `PublishPill.tsx` (the corner pill), `PublishStatusLine.tsx` (the bottom strip's
 line), `PublishHost.tsx` (binds the store to the open site, reads the status, mounts the sheet lazily),
-`PublishSheet.tsx` (the sheet: frame, first publish, Publish Again, notices, badge and Unpublish),
+`PublishSheet.tsx` (the sheet: frame, the order of its sections, notices and the badge), `PublishOverview.tsx` (the
+home page's picture and the state chip), `PublishFoot.tsx` (the pinned foot: the primary button, Unpublish and its
+confirmation; the first publish's field submits through it by `form`), `PublishContents.tsx` with `publish-checks.ts`
+(What Gets Published: the pages and the editor-side notes, pure), `Reveal` in `publish-ui.tsx` (what appears and goes
+grows in and folds away),
 `PublishProgress.tsx`, `PublishAddresses.tsx`, `AddressField.tsx` (the name field and its debounced check),
 `CustomDomainRow.tsx`, `PublishSpeed.tsx`, `PublishHistory.tsx`, `publish-ui.tsx` (heading, state dot, row button,
 `useNow`), `usePublishAction.ts` (one door call: busy, the answer taken as status, a refusal kept),
@@ -46,6 +50,7 @@ Escape closes; the progress bar is `role="progressbar"` with `aria-valuenow`; ea
 ## Tests
 
 `publish-words.test.ts`, `publish-client.test.ts` (NDJSON, refusals), `publish-store.test.ts` (a run's steps),
-`PublishSheet.test.tsx` (states: never published, publishing, live, failed checks, guest, an Editor who is not the
-owner, held, custom domain states; the pill and the line), `app/site/[id]/editor-view-bars.publish.test.tsx` (who
+`publish-checks.test.ts` (the pages line and each note), `PublishSheet.test.tsx` (states: never published,
+publishing, published, live, failed checks, guest, an Editor who is not the owner, held, the overview's chip, custom
+domain states including not set up and Free; the pill and the line), `app/site/[id]/editor-view-bars.publish.test.tsx` (who
 sees Publish).

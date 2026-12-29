@@ -404,6 +404,15 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   **Replace** and **Remove**; Replace opens the same image picker, without Built In (a logo is the person's own
   picture), and Use a Link takes a web address. Remove takes the logo away, leaving the name. The logo is the same
   at every size, so it is set on the brand's Desktop base whichever breakpoint is shown.
+- **Logo** (a logo in a Logos section, its picture or its name selected; [Section library](../030-site/section-library.md)
+  "A logo may be a picture"): the same thumbnail card as Image, a built-in mark drawn in the site's colours with
+  its name, the person's picture, or **Shown as Words** while it has neither. **Replace** opens the image picker,
+  its **Built In** tab the twelve logo marks (each drawn with the logo's name); **Remove** takes the picture or mark
+  away, leaving the name as words. **Name** under it, the company's name: the words shown without a picture and the
+  picture's alt text. A logo has no Frame or Alt Text of its own.
+- **Logos** (a Logos section selected): **Colours**, two tiles each drawn as a small row of logos, **Original
+  Colours** and **Monochrome**; then **Logo Height**, a slider from 20 to 96 px. Both are set on the section's
+  Desktop base.
 - **Layout** (a group or section): **Direction** (Stack, Row, Grid, each a glyph); **Columns** for a grid; **Gap**;
   **Padding** for a group, a section's **Spacing** and **Width**; **Corners**. Under **More Layout**, closed at first:
   **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
@@ -586,15 +595,24 @@ says why ("Add a page to preview the site.").
 
 ## Publish
 
-The Publish button opens the Publish panel:
+The Publish button opens the Publish panel ([Publishing](../040-publishing/publishing.md) "The Publish panel"), one
+story from top to bottom with its button pinned at the foot:
 
-- **Progress**: building, checking and publishing, each step ticked as it finishes.
-- **Addresses**: the free `livesites.app/live/<name>` address (always on), and custom domains (Pro). Each shows its state:
-  Live, Waiting for DNS (with the record to add, copyable) or a **DNS error** saying exactly what is wrong and what
-  to change.
-- **Speed checks**: the page weight and the Core Web Vitals estimates for each page, with what to fix where one is
-  not green.
-- **Unpublish**, with its consequence spelt out.
+- **The overview**: the home page's picture beside the site's state (Not Published, Live with when and by whom,
+  Changes Not Published with how many).
+- **Progress**: building, checking and publishing, each step ticked as it finishes, then "Your Site Is Live" with
+  its link, Copy Link and Open Site.
+- **Free Address**: the `livesites.app/live/<name>` address with its availability before the first publish, then
+  Copy Link, Open Site and Change Address.
+- **Custom Domain**: offered to every owner. With Pro, connect a domain and see its records and its state (Pending,
+  Verifying, Active or Problem) with Check Again and Remove; on Free, the Pro badge and **Upgrade to Pro**.
+- **What Gets Published**: the pages that go out, and what would stop the publish or make the site worse (a
+  Contact form whose plan isn't chosen, pictures linked from other websites, pictures with no description), each
+  with Show Me.
+- **Speed checks** and **History** once published: the page weight and the Core Web Vitals estimates, and the last
+  publishes with Roll Back.
+- **The foot**: Publish (or Publish 3 Changes, Publish Again) on the right, and Unpublish on the left while live,
+  its consequence spelt out in its confirmation.
 
 ## Breakpoints of the editor itself
 

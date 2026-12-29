@@ -282,20 +282,65 @@ alone centres in the square ([Optical alignment](../004-interface-design/optical
 livesites.app/live/harbour-and-hearth · 3 changes to publish". Clicking that line opens the panel too.
 
 The panel is a sheet from the right on desktop and tablet (460 pixels wide) and a bottom sheet on a phone, titled
-**Publish &lt;site name&gt;**, with:
+**Publish &lt;site name&gt;** (Thomas, 2026-12-29: "publish screen is rubbish and doesn't offer me the pro custom
+domain"). It reads top to bottom as one story: where the site is now, where it lives, what goes out, and the one
+button that sends it. Each part is a section under a small heading; a section's controls carry their own labels
+(the address field's `livesites.app/live/` prefix, the domain field's `www.example.com` placeholder), never a second
+label over them. Anything that appears or goes (a form opening, a confirmation, a section a state adds) grows and
+fades in and folds away (`row-open` / `row-close`), and simply appears and goes under reduced motion.
 
-1. **Progress** while a publish runs: a bar and the steps, each ticked as it finishes ("7 pages built, no editor code
-   sent to visitors", "23 pictures resized, 1.8 MB down to 412 KB", "Every link checked, none broken", "Going live").
-   A failed check lists what to change, each with **Show Me** that selects the element on the canvas.
-2. **Addresses:** the free address (Live, with **Copy**, **Open** and **Change Address**), and the custom domain with
-   its state ([Custom domains](custom-domains.md) "The panel").
-3. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
-   with **All Pages** listing every page's weight and estimates.
-4. **History:** the last publishes, each with when, who and its weight; **Roll Back** on each kept build.
-5. **Unpublish**, at the foot, with its consequence spelt out in the confirmation.
+1. **The overview**, at the top: the home page's picture beside the site's state, so it is clear at a glance what
+   is on the web. The picture is the site's snapshot (the Explorer's `SiteThumbnail`, read fresh as the sheet
+   opens), 16 by 10, in a rounded frame. Beside it a state chip and one line:
 
-Before the first publish the panel shows the address field with the suggestion, **Publish** and a sentence on what
-happens ("Your site goes live at this address. You can change it later."). A guest sees **Sign In to Publish**.
+   | State                     | Chip (colour)                    | Line                                                       |
+   | ------------------------- | -------------------------------- | ---------------------------------------------------------- |
+   | Never published           | **Not Published** (slate)        | "Not on the web yet. Choose its address below."            |
+   | Live, up to date          | **Live** (green)                 | "Published 2 hours ago by Thomas" (who, when it is known)  |
+   | Live, with changes        | **Changes Not Published** (cyan) | "3 changes since it was published 2 hours ago"             |
+   | Unpublished               | **Unpublished** (slate)          | "Off the web. Its address is kept for 30 days."            |
+   | On hold                   | **On Hold** (amber)              | the held notice's sentence, shortened                      |
+   | Taken down                | **Taken Down** (red)             | "It broke the Acceptable Use rules and can't be published" |
+
+2. **Progress** while a publish runs, in place of nothing (it grows in under the overview): a bar and the steps, each
+   ticked as it finishes ("7 pages built, no editor code sent to visitors", "23 pictures resized, 1.8 MB down to
+   412 KB", "Every link checked, none broken", "Going live"). A failed check lists what to change, each with
+   **Show Me** that selects the element on the canvas. **Once it is live** the progress gives way to a success card:
+   "Your Site Is Live", the primary address as a link, **Copy Link** and **Open Site**, and anything worth a look
+   after it (at most three, then "and 2 more").
+3. **Free Address:** before the first publish, the address field with the suggestion and its verdict under it
+   ("Available", or why not). After it, the address card: its state dot, `livesites.app/live/<name>`, "Live · free
+   address" (or "Sends visitors to www.example.com" while a custom domain is Live), **Copy Link** and **Open Site**
+   as icon buttons, and **Change Address**, which opens the field in place.
+4. **Custom Domain**, offered to every owner, published or not ([Custom domains](custom-domains.md) "The panel").
+   On Free its heading carries the outline Pro badge and the section offers **Upgrade to Pro**.
+5. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
+   already see would stop the publish or make the site worse, worked out from the site as it is now (no request):
+
+   | Found                                                              | Kind   | Says                                                                                                      |
+   | ------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------- |
+   | The site has no pages                                              | Stops  | "The site has no pages yet. Add a page to publish it."                                                     |
+   | A Contact form sending to a plan not fully chosen                  | Worse  | "The form on /contact sends answers to your email until its plan, card type and column are chosen."        |
+   | Pictures on links from other websites (not uploaded to livesites)  | Worse  | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
+   | Pictures with no description (not a decorative logo)               | Worse  | "2 pictures have no description for screen readers."                                                      |
+
+   Each names its page and has **Show Me** where it is one element. At most three show, the rest behind
+   **Show All**; with none, the section says "Nothing to fix" with a tick. The build's own checks still decide
+   ([What a publish is](#what-a-publish-is) 3): this is a heads-up, not the gate, so only a site with no pages
+   disables Publish here.
+6. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
+   with **All Pages** listing every page's weight and estimates. Published sites only.
+7. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
+   **Show All** for the rest.
+8. **Made with livesites**, the badge's switch (Pro may hide it).
+9. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
+   **Publish** before the first publish, **Publish 3 Changes** with changes, **Publish Again** when unpublished, and
+   a quiet **Publish Again** when up to date; **Unpublish** on the left while live (the owner). Unpublish opens its
+   confirmation in the foot, its consequence spelt out ("Unpublish this site? livesites.app/live/harbour-and-hearth
+   shows "This site isn't published" straight away, and its address stays yours for 30 days."), with
+   **Unpublish Site** and **Keep It Live**. A held or taken-down site has no Publish.
+
+A guest sees **Sign In to Publish**; a Participant reads the overview, the addresses and the history, with no buttons.
 
 The panel follows the editor's appearance (light, dark, Steel, Midnight), every control is reachable by keyboard in
 order, the progress bar is a `progressbar` with its value, each step's result is announced politely, and the sheet
