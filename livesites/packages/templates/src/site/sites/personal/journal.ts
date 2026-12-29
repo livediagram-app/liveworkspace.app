@@ -65,7 +65,7 @@ export const JOURNAL_SITE: SiteTemplate = {
                 title: 'The last coble in Craster',
                 meta: '8 December 2026 · 9 min read',
                 text: 'Alan Dixon has fished from the same wooden boat for fifty-one years. This winter he is selling it.',
-                image: { art: 'waves' },
+                image: { art: 'arches', alt: 'Alan Dixon’s coble drawn up under the harbour wall' },
                 link: pageLink('essays'),
               },
               {
@@ -430,7 +430,7 @@ export const JOURNAL_SITE: SiteTemplate = {
             heading: 'Why people stay',
             items: [
               {
-                text: 'I have never been to Northumberland. After three years of these letters I feel I could walk the coast blindfold.',
+                text: 'I have never been to Northumberland, but I could walk that coast blindfold.',
                 title: 'Tomasz Wiśniewski',
                 meta: 'Supporter in Bristol',
                 image: { art: 'portrait' },
