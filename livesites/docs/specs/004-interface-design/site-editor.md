@@ -36,8 +36,9 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 - **Fit** sets the frame across the room between the Pages sidebar and the right panel's lane, at the largest zoom
   that fits its width (never over 100%: Desktop 1440 is drawn under 100% on most screens), its top just under the
   top chrome; the page then scrolls vertically (the wheel, a trackpad, a drag on a touch screen). An Editor's Fit
-  keeps the right panel's lane free only while the panel is open; while it is shut the frame is centred in the window
-  (as much room at the right as the Pages sidebar takes at the left). The panel opening, shutting or changing width
+  keeps the right panel's lane free only while the panel is open; while it is shut the frame is centred in the room
+  the Pages sidebar leaves (the same gap at the right as between the sidebar and the frame; Thomas, 2026-12-29: "I
+  expected the page to be centred in the space"). The panel opening, shutting or changing width
   fits again, gliding (at once under reduced motion), unless the person has scrolled or zoomed since the last Fit,
   whose view is then kept (Thomas, 2026-12-29: "when the right sidebar is not open, I want the content centred in
   the viewport, when its open, fit it between the two - unless the user has a custom scroll position / size"). Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom

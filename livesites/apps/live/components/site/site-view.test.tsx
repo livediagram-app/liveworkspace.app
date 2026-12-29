@@ -77,13 +77,13 @@ describe('what covers the canvas’s sides', () => {
     expect(view.siteSideInsets(canvas)).toEqual({ left: 284, right: 424 });
   });
 
-  it('centres the frame in the window while the lane is shut, a panel sliding away not counted', () => {
+  it('centres the frame in the room beside the Pages sidebar while the lane is shut, a panel sliding away not counted', () => {
     const canvas = { left: 0, right: 1600, width: 1600 };
     document.body.innerHTML = `<div data-site-pages-sidebar></div><div data-site-right-panel></div><div data-site-right-lane></div>`;
     place(document.querySelector('[data-site-pages-sidebar]')!, box(0, 0, 260, 800));
     place(document.querySelector('[data-site-right-panel]')!, box(1300, 0, 300, 800));
     place(document.querySelector('[data-site-right-lane]')!, box(1600, 0, 0, 800));
-    expect(view.siteSideInsets(canvas)).toEqual({ left: 284, right: 284 });
+    expect(view.siteSideInsets(canvas)).toEqual({ left: 284, right: 24 });
   });
 
   it('passes a floating panel by, and never takes more than seven tenths of the canvas', () => {

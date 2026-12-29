@@ -59,22 +59,28 @@ export function siteSideInsets(canvas: Pick<DOMRect, 'left' | 'right' | 'width'>
 } {
   if (typeof document === 'undefined' || canvas.width < 640) return { left: 12, right: 12 };
   let left = PAD;
+  // The room the Pages sidebar takes at the left; the frame's own gap is what is left of the inset past it.
+  let taken = 0;
   const side = document.querySelector<HTMLElement>(
     '[data-site-pages-sidebar], [data-site-pages-rail]',
   );
-  if (side) left = Math.max(left, restingRect(side).right - canvas.left + SIDE_GAP);
+  if (side) {
+    taken = Math.max(0, restingRect(side).right - canvas.left);
+    left = Math.max(left, taken + SIDE_GAP);
+  }
   let right = PAD;
   const panel = document.querySelector<HTMLElement>('[data-site-right-panel]');
   const lane = document.querySelector<HTMLElement>('[data-site-right-lane]');
   // An Editor's lane, on a wide window, is the panel's room while it is open and none while it is shut (Thomas,
   // 2026-12-29: "when the right sidebar is not open, I want the content centred in the viewport, when its open, fit
-  // it between the two"); a panel still sliding away is not counted. Shut, the frame is centred in the window: as
-  // much room at the right as the Pages sidebar takes at the left.
+  // it between the two"); a panel still sliding away is not counted. Shut, the frame is centred in the room the
+  // Pages sidebar leaves (Thomas, 2026-12-29: "I expected the page to be centred in the space"): the same gap at
+  // the right as between the sidebar and the frame.
   if (lane) {
     const open = lane.dataset.open !== undefined;
     right = open
       ? Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP)
-      : Math.max(right, left);
+      : left - taken;
   } else if (panel && panel.dataset.floating === undefined)
     right = Math.max(right, canvas.right - restingRect(panel).left + SIDE_GAP);
   // Never so much that nothing is left for the frame.
