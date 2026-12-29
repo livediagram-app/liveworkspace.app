@@ -64,7 +64,7 @@ export const FLORIST_SITE: SiteTemplate = {
     variant: 'footer.statement',
     content: {
       brand: 'Wild Stems',
-      body: 'Flowers grown nearby, picked this week, arranged the way they fell in the bucket.',
+      body: 'Flowers grown nearby and picked this week.',
       note: '© 2026 Wild Stems Floristry Ltd · Member of the British Florist Association',
       items: [
         { title: 'Shop', text: '41 Magdalen Street\nNorwich NR3 1LQ' },
@@ -297,10 +297,6 @@ export const FLORIST_SITE: SiteTemplate = {
               {
                 image: { art: 'leaf', alt: 'A potted olive tree wrapped in hessian' },
                 title: 'Potted olive · £38',
-              },
-              {
-                image: { art: 'sun', alt: 'A single stem sunflower in a bottle' },
-                title: 'Single stem · £8',
               },
             ],
           },
