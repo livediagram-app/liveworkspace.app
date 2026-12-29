@@ -70,9 +70,14 @@ export const BAND_SITE: SiteTemplate = {
       body: 'Songs for the long road home.',
       note: '© 2027 The Lantern Society · Salt & Tallow on Harbour Lights Records',
       items: [
-        { title: 'Booking', text: 'booking@thelanternsociety.co.uk' },
-        { title: 'Press', text: 'press@thelanternsociety.co.uk' },
-        { title: 'Everything else', text: 'hello@thelanternsociety.co.uk' },
+        {
+          title: 'Booking and press',
+          text: 'booking@thelanternsociety.co.uk\npress@thelanternsociety.co.uk',
+        },
+        {
+          title: 'Everything else',
+          text: 'hello@thelanternsociety.co.uk\nManagement: 07700 900 447',
+        },
       ],
     },
   },
@@ -474,7 +479,7 @@ export const BAND_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'team.circles',
+          variant: 'team.list',
           content: {
             eyebrow: 'The band',
             heading: 'Who plays what',
@@ -515,7 +520,7 @@ export const BAND_SITE: SiteTemplate = {
             heading: 'Why lanterns?',
             body: 'Aoife and Rory’s grandfather fished out of Ballycastle and carried a storm lantern to the harbour every morning for forty years. It hangs above the stage at every show.\n\nWe have played over four hundred gigs, from a back room in Portrush to the main stage at Glens Fest, and we still load the van ourselves.',
             buttons: [{ text: 'Hear the Records', link: pageLink('music') }],
-            image: { art: 'waves', alt: 'A storm lantern hanging on a hook above a stage' },
+            image: { art: 'rings', alt: 'A storm lantern hanging on a hook above a stage' },
           },
         },
         {
@@ -533,7 +538,7 @@ export const BAND_SITE: SiteTemplate = {
                 title: 'Load-in, Glasgow',
               },
               {
-                image: { art: 'rings', alt: 'A crowd singing along with arms around each other' },
+                image: { art: 'grid', alt: 'A crowd singing along with arms around each other' },
                 title: 'Lamplight Rooms encore',
               },
               {
@@ -548,7 +553,7 @@ export const BAND_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.wall',
+          variant: 'logos.row',
           content: {
             eyebrow: 'We have played',
             items: [
@@ -613,7 +618,7 @@ export const BAND_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.card',
+          variant: 'cta.centred',
           content: {
             heading: 'Press and radio',
             body: 'Ask for the Salt & Tallow press kit: photos, a biography and a private stream of the album.',
