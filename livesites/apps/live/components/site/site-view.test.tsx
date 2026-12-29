@@ -91,8 +91,21 @@ describe('what covers the canvas’s sides', () => {
     document.body.innerHTML = `<div data-site-pages-rail></div><div data-site-right-panel data-floating></div>`;
     place(document.querySelector('[data-site-pages-rail]')!, box(0, 0, 900, 800));
     const out = view.siteSideInsets(canvas);
-    expect(out.right).toBe(48 * (700 / (924 + 48)));
+    // Centred in the room the rail leaves (its 24 px gap at the right too), then scaled to seven tenths.
+    expect(out.right).toBe(24 * (700 / (924 + 24)));
     expect(out.left + out.right).toBeCloseTo(700);
+  });
+
+  // site-editor.md "Opening a site moves nothing": the lane mounts shut a moment after the sidebar as the editor opens.
+  it('centres the frame before the lane is drawn exactly as with the lane shut, so the lane arriving moves nothing', () => {
+    const canvas = { left: 0, right: 1600, width: 1600 };
+    document.body.innerHTML = `<div data-site-pages-sidebar></div>`;
+    place(document.querySelector('[data-site-pages-sidebar]')!, box(0, 0, 260, 800));
+    const before = view.siteSideInsets(canvas);
+    document.body.insertAdjacentHTML('beforeend', '<div data-site-right-lane></div>');
+    place(document.querySelector('[data-site-right-lane]')!, box(1600, 0, 0, 800));
+    expect(view.siteSideInsets(canvas)).toEqual(before);
+    expect(before).toEqual({ left: 284, right: 24 });
   });
 });
 
@@ -192,6 +205,20 @@ describe('Fit and focus', () => {
     const again = renderHook(() => view.useSiteView());
     act(() => again.result.current.fit('missing'));
     expect(small.setZoom).toHaveBeenCalledWith(1);
+  });
+
+  // site-editor.md "Opening a site moves nothing": the frame is drawn unseen until the opening Fit has placed it.
+  it('marks the frame placed once a Fit has put it in its place, and not before', async () => {
+    const { setSiteEditor, siteEditorState } = await import('./site-editor-store');
+    setSiteEditor({ placed: false });
+    ctx.value = null;
+    const none = renderHook(() => view.useSiteView());
+    act(() => none.result.current.fit('p1'));
+    expect(siteEditorState().placed).toBe(false);
+    stage();
+    const { result } = renderHook(() => view.useSiteView());
+    act(() => result.current.fit('p1'));
+    expect(siteEditorState().placed).toBe(true);
   });
 
   it('keeps the place down the page on a refit after a scroll, and goes on keeping it until a plain Fit', () => {

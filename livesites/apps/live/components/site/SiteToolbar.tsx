@@ -45,6 +45,8 @@ import {
 import { ToolButton } from './site-ui';
 import { DeviceSelector } from './DeviceSelector';
 import { useSite } from './useSite';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
+import { loadFade } from './chrome/load-fade';
 import { useSectionThreads } from './comments/useSectionThreads';
 import { currentPageId, inUseOn } from './library/library-model';
 import { DescribeNewOne } from './library/DescribeNewOne';
@@ -87,6 +89,9 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const leadingRef = useRef<HTMLDivElement>(null);
   const phone = useIsMobileViewport();
   const scale = useUiScale('toolbar');
+  // Its categories wait on the load (an Editor's, a Participant's): held unseen until it lands, so the bar never shows
+  // short and then grows, or moves aside as the corner card fills (site-editor.md "Opening a site moves nothing").
+  const landed = useOptionalEditorContext()?.hydrated !== false;
   // A Viewer adds nothing: the bar holds only the breakpoint switch (and Preview Dark) for them.
   const canComment = useSectionThreads().canComment;
   const sections = canEdit || canComment;
@@ -289,7 +294,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
       }}
       className={`pointer-events-none absolute inset-x-0 top-3 ${
         bar.openId ? 'z-[var(--z-popover)]' : 'z-[var(--z-toolbar)]'
-      } flex-col items-center [&>*]:pointer-events-auto ${hidden ? 'hidden' : 'flex'}`}
+      } flex-col items-center [&>*]:pointer-events-auto ${hidden ? 'hidden' : 'flex'} ${loadFade(landed)}`}
     >
       <StripRow leading={leading} leadingRef={leadingRef}>
         <div

@@ -4,7 +4,7 @@
 // render in the canvas's world so pan, zoom and Fit work as on every tab. A press selects; a double press types into
 // words. The selected section's toolbar and the Add Section line sit over the frame, drawn at screen size whatever
 // the zoom. A change of device keeps the selected section in view, or frames the page afresh.
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   SITE_FOOTER,
   SITE_HEADER,
@@ -37,6 +37,8 @@ import type { SectionThreadHost } from '@livesites/design/site';
 import { FRAME_LABEL } from './site-frame';
 import { frameDeviceLabel, frameSize } from './devices';
 import { useSiteView } from './site-view';
+import { loadFade } from './chrome/load-fade';
+import { useFontsSettled } from './site-fonts-settled';
 import { EmptyPageCard, emptySlotHeight, pageIsEmpty, withEmptySlot } from './EmptyPageCard';
 import { useConceptDrawer } from '@/lib/concept-drawer';
 import { readAt } from '@liveworkspace/workbench/lib/read-at';
@@ -44,6 +46,8 @@ import { readAt } from '@liveworkspace/workbench/lib/read-at';
 /** World layout: a label band above the frame, room under it to scroll past the page's end. */
 export const LABEL_BAND = 40;
 export const PAGE_FOOT = 160;
+/** The longest the frame waits unseen for the opening Fit, ms. */
+export const PLACE_WAIT_MS = 1000;
 
 const TEXT_NODES = new Set(['text', 'button', 'link']);
 
@@ -75,6 +79,13 @@ function SitePageCanvas({
   const selection = useSiteEditor((s) => s.selection);
   const editing = useSiteEditor((s) => s.editing);
   const currentPage = useSiteEditor((s) => s.pageId);
+  const placed = useSiteEditor((s) => s.placed);
+  // Shown however the opening Fit fares: a frame that found nothing to fit (no row yet) still shows in a moment.
+  useEffect(() => {
+    if (placed) return;
+    const late = window.setTimeout(() => setSiteEditor({ placed: true }), PLACE_WAIT_MS);
+    return () => window.clearTimeout(late);
+  }, [placed]);
   const [hover, setHover] = useState<Hover>(null);
   // The hovered section's box was measured before a change (a swapped layout, a moved section, another breakpoint): it
   // no longer says where the section ends, so the Add Section line goes until the pointer moves again.
@@ -90,7 +101,11 @@ function SitePageCanvas({
   const canComment = threads.canComment;
   const view = useSiteView();
 
-  loadSiteFonts(googleFontsHref(themeFonts(site.theme)));
+  const fontsHref = googleFontsHref(themeFonts(site.theme));
+  loadSiteFonts(fontsHref);
+  // Shown once placed and drawn in the site's own fonts, so its words never reflow as they arrive.
+  const fontsSettled = useFontsSettled(fontsHref);
+  const shown = placed && fontsSettled;
   const page = site.pages.find((p) => p.id === currentPage) ?? site.pages[0];
   const pageId = page?.id ?? null;
 
@@ -166,7 +181,15 @@ function SitePageCanvas({
 
   if (!page) return null;
   return (
-    <div data-site-canvas="" className="absolute left-0 top-0" style={{ width: size.width }}>
+    // Unseen until the opening Fit has placed it and its fonts have come (site-editor.md "Opening a site moves
+    // nothing"), then faded in where it stays: it never shows at the canvas's origin, on the wrong device or in a
+    // fallback font for a moment before it jumps to its place.
+    <div
+      data-site-canvas=""
+      data-site-unplaced={shown ? undefined : ''}
+      className={`absolute left-0 top-0 ${loadFade(shown)}`}
+      style={{ width: size.width }}
+    >
       <PageFrame
         site={site}
         connected={connected}

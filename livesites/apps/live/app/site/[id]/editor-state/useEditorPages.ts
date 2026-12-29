@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Element } from '@livesites/design';
 import { usePagesMode } from '@/hooks/editor/usePagesMode';
+import { pagesTabLanded } from '@/hooks/editor/pages-landing';
 import { connectionOf } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { deriveTabLoadState, patchTab } from '../editor-page-helpers';
 import { useCollabDeepLink } from '../useCollabDeepLink';
@@ -79,8 +80,14 @@ export function useEditorPages({
   const pagesMode = usePagesMode({
     activeTab: pagesTab,
     canEdit: !isReadOnly && !siteTab,
-    // The warm-painted tab counts as landed, so the page is framed as it paints and not again at catch-up.
-    tabLoaded: loadedTabIds.has(activeId) || (!hydrated && activeId === warmTabId),
+    // The warm-painted tab counts as landed, so the page is framed as it paints and not again at catch-up; a site tab
+    // never lands here (pagesTabLanded).
+    tabLoaded: pagesTabLanded({
+      site: siteTab,
+      loaded: loadedTabIds.has(activeId),
+      hydrated,
+      warmPainted: activeId === warmTabId,
+    }),
     commitTabs,
     canvasMainRef,
     setViewportZoom,

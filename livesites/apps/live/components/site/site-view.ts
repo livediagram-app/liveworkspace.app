@@ -8,6 +8,7 @@ import type { Breakpoint } from '@livesites/design/site';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { restingRect } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
+import { setSiteEditor, siteEditorState } from './site-editor-store';
 
 const PAD = 48;
 const TOP = 88;
@@ -76,11 +77,13 @@ export function siteSideInsets(canvas: Pick<DOMRect, 'left' | 'right' | 'width'>
   // it between the two"); a panel still sliding away is not counted. Shut, the frame is centred in the room the
   // Pages sidebar leaves (Thomas, 2026-12-29: "I expected the page to be centred in the space"): the same gap at
   // the right as between the sidebar and the frame.
-  if (lane) {
-    const open = lane.dataset.open !== undefined;
-    right = open ? Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP) : left - taken;
-  } else if (panel && panel.dataset.floating === undefined)
+  // With no lane (a Viewer, or an Editor's lane not drawn yet as the editor opens) and no docked panel, the frame is
+  // centred the same way, so the lane arriving shut never moves the page.
+  if (lane?.dataset.open !== undefined)
+    right = Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP);
+  else if (!lane && panel && panel.dataset.floating === undefined)
     right = Math.max(right, canvas.right - restingRect(panel).left + SIDE_GAP);
+  else right = left - taken;
   // Never so much that nothing is left for the frame.
   const most = canvas.width * 0.7;
   if (left + right > most) {
@@ -289,6 +292,8 @@ export function useSiteView() {
       }
       fitKept = keepScroll;
       noteFit({ zoom, offset: to }, viewport);
+      // The frame is where it belongs: shown from now on (it was drawn unseen until the first Fit).
+      if (!siteEditorState().placed) setSiteEditor({ placed: true });
       if (!keepScroll) settle(row, main?.current ?? null, viewport, setOffset);
     },
     [main, setZoom, setOffset, viewport],

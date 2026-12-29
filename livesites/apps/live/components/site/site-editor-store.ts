@@ -13,7 +13,7 @@ import { DEFAULT_FRAME, type FrameDevice } from './devices';
 export type SitePanel = 'pages' | 'style' | 'design' | 'remix' | 'connect' | null;
 
 /** The part of the look Style shows past its home (theme-studio.md "Fine Tune"). */
-export type StyleView = 'type' | 'colours' | 'dark' | 'shape';
+export type StyleView = 'type' | 'colours' | 'dark' | 'shape' | 'transition';
 
 /** A category bar flyout asked for from outside the bar (an Add Section line's menu, the command palette): the
  *  category's id, opened as from the keyboard when `keyboard`. `n` makes each ask new. */
@@ -70,6 +70,9 @@ export type SiteEditorState = {
   barRequest: BarRequest | null;
   /** The Add Section line's menu of kinds, open at a screen point (its pill's foot). */
   addMenu: { x: number; y: number } | null;
+  /** The open site's first Fit has placed its frame (site-editor.md "Fit"): until then the frame is drawn unseen, so
+   *  it never shows at the canvas's origin, or on another device, for a moment before the Fit moves it. */
+  placed: boolean;
 };
 
 export type SiteThreadOpen = { sectionId: string; pageId: string; frame: Breakpoint };
@@ -127,6 +130,7 @@ const initial = (): SiteEditorState => ({
   menu: null,
   barRequest: null,
   addMenu: null,
+  placed: false,
 });
 
 let state: SiteEditorState = initial();
