@@ -5,6 +5,7 @@ import { BUILDER_SITE } from './builder';
 import { CLEANING_SITE } from './cleaning';
 import { DENTIST_SITE } from './dentist';
 import { DRIVING_SCHOOL_SITE } from './driving-school';
+import { GARAGE_SITE } from './garage';
 import { PLUMBER_SITE } from './plumber';
 import { TUTOR_SITE } from './tutor';
 import { VET_SITE } from './vet';
@@ -12,6 +13,7 @@ import { VET_SITE } from './vet';
 export const LOCAL_SERVICES_SITES: readonly SiteTemplate[] = [
   PLUMBER_SITE,
   BUILDER_SITE,
+  GARAGE_SITE,
   CLEANING_SITE,
   BARBER_SITE,
   DENTIST_SITE,
