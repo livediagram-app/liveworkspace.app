@@ -277,8 +277,11 @@ preview rows, the most words and fewest diagrams per screen).
   bar browses the same gallery.
 
 Built once in `../packages/workbench/src/components/palette/PreviewGalleryTab.tsx` (the gallery, its cards and
-footer), with this editor's groups, cards and previews in `apps/editor/components/palette/DiagramsCategoryTab.tsx` and
-`apps/editor/lib/diagram-previews.ts`; the canvas host gives the tab's look (`diagram-preview-look.tsx`).
+footer) and `DiagramsGalleryTab.tsx` beside it (the Diagrams gallery's cards, press, drag and remembered group, with
+the pictures' cache in `diagram-previews.ts` and the look in `preview-look.tsx`), which livedocuments, livedesign and
+liveknowledge bind for their Concepts category too (Work Tracker 1955); this editor's groups and binding are in
+`apps/editor/components/palette/DiagramsCategoryTab.tsx`, its pictures in `apps/editor/lib/diagram-previews.ts`, and
+the canvas host gives the tab's look (`diagram-preview-look.tsx`).
 
 ## Rows, not tiles, for most categories
 
