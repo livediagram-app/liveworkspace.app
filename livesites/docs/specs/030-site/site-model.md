@@ -51,7 +51,7 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - A section carries its library `kind` and `variant` (`hero.split`), so Swap Layout can move to the kind's next
   variant, keeping its words and pictures.
 - A **Concept Graphic** section (`kind: 'concept'`) also carries its graphic's rows, `concept: { rows: { label,
-  note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 40, as on the canvas), which the
+note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 40, as on the canvas), which the
   renderer draws after its tree as a picture ([The Section Library](section-library.md) "Concept graphics").
 - **Layout and look controls** a node may carry beside its type's own (`NodeProps`):
   - its **Opacity** (`opacity`, 0 to 100 per cent, absent 100), any node's, a section's included (the whole of it,
