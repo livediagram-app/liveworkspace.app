@@ -5,7 +5,7 @@ import { ACCOUNT_PAGE_METADATA } from '@/lib/account-metadata';
 
 export const metadata: Metadata = {
   ...ACCOUNT_PAGE_METADATA,
-  title: 'Create your account · liveworkspace',
+  title: 'Create Your Account · liveworkspace',
   alternates: { canonical: '/sign-up' },
 };
 

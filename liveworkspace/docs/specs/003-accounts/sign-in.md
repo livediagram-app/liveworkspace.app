@@ -81,7 +81,10 @@ expired link.
 From `/sign-up`, the provider sends the browser back to `/sign-up`, which sees it is signed in and
 finishes the registration as the email form does.
 
-An app's "Create account" opens `/sign-up` by sending `prompt=create` to the authorize endpoint.
+An app's "Create Account" opens `/sign-up` by sending `prompt=create` to the authorize endpoint. Every heading,
+button and link on both pages is in Title Case, as every app's labels are: **Sign In** and **Create Your Account**
+over **Continue with Google**, **Continue with Email** or **Create Account**, and **Sign In** or **Create an Account**
+under them.
 Once the account is made, the page tells the provider with `POST /oauth2/continue`
 (`created: true`), which then returns to the app.
 
