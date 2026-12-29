@@ -158,7 +158,8 @@ the person set (no layout draws one).
 A Contact section with fields is a working form on the published site (Thomas, 2026-12-28): its fields sit in a real
 form that posts to the site's own address (`/_contact/<section id>`, [Hosting](../040-publishing/hosting.md) "Contact
 answers"), and its button with no link of its own sends it. The visitor sees the section's thanks in place of the form,
-or why it couldn't be sent. In the editor the form stays a drawing and sends nothing. Its section's Design panel has
+or why it couldn't be sent, in a notice under the whole form at its full width (never a column beside its fields, however
+the section lays them out). In the editor the form stays a drawing and sends nothing. Its section's Design panel has
 **Send Answers To** under Look, one or the other, never both (`sendTo`, absent is Email):
 
 - **Email** (the default): each message is emailed to the site owner's own account email, the verified address they

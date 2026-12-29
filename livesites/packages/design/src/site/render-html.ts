@@ -217,9 +217,10 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         c.inside = true;
         const inner = kids();
         c.inside = false;
-        // The script finds the sent message beside the form and the failed one in it (FORM_JS); the wrapper draws no
+        // The script finds the sent and failed messages beside the form (FORM_JS), the failed one under it at full width
+        // whatever the form's own layout (section-library.md "Where the answers go"); the wrapper draws no
         // box of its own.
-        return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}<div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`;
+        return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
       }
       const look = `${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}`;
       const inner = logoItemHtml(node, ctx) ?? kids();

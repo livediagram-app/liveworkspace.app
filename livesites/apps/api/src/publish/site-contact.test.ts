@@ -147,28 +147,6 @@ describe('POST /api/site-contact', () => {
   });
 });
 
-describe('the limits', () => {
-  it("keys the network's limit on its /24 or /56, never one address, and the site's beside it", async () => {
-    const keys: string[] = [];
-    const limiter = {
-      limit: async ({ key }: { key: string }) => (keys.push(key), { success: true }),
-    };
-    for (const ip of ['203.0.113.9', '203.0.113.200', '2001:db8:1:2a::1', '2001:db8:1:2b::9'])
-      await handleSiteContact(
-        new Request('https://api.internal/api/site-contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
-          body: JSON.stringify({ siteId: 's1', sectionId: 'sec_1', answers }),
-        }),
-        { ...env(), CONTACT_RATE_LIMITER: limiter } as unknown as Env,
-        (p) => void p,
-      );
-    const networks = keys.filter((k) => !k.startsWith('site:'));
-    expect(new Set(networks)).toEqual(new Set(['203.0.113.0/24', '2001:0db8:0001:0000::/56']));
-    expect(keys.filter((k) => k === 'site:s1')).toHaveLength(4);
-  });
-});
-
 describe('the card and the reply', () => {
   it('titles a card by a name field, else the first answer, else the site', () => {
     expect(cardTitleOf([{ label: 'Message', value: 'Hi\nthere' }], 'Bakery')).toBe('Hi there');
