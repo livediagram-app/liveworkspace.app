@@ -90,8 +90,6 @@ livedesign/apps/live/lib/svg-import/walk.ts	livesites/apps/live/lib/svg-import/w
 livedesign/apps/marketing/components/art-tokens.ts	livesites/apps/marketing/components/art-tokens.ts
 livedesign/apps/marketing/components/feature-art/canvas-parts.tsx	livesites/apps/marketing/components/feature-art/canvas-parts.tsx
 livedesign/apps/marketing/components/feature-art/library.tsx	livesites/apps/marketing/components/feature-art/library.tsx
-livedesign/apps/marketing/components/feature-art/mode-parts.tsx	livesites/apps/marketing/components/feature-art/mode-parts.tsx
-livedesign/apps/marketing/components/hero-cursor.tsx	livesites/apps/marketing/components/hero-cursor.tsx
 livedesign/apps/mcp/eval/bench/tasks/index.d.mts	livediagram/apps/mcp/eval/bench/tasks/index.d.mts	livedocuments/apps/mcp/eval/bench/tasks/index.d.mts	liveknowledge/apps/mcp/eval/bench/tasks/index.d.mts	liveplanner/apps/mcp/eval/bench/tasks/index.d.mts	livesites/apps/mcp/eval/bench/tasks/index.d.mts
 livedesign/packages/agent-verbs/src/components/index.ts	livesites/packages/agent-verbs/src/components/index.ts
 livedesign/packages/agent-verbs/src/define.ts	livediagram/packages/agent-verbs/src/define.ts	livedocuments/packages/agent-verbs/src/define.ts	liveknowledge/packages/agent-verbs/src/define.ts	liveplanner/packages/agent-verbs/src/define.ts	livesites/packages/agent-verbs/src/define.ts
