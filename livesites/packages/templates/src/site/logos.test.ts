@@ -157,15 +157,15 @@ describe('Colours and Logo Height', () => {
 });
 
 describe('a marquee', () => {
-  it('repeats its logos, hidden from reading and tabbing, only on a published page', () => {
+  it('repeats its logos, hidden from reading and tabbing, on a published page and the canvas alike', () => {
     const site = siteOf(buildSection('logos.marquee'));
     const s = site.sections[0]!;
-    const published = renderSectionHtml(site, s);
-    expect(published.match(/class="ls-mq-run"/g)).toHaveLength(2);
-    expect(published).toContain('<div class="ls-mq-run" aria-hidden="true" inert>');
-    const editor = renderSectionHtml(site, s, { editor: true });
-    expect(editor.match(/class="ls-mq-run"/g)).toHaveLength(1);
-    expect(editor).toContain('ls-mq-still');
+    // The editor runs it too (section-library.md "Logos"), so it draws the repeat that joins the row up.
+    for (const html of [renderSectionHtml(site, s), renderSectionHtml(site, s, { editor: true })]) {
+      expect(html.match(/class="ls-mq-run"/g)).toHaveLength(2);
+      expect(html).toContain('<div class="ls-mq-run" aria-hidden="true" inert>');
+      expect(html).not.toContain('ls-mq-still');
+    }
   });
 
   it('moves only where motion is allowed, and stands still under reduced motion', () => {
