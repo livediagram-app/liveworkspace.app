@@ -24,7 +24,7 @@ export type PreviewOptions = {
   pageHref: (route: string) => string;
   /** What each connected section draws, as the editor reads it. */
   connected?: Readonly<Record<string, ConnectedState>>;
-  /** End the page with "Built with livesites · Report", as the published page will (default on: a Free owner's
+  /** End the page with "Built with livesites", as the published page will (default on: a Free owner's
    *  always does). */
   builtWith?: boolean;
 };

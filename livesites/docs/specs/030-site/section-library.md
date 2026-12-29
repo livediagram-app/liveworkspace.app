@@ -91,13 +91,14 @@ the floor described):
 
 #### Built with livesites
 
-Every page ends with one quiet line after its footer, "Built with [logo] livesites · Report" (Thomas, 2026-12-29: "Add
+Every page ends with one quiet line after its footer, "Built with [logo] livesites" (Thomas, 2026-12-29: "Add
 a Built with livesites bit in the footer unless the user is Pro and switches off when they publish or edit footer
 sidebar"). It is drawn as liveplanner ends a public form ("Made with" and its logo; Thomas, 2026-12-29: "Built with
 livesites needs to use the logo, like liveplanner does at the bottom of forms"): the words in 13 px, then the real
 livesites logo, its prism mark (18 px, @liveworkspace/brand's `brandMarkSvg` for livesites) and its wordmark (15 px,
 semibold, "live" in the livesites cyan, "sites" in the theme's ink). The words and logo are one link to
-`https://www.livesites.app/` (`rel="noopener"`, no tracking parameters), then Report to the site's Report page
+`https://www.livesites.app/` (`rel="noopener"`, no tracking parameters), and nothing follows them: the line has no
+Report link (Thomas, 2026-12-29: "remove the report button btw"); a site is still reported at its Report path
 ([Abuse](../040-publishing/abuse.md) "Reporting a site"). A page with no footer section ends with the line alone. It
 is centred, in the theme's muted colour on its background, so it follows every theme light or dark.
 

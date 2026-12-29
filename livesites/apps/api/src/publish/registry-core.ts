@@ -617,7 +617,7 @@ export class RegistryCore {
       );
   }
 
-  /** Whether the site shows "Made with livesites · Report". */
+  /** Whether the site shows "Built with livesites". */
   setBadge(siteId: string, show: boolean): RegistrySite | null {
     this.ensure();
     this.sql.run(

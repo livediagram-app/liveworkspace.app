@@ -217,7 +217,7 @@ export function SeoScene() {
 
 const REASONS = ['Phishing or Fraud', 'Malware', 'Spam', 'Impersonation'];
 
-/** Reporting: a published page's footer with Report, and the Report This Site form it opens. */
+/** Reporting: a site's address with /.well-known/report added, and the Report This Site form it opens. */
 export function ReportScene() {
   return (
     <Scene>
@@ -225,7 +225,7 @@ export function ReportScene() {
         <AddressBar x={22} y={52} w={160} address="livesites.app/live/cheap-deals" />
         <SitePage x={24} y={76} w={156} h={112} at="desktop" />
         <Label x={102} y={202} anchor="middle" size={8} tone="muted">
-          Made with livesites · Report
+          …/cheap-deals/.well-known/report
         </Label>
       </Window>
       <Arrow from={[190, 202]} to={[214, 120]} kind="elbow" />

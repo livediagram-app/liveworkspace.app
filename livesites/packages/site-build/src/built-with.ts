@@ -1,14 +1,14 @@
 // "Built with livesites" (docs/specs/030-site/section-library.md "Built with livesites"; docs/specs/040-publishing/
 // abuse.md "Reporting a site"): one quiet line at the very end of every page, after the site's footer (or alone,
 // where the page has none): the livesites logo (its prism mark and the "livesites" wordmark, as liveplanner ends a
-// public form with its own) after "Built with", linking to livesites, then Report. The same markup and styles in
+// public form with its own) after "Built with", linking to livesites, and nothing after it (no Report link: a site is
+// reported at its /.well-known/report page, abuse.md). The same markup and styles in
 // the published build, the Preview and the editor's frame, so what the editor shows is what visitors get. CSP-safe
 // (the host sends `style-src 'self'`): the mark is a file of the build (`/_assets/built-with.svg`) drawn with
 // attributes only, and the line's look is the build stylesheet's, never a style attribute. Pure.
 
 /** Where the logo links: the marketing site, with no tracking parameters. */
 export const BUILT_WITH_HOME = 'https://www.livesites.app/';
-export const REPORT_PATH = '/.well-known/report';
 
 /** The livesites prism as @liveworkspace/brand draws it (`brandMarkSvg({ app: 'livesites', variant: 'compact',
  *  scheme: 'light', idPrefix: 'ls-bw-' })`), kept here so the build needs no brand package; the editor's
@@ -38,8 +38,7 @@ export function builtWithMarkDataCss(): string {
 export function builtWithHtml(): string {
   return (
     `<p class="ls-badge"><a class="ls-bw" href="${BUILT_WITH_HOME}" rel="noopener">Built with` +
-    `<span class="ls-bw-m"></span><b class="ls-bw-w"><span>live</span>sites</b></a> · ` +
-    `<a href="${REPORT_PATH}" rel="nofollow">Report</a></p>`
+    `<span class="ls-bw-m"></span><b class="ls-bw-w"><span>live</span>sites</b></a></p>`
   );
 }
 

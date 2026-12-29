@@ -40,14 +40,11 @@ A site on a custom domain is not held to this: the domain itself shows whose it 
 
 ## Reporting a site
 
-- Every published page has a small **Report** link at the very end of its footer, in the theme's muted colour
-  and size, after the site's own footer content: "Built with livesites · Report" ([Section library](../030-site/section-library.md)
-  "Built with livesites"). A Pro owner may turn it off (**Show "Built with livesites"** in the Publish panel or the
-  footer's Design panel, taking effect at the next publish; with Pro off, everyone may); a Free owner may not, and
-  the api builds it in from the owner's plan whatever the setting says.
+- A published page carries no Report link: its "Built with livesites" line ends at the logo (Thomas, 2026-12-29:
+  "remove the report button btw"; [Section library](../030-site/section-library.md) "Built with livesites").
 - Every address answers `/.well-known/report` (a free address under its own path, `/live/<name>/.well-known/report`)
-  with the **Report This Site** page, whether or not the link is shown,
-  so a report never depends on the site's own footer ([Hosting](hosting.md) "The Report path").
+  with the **Report This Site** page, so a report never depends on the site's own pages ([Hosting](hosting.md) "The
+  Report path"). The help centre's Reporting a Site says how to reach it.
 - The page asks why (Phishing or Fraud, Malware, Spam, Hate or Harassment, Sexual Content, Impersonation, Copyright,
   Something Else), an optional note (500 characters) and an optional email for a reply; it says the site's owner is
   not told who reported it. It has no script: a plain form posting to the api, which answers with a thank-you page.

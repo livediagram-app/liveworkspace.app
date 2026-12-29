@@ -128,11 +128,12 @@ describe('buildSite', () => {
     expect(css).not.toContain('/* sections */');
   });
 
-  it('shows the badge with the Report link on a free address, and leaves it off when asked', async () => {
+  it('shows the badge on a free address, with no Report link, and leaves it off when asked', async () => {
     const on = await buildSite(bakeryInput());
     expect(fileOf(on.files, 'index.html')).toContain(
-      '<a href="/.well-known/report" rel="nofollow">Report</a>',
+      '<b class="ls-bw-w"><span>live</span>sites</b></a></p>',
     );
+    expect(fileOf(on.files, 'index.html')).not.toContain('.well-known/report');
     // The logo is a file of the build, so the page names it and carries no drawing of its own.
     expect(fileOf(on.files, 'index.html')).toContain('<span class="ls-bw-m"></span>');
     expect(fileOf(on.files, '_assets/built-with.svg')).toMatch(

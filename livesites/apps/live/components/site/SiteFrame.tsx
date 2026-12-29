@@ -48,7 +48,7 @@ type Props = {
   commenting?: boolean;
   /** A right-click on a section, or a long press on a touch screen: the section menu, at a screen point. */
   onMenu?: (pick: FramePick, at: { x: number; y: number }) => void;
-  /** End the page with "Built with livesites · Report", as the published page does (section-library.md "Footer"):
+  /** End the page with "Built with livesites", as the published page does (section-library.md "Footer"):
    *  the editor's canvas passes the site's setting, so what the editor shows is what visitors get. */
   builtWith?: boolean;
   /** Draw a section its Visibility switch hides here faded, with a Hidden tag, rather than leave it out (the editor's

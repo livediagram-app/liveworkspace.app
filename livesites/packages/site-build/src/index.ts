@@ -35,7 +35,6 @@ export {
   BUILT_WITH_MARK_SOURCE,
   builtWithMarkDataCss,
   builtWithMarkFile,
-  REPORT_PATH,
   builtWithHtml,
 } from './built-with';
 export { sha256Hex } from './hash';

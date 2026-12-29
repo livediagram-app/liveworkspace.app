@@ -13,14 +13,13 @@ export const metadata = helpMetadata({
 
 Free publishing is open to everyone, so livesites makes abuse easy to report and quick to stop.
 
-<Figure caption="A published page's footer with Report, and the Report This Site form it opens.">
+<Figure caption="A site's address with /.well-known/report added, and the Report This Site form it opens.">
   <ReportScene />
 </Figure>
 
 ## Report a Site
 
-- Every page on a free `livesites.app` address ends with "Made with livesites · Report". Click **Report**.
-- Every address also answers at `/.well-known/report`, so you can report a site even if its footer hides the link: add that to the site's address.
+- Every published site answers at `/.well-known/report`: add that to the end of the site's address (for example `livesites.app/live/cheap-deals/.well-known/report`) to open its **Report This Site** page.
 
 The **Report This Site** page asks why (**Phishing or Fraud**, **Malware**, **Spam**, **Hate or Harassment**, **Sexual Content**, **Impersonation**, **Copyright** or **Something Else**), with an optional note and an optional email for a reply. The site's owner is never told who reported it.
 
@@ -39,7 +38,7 @@ On a free address, a publish is refused if a form asks for a password, a PIN or 
 
 ## A Pro Site's Footer
 
-On a Pro site the owner can turn off **Show "Made with livesites"**. The site can still be reported at `/.well-known/report`.
+On a Pro site the owner can turn off **Show "Built with livesites"**. Every site, Pro or not, is reported at `/.well-known/report`.
 
 The terms that cover a published site are liveworkspace's, at [liveworkspace.app/terms](https://www.liveworkspace.app/terms).
 

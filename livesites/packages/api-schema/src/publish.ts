@@ -156,7 +156,7 @@ export type PublishStatus = {
     /** Signed in (a guest may not publish). */
     signedIn: boolean;
   };
-  /** "Made with livesites · Report" at the foot of every page: shown, and whether the owner may hide it (Pro). A
+  /** "Built with livesites" at the foot of every page: shown, and whether the owner may hide it (Pro). A
    *  change takes effect at the next publish. */
   badge: { shown: boolean; canHide: boolean };
   /** A free name suggested from the site's name, for the first publish. */

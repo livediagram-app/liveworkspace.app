@@ -67,7 +67,7 @@ export type BuildInput = {
   origin: string;
   /** Served at a free address only (no Live custom domain): the checks for free addresses apply. */
   free: boolean;
-  /** Show "Built with livesites · Report" at the foot of every page. Always true for a Free owner (the api decides). */
+  /** Show "Built with livesites" at the foot of every page. Always true for a Free owner (the api decides). */
   badge: boolean;
   assets: BuildAssets;
   render: SiteRenderer;
