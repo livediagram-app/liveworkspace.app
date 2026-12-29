@@ -12,6 +12,7 @@ import {
   type SiteNode,
   type SiteSection,
 } from './index';
+import { contactFormCss } from './connected-css';
 
 const field = (id: string, label: string, fieldKind?: 'email' | 'textarea'): SiteNode => ({
   id,
@@ -64,6 +65,13 @@ describe('the published form', () => {
     expect(html).toMatch(/<button[^>]*type="submit"/);
     expect(html).toContain('id="form-sent-sec_1"');
     expect(html).toContain('id="form-error-sec_1"');
+  });
+
+  it('gives way to its thanks over the drawn form node’s own display, outside the base layer', () => {
+    const css = contactFormCss();
+    const tail = css.slice(css.lastIndexOf('}}') + 2);
+    expect(tail).toContain('.ls-ct:has(.ls-cx-sent.ls-cx-on)>form{display:none}');
+    expect(tail).not.toContain('@layer');
   });
 
   it('stays a drawing in the editor', () => {
