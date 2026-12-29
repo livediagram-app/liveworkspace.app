@@ -9,11 +9,7 @@
 // its kit; this file adds what is livedocuments' own. Every card is white with a 0.75 hairline and the soft Lift.
 
 import type { ReactNode } from 'react';
-import {
-  lucideMenu,
-  lucideSquareDashedMousePointer,
-  lucideUndo2,
-} from '@liveworkspace/icons/lucide';
+import { lucideSquareDashedMousePointer, lucideUndo2 } from '@liveworkspace/icons/lucide';
 import { Label } from '@liveworkspace/help-site/art/primitives';
 import { CARD_H, Card, CornerCard, CORNER_W, Icon } from '@liveworkspace/help-site/art/editor-kit';
 import { STRIP_GLYPHS, STRIP_NAMES, StripGlyph, type Prim, type StripItem } from './strip-glyphs';
@@ -85,27 +81,12 @@ export function LogoCard({ x, y }: { x: number; y: number }) {
   );
 }
 
-export const MENU_W = 28;
-
-/** The menu card beside the logo: the menu button alone. */
-export function MenuButtonCard({ x, y }: { x: number; y: number }) {
-  return (
-    <Card x={x} y={y} w={MENU_W}>
-      <Icon prims={lucideMenu} x={x + MENU_W / 2} y={y + CARD_H / 2} />
-    </Card>
-  );
-}
-
-/** The logo card and the menu card side by side from (x, y), TOP_LEFT_W wide. */
+/** The menu card at the top left from (x, y), TOP_LEFT_W wide: the logo, which opens the Explorer panel (no menu
+ *  button beside it). */
 export function TopLeftCards({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <LogoCard x={x} y={y} />
-      <MenuButtonCard x={x + LOGO_W + 6} y={y} />
-    </g>
-  );
+  return <LogoCard x={x} y={y} />;
 }
-export const TOP_LEFT_W = LOGO_W + 6 + MENU_W;
+export const TOP_LEFT_W = LOGO_W;
 
 // --- The palette strip -------------------------------------------------------
 

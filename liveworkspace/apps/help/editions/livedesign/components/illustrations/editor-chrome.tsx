@@ -233,14 +233,12 @@ export function Wordmark({ x, y, size = 11 }: { x: number; y: number; size?: num
   );
 }
 
-/** The logo card and the menu button card, top left, when the Pages rail is closed. 105 wide in all. */
+/** The menu card, top left, when the Pages rail is closed: the logo, which opens the Explorer panel. 70 wide. */
 export function LogoCards({ x, y }: { x: number; y: number }) {
   return (
     <g>
       <Card x={x} y={y} w={70} h={STRIP_H} />
       <Wordmark x={x + 6} y={y + STRIP_H / 2} />
-      <Card x={x + 75} y={y} w={STRIP_H} h={STRIP_H} />
-      <Glyph name="menu" x={x + 75 + STRIP_H / 2} y={y + STRIP_H / 2} />
     </g>
   );
 }
