@@ -18,6 +18,8 @@ export * from './theme-edit';
 export * from './site-steps';
 export * from './render-art';
 export * from './render-css';
+export * from './render-backdrop';
+export * from './fills';
 export * from './render-html';
 export * from './render-page';
 export * from './contact';

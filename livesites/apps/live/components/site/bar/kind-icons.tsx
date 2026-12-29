@@ -89,6 +89,8 @@ import {
   lucideUtensils,
   lucideWandSparkles,
   lucideWorkflow,
+  lucideMountain,
+  lucideVideo,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesites/ui';
 import type { CONNECTED_LIBRARY_KINDS } from '@livesites/templates/site';
@@ -202,6 +204,18 @@ const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
   'stats.band': g(lucideRows2),
   'stats.ledger': g(lucideList),
   'stats.spotlight': g(lucideMaximize2),
+  // Layouts over a picture (variants/backdrop.ts).
+  'hero.photo': g(lucideMountain),
+  'hero.video': g(lucideVideo),
+  'hero.photo-card': g(lucidePictureInPicture2),
+  'text.photo': g(lucideImage),
+  'features.photo': g(lucideImages),
+  'testimonials.photo': g(lucideQuote),
+  'testimonials.photo-cards': g(lucideTextQuote),
+  'contact.photo': g(lucideMail),
+  'cta.photo': g(lucideFilm),
+  'cta.photo-panel': g(lucideAppWindow),
+  'stats.photo': g(lucideChartColumn),
   'header.classic': g(lucidePanelTop),
   'header.centred': g(lucideAlignCenterHorizontal),
   'header.bar': g(lucideMenu),

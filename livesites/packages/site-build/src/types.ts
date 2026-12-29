@@ -46,9 +46,14 @@ export type FontFile = {
   bytes: number;
 };
 
+/** A background video the build serves from the site's own address (publishing.md "Videos"). */
+export type VideoAsset = { sha: string; contentType: string; bytes: number };
+
 export type BuildAssets = {
   /** By the address a node's `src` names (as it is stored on the node). */
   images: Record<string, ImageAsset>;
+  /** By the address a background's `bgVideo` names. Absent or missing: the video is left out, its poster shown. */
+  videos?: Record<string, VideoAsset>;
   /** Empty when the font source could not be reached: system faces stand in. */
   fonts: FontFile[];
 };
@@ -92,6 +97,7 @@ export type ProblemCode =
   | 'page_too_large'
   | 'too_many_pages'
   | 'picture_missing'
+  | 'video_missing'
   | 'h1_count'
   | 'no_pages'
   | 'route_clash'

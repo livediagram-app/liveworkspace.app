@@ -5,6 +5,7 @@ import { addressSpans } from './addresses';
 import { docsBase, isConnected, postsBase } from './connected';
 import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html';
 import { artSvg, iconSvg } from './render-art';
+import { backdropHtml } from './render-backdrop';
 import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute } from './routes';
 import { contactAction, isContactForm } from './contact';
@@ -131,6 +132,8 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
   if (!section && hiddenEverywhere(node)) return '';
   const p = node.props;
   const kids = () => (node.children ?? []).map((c) => nodeHtml(c, ctx)).join('');
+  // A background picture or video, behind everything else in its box (render-backdrop.ts).
+  const bg = () => backdropHtml(node, escapeHtml, safeSrc);
   switch (node.type) {
     case 'section': {
       const tag =
@@ -145,7 +148,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           ctx.options.editor && isConnected(section)
             ? ` data-live="${escapeHtml(section.source.app)}"`
             : '';
-        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
+        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}>${bg()}<div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
       }
       // A published Contact form posts (contact.ts): its first block holding fields is drawn as the form.
       const contact =
@@ -163,7 +166,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         contact && whole
           ? `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${contact.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form class="ls-cf" data-form="${contact.sid}" method="post" action="${contactAction(contact.sid)}">${contactHidden(contact.sid)}${inner}<div class="ls-cx-failed" id="form-error-${contact.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`
           : inner;
-      return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${body}</div></${tag}>`;
+      return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}>${bg()}<div class="ls-in">${body}</div></${tag}>`;
     }
     case 'stack': {
       // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.
@@ -181,7 +184,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // box of its own.
         return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}<div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`;
       }
-      return `<div ${attrs(node, `ls-stack${eq}`, ctx)}>${kids()}</div>`;
+      return `<div ${attrs(node, `ls-stack${eq}`, ctx)}>${bg()}${kids()}</div>`;
     }
     case 'text': {
       const style = p.textStyle ?? 'body';

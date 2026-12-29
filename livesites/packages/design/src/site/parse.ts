@@ -2,12 +2,16 @@
 // what is not is dropped to its default, and nothing throws. A site from an older build, an agent or a peer passes
 // through here before anything draws it.
 import { parseSource } from './connected';
+import { parseBackground } from './fills';
 import { parseSendTo } from './contact';
+import { parseAnim, parseHover } from './animation';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
 import {
   ART_KINDS,
+  BG_FOCI,
+  BG_MEDIA,
   CONTENT_WIDTHS,
   DARK_MODES,
   NODE_TYPES,
@@ -91,7 +95,7 @@ export function parseProps(v: unknown): NodeProps {
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
-  set('background', parseColour(v.background));
+  set('background', parseBackground(v.background));
   set('color', parseColour(v.color));
   set('border', parseColour(v.border));
   set('radius', oneOf(['none', 'theme', 'pill'] as const, v.radius));
@@ -114,6 +118,24 @@ export function parseProps(v: unknown): NodeProps {
   set('fieldKind', oneOf(['text', 'email', 'textarea', 'select'] as const, v.fieldKind));
   set('placeholder', str(v.placeholder, 200));
   set('reveal', oneOf(['theme', 'none'] as const, v.reveal));
+  set('anim', parseAnim(v.anim));
+  set('hover', parseHover(v.hover));
+  set('bgMedia', oneOf(BG_MEDIA, v.bgMedia));
+  set('bgSrc', str(v.bgSrc, 200_000));
+  set('bgArt', oneOf(ART_KINDS, v.bgArt));
+  set(
+    'bgVideo',
+    typeof v.bgVideo === 'string' && /^https:\/\//i.test(v.bgVideo.trim())
+      ? v.bgVideo.trim().slice(0, 2000)
+      : undefined,
+  );
+  set('bgFit', oneOf(['cover', 'contain'] as const, v.bgFit));
+  set('bgFocus', oneOf(BG_FOCI, v.bgFocus));
+  set('bgOverlay', parseColour(v.bgOverlay));
+  set(
+    'bgOverlayOpacity',
+    num(v.bgOverlayOpacity, 0, 90) && Math.round(num(v.bgOverlayOpacity, 0, 90)!),
+  );
   return out;
 }
 
@@ -122,6 +144,9 @@ function parseOverrides(v: unknown): NodeOverrides | undefined {
   const out: NodeOverrides = {};
   for (const bp of ['tablet', 'phone'] as const) {
     const p = parseProps(v[bp]);
+    // An animation is the same at every size: Desktop's alone (animation.md "The model").
+    delete p.anim;
+    delete p.hover;
     if (Object.keys(p).length) out[bp] = p;
   }
   return Object.keys(out).length ? out : undefined;

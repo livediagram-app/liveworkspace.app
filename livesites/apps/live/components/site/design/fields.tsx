@@ -238,11 +238,14 @@ export function ColourField({
   onChange,
   editor,
   label,
+  autoLabel = 'Auto',
 }: {
   value: ColourRef | undefined;
   onChange: (v: ColourRef | undefined) => void;
   editor: PropEditor;
   label: string;
+  /** What no colour is called: Auto, or None for a colour that is there only when chosen (an overlay). */
+  autoLabel?: string;
 }) {
   const palette = editor.site.theme.palette;
   const yours = useSiteColours();
@@ -256,7 +259,7 @@ export function ColourField({
   }));
   const id = !value ? AUTO : 'token' in value ? `${TOKEN}${value.token}` : value.hex.toLowerCase();
   const chip = !value ? null : 'token' in value ? palette[value.token] : value.hex;
-  const name = swatchReadout(value).name;
+  const name = value ? swatchReadout(value).name : autoLabel;
   return (
     <>
       <button
@@ -277,7 +280,7 @@ export function ColourField({
           anchor={trigger}
           label={label}
           value={id}
-          leading={[noColour(AUTO, 'Auto')]}
+          leading={[noColour(AUTO, autoLabel)]}
           theme={theme}
           standard={PAGE_COLOUR_GROUPS}
           yours={yours}

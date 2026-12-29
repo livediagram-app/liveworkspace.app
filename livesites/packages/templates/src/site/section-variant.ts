@@ -10,6 +10,9 @@ export type SectionVariant = {
   label: string;
   /** One sentence on how it lays its content out, on its card in the category bar's flyout (at most 60 characters). */
   blurb: string;
+  /** Drawn over a background picture or video built from the section's picture (section-library.md "Over a
+   *  picture"): Swap Layout moves the picture between the background and an Image (./section-backdrop.ts). */
+  backdrop?: true;
   /** Its tree for the content: a `section` root, every colour a theme token, every size a style or space token. */
   build: (content: SectionContent) => SiteNode;
 };

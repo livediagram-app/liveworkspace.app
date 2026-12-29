@@ -311,7 +311,7 @@ describe('a stack and a section', () => {
       { radius: 'pill' },
     ]);
     const openBackground = () =>
-      fireEvent.click(screen.getByRole('button', { name: /^Background: / }));
+      fireEvent.click(screen.getByRole('button', { name: /^Background Colour: / }));
     openBackground();
     const theme = screen.getByRole('group', { name: 'Theme Palette' });
     fireEvent.click(within(theme).getAllByRole('button')[1]!);

@@ -18,6 +18,7 @@ import {
   fingerprints,
   nameFrom,
   pictureAddresses,
+  videoAddresses,
   siteOfTabs,
   type BuildManifest,
   type BuildProblem,
@@ -45,6 +46,7 @@ import { readConnected } from '../connected/publish-connected';
 import { HISTORY_SHOWN, HOUR_MS, KEEP_BUILDS, PUBLISH_PER_HOUR, UPLOAD_BATCH } from './constants';
 import { ensureFonts } from './fonts';
 import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
+import { ensureVideos, fetchWebVideo } from './videos';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
 import type { GoLive, GoLiveResult, RegistrySite } from './registry-core';
 
@@ -373,7 +375,7 @@ export async function publishSite(
   const placed = coverIds.length
     ? new Set([...pc.pictures.placed, ...coverIds])
     : pc.pictures.placed;
-  const [pictures, fonts] = await Promise.all([
+  const [pictures, fonts, videos] = await Promise.all([
     ensurePictures(
       pc.db,
       pc.bucket,
@@ -383,6 +385,10 @@ export async function publishSite(
       pc.ownOrigins,
     ),
     ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),
+    // Background videos, fetched from their links and kept as the site's own (videos.ts).
+    ensureVideos(pc.db, pc.bucket, pc.siteId, videoAddresses(site), (url) =>
+      fetchWebVideo(url, pc.fetch),
+    ),
   ]);
   emit({
     type: 'step',
@@ -414,7 +420,7 @@ export async function publishSite(
     origin,
     free,
     badge,
-    assets: { images: pictures.images, fonts: fonts.fonts },
+    assets: { images: pictures.images, fonts: fonts.fonts, videos: videos.videos },
     render: pc.render ?? ((s, pageId, extras) => renderSitePage(s, pageId, extras)),
     connected: sources.content,
   });

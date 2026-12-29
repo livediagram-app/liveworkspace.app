@@ -86,6 +86,7 @@ const VARIANT_LIMITS: Record<string, ItemLimits> = {
   'gallery.strip': { min: 1, max: 12 },
   'testimonials.single': { min: 1, max: 1 },
   'testimonials.centred': { min: 1, max: 1 },
+  'testimonials.photo': { min: 1, max: 1 },
   'pricing.table': { min: 1, max: 8 },
   'pricing.simple': { min: 1, max: 8 },
   'pricing.menu': { min: 1, max: 8 },

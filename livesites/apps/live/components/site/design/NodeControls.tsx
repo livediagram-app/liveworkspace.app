@@ -11,6 +11,7 @@ import {
 } from '@livesites/design/site';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
+import { BackgroundControls } from './BackgroundControls';
 import { ColourField, Field, PictureChoice, SwitchField } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
 import { IconChoice } from './IconChoice';
@@ -65,11 +66,14 @@ export function NodeControls({
   editor,
   main,
   logo,
+  base,
 }: {
   editor: PropEditor;
   main?: PropEditor | null;
   /** The header's brand at Desktop, for its Logo: given when a header or its brand is selected. */
   logo?: PropEditor | null;
+  /** The node at Desktop, for what is the same at every size (a background's picture and video). */
+  base?: PropEditor | null;
 }) {
   const { node, props: p, set, bp } = editor;
   const box = node.type === 'stack' || node.type === 'section';
@@ -161,16 +165,7 @@ export function NodeControls({
       {box ? <LayoutControls editor={editor} main={main} /> : null}
       {node.type === 'text' || node.type === 'icon' || box ? (
         <PanelSection title="Colour">
-          {box ? (
-            <Field label="Background" k="background" editor={editor}>
-              <ColourField
-                label="Background"
-                value={p.background}
-                editor={editor}
-                onChange={(v) => set({ background: v })}
-              />
-            </Field>
-          ) : null}
+          {/* A box's background is its own group, Background (BackgroundControls.tsx). */}
           <Field label="Text" k="color" editor={editor}>
             <ColourField
               label="Text Colour"
@@ -181,6 +176,7 @@ export function NodeControls({
           </Field>
         </PanelSection>
       ) : null}
+      {box ? <BackgroundControls editor={editor} base={base ?? editor} /> : null}
       <PanelSection title="Visibility">
         <SwitchField
           label={`Show on ${bp === 'desktop' ? 'Desktop' : bp === 'tablet' ? 'Tablet' : 'Phone'}`}

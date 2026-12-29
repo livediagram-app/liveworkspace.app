@@ -154,7 +154,12 @@ export function SiteDesignPanel() {
       {node === root || item || node.type === 'nav' ? (
         <SectionItemsGroups site={site} section={section} selectedId={item?.id ?? null} />
       ) : null}
-      <NodeControls editor={editor} main={main ? editorFor(main) : null} logo={logo} />
+      <NodeControls
+        editor={editor}
+        main={main ? editorFor(main) : null}
+        logo={logo}
+        base={bp === 'desktop' ? editor : editorFor(node, 'desktop')}
+      />
     </SitePanel>
   );
 }
@@ -185,6 +190,11 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   aspect: 'shape',
   reverse: 'order',
   equalHeight: 'heights',
+  bgMedia: 'background',
+  bgFit: 'background fit',
+  bgFocus: 'background position',
+  bgOverlay: 'overlay',
+  bgOverlayOpacity: 'overlay strength',
 };
 export function propWord(key: keyof NodeProps): string {
   return WORDS[key] ?? String(key).replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`);

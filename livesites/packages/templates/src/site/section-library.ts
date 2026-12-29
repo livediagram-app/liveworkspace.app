@@ -10,6 +10,8 @@ import {
 } from '@livesites/design/site';
 import { extractContent, withSample, type SectionContent } from './section-content';
 import { keepLeftovers } from './section-keep';
+import { carryBackdrop, contentWithBackdrop, shownWithBackdrop } from './section-backdrop';
+import { BACKDROP_VARIANTS } from './variants/backdrop';
 import { HERO_VARIANTS } from './variants/hero';
 import { HEADER_VARIANTS, FOOTER_VARIANTS } from './variants/chrome';
 import { FEATURES_VARIANTS } from './variants/features';
@@ -195,6 +197,8 @@ export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...CTA_VARIANTS,
   ...LOGOS_VARIANTS,
   ...STATS_VARIANTS,
+  // Layouts over a picture, each after its kind's others (variants/backdrop.ts).
+  ...BACKDROP_VARIANTS,
   ...HEADER_VARIANTS,
   ...FOOTER_VARIANTS,
   ...CONNECTED_VARIANTS,
@@ -259,8 +263,15 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   const at = options.findIndex((v) => v.id === section.variant);
   const next = variantId ? BY_ID.get(variantId) : options[(at + 1) % options.length];
   if (!next || next.kind !== section.kind) return null;
-  const content = extractContent(section.root);
-  const built = next.build(fillFromSample(next.kind, content));
+  // A layout over a picture holds its picture as its background; the background goes with the section
+  // (./section-backdrop.ts).
+  const current = section.variant ? BY_ID.get(section.variant) : undefined;
+  const content = contentWithBackdrop(section.root, current, extractContent(section.root));
+  const built = carryBackdrop(
+    section.root,
+    current,
+    next.build(fillFromSample(next.kind, content)),
+  );
   // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
   const show = connectedShowOf(next.id);
   const source =
@@ -270,7 +281,11 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
     ...section,
     ...(source ? { source } : {}),
     variant: next.id,
-    root: keepLeftovers(built, content, extractContent(built)),
+    root: keepLeftovers(
+      built,
+      content,
+      shownWithBackdrop(built, next, content, extractContent(built)),
+    ),
   };
 }
 

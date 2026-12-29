@@ -4,6 +4,7 @@
 
 import type { ImagesBinding } from './env';
 import { answer, cacheKey, edgeCache, IMMUTABLE } from './serve';
+import { serveVideo } from './video';
 
 /** The widths a build names (site-build's PICTURE_WIDTHS); any other is a 404 so nobody can ask for arbitrary sizes. */
 export const PICTURE_WIDTHS: readonly number[] = [480, 768, 1080, 1440, 1920];
@@ -33,6 +34,9 @@ export async function serveMedia(
   const head = await bucket.head(key);
   if (!head) return null;
   const original = head.httpMetadata?.contentType ?? 'application/octet-stream';
+  // A background video is served whole or in the parts a browser asks for, never resized (video.ts).
+  if (original.startsWith('video/'))
+    return width === null ? serveVideo(request, bucket, key, sha, original, security) : null;
   const originalWidth = Number(head.customMetadata?.width) || null;
   if (width !== null && !PICTURE_WIDTHS.includes(width) && width !== originalWidth) return null;
   const format =

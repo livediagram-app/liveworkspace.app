@@ -4,6 +4,7 @@ export { buildSite, canonicalOf, MAX_PAGES } from './build';
 export * from './types';
 export { siteOfTabs, publishablePages, filePathOf, isCollectionRoute } from './site-of';
 export { pictureAddresses, mediaPath, widthsFor, PICTURE_WIDTHS } from './pictures';
+export { videoAddresses, rewriteVideos } from './videos';
 export { fontPath } from './fonts';
 export { fingerprints, countChanges, stableJson } from './fingerprint';
 export {

@@ -29,6 +29,8 @@ export const HISTORY_SHOWN = 20;
 export const PICTURE_MAX_BYTES = 25 * 1024 * 1024;
 /** Pictures one site may publish. */
 export const PICTURES_MAX = 300;
+/** Background videos one site may publish (each up to PICTURE_MAX_BYTES). */
+export const VIDEOS_MAX = 12;
 /** How long the build waits for a picture or a font from elsewhere. */
 export const FETCH_TIMEOUT_MS = 15_000;
 

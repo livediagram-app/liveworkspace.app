@@ -212,7 +212,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   spacing: 'none, tight, compact, normal or roomy',
   width: 'narrow, normal, wide, wider or full',
   tall: 'true or false',
-  background: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
+  background:
+    'a colour { "token": <palette role> } or { "hex": "#rrggbb" }; or { "kind": "gradient", "from": <colour>, "to": <colour>, "angle"?: degrees, "moving"?: true }, { "kind": "design", "design": "mesh" | "aurora", "moving"?: true }, { "kind": "pattern", "pattern": "dots" | "grid" | "lines", "ground"?: <colour>, "ink"?: <colour> }',
   color: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   border: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   radius: 'none, theme or pill',
@@ -234,6 +235,15 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   fieldKind: 'text, email, textarea or select',
   placeholder: 'words',
   reveal: 'theme or none',
+  bgMedia: 'picture or video, behind a section or group (null for none)',
+  bgSrc:
+    "the background picture or a video's poster: an https address, or a gallery picture /api/images/<id>?d=<site>",
+  bgArt: `a built-in background picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
+  bgVideo: 'an https address of an MP4 or WebM file (muted, looping; never on a phone)',
+  bgFit: 'cover or contain',
+  bgFocus: 'top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right',
+  bgOverlay: '{ "token": <palette role> } or { "hex": "#rrggbb" }: a tint the words follow',
+  bgOverlayOpacity: 'per cent, 0 to 90',
 };
 
 /** The props an agent gives for `set_node`, as a patch for the model's setPropsAt: `null` clears a prop. */
@@ -260,8 +270,11 @@ export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
         'too_long',
         `text is ${value.length} characters; it holds ${SITE_LIMITS.textLength}.`,
       );
-    if (key === 'src' && (typeof value !== 'string' || (value !== '' && !safeSrc(value))))
-      throw new SiteRefused('prop_invalid', `src takes ${takes}.`);
+    if (
+      (key === 'src' || key === 'bgSrc') &&
+      (typeof value !== 'string' || (value !== '' && !safeSrc(value)))
+    )
+      throw new SiteRefused('prop_invalid', `${key} takes ${takes}.`);
     const raw = key === 'link' ? linkOf(site, value, 'link', added) : value;
     const read = parseProps({ [key]: raw }) as Record<string, unknown>;
     if (!(key in read) || (typeof raw !== 'object' && read[key] !== raw))

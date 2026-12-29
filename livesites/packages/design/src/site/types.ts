@@ -11,6 +11,7 @@ import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
 // --- Breakpoints --------------------------------------------------------------------------------------------------
 
 /** The three widths a page is laid out at, largest first. Desktop is the base; Tablet and Phone hold overrides. */
+import { PAGE_PATTERNS, type PagePattern } from '@liveworkspace/page-background';
 export const BREAKPOINTS = ['desktop', 'tablet', 'phone'] as const;
 export type Breakpoint = (typeof BREAKPOINTS)[number];
 /** A breakpoint that may hold overrides (every one but Desktop). */
@@ -217,12 +218,44 @@ export type NodeProps = {
   /** The section fills the window's height (a hero). */
   tall?: boolean;
   // Appearance (every node)
-  background?: ColourRef;
+  background?: SiteBackground;
   color?: ColourRef;
   border?: ColourRef;
   /** Corners: `theme` follows the theme's shape; `pill` is fully round; `none` is square. Absent is none. */
   radius?: 'none' | 'theme' | 'pill';
   /** Hidden at this breakpoint (and, by the cascade, smaller ones). */
+/** A section's or group's background fill beyond one colour (site-model.md "Sections and nodes"), its colours the
+ *  theme's roles so it follows light and dark: a two-stop gradient (perhaps flowing), a design (a soft mesh or an
+ *  aurora of the theme's colours, perhaps drifting), or a pattern in one role over another. */
+export const SITE_DESIGNS = ['mesh', 'aurora'] as const;
+export type SiteDesign = (typeof SITE_DESIGNS)[number];
+/** The patterns livedocuments' pages draw (`@liveworkspace/page-background`), the same three. */
+export const SITE_PATTERNS: readonly PagePattern[] = PAGE_PATTERNS;
+export type SitePattern = PagePattern;
+export type SiteFill =
+  | { kind: 'gradient'; from: ColourRef; to: ColourRef; angle?: number; moving?: boolean }
+  | { kind: 'design'; design: SiteDesign; moving?: boolean }
+  | { kind: 'pattern'; pattern: SitePattern; ground?: ColourRef; ink?: ColourRef };
+/** A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`). */
+export type SiteBackground = ColourRef | SiteFill;
+
+/** What a section or group draws behind its content (site-model.md "Sections and nodes"). Absent is none. */
+export const BG_MEDIA = ['picture', 'video'] as const;
+export type BgMedia = (typeof BG_MEDIA)[number];
+/** The part of a background picture kept in view when it is cropped. */
+export const BG_FOCI = [
+  'top-left',
+  'top',
+  'top-right',
+  'left',
+  'center',
+  'right',
+  'bottom-left',
+  'bottom',
+  'bottom-right',
+] as const;
+export type BgFocus = (typeof BG_FOCI)[number];
+
   hidden?: boolean;
   // Text, button, link, field
   text?: string;
@@ -250,6 +283,23 @@ export type NodeProps = {
   // Field
   fieldKind?: 'text' | 'email' | 'textarea' | 'select';
   placeholder?: string;
+  // Background picture or video (section, stack): behind the content, over the background colour
+  /** Picture or video behind the content; absent is none (the other bg props are kept, unshown). */
+  bgMedia?: BgMedia;
+  /** The background picture (a picture address, as `src`), or a video's poster. */
+  bgSrc?: string;
+  /** The built-in picture drawn while `bgSrc` is absent. */
+  bgArt?: ArtKind;
+  /** An https address of an MP4 or WebM file: muted, looping, inline; never on a phone or under reduced motion. */
+  bgVideo?: string;
+  /** `cover` fills the box, cropped; `contain` shows all of it. Absent is cover. */
+  bgFit?: 'cover' | 'contain';
+  /** The part kept in view when cropped. Absent is center. */
+  bgFocus?: BgFocus;
+  /** A tint over the picture so the words read; the words follow it. Absent is none. */
+  bgOverlay?: ColourRef;
+  /** The tint's strength, 0 to 90 per cent. Absent is 50. */
+  bgOverlayOpacity?: number;
   // Motion
   /** The reveal as this node scrolls in: `theme` follows the theme's motion. Absent is none. */
   reveal?: 'theme' | 'none';

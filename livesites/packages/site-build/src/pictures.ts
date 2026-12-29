@@ -2,7 +2,7 @@
 // "Pictures"): every `<img>` the renderer drew from an uploaded picture becomes a sized, responsive picture served
 // from the site's own address, the hero eager and first, the rest lazy. Pure.
 
-import type { Site, SiteNode, SiteSection } from '@livesites/design/site';
+import { hasBackdrop, type Site, type SiteNode, type SiteSection } from '@livesites/design/site';
 import { esc, writeTag, type Tag } from './html';
 import type { Range } from './tree';
 import type { BuildAssets, ImageAsset } from './types';
@@ -39,6 +39,8 @@ export function pictureAddresses(site: Site): string[] {
       add(node.overrides?.tablet?.src);
       add(node.overrides?.phone?.src);
     }
+    // A section's or group's background picture, or its video's poster (render-backdrop.ts).
+    if (hasBackdrop(node.props)) add(node.props.bgSrc);
     for (const child of node.children ?? []) walk(child);
   };
   for (const section of site.sections) walk(rootOf(site, section));

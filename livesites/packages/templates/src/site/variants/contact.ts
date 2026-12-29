@@ -52,7 +52,7 @@ function fieldRows(fields: ItemContent[]): SiteNode[] {
 }
 
 /** The form: its fields, then a full-width send button. Nothing when it has neither. */
-function form(
+export function form(
   c: SectionContent,
   props: NodeProps,
   paired: boolean,
@@ -70,7 +70,7 @@ function form(
 }
 
 // A detail: an icon in a soft disc, its label over its value.
-const detail = (item: ItemContent, onSurface = false) =>
+export const detail = (item: ItemContent, onSurface = false) =>
   row(
     { gap: 'md', align: 'start' },
     [

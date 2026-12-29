@@ -7,6 +7,8 @@ export function contentSecurityPolicy(frameOrigins: readonly string[] = []): str
   return [
     "default-src 'none'",
     "img-src 'self' data:",
+    // A background video plays only the site's own copy (hosting.md "Videos").
+    "media-src 'self'",
     "style-src 'self'",
     "font-src 'self'",
     "script-src 'self'",

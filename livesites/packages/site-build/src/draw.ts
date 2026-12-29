@@ -11,6 +11,7 @@ import { scanTags, writeTag, type Tag } from './html';
 import type { SectionRole } from './page-shell';
 import { preloadLink, rewritePictures, type PictureUse } from './pictures';
 import { elementRanges, sectionRanges } from './tree';
+import { rewriteVideos } from './videos';
 import type { BuildInput, BuildProblem, PageWeight } from './types';
 
 const SITE_HEADER = '@header';
@@ -22,6 +23,8 @@ export type DrawnPage = {
   pageId: string;
   /** The connected kinds it draws, for its scripts. */
   kinds: Set<string>;
+  /** Background videos the build had no copy of: left out, their posters shown. */
+  videosMissing: string[];
   /** The body after pictures, unsafe links and hoisted styles. */
   body: string;
   css: string;
@@ -119,7 +122,9 @@ export function drawPage(
   const heroRange = post ?? ordered.find(([id]) => roles.get(id) === 'page')?.[1] ?? null;
   const imgTags = ranges.map((r) => r.tag).filter((t) => t.name === 'img');
   const pictures = rewritePictures(html, imgTags, assets, sizes, heroRange, headerRange);
-  const safe = withoutUnsafeLinks(pictures.html, scanTags(pictures.html));
+  // Background videos play the site's own copy, or are left out for their poster (videos.ts).
+  const videos = rewriteVideos(pictures.html, assets);
+  const safe = withoutUnsafeLinks(videos.html, scanTags(videos.html));
   html = safe.html;
   const hoisted = hoist(html);
   html = hoisted.html;
@@ -144,6 +149,7 @@ export function drawPage(
     lcp,
     lcpImageBytes: hero ? hero.phoneBytes : 0,
     missing: pictures.missing,
+    videosMissing: videos.missing,
     unlabelled: pictures.unlabelled,
     unsafe: safe.dropped,
   };
@@ -165,6 +171,13 @@ export function drawnProblems(
       ...(m.nodeId ? { nodeId: m.nodeId } : {}),
       message: `A picture on ${where} couldn't be fetched. Choose it again or remove it.`,
       blocking: true,
+    });
+  if (d.videosMissing.length)
+    problems.push({
+      code: 'video_missing',
+      route: d.page.route,
+      message: `${d.videosMissing.length === 1 ? 'A video' : `${d.videosMissing.length} videos`} on ${where} couldn't be fetched, so ${d.videosMissing.length === 1 ? 'its picture shows' : 'their pictures show'} instead. Check the link is an MP4 or WebM file of 25 MB or less.`,
+      blocking: false,
     });
   for (const nodeId of d.unlabelled)
     problems.push({

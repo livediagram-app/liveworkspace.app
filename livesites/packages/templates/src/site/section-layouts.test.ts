@@ -13,6 +13,7 @@ import {
   type PaletteRole,
   type SiteNode,
   type ThemePalette,
+  groundOf,
 } from '@livesites/design/site';
 import { LIBRARY_KINDS, SECTION_VARIANTS, buildSection } from './index';
 
@@ -26,7 +27,7 @@ function painted(root: SiteNode): { node: SiteNode; paint: Paint; under: Palette
   const out: { node: SiteNode; paint: Paint; under: PaletteRole }[] = [];
   const walk = (n: SiteNode, at: Paint) => {
     if (n.props.hidden) return;
-    const bg = roleOf(n.props.background);
+    const bg = roleOf(groundOf(n.props.background));
     // A new background brings its own ink: the node's colour, else the text colour (a band in the text colour has
     // the page's background as its ink in every layout that uses one).
     const here: Paint = {

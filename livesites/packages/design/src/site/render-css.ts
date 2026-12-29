@@ -3,6 +3,16 @@
 // queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
 import { resolveProps } from './breakpoints';
 import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
+import { fillBaseRules, fillDecls, groundOf, patternBaseRules } from './fills';
+import {
+  backdropBaseRules,
+  backdropDecls,
+  backdropInkDecls,
+  backdropRestoreDecls,
+  backdropSavedDecls,
+  boxesWithGround,
+  hasBackdrop,
+} from './render-backdrop';
 import {
   BREAKPOINT_MAX_WIDTH,
   TEXT_STYLES,
@@ -159,10 +169,11 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
 }
 
 function boxDecls(p: NodeProps, bp: Breakpoint, out: Decls, kind: 'box' | 'leaf'): void {
-  const bg = colourCss(p.background);
-  if (bg) out.background = bg;
+  // One colour, or a gradient, design or pattern (fills.ts).
+  fillDecls(p.background, out);
   // A band in the text colour: its accent is one that shows on it (bandAccent).
-  if (p.background && 'token' in p.background && p.background.token === 'text') {
+  const ground = groundOf(p.background);
+  if (ground && 'token' in ground && ground.token === 'text') {
     out['--ls-accent'] = 'var(--ls-band-accent)';
     out['--ls-accent-ink'] = 'var(--ls-band-accent-ink)';
   }
@@ -206,11 +217,13 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         out['--ls-talign'] = p.align === 'center' ? 'center' : p.align === 'end' ? 'end' : 'start';
       }
       boxDecls({ ...p, padding: undefined }, bp, out, 'box');
+      backdropDecls(p, out);
       break;
     }
     case 'stack':
       layoutDecls(node, p, bp, out);
       boxDecls(p, bp, out, 'box');
+      backdropDecls(p, out);
       break;
     case 'text': {
       // A style changed at this breakpoint: its declarations, since the element's class is the Desktop one's.
@@ -319,17 +332,36 @@ export function sectionCss(root: SiteNode): string {
   const base: string[] = [];
   const tablet: string[] = [];
   const phone: string[] = [];
+  // Boxes with their own ground inside a background whose words follow its overlay (render-backdrop.ts).
+  const grounded = new Set<string>();
   const walk = (node: SiteNode, parentDirection: Partial<Record<Breakpoint, string>>) => {
     if (node !== root && hiddenEverywhere(node)) return;
     const sel = `.${nodeClass(node.id)}`;
     const d = nodeDecls(node, 'desktop', parentDirection.desktop);
     const t = nodeDecls(node, 'tablet', parentDirection.tablet);
     const ph = nodeDecls(node, 'phone', parentDirection.phone);
+    const ink = hasBackdrop(node.props) ? inkAt(node) : null;
+    if (ink && ink.some(Boolean)) {
+      const boxes = boxesWithGround(node);
+      if (boxes.length) for (const x of [d, t, ph]) backdropSavedDecls(x);
+      for (const b of boxes) grounded.add(b.id);
+    }
+    if (grounded.has(node.id)) for (const x of [d, t, ph]) backdropRestoreDecls(x);
     if (Object.keys(d).length) base.push(`${sel}{${declString(d)}}`);
     const dt = diff(d, t);
     if (Object.keys(dt).length) tablet.push(`${sel}{${declString(dt)}}`);
     const tp = diff(t, ph);
     if (Object.keys(tp).length) phone.push(`${sel}{${declString(tp)}}`);
+    if (ink && ink.some(Boolean)) {
+      // The words follow the overlay: the palette its content reads, on every child but the background itself.
+      const inner = `${sel}>:where(:not(.ls-bg))`;
+      const [di, ti, pi] = ink.map((x) => x ?? {}) as [Decls, Decls, Decls];
+      if (Object.keys(di).length) base.push(`${inner}{${declString(di)}}`);
+      const dti = diff(di, ti);
+      if (Object.keys(dti).length) tablet.push(`${inner}{${declString(dti)}}`);
+      const tpi = diff(ti, pi);
+      if (Object.keys(tpi).length) phone.push(`${inner}{${declString(tpi)}}`);
+    }
     if (node.children?.length) {
       const dir = (bp: Breakpoint) =>
         node.type === 'section' ? 'column' : effectiveLayout(node, bp).direction;
@@ -345,6 +377,10 @@ export function sectionCss(root: SiteNode): string {
     css += `\n@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${phone.join('')}}`;
   return css;
 }
+
+/** The ink a background's content reads at Desktop, Tablet and Phone (null where its words stay as they are). */
+const inkAt = (node: SiteNode) =>
+  (['desktop', 'tablet', 'phone'] as const).map((bp) => backdropInkDecls(resolveProps(node, bp)));
 
 /** A text style's declarations, from the variables textStylesCss sets. */
 function textStyleDecls(id: string): string {
@@ -418,7 +454,10 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-field :where(input,textarea,select){font:400 16px/1.4 var(--ls-body-font);padding:13px 16px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);background:var(--ls-background);color:var(--ls-text);width:100%}`,
     `${R} .ls-field textarea{min-height:120px;resize:vertical}`,
     `${R} .ls-wordmark{text-decoration:none}`,
+    ...backdropBaseRules(R, CONTAINER_NAME),
   ];
+  rules.push(...patternBaseRules(R));
+  if (options.motion) rules.push(...fillBaseRules(R));
   if (options.motion) {
     rules.push(
       `@media (prefers-reduced-motion: no-preference){${R} .ls-btn:hover{transform:translateY(-2px)}@supports (animation-timeline: view()){${R} .ls-reveal{animation:ls-rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}`,
