@@ -87,7 +87,7 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
               { text: 'See the Portfolio', link: pageLink('portfolio') },
             ],
             image: {
-              art: 'rings',
+              art: 'waves',
               alt: 'A couple walking hand in hand through long grass at golden hour, the Bath stone of a manor house behind them',
             },
           },
@@ -99,7 +99,10 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
             heading: 'From this summer',
             items: [
               {
-                image: { art: 'sun', alt: 'Confetti caught in low sun outside a village church' },
+                image: {
+                  art: 'stripes',
+                  alt: 'Confetti caught in low sun outside a village church',
+                },
                 title: 'Lizzie and Tom, Combe Hay',
               },
               {
@@ -267,7 +270,7 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
                 text: 'A ninetieth birthday',
               },
               {
-                image: { art: 'portrait', alt: 'A groom straightening his tie in a mirror' },
+                image: { art: 'arches', alt: 'A groom straightening his tie in a mirror' },
                 title: 'Ten minutes to go',
                 text: 'Wells, 2025',
               },
@@ -280,17 +283,20 @@ export const PHOTOGRAPHER_SITE: SiteTemplate = {
                 text: 'Graduation portrait',
               },
               {
-                image: { art: 'portrait', alt: 'A father asleep with a newborn on his chest' },
+                image: { art: 'blob', alt: 'A father asleep with a newborn on his chest' },
                 title: 'Week one',
                 text: 'Newborn at home',
               },
               {
-                image: { art: 'portrait', alt: 'A potter in her studio with clay on her hands' },
+                image: { art: 'plate', alt: 'A potter in her studio with clay on her hands' },
                 title: 'Marnie, potter',
                 text: 'Brand portraits',
               },
               {
-                image: { art: 'portrait', alt: 'Two sisters in matching yellow raincoats' },
+                image: {
+                  art: 'stripes',
+                  alt: 'Two sisters in matching yellow raincoats in the rain',
+                },
                 title: 'The Dawe girls',
                 text: 'Family session',
               },
