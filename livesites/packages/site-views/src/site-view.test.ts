@@ -103,6 +103,17 @@ describe('siteView theme and head', () => {
     expect(text).toMatch(/contrast: .*\(needs [\d.]+:1\)/);
   });
 
+  it('names the page transition and its speed, and none for a site without one', () => {
+    const site = bakery();
+    const { transition: _t, transitionSpeed: _s, ...still } = site.theme;
+    expect(viewText({ ...site, theme: still })).toContain('; page transition none\n');
+    const slow: Site = {
+      ...site,
+      theme: { ...still, transition: 'wipe', transitionSpeed: 'slow' },
+    };
+    expect(viewText(slow)).toContain('; page transition wipe slow');
+  });
+
   it('says singular for one page and one section, and none for a missing header or footer', () => {
     const site = bakery();
     const page = site.pages[0]!;
