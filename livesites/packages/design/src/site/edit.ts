@@ -417,7 +417,12 @@ export function deletePage(site: Site, pageId: string): Site {
   return { ...site, pages, sections: site.sections.filter((s) => s.pageId !== pageId) };
 }
 
-export function duplicatePage(site: Site, pageId: string): { site: Site; pageId: string | null } {
+/** A copy of a page and its sections, "<title> Copy", after it; `copyId` names the copy (so its caller can show it). */
+export function duplicatePage(
+  site: Site,
+  pageId: string,
+  copyId: string = siteNodeId('p'),
+): { site: Site; pageId: string | null } {
   const page = site.pages.find((p) => p.id === pageId);
   if (!page) return { site, pageId: null };
   const copies = sectionsOf(site, pageId).map((s) => ({
@@ -427,7 +432,7 @@ export function duplicatePage(site: Site, pageId: string): { site: Site; pageId:
     ...(s.componentId ? { componentId: s.componentId } : {}),
     root: cloneTree(s.root),
   }));
-  const added = addPage(site, `${page.title} Copy`, copies);
+  const added = addPage(site, `${page.title} Copy`, copies, copyId);
   if (!added.pageId) return added;
   // The copy sits after its page.
   const idx = site.pages.indexOf(page) + 1;

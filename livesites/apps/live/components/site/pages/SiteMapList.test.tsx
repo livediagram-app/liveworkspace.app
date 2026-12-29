@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Site } from '@livesites/design/site';
-import { resetSiteEditorForTests, siteEditorState } from '../site-editor-store';
+import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
 import { SiteMapList, routeLabel } from './SiteMapList';
 import type { PageActions } from './usePageActions';
 
@@ -88,7 +88,7 @@ describe('the site map', () => {
   it('draws the top of each page as its row’s picture', () => {
     render(<SiteMapList site={site} canEdit actions={actions()} commit={() => {}} />);
     for (const id of ['home', 'services', 'repairs', 'visit'])
-      expect(renderEditorPage).toHaveBeenCalledWith(site, id);
+      expect(renderEditorPage).toHaveBeenCalledWith(site, id, undefined, 'light');
   });
 
   it('gives a Viewer and a Participant no More and no moves, only a way round it', () => {
@@ -134,6 +134,23 @@ describe('the site map', () => {
     // Home has no page inside, is Home already, and is first with nothing above it or around it.
     for (const name of ['Add Page Inside', 'Set as Home Page', 'Move Up', 'Move Out'])
       expect(within(menu).queryByText(name)).toBeNull();
+  });
+
+  it('draws the rows’ pictures in the frames’ scheme', () => {
+    setSiteEditor({ scheme: 'dark' });
+    render(<SiteMapList site={site} canEdit={false} actions={actions()} commit={() => {}} />);
+    expect(renderEditorPage.mock.calls.at(-1)?.[3]).toBe('dark');
+  });
+
+  it('starts the copy’s rename in its row once Duplicate makes it', () => {
+    const a = actions();
+    // The copy as the site has it once the commit lands: here the stub's Visit row stands for it.
+    a.duplicate = vi.fn(() => 'visit');
+    render(<SiteMapList site={site} canEdit actions={a} commit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More for Services' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByText('Duplicate'));
+    expect(a.duplicate).toHaveBeenCalledWith('services');
+    expect(screen.getByRole('textbox', { name: 'Rename Visit' })).toBeTruthy();
   });
 
   it("opens a page's settings in a popover at its More button, never in the list, and Escape closes it", () => {

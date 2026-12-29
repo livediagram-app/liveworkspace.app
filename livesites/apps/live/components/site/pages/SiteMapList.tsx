@@ -322,6 +322,7 @@ export function SiteMapList({
             )
           }
           onRename={() => setRenaming(menuPage.id)}
+          onRenameCopy={setRenaming}
         />
       ) : null}
     </>
@@ -501,8 +502,9 @@ function PageRow({
   );
 }
 
-/** The row's picture: the top of its page (the header and the first section) as the frame draws it at Desktop, so
- *  pages tell apart at a glance. Home and a collection's page keep their glyph in its corner. */
+/** The row's picture: the top of its page (the header and the first section) as the frame draws it at Desktop, in the
+ *  frames' scheme (dark while Preview Dark is on), so pages tell apart at a glance. Home and a collection's page keep
+ *  their glyph in its corner. */
 const THUMB_SECTIONS = 2;
 function PageThumb({
   site,
@@ -515,11 +517,12 @@ function PageThumb({
   open: boolean;
   Icon: typeof House | null;
 }) {
+  const scheme = useSiteEditor((s) => s.scheme);
   // Sections render once and are cached, so an edit redraws only the section it changed.
   const render = useMemo(() => {
-    const out = renderEditorPage(site, pageId);
+    const out = renderEditorPage(site, pageId, undefined, scheme);
     return { ...out, sections: out.sections.slice(0, THUMB_SECTIONS) };
-  }, [site, pageId]);
+  }, [site, pageId, scheme]);
   return (
     <span
       className={`relative block h-9 w-[58px] shrink-0 overflow-hidden rounded-[5px] bg-white dark:bg-slate-800 ${
@@ -659,6 +662,7 @@ function PageMenu({
   onClose,
   onSettings,
   onRename,
+  onRenameCopy,
 }: {
   site: Site;
   page: SitePage;
@@ -668,6 +672,8 @@ function PageMenu({
   onClose: () => void;
   onSettings: () => void;
   onRename: () => void;
+  /** Duplicate's copy, shown and named in its row as it is made. */
+  onRenameCopy: (id: string) => void;
 }) {
   const home = page.route === HOME_ROUTE;
   const parent = pageParents(site.pages).get(page.id) ?? null;
@@ -714,7 +720,10 @@ function PageMenu({
         label: 'Duplicate',
         icon: M('copy'),
         disabled: full,
-        onClick: run(() => actions.duplicate(page.id)),
+        onClick: run(() => {
+          const copy = actions.duplicate(page.id);
+          if (copy) onRenameCopy(copy);
+        }),
       },
       {
         label: page.nav === false ? 'Show in Navigation' : 'Hide from Navigation',

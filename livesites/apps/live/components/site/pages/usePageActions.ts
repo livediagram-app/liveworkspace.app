@@ -103,10 +103,14 @@ export function usePageActions() {
         commit((s) => makeHome(s, id));
         track('Element', 'Changed', 'SiteHomePage');
       },
-      duplicate(id: string) {
-        if (pages.length >= SITE_LIMITS.pages) return;
-        commit((s) => duplicatePage(s, id).site);
+      /** A copy after the page, shown in the frame; its id, for its row to start its rename. */
+      duplicate(id: string): string | null {
+        if (pages.length >= SITE_LIMITS.pages || !find(id)) return null;
+        const copy = siteNodeId('p');
+        commit((s) => duplicatePage(s, id, copy).site);
         track('Element', 'Duplicated', 'SitePage');
+        go(copy);
+        return copy;
       },
       toggleNav(id: string) {
         const page = find(id);

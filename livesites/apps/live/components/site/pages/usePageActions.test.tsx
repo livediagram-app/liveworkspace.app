@@ -43,8 +43,9 @@ function actions() {
           const value = (hook.result.current as Record<string, unknown>)[key];
           if (typeof value !== 'function') return value;
           return (...args: unknown[]) => {
-            (value as (...a: unknown[]) => void)(...args);
+            const out = (value as (...a: unknown[]) => unknown)(...args);
             hook.rerender();
+            return out;
           };
         },
       });
@@ -126,8 +127,15 @@ describe('page actions', () => {
     act(() => r.current.setHome(idOf('Services')));
     expect(held.site.pages.find((p) => p.title === 'Services')!.route).toBe('/');
     const before = held.site.pages.length;
-    act(() => r.current.duplicate(idOf('Visit')));
+    let copy: string | null = null;
+    act(() => {
+      copy = r.current.duplicate(idOf('Visit'));
+    });
     expect(held.site.pages.length).toBe(before + 1);
+    // The copy is the one returned, and it is shown in the frame.
+    expect(held.site.pages.find((p) => p.id === copy)?.title).toBe('Visit Copy');
+    expect(siteEditorState().pageId).toBe(copy);
+    expect(r.current.duplicate('missing')).toBeNull();
     const visit = idOf('Visit');
     act(() => r.current.toggleNav(visit));
     expect(held.site.pages.find((p) => p.id === visit)!.nav).toBe(false);
@@ -224,7 +232,9 @@ describe('page actions', () => {
     const n = held.site.pages.length;
     if (full.current.full) {
       act(() => full.current.add('One more'));
-      act(() => full.current.duplicate('p1'));
+      act(() => {
+        full.current.duplicate('p1');
+      });
       expect(held.site.pages).toHaveLength(n);
     }
   });
