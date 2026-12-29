@@ -27,16 +27,16 @@ This installs every workspace at once, including TypeScript 7 ([Contributing](co
 pnpm dev
 ```
 
-Turbo spins up all seven dev servers in parallel (the CLI has no dev server):
+Turbo spins up livesites's five dev servers in parallel (the CLI and the MCP package have none); the help centre and the MCP run from liveworkspace:
 
 | App                       | Dev URL                                                                                                                                                                |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/router`             | `http://localhost:3700`: **everything on one port**, stitched like production                                                                                          |
 | `apps/marketing`          | `http://localhost:3701`                                                                                                                                                |
-| `apps/live`               | `http://localhost:3702` (clean routes: /new, /explorer, ...)                                                                                                           |
+| `apps/live`               | `http://localhost:3702` (clean routes: /new, /site/<id>, ...)                                                                                                          |
 | `liveworkspace/apps/help` | `http://127.0.0.1:3020/help`, the one help centre (`HELP_SCOPE=livesites corepack pnpm --filter @liveworkspace/help dev`)                                              |
-| `apps/community`          | `http://localhost:3705/community`                                                                                                                                      |
 | `apps/api`                | `http://localhost:9387/api`                                                                                                                                            |
+| `apps/host`               | `http://localhost:3820`, the published sites (below), reached through the router at `/live/<name>`                                                                     |
 | `liveworkspace/apps/mcp`  | `http://localhost:3013` (the one MCP, serving every app; `/livesites/mcp` serves this app's package as it is, for evals; [MCP server](../specs/015-api/mcp-server.md)) |
 
 The `router` dev server (`wrangler dev --env local`, port 3700) gives you the production URL shape locally: `/` is marketing, `/new` and `/site/*` are the editor, plus `/help` and `/api` (`/telemetry` redirects to liveworkspace's dashboard), with no per-app port to remember. It has no service bindings in dev; the `[env.local]` environment in `apps/router/wrangler.toml` points it at the localhost origins above and it proxies plain HTTP (see [Router app](../specs/016-platform/router-app.md)).
@@ -118,7 +118,7 @@ Turbo caches results, so re-running with no changes is a no-op.
 The editor works without sign-in. To exercise the signed-in code paths, run liveworkspace beside it:
 
 1. Start liveworkspace (first-time setup is in `liveworkspace/README.md`, "Local development"): `pnpm dev:workspace` from the repo root runs the site, with the sign-in pages, on `http://localhost:3000`, and the accounts and telemetry Workers behind it, as liveworkspace.app has them. Locally the accounts Worker prints each sign-in code in its own output instead of emailing it.
-2. Start the app (`corepack pnpm dev:design`) and open it through the router (`http://localhost:3700`), so the sign-in cookies and the callback share one origin. Nothing to register: the accounts Worker's `dev` script writes livesites's fixed local OAuth client (`local-livesites`) into its local database, and the api's `dev` script makes `apps/api/.dev.vars` from `apps/api/.dev.vars.example` (that client, `AUTH_ORIGIN=http://localhost:3700` and the local index) when there is none, once the checkout's accounts Worker has its own `.dev.vars` (liveworkspace/docs/specs/003-accounts/sign-in.md "Local clients"). Started before `dev:workspace`, the app runs without sign-in; restart it after. An existing `.dev.vars` is never changed: to use a client registered by hand (`liveworkspace/apps/accounts/scripts/register-client.ts`), put its id and secret there.
+2. Start the app (`corepack pnpm dev:livesites`) and open it through the router (`http://localhost:3700`), so the sign-in cookies and the callback share one origin. Nothing to register: the accounts Worker's `dev` script writes livesites's fixed local OAuth client (`local-livesites`) into its local database, and the api's `dev` script makes `apps/api/.dev.vars` from `apps/api/.dev.vars.example` (that client, `AUTH_ORIGIN=http://localhost:3700` and the local index) when there is none, once the checkout's accounts Worker has its own `.dev.vars` (liveworkspace/docs/specs/003-accounts/sign-in.md "Local clients"). Started before `dev:workspace`, the app runs without sign-in; restart it after. An existing `.dev.vars` is never changed: to use a client registered by hand (`liveworkspace/apps/accounts/scripts/register-client.ts`), put its id and secret there.
 
 With these set, `/sign-in` hands off to the accounts site and comes back signed in. The api worker verifies the access token and derives the owner id from its `sub` claim; a guest gets a liveworkspace guest token from the same accounts site and is verified the same way.
 
