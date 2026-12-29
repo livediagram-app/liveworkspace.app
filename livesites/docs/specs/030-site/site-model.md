@@ -143,7 +143,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   - **The words follow the overlay**: a section with an overlay draws its content in the ink that reads on it, unless
     it sets its own Text colour. On a Text or Muted overlay (dark on a light theme, light on a dark one) the words take
     the page's background colour, quieter words the same a little faded, rules and tinted surfaces a veil of it, and
-    the accent the band accent (`bandAccent`), as a band in the text colour does; on an Accent overlay the words take
+    the accent the band accent (`bandAccent`), as a band in the text colour does, accent words (an eyebrow, a link)
+    included; on an Accent overlay the words take
     the accent's ink and the buttons turn over; on a Background or Surface overlay the words stay as they are; on a
     custom colour, white words on a dark one and the text colour on a light one. Being palette roles, they swap with
     Dark Mode for Visitors and keep reading.
@@ -290,7 +291,9 @@ editor shows is what publishes (`site/render-page.ts`):
   as its SVG; a video as a `<video autoplay muted loop playsinline>` over the poster, its `<source>` carrying
   `media="(min-width: 640px) and (prefers-reduced-motion: no-preference)"`; then the overlay. Picture Opacity is the
   host's `--ls-bgo`, read by the picture and the video (not the overlay), written only when it is under 100. The words-follow-the-
-  overlay colours are custom properties on the box's other children, so every token inside reads on the overlay.
+  overlay colours are custom properties on the box's other children, so every token inside reads on the overlay;
+  they set the accent words' colour (`--ls-at`) with the accent, since a custom property is computed where it is set
+  and the root's copy of the theme accent would otherwise reach an eyebrow unchanged.
 - **Opacity** is the node rule's `opacity` (a class rule, never a `style` attribute), written only under 100, so it
   multiplies with every box around it. It composes with motion: an entrance fades from nothing to the node's own
   opacity, never to full ([Animation](animation.md) "Rendering"). A logo's is `--ls-op`, which its Colours' soft

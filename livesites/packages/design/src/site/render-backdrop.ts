@@ -110,17 +110,17 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
   if (ink === 'as-is') return null;
   const on =
     ink === 'inverse' ? 'var(--ls-background)' : ink === 'accent' ? 'var(--ls-accent-ink)' : '#fff';
+  const accent =
+    ink === 'accent' ? 'var(--ls-accent-ink)' : ink === 'white' ? '#fff' : 'var(--ls-band-accent)';
   const out: Decls = {
     '--ls-text': on,
     '--ls-muted': veil(on, 82),
     '--ls-border': veil(on, 30),
     '--ls-surface': veil(on, 14),
-    '--ls-accent':
-      ink === 'accent'
-        ? 'var(--ls-accent-ink)'
-        : ink === 'white'
-          ? '#fff'
-          : 'var(--ls-band-accent)',
+    '--ls-accent': accent,
+    // Accent words (an eyebrow, a link) too: `--ls-at` is computed where it is set, so the root's copy of the
+    // theme accent would reach them unchanged and melt into the overlay.
+    '--ls-at': accent,
     '--ls-accent-ink':
       ink === 'accent'
         ? 'var(--ls-accent)'
@@ -133,7 +133,7 @@ export function backdropInkDecls(p: NodeProps): Decls | null {
 }
 
 /** The palette roles the ink changes, saved on the host so a box with its own ground inside reads them again. */
-const INKED = ['text', 'muted', 'border', 'surface', 'accent', 'accent-ink'] as const;
+const INKED = ['text', 'muted', 'border', 'surface', 'accent', 'accent-ink', 'at'] as const;
 
 /** The host's saved palette (`--ls-o-*`), set beside its other declarations when a box inside has its own ground. */
 export function backdropSavedDecls(out: Decls): void {

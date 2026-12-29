@@ -181,6 +181,9 @@ describe("a background's look", () => {
       '.n-r1>:where(:not(.ls-bg)){--ls-text:var(--ls-background);--ls-muted:color-mix(in srgb,var(--ls-background) 82%,transparent)',
     );
     expect(css).toContain('--ls-accent:var(--ls-band-accent)');
+    // Accent words (an eyebrow, a link) read the band accent too: `--ls-at` is computed where it is set, so the
+    // root's copy of the theme accent would otherwise reach them unchanged.
+    expect(css).toContain('--ls-at:var(--ls-band-accent)');
     expect(css).toContain('color:var(--ls-text)}');
     const own = backdropInkDecls({
       bgMedia: 'picture',
@@ -207,6 +210,12 @@ describe("a background's look", () => {
     expect(
       backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'accent' } })?.['--ls-accent-ink'],
     ).toBe('var(--ls-accent)');
+    expect(
+      backdropInkDecls({ bgMedia: 'picture', bgOverlay: { token: 'accent' } })?.['--ls-at'],
+    ).toBe('var(--ls-accent-ink)');
+    expect(
+      backdropInkDecls({ bgMedia: 'picture', bgOverlay: { hex: '#101418' } })?.['--ls-at'],
+    ).toBe('#fff');
   });
 
   it('gives a card with its own ground inside the theme palette back', () => {
@@ -222,6 +231,7 @@ describe("a background's look", () => {
     expect(css).toMatch(/\.n-r1\{[^}]*--ls-o-text:var\(--ls-text\)/);
     expect(css).toMatch(/\.n-c1\{[^}]*--ls-text:var\(--ls-o-text\)/);
     expect(css).toMatch(/\.n-c1\{[^}]*--ls-muted:var\(--ls-o-muted\)/);
+    expect(css).toMatch(/\.n-c1\{[^}]*--ls-at:var\(--ls-o-at\)/);
     // The card's rule comes after the section's ink, so it wins.
     expect(css.indexOf('.n-c1{')).toBeGreaterThan(css.indexOf('.n-r1>:where'));
   });
