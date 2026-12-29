@@ -17,7 +17,7 @@ export const PARTY_SITE: SiteTemplate = {
   category: 'Events',
   keywords: ['party', 'birthday', '40th', 'celebration', 'rsvp', 'invitation', 'anniversary'],
   theme: templateTheme({
-    type: themeType('bricolage-grotesque', 'plus-jakarta-sans', 800, 1.36, {
+    type: themeType('bricolage-grotesque', 'plus-jakarta-sans', 800, 1.33, {
       headingTracking: -0.04,
       baseSize: 18,
     }),
@@ -100,7 +100,7 @@ export const PARTY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'What’s happening',
             heading: 'The short version',
@@ -181,7 +181,7 @@ export const PARTY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.band',
+          variant: 'cta.centred',
           content: {
             heading: 'Can you come? Tell us by 20 March.',
             body: 'So we know how much pizza to order and whether we need a bigger dance floor.',
