@@ -14,15 +14,18 @@ const HOVER_CARD = '[role="tooltip"][data-hint="hover-card"]';
 // Well under the 1 s delay, and well over a frame: "instant" means this.
 const INSTANT_MS = 300;
 
-// A control with a tooltip: a board's Edit Widgets, whose tooltip names what its glyph only draws. (These tests used
-// the title bar's role pill, gone with the header bar, and before that the diagram palette's tiles, which Plan does not
-// have; the element menu's Clear Styles shows only where a Quick Style panel publishes it, which Plan has none of.)
-const TOOLTIP_TEXT = 'Edit Widgets';
-const editWidgets = (page: Page) =>
+// A control with a tooltip: a board's Save Filter, whose tooltip names what its glyph only draws. It shows to an
+// Editor while the board's filter narrows it, so the board below is seeded with words in its filter. (Edit Widgets,
+// used before, went with the widget menu, board-widgets.md "The widget menu"; Board Settings is not in the header of a
+// board filling its Board tab, where Configure is the cluster's. Earlier still, the title bar's role pill, gone with
+// the header bar, and the diagram palette's tiles, which Plan does not have; the element menu's Clear Styles shows
+// only where a Quick Style panel publishes it, which Plan has none of.)
+const TOOLTIP_TEXT = 'Save Filter';
+const saveFilter = (page: Page) =>
   page
     .locator('[data-plan-board]')
     .first()
-    .getByRole('button', { name: 'Edit Widgets', exact: true });
+    .getByRole('button', { name: 'Save Filter', exact: true });
 
 // A plan with a square on its tab, so the canvas and its zoom controls show (Start Planning covers an empty tab).
 async function openEditor(page: Page) {
@@ -33,7 +36,7 @@ async function openEditor(page: Page) {
   await expect(page.getByRole('button', { name: 'Theme and canvas', exact: true })).toBeVisible();
 }
 
-// The editor with a kanban board on its tab, whose header holds Edit Widgets.
+// The editor with a kanban board on its tab, its filter narrowing it, so its header holds Save Filter.
 async function openTile(page: Page) {
   await startBlankProject(page);
   await seedTab(page, [
@@ -45,10 +48,10 @@ async function openTile(page: Page) {
       y: 100,
       width: 900,
       height: 460,
-      planBoard: presetSetup('kanban'),
+      planBoard: { ...presetSetup('kanban'), filter: { text: 'login' } },
     },
   ]);
-  await expect(editWidgets(page)).toBeVisible();
+  await expect(saveFilter(page)).toBeVisible();
 }
 
 // Park the pointer on empty canvas, away from every trigger.
@@ -68,7 +71,7 @@ test.describe('Tooltip on a control', () => {
   test('names it only after a 500 ms hover', async ({ page, pageErrors }) => {
     await openTile(page);
     await parkPointer(page);
-    await editWidgets(page).hover();
+    await saveFilter(page).hover();
 
     await page.waitForTimeout(500);
     await expect(page.locator(TOOLTIP)).toHaveCount(0);
@@ -82,7 +85,7 @@ test.describe('Tooltip on a control', () => {
   test('opens at once on keyboard focus, and Escape dismisses it', async ({ page, pageErrors }) => {
     await openTile(page);
     await parkPointer(page);
-    const tile = editWidgets(page);
+    const tile = saveFilter(page);
     await keyboardFocus(page, tile);
 
     const tooltip = page.locator(TOOLTIP);
@@ -100,7 +103,7 @@ test.describe('Tooltip on a control', () => {
   }) => {
     await openTile(page);
     await parkPointer(page);
-    await editWidgets(page).hover();
+    await saveFilter(page).hover();
     const tooltip = page.locator(TOOLTIP);
     await expect(tooltip).toBeVisible({ timeout: 1_500 });
 
@@ -171,7 +174,7 @@ test.describe('Hints in dark mode', () => {
       true,
     );
     await parkPointer(page);
-    await editWidgets(page).hover();
+    await saveFilter(page).hover();
     await expect(page.locator(TOOLTIP)).toBeVisible({ timeout: 1_500 });
 
     const dark = await hintColours(page, TOOLTIP);

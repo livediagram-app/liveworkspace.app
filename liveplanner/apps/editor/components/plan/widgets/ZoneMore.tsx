@@ -102,7 +102,7 @@ export function ZoneMore({
         aria-haspopup="dialog"
         aria-expanded={open !== null}
         aria-label={moreName(count, label)}
-        className={`${WIDGET_PILL} cursor-pointer outline-none transition hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/10 ${
+        className={`${WIDGET_PILL} cursor-pointer outline-none transition hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-inset dark:hover:bg-white/10 ${
           label ? 'font-semibold' : ''
         }`}
         style={{

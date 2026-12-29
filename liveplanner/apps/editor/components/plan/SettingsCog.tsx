@@ -45,6 +45,8 @@ export function SettingsCog({
           aria-label={label}
           aria-haspopup="dialog"
           aria-expanded={open}
+          // What a Dashboard slot's menu Customise… presses (plan-tabs.md "The slot's menu").
+          data-settings-cog=""
           className={floating ? FLOATING_CLASS : HEADER_CLASS}
           style={floating ? undefined : { color: palette.muted }}
           onPointerDown={stop}

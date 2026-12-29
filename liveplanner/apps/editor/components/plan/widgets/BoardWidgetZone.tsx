@@ -6,23 +6,30 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 // the board's widgets in order, one row that never scrolls: the widgets that do not fit go into More at its end
 // (ZoneMore), the Filter then holding the zone's start (zone-overflow.ts, Work Tracker 880). Someone who may edit drags a
 // widget left or right to reorder it (a bar shows where it lands), moves a focused one with Alt+← and
-// Alt+→, and takes one off with its × (shown on every widget while the zone is in edit mode, which Edit Widgets after
-// the + turns on) or Delete. The + at the zone's end opens the widget gallery (BoardWidgetPicker): a widget pressed
-// there is added at the end, or taken off when the board has it, and the gallery stays open. For You is worked out
-// as it opens (`suggest`).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// Alt+→, and takes one off with Delete or from its menu (board-widgets.md "The widget menu": a right-click, a long
+// press or Enter / Shift+F10 on it opens Customise… where it has settings, and Remove). The + at the zone's end opens
+// the widget gallery (BoardWidgetPicker): a widget pressed there is added at the end, or taken off when the board has
+// it, and the gallery stays open. For You is worked out as it opens (`suggest`).
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  isFieldWidgetKey,
   placeWidget,
   removeWidget,
+  replaceWidget,
   toggleWidget,
   type BoardField,
   type BoardWidgetId,
 } from '@liveplanner/items';
 import type { WidgetSuggestion } from '@liveplanner/plan-art';
-import { CheckIcon, CloseIcon, PlusIcon, Tooltip, lucideGlyph } from '@liveplanner/ui';
-import { glyphStrokePx } from '@liveworkspace/icons';
-import { lucidePencil } from '@liveworkspace/icons/lucide';
+import { PlusIcon } from '@liveplanner/ui';
 import type { PlanPalette } from '../plan-palette';
+import { WidgetMenu } from '../widget-menu/WidgetMenu';
+import {
+  useWidgetMenuOpener,
+  type WidgetMenuPoint,
+  type WidgetMenuSource,
+} from '../widget-menu/useWidgetMenuOpener';
+import { FieldWidgetCustomise, customisableViews } from './FieldWidgetCustomise';
 import { widgetSlotAt } from '@/hooks/plan/widget-slot';
 import { BoardWidgetPicker } from './BoardWidgetPicker';
 import { HEADER_ARRIVAL_CLASS, headerArrivalIndex, headerArrivalRow } from '../header-arrival';
@@ -37,15 +44,7 @@ import {
 } from './zone-overflow';
 import { ZoneMore, ZoneMoreGhost, morePanelWidth } from './ZoneMore';
 
-const PencilIcon = lucideGlyph(lucidePencil, 14);
-
-// The + is drawn 14px on a 24-unit grid, so its ink spans 14 / 24 of that. The pencil's drawing fills 19 of 24 units
-// and the check 16, so at the same box they read larger than the +. Sized by their ink instead (about 9px across,
-// that of the +) and kept at the + stroke weight, the three read as one size.
 const PLUS_SIZE = 14;
-const PENCIL_SIZE = 10;
-const CHECK_SIZE = 12;
-const ZONE_GLYPH_WEIGHT = glyphStrokePx(PLUS_SIZE);
 
 const ZONE_BUTTON_SIZE = {
   sm: 'ml-1 h-6 w-6',
@@ -58,20 +57,17 @@ const REORDER_THRESHOLD_PX = 4;
 
 type Reorder = { kind: BoardWidgetId; startX: number; dx: number; slot: number; moved: boolean };
 
-// The zone's small square buttons (the + and Edit Widgets): one container so they match in size, dashed border, hover
-// and dark mode. Pressed (Edit Widgets while editing) fills it with the focus colour and solidifies the border.
-// `words`: the empty zone's + with its words ("Add Widgets"), the same button the + becomes once a widget is added.
+// The zone's +: a small square button with a dashed border, hover and dark mode. `words`: the empty zone's + with its
+// words ("Add Widgets"), the same button the + becomes once a widget is added.
 function ZoneButton({
   size,
   palette,
-  pressed = false,
   enter,
   children,
   ...rest
 }: {
   size: 'sm' | 'md' | 'words';
   palette: PlanPalette;
-  pressed?: boolean;
   // Its place in the header's fan-in after the widgets (header-arrival.ts); none, it does not fan in.
   enter?: number;
   children: ReactNode;
@@ -81,17 +77,15 @@ function ZoneButton({
       type="button"
       data-widget-control=""
       {...rest}
-      className={`flex shrink-0 cursor-pointer items-center justify-center rounded-md border transition hover:bg-black/5 dark:hover:bg-white/10 ${
-        pressed ? '' : 'border-dashed'
-      } ${ZONE_BUTTON_SIZE[size]} ${enter === undefined ? '' : HEADER_ARRIVAL_CLASS}`}
+      // Its focus ring inset: the + ends the zone, which clips across, so a ring drawn outside it loses its right edge.
+      className={`flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-dashed outline-none transition hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-inset dark:hover:bg-white/10 ${
+        ZONE_BUTTON_SIZE[size]
+      } ${enter === undefined ? '' : HEADER_ARRIVAL_CLASS}`}
       style={{
-        ...(pressed
-          ? {
-              borderColor: palette.focus,
-              color: palette.focus,
-              backgroundColor: `color-mix(in srgb, ${palette.focus} 14%, transparent)`,
-            }
-          : { borderColor: palette.border, color: palette.muted }),
+        borderColor: palette.border,
+        color: palette.muted,
+        // The widgets' focus colour (their wrappers set the same).
+        ['--tw-ring-color' as string]: palette.focus,
         ...(enter === undefined ? {} : headerArrivalIndex(enter)),
       }}
       onPointerDown={(e) => e.stopPropagation()}
@@ -110,11 +104,14 @@ export function BoardWidgetZone({
   labelOf,
   fields,
   suggest,
+  onRemove,
 }: {
   widgets: readonly BoardWidgetId[];
   canEdit: boolean;
   palette: PlanPalette;
   onChange: (next: BoardWidgetId[]) => void;
+  // Takes a widget off, offering Undo (PlanBoardHeader). Absent: `onChange` without it.
+  onRemove?: ((kind: BoardWidgetId) => void) | undefined;
   // `compact`: the Filter as one button, for a zone too narrow for it whole (zone-overflow.ts).
   render: (kind: BoardWidgetId, opts?: { compact?: boolean }) => ReactNode;
   // A widget's name ("Completion", "Budget Sum"): its wrapper's and its ×'s accessible names.
@@ -123,8 +120,8 @@ export function BoardWidgetZone({
   fields?: readonly BoardField[] | undefined;
   suggest?: (() => WidgetSuggestion[]) | undefined;
 }) {
-  // Experiment (no header bar): on a phone the widgets show and work, without their + and Edit Widgets (no room, and
-  // arranging them is a wider screen's job).
+  // Experiment (no header bar): on a phone the widgets show and work, without their + and dragging (no room, and
+  // arranging them is a wider screen's job); a long press still opens a widget's menu there.
   // Read first and always, so the hooks run in the same order whether or not the board may be edited.
   const phone = useIsMobileViewport();
   const canEdit = canEditBoard && !phone;
@@ -164,47 +161,38 @@ export function BoardWidgetZone({
   const [panelWidth, setPanelWidth] = useState(0);
   if (moreAt && layout.hidden.length === 0) setMoreAt(null);
   const [reorder, setReorder] = useState<Reorder | null>(null);
-  // Edit mode: every widget shows its ×. This person's alone, never saved; it ends on Done, Escape, a press outside the
-  // zone, or the last widget going.
-  const [editing, setEditing] = useState(false);
-  const active = editing && canEdit && widgets.length > 0;
-  // Listening only while editing, in the capture phase so a press that stops its own propagation still counts.
-  useEffect(() => {
-    if (!active) return;
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Node;
-      // The More Widgets panel is the zone's too, portalled out of it.
-      if (zone.current?.contains(t)) return;
-      if (t instanceof Element && t.closest('[data-widget-more-panel]')) return;
-      setEditing(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setEditing(false);
-    };
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [active]);
-  // Takes a widget off. Edit mode stays on for the next, unless that was the last. The focus moves on to the same
-  // control of the widget that takes its place once the new list lands (board-widgets.md "Remove").
-  const remove = (kind: BoardWidgetId, control: 'remove' | 'widget') => {
-    if (widgets.length === 1) {
-      setEditing(false);
+  // Takes a widget off (its menu's Remove, or Delete). From the keyboard the focus moves on to the widget that takes
+  // its place once the new list lands (board-widgets.md "Remove"); from a pointer it is left where it was.
+  const remove = (kind: BoardWidgetId, source: WidgetMenuSource) => {
+    if (source === 'keyboard') {
+      refocus.current = { kind, at: widgets.indexOf(kind) };
+      (document.activeElement as HTMLElement | null)?.blur();
     }
-    refocus.current = { kind, at: widgets.indexOf(kind), control };
-    (document.activeElement as HTMLElement | null)?.blur();
-    onChange(removeWidget(widgets, kind));
+    if (onRemove) onRemove(kind);
+    else onChange(removeWidget(widgets, kind));
   };
+  // The widget menu (board-widgets.md "The widget menu"), an Editor's on any screen (a phone's long press too), and the
+  // Customise it opens, hung from the widget.
+  const [menu, setMenu] = useState<{
+    kind: BoardWidgetId;
+    at: WidgetMenuPoint;
+    el: HTMLElement;
+    source: WidgetMenuSource;
+  } | null>(null);
+  const [customise, setCustomise] = useState<{ kind: BoardWidgetId; el: HTMLElement } | null>(null);
+  // Gone with the widget (a peer took it off, or changed it): closed rather than left naming what is not there.
+  if (menu && !widgets.includes(menu.kind)) setMenu(null);
+  if (customise && !widgets.includes(customise.kind)) setCustomise(null);
+  const opener = useWidgetMenuOpener<BoardWidgetId>(canEditBoard, (kind, at, el, source) => {
+    // A press held still on a tablet was armed as a reorder; the menu is what it became.
+    setReorder(null);
+    setMenu({ kind, at, el, source });
+  });
   // Where the focus goes once `widgets` changes. A move (Alt+← or Alt+→): React moves the widget's node (or the board
-  // redraws it), which drops the focus, so it is put back on the widget (board-widgets.md "Reorder"). A removal: the
-  // same control on the widget now at its place, or the one before at the end; with none left, the zone's +.
+  // redraws it), which drops the focus, so it is put back on the widget (board-widgets.md "Reorder"). A removal from
+  // the keyboard: the widget now at its place, or the one before at the end; with none left, the zone's +.
   const refocus = useRef<
-    | { kind: BoardWidgetId; moved: true }
-    | { kind: BoardWidgetId; at: number; control: 'remove' | 'widget' }
-    | null
+    { kind: BoardWidgetId; moved: true } | { kind: BoardWidgetId; at: number } | null
   >(null);
   useLayoutEffect(() => {
     const pending = refocus.current;
@@ -226,12 +214,8 @@ export function BoardWidgetZone({
       el = zone.current?.querySelector<HTMLElement>('button[data-widget-add]');
     else {
       // The widget now at its place in the board's list, wherever it is drawn (the pinned Filter too).
-      const next = wrapperOf(widgets[Math.min(pending.at, widgets.length - 1)]!);
-      if (!next) return;
-      el =
-        pending.control === 'remove'
-          ? (next.querySelector<HTMLElement>('button[aria-label^="Remove "]') ?? next)
-          : next;
+      el = wrapperOf(widgets[Math.min(pending.at, widgets.length - 1)]!);
+      if (!el) return;
     }
     if (el && document.activeElement !== el) el.focus();
   }, [widgets]);
@@ -284,6 +268,7 @@ export function BoardWidgetZone({
   );
 
   const onPointerDown = (kind: BoardWidgetId) => (e: React.PointerEvent<HTMLDivElement>) => {
+    opener.onPointerDown(kind, e);
     e.stopPropagation();
     if (!canEdit || e.button !== 0) return;
     // Typing in the Filter box is not a drag.
@@ -342,14 +327,17 @@ export function BoardWidgetZone({
         data-widget-compact={compact ? '' : undefined}
         data-widget-in-more={place === 'more' ? '' : undefined}
         role={atStart ? 'group' : 'listitem'}
-        tabIndex={canEdit ? 0 : undefined}
-        aria-label={canEdit || atStart ? `${labelOf(kind)} widget` : undefined}
-        aria-keyshortcuts={
-          canEdit ? (atStart ? 'Delete' : 'Alt+ArrowLeft Alt+ArrowRight Delete') : undefined
-        }
+        // In the Tab order for an Editor, whose Enter or Shift+F10 opens its menu (on a phone too, by long press).
+        tabIndex={canEditBoard ? 0 : undefined}
+        aria-label={canEditBoard || atStart ? `${labelOf(kind)} widget` : undefined}
+        aria-keyshortcuts={keyShortcuts(canEditBoard, canEdit, atStart)}
+        // An Editor's long press is the menu's: the page's own press-and-hold callout and text selection stand aside
+        // (the Filter's words stay selectable).
         className={`relative flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 ${
           canEdit && drags ? 'cursor-grab active:cursor-grabbing' : ''
-        } ${place === 'more' ? '' : HEADER_ARRIVAL_CLASS}`}
+        } ${canEditBoard ? `[-webkit-touch-callout:none] ${kind === PINNED_WIDGET ? '' : 'select-none'}` : ''} ${
+          place === 'more' ? '' : HEADER_ARRIVAL_CLASS
+        }`}
         style={{
           transform: dragged ? `translateX(${reorder.dx}px)` : undefined,
           zIndex: dragged ? 2 : undefined,
@@ -357,7 +345,15 @@ export function BoardWidgetZone({
           ['--tw-ring-color' as string]: palette.focus,
           ...headerArrivalIndex(i),
         }}
-        onPointerDown={drags ? onPointerDown(kind) : (e) => e.stopPropagation()}
+        onPointerDown={
+          drags
+            ? onPointerDown(kind)
+            : (e) => {
+                opener.onPointerDown(kind, e);
+                e.stopPropagation();
+              }
+        }
+        onContextMenu={(e) => opener.onContextMenu(kind, e)}
         onPointerMove={drags ? onPointerMove : undefined}
         onPointerUp={drags ? onPointerUp : undefined}
         onPointerCancel={drags ? () => setReorder(null) : undefined}
@@ -368,6 +364,7 @@ export function BoardWidgetZone({
           e.stopPropagation();
         }}
         onKeyDown={(e) => {
+          if (opener.onKeyDown(kind, e, { enter: true })) return;
           if (!canEdit || e.target !== e.currentTarget) return;
           if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
             if (atStart) return;
@@ -380,30 +377,11 @@ export function BoardWidgetZone({
           } else if (e.key === 'Delete' || e.key === 'Backspace') {
             e.preventDefault();
             e.stopPropagation();
-            remove(kind, 'widget');
+            remove(kind, 'keyboard');
           }
         }}
       >
         {compact ? render(kind, { compact: true }) : render(kind)}
-        {active ? (
-          <button
-            type="button"
-            aria-label={`Remove ${labelOf(kind)}`}
-            className="absolute -right-1 -top-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border shadow-sm"
-            style={{
-              backgroundColor: palette.card,
-              borderColor: palette.border,
-              color: palette.muted,
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              remove(kind, 'remove');
-            }}
-          >
-            <CloseIcon size={9} />
-          </button>
-        ) : null}
       </div>
     );
   };
@@ -416,7 +394,7 @@ export function BoardWidgetZone({
       ref={zone}
       data-widget-zone
       data-widget-zone-pinned={pinned ? '' : undefined}
-      // Packed to the end while some widgets are in More, so the + and Edit Widgets keep their place at the header's
+      // Packed to the end while some widgets are in More, so the + keeps its place at the header's
       // edge however many widgets the row holds (a press can move one into More), the slack going before the Filter.
       // Clipped across: squeezed to no room (a phone's Requests header, the Form strip beside it, Work Tracker 1288)
       // the fit keeps its last row, which would otherwise run on under the top-right corner card. Clipped on x only,
@@ -431,7 +409,7 @@ export function BoardWidgetZone({
               hidden.length > 0 ? 'justify-end' : ''
             } ${fit.bare ? 'invisible' : ''}`
       }
-      // The widgets, then the + and Edit Widgets, fan in as the header mounts (header-arrival.ts). It asks for every
+      // The widgets, then the +, fan in as the header mounts (header-arrival.ts). It asks for every
       // widget's width, so in a header band (sized by its content, up to its cap) it is given the room it could have.
       style={{
         ...headerArrivalRow,
@@ -443,7 +421,7 @@ export function BoardWidgetZone({
           {item(PINNED_WIDGET, widgets.indexOf(PINNED_WIDGET), 'pin')}
         </div>
       ) : null}
-      {/* The widgets are the list; More, the + and Edit Widgets follow it rather than sitting in it, since a list
+      {/* The widgets are the list; More and the + follow it rather than sitting in it, since a list
           holds only its items. Empty, it takes no room. */}
       {empty ? null : (
         <div
@@ -488,28 +466,6 @@ export function BoardWidgetZone({
         </ZoneMore>
       ) : null}
       {canEdit ? addButton : null}
-      {canEdit && !empty ? (
-        <Tooltip label={active ? 'Done Editing Widgets' : 'Edit Widgets'}>
-          <ZoneButton
-            size="md"
-            palette={palette}
-            pressed={active}
-            enter={widgets.length + 1}
-            aria-label={active ? 'Done Editing Widgets' : 'Edit Widgets'}
-            aria-pressed={active}
-            onClick={(e) => {
-              e.stopPropagation();
-              setEditing(!active);
-            }}
-          >
-            {active ? (
-              <CheckIcon size={CHECK_SIZE} weight={ZONE_GLYPH_WEIGHT} />
-            ) : (
-              <PencilIcon size={PENCIL_SIZE} weight={ZONE_GLYPH_WEIGHT} />
-            )}
-          </ZoneButton>
-        </Tooltip>
-      ) : null}
       {/* The measuring layer: the widgets in More, drawn unseen at their own width (and a ghost More), so the fit
           knows every widget's width and which hold a press, wherever they are drawn. Never read or reached. */}
       {empty ? null : (
@@ -552,6 +508,53 @@ export function BoardWidgetZone({
         </div>
       )}
       {picker}
+      {menu ? (
+        <WidgetMenu
+          at={menu.at}
+          title={labelOf(menu.kind)}
+          onCustomise={
+            customisableViews(menu.kind, fields)
+              ? () =>
+                  // A widget in More Widgets goes when its panel closes: the popover hangs from More's button then.
+                  setCustomise({
+                    kind: menu.kind,
+                    el: menu.el.closest('[data-widget-more-panel]')
+                      ? (zone.current?.querySelector<HTMLElement>('[data-widget-more]') ?? menu.el)
+                      : menu.el,
+                  })
+              : undefined
+          }
+          onRemove={() => remove(menu.kind, menu.source)}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
+      {customiseDialog()}
     </div>
   );
+
+  function customiseDialog() {
+    if (!customise || !isFieldWidgetKey(customise.kind)) return null;
+    const views = customisableViews(customise.kind, fields);
+    if (!views) return null;
+    return (
+      <FieldWidgetCustomise
+        anchor={customise.el}
+        id={customise.kind}
+        name={labelOf(customise.kind)}
+        field={views.field}
+        views={views.views}
+        widgets={widgets}
+        onPick={(next) => onChange(replaceWidget(widgets, customise.kind, next))}
+        onClose={() => setCustomise(null)}
+      />
+    );
+  }
+}
+
+// What a widget's wrapper announces: an Editor's menu keys, and where the zone may be arranged (not a phone), its moves
+// (none for the pinned Filter, which stays put) and Delete.
+function keyShortcuts(menu: boolean, arrange: boolean, pinned: boolean): string | undefined {
+  if (!menu) return undefined;
+  if (!arrange) return 'Enter Shift+F10';
+  return pinned ? 'Enter Shift+F10 Delete' : 'Enter Shift+F10 Alt+ArrowLeft Alt+ArrowRight Delete';
 }

@@ -30,7 +30,7 @@ type BoardLook = {
   // On a phone, the board's own size: a Minimal card there keeps its number when its type shows it at that size
   // (plan-board.md "On a phone"), so the phone never hides which card is which.
   numberFrom: CardSize | undefined;
-  // The header's widgets are shown (experiment, no header bar: on a phone too, without their + and Edit Widgets).
+  // The header's widgets are shown (experiment, no header bar: on a phone too, without their +).
   widgets: boolean;
   // The body's own scroll is a size container (the column template reads 100cqw).
   container: boolean;

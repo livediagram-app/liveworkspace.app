@@ -44,6 +44,9 @@ type ContextMenuProps = {
   // The canvas elements the menu is about (an element or selection menu): its flyouts open clear of them, so a
   // hover preview plays where it can be seen (docs/specs/008-canvas/canvas-and-palette.md).
   avoidIds?: readonly string[];
+  // The menu's stacking class, for one opened from inside a popover (the widget menu on a widget in More Widgets),
+  // which would otherwise sit behind it.
+  zClassName?: string;
 };
 
 export function ContextMenu({
@@ -54,6 +57,7 @@ export function ContextMenu({
   flush = false,
   anchorBottom = false,
   avoidIds,
+  zClassName = 'z-[var(--z-overlay)]',
 }: ContextMenuProps) {
   const avoidKey = avoidIds?.join('\n') ?? '';
   const avoid = useMemo(
@@ -174,7 +178,7 @@ export function ContextMenu({
           onPointerDown={(e) => e.stopPropagation()}
           onContextMenu={(e) => e.preventDefault()}
           onClose={onClose}
-          zClassName="z-[var(--z-overlay)]"
+          zClassName={zClassName}
           flush={flush}
           // The canvas keeps the menu's elements in view above the sheet (BottomSheet keepInView).
           keepInView={avoid}
@@ -200,7 +204,7 @@ export function ContextMenu({
           onContextMenu={(e) => e.preventDefault()}
           // lvd-menu-stagger cascades the direct children (categories / items)
           // in one at a time for a falling-stack entrance (see globals.css).
-          className={`lvd-menu-stagger fixed z-[var(--z-overlay)] flex w-56 outline-none animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 text-sm shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40 ${
+          className={`lvd-menu-stagger fixed ${zClassName} flex w-56 outline-none animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 text-sm shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40 ${
             flush ? 'overflow-hidden' : 'py-1'
           }`}
           style={{
