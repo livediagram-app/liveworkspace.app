@@ -401,6 +401,10 @@ export async function removeMember(
         `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ? AND set_by = ? AND ${gone.sql}`,
       )
       .bind(teamId, target.userId, ...gone.args),
+    // Their choice in the team's work goes with them (ai-keys.md "Your choice in a team's work").
+    db
+      .prepare(`DELETE FROM ai_team_use WHERE team_id = ? AND user_id = ? AND ${gone.sql}`)
+      .bind(teamId, target.userId, ...gone.args),
     ...(theirKey
       ? [
           teamAiKeyEvent(
@@ -586,6 +590,8 @@ export async function leaveAllTeams(
   // Every team AI key the account set goes with it, as its own key does (ai-keys.md "Deletion and export").
   const statements: D1PreparedStatement[] = [
     db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND set_by = ?`).bind(userId),
+    // And their choice in every team's work (ai-keys.md "Your choice in a team's work").
+    db.prepare(`DELETE FROM ai_team_use WHERE user_id = ?`).bind(userId),
     // An organisation it was the only admin of passes to someone in it first (organisations.md).
     ...closeAccountOrganisationStatements(db, userId, now),
   ];

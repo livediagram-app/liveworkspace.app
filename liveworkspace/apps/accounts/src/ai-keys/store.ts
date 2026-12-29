@@ -53,30 +53,46 @@ export function readAiKey(
     .first<AiKeyRow>();
 }
 
+/** A member's choice in a team's work (ai-keys.md "Your choice in a team's work"): no row is `'own'`. */
+export type AiTeamUse = 'own' | 'built-in';
+
+export const isAiTeamUse = (value: unknown): value is AiTeamUse =>
+  value === 'own' || value === 'built-in';
+
 type TeamAiKey = {
   id: string;
   name: string;
   role: 'admin' | 'member';
   key: AiKeyRow | null;
+  use: AiTeamUse;
 };
 
 /** Each team the person has joined (at most MAX_TEAMS_PER_ACCOUNT), with its key row if it has one: one query. */
 export async function readTeamAiKeys(db: D1Database, userId: string): Promise<TeamAiKey[]> {
   const { results } = await db
     .prepare(
-      `SELECT t.id AS teamId, t.name AS teamName, m.role AS role, ${COLUMNS}
+      `SELECT t.id AS teamId, t.name AS teamName, m.role AS role, u.source AS teamUse, ${COLUMNS}
        FROM team_member m JOIN team t ON t.id = m.teamId
        LEFT JOIN ai_key k ON k.owner_kind = 'team' AND k.owner_id = t.id
+       LEFT JOIN ai_team_use u ON u.user_id = m.userId AND u.team_id = t.id
        WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
        ORDER BY t.name COLLATE NOCASE, t.id LIMIT ?`,
     )
     .bind(userId, MAX_TEAMS_PER_ACCOUNT)
-    .all<AiKeyRow & { teamId: string; teamName: string; role: 'admin' | 'member' }>();
-  return (results ?? []).map(({ teamId, teamName, role, ...key }) => ({
+    .all<
+      AiKeyRow & {
+        teamId: string;
+        teamName: string;
+        role: 'admin' | 'member';
+        teamUse: AiTeamUse | null;
+      }
+    >();
+  return (results ?? []).map(({ teamId, teamName, role, teamUse, ...key }) => ({
     id: teamId,
     name: teamName,
     role,
     key: key.ownerKind ? (key as AiKeyRow) : null,
+    use: teamUse === 'built-in' ? 'built-in' : 'own',
   }));
 }
 
@@ -104,6 +120,48 @@ export async function readApplyingKeys(
     account: rows.find((r) => r.ownerKind === 'account') ?? null,
   };
 }
+
+/** The person's choice in `teamId`'s work, `'own'` with none saved. Read by the key door only where it decides
+ *  something: a team with no key of its own, and a key of the person's own to skip. One primary-key read. */
+export async function readAiTeamUse(
+  db: D1Database,
+  userId: string,
+  teamId: string,
+): Promise<AiTeamUse> {
+  const row = await db
+    .prepare('SELECT source FROM ai_team_use WHERE user_id = ? AND team_id = ?')
+    .bind(userId, teamId)
+    .first<{ source: AiTeamUse }>();
+  return row?.source === 'built-in' ? 'built-in' : 'own';
+}
+
+/** Saves the person's choice in `teamId`'s work, only while they are a joined member of that undeleted team: a write
+ *  for any other team changes nothing (`meta.changes` 0). */
+export const setAiTeamUseStatement = (
+  db: D1Database,
+  userId: string,
+  teamId: string,
+  use: AiTeamUse,
+  now: number,
+): D1PreparedStatement =>
+  db
+    .prepare(
+      `INSERT INTO ai_team_use (user_id, team_id, source, set_at)
+       SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (
+         SELECT 1 FROM team_member m JOIN team t ON t.id = m.teamId
+         WHERE m.userId = ?1 AND m.teamId = ?2 AND m.status = 'joined' AND t.deletedAt IS NULL)
+       ON CONFLICT (user_id, team_id) DO UPDATE SET source = excluded.source, set_at = excluded.set_at`,
+    )
+    .bind(userId, teamId, use, now);
+
+/** Every member's choice in a team's work goes in the batch that deletes the team, once it is deleted. */
+export const deleteTeamAiUseStatement = (db: D1Database, teamId: string): D1PreparedStatement =>
+  db
+    .prepare(
+      `DELETE FROM ai_team_use WHERE team_id = ?1
+         AND EXISTS (SELECT 1 FROM team WHERE id = ?1 AND deletedAt IS NOT NULL)`,
+    )
+    .bind(teamId);
 
 /** Whether the key's owner may still hold it as it is written, for the same statement: the account is open, or the team
  *  is and `setBy` still runs it. Checking a key with its provider takes seconds, and the team may be deleted, or the
@@ -178,9 +236,12 @@ export const deleteTeamAiKeyStatement = (db: D1Database, teamId: string): D1Prep
     )
     .bind(teamId);
 
-/** An account's own key, when the account closes (delete-account.ts). */
+/** An account's own key, and its choices in every team's work, when the account closes (delete-account.ts). */
 export async function deleteAccountAiKey(db: D1Database, userId: string): Promise<void> {
-  await deleteAiKeyStatement(db, 'account', userId).run();
+  await db.batch([
+    deleteAiKeyStatement(db, 'account', userId),
+    db.prepare('DELETE FROM ai_team_use WHERE user_id = ?').bind(userId),
+  ]);
 }
 
 /** Rows re-sealed a cron run, at most. */

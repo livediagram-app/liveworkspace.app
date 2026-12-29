@@ -13,7 +13,7 @@ import { USER_ID } from '../ids.ts';
 import { readAiOff } from './ai-off.ts';
 import { readMemberTeamAiOff } from './no-ai-scopes.ts';
 import { aiKeySecrets, AiKeySealError, openAiKey } from './seal.ts';
-import { ownerOf, readApplyingKeys, type AiKeyRow } from './store.ts';
+import { ownerOf, readAiTeamUse, readApplyingKeys, type AiKeyRow } from './store.ts';
 
 export const AI_KEY_INTERNAL_PATH = '/internal/ai-key';
 
@@ -89,7 +89,14 @@ export async function handleAiKeyInternal(
   }
   const secrets = aiKeySecrets(env);
   if (!secrets) return error(503, 'ai_keys_unavailable');
-  const row: AiKeyRow | null = keys.team ?? keys.account;
+  // A member who picked built-in AI in this team's work (ai-keys.md "Your choice in a team's work") is not answered
+  // their own key there; the team's key, read first, still wins. Read only when it decides something.
+  const ownSkipped =
+    typeof teamId === 'string' &&
+    !keys.team &&
+    keys.account !== null &&
+    (await readAiTeamUse(env.AUTH_DB, person, teamId)) === 'built-in';
+  const row: AiKeyRow | null = keys.team ?? (ownSkipped ? null : keys.account);
   if (!row) return noStore({ source: null });
   const answer: Answer = { source: row.ownerKind, provider: row.provider, model: row.model };
   if (want === 'which') return noStore(answer);

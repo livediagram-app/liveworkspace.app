@@ -1,6 +1,6 @@
 // Making, renaming and deleting a team (teams.ts).
 
-import { deleteTeamAiKeyStatement } from '../ai-keys/store.ts';
+import { deleteTeamAiKeyStatement, deleteTeamAiUseStatement } from '../ai-keys/store.ts';
 import { deleteTeamBrandKitStatement } from '../brand-kit.ts';
 import { deleteTeamLogoStatement } from '../space-logos.ts';
 
@@ -290,6 +290,8 @@ export function deleteTeamRows(
       .bind(now, deletedBy, teamId),
     // Its AI key goes with it (ai-keys.md "Deletion and export").
     deleteTeamAiKeyStatement(db, teamId),
+    // And every member's choice in its work (ai-keys.md "Your choice in a team's work").
+    deleteTeamAiUseStatement(db, teamId),
     // And its brand kit (brand-kit.md "Where it is kept").
     deleteTeamBrandKitStatement(db, teamId),
     // And its square logo (accounts.md "The team's logo").
