@@ -365,6 +365,7 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
    | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                      |
    | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."      |
+   | Links still on a social site's placeholder home page              | Worse | "2 links still go to a placeholder, a social site's home page. Point them at your own pages."                             |
 
    Each names its page and has **Show Me** where it is one element: the panel closes, the canvas opens the page,
    selects the element and glides its section into view, as adding a section does. At most three show, the rest behind

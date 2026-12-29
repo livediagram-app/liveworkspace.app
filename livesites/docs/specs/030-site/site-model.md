@@ -147,6 +147,10 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - A **link** with a `src` draws that picture before its words, inside the link, as tall as its line: a header's
   logo left of the site name ([Section library](section-library.md) "A header's logo sits left of its name"). With
   no `src` a link is its words alone.
+- A **link** with no `link` (or one that goes nowhere a page can write) is drawn as words, a `<span>`, never a dead
+  link; one whose words are an email address or a phone number goes there by itself (`autoLink`: `mailto:`, or
+  `tel:` with its spaces taken out), so a footer's Contact line is a link with nothing set ([Section
+  library](section-library.md) "A footer column's lines are links").
 - A section showing a saved **component** (`componentId`) draws the component's tree; editing it edits the
   component, so every page that shows it changes. Save as Component copies a section into `site.components`.
 - A **connected section** (kind `articles`, `docs`, `form` or `design`) carries its **link**, `source`: the source
@@ -287,7 +291,10 @@ editor shows is what publishes (`site/render-page.ts`):
 
 `SITE_LIMITS`: 60 pages, 600 sections, 400 nodes and 8 levels in one section, 60 components, routes of 80
 characters, titles of 80, a text of 4,000. `parseSite` (`site/parse.ts`) reads a stored site defensively: an unknown
-node type, a malformed colour or an out-of-range number is dropped to its default, never thrown.
+node type, a malformed colour or an out-of-range number is dropped to its default, never thrown. A footer's column
+made before its lines were links (one Item Text holding its lines, `footer-lines.ts`) is read as an Item Lines stack
+of one unlinked Item Point link per line, in the Item Text's style, colour and alignment, its ids made from the Item
+Text's so every reader of the same stored site gets the same tree; past the node limit it is left as it is.
 
 ## Agents
 

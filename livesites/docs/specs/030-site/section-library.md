@@ -256,6 +256,30 @@ Renaming the site while it is open changes every header and footer word that sti
 footer's "© <old name>", to the new one, with the site's own name (`settings.name`), as one change
 (`followSiteName`). Words worded otherwise are the person's and stay, so a template's brand keeps its own name.
 
+**A footer column's lines are links** (Thomas, 2026-12-29: "how do I link Instagram to an actual instagram page
+rather than it just being text"). Each footer column (an Item of a footer) is its title (the Item Title) over its
+**lines**, a short list: each line its own `link` node named Item Point, in the plain look (`variant: 'ghost'`, the
+Small text style), its colour the column's (the column carries the lines' colour, its title its own). Every footer
+layout draws its columns this way (`chrome.ts` `columns`).
+
+- **Where a line goes** is its `link`: a page of the site, a website, or an email address, set as a button's is. A
+  website line opens in the same tab, as every link of the site does.
+- **A line with no link is words**: drawn as text (a `<span>`), never a dead link, so an address or opening hours
+  read as before. A line with no link whose words are an email address or a phone number goes there by itself
+  (`mailto:`, `tel:` with its spaces taken out: `autoLink` in `@livesites/design/site`), so a Contact column's
+  "hello@fieldwork.studio" and "0113 496 0213" are links with nothing set.
+- **A linked line** is the column's own colour, with an underline on hover, so it reads as one of a list, not as an
+  accent link.
+- **What a column is built from**: its content's `points` (each line's words) and `pointLinks` (each line's link,
+  at the same place), else its `text` split at each new line (an AI-written or older footer). Built from `text`, a
+  line that names a social site (Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Bluesky, Pinterest)
+  gets that site's home page as a **placeholder link** (`https://instagram.com/`), for the person to replace with
+  their own; What Gets Published notes a placeholder still in place (`link_placeholder`). Swap Layout and Shuffle
+  keep every line and its link.
+- **An older site's footer** (one whose columns hold their lines as one Item Text) is read as lines as it loads
+  ([The site model](site-model.md) "Limits"), each line its own unlinked entry, so nothing is lost and the page
+  reads as before.
+
 **A header's logo sits left of its name** (Thomas, 2026-12-29: "Headers should allow me to have a logo to the left of
 the site name"). The brand (the link in the Brand slot every header and footer variant draws) may carry a picture,
 its `src`: drawn inside the link before the name, in the same row and vertically centred, as tall as the name's line
@@ -378,8 +402,11 @@ changes the component's tree, on every page.
   same four edits, naming its plan as the scope for Add; a new feature is built like its neighbour, reading
   "Another thing it includes". Its room is 1 to 12 in every Pricing layout (Cards, Rows, Split, Highlighted, Ruled
   Columns, Price List). An edit changes that plan's tree alone, in every layout (a spotlight's too), and Swap Layout
-  keeps the features as `ItemContent.points`. Pricing is the only kind with a list inside its items. An agent
-  still sets a plan's features through its content; the `points` group is the editor's.
+  keeps the features as `ItemContent.points`. An agent still sets a plan's features through its content; the
+  `points` group is the editor's.
+- **A footer column's links** are the same list inside each column ("A footer column's lines are links"): the group
+  `points`, scoped to its column, named Links, 1 to 12. A new link is built like its neighbour, reading "New Link"
+  and going nowhere until a person sets it. Pricing and Footer are the kinds with a list inside their items.
 - **Add** puts a new item after the one named (or at the end), built like its sibling (the same parts, styles and
   overrides, fresh ids) with **placeholder words** for its kind, never a copy of the sibling's: "New Plan", "Price",
   "What this plan includes.", "Choose Plan"; "New Question" and "The answer, in a sentence or two."; a picture keeps

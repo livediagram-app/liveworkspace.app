@@ -121,8 +121,9 @@ batch and nothing is written; the answer names the change (1 first) and why.
   section drawn with sample content until `connect` links it.
 - **Content** (`content`, `fill_section`, `add_section`): the Section Library's `SectionContent`: `eyebrow`,
   `heading`, `body`, `note`, `brand`, `image {src, alt, art}`, `buttons [{text, page | url | email}]`, `items [{title,
-text, meta, image, icon, points, button}]`, `fields [{title, meta}]`. A button's `page` is a page ref and becomes
-  a link to that page; `url` an https address; a picture's `src` an https address or a gallery picture's address (`/api/images/<id>?d=<site>`), and its `art` a
+text, meta, image, icon, points, button}]`, `fields [{title, meta}]`. A point is its words, or `{text, page | url
+| email}` for a line that links (a footer column's lines: [Section library](../030-site/section-library.md) "A
+  footer column's lines are links"). A button's `page` is a page ref and becomes a link to that page; `url` an https address; a picture's `src` an https address or a gallery picture's address (`/api/images/<id>?d=<site>`), and its `art` a
   built-in picture by id (`BUILT_IN_IMAGES`: shown while there is no `src`; the tool's description lists the ids); a
   Logos item's picture may instead name a built-in logo mark, `mark` (`LOGO_MARKS`). Words over the model's limits are
   refused (`too_long`), never cut silently.
