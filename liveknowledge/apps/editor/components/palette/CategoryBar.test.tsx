@@ -243,6 +243,12 @@ describe('the keyboard', () => {
     fireEvent.keyDown(button('Icons'), { key: 'ArrowLeft' });
     fireEvent.keyDown(button('Concepts'), { key: 'ArrowDown' });
     expect(heading()).toBe('Concepts');
+    // A gallery (Concepts, Work Tracker 1955) puts the focus on its search, as the Shapes and Icons galleries do.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Search concept graphics');
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    fireEvent.keyDown(button('Concepts'), { key: 'ArrowLeft' });
+    fireEvent.keyDown(button('Write'), { key: 'ArrowDown' });
+    expect(heading()).toBe('Write');
     expect(document.activeElement?.hasAttribute('data-flyout-item')).toBe(true);
   });
 

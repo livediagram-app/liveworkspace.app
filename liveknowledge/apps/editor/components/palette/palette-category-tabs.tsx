@@ -13,6 +13,7 @@
 
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
 import { PaletteWriteTab, PaletteShapesTab } from '@/components/palette/palette-create-tabs';
+import { PaletteDiagramsTab } from '@/components/palette/DiagramsCategoryTab';
 import type { ComponentProps } from 'react';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { PaletteTileGrid, type PaletteTileActions } from '@/components/palette/PaletteTileGrid';
@@ -76,6 +77,9 @@ export function paletteCategoryTabs(
         );
       case 'shapes':
         return <PaletteShapesTab {...tab} tiles={tiles} />;
+      // A gallery of previews (DiagramsCategoryTab, Work Tracker 1955): each card shows what it places.
+      case 'concepts':
+        return <PaletteDiagramsTab {...tab} tiles={tiles} />;
       case 'write':
         return <PaletteWriteTab {...tab} tiles={tiles} />;
       default:
