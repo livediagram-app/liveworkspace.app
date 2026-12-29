@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAGE_DESIGNS } from './catalogue';
 import type { DesignPalette, LayerMotion } from './draw-kit';
-import { designMoves, motionMarkup, pageDesignDocument, svgDataUrl } from './image';
+import { designMoves, motionMarkup, pageDesignSvg, svgDataUrl } from './image';
 import { paintPageDesign } from './render';
 
 const palette: DesignPalette = {
@@ -39,11 +39,11 @@ describe('a design as a picture (liveworkspace/docs/specs/011-workbench/page-des
   it('draws the still frame unless asked to move, and moves only a design that does', () => {
     for (const d of PAGE_DESIGNS) {
       const painted = paintPageDesign({ design: { id: d.id }, palette, width: 640, height: 360 });
-      const still = pageDesignDocument(painted);
+      const still = pageDesignSvg(painted);
       expect(still.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
       expect(still).toContain('preserveAspectRatio="xMidYMid slice"');
       expect(still).not.toMatch(/<animate|<script|<style/);
-      const moving = pageDesignDocument(painted, { animate: true });
+      const moving = pageDesignSvg(painted, { animate: true });
       expect(moving.includes('<animate')).toBe(designMoves(painted));
       expect(moving).not.toMatch(/<script|<style/);
     }
@@ -58,8 +58,8 @@ describe('a design as a picture (liveworkspace/docs/specs/011-workbench/page-des
     });
     const slow = paintPageDesign({ design: { id: 'soft-mesh' }, palette, width: 640, height: 360 });
     const dur = (svg: string) => Number(/dur="([\d.]+)s"/.exec(svg)![1]);
-    expect(dur(pageDesignDocument({ ...painted, speed: 2 }, { animate: true }))).toBeCloseTo(
-      dur(pageDesignDocument(slow, { animate: true })) / 2,
+    expect(dur(pageDesignSvg({ ...painted, speed: 2 }, { animate: true }))).toBeCloseTo(
+      dur(pageDesignSvg(slow, { animate: true })) / 2,
     );
   });
 
