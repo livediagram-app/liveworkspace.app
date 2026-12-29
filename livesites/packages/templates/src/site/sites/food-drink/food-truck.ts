@@ -180,7 +180,7 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
             heading: 'What a bride said',
             items: [
               {
-                text: 'We had Big Bao Energy instead of a sit-down dinner and our guests still talk about it. The queue was part of the party.',
+                text: 'We had bao instead of a sit-down dinner. The queue was part of the party.',
                 title: 'Chloe Barraclough',
                 meta: 'Married at a barn near Otley, July 2026',
                 image: { art: 'portrait' },
@@ -338,8 +338,8 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
               { text: 'See the Menu', link: pageLink('menu') },
             ],
             image: {
-              art: 'grid',
-              alt: 'A street map of Leeds marked with the truck’s weekly stops',
+              art: 'sun',
+              alt: 'The red truck parked up in the evening sun at Kirkstall Abbey',
             },
           },
         },
@@ -351,32 +351,32 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
             body: 'Lunch pitches run from 11:30am until we sell out, usually around 2:30pm.',
             items: [
               {
-                title: 'Tuesday · Leeds Dock',
-                meta: '11:30am to 2:30pm',
+                title: 'Leeds Dock',
+                meta: 'Tuesday · 11:30am to 2:30pm',
                 text: 'By the water, opposite the footbridge. Good for office lunches.',
                 image: { art: 'waves' },
               },
               {
-                title: 'Wednesday · Park Square',
-                meta: '11:30am to 2:30pm',
+                title: 'Park Square',
+                meta: 'Wednesday · 11:30am to 2:30pm',
                 text: 'On the south side of the square, under the plane trees.',
                 image: { art: 'leaf' },
               },
               {
-                title: 'Thursday · Kirkstall Abbey',
-                meta: '5pm to 9pm',
+                title: 'Kirkstall Abbey',
+                meta: 'Thursday · 5pm to 9pm',
                 text: 'The Thursday night street food market, with music in summer.',
                 image: { art: 'arches' },
               },
               {
-                title: 'Friday · Chapel Allerton',
-                meta: '5pm to 9pm',
+                title: 'Chapel Allerton',
+                meta: 'Friday · 5pm to 9pm',
                 text: 'Outside the arts centre on Harrogate Road, with the beer van.',
                 image: { art: 'sun' },
               },
               {
-                title: 'Saturday and Sunday · Markets',
-                meta: '11am to 4pm',
+                title: 'Weekend markets',
+                meta: 'Saturday and Sunday · 11am to 4pm',
                 text: 'A different market each weekend across West Yorkshire. Check Instagram on Friday.',
                 image: { art: 'stripes' },
               },
@@ -433,7 +433,7 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
           variant: 'hero.cover',
           content: {
             eyebrow: 'Book the truck',
-            heading: 'Bao for your wedding, your party or your whole office.',
+            heading: 'Bao at your wedding, party or office.',
             body: 'We bring the truck, the steamers, the napkins and the noise, and we leave your field the way we found it.',
             buttons: [
               { text: 'Ask for a Date', link: email },
