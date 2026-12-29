@@ -140,6 +140,27 @@ or why it couldn't be sent. In the editor the form stays a drawing and sends not
   nothing, and the visitor is told it couldn't be sent. Until a plan, type and status are all chosen, the published
   form emails the owner.
 
+**A plan made for the answers** (Thomas, 2026-12-29: "should offer to create one configured correctly for them"). With
+Plan chosen, the panel offers to make the plan rather than send the person to liveplanner first:
+
+- With no plans, in place of the plan dropdown, a quiet empty state (the plan glyph, **No Plans Yet**, "Make one set up
+  for this form: its fields, and a board of New, Replied and Done.") with a **Create a Plan for Answers** button. With
+  plans, the plan dropdown's last option is **Create a New Plan…**. The empty state slides out as the plan made takes
+  its place, and the Card Type and Status row slides in.
+- Either makes, in one step, a plan in the person's own liveplanner, as a plan they make there would be (theirs, in
+  their default folder): named "<site name> Enquiries"; one Board tab, **Enquiries**, filling its tab, with the columns
+  **New**, **Replied** and **Done** (Done a done column); and one card type, **Enquiry**, the only one the board takes,
+  whose fields are the form's own, by its labels and in its order (an Email field an email field, a Message box a long
+  text field, every other a text field), but for the field whose answer is the card's title (the one whose label says
+  Name). At most twelve fields become the type's. The section then sends to it: the plan, Enquiry and New are chosen.
+- Each card made from then on fills the fields its type has by label, as well as its description; a card type with
+  none of the form's labels takes the description alone.
+- While it is being made the button (or the dropdown's option) reads **Creating Plan…** and is busy, taking no second
+  press; a failure says why under it ("Couldn't make the plan. Try again.", or "Sign in to make a plan." for a
+  guest) and leaves the section as it was.
+- Only a signed-in person makes one, with their own account: a guest's button asks them to sign in. Like every Design
+  panel control it is an Editor's; a Participant or Viewer never sees the panel.
+
 A layout's numbers (a step's, a story picture's, a question's) and its marks are drawn by the layout, not content: a
 swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
 **blurb** saying how it

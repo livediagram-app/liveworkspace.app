@@ -53,23 +53,35 @@ A grant is asked once per item a read, kept for its lifetime less a minute. A re
 Answered in the Worker before any site's Durable Object, with the person's own bearer (`ctx.bearer`); an API
 token, a workbench session, a guest and a link visitor are `401 signed_out` ("Sign in to connect content.").
 
-| Method and path                                   | Answers                                                                                                                                      |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                                                                                  |
-| `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
-| `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
-| `GET  /api/connected/diagram-tabs?diagramId=`     | `{ tabs: { id, name }[] }`                                                                                                                   |
-| `GET  /api/connected/plan-cards?planId=`          | `{ boards: { id, name, columns, types }[], types: { id, label }[], fields: { id, label, kind }[] }`                                          |
-| `GET  /api/connected/wireframe?siteId=&pageId=`   | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
-| `GET  /api/connected/picture?item=&image=[&tab=]` | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
-| `GET  /api/connected/picture?plan=&image=`        | A card's picture for the editor: only one of the plan's cards shows (`cardPictureIds`)                                                       |
-| `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
+| Method and path                                           | Answers                                                                                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET  /api/connected/items?kind=&q=&folder=`              | `{ items: ListedSource[] }`                                                                                                                  |
+| `GET  /api/connected/forms?planId=`                       | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
+| `GET  /api/connected/design-pages?designId=`              | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
+| `GET  /api/connected/diagram-tabs?diagramId=`             | `{ tabs: { id, name }[] }`                                                                                                                   |
+| `GET  /api/connected/plan-cards?planId=`                  | `{ boards: { id, name, columns, types }[], types: { id, label }[], fields: { id, label, kind }[] }`                                          |
+| `GET  /api/connected/card-targets?planId=`                | `{ types: { id, label, columns: { status, name }[] }[] }`: where a Contact form's cards may go (030-site/section-library.md "Contact")       |
+| `POST /api/connected/contact-plan` `{ siteName, fields }` | 201 `{ plan: { itemId, name }, cardTypeId, status }`: a plan made for a Contact form's answers (below)                                       |
+| `GET  /api/connected/wireframe?siteId=&pageId=`           | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
+| `GET  /api/connected/picture?item=&image=[&tab=]`         | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
+| `GET  /api/connected/picture?plan=&image=`                | A card's picture for the editor: only one of the plan's cards shows (`cardPictureIds`)                                                       |
+| `POST /api/connected/read` `{ source }`                   | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
 
 - The index is reached through the `INDEX` binding, the apps through their bindings when present
   (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`, `LIVEDIAGRAM_API`), else their public origins
   (`*_API_ORIGIN` vars, production's by default).
 - `CONNECTED_FIXTURES = "true"` (local only, never in a deployed toml) answers every door from `fixtureReader()`
   without a bearer, so the editor's sheet and canvas can be driven with no other app running.
+- `POST contact-plan` ([Section library](../../030-site/section-library.md) "A plan made for the answers") is the one
+  door that makes something, and it makes it as the person: a signed-in account only (`ctx.accountUserId`; a guest
+  is `401 signed_out`, "Sign in to make a plan."). Its body is `{ siteName, fields: [{ label, kind }] }` (the name
+  trimmed, at most 200 characters, "Website" when blank; at most 50 fields, each label trimmed and at most 200, its kind
+  `text`, `email`, `textarea` or `select`, anything else `400 invalid`). The api asks liveplanner's internal
+  `POST /api/internal/site-contact-plan` with livesites's key (`LIVEPLANNER_KEY`, over `LIVEPLANNER_API`, the binding
+  the published form's cards already use) and the verified account id as `owner`; liveplanner makes the index's item
+  as that person and the plan in its room. No key or binding is `503 unavailable`; liveplanner's refusal, or no
+  answer, is `502 unavailable` ("Couldn't make the plan. Try again."). `CONNECTED_FIXTURES` answers a fixed plan
+  without asking. Logged as `[connected] contact-plan made|refused|unreached`.
 - Limited by `WRITE_RATE_LIMITER`: `POST read` on the person's write key, the GETs on `connected:<person>` (each
   fans out to another app).
 

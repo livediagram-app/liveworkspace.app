@@ -187,7 +187,8 @@ fields) to the livesites api's `POST /api/site-contact` over the `API` binding w
 reads the live build's `contact.json` again, keeps only the answers to the fields it names, limits posts per network
 and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the site owner's verified account email
 (`EMAIL`, Reply-To the visitor) or asks liveplanner's internal `POST /api/internal/site-contact` for one card with
-livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`). Nothing is kept by livesites. A script's
+livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`), with each answer by its field's label
+(`answers: [{ label, value }]`) so the card fills the fields its type has of the same names. Nothing is kept by livesites. A script's
 post gets `{ ok }` or `{ ok: false, message }` as JSON; a plain post is sent back to the page at the form's sent or
 failed message (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
 script a Form section's does.
