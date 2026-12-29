@@ -140,8 +140,13 @@ Person and Event (an `optgroup` per `auditGroups(kind.many)` group, the middle o
 its items: `useExplorer().kind`, so Designs on livedesign), `DateInput` for From and To, `Button` for Clear Filters,
 Show More, Try again and Export CSV, `EmptyState` (compact) for every empty or failed state, `MoreFailed` for a
 failed Show More, `AppMark` for the app, and `auditIcon` (the event glyphs, plus `deleted`, `webhook_added`
-and `webhook_removed`'s own). The filters are a two-column grid on a phone (Person and Event full width) and one
-row of four from `sm:`. Day bands use `MEDIUM_DATE`, row times `TIME`, both in the reader's locale; the tooltip is
+and `webhook_removed`'s own). The bar is one toolbar row (Work Tracker 2029): each select's box is a bordered
+wrapper holding its name and a borderless `Select` sized to its value (`field-sizing: content`, capped by `max-w`),
+the dates two `DateInput`s with `clearable={false}` and one `DateClear` for both (bumping their `clears`), and the
+row folds behind Filters below a 42rem pane (the root is `@container/audit`), which opens `ResponsivePopover` (a
+popover from `sm`, the shared Dialog's bottom sheet below it). Help (`HelpButton`) and Export CSV portal into the
+tab bar's slot (`useControlsSlot`, space-tabs/controls-slot.ts) from `lg`; the organisation page's tab bar registers
+the same slot. The list's foot (`auditFoot`, rows.ts) words how much is shown. Day bands use `MEDIUM_DATE`, row times `TIME`, both in the reader's locale; the tooltip is
 UTC. Dark mode follows the Explorer's slate classes. The Help link is the team article's help centre with
 `collaboration/teams/audit-log/`.
 
