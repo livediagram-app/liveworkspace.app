@@ -1,4 +1,8 @@
-import { SITE_TEMPLATES, type SiteTemplate } from '@livesites/templates/site';
+import {
+  SITE_TEMPLATES,
+  siteTemplateCategoryId,
+  type SiteTemplate,
+} from '@livesites/templates/site';
 import { TEMPLATE_SEARCH_WORDS, TEMPLATE_TITLES } from './template-copy';
 
 // The site's templates (docs/specs/019-marketing/marketing-site.md "Template gallery"): exactly the site templates
@@ -18,17 +22,17 @@ export type GalleryTemplate = {
   label: string;
   /** Its one line. */
   blurb: string;
-  /** Start a Site's group ("Business"), and its id on the hub ("business"). */
+  /** Start a Site's group ("Food & Drink"), and its id on the hub ("food-drink"). */
   category: string;
   categoryId: string;
   /** Its pages' titles, in order. */
   pages: readonly string[];
-  /** Other words the hero's search finds it by (lib/template-copy.ts). */
+  /** Other words the hero's search finds it by (lib/template-copy.ts, else the template's own keywords). */
   words: readonly string[];
 };
 
-/** A category's id on the hub: its name in lower case. */
-export const categoryIdOf = (category: string): string => category.toLowerCase();
+/** A category's id on the hub, as Start a Site and the agents name it: "Food & Drink" is `food-drink`. */
+export const categoryIdOf = (category: string): string => siteTemplateCategoryId(category);
 
 export function toGallery(t: SiteTemplate): GalleryTemplate {
   return {
@@ -40,7 +44,7 @@ export function toGallery(t: SiteTemplate): GalleryTemplate {
     category: t.category,
     categoryId: categoryIdOf(t.category),
     pages: t.pages.filter((p) => !p.hidden).map((p) => p.title),
-    words: TEMPLATE_SEARCH_WORDS[t.id] ?? [],
+    words: TEMPLATE_SEARCH_WORDS[t.id] ?? t.keywords,
   };
 }
 

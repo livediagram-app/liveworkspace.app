@@ -23,9 +23,9 @@ import type { FaqCategory } from '@liveworkspace/marketing-site/lib/faq';
 const ICON = 18;
 // Written out rather than read from @livesites/templates/site: this module ships in the FAQ's client bundle, and the
 // site templates are far too heavy for one number. faq-content.test.tsx pins it to SITE_TEMPLATES.length.
-export const TEMPLATE_COUNT = 6;
+export const TEMPLATE_COUNT = 55;
 // Start a Site's template groups, pinned to SITE_TEMPLATE_CATEGORIES.length by faq-content.test.tsx the same way.
-export const TEMPLATE_CATEGORY_COUNT = 6;
+export const TEMPLATE_CATEGORY_COUNT = 10;
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {

@@ -32,10 +32,11 @@ describe('heroSearch', () => {
   });
 
   it('finds a template through its category and its search words', () => {
-    expect(ids('event')).toEqual(['event']);
-    expect(ids('cv')).toEqual(['personal']);
-    expect(ids('newsletter')).toEqual(['journal']);
-    expect(ids('restaurant')).toEqual(['bakery']);
+    expect(ids('conference')).toEqual(['event']);
+    expect(ids('cv')).toEqual(['personal', 'cv']);
+    expect(ids('newsletter')).toEqual(['journal', 'author']);
+    expect(ids('sunday roast')).toEqual(['pub']);
+    expect(ids('restaurant')).toEqual(['restaurant', 'bakery']);
   });
 
   it('needs every word to match, each at the start of a word', () => {
@@ -45,11 +46,17 @@ describe('heroSearch', () => {
   });
 
   it('puts a template named by every word before one found only through its words', () => {
-    // "portfolio" is the architecture studio's category and a search word of the personal site: the category's
-    // template comes first, being in the catalogue first, then the other.
+    // "portfolio" is the designer's title ("Designer Portfolio Website") and a search word of the others: the one
+    // named by it comes first, then the rest in the catalogue's order.
     const website = ids('website', 50);
-    expect(website.slice(0, 3)).toEqual(['bakery', 'saas', 'architect']);
-    expect(ids('portfolio')).toEqual(['architect', 'personal']);
+    expect(website.slice(0, 3)).toEqual(['bakery', 'restaurant', 'pub']);
+    expect(ids('portfolio')).toEqual([
+      'designer',
+      'architect',
+      'photographer',
+      'illustrator',
+      'personal',
+    ]);
   });
 
   it('lists at most the limit, each template once', () => {

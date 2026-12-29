@@ -9,7 +9,7 @@ export type TemplateInsidePage = { title: string; route: string; sections: strin
 
 export type TemplateInside = {
   name: string;
-  /** Its theme preset's name ("Warm Craft"). */
+  /** Its theme's name: a preset's ("Warm Craft"), else its own look's ("Copper Night"). */
   theme: string;
   pages: TemplateInsidePage[];
 };
@@ -19,7 +19,10 @@ export function templateInside(id: string): TemplateInside | null {
   if (!t) return null;
   return {
     name: t.name,
-    theme: themePreset(t.theme)?.label ?? 'its own',
+    theme:
+      typeof t.theme === 'string'
+        ? (themePreset(t.theme)?.label ?? 'its own')
+        : (t.look ?? 'its own'),
     pages: t.pages
       .filter((p) => !p.hidden)
       .map((p) => ({

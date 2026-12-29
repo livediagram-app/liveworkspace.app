@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SITE_TEMPLATES } from '@livesites/templates/site';
+import { SITE_TEMPLATES, siteTemplateCategoryId } from '@livesites/templates/site';
 import { galleryTemplate, galleryTemplates } from './template-gallery';
 import { TEMPLATE_SEARCH_WORDS, TEMPLATE_TITLES } from './template-copy';
 
@@ -14,7 +14,9 @@ describe('galleryTemplates', () => {
   it('gives every template its own title and search words, and none for a template that is not there', () => {
     const ids = SITE_TEMPLATES.map((t) => t.id).sort();
     expect(Object.keys(TEMPLATE_TITLES).sort()).toEqual(ids);
-    expect(Object.keys(TEMPLATE_SEARCH_WORDS).sort()).toEqual(ids);
+    // Search words: the template's own keywords, unless template-copy.ts gives words of its own.
+    for (const t of galleryTemplates()) expect(t.words.length, t.id).toBeGreaterThan(0);
+    for (const id of Object.keys(TEMPLATE_SEARCH_WORDS)) expect(ids).toContain(id);
     const titles = galleryTemplates().map((t) => t.title);
     expect(new Set(titles).size).toBe(titles.length);
   });
@@ -23,7 +25,7 @@ describe('galleryTemplates', () => {
     for (const t of galleryTemplates()) {
       expect(t.pages.length, t.id).toBeGreaterThan(1);
       expect(t.pages[0], t.id).toBe('Home');
-      expect(t.categoryId, t.id).toBe(t.category.toLowerCase());
+      expect(t.categoryId, t.id).toBe(siteTemplateCategoryId(t.category));
       expect(t.label, t.id).not.toBe('');
     }
   });

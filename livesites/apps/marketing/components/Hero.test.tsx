@@ -124,7 +124,7 @@ describe('the hero', () => {
     render(<Hero />);
     const box = screen.getByLabelText<HTMLInputElement>('Search templates');
     box.focus();
-    fireEvent.change(box, { target: { value: 'event' } });
+    fireEvent.change(box, { target: { value: 'conference' } });
     fireEvent.keyDown(box, { key: 'ArrowDown' });
     const first = within(screen.getByRole('list', { name: 'Matching templates' })).getAllByRole(
       'link',

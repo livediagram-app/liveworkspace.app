@@ -1,4 +1,4 @@
-import { SITE_TEMPLATES } from '@livesites/templates/site';
+import { SITE_TEMPLATES, SITE_TEMPLATE_CATEGORIES } from '@livesites/templates/site';
 import { SITE_URL } from '@livesites/ui';
 import { describeTemplatePages } from '@liveworkspace/marketing-site/lib/template-pages-testing';
 import { describe, expect, it } from 'vitest';
@@ -23,15 +23,9 @@ describe('livesites template pages', () => {
   it('names each page for the kind of site it makes, under Start a Site’s groups', () => {
     const bakery = TEMPLATE_PAGES.find((p) => p.kind === 'bakery')!;
     expect(bakery.title).toBe('Bakery Website');
-    expect(bakery.categories).toEqual([{ id: 'business', label: 'Business' }]);
-    expect(TEMPLATE_PAGES.map((p) => p.categories[0]!.label)).toEqual([
-      'Business',
-      'Products',
-      'Portfolios',
-      'Events',
-      'Blogs',
-      'Personal',
-    ]);
+    expect(bakery.categories).toEqual([{ id: 'food-drink', label: 'Food & Drink' }]);
+    const labels = [...new Set(TEMPLATE_PAGES.map((p) => p.categories[0]!.label))];
+    expect(labels).toEqual([...SITE_TEMPLATE_CATEGORIES]);
   });
 
   it('makes the site straight away from Use this template', () => {
