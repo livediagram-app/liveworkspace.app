@@ -65,6 +65,7 @@ export const PLAIN = new Set([
   // service binding is set, the local-only fixed sources, and the host's local liveplanner origin. Vars, never secrets.
   'CONNECTED_FIXTURES',
   'FORMS_API_ORIGIN',
+  'LIVEDIAGRAM_API_ORIGIN',
   'LIVEDESIGN_API_ORIGIN',
   'LIVEDOCUMENTS_API_ORIGIN',
   'LIVEKNOWLEDGE_API_ORIGIN',
