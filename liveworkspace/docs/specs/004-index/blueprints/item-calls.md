@@ -230,7 +230,7 @@ edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews
   `CALL_SPACE_MEETING` never is (`isUnavailable`).
 - `CallSpaceChoice.value` is `readCallPlace(all)`. The panel's first card, **A New Meeting for Each Call**
   (`data-call-space="meeting"`, a violet tile with the grid glyph, "Default."), writes `CALL_SPACE_MEETING` and calls
-  no `keep`; the second, **A New Space for Each Call** (`data-call-space="default"`, cyan with the plus), writes `''`.
+  no `keep`; the second, **A New Space for Each Call** (`data-call-space="new"`, cyan with the plus), writes `''`.
 
 ## Every editor's Call
 
