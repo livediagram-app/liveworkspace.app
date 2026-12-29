@@ -209,7 +209,9 @@ of each tab the flush sends, in this browser, and the next load decides what to 
 
 - **What is drafted.** When the unload flush ([Unload](#unload)) sends a tab, it first writes a draft of it: the tab
   as the flush sends it (elements and every other field), the revision of the base copy it was based on, the ids of
-  the elements it changed and removed over that base copy (when the flush planned a delta). Only an Editor's flush of a cloud document writes one (an offline document is already in this browser; a Participant's
+  the elements it changed and removed over that base copy (when the flush planned a delta), and what it changed over
+  the save baseline: each field and each element it changed or removed, with a fingerprint (SHA-256 of its canonical
+  JSON) of the baseline's value, or none where the baseline had no such field or element. Only an Editor's flush of a cloud document writes one (an offline document is already in this browser; a Participant's
   changes go to the room), and only for a tab the editor holds a base copy for (a tab never stored has no revision to
   check against). It is written even when the flush can send nothing (a signed-in session whose token lapsed): the
   edit then comes back on the next load once signed in again.
@@ -222,16 +224,23 @@ of each tab the flush sends, in this browser, and the next load decides what to 
 - **Cleared when a save lands.** A save of the tab that started after the draft was written and landed (the flush's
   own delta or whole tab, when the page lives on to hear it, or any later autosave) removes it.
 - **On the next load**, when the editor loads that tab for the same person, it reads the draft beside the tab:
-  - the stored elements are the draft's, or every element the draft changed is stored as the draft has it and every
-    one it removed is gone: the flush landed after all, so the draft is removed and nothing is shown;
+  - every part the draft changed is stored as the draft has it (its elements, and every other field it changed) and
+    every element it removed is gone: the flush landed after all, so the draft is removed and nothing is shown;
   - otherwise, the api still holds the draft's revision, or this editor's own save over it ([A save nobody
     answered](#a-save-nobody-answered)): nobody else saved the tab since. The draft is put on screen as an
     unsaved edit over the stored tab (the autosave's baseline stays the stored tab), so the autosave saves it and
     relays it to the room as any edit, a delta over the base copy where it can be. An info toast says "Restored your
     last unsaved edit to “Tab name”." A tab already edited since it loaded keeps those edits instead, and the draft is removed
     then, so no later load brings it back over them;
-  - otherwise somebody saved the tab since the draft's revision. The draft never overwrites their work: it is
+  - otherwise somebody saved the tab since the draft's revision. When they left alone everything the draft changed
+    (each part stored with the baseline's fingerprint: a revision moved by a change to other elements or fields), what
+    the draft changed goes onto the stored tab, everything else stays as stored, and that goes on screen as above, with
+    the same toast: nothing of theirs is lost, nor of this person's;
+  - otherwise they changed something the draft changed too. The draft never overwrites their work: it is
     removed, and a warning toast says "Couldn't apply your last unsaved edit to “Tab name”: the tab changed since."
+  - A draft written before it kept the fingerprints (or with no baseline to compare) is judged by its elements alone:
+    landed when the stored elements are the draft's or hold every element change it made, else put back or dropped
+    by the revision alone.
 - **Another browser** never sees a draft: it lives in the browser that wrote it. A draft written in one browser while
   the same person edits the tab in another is just an older revision there, and drops with the toast.
 - **Share roles.** Only an Editor writes a draft, and only an Editor's editor puts one back on screen. A session that

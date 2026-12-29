@@ -1,8 +1,10 @@
 // Drafts of unsaved changes (livediagram's docs/specs/006-document/delta-saves.md "Drafts of unsaved changes"): the
 // unload flush keeps a copy of each tab it sends in this browser, stamped with the revision of the base copy it was
 // based on, and the next load of that tab decides what to do with it. A draft never overwrites newer work: it is put
-// back on screen only while the api still holds its revision. The product binds the storage (`TabDraftStore`); every
-// call into it is guarded, so an editor without browser storage keeps no drafts and works as before.
+// back on screen while the api still holds its revision, or over a newer copy that left alone everything the draft
+// changed (a Verify that moved only the revision: the draft keeps what it changed over the save baseline,
+// fingerprinted, to tell). The product binds the storage (`TabDraftStore`); every call into it is guarded, so an
+// editor without browser storage keeps no drafts and works as before.
 import { elementsDigestSync } from '@liveworkspace/api-schema/tab-delta';
 import { debugLog } from '../debug-log';
 
@@ -24,6 +26,16 @@ export type TabDraftRecord = {
   // The digests of the elements this editor's own unanswered saves sent over the same base copy: one of them may be
   // what the api holds at the next revision. Absent when there were none.
   own?: string[];
+  // What the draft changed over the save baseline (`draftChangesOver`). Absent in a draft written before it was kept,
+  // or with no baseline to compare: judged by its elements alone.
+  over?: TabDraftChanges;
+};
+
+/** Each tab field and each element (by id) a draft changed or removed over the save baseline, with the fingerprint
+ *  of the baseline's value (`valueFingerprint`), or null where the baseline had no such field or element. */
+export type TabDraftChanges = {
+  fields: Record<string, string | null>;
+  elements: Record<string, string | null>;
 };
 
 /** Where drafts live, bound by the product. Any call may throw or reject; the drafts swallow it. `write` and `remove`
@@ -35,6 +47,59 @@ export type TabDraftStore = {
 };
 
 type DraftTab = { id: string; elements: unknown[]; name?: unknown };
+
+// JSON with every object's keys in order, so the same value stored by the api (which may rebuild an object with its
+// keys in another order) reads the same.
+function canonicalJson(value: unknown): string {
+  if (value === undefined) return 'undefined';
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, (v as Record<string, unknown>)[k]]),
+        )
+      : v,
+  );
+}
+
+/** The fingerprint of a field's or an element's value: SHA-256 of its canonical JSON; null for none. */
+function valueFingerprint(value: unknown): string | null {
+  return value === undefined ? null : elementsDigestSync([canonicalJson(value)]);
+}
+
+const elementId = (el: unknown): unknown => (el as { id?: unknown } | null)?.id;
+const byElementId = (els: readonly unknown[]) =>
+  new Map(els.map((el) => [elementId(el), el] as const));
+
+/** What `tab` changed over `baseline` (the save baseline, as the flush sends tabs): every field besides `id` and
+ *  `elements`, and every element by id, whose canonical JSON differs, with the baseline's fingerprint. Synchronous, for
+ *  the unload flush. */
+export function draftChangesOver(
+  baseline: Record<string, unknown> | { elements: readonly unknown[] },
+  tab: Record<string, unknown> | { elements: readonly unknown[] },
+): TabDraftChanges {
+  const was = baseline as Record<string, unknown>;
+  const now = tab as Record<string, unknown>;
+  const fields: Record<string, string | null> = {};
+  for (const key of new Set([...Object.keys(was), ...Object.keys(now)])) {
+    // The same object is the same value (an edit replaces what it changes), and costs the going page no JSON.
+    if (key === 'id' || key === 'elements' || was[key] === now[key]) continue;
+    if (canonicalJson(was[key]) !== canonicalJson(now[key]))
+      fields[key] = valueFingerprint(was[key]);
+  }
+  const elements: Record<string, string | null> = {};
+  const wasEls = Array.isArray(was.elements) ? (was.elements as unknown[]) : [];
+  const nowEls = Array.isArray(now.elements) ? (now.elements as unknown[]) : [];
+  const before = byElementId(wasEls);
+  const after = byElementId(nowEls);
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    if (typeof id !== 'string' || before.get(id) === after.get(id)) continue;
+    if (canonicalJson(before.get(id)) !== canonicalJson(after.get(id)))
+      elements[id] = valueFingerprint(before.get(id));
+  }
+  return { fields, elements };
+}
 
 /** What the next load found: no draft, one that landed after all, one to put back on screen, or one somebody's newer
  *  save overtook (removed; the editor says so). */
@@ -56,6 +121,21 @@ export type TabDraftEvent = {
 const isIdList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((id) => typeof id === 'string');
 
+const isFingerprints = (v: unknown): v is Record<string, string | null> =>
+  typeof v === 'object' &&
+  v !== null &&
+  !Array.isArray(v) &&
+  Object.values(v).every((f) => f === null || typeof f === 'string');
+
+// The draft's changes as stored: undefined when absent, null when present and unreadable.
+function parseChanges(v: unknown): TabDraftChanges | undefined | null {
+  if (v === undefined) return undefined;
+  if (typeof v !== 'object' || v === null) return null;
+  const o = v as Partial<Record<keyof TabDraftChanges, unknown>>;
+  if (!isFingerprints(o.fields) || !isFingerprints(o.elements)) return null;
+  return { fields: o.fields, elements: o.elements };
+}
+
 // The stored draft with its tab parsed, or null when it is not one this build wrote for this tab.
 function parseDraft(
   raw: unknown,
@@ -68,6 +148,8 @@ function parseDraft(
   const changed = r.changed === null ? null : isIdList(r.changed) ? r.changed : undefined;
   const removed = r.removed === null ? null : isIdList(r.removed) ? r.removed : undefined;
   if (changed === undefined || removed === undefined) return null;
+  const over = parseChanges(r.over);
+  if (over === null) return null;
   let tab: unknown;
   try {
     tab = JSON.parse(r.tab);
@@ -85,6 +167,7 @@ function parseDraft(
     changed,
     removed,
     ...(isIdList(r.own) ? { own: r.own } : {}),
+    ...(over ? { over } : {}),
   };
 }
 
@@ -115,15 +198,82 @@ function isOwnSave(
   return draft.own.includes(elementsDigestSync(stored.elements));
 }
 
-/** The verdict on `draft` over the tab as stored: put back while the api holds its revision, or this editor's own save
- *  over it; otherwise landed when the stored elements are the draft's (or hold every change it made); otherwise
- *  overtaken. */
+// The draft's changes put onto the tab as stored (`stored`), a newer copy than the one it was made over: 'landed'
+// when the stored copy already holds every part of them, 'clash' when somebody changed a part of them since (stored
+// with neither the draft's value nor the baseline's), else the stored tab with them on. An element the draft added
+// goes after the one before it in the draft (first when none is stored).
+function ontoStored(
+  draft: DraftTab,
+  over: TabDraftChanges,
+  stored: { elements: readonly unknown[]; tab?: Record<string, unknown> },
+): 'landed' | 'clash' | Record<string, unknown> {
+  const theirs = stored.tab ?? { elements: stored.elements };
+  const mine = draft as unknown as Record<string, unknown>;
+  let landed = true;
+  // Whether a part is stored as the draft has it (true), as the baseline had it (false), or changed since (null).
+  const judge = (now: unknown, wanted: unknown, base: string | null): boolean | null => {
+    if (canonicalJson(now) === canonicalJson(wanted)) return true;
+    return valueFingerprint(now) === base ? false : null;
+  };
+  const fields: Record<string, unknown> = {};
+  for (const [key, base] of Object.entries(over.fields)) {
+    const held = judge(theirs[key], mine[key], base);
+    if (held === null) return 'clash';
+    if (!held) {
+      landed = false;
+      fields[key] = mine[key];
+    }
+  }
+  const storedById = byElementId(stored.elements);
+  const draftById = byElementId(draft.elements);
+  const put = new Set<string>();
+  for (const [id, base] of Object.entries(over.elements)) {
+    const held = judge(storedById.get(id), draftById.get(id), base);
+    if (held === null) return 'clash';
+    if (!held) {
+      landed = false;
+      put.add(id);
+    }
+  }
+  if (landed) return 'landed';
+  const elements = stored.elements
+    .filter((el) => !put.has(elementId(el) as string) || draftById.has(elementId(el)))
+    .map((el) => (put.has(elementId(el) as string) ? draftById.get(elementId(el)) : el));
+  const at = new Set(elements.map(elementId));
+  let after: unknown = undefined;
+  for (const el of draft.elements) {
+    const id = elementId(el);
+    if (put.has(id as string) && !at.has(id)) {
+      const i = after === undefined ? -1 : elements.findIndex((s) => elementId(s) === after);
+      elements.splice(i + 1, 0, el);
+      at.add(id);
+    }
+    if (at.has(id)) after = id;
+  }
+  return { ...theirs, ...fields, id: draft.id, elements };
+}
+
+/** The verdict on `draft` over the tab as stored (`tab`: the whole of it, when the caller has it): put back while the
+ *  api holds its revision, or this editor's own save over it. Past that, a draft that kept what it changed over the
+ *  save baseline is landed when every part of that is stored, put back onto the stored tab when nobody changed any
+ *  part of it since, else overtaken; one that did not is landed when the stored elements are the draft's (or hold
+ *  every change it made), else overtaken. */
 export function judgeTabDraft<T>(
   draft: Omit<TabDraftRecord, 'tab'> & { tab: DraftTab },
-  stored: { rev: number; elements: readonly unknown[] },
+  stored: { rev: number; elements: readonly unknown[]; tab?: Record<string, unknown> },
 ): TabDraftVerdict<T> {
   if (stored.rev === draft.baseRev || isOwnSave(draft, stored)) {
     return { kind: 'replay', tab: draft.tab as T };
+  }
+  const stale = {
+    kind: 'stale',
+    name: typeof draft.tab.name === 'string' ? draft.tab.name : null,
+  } as const;
+  if (draft.over) {
+    const onto = ontoStored(draft.tab, draft.over, stored);
+    if (onto === 'landed') return { kind: 'saved' };
+    if (onto === 'clash') return stale;
+    return { kind: 'replay', tab: onto as T };
   }
   if (JSON.stringify(draft.tab.elements) === JSON.stringify(stored.elements)) {
     return { kind: 'saved' };
@@ -132,7 +282,7 @@ export function judgeTabDraft<T>(
   if (changed && removed && landedIn({ tab: draft.tab, changed, removed }, stored.elements)) {
     return { kind: 'saved' };
   }
-  return { kind: 'stale', name: typeof draft.tab.name === 'string' ? draft.tab.name : null };
+  return stale;
 }
 
 export function createTabDrafts<T extends { id: string }>(store: TabDraftStore) {
@@ -206,7 +356,7 @@ export function createTabDrafts<T extends { id: string }>(store: TabDraftStore) 
     itemId: string,
     tabId: string,
     raw: unknown,
-    stored: { rev: number; elements: readonly unknown[] },
+    stored: { rev: number; elements: readonly unknown[]; tab?: Record<string, unknown> },
     normalize: (tab: T) => T = (tab) => tab,
   ): TabDraftVerdict<T> {
     if (raw === undefined || raw === null) return { kind: 'none' };

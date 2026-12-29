@@ -38,6 +38,7 @@ const DEPS: UnloadFlushDeps<Tab, Room, string> = {
       name: o.itemName,
       tabs: o.tabs,
       changesetSeen: o.changesetSeen,
+      lastSavedTabs: o.lastSavedTabsRef.current,
       saveChanges,
     }),
   // What each save changed by id, as the debounced save sends it (tab-save-flow.ts PreparedTabSave).

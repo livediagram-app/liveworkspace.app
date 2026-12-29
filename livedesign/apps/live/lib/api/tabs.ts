@@ -164,6 +164,8 @@ export function flushDesignSavesBeacon(args: {
   tabs: Tab[];
   // The seen changeset revision per tab, as the debounced save sends it.
   changesetSeen?: ReadonlyMap<string, number>;
+  // The save baseline: each tab's draft keeps what it changed over it (delta-saves.md "Drafts of unsaved changes").
+  lastSavedTabs?: readonly Tab[];
   saveChanges?: ReadonlyMap<string, string>;
 }): void {
   calls.flushSavesBeacon({ ...args, itemId: args.designId });
