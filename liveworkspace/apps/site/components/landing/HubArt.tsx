@@ -134,11 +134,19 @@ export function HubArt() {
       <div aria-hidden className="absolute -translate-x-1/2 -translate-y-1/2" style={at(HUB)}>
         <span className="lw-ping absolute inset-0 rounded-full border-2 border-slate-400/40 dark:border-slate-500/50" />
         <span className="relative flex size-20 items-center justify-center rounded-full border border-white/80 bg-gradient-to-b from-white to-slate-100 shadow-2xl shadow-slate-900/20 sm:size-28 lg:size-32 dark:border-slate-700 dark:from-slate-800 dark:to-slate-900 dark:shadow-black/50">
-          <BrandMark
-            variant="full"
-            accentColor={PLATFORM_SITE.accent}
-            className="size-11 sm:size-16 lg:size-[4.5rem]"
-          />
+          {/* Always open and turning, as the header's logo does under the pointer (site.md "The front door"). The
+              prism's own layer, with layout and paint contained, so its frames repaint only this disc. */}
+          <span
+            data-hub-prism
+            className="absolute inset-0 flex items-center justify-center [contain:layout_paint] will-change-transform"
+          >
+            <BrandMark
+              variant="full"
+              loop
+              accentColor={PLATFORM_SITE.accent}
+              className="size-11 sm:size-16 lg:size-[4.5rem]"
+            />
+          </span>
         </span>
       </div>
 
