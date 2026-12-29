@@ -95,6 +95,41 @@ export const BAKERY_SITE: SiteTemplate = {
           },
         },
         {
+          variant: 'pricing.menu',
+          content: {
+            eyebrow: 'On the counter',
+            heading: 'What to come in for',
+            body: 'The four things people queue for. Everything else is on the Menu page.',
+            items: [
+              {
+                title: 'Country sourdough',
+                meta: '£5.20',
+                text: 'Thirty hours from flour to crust, out of the oven by seven.',
+                points: ['Vegan'],
+              },
+              {
+                title: 'Cardamom knot',
+                meta: '£3.40',
+                text: 'Swedish-style, knotted by hand and glazed with sugar syrup.',
+                points: [],
+              },
+              {
+                title: 'Almond croissant',
+                meta: '£3.60',
+                text: 'Yesterday’s croissant, filled with frangipane and baked again.',
+                points: [],
+              },
+              {
+                title: 'Flat white',
+                meta: '£3.40',
+                text: 'Our seasonal espresso, any milk at no extra charge.',
+                points: [],
+              },
+            ],
+            note: 'Prices include VAT, to eat in or take away.',
+          },
+        },
+        {
           variant: 'gallery.strip',
           content: {
             eyebrow: 'From the bakehouse',
@@ -151,6 +186,22 @@ export const BAKERY_SITE: SiteTemplate = {
           },
         },
         {
+          variant: 'contact.directory',
+          content: {
+            eyebrow: 'Opening hours',
+            heading: 'Six mornings a week',
+            body: 'Closed on Mondays so the bakers can sleep.',
+            items: [
+              { icon: 'clock', title: 'Tuesday to Saturday', text: '7am to 3pm' },
+              { icon: 'clock', title: 'Sunday', text: '8am to 2pm' },
+              { icon: 'map', title: 'Find us', text: '22 Harbour Street' },
+              { icon: 'phone', title: 'Call', text: '01632 960 418' },
+            ],
+            fields: [],
+            buttons: [{ text: 'Plan Your Visit', link: pageLink('visit') }],
+          },
+        },
+        {
           variant: 'cta.band',
           content: {
             heading: 'Want a loaf kept back for Saturday?',
@@ -180,11 +231,14 @@ export const BAKERY_SITE: SiteTemplate = {
               { text: 'Order Ahead', link: pageLink('order') },
               { text: 'Opening Hours', link: pageLink('visit') },
             ],
-            image: { art: 'stack', alt: 'Loaves stacked on wooden shelves behind the counter' },
+            image: {
+              art: 'stripes',
+              alt: 'Loaves lined up on the wooden shelves behind the counter',
+            },
           },
         },
         {
-          variant: 'pricing.simple',
+          variant: 'pricing.menu',
           content: {
             eyebrow: 'Bread',
             heading: 'Loaves',
@@ -505,7 +559,7 @@ export const BAKERY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.alternating',
+          variant: 'features.steps',
           content: {
             eyebrow: 'How it works',
             heading: 'Three steps, no account',
