@@ -411,7 +411,10 @@ Down the canvas's right on a desktop, joined to the corner card ("Joined to the 
 scale; Fit keeps the lane at that width. It holds one thing at a time. Style is not one of them: it is a popover from
 the bottom-right Style button ([Style](#style) below). **A selection takes over from Style** (Thomas, 2026-12-28:
 "that should take precedence if I click an element while style bar is open"): picking a section or element while
-Style is open closes Style and shows that selection's Design panel.
+Style is open closes Style and shows that selection's Design panel. **A click on the empty canvas closes it** (Thomas, 2026-12-29: "if I
+click on the canvas around the page - outside it - close the right sidebar"): a press and release on the canvas
+around the pages, outside every frame, its label and any control, lets go of the selection and closes the panel. A
+press that travels more than 4 px pans and closes nothing (`useCanvasClickAway`).
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
   Section"), an item and its parts by what the items are ("Quote in Testimonials", "Plan Title in Pricing",

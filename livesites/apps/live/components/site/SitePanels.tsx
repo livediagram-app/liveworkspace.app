@@ -38,6 +38,7 @@ import { SectionThreadPopover } from './comments/SectionThreadPopover';
 import { SectionMenu } from './comments/SectionMenu';
 import { CommentModePill } from './comments/CommentModePill';
 import { AddSectionMenu } from './AddSectionMenu';
+import { useCanvasClickAway } from './useCanvasClickAway';
 import { usePagesRail } from './pages/pages-rail';
 import { DescribeSignInDoor } from './library/DescribeSignInGate';
 
@@ -110,6 +111,7 @@ export function SitePanels() {
   useSiteKeys(hasSite && canEdit);
   useSiteNameFollows(hasSite && canEdit);
   useSiteScrollBounds(hasSite);
+  useCanvasClickAway(hasSite);
   useSiteViewKeys(hasSite);
   // Comments on a section (docs/specs/030-site/section-comments.md): C for anyone who may comment, and a thread named
   // by its host's id (the Comments panel, the Inbox) opens on its section.
