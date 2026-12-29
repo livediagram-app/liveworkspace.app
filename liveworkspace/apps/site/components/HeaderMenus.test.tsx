@@ -70,11 +70,13 @@ describe('HeaderMenus', () => {
       '/pricing',
       '/compare',
       '/community',
+      '/blog',
     ]);
     expect(rows.map((row) => row.getAttribute('aria-current'))).toEqual([
       null,
       null,
       'page',
+      null,
       null,
       null,
     ]);
@@ -100,7 +102,17 @@ describe('HeaderMenus', () => {
       '/organisations',
       '/compare',
       '/community',
+      '/blog',
     ]);
+  });
+
+  it('marks Blog current on a guide, its last row', () => {
+    state.path = '/blog/sprint-retrospective';
+    act(() => root.render(<HeaderMenus />));
+    expect(trigger('Product').className).toContain('text-slate-900 dark:text-white');
+    const rows = open('Product');
+    expect(rows.at(-1)!.getAttribute('aria-current')).toBe('page');
+    expect(rows.at(-1)!.textContent).toBe('BlogGuides you can use today');
   });
 
   it('opens Support with Help, the three ways in, Status, Telemetry and the GitHub repository, current under a subpath', () => {
