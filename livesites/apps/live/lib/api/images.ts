@@ -238,6 +238,14 @@ export async function apiFetchImageBlob(
   return res ? res.blob() : null;
 }
 
+/** A picture on another site, read by the api for Remove Background (docs/specs/009-elements/images.md "Remove
+ *  Background"): through its SSRF-safe fetch, since the browser can't read another site's bytes. Null on a refusal. */
+export async function apiFetchPictureLink(ownerId: string, link: string): Promise<Blob | null> {
+  const url = `${API_BASE}/picture-link?url=${encodeURIComponent(link)}`;
+  const res = await apiFetch(url, { headers: new Headers(await apiHeaders(ownerId)) });
+  return res.ok ? res.blob() : null;
+}
+
 // Shared authenticated GET for one image's bytes. Returns the ok Response, or
 // null on any non-ok status (the callers map that to a broken / placeholder
 // state). Native `<img src>` can't send auth headers, so every read goes

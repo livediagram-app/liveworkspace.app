@@ -7,9 +7,11 @@
 // address instead. As a header's Logo (`logo`), it has no built-in picture: with none it offers Choose a Logo, the
 // picker has no Built In, and Remove leaves the name alone (site-editor.md "Right panel", Logo). As a Logos item's
 // logo (`marks`), its Built In is the logo marks, each drawn with the logo's name, and Remove leaves the name as words
-// (site-editor.md "Right panel", Logo in a Logos section).
+// (site-editor.md "Right panel", Logo in a Logos section). Under the card, a picture of the person's own, an Offline
+// site's or a link's offers Remove Background, then Restore Background (./RemoveBackgroundRow.tsx).
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { Button, builtMarkup, htmlProps } from '@livesites/ui';
 import {
   artSvg,
@@ -28,6 +30,16 @@ import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import type { PropEditor } from '../SiteDesignPanel';
 import { fitSitePicture } from '../pictures/fit-site-picture';
 import { parseSitePicture, sitePictureAddress, useShownPicture } from '../pictures/site-pictures';
+import {
+  cutoutKey,
+  cutsOut,
+  removeSiteBackground,
+  restorePicture,
+  type PictureAt,
+} from '../pictures/site-cutout';
+import { useSite } from '../useSite';
+import { useSiteEditor } from '../site-editor-store';
+import { RemoveBackgroundRow } from './RemoveBackgroundRow';
 import { MoreOptions } from './fields';
 import { LiveText } from './LiveText';
 
@@ -108,8 +120,11 @@ export function ImageField({
   logo = false,
   marks,
   noLink = false,
+  background = false,
 }: {
   editor: PropEditor;
+  /** The picture behind a section or group (`bgSrc`), not the node's own: where Remove Background keeps its own. */
+  background?: boolean;
   logo?: boolean;
   /** A Logos item's logo: its Built In is the logo marks, drawn with `name`, the logo's name. */
   marks?: { name: string };
@@ -120,6 +135,9 @@ export function ImageField({
   const ctx = useOptionalEditorContext();
   const ownerId = ctx?.selfParticipant?.id ?? null;
   const siteId = ctx?.siteId ?? null;
+  const { site: liveSite, commit, canEdit } = useSite();
+  const latestSite = useLatest(liveSite);
+  const sectionId = useSiteEditor((s) => s.selection?.sectionId ?? null);
   const [picking, setPicking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const shown = useShownPicture(ownerId, p.src);
@@ -128,6 +146,28 @@ export function ImageField({
   const mark = marks ? logoMark(p.mark) : null;
   // A logo with neither a picture nor a mark shows its name as words.
   const words = !!marks && !p.src && !mark;
+
+  // Remove Background (site-editor.md "Right panel", Remove Background): the picture's place, at this breakpoint.
+  const at: PictureAt | null = sectionId
+    ? { sectionId, nodeId: node.id, slot: background ? 'background' : 'picture', bp: editor.bp }
+    : null;
+  const cuttable = canEdit && !!at && !!ownerId && !!siteId && cutsOut(p.src);
+  const removeBackground = () => {
+    if (!at || !ownerId || !siteId || !p.src) return;
+    setProblem(null);
+    void removeSiteBackground({
+      at,
+      src: p.src,
+      alt: p.alt || marks?.name || (logo ? p.text || 'Logo' : undefined),
+      ownerId,
+      siteId,
+      site: () => latestSite.current,
+      commit,
+    });
+  };
+  const restoreBackground = () => {
+    if (at) commit((s) => restorePicture(s, at));
+  };
 
   const takePicked = async (image: PickedImage) => {
     setPicking(false);
@@ -138,9 +178,9 @@ export function ImageField({
         setProblem('That picture is too large to keep in an Offline site. Try a smaller one.');
         return;
       }
-      set({ src: fitted });
+      set({ src: fitted, originalSrc: undefined });
     } else if (siteId) {
-      set({ src: sitePictureAddress(image.id, siteId) });
+      set({ src: sitePictureAddress(image.id, siteId), originalSrc: undefined });
     }
   };
 
@@ -193,15 +233,18 @@ export function ImageField({
             <BuiltInPreview site={site} id={art.id} seed={node.id} />
           )}
         </button>
-        <div className="min-w-0 flex-1">
+        {/* No width of its own (w-0), so a long link is cut short here, never widening the panel. */}
+        <div className="w-0 min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             {p.src ? pictureKind(p.src) : logo || words ? 'Logo' : 'Built In'}
           </p>
           <p className="truncate text-[13px] font-medium text-slate-800 dark:text-slate-100">
             {p.src
-              ? linked
-                ? p.src.replace(/^https?:\/\//, '')
-                : 'Uploaded Picture'
+              ? p.originalSrc
+                ? 'Background Removed'
+                : linked
+                  ? p.src.replace(/^https?:\/\//, '')
+                  : 'Uploaded Picture'
               : mark
                 ? mark.label
                 : words
@@ -221,7 +264,11 @@ export function ImageField({
                 onClick={() => {
                   setProblem(null);
                   // A logo's Remove leaves its name as words; any other picture goes back to its built-in one.
-                  set(marks ? { src: undefined, mark: undefined } : { src: undefined });
+                  set(
+                    marks
+                      ? { src: undefined, originalSrc: undefined, mark: undefined }
+                      : { src: undefined, originalSrc: undefined },
+                  );
                 }}
               >
                 Remove
@@ -230,6 +277,14 @@ export function ImageField({
           </div>
         </div>
       </div>
+      {cuttable && at ? (
+        <RemoveBackgroundRow
+          runKey={cutoutKey(at)}
+          cutOut={!!p.originalSrc}
+          onRemove={removeBackground}
+          onRestore={restoreBackground}
+        />
+      ) : null}
       {problem ? (
         <p role="alert" className="mt-2 text-xs text-amber-700 dark:text-amber-300">
           {problem}
@@ -246,7 +301,7 @@ export function ImageField({
             value={linked ? (p.src ?? '') : ''}
             placeholder="https://example.com/picture.jpg"
             editor={editor}
-            toValue={(v) => ({ src: v.trim() || undefined })}
+            toValue={(v) => ({ src: v.trim() || undefined, originalSrc: undefined })}
           />
           <p className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
             A picture on another site. Publishing keeps a copy, so it stays if that site changes.
@@ -271,7 +326,7 @@ export function ImageField({
                   onPick: (id) => {
                     setPicking(false);
                     setProblem(null);
-                    set({ src: undefined, mark: id as LogoMarkId });
+                    set({ src: undefined, originalSrc: undefined, mark: id as LogoMarkId });
                   },
                 }
               : logo
@@ -286,7 +341,7 @@ export function ImageField({
                     onPick: (id) => {
                       setPicking(false);
                       setProblem(null);
-                      set({ src: undefined, art: id as ArtKind });
+                      set({ src: undefined, originalSrc: undefined, art: id as ArtKind });
                     },
                   }
           }

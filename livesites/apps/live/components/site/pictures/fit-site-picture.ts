@@ -1,7 +1,8 @@
 'use client';
 // An Offline site keeps its pictures in itself (docs/specs/030-site/site-model.md "Sections and nodes"): the picture
 // is its own address (`data:`). A site keeps a picture address of at most SITE_PICTURE_MAX characters (parse.ts), so
-// a larger one is drawn smaller, as WebP then JPEG, until it fits.
+// a larger one is drawn smaller, as WebP then JPEG, until it fits. A cut-out (Remove Background) keeps its
+// transparency, so it is drawn smaller as WebP alone.
 
 /** The longest picture address a site keeps (parse.ts `src`). */
 export const SITE_PICTURE_MAX = 200_000;
@@ -18,8 +19,12 @@ function load(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** The picture as an address a site keeps, or null when it can't be made to fit. */
-export async function fitSitePicture(dataUrl: string): Promise<string | null> {
+/** The picture as an address a site keeps, or null when it can't be made to fit. `alpha` keeps its transparency
+ *  (never JPEG). */
+export async function fitSitePicture(
+  dataUrl: string,
+  { alpha = false }: { alpha?: boolean } = {},
+): Promise<string | null> {
   if (dataUrl.length <= SITE_PICTURE_MAX) return dataUrl;
   let img: HTMLImageElement;
   try {
@@ -36,7 +41,7 @@ export async function fitSitePicture(dataUrl: string): Promise<string | null> {
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    for (const type of ['image/webp', 'image/jpeg']) {
+    for (const type of alpha ? ['image/webp'] : ['image/webp', 'image/jpeg']) {
       for (const q of QUALITIES) {
         const out = canvas.toDataURL(type, q);
         if (out.startsWith(`data:${type}`) && out.length <= SITE_PICTURE_MAX) return out;

@@ -122,13 +122,20 @@ export function asBackgroundPicture(base: PropEditor): PropEditor {
       out.bgSrc = patch.src;
       out.alt = undefined;
     }
+    if ('originalSrc' in patch) out.bgOriginalSrc = patch.originalSrc;
     if ('art' in patch) out.bgArt = patch.art;
     return out;
   };
   const p = base.props;
   return {
     ...base,
-    props: { ...p, src: p.bgSrc, art: p.bgArt ?? 'peaks', fit: p.bgFit },
+    props: {
+      ...p,
+      src: p.bgSrc,
+      originalSrc: p.bgOriginalSrc,
+      art: p.bgArt ?? 'peaks',
+      fit: p.bgFit,
+    },
     set: (patch) => base.set(toBg(patch)),
     live: {
       ...base.live,
@@ -202,7 +209,7 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
           {/* For a video the link is the video's and comes first; the poster below takes no link of its own, so
               there is one address field (Thomas, 2026-12-29: "I see two url fields?"). */}
           <Field label={show === 'video' ? 'Poster' : 'Picture'} k={['bgSrc', 'bgArt']}>
-            <ImageField editor={asBackgroundPicture(base)} noLink={show === 'video'} />
+            <ImageField editor={asBackgroundPicture(base)} noLink={show === 'video'} background />
           </Field>
           <Field label="Overlay" k="bgOverlay" editor={editor}>
             <ColourField
