@@ -307,6 +307,10 @@ const SKIPPED = new Set([
   'sectionId',
 ]);
 
+/** A section's words with only `brief`'s contact details and prices left in them (guardWords). */
+export const guardContent = (c: SectionContent, brief: string): SectionContent =>
+  guarded(c, guardWords(brief));
+
 function guarded<T>(v: T, guard: (s: string) => string, key = ''): T {
   if (typeof v === 'string') return (SKIPPED.has(key) ? v : guard(v)) as T;
   if (Array.isArray(v)) return v.map((x: unknown) => guarded(x, guard, key)) as T;

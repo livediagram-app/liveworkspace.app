@@ -42,7 +42,7 @@ export function DescribeNewOne({
     setError(null);
     try {
       const answer = await send(text, controller.signal);
-      const section = parseDescribed(answer);
+      const section = parseDescribed(answer, text);
       if (!section) setError(UNREADABLE);
       else {
         onSection(section);

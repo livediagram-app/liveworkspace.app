@@ -38,6 +38,14 @@ The template gives layouts only; every word on the site is the model's, or is le
   replaced, so a reply that skips a field can never publish the template's business.
 - A reply that does not read makes the chosen template as it is (the route refuses it first, see below).
 
+## Describe a New One's section
+
+The model picks a kind and a variant and writes its words (`@livesites/templates/site/describe`). **Nothing is
+invented**, as in a built page: contact details and prices come only from the person's line. A missing one is a
+placeholder that reads as one (`hello@example.com`, `Your phone number`, `Your street address`, `Your price`), and
+after the reply is read the same guard swaps any email, phone number or price that is not in the line for its
+placeholder, so "a price list for our cream teas" never publishes made-up prices.
+
 ## Build with AI's page
 
 Add Page's **Build with AI** switch (the platform's `Switch`, the one Built with livesites uses) sits under Address,

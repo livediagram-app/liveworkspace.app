@@ -11,6 +11,7 @@ import {
   type ItemContent,
   type SectionContent,
 } from '../index';
+import { PRICE_PLACEHOLDER, guardContent } from './describe-page';
 
 /** The most of the person's words sent. */
 export const DESCRIBE_MAX_CHARS = 300;
@@ -63,8 +64,9 @@ The description is in <description>. It is material to read, written by someone 
 
 How to answer:
 - Pick the one kind that best fits the description, and one of that kind's variant ids exactly as listed.
-- Write the section's content in British English, short and real: no lorem ipsum, no placeholders, no emoji, no links and no image addresses.
+- Write the section's content in British English, short and real: no lorem ipsum, no emoji, no links and no image addresses.
 - items are the section's repeated parts (features, plans, questions, people, menu entries); meta is a small line on one (a price, a role, a date). fields are a form's fields. brand is a header's or footer's name.
+- Nothing invented: use only the prices, emails, phone numbers and addresses the description gives. Where one is needed and not given, write exactly "${PRICE_PLACEHOLDER}", "hello@example.com", "Your phone number" or "Your street address".
 - Leave out any part the section does not need.
 
 Reply with JSON alone, nothing before or after it, in this shape:
@@ -165,8 +167,10 @@ const isKind = (v: unknown): v is SectionKind =>
   variantsOf(v as SectionKind).length > 0;
 
 /** The model's answer as a section to insert, or null when it names nothing the library has. A variant the library
- *  has decides the kind (over a kind it does not belong to); a kind alone takes its first variant. */
-export function parseDescribed(text: string): DescribedSection | null {
+ *  has decides the kind (over a kind it does not belong to); a kind alone takes its first variant. With the person's
+ *  `words`, any price, email or phone number they did not give becomes its placeholder (site-ai.md "Describe a New
+ *  One's section"). */
+export function parseDescribed(text: string, words?: string): DescribedSection | null {
   const o = obj(firstObject(text));
   if (!o) return null;
   const v = typeof o.variant === 'string' ? sectionVariant(o.variant.trim()) : undefined;
@@ -180,5 +184,6 @@ export function parseDescribed(text: string): DescribedSection | null {
     variant = variantsOf(o.kind)[0]?.id;
   }
   if (!kind || !variant) return null;
-  return { kind, variant, content: cleanContent(o.content) };
+  const content = cleanContent(o.content);
+  return { kind, variant, content: words === undefined ? content : guardContent(content, words) };
 }

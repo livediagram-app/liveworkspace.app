@@ -130,3 +130,31 @@ describe('cleanContent', () => {
     expect(cleanContent([{ heading: 'x' }])).toEqual({});
   });
 });
+
+describe('Describe a New One invents nothing', () => {
+  const reply = JSON.stringify({
+    variant: variantsOf('pricing')[0]!.id,
+    content: {
+      heading: 'Cream Teas',
+      body: 'Call 01947 600 123 or write to bookings@kettle.co.uk.',
+      items: [
+        { title: 'Classic', meta: '£8.50' },
+        { title: 'Royal', meta: '£12' },
+      ],
+    },
+  });
+
+  it('asks for placeholders where the line gives no price or contact', () => {
+    expect(describePrompt('a price list').system).toContain('"Your price"');
+  });
+
+  it('swaps a price, email or phone number the line did not give for its placeholder', () => {
+    const section = parseDescribed(reply, 'A price list for our cream teas, the Royal is £12')!;
+    expect(section.content.items?.map((i) => i.meta)).toEqual(['Your price', '£12']);
+    expect(section.content.body).toBe('Call Your phone number or write to hello@example.com.');
+  });
+
+  it('leaves the words as written without the line', () => {
+    expect(parseDescribed(reply)!.content.items?.[0]?.meta).toBe('£8.50');
+  });
+});
