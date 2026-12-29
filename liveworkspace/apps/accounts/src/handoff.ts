@@ -327,11 +327,12 @@ export function handoffPlugin(config: HandoffPluginConfig): BetterAuthPlugin {
           ctx.setHeader('referrer-policy', 'no-referrer');
           // A new account takes the welcome on liveworkspace.app first, wherever it signed up (onboarding.md "Who sees
           // it", owner 2026-12-12), and goes on to the app after it. Now the session is here, the welcome can open.
-          // `next` is the app's own address, not its callback: the callback's one-time code would expire while the
-          // welcome is open, and the app signs in again at once from the session set here.
+          // `next` is the app's no-click sign-in beside its callback, not the callback: its one-time code would
+          // expire while the welcome is open. The app's bare address would leave it signed out, because the tab
+          // that opened the sign-up has usually made its one bounce already and the welcome sends no referrer.
           if (await onboardingDue(config.db, row.userId)) {
             const welcome = new URL('/welcome', new URL(ctx.context.baseURL).origin);
-            welcome.searchParams.set('next', `${new URL(row.returnUrl).origin}/`);
+            welcome.searchParams.set('next', appSignInAfterWelcome(row.returnUrl));
             throw ctx.redirect(welcome.toString());
           }
           throw ctx.redirect(row.returnUrl);
@@ -339,6 +340,14 @@ export function handoffPlugin(config: HandoffPluginConfig): BetterAuthPlugin {
       ),
     },
   } satisfies BetterAuthPlugin;
+}
+
+/** Where the welcome goes on to for an app whose callback is `returnUrl`: its `…/silent?return=/` beside a
+ *  `…/callback`, which signs it in from the session at once, else the app's own address. */
+export function appSignInAfterWelcome(returnUrl: string): string {
+  const url = new URL(returnUrl);
+  if (!url.pathname.endsWith('/callback')) return `${url.origin}/`;
+  return `${url.origin}${url.pathname.slice(0, -'/callback'.length)}/silent?return=%2F`;
 }
 
 /** Whether an account's first-run setup is still due: its `all` settings say `onboarding: { status: 'due' }`. */
