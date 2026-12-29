@@ -422,6 +422,24 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   its **Built In** tab the twelve logo marks (each drawn with the logo's name); **Remove** takes the picture or mark
   away, leaving the name as words. **Name** under it, the company's name: the words shown without a picture and the
   picture's alt text. A logo has no Frame or Alt Text of its own.
+- **Remove Background** (Thomas, 2026-12-29: "I need the ability to remove background on any images in livesites if
+  I choose, like logos, images I bring in etc"): under every picture card whose picture is the person's own (an
+  upload or a gallery or search picture), an Offline site's or one from a link, one full-width button, **Remove
+  Background**, with an eraser glyph: an image's picture, a header's logo, a Logos section's logo, and a background
+  picture or a video's poster. Built-in art and logo marks never offer it. It is the shared cut-out
+  ([Remove Background](../../../../liveworkspace/docs/specs/011-workbench/remove-background.md)), run in the browser:
+  - **While it runs** the button gives way to a quiet row in its place on the card: what is happening
+    ("Preparing the picture…", "Downloading the background remover, 12 of 47 MB", "Finding the subject…", "Saving the
+    cut-out…"), a thin progress bar under it and **Cancel**. The panel and the canvas stay in the person's hands, and
+    another picture's Remove Background meanwhile says "One background at a time" on the row. The run is the
+    picture's own, so choosing something else and back finds the row where it was.
+  - **Done**, the picture on the canvas is the cut-out at once (one edit, one undo step), kept as a new picture in
+    the gallery beside the original, and the button reads **Restore Background** (an undo glyph), which puts the
+    original back. Undo does the same. Replace, Remove, Use a Link and a built-in choice forget the original.
+  - **When it can't** (the picture can't be read, no subject, a full gallery, a device without the memory), the row
+    says why in amber with **Dismiss**, and nothing changes.
+  - Each row that follows another slides in, and stays still under reduced motion. A cut-out is published like any
+    picture of the site's, from the site's own address ([Images](../009-elements/images.md) "A site's pictures").
 - **Logo Style** (a Logos section selected, under its Logos list): **Colours**, two tiles each drawn as a small row of logos, **Original
   Colours** and **Monochrome**; then **Logo Height**, a slider from 20 to 96 px. Both are set on the section's
   Desktop base.

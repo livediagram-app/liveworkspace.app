@@ -72,7 +72,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   stored by its id, never as a path; an id that is no longer in the registry draws the default built-in picture
   (`blob`), never nothing. `src` is a picture address: one of the editor's own (`/api/images/<id>?d=<site>`, from
   the image picker), a web address (`https://`), or, on an Offline site, the picture itself (`data:`). Removing the
-  picture shows the built-in one again.
+  picture shows the built-in one again. A picture cut out by **Remove Background** keeps the one it was cut out of
+  in `originalSrc` (a picture address as `src`), for Restore Background; it is the editor's, never published
+  ([Images](../009-elements/images.md) "A site's pictures").
 - A section's or a group's **background** (`background`) is one colour or a **fill** (Thomas, 2026-12-29: "ATM we
   can set background color, I want background to be a whole seciton where I can choose colour, picture, video or
   even the things in livedocuments like designs, and then pull over the designs we have there which make sense for
@@ -116,7 +118,7 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   background colour (Thomas, 2026-12-29: "I want to be able to set picture or video backgrounds on sections
   optionally"). `bgMedia` is `picture` or `video` (absent: none, the colour alone). The rest:
   - **The picture** (`bgSrc`, the same picture addresses as an image's `src`; with none, the built-in picture
-    `bgArt`, drawn in the theme's colours). For a video it is the **poster**: what shows until the video plays, and
+    `bgArt`, drawn in the theme's colours). One cut out by Remove Background keeps its original in `bgOriginalSrc`. For a video it is the **poster**: what shows until the video plays, and
     in its place wherever it does not play.
   - **The video** (`bgVideo`): an `https` address of an MP4 or WebM file. It is always muted, looping, playing by
     itself inline, with no controls and no sound, and decorative (hidden from screen readers). Uploading a video is

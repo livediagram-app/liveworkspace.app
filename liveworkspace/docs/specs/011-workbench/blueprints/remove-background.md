@@ -67,6 +67,10 @@ The store holds `null` or one run: `{ elementId, stage, fraction, received?, tot
 5. `restoreOriginal(id)`: `commitPicture` sets `imageId = originalImageId` and drops `originalImageId`; the natural
    size stays (the proportions are the original's).
 6. `applyImageToElement` and `removeImageFromElement` drop `originalImageId`.
+7. Steps 1 (from the busy check) to 4 are `cutOutPicture(job)`, exported for an editor whose pictures are not image
+   elements (livesites' site pictures): `job` is `{ key, inline?, read, name, upload, uploadErrorMessage?,
+stillShown, place }`, and it answers whether the cut-out was placed. The store's run carries `inline` when the job
+   asks; `RemoveBackgroundBar` draws nothing for an inline run, which the place that pressed it shows instead.
 
 ## Interfaces and contracts
 
