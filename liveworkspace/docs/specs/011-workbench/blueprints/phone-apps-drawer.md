@@ -58,7 +58,9 @@ and `--corner-card-span` and sends `CORNER_CARD_EVENT` (`sayCornerCard(null)` a 
   with no `href`, its wordmark `hidden lg:inline` unless the host passes its own, the Inbox badge, `aria-label`
   `Explorer` or `Explorer, n in Inbox`, `aria-haspopup="dialog"`, `aria-expanded`), toggling the panel with itself as
   the anchor (Work Tracker 2042: no hamburger, and no link to the Explorer page; `MenuCardLogo` and the menu cards'
-  `logo` prop are gone). On a phone: the logo button
+  `logo` prop are gone). The button's `[&:has(+*:not(:empty))]:mr-1` adds 4 px to the card's 4 px gap while a
+  sibling that holds something follows it (liveplanner's `MenuNameSlot`, livediagram's `EditorModeSwitch`), so that
+  sibling stands 8 px clear of the wash (Work Tracker 2052). On a phone: the logo button
   (`BrandMark` in an `h-9 w-9` button, which `PHONE_TOP_ROW_CARD` grows to 44 px; `aria-label="Explorer"`,
   `aria-expanded`, the same `onToggle` with itself as the anchor, `data-phone-logo`) and `AppsButton`.
 - Both track `UI·Opened·ToolbarExplorer` on opening, as the hamburger did before them.

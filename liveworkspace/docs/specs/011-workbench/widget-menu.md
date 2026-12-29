@@ -4,8 +4,10 @@ One menu for a widget, in every app: a liveplanner board widget and Dashboard sl
 ([board-widgets.md](../../../../liveplanner/docs/specs/026-plan/board-widgets.md) "The widget menu", Work Tracker 2031)
 and the editors' Explorer panel's widgets
 ([one-explorer.md](../004-index/one-explorer.md#the-editors-panel-a-mini-dashboard) "The editors' panel: a mini
-dashboard", Work Tracker 2039). It replaces the pencil edit modes (a board's pencil, the panel's Edit Widgets), so
-every widget is changed where it sits, the same way.
+dashboard", Work Tracker 2039). It replaced the board's pencil, so every widget is changed where it sits, the same
+way. The Explorer panel keeps **Edit Widgets** beside it as a clear way into rearranging several at once (Work Tracker
+2053, owner 2026-12-29), the two making the same changes through the same code; a board keeps its + and the menu, with
+no edit mode.
 
 ## The rule
 

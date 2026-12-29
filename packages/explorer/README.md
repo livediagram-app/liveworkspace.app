@@ -207,13 +207,15 @@ The content of the editor's floating Explorer panel, a mini dashboard (liveworks
   and Due Soon (`MoreCards.tsx`, their headings leading to the Inbox), Live Now (Home's), and any of Home's added
   kinds (`home/AddedWidget.tsx`); each a chunk of its own;
 - New <Kind> (`panel/PanelNew.tsx`), Home's New, then Open Explorer (`panel/PanelOpenExplorer.tsx`, a link to the one
-  Explorer on liveworkspace.app on the open item's place, Work Tracker 2042), which the host's header holds
-  (`ExplorerPanelHeaderSlot` among its `headerActions`; without one they keep a row of its own); New is not drawn
-  where the host passes `canCreate={false}`;
-- the widget menu on every widget and on This <Kind> (Work Tracker 2039, no Edit Widgets mode): the workbench's one
-  `WidgetMenu` and opener, which the host hands in as `widgetMenu` (`panel/widget-menu-kit.ts`), with Customise…, the
-  moves, Add Widget…, Reset Widgets and Remove, each saved at once per person in this browser
-  (`panel/usePanelLayout.ts`, `liveworkspace:explorer-panel-layout:<person>`), Remove and Reset with an Undo;
+  Explorer on liveworkspace.app on the open item's place, Work Tracker 2042), then Edit Widgets (Work Tracker 2053),
+  which the host's header holds (`ExplorerPanelHeaderSlot` among its `headerActions`; without one they keep a row of
+  their own); New is not drawn where the host passes `canCreate={false}`, nor New and Open Explorer while arranging;
+- Edit Widgets: Home's `LayoutBar`, `WidgetEditBar`, drag and Add Widget, on a draft that Done saves and Cancel or
+  Escape drops (`panel/usePanelLayout.ts`, saved per person in this browser, `liveworkspace:explorer-panel-layout:<person>`);
+- the widget menu on every widget and on This <Kind> (Work Tracker 2039): the workbench's one `WidgetMenu` and opener,
+  which the host hands in as `widgetMenu` (`panel/widget-menu-kit.ts`), with Customise…, the moves, Add Widget…, Reset
+  Widgets and Remove, sharing Edit Widgets' code: outside it each change is saved at once, Remove and Reset with an
+  Undo; while arranging it changes the draft;
 - the host's `footer`, with the Inbox link and its count at its end (`panel/PanelInboxLink.tsx`; none where the app
   has no Inbox).
 

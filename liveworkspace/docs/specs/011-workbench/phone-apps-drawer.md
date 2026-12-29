@@ -39,6 +39,10 @@ every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, l
 6. **Desktop and tablet**: from the phone breakpoint up the menu card leads with the app's logo, a button that opens
    and closes the Explorer panel (Work Tracker 2042: the hamburger beside it is gone, and the logo no longer goes to
    the Explorer page; the panel's header has **Open Explorer** for that), and the corner card keeps its place.
+   Whatever follows the logo in the menu card (a tab's name, the mode switch) stands 8 px clear of its wash, the
+   strip's own gap, so neither the wordmark nor the hover and open wash ever touches it (Work Tracker 2052, owner
+   2026-12-29: "we need a little spacing after the liveplanner logo between it and the tab name, they touch"); an empty
+   name slot leaves no gap.
 
 The footer's Inbox bell stays as it is.
 

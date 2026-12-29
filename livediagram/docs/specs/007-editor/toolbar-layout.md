@@ -437,7 +437,8 @@ so a new page load starts on the mode's landing.
 ## The Explorer and the other panels
 
 There is no Explorer **panel** floating in a corner. A **menu button**, the app's logo (Work Tracker 2042: it was a ☰ beside a logo that linked to
-the Explorer page; the hamburger is gone and the logo no longer navigates), in
+the Explorer page; the hamburger is gone and the logo no longer navigates; whatever follows it in the box stands 8 px
+clear of its wash, Work Tracker 2052, liveworkspace phone-apps-drawer.md "The rule"), in
 the top-left corner of the canvas toggles the real Explorer open as a
 popover hanging under it, and closed again. It starts closed on every page and is never
 reopened from a remembered state; pressing the button is the only thing that opens it. A press
