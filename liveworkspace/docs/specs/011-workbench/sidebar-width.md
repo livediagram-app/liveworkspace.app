@@ -52,7 +52,8 @@ Every docked sidebar draws through one piece, `DockedSidebar` (`components/canva
 its side and down to the canvas's foot, its inner top corner rounded, a soft shadow on its inner edge, sliding in from
 its side as it docks (it simply appears under reduced motion). Joined to the corner card above it, it rises to the
 canvas's top and its first band is that card's row, so the two read as one surface: the menu box over a left sidebar,
-the Share card over a right one (livesites's right panel; the corner card's `joinedWidth`, `EditorCornerActions`). It
+the Share card over a right one (livesites's right panel; the corner card's `joinedWidth`, `EditorCornerActions`), its
+buttons staying at the right, where they sat before it joined (Thomas, 2026-12-29: "keep them on the right"). It
 mirrors for the right. A row list that nests (livesites's site map) passes `nest` to `useRowReorderDrag`, whose drop on
 a row's middle lands inside it.
 

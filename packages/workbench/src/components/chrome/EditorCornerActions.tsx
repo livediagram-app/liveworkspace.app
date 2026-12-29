@@ -269,7 +269,7 @@ function CornerCard({
           // Joined, the card is the panel's width: its controls sit centred in it, so the room either side is even
           // (Thomas, 2026-12-29: "padding on left is uneven").
           style={joined ? { width: joinedMenuCardWidth(joinedWidth, scale) } : undefined}
-          className={`pointer-events-auto flex h-[46px] items-center ${joined ? 'justify-center' : 'justify-end'} gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40 ${MENU_CARD_FRAME_MOTION} ${joined ? MENU_CARD_JOINED : ''}`}
+          className={`pointer-events-auto flex h-[46px] items-center justify-end gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40 ${MENU_CARD_FRAME_MOTION} ${joined ? MENU_CARD_JOINED : ''}`}
         >
           {presence ? (
             // Hidden while no one else is here: an empty slot would still push the controls to one side.
