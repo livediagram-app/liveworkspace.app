@@ -3,6 +3,7 @@
 import type { RefObject } from 'react';
 import { ITEM, ItemBody, type IconComponent } from '@liveworkspace/account-menu/menu-parts';
 import {
+  lucideBookOpen,
   lucideBuilding2,
   lucideChartLine,
   lucideCircleHelp,
@@ -64,6 +65,13 @@ const productRows = (): Row[] => [
     label: 'Community',
     hint: 'What people make and share',
     icon: lucideGlyph(lucideUsers, 16),
+  },
+  // Guides that bring people in from search (site.md "The Blog"; Work Tracker 2035).
+  {
+    href: '/blog',
+    label: 'Blog',
+    hint: 'Guides you can use today',
+    icon: lucideGlyph(lucideBookOpen, 16),
   },
 ];
 

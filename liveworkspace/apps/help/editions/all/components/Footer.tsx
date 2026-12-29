@@ -12,6 +12,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; platform?:
     links: [
       { href: '/compare', label: 'Comparison', platform: true },
       { href: '/community', label: 'Community', platform: true },
+      { href: '/blog', label: 'Blog', platform: true },
       { href: '/telemetry', label: 'Telemetry', platform: true },
       { href: STATUS_PATH, label: 'Status', platform: true },
     ],

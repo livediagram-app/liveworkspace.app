@@ -13,6 +13,8 @@ const HEROES = [
   'components/landing/ClosingBanner.tsx',
   'app/page.tsx',
   'app/organisations/page.tsx',
+  'components/blog/BlogParts.tsx',
+  'components/blog/ArticlePage.tsx',
 ];
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');

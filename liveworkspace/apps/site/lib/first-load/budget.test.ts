@@ -61,7 +61,12 @@ describe('checkFirstLoad', () => {
     expect(result.lines[0]).toContain('[first-load] over: index.html');
   });
 
-  it('watches the front door and the Explorer', () => {
-    expect(Object.keys(FIRST_LOAD_BUDGETS)).toEqual(['index.html', 'explorer.html']);
+  it('watches the front door, the Explorer, and the blog’s front page and a guide', () => {
+    expect(Object.keys(FIRST_LOAD_BUDGETS)).toEqual([
+      'index.html',
+      'explorer.html',
+      'blog.html',
+      'blog/sprint-retrospective.html',
+    ]);
   });
 });
