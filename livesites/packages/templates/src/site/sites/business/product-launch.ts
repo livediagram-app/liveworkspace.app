@@ -22,7 +22,7 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
     'lamp',
   ],
   theme: templateTheme({
-    type: themeType('instrument-serif', 'inter', 400, 1.41, {
+    type: themeType('instrument-serif', 'inter', 400, 1.36, {
       headingTracking: -0.025,
       baseSize: 17,
     }),
@@ -102,7 +102,7 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'Three ideas',
             heading: 'What makes it Halo',
@@ -196,7 +196,7 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.card',
+          variant: 'cta.type',
           content: {
             heading: 'The first 2,000 ship in March 2027.',
             body: 'Pre-order today for £149, £30 less than the price in shops. Pay a £30 deposit now and the rest when it ships.',
@@ -271,13 +271,13 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
                 icon: 'leaf',
                 title: 'Turned, not moulded',
                 text: 'Every shade is turned from a single piece of ash felled in managed woodland near Hebden Bridge, so no two grains are the same.',
-                image: { art: 'rings', alt: 'Close-up of ash grain on a finished shade' },
+                image: { art: 'waves', alt: 'Close-up of ash grain on a finished shade' },
               },
               {
                 icon: 'lightbulb',
                 title: 'Light you look at, not into',
                 text: 'The LEDs face down onto a frosted glass ring, so the light spills across the table and never into your eyes.',
-                image: { art: 'sun', alt: 'Light pooling under the shade onto a linen cloth' },
+                image: { art: 'blob', alt: 'Light pooling under the shade onto a linen cloth' },
               },
               {
                 icon: 'wrench',
