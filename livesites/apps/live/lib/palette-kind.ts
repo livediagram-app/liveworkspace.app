@@ -9,13 +9,6 @@ import { useCurrentPageKind } from './current-page-kind';
 
 export type PaletteKind = 'design' | 'wireframe';
 
-// The category each kind opens on: Popular for Design (the bar has no Popular, so the strip keeps
-// what it shows), Elements for Wireframe.
-export const PALETTE_KIND_LANDING: Readonly<Record<PaletteKind, string>> = {
-  design: 'popular',
-  wireframe: 'wireframe',
-};
-
 /** The kind a page of `kind` gives the palette. */
 export function paletteKindForPage(kind: PageKind | null): PaletteKind {
   return kind === 'wireframe' ? kind : 'design';

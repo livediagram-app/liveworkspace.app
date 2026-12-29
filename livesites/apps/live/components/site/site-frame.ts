@@ -16,7 +16,6 @@ import {
 } from './devices';
 
 const KEY = (siteKey: string) => `livesites:frame:${siteKey}`;
-const FRAMES: readonly Breakpoint[] = ['desktop', 'tablet', 'phone'];
 
 export const FRAME_LABEL: Readonly<Record<Breakpoint, string>> = {
   desktop: 'Desktop',
@@ -37,10 +36,6 @@ const FRAME_EVENT: Readonly<Record<Breakpoint, string>> = {
   tablet: 'SiteFrameTablet',
   phone: 'SiteFramePhone',
 };
-
-export function isBreakpoint(v: unknown): v is Breakpoint {
-  return typeof v === 'string' && (FRAMES as readonly string[]).includes(v);
-}
 
 /** The frame remembered for a site, or null when there is none (or no storage). */
 export function readFrame(siteKey: string | null): FrameDevice | null {

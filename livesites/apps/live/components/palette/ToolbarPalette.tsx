@@ -1,8 +1,6 @@
 'use client';
 
-import { onPaletteCategoryRequest } from '@/lib/palette-category-request';
 import {
-  openedPaletteCategory,
   paletteCategoryFor,
   useIconsSide,
 } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
@@ -165,16 +163,6 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   usePaletteKindMotion(editorMode === 'pages' ? paletteKind : editorMode, rootRef);
   const defaultId = participant ? 'participate' : paletteLandingCategory(editorMode);
   const [categoryId, setCategoryId] = useState(defaultId);
-  // Another surface asking for a category (a board's + asks for Widgets).
-  useEffect(
-    () =>
-      onPaletteCategoryRequest((asked) => {
-        // Stickers is the Icons category's Stickers side now (IconsCategoryTab).
-        const id = openedPaletteCategory(asked);
-        if (tabs.some((t) => t.id === id)) setCategoryId(id);
-      }),
-    [tabs],
-  );
   // The bar has no Popular: with every category one press away, a pick from across them adds nothing.
   // The bar's categories (bar-categories): no Popular, one-word names.
   const barCategories = useMemo(() => barCategoriesFor(tabs), [tabs]);

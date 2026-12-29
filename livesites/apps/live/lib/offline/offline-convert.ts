@@ -144,7 +144,7 @@ async function downloadAndRemoveCloudCopy(
 }
 
 // Toast copy for a failed Sync Site, shared by the Explorer menus (via
-// useOfflineConversion) and the Share dialog's offline gate. A 413 is the
+// useOfflineConversions) and the Share dialog's offline gate. A 413 is the
 // hard per-tab size cap (usually a large embedded image whose gallery
 // upload failed, leaving the data URI in the tab JSON): retrying won't
 // help, so it must not read as a connection problem.

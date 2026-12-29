@@ -24,8 +24,6 @@ import { LiveText } from './LiveText';
 import { OpacityField } from './OpacityField';
 import { TextStylePicker } from './TextStylePicker';
 
-export { StepSlider } from './StepSlider';
-
 const ALIGN = [
   { value: 'start', label: 'Left', picture: <AlignStartGlyph /> },
   { value: 'center', label: 'Centre', picture: <AlignCentreGlyph /> },

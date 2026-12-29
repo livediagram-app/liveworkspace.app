@@ -80,16 +80,3 @@ export function useOfflineConversions(ownerId: string | null) {
 
   return { syncToCloud, takeOffline };
 }
-
-// The same, for one site's row.
-export function useOfflineConversion(
-  liveDoc: ConvertedSite,
-  ownerId: string | null,
-  close: () => void,
-) {
-  const { syncToCloud, takeOffline } = useOfflineConversions(ownerId);
-  return {
-    syncToCloud: () => syncToCloud(liveDoc, close),
-    takeOffline: () => takeOffline(liveDoc, close),
-  };
-}
