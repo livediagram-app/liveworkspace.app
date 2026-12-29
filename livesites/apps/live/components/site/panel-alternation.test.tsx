@@ -40,9 +40,9 @@ describe('the Design panel’s groups alternate', () => {
     // Every group carries both tints; the variant picks the second for the even ones.
     for (const g of groups) {
       expect(g.className).toContain('panel-even:bg-white');
-      expect(g.className).toContain('dark:panel-even:bg-slate-800/80');
+      expect(g.className).toContain('dark:panel-even:bg-slate-800/90');
       expect(g.className).toContain('bg-slate-100/60');
-      expect(g.className).toContain('dark:bg-slate-800/25');
+      expect(g.className).toContain('dark:bg-slate-950/25');
     }
     const even = groups.map((g) => g.matches(':nth-child(even of [data-panel-section])'));
     expect(even).toEqual([false, true, false]);
