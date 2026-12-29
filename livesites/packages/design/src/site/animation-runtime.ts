@@ -12,24 +12,44 @@ export const ANIM_ROOT_MARGIN = '0px 0px -8% 0px';
 export const ANIM_JS = `(()=>{const d=document,s=d.querySelector('.ls-site'),q=d.querySelectorAll('[data-anim]');if(!s||!q.length||!window.IntersectionObserver)return;const h=innerHeight,R='data-anim-repeat',I='${ANIM_IN_CLASS}',S='${ANIM_SEEN_CLASS}',o=new IntersectionObserver(es=>{for(const e of es){const t=e.target,r=t.hasAttribute(R);if(e.isIntersecting){if(t.classList.contains(S))continue;t.classList.add(I);if(!r)o.unobserve(t)}else if(r){const b=e.boundingClientRect;if(b.bottom<=0||b.top>=innerHeight)t.classList.remove(I,S)}}},{rootMargin:'${ANIM_ROOT_MARGIN}'});for(const t of q){const b=t.getBoundingClientRect(),v=b.top<h&&b.bottom>0;if(v)t.classList.add(S);if(!v||t.hasAttribute(R))o.observe(t)}s.classList.add('${ANIM_READY_CLASS}')})();
 `;
 
-type Observer = Pick<IntersectionObserver, 'observe' | 'unobserve' | 'disconnect'>;
+// The few DOM shapes the runtime uses, written out: Workers that import this package (the api, the router) typecheck
+// without the DOM lib, so the runtime names no DOM global. A browser's Document, Element and IntersectionObserver fit.
+type Box = { top: number; bottom: number };
+type AnimEl = {
+  classList: {
+    add(...c: string[]): void;
+    remove(...c: string[]): void;
+    contains(c: string): boolean;
+  };
+  hasAttribute(name: string): boolean;
+  getBoundingClientRect(): Box;
+};
+type AnimEntry = { target: AnimEl; isIntersecting: boolean; boundingClientRect: Box };
+type Observer = { observe(el: AnimEl): void; unobserve(el: AnimEl): void; disconnect(): void };
 type ObserverCtor = new (
-  cb: (entries: IntersectionObserverEntry[]) => void,
-  init: IntersectionObserverInit,
+  cb: (entries: AnimEntry[]) => void,
+  init: { root?: unknown; rootMargin?: string },
 ) => Observer;
+type AnimDoc = {
+  querySelector(selector: string): AnimEl | null;
+  querySelectorAll(selector: string): ArrayLike<AnimEl> & Iterable<AnimEl>;
+  defaultView: { innerHeight: number } | null;
+};
+const ownObserver = (): ObserverCtor | undefined =>
+  (globalThis as unknown as { IntersectionObserver?: ObserverCtor }).IntersectionObserver;
 
 /** ANIM_JS for a document seen from outside it (Preview's frame): the frame's own window gives the height, and the
  *  observer watches the frame's document. Returns what stops it. */
 export function startAnimations(
-  doc: Document,
-  IO: ObserverCtor | undefined = globalThis.IntersectionObserver,
+  doc: AnimDoc,
+  IO: ObserverCtor | undefined = ownObserver(),
 ): () => void {
   const site = doc.querySelector('.ls-site');
   const nodes = doc.querySelectorAll('[data-anim]');
   const win = doc.defaultView;
   if (!site || !nodes.length || !IO || !win) return () => {};
   const height = () => win.innerHeight;
-  const repeats = (el: Element) => el.hasAttribute('data-anim-repeat');
+  const repeats = (el: AnimEl) => el.hasAttribute('data-anim-repeat');
   const io = new IO(
     (entries) => {
       for (const e of entries) {
@@ -59,9 +79,9 @@ export function startAnimations(
 }
 
 /** Plays a node's entrance again from its start (the editor's Play, and a change to its settings). */
-export function replayAnimation(el: Element): void {
+export function replayAnimation(el: AnimEl): void {
   el.classList.remove(ANIM_IN_CLASS, ANIM_SEEN_CLASS);
   // Reading a size makes the browser apply the removal before the class comes back, so the animation restarts.
-  void (el as HTMLElement).offsetWidth;
+  void (el as { offsetWidth?: number }).offsetWidth;
   el.classList.add(ANIM_IN_CLASS);
 }
