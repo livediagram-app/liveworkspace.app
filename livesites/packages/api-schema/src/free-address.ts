@@ -27,6 +27,14 @@ export function nameOfFreeAddressKey(key: string, sitesDomain: string): string |
 }
 
 /** The path a free address is served under: `/live/<name>`. */
+/** `s` without the slashes it ends in, by a scan: a pattern like `/\/+$/` backtracks polynomially on a long run of
+ *  them (CodeQL js/polynomial-redos), and these strings can come from a request. */
+export function withoutTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47) end--;
+  return s.slice(0, end);
+}
+
 export function freeAddressPath(name: string): string {
   return `${FREE_ADDRESS_PATH}/${name}`;
 }
@@ -34,12 +42,12 @@ export function freeAddressPath(name: string): string {
 /** The free address as a build's origin, every canonical, sitemap and social URL built on it:
  *  `https://www.livesites.app/live/<name>`, no trailing slash. */
 export function freeAddressOrigin(appOrigin: string, name: string): string {
-  return `${appOrigin.replace(/\/+$/, '')}${freeAddressPath(name)}`;
+  return `${withoutTrailingSlashes(appOrigin)}${freeAddressPath(name)}`;
 }
 
 /** What a free name is typed after: `https://www.livesites.app/live/`. */
 export function freeAddressBase(appOrigin: string): string {
-  return `${appOrigin.replace(/\/+$/, '')}${FREE_ADDRESS_PATH}/`;
+  return `${withoutTrailingSlashes(appOrigin)}${FREE_ADDRESS_PATH}/`;
 }
 
 /** The free address's URL, the one the editor opens, copies and links: its home page, `…/live/<name>/`. */
@@ -58,8 +66,5 @@ export function parseFreeAddressPath(pathname: string): { name: string; rest: st
 /** A free address as the editor shows it: no scheme, no leading `www.`, no trailing slash
  *  (`https://www.livesites.app/live/harbour/` reads `livesites.app/live/harbour`). */
 export function freeAddressLabel(url: string): string {
-  return url
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/\/+$/, '');
+  return withoutTrailingSlashes(url.replace(/^https?:\/\//, '').replace(/^www\./, ''));
 }

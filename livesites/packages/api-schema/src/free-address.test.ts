@@ -1,6 +1,8 @@
 // A free address's shapes (docs/specs/040-publishing/hosting.md "Addresses"): its key inside, its path and URL outside.
+import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import {
+  withoutTrailingSlashes,
   freeAddressBase,
   freeAddressKey,
   freeAddressLabel,
@@ -47,5 +49,16 @@ describe('free addresses', () => {
       '/menu',
     ])
       expect(parseFreeAddressPath(p)).toBeNull();
+  });
+});
+
+describe('trailing slashes', () => {
+  it('go by a scan, quickly on a long run', () => {
+    expect(withoutTrailingSlashes('https://www.livesites.app///')).toBe(
+      'https://www.livesites.app',
+    );
+    expect(withoutTrailingSlashes('///')).toBe('');
+    const long = `a${'/'.repeat(100_000)}b`;
+    expect(cpuLeastMsOf(() => withoutTrailingSlashes(long))).toBeLessThan(cpuBudgetMs(20));
   });
 });
