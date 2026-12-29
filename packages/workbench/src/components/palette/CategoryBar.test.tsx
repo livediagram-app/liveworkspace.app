@@ -293,10 +293,22 @@ describe('More', () => {
   });
 
   it('opening More’s list closes an open flyout', () => {
-    render(<Bar shown={2} />);
+    render(<Bar shown={1} />);
     fireEvent.click(button('Shapes'));
     fireEvent.click(button(MORE_CATEGORIES_LABEL));
     expect(flyout()).toBeNull();
+  });
+
+  it('draws one folded category as its own button in More’s place, not a menu of one', () => {
+    render(<Bar shown={2} />);
+    expect(screen.queryByRole('button', { name: MORE_CATEGORIES_LABEL })).toBeNull();
+    const lone = button('Media');
+    expect(lone.hasAttribute('data-category-bar-more')).toBe(true);
+    act(() => button('Lines').focus());
+    fireEvent.keyDown(button('Lines'), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(lone);
+    fireEvent.click(lone);
+    expect(openId()).toBe('media');
   });
 
   it('opens nothing with nowhere to hang from: neither its button nor More on the bar', () => {

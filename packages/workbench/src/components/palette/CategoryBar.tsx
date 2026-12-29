@@ -276,6 +276,8 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   const pressedBy = useRef<string | null>(null);
   const visible = shown === null ? categories : categories.slice(0, shown);
   const folded = shown === null ? [] : categories.slice(shown);
+  const lone = folded.length === 1;
+  const drawn = lone ? [...visible, folded[0]!] : visible;
   // The arrow keys walk the shown categories, then More.
   const stops = folded.length > 0 ? visible.length + 1 : visible.length;
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -283,15 +285,15 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
     if (step) {
       e.preventDefault();
       const at = (i + step + stops) % stops;
-      const next = visible[at];
+      const next = drawn[at];
       bar.buttons.current.get(next?.id ?? MORE_KEY)?.focus();
       // A flyout already open follows the focus, as a menu bar's does (More opens its list on Down instead).
       if (bar.openId && next) bar.open(next, true);
       return;
     }
-    if (e.key === 'ArrowDown' && visible[i]) {
+    if (e.key === 'ArrowDown' && drawn[i]) {
       e.preventDefault();
-      bar.open(visible[i], true);
+      bar.open(drawn[i], true);
     }
   };
   return (
@@ -302,20 +304,27 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
       className={`flex items-center ${scrollable ? STRIP_RAIL_SCROLL : ''}`}
     >
       {leading}
-      {visible.map((c, i) => {
+      {drawn.map((c, i) => {
         const open = bar.isOpen(c.id);
-        const bandChange = i > 0 && visible[i - 1]!.group !== c.group;
+        // More holding one category alone is no menu: that category's own button stands in its place (Thomas,
+        // 2026-12-29: "I see more when I have only 1 more option in it, silly?"), marked as More so the bar's
+        // measure and a folded category's flyout still find it there.
+        const asMore = lone && i === visible.length;
+        const bandChange = i > 0 && !asMore && drawn[i - 1]!.group !== c.group;
         // No hover card: resting on a button opens its flyout, which names it.
         return (
           <Fragment key={c.id}>
             {bandChange ? divider : null}
             <button
               ref={(el) => {
-                if (el) bar.buttons.current.set(c.id, el);
-                else bar.buttons.current.delete(c.id);
+                for (const key of asMore ? [c.id, MORE_KEY] : [c.id]) {
+                  if (el) bar.buttons.current.set(key, el);
+                  else bar.buttons.current.delete(key);
+                }
               }}
               type="button"
               data-category-bar-button=""
+              {...(asMore ? { 'data-category-bar-more': '' } : {})}
               {...(tourAnchors
                 ? { 'data-tour-id': i === 0 ? 'palette-category' : `bar-${c.id}` }
                 : {})}
@@ -370,7 +379,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
           </Fragment>
         );
       })}
-      {folded.length > 0 ? (
+      {folded.length > 1 ? (
         <CategoryBarMore
           folded={folded}
           labelled={moreLabel}

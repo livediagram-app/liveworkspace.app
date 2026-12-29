@@ -71,7 +71,9 @@ under the pointer as a category is switched.
   rather than running under the menu box (`useBarFold`). Measured as the names are: the whole bar is drawn bare
   once and where each button ends is kept, so how many show follows from the room alone. More lists the folded
   categories by name (Down Arrow opens it, as a category's flyout); choosing one opens that category's flyout under
-  More, which carries the open marker while it is open. The arrow keys walk the shown categories, then More. Every
+  More, which carries the open marker while it is open. **One folded category alone is no menu**: its own button
+  stands in More's place, named and opening its flyout as the others do (Thomas, 2026-12-29: "I see more when I have
+  only 1 more option in it, silly?"). The arrow keys walk the shown categories, then More. Every
   category comes back once there is room. A phone never folds: its bar swipes.
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
 
