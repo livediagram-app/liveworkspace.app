@@ -26,7 +26,10 @@ const PREVIEW = { width: 480, height: 270 };
 const TILE = { width: 640, height: 280 };
 
 /** The palette previews draw in: the frames' scheme. */
-export function usePreviewPalette(theme: SiteTheme) {
+export function usePreviewPalette(theme: SiteTheme): {
+  palette: ReturnType<typeof designPaletteOf>;
+  paper: string;
+} {
   const scheme = useSiteEditor((s) => s.scheme);
   const dark = framesDark(theme, scheme);
   return useMemo(
