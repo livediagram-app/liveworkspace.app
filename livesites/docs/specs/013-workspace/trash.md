@@ -102,7 +102,9 @@ links, its stars, its history and its place. It goes back to the folder it was
 in, or to that folder's parent when the folder has since been deleted (the delete moved it up,
 [Folders: Deleting a folder](folders.md#deleting-a-folder)); a team site goes
 back to its team library the same way. The site keeps its id, so every link
-to it works again.
+to it works again. A site that was live on the web when it was trashed is live
+again at once, on the same build and address
+([Publishing](../040-publishing/publishing.md) "A site in the Trash").
 
 A team that was deleted while one of its sites was in its Trash returned the
 design to its owner, the same way deleting a team returns every live team
@@ -143,6 +145,9 @@ rather than a generic error:
   a share-link visitor only learns that it was deleted, and that the link
   works again if it is restored. The same card replaces an editor that was
   open when the site was trashed.
+- **Its published site** goes offline: its address and any custom domain answer
+  "This site isn't published", the address held for the site meanwhile
+  ([Publishing](../040-publishing/publishing.md) "A site in the Trash").
 
 Who learns that a site is trashed, rather than simply not found: anyone who
 could have opened it (its owner, a joined team member, a share-link holder).

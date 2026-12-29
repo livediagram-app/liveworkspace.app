@@ -99,7 +99,21 @@ After 30 days unpublished, the address is released and the builds are deleted.
 A site **deleted for good** (emptied from Trash, or its owner's account closed) is unpublished the same way at once,
 by the api's purge (`publish/forget-site.ts`): its custom domain is removed at Cloudflare and freed, and every file
 it published (builds, pictures, videos) is deleted. Its free address is held for the 30 days as after Unpublish, so
-nobody can take it over and pose as the site. A site in Trash stays as it was until then.
+nobody can take it over and pose as the site.
+
+### A site in the Trash
+
+A site moved to the **Trash** goes offline at once (Thomas, 2026-12-29), so a site its owner meant to delete is never
+left on the web for the Trash's 30 days: wherever it was trashed (the editor, the Explorer, the API or MCP), the
+index tells the api (its `standing` door, `routes/internal-items.ts`), which unpublishes it as **Unpublish** does. Its
+address answers "This site isn't published" (`410`) and is held for the site for 30 days, its builds are kept, and a
+custom domain stays attached and serves the same page. The registry remembers whether the site was **live when it was
+trashed**.
+
+**Restore** from the Trash puts back what the Trash took: a site that was live when trashed is live again on its last
+build at once, with no new publish, at the same address (its custom domain too). One that was unpublished, never
+published, held or taken down stays as it was. If its free address was released meanwhile (30 days unpublished), the
+site stays unpublished and its owner publishes it again with a name. Emptying the Trash deletes it for good (above).
 
 ### Changes to publish
 
@@ -340,12 +354,14 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 4. **Custom Domain**, offered to every owner, published or not ([Custom domains](custom-domains.md) "The panel").
    On Free its heading carries the outline Pro badge and the section offers **Upgrade to Pro**.
 5. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
-   already see would stop the publish or make the site worse, worked out from the site as it is now (no request):
+   already see would stop the publish or make the site worse, worked out from the site as it is now (no request but
+   the Contact forms' reach check, [Section library](../030-site/section-library.md) "Who chose the plan"):
 
    | Found                                                             | Kind  | Says                                                                                                                      |
    | ----------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
    | The site has no pages                                             | Stops | "The site has no pages yet. Add a page to publish it."                                                                    |
    | A Contact form sending to a plan not fully chosen                 | Worse | "The form on /contact sends answers to your email until its plan, card type and column are chosen."                       |
+   | A Contact form whose plan its chooser can no longer edit          | Worse | "The plan the form on /contact sends to can't be reached. Its messages go to your email until it is chosen again."        |
    | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
    | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                      |
    | A connected section with nothing connected yet                    | Worse | "The Diagrams section on /book isn't connected yet, so visitors see "Nothing to show yet". Connect it or remove it."      |

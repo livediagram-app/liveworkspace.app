@@ -24,9 +24,14 @@ counter moved under it, so the KV always ends on the latest state (a takedown ra
 
 - `names (name TEXT PRIMARY KEY, site_id TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('active','held')), held_until INTEGER, redirect_to TEXT)`:
   an active name, or one held for 30 days after Change Address or Unpublish.
-- `domains (hostname TEXT PRIMARY KEY, site_id TEXT NOT NULL UNIQUE, cf_id TEXT, status TEXT NOT NULL, detail TEXT, records TEXT, checked_at INTEGER)`:
-  `records` the DNS records to show, as JSON.
-- `sites (site_id TEXT PRIMARY KEY, owner TEXT NOT NULL, state TEXT NOT NULL, build_id TEXT, name TEXT, primary_host TEXT, free INTEGER NOT NULL, show_badge INTEGER NOT NULL, frame_origins TEXT, version INTEGER NOT NULL, updated_at INTEGER NOT NULL, unpublished_at INTEGER)`.
+- `domains (hostname TEXT PRIMARY KEY, site_id TEXT NOT NULL UNIQUE, cf_id TEXT, status TEXT NOT NULL, detail TEXT, records TEXT, checked_at INTEGER, added_at INTEGER, verified_at INTEGER)`:
+  `records` the DNS records to show, as JSON; `added_at` when the hostname was claimed (a row from before the column
+  is stamped when the registry first opens after it, so it gets its 7 days from then), `verified_at` the first time it
+  went Live.
+- `sites (site_id TEXT PRIMARY KEY, owner TEXT NOT NULL, state TEXT NOT NULL, build_id TEXT, name TEXT, primary_host TEXT, free INTEGER NOT NULL, show_badge INTEGER NOT NULL, frame_origins TEXT, version INTEGER NOT NULL, updated_at INTEGER NOT NULL, unpublished_at INTEGER, trashed_live INTEGER NOT NULL DEFAULT 0)`:
+  `trashed_live` is 1 while a site that was live when it was trashed is in the Trash. Columns added after a table
+  was made are added by `ensure()` (`ALTER TABLE … ADD COLUMN` when `PRAGMA table_info` lacks them): the registry's own
+  SQLite, no D1 migration.
 - `reports (id TEXT PRIMARY KEY, site_id TEXT NOT NULL, reason TEXT NOT NULL, note TEXT, email TEXT, network TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (site_id, network))`.
 - `moderation (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT, by TEXT NOT NULL, at INTEGER NOT NULL)`.
 
@@ -141,6 +146,13 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 
 Roll Back is steps 1 and 7 with the chosen build's id; Unpublish is `registry.unpublish(siteId)`.
 
+The Trash (publishing.md "A site in the Trash"): the index's `standing` door calls `publish/trash-site.ts`
+`publishStanding(env, siteId, trashed)`, which calls `registry.trash(siteId)` (a live site goes `unpublished` with
+`unpublished_at` now and `trashed_live = 1`; anything else is left) or `registry.untrash(siteId)` (with `trashed_live`
+set, the flag is cleared and an `unpublished` site that still has its name and build goes `live` again on that build).
+Both are idempotent, so a standing repeated or out of order (a move, a restore of a site never trashed live) changes
+nothing. A publish or Unpublish clears `trashed_live`.
+
 ## Custom domains
 
 `src/publish/cloudflare-saas.ts`: `createCustomHostname`, `getCustomHostname`, `refreshCustomHostname` (a `PATCH`
@@ -149,6 +161,16 @@ with the same `ssl`), `deleteCustomHostname`, against
 Created with `{ hostname, ssl: { method: 'http', type: 'dv', settings: { min_tls_version: '1.2' } } }`.
 `domainStateOf(result)` maps to `waiting_dns`, `issuing`, `live`, `dns_error`, `certificate_error` with the
 sentence. Tests replace `fetch`; nothing calls Cloudflare unless `CUSTOM_DOMAINS` is on with the token and zone set.
+
+`DomainStatus.releasesAt` is `added_at + DOMAIN_UNVERIFIED_RELEASE_MS` while `verified_at` is null, else null; the
+card's days-left line is `releaseWords(releasesAt, now)` (publish-words.ts).
+
+The release sweep (custom-domains.md "A domain that never connects is released"): `publish/domain-sweep.ts`
+`sweepUnverifiedDomains(env)`, from the api's `scheduled` handler (the existing daily `0 3 * * *` cron, production
+and staging). `registry.unverifiedDomains(before)` lists rows with `verified_at IS NULL AND added_at <= before`
+(at most 100 a run); for each, `deleteCustomHostname` (a 404 counts as deleted; any other failure keeps the row for the
+next run), then `registry.releaseDomain(siteId, hostname)`, which removes the row only while it is still that hostname
+and still never verified, so a domain that went Live or was replaced during the sweep stays.
 
 ## Reports and moderation
 
@@ -165,7 +187,7 @@ sentence. Tests replace `fetch`; nothing calls Cloudflare unless `CUSTOM_DOMAINS
 
 `KEEP_BUILDS = 10`, `PUBLISH_PER_HOUR = 60`, `NAME_HOLD_MS = 30 days`, `UNPUBLISHED_RELEASE_MS =
 30 days`, `DOMAIN_CHECK_FLOOR_MS = 10_000`, `REPORT_KEEP_MS = 90 days`, `HOLD_NETWORKS = 3`, `HOLD_WINDOW_MS = 24 h`,
-`UPLOAD_BATCH = 8`.
+`UPLOAD_BATCH = 8`, `DOMAIN_UNVERIFIED_RELEASE_MS = 7 days`.
 
 ## Bindings and secrets
 

@@ -44,7 +44,9 @@ The card's **status chip** says the state in one word, its sentence the detail (
 | Certificate Error   | **Problem**   | red    |
 
 While it is not Active the card shows the records to add as a table (Type, Name, Value), each value with its own
-**Copy**, then **Copy Record** (**Copy Records** when there are two) for all of them, **Check Again**, and "checked 2 minutes ago". Active shows **Open**.
+**Copy**, then **Copy Record** (**Copy Records** when there are two) for all of them, **Check Again**, "checked 2 minutes ago",
+and how many days are left before an unconnected domain is released ("A domain that never connects is released"
+below). Active shows **Open**.
 **Remove** (the owner) asks first, in the card: "Remove www.example.com? The site goes back to its free address."
 
 ## The domain
@@ -91,6 +93,20 @@ A domain is always in exactly one state, read from Cloudflare's custom hostname 
   also checks a domain that is not Live whenever its panel is open, every 30 seconds, and stops at Live.
 - The site's history notes when a domain went Live.
 
+### A domain that never connects is released
+
+A domain claims its hostname across livesites the moment it is added, so one left unverified would keep anyone else
+(the domain's real owner among them) from connecting it. A domain that has **not gone Live within 7 days** of being
+added is released (Thomas, 2026-12-29): the api's daily sweep (the scheduled handler, wrangler.toml's one cron at 03:00
+UTC) deletes its custom hostname at Cloudflare, as **Remove** does, and frees the hostname, so it goes within a day of
+its seventh. A domain that has been Live once is never released this way, whatever its state later (a record changed
+at the DNS provider shows DNS Error and waits for its owner). Adding the same domain again starts a new 7 days. A
+Cloudflare that can't be reached keeps the claim for the next day's sweep, so no hostname is left at Cloudflare with
+nothing in livesites holding it.
+
+While it waits the card says how long is left, after the state's sentence: "6 days left to connect it, then it's
+released." ("1 day left …" on its last day, "Released at the next check" once it is past its seventh).
+
 ## Primary address
 
 While a custom domain is Live it is the site's **primary address**: the pages' canonical links, `og:url` and the
@@ -105,7 +121,9 @@ www.example.com the main address").
 
 **Remove Domain** (owner) deletes the custom hostname at Cloudflare and frees the domain; the free address becomes
 primary again at once (it stops redirecting), and canonical links follow at the next publish. A site that is
-unpublished keeps its domain; one that is deleted or taken down has its domain removed with it.
+unpublished keeps its domain, and so does one in the Trash, which serves "This site isn't published" there as at its
+free address ([Publishing](publishing.md) "A site in the Trash"); one that is deleted or taken down has its domain
+removed with it. A domain that never went Live is released after 7 days (above).
 
 ## Setting it up (owner only)
 
