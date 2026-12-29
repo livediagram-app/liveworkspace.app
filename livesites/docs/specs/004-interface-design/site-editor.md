@@ -248,7 +248,8 @@ added ([The Section Library](../030-site/section-library.md)).
   the light dark mode in the palette"): its own button, a wand, closes the bar immediately left of Preview Dark,
   its glyph alone at every width and the size of Preview Dark (Thomas, 2026-12-20: "remove the label from describe"),
   its name and HoverCard "Describe". It opens **Describe a New
-  One**'s flyout as a gallery does, and it is part of the bar's trailing width, so the galleries fold around it.
+  One**'s flyout as a gallery does (a guest's press opens the Sign In screen instead, [Describing with
+  AI](../030-site/site-ai.md) "A guest"), and it is part of the bar's trailing width, so the galleries fold around it.
   Shown where AI can be reached. A gallery the bar has no room for folds into More above them (`siteBarFold`, measured from the
   bar's real widths with one ResizeObserver). Named while at least three galleries fit beside More and Preview Dark;
   otherwise glyphs alone (a tablet). On a phone every gallery shows named and the bar swipes sideways, Pages before it.
@@ -356,7 +357,8 @@ Pages button.
   outside drops it. Add Page Inside opens the same popover at the row's More. Under Address, for an Editor who can
   describe with AI, **Build with AI** is a row with a switch (off by default, the last choice remembered): on, Add
   Page adds and opens the page as ever, then fills it with sections written from its title and the rest of the site
-  ([Describing with AI](../030-site/site-ai.md) "Build with AI's page"). **On a phone** Add Page (and Add Page Inside)
+  ([Describing with AI](../030-site/site-ai.md) "Build with AI's page"); a guest's switch stays off and asks them to
+  sign in ("A guest"). **On a phone** Add Page (and Add Page Inside)
   opens as a bottom drawer (the workbench's `PhoneDrawer`, as Page Settings does) instead of a popover (Thomas,
   2026-12-29: "I also want the Add Page to be a modal or drawer on mobile, rather than a popover"): the grab handle,
   the title **Add Page**, the same Title, Address and Build with AI, and **Add Page** full width at its foot above the
