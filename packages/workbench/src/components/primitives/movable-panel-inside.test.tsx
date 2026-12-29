@@ -52,4 +52,16 @@ describe('MOVABLE_PANEL_INSIDE', () => {
     fireEvent.pointerDown(document.body);
     expect(onOutside).toHaveBeenCalledTimes(1);
   });
+  it("keeps a panel open under a toast's press (its Undo), so the undone work shows", () => {
+    const onOutside = vi.fn();
+    render(<Panel onOutside={onOutside} onConfirm={vi.fn()} />);
+    const toast = document.createElement('div');
+    toast.setAttribute('data-toast-id', '1');
+    const undo = document.createElement('button');
+    toast.append(undo);
+    document.body.append(toast);
+    fireEvent.pointerDown(undo);
+    fireEvent.mouseDown(undo);
+    expect(onOutside).not.toHaveBeenCalled();
+  });
 });

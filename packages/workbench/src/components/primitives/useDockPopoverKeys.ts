@@ -33,6 +33,9 @@ export function useDockPopoverKeys(
     if (!shown || !closes) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
+      // A context menu open over the panel (a widget's, opened by a right-click that left the focus on it) takes
+      // this Escape first and the panel stays.
+      if (document.querySelector('[data-context-menu]')) return;
       const focus = document.activeElement;
       if (!(focus instanceof Node)) return;
       const trigger = document.querySelector<HTMLElement>(OPEN_TRIGGER);
