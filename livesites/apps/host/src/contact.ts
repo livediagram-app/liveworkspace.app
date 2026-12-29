@@ -4,7 +4,7 @@
 // what a Form section's post takes: a capped body, the honeypot, the stamp (a post made under 3 seconds after its
 // page loaded is refused). The site keeps nothing. JSON to the form script, else a redirect back to the page at the
 // form's sent or failed message.
-import { MAX_FORM_BYTES, MIN_FILL_MS } from './forms';
+import { backPath, MAX_FORM_BYTES, MIN_FILL_MS } from './forms';
 import type { Env } from './env';
 
 const SECTION = /^[A-Za-z0-9_-]{1,100}$/;
@@ -115,16 +115,7 @@ export async function submitContact(
         headers,
       });
     }
-    let back = '/';
-    const referer = request.headers.get('referer');
-    if (referer) {
-      try {
-        const r = new URL(referer);
-        if (r.host === url.host) back = r.pathname + r.search;
-      } catch {
-        // A Referer that isn't an address: the home page.
-      }
-    }
+    const back = backPath(request, url);
     const anchor = sid ? `#form-${outcome.ok ? 'sent' : 'error'}-${sid}` : '';
     headers.set('Location', `${back}${anchor}`);
     return new Response(null, { status: 303, headers });

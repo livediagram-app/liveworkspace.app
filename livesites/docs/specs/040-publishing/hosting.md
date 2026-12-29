@@ -63,7 +63,8 @@ A request is answered in this order:
      takedown, `503` with `Retry-After` for a hold under review).
 3. **Path to file.** `/` is `index.html`; `/menu` is `menu/index.html`; `/menu/` redirects (`301`) to `/menu`;
    `/index.html` and `/menu/index.html` redirect to `/` and `/menu`; a path with a file extension is that file.
-   A path with `..`, a backslash, a NUL or an encoded slash is a `400`.
+   A path with `..`, a backslash, a NUL or an encoded slash is a `400`. A redirect's target is always one root path:
+   leading slashes fold to one, so `//evil.example/` is never sent on as a protocol-relative address to another host.
 4. **File to response.** The file is read from the sites bucket at `sites/<siteId>/<buildId>/<path>` (pictures from
    `sites/<siteId>/media/`, fonts from the shared `fonts/`). No file: the build's own `404.html` with status `404`.
 
@@ -112,6 +113,17 @@ Every answer carries:
 upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a published page carries no inline style
   or script ([Publishing](publishing.md) "Pages"). A section that embeds another app's content (connected content)
   widens `frame-src` to that app's origin only, from the build's manifest.
+- On a free address the policy also starts with `sandbox allow-scripts allow-forms allow-popups
+allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-to-custom-protocols` (no `allow-same-origin`).
+  A free address shares the editor's origin, so the sandbox gives each of its documents (pages, the host's own pages,
+  a picture opened on its own) an opaque origin: nothing there can read the app's cookies or storage, reach the
+  editor's windows, register a service worker, or call the app's api with the visitor's sign-in, even if a page ever
+  carried script it shouldn't. `'self'` still names the address's URL, so the site's own files load as before; its
+  requests are cross-site, so the browser sends them no cookies. The site's own scripts read JSON (a Docs section's
+  `search.json`, a form's answer) across that opaque origin, so on a free address every JSON and web manifest answer
+  carries `Access-Control-Allow-Origin: *` (fonts already do). Nothing there is private: the host reads no cookie and
+  answers every visitor alike. A plain form post from a sandboxed page sends no `Referer`, so without script it comes
+  back to the site's home page; the form script, which every form page carries, shows the message in place.
 - `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`, no `preload`) on custom domains, whose other
   subdomains are not ours to bind. A free address sets none of its own: its host is the app's, and HSTS names a whole
   host, so a site's path may not set the editor's policy. The app's host has the one policy the platform gives it.
@@ -190,7 +202,7 @@ and per site (`CONTACT_RATE_LIMITER`, 5 a minute each), and either emails the si
 livesites's key (`LIVEPLANNER_KEY`, liveplanner's `LIVEPLANNER_KEY_LIVESITES`), with each answer by its field's label
 (`answers: [{ label, value }]`) so the card fills the fields its type has of the same names. Nothing is kept by livesites. A script's
 post gets `{ ok }` or `{ ok: false, message }` as JSON; a plain post is sent back to the page at the form's sent or
-failed message (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
+failed message (its `Referer`'s path on the same host, and never one that starts `//`, else the home page) (`#form-sent-<section id>`, `#form-error-<section id>`). A page with a Contact form carries the one form
 script a Form section's does.
 
 ## Local development

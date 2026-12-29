@@ -87,6 +87,8 @@ describe('POST /_form/<code>', () => {
     );
     const res = await post(filled, { json: true });
     expect(res.status).toBe(400);
+    // The form script reads this from its sandboxed page's opaque origin (hosting.md "Headers").
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
     expect(await res.json()).toEqual({
       ok: false,
       status: 400,

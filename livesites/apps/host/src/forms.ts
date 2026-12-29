@@ -47,6 +47,20 @@ export const FORM_WORDS = {
   gone: "This form isn't on the site any more.",
 } as const;
 
+/** Where a plain post goes back to: the page the form is on (the `Referer`'s path on this host), else the home page.
+ *  Never a path that starts `//`, which a browser would read as another host. */
+export function backPath(request: Request, url: URL): string {
+  const referer = request.headers.get('referer');
+  if (!referer) return '/';
+  try {
+    const r = new URL(referer);
+    if (r.host === url.host && !r.pathname.startsWith('//')) return r.pathname + r.search;
+  } catch {
+    // A Referer that isn't an address: the home page.
+  }
+  return '/';
+}
+
 async function formsOf(
   bucket: R2Bucket,
   siteId: string,
@@ -168,17 +182,7 @@ export async function submitForm(
         headers,
       });
     }
-    // Back to the page the form is on, at its message: the Referer's path on this host, else the home page.
-    let back = '/';
-    const referer = request.headers.get('referer');
-    if (referer) {
-      try {
-        const r = new URL(referer);
-        if (r.host === url.host) back = r.pathname + r.search;
-      } catch {
-        // A Referer that isn't an address: the home page.
-      }
-    }
+    const back = backPath(request, url);
     const anchor = sid ? `#form-${outcome.ok ? 'sent' : 'error'}-${sid}` : '';
     headers.set('Location', `${back}${anchor}`);
     return new Response(null, { status: 303, headers });

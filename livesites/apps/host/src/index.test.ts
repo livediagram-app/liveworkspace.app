@@ -100,6 +100,44 @@ describe('the host', () => {
     expect(res.headers.get('permissions-policy')).toBe('camera=(), microphone=(), geolocation=()');
   });
 
+  it("sandboxes a free address, which shares the editor's origin, and never a custom domain", async () => {
+    const free = (await get(`${BAKERY}/`)).headers.get('content-security-policy')!;
+    expect(free.startsWith('sandbox allow-scripts allow-forms ')).toBe(true);
+    expect(free).not.toContain('allow-same-origin');
+    const custom = (await get('https://www.bakery.co.uk/')).headers.get('content-security-policy')!;
+    expect(custom).not.toContain('sandbox');
+    // A picture opened on its own, and the host's own pages, are sandboxed too.
+    const picture = await get(`${BAKERY}/_media/${SHA}`);
+    expect(picture.headers.get('content-security-policy')).toContain('sandbox');
+    const none = await get('https://www.livesites.app/live/nobody/');
+    expect(none.headers.get('content-security-policy')).toContain('sandbox');
+  });
+
+  it("lets a free address's sandboxed page read its own JSON, and nothing else across origins", async () => {
+    const env = testEnv(KV, {
+      ...FILES,
+      'sites/s1/b2/docs/search.json': {
+        body: '[]',
+        contentType: 'application/json; charset=utf-8',
+      },
+    });
+    const json = await get(`${BAKERY}/docs/search.json`, {}, env);
+    expect(json.headers.get('access-control-allow-origin')).toBe('*');
+    expect((await get(`${BAKERY}/`)).headers.has('access-control-allow-origin')).toBe(false);
+    const custom = await get('https://www.bakery.co.uk/docs/search.json', {}, env);
+    expect(custom.headers.has('access-control-allow-origin')).toBe(false);
+  });
+
+  it('never redirects to another host through a doubled slash', async () => {
+    for (const path of ['//evil.example/', '//evil.example/index.html', '/\\evil.example/']) {
+      const free = await get(`${BAKERY}${path}`);
+      expect(free.status).toBe(301);
+      expect(free.headers.get('location')).toBe('/live/bakery/evil.example');
+      const custom = await get(`https://www.bakery.co.uk${path}`);
+      expect(custom.headers.get('location')).toBe('/evil.example');
+    }
+  });
+
   it('answers 304 for a matching ETag and a body-less HEAD', async () => {
     const res = await get(`${BAKERY}/menu`, {
       headers: { 'If-None-Match': '"h-menu"' },
@@ -353,6 +391,10 @@ describe('the host', () => {
     expect(back.headers.get('location')).toBe('/live/bakery/menu?a=1#form-sent-s1');
     const other = await post('https://www.livesites.app/live/someone-else/page');
     expect(other.headers.get('location')).toBe('/live/bakery/#form-sent-s1');
+    // A page at a doubled slash never sends the visitor to another host.
+    const doubled = await post(`${BAKERY}//evil.example/x`);
+    expect(doubled.headers.get('location')).toBe('/live/bakery/#form-sent-s1');
+    expect(back.headers.get('access-control-allow-origin')).toBe(null);
     for (const [req] of planner.mock.calls) expect(req.headers.has('cookie')).toBe(false);
   });
 

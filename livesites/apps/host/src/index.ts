@@ -9,7 +9,7 @@ import {
   type SiteRecord,
 } from '@livesites/api-schema/publish';
 import { localHostsOn, type Env } from './env';
-import { securityHeaders } from './headers';
+import { readAcrossSandbox, securityHeaders } from './headers';
 import { addressOf, atSiteRoot, type Address } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
@@ -69,7 +69,12 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
       headers: { Location: `${address.prefix}/${url.search}`, 'Cache-Control': 'no-store' },
     });
   const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address);
-  return underPrefix(answer, address.prefix, request.method);
+  const out = await underPrefix(answer, address.prefix, request.method);
+  // The page is sandboxed (headers.ts): its own scripts read JSON from an opaque origin.
+  if (!readAcrossSandbox(out.headers.get('content-type'))) return out;
+  const readable = new Response(out.body, out);
+  readable.headers.set('Access-Control-Allow-Origin', '*');
+  return readable;
 }
 
 /** A request at a site's root, for the address it came to. */

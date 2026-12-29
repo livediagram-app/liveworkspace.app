@@ -14,6 +14,12 @@ export type Resolved =
 
 const SHA = /^[0-9a-f]{64}$/;
 
+/** A path as a redirect's target: one leading slash, so `//evil.example` (`/live/<name>//evil.example/`) can never
+ *  leave as a protocol-relative address to another host. */
+export function oneRootPath(path: string): string {
+  return `/${path.replace(/^\/+/, '')}`;
+}
+
 export function resolvePath(pathname: string): Resolved {
   // Refuse anything that could climb out of a build: encoded slashes and dots, backslashes, NULs.
   if (/%2f|%5c|%00|\\|\0/i.test(pathname)) return { kind: 'bad' };
@@ -39,9 +45,9 @@ export function resolvePath(pathname: string): Resolved {
   if (font && SHA.test(font[1]!)) return { kind: 'font', sha: font[1]! };
   if (path === '/index.html') return { kind: 'redirect', to: '/' };
   if (path.endsWith('/index.html'))
-    return { kind: 'redirect', to: path.slice(0, -'/index.html'.length) };
+    return { kind: 'redirect', to: oneRootPath(path.slice(0, -'/index.html'.length)) };
   if (path.length > 1 && path.endsWith('/'))
-    return { kind: 'redirect', to: path.replace(/\/+$/, '') || '/' };
+    return { kind: 'redirect', to: oneRootPath(path.replace(/\/+$/, '')) };
   if (path === '/') return { kind: 'file', path: 'index.html' };
   const last = segments[segments.length - 1]!;
   // A last segment with an extension is a file; anything else is a page.
