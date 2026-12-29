@@ -1,6 +1,6 @@
 // What a team's Audit Log row says (liveworkspace/docs/specs/004-index/team-audit-log.md "The Audit Log on a team's
 // view"): who did what in one line, the detail that matters beside the kind's label, the Event filter's groups, and
-// the From and To days as the read's range.
+// the From and To days as the read's range, the dates in words and the list's foot.
 
 import {
   isWebhookKind,
@@ -12,6 +12,7 @@ import {
   type WebhookKind,
 } from '@liveworkspace/index-client';
 import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { quoted } from '../../quoted';
 import { SHARE_LEVEL_WORDS } from '../../library/share-levels';
 
@@ -392,6 +393,34 @@ function midnight(day: string | undefined, plusDays = 0): number | undefined {
 export function dayRange(from: string | undefined, to: string | undefined) {
   const [first, last] = from && to && from > to ? [to, from] : [from, to];
   return { from: midnight(first), to: midnight(last, 1) };
+}
+
+/** The dates a filter holds in words, for the line under a narrow window's Filters button ("1 Dec 2026 to 29 Dec
+ *  2026", "From 1 Dec 2026", "Up to 29 Dec 2026"), in order as the read takes them; null with neither (or neither on
+ *  the calendar). */
+export function datesWords(from: string | undefined, to: string | undefined): string | null {
+  const range = dayRange(from, to);
+  const first = range.from === undefined ? null : DAY_MONTH_YEAR.format(range.from);
+  // To is sent as the next day's midnight: the day itself is the one before.
+  const last = range.to === undefined ? null : DAY_MONTH_YEAR.format(lastDay(range.to));
+  if (first && last) return `${first} to ${last}`;
+  if (first) return `From ${first}`;
+  return last ? `Up to ${last}` : null;
+}
+
+function lastDay(nextMidnight: number): Date {
+  const at = new Date(nextMidnight);
+  at.setDate(at.getDate() - 1);
+  return at;
+}
+
+/** The list's foot (team-audit-log.md "No count in the bar"): how much of the log the list shows, in words. No total
+ *  is counted: while older rows remain it says how many of the newest are shown. */
+export function auditFoot(shown: number, more: boolean, filtered: boolean): string {
+  const n = shown.toLocaleString();
+  if (more) return `Showing the newest ${n} events`;
+  const which = filtered ? 'these filters match' : 'from the last year';
+  return shown === 1 ? `The one event ${which}` : `All ${n} events ${which}`;
 }
 
 /** "Northwind Ops" → "northwind-ops", for the file's name; "team" when nothing is left. */

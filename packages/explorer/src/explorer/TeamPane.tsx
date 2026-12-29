@@ -16,6 +16,7 @@ import { assetKindOfView, type FilesCountNote, type SpaceTab } from './space-tab
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
 import { SECTIONS_BAR_ATTR } from './PhoneSections';
+import { auditHelpOf } from './audit/help';
 
 // The Audit Log loads when an admin's team view first draws it: its rows, filters and CSV export are for the few who
 // run a team, so the Explorer's first load never carries them (liveworkspace/docs/specs/010-site/blueprints/site.md
@@ -131,12 +132,6 @@ export function TeamPage({
       />
     </Suspense>
   );
-}
-
-// The Audit Log's article beside the team's own, in the same help centre (`…/help/collaboration/teams/audit-log/`).
-function auditHelpOf(teamHelp: string | undefined): string | undefined {
-  const at = teamHelp?.indexOf('/help/') ?? -1;
-  return at < 0 ? undefined : `${teamHelp!.slice(0, at)}/help/collaboration/teams/audit-log/`;
 }
 
 /** After leaving or deleting a team its card, and the control that was focused, are gone: the keyboard lands on My

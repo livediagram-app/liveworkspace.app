@@ -350,8 +350,8 @@ An organisation's changes go to the team audit log the index keeps ([../004-inde
 under the organisation's own id, as one event kind, `organisation_changed`, its `detail.change` saying which: a team
 created, renamed, deleted, added or moved out; an admin added or removed; a join request accepted or refused; the
 organisation renamed or another merged into it; its logo set, replaced or removed; people imported from a CSV; and billing or Pro coverage changed (written for the subscription
-service, which tells accounts). The organisation's admins read it on its **Audit Log** tab; the index lets only an
-admin of the organisation now read it.
+service, which tells accounts). The organisation's admins read it on its **Audit Log** tab, the same toolbar and list as a team's (Help and Export
+CSV at the tab bar's right end from `lg`); the index lets only an admin of the organisation now read it.
 
 ## Existing teams
 

@@ -8,12 +8,15 @@ import {
   type TeamAuditEventType,
 } from '@liveworkspace/index-client';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import {
   auditDetail,
   auditFileId,
   auditGroups,
+  auditFoot,
   auditPill,
   auditSentence,
+  datesWords,
   dayRange,
   fileSlug,
   personWords,
@@ -361,5 +364,32 @@ describe('auditFileId', () => {
   it('names none for an older row with no id', () => {
     expect(auditFileId({ type: 'shared', itemId: null })).toBeNull();
     expect(auditFileId({ type: 'webhook_added', itemId: 'i1' })).toBeNull();
+  });
+});
+
+describe('auditFoot', () => {
+  it('says how much the list shows in words, with no total counted', () => {
+    expect(auditFoot(50, true, false)).toBe('Showing the newest 50 events');
+    expect(auditFoot(1500, true, true)).toBe(
+      `Showing the newest ${(1500).toLocaleString()} events`,
+    );
+    expect(auditFoot(24, false, true)).toBe('All 24 events these filters match');
+    expect(auditFoot(24, false, false)).toBe('All 24 events from the last year');
+    expect(auditFoot(1, false, true)).toBe('The one event these filters match');
+    expect(auditFoot(1, false, false)).toBe('The one event from the last year');
+  });
+});
+
+describe('datesWords', () => {
+  const day = (m: number, d: number) => DAY_MONTH_YEAR.format(new Date(2026, m, d));
+  it('words the dates in order, either end alone, and none', () => {
+    expect(datesWords('2026-12-01', '2026-12-29')).toBe(`${day(11, 1)} to ${day(11, 29)}`);
+    // Turned round, as the read takes them.
+    expect(datesWords('2026-12-29', '2026-12-01')).toBe(`${day(11, 1)} to ${day(11, 29)}`);
+    expect(datesWords('2026-12-01', undefined)).toBe(`From ${day(11, 1)}`);
+    // To is the day itself, though the read sends the next midnight; the last of a month stays in it.
+    expect(datesWords(undefined, '2026-11-30')).toBe(`Up to ${day(10, 30)}`);
+    expect(datesWords(undefined, undefined)).toBeNull();
+    expect(datesWords('2026-02-31', undefined)).toBeNull();
   });
 });
