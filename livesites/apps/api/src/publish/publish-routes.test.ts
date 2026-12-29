@@ -380,6 +380,11 @@ describe('reports and moderation', () => {
     expect(
       await (await door('/api/moderation/sites?host=bad-site.livesites.app')).json(),
     ).toMatchObject({ site: { siteId: 'D' } });
+    // The free address's URL, as a report names it, finds the same site.
+    const byUrl = encodeURIComponent('https://www.livesites.app/live/bad-site/menu');
+    expect(await (await door(`/api/moderation/sites?host=${byUrl}`)).json()).toMatchObject({
+      site: { siteId: 'D' },
+    });
     const res = await door('/api/moderation/sites/D', {
       method: 'POST',
       body: JSON.stringify({ action: 'take-down', reason: 'phishing' }),

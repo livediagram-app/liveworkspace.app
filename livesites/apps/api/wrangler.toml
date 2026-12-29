@@ -32,7 +32,8 @@ port = 9387
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
 # nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
 PRO_ENABLED = "false"
-# Publishing (docs/specs/040-publishing): free addresses are <name>.SITES_DOMAIN; custom domains point a CNAME at
+# Publishing (docs/specs/040-publishing): free addresses are APP_BASE_URL/live/<name>, keyed <name>.SITES_DOMAIN
+# inside (KV and the registry, never a URL); custom domains point a CNAME at
 # SITES_CNAME_TARGET. Custom domains stay off until the owner sets Cloudflare for SaaS up
 # (docs/specs/040-publishing/custom-domains.md "Setting it up"): CUSTOM_DOMAINS "true", SAAS_ZONE_ID the
 # livesites.app zone's id, and `wrangler secret put CLOUDFLARE_SAAS_TOKEN`. `wrangler secret put MODERATION_TOKEN`
@@ -371,7 +372,7 @@ preview_urls = false
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
 # nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
 PRO_ENABLED = "false"
-# Publishing: staging's free addresses are <name>.staging.livesites.app (an Advanced Certificate, an owner step).
+# Publishing: staging's free addresses are https://staging.livesites.app/live/<name>, keyed <name>.staging.livesites.app.
 SITES_DOMAIN = "staging.livesites.app"
 SITES_CNAME_TARGET = "sites-staging.livesites.app"
 CUSTOM_DOMAINS = "false"

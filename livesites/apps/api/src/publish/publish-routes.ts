@@ -37,6 +37,7 @@ import {
   type SaasConfig,
 } from './cloudflare-saas';
 import { DOMAIN_CHECK_FLOOR_MS } from './constants';
+import { appBaseUrl } from '../email/client';
 import { readerFor } from '../connected/reader-env';
 import { bytesOfStream } from './pictures';
 import {
@@ -119,7 +120,7 @@ function contextOf(
     registry,
     siteId: siteId,
     sitesDomain: sitesDomainOf(env),
-    devOrigin: env.SITES_DEV_ORIGIN ?? null,
+    appOrigin: appBaseUrl(env),
     owner: meta.ownerId,
     pro,
     now: Date.now,

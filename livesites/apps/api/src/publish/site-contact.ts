@@ -10,6 +10,7 @@ import { sendEmail } from '../email/client';
 import { contactEmail } from '../email/templates';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
+import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 
 const MAX_BODY = 64 * 1024;
@@ -165,7 +166,11 @@ export async function handleSiteContact(
   waitUntil(
     sendEmail(env, {
       to,
-      ...contactEmail(env, { siteName: found.siteName, host: site.primary, rows }),
+      ...contactEmail(env, {
+        siteName: found.siteName,
+        host: site.primary ? addressUrlOf(env, site.primary) : null,
+        rows,
+      }),
       ...(replyTo ? { replyTo } : {}),
     }),
   );

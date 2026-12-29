@@ -200,8 +200,6 @@ export type Env = {
   // domains point their CNAME at (`sites.livesites.app`).
   SITES_DOMAIN?: string;
   SITES_CNAME_TARGET?: string;
-  // Local development only: the address a free name opens at (`http://{name}.localhost:3820`, the host Worker).
-  SITES_DEV_ORIGIN?: string;
   // Custom domains through Cloudflare for SaaS (docs/specs/040-publishing/custom-domains.md "Setting it up"): the
   // flag (`true` turns them on), the zone and an owner-only API token with SSL and Certificates: Edit on it. Until all
   // three are set nothing calls Cloudflare and the panel offers no domain.

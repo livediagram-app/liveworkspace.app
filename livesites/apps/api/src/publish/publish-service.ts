@@ -34,6 +34,12 @@ import type {
   PublishProblem,
   PublishStatus,
 } from '@livesites/api-schema/publish';
+import {
+  freeAddressBase,
+  freeAddressKey,
+  freeAddressOrigin,
+  freeAddressUrl,
+} from '@livesites/api-schema/publish';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import { readConnected } from '../connected/publish-connected';
 import { HISTORY_SHOWN, HOUR_MS, KEEP_BUILDS, PUBLISH_PER_HOUR, UPLOAD_BATCH } from './constants';
@@ -78,8 +84,8 @@ export type PublishContext = {
   siteId: string;
   /** The domain free addresses are under. */
   sitesDomain: string;
-  /** `http://{name}.localhost:3820` in local development: the address the panel opens. */
-  devOrigin?: string | null;
+  /** The app's public origin (APP_BASE_URL): free addresses are paths on it (free-address.ts). */
+  appOrigin: string;
   /** The site's owner (who the registry records), and as the subscription knows them. */
   owner: string;
   /** Whether the owner's tier has custom domains (and may hide the badge); null with Pro off (included). */
@@ -192,15 +198,17 @@ async function buildRows(db: D1Database, limit = 200): Promise<BuildRow[]> {
 
 // --- status --------------------------------------------------------------------------------------------------------
 
+/** A free name's internal key (free-address.ts): the registry's hostname and the host's KV key, never a URL. */
 function freeHost(pc: Pick<PublishContext, 'sitesDomain'>, name: string) {
-  return `${name}.${pc.sitesDomain}`;
+  return freeAddressKey(name, pc.sitesDomain);
 }
 
-function urlOf(pc: Pick<PublishContext, 'sitesDomain' | 'devOrigin'>, reg: RegistrySite): string {
+/** The primary address's URL: the custom domain while it is primary, else the free address. */
+function urlOf(pc: Pick<PublishContext, 'sitesDomain' | 'appOrigin'>, reg: RegistrySite): string {
   const free = reg.name ? freeHost(pc, reg.name) : null;
-  if (pc.devOrigin && reg.name && reg.primary === free)
-    return pc.devOrigin.replace('{name}', reg.name);
-  return `https://${reg.primary ?? free ?? ''}`;
+  if (reg.name && (!reg.primary || reg.primary === free))
+    return freeAddressUrl(pc.appOrigin, reg.name);
+  return `https://${reg.primary ?? ''}`;
 }
 
 function domainOf(reg: RegistrySite | null): DomainStatus | null {
@@ -260,7 +268,12 @@ export async function publishStatus(
   return {
     state: reg ? reg.state : 'never',
     address: reg?.name
-      ? { name: reg.name, host: freeHost(pc, reg.name), url: urlOf(pc, reg) }
+      ? {
+          name: reg.name,
+          host: freeHost(pc, reg.name),
+          freeUrl: freeAddressUrl(pc.appOrigin, reg.name),
+          url: urlOf(pc, reg),
+        }
       : null,
     liveBuild: liveRow ? summaryOf(liveRow, byId) : null,
     changes,
@@ -271,6 +284,7 @@ export async function publishStatus(
     badge: { shown: badgeShown(pc, reg), canHide },
     suggestion: nameFrom(current?.settings.name || input.siteName || 'my site'),
     sitesDomain: pc.sitesDomain,
+    freeAddressBase: freeAddressBase(pc.appOrigin),
     skipped,
     ...(connected ? { connected } : {}),
   };
@@ -384,15 +398,20 @@ export async function publishSite(
     step: 'build',
     detail: `Building ${site.pages.length === 1 ? '1 page' : `${site.pages.length} pages`}`,
   });
-  const primaryHost =
-    reg?.primary ?? freeHost(pc, (reg?.name ?? input.name ?? '').trim().toLowerCase());
+  // The build's origin is its primary address: the custom domain's root while it is primary, else the free address's
+  // path on the app's origin, so canonical links, the sitemap and og:url name the address the host serves.
+  const freeName = (reg?.name ?? input.name ?? '').trim().toLowerCase();
+  const origin =
+    reg?.primary && reg.primary !== freeHost(pc, freeName)
+      ? `https://${reg.primary}`
+      : freeAddressOrigin(pc.appOrigin, freeName);
   const free = !(reg?.domain?.state === 'live');
   const badge = badgeShown(pc, reg);
   const result = await buildSite({
     site,
     siteId: pc.siteId,
     builtAt: new Date(now).toISOString(),
-    origin: `https://${primaryHost}`,
+    origin,
     free,
     badge,
     assets: { images: pictures.images, fonts: fonts.fonts },

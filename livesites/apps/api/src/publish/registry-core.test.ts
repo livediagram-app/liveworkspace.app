@@ -23,7 +23,6 @@ describe('the site registry', () => {
       state: 'live',
       buildId: 'b1',
       primary: 'harbour-and-hearth.livesites.app',
-      hsts: 'free',
     });
     // A later publish needs no name and keeps the one it has.
     await core.goLive({ siteId: 's1', owner: 'user_a', buildId: 'b2' });
@@ -110,9 +109,9 @@ describe('the site registry', () => {
       records: '[]',
     });
     expect(kv.read('host:www.north.com')).toEqual({ siteId: 's1' });
-    expect(kv.read('site:s1')).toMatchObject({ primary: 'north.livesites.app', hsts: 'free' });
+    expect(kv.read('site:s1')).toMatchObject({ primary: 'north.livesites.app' });
     await core.updateDomain('s1', { state: 'live', detail: null, records: null });
-    expect(kv.read('site:s1')).toMatchObject({ primary: 'www.north.com', hsts: 'custom' });
+    expect(kv.read('site:s1')).toMatchObject({ primary: 'www.north.com' });
     expect(core.siteOfHost('www.north.com')).toBe('s1');
     // Another site can't take it.
     await core.goLive({ siteId: 's2', owner: 'b', buildId: 'b1', name: 'south' });
@@ -127,7 +126,7 @@ describe('the site registry', () => {
     ).toEqual({ ok: false, reason: 'taken' });
     await core.removeDomain('s1');
     expect(kv.read('host:www.north.com')).toBeNull();
-    expect(kv.read('site:s1')).toMatchObject({ primary: 'north.livesites.app', hsts: 'free' });
+    expect(kv.read('site:s1')).toMatchObject({ primary: 'north.livesites.app' });
   });
 
   it('keeps one report per network, five an hour, and holds a free site three networks report seriously', async () => {

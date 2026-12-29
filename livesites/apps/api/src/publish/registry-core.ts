@@ -9,6 +9,7 @@
 
 import { lookalikeBrand, validateName, type NameRefusal } from '@livesites/site-build';
 import {
+  freeAddressKey,
   hostKey,
   REPORT_REASONS,
   siteKey,
@@ -192,8 +193,10 @@ export class RegistryCore {
     this.ready = true;
   }
 
+  /** A free name's internal key (`@livesites/api-schema/publish` free-address.ts): the hostname column and KV key a
+   *  free address has kept since it was a subdomain, never its URL. */
   freeHost(name: string): string {
-    return `${name}.${this.sitesDomain}`;
+    return freeAddressKey(name, this.sitesDomain);
   }
 
   private siteRow(siteId: string): SiteRow | null {
@@ -655,10 +658,6 @@ export class RegistryCore {
         state: row.state,
         buildId: row.build_id,
         primary: row.primary_host ?? (row.name ? this.freeHost(row.name) : ''),
-        hsts:
-          row.primary_host && row.name && row.primary_host === this.freeHost(row.name)
-            ? 'free'
-            : 'custom',
         ...(row.frame_origins ? { frameOrigins: JSON.parse(row.frame_origins) as string[] } : {}),
       };
       const hosts: [string, HostRecord][] = [];

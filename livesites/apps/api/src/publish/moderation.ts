@@ -2,11 +2,12 @@
 // moderation"): the owner's bearer token alone, never a person's identity. Without MODERATION_TOKEN every door is
 // a 404.
 //   POST /api/moderation/sites/<siteId>   { action: 'hold' | 'restore' | 'take-down', reason }
-//   GET  /api/moderation/sites?host=<hostname>
+//   GET  /api/moderation/sites?host=<hostname, or a free address's URL>
 //   GET  /api/moderation/reports?since=<ms>
 
 import { json } from '../responses';
 import type { Env } from '../types';
+import { addressKeyOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 import type { ModerationAction } from './registry-core';
 
@@ -36,7 +37,8 @@ export async function handleModeration(request: Request, env: Env): Promise<Resp
   const segments = url.pathname.replace(/^\//, '').split('/');
 
   if (segments[2] === 'sites' && segments.length === 3 && request.method === 'GET') {
-    const host = (url.searchParams.get('host') ?? '').toLowerCase();
+    // A hostname, a free address's internal key, or its URL (`https://www.livesites.app/live/<name>/`).
+    const host = addressKeyOf(env, url.searchParams.get('host') ?? '');
     const siteId = host ? await registry.siteOfHost(host) : null;
     if (!siteId) return notFound();
     return json({

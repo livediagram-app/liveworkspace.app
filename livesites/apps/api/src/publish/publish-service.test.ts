@@ -54,6 +54,7 @@ function setUp(site: Site = bakerySite()) {
     registry: registry.api,
     siteId: 'site-1',
     sitesDomain: 'livesites.app',
+    appOrigin: 'https://www.livesites.app',
     owner: 'user_o',
     pro: null,
     now,
@@ -109,9 +110,14 @@ describe('publishing a site', () => {
     expect(home.httpMetadata?.contentType).toBe('text/html; charset=utf-8');
     expect(home.customMetadata?.hash).toMatch(/^[0-9a-f]{10}$/);
     const html = new TextDecoder().decode(home.body);
+    // The free address is a path on the app's host, and the build's origin names it.
     expect(html).toContain(
-      '<link rel="canonical" href="https://harbour-and-hearth.livesites.app/">',
+      '<link rel="canonical" href="https://www.livesites.app/live/harbour-and-hearth/">',
     );
+    const sitemap = new TextDecoder().decode(
+      objects.get(`sites/site-1/${done.buildId}/sitemap.xml`)!.body,
+    );
+    expect(sitemap).toContain('<loc>https://www.livesites.app/live/harbour-and-hearth/menu</loc>');
     expect(html).not.toContain('/api/images/');
     expect(registry.kv.read('site:site-1')).toMatchObject({ state: 'live', buildId: done.buildId });
     const after = await status();
@@ -120,8 +126,10 @@ describe('publishing a site', () => {
       address: {
         name: 'harbour-and-hearth',
         host: 'harbour-and-hearth.livesites.app',
-        url: 'https://harbour-and-hearth.livesites.app',
+        freeUrl: 'https://www.livesites.app/live/harbour-and-hearth/',
+        url: 'https://www.livesites.app/live/harbour-and-hearth/',
       },
+      freeAddressBase: 'https://www.livesites.app/live/',
       changes: 0,
       skipped: ['/journal/[slug]'],
       badge: { shown: true, canHide: true },

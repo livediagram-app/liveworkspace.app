@@ -1,6 +1,6 @@
 // Publishes a site template into the host Worker's local state, through the real publish (pictures, Theme fonts, the
 // static build, its checks, the upload and the live pointer), so `corepack pnpm --filter @livesites/host dev` serves it
-// at http://localhost:3820/?site=<name> (docs/specs/040-publishing/hosting.md "Local development").
+// at http://localhost:3700/live/<name>, through the local router (docs/specs/040-publishing/hosting.md "Local development").
 //   node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts [template] [name] [--connected]
 // With --connected, the site gains a Journal, Help pages, a Classes form and a Work gallery, read from the fixed
 // sources (docs/specs/050-connected-content), as a publish with connected content runs.
@@ -66,7 +66,7 @@ try {
     registry,
     siteId,
     sitesDomain: 'livesites.app',
-    devOrigin: 'http://localhost:3820/?site={name}',
+    appOrigin: 'http://localhost:3700',
     owner: 'user_local',
     pro: null,
     now: Date.now,

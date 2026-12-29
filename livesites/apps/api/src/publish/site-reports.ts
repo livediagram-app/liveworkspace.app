@@ -10,6 +10,7 @@ import { isReportReason, REPORT_NOTE_MAX, REPORT_REASONS } from '@livesites/api-
 import { sha256Hex } from '@livesites/site-build';
 import { CORS_HEADERS } from '../responses';
 import type { Env } from '../types';
+import { addressUrlOf } from './publish-env';
 import { siteRegistry } from './site-registry';
 
 const MAX_BODY = 4096;
@@ -71,12 +72,14 @@ export async function handleSiteReports(
   });
   if (outcome.kept && env.ABUSE_EMAIL && env.EMAIL) {
     const label = REPORT_REASONS.find((r) => r.id === body.reason)?.label ?? String(body.reason);
+    // The address as a person opens it (a free address's URL), never its internal key.
+    const where = addressUrlOf(env, host);
     waitUntil(
       sendThroughBinding(env.EMAIL, {
         from: env.EMAIL_FROM ?? 'livesites <hello@livesites.app>',
         to: env.ABUSE_EMAIL,
-        subject: `Site report: ${label} on ${host}${outcome.held ? ' (put on hold)' : ''}`,
-        html: `<p><strong>${esc(label)}</strong> on <strong>${esc(host)}</strong> (site ${esc(outcome.siteId ?? '')}).</p>${
+        subject: `Site report: ${label} on ${where}${outcome.held ? ' (put on hold)' : ''}`,
+        html: `<p><strong>${esc(label)}</strong> on <strong>${esc(where)}</strong> (site ${esc(outcome.siteId ?? '')}).</p>${
           note ? `<p>${esc(note)}</p>` : ''
         }${email ? `<p>Reply to: ${esc(email)}</p>` : ''}${
           outcome.held
