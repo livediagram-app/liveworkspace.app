@@ -57,7 +57,7 @@ export function TemplateGallery() {
         </div>
         <style>{SHELF_RULES}</style>
         <ShowcaseTabs tabs={TABS}>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {TEMPLATES.map((t) => (
               <li key={t.id} data-shelves={ON_SHELVES.get(t.id)}>
                 <TemplateCard template={t} href={templatePath(t.id)} />

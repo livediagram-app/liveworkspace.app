@@ -49,7 +49,7 @@ export function SiteDetails() {
             who can help you build it. Every one is in the editor today.
           </p>
         </div>
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SITE_DETAILS.map((d) => {
             const Art = ART[d.id];
             return (

@@ -48,7 +48,7 @@ export function ConnectedKinds() {
             the Connected library, choose how it shows, and the site stays in step with the source.
           </p>
         </div>
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CONNECTED_KINDS.map((kind) => {
             const Art = ART[kind.id];
             const hue = APP_HUE[kind.app];

@@ -17,7 +17,7 @@ export function LandingFaq() {
       aria-labelledby="faq-title"
       className="scroll-mt-20 border-t border-slate-200/70 bg-white dark:border-slate-800/70 dark:bg-slate-900"
     >
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-20 sm:py-24 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
         <div className="text-center lg:text-left">
           <p className={EYEBROW}>FAQ</p>
           <h2
