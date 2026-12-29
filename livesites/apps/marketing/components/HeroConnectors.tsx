@@ -4,7 +4,8 @@
 // from the end of the headline's question down to the template search, the gesture of the editor's
 // loading animations: a gradient connector draws, its head lands, the target flashes a selection
 // ring, a pulse of light runs along it). The question is wired to
-// where it is answered, as a diagram would wire them.
+// where it is answered, as a diagram would wire them. The same stroke underlines the headline's last
+// line first, a touch uphill and dipping in the middle, so the question reads as marked up by hand.
 //
 // The geometry is the page's own, so it is measured, not drawn to a fixed picture: the headline's
 // last line, the subhead and the search bar, found by their data-hero-anchor within the hero,
@@ -24,6 +25,8 @@ type Layout = {
   // The curve's start, its two controls and where it ends, then the tip the straight run reaches.
   p: [Point, Point, Point, Point, Point];
   ring: { x: number; y: number; w: number; h: number };
+  // The stroke under the headline's last line, its left end and its right end.
+  under: [Point, Point];
 };
 
 // How far the line starts clear of the text and stops clear of the bar, and the least it bows out past
@@ -83,6 +86,10 @@ function measure(root: HTMLElement): Layout | null {
       w: t.width + RING_PAD * 2,
       h: t.height + RING_PAD * 2,
     },
+    under: [
+      [last.left - o.left + 8, last.bottom - o.top + 1],
+      [last.right - o.left - 8, last.bottom - o.top - 3],
+    ],
   };
 }
 
@@ -108,6 +115,7 @@ export function HeroConnectors({ wide = true }: { wide?: boolean }) {
     return <div ref={ref} aria-hidden className="hidden" />;
   }
   const [a, b, c, e, d] = layout.p;
+  const [u0, u1] = layout.under;
   const path = `M ${a[0]} ${a[1]} C ${b[0]} ${b[1]}, ${c[0]} ${c[1]}, ${e[0]} ${e[1]} L ${d[0]} ${d[1]}`;
   // The head points along the straight run, so it sits square on the line.
   const angle = (Math.atan2(d[1] - e[1], d[0] - e[0]) * 180) / Math.PI;
@@ -161,6 +169,16 @@ export function HeroConnectors({ wide = true }: { wide?: boolean }) {
           stroke="white"
           strokeOpacity={0.9}
           strokeWidth={2.5}
+          strokeLinecap="round"
+        />
+        {/* The underline, drawn in the same gradient before the arrow leaves. */}
+        <path
+          className="hero-conn-under"
+          d={`M ${u0[0]} ${u0[1]} Q ${(u0[0] + u1[0]) / 2} ${u0[1] + 7}, ${u1[0]} ${u1[1]}`}
+          pathLength={1}
+          fill="none"
+          stroke="url(#hero-conn-grad)"
+          strokeWidth={4}
           strokeLinecap="round"
         />
         <g transform={`rotate(${angle} ${d[0]} ${d[1]})`}>
