@@ -181,6 +181,8 @@ navigation into the menu from Tablet too, and hides its button from Tablet, sinc
 there. Centred and Two Rows put the navigation on a line of its own, so they keep their links at Tablet; on a phone
 Two Rows folds back into one row, the brand and the menu.
 
+**Nested pages are dropdowns in the header** (Thomas, 2026-12-29: "When I nest one page under another header links should be dropdowns right?"). The navigation lists only the pages with no parent in it; a page with pages nested under it (by route, as the Pages sidebar shows them) is drawn as its link with a small chevron, and its nested pages open beneath it in a dropdown card while it is hovered or holds the keyboard's focus (CSS only, no script), a grandchild indented under its parent. The link itself still goes to the parent page. A nested page hidden from the navigation is left out; one whose parent is hidden rises to its nearest shown ancestor, or to the top level. In the phone menu the nested pages sit indented under their parent. The dropdown opens and closes with a short fade and rise, none under reduced motion.
+
 **The site's name follows a rename** (Thomas, 2026-12-29: "if I change my sites name and the header text is "Untitled
 Site" it should update it there and in footers automatically, unless I customised the name in the content already").
 Renaming the site while it is open changes every header and footer word that still reads its old name, and the

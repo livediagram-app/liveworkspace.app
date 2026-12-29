@@ -341,3 +341,45 @@ describe('a band in the text colour', () => {
     expect(nodeDecls(band, 'desktop')['--ls-accent']).toBe('var(--ls-band-accent)');
   });
 });
+
+describe('nested pages in the header', () => {
+  const site = (): Site => {
+    const s = siteWith([{ id: 'nav', type: 'nav', props: {} }]);
+    s.pages = [
+      { id: 'home', route: '/', title: 'Home' },
+      { id: 'svc', route: '/services', title: 'Services' },
+      { id: 'rep', route: '/services/repairs', title: 'Repairs' },
+      { id: 'van', route: '/services/repairs/vans', title: 'Vans' },
+      { id: 'hid', route: '/services/hidden', title: 'Hidden', nav: false },
+      { id: 'cnt', route: '/contact', title: 'Contact' },
+    ];
+    return s;
+  };
+  const html = () => renderSectionHtml(site(), site().sections[0]!, { pageId: 'home' });
+
+  it('draws a page with nested pages as a dropdown of them, a grandchild one step in', () => {
+    const out = html();
+    const links = out.slice(out.indexOf('ls-nav-links'), out.indexOf('ls-menu"'));
+    expect(links).toMatch(
+      /<div class="ls-nav-drop"><a href="[^"]*services[^"]*" aria-haspopup="true">Services<svg/,
+    );
+    expect(links).toMatch(
+      /<div class="ls-nav-sub"><a[^>]*class="ls-nav-d1">Repairs<\/a><a[^>]*class="ls-nav-d2">Vans<\/a><\/div>/,
+    );
+    expect(links).not.toContain('Hidden');
+    expect(links.match(/>Repairs</g)).toHaveLength(1);
+    expect(links).toMatch(/>Contact<\/a>/);
+  });
+
+  it('lists nested pages indented under their parent in the phone menu', () => {
+    const out = html();
+    const menu = out.slice(out.indexOf('ls-menu-links'));
+    expect(menu).toMatch(
+      />Services<\/a><a[^>]*class="ls-nav-d1">Repairs<\/a><a[^>]*class="ls-nav-d2">Vans<\/a>/,
+    );
+  });
+
+  it('writes no inline style attribute (the published CSP allows none)', () => {
+    expect(html()).not.toMatch(/<a[^>]*style=/);
+  });
+});
