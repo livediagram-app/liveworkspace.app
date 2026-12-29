@@ -81,29 +81,32 @@ export const BOOKSHOP_SITE: SiteTemplate = {
         'The Margin, an independent bookshop in Hay-on-Wye: new and second-hand books, staff picks, author events and a book club. Open every day on Castle Street.',
       sections: [
         {
-          variant: 'hero.statement',
+          variant: 'hero.split',
           content: {
             eyebrow: 'Independent bookshop, Hay-on-Wye',
-            heading: 'Three floors of books, and someone who has read the one you are holding.',
+            heading: 'Three floors of books, and someone who has read yours.',
             body: 'New books on the ground floor, second-hand and antiquarian above, and a reading chair by the window that is nearly always taken. Open every day.',
             buttons: [
               { text: 'This Month’s Picks', link: pageLink('books') },
               { text: 'Find the Shop', link: pageLink('visit') },
             ],
             image: {
-              art: 'stack',
-              alt: 'Floor-to-ceiling shelves of second-hand books under a sloping attic ceiling',
+              art: 'stripes',
+              alt: 'Cloth spines leaning along a floor-to-ceiling shelf under the attic roof',
             },
           },
         },
         {
-          variant: 'text.quote',
+          variant: 'text.split',
           content: {
             eyebrow: 'From the counter',
-            heading: 'Esther Pugh, bookseller since 2009',
-            body: 'We do not stock everything. We stock what we would press into a friend’s hands, and we will order the rest by tomorrow.',
+            heading: 'We stock what we would press into a friend’s hands.',
+            body: 'Not everything, on purpose. Esther, Rhodri and Mai read most of what is on the tables, and anything else in print we will order in by tomorrow.',
             buttons: [{ text: 'Ask Us to Order', link: email }],
-            image: { art: 'portrait', alt: 'Esther at the counter with a pile of new hardbacks' },
+            image: {
+              art: 'grid',
+              alt: 'The shelves by the window, a handwritten card on every book',
+            },
           },
         },
         {
@@ -131,8 +134,8 @@ export const BOOKSHOP_SITE: SiteTemplate = {
                 meta: 'Mai · £10.99 paperback',
                 text: 'Short stories about machines and the people who mend them. Funnier than it sounds.',
                 image: {
-                  art: 'grid',
-                  alt: 'A short-story collection propped on a stack of others',
+                  art: 'rings',
+                  alt: 'A short-story collection with a cog on its cover',
                 },
               },
             ],
@@ -148,6 +151,33 @@ export const BOOKSHOP_SITE: SiteTemplate = {
               { title: '1 day', text: 'To order almost any book in print' },
               { title: '62', text: 'Author evenings last year' },
               { title: '7', text: 'Days a week, all year' },
+            ],
+          },
+        },
+        {
+          variant: 'testimonials.cards',
+          content: {
+            eyebrow: 'Readers',
+            heading: 'Why people make the trip',
+            items: [
+              {
+                text: 'I asked for something like the last book I loved and walked out with three I had never heard of. All three were right.',
+                title: 'Gwen Arthur',
+                meta: 'Brecon, a regular',
+                image: { art: 'portrait' },
+              },
+              {
+                text: 'They found a 1950s Ordnance Survey map of my grandfather’s farm in a box upstairs.',
+                title: 'Owain Prys',
+                meta: 'Map collector',
+                image: { art: 'portrait' },
+              },
+              {
+                text: 'Saturday storytime is the one thing my two will put their shoes on for without being asked.',
+                title: 'Becky Holt',
+                meta: 'Storytime parent',
+                image: { art: 'portrait' },
+              },
             ],
           },
         },
@@ -247,6 +277,17 @@ export const BOOKSHOP_SITE: SiteTemplate = {
               {
                 image: { art: 'leaf', alt: 'A botanical book open at a hand-coloured plate' },
                 title: 'British Wild Flowers, hand-coloured, 1890 · £140',
+              },
+              {
+                image: {
+                  art: 'waves',
+                  alt: 'A Penguin paperback of sea stories with an orange spine',
+                },
+                title: 'The Cruel Sea, Penguin, 1956 · £12',
+              },
+              {
+                image: { art: 'rings', alt: 'A boxed set of Welsh poetry pamphlets' },
+                title: 'Gregynog Press poems, 1930s, boxed set · £260',
               },
             ],
           },
@@ -396,7 +437,7 @@ export const BOOKSHOP_SITE: SiteTemplate = {
           variant: 'hero.split',
           content: {
             eyebrow: 'Book club',
-            heading: 'One book a month, one long table, plenty of disagreement.',
+            heading: 'One book a month, and plenty of disagreement.',
             body: 'We meet on the last Tuesday of the month at 7pm in the back room. Members get the book at 15% off and a slice of Mai’s bara brith.',
             buttons: [
               { text: 'Join the Club', link: email },
