@@ -33,6 +33,16 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   selected node selects all its words instead); Enter (Shift+Enter for a new line in a paragraph) or a press elsewhere
   keeps them, Escape puts them back. Words are the page's at every breakpoint.
 - The page's header and footer are the site's: drawn on every page, edited once.
+- **Page transitions on the canvas** (Thomas, 2026-12-29: "the new page style transitions should also take effect in
+  the editor when changing page"): changing page in the editor (the Pages sidebar, its rail, the phone's Pages sheet,
+  the site map) plays the site's Page Transition ([Theme Studio](../030-site/theme-studio.md) "Page Transitions") on
+  the page's frame alone, never the chrome around it: the old page plays the transition's way out, the new page is
+  drawn and fitted, then plays its way in where Fit put it, so it lands in its fitted place with no jump after. A
+  cross-fade's two halves, which the published page plays together, play one after the other here, the way out
+  short. The same keyframes as the published page (`pageTransitionFrames`), played with the Web Animations API on the
+  frame's box: a View Transition of the editor's document would draw the frame over the sidebars floating above it.
+  A page later in the site's order comes from the right, an earlier one from the left. With None, under reduced motion
+  (the system's or the editor's own Reduce Motion) or where the browser cannot animate, the page changes at once.
 - **Fit** sets the frame across the room between the Pages sidebar and the right panel's lane, at the largest zoom
   that fits its width (never over 100%: Desktop 1440 is drawn under 100% on most screens), its top just under the
   top chrome; the page then scrolls vertically (the wheel, a trackpad, a drag on a touch screen). An Editor's Fit
@@ -656,9 +666,9 @@ parts"). See [Theme Studio](../030-site/theme-studio.md) for every control.
   fade alone under reduced motion) with an arrow at the button, and no taller than the room under the top chrome
   (the corner card). The dialog hero header: the swatch fan's band, the title (**Style**, or the part open) and its
   line, then Help and the close in one pill. No dimming: every pick restyles the frames behind it.
-- **The home.** Four cards, two to a row, each a small picture of the site's own setting, its name in capitals over
-  its value and a chevron: **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion** (Theme Studio's
-  "Fine Tune"). Under them **Presets**: the twelve presets six at a time, three to a row, in the shared paged carousel
+- **The home.** Five cards, two to a row, each a small picture of the site's own setting, its name in capitals over
+  its value and a chevron: **Type**, **Colours**, **Dark Mode for Visitors**, **Shape and Motion** and **Page
+  Transitions**, the fifth across both columns (Theme Studio's "Fine Tune"). Under them **Presets**: the twelve presets six at a time, three to a row, in the shared paged carousel
   (arrows and page dots), each a live mini preview of this site (its header and first section in that preset's
   type, palette and shape) with its name and its type pairing under it. One press applies it as one undo step, with
   the toast's **Compare** and **Undo**; the one in use is ringed. **Shuffle** sits at the right of the Presets heading
@@ -766,8 +776,9 @@ yet it is disabled, and its hover card says why ("Add a page to preview the site
   connected content as the editor reads them. It follows the draft live: an edit in the editor redraws the preview,
   keeping the place it was scrolled to.
 - **Links:** a link to another page of the site goes to that page inside the preview
-  (`/site/<id>/preview/<route>`, so Back and Forward step through the pages tried and a reload stays on the page); a
-  link to a section scrolls to it; the phone menu opens; a link out of the site opens in a new tab.
+  (`/site/<id>/preview/<route>`, so Back and Forward step through the pages tried and a reload stays on the page),
+  with the site's Page Transition played on the page's frame as on the canvas (the way out, then the new page's way
+  in once it has loaded; at once with None or under reduced motion); a link to a section scrolls to it; the phone menu opens; a link out of the site opens in a new tab.
 - **Forms:** nothing is sent. Pressing a form's button shows a short notice ("Forms don't send in preview. Publish the
   site to take answers."), and while the page has a form the bar says **Forms are off**.
 - **The bar:** a thin pill at the bottom centre, over the page, saying **Preview**, with the device switch (Desktop,

@@ -256,7 +256,9 @@ shows is what publishes. The build wraps what it draws in the page around it and
 ### Script
 
 A published page carries **no script** unless a connected section needs one. The phone menu is the renderer's
-`<details>` element and motion is CSS under `prefers-reduced-motion: no-preference`
+`<details>` element, motion is CSS under `prefers-reduced-motion: no-preference`, and a page transition is a
+cross-document View Transition in the site sheet, under the same media query
+([Theme Studio](../030-site/theme-studio.md) "Page Transitions")
 ([The site model](../030-site/site-model.md) "Rendering"). Two features add one small file each, only to the pages
 that use them, within the budget below, and work without it: the docs search and a connected form
 ([Connected content](../050-connected-content/connected-content.md)). A page with an animated node links the motion

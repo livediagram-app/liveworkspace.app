@@ -145,6 +145,13 @@ names, the questions customers ask. Its look is its own (Themes, below).
   (`templateTheme`, `themeType`: its faces, weight and scale, a light palette, its own dark pair, a shape and a
   motion) with a one- or two-word name (`look`, the name the marketing page gives it). It names no preset, so Theme
   Studio rings none as in use.
+- **A page transition to suit it** ([Theme Studio](theme-studio.md) "Page Transitions"): a template wearing a preset
+  takes the preset's; every other one takes its own from one table (`TEMPLATE_TRANSITIONS`,
+  `sites/template-transitions.ts`, which `sites.test.ts` holds to every template): Fade (often slow) for the calm,
+  editorial and serif looks (a law firm, a wedding, a therapist, a bookshop), Rise for the friendly and round (a
+  nursery, a vet, a florist), Slide or Push for the bold sans and the energetic (an agency, a festival, a garage),
+  Fade Through for the dark and moody (a restaurant, a cocktail bar, a podcast), Zoom for the luxurious (a jeweller,
+  a hotel, a boutique) and a quick Wipe for the loud and square (a band, a barber, a gym).
 - **No two alike:** no two templates share a palette (background and accent) or a pairing of faces with one accent.
 - **Readable:** both palettes pass the contrast check (Theme Studio's), its faces are ones Theme Studio offers, the
   body a text face, and the scale and body size are within the studio's ranges, so the person can keep editing it.

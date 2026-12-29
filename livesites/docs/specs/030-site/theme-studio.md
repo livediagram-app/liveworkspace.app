@@ -17,7 +17,7 @@ name the theme's tokens rather than colours and sizes of their own.
   **Botanical**, **Coastal**, **Playful** and **Terminal**. Every preset passes the contrast check
   (`presets.test.ts`), and none draws a Desktop headline over 96 px (6rem) or a section heading over 52 px: a scale
   of at most 1.41 at a 17 px body (Thomas, 2026-12-29: "giant text and poor layouts").
-- Pressing a tile applies it: type, palette, shape and motion together, as **one undo step**, and the toast says
+- Pressing a tile applies it: type, palette, shape, motion and page transition together, as **one undo step**, and the toast says
   what changed: "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**. Locked palette roles are
   kept.
 - **Compare** shows the site as it was before the last theme change for as long as it is held (a press and hold on a phone),
@@ -27,10 +27,11 @@ name the theme's tokens rather than colours and sizes of their own.
 ## Fine Tune
 
 Style's home leads with the parts of the look as cards, two to a row, as livedocuments' Style does (the shared
-`StyleCard`): **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion**, each with a small picture of
-the site's own setting (its heading face, its palette's swatches, light beside dark, a button in its corners), its
-name in capitals and its value now ("Fraunces and Inter", "Accent #B4532A", "Follows the visitor's system", "Soft
-corners, calm motion"). A card opens that part's controls (below) in place, the popover's header naming the part
+`StyleCard`): **Type**, **Colours**, **Dark Mode for Visitors**, **Shape and Motion** and **Page Transitions** (the
+fifth across both columns), each with a small picture of the site's own setting (its heading face, its palette's
+swatches, light beside dark, a button in its corners, two pages overlapping), its name in capitals and its value now
+("Fraunces and Inter", "Accent #B4532A", "Follows the visitor's system", "Soft corners, calm motion", "Fade,
+standard"). A card opens that part's controls (below) in place, the popover's header naming the part
 with a back button to Style; Escape goes back, then closes.
 
 ## Type
@@ -120,6 +121,51 @@ to read results, investigate and fix"). The rules live in the type system, not i
   site does not move. Motion also
   gives each node's own animation its default duration and easing ([Animation](animation.md)); it does not switch
   them off.
+
+## Page Transitions
+
+How one page gives way to the next when a visitor follows a link within the site (Thomas, 2026-12-29: "Let me choose
+things like smooth fade between pages and other professional transitions, or just none to make it jarring like it is
+today"). The theme's `transition` and `transitionSpeed` ([The site model](site-model.md) "The Theme";
+`site/page-transition.ts`).
+
+- **Transition**: eight tiles, four to a row (two on a phone), each a small live picture of two pages of this site
+  in its palette, the header held still, playing that transition while the pointer is over it and once when it is
+  pressed, its name inside the tile:
+
+  | Transition   | Label        | What the visitor sees                                                       |
+  | ------------ | ------------ | --------------------------------------------------------------------------- |
+  | none         | None         | The new page at once, as before (absent)                                    |
+  | fade         | Fade         | The old page cross-fades into the new                                       |
+  | fade-through | Fade Through | The old page fades out, then the new fades in, settling from 98%            |
+  | slide        | Slide        | The old page drifts 40 px away and fades as the new drifts in from the side |
+  | push         | Push         | The new page pushes the old off to the side, edge to edge                   |
+  | rise         | Rise         | The old page fades, the new rises 24 px into place                          |
+  | zoom         | Zoom         | The old page grows a little as it fades, the new settles from 97%           |
+  | wipe         | Wipe         | The new page is wiped across the old, edge first                            |
+
+- **Speed**: Quick, Standard and Slow, in one segmented control under the tiles (0.65, 1 and 1.5 times each
+  transition's own timing, Standard 300 to 560 ms), off while the transition is None. Absent is Standard.
+- Restrained by design: opacity, a short drift or a few percent of scale, or a clip, never a bounce; entrances
+  decelerate (`cubic-bezier(0.2, 0, 0, 1)`), exits accelerate. Slide, Push and Wipe come from the right going
+  forward. On the published site the browser cannot tell forward from back without a script, so they always come
+  from the right; in Preview and in the editor a page earlier in the site's order comes from the left.
+- **Published**, it is plain CSS, with no script: cross-document View Transitions (`@view-transition { navigation:
+auto }` and keyframes on `::view-transition-old(root)` and `::view-transition-new(root)`), in the site sheet, only
+  when the transition is not None (`pageTransitionCss`). The header is its own transition group, `ls-header`, shown at
+  once on the new page, so the navigation stays put while the page under it changes. Behind the two pages is the
+  palette's background (the dark palette's under Dark Mode for Visitors), never a white flash. A browser without
+  View Transitions navigates as before. Under `prefers-reduced-motion` the opt-in is not made: pages change at once.
+- **Preview** and **the editor's canvas** play it too ([Site editor](../004-interface-design/site-editor.md) "Page
+  transitions on the canvas" and "Preview"): the same keyframes (`pageTransitionFrames`), played on the page's own
+  box with the Web Animations API, so the editor's chrome over the canvas never fades.
+- Applying a preset gives its transition and speed; Shuffle and Remix keep the site's, as they keep Dark Mode for
+  Visitors: it is how the site moves between pages, not part of a look. A site made before transitions, and any theme
+  with none set, keeps None until a preset is applied again. Each template starts with its own (site-templates.md
+  "Themes").
+- **The presets' transitions**: Warm Craft Fade; Brutal Wipe, quick; Gallery Fade, slow; Broadsheet Fade; Soft Rise;
+  Studio Zoom; Night Fade Through; Clean SaaS Slide; Botanical Fade; Coastal Rise; Playful Push; Terminal Fade
+  Through, quick.
 
 ## Shuffle and Remix
 

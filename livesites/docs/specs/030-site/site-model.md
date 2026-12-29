@@ -225,6 +225,10 @@ note? }[], label? }` (at most 8 rows, a label at most 60 characters and a note 4
   same six roles. Absent, the dark palette is derived from the light one (`darkPalette`, `deriveDarkPalette`): the
   page and surfaces deep in the background's own hue, the text near white, the accent kept in hue and lifted until
   it reads, and every pair then held to the contrast check. A palette that is dark already is its own.
+- **Page Transitions** (`transition`, `transitionSpeed`): how a page gives way to the next when a visitor follows a
+  link within the site, one of `none` (absent: the page changes at once), `fade`, `fade-through`, `slide`, `push`,
+  `rise`, `zoom` or `wipe`, at `quick`, `standard` (absent) or `slow`. Published as cross-document View Transitions in
+  CSS alone; under `prefers-reduced-motion` pages change at once ([Theme Studio](theme-studio.md) "Page Transitions").
 - **Tokens**: nodes name palette roles (`{ token: 'accent' }`) and text styles rather than raw values wherever they
   can, so applying a theme restyles every page by itself; a raw `{ hex }` stays as it is.
 - **Contrast check** (`site/contrast.ts`): the pairs a site draws (text, muted on background and surface; accent-ink

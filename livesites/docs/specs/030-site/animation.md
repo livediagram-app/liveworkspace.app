@@ -7,6 +7,10 @@ sidebar". They are set in the Design panel's **Motion** group ([Site editor](../
 "Right panel"), drawn by the one renderer for the editor and the build alike, and played on a published page by one
 tiny script ([Publishing](../040-publishing/publishing.md) "Script").
 
+How a whole page gives way to the next when a visitor follows a link is the theme's **Page Transitions**, not a
+node's animation ([Theme Studio](theme-studio.md) "Page Transitions"): CSS View Transitions on the published site,
+the same keyframes played from the editor's side in Preview and on the canvas, and nothing under reduced motion.
+
 ## The model
 
 `NodeProps.anim` (absent: none) and `NodeProps.hover` (absent: none), on Desktop's props only: an animation is the
