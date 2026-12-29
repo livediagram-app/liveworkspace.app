@@ -381,13 +381,13 @@ export async function publishSite(
       pc.bucket,
       pc.siteId,
       addresses,
-      { ...pc.pictures, placed, web: (url) => fetchWebPicture(url, pc.fetch) },
+      { ...pc.pictures, placed, web: (url) => fetchWebPicture(url, { fetch: (r) => pc.fetch(r) }) },
       pc.ownOrigins,
     ),
     ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),
     // Background videos, fetched from their links and kept as the site's own (videos.ts).
     ensureVideos(pc.db, pc.bucket, pc.siteId, videoAddresses(site), (url) =>
-      fetchWebVideo(url, pc.fetch),
+      fetchWebVideo(url, { fetch: (r) => pc.fetch(r) }),
     ),
   ]);
   emit({

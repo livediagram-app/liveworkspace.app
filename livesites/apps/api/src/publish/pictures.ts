@@ -10,6 +10,7 @@ import {
   sniffImageType,
   type AcceptedImageType,
 } from '@liveworkspace/media';
+import { fetchPublicBytes, type PublicFetchOptions } from '@liveworkspace/api-kit/public-fetch';
 import { sha256Hex, type ImageAsset } from '@livesites/site-build';
 import { FETCH_TIMEOUT_MS, PICTURE_MAX_BYTES, PICTURES_MAX } from './constants';
 
@@ -52,23 +53,20 @@ async function readCapped(res: Response): Promise<Uint8Array | null> {
   return out;
 }
 
-/** An https picture, refused past 25 MB, after 15 s, or when it isn't one. */
+/** An https picture, refused past 25 MB, after 15 s, or when it isn't one. Read only through api-kit's SSRF-safe fetch
+ *  (architecture.md "Fetching a URL someone gave"): https on 443 to a public address, each redirect checked. */
 export async function fetchWebPicture(
   url: string,
-  doFetch: typeof fetch = fetch,
+  options: Partial<PublicFetchOptions> = {},
 ): Promise<Uint8Array | null> {
   if (!/^https:\/\//i.test(url)) return null;
-  try {
-    const res = await doFetch(url, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.8' },
-    });
-    if (!res.ok) return null;
-    return await readCapped(res);
-  } catch {
-    return null;
-  }
+  const got = await fetchPublicBytes(url, {
+    maxBytes: PICTURE_MAX_BYTES,
+    timeoutMs: FETCH_TIMEOUT_MS,
+    headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.8' },
+    ...options,
+  });
+  return got.ok ? got.bytes : null;
 }
 
 /** Reads a stream from the media service into bytes, capped. */

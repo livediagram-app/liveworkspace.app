@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { ensurePublishSchema } from './publish-schema';
 import { memoryBucket, pngHeader } from './testing';
+import { fetchWebPicture } from './pictures';
 import { ensureVideos, fetchWebVideo, sniffVideoType } from './videos';
+
+const publicResolve = async () => ['93.184.216.34'];
 
 const mp4 = () => {
   const b = new Uint8Array(64);
@@ -61,10 +64,45 @@ describe('background videos', () => {
 
   it('fetches only https, and refuses one past the cap', async () => {
     expect(await fetchWebVideo('http://a.example/loop.mp4')).toBeNull();
-    const big = (async () =>
+    const big = async () =>
       new Response(null, {
         headers: { 'content-length': String(26 * 1024 * 1024) },
-      })) as unknown as typeof fetch;
-    expect(await fetchWebVideo('https://a.example/loop.mp4', big)).toBeNull();
+      });
+    expect(
+      await fetchWebVideo('https://a.example/loop.mp4', { fetch: big, resolve: publicResolve }),
+    ).toBeNull();
+    const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0, 0, 0, 0]);
+    const ok = async () => new Response(mp4);
+    expect(
+      await fetchWebVideo('https://a.example/loop.mp4', { fetch: ok, resolve: publicResolve }),
+    ).toEqual(mp4);
+  });
+
+  it('never reads a private address, or follows a redirect to one (SSRF)', async () => {
+    const calls: string[] = [];
+    const ok = async (r: Request) => {
+      calls.push(r.url);
+      return new Response(new Uint8Array([1, 2, 3]));
+    };
+    for (const url of ['https://127.0.0.1/x.mp4', 'https://[::1]/x.mp4', 'https://10.0.0.2/x.mp4'])
+      expect(await fetchWebVideo(url, { fetch: ok, resolve: publicResolve })).toBeNull();
+    expect(
+      await fetchWebVideo('https://inside.example/x.mp4', {
+        fetch: ok,
+        resolve: async () => ['192.168.1.1'],
+      }),
+    ).toBeNull();
+    expect(calls).toEqual([]);
+    const hop = async (r: Request) => {
+      calls.push(r.url);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: 'https://169.254.169.254/x' },
+      });
+    };
+    expect(
+      await fetchWebPicture('https://a.example/p.png', { fetch: hop, resolve: publicResolve }),
+    ).toBeNull();
+    expect(calls).toEqual(['https://a.example/p.png']);
   });
 });

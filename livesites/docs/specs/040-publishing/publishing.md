@@ -197,6 +197,9 @@ shows is what publishes. The build wraps what it draws in the page around it and
 - Every picture is served in widths it needs (`srcset` at 480, 768, 1080, 1440 and 1920 pixels, never wider than its
   original) with `sizes` from its column, and modern formats where the visitor's browser takes them
   ([Hosting](hosting.md) "Pictures").
+- A picture or video from the web is read only through the platform's SSRF-safe fetch (api-kit `fetchPublicBytes`,
+  liveworkspace architecture.md "Fetching a URL someone gave"): https on port 443 to a public address, no
+  credentials in the link, every redirect checked the same way (at most 3), 15 s and 25 MB at most.
 - Every `<img>` carries `width` and `height` from its original, so nothing shifts as it loads.
 - The **first picture of the first section** (the hero) loads eagerly with `fetchpriority="high"` and is preloaded;
   every other picture is `loading="lazy"` and `decoding="async"`.

@@ -4,9 +4,9 @@
 // `video:` key (no table of its own), so a publish after the first reads nothing again. One that can't be fetched is
 // left out of the build, its poster shown.
 
+import { fetchPublicBytes, type PublicFetchOptions } from '@liveworkspace/api-kit/public-fetch';
 import { sha256Hex, type VideoAsset } from '@livesites/site-build';
-import { FETCH_TIMEOUT_MS, VIDEOS_MAX } from './constants';
-import { bytesOfStream } from './pictures';
+import { FETCH_TIMEOUT_MS, PICTURE_MAX_BYTES, VIDEOS_MAX } from './constants';
 
 export type VideosResult = { videos: Record<string, VideoAsset>; failed: string[] };
 
@@ -25,23 +25,20 @@ export function sniffVideoType(bytes: Uint8Array): 'video/mp4' | 'video/webm' | 
   return null;
 }
 
-/** An https video, refused past 25 MB (the picture cap), after 15 s, or when it isn't one. */
+/** An https video, refused past 25 MB (the picture cap), after 15 s, or when it isn't one. Read only through api-kit's
+ *  SSRF-safe fetch, as a picture is (pictures.ts). */
 export async function fetchWebVideo(
   url: string,
-  doFetch: typeof fetch = fetch,
+  options: Partial<PublicFetchOptions> = {},
 ): Promise<Uint8Array | null> {
   if (!/^https:\/\//i.test(url)) return null;
-  try {
-    const res = await doFetch(url, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { Accept: 'video/mp4,video/webm;q=0.9' },
-    });
-    if (!res.ok) return null;
-    return await bytesOfStream(res.body);
-  } catch {
-    return null;
-  }
+  const got = await fetchPublicBytes(url, {
+    maxBytes: PICTURE_MAX_BYTES,
+    timeoutMs: FETCH_TIMEOUT_MS,
+    headers: { Accept: 'video/mp4,video/webm;q=0.9' },
+    ...options,
+  });
+  return got.ok ? got.bytes : null;
 }
 
 type Cached = { address: string; sha: string; content_type: string; bytes: number };
