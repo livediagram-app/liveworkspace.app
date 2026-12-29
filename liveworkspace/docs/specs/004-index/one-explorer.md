@@ -385,9 +385,10 @@ Plan, Document, Design, Space, Knowledgebase, Site). Every app's set has the sam
 the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
 phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
 tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three to
-a row, each tile the same size, or four to a row when three would leave one tile alone on the last row (seven, with
-livesites: four over three, the three centred; Thomas, 2026-12-29), its tiles' padding then 2 px tighter a side so
-"Knowledgebase" breaks only where it should, Knowledge and base (`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
+a row, each tile the same size, its name centred under its picture. A last row is never one tile alone (seven, with
+livesites): Start a Project then leaves its bar under the grid and fills that row beside the seventh, a card as tall
+as the tiles, its marks and chevron over its name and line (Thomas, 2026-12-29); a last row of two stands centred
+(`allLayout`). The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
 Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
 below, so it never covers the What You Can Make heading over the tiles (Work Tracker 1757).
 

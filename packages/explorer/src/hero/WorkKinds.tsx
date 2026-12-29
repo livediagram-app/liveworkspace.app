@@ -85,19 +85,14 @@ function LabelText({ label }: { label: string }) {
 }
 
 const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 ${WORK_SURFACE}`;
-/** Four to a row the tile keeps 2px less padding a side, so "Knowledgebase" stays whole at 21rem. */
-const TILE_FOUR = TILE.replace('sm:p-1.5', 'sm:p-1 sm:px-[3px]');
 
 function Tile({
   tile,
   mixed,
   small,
-  four = false,
   href,
 }: {
   tile: WorkTile;
-  /** All's tiles four to a row (allLayout): a tighter padding. */
-  four?: boolean;
   /** The set holds more than one app's tiles: the name says which app each opens in. */
   mixed: boolean;
   /** All's grid, three to a row: narrower tiles, smaller names on a phone. */
@@ -137,82 +132,95 @@ function Tile({
         href={href}
         aria-label={name}
         style={rampOf(app)}
-        className={`${four ? TILE_FOUR : TILE} ${WORK_LINK}`}
+        className={`${TILE} ${WORK_LINK}`}
         {...data}
       >
         {body}
       </a>
     </Tooltip>
   ) : (
-    <div
-      role="img"
-      aria-label={label}
-      style={rampOf(app)}
-      className={four ? TILE_FOUR : TILE}
-      {...data}
-    >
+    <div role="img" aria-label={label} style={rampOf(app)} className={TILE} {...data}>
       {body}
     </div>
   );
 }
 
 // The set's grid: an app's four two by two in the hero's right column once the hero is 56rem wide (`@4xl`) and four across below it, a phone
-// included. All's tiles keep one size and spacing, three to a row, or four when three would leave one tile alone on the
-// last row (All's seven, one per app since livesites: four over three, never six over one; Thomas, 2026-12-29). The rows
-// are half-columns, each tile two of them, so a short last row stands centred under the rows above (allLayout).
-// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay as they are, with
+// included; All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
+// ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them. A last row of one (All's
+// seven, one per app since livesites) is never left alone: Start a Project leaves its bar under the grid and takes the
+// rest of that row beside it, a card as tall as the tiles (Thomas, 2026-12-29); a last row of two stands centred.
+// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay three to a row with
 // room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {
   app: 'grid-cols-4 gap-2 @4xl:grid-cols-2 @[100rem]:grid-cols-4',
-  three: 'grid-cols-6 gap-1',
-  four: 'grid-cols-8 gap-1',
+  all: 'grid-cols-6 gap-1',
 } as const;
-/** All's tile: two of the row's half-columns. */
+/** All's tile: two of the row's six half-columns. */
 const ALL_TILE = 'col-span-2';
-/** Where a short last row's first tile starts, so the row stands centred, by tiles per row and tiles on that row. */
-const CENTRED_START: Record<string, string> = {
-  '3:1': 'col-start-3',
-  '3:2': 'col-start-2',
-  '4:2': 'col-start-3',
-  '4:3': 'col-start-2',
-};
 
-/** All's row length and the class of each tile: three to a row unless that leaves one alone, then four. */
-export function allLayout(count: number): { perRow: 3 | 4; startOf: (i: number) => string } {
-  const perRow = count % 3 === 1 && count > 3 ? 4 : 3;
-  const last = count % perRow;
+/** All's last row: whether Start a Project fills it beside a lone tile, and where a row of two starts, centred. */
+export function allLayout(count: number): { kitsInRow: boolean; startOf: (i: number) => string } {
+  const last = count % 3;
   const first = count - last;
-  const start = last > 0 ? (CENTRED_START[`${perRow}:${last}`] ?? '') : '';
-  return { perRow, startOf: (i) => (i === first ? start : '') };
+  return {
+    kitsInRow: last === 1,
+    startOf: (i) => (last === 2 && i === first ? 'col-start-2' : ''),
+  };
 }
 
 // Beside the hero's words (a wide pane, the sidebar beside it) the six tiles are narrow again, so the names set small.
 // The column keeps its 21rem however wide the hero runs (the pane's whole width on a wide monitor, Work Tracker 1568),
 // so the names stay small there too: at 13px "Knowledgebase" broke mid-word.
 const LABEL_ALL =
-  'px-0 text-[11px] tracking-[-0.01em] sm:text-[13px] sm:tracking-normal @4xl:px-0 @4xl:text-[11px] @4xl:tracking-[-0.02em]';
+  'px-0 text-center text-[11px] tracking-[-0.01em] sm:text-[13px] sm:tracking-normal @4xl:px-0 @4xl:text-[11px] @4xl:tracking-[-0.02em]';
 
 /** A short bar under the tiles, their full width: a whole project across the apps in one press, to
  *  liveworkspace's Start a Project. The kit's apps' marks stacked as its icon, its name and line, and a chevron. */
-function KitsBar() {
+function KitsBar({ card = false }: { card?: boolean }) {
   return (
     <a
       href={kitsUrl()}
-      data-work-kits=""
-      className={`mt-1 flex min-h-11 items-center gap-2.5 rounded-xl py-1.5 pr-2 pl-2.5 sm:mt-3 sm:rounded-2xl ${WORK_SURFACE} ${WORK_LINK}`}
+      data-work-kits={card ? 'card' : ''}
+      className={
+        card
+          ? `flex h-full min-w-0 flex-col justify-between gap-2 rounded-xl p-2.5 sm:rounded-2xl sm:p-3 ${WORK_SURFACE} ${WORK_LINK}`
+          : `mt-1 flex min-h-11 items-center gap-2.5 rounded-xl py-1.5 pr-2 pl-2.5 sm:mt-3 sm:rounded-2xl ${WORK_SURFACE} ${WORK_LINK}`
+      }
     >
-      <KitMarks ring="bg-white ring-white dark:bg-slate-800 dark:ring-slate-800" />
-      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
-          {WORK_KINDS_COPY.kits}
-        </span>
-        <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-          {WORK_KINDS_COPY.kitsLine}
-        </span>
-      </span>
-      <span aria-hidden className={`shrink-0 ${WORK_CHEVRON}`}>
-        <ChevronGlyph />
-      </span>
+      {card ? (
+        <>
+          <span className="flex items-center justify-between gap-2">
+            <KitMarks ring="bg-white ring-white dark:bg-slate-800 dark:ring-slate-800" />
+            <span aria-hidden data-work-chevron="" className={`shrink-0 ${WORK_CHEVRON}`}>
+              <ChevronGlyph />
+            </span>
+          </span>
+          <span className="flex min-w-0 flex-col gap-0.5 leading-tight">
+            <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
+              {WORK_KINDS_COPY.kits}
+            </span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              {WORK_KINDS_COPY.kitsLine}
+            </span>
+          </span>
+        </>
+      ) : (
+        <>
+          <KitMarks ring="bg-white ring-white dark:bg-slate-800 dark:ring-slate-800" />
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
+              {WORK_KINDS_COPY.kits}
+            </span>
+            <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {WORK_KINDS_COPY.kitsLine}
+            </span>
+          </span>
+          <span aria-hidden data-work-chevron="" className={`shrink-0 ${WORK_CHEVRON}`}>
+            <ChevronGlyph />
+          </span>
+        </>
+      )}
     </a>
   );
 }
@@ -254,10 +262,7 @@ export function WorkKinds({
           </p>
         )}
       </div>
-      <ul
-        data-per-row={small ? all.perRow : undefined}
-        className={`grid ${small ? (all.perRow === 4 ? GRID.four : GRID.three) : GRID.app} sm:gap-3`}
-      >
+      <ul className={`grid ${small ? GRID.all : GRID.app} sm:gap-3`}>
         {tiles.map((tile, i) => (
           <li
             key={`${tile.app}:${tile.kind.id}`}
@@ -267,13 +272,17 @@ export function WorkKinds({
               tile={tile}
               mixed={mixed}
               small={small}
-              four={small && all.perRow === 4}
               href={hrefOf(tile.app, workKindQuery(tile.kind))}
             />
           </li>
         ))}
+        {small && all.kitsInRow && (
+          <li className="col-span-4 min-w-0">
+            <KitsBar card />
+          </li>
+        )}
       </ul>
-      <KitsBar />
+      {!(small && all.kitsInRow) && <KitsBar />}
     </section>
   );
 }

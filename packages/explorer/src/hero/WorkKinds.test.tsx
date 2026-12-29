@@ -285,32 +285,26 @@ describe('WorkKinds', () => {
     expect(WORK_KINDS.liveknowledge).toHaveLength(1);
   });
 
-  it('lays an app’s four two by two once the hero is wide, and All’s seven four over three, the three centred', () => {
+  it('lays an app’s four two by two once the hero is wide, and All’s seven three to a row, Start a Project beside the seventh', () => {
     const { container: one } = render(
       <WorkKinds app="livehuddle" apps={['livehuddle']} startHref={href} />,
     );
     expect(one.querySelector('ul')!.className).toContain('grid-cols-4 gap-2 @4xl:grid-cols-2');
     const { container: all } = render(<WorkKinds app="livehuddle" apps={null} startHref={href} />);
     const grid = all.querySelector('ul')!.className;
-    expect(grid).toContain('grid-cols-8');
+    expect(grid).toContain('grid-cols-6');
     expect(grid).not.toContain('@4xl:grid-cols');
-    // Seven tiles: four, then three under them, centred (the fifth starts at the second half-column). Never one alone.
-    const cells = [...all.querySelectorAll('li')].map((li) => li.className);
-    expect(cells).toHaveLength(7);
-    expect(cells.every((c) => c.includes('col-span-2'))).toBe(true);
-    expect(cells.map((c) => c.includes('col-start-2'))).toEqual([
-      false,
-      false,
-      false,
-      false,
-      true,
-      false,
-      false,
-    ]);
-    // Every tile is the same tile as an app's own; only the grid, the padding four to a row, and on a phone the
-    // name's size, differ.
+    // Seven tiles, three to a row: the seventh never alone, Start a Project fills its row as a card.
+    const cells = [...all.querySelectorAll('ul > li')].map((li) => li.className);
+    expect(cells).toHaveLength(8);
+    expect(cells.slice(0, 7).every((c) => c.includes('col-span-2'))).toBe(true);
+    expect(cells[7]).toContain('col-span-4');
+    expect(all.querySelector('ul [data-work-kits="card"]')).not.toBeNull();
+    expect(all.querySelectorAll('[data-work-kits]')).toHaveLength(1);
+    expect(one.querySelector('[data-work-kits=""]')).not.toBeNull();
+    // Every tile is the same tile as an app's own; only the grid, and on a phone the name's size, differ.
     const tileClass = (root: HTMLElement) => root.querySelector('[data-work-kind]')!.className;
-    expect(tileClass(all).replace('sm:p-1 sm:px-[3px]', 'sm:p-1.5')).toBe(tileClass(one));
+    expect(tileClass(all)).toBe(tileClass(one));
     expect(all.querySelector('[data-work-kind] span')!.className).toContain('text-[11px]');
     expect(one.querySelector('[data-work-kind] span')!.className).toContain('text-xs');
   });
@@ -410,14 +404,16 @@ describe('WorkKinds', () => {
 });
 
 describe('Start a Project', () => {
-  it('shows in an app and in no app alike, as a bar under the tiles, to liveworkspace’s /kits', () => {
+  it('shows in an app and in no app alike, under the tiles, to liveworkspace’s /kits', () => {
     for (const apps of [null, ['liveplanner' as const]]) {
       const { container, unmount } = render(<WorkKinds app="liveplanner" apps={apps} />);
       const link = screen.getByRole('link', { name: /^Start a Project/ });
       expect(link.getAttribute('href')).toMatch(/\/kits$/);
       expect(link.textContent).toContain('Connected files across many apps');
-      // After the tiles, not beside the heading.
-      expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
+      // After the tiles, not beside the heading: a bar under them, or, filling a lone tile's row (All's seven), the
+      // grid's last card.
+      if (apps === null) expect(container.querySelector('ul > li:last-child a')).toBe(link);
+      else expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
       unmount();
     }
   });
@@ -474,7 +470,10 @@ describe('the tiles’ hover, press and focus', () => {
     // A tile's picture brightens with the hover; the bar's chevron darkens, and neither moves.
     for (const art of container.querySelectorAll('a[data-work-kind] svg'))
       expect(art.getAttribute('class')).toContain('group-hover/work:brightness-[1.03]');
-    const chevron = screen.getByRole('link', { name: /^Start a Project/ }).lastElementChild!;
+    // The card's chevron sits beside its marks, at the top right.
+    const chevron = screen
+      .getByRole('link', { name: /^Start a Project/ })
+      .querySelector('[data-work-chevron]')!;
     expect(chevron.className).toContain('group-hover/work:text-slate-600');
     expect(chevron.className).not.toMatch(/translate/);
   });
@@ -491,20 +490,12 @@ describe('the tiles’ hover, press and focus', () => {
 });
 
 describe('All apps never leaves one tile alone on a row', () => {
-  it('sets seven four over three, centred, and six three over three', async () => {
+  it('fills a lone last tile’s row with Start a Project, and centres a last row of two', async () => {
     const { allLayout } = await import('./WorkKinds');
-    const seven = allLayout(7);
-    expect(seven.perRow).toBe(4);
-    expect(seven.startOf(4)).toBe('col-start-2');
-    expect([0, 1, 2, 3, 5, 6].map(seven.startOf).every((c) => c === '')).toBe(true);
-    const six = allLayout(6);
-    expect(six.perRow).toBe(3);
-    expect([0, 1, 2, 3, 4, 5].map(six.startOf).every((c) => c === '')).toBe(true);
-    expect(allLayout(5)).toMatchObject({ perRow: 3 });
+    expect(allLayout(7).kitsInRow).toBe(true);
+    expect([0, 1, 2, 3, 4, 5, 6].map(allLayout(7).startOf).every((c) => c === '')).toBe(true);
+    expect(allLayout(6).kitsInRow).toBe(false);
+    expect(allLayout(5).kitsInRow).toBe(false);
     expect(allLayout(5).startOf(3)).toBe('col-start-2');
-    for (let n = 4; n <= 12; n += 1) {
-      const { perRow } = allLayout(n);
-      expect(n % perRow).not.toBe(1);
-    }
   });
 });
