@@ -11,18 +11,13 @@ import { IntroTelemetry } from '@/components/landing/IntroTelemetry';
 import { TourBand, TourLink } from '@/components/landing/TourBand';
 import { Promises } from '@/components/landing/Promises';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
-import { listedApps } from '@/lib/apps';
 import './landing-motion.css';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-// The hero's count of the apps, in words.
-const COUNT_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-
 // liveworkspace.app's front door (liveworkspace/docs/specs/010-site/site.md "The front door"): what liveworkspace
 // is, the apps in it and how they join up, and the one account that ties them together.
 export default function Home() {
-  const apps = listedApps();
   return (
     <>
       <Header share />
@@ -43,9 +38,9 @@ export default function Home() {
                 </span>{' '}
                 in one workspace.
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed sm:mx-0 sm:text-xl text-slate-600 dark:text-slate-300">
-                {COUNT_WORDS[apps.length] ?? apps.length} real-time apps on one free account. Every
-                link opens straight into the work, with everyone already in it.
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed sm:mx-0 sm:text-xl text-balance text-slate-600 dark:text-slate-300">
+                Every app on one free account, all real-time. Every link opens straight into the
+                work, with your team and your AI agents already in it.
               </p>
               <HeroActions />
               {/* The promises and the tour share one row. */}

@@ -60,7 +60,8 @@ export function TourBand() {
             See liveworkspace in five minutes
           </h2>
           <p className="mt-3 text-lg text-slate-600 dark:text-slate-300">
-            Six apps, one account, and everything they share, start to finish ({tourLength(seconds)}
+            Every app, one account, and everything they share, start to finish (
+            {tourLength(seconds)}
             ).
           </p>
           <ul aria-label="Chapters" className="mt-6 grid grid-cols-2 gap-2">
