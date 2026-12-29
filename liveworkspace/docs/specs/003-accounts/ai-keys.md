@@ -81,7 +81,8 @@ From the top:
   its tone (the source line's: built-in AI's sparkle, the provider's key, No AI's slash), its name (**Built-In AI**,
   **Your Key**, **No AI**), a second line (built-in AI's allowance; "Anthropic · Claude Fable 5.2 · No daily
   limits"; "No app shows you an AI feature.") and a status pill: **Working**, **Checking**, **Not Working** (a saved
-  key whose last check failed, the card then titled **Your Key Needs Attention** with the failure's words) or **Off**.
+  key whose last check failed, the card then titled **Your Key Needs Attention** with the failure's words),
+  **Couldn't Check** (the company could not be reached) or **Off**.
   It changes the moment anything below does.
 - **Which AI Do You Want?**: the three sources as cards, each a radio (`role="radio"` in a `radiogroup`, arrow keys
   move, Space or Enter picks) with its mark, name and plain description, the one in use badged **In Use**:
@@ -155,11 +156,12 @@ From the top:
   - **The team's key**: its provider and model, and for its admins "Key ending 9c1e · Added 18 Nov 2026" and
     **Manage**, which opens the same steps and saved-key card as Your Own Key, for the team ("bills the team
     Design"), Health and Check Now included; with none, admins get **Add a Team Key**. A member sees "The team's
-    OpenAI key. Only its admins can change it.", or "No team key. Its admins can add one."
+    OpenAI key answers everyone in its work. Only its admins can change it.", or "No team key. Its admins can add
+    one."
   - **AI in This Team's Work**, its admins' switch, as before ([No AI for a team or an
     organisation](#no-ai-for-a-team-or-an-organisation)); a member reads whether it is off.
-  - **Your choice** ([Your choice in a team's work](#your-choice-in-a-teams-work)): a two-way switch, **My Own Key**
-    or **Built-In AI**, saved as it is picked, with a line saying what it does now: with the team's key, "The team's
+  - **Your Choice Here** ([Your choice in a team's work](#your-choice-in-a-teams-work)): a two-way switch, "In this
+    team's work, use" **My Own Key** or **Built-In AI**, saved as it is picked, with a line saying what it does now: with the team's key, "The team's
     key is used here, whatever you pick. Your pick applies if its admins remove it."; with no key of the person's own,
     "You have no key of your own yet, so built-in AI answers either way."; with AI off there, hidden.
 - **The typed key** is held only in its field's own state, read once when sent and cleared in the same turn, whatever
