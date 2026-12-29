@@ -271,7 +271,9 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         out['align-self'] = 'stretch';
       }
       // Never past the column, however wide the measure (site-model.md "Words never break mid-letter").
-      if (p.measure) out['max-width'] = `min(${p.measure}ch,100%)`;
+      // A heading in Capitals reads its style's wider measure (`--ls-mk`, theme-studio.md "Headings in Capitals keep
+      // their lines"): `ch` is a lower-case figure's width, and capitals run wider.
+      if (p.measure) out['max-width'] = `min(${p.measure}ch*var(--ls-mk,1),100%)`;
       if (p.nowrap) {
         out['white-space'] = 'nowrap';
         out['flex-shrink'] = '0';
@@ -426,10 +428,13 @@ export function sectionCss(root: SiteNode): string {
 const inkAt = (node: SiteNode) =>
   (['desktop', 'tablet', 'phone'] as const).map((bp) => backdropInkDecls(resolveProps(node, bp)));
 
+/** How much wider a heading's measure is when its theme sets headings in Capitals. */
+export const UPPER_MEASURE = 1.3;
+
 /** A text style's declarations, from the variables textStylesCss sets. */
 function textStyleDecls(id: string): string {
   const v = `--ls-t-${id}`;
-  return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt)`;
+  return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt);--ls-mk:var(${v}-mk,1)`;
 }
 
 /** The theme's text styles as classes (`.ls-t-h1`), fluid through their Phone, Tablet and Desktop sizes. */
@@ -438,7 +443,8 @@ export function textStylesCss(theme: SiteTheme): string {
     const s = textStyleSpec(theme, id);
     // As variables too, so a node whose style changes at Tablet or Phone takes that style there (textStyleDecls).
     const v = `--ls-t-${id}`;
-    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
+    const mk = s.heading && s.upper ? `;${v}-mk:${UPPER_MEASURE}` : '';
+    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}${mk}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
   });
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
 }

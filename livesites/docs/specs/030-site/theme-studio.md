@@ -66,6 +66,11 @@ to read results, investigate and fix"). The rules live in the type system, not i
   a word or two to a line on a phone. At Tablet (834 wide, where a Split layout gives a heading half the width)
   Display is at most 72, Heading 1 58, Heading 2 46 and Heading 3 32 px, never under its Phone size, so a desktop's
   big headline scales down with the page and keeps its shape in half the width. Capitals at Heading 3 are never tracked tighter than 0.01 em.
+- **Headings in Capitals keep their lines**: capitals run wider than lower case, so where a theme sets headings in
+  Capitals, Display, Heading 1 and Heading 2 are set at 0.85 of the scale's size (`UPPER_SIZE`), and a heading's
+  measure, set in `ch` (a lower-case figure's width), is 1.3 times as wide (`UPPER_MEASURE`), still never past its
+  column. At full size Brutal's "Buildings that people are glad to walk into." in a Split hero broke as BUILDINGS /
+  THAT / PEOPLE ARE / GLAD TO / WALK INTO., a word alone on its line.
 - **Shuffle draws only from the vetted pairings** (`TYPE_PAIRINGS`), each held to these rules.
 
 ## Palette

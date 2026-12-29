@@ -15,7 +15,9 @@ import {
   renderSitePage,
   sectionCss,
   shuffleTheme,
+  textStylesCss,
   THEME_PRESETS,
+  UPPER_MEASURE,
   type Site,
   type SiteNode,
   type SiteTheme,
@@ -188,7 +190,21 @@ describe('words in narrow columns', () => {
       type: 'text',
       props: { text: 'I design calm software', textStyle: 'display', measure: 14 },
     };
-    expect(nodeDecls(measured, 'desktop')['max-width']).toBe('min(14ch,100%)');
+    expect(nodeDecls(measured, 'desktop')['max-width']).toBe('min(14ch*var(--ls-mk,1),100%)');
+  });
+
+  it('gives a heading in Capitals a wider measure, as capitals run wider than `ch`', () => {
+    const plain = textStylesCss(defaultSiteTheme());
+    expect(plain).not.toContain('--ls-t-h1-mk:');
+    expect(plain).toContain('.ls-t-h1{');
+    expect(plain).toMatch(/\.ls-t-h1\{[^}]*--ls-mk:var\(--ls-t-h1-mk,1\)/);
+    const brutal = THEME_PRESETS.find((p) => p.id === 'brutal')!.theme;
+    const upper = textStylesCss(brutal);
+    expect(upper).toContain(`--ls-t-h1-mk:${UPPER_MEASURE}`);
+    expect(upper).toContain(`--ls-t-display-mk:${UPPER_MEASURE}`);
+    // Eyebrows and running text keep the plain measure.
+    expect(upper).not.toContain('--ls-t-eyebrow-mk:');
+    expect(upper).not.toContain('--ls-t-body-mk:');
   });
 
   it('keeps words in a row whole, so the row squeezes its boxes and pictures instead', () => {

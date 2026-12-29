@@ -75,6 +75,10 @@ export type TextStyleSpec = {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** The size big headings in Capitals are set at, of the scale's: capitals run wider than lower case, and at full size
+ *  in a half-width column a headline broke a word to a line (theme-studio.md "Headings in Capitals keep their lines"). */
+export const UPPER_SIZE = 0.85;
+
 export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec {
   const rule = STYLE_RULES[id];
   const { type } = theme;
@@ -83,7 +87,8 @@ export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec 
   const floor =
     id === 'small' ? READABLE_TYPE.smallMin : id === 'eyebrow' ? READABLE_TYPE.eyebrowMin : 0;
   const ceiling = id === 'h3' ? base * READABLE_TYPE.h3MaxRatio : MAX_SIZE;
-  const desktop = Math.max(floor, Math.min(ceiling, base * type.scale ** rule.step));
+  const capitals = rule.heading && !!type.headingUpper && rule.step >= 3 ? UPPER_SIZE : 1;
+  const desktop = Math.max(floor, Math.min(ceiling, base * type.scale ** rule.step * capitals));
   const phone = Math.min(
     READABLE_TYPE.phoneMax[id] ?? Infinity,
     Math.max(Math.min(desktop, base * 0.85), desktop * rule.phone),
