@@ -298,7 +298,8 @@ Pages button.
   it into view in the frame, as a press on the frame would. The header and footer are the site's, not a page's, so
   they are not listed. Which pages are open is kept while the editor is open, not saved.
 - **Actions in place**, an Editor's, from the row's **More** menu (its ⋯ takes the address's place while the row is
-  pointed at, focused or current, and always on a touch screen; also a right-click on the row) and keys on the
+  pointed at, focused or current, and always on a touch screen; also a right-click on the row; on the current row
+  the address is not drawn behind it at all, so a long title has the address's room) and keys on the
   focused row: **Page Settings** (Title, Address checked as typed with the reason when it cannot be used, Search
   Description; a popover anchored to the row's More button, **never inline** in the sidebar (Thomas, 2026-12-20:
   "page settings should be a popover never inline"): the workbench's control menu, Tab through its fields, Escape or

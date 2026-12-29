@@ -446,35 +446,38 @@ function PageRow({
           {title}
         </span>
       </button>
-      {/* The address, or the struck eye, at the row's end; the More button takes its place in the same room. */}
+      {/* The address, or the struck eye, at the row's end; the More button takes its place in the same room. On the
+          current row, where More stays, the address is not drawn at all, so its room goes to the title. */}
       <span
         className="relative flex h-6 shrink-0 items-center justify-end"
         style={{ minWidth: 24 }}
       >
-        <span
-          className={`flex items-center transition-opacity duration-micro motion-reduce:transition-none ${
-            canEdit
-              ? moreShown
-                ? 'opacity-0'
-                : 'group-focus-within/row:opacity-0 group-hover/row:opacity-0 pointer-coarse:opacity-0'
-              : ''
-          }`}
-        >
-          {hidden ? (
-            <RowHidden />
-          ) : (
-            // Right to left, so a long address loses its start to the ellipsis and keeps its last part; the address
-            // itself stays left to right inside.
-            <span
-              data-row-route=""
-              aria-hidden
-              dir="rtl"
-              className="max-w-28 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
-            >
-              <span dir="ltr">{routeLabel(page.route)}</span>
-            </span>
-          )}
-        </span>
+        {canEdit && open ? null : (
+          <span
+            className={`flex items-center transition-opacity duration-micro motion-reduce:transition-none ${
+              canEdit
+                ? moreShown
+                  ? 'opacity-0'
+                  : 'group-focus-within/row:opacity-0 group-hover/row:opacity-0 pointer-coarse:opacity-0'
+                : ''
+            }`}
+          >
+            {hidden ? (
+              <RowHidden />
+            ) : (
+              // Right to left, so a long address loses its start to the ellipsis and keeps its last part; the address
+              // itself stays left to right inside.
+              <span
+                data-row-route=""
+                aria-hidden
+                dir="rtl"
+                className="max-w-28 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
+              >
+                <span dir="ltr">{routeLabel(page.route)}</span>
+              </span>
+            )}
+          </span>
+        )}
         {canEdit ? (
           <button
             type="button"

@@ -75,6 +75,16 @@ describe('the site map', () => {
     expect(document.querySelectorAll('[data-row-hidden]')).toHaveLength(1);
   });
 
+  it('gives the current row’s address room to its title, where More stands in an Editor’s', () => {
+    render(<SiteMapList site={site} canEdit actions={actions()} commit={() => {}} />);
+    // Home is current: its More stays, so its address is not drawn behind it, taking room from a long title.
+    expect([...document.querySelectorAll('[data-row-route]')].map((e) => e.textContent)).toEqual([
+      '/services',
+      '/services/repairs',
+    ]);
+    expect(screen.getByRole('button', { name: 'More for Home' })).toBeTruthy();
+  });
+
   it('draws the top of each page as its row’s picture', () => {
     render(<SiteMapList site={site} canEdit actions={actions()} commit={() => {}} />);
     for (const id of ['home', 'services', 'repairs', 'visit'])
