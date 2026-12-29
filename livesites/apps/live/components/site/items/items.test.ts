@@ -90,6 +90,22 @@ describe('item geometry', () => {
     expect(toolbarPoint(box(900, 100), size, 8, 1000, 0).left).toBe(800);
   });
 
+  it('keeps the toolbar off the page’s words: below when above covers a heading, else the place covering less', () => {
+    const size = { width: 200, height: 40 };
+    const item = box(50, 100);
+    const heading = box(50, 40, 300, 50);
+    // Above would cover the heading over the item, below covers nothing: below.
+    expect(toolbarPoint(item, size, 8, 1000, 0, [heading])).toEqual({ top: 208, left: 50 });
+    // Both cover something: the one covering less, above on a tie.
+    const buttons = box(50, 210, 300, 10);
+    expect(toolbarPoint(item, size, 8, 1000, 0, [heading, buttons]).top).toBe(208);
+    const tall = box(50, 210, 300, 60);
+    expect(toolbarPoint(item, size, 8, 1000, 0, [heading, tall]).top).toBe(52);
+    expect(
+      toolbarPoint(item, size, 8, 1000, 0, [box(50, 52, 10, 10), box(50, 208, 10, 10)]).top,
+    ).toBe(52);
+  });
+
   it('lands a drag beside the nearest item, on the side of its centre the pointer is on', () => {
     const row = [box(0, 0), box(120, 0), box(240, 0)];
     expect(dropSlot(row, { x: 130, y: 50 }, 'row')).toEqual({ index: 1, side: 'before' });

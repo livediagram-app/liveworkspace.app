@@ -38,6 +38,7 @@ import {
   type Box,
   type Flow,
 } from './item-geometry';
+import { PAGE_LEAVES } from '../toolbar-place';
 
 const Grip = lucideGlyph(lucideGripVertical, 16);
 const Left = lucideGlyph(lucideArrowLeft, 16);
@@ -52,7 +53,8 @@ const SELECTION = '#0891b2';
 /** A + handle's radius, at screen size. */
 const HANDLE_R = 11;
 
-type Geom = { item: Box; boxes: Box[]; flow: Flow; frameWidth: number };
+/** `content` is the page's leaves outside the item, which its toolbar keeps off. */
+type Geom = { item: Box; boxes: Box[]; flow: Flow; frameWidth: number; content: Box[] };
 type Drag = { from: number; slot: { index: number; side: 'before' | 'after' } | null };
 
 /** The frame's host and the scale it is drawn at. */
@@ -93,7 +95,19 @@ function measure(pageId: string, frame: Breakpoint, itemId: string, ids: string[
     parent && (parent.display.includes('grid') || parent.flexDirection.startsWith('row'))
       ? 'row'
       : 'column';
-  return { item, boxes, flow: flowOf(item, neighbour, fallback), frameWidth: f.host.offsetWidth };
+  const content: Box[] = [];
+  for (const leaf of f.root.querySelectorAll(PAGE_LEAVES)) {
+    if (el?.contains(leaf) || leaf.contains(el ?? null)) continue;
+    const r = leaf.getBoundingClientRect();
+    if (r.width && r.height) content.push(f.toFrame(r));
+  }
+  return {
+    item,
+    boxes,
+    flow: flowOf(item, neighbour, fallback),
+    frameWidth: f.host.offsetWidth,
+    content,
+  };
 }
 
 const same = (a: Geom | null, b: Geom | null) => JSON.stringify(a) === JSON.stringify(b);
@@ -148,7 +162,7 @@ export function ItemControls({
     const gap = over
       ? Math.max(8 / zoom, geom.item.top - before.y + (HANDLE_R + 4) / zoom)
       : 8 / zoom;
-    const at = toolbarPoint(geom.item, size, gap, geom.frameWidth, 0);
+    const at = toolbarPoint(geom.item, size, gap, geom.frameWidth, 0, geom.content);
     el.style.top = `${at.top}px`;
     el.style.left = `${at.left}px`;
   });

@@ -38,7 +38,7 @@ import { useSite } from './useSite';
 import { ToolButton } from './site-ui';
 import { useSectionActions } from './useSectionActions';
 import { useSiteEditor } from './site-editor-store';
-import { placeSectionToolbar, type Box } from './toolbar-place';
+import { PAGE_LEAVES, placeSectionToolbar, type Box } from './toolbar-place';
 import { selectedItem } from './items/selected-item';
 import { openCount, useSectionThreads } from './comments/useSectionThreads';
 
@@ -253,9 +253,6 @@ export function SectionToolbar({
 
 // The editor's floating chrome a toolbar keeps off (as useEdgeAwarePlacement's): the panels, the top-centre toolbar.
 const CHROME = '[data-floating-panel], [data-toolbar-obstacle], [data-page-title-bar]';
-// The page's leaves: what a person reads or presses. A box (a card's padding, a band's colour) may be covered.
-const LEAVES =
-  '.ls-text, .ls-btn, .ls-link, .ls-img, .ls-icon, .ls-nav a, .ls-menu, .ls-field, .ls-wordmark';
 
 /** Where the toolbar goes in its frame, in frame px, from the frame's own drawing. */
 function placeOf(
@@ -281,7 +278,7 @@ function placeOf(
     height: r.height / scale,
   });
   const content: Box[] = [];
-  for (const el of root.querySelectorAll(LEAVES)) {
+  for (const el of root.querySelectorAll(PAGE_LEAVES)) {
     const r = el.getBoundingClientRect();
     if (r.width && r.height) content.push(toFrame(r));
   }

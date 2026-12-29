@@ -36,21 +36,33 @@ export function handlePoints(
   return { before: { x, y: centreY(item) - half }, after: { x, y: centreY(item) + half } };
 }
 
+const covered = (a: Box, list: Box[]) =>
+  list.reduce((sum, b) => {
+    const w = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
+    const h = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
+    return w > 0 && h > 0 ? sum + w * h : sum;
+  }, 0);
+
 /** Where the item toolbar sits: above the item's top-left, or below it when there is no room above (the frame's
- *  top, or the section's). */
+ *  top, or the section's). Like the section toolbar it keeps off the page's words (`content`, the page's leaves
+ *  outside the item): below when above covers some and below none, else the place covering less, above on a tie. */
 export function toolbarPoint(
   item: Box,
   size: { width: number; height: number },
   gap: number,
   frameWidth: number,
   ceiling: number,
+  content: Box[] = [],
 ): { top: number; left: number } {
+  const left = Math.max(0, Math.min(frameWidth - size.width, item.left));
   const above = item.top - size.height - gap;
+  const below = item.top + item.height + gap;
   // No room above (the item at its frame's top, a header's button): below it, never over it (Thomas, 2026-12-29:
   // "when I click the button in the top right, the toolbar covers it").
-  const top = above >= ceiling ? above : item.top + item.height + gap;
-  const left = Math.max(0, Math.min(frameWidth - size.width, item.left));
-  return { top, left };
+  if (above < ceiling) return { top: below, left };
+  const cost = (top: number) =>
+    covered({ top, left, width: size.width, height: size.height }, content);
+  return { top: cost(below) < cost(above) ? below : above, left };
 }
 
 /** The slot a drag at a point lands in: beside the item nearest it, on the side of its centre the point is on. */
