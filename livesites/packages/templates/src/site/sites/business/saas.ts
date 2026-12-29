@@ -63,7 +63,7 @@ export const SAAS_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.row',
+          variant: 'logos.tiles',
           content: {
             eyebrow: 'Running the rota at 3,400 small businesses',
             items: [
@@ -136,7 +136,7 @@ export const SAAS_SITE: SiteTemplate = {
             heading: 'Sunday evenings are mine again',
             items: [
               {
-                text: 'I used to spend Sunday night on the rota and Monday morning fixing it. Now I publish it on Thursday and the swaps sort themselves out. My team actually reads it.',
+                text: 'I used to lose Sunday night to the rota. Now it goes out on Thursday, the swaps sort themselves out and my team actually reads it.',
                 title: 'Hannah Pell',
                 meta: 'Owner, Pell & Daughters Bakery, Stockport',
                 image: { art: 'portrait' },
@@ -206,7 +206,7 @@ export const SAAS_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'And the small things',
             heading: 'The details managers asked for',
@@ -246,13 +246,13 @@ export const SAAS_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'text.split',
+          variant: 'text.image',
           content: {
             eyebrow: 'Who it is for',
             heading: 'For teams with no HR department.',
             body: 'Shiftwell is made for the café with eight staff, the dental practice with three surgeries and the bookshop that opens late on Thursdays. If you run the rota and the till, it is for you.\n\nWe are not trying to be enterprise software. We answer support emails ourselves, usually within the hour.',
             buttons: [{ text: 'See Our Customers', link: pageLink('customers') }],
-            image: { art: 'blob', alt: 'A manager checking the rota on a tablet' },
+            image: { art: 'portrait', alt: 'A manager checking the rota on a tablet' },
           },
         },
         {
