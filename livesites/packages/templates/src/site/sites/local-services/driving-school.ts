@@ -105,7 +105,7 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.list',
           content: {
             eyebrow: 'Why learn with us',
             heading: 'Built around learners, not the diary.',
@@ -177,48 +177,16 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'gallery.strip',
+          variant: 'stats.ledger',
           content: {
             eyebrow: 'Recent passes',
             heading: 'This month’s new drivers',
+            body: 'Four of the pupils who passed in December, shared with their permission.',
             items: [
-              {
-                image: {
-                  art: 'portrait',
-                  alt: 'Amira holding her pass certificate beside the car at Colwick test centre',
-                },
-                title: 'Amira, first time',
-                text: 'Colwick, 2 faults',
-              },
-              {
-                image: {
-                  art: 'portrait',
-                  alt: 'Daniel grinning with his instructor after passing in an automatic',
-                },
-                title: 'Daniel, automatic',
-                text: 'Chilwell, 0 faults',
-              },
-              {
-                image: {
-                  art: 'portrait',
-                  alt: 'Grace waving her pass certificate out of the driver’s window',
-                },
-                title: 'Grace, first time',
-                text: 'Watnall, 4 faults',
-              },
-              {
-                image: { art: 'portrait', alt: 'Kwame giving a thumbs up beside the learner car' },
-                title: 'Kwame, at 46',
-                text: 'Colwick, 3 faults',
-              },
-              {
-                image: {
-                  art: 'portrait',
-                  alt: 'Sophie and her mum celebrating outside the test centre',
-                },
-                title: 'Sophie, intensive course',
-                text: 'Chilwell, 5 faults',
-              },
+              { title: '0 faults', text: 'Daniel, automatic, at Chilwell' },
+              { title: '2 faults', text: 'Amira, first time, at Colwick' },
+              { title: '3 faults', text: 'Kwame, aged 46, at Colwick' },
+              { title: '4 faults', text: 'Grace, first time, at Watnall' },
             ],
           },
         },
