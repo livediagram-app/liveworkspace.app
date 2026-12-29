@@ -1143,9 +1143,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   **Notifications** (the apps' in-editor notes, and each email that can be turned off: comments, mentions, actions
   assigned, invitation answers, tips and check-ins, milestones; an envelope beside every switch under Email and a phone
   beside every switch under Phone, so each says how it reaches you), **Privacy** (anonymous usage events, said in plain words with a **See Every Event** link that opens liveworkspace.app's public /telemetry list in a new tab, so people can look before choosing),
-  **Accessibility** (Reduce Motion), **Calls** (**Calls Open In**: a new livehuddle Space for each call, or one of
-  the person's own or their teams' Spaces, each with its preview; Default stores an empty choice, `''`, so it
-  overwrites a Space an editor still holds, read from the index through the host's
+  **Accessibility** (Reduce Motion), **Calls** (**Calls Open In**: a new Meeting for each call, the default and listed
+  first, a new livehuddle Space for each call, or one of the person's own or their teams' Spaces, each with its
+  preview; A New Space stores an empty choice, `''`, so it overwrites a Space an editor still holds, read from the index through the host's
   `callSpaces` door and listed only where the host has one, `account-panels/calls/`, its own chunk;
   [item-calls.md](../004-index/item-calls.md#your-calls-space)), **AI** (Built-In AI or the person's own Anthropic or OpenAI key, and their teams'
   keys, write-only, `account-panels/ai/`, its own chunk; [ai-keys.md](../003-accounts/ai-keys.md#settings)), **API Tokens** (making a token, seeing its
