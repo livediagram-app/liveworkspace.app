@@ -6,6 +6,7 @@ import { CHURCH_SITE } from './church';
 import { PTA_SITE } from './pta';
 import { SPORTS_CLUB_SITE } from './sports-club';
 import { NURSERY_SITE } from './nursery';
+import { PARISH_COUNCIL_SITE } from './parish-council';
 
 export const COMMUNITY_SITES: readonly SiteTemplate[] = [
   CHARITY_SITE,
@@ -14,4 +15,5 @@ export const COMMUNITY_SITES: readonly SiteTemplate[] = [
   PTA_SITE,
   SPORTS_CLUB_SITE,
   NURSERY_SITE,
+  PARISH_COUNCIL_SITE,
 ];
