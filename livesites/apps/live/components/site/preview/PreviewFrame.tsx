@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react';
 import { builtMarkup, setSrcdoc } from '@livesites/ui';
 import { startAnimations } from '@livesites/design/site';
 import { deferPictures, fillPictures } from '../pictures/site-pictures';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { previewLinkAction } from './preview-links';
 
 /** How long the preview waits after an edit before it redraws, so typing doesn't redraw it on every key. */
@@ -53,7 +54,9 @@ export function wirePreviewPage(doc: Document, handlers: { current: Handlers }):
     else if (action.kind === 'section') {
       for (const menu of doc.querySelectorAll('details.ls-menu[open]'))
         menu.removeAttribute('open');
-      doc.getElementById(action.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      doc
+        .getElementById(action.id)
+        ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     } else window.open(action.href, '_blank', 'noopener,noreferrer');
   });
   // Enter in a field submits through the form's button's click (handled above); this catches any other submit.
