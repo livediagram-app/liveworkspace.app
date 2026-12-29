@@ -36,7 +36,7 @@ export function handlePoints(
   return { before: { x, y: centreY(item) - half }, after: { x, y: centreY(item) + half } };
 }
 
-/** Where the item toolbar sits: above the item's top-left, or inside its top when there is no room above (the frame's
+/** Where the item toolbar sits: above the item's top-left, or below it when there is no room above (the frame's
  *  top, or the section's). */
 export function toolbarPoint(
   item: Box,
@@ -46,7 +46,9 @@ export function toolbarPoint(
   ceiling: number,
 ): { top: number; left: number } {
   const above = item.top - size.height - gap;
-  const top = above >= ceiling ? above : item.top + gap;
+  // No room above (the item at its frame's top, a header's button): below it, never over it (Thomas, 2026-12-29:
+  // "when I click the button in the top right, the toolbar covers it").
+  const top = above >= ceiling ? above : item.top + item.height + gap;
   const left = Math.max(0, Math.min(frameWidth - size.width, item.left));
   return { top, left };
 }

@@ -113,7 +113,8 @@ What an item is, each layout's limits and what a new one holds are the Section L
 
 - **On the canvas**: pressing anything inside an item (its title, its picture, its card) marks the item as well as
   the part: the item has a quiet dashed outline, and a small **item toolbar** sits just above its top-left corner
-  (inside its top when there is no room above), drawn at screen size whatever the zoom: a **grip** (drag it onto
+  (below it when there is no room above, never over it: Thomas, 2026-12-29: "when I click the button in the top
+  right, the toolbar covers it"), drawn at screen size whatever the zoom: a **grip** (drag it onto
   another item's place; a caret shows where it lands, and the move commits on release), the item's name and place
   ("Plan 2 of 3"; pressing it selects the item itself), then **Move Earlier**, **Move Later**, **Duplicate** and,
   after a hairline, **Remove** (not red). The arrows point the way the items run: left and right in a row or grid,

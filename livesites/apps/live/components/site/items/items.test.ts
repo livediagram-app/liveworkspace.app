@@ -83,10 +83,10 @@ describe('item geometry', () => {
     });
   });
 
-  it('sets the toolbar above the item, inside its top when there is no room, and inside the frame', () => {
+  it('sets the toolbar above the item, below it when there is no room, and inside the frame', () => {
     const size = { width: 200, height: 40 };
     expect(toolbarPoint(box(50, 100), size, 8, 1000, 0)).toEqual({ top: 52, left: 50 });
-    expect(toolbarPoint(box(50, 20), size, 8, 1000, 0)).toEqual({ top: 28, left: 50 });
+    expect(toolbarPoint(box(50, 20), size, 8, 1000, 0)).toEqual({ top: 128, left: 50 });
     expect(toolbarPoint(box(900, 100), size, 8, 1000, 0).left).toBe(800);
   });
 
