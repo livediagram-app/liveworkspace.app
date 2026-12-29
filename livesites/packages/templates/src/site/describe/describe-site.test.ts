@@ -24,6 +24,34 @@ describe('Describe It: reading the reply', () => {
     expect(system).toContain(home.sections[0]!.variant);
   });
 
+  it('never offers or keeps testimonials, logos or stats: their words would be made up', () => {
+    const proof = SITE_TEMPLATES.flatMap((t) => t.pages.flatMap((p) => p.sections))
+      .map((s) => s.variant)
+      .filter((v) => /^(testimonials|logos|stats)\./.test(v));
+    expect(proof.length).toBeGreaterThan(0);
+    const system = describeSiteSystem();
+    for (const v of proof) expect(system).not.toContain(v);
+    expect(system).toContain('Your opening hours');
+    const read = parseDescribedSite(
+      reply({
+        template: 'bakery',
+        pages: [
+          {
+            key: home.key,
+            sections: [
+              {
+                variant: proof[0],
+                content: { heading: 'Loved by all', items: [{ text: 'Best ever' }] },
+              },
+              { variant: home.sections[0]!.variant, content: { heading: 'Fresh bread' } },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(read?.pages[0]?.sections.map((s) => s.variant)).toEqual([home.sections[0]!.variant]);
+  });
+
   it('reads a reply in a fenced block or with words around it', () => {
     const body = reply({ template: 'bakery', theme: 'soft', pages: [] });
     expect(parseDescribedSite('```json\n' + body + '\n```')?.template).toBe('bakery');

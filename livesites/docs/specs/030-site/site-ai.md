@@ -24,10 +24,14 @@ The template gives layouts only; every word on the site is the model's, or is le
   Every word in them is the model's: eyebrow, heading, body, note, buttons, each item's title, text, meta, points
   and button, form fields and their hints, and every picture's alt text and caption. What it does not write is
   empty, never the template's or the kind's sample, and a section or item left with no words is dropped.
+- **No made-up proof:** a template's testimonials, logos and stats are never kept, as in a built page: the model is
+  not offered them, and one it names anyway is dropped. Their words would be made-up quotes, clients and figures
+  that read as the business's own.
 - **Header and footer:** the site's name in both, the header's button and the footer's lines rewritten; the
   footer's small print is `© <current year> <name>`.
 - **Contact details** are the description's, else placeholders that read as placeholders: `hello@example.com`,
-  `Your phone number` and `Your street address`. Any other email or phone number in the reply, and every email
+  `Your phone number` and `Your street address`, and opening hours the description does not give are
+  `Your opening hours`, never days or times of the model's. Any other email or phone number in the reply, and every email
   link, becomes the placeholder (or the description's own); a template's map link points at the map's home.
 - **The guard:** after the merge, every string on the site is checked against the template's own words. A sentence
   of the template's (three words or more) is cleared, and its name, emails, phone numbers and street lines are
