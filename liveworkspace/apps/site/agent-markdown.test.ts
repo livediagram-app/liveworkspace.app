@@ -28,12 +28,17 @@ describe('the Markdown pages', () => {
   });
 
   it('runs the Worker first on exactly those pages, in production and staging', () => {
-    const pages = new Set(
-      sitemap()
-        .map((entry) => new URL(entry.url).pathname)
-        .filter((path) => !skipped.includes(path)),
-    );
+    const paths = sitemap()
+      .map((entry) => new URL(entry.url).pathname)
+      .filter((path) => !skipped.includes(path));
+    // The blog's pages are /blog itself and one /blog/* pattern for its guides and filters (site.md "The Blog").
+    const blog = paths.filter((path) => path === '/blog' || path.startsWith('/blog/'));
+    expect(blog).toContain('/blog');
+    expect(blog.length).toBeGreaterThan(1);
+    const pages = new Set(paths.filter((path) => !blog.includes(path)));
     pages.add('/pricing');
+    pages.add('/blog');
+    pages.add('/blog/*');
     const lists = runWorkerFirst();
     expect(lists).toHaveLength(2);
     for (const list of lists) expect(new Set(list)).toEqual(pages);
