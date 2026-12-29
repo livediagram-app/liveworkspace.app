@@ -287,7 +287,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore Connected Content',
     title: 'Publish what your team already makes',
     description:
-      'A site is filled from the work it is about. Articles from livedocuments become a blog or news, a liveknowledge knowledgebase becomes its docs, a liveplanner form takes its orders and sign-ups, and a livedesign design sits on a page. Change the source and the next publish takes the change: there is no second copy to keep in step.',
+      'A site is filled from the work it is about. Articles from livedocuments become a blog or news, a liveknowledge knowledgebase becomes its docs, a liveplanner form takes its orders and sign-ups, and designs, diagrams, plan cards, slide decks and infographics each sit on a page. Change the source and the next publish takes the change: there is no second copy to keep in step.',
     metaDescription:
       'Fill a website from your work: livedocuments articles as a blog, liveknowledge pages as docs, liveplanner forms and livedesign designs, kept in step.',
     highlights: [
