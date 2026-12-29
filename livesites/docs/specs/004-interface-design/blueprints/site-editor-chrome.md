@@ -49,7 +49,10 @@ a pan or a zoom brings the pages' top no more than 48 px under the top chrome an
 above the canvas's bottom; pages shorter than the canvas keep their top there. Up and down only. Past that reach the
 pages stretch like a rubber band (Thomas, 2026-12-29: "should softly rubber band"): about half of a small scroll
 shows, ever less of a long one, never more than 120 px, and 140 ms after the scroll rests they spring back over
-320 ms, eased out; a scroll meanwhile takes over from the spring. Under reduced motion they stop at the reach.
+320 ms, eased out; a scroll meanwhile takes over from the spring. Under reduced motion they stop at the reach. When the
+pages themselves change size under a still view (an Undo that takes a section away, a page deleted) and leave their
+foot out of reach, the view eases them back by the same spring with no stretch first (at once under reduced motion):
+`site-scroll-bounds.ts` watches the pages' column with a ResizeObserver as well as the view.
 `useSiteScrollBounds` (`site-scroll-bounds.ts`) does it on the frame after any change of the view.
 
 ## The pieces

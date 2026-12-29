@@ -5,7 +5,9 @@
 // the top or bottom of a page"). Pages shorter than the canvas keep their top in place. Up and down only: the sides
 // are the person's. Past that reach the pages stretch, softly and less the further they go, and spring back once the
 // scroll rests (Thomas, 2026-12-29: "scrolling too far at the top or bottom feels jarring, should softly rubber
-// band"); under reduced motion they stop at the reach, as before.
+// band"); under reduced motion they stop at the reach, as before. When the pages themselves change size (an Undo that
+// takes a section away, a page deleted) and leave their foot out of reach, the view eases them back, the same spring
+// with no stretch first (at once under reduced motion).
 import { useEffect } from 'react';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { smoothZoomFor } from '@liveworkspace/workbench/lib/smooth-zoom';
@@ -111,12 +113,12 @@ export function useSiteScrollBounds(on: boolean): void {
       };
       spring = window.requestAnimationFrame(step);
     };
-    const check = () => {
+    const check = (resized = false) => {
       frame = 0;
       // Not while a zoom button's ease runs: moving the view would end it partway (smooth-zoom.ts `live`). Its last
       // frame calls this again, and the pages come back in reach then.
       if (smoothZoomFor(viewport).running()) return;
-      const ours = setY !== null && Math.abs(viewport.get().offset.y - setY) < 0.5;
+      const ours = !resized && setY !== null && Math.abs(viewport.get().offset.y - setY) < 0.5;
       setY = null;
       if (ours) return;
       // The person moved: the spring gives way to them.
@@ -134,6 +136,14 @@ export function useSiteScrollBounds(on: boolean): void {
         move(-past);
         return;
       }
+      if (resized) {
+        // Nobody is scrolling: the whole way back is the spring's, from where the pages now stand.
+        shown = past;
+        if (rest) clearTimeout(rest);
+        rest = null;
+        springBack();
+        return;
+      }
       const next = stretched(past, shown);
       shown = next;
       if (Math.abs(next - past) >= 0.5) move(next - past);
@@ -142,10 +152,29 @@ export function useSiteScrollBounds(on: boolean): void {
     };
     // After the view has drawn, so the pages are measured where they now are.
     const unsubscribe = viewport.subscribe(() => {
-      if (!frame) frame = window.requestAnimationFrame(check);
+      watch();
+      if (!frame) frame = window.requestAnimationFrame(() => check());
     });
+    // The pages' own size: their column, found again whenever it is drawn anew (a site opened, the canvas remounted).
+    let watched: Element | null = null;
+    const resizes =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            if (frame) window.cancelAnimationFrame(frame);
+            frame = window.requestAnimationFrame(() => check(true));
+          });
+    const watch = () => {
+      const column = main?.current?.querySelector('[data-site-canvas]') ?? null;
+      if (!resizes || column === watched) return;
+      if (watched) resizes.unobserve(watched);
+      watched = column;
+      if (column) resizes.observe(column);
+    };
+    watch();
     return () => {
       unsubscribe();
+      resizes?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
       if (rest) clearTimeout(rest);
       stopSpring();
