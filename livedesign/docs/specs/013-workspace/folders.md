@@ -382,7 +382,7 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
   so it moves within a space or across spaces exactly
   as a pick does, with the same rollback and telemetry, but no toast: the
   person watched it land, so a screen reader hears it and Cmd/Ctrl+Z puts it
-  back ([A drop moves quietly](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#a-drop-moves-quietly)). Dropping
+  back ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "A drop moves quietly"). Dropping
   on the place the design already is does nothing. A design in this
   browser shows no drop on a team (the team's library is server-side).
   The target wears the brand-blue ring while the drag is over it, and

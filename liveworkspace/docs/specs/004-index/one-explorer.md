@@ -1604,7 +1604,7 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   its card's menu on Home), which picks among Offline's root and its folders (the placement browser's tree, Offline's
   own); signed in, the account's places are offered too, and choosing one goes through Sync (below). A drag of a
   Offline item onto a local folder (its sidebar row, its card) or onto Offline's own row moves it there, quietly as
-  any drop does ([A drop moves quietly](#a-drop-moves-quietly)); Move to Folder still says "Moved “X” to Y." with an
+  any drop does ("A drop moves quietly", below); Move to Folder still says "Moved “X” to Y." with an
   Undo. Onto an account folder, My Work or a team it asks to Sync, as before. Folders
   are not moved by dragging, as in My Work.
 - **The view.** `/explorer/offline` is Offline's root, `/explorer/offline?folder=<id>` one of its folders (an
@@ -2569,7 +2569,7 @@ no toast: the person put it there and watched it land (Work Tracker 2030, Thomas
 me that it's moved because I actually did it"). It is the same in every space, in the page and the editors' panel, and
 in every app. What the toast did is kept:
 
-- **Screen readers hear it.** The Explorer's own polite live region (`DropSaid` in the drag store) says "Moved “Plan” to
+- **Screen readers hear it.** The Explorer's own polite live region (`DropSaidProvider`, `packages/explorer/src/drag/drop-said.tsx`) says "Moved “Plan” to
   Roadmaps.", and "Moved “Plan” back to My Work." for an undo; nothing shows on screen.
 - **Undo is Cmd/Ctrl+Z**, as in a desktop file manager: it moves the last dropped item back to where it was, once.
   It answers only while the focus is in the Explorer (the page, or the editors' panel), or nowhere in particular
