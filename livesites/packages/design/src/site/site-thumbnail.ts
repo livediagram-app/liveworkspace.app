@@ -123,7 +123,8 @@ const cdata = (css: string) => `<![CDATA[${css.replace(/]]>/g, ']] >')}]]>`;
 function withPictures(site: Site, resolve: (src: string) => string | null | undefined): Site {
   const map = (n: SiteNode): SiteNode => {
     let props = n.props;
-    if (n.type === 'image' && props.src && !props.src.startsWith('data:')) {
+    // An image's picture, or a link's logo (dropped, not replaced by art, when it cannot be read).
+    if ((n.type === 'image' || n.type === 'link') && props.src && !props.src.startsWith('data:')) {
       const data = resolve(props.src);
       if (data) props = { ...props, src: data };
       else {

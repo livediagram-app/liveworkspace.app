@@ -4,7 +4,8 @@
 // editor's image picker, the one every product's editor uses: Upload, Gallery, Search and Built In. A picture from
 // the picker is kept as its picture address (site-pictures.ts); an Offline site keeps the picture itself, made small
 // enough (fit-site-picture.ts). Remove goes back to the built-in picture. Use a Link, closed at first, takes a web
-// address instead.
+// address instead. As a header's Logo (`logo`), it has no built-in picture: with none it offers Choose a Logo, the
+// picker has no Built In, and Remove leaves the name alone (site-editor.md "Right panel", Logo).
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button, builtMarkup, htmlProps } from '@livesites/ui';
@@ -48,7 +49,7 @@ function pictureKind(src: string): string {
   return 'From a Link';
 }
 
-export function ImageField({ editor }: { editor: PropEditor }) {
+export function ImageField({ editor, logo = false }: { editor: PropEditor; logo?: boolean }) {
   const { node, props: p, set, site } = editor;
   const ctx = useOptionalEditorContext();
   const ownerId = ctx?.selfParticipant?.id ?? null;
@@ -80,7 +81,15 @@ export function ImageField({ editor }: { editor: PropEditor }) {
         <button
           type="button"
           onClick={() => setPicking(true)}
-          aria-label={p.src ? 'Replace Picture' : 'Choose a Picture'}
+          aria-label={
+            logo
+              ? p.src
+                ? 'Replace Logo'
+                : 'Choose a Logo'
+              : p.src
+                ? 'Replace Picture'
+                : 'Choose a Picture'
+          }
           className="group relative h-[72px] w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-slate-100 outline-none ring-1 ring-slate-900/10 transition-shadow duration-micro hover:ring-2 hover:ring-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:bg-slate-800 dark:ring-white/10"
         >
           {p.src ? (
@@ -88,25 +97,35 @@ export function ImageField({ editor }: { editor: PropEditor }) {
               <img
                 src={shown}
                 alt=""
-                className={`size-full ${p.fit === 'contain' ? 'object-contain' : 'object-cover'}`}
+                className={`size-full ${logo || p.fit === 'contain' ? 'object-contain' : 'object-cover'}`}
               />
             ) : (
               <span className="block size-full animate-pulse bg-slate-200 motion-reduce:animate-none dark:bg-slate-700" />
             )
+          ) : logo ? (
+            <span className="grid size-full place-items-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              No Logo
+            </span>
           ) : (
             <BuiltInPreview site={site} id={art.id} seed={node.id} />
           )}
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {p.src ? pictureKind(p.src) : 'Built In'}
+            {p.src ? pictureKind(p.src) : logo ? 'Logo' : 'Built In'}
           </p>
           <p className="truncate text-[13px] font-medium text-slate-800 dark:text-slate-100">
-            {p.src ? (linked ? p.src.replace(/^https?:\/\//, '') : 'Uploaded Picture') : art.label}
+            {p.src
+              ? linked
+                ? p.src.replace(/^https?:\/\//, '')
+                : 'Uploaded Picture'
+              : logo
+                ? 'Beside the Site Name'
+                : art.label}
           </p>
           <div className="mt-1.5 flex gap-1.5">
             <Button variant="secondary" size="xs" onClick={() => setPicking(true)}>
-              Replace
+              {logo && !p.src ? 'Choose' : 'Replace'}
             </Button>
             {p.src ? (
               <Button
@@ -150,19 +169,23 @@ export function ImageField({ editor }: { editor: PropEditor }) {
           siteId={siteId}
           uploadOnly={!!ctx?.workbenchMode}
           forElementId={null}
-          builtIn={{
-            current: p.src ? null : art.id,
-            items: BUILT_IN_IMAGES.map((b) => ({
-              id: b.id,
-              label: b.label,
-              preview: <BuiltInPreview site={site} id={b.id} seed={node.id} />,
-            })),
-            onPick: (id) => {
-              setPicking(false);
-              setProblem(null);
-              set({ src: undefined, art: id as ArtKind });
-            },
-          }}
+          builtIn={
+            logo
+              ? undefined
+              : {
+                  current: p.src ? null : art.id,
+                  items: BUILT_IN_IMAGES.map((b) => ({
+                    id: b.id,
+                    label: b.label,
+                    preview: <BuiltInPreview site={site} id={b.id} seed={node.id} />,
+                  })),
+                  onPick: (id) => {
+                    setPicking(false);
+                    setProblem(null);
+                    set({ src: undefined, art: id as ArtKind });
+                  },
+                }
+          }
           onSelect={(image) => void takePicked(image)}
           onClose={() => setPicking(false)}
         />

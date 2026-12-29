@@ -64,6 +64,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   (`blob`), never nothing. `src` is a picture address: one of the editor's own (`/api/images/<id>?d=<site>`, from
   the image picker), a web address (`https://`), or, on an Offline site, the picture itself (`data:`). Removing the
   picture shows the built-in one again.
+- A **link** with a `src` draws that picture before its words, inside the link, as tall as its line: a header's
+  logo left of the site name ([Section library](section-library.md) "A header's logo sits left of its name"). With
+  no `src` a link is its words alone.
 - A section showing a saved **component** (`componentId`) draws the component's tree; editing it edits the
   component, so every page that shows it changes. Save as Component copies a section into `site.components`.
 - A **connected section** (kind `articles`, `docs`, `form` or `design`) carries its **link**, `source`: the source

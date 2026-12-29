@@ -26,6 +26,7 @@ import { EditingLine } from './design/EditingLine';
 import { NodeControls } from './design/NodeControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
+import { headerBrand } from './design/LogoControls';
 import { ConnectedFrom } from './connected/ConnectedFrom';
 import { SectionItemsGroups } from './items/ItemsGroup';
 import { selectedItem } from './items/selected-item';
@@ -73,16 +74,17 @@ export function SiteDesignPanel() {
   const root = sectionRoot(site, section);
   const node = selection.nodeId ? findNode(root, selection.nodeId) : root;
   if (!node) return null;
-  const editorFor = (target: SiteNode): PropEditor => ({
+  // `at` edits another breakpoint than the one shown: a header's Logo is the brand's Desktop base, the same at every size.
+  const editorFor = (target: SiteNode, at: Breakpoint = bp): PropEditor => ({
     node: target,
-    props: resolveProps(target, bp),
-    bp,
-    overridden: overriddenKeys(target, bp),
-    set: (patch) => commit((s) => setNodeProps(s, section.id, target.id, bp, patch)),
+    props: resolveProps(target, at),
+    bp: at,
+    overridden: overriddenKeys(target, at),
+    set: (patch) => commit((s) => setNodeProps(s, section.id, target.id, at, patch)),
     reset: (key) =>
-      bp === 'desktop'
+      at === 'desktop'
         ? undefined
-        : commit((s) => resetNodeProp(s, section.id, target.id, bp, key)),
+        : commit((s) => resetNodeProp(s, section.id, target.id, at, key)),
     site,
     linkToNewPage: (title) =>
       commit((s) => {
@@ -95,20 +97,23 @@ export function SiteDesignPanel() {
       }),
     live: {
       set: (field, patch, base) =>
-        live.change(`${target.id}:${field}:${base ? 'desktop' : bp}`, (s) =>
-          setNodeProps(s, section.id, target.id, base ? 'desktop' : bp, patch),
+        live.change(`${target.id}:${field}:${base ? 'desktop' : at}`, (s) =>
+          setNodeProps(s, section.id, target.id, base ? 'desktop' : at, patch),
         ),
       end: (field, unchanged) => {
         live.end(`${target.id}:${field}:desktop`, unchanged);
-        live.end(`${target.id}:${field}:${bp}`, unchanged);
+        live.end(`${target.id}:${field}:${at}`, unchanged);
       },
       cancel: (field) => {
         live.cancel(`${target.id}:${field}:desktop`);
-        live.cancel(`${target.id}:${field}:${bp}`);
+        live.cancel(`${target.id}:${field}:${at}`);
       },
     },
   });
   const editor = editorFor(node);
+  // A header, or its brand, offers its Logo (site-editor.md "Right panel", Logo).
+  const brand = headerBrand(section, root);
+  const logo = brand && (node === root || node === brand) ? editorFor(brand, 'desktop') : null;
   // The item the selection is, or is inside: its list shows with it marked (site-editor.md "Items in a section").
   const item = selectedItem(site, selection);
   // A whole section on a phone offers On Phone for its main row or grid (its cards, people, plans), as o1-phone draws.
@@ -149,7 +154,7 @@ export function SiteDesignPanel() {
       {node === root || item || node.type === 'nav' ? (
         <SectionItemsGroups site={site} section={section} selectedId={item?.id ?? null} />
       ) : null}
-      <NodeControls editor={editor} main={main ? editorFor(main) : null} />
+      <NodeControls editor={editor} main={main ? editorFor(main) : null} logo={logo} />
     </SitePanel>
   );
 }

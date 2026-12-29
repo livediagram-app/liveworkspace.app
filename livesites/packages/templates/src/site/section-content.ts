@@ -28,6 +28,9 @@ export type SectionContent = {
   items?: ItemContent[];
   /** A header's or footer's wordmark. */
   brand?: string;
+  /** The brand's logo, drawn left of the wordmark (its link's `src`: section-library.md "A header's logo sits left
+   *  of its name"). */
+  logo?: ImageContent;
   /** A form's fields: each item's title is the label, its meta the kind (`email`, `textarea`). */
   fields?: ItemContent[];
 };
@@ -106,6 +109,7 @@ export function extractContent(root: SiteNode): SectionContent {
         break;
       case SLOTS.brand:
         out.brand ??= textOf(n);
+        if (n.type === 'link' && n.props.src) out.logo ??= { src: n.props.src };
         break;
       case SLOTS.image:
         out.image ??= imageOf(n);

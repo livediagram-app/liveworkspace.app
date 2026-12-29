@@ -233,7 +233,7 @@ export type NodeProps = {
   // Button
   variant?: 'primary' | 'secondary' | 'ghost';
   link?: SiteLink;
-  // Image
+  // Image (and a link's logo: a link with a `src` draws that picture before its words, a header's logo)
   src?: string;
   alt?: string;
   art?: ArtKind;

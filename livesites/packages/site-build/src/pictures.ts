@@ -33,7 +33,8 @@ export function pictureAddresses(site: Site): string[] {
     if (src && !src.startsWith('data:')) out.add(src);
   };
   const walk = (node: SiteNode) => {
-    if (node.type === 'image') {
+    // A link's `src` is its logo (a header's, left of the site name).
+    if (node.type === 'image' || node.type === 'link') {
       add(node.props.src);
       add(node.overrides?.tablet?.src);
       add(node.overrides?.phone?.src);
@@ -180,7 +181,9 @@ export function rewritePictures(
     const src = tag.attrs.get('src') ?? '';
     const nodeId = tag.attrs.get('data-node') ?? null;
     const alt = tag.attrs.get('alt');
-    if (alt === undefined || alt.trim() === '') unlabelled.push(nodeId);
+    // A decorative picture (a header's logo, beside the name that says where its link goes) needs no words.
+    const decorative = tag.attrs.get('aria-hidden') === 'true';
+    if (!decorative && (alt === undefined || alt.trim() === '')) unlabelled.push(nodeId);
     const asset = assets.images[src];
     if (!asset) {
       // The build's own files (a design page's picture) are served as they are.

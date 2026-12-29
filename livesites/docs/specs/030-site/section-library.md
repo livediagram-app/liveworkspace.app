@@ -123,6 +123,16 @@ navigation into the menu from Tablet too, and hides its button from Tablet, sinc
 there. Centred and Two Rows put the navigation on a line of its own, so they keep their links at Tablet; on a phone
 Two Rows folds back into one row, the brand and the menu.
 
+**A header's logo sits left of its name** (Thomas, 2026-12-29: "Headers should allow me to have a logo to the left of
+the site name"). The brand (the link in the Brand slot every header and footer variant draws) may carry a picture,
+its `src`: drawn inside the link before the name, in the same row and vertically centred, as tall as the name's line
+(32 to 40 px), its width its own, never cropped (it is fitted, not filled). Being inside the link, it goes home with
+the name, and it is decorative (empty alt): the name says where the link goes. With none, the brand is the name
+alone, with no gap. The logo is the same at every breakpoint and stays on a phone, beside the name; the brand's own
+Show on Phone hides both. It is content (`SectionContent.logo`, read from the brand), so Swap Layout and Shuffle keep
+it, and every header variant draws it. A site whose header was made before logos gets one the same way: the brand it
+already has takes the picture. The published page and the editor draw it with the one renderer.
+
 **The site's name follows a rename** (Thomas, 2026-12-29: "if I change my sites name and the header text is "Untitled
 Site" it should update it there and in footers automatically, unless I customised the name in the content already").
 Renaming the site while it is open changes every header and footer word that still reads its old name, and the
@@ -131,8 +141,8 @@ footer's "© <old name>", to the new one, with the site's own name (`settings.na
 
 ## Content
 
-A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand,
-fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item Title, ...: `SLOTS`).
+A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand, the
+brand's logo, fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item Title, ...: `SLOTS`).
 `extractContent` reads them back. So:
 
 - **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The

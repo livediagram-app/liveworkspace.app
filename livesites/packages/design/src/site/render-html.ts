@@ -195,12 +195,19 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
     case 'button':
     case 'link': {
       const href = hrefOf(p.link, ctx);
+      // A link's logo (a header's, left of the site name: section-library.md "A header's logo sits left of its
+      // name"): decorative, since the words beside it say where the link goes. `src` leads, so the editor's
+      // deferPictures finds it as it finds an image node's.
+      const logo = node.type === 'link' && p.src ? safeSrc(p.src) : null;
       const cls =
         node.type === 'button'
           ? `ls-btn ls-btn-${p.variant ?? 'primary'}`
-          : `ls-link${p.variant === 'ghost' ? ' ls-plain' : ''}`;
+          : `ls-link${p.variant === 'ghost' ? ' ls-plain' : ''}${logo ? ' ls-has-logo' : ''}`;
       const style = p.textStyle ? ` ls-t-${p.textStyle}` : '';
-      const label = wordsHtml(p.text ?? '');
+      const label =
+        (logo
+          ? `<img src="${escapeHtml(logo)}" alt="" aria-hidden="true" class="ls-logo" sizes="160px" decoding="async">`
+          : '') + wordsHtml(p.text ?? '');
       // A Contact form's button with no link of its own sends it.
       if (node.type === 'button' && ctx.contact?.inside && !href)
         return `<button ${attrs(node, cls + style, ctx)} type="submit">${label}</button>`;

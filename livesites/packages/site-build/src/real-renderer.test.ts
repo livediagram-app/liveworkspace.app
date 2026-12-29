@@ -5,7 +5,8 @@ import { buildSite } from './build';
 import { byteLength } from './hash';
 import { scanTags } from './html';
 import { bakeryInput } from './testing/build-input';
-import { bakerySite } from './testing/fixture-site';
+import { CARD_SRC, bakerySite } from './testing/fixture-site';
+import { pictureAddresses } from './pictures';
 
 /** The CSS a page links: the site sheet and its own. */
 const linkedCss = (files: readonly { path: string; body: string }[], html: string) =>
@@ -72,5 +73,37 @@ describe('with the real renderer', () => {
     expect(css).toMatch(
       /@media \(prefers-color-scheme: ?dark\)\{html \.ls-site\{--ls-background:#[0-9a-f]+!important/,
     );
+  });
+
+  // section-library.md "A header's logo sits left of its name".
+  it("serves a header's logo left of the name, eager, and asks for no words for it", async () => {
+    const site = bakerySite();
+    const hdr = site.sections.find((s) => s.id === 'hdr')!;
+    hdr.root.children!.unshift({
+      id: 'brand',
+      type: 'link',
+      name: 'Brand',
+      props: {
+        text: 'Harbour & Hearth',
+        variant: 'ghost',
+        link: { kind: 'url', url: '/' },
+        src: CARD_SRC,
+      },
+    });
+    expect(pictureAddresses(site)).toContain(CARD_SRC);
+    const { files, problems } = await buildSite(
+      bakeryInput({ render: (s, pageId) => renderSitePage(s, pageId) }, site),
+    );
+    const menu = files.find((f) => f.path === 'menu/index.html')!.body;
+    const logo = scanTags(menu).find(
+      (t) => t.name === 'img' && t.attrs.get('class') === 'ls-logo',
+    )!;
+    expect(logo.attrs.get('src')).toMatch(/^\/_media\/b{64}\/\d+$/);
+    expect(logo.attrs.get('loading')).toBe('eager');
+    expect(logo.attrs.get('alt')).toBe('');
+    expect(menu).toMatch(
+      /class="ls-link ls-plain ls-has-logo[^"]*"[^>]*href="\/"><img [^>]*class="ls-logo"[^>]*>Harbour &amp; Hearth<\/a>/,
+    );
+    expect(problems.filter((p) => p.code === 'alt_missing')).toEqual([]);
   });
 });

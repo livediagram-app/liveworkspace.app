@@ -5,10 +5,17 @@ import type { SectionVariant } from '../section-variant';
 import type { SectionContent } from '../section-content';
 
 const home = { kind: 'url' as const, url: '/' };
+// The site's name, linking home, with its logo (when it has one) left of it in the same link (section-library.md
+// "A header's logo sits left of its name").
 const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3', oneLine = false) =>
   link(
     { text: c.brand || 'Your Site', link: home },
-    { variant: 'ghost', textStyle: style, ...(oneLine ? { nowrap: true } : {}) },
+    {
+      variant: 'ghost',
+      textStyle: style,
+      ...(oneLine ? { nowrap: true } : {}),
+      ...(c.logo?.src ? { src: c.logo.src } : {}),
+    },
     SLOTS.brand,
   );
 const nav = () => node('nav', 'Navigation', {});

@@ -17,6 +17,7 @@ import { IconChoice } from './IconChoice';
 import { ImageControls } from './ImageControls';
 import { LayoutControls } from './LayoutControls';
 import { LinkField } from './LinkField';
+import { LogoControls } from './LogoControls';
 import { LiveText } from './LiveText';
 import { TextStylePicker } from './TextStylePicker';
 
@@ -60,7 +61,16 @@ function LookSample({ editor, look }: { editor: PropEditor; look: Variant }) {
   );
 }
 
-export function NodeControls({ editor, main }: { editor: PropEditor; main?: PropEditor | null }) {
+export function NodeControls({
+  editor,
+  main,
+  logo,
+}: {
+  editor: PropEditor;
+  main?: PropEditor | null;
+  /** The header's brand at Desktop, for its Logo: given when a header or its brand is selected. */
+  logo?: PropEditor | null;
+}) {
   const { node, props: p, set, bp } = editor;
   const box = node.type === 'stack' || node.type === 'section';
   const words = node.type === 'text' || node.type === 'button' || node.type === 'link';
@@ -129,6 +139,7 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
           ) : null}
         </PanelSection>
       ) : null}
+      {logo ? <LogoControls editor={logo} /> : null}
       {node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Link">
           <Field label="Goes To" k="link" editor={editor}>
