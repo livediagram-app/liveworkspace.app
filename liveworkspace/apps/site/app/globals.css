@@ -107,6 +107,21 @@
   }
 }
 
+/* Start a Project's two steps (components/kits/KitsPage.tsx): the step moved to slides in from its side. */
+@keyframes kit-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes kit-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
 @keyframes row-in {
   from {
     opacity: 0;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, KITS, type KitRun, type KitStartInput } from '@liveworkspace/index-client';
 import { KitsPage } from './KitsPage';
 import { lastOfOdd } from './KitRunCard';
@@ -18,6 +18,10 @@ vi.mock('@/lib/explorer/settings', () => ({ useTelemetryConsent: consent }));
 // The run's telemetry steps, in order.
 const steps: [string, string][] = [];
 const track = (action: string, kit: string) => void steps.push([action, kit]);
+
+// Every test opens on Set It Up for the first kit, as a link to it would, unless it says otherwise.
+const openAt = (search: string) => window.history.replaceState(null, '', `/kits${search}`);
+beforeEach(() => openAt('?kit=software-project'));
 
 afterEach(() => {
   cleanup();
@@ -58,43 +62,151 @@ const create = async () => {
   });
 };
 
-describe('the kits and the setup', () => {
-  it('chooses the first kit, and walks the kits with the arrows', () => {
+describe('the wizard', () => {
+  it('opens on Choose a Kit, and a card opens its Set It Up, Back returning', async () => {
+    openAt('');
     draw();
-    const group = screen.getByRole('radiogroup', { name: 'Kit' });
-    const kits = within(group).getAllByRole('radio');
-    expect(kits).toHaveLength(KITS.length);
-    expect(kits[0]!.getAttribute('aria-checked')).toBe('true');
-    fireEvent.keyDown(group, { key: 'ArrowRight' });
-    expect(within(group).getAllByRole('radio')[1]!.getAttribute('aria-checked')).toBe('true');
-    fireEvent.keyDown(group, { key: 'End' });
-    fireEvent.keyDown(group, { key: 'ArrowDown' });
-    expect(within(group).getAllByRole('radio')[0]!.getAttribute('aria-checked')).toBe('true');
-    fireEvent.keyDown(group, { key: 'ArrowLeft' });
-    fireEvent.keyDown(group, { key: 'Home' });
-    fireEvent.keyDown(group, { key: 'Tab' });
-    fireEvent.click(kits[3]!);
-    expect(kits[3]!.getAttribute('aria-checked')).toBe('true');
-  });
-
-  it('reads out each card’s files, and docks what the chosen kit makes over the setup', () => {
-    draw();
-    const group = screen.getByRole('radiogroup', { name: 'Kit' });
-    const first = within(group).getAllByRole('radio')[0]!;
-    expect(first.textContent).toContain(
+    expect(screen.getByRole('heading', { name: 'Start a Project' })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Create a whole project in one go, choose a kit and liveworkspace will create a file in each relevant app, all connected together.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('form', { name: 'Set up your project' })).toBeNull();
+    const cards = within(screen.getByRole('list', { name: 'Kits' })).getAllByRole('button');
+    expect(cards).toHaveLength(KITS.length);
+    expect(cards[0]!.textContent).toContain(
       'Plan in liveplanner, Architecture in livediagram, Design Doc in livedocuments, Team Space in livehuddle',
     );
-    expect(first.textContent).toContain('4 files');
-    const setup = screen.getByRole('form', { name: 'Set up your project' });
-    expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
-    const website = within(group).getAllByRole('radio')[3]!;
-    expect(website.textContent).toContain(
-      'Build Board in liveplanner, Wireframes in livedesign, Site in livesites, Site Brief in livedocuments',
-    );
-    fireEvent.click(website);
-    expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
+    expect(cards[0]!.textContent).toContain('4 files');
+    fireEvent.click(cards[3]!);
+    expect(window.location.search).toBe('?kit=website-build');
+    const heading = screen.getByRole('heading', { name: 'Set It Up' });
+    expect(document.activeElement).toBe(heading);
+    expect(screen.getByText('Website Build')).toBeTruthy();
+    const current = document.querySelector('[aria-current="step"]')!;
+    expect(current.textContent).toContain('Set It Up');
+    // Back to Kits is the browser's Back, which the page follows.
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
+      openAt('');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Back to Kits' })));
+    expect(back).toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Start a Project' })).toBeTruthy();
+    back.mockRestore();
   });
 
+  it('opens a link to a kit straight on Set It Up, and an unknown kit on the gallery', () => {
+    draw();
+    const setup = screen.getByRole('form', { name: 'Set up your project' });
+    expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
+    cleanup();
+    openAt('?kit=nope');
+    draw();
+    expect(screen.getByRole('heading', { name: 'Start a Project' })).toBeTruthy();
+  });
+});
+
+describe('the search', () => {
+  const cards = () => screen.queryAllByRole('button').filter((b) => b.hasAttribute('data-kit'));
+  const field = () => screen.getByRole('textbox', { name: 'Search Kits' });
+
+  it('matches every word against a kit’s words and apps, marking them, with the query in the address', () => {
+    openAt('');
+    draw();
+    fireEvent.change(field(), { target: { value: 'livesites' } });
+    const sites = KITS.filter((k) => k.parts.some((p) => p.app === 'livesites'));
+    expect(cards().map((c) => c.dataset.kit)).toEqual(sites.map((k) => k.id));
+    expect(window.location.search).toBe('?q=livesites');
+    fireEvent.change(field(), { target: { value: 'launch keynote' } });
+    expect(cards().map((c) => c.dataset.kit)).toEqual(['product-launch']);
+    expect(cards()[0]!.querySelector('mark')?.textContent?.toLowerCase()).toBe('launch');
+  });
+
+  it('narrows by category, counting what the search leaves', () => {
+    openAt('');
+    draw();
+    const chip = screen.getByRole('radio', { name: /Learning & Careers/ });
+    fireEvent.click(chip);
+    expect(cards().map((c) => c.dataset.kit)).toEqual(['job-search', 'course', 'study-project']);
+    fireEvent.change(field(), { target: { value: 'slides' } });
+    expect(cards().map((c) => c.dataset.kit)).toEqual(['course']);
+    expect(chip.textContent).toContain('1');
+  });
+
+  it('says so when nothing matches, offering Clear Search and Start Blank', () => {
+    openAt('?q=zebra');
+    draw();
+    expect(screen.getByText('No kits match “zebra”.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Start Blank' })).toBeTruthy();
+    const empty = document.querySelector<HTMLElement>('[data-kit-empty]')!;
+    fireEvent.click(within(empty).getByRole('button', { name: 'Clear Search' }));
+    expect(cards()).toHaveLength(KITS.length);
+  });
+
+  it('takes / and Cmd+K to the field, Down to the first card, and Enter opens it', () => {
+    openAt('');
+    draw();
+    fireEvent.keyDown(window, { key: '/' });
+    expect(document.activeElement).toBe(field());
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    expect(document.activeElement).toBe(field());
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(cards()[0]);
+    fireEvent.change(field(), { target: { value: 'hiring' } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(window.location.search).toBe('?kit=hiring');
+  });
+});
+
+describe('the pieces', () => {
+  it('lists every piece by app with a switch, all on, and makes only those left on', async () => {
+    openAt('?kit=product-launch');
+    const launch = KITS.find((k) => k.id === 'product-launch')!;
+    const client = draw([
+      {
+        folderId: 'F1',
+        parts: launch.parts
+          .filter((p) => p.slot !== 'keynote')
+          .map((p) => ({ slot: p.slot, app: p.app, itemId: p.slot })),
+        connections: { made: 12, failed: 0 },
+        complete: true,
+      },
+    ]);
+    const pieces = within(screen.getByRole('group', { name: 'Pieces' })).getAllByRole('switch');
+    expect(pieces).toHaveLength(launch.parts.length);
+    for (const s of pieces) expect(s.getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText('Shows Launch Keynote as a slideshow')).toBeTruthy();
+    const keynote = pieces.find((s) => s.textContent?.includes('Launch Keynote'))!;
+    fireEvent.click(keynote);
+    expect(keynote.getAttribute('aria-checked')).toBe('false');
+    // The Site no longer shows it, and the files line counts what is left.
+    expect(screen.queryByText('Shows Launch Keynote as a slideshow')).toBeNull();
+    expect(screen.getByText('4 files, 12 connections')).toBeTruthy();
+    await create();
+    expect(client.startKit).toHaveBeenCalledWith({
+      kit: 'product-launch',
+      level: 'edit',
+      name: 'Product Launch',
+      pieces: ['plan', 'roadmap', 'space', 'site'],
+    });
+  });
+
+  it('waits with the reason when every piece is off', () => {
+    const client = draw();
+    for (const s of within(screen.getByRole('group', { name: 'Pieces' })).getAllByRole('switch'))
+      fireEvent.click(s);
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: /Create/ });
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText('Turn on at least one piece.')).toBeTruthy();
+    fireEvent.submit(button.closest('form')!);
+    expect(client.startKit).not.toHaveBeenCalled();
+  });
+});
+
+describe('the setup', () => {
   it('starts on Editor, saying what the role shares and what livehuddle gives instead', () => {
     draw();
     const role = screen.getByRole('radiogroup', { name: 'Role the connections give' });
@@ -156,6 +268,10 @@ describe('a run', () => {
       '/explorer/folder?id=F1',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Start Another' }));
+    expect(screen.getByRole('heading', { name: 'Start a Project' })).toBeTruthy();
+    fireEvent.click(
+      screen.getAllByRole('button').find((b) => b.dataset.kit === 'software-project')!,
+    );
     expect(screen.getByLabelText<HTMLInputElement>('Project Name').value).toBe('');
   });
 
@@ -198,10 +314,8 @@ describe('a run', () => {
       })),
       removeKit: vi.fn(),
     };
+    openAt('?kit=website-build');
     render(<KitsPage client={client} />);
-    fireEvent.click(
-      within(screen.getByRole('radiogroup', { name: 'Kit' })).getAllByRole('radio')[3]!,
-    );
     fireEvent.change(screen.getByLabelText('Project Name'), {
       target: { value: 'Northwind Customer Portal Redesign' },
     });
