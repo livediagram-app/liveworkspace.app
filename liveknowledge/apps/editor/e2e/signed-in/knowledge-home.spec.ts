@@ -69,7 +69,11 @@ test('Yours to Review lists a page of yours that is due, and Still Right clears 
   pageErrors,
 }) => {
   const { who, id } = await signedInKnowledgebase(page);
+  // The Title reaches the server a moment after Save. Wait for it: a verify sent first moves the tab's revision on,
+  // that save comes back stale and is sent again, and the reload below can land before it does, losing the Title.
+  const named = savedWith(page, 'Runbook');
   await nameOpenPage(page, 'Runbook');
+  expect((await named).ok(), 'the Title saved').toBe(true);
   const tab = openPageId(page);
 
   // Verified 100 days ago, in a knowledgebase that reviews every 30 days. Verify always says now; the e2e stack
