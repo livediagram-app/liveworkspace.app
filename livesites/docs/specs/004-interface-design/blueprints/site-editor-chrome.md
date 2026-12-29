@@ -46,8 +46,11 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
 
 **The pages stay in reach** (Thomas, 2026-12-29: "dont let me scroll way off the top or bottom of a page"): a wheel,
 a pan or a zoom brings the pages' top no more than 48 px under the top chrome and their foot no higher than 96 px
-above the canvas's bottom; pages shorter than the canvas keep their top there. Up and down only. `useSiteScrollBounds`
-(`site-scroll-bounds.ts`) moves the view back on the frame after any change of it.
+above the canvas's bottom; pages shorter than the canvas keep their top there. Up and down only. Past that reach the
+pages stretch like a rubber band (Thomas, 2026-12-29: "should softly rubber band"): about half of a small scroll
+shows, ever less of a long one, never more than 120 px, and 140 ms after the scroll rests they spring back over
+320 ms, eased out; a scroll meanwhile takes over from the spring. Under reduced motion they stop at the reach.
+`useSiteScrollBounds` (`site-scroll-bounds.ts`) does it on the frame after any change of the view.
 
 ## The pieces
 
