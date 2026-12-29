@@ -28,7 +28,7 @@ import { ConnectContentSheet } from './connected/ConnectContentSheet';
 import { useSiteKeys, useSiteViewKeys } from './useSiteKeys';
 import { useSiteNameFollows } from './useSiteNameFollows';
 import { useSiteScrollBounds } from './site-scroll-bounds';
-import { siteFitRef, useSiteView, viewIsFit } from './site-view';
+import { refitKeepsScroll, siteFitRef, useSiteView, zoomIsFit } from './site-view';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
 import { sectionOfThreadId } from '@livesites/design/site';
 import { siteThreadRoute } from './comments/site-thread-route';
@@ -82,15 +82,17 @@ export function SitePanels() {
       siteFitRef.current = null;
     };
   }, [hasSite, fit]);
-  // The panel opening, shutting or changing width fits the page again, gliding, unless the person has scrolled or
-  // zoomed since the last Fit (Thomas, 2026-12-29: "unless the user has a custom scroll position / size").
+  // The panel opening, shutting or changing width fits the page again, gliding, unless the person has zoomed since
+  // the last Fit (Thomas, 2026-12-29: "only custom zoom stops that not custom scroll"); after a scroll it centres the
+  // page across again and keeps their place down it.
   const laneRoom = lane.lane && lane.content ? lane.width : 0;
   const laneWas = useRef(laneRoom);
   useEffect(() => {
     if (laneWas.current === laneRoom) return;
     laneWas.current = laneRoom;
-    if (!hasSite || !viewport || !viewIsFit(viewport.get())) return;
-    const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true));
+    if (!hasSite || !viewport || !zoomIsFit(viewport.get())) return;
+    const keepScroll = refitKeepsScroll(viewport.get());
+    const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true, keepScroll));
     return () => cancelAnimationFrame(frame);
   }, [laneRoom, hasSite, viewport, fit]);
   // The Pages sidebar folding to its rail or opening again fits the same way (site-editor.md "Fit"), so the frame
@@ -100,8 +102,9 @@ export function SitePanels() {
   useEffect(() => {
     if (railWas.current === rail) return;
     railWas.current = rail;
-    if (!hasSite || phone || !viewport || !viewIsFit(viewport.get())) return;
-    const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true));
+    if (!hasSite || phone || !viewport || !zoomIsFit(viewport.get())) return;
+    const keepScroll = refitKeepsScroll(viewport.get());
+    const frame = requestAnimationFrame(() => fit(siteEditorState().pageId, true, keepScroll));
     return () => cancelAnimationFrame(frame);
   }, [rail, hasSite, phone, viewport, fit]);
   useSiteKeys(hasSite && canEdit);

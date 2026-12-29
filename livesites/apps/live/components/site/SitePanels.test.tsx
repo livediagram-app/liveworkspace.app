@@ -46,7 +46,8 @@ vi.mock('@/app/site/[id]/EditorContext', () => ({
 vi.mock('./site-view', () => ({
   useSiteView: () => view,
   siteFitRef: { current: null as null | (() => void) },
-  viewIsFit: () => true,
+  zoomIsFit: () => true,
+  refitKeepsScroll: () => false,
 }));
 vi.mock('./useSiteKeys', () => ({
   useSiteKeys: (on: boolean) => keys.site(on),
@@ -217,10 +218,10 @@ describe('opening a site', () => {
     act(() => setSiteEditor({ pagesCollapsed: false }));
     view.fit.mockClear();
     act(() => setSiteEditor({ pagesCollapsed: true }));
-    expect(view.fit).toHaveBeenCalledWith(siteEditorState().pageId, true);
+    expect(view.fit).toHaveBeenCalledWith(siteEditorState().pageId, true, false);
     view.fit.mockClear();
     act(() => setSiteEditor({ pagesCollapsed: false }));
-    expect(view.fit).toHaveBeenCalledWith(siteEditorState().pageId, true);
+    expect(view.fit).toHaveBeenCalledWith(siteEditorState().pageId, true, false);
     vi.unstubAllGlobals();
     state.viewport = undefined;
   });

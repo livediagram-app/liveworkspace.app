@@ -376,11 +376,13 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
   editor / new-design routes is unrelated.
 - **Drag-and-drop:** any site the reader can move (their own, a
   team's, one in this browser) drags from its list row or card; a
-  design shared with them does not, nor one being renamed. It drops on
+  site shared with them does not, nor one being renamed. It drops on
   a sidebar folder, My Work (the root), a team or team folder, or a
   folder row or card in the pane. The drop takes the move picker's path,
   so it moves within a space or across spaces exactly
-  as a pick does, with the same toast, rollback and telemetry. Dropping
+  as a pick does, with the same rollback and telemetry, but no toast: the
+  person watched it land, so a screen reader hears it and Cmd/Ctrl+Z puts it
+  back ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "A drop moves quietly"). Dropping
   on the place the site already is does nothing. A site in this
   browser shows no drop on a team (the team's library is server-side).
   The target wears the brand-blue ring while the drag is over it, and

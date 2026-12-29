@@ -166,6 +166,15 @@ type View = { zoom: number; offset: { x: number; y: number } };
  *  since, so a panel opening or shutting may fit again. */
 let fitView: View | null = null;
 let fitTimer: ReturnType<typeof setTimeout> | null = null;
+/** Whether the last Fit kept the person's scroll (a refit after they scrolled): the next refit keeps it too, rather
+ *  than jump back to the page's top. A plain Fit (Shift+1, a page opened) clears it. */
+let fitKept = false;
+
+/** Whether a refit should keep the person's place down the page: they have scrolled since the last Fit, or it kept
+ *  their scroll too. */
+export function refitKeepsScroll(now: View): boolean {
+  return fitKept || !viewIsFit(now);
+}
 
 function noteFit(target: View, viewport: { get: () => View } | undefined): void {
   fitView = target;
@@ -176,6 +185,15 @@ function noteFit(target: View, viewport: { get: () => View } | undefined): void 
     const at = viewport?.get();
     if (at && fitView === target) fitView = { zoom: at.zoom, offset: { ...at.offset } };
   }, 460);
+}
+
+/** Whether the zoom is still the one the last Fit chose (nobody has zoomed since; a scroll doesn't count). A panel
+ *  opening or shutting fits again while it is (Thomas, 2026-12-29: "only custom zoom stops that not custom scroll"). */
+export function zoomIsFit(now: View): boolean {
+  const f = fitView;
+  if (!f) return false;
+  if (fitTimer !== null) return true;
+  return Math.abs(now.zoom - f.zoom) < 1e-4;
 }
 
 /** Whether the view is still where the last Fit put it (nobody has scrolled or zoomed since). */
@@ -241,7 +259,7 @@ export function useSiteView() {
   const viewport = ctx?.viewport;
   /** The page's frame across the room beside the sidebars, at no more than 100%. */
   const fit = useCallback(
-    (pageId?: string | null, smooth = false) => {
+    (pageId?: string | null, smooth = false, keepScroll = false) => {
       const row = rowOf(pageId);
       const rect = main?.current?.getBoundingClientRect();
       if (!row || !rect || !setZoom || !setOffset) return;
@@ -253,9 +271,15 @@ export function useSiteView() {
       // The row's top at TOP, then lower if its text would sit under the top chrome.
       const textTop = rect.top + TOP - textAboveAt(now, zoom);
       const top = TOP + clearShift(textTop, rect.top, topClearance(rect));
+      // Kept scroll: the point of the page now at TOP stays at TOP at the new zoom, so the person keeps their place.
+      const was = viewport?.get();
+      const c = rect.height / 2;
       const to = {
         x: offsetFor(side.left + (room - width * zoom) / 2, rect.width / 2, zoom, row.offsetLeft),
-        y: offsetFor(top, rect.height / 2, zoom, row.offsetTop),
+        y:
+          keepScroll && was
+            ? (TOP - c) / zoom + c - ((TOP - c) / was.zoom + c - was.offset.y)
+            : offsetFor(top, c, zoom, row.offsetTop),
       };
       if (smooth && viewport)
         glideView(viewport.get(), { zoom, offset: to }, viewport.get, setZoom, setOffset);
@@ -263,8 +287,9 @@ export function useSiteView() {
         setZoom(zoom);
         setOffset(to);
       }
+      fitKept = keepScroll;
       noteFit({ zoom, offset: to }, viewport);
-      settle(row, main?.current ?? null, viewport, setOffset);
+      if (!keepScroll) settle(row, main?.current ?? null, viewport, setOffset);
     },
     [main, setZoom, setOffset, viewport],
   );

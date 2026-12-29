@@ -39,9 +39,11 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   keeps the right panel's lane free only while the panel is open; while it is shut the frame is centred in the room
   the Pages sidebar leaves (the same gap at the right as between the sidebar and the frame; Thomas, 2026-12-29: "I
   expected the page to be centred in the space"). The panel opening, shutting or changing width
-  fits again, gliding (at once under reduced motion), unless the person has scrolled or zoomed since the last Fit,
-  whose view is then kept (Thomas, 2026-12-29: "when the right sidebar is not open, I want the content centred in
-  the viewport, when its open, fit it between the two - unless the user has a custom scroll position / size"). A Fit's glide is never stopped part way by the
+  fits again, gliding (at once under reduced motion), unless the person has zoomed since the last Fit, whose view
+  is then kept (Thomas, 2026-12-29: "when the right sidebar is not open, I want the content centred in the
+  viewport, when its open, fit it between the two", and "only custom zoom stops that not custom scroll"). After a
+  scroll the refit still centres the page across and sizes it to the room, and keeps the person's place down the
+  page (the point at the top of the view stays there), as every later refit does until a plain Fit. A Fit's glide is never stopped part way by the
   editor's own settling of an earlier Fit (the panel opened just after the site did): that waits, and the glide
   settles when it ends. Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
   menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). **Every change of device zooms to the

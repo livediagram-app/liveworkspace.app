@@ -194,6 +194,32 @@ describe('Fit and focus', () => {
     expect(small.setZoom).toHaveBeenCalledWith(1);
   });
 
+  it('keeps the place down the page on a refit after a scroll, and goes on keeping it until a plain Fit', () => {
+    const s = stage({ width: 2000, zoom: 0.5 });
+    s.state.offset = { x: 10, y: -800 };
+    const { result } = renderHook(() => view.useSiteView());
+    // The point at TOP now stays at TOP at the new zoom (1504 / 2000).
+    const z = 1504 / 2000;
+    const c = 450;
+    const top = 88;
+    const world = (top - c) / 0.5 + c - -800;
+    act(() => result.current.fit('p1', false, true));
+    const [{ y }] = s.setOffset.mock.calls[0] as [{ y: number }];
+    expect((top - c) / z + c - y).toBeCloseTo(world, 6);
+    // The view comes to the fit; no settle nudge on a kept scroll.
+    s.state.zoom = z;
+    s.state.offset = { x: 0, y };
+    act(() => void vi.advanceTimersByTime(500));
+    expect(s.setOffset).toHaveBeenCalledTimes(1);
+    expect(view.zoomIsFit(s.state)).toBe(true);
+    expect(view.refitKeepsScroll(s.state)).toBe(true);
+    // A custom zoom stops the refit; a plain Fit forgets the kept scroll.
+    expect(view.zoomIsFit({ ...s.state, zoom: 0.3 })).toBe(false);
+    act(() => result.current.fit('p1'));
+    act(() => void vi.advanceTimersByTime(500));
+    expect(view.refitKeepsScroll(s.state)).toBe(false);
+  });
+
   it('does not move on settle when the row is gone or the text is already clear', () => {
     const s = stage();
     const { result } = renderHook(() => view.useSiteView());
