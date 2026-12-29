@@ -13,6 +13,7 @@ import { BUILT_WITH_CSS, builtWithHtml, builtWithMarkDataCss } from '@livesites/
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { deferPictures, fillPictures } from './pictures/site-pictures';
+import { selectForTyping } from './text-caret';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export type FramePick = {
@@ -149,6 +150,8 @@ function SiteFrameImpl(props: Props) {
   });
   // A long press on a touch screen opens the section menu, as a right-click does (useLongPress).
   const pressed = useRef<FramePick | null>(null);
+  /** Where and when the last double press was, so typing it opens starts on the word under it. */
+  const editPress = useRef<{ x: number; y: number; at: number } | null>(null);
   const longPress = useLongPress((x, y) => {
     const pick = pressed.current;
     if (pick) latest.current.onMenu?.(pick, { x, y });
@@ -278,13 +281,10 @@ function SiteFrameImpl(props: Props) {
     const before = el.innerText;
     el.contentEditable = 'plaintext-only';
     el.focus();
-    const sel = window.getSelection();
-    if (sel) {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    }
+    // A double press just now starts on the word under it; Enter (no press) on all the words.
+    const press = editPress.current;
+    editPress.current = null;
+    selectForTyping(el, p.shadow, press && Date.now() - press.at < 1000 ? press : null);
     let done = false;
     const finish = () => {
       if (done) return;
@@ -387,6 +387,7 @@ function SiteFrameImpl(props: Props) {
         const sectionId = sectionEl?.getAttribute('data-section');
         if (!sectionId || !hostRef.current) return;
         e.preventDefault();
+        if (e.detail >= 2) editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
         props.onPick({
           sectionId,
           nodeId,
@@ -402,6 +403,7 @@ function SiteFrameImpl(props: Props) {
         const { nodeId, nodeEl, sectionEl } = targetOf(e.nativeEvent);
         const sectionId = sectionEl?.getAttribute('data-section');
         if (!sectionId || !hostRef.current) return;
+        editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
         props.onPick({
           sectionId,
           nodeId,

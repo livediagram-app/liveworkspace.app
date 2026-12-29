@@ -29,7 +29,8 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 - A screen reader reads the page as a region named for it ("Home at Phone Width, on iPhone 17"). The page's links, buttons and
   fields take no Tab stop in the frame: Tab moves through the editor.
 - A press selects a node (or, on a section's own space, the section), outlined. A double press on words (a text, a
-  button, a link) types into them in place; Enter (Shift+Enter for a new line in a paragraph) or a press elsewhere
+  button, a link) types into them in place, the word under the pointer selected as in any text field (Enter on a
+  selected node selects all its words instead); Enter (Shift+Enter for a new line in a paragraph) or a press elsewhere
   keeps them, Escape puts them back. Words are the page's at every breakpoint.
 - The page's header and footer are the site's: drawn on every page, edited once.
 - **Fit** sets the frame across the room between the Pages sidebar and the right panel's lane, at the largest zoom
