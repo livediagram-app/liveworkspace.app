@@ -165,7 +165,7 @@ export function EmptyPageCard({
                       onClick={() => onAdd(pick.variant)}
                       className="flex h-[4.5rem] w-[5.25rem] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl bg-white text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:-translate-y-px hover:text-slate-900 hover:shadow-md hover:ring-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:text-white dark:hover:ring-slate-600"
                     >
-                      <span aria-hidden className="text-brand-600 dark:text-brand-300">
+                      <span aria-hidden className="text-brand-700 dark:text-brand-300">
                         {kindGlyph(LIBRARY_KINDS.find((k) => k.kind === pick.kind)?.icon ?? '')}
                       </span>
                       <span>{pick.label}</span>

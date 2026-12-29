@@ -137,7 +137,7 @@ export function AddPageForm({
           className="min-h-9 py-1 text-[13px] font-medium text-slate-700 dark:text-slate-200"
         >
           <span className="flex items-center gap-2">
-            <span aria-hidden className="text-brand-600 dark:text-brand-300">
+            <span aria-hidden className="text-brand-700 dark:text-brand-300">
               <Sparkles />
             </span>
             Build with AI
