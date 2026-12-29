@@ -994,6 +994,28 @@ Explorer does.
   title, its line, and a foot of the parts' app logos (their Living Prisms) and how many files ("4 files"); the parts'
   names are read out with the card. Each card is a button that opens its Set It Up. Three across from `lg`, two from
   `sm`, one on a phone.
+- **The kits' pictures** (Thomas, 2026-12-29: "improve the project kit illustrations, they aren't distinct enough
+  from each other or related to the project they create"). Each is a small scene of what that kit makes, one static
+  SVG drawn in the page (`KitFileArt.tsx`, its data in `kit-art.ts`), decorative (`aria-hidden`, the card names the
+  kit), fetching nothing:
+  - **The pieces**: every part drawn as what its template opens to, from the shared work-art miniatures
+    (`@liveworkspace/ui/work-art`) and a few of the site's own in their style (a résumé, a SWOT, a roadmap, a business
+    model canvas, a knowledgebase page; `kit-art-pieces.tsx`): Job Search shows its applications board, its résumé,
+    its SWOT and its CV site. Each sits on a card in its own app's colours.
+  - **The motif**: one thing that says what the project is, on a medallion over the pieces (`kit-art-motifs.tsx`):
+    code brackets (Software Project), a rocket (Product Launch), a lit bulb (Team Workshop), a globe and cursor
+    (Website Build), a shopfront (Business Launch), a calendar's day (Event), a pen drawing its curve (Freelance
+    Portfolio), a briefcase (Job Search), a mortarboard (Course), a trophy (Club or Community), an open book (Study
+    Project) and a person joining (Hiring).
+  - **The hue and the layout**: each kit washes its picture in a hue of its own, which also draws its motif, and lays
+    its pieces out one of six ways (fanned, cascading, pinned up, one in the spotlight, gathered beside a large
+    medallion, in a row), its lead piece in front. No two kits share a hue or a motif, and no two kits beside or above
+    each other in the gallery share a layout, so no two cards look alike at a phone's size.
+  - **Every frame**: the picture is 144 pixels tall, cut evenly at its sides where the frame is narrower (two across,
+    Set It Up's), so the medallion always sits whole in the middle. In dark the wash is the hue faint over slate, the
+    paper dark and the inks a step lighter (`kit-art.css`, and the miniatures' own dark turn).
+  - **Held to it by tests** (`kit-art.test.tsx`): a kit with no picture, a part whose template has no piece, two kits
+    with the same hue, motif or picture, neighbours with the same layout, or a medallion outside the middle, fails.
 - **Set It Up.** The picked kit leads, with its picture, title and line. Then **Project Name** (the kit's title as its
   placeholder, used when left empty, at most `KIT_NAME_MAX`) and **Role** as the three-way switch Connect File draws
   (Editor, Participant, Viewer; Editor chosen), with its words under it, the only line under a control on this page

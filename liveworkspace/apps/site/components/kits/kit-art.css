@@ -1,0 +1,24 @@
+/* A kit's picture (KitFileArt.tsx; liveworkspace/docs/specs/010-site/site.md "The kits' pictures"): its hue's
+   steps (`--k50` to `--k700`, set on the picture) become the wash, the medallion's ring and the motif's inks. In dark
+   the wash is the hue faint over slate-900 and the inks a step lighter, so the hue still leads without a bright
+   block. The pieces' own colours and the paper turn with work-art.css. */
+.kit-art {
+  --kw1: var(--k50);
+  --kw2: var(--k200);
+  --kglow: var(--k100);
+  --kring: var(--k200);
+  --kp: var(--k600);
+  --ka: var(--k400);
+  --kl: var(--k100);
+  --kshadow: rgb(15 23 42 / 0.18);
+}
+.dark .kit-art {
+  --kw1: color-mix(in oklab, var(--k500) 9%, #0f172a);
+  --kw2: color-mix(in oklab, var(--k500) 36%, #0f172a);
+  --kglow: color-mix(in oklab, var(--k500) 34%, #0f172a);
+  --kring: color-mix(in oklab, var(--k400) 55%, #0f172a);
+  --kp: var(--k400);
+  --ka: var(--k300);
+  --kl: color-mix(in oklab, var(--k500) 26%, #0f172a);
+  --kshadow: rgb(2 6 23 / 0.6);
+}
