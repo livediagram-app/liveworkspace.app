@@ -2,6 +2,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  cutOutPicture,
   removeBackgroundOf,
   restoreOriginalOf,
   cutoutName,
@@ -269,6 +270,63 @@ describe('removeBackgroundOf', () => {
     await removeBackgroundOf('img', { ...t.deps, allowed: false }, cutoutModule());
     expect(removeBackgroundRun()).toBeNull();
     expect(readPicture).not.toHaveBeenCalled();
+  });
+});
+
+describe('cutOutPicture', () => {
+  const job = (over: Partial<Parameters<typeof cutOutPicture>[0]> = {}) => ({
+    key: 'node:src',
+    inline: true,
+    read: async () => new Blob(['orig']),
+    name: 'Logo (no background).png',
+    upload: uploadCutout,
+    stillShown: () => true,
+    place: vi.fn(),
+    ...over,
+  });
+
+  it("runs a picture that is not an image element, under the editor's own key, shown inline", async () => {
+    const j = job();
+    const seen: unknown[] = [];
+    const placed = await cutOutPicture(
+      j,
+      cutoutModule(async () => {
+        seen.push(removeBackgroundRun());
+        return { png, width: 4, height: 3, how: 'key' };
+      }),
+    );
+    expect(placed).toBe(true);
+    expect(seen[0]).toMatchObject({ kind: 'running', elementId: 'node:src', inline: true });
+    expect((uploadCutout.mock.calls[0]![0] as File).name).toBe('Logo (no background).png');
+    expect(j.place).toHaveBeenCalledWith(
+      { id: 'cut', width: 10, height: 8 },
+      expect.objectContaining({ width: 4, height: 3 }),
+    );
+    expect(removeBackgroundRun()).toBeNull();
+  });
+
+  it('places nothing when the picture changed meanwhile, and ends inline', async () => {
+    const j = job({ stillShown: () => false });
+    expect(await cutOutPicture(j, cutoutModule())).toBe(false);
+    expect(j.place).not.toHaveBeenCalled();
+    expect(removeBackgroundRun()).toMatchObject({
+      kind: 'ended',
+      elementId: 'node:src',
+      inline: true,
+      message: 'The picture changed, so it was left as it is.',
+    });
+  });
+
+  it('says an unreadable picture when its read throws', async () => {
+    const j = job({
+      read: async () => {
+        throw new Error('blocked');
+      },
+    });
+    expect(await cutOutPicture(j, cutoutModule())).toBe(false);
+    expect(removeBackgroundRun()).toMatchObject({
+      message: "Couldn't read this picture. Try again.",
+    });
   });
 });
 

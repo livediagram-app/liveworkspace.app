@@ -92,8 +92,105 @@ async function readPicture(
   }
 }
 
-const ended = (elementId: string, message: string) =>
-  setRemoveBackgroundRun({ kind: 'ended', elementId, message });
+/** One cut-out of any picture, start to end: what `removeBackgroundOf` runs for an image element, and what an editor
+ *  whose pictures are not image elements (livesites' site pictures) runs for its own. The run is `key`'s in the
+ *  store; an `inline` run shows its progress where it was pressed, so the bar leaves it out. */
+export type CutoutJob = {
+  key: string;
+  inline?: boolean;
+  /** The picture's bytes; null on a refusal. */
+  read: () => Promise<Blob | null>;
+  /** The cut-out's file name (`cutoutName`). */
+  name: string;
+  upload: (file: File) => Promise<UploadedCutout>;
+  uploadErrorMessage?: (e: unknown) => string | null;
+  /** Whether the picture shown is still the one cut out, once the cut-out is ready. */
+  stillShown: () => boolean;
+  /** Puts the cut-out in place: the one undoable picture change. */
+  place: (uploaded: UploadedCutout, cutout: { width: number; height: number }) => void;
+};
+
+/** Runs `job`, saying each stage and every way it ends in the store. True when the cut-out was placed. Exported for
+ *  tests and for an editor's own pictures. */
+export async function cutOutPicture(
+  job: CutoutJob,
+  load: () => Promise<CutoutModule> = loadCutout,
+): Promise<boolean> {
+  const { key } = job;
+  const current = removeBackgroundRun();
+  if (current?.kind === 'running') {
+    if (current.elementId === key) return false;
+    updateRunning(current.elementId, { busyNotice: true });
+    setTimeout(() => updateRunning(current.elementId, { busyNotice: false }), BUSY_NOTICE_MS);
+    return false;
+  }
+  const inline = job.inline ? { inline: true } : {};
+  const controller = new AbortController();
+  const cancelled = () => controller.signal.aborted;
+  setRemoveBackgroundRun({
+    kind: 'running',
+    elementId: key,
+    ...inline,
+    stage: 'preparing',
+    estimateMs: DEFAULT_ESTIMATE_MS,
+    cancel: () => controller.abort(new DOMException('Cancelled', 'AbortError')),
+  });
+  const end = (message: string) => {
+    setRemoveBackgroundRun({ kind: 'ended', elementId: key, ...inline, message });
+    return false;
+  };
+  let picture: Blob | null;
+  try {
+    picture = await job.read();
+  } catch {
+    picture = null;
+  }
+  if (cancelled()) return false;
+  if (!picture) return end(CUTOUT_FAILURE_SENTENCE.read);
+  let cutout;
+  let mod: CutoutModule;
+  try {
+    mod = await load();
+    if (cancelled()) return false;
+    updateRunning(key, { estimateMs: mod.readEstimateMs() });
+    cutout = await mod.runCutout(picture, {
+      signal: controller.signal,
+      onProgress: (p) =>
+        updateRunning(key, {
+          ...p,
+          ...(p.stage === 'finding' ? { findingSince: Date.now() } : {}),
+        }),
+    });
+  } catch (e) {
+    if (cancelled()) return false;
+    const reason =
+      typeof e === 'object' && e !== null && 'reason' in e
+        ? (e as { reason: keyof typeof CUTOUT_FAILURE_SENTENCE }).reason
+        : 'model';
+    debugLog(`[remove-background] failed: ${reason}`);
+    return end(CUTOUT_FAILURE_SENTENCE[reason] ?? CUTOUT_FAILURE_SENTENCE.model);
+  }
+  debugLog(`[remove-background] cut out by ${cutout.how}, ${cutout.width}x${cutout.height}`);
+  updateRunning(key, { stage: 'saving' });
+  const file = new File([cutout.png], job.name, { type: 'image/png' });
+  let uploaded: UploadedCutout;
+  try {
+    uploaded = await job.upload(file);
+  } catch (e) {
+    if (cancelled()) return false;
+    return end(job.uploadErrorMessage?.(e) ?? CUTOUT_FAILURE_SENTENCE.model);
+  }
+  if (cancelled()) return false;
+  // The picture must still be the one that was cut out: another person's change, a delete or an undo since leaves
+  // it as it is (the cut-out stays in the gallery).
+  if (!job.stillShown()) {
+    debugLog('[remove-background] picture changed; cut-out not placed');
+    return end(PICTURE_CHANGED_SENTENCE);
+  }
+  job.place(uploaded, cutout);
+  setRemoveBackgroundRun(null);
+  return true;
+}
 
 /** One Remove Background, start to end. Exported for tests; the editor calls it through the hook. */
 export async function removeBackgroundOf<E extends { id: string; type: string }>(
@@ -103,83 +200,42 @@ export async function removeBackgroundOf<E extends { id: string; type: string }>
 ): Promise<void> {
   const el = pictureOf(deps.elements(), elementId);
   if (!deps.allowed || !el || el.originalImageId) return;
-  const current = removeBackgroundRun();
-  if (current?.kind === 'running') {
-    if (current.elementId === elementId) return;
-    updateRunning(current.elementId, { busyNotice: true });
-    setTimeout(() => updateRunning(current.elementId, { busyNotice: false }), BUSY_NOTICE_MS);
-    return;
-  }
   const source = el.imageId!;
-  const controller = new AbortController();
-  const cancelled = () => controller.signal.aborted;
-  setRemoveBackgroundRun({
-    kind: 'running',
-    elementId,
-    stage: 'preparing',
-    estimateMs: DEFAULT_ESTIMATE_MS,
-    cancel: () => controller.abort(new DOMException('Cancelled', 'AbortError')),
-  });
-  const picture = await readPicture(deps, source);
-  if (cancelled()) return;
-  if (!picture) return ended(elementId, CUTOUT_FAILURE_SENTENCE.read);
-  let cutout;
-  let mod: CutoutModule;
-  try {
-    mod = await load();
-    if (cancelled()) return;
-    updateRunning(elementId, { estimateMs: mod.readEstimateMs() });
-    cutout = await mod.runCutout(picture, {
-      signal: controller.signal,
-      onProgress: (p) =>
-        updateRunning(elementId, {
-          ...p,
-          ...(p.stage === 'finding' ? { findingSince: Date.now() } : {}),
-        }),
-    });
-  } catch (e) {
-    if (cancelled()) return;
-    const reason =
-      typeof e === 'object' && e !== null && 'reason' in e
-        ? (e as { reason: keyof typeof CUTOUT_FAILURE_SENTENCE }).reason
-        : 'model';
-    debugLog(`[remove-background] failed: ${reason}`);
-    return ended(elementId, CUTOUT_FAILURE_SENTENCE[reason] ?? CUTOUT_FAILURE_SENTENCE.model);
-  }
-  debugLog(`[remove-background] cut out by ${cutout.how}, ${cutout.width}x${cutout.height}`);
-  updateRunning(elementId, { stage: 'saving' });
-  const file = new File([cutout.png], cutoutName(el.alt), { type: 'image/png' });
-  let uploaded: UploadedCutout;
-  try {
-    uploaded = await deps.uploadCutout(file);
-  } catch (e) {
-    if (cancelled()) return;
-    return ended(elementId, deps.uploadErrorMessage?.(e) ?? CUTOUT_FAILURE_SENTENCE.model);
-  }
-  if (cancelled()) return;
-  // The element must still show the picture that was cut out: another person's change, a delete or an undo since
-  // leaves it as it is (the cut-out stays in the gallery).
-  const now = pictureOf(deps.elements(), elementId);
-  if (!now || now.imageId !== source || now.originalImageId) {
-    debugLog('[remove-background] picture changed; cut-out not placed');
-    return ended(elementId, PICTURE_CHANGED_SENTENCE);
-  }
-  deps.commitPicture((els) =>
-    els.map((e) => {
-      const p = e as unknown as PictureFields;
-      if (e.id !== elementId || p.type !== 'image' || p.imageId !== source || p.originalImageId)
-        return e;
-      return {
-        ...e,
-        imageId: uploaded.id,
-        originalImageId: source,
-        naturalWidth: uploaded.width ?? cutout.width,
-        naturalHeight: uploaded.height ?? cutout.height,
-      };
-    }),
+  const placed = await cutOutPicture(
+    {
+      key: elementId,
+      read: () => readPicture(deps, source),
+      name: cutoutName(el.alt),
+      upload: deps.uploadCutout,
+      uploadErrorMessage: deps.uploadErrorMessage,
+      stillShown: () => {
+        const now = pictureOf(deps.elements(), elementId);
+        return !!now && now.imageId === source && !now.originalImageId;
+      },
+      place: (uploaded, cutout) =>
+        deps.commitPicture((els) =>
+          els.map((e) => {
+            const p = e as unknown as PictureFields;
+            if (
+              e.id !== elementId ||
+              p.type !== 'image' ||
+              p.imageId !== source ||
+              p.originalImageId
+            )
+              return e;
+            return {
+              ...e,
+              imageId: uploaded.id,
+              originalImageId: source,
+              naturalWidth: uploaded.width ?? cutout.width,
+              naturalHeight: uploaded.height ?? cutout.height,
+            };
+          }),
+        ),
+    },
+    load,
   );
-  deps.track('ImageBackgroundRemoved');
-  setRemoveBackgroundRun(null);
+  if (placed) deps.track('ImageBackgroundRemoved');
 }
 
 /** Restore Original: the picture the cut-out was made from, back on the element. */

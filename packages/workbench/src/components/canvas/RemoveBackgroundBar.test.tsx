@@ -31,6 +31,16 @@ describe('RemoveBackgroundBar', () => {
     expect(screen.queryByRole('group', { name: 'Remove Background' })).toBeNull();
   });
 
+  it("leaves out a run shown where it was pressed (livesites' picture card)", () => {
+    render(<RemoveBackgroundBar />);
+    act(() => setRemoveBackgroundRun(running({ inline: true })));
+    expect(screen.queryByRole('group', { name: 'Remove Background' })).toBeNull();
+    act(() =>
+      setRemoveBackgroundRun({ kind: 'ended', elementId: 'img', inline: true, message: 'No.' }),
+    );
+    expect(screen.queryByRole('group', { name: 'Remove Background' })).toBeNull();
+  });
+
   it('says the stage with a determinate progress bar, and Cancel stops the run', async () => {
     const run = running();
     render(<RemoveBackgroundBar />);
