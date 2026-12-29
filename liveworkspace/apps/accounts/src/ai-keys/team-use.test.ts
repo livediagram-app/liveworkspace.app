@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { deleteTeam } from '../teams/manage.ts';
 import { leaveAllTeams, removeMember } from '../teams/members.ts';
+import { isAiKeyPath } from './routes.ts';
 import { deleteAccountAiKey, readAiTeamUse } from './store.ts';
 import {
   BEA,
@@ -192,5 +193,17 @@ describe('checking a saved key', () => {
     expect((await check('/teams/team_1/ai-key/check')).status).toBe(429);
     k.env = { ...k.env, AI_KEY_SECRET: undefined } as unknown as typeof k.env;
     expect((await check('/teams/team_1/ai-key/check')).status).toBe(503);
+  });
+});
+
+describe('the AI routes', () => {
+  // Named so the bearer door's live-session check covers every write here, as for a key's.
+  it('name the check and the choice, and nothing beside them', () => {
+    expect(isAiKeyPath(['ai-key', 'check'])).toBe(true);
+    expect(isAiKeyPath(['teams', 't', 'ai-key', 'check'])).toBe(true);
+    expect(isAiKeyPath(['teams', 't', 'ai-use'])).toBe(true);
+    expect(isAiKeyPath(['ai-use'])).toBe(false);
+    expect(isAiKeyPath(['ai-off', 'check'])).toBe(false);
+    expect(isAiKeyPath(['teams', 't', 'ai-off', 'check'])).toBe(false);
   });
 });
