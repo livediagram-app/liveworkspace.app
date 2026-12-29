@@ -19,7 +19,7 @@ presence as that person's agent, and comments are how people and agents talk on 
 
 - An agent at work appears in the tab's presence stack as an avatar of its own, named "{owner}'s Agent" ("Webber's
   Agent"), in its owner's colour and wearing the agent mark instead of initials, with an optional status line
-  ("adding payment service"). Everyone on the design sees it, its owner included: when the owner also has the tab
+  ("adding payment service"). Everyone on the site sees it, its owner included: when the owner also has the tab
   open, the stack shows the owner and their agent side by side.
 - The status line shows in the avatar's hover card, its row in the Collaborators modal and its accessible name, never
   as text in the tab pill. Without one, the hover card and the row say "Working on this tab". The hover card and the
@@ -28,17 +28,17 @@ presence as that person's agent, and comments are how people and agents talk on 
   moves it there.
 - It stays for a few minutes after it last read or changed the tab (`AGENT_PRESENCE_ACTIVITY_TTL_MS`), then leaves.
 - Two tokens of one owner on one tab show as one avatar, with the status set last.
-- A personal design's stack, otherwise hidden, shows while its owner's agent is present.
+- A personal site's stack, otherwise hidden, shows while its owner's agent is present.
 - The Collaborators modal lists an agent under its tab with its status line, offers no Follow, and leaves it out of
   the people count.
 - The room recognises the owner's own sessions by a per-design tag derived from the owner id, held inside the room
   and never sent to a socket, so no owner id reaches the room.
 - **Every changeset** applied or reverted with a token refreshes that token's presence on that tab for
   `AGENT_PRESENCE_ACTIVITY_TTL_MS`. A dry run or a refused changeset refreshes nothing.
-- **Every read** of a tab with a token (`GET /api/designs/:id/tabs/:tabId`, any view, as the MCP and the CLI read a
+- **Every read** of a tab with a token (`GET /api/sites/:id/tabs/:tabId`, any view, as the MCP and the CLI read a
   tab) refreshes it the same way, at most once per agent, design and tab every `AGENT_PRESENCE_STAMP_MS`: a read
   inside that window, on the tab the agent already shows on, writes nothing. A session's read refreshes nothing.
-- An agent may set presence explicitly: `PUT /api/designs/:id/tabs/:tabId/presence` with `status` (up to 80
+- An agent may set presence explicitly: `PUT /api/sites/:id/tabs/:tabId/presence` with `status` (up to 80
   characters), `focus` (up to 20 element ids, shown with a ring in the owner's colour) and `ttl` (up to
   `AGENT_PRESENCE_MAX_TTL_MS`). `DELETE` on the same path clears it. The agent holds no socket.
 - The room keeps agent presence entries beside people's and expires them on their ttl. An agent's presence never
@@ -60,7 +60,7 @@ presence as that person's agent, and comments are how people and agents talk on 
   relays and emails nothing, so no caller is told a comment was posted that nobody stored.
 - An editor that may comment but not edit resolves and reopens through these endpoints, as it adds; an editor that
   may edit keeps the room and its save.
-- `GET /api/designs/:id/comments?status=open|resolved|all` lists threads across tabs with their element's ref and
+- `GET /api/sites/:id/comments?status=open|resolved|all` lists threads across tabs with their element's ref and
   label, so an agent can read the conversation without reading the tab. It is not capped: it reads one tab at a
   time.
 - Agents cannot be mentioned. An agent that answers comments reads new ones as they arrive ([CLI](../015-api/cli.md)
@@ -79,7 +79,7 @@ presence as that person's agent, and comments are how people and agents talk on 
 - **The MCP's thread tools** ([MCP server](../015-api/mcp-server.md) "Comment threads"): `list_threads` and
   `change_threads` work these endpoints by element ref, declared once for every product
   (`@liveworkspace/agent-verbs/mcp/thread-tools`). Bursts are bounded by the per-token write limiter every token
-  write meets and the owner's new-comment email, which goes at most once per design per 15 minutes.
+  write meets and the owner's new-comment email, which goes at most once per site per 15 minutes.
 
 ## What a token may do
 
@@ -104,5 +104,5 @@ put in front of everyone in the room. A read-only token is refused every write a
 
 ## Observability
 
-Logs `[agent-presence] set`, `[agent-presence] cleared`, `[agent-presence] expired` with the design, tab and token
+Logs `[agent-presence] set`, `[agent-presence] cleared`, `[agent-presence] expired` with the site, tab and token
 id. Telemetry: category `Agent`, action `Present`, type the front door, counted once when a `PUT` creates an entry.

@@ -2,18 +2,18 @@
 
 ## What
 
-A **component** is a piece of a design made once and used on many screens: a nav bar, a tab bar, a footer. Select
-elements and **Make Component**: they become the component's **main**, kept in the design's **component library**,
-and the selection is replaced by an **instance** of it. Instances are placed on any page of any tab of the design,
+A **component** is a piece of a site made once and used on many screens: a nav bar, a tab bar, a footer. Select
+elements and **Make Component**: they become the component's **main**, kept in the site's **component library**,
+and the selection is replaced by an **instance** of it. Instances are placed on any page of any tab of the site,
 and editing the main redraws every instance, on every tab and for every collaborator, live.
 
-- **Main** (`DesignComponent`): a name, a **frame** (`width` x `height`, set when it is made) and the elements it is
-  made of, in the frame's own space (its top-left is `0, 0`). Mains live in the design's component library, never on
+- **Main** (`CanvasComponent`): a name, a **frame** (`width` x `height`, set when it is made) and the elements it is
+  made of, in the frame's own space (its top-left is `0, 0`). Mains live in the site's component library, never on
   a tab.
 - **Instance**: ONE element, `shape: 'instance'` holding `componentId`, that draws its main inside its box. Its
   overrides are fields on it (`componentOverrides`). It is an ordinary shape in every other way.
-- **Component library**: the design's mains, by id. Shown in the palette's **Components** category as the
-  **In This Design** band, on every tab.
+- **Component library**: the site's mains, by id. Shown in the palette's **Components** category as the
+  **In This Site** band, on every tab.
 
 ## Why
 
@@ -29,8 +29,8 @@ brings none of that back:
 - **An instance is one element.** It is selected, dragged, resized, rotated, locked, layered, copied, deleted, linked
   and commented on exactly as any shape is, through the same paths, with no member list. Nothing on a tab refers to
   "the elements of a component"; the elements live in the main, off the tab.
-- **The main is not on a tab** (the library is the design's), so there is no fan-out write: changing a main is one
-  write, and every instance reads it when it draws. A tab shared by a scoped link, or into another design, still gets
+- **The main is not on a tab** (the library is the site's), so there is no fan-out write: changing a main is one
+  write, and every instance reads it when it draws. A tab shared by a scoped link, or into another site, still gets
   the mains its instances use (see Sharing).
 - **There is no drill-in.** An instance's text, colours and icons are changed through its menu (Overrides), never by
   clicking into it. Editing the main itself is an **edit session** (below): the main's elements are put on the tab as
@@ -86,7 +86,7 @@ component keeps working:
   Home, and 1 more" when they go to several, its press bringing the first one's screen into view. A link the
   instance has of its own (set on the instance, as on any shape) wins over its main's for the marker, and is a
   hotspot over the whole instance, under its members' hotspots.
-- **A main used on other tabs or designs** names screens by page id, and an instance resolves them against the
+- **A main used on other tabs or sites** names screens by page id, and an instance resolves them against the
   screens of the tab it sits on: a page id that tab does not have is a broken link there, which is no hotspot and a
   dashed Broken tag in the Flow view, as today. Page ids are minted unique (`page-` and 8 random hex characters), so
   a link never lands on another tab's different screen by accident. A broken link the main plays is the main's to
@@ -159,7 +159,7 @@ design open on.
 - A session is data on the tab, so it survives a reload and reaches peers. Exports during a session draw the members
   (the instance is hidden).
 - Through a Community post's link ([Community](../025-community/community.md)), and in a copy taken through it, an open
-  session's person is not named: `componentEditBy` reads `someone`, so the design draws as it did and no person's id
+  session's person is not named: `componentEditBy` reads `someone`, so the site draws as it did and no person's id
   travels.
 
 ## Detach
@@ -172,7 +172,7 @@ Detaching never changes the main.
 
 ## The library
 
-- **In This Design** is the first band of the palette's Components category, on every tab: a tile per main, its
+- **In This Site** is the first band of the palette's Components category, on every tab: a tile per main, its
   picture and name, newest first. Pressing a tile drops an instance at the viewport's centre at the frame's size.
   With no mains the band reads "Select elements and choose Make Component to reuse them on every screen." (an
   Editor) and is hidden for anyone else. In the category bar's flyout it is the first group, headed like the others;
@@ -187,19 +187,19 @@ Detaching never changes the main.
 
 ## Sharing, collaboration and storage
 
-- **Storage**: one row per main in the design's own store (`components` table, [API app](../015-api/api.md)), next to
+- **Storage**: one row per main in the site's own store (`components` table, [API app](../015-api/api.md)), next to
   its tabs, with `component_refs (tab_id, component_id)` kept from every tab write in the same transaction (as
   `image_refs` is), so a reader knows which mains a tab uses without reading bodies.
-- **Reads**: `GET /api/designs/:id/components` returns the mains a session may see: every main for a design-wide
+- **Reads**: `GET /api/sites/:id/components` returns the mains a session may see: every main for a design-wide
   session; for a tab-scoped share link only the mains its tab uses (`component_refs`), so a scoped visitor never sees
   another tab's content, and an instance on their tab still draws. A changeset placing or detaching an instance reads the same library: for a tab-scoped caller, the mains its tab uses, so a main only another tab draws is neither placed nor named in the refusal (`componentsFor` in `apps/api/src/changesets/submit.ts`). Its
   other writes keep to the same library: a whole-tab or delta save from a tab-scoped Editor drops an instance of a
   main its tab did not already use (`component_refs`), whatever id it names, so a known id of another tab's main
-  (or of another design's, for a tab shared into one) never becomes its tab's and is never served to it; the room
-  drops such a session's element or tab op placing an instance of a main the design holds that its tab does not
+  (or of another site's, for a tab shared into one) never becomes its tab's and is never served to it; the room
+  drops such a session's element or tab op placing an instance of a main the site holds that its tab does not
   use, so an unscoped peer's save never stores it either. Archived mains are returned (instances need them);
   the palette hides them.
-- **Writes**: `PUT /api/designs/:id/components/:componentId` (make), `PATCH` (change: a patch of named elements
+- **Writes**: `PUT /api/sites/:id/components/:componentId` (make), `PATCH` (change: a patch of named elements
   upserted and removed, name, archived), validated like tab elements. Edit role only, an API token too (agents patch
   mains). A tab-scoped Editor writes only inside its tab: a new main (an id the library does not hold and no other
   tab draws), which counts as its tab's from that write (a `component_refs` row for its tab, so a rename before the
@@ -218,13 +218,13 @@ Detaching never changes the main.
   applies it to its library, and every instance redraws. Instance elements merge per element, like any element.
 - **An instance whose main is unknown** (placed by a peer a moment ago, or pasted) makes the editor read the library
   again, once at a time.
-- **A tab shared into another design** ([Tab ↔ design many-to-many](../006-design/tab-design-many-to-many.md)) carries
-  the mains its instances use, with every body it sends; the design taking it in keeps each as its own main under the
+- **A tab shared into another site** ([Tab ↔ design many-to-many](../006-site/tab-site-many-to-many.md)) carries
+  the mains its instances use, with every body it sends; the site taking it in keeps each as its own main under the
   same id, the later `updatedAt` winning (at most 8 MB of mains per body; any past it draw as missing there until a
-  later body carries them). After that each design's library is its own.
-- **A copy of a design** copies its library (a one-tab copy, the mains that tab uses), and so does the design's Drive
-  file (`components` beside its tabs); a link to a tab on a main's element is re-pointed at the copy's tab, as the tabs' own are. **An offline design** keeps its library in the browser with its tabs.
-- **Clipboard**: copied instances carry their mains; a paste into a design without one adds it to that library. Only a paste
+  later body carries them). After that each site's library is its own.
+- **A copy of a site** copies its library (a one-tab copy, the mains that tab uses), and so does the site's Drive
+  file (`components` beside its tabs); a link to a tab on a main's element is re-pointed at the copy's tab, as the tabs' own are. **An offline site** keeps its library in the browser with its tabs.
+- **Clipboard**: copied instances carry their mains; a paste into a site without one adds it to that library. Only a paste
   that lands adds them: one refused (a locked tab, a hidden or locked active layer) leaves the library as it was.
 
 ## Exports, thumbnails and agents
@@ -232,7 +232,7 @@ Detaching never changes the main.
 - **Every export** (PNG, SVG, PDF, the logo kit, page exports, layout thumbnails) expands
   each instance into its resolved elements before drawing (`expandInstances`), so an instance exports exactly as the
   same elements would. An instance itself draws nothing in an export; it stays only as the box arrows pin to.
-- **Thumbnails and the API's tab render** expand with the library read from the design's store.
+- **Thumbnails and the API's tab render** expand with the library read from the site's store.
 - **Agents** ([Agents](../024-agents/README.md)): the views list an instance as `instance of "<name>"` with its
   overrides, and the `components` view lists the library (each main's id, name, frame and elements). Agents place an
   instance as an element (`shape: 'instance'`, `componentId`), change its `componentOverrides`, make a component from
@@ -252,7 +252,7 @@ Viewer, and a Participant's element op adding or changing an instance, carrying 
 
 ## Limits
 
-- `MAX_COMPONENT_ELEMENTS` (200) elements per main; `MAX_COMPONENTS` (200) mains per design; a main's JSON is capped
+- `MAX_COMPONENT_ELEMENTS` (200) elements per main; `MAX_COMPONENTS` (200) mains per site; a main's JSON is capped
   at `MAX_COMPONENT_BYTES` (256 KB). A Make Component over a cap is refused with a toast naming it.
 - A component name is 1 to 60 characters.
 - At most `MAX_COMPONENT_OVERRIDES` (200) overrides per instance; an override's text is bounded as a label.
@@ -268,4 +268,4 @@ Never a name.
 - Nested components (a main holding an instance), variants, and component properties beyond text, colours and icon.
 - Images, videos, embeds, link cards and tab windows inside a main.
 - Resizing a main's frame after it is made, and constraints (pinning a child to an edge as an instance resizes).
-- Sharing a library between designs (a tab shared in carries copies).
+- Sharing a library between sites (a tab shared in carries copies).

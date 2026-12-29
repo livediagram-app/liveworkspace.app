@@ -77,7 +77,7 @@ Items are compared by identity; a caller never passes the same item twice.
 ## Performance and limits
 
 `O(k log k)` for `k` items: two sorts of copies. Callers pass at most a few hundred items (Home's 8 server items plus this
-browser's opened local designs).
+browser's opened local sites).
 
 ## Testing
 

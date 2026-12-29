@@ -41,7 +41,7 @@ reaches a site (carried in from livedesign, pasted, or made by an agent) keeps e
 - **What you draw is what lands.** The stroke being drawn is drawn in the canvas itself, laid out
   exactly as the stroke it becomes, so release moves no pixel; ink the smoothing has settled never
   moves while drawing. The landed stroke stores its samples packed
-  ([Stroke points](../006-design/stroke-points.md)).
+  ([Stroke points](../006-site/stroke-points.md)).
 - **A marker's width is ink on the canvas**, in canvas px, so a stroke zooms like everything else.
 - **A tap is a dot**: a press lifted where it went down leaves a round dot as wide as the line.
 - **A marker lines up as the pencil does**: its first point snaps to nearby alignments and its
@@ -51,7 +51,7 @@ reaches a site (carried in from livedesign, pasted, or made by an agent) keeps e
 - **Input:** only the pointer that started a stroke draws it; a stroke a second finger turns into a
   pinch, or the browser cancels, is discarded; putting the marker down mid-stroke (Escape) discards
   it.
-- The markers are the person's, not the design's: they persist device-locally in `localStorage`
+- The markers are the person's, not the site's: they persist device-locally in `localStorage`
   (`livesites:v2:whiteboard-pens`).
 - A stroke records its marker's colour and width on its `freehand` element (`penColour`,
   `penWidth`), with its samples, a pressure per sample when a pen drew it, and its streamline. The
@@ -64,7 +64,7 @@ Markers 2 and 3 take their colour from the one colour picker
 ([Colour picker](../004-interface-design/colour-picker.md)): the **stock colours** in one row,
 **Ink** first, then Grey, Red, Orange, Yellow, Green, Teal, Blue, Violet and Pink, each stored by
 name and drawn in the version tuned for the canvas it is shown on (at least 4.5:1 against it); then
-the design's **Custom Colours** and **Add a custom colour**. A custom colour is one exact hex on
+the site's **Custom Colours** and **Add a custom colour**. A custom colour is one exact hex on
 every canvas; one under 3:1 on either canvas shows a warning with a nearby readable version.
 Existing strokes stay as drawn: a stroke keeps the colour it was drawn in.
 
@@ -130,13 +130,13 @@ with the same rules, from the same shared code, so a filled mark behaves alike i
   Toolbar strip's Search.
 - **Its colour:** the one colour picker ([Colour picker](../004-interface-design/colour-picker.md)),
   **No fill** first, the theme's colours, the **soft** standard colours drawn for the canvas, Custom
-  colours from the design and **+**. In the palette's Draw tab, pressed again while held, its row
+  colours from the site and **+**. In the palette's Draw tab, pressed again while held, its row
   opens the picker in its flyout, **Fill**, below it, and a pick re-arms it at once. In the category
   bar's Draw flyout, resting on (or focusing) its tile opens the picker in the side panel beside
   it, as a presets tile's does, and a pick there picks the bucket up in that colour; a phone cannot
   rest, so there a tap on the tile opens the panel and a colour picks it up. The bucket shows the
   colour in hand as a bar (No fill as the no-colour chip's slash), the same on every surface.
-  Device-local (`livesites:v2:fill`), never on the design; until one is picked it pours the soft
+  Device-local (`livesites:v2:fill`), never on the site; until one is picked it pours the soft
   **Blue** for the canvas it is on.
 - **What a press fills**, top first, past open ink, lines, text boxes and any outline the press is
   outside, and stopped by a note, an image, a table or any element that fills its box:

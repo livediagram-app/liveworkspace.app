@@ -1,16 +1,16 @@
-# Template start: Start Designing
+# Template start: Start Building
 
-An empty tab starts from a choice, not a blank page and a modal. Every new tab offers **Start Designing**: a wide
+An empty tab starts from a choice, not a blank page and a modal. Every new tab offers **Start Building**: a wide
 panel in the middle of the canvas, its rail of groups beside a grid of the Pages templates, so the templates sit
-where the work begins instead of in a step before it. The New Design route asks for nothing first
-([New design route](new-design-route.md)), and the design opens on its tab's start.
+where the work begins instead of in a step before it. The New Site route asks for nothing first
+([New site route](new-site-route.md)), and the site opens on its tab's start.
 
 ## The panel
 
 `StartPanel` (`apps/live/components/start/StartPanel.tsx`, this app's binding of the panel every editor shares, `../packages/workbench/src/components/start/StartPanel.tsx`) draws the start; the start says what its groups and cards
 are, the panel draws them.
 
-- **Header:** over the app's own band ([The header band](#the-header-band)), a title mark, then the title ("Start Designing"), one line under it, the search box, and at its right, centred down the band, the
+- **Header:** over the app's own band ([The header band](#the-header-band)), a title mark, then the title ("Start Building"), one line under it, the search box, and at its right, centred down the band, the
   **Help** link and **Close** (the circled X every modal wears, [close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md)). On a phone the search takes its own row under the title, the help and × staying
   beside the title.
 - **Rail:** led by the page type switch over a hairline ([Page type](#page-type)), then **Recommended**, then the groups, each with its glyph and count; long names wrap beside the glyph on a
@@ -20,8 +20,8 @@ are, the panel draws them.
   the rail's last entry, stuck to its very bottom under a hairline (the shared `ConnectRailEntry`), every app's
   logo fanned where its icon goes (its own too), its name on one line; on a phone the last chip. Chosen, the content area shows the shared Connect list (Recent
   across every app, the role, both ways) in the panel's colours, its code loaded only then (`useConnectStart`); with nothing recent, its Open Explorer goes to the full-page Explorer. A
-  press connects the file: the design gains the connected tab, which takes the place of this empty tab unless it is
-  the design's only tab, and opens ready. Offered only to a signed-in Editor of a design on the server, outside a
+  press connects the file: the site gains the connected tab, which takes the place of this empty tab unless it is
+  the site's only tab, and opens ready. Offered only to a signed-in Editor of a site on the server, outside a
   tab-scoped link, an embed and a workbench.
 - **Cards:** each template's preview on a soft plate, its name and its description in full. Choosing a card lands
   the template on the tab at once (`chooseTemplate`), painted in the **tab's theme**: the panel picks no theme, so
@@ -113,7 +113,7 @@ The posts load once a session, the first time a start opens (`useCommunityStart`
 and arrive after the panel has painted: they join the end of each group's grid, below what is drawn, so nothing
 moves. With the Community switched off, unreachable or empty, the start is its templates alone and says nothing.
 Choosing a tile does not touch the tab: it makes the person's own copy of the post's design through its community
-link (`/design/shared?s=<code>&copy=1`, the Community page's Make a Copy), which counts as a copy and opens the
+link (`/site/shared?s=<code>&copy=1`, the Community page's Make a Copy), which counts as a copy and opens the
 copy.
 
 ## When it shows
@@ -123,7 +123,7 @@ copy.
 - To someone who can edit (an **Editor**), after hydration, outside zen and an embed, with no draw tool armed.
 - While the tab is empty: no elements, and its one page still has no kind.
 - A pick lands only on a tab still empty by that same rule once its template has loaded (`landTemplateOnTab`,
-  `app/design/[id]/template-tab-set.ts`): a collaborator who adds an element or chooses the page's kind meanwhile
+  `app/site/[id]/template-tab-set.ts`): a collaborator who adds an element or chooses the page's kind meanwhile
   keeps the tab as they left it, writing included, and the pick lands nothing: it names nothing and selects nothing.
 
 While one of the palette's popovers is open (a category's flyout, More or Search), the start **steps aside**: it
@@ -133,22 +133,22 @@ hides the start for good. The palette publishes the state in `../packages/workbe
 its own root. Never a wrapper around it: the start's View Transition pictures that root, and a `display: contents`
 wrapper has no box to picture.
 
-A **Participant** or **Viewer** never sees a start: they keep the empty-canvas card ([New design
-route](new-design-route.md) "The empty-canvas hint"), which tells a Viewer the owner can build it out and points a
+A **Participant** or **Viewer** never sees a start: they keep the empty-canvas card ([New site
+route](new-site-route.md) "The empty-canvas hint"), which tells a Viewer the owner can build it out and points a
 Participant at what they may add.
 
 A new tab opens on its start (`newTabOpening` in `apps/live/lib/new-tab-seed.ts`).
 
-An **explicit blank** opens with its start already closed (`closeStartForBlank`): a design made by Start Blank's
+An **explicit blank** opens with its start already closed (`closeStartForBlank`): a site made by Start Blank's
 `/new?blank=1`, a blank's `/new?template=` link, or the public sites' Start Blank (`/new?start=blank`).
 
-**Never mid-session over a tab list that was taken away.** A start is for a new design, or one opened empty.
-When the room's tab list (a `design-meta` op, or the list a resync re-reads) keeps none of the tabs this editor had
-saved and brings new ones in their place (a design whose only tab was a connected tab, whose file went to the
+**Never mid-session over a tab list that was taken away.** A start is for a new site, or one opened empty.
+When the room's tab list (a `site-meta` op, or the list a resync re-reads) keeps none of the tabs this editor had
+saved and brings new ones in their place (a site whose only tab was a connected tab, whose file went to the
 Trash, given an empty "Tab 1", [Connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#when-the-file-goes-to-the-trash)),
 the new tabs' starts are closed for this session only (`closeStartsOnReplacedTabs`,
 `packages/workbench/src/components/start/replaced-tab-starts.ts`): the palette tray offers Show Templates as after a
-×, and opening it again offers the start as on any empty design. A list that keeps any saved tab closes nothing.
+×, and opening it again offers the start as on any empty site. A list that keeps any saved tab closes nothing.
 
 ## Bringing it back
 
@@ -163,7 +163,7 @@ closed list is shared state: the panel and the tray read the same key and follow
 
 ## The first page
 
-The tab's first page is drawn only once the start is done: while Start Designing is open there is no page behind
+The tab's first page is drawn only once the start is done: while Start Building is open there is no page behind
 it (`EditorCanvasHost` passes no pages), so nothing waits under the panel. That holds from the tab's first frame:
 the canvas reads the same rule the panel does (`useTemplateStartShown`), not the panel's mount, so a new tab never
 flashes an empty page while the panel's code is still loading. A start closed for the tab (the ×, an explicit blank,
@@ -176,12 +176,12 @@ start does not come back over it. Picking any blank closes the start the same wa
 so it opens with the start closed, as the × leaves it: the tab would otherwise still read as empty, and the start
 would stay over it with the pick saved nowhere.
 
-**The last page can be deleted.** Deleting it clears the tab, its pages and its elements, as one edit that Undo puts back, and brings Start Designing back even if it was closed. The tab is read again as the delete lands: a page a peer added since takes only this page away, and a lock or delete a peer made since takes nothing. The agents'
+**The last page can be deleted.** Deleting it clears the tab, its pages and its elements, as one edit that Undo puts back, and brings Start Building back even if it was closed. The tab is read again as the delete lands: a page a peer added since takes only this page away, and a lock or delete a peer made since takes nothing. The agents'
 page edits keep their own rule (`pageRemoved` refuses the last page, `last_page`).
 
 ## Default folders
 
-A template picked here on a design `/new` just made goes to that template's default folder, unless the design
+A template picked here on a site `/new` just made goes to that template's default folder, unless the site
 was made into a folder on purpose (a `/new?folder=` or `?team=` link, [Default
 folders](../013-workspace/default-folders.md) "A template picked after creation"). The move loads only at the pick
 (`useTemplatePickMove`, over `moveOnTemplatePick` in `@liveworkspace/explorer` (`../packages/explorer/src/defaults/template-pick.ts`)).
@@ -195,15 +195,15 @@ The element tours wait the same way.
 ## Search handed over
 
 A `/new?q=<words>` link (the marketing site's **Build yours**, a gallery search) makes its words the search of the
-new design's start, so the templates it meant are the ones shown. They are kept for the browser tab only and read
+new site's start, so the templates it meant are the ones shown. They are kept for the browser tab only and read
 once (`start-query.ts`).
 
 ## Where it is saved
 
-Under the choices, a quiet strip holds the **Sync Design to Server** switch: where this design is saved, with a line that
+Under the choices, a quiet strip holds the **Sync Site to Server** switch: where this site is saved, with a line that
 says what that means, and the switch to move it while it is still empty
-([Save Locations → On the start screen](../006-design/save-locations.md#on-the-start-screen)).
-It shows only on a fresh design that is the reader's alone; anywhere else the strip is not drawn. The panel draws it
+([Save Locations → On the start screen](../006-site/save-locations.md#on-the-start-screen)).
+It shows only on a fresh site that is the reader's alone; anywhere else the strip is not drawn. The panel draws it
 through its `footer`, in the panel's own colours.
 
 ## The header band
@@ -247,7 +247,7 @@ the hero's own theme (`@liveworkspace/explorer/hero-theme`), so the start and th
 - **Entrance.** The panel rises in with the dialog entrance (`animate-dialog-in`; a fade alone under reduced
   motion), and its cards and rail cascade in after it (`lvd-cascade`).
 - **On a phone** the panel is a sheet risen from the bottom (`animate-sheet-up`), full width below the top bar,
-  standing on the tab bar, with the grab handle every phone sheet has. The tab bar stays in reach, so the design's
+  standing on the tab bar, with the grab handle every phone sheet has. The tab bar stays in reach, so the site's
   other tabs and the tab's menu are never hidden behind the start. Where the bar stands is measured, as the toast
   stack measures its floor (`useChromeFloor`).
 - **On a short window** (under 500px tall, whatever the pointer: a phone held sideways, or a laptop zoomed to 200%,

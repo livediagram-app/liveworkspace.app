@@ -102,12 +102,12 @@ it loads the weights it has of 400, 500 and 700 (a one-weight face loads its one
     changing it later never resizes existing elements). Unset = the
     per-type factory default ('md').
 
-A **new design's first tab** (and any blank tab minted by `createTab`)
+A **new site's first tab** (and any blank tab minted by `createTab`)
 defaults `defaultTextSize` to **small** (`sm`), so a fresh canvas starts
-compact. A **new tab added to an existing design** inherits the active
+compact. A **new tab added to an existing site** inherits the active
 tab's `font` and `defaultTextSize` (the same way it inherits the theme),
 falling back to small when the active tab has no explicit size, so tabs in
-one design stay consistent and a brand-new tab still defaults to small
+one site stay consistent and a brand-new tab still defaults to small
 rather than the `md` factory baseline.
 
 ## Text size
@@ -142,7 +142,7 @@ The control:
   fixed px.
 
 An exact px **draws at that px on every surface**: a shape label, a note, an arrow caption, a table
-cell, a chart key and a Sankey's labels alike, on the canvas and in every export. Earlier designs
+cell, a chart key and a Sankey's labels alike, on the canvas and in every export. Earlier sites
 and templates still carry the named presets **Small / Medium / Large** (`sm` / `md` / `lg`); they
 render exactly as before, each on its surface's own scale (a label's Large is 32px, a note's 22px).
 The slider shows a preset at the px it draws at on that surface (a label's Large reads `32px`
@@ -176,7 +176,7 @@ font, so they take the tab default).
 ## Storage & behaviour
 
 - The model stores the stable **id** (`Element.font` / `Tab.font` in
-  `packages/design`), not a CSS stack, so saved designs round-trip even
+  `packages/design`), not a CSS stack, so saved sites round-trip even
   if the catalogue's exact stacks change. Both fields are optional;
   unset = inherit (element → tab → default).
 - Font changes go through the normal history/commit path, so undo/redo
@@ -241,5 +241,5 @@ rich-text toolbar's own font grid in `RichTextToolbar.tsx`),
 the label renderers (`element-labels.tsx`), `TableView`, and `ArrowView`
 apply the resolved stack; `useElementStyle.setFontSelected` and
 `useTabCanvas.setTabFont` are the mutators. See also
-[Design structure](../006-design/design-structure.md) and
+[Design structure](../006-site/site-structure.md) and
 [Canvas and palette](../008-canvas/canvas-and-palette.md).

@@ -15,13 +15,13 @@ site never holds a second copy to edit. Four kinds, the Section Library's **Conn
 ## Names
 
 - The **source** is the item a section reads: an article document, a folder of them, a knowledgebase, a plan's form,
-  a design. Its app is the **source app**.
+  a site. Its app is the **source app**.
 - The **link** is what the section keeps (`SiteSection.source`, [The site model](../030-site/site-model.md)): the
   source app, the item, its name when connected, and how it shows. Nothing in it is secret except as the source
   already makes it public (a form's public code), and it opens nothing by itself.
 - The **content** is what a read of the source answers, already shaped for display (`ConnectedContent`): an
   article's title, date, author, cover, reading time and body; a knowledgebase's page tree and pages; a form's
-  questions; a design's pages as pictures. It holds only what the site draws.
+  questions; a site's pages as pictures. It holds only what the site draws.
 - A **post** is an article's own page on the site; a **docs page** is a knowledgebase page's.
 
 ## Reading a source
@@ -31,7 +31,7 @@ Every read is the reading person's own: the same rule as live embeds and sheet s
 
 - livesites's api asks the index for the person's grant on the item (`POST /api/index/items/:id/grant`, with the
   person's own token) and reads the item from its app with that grant (`X-Index-Grant`), through the app's existing
-  reads: a document's tab, a knowledgebase's tabs, a plan's form link and its public form, a design's page as SVG.
+  reads: a document's tab, a knowledgebase's tabs, a plan's form link and its public form, a site's page as SVG.
   No new door is added to any app, and no key of another app is held.
 - A person who cannot open the item gets nothing: the index refuses the grant, and the section says "You can't open
   this article any more" with **Open in livedocuments**.
@@ -67,7 +67,7 @@ connected section's **Change Source**.
     pages go under (`/docs`), and the page the section opens on (the first by default).
   - **Forms**: Show (**Stacked**, **Two Columns**, **Card**, **Split**, **Inline**, **Underlined**), the form (a plan
     may hold several Form tabs), and the button's words (the form's own by default).
-  - **Designs**: which pages (all, or chosen), and Show (**Gallery**, **Showcase**, **Filmstrip**, **Browser
+  - **Sites**: which pages (all, or chosen), and Show (**Gallery**, **Showcase**, **Filmstrip**, **Browser
     Frames**, **Stack**, **Mosaic**).
 - **Preview**: the section as it will draw, in the site's theme, from the real content, at the sheet's width. While
   it loads, skeleton rows pulse in its place (`aria-busy`).
@@ -110,7 +110,7 @@ connected section's **Change Source**.
     link points nowhere yet (the docs pages went with the source) until the person points it at a page.
   - **Forms**: a note with the form's heading and words, "Fill it in on its own page.", and an **Open the Form**
     button to the form's public link in liveplanner (`/form/<code>`).
-  - **Designs**: a gallery of the design's pages by name, each a frame to put a picture in (Mosaic for Mosaic, Strip
+  - **Sites**: a gallery of the site's pages by name, each a frame to put a picture in (Mosaic for Mosaic, Strip
     for Filmstrip, Grid for the rest).
   - A section whose source was never read (or whose read failed) keeps its own words alone.
   - A toast says so, naming the source ("“Journal” disconnected. Its posts are cards you can edit."), with **Undo**.
@@ -153,7 +153,7 @@ reflows at Tablet and Phone, and every colour is a theme variable, so it reads t
 |          | **Split** (`form.split`)                    | The form's heading and words on the left, the questions on the right                          |
 |          | **Inline** (`form.inline`)                  | The questions side by side in one wrapping row, the button at its end                         |
 |          | **Underlined** (`form.underlined`)          | Editorial: small capital labels over open fields ruled underneath                             |
-| Designs  | **Gallery** (`design.connected`)            | The pages three across, each with its name                                                    |
+| Sites    | **Gallery** (`design.connected`)            | The pages three across, each with its name                                                    |
 |          | **Showcase** (`design.showcase`)            | The first page large, the rest in a row under it                                              |
 |          | **Filmstrip** (`design.filmstrip`)          | Large pages in a row that scrolls sideways and snaps                                          |
 |          | **Browser Frames** (`design.browser`)       | Each page in a browser window, two across                                                     |
@@ -166,7 +166,7 @@ editor it is drawn, inert, so the layout reads as it will.
 
 Every Show reads well with one item as with many: one post in a Grid, Latest or Carousel is a lead, its cover beside
 its words (a card again on a phone); one page in a Gallery, Browser Frames or Showcase takes the row, up to 880px; one
-page in a Mosaic takes the row; and Contents with no pages under its front page draws no empty Contents. A design page
+page in a Mosaic takes the row; and Contents with no pages under its front page draws no empty Contents. A site page
 is never cropped (its words would be cut): Mosaic sets each page whole in its tile, with a band at the foot for its
 name.
 
@@ -248,7 +248,7 @@ name.
 - **Abuse**: a form question that asks for a password or card details stops a publish on a free address, as the
   site's own fields do ([Abuse](../040-publishing/abuse.md) "Checks before a publish").
 
-## Designs
+## Sites
 
 - The chosen pages of a livedesign design, each drawn by livedesign's own SVG export at publish and served as a
   picture from the site's address (never inline), with its page name as its words.

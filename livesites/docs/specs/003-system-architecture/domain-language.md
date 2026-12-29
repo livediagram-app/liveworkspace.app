@@ -3,10 +3,11 @@
 ## Site
 
 What a person makes in livesites is a **Site** (plural Sites): one website. It is never a "document" in copy, a spec or
-the Explorer, and never a "design" in copy either: in the code a site is still the fork's design model
-(`packages/design`, the `/design/<id>` route, `apiNoun: 'design'` in `@liveworkspace/sites`, the Drive kind
-`livesites.design`), kept so the editor, the api and the room stay one with livedesign's; the words a person reads say
-Site. `packages/design/src/design-naming.test.ts` holds the line on "document". The DOM's `document` and the
+the Explorer, and never a "design", in copy or in code: `siteId`, `/api/sites`, the `/site/<id>` route, `apiNoun:
+'site'` in `@liveworkspace/sites`, the Drive kind `livesites.site`, the `*_site` tools and the room's `site` table.
+"Design" stays only as a craft (the Design panel, design tokens, `@livesites/design`, the package that holds the site's
+model) and for livedesign's own designs (a connected Designs section, Start From a livedesign Wireframe).
+`packages/design/src/site-naming.test.ts` holds the line on "document". The DOM's `document` and the
 platform's shared names (an OpenAPI document, `@liveworkspace/api-schema/document-*`) keep theirs.
 
 | Term                  | Means                                                                                                    | Never called                         |
@@ -19,7 +20,7 @@ platform's shared names (an OpenAPI document, `@liveworkspace/api-schema/documen
 | **breakpoint**        | One of the three widths a page is laid out at: Desktop 1440, Tablet 834, Phone 402                       | device, viewport, screen size        |
 | **override**          | A style set at a smaller breakpoint than the one it cascades from, marked with a dot                     | variant, responsive style            |
 | **Theme**             | The site's type pairing, contrast scale, palette, shape and motion, edited in Theme Studio               | skin, template, style kit            |
-| **connected content** | A section or route filled from another app's item (an article, a knowledgebase page, a form, a design)   | embed (an embed is an element), feed |
+| **connected content** | A section or route filled from another app's item (an article, a knowledgebase page, a form, a site)     | embed (an embed is an element), feed |
 | **Started From**      | The livedesign wireframe a site was made from, kept as a link                                            | source, parent, origin               |
 | **Publish**           | Building the site into static files and serving them at its addresses                                    | deploy, export, go live              |
 | **address**           | Where a published site is served: its free `<name>.livesites.app` or a custom domain (Pro)               | URL, host, endpoint (in copy)        |
@@ -31,14 +32,14 @@ platform's shared names (an OpenAPI document, `@liveworkspace/api-schema/documen
 
 ## Mode, kind and template
 
-Three words describe how a design and its tabs differ. They answer different questions and are never
+Three words describe how a site and its tabs differ. They answer different questions and are never
 interchangeable. These are design decisions, taken before any feature that uses them.
 
-| Term         | Answers                      | Values                            | Where it lives                                |
-| ------------ | ---------------------------- | --------------------------------- | --------------------------------------------- |
-| **mode**     | How is a tab worked on?      | Pages (`EditorMode`)              | Per tab, the same for everyone; `Tab.opensIn` |
-| **kind**     | What is a tab?               | the general tab (`TabKind`)       | `Tab.kind`                                    |
-| **template** | What was a design made from? | a Pages template (`TemplateKind`) | Captured once, at creation                    |
+| Term         | Answers                    | Values                            | Where it lives                                |
+| ------------ | -------------------------- | --------------------------------- | --------------------------------------------- |
+| **mode**     | How is a tab worked on?    | Pages (`EditorMode`)              | Per tab, the same for everyone; `Tab.opensIn` |
+| **kind**     | What is a tab?             | the general tab (`TabKind`)       | `Tab.kind`                                    |
+| **template** | What was a site made from? | a Pages template (`TemplateKind`) | Captured once, at creation                    |
 
 ### Mode
 
@@ -48,7 +49,7 @@ interchangeable. These are design decisions, taken before any feature that uses 
 - A tab stores the mode it **opens in**. A stored mode from livediagram (Diagram, Draw, Workshop, Plan, or Pages'
   old names Illustrate and Infographic), a `/new?mode=` link or an `opens-in:` filter all read as Pages
   (`parseEditorMode`).
-- A mode is never a type of design or tab.
+- A mode is never a type of site or tab.
 
 ### Kind
 
@@ -66,7 +67,7 @@ interchangeable. These are design decisions, taken before any feature that uses 
 
 ### Template
 
-- A **template** is what a design was made from. It shapes the starting pages of a tab and then has no further
+- A **template** is what a site was made from. It shapes the starting pages of a tab and then has no further
   hold on it.
 - A template is never a kind or a type: a portfolio site is a general tab made from a Portfolios template, whose
   pages are wireframe pages.
@@ -106,7 +107,7 @@ The words for a program working on sites for a person ([Agents](../024-agents/RE
 | **ref**            | The short name a view prints for an element: its id, or its shortest unique id prefix                   | handle (that is a mention), alias       |
 | **selector**       | An expression matching one or more elements (a ref, `type:sticky`, `in:f1`)                             | query, filter (that is the Explorer's)  |
 | **access level**   | What a share link, embed or token admits: Viewer, Participant or Editor (`view`, `participate`, `edit`) | permission, scope (the field is `role`) |
-| **ownership**      | The owner's powers over a design (sharing, delete, move), apart from any level                          | admin, edit level                       |
+| **ownership**      | The owner's powers over a site (sharing, delete, move), apart from any level                            | admin, edit level                       |
 
 - **Participant** is the access level; a person's name and colour (their profile, kept by the liveworkspace accounts Worker) are their
   **display identity**.
@@ -114,7 +115,7 @@ The words for a program working on sites for a person ([Agents](../024-agents/RE
 - A CLI **command** and an MCP **tool** are the two front doors to one **verb** (`tab.view`, `element.set`).
 - What an agent reads says **Site** too: the CLI's resource is `site` (`livesites site ls`, `design` and `doc` kept as
   aliases), and every tool text, hint and refusal names a site. The MCP tools keep the fork's names
-  (`create_design`, `designId`), which the one MCP serves as `create_site`
+  (`create_site`, `siteId`), which the one MCP serves as `create_site`
   ([MCP server](../015-api/mcp-server.md#415a-words-a-site)).
 
 ## Colours
@@ -127,7 +128,7 @@ The words for choosing a colour ([Colour picker](../004-interface-design/colour-
 | **standard colours**     | The ten named colours every picker offers (Ink or White, Grey, Red ... Pink)                      | stock colours, presets              |
 | **tone**                 | Which version of the standard colours a picker offers: `strong` (lines, text) or `soft` (fills)   | shade, variant, a drawing finish    |
 | **theme colours**        | The active theme's own colours, offered on the canvas only                                        | presets                             |
-| **Custom colours**       | The colours picked with + in the design, kept with its tabs                                       | custom swatches, recent colours     |
+| **Custom colours**       | The colours picked with + in the site, kept with its tabs                                         | custom swatches, recent colours     |
 | **custom colour editor** | The square, hue, hex and eyedropper panel that **Add a custom colour** (four coloured dots) opens | colour wheel, native picker         |
 | **skin**                 | Where and how a picker opens: inline, field, swatch button                                        | variant, mode                       |
 
@@ -160,13 +161,13 @@ The words for the editor framed beside code ([Workbench embeds](../013-workspace
 
 ## Offline
 
-**Offline** is the name for the place a design saved only in this browser lives
-([Offline Mode](../006-design/offline-mode.md)): its Space in the sidebar, beside My Work and the teams, its view and folders, its tile on
+**Offline** is the name for the place a site saved only in this browser lives
+([Offline Mode](../006-site/offline-mode.md)): its Space in the sidebar, beside My Work and the teams, its view and folders, its tile on
 Home, and the pill on its Explorer rows and cards (Archived, the Trash, Most Used and Recent, the Inbox, the editor's
-Explorer panel), and the editor's badge on such a design (the pill at the top of an open design, and the editor's own
+Explorer panel), and the editor's badge on such a site (the pill at the top of an open site, and the editor's own
 copy). The Explorer first called the place "This Browser", then "Browser Storage" (the owner's rename of 2026-11-10,
 for clarity); "Browser Storage" renamed to "Offline" by the owner on 2026-11-19, the day the editor's badge went
-from "This Browser" to "Offline" too. A design is **kept Offline**, never "Local Only" or "Local Browser". "Offline Mode" stays the name of the feature, and code may say `offline` and `thisBrowser`.
+from "This Browser" to "Offline" too. A site is **kept Offline**, never "Local Only" or "Local Browser". "Offline Mode" stays the name of the feature, and code may say `offline` and `thisBrowser`.
 
 ## Names in a sentence
 

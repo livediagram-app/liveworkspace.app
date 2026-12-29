@@ -4,7 +4,7 @@ A wide, semi-transparent freehand marker stroke, for calling attention to things
 
 ## Not in the palette
 
-No page kind's palette offers a Highlighter ([Pages mode](../007-editor/pages-mode.md) "The palette's kind"), and Search offers only what the current page's palette offers ([Canvas and palette](canvas-and-palette.md) "Search panel"), so livesites has no way to start a highlight. A highlight a design already holds, or one that arrives another way (pasted from another board, written by an agent), is a full element: it loads, renders, selects, restyles and exports as below. A logo page draws with its Pen, Pencil and markers instead ([Drawing tools](../023-draw-mode/drawing-tools.md)).
+No page kind's palette offers a Highlighter ([Pages mode](../007-editor/pages-mode.md) "The palette's kind"), and Search offers only what the current page's palette offers ([Canvas and palette](canvas-and-palette.md) "Search panel"), so livesites has no way to start a highlight. A highlight a site already holds, or one that arrives another way (pasted from another board, written by an agent), is a full element: it loads, renders, selects, restyles and exports as below. A logo page draws with its Pen, Pencil and markers instead ([Drawing tools](../023-draw-mode/drawing-tools.md)).
 
 ## Model
 

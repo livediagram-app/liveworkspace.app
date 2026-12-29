@@ -2,7 +2,7 @@
 
 How an agent (the MCP tools and the CLI's verbs, [Agents](README.md)) reads and makes the pages of a tab:
 wireframe pages, one per route of a site ([Pages](../007-editor/pages-mode.md),
-[Wireframe pages](../007-editor/wireframe-pages.md)). People with the design open see an agent's pages arrive at
+[Wireframe pages](../007-editor/wireframe-pages.md)). People with the site open see an agent's pages arrive at
 once, as anyone's.
 
 The bar: an agent asked to "lay out a sign-in page" or "add a pricing page" makes it on a wireframe page on the first try, and
@@ -20,16 +20,16 @@ is never told a change worked when it shows on no page.
 ## The front doors
 
 - **MCP**: `change_pages` ([MCP server](../015-api/mcp-server.md#49d-the-pages-tools)), the `pages`
-  view of `read_design`, and `style_design`, whose restyle is a [`tab_style`](#tab_style) change on the same route.
+  view of `read_site`, and `style_site`, whose restyle is a [`tab_style`](#tab_style) change on the same route.
 - **CLI**: `page ls` (the `pages` view) and `page set` (`change_pages`) ([CLI](../015-api/cli.md)).
-- Both go through one api route, `POST /api/designs/:id/tabs/:tabId/pages`, over one pure engine shared with
+- Both go through one api route, `POST /api/sites/:id/tabs/:tabId/pages`, over one pure engine shared with
   the editor, so an agent's page edit is exactly the edit the page panel makes.
-- `create_design` with a Pages template (`wireframe-website`, `wireframe-blog`, `blank-wireframe-browser`, ...)
+- `create_site` with a Pages template (`wireframe-website`, `wireframe-blog`, `blank-wireframe-browser`, ...)
   still make a tab on its pages; `change_pages` then changes it.
 
 ## Which tab
 
-- `change_pages` takes an optional `tabId`. Absent, it acts on the design's first tab.
+- `change_pages` takes an optional `tabId`. Absent, it acts on the site's first tab.
 - A locked tab is refused (`tab_locked`).
 
 ## Naming a page
@@ -64,7 +64,7 @@ changes before it would have done.
 - **The first page's choice**: while the tab's only page is unchosen and empty, an `add` of a kind makes that page
   the kind (`withPageKindChosen`) instead of adding a second page, so a fresh Pages tab does not keep an empty
   first page. Likewise a blank of the kind asked for (the tab's only page already of that kind, unnamed and holding
-  nothing, as a blank wireframe makes it) becomes the page added, so a design made from it does not open on an
+  nothing, as a blank wireframe makes it) becomes the page added, so a site made from it does not open on an
   empty page. A wireframe blank is one only for the `device` asked for (or none asked); any other stays and the new page follows it.
 - **A delete of the page an add took**: once an `add` has taken the first page that way, the empty page is gone, so a
   later `delete` in the same call naming that page (by place or id) means the empty page and is done already: it
@@ -130,11 +130,11 @@ body[0] "Presenter name · October 2026"`), so a page is not shared still readin
 - **The answer**: one line per change ("Added page 3 (wireframe, iPhone) from layout Sign In", "Deleted page 2 and 4
   elements on it"), then the tab's pages as they now are: place, id, name, kind, size and orientation, the page's
   rectangle on the canvas (`x, y, width, height`) and how many elements are on it. Elements are put onto a page with
-  `update_design`, at coordinates inside its rectangle.
+  `update_site`, at coordinates inside its rectangle.
 - **A laid-out page's texts**: each page this call laid out (an `add` with a `layout`, or a `layout` change) also
-  lists its `texts`, `{ ref, slot, text, sample? }` for every text on it (`sample: true` on one still holding the layout's sample, given no words; an eval run of the pitch deck asked for it, to tell leftovers from its own words) in the layout's order: the ref `update_design` and the
+  lists its `texts`, `{ ref, slot, text, sample? }` for every text on it (`sample: true` on one still holding the layout's sample, given no words; an eval run of the pitch deck asked for it, to tell leftovers from its own words) in the layout's order: the ref `update_site` and the
   views take, its slot (`title`, `subtitle`, `bullets[0]`, `body[2]`, `figures[0]`, a list's by its index), and its words, cut to 80 characters with an ellipsis. So the sample
-  text left to replace, and its ref, come back in the answer rather than from a `read_design` call. Bounded for the
+  text left to replace, and its ref, come back in the answer rather than from a `read_site` call. Bounded for the
   150,000-character tool result: texts are listed page by page while they fit 60,000 characters; a page past it has
   none, and one line says which pages those are and that the `pages` view lists them.
 
@@ -142,7 +142,7 @@ body[0] "Presenter name · October 2026"`), so a page is not shared still readin
 
 `{ op: 'tab_style', theme?, finish?, font? }`: the tab's style, as the Tab Style dialog sets it
 ([Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents)). The route takes it in any batch; the MCP sends it
-alone, from `style_design` ([MCP server](../015-api/mcp-server.md#49g-restyling-a-tab-style_design)), and
+alone, from `style_site` ([MCP server](../015-api/mcp-server.md#49g-restyling-a-tab-style_site)), and
 `change_pages` does not offer it.
 
 - At least one field. `theme` is a theme id the catalogue holds, `finish` one of `flexible`, `professional`, `sketch`,
@@ -155,17 +155,17 @@ alone, from `style_design` ([MCP server](../015-api/mcp-server.md#49g-restyling-
 
 ## Reading: the `pages` view
 
-`read_design` with `view: "pages"` (the CLI's `page ls`, and `read --view pages`) answers, for a Pages tab:
+`read_site` with `view: "pages"` (the CLI's `page ls`, and `read --view pages`) answers, for a Pages tab:
 
 - each page in row order: place, id, name, kind, size and orientation, the rectangle, background, locked, and the
-  refs of the elements on it (the outline's refs, [Design views](design-views.md));
+  refs of the elements on it (the outline's refs, [Design views](site-views.md));
 - the layouts each kind on the tab offers, by id and label.
 
 The view keeps to the read budget. The outline's header names a Pages tab's page count and points at the view.
 
 ## The route
 
-`POST /api/designs/:id/tabs/:tabId/pages` with `{ pages: PageChange[], base?: rev }`.
+`POST /api/sites/:id/tabs/:tabId/pages` with `{ pages: PageChange[], base?: rev }`.
 
 - Open to anyone who may edit the tab (a person's session or an API token); a read-only token is refused as every
   write is.
@@ -173,7 +173,7 @@ The view keeps to the read budget. The outline's header names a Pages tab's page
   changeset write (so their ops are recorded, merged into later saves, relayed and revertible), the pages with
   them in the same batch. A revision that moved meanwhile is read again and applied
   once more; a second move answers `409 tab_busy`.
-- Relays to the design's room what an editor's own edit sends: the changeset's element ops, a `tab-meta`
+- Relays to the site's room what an editor's own edit sends: the changeset's element ops, a `tab-meta`
   patch of the tab fields that changed (`pages`, and a `tab_style`'s `theme`, backdrop, `newPageBackground`, `finish`
   and `font`). The room
   relays without reading them, as it does an editor's.

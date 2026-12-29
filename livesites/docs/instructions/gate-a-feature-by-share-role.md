@@ -1,6 +1,6 @@
 # Gate a feature by share role
 
-Every feature that a shared design can reach decides what an **Editor**, a **Participant** and a **Viewer** may do
+Every feature that a shared site can reach decides what an **Editor**, a **Participant** and a **Viewer** may do
 with it ([Share roles](../specs/013-workspace/share-roles.md)). Do this while specifying, not after: a feature built
 for Editors alone either leaks to a Participant (who is `isReadOnly` but still commits) or tells a Viewer to do
 something it cannot.
@@ -22,7 +22,7 @@ something it cannot.
    `can.resize`, `can.writeText`, `can.remove` per element; add a flag there (with the Viewer branch `false`) when
    none fits. Structural hooks take `structureBlocked` / `structureCreateBlocked`.
 5. **Hide, do not dead-end.** A control the session cannot use is not rendered, or renders inert. A tool that
-   changes the design carries `mutates: true` in `CANVAS_TOOLS` (`apps/live/lib/editor-commands.ts`), which keeps it
+   changes the site carries `mutates: true` in `CANVAS_TOOLS` (`apps/live/lib/editor-commands.ts`), which keeps it
    out of read-only command lists and the Participant's selection modes.
 6. **Check the copy.** Every empty state, hint, hover card and toast the feature shows: would a Participant or Viewer
    be told to do something it cannot? Give them a description instead (see the comment empty
@@ -30,6 +30,6 @@ something it cannot.
 7. **Lock it with tests.** At least: the server refuses the forbidden write for a Participant and a Viewer; the
    editor capability (or gate) is false for a Viewer and right for a Participant. The role tests that must keep
    passing: `participant-content.leak.test.ts`, `editor-capabilities.test.ts`, `participant-palette.test.ts`,
-   `design-room-participant.test.ts`.
-8. **Look at it as each role.** Open the design through a Participant link and a Viewer link (`/design/shared?s=`)
+   `site-room-participant.test.ts`.
+8. **Look at it as each role.** Open the site through a Participant link and a Viewer link (`/site/shared?s=`)
    and try the feature; a guest browser profile per role keeps the identities apart.

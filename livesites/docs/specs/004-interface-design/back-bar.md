@@ -72,4 +72,4 @@ Back), and to the level above when the page was opened fresh with nothing behind
 ## Share roles
 
 The bar is navigation only. Editor, Participant and Viewer see and use it alike wherever the surface it sits in is
-open to them; it never changes the design.
+open to them; it never changes the site.

@@ -36,21 +36,21 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   with `site`, as change_site sends); reverting the changeset takes back its elements only.
   attributed and revertable.
 - **Ids** given with `id=` name the new element, so later operations in the same changeset can refer to it. An id is
-  a slug id (`^[a-z][a-z0-9_-]{0,23}$`, as [Design views](design-views.md#refs) defines it). Without one, a new
+  a slug id (`^[a-z][a-z0-9_-]{0,23}$`, as [Design views](site-views.md#refs) defines it). Without one, a new
   element takes the slug of its label, or of its kind when it has none (`arrow`, `arrow-2`).
 - **Fields** are named by the aliases below or by any stored field of the element's type, as the
   [element format](../015-api/mcp-server.md) names it. Fields that travel live between people (comment threads,
   checklist ticks) are not changed by edit operations; comments have their own endpoints. A named `x`, `y`,
   `width` or `height` is a stored, absolute coordinate.
-- **Values** use the design's vocabulary: `shape=stadium` (off-vocabulary shapes coerced as the MCP does),
+- **Values** use the site's vocabulary: `shape=stadium` (off-vocabulary shapes coerced as the MCP does),
   `fill=green` (a theme slot: `theme`, the theme's own colour, or one of the six hues the Quick Style bar offers
   for that theme, which follow a theme change; a hex value is accepted with the warning `colour_overrides_theme`,
   a sticky's colours excepted, which take the sticky palette's names), `text=sm`, `note="…"`, `line=angled`. A shape's
   label over 40 characters keeps the heading and moves the full text into the note; an arrow's
   label is cut; a sticky's or a text's label is its content and is kept whole. Every style key a
-  [view](design-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
+  [view](site-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
-- **Links.** `link=` takes a web or mail address as a [view](design-views.md) prints it (`link=https://…`, a bare host given
+- **Links.** `link=` takes a web or mail address as a [view](site-views.md) prints it (`link=https://…`, a bare host given
   https) and stores it as a link; a link to a tab or document is its JSON object. Any other text is `invalid_value`.
   Raw elements take an address the same way.
 - **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`, `note`) and as runs
@@ -65,13 +65,13 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   takes (a `textSize` may also be a pixel number, as a Step number stores one; an arrow's `strokeWidth` is a number of px, and only an arrow's: a box's is `none` to `extra-thick`), as the MCP's whole-element check does: `textSize=xl` used to be stored and drawn as tiny overlapping text.
 - **Components** ([Components](../009-elements/components.md)). An instance is placed with an ordinary `add`:
   `add instance componentId=<id> [width= height=] [<placement>]`, the main's frame its box when no size is given
-  (the [`components` view](design-views.md#the-views) lists the ids). A main the design does not hold is refused
+  (the [`components` view](site-views.md#the-views) lists the ids). A main the site does not hold is refused
   (`invalid_value`, naming the mains). Its overrides are an ordinary field: `set <instance>
 componentOverrides={"<main element id>":{"label":"Home","fillColor":"#0ea5e9"}}` names every override (fields
   `label`, `fillColor`, `strokeColor`, `textColor`, `iconId`), and `componentOverrides=` clears them. `detach`
   replaces an instance, in its place in the stack, with the main's elements as that instance draws them (its
   overrides, scale, rotation and layer), each with a fresh slug id; arrows pinned to it keep that end as a free
-  point. `detach` of an element that is not an instance, or whose main the design does not hold, is refused
+  point. `detach` of an element that is not an instance, or whose main the site does not hold, is refused
   (`invalid_value`). An edit session's fields (`componentEditBy`, `componentMember`) are a person's and refused.
   Making a component and changing a main are not edit operations: they write the library
   ([CLI](../015-api/cli.md) `component make` / `component set`, the MCP's `change_components`).
@@ -108,7 +108,7 @@ labels; several matches are refused with the candidates. `selected` with nothing
 `layout` act on many by nature: `wrap`'s members are each ref or quoted label given, plus whatever its other tokens
 match together.
 
-**Membership** is the smallest frame holding an element's centre, the rule [views](design-views.md) nest
+**Membership** is the smallest frame holding an element's centre, the rule [views](site-views.md) nest
 by; it decides `in:`, what `wrap` would capture, what a moved frame carries and the membership lines of a result.
 The editor's drag carries by the same rule ([Canvas and palette](../008-canvas/canvas-and-palette.md)), so an agent's
 `move` and a person's drag take the same elements along.
@@ -232,5 +232,5 @@ One pure engine, `@livesites/edit-operations`, on top of `@livesites/design`:
   created.
 - Refs, slug ids, kind words, membership and the content origin come from `@livesites/design`, shared with the
   views and the lint, as do the label cap and the MCP's normalisation.
-- The api runs it for every changeset, handing it the design's mains (`components`) only when an operation places
+- The api runs it for every changeset, handing it the site's mains (`components`) only when an operation places
   or detaches an instance; the CLI runs it only to parse and to print.

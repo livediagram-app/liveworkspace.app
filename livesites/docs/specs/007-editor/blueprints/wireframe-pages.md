@@ -66,7 +66,7 @@ Derived from [Wireframe pages](../wireframe-pages.md). The page machinery it ext
 | `apps/live/components/panels/inspect/`                                                  | `InspectPanel`, `InspectSpacingBox`, `inspect-panel-parts` (sections, copyable value cells, swatches)                            |
 | `packages/design/src/page-link.ts` (+ test)                                             | Screen links: the stored shape, `isWellFormedLinkField`, `resolveScreenLink`, `screenName`, `describeScreenLink`                 |
 | `packages/design/src/validate.ts`                                                       | The `link` field check in `COMMON_FIELD_CHECKS` (`SCREEN_LINK_RULE`)                                                             |
-| `packages/design-views/src/attributes.ts`                                               | `link=page:<pageId>`, `link=back`, `transition=`, `broken` (`ViewModel.pageIds`)                                                 |
+| `packages/site-views/src/attributes.ts`                                                 | `link=page:<pageId>`, `link=back`, `transition=`, `broken` (`ViewModel.pageIds`)                                                 |
 | `packages/agent-verbs/src/mcp/element-docs.ts`                                          | `SCREEN_LINKS`: the element format's screen link facts                                                                           |
 | `apps/live/lib/link-label.ts`, `components/canvas/LinkCardView.tsx`                     | A screen link's hover line (`describeLink(link, tabs, pages)`) and a link card holding one                                       |
 | `apps/live/hooks/canvas/useElementLinks.ts`                                             | `followLink` leaves a screen link to Prototype mode                                                                              |
@@ -182,7 +182,7 @@ Going to a wireframe page fits the whole device, with the fit's zoom capped at `
 - Export: `exportInspectedElement` renders the element and what it holds (`containerContents`, `withAttached`) with
   `renderTabToCanvas`/`renderTabToSvg` at `{ scale, padding: 0, transparent: true, pattern: false, surface }`.
 - Copy Inspect Link: the visitor's `sessionShareCode`, else `inspectViewLink` over `indexClient.listShareLinks`;
-  never creates a link. None: open the Share dialog with a toast. An offline design gets no button.
+  never creates a link. None: open the Share dialog with a toast. An offline site gets no button.
 
 ### Screen links
 
@@ -193,7 +193,7 @@ Going to a wireframe page fits the whole device, with the fit's zoom capped at `
   of 1 to `PAGE_LINK_ID_MAX` characters, and either kind a `transition` in `PAGE_LINK_TRANSITIONS` or none; anything
   else is refused naming `link` with `SCREEN_LINK_RULE` (`invalid_result` for edit operations, `invalid` for a
   Participant's op, the api's design schema for a save). Every other link kind passes unchecked, as before, so no
-  stored design starts failing. Whether `pageId` is on the tab is never a validation question.
+  stored site starts failing. Whether `pageId` is on the tab is never a validation question.
 - **Resolution.** `resolveScreenLink(link, pages)` answers `{ state: 'page', page, index }`, `{ state: 'back' }` or
   `{ state: 'broken' }` (no page of the tab has that id); it never throws, for any `pages`. Every reader (the
   marker, the menu, the player, the Flow view, the views) goes through it, so a broken link reads alike everywhere.
@@ -246,7 +246,7 @@ transition? }`, `transition` omitted when Instant. A `here` row is `disabled`. T
   `wireframeTabPages(pagesOf(activeTab))` (the tab's first page is a wireframe page); a visitor's name card leaves it in place. Its press
   calls `openPrototype(currentPageIdNow())`. The shared `EditorHeader` draws `leadAction` first among its right-edge
   actions.
-- **The address.** `usePrototypeHost` reads `wantsPrototype(location.search)` once, when the design is hydrated and the
+- **The address.** `usePrototypeHost` reads `wantsPrototype(location.search)` once, when the site is hydrated and the
   active tab loaded; on a wireframe tab it calls `openPrototype(null)`. `?prototype=0` or `false` is no ask.
 - **Store.** `prototype-player-store.ts` holds `{ open, startId }` behind `useSyncExternalStore`; `openPrototype`
   tracks `Canvas · Used · Prototype` once per opening. `EditorCanvasHost` mounts `PrototypePlayer` while it is open,
@@ -287,7 +287,7 @@ transition, direction: 'forward' | 'back', seq }` (`transition` the link's `page
 - **Copy Prototype Link.** `copyFlaggedViewLink({ withFlag: withPrototype, ... })`, Inspect's routine made shared:
   the visitor's `sessionShareCode`, else `inspectViewLink` over `indexClient.listShareLinks`; none opens Share with
   "Make a Viewer link, then copy the Prototype link."; tracks `UI · Copied · PrototypeLink`. Offered when
-  `sessionShareCode !== null || (canShareDesign && !offline)`.
+  `sessionShareCode !== null || (canShareSite && !offline)`.
 - **Phone.** `useIsMobileViewport`: the stage fills `100dvh` on black with no padding, the bar a floating pill
   (`top: atLeastInset('8px', 'top')`, side padding `safeInlinePadding('8px')`), the screen's `viewBox` the screen rect.
   Each screen layer is inset by `safeInset(side)` on all four sides (`PHONE_LAYER`), so the screen fits inside the
@@ -364,14 +364,14 @@ transition, direction: 'forward' | 'back', seq }` (`transition` the link's `page
 ## Interfaces and contracts
 
 - `Page` fields: `kind: 'wireframe'`, `device?: WireframeDeviceId`, `orientation?: PageOrientation`,
-  `frameLook?: WireframeFrameLook`, `systemBars?: boolean`; validated by the api with the design schema.
+  `frameLook?: WireframeFrameLook`, `systemBars?: boolean`; validated by the api with the site schema.
 - `change_pages` ([MCP server](../../015-api/mcp-server.md)): `{ op: 'add', kind: 'wireframe', device? }`;
   `{ op: 'set', page, frameLook?, systemBars?, orientation? }`; a `set` naming a device, or a wireframe field on
   another kind of page, is refused `not_a_wireframe` (`packages/api-schema/src/pages.ts`). A page's rectangle answer
   carries the safe area beside the page's rect.
-- Screen links: `update_design` elements and edit operations' `set` take `link` as a stored field; views print
+- Screen links: `update_site` elements and edit operations' `set` take `link` as a stored field; views print
   `link=page:<pageId>` or `link=back`, then `transition=<t>` when not instant and the `broken` flag when the page id is
-  not in `ViewModel.pageIds` ([Design views](../../024-agents/blueprints/design-views.md) `VW28`).
+  not in `ViewModel.pageIds` ([Design views](../../024-agents/blueprints/site-views.md) `VW28`).
 
 ## Errors and edge cases
 
@@ -426,7 +426,7 @@ Played) and `UI · Copied · PrototypeLink` (counted in Share Links Copied). Flo
 | The target, its page and lines; the link and its Viewer link; the export's name and options                                                                                                                                                                                                                                          | `apps/live/lib/inspect-target.test.ts`, `inspect-link.test.ts`, `inspect-export.test.ts`                                                                                                                                                                                      |
 | Screen links: shape, transitions, resolution, a deleted page reading as broken, naming, the `link` check                                                                                                                                                                                                                             | `packages/design/src/page-link.test.ts`                                                                                                                                                                                                                                       |
 | A Participant sets a screen link on its own element only; a malformed one is refused                                                                                                                                                                                                                                                 | `packages/design/src/participant-content.test.ts` ("screen links")                                                                                                                                                                                                            |
-| Agents set a screen link and are refused a malformed one; views print it; the element format names it                                                                                                                                                                                                                                | `packages/edit-operations/src/operations/set.test.ts`, `packages/design-views/src/attributes.test.ts`, `packages/agent-verbs/src/mcp/schema.test.ts`                                                                                                                          |
+| Agents set a screen link and are refused a malformed one; views print it; the element format names it                                                                                                                                                                                                                                | `packages/edit-operations/src/operations/set.test.ts`, `packages/site-views/src/attributes.test.ts`, `packages/agent-verbs/src/mcp/schema.test.ts`                                                                                                                            |
 | Roles: Editor any, Participant its own, Viewer none; every role plays; the editor leaves screen links alone                                                                                                                                                                                                                          | `apps/live/lib/editor-capabilities.test.ts`, `hooks/canvas/useElementLinks.test.ts`, `lib/link-label.test.ts`, `components/canvas/LinkCardView.test.tsx`                                                                                                                      |
 | Screen mode: the screens, This screen, Back, the transition, the broken note; opening on it; the role gate                                                                                                                                                                                                                           | `apps/live/components/dialogs/LinkPickerDialog.screen.test.tsx`, `apps/live/lib/screen-link-choices.test.ts`                                                                                                                                                                  |
 | The handle: when it shows (roles, lock, edit, page kind, page count), drop on a screen, own screen, off, Escape, a press opens the menu                                                                                                                                                                                              | `apps/live/components/canvas/ScreenLinkHandle.test.tsx`, `apps/live/lib/screen-link-choices.test.ts`                                                                                                                                                                          |

@@ -6,10 +6,10 @@ Derived from [New version prompt](../new-version-prompt.md).
 
 | Term                 | Identifier                   | Meaning                                                                   |
 | -------------------- | ---------------------------- | ------------------------------------------------------------------------- |
-| Design format number | `DESIGN_FORMAT`              | The version of the stored design shapes                                   |
-| Format header        | `DESIGN_FORMAT_HEADER`       | `X-Livesites-Format`, on every api response                               |
+| Design format number | `SITE_FORMAT`                | The version of the stored site shapes                                     |
+| Format header        | `SITE_FORMAT_HEADER`         | `X-Livesites-Format`, on every api response                               |
 | Room format message  | `{ kind: 'format'; format }` | The room's number, sent to each socket on `hello`                         |
-| Server format        | `serverDesignFormat()`       | The highest number this page has heard from the server                    |
+| Server format        | `serverSiteFormat()`         | The highest number this page has heard from the server                    |
 | Newer editor live    | `checkLiveEditor()`          | What a reload would load: the page's build meta against `EDITOR_BUILD_ID` |
 | Prompt               | `NewVersionPrompt`           | The status panel offering "Reload"                                        |
 
@@ -17,37 +17,37 @@ Derived from [New version prompt](../new-version-prompt.md).
 
 | File                                                               | Responsibility                                                                                        |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `packages/api-schema/src/design-format.ts`                         | `DESIGN_FORMAT`, `DESIGN_FORMAT_HEADER`, `parseDesignFormat`                                          |
+| `packages/api-schema/src/site-format.ts`                           | `SITE_FORMAT`, `SITE_FORMAT_HEADER`, `parseSiteFormat`                                                |
 | `apps/api/src/server-release-header.ts`                            | `withServerRelease(response, buildId)`: the headers on every response but a 101                       |
 | `apps/api/src/index.ts`                                            | The worker's `fetch` returns `withServerRelease(..., env.BUILD_ID)`                                   |
 | `apps/api/src/responses.ts`                                        | `CORS_HEADERS` exposes the header                                                                     |
-| `apps/api/src/design-room/design-room.ts`                          | Sends the room format message on `hello`                                                              |
+| `apps/api/src/site-room/site-room.ts`                              | Sends the room format message on `hello`                                                              |
 | `packages/api-schema/src/room-messages.ts`                         | The `format` kind on `ServerMessage` and `RoomIncoming`                                               |
 | `apps/live/lib/server-release.ts`                                  | The page's server release store (format number and build id, docs/specs/016-platform/stale-builds.md) |
 | `apps/live/lib/api/core.ts`                                        | `apiFetch` notes the header                                                                           |
 | `apps/live/lib/api/room.ts`                                        | The room client notes the message                                                                     |
 | `../packages/workbench/src/lib/reload-when-saved.ts`               | `reloadWhenSaved`: wait for a settled save, then reload, or give up                                   |
-| `apps/live/components/chrome/NewVersionPrompt.tsx`                 | This editor's binding of the shared prompt: its name, `DESIGN_FORMAT`, store, meta name and build id  |
+| `apps/live/components/chrome/NewVersionPrompt.tsx`                 | This editor's binding of the shared prompt: its name, `SITE_FORMAT`, store, meta name and build id    |
 | `../packages/workbench/src/components/chrome/NewVersionPrompt.tsx` | The prompt, shared by all five editors                                                                |
 | `../packages/workbench/src/hooks/ui/useNewerEditorLive.ts`         | Waits until a reload would load a newer editor: checks, the minute, the bound, hidden pauses          |
 | `../packages/workbench/src/lib/live-editor-build.ts`               | `checkLiveEditor`: one GET of the page, its build meta read and compared                              |
-| `apps/live/app/design/[id]/useAutosave.ts`                         | Returns `hasUnsavedChanges()`                                                                         |
-| `apps/live/app/design/[id]/EditorView.tsx`                         | Mounts the prompt with `hasUnsavedChanges`                                                            |
+| `apps/live/app/site/[id]/useAutosave.ts`                           | Returns `hasUnsavedChanges()`                                                                         |
+| `apps/live/app/site/[id]/EditorView.tsx`                           | Mounts the prompt with `hasUnsavedChanges`                                                            |
 
 ## Interfaces and contracts
 
 ```ts
-// packages/api-schema/src/design-format.ts
-export const DESIGN_FORMAT = 2;
-export const DESIGN_FORMAT_HEADER = 'X-Livesites-Format';
-export function parseDesignFormat(value: unknown): number | null; // a positive integer or null
+// packages/api-schema/src/site-format.ts
+export const SITE_FORMAT = 2;
+export const SITE_FORMAT_HEADER = 'X-Livesites-Format';
+export function parseSiteFormat(value: unknown): number | null; // a positive integer or null
 
 // apps/api/src/server-release-header.ts
 export function withServerRelease(response: Response, buildId: string | null | undefined): Response;
 
 // apps/live/lib/server-release.ts
-export function noteServerDesignFormat(value: unknown): void; // ignores anything unparsable
-export function serverDesignFormat(): number | null;
+export function noteServerSiteFormat(value: unknown): void; // ignores anything unparsable
+export function serverSiteFormat(): number | null;
 export function subscribeServerRelease(listener: () => void): () => void;
 export function resetServerReleaseForTests(): void;
 
@@ -71,7 +71,7 @@ export function NewVersionPrompt(props: {
 export const STILL_ARRIVING = 'The new version is still on its way. Try again in a minute.';
 export function NewVersionPrompt(props: {
   product: string; // 'livesites'
-  editorFormat: number; // DESIGN_FORMAT
+  editorFormat: number; // SITE_FORMAT
   serverFormat: () => number | null;
   subscribe: (listener: () => void) => () => void;
   buildMetaName: string; // 'livesites-build'
@@ -108,12 +108,12 @@ export function checkLiveEditor(opts: {
   a selector is never read as one; the first tag carrying `name="<metaName>"` gives its `content`,
   empty or unterminated content null.
 
-- `parseDesignFormat`: a number or numeric string that is a safe positive integer; anything
+- `parseSiteFormat`: a number or numeric string that is a safe positive integer; anything
   else null.
 - `withServerRelease`: returns the response itself for status 101 (a WebSocket upgrade carries
   its socket and must not be rebuilt); otherwise a response with the header set, rebuilt from
   body, status and headers when the original's headers are immutable.
-- `noteServerDesignFormat` keeps the maximum seen and notifies listeners only when it rises.
+- `noteServerSiteFormat` keeps the maximum seen and notifies listeners only when it rises.
 
 ## Behaviour and state
 
@@ -198,9 +198,9 @@ The number is not a secret and grants nothing; a forged value can only show a re
 
 | Rule                                                                        | Test                                                                    |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Format parsing                                                              | `packages/api-schema/src/design-format.test.ts`                         |
+| Format parsing                                                              | `packages/api-schema/src/site-format.test.ts`                           |
 | Header on responses, not on a 101; CORS exposes it                          | `apps/api/src/server-release-header.test.ts`                            |
-| Room sends its format on hello                                              | `apps/api/src/design-room.test.ts`                                      |
+| Room sends its format on hello                                              | `apps/api/src/site-room.test.ts`                                        |
 | Store keeps the maximum, notifies on rise, ignores junk                     | `apps/live/lib/server-release.test.ts`                                  |
 | `apiFetch` and the room client note the number                              | `apps/live/lib/api/core.test.ts`, `apps/live/lib/api/room.test.ts`      |
 | Reload waits for a settled save, gives up after the wait                    | `../packages/workbench/src/lib/reload-when-saved.test.ts`               |
@@ -208,14 +208,14 @@ The number is not a secret and grants nothing; a forged value can only show a re
 | Waits while the same build is served: the minute, the bound, hidden pauses  | `../packages/workbench/src/hooks/ui/useNewerEditorLive.test.tsx`        |
 | Prompt states, copy, role, keyboard, telemetry, Reload held while arriving  | `../packages/workbench/src/components/chrome/NewVersionPrompt.test.tsx` |
 | This editor's binding: its format, store and copy                           | `apps/live/components/chrome/NewVersionPrompt.test.tsx`                 |
-| `hasUnsavedChanges`                                                         | `apps/live/app/design/[id]/useAutosave.test.tsx`                        |
+| `hasUnsavedChanges`                                                         | `apps/live/app/site/[id]/useAutosave.test.tsx`                          |
 | An older editor against a newer server (Playwright)                         | `apps/live/e2e/new-version-prompt.spec.ts`                              |
 
 ## Constants and configuration
 
 | Constant                | Value  | Provenance                                                                  | Safe range        |
 | ----------------------- | ------ | --------------------------------------------------------------------------- | ----------------- |
-| `DESIGN_FORMAT`         | 2      | Packed stroke points                                                        | rises by 1 only   |
+| `SITE_FORMAT`           | 2      | Packed stroke points                                                        | rises by 1 only   |
 | `RELOAD_SAVE_WAIT_MS`   | 10,000 | Autosave debounce 600 ms plus a slow save                                   | 3,000 to 30,000   |
 | `RELOAD_SAVE_POLL_MS`   | 200    | Imperceptible wait, a local check only                                      | 50 to 1,000       |
 | `LIVE_BUILD_POLL_MS`    | 60,000 | One small request a minute during a deploy window                           | 30,000 to 300,000 |

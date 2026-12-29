@@ -51,7 +51,7 @@ Scope, by file:
 | `../packages/workbench/src/components/sheet-links/SheetLinkSection.tsx`                                                              | The Data section's Sheet row: Link to Sheet, Linked to, Update, Change, Unlink                                                                                          |
 | `../packages/workbench/src/components/sheet-links/LinkSheetDialog.tsx`                                                               | The Link to Sheet dialog: plan, sheet, range, preview of the series it draws (`drawnTable`) (loaded on demand)                                                          |
 | `../packages/workbench/src/lib/relative-now.ts`                                                                                      | `useRelativeNow`: the shared 30 s clock the Linked to line reads                                                                                                        |
-| `apps/api/src/design-room/design-room.ts`                                                                                            | The `source-changed` door: `sourceChanged` hands `tellSourceChanged` (`@liveworkspace/index-app`) the room                                                              |
+| `apps/api/src/site-room/site-room.ts`                                                                                                | The `source-changed` door: `sourceChanged` hands `tellSourceChanged` (`@liveworkspace/index-app`) the room                                                              |
 | `apps/live/components/canvas/EditorCanvasHost.tsx`                                                                                   | Passes `themeChartPalette(getTheme(activeTab.theme))` to the canvas                                                                                                     |
 
 ## Domain and naming
@@ -228,7 +228,7 @@ can.level === 'edit' && !isReadOnly`, `commit = commitElements`, `tick = tickEle
 4. **Quiet save**: for an Editor, a live read whose fields or names differ from the element's (`sameChartData`,
    `sameSource`) is saved with `tick` (no undo step), one tick for every chart a read changed.
 5. **Unlink**: commits the chart without `chartSheetSource`, telemetry `ChartSheetUnlink`.
-6. **Freezing**: `withoutSheetSources(elements)` in the file export (`apps/api/src/design-room/design-file.ts`); the
+6. **Freezing**: `withoutSheetSources(elements)` in the file export (`apps/api/src/site-room/site-file.ts`); the
    Community copy and visitor's read drop the link in `@liveworkspace/community` `redactElementsForCommunity`.
 7. **Not linked yet** (`chartSheetPending: true`, a boolean in `CHART_LOOK_CHECKS`): `svgPieChart`, `svgBarChart` and
    `svgLineChart` (`@liveworkspace/element-model/svg-render-charts`) wrap the marks in
@@ -300,7 +300,7 @@ data rows → `null`.
 | `chartSheetSource`                         | persisted | not linked; dropped by the file export and Community copies |
 | colour ramps, layout rects                 | derived   | recomputed per render                                       |
 
-Field names keep the `pie*` prefix across all three charts so saved designs need no migration.
+Field names keep the `pie*` prefix across all three charts so saved sites need no migration.
 Palette ids are permanent; names may change.
 
 ## Errors and edge cases
@@ -396,7 +396,7 @@ fallbacks are silent [GE12].
 | Link dialog: plan, sheet, range, preview, refusals; Sheet row: Editor only, Update, Unlink | LinkSheetDialog and SheetLinkSection cases                                                                                                 | `../packages/workbench/src/components/sheet-links/LinkSheetDialog.test.tsx`                             |
 | Host: live over saved, Unlink, Link to Sheet for an Editor only                            | SheetLinksHost cases                                                                                                                       | `../packages/workbench/src/components/sheet-links/SheetLinkedCharts.test.tsx`                           |
 | Source validated, frozen in exports and copies                                             | chart sheet source cases                                                                                                                   | `../packages/element-model/src/chart-sheet-source.test.ts`, `apps/api/src/routes/internal-file.test.ts` |
-| The room's `source-changed` frame                                                          | source changed cases                                                                                                                       | `apps/api/src/design-room/source-changed.test.ts`                                                       |
+| The room's `source-changed` frame                                                          | source changed cases                                                                                                                       | `apps/api/src/site-room/source-changed.test.ts`                                                         |
 
 ## Constants and configuration
 

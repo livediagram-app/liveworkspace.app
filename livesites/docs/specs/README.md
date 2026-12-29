@@ -13,14 +13,14 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./003-system-architecture/README.md - when touching source layout, the test setup, console logging, or cross-cutting code structure
 - ./004-interface-design/README.md - when working on the visual language: colour, fonts, motion, accessibility, shared UI mechanics
 - ./005-project-roadmap/README.md - when asking where the product is now and what is still ahead
-- ./006-design/README.md - when working on the design model and its domain language: tabs, pages, layers, storage, snapshots, offline designs, stroke points
+- ./006-site/README.md - when working on the site model and its domain language: tabs, pages, layers, storage, snapshots, offline sites, stroke points
 - ./007-editor/README.md - when working on the live editor shell: routes, Pages (a site's pages at each breakpoint), preferences, panels, tours (incl. Show Me), AI, command palette
 - ./008-canvas/README.md - when working on canvas tools and gestures: arrows, snapping, sizing, corner radius, finishes (Flexible / Professional / Sketch / Marker), tool panels and the Quick Style bar
 - ./009-elements/README.md - when adding or changing an element kind or its content
 - ./010-palette/README.md - when working on the palette: categories, per-kind layouts and Popular, icon and sticker catalogues, presets
 - ./011-theme/README.md - when working on tab themes: built-in and multi-colour themes
 - ./012-collaboration/README.md - when working on realtime, comments, actions or the room (and what became of presenting)
-- ./013-workspace/README.md - when working on the Explorer, its filters, folders, default folders, teams, tags, share links, the Trash or the empty design clean-up
+- ./013-workspace/README.md - when working on the Explorer, its filters, folders, default folders, teams, tags, share links, the Trash or the empty site clean-up
 - ./014-identity/README.md - when working on auth, guest access, profiles or account email
 - ./015-api/README.md - when working on the api worker, its OpenAPI design, tokens, the MCP server or the CLI
 - ./016-platform/README.md - when working on routing, deployment or the staging environment, the new version prompt and stale builds, or web performance (what a page loads up front)
@@ -29,8 +29,8 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./019-marketing/README.md - when working on the marketing site, comparison pages or outbound assets
 - ./020-import-export/README.md - when working on imported images or export fidelity
 - ./023-draw-mode/README.md - when working on the drawing tools logo pages use: the markers, shape recognition while drawing, and the Pen (the Path tool)
-- ./024-agents/README.md - when an agent reads, writes or comments on designs: changesets, presence, views, edit operations, lint
-- ./025-community/README.md - when working on the Community: publishing a design, the gallery, the community link, likes, reports, My Shares and the landing page's featured six
+- ./024-agents/README.md - when an agent reads, writes or comments on sites: changesets, presence, views, edit operations, lint
+- ./025-community/README.md - when working on the Community: publishing a site, the gallery, the community link, likes, reports, My Shares and the landing page's featured six
 - ./028-animation/README.md - when working on element animations: the animation set each element takes (Shape, Text, Sticky, Drawing, Media, Table), the per-set menu categories, reveals, loops and the quality bar
 - ./030-site/README.md - when working on a site's data (pages, routes, sections, overrides, the Theme) or how it renders
 - ./040-publishing/README.md - when working on Publish: the static build, hosting at `<name>.livesites.app`, the Publish panel, speed checks, custom domains (Pro), reports and takedown

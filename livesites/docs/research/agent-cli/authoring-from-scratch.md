@@ -162,7 +162,7 @@ for human-arranged tabs, where the global layout must not run.
 
 Templates are the right start for anything that is not a node graph: retrospectives, kanban,
 story maps, personas, swimlane journeys. The MCP already does `list_templates` → create with
-`template` → `update_design` ops. The CLI should mirror it, with two additions:
+`template` → `update_site` ops. The CLI should mirror it, with two additions:
 
 - `template list` stays metadata only (kind, title, one line), grouped by category; about 15
   tokens a row, so all 68 cost about 1,000 tokens. A `--category` filter keeps it smaller.
@@ -203,7 +203,7 @@ Resolution:
 "Owns the tab" is detectable: the tab was created through the API with `source` from the CLI
 or MCP, and its element positions still equal the last layout the CLI wrote (the CLI can
 store a layout fingerprint in its local state, or the api can record it). That detection
-is a design fork (§11).
+is a site fork (§11).
 
 ## 6. Seeing the result: the feedback channels compared
 
@@ -466,12 +466,12 @@ $ livesites graph render arch.yaml -o /tmp/arch.png
 
 A multimodal agent opens the PNG and sees clients on the left, the gateway fanning out to
 auth, orders and inventory, each database beside its service, and the `OrderPlaced` label on
-its own edge. It creates the design:
+its own edge. It creates the site:
 
 ```bash
 $ livesites doc create "Shop architecture" --tab Overview -f arch.yaml
 created shop-architecture (d_7Kq2) · tab Overview (t_1) · 15 nodes · lint clean
-https://livesites.app/design/d_7Kq2
+https://livesites.app/site/d_7Kq2
 ```
 
 Total feedback cost of the loop: two lint reports and a comparison (about 300 tokens) plus one

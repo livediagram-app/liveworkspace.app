@@ -5,19 +5,19 @@ mention shows as a chip in the thread, puts the thread on the teammate's
 [Inbox](../013-workspace/inbox.md), and, if their settings allow, emails them.
 
 It is the comment-thread sibling of [Assigned actions](assigned-actions.md): the same
-people can be named (the design's team), the same Inbox collects it,
+people can be named (the site's team), the same Inbox collects it,
 and the same kind of best-effort, server-verified email carries it.
 
 ## Who can be mentioned
 
-The **members of the team whose library holds the design**, joined and
+The **members of the team whose library holds the site**, joined and
 invited, except yourself. That is exactly the Assign Action picker's rule
 ([Assigned actions](assigned-actions.md) §2), for the same reason: a mention should reach someone
-who can open the design and read the thread, and a teammate on another team
+who can open the site and read the thread, and a teammate on another team
 almost certainly cannot.
 
-- On a **personal design** or for a **guest** there is nobody to mention.
-  Typing `@` then shows one quiet row, "Mention teammates on a team design",
+- On a **personal site** or for a **guest** there is nobody to mention.
+  Typing `@` then shows one quiet row, "Mention teammates on a team site",
   and nothing is inserted.
 - An **invited** member (no account yet) can be mentioned. They are keyed by
   their membership row, like an invited assignee, and get the email at their
@@ -62,7 +62,7 @@ list is sanitised (shape, caps, string fields only; anything malformed is
 dropped); on an **existing** comment it is locked to what was stored, so
 nobody can retarget someone else's mention. A forged mention can at worst put
 a thread on the named person's Inbox, and that page only ever lists
-designs they can already open (the library scoping, [Inbox](../013-workspace/inbox.md) §4).
+sites they can already open (the library scoping, [Inbox](../013-workspace/inbox.md) §4).
 
 ## Reading a mention
 
@@ -80,9 +80,9 @@ sees", which holds everywhere a comment is read, live frames and copies included
 The thread index (`collab_threads`) gains `mentioned_ids`: the distinct user
 ids and member ids mentioned anywhere in the thread. The Inbox's
 thread query includes a thread when the reader is **mentioned** in it, as
-well as when they commented or own the design, still scoped to designs they
+well as when they commented or own the site, still scoped to sites they
 can open. The thread row carries `mentionsYou`, and its hint reads
-**Mentioned you** (it wins over "On your design"). A resolved thread leaves the
+**Mentioned you** (it wins over "On your site"). A resolved thread leaves the
 page as every thread does.
 
 ## The email
@@ -90,27 +90,27 @@ page as every thread does.
 The api sends the mention emails itself, after it stores a comment that
 mentions teammates: a comment posted through the comment routes, or new
 comments arriving with a tab save (`apps/api/src/routes/comment-routes.ts`,
-`tab-put-route.ts`). Only a signed-in person's comment on a team design sends
+`tab-put-route.ts`). Only a signed-in person's comment on a team site sends
 them (never an API token's), and they are best-effort: the comment has
 already persisted, and a failure is logged and swallowed.
 
 The server decides everything that matters:
 
-- The design is in a team's library, and its team is the one whose people
+- The site is in a team's library, and its team is the one whose people
   can be mentioned.
 - Each mention resolves to a member of that team (joined or invited) other
   than the caller; anything else is skipped silently. At most 20.
 - The author name comes from the caller's verified identity (participant
-  profile, else email), and the design name from the design row, never the
+  profile, else email), and the site name from the site row, never the
   body.
 - Each recipient's **"Someone Mentions Me in a Comment"** preference
   (`notifyMentions`, default on) is honoured; an invited member with no
   account has no preferences and is emailed at their invite address.
 - The email
   quotes the first 280 characters of the comment, cut at a word with an ellipsis.
-- Each email is **claimed** before it goes (`notify_claims`, in the design's own SQLite): a hash of the author, design, recipient and the comment's text is sent at most once per 24 hours
+- Each email is **claimed** before it goes (`notify_claims`, in the site's own SQLite): a hash of the author, design, recipient and the comment's text is sent at most once per 24 hours
   (`NOTIFY_EMAIL_DEDUPE_MS`), so a replayed request emails nobody twice, and one
-  author's action-assigned and mention emails together are capped at 60 an hour across all their designs
+  author's action-assigned and mention emails together are capped at 60 an hour across all their sites
   (`NOTIFY_EMAILS_PER_SENDER_PER_HOUR`, counted in the author's own per-person store by `@liveworkspace/index-app`
   `claimNotice`). A refused claim sends nothing and logs
   `[notify-email] skipped`; claims past the longest window are dropped as new ones are claimed, and a purged
@@ -120,7 +120,7 @@ The server decides everything that matters:
   one gets past the dedupe, and the hourly cap is the bound.
 
 The email reads **"{author} mentioned you in {design}"**, quotes the
-comment, and has one button, **Open the design**. It is sent only when email is
+comment, and has one button, **Open the site**. It is sent only when email is
 configured (the `EMAIL` binding, [Transactional email](../014-identity/transactional-email.md)).
 
 ## Setting
@@ -135,7 +135,7 @@ not sent), alongside the existing `Comment · Added`.
 
 ## Not in scope
 
-- Mentioning people outside the design's team, or everyone (`@here`).
+- Mentioning people outside the site's team, or everyone (`@here`).
 - In-app notifications beyond the Inbox.
 - Changing a comment's mentions by editing it. A comment's author may edit its words through the comment endpoints
   ([Agent presence](../024-agents/agent-presence.md) "Edit and delete own": the API, the MCP and the CLI; the

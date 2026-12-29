@@ -23,7 +23,7 @@ function and a test here; nothing here adds design.
 | verbs           | `changePages`, `pagesTabOf`                                                                                                                                                                   | `packages/agent-verbs/src/pages/pages-calls.ts`                               |
 | MCP tools       | `change_pages` (`mcpChangePages`)                                                                                                                                                             | `packages/agent-verbs/src/mcp/pages-schema.ts`, `apps/mcp/src/pages-tools.ts` |
 | CLI verbs       | `page.ls`, `page.set` (`pagesVerbs`)                                                                                                                                                          | `packages/agent-verbs/src/verbs/pages.ts`                                     |
-| view            | `pages` in `TAB_VIEW_NAMES`, rendered by `pagesView`                                                                                                                                          | `packages/design-views/src/pages.ts`                                          |
+| view            | `pages` in `TAB_VIEW_NAMES`, rendered by `pagesView`                                                                                                                                          | `packages/site-views/src/pages.ts`                                            |
 
 Banned synonyms: "slide deck" for a tab of pages (it is a tab of pages),
 "template" for a layout.
@@ -82,7 +82,7 @@ which change 1 made the page it added; nothing deleted.`; otherwise `pageRemoved
 
 ### Route
 
-`POST /api/designs/:id/tabs/:tabId/pages`, JSON body:
+`POST /api/sites/:id/tabs/:tabId/pages`, JSON body:
 
 ```ts
 { pages: PageChange[] }                // 1..50
@@ -146,19 +146,19 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 
 ### MCP
 
-- `change_pages` `{ designId, tabId?, changes: PageChange[] (1..50) }`, behaviour `destructive`, output
-  `{ designId, tabId, lines, pages, rev, url }`, each page with `texts?` `{ ref, slot, text }[]`; a change's `text`
+- `change_pages` `{ siteId, tabId?, changes: PageChange[] (1..50) }`, behaviour `destructive`, output
+  `{ siteId, tabId, lines, pages, rev, url }`, each page with `texts?` `{ ref, slot, text }[]`; a change's `text`
   is a strict zod object of the four slots; a refusal is a tool error, `Change n: …`
   counting from 1.
 - Which tab, before the route (`pagesTabOf`): the one named, else the first.
 - Every input and output property `.describe()`d; layout ids described by kind in `change_pages`'s `layout`
   description, generated from `layoutCatalogueFor`.
-- `read_design` `view` enum gains `pages`.
+- `read_site` `view` enum gains `pages`.
 - The server instructions (`SERVER_INSTRUCTIONS`, `packages/agent-verbs/src/mcp/element-docs.ts`, re-exported by
   `schema.ts`) gain a paragraph: a tab holds wireframe pages, each framed as its device (browser, iPad, iPhone), what
-  `change_pages` does, how a site starts (`create_design` with template `blank-wireframe-browser`,
+  `change_pages` does, how a site starts (`create_site` with template `blank-wireframe-browser`,
   `blank-wireframe-tablet` or `blank-wireframe-phone`, or `blank` otherwise), and that a layout's sample text is
-  found in the `pages` view and replaced with `update_design`.
+  found in the `pages` view and replaced with `update_site`.
 
 ### CLI
 
@@ -222,10 +222,10 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 
 ## Observability
 
-- `[pages-agent] applied` `{ designId, tabId, changes, rev }`.
-- `[pages-agent] refused` `{ designId, tabId, code, change }`.
-- `[pages-agent] stale-retry` `{ designId, tabId }`; `[pages-agent] busy`.
-- `[pages-agent] relay-missed` `{ designId, tabId, op }`.
+- `[pages-agent] applied` `{ siteId, tabId, changes, rev }`.
+- `[pages-agent] refused` `{ siteId, tabId, code, change }`.
+- `[pages-agent] stale-retry` `{ siteId, tabId }`; `[pages-agent] busy`.
+- `[pages-agent] relay-missed` `{ siteId, tabId, op }`.
 
 ## Testing
 
@@ -238,7 +238,7 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 | Pure edits match the editor                   | `packages/design/src/pages-edits.test.ts`, the editor's own page-edit tests           |
 | One kind a tab (`kind_not_offered`)           | `pages-edits.test.ts`, `page-changes.test.ts` "one kind a tab"                        |
 | Route gate, write, changeset, relay, refusals | `apps/api/src/routes/tab-pages-route.test.ts`                                         |
-| The `pages` view and header                   | `packages/design-views/src/pages.test.ts`, `render-view.test.ts`                      |
+| The `pages` view and header                   | `packages/site-views/src/pages.test.ts`, `render-view.test.ts`                        |
 | Tools, parity, output schema                  | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`    |
 | Which tab (verbs), CLI verbs                  | `packages/agent-verbs/src/verbs/pages.test.ts`                                        |
 | Icon ids                                      | `packages/edit-operations/src/fields.test.ts`, `../packages/icons/src/search.test.ts` |

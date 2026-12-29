@@ -1,6 +1,6 @@
 # Community
 
-**Community** is livesites's public gallery of designs people are proud of. A signed-in owner **publishes** a design to
+**Community** is livesites's public gallery of sites people are proud of. A signed-in owner **publishes** a site to
 Community with a title, a description, a category and a few tags; anyone can browse the gallery, filter it, open a
 post's design read-only, like it, and make their own copy of it. Its pages are liveworkspace.app's one Community page, served at
 livesites's `/community` by livesites's router, and it shows in the landing page's **From the Community** section.
@@ -10,11 +10,11 @@ livesites's `/community` by livesites's router, and it shows in the landing page
 The **listings** (posts, tags, likes, copies, reports, hidden) are kept by liveworkspace, in its Community service at
 `liveworkspace.app/api/community`, shared by every liveworkspace app and described in
 [liveworkspace's Community](../../../../liveworkspace/docs/specs/007-community/community.md), which also sets what every
-app's Community has in common and the shared pieces it is built from. livesites keeps the **designs**: who owns one,
+app's Community has in common and the shared pieces it is built from. livesites keeps the **sites**: who owns one,
 whether it may be published, its community link, and the link's doors (the read-only view, the card image and
 copying). The Community pages are liveworkspace.app's, served under livesites's address (see "The gallery" below); they
 read the gallery, posts, likes and reports straight from the service, `livesites.app` posts by default; livesites's api publishes, edits and removes a post on the owner's behalf, answers My Shares, and tells the service
-where each published design stands (public, closed, away or gone) right after a change and from the design's own room
+where each published site stands (public, closed, away or gone) right after a change and from the site's own room
 every ten minutes. A post hidden after reports closes its link here within those ten minutes.
 
 livesites had a Community of its own until October 2026, removed while the products split into their own sites. This
@@ -29,7 +29,7 @@ A logo, a wireframe or an edited photo someone is proud of has nowhere to be see
 - **Community**: the feature as a whole; the page at `/community`. Its name in copy is always Community. The
   **gallery** is its browsing page, the landing page **showcases** it and invites people to **Explore the
   Community**.
-- **Post**: one design published to Community. A design has at most one post.
+- **Post**: one site published to Community. A site has at most one post.
 - **Author**: the signed-in owner who published the post, shown by their name and colour, or as "Anonymous" when
   they chose to share anonymously. Their owner id is never exposed.
 - **Category**: exactly one per post, from livesites's closed set (below). **Tag**: zero to five per post, normalised
@@ -64,31 +64,31 @@ categories](../../../../liveworkspace/docs/specs/007-community/community.md#movi
 | `other`      | Something Else | Anything that fits nowhere above.                  |
 
 The month's most liked posts in each category also show in the editor's template start, after that category's
-templates ([Start Designing "From the Community"](../007-editor/start-diagramming.md#from-the-community)).
+templates ([Start Building "From the Community"](../007-editor/start-diagramming.md#from-the-community)).
 
 ## What a post shows
 
-A post is **live**: it always shows the design's latest saved state, never a snapshot taken at publish time, every
-one of its pages. Editing the design after publishing changes what Community shows on the next load; an open
+A post is **live**: it always shows the site's latest saved state, never a snapshot taken at publish time, every
+one of its pages. Editing the site after publishing changes what Community shows on the next load; an open
 viewer does not stream changes. The publish dialog says so plainly.
 
 ## Publishing
 
-- **Who**: the design's owner, signed in. A guest sees the Community tab with a one-line explanation and **Sign In to
+- **Who**: the site's owner, signed in. A guest sees the Community tab with a one-line explanation and **Sign In to
   Share** (the editor itself never asks anyone to sign in; only publishing does). A team library's design
-  ([Team shared designs](../013-workspace/team-shared-designs.md)) cannot be published: it is not one person's to give away. A
-  post its design's current owner did not make (it came with the design from a team library) is not theirs: their Share
+  ([Team shared sites](../013-workspace/team-shared-sites.md)) cannot be published: it is not one person's to give away. A
+  post its site's current owner did not make (it came with the site from a team library) is not theirs: their Share
   dialog shows none, and publishing replaces it with their own.
 - **Share roles**: only the owner publishes, edits a listing or removes it. An Editor, Participant or Viewer of a
-  shared design sees no Community tab (the Share dialog's Passes are the owner's too). Through a community link everyone,
+  shared site sees no Community tab (the Share dialog's Passes are the owner's too). Through a community link everyone,
   the author included, is a Viewer of a content-only pass (below).
 - **Where**: the **Community** tab of the shared Share dialog, beside Passes, the same everywhere it opens: the
   editor's Share, livesites's Explorer, and the Explorer on liveworkspace.app. Unpublished, it invites the owner to share
-  the design with the Community; published, it shows the post (title, category, likes, copies), a link to it, **Edit
+  the site with the Community; published, it shows the post (title, category, likes, copies), a link to it, **Edit
   Listing** and **Remove From Community**; hidden, it says **Hidden after reports** with neither.
 - **Something to show**: its first tab's first page has at least one element or a photo (counted, never rendered): that page is the post's card picture. When the editor holds that tab and it is empty, the tab holds **Share to
   Community** and says why beside it: "Add something to your first page before sharing: it is the picture on your Community card." Elsewhere the server's refusal says it.
-- **The Publish dialog** asks for a **Title** (3 to 80 characters, prefilled with the design's name), a
+- **The Publish dialog** asks for a **Title** (3 to 80 characters, prefilled with the site's name), a
   **Description** (20 to 500, with a live counter and a prompt: what it shows, how you made it, how someone could
   reuse it), one **Category** (compact chips, the chosen one's description beneath) and up to five **Tags** (chips,
   with suggestions from the most used). **Share Anonymously** is on by default. A preview shows the card as it will
@@ -99,10 +99,10 @@ viewer does not stream changes. The publish dialog says so plainly.
 - **Edit Listing** updates the title, description, category, tags and anonymity; likes, copies and the publish date
   stay. **Remove From Community** asks in place (**Keep It**, **Remove**) and deletes the post with its likes, copies
   and reports; copies people already made are theirs.
-- A share password and a post exclude each other: a design with a password can't be published ("Remove the share
+- A share password and a post exclude each other: a site with a password can't be published ("Remove the share
   password to share it to the Community."), and a listed post locks Password Protection ("Remove it from the
   Community to set a password.").
-- **Public**: while the post is listed, the design's visibility badge reads **Public** in the editor header and on every
+- **Public**: while the post is listed, the site's visibility badge reads **Public** in the editor header and on every
   Explorer row and card (it wins over Private, Shared and Team; only Offline beats it). A post that is not
   public gives no badge.
 - An owner can have at most 50 posts in livesites's Community.
@@ -127,8 +127,8 @@ Shares, its telemetry and its help centre, as liveworkspace's
   My Shares inside its right edge; a grid of cards (the post's live image, title, category, up to three tags, the
   author, when it was shared, likes and copies) that cascade in; Load More (24 per page); the query in the URL;
   skeleton, empty and error states.
-- **Post** (`/community/post?id=<postId>`): an interactive read-only preview of the design (its embed), the title
-  block, and the actions: **Make a Copy** and **Open Design** side by side, then Like, the copy count and Report;
+- **Post** (`/community/post?id=<postId>`): an interactive read-only preview of the site (its embed), the title
+  block, and the actions: **Make a Copy** and **Open Site** side by side, then Like, the copy count and Report;
   **More Like This** below. A missing, removed or hidden post shows a friendly not-found.
 - **Search engines**: the router's Community step (`routeCommunity` from `@liveworkspace/community-site/router`)
   makes the gallery's head livesites's (`Community | livesites`, canonical `https://www.livesites.app/community`), gives each
@@ -139,28 +139,28 @@ Shares, its telemetry and its help centre, as liveworkspace's
 
 ## Viewing a post's design
 
-A post opens its design through a dedicated **community link**: a view-role share link the post owns, never expiring,
-covering every tab, not listed among the owner's share links. Visitors never join the design's room (no presence, no
+A post opens its site through a dedicated **community link**: a view-role share link the post owns, never expiring,
+covering every tab, not listed among the owner's share links. Visitors never join the site's room (no presence, no
 cursors, no live stream), are not asked their name, are not added to "Shared with you", and the author is not
-emailed. It is a **content-only pass**: it reads the design, its tabs and images, and copies it; no other door answers
-it, including any added later. What it shows is redacted for strangers: comment threads and their authors, who actions are assigned to and by, a Participant's adder key on what they added, and who has a component's edit session open (an instance mid-session reads as edited by **someone**, drawn as before) stay out; the design carries no owner
-name, colour, folder or origin, and every card image and per-tab image is drawn from the redacted design. While the post
+emailed. It is a **content-only pass**: it reads the site, its tabs and images, and copies it; no other door answers
+it, including any added later. What it shows is redacted for strangers: comment threads and their authors, who actions are assigned to and by, a Participant's adder key on what they added, and who has a component's edit session open (an instance mid-session reads as edited by **someone**, drawn as before) stay out; the site carries no owner
+name, colour, folder or origin, and every card image and per-tab image is drawn from the redacted site. While the post
 is not public the link grants nothing and answers only "not found". The viewer shows the slim **Community bar**
-("Shared to the Community by <author>", **Back to Community**, **Make a Copy**; the author gets **Edit Your Design**).
+("Shared to the Community by <author>", **Back to Community**, **Make a Copy**; the author gets **Edit Your Site**).
 
 Making a copy works as for any view link, signed in or not, and the copy carries exactly what the viewer shows. A
 copy through a Community link is named after the post. Each distinct person who copies counts once.
 
 ## Design lifecycle
 
-- **Trash**: moving the design to the Trash removes its post (its likes, copies and reports with it), unless reports
-  hid it, which stays final; its page shows not-found. Restoring the design does not bring the post back: its author
+- **Trash**: moving the site to the Trash removes its post (its likes, copies and reports with it), unless reports
+  hid it, which stays final; its page shows not-found. Restoring the site does not bring the post back: its author
   shares it to the Community again ([liveworkspace community.md](../../../../liveworkspace/docs/specs/007-community/community.md#what-lives-where)).
 - **Archiving** removes the post the same way, and unarchiving does not bring it back.
 - **Permanent delete** deletes the post. The gallery catches up within one Community sweep at most (about fifteen
   minutes); the post's link, card image and copy close at once. **Moving into a team library** stops it being listed.
-- **Deleting an account** deletes its posts at once, with its designs, and the copies it took stop counting.
-- **Copying** a published design does not publish the copy.
+- **Deleting an account** deletes its posts at once, with its sites, and the copies it took stop counting.
+- **Copying** a published site does not publish the copy.
 
 ## Likes, reports and moderation
 
@@ -176,7 +176,7 @@ marked **Hidden**, with **Your Shares** above them totalling posts, likes and co
 
 ## Featured on the home page
 
-The landing page carries a **From the Community** section, like livediagram's: six designs, the most liked over the
+The landing page carries a **From the Community** section, like livediagram's: six sites, the most liked over the
 last three months, topped up with the best of all time. Placeholder cards hold their space while they load. With
 fewer than six to show (a young Community, or the service unreachable), the section is not shown at all. **Explore the Community** leads to the gallery, with
 **How the Community Works** beside it. The service answers
@@ -185,7 +185,7 @@ fewer than six to show (a young Community, or the service unreachable), the sect
 ## Where Community is linked from
 
 - The Explorer panel's footer row of links, the shared site footer and the marketing sitemap (`/community`).
-- The Share dialog's **Community** tab, and the help articles **Sharing to the Community** and **Finding Designs in
+- The Share dialog's **Community** tab, and the help articles **Sharing to the Community** and **Finding Sites in
   the Community** under Collaboration, Sharing.
 
 ## Telemetry

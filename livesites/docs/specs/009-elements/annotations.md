@@ -32,7 +32,7 @@ and `note` is the plain-text mirror.
   marker), and Search offers only what the page's palette does
   ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Search panel"),
   so the editor has no tile for one. An agent adds one through its edit
-  operations (`add-kind.ts`, `createAnnotation`), and a design's annotations
+  operations (`add-kind.ts`, `createAnnotation`), and a site's annotations
   load, render and edit as below.
 - A new annotation is a fixed 44×44 marker (`ANNOTATION_SIZE`).
 

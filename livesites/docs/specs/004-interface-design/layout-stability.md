@@ -30,7 +30,7 @@ the user moves on purpose.
   of phase that follows the user's own action on that block (pressing
   Connect or Disconnect) may change the block's height, like expanding a
   section. Reserving for every message a component could ever show leaves
-  blocks of empty space and is itself a design fault.
+  blocks of empty space and is itself a site fault.
 - **Reserve only what can actually appear together.** A button that shows
   "Connect" in one phase and "Sync now" in another is sized for the labels
   of the phase it is in, not for every label it could ever carry.

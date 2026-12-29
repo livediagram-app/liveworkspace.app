@@ -1,6 +1,6 @@
 # Design structure
 
-A design is the top-level artifact users create. It is not a single canvas; it is a **collection of tabs**, each its own run of pages, with **links between elements across tabs**.
+A site is the top-level artifact users create. It is not a single canvas; it is a **collection of tabs**, each its own run of pages, with **links between elements across tabs**.
 
 ## Hierarchy
 
@@ -17,12 +17,12 @@ Design
  └─ ...
 ```
 
-- A design has **one or more tabs**. New designs start with a single empty tab.
+- A site has **one or more tabs**. New sites start with a single empty tab.
 - Each tab has its own independent canvas: pages, elements, layout, theme, optional lock state. Pages are themselves elements on the tab's canvas ([Pages mode](../007-editor/pages-mode.md)).
 - Tabs are **ordered**; users can drag-reorder them in the tab bar.
-- A design also holds a **component library** ([Components](../009-elements/components.md)): the mains its instances draw, the design's and not any tab's, so every tab can place them.
+- A site also holds a **component library** ([Components](../009-elements/components.md)): the mains its instances draw, the site's and not any tab's, so every tab can place them.
 - A tab has a name (default `"Tab 1"`, `"Tab 2"`, etc.) and is renameable.
-- **Auto-rename on first edit.** While a tab still has its default name (matching `^Tab \d+$`), editing the label of its first element renames the tab to that label. The rename only fires once: as soon as the tab name diverges from the default pattern (auto-rename or manual rename), subsequent label edits leave the tab name alone. This mirrors the design-name auto-fill from the default `Untitled design`.
+- **Auto-rename on first edit.** While a tab still has its default name (matching `^Tab \d+$`), editing the label of its first element renames the tab to that label. The rename only fires once: as soon as the tab name diverges from the default pattern (auto-rename or manual rename), subsequent label edits leave the tab name alone. This mirrors the design-name auto-fill from the default `Untitled site`.
 
 ## Cross-tab links
 
@@ -30,9 +30,9 @@ Any element on any canvas can **link to** something on another tab:
 
 - A link can target **a tab** (open that tab when clicked).
 - A link can target **a specific element on another tab** (open that tab and focus/scroll-to that element).
-- A link can target **another design** (`design` kind) or **an external URL** (`url` kind, opens in a new tab).
+- A link can target **another site** (`design` kind) or **an external URL** (`url` kind, opens in a new tab).
 
-Activating a tab/element/design link is a navigation action; a `url` link opens the external address. Each linked element renders a small "Follow link" badge whose hover card names the target ([Canvas and palette](../008-canvas/canvas-and-palette.md)).
+Activating a tab/element/site link is a navigation action; a `url` link opens the external address. Each linked element renders a small "Follow link" badge whose hover card names the target ([Canvas and palette](../008-canvas/canvas-and-palette.md)).
 
 ### Use cases
 
@@ -41,7 +41,7 @@ Activating a tab/element/design link is a navigation action; a `url` link opens 
 
 ## Data model
 
-Canonical types live in **`@livesites/design`**: that package is the source of truth for the cross-app shape (consumed by the live editor, the api worker, and any future code that handles designs). Everything is re-exported through `src/index.ts`, so consumers import from the package and never from a file inside it; the split below is for readability only and can change without touching a caller.
+Canonical types live in **`@livesites/design`**: that package is the source of truth for the cross-app shape (consumed by the live editor, the api worker, and any future code that handles sites). Everything is re-exported through `src/index.ts`, so consumers import from the package and never from a file inside it; the split below is for readability only and can change without touching a caller.
 
 | File               | Holds                                                                   |
 | ------------------ | ----------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ Treat the sketch below as a high-level outline; read the package for the full fi
 
 ```ts
 type LiveDoc = {
-  id: DesignId;
+  id: SiteId;
   name: string;
   shareable: boolean;
   folderId: string | null;
@@ -107,7 +107,7 @@ type Tab = {
 //                     textScale, the Shift-resize or re-fit scale. A stored autoWidth: true reads as 'fit')
 //   ImageElement     (boxed, references an R2-stored bitmap by imageId, see docs/specs/009-elements/images.md)
 //   ArrowElement     (from + to Endpoints, arrowStyle, arrowheadSize, optional label)
-//   FreehandElement  (boxed, carries its points as one packed block, docs/specs/006-design/stroke-points.md,
+//   FreehandElement  (boxed, carries its points as one packed block, docs/specs/006-site/stroke-points.md,
 //                     + optional auto-close flag for
 //                     filled custom shapes; rendered as an SVG path inside its bounding box;
 //                     drawn by the polygon tool, see docs/specs/008-canvas/polygon-tool.md)
@@ -119,7 +119,7 @@ type Element =
 type ElementLink =
   | { kind: 'tab'; tabId: TabId }
   | { kind: 'element'; tabId: TabId; elementId: ElementId }
-  | { kind: 'design'; designId: string; name: string }
+  | { kind: 'design'; siteId: string; name: string }
   | { kind: 'url'; url: string } // external address, opens in a new tab
   // A screen of this tab, or the screen shown before, played in Prototype mode
   // (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
@@ -127,16 +127,16 @@ type ElementLink =
   | { kind: 'back'; transition?: 'instant' | 'slide' | 'dissolve' };
 ```
 
-Persistence shape lives in [Api](../015-api/api.md) (per-tab rows in each design's own SQLite, in its Durable Object). The `apps/live/lib/api-client.ts` boundary serialises this same in-memory shape against the api worker.
+Persistence shape lives in [Api](../015-api/api.md) (per-tab rows in each site's own SQLite, in its Durable Object). The `apps/live/lib/api-client.ts` boundary serialises this same in-memory shape against the api worker.
 
 ### Colours are colours
 
 Every colour an element stores (its fill, stroke, text colour, a row's or a series' colour, a comment author's) is
 painted into CSS, some of it inside a `background` or a gradient. A colour that could load something from outside
-the design (a `url(...)`, an `image-set(...)`, an escape, or anything that leaves its CSS value) is no colour:
+the site (a `url(...)`, an `image-set(...)`, an escape, or anything that leaves its CSS value) is no colour:
 the stored-element migrations drop it wherever elements enter (a load, a peer's op, a paste, a file, an agent's
 write, the api's own reads and writes), and the element paints with that colour's default. Nothing in livesites
-fetches from outside a design ([Images](../009-elements/images.md) "External-URL images"), and a colour must not
+fetches from outside a site ([Images](../009-elements/images.md) "External-URL images"), and a colour must not
 become the way it does. The same rule holds for a participant's colour (refused by `PUT /api/participants/<id>`,
 blanked in a room hello).
 
@@ -149,7 +149,7 @@ An element's style fields are read by name or done arithmetic with: `padding`, `
 that is no colour is, and the element draws with that style's default. Only the type is checked: a name this build
 does not know is still a name and is kept, so an older browser never drops what a newer one wrote.
 
-### Why element IDs are unique across the whole design, not per tab
+### Why element IDs are unique across the whole site, not per tab
 
 Element IDs are design-scoped so cross-tab links are stable even if elements move between tabs (e.g. cut from Tab A, paste into Tab B). The id doesn't change; the link still resolves.
 
@@ -159,4 +159,4 @@ Element IDs are design-scoped so cross-tab links are stable even if elements mov
 - A `+` button on the tab bar adds a new empty tab and switches to it.
 - **Rename** a tab by double-clicking its label (inline input: Enter commits, Escape cancels). Also available via the per-tab ellipsis menu.
 - **Reorder** tabs by dragging a tab to a new position in the bar.
-- **Create a link** from the element's right-click context menu, click "Link Element", and pick a target (tab, element, another design, or an external URL); the link follows the element if it's moved.
+- **Create a link** from the element's right-click context menu, click "Link Element", and pick a target (tab, element, another site, or an external URL); the link follows the element if it's moved.

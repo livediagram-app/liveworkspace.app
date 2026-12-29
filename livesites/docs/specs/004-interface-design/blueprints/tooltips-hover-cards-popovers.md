@@ -98,7 +98,7 @@ which, for a tooltip or a preview, stamps that kind's warm-up clock.
 
 ### Invariants
 
-- **I1:** at most one hint is open in a design.
+- **I1:** at most one hint is open in a site.
 - **I2:** a tooltip (a preview) never opens from pointer hover sooner than `TOOLTIP_OPEN_DELAY_MS`
   (`PREVIEW_OPEN_DELAY_MS`) unless warm.
 - **I3:** keyboard-visible focus opens either hint in the same task; mouse focus opens nothing.
@@ -235,7 +235,7 @@ None. Hints persist nothing; the registry and warm-up clock are per page and res
 ## Security and trust
 
 Hints render text through React only: no `dangerouslySetInnerHTML`, no HTML from props. A label built from user data
-(a design name, a participant name) is escaped like any other text node. There is no network, storage or cross-origin
+(a site name, a participant name) is escaped like any other text node. There is no network, storage or cross-origin
 surface.
 
 ## Performance and limits

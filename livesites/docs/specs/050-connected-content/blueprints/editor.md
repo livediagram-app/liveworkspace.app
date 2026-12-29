@@ -19,7 +19,7 @@ Code: `apps/live/components/site/connected/`.
 | `live-badge.ts`           | The canvas's Live badge and the Updated pill, as rules in the frame's own style                     |
 | `disconnect.ts`           | `disconnectedSection`: the ordinary section Disconnect leaves, from the last read                   |
 
-- The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Designs), each a variant tile drawn
+- The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Sites), each a variant tile drawn
   with sample content; inserting one inserts the section unconnected and opens the sheet aimed at it
   (`setSiteEditor({ panel: 'connect', connectFor: sectionId })`).
 - `renderEditorPage(site, pageId, connected)`: connected sections' cache entries also key on their content object, so

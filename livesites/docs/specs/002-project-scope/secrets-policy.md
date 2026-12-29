@@ -29,8 +29,8 @@ Provisioned with `corepack pnpm keys install --env production` or `--env staging
 | `ACCOUNTS_URL` / `API_RESOURCE`                 | api                                                     | Pure-guest mode: no Bearer is verified, so every caller is a link visitor ([04](../014-identity/auth-and-guest-access.md))                                                                                                   |
 | `ACCOUNTS_CLIENT_ID` / `ACCOUNTS_CLIENT_SECRET` | api                                                     | Nobody can complete sign-in (`/api/auth/*` cannot swap a code or refresh a token)                                                                                                                                            |
 | `MEDIA_KEY`                                     | api                                                     | Image uploads and the gallery are off: every `/api/images*` endpoint answers 503 ([Images](../009-elements/images.md))                                                                                                       |
-| `DRIVE_KEY`                                     | api                                                     | liveworkspace's Drive mirror cannot export designs as files or import them ([drive.md](../../../../liveworkspace/docs/specs/005-drive/drive.md#the-apps))                                                                    |
-| `DATA_EXPORT_KEY`                               | api                                                     | liveworkspace's data export cannot read designs' comment threads with its own key (the index's key still opens the export door) ([data-export.md](../../../../liveworkspace/docs/specs/003-accounts/data-export.md))         |
+| `DRIVE_KEY`                                     | api                                                     | liveworkspace's Drive mirror cannot export sites as files or import them ([drive.md](../../../../liveworkspace/docs/specs/005-drive/drive.md#the-apps))                                                                      |
+| `DATA_EXPORT_KEY`                               | api                                                     | liveworkspace's data export cannot read sites' comment threads with its own key (the index's key still opens the export door) ([data-export.md](../../../../liveworkspace/docs/specs/003-accounts/data-export.md))           |
 | `MIGRATION_KEY`                                 | api                                                     | the one-time move from the old livediagram.app cannot write this app's parts with its own key (the index's key still opens the migration door); set only while the move runs ([migration.md](../../../../docs/migration.md)) |
 | `TELEMETRY_KEY`                                 | api, and liveworkspace-mcp as `LIVESITES_TELEMETRY_KEY` | The workers send no telemetry ([22](../017-telemetry/telemetry.md))                                                                                                                                                          |
 
@@ -60,7 +60,7 @@ Workers and server-only code read these from `env` bindings, not from `process.e
 
 ## `.env.example`
 
-Each app or worker that needs env vars ships a `.env.example` designing **which variables are required** with placeholder values:
+Each app or worker that needs env vars ships a `.env.example` building **which variables are required** with placeholder values:
 
 ```
 # Public, baked into the bundle

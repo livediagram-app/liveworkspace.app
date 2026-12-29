@@ -227,7 +227,7 @@ Design.
 
 ## Templates
 
-Start Designing ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
+Start Building ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
 and each flow under the category of what it is for ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)):
 
 - **Blank wireframes**, one empty wireframe page in a device, its kind already chosen: **Blank Phone
@@ -382,7 +382,7 @@ them as CSS or as plain values, and export a picture of it, with nothing on the 
   the gap across and the gap down when they stand apart, or the four insets when one sits within
   the other.
 - Hovering with nothing selected shows the hovered element's spacing to its neighbours.
-- The lines are chrome drawn over the canvas, the same at every zoom, never part of the design or
+- The lines are chrome drawn over the canvas, the same at every zoom, never part of the site or
   an export; they are local, never sent to anyone.
 
 ### The Inspect panel
@@ -417,13 +417,13 @@ inspect it." With one, under the element's name (its kind, and its words when it
 
 ### A link that opens with Inspect
 
-- An editor address or share link carrying `inspect` (`/design/shared?s=<code>&inspect=1`) opens
+- An editor address or share link carrying `inspect` (`/site/shared?s=<code>&inspect=1`) opens
   with Inspect on when its tab is a wireframe tab; on any other tab it is ignored.
 - **Copy Inspect Link**, at the foot of the panel: a visitor copies the link they came in on, with
-  `inspect`. The owner (and anyone who may share the design) copies the design's live **Viewer** link
+  `inspect`. The owner (and anyone who may share the site) copies the site's live **Viewer** link
   (one for every tab, or this tab's; never a Community post's public link, nor a connected tab's pass, which
   goes with its tab) with `inspect`; with no Viewer link yet the Share dialog opens so one can be made, with the note "Make a Viewer link, then
-  copy the Inspect link." A design kept Offline has no link to copy, so no button.
+  copy the Inspect link." A site kept Offline has no link to copy, so no button.
 
 ## Clickable prototypes
 
@@ -529,14 +529,14 @@ exporting. Linking the element again, or clearing its link, mends it.
 
 ### Sharing a prototype
 
-- A share link with `prototype` (`/design/shared?s=<code>&prototype=1`) opens straight into Prototype mode when its
-  tab is a wireframe tab; on any other tab it is ignored. The editor reads the flag once as the design opens, as it
+- A share link with `prototype` (`/site/shared?s=<code>&prototype=1`) opens straight into Prototype mode when its
+  tab is a wireframe tab; on any other tab it is ignored. The editor reads the flag once as the site opens, as it
   reads `inspect`; the link is an ordinary share link and nothing about it is stored. Closing the player leaves the
   visitor in the editor with the link's role. A screen's icons and component instances are drawn as they load, however
   early the player opened.
 - **Copy Prototype Link** in the player's bar copies a link with `prototype`, as Copy Inspect Link does: a visitor the
-  link they came in on; the owner (and anyone who may share) the design's live **Viewer** link (no Viewer link yet
-  opens the Share dialog with "Make a Viewer link, then copy the Prototype link."); a design kept Offline has
+  link they came in on; the owner (and anyone who may share) the site's live **Viewer** link (no Viewer link yet
+  opens the Share dialog with "Make a Viewer link, then copy the Prototype link."); a site kept Offline has
   no link, so no button. It says "Copied a link that opens the prototype".
 - On a phone the prototype fills the screen: the device frame steps aside and the screen alone fills the viewport
   (letterboxed on black where its shape differs), the bar shrinks to a small floating pill at the top (Previous, the
@@ -605,7 +605,7 @@ page control is.
 alike may turn it on, select any element, read and copy its values and export its pictures (a
 Viewer's export, as [Share roles](../013-workspace/share-roles.md) grants it). It writes nothing, and
 while it is on an Editor's or Participant's presses and keys change nothing either. Copy Inspect Link
-copies a link the session already holds, or, for whoever may share, the design's Viewer link; it never
+copies a link the session already holds, or, for whoever may share, the site's Viewer link; it never
 makes a link.
 
 **Screen links** are content on an element: an **Editor** sets, changes and clears them on any element; a
@@ -626,7 +626,7 @@ a Participant for its own unlocked elements, a Viewer for none; `can.playPrototy
   As in the editor, the device is chosen as the page is added and never changed: a `set` naming a
   device is refused, and so are a device, frame look or system bars on any other kind of page
   (`not_a_wireframe`). A result line names a wireframe page's size by its device (`iPad landscape`).
-- Screen links are an element's `link` field: agents set one with `update_design` or an edit operation's `set`
+- Screen links are an element's `link` field: agents set one with `update_site` or an edit operation's `set`
   (`{"link": {"kind": "page", "pageId": "page-1a2b3c4d", "transition": "slide"}}`, `{"link": {"kind": "back"}}`) and
   read it in a view's attributes as `link=page:<pageId>` or `link=back`, with `transition=<slide|dissolve>` when not
   instant and `broken` when the page is not on the tab. The page ids are the ones the `pages` view prints. A

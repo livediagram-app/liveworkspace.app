@@ -4,13 +4,13 @@ Follow the references below only as needed; never upfront.
 
 An **agent** is a program acting for a person through an API token: an MCP client, a CLI caller, a script
 ([Domain language](../003-system-architecture/domain-language.md#agents)). These specs define how an agent reads,
-changes and discusses a design, alone or beside people editing it live. The front doors are the
+changes and discusses a site, alone or beside people editing it live. The front doors are the
 [CLI](../015-api/cli.md) and the [MCP server](../015-api/mcp-server.md); the research behind them is in
 `docs/research/agent-cli/`.
 
 - ./agent-changesets.md - when an agent writes a tab: the changeset path through the api and room, conflicts, revert
 - ./agent-presence.md - when showing an agent to people: attribution as its owner, presence, comments
-- ./design-views.md - when an agent reads a tab as text: refs, the outline and the other views, budgets
+- ./site-views.md - when an agent reads a tab as text: refs, the outline and the other views, budgets
 - ./edit-operations.md - when an agent edits elements: the operation vocabulary, selectors, placement, errors
 - ./pages-for-agents.md - when an agent reads or makes pages (logo, wireframe, photo)
 - ./site-for-agents.md - when an agent reads or changes a site's model: the site view, change_site, publish_site

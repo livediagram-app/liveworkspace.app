@@ -2,7 +2,7 @@
 
 Status: shipped
 
-Everyone who reaches a design without owning it, by a share link or an embed, does so at one of three **access
+Everyone who reaches a site without owning it, by a share link or an embed, does so at one of three **access
 levels**: **Viewer**, **Participant** or **Editor**. **Ownership** is not a level: it is a set of powers over the
 design, held apart from editing. The research behind this is in `docs/research/access-levels/`.
 
@@ -11,7 +11,7 @@ design, held apart from editing. The research behind this is in `docs/research/a
 Someone gathering feedback on a logo or a set of wireframes has to hand the team an edit link so they can comment, drop
 a sticky beside a page and fix a typo. An edit link also lets them restyle the pages, move the layout around and
 delete what others made, and in a busy review somebody does. A view link is no answer either: it cannot comment or
-add a sticky. The Participant level is the middle: take part in the design, never reshape it.
+add a sticky. The Participant level is the middle: take part in the site, never reshape it.
 
 ## The levels
 
@@ -26,24 +26,24 @@ add a sticky. The Participant level is the middle: take part in the design, neve
   part, which is a Participant's. A Viewer's selection shows its badge and holds nothing: it never stops anyone
   editing the element it looks at.
 - **Approving is a Viewer's one write** ([Approvals](approvals.md), the owner's choice, 2026-11-15): a Viewer, a
-  Participant or an Editor named as an approver may **Approve** or **Request Changes** on the design's open
+  Participant or an Editor named as an approver may **Approve** or **Request Changes** on the site's open
   approval request. It writes the decision and nothing else, and only for someone named; asking for approval and
-  cancelling are an Editor's of the whole design.
+  cancelling are an Editor's of the whole site.
 - **A checklist tick is editing**: it is one shared value, not a person's answer.
 
 ## What a Participant changes
 
-A Participant changes the design's **content**, never its **shape**.
+A Participant changes the site's **content**, never its **shape**.
 
-| May                                                                                                                | Never                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add a sticky, a text element or an image                                                                           | Add any other element: shapes, connectors, frames, templates, kits, page layouts                                                                    |
-| Write on any element: change its text (a sticky's, a shape's label, a table's cells)                               | Change any other field of an element it did not add: size, style, rotation, layer, lock                                                             |
-| Move and resize any sticky or image; recolour any sticky; swap any image's picture                                 | Move, resize or restyle anything else, text boxes included; turn (rotate) anything someone else added                                               |
-| Delete anything it added itself                                                                                    | Delete anything someone else added                                                                                                                  |
-| Change anything about what it added (size, style, text, a screen link), so long as it stays something it could add | Reorder layers; group; lock; make, place, override, detach or edit a component ([Components](../009-elements/components.md))                        |
-| Undo and redo its own changes (the room puts back any part it may not make)                                        | Undo or redo anyone else's                                                                                                                          |
-| Nothing about tabs or pages                                                                                        | Add, rename, reorder or delete tabs or pages; change a tab's theme, canvas or finish; change a page's size, background or layout; rename the design |
+| May                                                                                                                | Never                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a sticky, a text element or an image                                                                           | Add any other element: shapes, connectors, frames, templates, kits, page layouts                                                                  |
+| Write on any element: change its text (a sticky's, a shape's label, a table's cells)                               | Change any other field of an element it did not add: size, style, rotation, layer, lock                                                           |
+| Move and resize any sticky or image; recolour any sticky; swap any image's picture                                 | Move, resize or restyle anything else, text boxes included; turn (rotate) anything someone else added                                             |
+| Delete anything it added itself                                                                                    | Delete anything someone else added                                                                                                                |
+| Change anything about what it added (size, style, text, a screen link), so long as it stays something it could add | Reorder layers; group; lock; make, place, override, detach or edit a component ([Components](../009-elements/components.md))                      |
+| Undo and redo its own changes (the room puts back any part it may not make)                                        | Undo or redo anyone else's                                                                                                                        |
+| Nothing about tabs or pages                                                                                        | Add, rename, reorder or delete tabs or pages; change a tab's theme, canvas or finish; change a page's size, background or layout; rename the site |
 
 - **"It added"** means the server recorded the Participant as the element's adder (`addedBy`) when the element was
   created. An element an Editor added belongs to nobody a Participant can claim.
@@ -53,7 +53,7 @@ A Participant changes the design's **content**, never its **shape**.
 - **Swapping a picture swaps all of it.** What belonged to the old picture (its crop, and the original a cut-out was made from) goes with it, and
   an undo brings both back; a Participant changes neither on its own.
 - **A Participant's pictures show for everyone.** The pictures a Participant places are their own uploads, and
-  their editor claims each one for the design as it places it, so every reader (Editor, Participant, Viewer, a link
+  their editor claims each one for the site as it places it, so every reader (Editor, Participant, Viewer, a link
   guest) sees it, never the placeholder ([Images](../009-elements/images.md#placement-grants)). A Viewer places
   nothing and its claim is refused.
 - **Nothing offers what a session cannot do.** A Participant or Viewer sees no page panel or page actions. Empty states describe
@@ -75,9 +75,9 @@ A Participant changes the design's **content**, never its **shape**.
 
 ## Building a new feature
 
-Every feature a shared design can reach states, in its own spec, what an Editor, a Participant and a Viewer may do
+Every feature a shared site can reach states, in its own spec, what an Editor, a Participant and a Viewer may do
 with it, and is gated and tested to match ([Gate a feature by share role](../../instructions/gate-a-feature-by-share-role.md)).
-The defaults: a Viewer only looks; a Participant takes part and adds content but never reshapes the design or
+The defaults: a Viewer only looks; a Participant takes part and adds content but never reshapes the site or
 changes settings; the rest is an Editor's. The role tests (the participant rule's leak test, the editor
 capabilities, the Participant palette, the room) keep a new feature from widening a role by accident.
 
@@ -91,7 +91,7 @@ capabilities, the Participant palette, the room) keep a new feature from widenin
 
 ## Ownership
 
-Ownership is a set of powers, held by the design's **owner**: its creator, or whoever moved it into their own
+Ownership is a set of powers, held by the site's **owner**: its creator, or whoever moved it into their own
 library. Sharing (creating, revoking and rescoping links, the share password) stays with the owner (and, on a team
 design, every joined member); delete, Trash and moves stay with the owner and joined team members. No level grants
 any of them. Who owns an item and who may reach it is liveworkspace's index's
@@ -107,21 +107,21 @@ any of them. Who owns an item and who may reach it is liveworkspace's index's
   Editor's ([Live app](../007-editor/live-app.md#share-dialog)).
 - The api reads the level off the index's grant on every request and room socket (`X-Index-Grant`).
 - **A visit is through one link.** The index records which link a visit came through; Shared With Me and Home open
-  the design through that same link only while it is live. **Revoking a link** (or rescoping it) ends every visit it
-  granted: the index asks the design's room to close those sockets (`revokeCodes`), and those people lose the design
+  the site through that same link only while it is live. **Revoking a link** (or rescoping it) ends every visit it
+  granted: the index asks the site's room to close those sockets (`revokeCodes`), and those people lose the site
   from Shared With Me even when another link of the same level is still live.
 - **Losing access is explained, never silent.** A session open on a revoked pass leaves for the Explorer, which shows
-  a warning toast ("The link you opened that design with was revoked, so it is no longer open to you."). A session
+  a warning toast ("The link you opened that site with was revoked, so it is no longer open to you."). A session
   ended by an access change (a team removal, a share password, [API](../015-api/api.md) "Access changes end the
   sessions they affect") reloads into the access check, and a refusal then reads **No Longer Shared With You** ("Your
-  access to this design was removed while you had it open. Ask its owner to share it with you again.") instead of
+  access to this site was removed while you had it open. Ask its owner to share it with you again.") instead of
   "doesn't exist or isn't yours". The editor notes the reason in `sessionStorage` just before it goes and the first
   page after takes it once (`apps/live/lib/access-notice.ts`, honoured for a minute).
 - The collaborators list badges each person Editor, Participant or Viewer; "Shared with you" chips read Edit,
   Participate or View.
 - **Embeds look only below Editor**: an embed of a Participant link renders as a Viewer, since an embed has no
   identity screen to put a name on what it adds ([Embeds](embeds.md)).
-- The MCP's `share_design` creates a **Participant** link when no `role` is named
+- The MCP's `share_site` creates a **Participant** link when no `role` is named
   (`packages/agent-verbs/src/mcp/schema.ts`).
 
 ## Integrity
@@ -139,7 +139,7 @@ any of them. Who owns an item and who may reach it is liveworkspace's index's
   burst: 512 changes from one session may wait (`PARTICIPANT_PENDING_MAX`), written together. With the connection down, or a change left unanswered, the save fails, is
   shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser. Its own
   add sent again is an update of the element it added.
-- **The adder is stamped by the server**, never read from the request, from the caller's identity on the design.
+- **The adder is stamped by the server**, never read from the request, from the caller's identity on the site.
   A copy is nobody's addition: duplicating or pasting an element never carries its adder along.
 - **Peers take only what a Participant changed.** The room relays a Participant's update as the fields it changed,
   never the stored element whole, so an Editor's change that has not been saved yet is never undone by it.
@@ -155,12 +155,12 @@ chooses it.
 
 - **From who you are.** `collabKeyFor(person)` (`@liveworkspace/api-kit/collab-key`) is the first 32 hex characters
   of SHA-256(`liveworkspace:collab:v1:<person>`), the person being the account or guest id the grant names. It is
-  the same on every device and every design, so a signed-in person's own reactions read as theirs everywhere, and
+  the same on every device and every site, so a signed-in person's own reactions read as theirs everywhere, and
   their two devices count as one person. It gives nothing away: the hash cannot be turned back into the id.
 - **Pinned on the session.** The upgrade forwards it as `X-Verified-Collab-Key`, the session keeps it, and the
   roster's `key` is that value whatever the `hello` claimed. The room then tells the session its own key in a
   `collab-key` frame sent to that socket alone, and the editor records its reactions under it from then on. Before
-  that (a design only Offline, or the moment before the room answers) the editor uses this browser's own
+  that (a site only Offline, or the moment before the room answers) the editor uses this browser's own
   key, as it always did.
 - **A guest who signs in keeps their entries.** When a guest becomes an account, the index keeps the guest as an
   alias of the account, and every grant for the account names the collab keys of its aliases (`aliases`, at most 32;

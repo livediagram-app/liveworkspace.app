@@ -4,7 +4,7 @@ Status: shipped
 
 ## What
 
-A shared design sometimes reloaded itself with no user action, losing the
+A shared site sometimes reloaded itself with no user action, losing the
 viewport, the selection, and the undo history (issue #28). Two independent
 faults, both fixed here:
 
@@ -50,7 +50,7 @@ resyncs, correctly, and now only when it really must.
 
 ## Fault 2: resync meant reloading
 
-Even a legitimate resync only ever needs the **design's content** back: the
+Even a legitimate resync only ever needs the **site's content** back: the
 tabs' content and the tab list. Everything else the editor holds is either unaffected (viewport, selection, active tab,
 undo stack) or re-established by the reconnect itself (presence, cursors). A
 page reload threw all of it away, and with it any edit not yet autosaved:
@@ -88,10 +88,10 @@ Three details it has to get right:
   once (a paste, a tidy, a theme) goes out as the whole tab, which replaced everything on the receiver's screen and
   save baseline: what they had edited and not saved yet was gone, and never saved.
 - **A refused autosave reads one tab this way too**
-  ([A save over a newer copy](../006-design/delta-saves.md#a-save-over-a-newer-copy)).
+  ([A save over a newer copy](../006-site/delta-saves.md#a-save-over-a-newer-copy)).
 - **A save from here that nobody answered is this editor's own work.** Its connection dropped after it was stored: the
   copy read holds it, the save baseline does not, and it must not read as someone else's change
-  ([A save nobody answered](../006-design/delta-saves.md#a-save-nobody-answered)).
+  ([A save nobody answered](../006-site/delta-saves.md#a-save-nobody-answered)).
 - **A copy older than this editor's own save is not applied.** A save from here
   can land between a tab's fetch and the apply. The baseline then already holds
   the edit, so the fetched pre-save copy looks unedited: it would replace the
@@ -108,18 +108,18 @@ has nothing to correct and would just race its own lazy load.
 ## The tab list
 
 The ops a gap loses are not only content: a peer's tab added, deleted,
-renamed or moved travels as a `design-meta` op, and refetching the content of
+renamed or moved travels as a `site-meta` op, and refetching the content of
 the tabs held here never brought it back (a deleted tab stayed on screen, an
 added one never appeared, until a reload; and this editor's next rename sent
 its stale list, which took the peer's new tab off every screen). A full resync
-also reads the design (through the share link for a visitor) and applies its
+also reads the site (through the share link for a visitor) and applies its
 stored tab list exactly as that op is applied (`resync-tab-list.ts`): to the
 screen and to the save baseline, in order, a tab this editor added or deleted
 and has not saved yet kept as it is here (`keepUnsavedTabChanges`), and an
 unvisited placeholder taking its stored name (a held tab's name comes with its
 refetched content). A list that can't be read leaves the list as it is; the
 content refetch still runs. A refetch narrowed to named tabs (an agent's
-oversize changeset) reads no list. The design's own name comes with the list, applied as that op applies it: on screen and in the save baseline, unless the name here was changed and not saved yet, which stays (and the next autosave writes it).
+oversize changeset) reads no list. The site's own name comes with the list, applied as that op applies it: on screen and in the save baseline, unless the name here was changed and not saved yet, which stays (and the next autosave writes it).
 
 ## No toast
 

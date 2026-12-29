@@ -7,7 +7,7 @@ design decision.
 
 | Term                      | Identifier                                                                             |
 | ------------------------- | -------------------------------------------------------------------------------------- |
-| The load                  | `useIdentityBootstrap`'s `load` (`apps/live/app/design/[id]/`)                         |
+| The load                  | `useIdentityBootstrap`'s `load` (`apps/live/app/site/[id]/`)                           |
 | A load step               | `LoadStep` (`apps/live/lib/load-progress.ts`)                                          |
 | The watchdog              | `armLoadWatchdog(onTimedOut, deps)` → `{ finish }`                                     |
 | Self-healing reload       | the watchdog's `claimAutoReload` + `healing: true` in `LoadProgress`                   |
@@ -35,7 +35,7 @@ design decision.
 | `SESSION_TOKEN_TIMEOUT_MS`      | `10_000`                      | workbench `lib/api/core.ts`                      | Spec: 10 seconds per attempt                     |
 | `GUEST_ID_PREFIX_LENGTH`        | `8`                           | `packages/ui/.../identity.ts`                    | Spec: first 8 characters                         |
 | `COPIED_FOR_MS`                 | `2_000`                       | `BrowserRepairPanel.tsx`                         | Default D65                                      |
-| `SLOW_AFTER_MS`                 | `10_000`                      | `DesignLoading.tsx`                              | Unchanged                                        |
+| `SLOW_AFTER_MS`                 | `10_000`                      | `SiteLoading.tsx`                                | Unchanged                                        |
 | `SUSPENDED_AFTER_MS`            | `5_000`                       | `../packages/workbench/src/lib/visible-timer.ts` | Spec: 5 seconds                                  |
 | `RESUME_GRACE_MS`               | `10_000`                      | `../packages/workbench/src/lib/visible-timer.ts` | Spec: 10 seconds                                 |
 
@@ -48,24 +48,24 @@ design decision.
    the page is in view, and a tick more than `SUSPENDED_AFTER_MS` late restarts from `RESUME_GRACE_MS`. The opening
    screen's `SLOW_AFTER_MS` message uses the same timer.
 2. The load calls `setLoadStep` at `participant` (after the guest identity), `share` or `design`
-   (before the fetch), `first-tab` (before `seedFetchedDesign`), `done` (success tail).
+   (before the fetch), `first-tab` (before `seedFetchedSite`), `done` (success tail).
 3. Timer fires and the load has not finished → `timedOut: true`, warn
-   `DesignLoad.TimedOut.<Step>`, then:
+   `SiteLoad.TimedOut.<Step>`, then:
    - `claimReloadIn(sessionStorage, AUTO_RELOAD_KEY, href, now, AUTO_RELOAD_WINDOW_MS)` true → warn
-     `DesignLoad.AutoReload`, `healing: true`, `location.reload()` after `AUTO_RELOAD_DELAY_MS`;
+     `SiteLoad.AutoReload`, `healing: true`, `location.reload()` after `AUTO_RELOAD_DELAY_MS`;
    - false (claimed in the window, or storage unreadable) → `onTimedOut()`: `setLoadError(true)`,
-     `setLoadingDesign(false)`.
+     `setLoadingSite(false)`.
 4. `finish()` is idempotent and leaves `step` where the load reached (only the success tail sets `done`, so a
    failed load's diagnostics name its step). Before the timer: disarm, return false. After it: warn
-   `DesignLoad.Late`; a pending self-healing reload is cancelled (`healing: false`): the late load wins. Return
+   `SiteLoad.Late`; a pending self-healing reload is cancelled (`healing: false`): the late load wins. Return
    true. The success tail calls `setLoadStep('done')`, then `if (watchdog.finish()) setLoadError(false)`.
    Each bootstrap run takes a generation; a run superseded by a later one (auth settling twice: sign-in answering
    after the guest timeout, then a guest migration) has every setter and its seed turned into no-ops.
-5. The runner wraps `load()` in try/catch/finally: a throw → `Error·Client·DesignLoad.<ErrorName>`,
-   `setLoadError(true)`, `setLoadingDesign(false)`; `finally` → `finish()`.
+5. The runner wraps `load()` in try/catch/finally: a throw → `Error·Client·SiteLoad.<ErrorName>`,
+   `setLoadError(true)`, `setLoadingSite(false)`; `finally` → `finish()`.
 6. A password retry re-runs the bootstrap and arms a fresh watchdog.
 
-Invariant: on every path the bootstrap leaves `loadingDesign` false or the watchdog armed.
+Invariant: on every path the bootstrap leaves `loadingSite` false or the watchdog armed.
 
 ## Offline
 
@@ -74,7 +74,7 @@ Invariant: on every path the bootstrap leaves `loadingDesign` false or the watch
   (`../packages/workbench/src/hooks/ui/useOnline.ts`) reads it with `useSyncExternalStore`.
 - The watchdog takes `deps.online` (default `getOnline`): offline at the deadline skips
   `claimAutoReload` and calls `onTimedOut`, leaving the tab's claim unspent.
-- `DesignLoading`: `!online` renders the offline line ahead of `healing` and `slow`.
+- `SiteLoading`: `!online` renders the offline line ahead of `healing` and `slow`.
 - `LoadErrorCard` (`components/chrome/`), the lazy chunk behind the editor's `loadError` branch:
   `ApiErrorPage` with the offline eyebrow / title / message while offline, `LoadRecoveryCard` unless
   `embed`. A ref notes having been offline; the online transition after it calls `reload` once.
@@ -85,9 +85,9 @@ Invariant: on every path the bootstrap leaves `loadingDesign` false or the watch
 - `useAutosave`: an `online` listener clears a pending retry timer and bumps `retryTick`; nothing
   happens when no retry is pending.
 - `editor-persistence`: the `'error'` toast picks the offline copy when `getOnline()` is false.
-- `autosaveReadOnly({ canEdit, loadError, designNotFound })` (`editor-page-helpers.ts`) is the
+- `autosaveReadOnly({ canEdit, loadError, siteNotFound })` (`editor-page-helpers.ts`) is the
   `isReadOnly` `useEditorState` hands `useAutosave`, so neither the debounced save nor the unload
-  flush writes a design that did not load.
+  flush writes a site that did not load.
 - `recoverFromChunkError` takes `deps.online` (`getOnline` from `recoverInBrowser`): offline it
   returns `'offline'` without claiming the reload guard or marking the error handled.
 - `LoadErrorCard` is a static import in `editor-page.tsx`; `LoadRecoveryCard` is its `next/dynamic`
@@ -118,8 +118,8 @@ Invariant: on every path the bootstrap leaves `loadingDesign` false or the watch
 | IndexedDB `blocked`                       | Rejects at once, same as a timeout                                                |
 | IndexedDB opens after giving up           | The connection is closed on arrival                                               |
 | Token provider never settles              | Each attempt resolves null after 10 s; signed-in → `SessionTokenUnavailableError` |
-| Load throws                               | Load-error screen, `DesignLoad.<ErrorName>`                                       |
-| Load lands after the watchdog             | Editor replaces the error screen, `DesignLoad.Late`                               |
+| Load throws                               | Load-error screen, `SiteLoad.<ErrorName>`                                         |
+| Load lands after the watchdog             | Editor replaces the error screen, `SiteLoad.Late`                                 |
 | Load lands while the healing reload pends | The reload is cancelled; the editor shows                                         |
 | sessionStorage unreadable                 | No self-healing reload; error screen at once                                      |
 | Clipboard refused                         | `execCommand('copy')`, then a read-only textarea                                  |
@@ -155,7 +155,7 @@ Invariant: on every path the bootstrap leaves `loadingDesign` false or the watch
 - Panel: Copy Diagnostics (Copy icon, "Copied" with a check for 2 s) and Repair This Browser
   (Refresh icon, `aria-expanded`); the inline confirm lists what is kept.
 - Help tool: a bordered box titled "Offline" with the check lines, then the panel; after a
-  repair "Done. Open your design again." and "Go to your designs".
+  repair "Done. Open your site again." and "Go to your sites".
 
 ## Accessibility
 
@@ -167,27 +167,27 @@ Invariant: on every path the bootstrap leaves `loadingDesign` false or the watch
 ## Observability
 
 Console fingerprints: `[load] timed out after … at step …`, `[load] finished after its watchdog`,
-`[load] the design load threw`, `[offline-store] unavailable: …`, `[api] session token timed out
+`[load] the site load threw`, `[offline-store] unavailable: …`, `[api] session token timed out
 after …`, `[browser-repair] cleared N keys`. Telemetry as listed in the spec.
 
 ## Testing
 
-| Spec rule                                  | Test                                                                                                                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Watchdog, self-healing reload, late load   | `apps/live/lib/load-progress.test.ts`                                                                                            |
-| Time the page was away                     | `../packages/workbench/src/lib/visible-timer.test.ts`, `../packages/workbench/src/lib/load-progress.test.ts`                     |
-| A refusal whose token ask was unknown      | `../packages/workbench/src/lib/api/core.test.ts` "SessionToken.Unreachable"                                                      |
-| Load ends on hang, throw; late load wins   | `apps/live/app/design/[id]/useIdentityBootstrap.recovery.test.tsx`                                                               |
-| Offline store open limit                   | `apps/live/lib/offline/offline-store-timeout.test.ts`                                                                            |
-| Session token limit                        | `apps/live/lib/api/core.test.ts` "session token limit"                                                                           |
-| Diagnostics contents and redaction         | `apps/live/lib/load-diagnostics.test.ts`                                                                                         |
-| Kept list covers the guest identity        | `apps/live/lib/local-identity-repair.test.ts`                                                                                    |
-| Clear / keep rules, blocked storage        | `packages/ui/src/browser-repair/repair.test.ts`                                                                                  |
-| Browser checks                             | `../packages/ui/src/browser-repair/checks.test.ts`                                                                               |
-| Identity lines, cookie hint, not-yet-moved | `packages/ui/src/browser-repair/identity.test.ts`                                                                                |
-| Copy, fallback, confirm, cancel            | `packages/ui/src/browser-repair/BrowserRepairPanel.test.tsx`                                                                     |
-| Opening screen messages                    | `apps/live/components/chrome/DesignLoading.test.tsx`                                                                             |
-| Offline: opening screen, card, banner      | `apps/live/components/chrome/DesignLoading.test.tsx`, `LoadErrorCard.test.tsx`, `OfflineBanner.test.tsx`                         |
-| Offline: no phantom tab, no stale reload   | `apps/live/app/design/[id]/editor-page-helpers.test.ts` `autosaveReadOnly`, `../packages/workbench/src/lib/stale-chunks.test.ts` |
-| Offline: no auto reload, save on reconnect | `apps/live/lib/load-progress.test.ts`, `apps/live/app/design/[id]/useAutosave.test.tsx`                                          |
-| Recovery card contents                     | `apps/live/components/chrome/LoadRecoveryCard.test.tsx`                                                                          |
+| Spec rule                                  | Test                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Watchdog, self-healing reload, late load   | `apps/live/lib/load-progress.test.ts`                                                                                          |
+| Time the page was away                     | `../packages/workbench/src/lib/visible-timer.test.ts`, `../packages/workbench/src/lib/load-progress.test.ts`                   |
+| A refusal whose token ask was unknown      | `../packages/workbench/src/lib/api/core.test.ts` "SessionToken.Unreachable"                                                    |
+| Load ends on hang, throw; late load wins   | `apps/live/app/site/[id]/useIdentityBootstrap.recovery.test.tsx`                                                               |
+| Offline store open limit                   | `apps/live/lib/offline/offline-store-timeout.test.ts`                                                                          |
+| Session token limit                        | `apps/live/lib/api/core.test.ts` "session token limit"                                                                         |
+| Diagnostics contents and redaction         | `apps/live/lib/load-diagnostics.test.ts`                                                                                       |
+| Kept list covers the guest identity        | `apps/live/lib/local-identity-repair.test.ts`                                                                                  |
+| Clear / keep rules, blocked storage        | `packages/ui/src/browser-repair/repair.test.ts`                                                                                |
+| Browser checks                             | `../packages/ui/src/browser-repair/checks.test.ts`                                                                             |
+| Identity lines, cookie hint, not-yet-moved | `packages/ui/src/browser-repair/identity.test.ts`                                                                              |
+| Copy, fallback, confirm, cancel            | `packages/ui/src/browser-repair/BrowserRepairPanel.test.tsx`                                                                   |
+| Opening screen messages                    | `apps/live/components/chrome/SiteLoading.test.tsx`                                                                             |
+| Offline: opening screen, card, banner      | `apps/live/components/chrome/SiteLoading.test.tsx`, `LoadErrorCard.test.tsx`, `OfflineBanner.test.tsx`                         |
+| Offline: no phantom tab, no stale reload   | `apps/live/app/site/[id]/editor-page-helpers.test.ts` `autosaveReadOnly`, `../packages/workbench/src/lib/stale-chunks.test.ts` |
+| Offline: no auto reload, save on reconnect | `apps/live/lib/load-progress.test.ts`, `apps/live/app/site/[id]/useAutosave.test.tsx`                                          |
+| Recovery card contents                     | `apps/live/components/chrome/LoadRecoveryCard.test.tsx`                                                                        |

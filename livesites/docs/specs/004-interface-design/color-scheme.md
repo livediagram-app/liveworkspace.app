@@ -194,7 +194,7 @@ Steel: a deep navy ground and the vivid rose accent, so the Explorer reads as th
 connect pages wear it too ([Night Band](../014-identity/auth-and-guest-access.md#the-look-night-band)). The editor, its
 Explorer panel and every other page keep Steel.
 
-- **How.** While the Explorer (or an account or connect page) is mounted, the design root carries `data-palette="midnight"`; under `.dark` that
+- **How.** While the Explorer (or an account or connect page) is mounted, the site root carries `data-palette="midnight"`; under `.dark` that
   attribute retargets the same tokens Steel does (selector `.dark[data-palette='midnight']`, which outranks `.dark`).
   Menus, dialogs and tooltips opened from the Explorer portal to the body and so follow it too. The attribute is set
   before the first paint and removed when the page unmounts (`useMidnightPalette`, `apps/live/hooks/ui/`).

@@ -116,7 +116,7 @@ Grouped by priority; each links the keyed article.
 **Onboarding / empty states**
 
 - Empty-canvas card -> `your-first-design`
-- Template starts -> `templates` (Start Designing)
+- Template starts -> `templates` (Start Building)
 - Settings - Keyboard category -> `keyboard-shortcuts`
 
 The set can grow; new placements reuse `HelpArticleLink` + a `HELP_ARTICLES`

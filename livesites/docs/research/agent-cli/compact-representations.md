@@ -9,13 +9,13 @@ and which query views earn a place beside the default outline? Measured on 2026-
 ## Summary
 
 - **Raw tab JSON is 11x the cost of an outline that carries nearly the same meaning.** For a 30-element
-  architecture tab, the pretty JSON the MCP's `read_design` returns today costs **4,213 tokens**; the proposed
+  architecture tab, the pretty JSON the MCP's `read_site` returns today costs **4,213 tokens**; the proposed
   outline costs **386**; Mermaid costs 232 but drops ids, notes, comments and every non-graph element.
 - **Identifiers are the single biggest lever.** UUIDs are 37% of minified JSON (55 UUIDs at 22 tokens each).
   The same outline costs 970 tokens with UUIDs and 386 with short refs.
 - **Use shortest-unique id prefixes (git-style, at least 4 characters) as refs**, and use a slug id verbatim when the
   element already has one. Avoid positional refs (`e1..eN`, as in Playwright): they are cheap but change between
-  reads, and these designs are edited live by other people.
+  reads, and these sites are edited live by other people.
 - **The default read is an indented outline**: one line per element, containment by indentation, outgoing edges
   inline on the source line, reading order standing in for position, no geometry and no styling.
 - **Ship eight views over one model**: `overview`, `outline` (default), `graph`, `layout`, `comments`, `show <ref>`,
@@ -32,7 +32,7 @@ serve all of them cheaply:
 
 | Need                | Typical prompt                               | Wants                                       | Does not want                 |
 | ------------------- | -------------------------------------------- | ------------------------------------------- | ----------------------------- |
-| Orient              | "What is in this design?"                    | tabs, sizes, open threads, freshness        | any element                   |
+| Orient              | "What is in this site?"                      | tabs, sizes, open threads, freshness        | any element                   |
 | Understand          | "Explain this architecture"                  | labels, grouping, connections, notes        | coordinates, colours, anchors |
 | Reason on structure | "What depends on Orders?", "find cycles"     | nodes and edges only, with edge ids         | prose, styling                |
 | Edit precisely      | "Rename Payments, add Redis under Auth"      | stable refs, containment, one element fully | the rest of the canvas        |
@@ -50,7 +50,7 @@ serve all of them cheaply:
 | Accessibility trees            | role, name, state, children                                                                                                                                                                                                               | platform ids                                                                                          | none                                                                                                               | meaning without pixels is enough for most reasoning                                                         |
 | tldraw agent starter kit       | three tiers: `BlurryShape` `{shapeId, type, text, x, y, w, h}` for everything in view, `FocusedShape` (full detail) for the shapes in play, `PeripheralShapeCluster` `{bounds, numberOfShapes}` for what is off-screen, plus a screenshot | the shape id with its `shape:` prefix stripped                                                        | tiered by relevance; geometry rounded to integers                                                                  | **fidelity tiers by relevance** and **counted elision** for the rest (our elision lines)                    |
 | tldraw "make real"             | a screenshot of the selection plus prior output                                                                                                                                                                                           | none                                                                                                  | vision only                                                                                                        | images help layout judgement, but are no substitute for refs when editing                                   |
-| Figma Dev Mode MCP             | `get_metadata`: sparse XML of layer ids, names, types, position and size; then `get_design_context` for chosen node ids; `get_screenshot`                                                                                                 | Figma node ids                                                                                        | skeleton first, then drill in by id                                                                                | the two-step "skeleton, then detail by ref" loop                                                            |
+| Figma Dev Mode MCP             | `get_metadata`: sparse XML of layer ids, names, types, position and size; then `get_site_context` for chosen node ids; `get_screenshot`                                                                                                   | Figma node ids                                                                                        | skeleton first, then drill in by id                                                                                | the two-step "skeleton, then detail by ref" loop                                                            |
 | draw.io MCP, Excalidraw MCP    | write-centric: the model emits draw.io XML / CSV / Mermaid or Excalidraw elements; MCP Apps render it inline. draw.io adds `search_shapes` for its 10,000 shape vocabulary                                                                | n/a                                                                                                   | none for reading                                                                                                   | neither solves _reading_ a diagram; vocabulary discovery as a search verb is worth copying                  |
 | Mermaid                        | `flowchart`, nodes with bracket shapes, `subgraph`, `a -->                                                                                                                                                                                | label                                                                                                 | b`                                                                                                                 | author-chosen tokens                                                                                        | none | every model already speaks it; a good _alternative_ graph view and input, not the default read |
 | D2                             | nested containers, `a -> b: label`, rich shapes (`sql_table`, `person`)                                                                                                                                                                   | author-chosen, but edges across containers need qualified paths (`services.orders -> data.orders_db`) | none                                                                                                               | nesting is readable; qualified edge paths are the cost of putting edges outside their nodes                 |
@@ -92,7 +92,7 @@ a scratch directory and are not part of the repo; the formats are reproduced in 
 
 | Format                                                  | chars  | chars/4 | cl100k | o200k     | vs JSON |
 | ------------------------------------------------------- | ------ | ------- | ------ | --------- | ------- |
-| JSON, pretty (`read_design` text block today)           | 12,665 | 3,166   | 4,219  | **4,213** | 100%    |
+| JSON, pretty (`read_site` text block today)             | 12,665 | 3,166   | 4,219  | **4,213** | 100%    |
 | JSON, minified                                          | 7,558  | 1,890   | 2,893  | 2,910     | 69%     |
 | tldraw-style blurry shapes (JSON, geometry, short refs) | 2,439  | 610     | 883    | 882       | 21%     |
 | Outline with full UUIDs                                 | 2,144  | 536     | 977    | 970       | 23%     |
@@ -134,8 +134,8 @@ Cost of one reference, o200k, as it appears in an edge list (` → <ref>,`):
 | slug (`orders`)       | 1            | 3          |
 | slug (`orders-svc`)   | 3            | 5          |
 
-The inline image is the other large cost today: `read_design`, `create_design`, `add_tab` and
-`update_design` each return a PNG, which a vision model bills at roughly a thousand tokens or more per image,
+The inline image is the other large cost today: `read_site`, `create_site`, `add_tab` and
+`update_site` each return a PNG, which a vision model bills at roughly a thousand tokens or more per image,
 on every write as well as every read.
 
 ### 3.4 What each format loses
@@ -214,7 +214,7 @@ edge   := ref [SP label] [SP "~" lineStyle]
 **Refs.**
 
 - A ref is the element's own id when the id is already a slug (`^[a-z][a-z0-9_-]{0,23}$`); graph input keeps
-  the model's node ids as element ids (`graph-authoring.ts`), so agent-built designs read with semantic refs.
+  the model's node ids as element ids (`graph-authoring.ts`), so agent-built sites read with semantic refs.
 - Otherwise it is the shortest unique prefix of the id, minimum 4 characters, computed across the whole tab
   (git's short-SHA rule). At 300 elements expect under one colliding pair of 4-hex prefixes (300²/2 ÷ 65,536 ≈ 0.7); those two print 5.
 - The CLI accepts any unique prefix and any full id. An ambiguous prefix is an error that lists the candidates;
@@ -225,7 +225,7 @@ edge   := ref [SP label] [SP "~" lineStyle]
   a different element on the next read.
 - Labels are never refs: they are not unique and they change.
 - The CLI should default new element ids to a unique slug of the label (`redis-cache`) unless the agent passes
-  `--id`, so designs built through the CLI stay cheap to read. Before adopting this, verify nothing outside
+  `--id`, so sites built through the CLI stay cheap to read. Before adopting this, verify nothing outside
   `packages/design` assumes element ids are UUIDs (realtime ops, D1 indexes, element links across tabs).
 
 **Containment.** There is no parent field on elements; containment is geometric. The outline nests an element
@@ -287,12 +287,12 @@ a read form; see [open question 1](#9-open-questions).
 One model, many views (Structurizr's split; tldraw's fidelity tiers; Figma's skeleton-then-detail). Every view
 takes `--json` for the same view's data as JSON, and `--raw` gives the stored tab.
 
-### 5.1 `overview`: the design at a glance
+### 5.1 `overview`: the site at a glance
 
 For orienting before choosing a tab. About 90 tokens for three tabs.
 
 ```text
-doc 7f3a "Checkout platform" · 3 tabs · edited 3m ago by Sam · https://livesites.app/design/7f3a…
+doc 7f3a "Checkout platform" · 3 tabs · edited 3m ago by Sam · https://livesites.app/site/7f3a…
   tab 0b34 "Architecture"       30 elements: 16 boxes, 3 frames, 11 arrows · 1 open thread
   tab 51c9 "Payment sequence"   42 elements: 6 lanes, 18 boxes, 18 arrows
   tab 9e02 "Incident retro"     24 elements: 22 stickies, 2 text · opens in draw · 3 open threads
@@ -489,7 +489,7 @@ budget 2k: 82 of 300 elements shown · --budget 8k or --in <ref> for more
 4. Ship the views `overview`, `outline`, `graph` (`--as mermaid`), `layout` (`--exact`, `--png <file>`),
    `comments`, `show`, `find`, `diff`, with `--json` and `--raw` on all of them.
 5. Put the outline renderer, ref resolver, containment derivation and diff in `packages/design`, pure, so the
-   CLI, the MCP and the editor's text export share one implementation; then let `read_design` return the outline
+   CLI, the MCP and the editor's text export share one implementation; then let `read_site` return the outline
    instead of pretty JSON (and stop sending the PNG unless asked).
 6. Answer every write with a diff of what it changed.
 7. Budget with chars/3, degrade in steps, and always print the elision line.

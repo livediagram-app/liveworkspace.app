@@ -241,7 +241,7 @@ the mark and the element edge on its side, so the anchors on that side push
 out to the element edge: a connector leaving toward a bottom caption starts
 at the element's bottom line, under the text, instead of crossing it (and
 mirrored for top / left / right captions). Line-art icons keep box anchors
-(their glyph scales with the box). The design package reads `isTechIconId` from `@liveworkspace/icons`
+(their glyph scales with the box). The site package reads `isTechIconId` from `@liveworkspace/icons`
 (tech-icon-ids.ts, re-exported by `../packages/workbench/src/lib/tech-icons.ts`).
 
 **The format painter carries the icon fields.** Painting from one icon to
@@ -275,7 +275,7 @@ import of the catalogue data).
 
 ## Telemetry
 
-A Technology icon added to a design (a duplicate or a paste of one) fires `track('Element', 'Added', 'TechIcon')`, a
+A Technology icon added to a site (a duplicate or a paste of one) fires `track('Element', 'Added', 'TechIcon')`, a
 distinct `type` from line-art icons (`'Icon'`) so the dashboard can tell
 architecture-icon usage apart, while reusing the closed `Element` / `Added`
 category/action pair ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). The `type` is the constant `'TechIcon'`, never

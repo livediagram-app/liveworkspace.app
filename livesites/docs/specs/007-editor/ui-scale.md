@@ -28,7 +28,7 @@ each be sized on their own (see "The setting"):
 
 - **The Toolbar strip** ([Toolbar layout](toolbar-layout.md)) and the
   top-left Explorer menu button. The strip's More popover does not scale: it is a menu opened
-  from the strip, so it stays at its design size like every other menu (see below).
+  from the strip, so it stays at its site size like every other menu (see below).
 
 **Corner buttons** (`cornerButtons`):
 
@@ -61,7 +61,7 @@ design size too.
   readable.
 - **The toolbar runs further and starts bigger.** Its own slider (Toolbar
   Scale) goes up to 140%, and its 100% draws the strip at what was 115%: at
-  its design size the strip read small, and it is the chrome people most
+  its site size the strip read small, and it is the chrome people most
   want bigger. The base applies when drawing, after the master or the part
   value is resolved, so the sliders and the stored numbers still read 100%;
   every percentage on the toolbar is 1.15 times its old size, including a

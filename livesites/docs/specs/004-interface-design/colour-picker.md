@@ -60,17 +60,17 @@ A picker shows up to three groups, always in this order, each under a small head
    - A surface that offers free colours shows a soft row headed "Light", then a strong row headed "Dark": an
      Page's background and the canvas colour.
 
-3. **Custom Colours**: the colours picked with **Add a custom colour** in this design, newest first, at most twelve, then **Add a custom colour** (four coloured dots).
+3. **Custom Colours**: the colours picked with **Add a custom colour** in this site, newest first, at most twelve, then **Add a custom colour** (four coloured dots).
 
 **Leading options** go first in the first group: **no colour** where a surface can have none (No ... colour,
 None, No colour, Paper), and the surface's own named defaults (the laser's Your colour).
 
 ## Custom colours
 
-Custom colours are **the colours someone picked with +** in this design. Pressing **Use** in the custom
+Custom colours are **the colours someone picked with +** in this site. Pressing **Use** in the custom
 colour editor keeps the colour with the tab it was picked on (newest first, at most twelve a tab), so:
 
-- It appears in Custom Colours in every picker of the design, for every collaborator, as soon as it is
+- It appears in Custom Colours in every picker of the site, for every collaborator, as soon as it is
   picked, the current tab's first, then the other tabs' in tab order.
 - Nothing else adds to them. A template's or a theme's colours written onto elements, a colour pasted in: none is anyone's pick, so none shows here. A colour picked again moves to the front.
 - They are kept, not derived: a colour stays a custom colour after the element that used it is gone. Picking
@@ -80,7 +80,7 @@ colour editor keeps the colour with the tab it was picked on (newest first, at m
 - A colour already offered (the Theme Palette's, a standard colour) is not shown again as a custom colour.
 - The custom colour in force always shows, as the first of Custom Colours, picked, even when no one picked it
   with **Add a custom colour** (a page's earlier preset, a template's colour).
-- While a picker is open, Custom Colours hold their order. Hovering a swatch previews it on the design, which
+- While a picker is open, Custom Colours hold their order. Hovering a swatch previews it on the site, which
   must not slide the swatches under the pointer, so a colour already shown keeps its place and only a colour
   new to the list, such as one just picked with **Add a custom colour**, joins at the front. The order is worked out afresh each
   time the picker opens.
@@ -150,7 +150,7 @@ reads. It is a **hint, never a block**: any colour can still be picked.
 
 ## What a picker stores
 
-The picker changes how a colour is chosen, not the shape of what is saved, so every existing design looks
+The picker changes how a colour is chosen, not the shape of what is saved, so every existing site looks
 exactly as it did:
 
 - On the canvas, a strong standard colour on a line or text is stored **by name** (`penColour`,

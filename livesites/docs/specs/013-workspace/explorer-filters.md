@@ -22,9 +22,9 @@ Two different things narrow a list, and they never mix:
   token. A scoped view lists what lives in its scope.
 - The **lens** narrows whatever the current view lists.
 
-An **aggregate view** lists designs from every place at once: **Recent**, **Search results** and
+An **aggregate view** lists sites from every place at once: **Recent**, **Search results** and
 **Shared With Me**. Only aggregate views have no scope to narrow by, so only they show the **Space** chip and apply the
-`space:` token. Every other design view is a **scoped view**.
+`space:` token. Every other site view is a **scoped view**.
 
 ## Views
 
@@ -36,22 +36,22 @@ An **aggregate view** lists designs from every place at once: **Recent**, **Sear
 | Recent, Search results, Shared With Me                   | `/explorer/recent`, `/explorer/search`, `/explorer/shared` | Aggregate |
 | Home, Inbox, Timeline, the Library pages, Trash, Invites | Their own                                                  | None      |
 
-- **Search results** (`/explorer/search`) lists every design the reader can open: their own (My Work and this
+- **Search results** (`/explorer/search`) lists every site the reader can open: their own (My Work and this
   browser), every team's they have joined, and Shared With Me, newest first, with no cap. It has no sidebar row; its
   page title is **Search results**.
-- A view that lists no designs has no lens of its own; the Search panel's **All Results** opens Search results with
+- A view that lists no sites has no lens of its own; the Search panel's **All Results** opens Search results with
   the words typed there.
 - **A scoped lens reaches the whole scope.** While a lens is set on a scoped view, the list holds every matching
   design in the scope, its subfolders at any depth included, as one flat list, newest first. Folder rows step
   aside while the lens is set and return when it is cleared. A row from a subfolder names its folder (the
   [Recent folder chip](recent-folder-chip.md)).
-- **Recent** lists the 12 newest designs that match.
-- **Offline**'s designs are the reader's own: they read as Space `mine` and People `me`, and keep their
+- **Recent** lists the 12 newest sites that match.
+- **Offline**'s sites are the reader's own: they read as Space `mine` and People `me`, and keep their
   **Offline** pill ([Explorer structure](explorer-structure.md#offline-designs)).
 
 ## The chip row
 
-Every design view shows its chips at the head of the pane's toolbar: one row, the chips on the left and the layout switch,
+Every site view shows its chips at the head of the pane's toolbar: one row, the chips on the left and the layout switch,
 Help and Create on the right (owner 2026-12-06, Work Tracker 1607: the chips on a row of their own under the controls
 looked broken). A view with a title (a folder, Recent, Search) keeps the title on its own line above that row. Until
 the chips' code is in, their part of the row keeps its height, so nothing moves when they draw:
@@ -81,24 +81,24 @@ Each dimension is a closed list of values. The interface says what a value means
 | Dimension | Key        | Chip label  | Values and their labels                                                                          |
 | --------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------ |
 | Text      | (none)     | (the field) | Free words                                                                                       |
-| Opens in  | `opens-in` | Opens in    | `pages` Pages: the editor mode the design was created to open in                                 |
-| Made by   | `made-by`  | Made by AI  | `ai` Made by AI: the design's `source` is an AI tool through the MCP server (not the CLI)        |
+| Opens in  | `opens-in` | Opens in    | `pages` Pages: the editor mode the site was created to open in                                   |
+| Made by   | `made-by`  | Made by AI  | `ai` Made by AI: the site's `source` is an AI tool through the MCP server (not the CLI)          |
 | Edited    | `edited`   | Edited      | `today` Today, `7d` Last 7 days, `30d` Last 30 days, `12m` Last 12 months, `this-year` This year |
-| People    | `people`   | People      | `me` Me, `others` Others: the owner of a design; the actor of a Timeline event                   |
+| People    | `people`   | People      | `me` Me, `others` Others: the owner of a site; the actor of a Timeline event                     |
 | Space     | `space`    | Space       | `mine` My Work, `shared` Shared With Me, `team:<id>` the team's name. Aggregate views only       |
 
-- **Opens in** reads the creation intent recorded on the design (Default folders: `opensIn` on the design summary), one value per editor mode (`EDITOR_MODES`). A design whose recorded value is unknown (made before the intent was recorded) matches no value; it shows whenever the dimension is not set.
-- **Made by AI is a filter, not a place.** AI-made designs are no bucket of their own: they live at the root of
-  their space or in a folder like any other design, and `made-by:ai` finds them anywhere. Every row and card of an
+- **Opens in** reads the creation intent recorded on the site (Default folders: `opensIn` on the site summary), one value per editor mode (`EDITOR_MODES`). A site whose recorded value is unknown (made before the intent was recorded) matches no value; it shows whenever the dimension is not set.
+- **Made by AI is a filter, not a place.** AI-made sites are no bucket of their own: they live at the root of
+  their space or in a folder like any other site, and `made-by:ai` finds them anywhere. Every row and card of an
   AI-made design carries a **Made by AI** badge (a sparkle and the words), so what the filter reads is visible. The
   old Generated view's address, `/explorer/generated`, opens Search results filtered by `made-by:ai`.
-- **Edited** reads the design's last save, in local time. Today starts at midnight; Last 7 days and Last 30 days count
+- **Edited** reads the site's last save, in local time. Today starts at midnight; Last 7 days and Last 30 days count
   back that many days from now; Last 12 months counts back 12 calendar months from now; This year starts at midnight on
   1 January. A save in the future (a skewed clock) counts as edited.
-- **People** on a design is its owner: `me` when the reader owns it, `others` otherwise. Every row of Shared With Me
+- **People** on a site is its owner: `me` when the reader owns it, `others` otherwise. Every row of Shared With Me
   is `others`.
-- **Space** on a design is `mine` for one in My Work or in this browser ([Offline Mode](../006-design/offline-mode.md),
-  the designs the sidebar marks "Offline"), `team:<id>` for one in a team, `shared` for a row of Shared With Me. A
+- **Space** on a site is `mine` for one in My Work or in this browser ([Offline Mode](../006-site/offline-mode.md),
+  the sites the sidebar marks "Offline"), `team:<id>` for one in a team, `shared` for a row of Shared With Me. A
   token names a team by id; every label shows the team's **name**, never the id.
 - A row that cannot answer a dimension (a Shared With Me row carries no provenance or mode) matches no
   value of it.
@@ -107,7 +107,7 @@ Each dimension is a closed list of values. The interface says what a value means
 ## Matching
 
 - A dimension may hold **several values**: they combine with **or** (`edited:today,7d` lists both). Dimensions combine with **and**.
-- Text matches the design's **name**: every word must appear in it, ignoring case and accents.
+- Text matches the site's **name**: every word must appear in it, ignoring case and accents.
 - The empty lens matches everything.
 
 ## Token grammar
@@ -142,7 +142,7 @@ The string is words separated by whitespace.
 
 The **canonical** string writes **one token per dimension, its values as a comma list**: the tokens in dimension order
 (Opens in, Made by, Edited, People, Space), each list in its dimension's value order (teams after My
-designs and Shared With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
+sites and Shared With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
 writing produces only this one. Writing a chip edits the string in place: the dimension's tokens merge into one,
 written where the first stood, or added after the last token; clearing a chip removes every token of its dimension.
 
@@ -163,8 +163,8 @@ the lens holds are reported beside it.
 
 ### Accessibility
 
-- After the lens changes, a polite **live region** announces the count once it settles: "12 of 40 designs",
-  "40 designs", or "No designs match".
+- After the lens changes, a polite **live region** announces the count once it settles: "12 of 40 sites",
+  "40 sites", or "No sites match".
 - Chips sit in a `group` named "Filters". A chip is **multi-select**: a button with `aria-haspopup="listbox"` and
   `aria-expanded`, named "Edited: Today, Last 7 days" when set and "Edited, any" when not, opening a listbox with
   `aria-multiselectable="true"`. Its options are `option`s with `aria-selected`; choosing one toggles it, and the
@@ -184,15 +184,15 @@ the lens holds are reported beside it.
 
 ## States
 
-| State          | Shows                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| Empty          | The view's own empty copy, unchanged: there is nothing here at all                                   |
-| Filtered empty | "No designs match these filters", the reported reasons under it, and **Clear Filters** (empties `q`) |
-| Failed         | "Couldn’t load designs" and **Try again**; the lens stays as it was                                  |
+| State          | Shows                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| Empty          | The view's own empty copy, unchanged: there is nothing here at all                                 |
+| Filtered empty | "No sites match these filters", the reported reasons under it, and **Clear Filters** (empties `q`) |
+| Failed         | "Couldn’t load sites" and **Try again**; the lens stays as it was                                  |
 
-- **Failed** replaces the list when the view's last read failed: the reader's own designs for their own views,
+- **Failed** replaces the list when the view's last read failed: the reader's own sites for their own views,
   Recent and Search results; the shared list for Shared With Me. A failed read never reads as Empty.
-  When only the shared list failed, the other views still list what loaded, and a notice says the designs shared
+  When only the shared list failed, the other views still list what loaded, and a notice says the sites shared
   with the reader could not load.
 - The live region speaks only on design views, and only after the lens changes.
 
@@ -206,5 +206,5 @@ the reader's own change does.
 
 ## Help
 
-The help centre's [Search and filter designs](../../../../liveworkspace/apps/help/app/explorer/filters/page.mdx) article describes the
+The help centre's [Search and filter sites](../../../../liveworkspace/apps/help/app/explorer/filters/page.mdx) article describes the
 field, the chips and the typed filters; Search results opens it from its Help button.

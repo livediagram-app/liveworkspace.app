@@ -83,7 +83,7 @@ nothing else of ours writes one:
     ink).
   - `jsonScript(data)`: a JSON payload for an inline `<script>` (the JSON-LD block), with every `<` escaped so
     nothing in it can close the script.
-  - `sanitizedHtml(markup, profile)`: markup that carries people's content, a design's drawing above all, run through
+  - `sanitizedHtml(markup, profile)`: markup that carries people's content, a site's drawing above all, run through
     [the sanitiser](#the-sanitiser). That content reaches a sink only this way.
 - **Markup that needs no injection is JSX.** A fixed SVG picture is written as elements, not as a string.
 - **The escape hatch is reviewed.** `trustedConstant` and `builtMarkup` vet nothing, so the sinks test lets them be

@@ -106,7 +106,7 @@ to read results, investigate and fix"). The rules live in the type system, not i
   `Shift+S` in the editor (which opens Style), rolls twelve fresh looks into the Presets grid, now headed **Shuffled
   Looks** with **Back to Presets** at its right, each tile drawn as the site's header and first section in that look
   and named for its type pairing. The site changes only when a tile is pressed: that applies the look, one undo step
-  with the theme toast, and with Layout unkept moves each section to another design of its kind. A roll holds while
+  with the theme toast, and with Layout unkept moves each section to another site of its kind. A roll holds while
   Style is open and the site changes under it, and is not saved. Each look is drawn by `shuffleTheme`: a type
   pairing from the curated pairings with its scale nudged within 1.25 to 1.7, a palette (mostly one made around a
   random hue, a preset's about one time in seven, the locked roles kept and the rest built around them), and a shape

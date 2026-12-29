@@ -1,7 +1,7 @@
 # Retired colour schemes
 
 A colour scheme leaves the catalogue by being **migrated away on load**, not by lingering as a scheme nobody can pick.
-A design saved against a retired scheme is rewritten, the moment it is read, into the scheme that replaced it; the
+A site saved against a retired scheme is rewritten, the moment it is read, into the scheme that replaced it; the
 next save persists the rewrite. There is no list of retired schemes that still resolve.
 
 ## Charcoal
@@ -87,11 +87,11 @@ element migrations: retired groups and docks). Every place a stored tab enters a
 
 - the api worker's tab read (`rowToTab`), which every editor, share-link and MCP read goes through;
 - the api worker's thumbnail and live-image render, which parses `tabs.data` directly;
-- the offline store's tab load, for designs kept only in this browser;
+- the offline store's tab load, for sites kept only in this browser;
 - a file import, since an exported file is a stored tab like any other.
 
 It runs at read time rather than as a stored-data migration because the rewrite needs the element model (per-kind
-colour fields), which SQL over a JSON blob cannot express safely, and because offline designs and files never reach
+colour fields), which SQL over a JSON blob cannot express safely, and because offline sites and files never reach
 the api.
 
 ## Properties

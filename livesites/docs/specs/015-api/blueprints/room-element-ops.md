@@ -10,7 +10,7 @@ The implementation of [Realtime conflict resolution](../../012-collaboration/rea
 | `../packages/api-kit/src/room-element-ops.ts` | `judgeRoomElementOp`, `createRefusalLog`, `createRoomElementGate`, the log's constants    |
 | `../packages/api-schema/src/room-refusal.ts`  | `OpRefusedMessage`, `ROOM_OP_REFUSAL_REASONS`, `OP_REFUSED_ID_MAX`                        |
 | `apps/api/src/room-element-rules.ts`          | `ROOM_ELEMENT_RULES`: this product's validator and migrations, bound for the judge        |
-| `apps/api/src/design-room/design-room.ts`     | The room's `elementGate`, called after the role gate and before an op is sequenced        |
+| `apps/api/src/site-room/site-room.ts`         | The room's `elementGate`, called after the role gate and before an op is sequenced        |
 | `packages/api-schema/src/room-messages.ts`    | `OpRefusedMessage` in `ServerMessage` and `RoomIncoming`                                  |
 | `packages/workbench/src/lib/room-client.ts`   | The connector's `op-refused` branch: the waiting `ref` settles false, `[room] op refused` |
 

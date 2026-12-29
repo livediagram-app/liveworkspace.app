@@ -207,8 +207,8 @@ browser); SVG decodes through an `<img>` on an object URL (revoked after load or
 resolves `null`. For `image/webp` it hands `createWebpEncoder` the canvas encode and
 `ctx.getImageData(0, 0, w, h)` as `readPixels`. Drawing uses `imageSmoothingQuality = 'high'`.
 
-`createBrowserImportImageSession({ ownerId, designId })`: `offline = !!designId &&
-isOfflineIdSync(designId)`; `upload` computes `sha256Hex` and calls `apiUploadImage` with the
+`createBrowserImportImageSession({ ownerId, siteId })`: `offline = !!siteId &&
+isOfflineIdSync(siteId)`; `upload` computes `sha256Hex` and calls `apiUploadImage` with the
 prepared type, dimensions and the source `name` as `originalName`; `toDataUrl` is `FileReader`.
 
 Callers depend on `index.ts` (the types, `attachImportImages`, `describeImportImageReport`,
@@ -219,7 +219,7 @@ Callers depend on `index.ts` (the types, `attachImportImages`, `describeImportIm
 
 No new persisted fields. A stored image sets the existing `ImageElement.imageId`, `naturalWidth`,
 `naturalHeight`. Cloud: a gallery row + R2 object through the existing endpoint. Offline: the
-`data:` URL lives in the tab body in IndexedDB and re-homes on Sync Design (existing
+`data:` URL lives in the tab body in IndexedDB and re-homes on Sync Site (existing
 `uploadEmbeddedImages`). No migration.
 
 ## Errors and edge cases

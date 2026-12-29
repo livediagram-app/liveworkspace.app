@@ -50,7 +50,7 @@ Every client's steps name the connection `liveworkspace` (`CONNECTOR_NAME` in `@
 
 ## Share roles
 
-The page is public marketing, outside any design, so Editor, Participant and Viewer do not apply. What the connected AI may do is the token's business ([MCP server §4.11](../015-api/mcp-server.md#411-read-only-tokens-the-one-scope)).
+The page is public marketing, outside any site, so Editor, Participant and Viewer do not apply. What the connected AI may do is the token's business ([MCP server §4.11](../015-api/mcp-server.md#411-read-only-tokens-the-one-scope)).
 
 ## Funnel and telemetry
 

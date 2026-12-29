@@ -24,7 +24,7 @@ to decide whether to keep it. Until he has, its PR keeps `not-ready` with that s
 
 ## Who may use it
 
-- **Editors only.** Tools offers Bulk Create to someone who may change the design's structure (an Editor, the
+- **Editors only.** Tools offers Bulk Create to someone who may change the site's structure (an Editor, the
   owner), never to a Participant, a Viewer or a link visitor who may only view, on a tab that is not locked and not
   connected ([Share roles](../013-workspace/share-roles.md)). There is no AI in it.
 - **Page kinds.** A tab of logo, wireframe or blank pages offers it. A photo tab (each page is its picture) and a model
@@ -106,7 +106,7 @@ its three steps.
 
 1. **Pictures first.** Each distinct URL in the picture fields' columns is downloaded in the browser and stored
    through the import image pipeline ([Import image pipeline](../020-import-export/import-image-pipeline.md)), one
-   session for the run: resized, deduped, uploaded to the person's gallery (embedded in an Offline design). A value
+   session for the run: resized, deduped, uploaded to the person's gallery (embedded in an Offline site). A value
    that is not an `http` or `https` address, a download the site refuses (CORS) or that fails, a file that is not a
    picture, and every pipeline failure is a **picture miss**. The foot reads "Loading pictures 12 of 40…" with
    **Cancel**, which stops the run with nothing made.
@@ -163,7 +163,7 @@ drawer's room under its band, so Create stays on screen.
 
 A run is one edit of the tab, sent as any edit is. A run too large for one room frame (`ROOM_FRAME_MAX_CHARS`) is not
 sent as a frame the room would drop: the tab's next save announces itself with `refetch`, and every open session
-reads the tab again in place ([Delta saves](../006-design/delta-saves.md) "A save too large to relay"), so
+reads the tab again in place ([Delta saves](../006-site/delta-saves.md) "A save too large to relay"), so
 collaborators get the pages within one save.
 
 ## Keyboard and screen readers

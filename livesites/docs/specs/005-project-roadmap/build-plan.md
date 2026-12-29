@@ -71,11 +71,11 @@ at every step. The whole build is one piece of work in logical commits, never "p
 
 ## Where the code lives
 
-- The editor is `apps/live` (`@livesites/live`); a site opens at `/design/<id>` and its canvas is the Pages mode of
+- The editor is `apps/live` (`@livesites/live`); a site opens at `/site/<id>` and its canvas is the Pages mode of
   [Pages mode](../007-editor/pages-mode.md), with wireframe pages ([Wireframe pages](../007-editor/wireframe-pages.md)).
-- The site's model is `packages/design` (`@livesites/design`): a design's tabs and pages, its page kinds and the
+- The site's model is `packages/design` (`@livesites/design`): a site's tabs and pages, its page kinds and the
   wireframe page's size presets. Routes, breakpoints and overrides (step 5) extend the page model there, with the
-  room's ops in `apps/api` and the editor's state in `apps/live/app/design/[id]/editor-state`.
+  room's ops in `apps/api` and the editor's state in `apps/live/app/site/[id]/editor-state`.
 - Themes (step 6) start from the fork's tab themes ([Theme](../011-theme/README.md)) and the auto-layout web
   components ([Web components are elements; groups are gone](../009-elements/web-components-and-no-groups.md)).
 - Connected content (step 8) reads through the index's grants and each app's api, as Connect File and live embeds do

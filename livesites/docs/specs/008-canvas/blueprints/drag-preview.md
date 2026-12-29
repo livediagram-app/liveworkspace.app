@@ -12,8 +12,8 @@ drags for collaborators.
 | `apps/live/components/canvas/CanvasElementsLayer.tsx`            | Lists the elements; renders for a preview only when it adds or removes some              |
 | `apps/live/hooks/canvas/useLayerDragPreview.ts`                  | The layer's preview store: one entry per previewed element and affected arrow            |
 | `apps/live/components/canvas/CanvasElementList.tsx`              | Lists a `PreviewedElement` per element, in paint order                                   |
-| `apps/live/components/canvas/PreviewedElement.tsx`               | One element, drawn from its preview entry or the design                                  |
-| `apps/live/components/canvas/drag-affected-arrows.ts`            | The workbench's `createDragAffectedArrows`, bound to this design's model                 |
+| `apps/live/components/canvas/PreviewedElement.tsx`               | One element, drawn from its preview entry or the site                                    |
+| `apps/live/components/canvas/drag-affected-arrows.ts`            | The workbench's `createDragAffectedArrows`, bound to this site's model                   |
 | `../packages/workbench/src/lib/drag-affected-arrows.ts`          | `affectedArrows`, `previewArrowGeometry`: by grids, per frame; shared                    |
 | `../packages/model-core/src/rect-grid.ts`                        | `RectGrid`: rects bucketed by id, asked by neighbourhood; shared                         |
 | `../packages/workbench/src/lib/drag-ride.ts`                     | `ridingElements`: what the preview only translates, by how much; shared                  |
@@ -52,7 +52,7 @@ drags for collaborators.
 - `setLocalPreview(tabId, next, base)` derives the overlay (`overlayBetween`) by identity against
   `base`, the board as the gesture found it (so a collaborator's change to another element mid-gesture
   is never part of the overlay, and is never undone by it): an element of `next` not
-  identical to the design's element of that id is `changed`; an id of `doc` missing from `next`
+  identical to the site's element of that id is `changed`; an id of `doc` missing from `next`
   is `removed`; an id of `next` missing from `doc` is `added`, `after` the id before it in `next`.
   One linear pass per tick.
 - `applyOverlay(elements, overlay)`: the elements with `changed` replaced, `removed` dropped and
@@ -62,13 +62,13 @@ drags for collaborators.
 ### The drag hook
 
 - The move effect's local `tick` is `previewTick` (a `useEffectEvent`): at the first tick it records
-  `{ tabId, base, virtual }` from the design, then sets `virtual = mapper(virtual)` and calls
+  `{ tabId, base, virtual }` from the site, then sets `virtual = mapper(virtual)` and calls
   `setLocalPreview(tabId, virtual, base)`. No checkpoint is taken while the gesture lasts. The
   preview lives in a hook-level ref, so it survives the effect re-running within one gesture (a
   quick-connect arrow turning to follow the pointer).
 - Every read of `depsRef.current.activeTab` inside the drag effect and the release path goes through
   `virtualTab()`, so snapping and Shift-duplicate see the gesture's own
-  result as they saw the written design before.
+  result as they saw the written site before.
 - The Shift-duplicate swap at the gesture's start writes through the same `tick`.
 - On release: a click-to-place arrow turning to follow, or follow mode riding through a release,
   keeps the preview. Every other release reads `virtualTab()` into a snapshot, then
@@ -108,24 +108,24 @@ drags for collaborators.
   never the layer.
 - The layer reads the store's `structure` (`{ removed, added }`, null while the overlay only changes
   elements), which holds while the same ids are added and removed; it renders only when that
-  changes. Paint order comes from the design (`ordered`); with a structure, `shownWithOverlay`
+  changes. Paint order comes from the site (`ordered`); with a structure, `shownWithOverlay`
   skips removed ids and puts added elements after their `after` (at the end when it is not drawn).
-- Arrow geometry: the memoised per-change map stays as built from the design. For the affected
-  arrows only, the frame is `deriveArrowViewFrame(arrow, index)` with `index` the design's index
+- Arrow geometry: the memoised per-change map stays as built from the site. For the affected
+  arrows only, the frame is `deriveArrowViewFrame(arrow, index)` with `index` the site's index
   overlaid with the changed elements, and the holes are `routeBehindHoles` over the grid's
   candidates minus changed ids plus the changed boxes that meet the arrow's query rect.
 - `affectedArrows(overlay, doc)`: previewed arrows, plus arrows pinned to a changed id (a reverse
-  map built once per design change), plus arrows whose bounds meet a changed box's old or new box
+  map built once per site change), plus arrows whose bounds meet a changed box's old or new box
   (each changed box asks `links.rects`, a `RectGrid` of the arrows' route-behind rects built once
-  per design change, `eachRectMeeting`: linear in what moved, never arrows × moved).
+  per site change, `eachRectMeeting`: linear in what moved, never arrows × moved).
 - `previewArrowGeometry(arrow, index, grid, overlay, moved)`: `moved` is `movedBoxesGrid(overlay)`,
-  an element grid of the changed and added boxes built once per derive; an arrow's holes take the design grid's
+  an element grid of the changed and added boxes built once per derive; an arrow's holes take the site grid's
   candidates minus the changed and removed ids, plus `queryElementGrid(moved, queryRect)`, instead of every moved
   box.
 - Riding (spec "Moves ride an offset"): each derive first takes `ridingElements(overlay, elementIndex,
 { isBoxed, links: arrowLinks, still: stackedIds })` (`@liveworkspace/workbench/lib/drag-ride`; on a board without
   arrows, which has no `elementIndex`, the board's cached `elementIndexFor(drawnElements)`): a changed boxed
-  element whose every field but `x` and `y` is the same value as the design's rides `{ dx: x - x₀, dy: y - y₀ }`;
+  element whose every field but `x` and `y` is the same value as the site's rides `{ dx: x - x₀, dy: y - y₀ }`;
   then each arrow the gesture changed or pinned to a riding box rides when every field but `from` and `to` is
   unchanged and both ends give the same offset (a free end: its own shift; a pinned end: the same pin, by identity
   or value, to a riding element: that element's offset; any other end kind: none). Every offset is
@@ -152,11 +152,11 @@ none }`, in `@layer base` `[data-element-plane] > * { pointer-events: auto }` an
   at the latest before the next paint (a cancel writes nothing, so nothing renders). A new frame with rides
   cancels that drop.
 - Labels of affected arrows are laid out with `draftLayout(arrow, label, virtualElements)`; others
-  keep the design's label pass.
+  keep the site's label pass.
 - The selection chrome derives the selection (bounds, union resize, quick-connect pluses) from
   `applyOverlay(elements, overlay)` while a preview lasts, so the union handles follow a
   multi-resize: `useCanvasSelectionView(input, tabId)` reads `usePreviewedElements` itself, so
-  `Canvas` does not render for a preview frame. `Canvas`'s `plusBlocked` reads the design's
+  `Canvas` does not render for a preview frame. `Canvas`'s `plusBlocked` reads the site's
   elements; the pluses are hidden while a selection moves.
 
 ### Dropping into a container
@@ -236,7 +236,7 @@ type DragPreviewOp =
 ## Data and persistence
 
 - Nothing new is persisted. The preview is session state; `drag-preview` is presence: never
-  logged, ordered or replayed. The design's shape does not change.
+  logged, ordered or replayed. The site's shape does not change.
 
 ## Errors and edge cases
 
@@ -256,7 +256,7 @@ type DragPreviewOp =
 
 - `drag-preview` is a presence kind, relayed from any role, so receivers trust only editors' previews
   (participant `role` from the room's presence list). Patches carry geometry only, validated before
-  use; a preview never writes the design.
+  use; a preview never writes the site.
 
 ## Performance and limits
 
@@ -306,9 +306,9 @@ ids)` has the preview board's endpoint spread placed from the base's, again only
 
 | Spec rule                                             | Test                                                                                                                                                                                                                                                                                       |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A gesture draws from a preview, not the design        | `useEditorDrag.preview.test.tsx`: no `deps.tick` during a move; overlay set                                                                                                                                                                                                                |
+| A gesture draws from a preview, not the site          | `useEditorDrag.preview.test.tsx`: no `deps.tick` during a move; overlay set                                                                                                                                                                                                                |
 | One change on release                                 | Same: one `markCheckpoint`, one `deps.tick`, one log schedule; result equals today's                                                                                                                                                                                                       |
-| A cancel writes nothing                               | Same: Escape and pointercancel leave the design untouched, overlay cleared                                                                                                                                                                                                                 |
+| A cancel writes nothing                               | Same: Escape and pointercancel leave the site untouched, overlay cleared                                                                                                                                                                                                                   |
 | Drag logic reads the gesture's own result             | Existing `useEditorDrag.*` suites reading the board as drawn; the drag e2e specs                                                                                                                                                                                                           |
 | In a real browser                                     | no browser spec (the fork's e2e spec is gone): drawn mid-drag, nothing saved, saved on release; Escape; one undo                                                                                                                                                                           |
 | Overlay derivation and application                    | `drag-preview.test.ts`                                                                                                                                                                                                                                                                     |

@@ -9,7 +9,7 @@ graph. Lining up or spacing a chosen few is [Align and Distribute](align-and-dis
 ## Locked elements stay put
 
 Neither tidier moves or resizes a **locked element** or anything on a **locked layer**
-([Layers](../006-design/layers.md)): a lock means "protected from moves and resizes",
+([Layers](../006-site/layers.md)): a lock means "protected from moves and resizes",
 and a cleanup is a bulk move. `cleanupElements` (`lib/tab-cleanup.ts`) collects those ids
 (`lockedElementIds`) and hands them to both passes. Auto-align leaves them unsnapped.
 Auto Layout treats a locked box as scenery rather than a graph node, so arrows to it are

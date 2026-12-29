@@ -9,7 +9,7 @@ What makes livesites a liveworkspace app: one account, the One Explorer, media, 
 Community, the Drive mirror, Download Your Data, status checks, CI, and its own domain. livesites reuses every platform
 capability. Its item is a **Site** (plural **Sites**); what is inside one is its **pages**, one per route
 ([Domain language](../003-system-architecture/domain-language.md)). Its API keeps the fork's `design`
-(`apiNoun: 'design'`, `/api/designs/…`, the editor at `/design/<id>`), so the editor, api and room stay one with
+(`apiNoun: 'design'`, `/api/sites/…`, the editor at `/site/<id>`), so the editor, api and room stay one with
 livedesign's.
 
 Publishing (the free `<name>.livesites.app` addresses and, for Pro, custom domains through Cloudflare for SaaS) is new
@@ -37,7 +37,7 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
 | [Status](../../../../liveworkspace/docs/specs/009-status/status.md)                        | Its group, last on the page                                                                                                                                                                  |
 | [Site switcher](../../../../liveworkspace/docs/specs/010-site/site-switcher.md)            | One row: its name, URL, pitch and colours; [the site](../../../../liveworkspace/docs/specs/010-site/site.md) gains its front-door section                                                    |
 | [Community](../../../../liveworkspace/docs/specs/007-community/community.md#adding-an-app) | `livesites.app` in `COMMUNITY_APPS` with its categories (below)                                                                                                                              |
-| [Drive](../../../../liveworkspace/docs/specs/005-drive/drive.md)                           | A Site as a `.livesites` file (`application/vnd.livesites+json`, its `livesites.design` envelope)                                                                                            |
+| [Drive](../../../../liveworkspace/docs/specs/005-drive/drive.md)                           | A Site as a `.livesites` file (`application/vnd.livesites+json`, its `livesites.site` envelope)                                                                                              |
 | [Data export](../../../../liveworkspace/docs/specs/003-accounts/data-export.md)            | A `livesites/` folder in the zip                                                                                                                                                             |
 | [Help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)                | Its own help scope (below)                                                                                                                                                                   |
 
@@ -45,7 +45,7 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
 
 1. **Sites.** `packages/sites/src/index.ts`: `SiteId`, `LOCAL_PORTS` (`'livesites.app': 3700`), an `APP_SITES` row
    (pitch "Build and publish websites from your work", accent `#06b6d4`, deep `#155e75`, light `#22d3ee`), `AppName`
-   and its `AppItems` (noun **Site**, `apiNoun: 'design'`, the item at `/design/`, Offline in `livesites-offline`).
+   and its `AppItems` (noun **Site**, `apiNoun: 'design'`, the item at `/site/`, Offline in `livesites-offline`).
    `workspace-proxy.ts`: `APP_BARE_HOSTS`. `src/livesites-app.test.ts` holds the row.
 2. **Brand.** `packages/brand/src/apps.ts` (`BrandApp`, word `site`) and this product's
    `packages/tailwind-config/theme.css` (see [Brand](#brand)); the logos and icons in `marketing/media` and the apps'
@@ -138,7 +138,7 @@ sharing, collaboration, the Explorer, tabs, Ask AI, Automations, the search pane
 guides about what a site tab has (undo and redo, zoom, Zen mode, Settings). The guides about what the fork cut (the
 palette's shapes, arrows and stickers, the pointer modes Eraser, Laser and Spotlight, styling and arranging
 elements, wireframe, logo, photo and 3D model pages, Bulk Create, Inspect and prototypes) do not list livesites, and
-the Pages, Palette and Selection Modes categories are not in its help; a shared guide with steps only a design has
+the Pages, Palette and Selection Modes categories are not in its help; a shared guide with steps only a site has
 gives livesites its own wording. See [One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)
 "livesites". `livesites.app/help` is answered by the livesites build (the router sends `x-help-app: livesites`); an
 address livesites's help does not show answers with a `308` to the page's canonical address.
@@ -247,7 +247,7 @@ One change, the launch (build plan step 12), on the same branch as the rest:
   depend on and its Workers deploy (docs/ci.md).
 - **The one MCP folds in `@livesites/mcp`** (`liveworkspace/apps/mcp`: `apps.ts`, `app-workers.ts`, the `LIVESITES_API`
   binding and `LIVESITES_BASE_URL`, production and staging). Its kind is `site`, and its tools, livedesign's fork, are
-  named for a site (`create_design` is `create_site`; [One AI connection](../../../../liveworkspace/docs/specs/021-mcp/mcp.md)).
+  named for a site (`create_site` is `create_site`; [One AI connection](../../../../liveworkspace/docs/specs/021-mcp/mcp.md)).
   The consent page ticks it with the other apps, and `LIVESITES_TELEMETRY_KEY` counts its MCP use as livesites's. It
   has no `mcp.livesites.app`: the apps' own MCP addresses exist only to carry connections made before the fold.
 - **The one CLI folds in `@livesites/cli`**: the `livesites` command and `liveworkspace site` (`sites`, `website`,

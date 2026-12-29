@@ -1,7 +1,7 @@
 # Public API and API tokens
 
 **Status: shipped.** Everything below is live on `main`: API tokens (§3),
-who the API accepts and how a design's access is decided (§2, §4), and the
+who the API accepts and how a site's access is decided (§2, §4), and the
 input validation (§5). This spec sequenced opening the REST API to external,
 programmatic callers.
 
@@ -9,7 +9,7 @@ programmatic callers.
 
 Let **signed-in** people call the livesites API from their own scripts /
 integrations with a long-lived **API token**, not just from the first-party web
-app. Read their designs, create/update them, manage folders: the same surface
+app. Read their sites, create/update them, manage folders: the same surface
 the app uses, under an explicit, revocable credential.
 
 **Signed-in only (gated like teams, [Teams](../013-workspace/teams.md)).** API tokens are an
@@ -40,16 +40,16 @@ takes no owner id from a header or a query string at all. A caller is one of
 - **A link visitor**, with no identity: what it may do is only what its share
   link grants.
 
-What each caller may do to one design is the index's grant on it, carried as
+What each caller may do to one site is the index's grant on it, carried as
 `X-Index-Grant` ([§4](#4-guests-and-grants)), never an id the request names.
 Ids a collaborator can see are not credentials:
 
 - **The WS upgrade takes a one-time room ticket** minted over authenticated REST
-  (`t`, `routes/design-room-routes.ts`; [API app](api.md) "Realtime model"), so
+  (`t`, `routes/site-room-routes.ts`; [API app](api.md) "Realtime model"), so
   no owner id, share code or share password rides the upgrade URL.
 - **Presence carries no owner id.** The room mints a random presence id per
   socket and builds each presence entry itself (`helloPresence`,
-  `design-room-rules.ts`); a client never supplies or learns one.
+  `site-room-rules.ts`); a client never supplies or learns one.
 - **An account id is never a guest's credential.** A signed-in editor with no
   access token refuses to send the request rather than going on as a guest
   (`SessionTokenUnavailableError`, `apps/live/lib/api/core.ts`).
@@ -135,12 +135,12 @@ exists): a read-only flag on the token that, when set, restricts the
 token to `GET`/`HEAD`; the api worker rejects every write it presents at a
 single dispatch choke point with `403 read_only_token`
 ([MCP server §4.11](mcp-server.md)). The same choke point refuses it the one read that is a
-credential rather than content: `GET /api/designs/:id/share`, whose links and password would let it
+credential rather than content: `GET /api/sites/:id/share`, whose links and password would let it
 open an edit link. One `POST` passes it, because it writes nothing and admits only a watcher:
-`POST /api/designs/:id/room-ticket?cap=view`, the view-only room ticket the MCP server's interactive view
-follows a design with ([MCP server §5a](mcp-server.md)). Read-only tokens are minted through the MCP
+`POST /api/sites/:id/room-ticket?cap=view`, the view-only room ticket the MCP server's interactive view
+follows a site with ([MCP server §5a](mcp-server.md)). Read-only tokens are minted through the MCP
 consent screen (a "read-only access" checkbox), giving a cautious user a way to
-let an AI tool VIEW their designs without granting edit. There is still no
+let an AI tool VIEW their sites without granting edit. There is still no
 finer-grained scope vocabulary (per-resource, per-verb); that remains deferred
 ([§7](#7-out-of-scope-for-now)): `read_only` is a single boolean, not a general
 scopes system.
@@ -150,11 +150,11 @@ signed-in account ([§3.3](#33-resolution)), and both credentials (session JWT a
 token) are server-verified, so the token identity feeds the same
 team-membership checks the session does (`RouteContext.verifiedUserId`, used by
 `gateRead`/`gateEdit` and the team-scoped design/folder verbs). Concretely: a
-token can read and edit the designs in the shared libraries of the teams its
-owner has joined ([Team shared designs](../013-workspace/team-shared-designs.md)), and can `GET` the
+token can read and edit the sites in the shared libraries of the teams its
+owner has joined ([Team shared sites](../013-workspace/team-shared-sites.md)), and can `GET` the
 teams surface (list its teams, team detail, a team's library). Without this, a
 design filed into a team was invisible to every external integration: the
-personal `GET /designs` excludes team designs by design.
+personal `GET /sites` excludes team sites by design.
 
 **Administration stays interactive-session-only.** Every teams MUTATION
 (create, invite, role change, join/accept/leave, invite links, team deletion)
@@ -165,8 +165,8 @@ deal, revocable + 6-month-capped), but it must not be able to escalate: mint
 further credentials, grant other people membership, or destroy the account.
 
 **Deleting goes to the Trash, with an explicit way past it.** A token's
-`DELETE /api/designs/<id>` moves the design to the [Trash](../013-workspace/trash.md)
-like every other delete; `DELETE /api/designs/<id>?permanent=true` deletes it
+`DELETE /api/sites/<id>` moves the site to the [Trash](../013-workspace/trash.md)
+like every other delete; `DELETE /api/sites/<id>?permanent=true` deletes it
 for good at once (and purges one already in the Trash). The Trash routes
 (`GET /api/trash`, `POST /api/trash/<id>/restore`, `DELETE /api/trash/<id>`)
 are token-usable with the same delete authority; a read-only token may list the
@@ -271,7 +271,7 @@ token_limit_reached`.
 
 **Account deletion removes them.** Deleting an account erases ALL of that
 user's data, tokens included: `DELETE /api/account` ([`routes/account.ts`](../../../apps/api/src/routes/account.ts))
-must delete the owner's `api_tokens` rows in the same cascade as their designs
+must delete the owner's `api_tokens` rows in the same cascade as their sites
 / folders / themes, so no credential outlives the account.
 
 ### Revoking a token
@@ -280,7 +280,7 @@ A revoke ends every live thing the token holds, at once, not when it next calls:
 
 - Its REST and MCP calls fail on the next request (the lookup above).
 - Its workbench pairings and sessions end, and their rooms close (liveworkspace's workbench.md "Ending access").
-- Its own room tickets' sockets close. A room ticket minted through a token (`POST /api/designs/:id/room-ticket`,
+- Its own room tickets' sockets close. A room ticket minted through a token (`POST /api/sites/:id/room-ticket`,
   an MCP server's live view or a CLI) is sealed with the token's id beside its grant (`rt2~`, `@liveworkspace/index-app/room-ticket`), and the
   upgrade forwards it to the room as `X-Verified-Api-Token`, kept on the socket (`apiToken`, `room-session.ts`). Off
   the mint's path the api tells liveworkspace the room it opened (`POST
@@ -289,7 +289,7 @@ A revoke ends every live thing the token holds, at once, not when it next calls:
   through the index (`/internal/workbench-close {app, tokenId, itemIds}`), the index calls this app's door
   (`POST /api/internal/items/:id/workbench-close {tokenId}`, `tokenClose`), and the room closes the sockets carrying
   that token (`{match: 'token'}`, `4005 access-changed`). No other token's sockets and no person's are touched, and
-  no design that token never opened is asked: the fan-out is the noted rooms only.
+  no site that token never opened is asked: the fan-out is the noted rooms only.
 
 ### 3.6a A token's view of itself
 
@@ -338,20 +338,20 @@ accounts Worker's published keys and this API's audience, so a guest's identity
 is as hard to forge as an account's, and nothing a collaborator can read (a
 `guest_…` id, an account `sub`) acts as either.
 
-**Every request about one design carries the index's grant on it.** Designs live
-on the liveworkspace index (place, sharing, Trash), with each design's content in
+**Every request about one site carries the index's grant on it.** Sites live
+on the liveworkspace index (place, sharing, Trash), with each site's content in
 its own Durable Object ([API app](api.md)). The index answers who may do what to
-a design as a ten-minute grant naming the design, the level and the tab
+a site as a ten-minute grant naming the site, the level and the tab
 (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"). The editor holds it,
 renews it a minute before it lapses, and sends it as `X-Index-Grant`
-(`apps/live/lib/api/design-grants.ts`); the api checks it offline, or fetches one
-for the caller when none was sent (`apps/api/src/routes/design-grant.ts`). The
-grant is the whole of what a caller may do to a design: an account, a guest, an
+(`apps/live/lib/api/site-grants.ts`); the api checks it offline, or fetches one
+for the caller when none was sent (`apps/api/src/routes/site-grant.ts`). The
+grant is the whole of what a caller may do to a site: an account, a guest, an
 API token's account and a link visitor are all held to it.
 
 **A guest who signs up keeps what they made.** The accounts site merges the
 guest into the account, and the index tells each app
-(`POST /api/internal/people/:guest/merge`). The guest's designs are index items,
+(`POST /api/internal/people/:guest/merge`). The guest's sites are index items,
 so they move with the index; livesites moves the guest's images in the media
 service to the account.
 
@@ -362,14 +362,14 @@ hardening landed first:
 
 - **Structural schema validation**: `isValidElement` / `isValidTab`
   (`packages/design/src/validate.ts`) vet the element/tab discriminant,
-  required fields, endpoints, array bounds + unique ids. The design routes run
+  required fields, endpoints, array bounds + unique ids. The site routes run
   incoming tabs (create-seed + tab PUT) through `isValidTab` and reject
   malformed trees with `400`.
 - **Size caps**: a global body cap (by Content-Length, then by counting the bytes read), per-tab byte cap, and
   name / theme-definition / participant / share-password caps
   (`apps/api/src/limits.ts`); a per-frame cap in the realtime room. Design
   and tab names are shortened to the 60-character name cap rather than
-  rejected (`apps/api/src/names.ts`, [Tab and design name length](../006-design/name-length.md)).
+  rejected (`apps/api/src/names.ts`, [Tab and design name length](../006-site/name-length.md)).
 - **Already solid** (pre-existing): every SQL statement is parameterized; session JWT
   verification; share-link expiry + constant-time password compare + per-IP
   brute-force limiter; WS-upgrade auth; realtime role re-stamping + op-rate cap.
@@ -378,7 +378,7 @@ hardening landed first:
 
 1. ✅ Input hardening (done).
 2. ✅ **Verified identities only ([§2](#2-who-the-api-accepts), [§4](#4-guests-and-grants)).**
-   Guests are liveworkspace guests with their own token, every design request
+   Guests are liveworkspace guests with their own token, every site request
    is decided by the index's grant, and no raw owner id reaches a collaborator:
    the realtime room gives each socket a random presence id and the change log
    that once listed participant ids is gone.
@@ -421,8 +421,8 @@ Every full token inherits the owner's read+write access; finer grants come
 later if demand appears.
 
 **Outgoing messages** are not out of scope: an automation rule's step sends them, for every app's items, through one
-of the design's **connections**: any HTTPS endpoint (a signed JSON POST), a Slack channel or a Microsoft Teams channel. A
-connection hears no events by itself. Anyone signed in who can edit the whole design adds one on the Connections tab
+of the site's **connections**: any HTTPS endpoint (a signed JSON POST), a Slack channel or a Microsoft Teams channel. A
+connection hears no events by itself. Anyone signed in who can edit the whole site adds one on the Connections tab
 inside its [Automations](../013-workspace/automations.md): its owner, its team's people, or an Editor link to every
 tab; a Viewer, a Participant or a one-tab link never can, and an API token never picks one. See
 [Connections](../../../../liveworkspace/docs/specs/004-index/webhooks.md).

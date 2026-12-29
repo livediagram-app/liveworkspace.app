@@ -19,7 +19,7 @@ unassign someone's work.
 One copy for every editor: the assignee picker (`AssigneePicker`), its dataset (`useAssigneeOptions`), the team's
 people as pickable rows (`teamMemberRows`), the action popover (`ActionPopover`) and the Collaborate Panel's rows
 (`ActionRowItem`, `CommentRowItem`) live in `@liveworkspace/workbench`. Each editor hands in only its own word for
-what it edits (the picker's nudges name the design) and its wiring (its team-members read), so a change to how
+what it edits (the picker's nudges name the site) and its wiring (its team-members read), so a change to how
 they look or behave lands in every editor at once.
 
 ## 1. Data model
@@ -68,7 +68,7 @@ interface ElementAction {
 action?: ElementAction;
 ```
 
-**No email address is ever stored in the element blob.** Designs travel
+**No email address is ever stored in the element blob.** Sites travel
 (share links, embeds, exports); the blob carries only the account `userId` /
 membership `memberId` and a display name, all already visible to anyone the
 assignee collaborates with. The assignee's address is resolved server-side
@@ -111,7 +111,7 @@ unchanged. The **Assign Action** tile:
 - **Always shows, for everyone.** The feature is not sign-in gated:
   a signed-out user (or a deployment without sign-in, [Open source + distribution](../002-project-scope/open-source-and-business-model.md)) can assign an
   action to **themselves**: the picker offers a pinned **Myself** row in
-  every session, so actions double as personal to-dos on the design.
+  every session, so actions double as personal to-dos on the site.
   Only assigning to OTHER people needs an account: teammates come from
   teams ([Teams](../013-workspace/teams.md)), so a signed-out picker shows Myself alone plus a
   gentle "sign in and join a team to assign teammates" nudge with the
@@ -126,12 +126,12 @@ Clicking it opens the **Assign Action dialog** (its own component under
 
 - **Assignee**: a pinned **Myself** row (every session: the signed-in
   account, or the guest participant identity), then the **joined members
-  of the team whose shared library holds this design** (`GET
-/api/teams/<designTeamId>/members`, via the existing api-client
+  of the team whose shared library holds this site** (`GET
+/api/teams/<siteTeamId>/members`, via the existing api-client
   helper), each row showing the member's avatar bubble, in their presence colour (§2 "Their colour"), and display name
   (email local-part fallback, as TeamPane does). Members of the user's
   OTHER teams are deliberately not offered: they aren't members of this
-  design's team, so they almost certainly can't open the design to
+  site's team, so they almost certainly can't open the site to
   complete the action, and offering them just manufactures the §4 access
   warning. **Invited-but-not-joined members ARE offered** (with the same
   amber "Invited" badge the team pane uses): work often gets divided up
@@ -143,16 +143,16 @@ Clicking it opens the **Assign Action dialog** (its own component under
   which needs an account to ask about. **Myself is preselected** when
   creating, so the common self-assignment is zero-click and handing off
   is one.
-  Myself-only states, each with its own nudge: a **personal design**
-  (no team library) offers the fix INLINE: "Move this design into a
+  Myself-only states, each with its own nudge: a **personal site**
+  (no team library) offers the fix INLINE: "Move this site into a
   team library to assign teammates", with a button per joined team that
-  performs the [Team shared designs](../013-workspace/team-shared-designs.md) placement move (the index's item move
+  performs the [Team shared sites](../013-workspace/team-shared-sites.md) placement move (the index's item move
   into the team, landing at the team root) right from the dialog and
   reloads the picker with that team's members, no Explorer round-trip (a move that
   fails says so in place, announced); a
   signed-in user with no teams gets the create-a-team link instead (the
   Explorer's Invites, `/explorer/invites`, beside the teams); a
-  signed-in user **not a member of the design's team** (a share-link
+  signed-in user **not a member of the site's team** (a share-link
   editor) gets a plain Myself-only picker; a signed-out user sees Myself
   plus the sign-in nudge (§2).
   The §4 access check stays as belt-and-braces on the picked assignee.
@@ -175,7 +175,7 @@ like comment mutations in `useEditorComments`), and, when the checkbox was
 ticked, fires the notify request (§4) fire-and-forget: email failure must
 never block or roll back the assignment.
 
-Assigning requires **edit access** to the design: the action rides the tab
+Assigning requires **edit access** to the site: the action rides the tab
 blob. View-role visitors see actions read-only (§7).
 
 ### Their colour
@@ -225,10 +225,10 @@ state; nothing is added to `useEditorState.ts` beyond the wiring call.
 ## 4. Email notification
 
 A **signed-in-only** endpoint on the api worker (account access token required,
-401 otherwise), answered inside the design's Durable Object, which keeps the email's once-only claim:
+401 otherwise), answered inside the site's Durable Object, which keeps the email's once-only claim:
 
 ```
-POST /api/designs/<designId>/notify-action
+POST /api/sites/<siteId>/notify-action
 body: { teamId, assigneeUserId?, assigneeMemberId?, actionName, description? }
 ```
 
@@ -238,9 +238,9 @@ The server, not the client, establishes every fact that matters:
 - verifies the **assignee** (`assigneeUserId`, or `assigneeMemberId` for
   an invited member) is a joined OR invited member of `<teamId>` (404
   otherwise, so there is no probing which users exist);
-- verifies the caller can **edit** `designId` (owner, team library, or
+- verifies the caller can **edit** `siteId` (owner, team library, or
   shared-with, by the index's grant at Editor: assigning is an edit, §2 and §7; a Viewer's or
-  Participant's grant answers 403, no grant 404), and reads the **design name from the design itself**, not the body;
+  Participant's grant answers 403, no grant 404), and reads the **design name from the site itself**, not the body;
 - resolves the assignee's address from trusted server state
   (the team's people and the account's verified address, asked of liveworkspace), never a client header
   ([Transactional email](../014-identity/transactional-email.md) §7, [Account settings & email notifications](../014-identity/profile-and-email-notifications.md) §5);
@@ -250,23 +250,23 @@ The server, not the client, establishes every fact that matters:
   `notifyActionAssigned` pref (§6) is on; an invited member with no
   account has no prefs yet, so the pref defaults to on and the invite
   email from the membership row is the destination;
-- checks whether the **assignee** can open the design, by the access
-  check's legs below plus one: a design in this team's library counts as
+- checks whether the **assignee** can open the site, by the access
+  check's legs below plus one: a site in this team's library counts as
   open to an invited member too (they get in on accepting). When they cannot,
-  the email names no design and its button opens the Explorer instead, with
-  "ask them to share it" in place of the design name;
+  the email names no site and its button opens the Explorer instead, with
+  "ask them to share it" in place of the site name;
 - **claims** the email before sending, since the action name and description
   come from the body: the same email (assigner, design, recipient, action
   name, description) goes at most once per 24 hours, and one sender's
-  action-assigned and mention emails are capped at 60 an hour across all their designs
-  (the once-a-day rule in the design's own `notify_claims` table, the cap in the sender's own store; [Comment mentions](comment-mentions.md) "The email" has the
+  action-assigned and mention emails are capped at 60 an hour across all their sites
+  (the once-a-day rule in the site's own `notify_claims` table, the cap in the sender's own store; [Comment mentions](comment-mentions.md) "The email" has the
   detail).
 
 Then it sends the **action-assigned** email (new template in
 `email/templates.ts`, dispatcher in `email/notifications.ts` following the
-`notifyDesignJoin` shape, best-effort in `ctx.waitUntil`): "{assigner}
+`notifySiteJoin` shape, best-effort in `ctx.waitUntil`): "{assigner}
 assigned you an action on _{design name}_", the action name, the first
-~200 characters of the description, and a CTA linking to the design (when
+~200 characters of the description, and a CTA linking to the site (when
 the assignee can open it, see above). All
 user-influenced strings (action name, description, design name, assigner
 name) are HTML-escaped. The content stays within [Transactional email](../014-identity/transactional-email.md) §7: everything in
@@ -280,22 +280,22 @@ accept. That is acceptable for v1: the action is still on the canvas, and reassi
 (or completing) it works for anyone with edit access. Invitees the lazy
 claim already identified carry their real `userId` and match normally.
 
-**Access caveat:** assigning is allowed on any design the assigner can
+**Access caveat:** assigning is allowed on any site the assigner can
 edit, including ones the assignee cannot open. Only the team whose library
-holds the design is pickable, and its people open the design by being in it,
+holds the site is pickable, and its people open the site by being in it,
 so the dialog decides without asking the server (`useAssigneeOptions`): a
 joined teammate can open it, an invited one will on accepting, and anyone
-else (an action kept from before the design moved) is unknown, shown with the
+else (an action kept from before the site moved) is unknown, shown with the
 hedged "may not be able to open" wording. The email decides for itself
-whether it can name the design. Auto-sharing on assign is explicitly not done
+whether it can name the site. Auto-sharing on assign is explicitly not done
 (v1): quietly widening access as a side effect of an assignment is worse
-than a dead CTA, and the email to an assignee who cannot open the design
-names no design and links to none.
+than a dead CTA, and the email to an assignee who cannot open the site
+names no site and links to none.
 
 ## 5. The Collaborate Panel
 
 ONE docked panel ([Panel corner docking](../007-editor/panel-docking.md)) for both ways work gets discussed / divided
-on a design; it replaced the separate Comments and Actions panels,
+on a site; it replaced the separate Comments and Actions panels,
 which crowded the same corner:
 
 - `PanelId` `'collaborate'` in `lib/panel-layout.ts` (stored layouts naming the
@@ -387,7 +387,7 @@ consent.
 
 ## 7. Permissions, guests, view role
 
-- **Assign / edit / complete / delete** require edit access to the design
+- **Assign / edit / complete / delete** require edit access to the site
   (the mutation is a tab write). Signed-out users can assign only to
   themselves (their guest participant id); assigning to teammates needs
   the signed-in team picker. Every edit-role collaborator can complete or
@@ -427,11 +427,11 @@ enum-ish tokens, not user content.
 
 - ~~A cross-design "my actions" inbox~~: shipped as the Explorer's
   [Inbox](../013-workspace/inbox.md), exactly the way this bullet predicted:
-  a projection in liveworkspace's index (`collab_actions`), pushed from each design's outbox,
+  a projection in liveworkspace's index (`collab_actions`), pushed from each site's outbox,
   with the per-element blob still the source of truth.
 - Due dates, priorities, more than one action on an element, and multiple
   assignees.
-- Auto-sharing the design with the assignee on assign (§4 caveat).
+- Auto-sharing the site with the assignee on assign (§4 caveat).
 - View-role mutation endpoints (complete-without-edit-access).
 - Reminder / nag emails; exactly one send per assignment or reassignment
   with the box ticked, nothing recurring.

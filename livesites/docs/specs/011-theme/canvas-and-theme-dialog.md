@@ -4,7 +4,7 @@ A focused modal for changing how the active tab looks (its **theme**, **finish**
 
 ## Why
 
-The pattern grid, canvas/pattern colour pickers, opacity slider, and theme grid sit inside narrow side-panel accordions. They work, but they're cramped (a 3-wide theme grid, a flat list) and easy to miss. Right-clicking the canvas already offered **Change Canvas** / **Change Theme**, but those merely popped the matching accordion open in the side panel. This spec turns those two menu items into a proper modal so the controls get the room they deserve, and the theme picker can use the same browser as the [New-design](../007-editor/new-design-route.md) screen.
+The pattern grid, canvas/pattern colour pickers, opacity slider, and theme grid sit inside narrow side-panel accordions. They work, but they're cramped (a 3-wide theme grid, a flat list) and easy to miss. Right-clicking the canvas already offered **Change Canvas** / **Change Theme**, but those merely popped the matching accordion open in the side panel. This spec turns those two menu items into a proper modal so the controls get the room they deserve, and the theme picker can use the same browser as the [New-design](../007-editor/new-site-route.md) screen.
 
 ## Behaviour
 
@@ -14,7 +14,7 @@ The pattern grid, canvas/pattern colour pickers, opacity slider, and theme grid 
   the one entry point.
 - A **dock button** ("Theme & Canvas") sits in the bottom-right chrome cluster, in a strip of its own
   ([Live app](../007-editor/live-app.md) "Mobile chrome"; the Layers button that shared it retired with the
-  Layers panel, [Layers](../006-design/layers.md) "Retired: the Layers panel"), and opens
+  Layers panel, [Layers](../006-site/layers.md) "Retired: the Layers panel"), and opens
   the dialog on its home. Its icon is a painter's palette with filled paint wells, in the button's own colour like every other chrome icon, so it reads as "how this tab
   looks" at a glance. It shows on **every viewport, mobile included**, and stays hidden in zen mode and in
   read-only / embed views.
@@ -47,7 +47,7 @@ changing it is tracked as `UI / Changed / LooksFinishFilter`.
 The table is in the order the carousel shows them after the Mashup card, six to a page. The set is made for what a
 design here is, wireframes and presentation pages: clean faces and quiet surrounds, a low-fidelity Wireframe look, a
 Blueprint grid, and few enough that two pages hold them all (owner, 2026-11-19; the twenty-nine looks a diagram tool
-offers read as noise on a design).
+offers read as noise on a site).
 
 | Look        | Theme    | Finish       | Tab font      | Pattern     | Pattern strength |
 | ----------- | -------- | ------------ | ------------- | ----------- | ---------------- |
@@ -70,7 +70,7 @@ offers read as noise on a design).
   is what an untouched tab reads as). The rest follow a fixed, interleaved order written into the catalogue
   (`TAB_LOOKS`, never shuffled at runtime): every page holds one or two of the multi-colour looks, and no two
   neighbours on a page share a theme or a finish. `apps/live/lib/tab-looks.test.ts` locks both rules.
-- **Retired looks.** The diagram looks that do not suit a design (Textbook, Whiteboard, Notebook, Seaside, Doodle,
+- **Retired looks.** The diagram looks that do not suit a site (Textbook, Whiteboard, Notebook, Seaside, Doodle,
   Poster, Engineer, Studio, Garden, Billboard, Patchwork, Northern Lights, Coffeehouse, Schematic, Flipchart,
   Sketchbook, Greenboard, Picnic, Mural, Field Notes, and Carnival before them) left the catalogue. Because a look is
   not stored, a tab that once picked one keeps its four settings and simply reads as its own mix (no card
@@ -149,8 +149,8 @@ and the user can keep pressing it to regenerate.
 - **Ingredients.** A mashup draws each of a look's four settings at random, independently: a **theme** from the
   whole built-in catalogue less the seasonal themes, a **finish**, a **tab font** from the fonts the looks use (or none), and a **pattern**
   with its strength from the patterns the everyday looks use, so a busy pattern keeps the soft strength its look gave it.
-  Every ingredient is curated, which keeps a mashup respectable; the mix is what makes it unique (about four thousand combinations, the design looks' quieter fonts and
-  patterns keeping every mashup fit for a design).
+  Every ingredient is curated, which keeps a mashup respectable; the mix is what makes it unique (about four thousand combinations, the site looks' quieter fonts and
+  patterns keeping every mashup fit for a site).
 - **Light and dark.** Any theme reads in both appearances ([Light and dark halves](light-and-dark.md)), so every
   mashup does too: a dark-mode viewer sees it in its theme's dark half, with the same contrast floor as the looks
   (`apps/live/lib/tab-looks-contrast.test.ts` checks a spread of seeded mashups in both halves).
@@ -185,7 +185,7 @@ Tabs drift apart in style over time, so the home ends with one grouped settings 
 text and canvas."). It sits under Fine-tune, with a short note below the card: "Locked tabs keep their own style.
 Undo puts every tab back."
 
-- **What it copies:** the open tab's whole style onto every other tab of the design: its theme (applied as picking that
+- **What it copies:** the open tab's whole style onto every other tab of the site: its theme (applied as picking that
   theme does, so each tab's elements take the new colours and keep their own picks), and its canvas (pattern,
   colours, strength, scale, speed), its text defaults (font, size of new text) and its finish, set exactly as the
   open tab has them (a setting the open tab leaves unset is cleared on the others). Names, content and locks are
@@ -196,7 +196,7 @@ Undo puts every tab back."
   the style and which kept their own.
 - **One tab:** the row is not shown: with one tab there is nothing to align.
 - **Busy:** while the other tabs load, the row reads "Applying…" with a spinner and takes no second press.
-- **Share roles:** an Editor of the whole design only. A Participant or Viewer never reaches the dialog, and an Editor
+- **Share roles:** an Editor of the whole site only. A Participant or Viewer never reaches the dialog, and an Editor
   in a tab-scoped session does not see the row (it would reach tabs outside their scope).
 - **Telemetry:** `Tab` `Changed` `AllTabs`, once per press that styled any tab.
 
@@ -265,7 +265,7 @@ Fine-tune row reads it ("Like the page before", "Paper", a theme gradient's or a
 ### Colours panel
 
 Every built-in theme in **one flat list**, nine to a carousel page (`ThemeBrowser`, shared with the palette accordion
-and the [New-design](../007-editor/new-design-route.md) picker so they stay identical). No categories, no
+and the [New-design](../007-editor/new-site-route.md) picker so they stay identical). No categories, no
 shuffle. Each card previews the theme in the
 viewer's half ([Light and dark halves](light-and-dark.md)).
 
@@ -276,7 +276,7 @@ viewer's half ([Light and dark halves](light-and-dark.md)).
 ### Element colours
 
 A theme pick (or a look's theme) keeps every colour someone chose and moves every colour still on the old theme's to
-the new one, **arrows included**: a design's hand-coloured connector is part of the design, so it is no longer reset
+the new one, **arrows included**: a site's hand-coloured connector is part of the site, so it is no longer reset
 to the theme's stroke (livediagram's rule; owner, 2026-11-19). On the Looks home, under the carousel, **Element
 Colours** asks what the next pick does to the elements already there:
 
@@ -285,7 +285,7 @@ Colours** asks what the next pick does to the elements already there:
   and the colours new elements take.
 
 The choice is the tab's, stored on it as `keepElementColours` (`true` for Keep as They Are; absent, Follow the
-Theme), so it lasts past the dialog, is saved with the tab and reaches everyone on the design as any tab style
+Theme), so it lasts past the dialog, is saved with the tab and reaches everyone on the site as any tab style
 change does (a `tab-meta` patch; the tab body is JSON, so no migration). Every theme or look pick on the tab follows
 it, from the dialog or anywhere else a theme is picked, and Apply to All Tabs copies it with the rest of the style
 (applying the source tab's theme to each tab under the source's choice). Changing it is one undo step, offered only
@@ -297,12 +297,12 @@ Import keeps an imported tab's choice.
 
 ### Agents
 
-An agent changes a tab's theme, finish and font after the tab is made with `style_design`
-([MCP server](../015-api/mcp-server.md#49g-restyling-a-tab-style_design)), one tab or every tab of the design. Its theme
+An agent changes a tab's theme, finish and font after the tab is made with `style_site`
+([MCP server](../015-api/mcp-server.md#49g-restyling-a-tab-style_site)), one tab or every tab of the site. Its theme
 lands exactly as a pick here does: one pure transform, `tabWithTheme(tab, id, appearance, options)` with
 `isTabThemeId(id)` (`packages/design/src/tab-theme-apply.ts`), which the editor's `withThemeApplied` runs in the
 viewer's appearance and the server runs in the light half, as every agent's change paints. The tab's Element Colours
-choice holds for it as for a pick. It reaches everyone with the design open as a `tab-meta` patch and the changeset of
+choice holds for it as for a pick. It reaches everyone with the site open as a `tab-meta` patch and the changeset of
 its recoloured elements ([Pages for agents](../024-agents/pages-for-agents.md#tab_style)).
 
 ### Formal themes / per-shape colours

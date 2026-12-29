@@ -69,7 +69,7 @@ The example is abridged; a real outline prints every element.
 
 | View           | Answers                         | Holds                                                                                                                                                          |
 | -------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `overview`     | What is in this design?         | Its tabs, their sizes, open threads, last edit; no elements                                                                                                    |
+| `overview`     | What is in this site?           | Its tabs, their sizes, open threads, last edit; no elements                                                                                                    |
 | `outline`      | What does this tab mean?        | As above                                                                                                                                                       |
 | `graph`        | What connects to what?          | Nodes (ref, kind, label) and arrows (ref, from, to, label), nothing else                                                                                       |
 | `layout`       | Where do things sit?            | Rounded geometry per element from the content origin (the header names the origin when it is not 0,0: stored = shown + origin), or `--coarse` rows and columns |
@@ -79,7 +79,7 @@ The example is abridged; a real outline prints every element.
 | `lint`         | Does the text fit?              | The [lint](page-lint.md) findings, refs first                                                                                                                  |
 | `diff --since` | What changed since I last read? | Added, removed, changed and moved elements since a revision                                                                                                    |
 | `pages`        | What pages does this tab have?  | Its pages and the layouts on offer ([Pages for agents](pages-for-agents.md#reading-the-pages-view))                                                            |
-| `components`   | What can I place and override?  | The design's component library: each main's id, name, frame, archived flag and its elements (id, kind, text); no tab                                           |
+| `components`   | What can I place and override?  | The site's component library: each main's id, name, frame, archived flag and its elements (id, kind, text); no tab                                             |
 
 Every view opens with a header line naming the tab, its counts and its `rev`, so a later write can carry it as a
 base. Every view takes `--json` for the same data as JSON; the stored tab itself is `--raw`.
@@ -89,36 +89,36 @@ selector of [edit operations](edit-operations.md#selectors) reads: every selecte
 fitted by `--budget`. Nothing selected, or a selection that could not be read, is refused as edit operations refuse
 it. The api serves it; a pulled file has no live selection.
 
-`components` reads the design, not a tab ([Components](../009-elements/components.md)): one line per main,
+`components` reads the site, not a tab ([Components](../009-elements/components.md)): one line per main,
 `component <id> "<name>" <w>x<h> [archived] · <n> elements`, then each of its elements indented, `<kind> <id>
 "<text>"`, the ids an instance's `componentOverrides` is keyed by and the fields each takes (`takes=label,fillColor,…`).
 A tab-scoped reader sees only the mains its tab uses. Views that measure or place (`layout`, the lint) treat an
 instance as its box; anything that draws a tab (a PNG preview) expands each instance into its main's elements first
 (`expandInstances`).
 
-`diff` is computed by the CLI: it keeps the last tab it read of each design and tab, with its revision, and
+`diff` is computed by the CLI: it keeps the last tab it read of each site and tab, with its revision, and
 compares that copy with the current tab. The api serves no diff.
 
 ## Budgets
 
 - `--budget <tokens>` fits a view to a budget by dropping detail in a fixed order: notes, then attributes, then the
   children of the largest containers. Tokens are estimated at characters ÷ 3.
-- The api and the CLI apply no budget unless asked; the MCP's `read_design` applies 8,000 tokens unless its caller
+- The api and the CLI apply no budget unless asked; the MCP's `read_site` applies 8,000 tokens unless its caller
   passes another.
 - A view never truncates silently: it ends with one line naming what it left out and the command that shows it,
   in the syntax of the door it was read through (`… 12 elements in frame c991 hidden: view --only c991` in the CLI,
-  `read_design {"only":"c991"}` in the MCP).
+  `read_site {"only":"c991"}` in the MCP).
 
 ## Where views are made
 
-- One package, `@livesites/design-views`, holds every view as a pure function of a tab.
-- The api serves every view but `diff`: `GET /api/designs/:id/tabs/:tabId?view=<name>` answers `text/plain`,
-  `GET /api/designs/:id?view=overview` the overview and `GET /api/designs/:id?view=components` the library. A tab
+- One package, `@livesites/site-views`, holds every view as a pure function of a tab.
+- The api serves every view but `diff`: `GET /api/sites/:id/tabs/:tabId?view=<name>` answers `text/plain`,
+  `GET /api/sites/:id?view=overview` the overview and `GET /api/sites/:id?view=components` the library. A tab
   view of a tab holding instances is rendered with the mains that tab uses (read only then).
-- The MCP's `read_design` returns a view, the outline by default, instead of element JSON: its text first, then one
-  line of JSON naming the design, the tab, its revision and its link. It takes the view's arguments (`view`,
+- The MCP's `read_site` returns a view, the outline by default, instead of element JSON: its text first, then one
+  line of JSON naming the site, the tab, its revision and its link. It takes the view's arguments (`view`,
   `budget`, `only`, ...), returns the elements with `format: "json"`, and attaches a PNG only with `image: true`;
-  `view: "components"` reads the design's library.
+  `view: "components"` reads the site's library.
 - The CLI uses the api's views online and the package for local files (`pull`). An element kind the renderer does
   not know prints as `? <type> <ref> "label"` and is counted in the header, never dropped.
 - Each view the api answers counts one anonymous `Agent·Viewed` event typed by the view's name

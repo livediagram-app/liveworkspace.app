@@ -241,7 +241,7 @@ context-menu category. New chart kinds reuse it under the same Data palette cate
 
 A metric tree, a KPI board or a cost chart gets its numbers copied by hand from a spreadsheet, and goes stale the week
 after it is made. A pie, bar or line chart can instead take its data from a range of a liveplanner Sheet and keep in
-step with it (Work Tracker 1133). It stays a native chart: drawn in the design's theme, styled and exported like any other; only
+step with it (Work Tracker 1133). It stays a native chart: drawn in the site's theme, styled and exported like any other; only
 its numbers come from the sheet. It works as livedocuments' linked charts do, from one copy of the editor's side in
 `@liveworkspace/workbench` (`components/sheet-links/`); the platform's side (the range read, the door, the change
 signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs/004-index/sheet-sources.md).
@@ -253,7 +253,7 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   alone, so its preview shows that column and says the rest are left out ("A column chart draws the first series.");
   a line, area or scatter shows every series it draws (Work Tracker 1212). **Link** writes the read onto the chart (its
   slices, or its categories and series, keeping colours and the right axis by position) with the source, as one undo step. The dialog
-  notes that the values are saved in the design, so people who can't open the plan still see them.
+  notes that the values are saved in the site, so people who can't open the plan still see them.
 - **The source** (`chartSheetSource`, `@liveworkspace/element-model/chart-sheet-source`) names the plan, the sheet and
   the range by stable row and column ids (so rows inserted inside it are read, and moves are followed), with the
   plan's and sheet's names, the range as A1 text and when it was last read (`readAt`).
@@ -262,11 +262,11 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   Data section says the same, with the sheet and range under it ("Costs · B2:E9"), and offers an Editor **Update**
   (read again now), **Change…** and **Unlink**.
 - **The first read waits for sign-in.** The first read of each range goes out once sign-in has answered and the
-  design has loaded, and carries the design's grant, so it is read with the person's own access (never an
-  anonymous read first) and the plan counts the design as watching from that first read: the first change to the
+  design has loaded, and carries the site's grant, so it is read with the person's own access (never an
+  anonymous read first) and the plan counts the site as watching from that first read: the first change to the
   sheet updates the chart (Work Tracker 1215). Meanwhile the saved values show; if sign-in has not answered
   within 10 seconds the line says "saved" as for a reader without access, and the read still goes once it does.
-- **Keeping in step.** While the design is open, each linked chart on the open tab is read on open, on a tab change
+- **Keeping in step.** While the site is open, each linked chart on the open tab is read on open, on a tab change
   and whenever its sheet changes (the room's `source-changed` frame), never by polling. Each person reads with their
   own access:
   - who can open the plan sees the values it holds now; an Editor's editor also saves them on the chart, quietly (no
@@ -274,7 +274,7 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   - who cannot open the plan (or has lost access, or the plan or sheet was deleted) sees the values last saved on the
     chart, and the line says "saved 2 hours ago" with no Update;
   - when the read fails (offline, the plan's app down) the line says "Couldn't update" and Update tries again.
-- **A design saved Offline** has no room, so no change signal reaches it: its linked charts are read on
+- **A site saved Offline** has no room, so no change signal reaches it: its linked charts are read on
   open, on a tab change and on Update, each with the person's own access, and draw the saved values when offline.
 - **While linked**, the Sheet row takes the place of the slice and series rows ("These numbers come from the
   sheet."): the next read would overwrite a hand edit. Chart type, palette, legend, values, axis and animation stay the
@@ -292,7 +292,7 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   the mark goes, one undo step). Linking drops the mark in the link's own undo step; Unlink never sets it again. A hand
   edit to the rows keeps it until Use These Numbers. The mark names no other item, so copies, exports and Community
   copies keep it. A Participant and a Viewer see the faded chart and its chip, never the actions.
-- **Exports and copies.** An export (SVG, PNG, PDF, the design's file) draws the saved values and the file carries no
+- **Exports and copies.** An export (SVG, PNG, PDF, the site's file) draws the saved values and the file carries no
   source, as does a copy made through a Community link and a Community visitor's read. A duplicate, a copy-paste or a
   tab copied within livesites keeps the source.
 - **Who may.** Link to Sheet, Update, Change and Unlink are an Editor's (`can.level === 'edit'`, not read only). A
@@ -303,7 +303,7 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
 
 A chart, and a table, can take its numbers from more of a liveplanner plan than a Sheet range (Work Tracker 1368): the
 platform's [live-data.md](../../../../liveworkspace/docs/specs/004-index/live-data.md) sets the sources, the reads and
-the bounds; this design's side is the shared workbench copy above.
+the bounds; this site's side is the shared workbench copy above.
 
 - **From a Plan.** The Data section's **From a Plan…** (it was Link to Sheet) opens the dialog: a plan, then
   **Sheet Range**, **Board Counts** (cards per column, label, assignee or priority, filtered by priority, label,

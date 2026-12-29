@@ -1,7 +1,7 @@
 # UI scale blueprint
 
 Derived from [UI scale](../ui-scale.md). Implementation detail only; the spec
-owns every design decision.
+owns every site decision.
 
 ## Domain and naming
 

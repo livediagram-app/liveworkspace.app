@@ -93,7 +93,7 @@ A state change that swaps a whole surface animates as a React View Transition
 No surface does; these rules hold for any that will.
 
 - **Its pace follows its surface.** A chrome surface runs within the ceiling on a motion token.
-- **Only the named surface moves.** The design root takes no part (`view-transition-name: none` on `<html>`), so
+- **Only the named surface moves.** The site root takes no part (`view-transition-name: none` on `<html>`), so
   the rest of the page neither cross-fades nor freezes into a picture.
 - **Its animation classes** live beside the surface's other motion: the canvas's in `canvas-motion.css`, chrome's in
   `globals.css`, each on the `::view-transition-old(.<class>)` and `::view-transition-new(.<class>)` pseudo-elements.
@@ -118,7 +118,7 @@ so focus returns at once.
 ## Editor arrival
 
 The editor's floating chrome (the corner panels such as the Map, the tab bar, the zoom cluster)
-**fades in** as it mounts, `fade-in` at the short token (200ms), opacity only, so a design opens
+**fades in** as it mounts, `fade-in` at the short token (200ms), opacity only, so a site opens
 softly rather than its parts popping into place. It is one rule in `apps/live/app/globals.css`
 keyed on the surfaces' existing markers (`data-floating-panel`, `data-editor-tabbar`,
 `data-zoom-cluster`), in the components layer so a surface's own entrance utility still wins.

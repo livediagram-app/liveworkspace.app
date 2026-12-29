@@ -270,7 +270,7 @@ couldn't load, not found) have no menu button and no Explorer. The popover hangs
 button's left edge (`computeDockAnchor(..., 'button')`). The button has no hover card: it
 got in the way of the Explorer's app switcher, and the icon is plain. Its `aria-label` ("Explorer") names it.
 
-The Explorer's header has its own **⋯** menu: New Design and Open Explorer, then the open design's own verbs
+The Explorer's header has its own **⋯** menu: New Site and Open Explorer, then the open site's own verbs
 (**Share** and **Export**), then the app's rows (Search, Settings and the like). It has no Webhooks row: what is left
 of a webhook is a connection, on the Connections tab inside [Automations](../013-workspace/automations.md).
 
@@ -419,7 +419,7 @@ panels in their corners, the bottom-row popovers over their buttons. What change
 ## Decided in review
 
 - **The strip opens on the page kind's landing every time** (`palette-layouts.ts`). It does not remember the last
-  category across designs.
+  category across sites.
 - **The top corners give way to the strip.** When the strip reaches a panel
   docked in a top corner, measured against the real corner stack
   (`useStripCrowdsCorners`, re-checked as panels dock and the window

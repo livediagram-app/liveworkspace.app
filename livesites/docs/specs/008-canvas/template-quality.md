@@ -52,7 +52,7 @@ it mattered:
 - **No empty texts**: a bar with no title placed an empty text, and the editor drew its "Text" hint on six screens.
 - **Words sized again when a flow rewrites them**: chips kept the layout's widths and wrapped "Following".
 - **Pips beside bare words**, not over their last letter (tab bar labels read "Inbo").
-- **White paper in dark** for designs drawn for white.
+- **White paper in dark** for sites drawn for white.
 
 ## Keeping it there
 

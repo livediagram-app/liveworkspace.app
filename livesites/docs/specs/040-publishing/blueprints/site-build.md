@@ -16,7 +16,7 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 | `src/manifest.ts`    | The manifest: routes, weights, fingerprints, pictures, fonts, connected versions                                    |
 | `src/not-found.ts`   | The 404 page's message and rules                                                                                    |
 | `src/connected/`     | `plan.ts` (posts, docs pages, feeds, search indexes, forms), `files.ts` (those files and the two scripts)           |
-| `src/site-of.ts`     | `siteOfTabs(tabs)`: the design's site tab's `Site`, and `publishablePages(site)`                                    |
+| `src/site-of.ts`     | `siteOfTabs(tabs)`: the site's site tab's `Site`, and `publishablePages(site)`                                      |
 | `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge                                              |
 | `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
 | `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |

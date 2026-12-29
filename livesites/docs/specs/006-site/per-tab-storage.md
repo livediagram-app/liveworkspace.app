@@ -1,15 +1,15 @@
 # Per-tab storage
 
-Each tab of a design is its own row in the design's own SQLite, in its Durable Object `DesignRoom`
-([API app](../015-api/api.md) "Storage"), so the autosave path ships only the tab that changed, and opening a design
-reads one tab rather than every tab. A tab shared with other designs is a copy in each, kept in step
-([Tab ↔ design many-to-many](tab-design-many-to-many.md)).
+Each tab of a site is its own row in the site's own SQLite, in its Durable Object `SiteRoom`
+([API app](../015-api/api.md) "Storage"), so the autosave path ships only the tab that changed, and opening a site
+reads one tab rather than every tab. A tab shared with other sites is a copy in each, kept in step
+([Tab ↔ design many-to-many](tab-site-many-to-many.md)).
 
 ## Goals
 
 - One write per editorial commit, scoped to the changed tab.
 - Per-tab snapshot fetch (open one tab, hydrate one row) so the initial view of a many-tab design is fast.
-- Reuse of one tab across designs, through the `design_tabs` link ([Tab ↔ design many-to-many](tab-design-many-to-many.md)).
+- Reuse of one tab across sites, through the `site_tabs` link ([Tab ↔ design many-to-many](tab-site-many-to-many.md)).
 
 ## Non-goals
 
@@ -34,27 +34,27 @@ CREATE TABLE tabs (
 );
 ```
 
-The schema is `apps/api/src/design-room/design-schema.ts`, made by the object's code on first use.
+The schema is `apps/api/src/site-room/site-schema.ts`, made by the object's code on first use.
 
-A `tabs` row is the tab's body and nothing else. Which tabs the design contains, and their order and folder, live on the `design_tabs` link ([Tab ↔ design many-to-many](tab-design-many-to-many.md)), and `tab_stats` holds each tab's counts for the Explorer's Details view ([Explorer details view](../013-workspace/explorer-details-view.md)). Removing a tab from the design drops its row once no link remains. `image_refs` has no foreign key ([Images, Reference index](../009-elements/images.md#reference-index)), so each delete path prunes a dropped tab's image references in the same batch.
+A `tabs` row is the tab's body and nothing else. Which tabs the site contains, and their order and folder, live on the `site_tabs` link ([Tab ↔ design many-to-many](tab-site-many-to-many.md)), and `tab_stats` holds each tab's counts for the Explorer's Details view ([Explorer details view](../013-workspace/explorer-details-view.md)). Removing a tab from the site drops its row once no link remains. `image_refs` has no foreign key ([Images, Reference index](../009-elements/images.md#reference-index)), so each delete path prunes a dropped tab's image references in the same batch.
 
-`design` holds the design's own row: its name, owner and team as the grants and renames that reach it say, `saved_at` and `created_at` ([API app](../015-api/api.md) "Storage").
+`design` holds the site's own row: its name, owner and team as the grants and renames that reach it say, `saved_at` and `created_at` ([API app](../015-api/api.md) "Storage").
 
 ## API surface
 
 Owner / edit-role.
 
-- `GET    /api/designs/:id`: design metadata + tab list
+- `GET    /api/sites/:id`: design metadata + tab list
   (id, name, order; no `data`).
-- `GET    /api/designs/:id/tabs/:tabId`: full tab payload (data + everything).
-- `PUT    /api/designs/:id/tabs/:tabId`: upsert a single tab (active edit path).
-- `DELETE /api/designs/:id/tabs/:tabId`: remove a tab. A token (an agent or the CLI) may not remove the design's last tab (`409 last_tab`); the count is
+- `GET    /api/sites/:id/tabs/:tabId`: full tab payload (data + everything).
+- `PUT    /api/sites/:id/tabs/:tabId`: upsert a single tab (active edit path).
+- `DELETE /api/sites/:id/tabs/:tabId`: remove a tab. A token (an agent or the CLI) may not remove the site's last tab (`409 last_tab`); the count is
   checked in the delete itself, so two token deletes at once can't take the last two tabs between them.
-- `PUT    /api/designs/:id`: design-level fields only, `{ name?, tabs?, tabIds? }`. `name` renames the design;
+- `PUT    /api/sites/:id`: design-level fields only, `{ name?, tabs?, tabIds? }`. `name` renames the site;
   `tabs` (`{ id, folder }` entries in the new order, [Tab folders](tab-folders.md)) reorders and sets each tab's
   folder, `tabIds` the same without folders; the API persists the order without touching tab content.
 
-`GET /api/designs/:id` carries `tabs: TabSummary[]`, never whole
+`GET /api/sites/:id` carries `tabs: TabSummary[]`, never whole
 tabs, and no design-level PUT carries tab content.
 
 Realtime room ops stay element-level for the cursor / select / log
@@ -63,12 +63,12 @@ only get the one that changed.
 
 ## Live app
 
-1. On hydration: fetch the design + tab summaries. The active tab is
+1. On hydration: fetch the site + tab summaries. The active tab is
    lazily fetched (single `GET /tabs/:id`); other tabs hydrate
    on-demand when the user clicks them or when a peer's `tab` op
    targets them.
 2. Autosave: debounced per tab, calls
-   `PUT /api/designs/:id/tabs/:activeTabId` with the changed tab.
+   `PUT /api/sites/:id/tabs/:activeTabId` with the changed tab.
 3. Tab rename / reorder go through the design-level PUT; element
    edits go through the tab-level PUT.
 
@@ -137,8 +137,8 @@ renders immediately rather than showing a spinner over real content.
 
 ### New tabs and the tab order
 
-The design's tab order (`PUT /api/designs/<id>`) only places tab rows that exist; a new tab's row is made by its
-own tab save, which places it after the tabs the design had when that save read it. So a save that adds tabs (a
+The site's tab order (`PUT /api/sites/<id>`) only places tab rows that exist; a new tab's row is made by its
+own tab save, which places it after the tabs the site had when that save read it. So a save that adds tabs (a
 template's several tabs, an import, a duplicate) writes the order only once those new tabs' saves have settled. Sent
 beside them, the order could land first and the new tabs, each taking the same place, came back after a reload
 sorted by id rather than as made (Project Planner's Overview before its Daily Standup). A new tab whose save failed
@@ -153,7 +153,7 @@ changes. Check your connection." and retries, since the next attempt may well wo
 
 A **403** is different. The server isn't failing, it's refusing: the share link was revoked, we were removed from
 the team, or the role changed under us. No retry can succeed, and retrying on every keystroke would fire doomed PUTs
-while blaming a connection that is fine, so someone could edit for an hour against a design that would never take a
+while blaming a connection that is fine, so someone could edit for an hour against a site that would never take a
 single write.
 
 So a 403 sets `writesForbiddenRef` and a distinct `forbidden` save status:
@@ -177,7 +177,7 @@ not only on the next edit: during an outage or a deploy, the last edit before so
 would otherwise wait for an edit that may never come. The retry waits 5 seconds, then doubles (10,
 20, 40) up to a minute between attempts, and resets after a save succeeds. Each attempt re-sends
 whatever still differs from the last saved state, so nothing is sent twice
-(`apps/live/app/design/[id]/useAutosave.ts`, `saveRetryDelayMs`).
+(`apps/live/app/site/[id]/useAutosave.ts`, `saveRetryDelayMs`).
 A save that failed may have reached the server all the same, so what it held is sent again as it is now even when it
 was undone before the retry, and the failure clears once that lands or nothing is left to send.
 A tab stored beside a write that failed (a rename, another tab) counts as saved at once: the room heard of it, so an
@@ -186,12 +186,12 @@ A new tab whose first save failed is owed a delete the same way: undone or delet
 closes), it is deleted on the server too, so the item never keeps a tab its maker took back.
 
 The debounce, the retry, the write-again over a peer's change and the baseline are one copy every editor shares
-(`@liveworkspace/workbench/hooks/persistence/useAutosaveCore`); `app/design/[id]/useAutosave.ts` binds it with
+(`@liveworkspace/workbench/hooks/persistence/useAutosaveCore`); `app/site/[id]/useAutosave.ts` binds it with
 this editor's calls and lists what it hands in.
 
 A save that never answers counts as failed too. Each tab's saves run one after another, so a request
 left hanging on a stalled connection (a laptop switching networks can hold one open for minutes)
-would hold back every later save of that tab. A tab save and a design meta save give up
+would hold back every later save of that tab. A tab save and a site meta save give up
 after 20 seconds plus the time to upload their body at 16 KB/s (`saveTimeoutMs`, the editors' shared
 `../packages/workbench/src/lib/api/core.ts`: just over two and a half minutes for the largest tab), and the retry
 above sends the newest content on a fresh connection.
@@ -303,7 +303,7 @@ and its undo both carry it; a fetch that fails deletes nothing and says so.
 
 The client guards above are necessary but live in the editor; a future
 client regression, or an older deployed client, could still `PUT` an
-empty body over a populated row. So `PUT /api/designs/:id/tabs/:tabId`
+empty body over a populated row. So `PUT /api/sites/:id/tabs/:tabId`
 enforces the invariant server-side too: if the incoming `elements` is
 empty AND the stored row currently has elements, the write is **rejected
 with 409** unless the request carries `X-Allow-Empty: 1`.
@@ -317,26 +317,26 @@ row. An empty write over an already-empty / brand-new row, and any
 non-empty write, are unaffected. This is intentionally independent of the
 client guard: belt and suspenders against the most destructive failure.
 
-### A save only ever reaches its own design's tab
+### A save only ever reaches its own site's tab
 
-The save upserts by tab id, against the design's own store: another design's tabs are in another design's object, so a
+The save upserts by tab id, against the site's own store: another site's tabs are in another site's object, so a
 tab id seen elsewhere (a share link) can name only a new tab here, shared with nothing. A tab shared with other
-designs ([Tab ↔ design many-to-many](tab-design-many-to-many.md)) is this design's own copy under the same id: the save writes that
-copy, and this design's object sends it on to the others. Putting an existing tab into another design is the `link`
+sites ([Tab ↔ design many-to-many](tab-site-many-to-many.md)) is this site's own copy under the same id: the save writes that
+copy, and this site's object sends it on to the others. Putting an existing tab into another site is the `link`
 route, never a save.
 
 ## Risk
 
 - Tab reorder rewrites every link's `order_index` (and folder) in one batch (`reorderTabs`). Acceptable for the
   small tab counts (< 20) seen in practice.
-  Only the tabs the design holds are written, each once (the last place a request names it): a request naming
-  ids the design lacks, or one id many times, writes no more than the design's own tabs, so a body of a million
+  Only the tabs the site holds are written, each once (the last place a request names it): a request naming
+  ids the site lacks, or one id many times, writes no more than the site's own tabs, so a body of a million
   ids can't hold the room up for a statement each.
 
 ## What this does NOT change
 
 - Realtime presence (still room-level).
-- Sharing: share links are the index's, for a whole design or one tab ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md)). Tab reuse across designs is a relationship under [Tab ↔ design many-to-many](tab-design-many-to-many.md), not a share.
+- Sharing: share links are the index's, for a whole site or one tab ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md)). Tab reuse across sites is a relationship under [Tab ↔ design many-to-many](tab-site-many-to-many.md), not a share.
 - The frontend `Tab` type shape (just where it's persisted).
 
 ## Import carries identity, not just content

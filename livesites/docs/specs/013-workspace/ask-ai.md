@@ -2,7 +2,7 @@
 
 Status: built
 
-A question typed in the footer's Tools, answered from the open design's own words with the places the answer came
+A question typed in the footer's Tools, answered from the open site's own words with the places the answer came
 from, built once for every app. The platform spec, [Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md), is
 the source of truth for the tool, what is sent, which AI answers and how the person switches, Sources, built-in AI's
 allowance and the route. This spec says only what is livesites's own.
@@ -17,7 +17,7 @@ Its tab, with the element selected (**Show in Design**).
 
 ## Suggested questions
 
-- "Summarise this design"
+- "Summarise this site"
 - "What does the copy say?"
 - "Which pages mention a price or a date?"
 
@@ -27,17 +27,17 @@ Every finished answer ends with **Send to Plan** and **Send to Knowledge Base** 
 box ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Sending an answer on"; Work Tracker 1433). Send to
 Plan makes a card of each listed item of the answer, every title editable first (an answer with no list makes one
 card); Send to Knowledge Base adds the answer as written, the question its heading, with no AI pass and no AI credit.
-Both link back to this design. An **Editor**, a **Participant** and a **Viewer** see them once signed in, in the
+Both link back to this site. An **Editor**, a **Participant** and a **Viewer** see them once signed in, in the
 cloud; an embed, Offline and a Community copy show neither.
 
 ## Share roles
 
-An **Editor**, a **Participant** and a **Viewer** may each ask once signed in: asking reads the design and changes
+An **Editor**, a **Participant** and a **Viewer** may each ask once signed in: asking reads the site and changes
 nothing. A guest, and a link visitor who is not signed in, see the icon badged Sign In. What is sent is what that
 person's editor holds, so a link to one tab asks about that tab alone.
 
 With Pro on, a built-in question spends **1 AI credit** ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md)
-"AI credits"): an Editor's and a Participant's from the design's owner (its team's for a team's design), a Viewer's
+"AI credits"): an Editor's and a Participant's from the site's owner (its team's for a team's design), a Viewer's
 from their own month. A question on a key spends none, and with Pro off nothing is counted or asked.
 
 ## Where it lives

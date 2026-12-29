@@ -14,7 +14,7 @@ Work Tracker 1710 is the card it comes from.
 - **Breakpoint overrides**: a style set at a larger breakpoint cascades to the smaller ones; set at a smaller one, it
   overrides there and below, and a dot marks it. Clearing it returns to the cascade.
 - **Sections** are a page's horizontal bands. The **Section Library** holds the kinds (Hero, Work, Text, Gallery,
-  Team, Pricing; connected: Articles, Docs, Forms, Designs), each previewed in the site's own theme.
+  Team, Pricing; connected: Articles, Docs, Forms, Sites), each previewed in the site's own theme.
 - **Components** are the reusable parts a team keeps (a header, a footer, a card), placed on any page and changed in
   one place.
 - **Started From**: a site made from a livedesign wireframe keeps a link to it, so the team can see where each page

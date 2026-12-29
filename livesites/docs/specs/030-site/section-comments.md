@@ -43,7 +43,7 @@ livediagram's Comment Panel and livedocuments' margin note do. It is not stored 
 - **An Editor** makes the host on their own screen, with its first comment in it, as a live change (no undo step);
   the autosave stores it and tells the room, as any element an Editor adds.
 - **A Participant or an agent** posts to the comment endpoint with the host's id as the `elementId`
-  (`POST /api/designs/:id/tabs/:tabId/comments`). When the tab has no such element and its site holds that section,
+  (`POST /api/sites/:id/tabs/:tabId/comments`). When the tab has no such element and its site holds that section,
   the api makes the host, adds the comment, stores the tab, and tells the room the host (without its thread) and then
   the comment, so a screen that started the same thread meanwhile keeps both comments. The room takes that bare host
   as one more op the worker originates (`/mutation` accepts an `el` op beside `el-delta`). An id that names no section of

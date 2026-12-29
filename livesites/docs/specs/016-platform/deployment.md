@@ -16,7 +16,7 @@ There is a second environment, **staging**, which does deploy on its own: every 
 | `apps/router`             | `livesites-router`                     | Worker (service bindings to marketing, live, api and help).                                                                                                      |
 | `apps/host`               | `livesites-host`                       | Worker serving published sites at `*.livesites.app` and custom domains, from R2 and KV the api writes ([Hosting](../040-publishing/hosting.md)).                 |
 
-The marketing worker serves files from `apps/marketing/out/` (`output: 'export'`). The live worker serves files from `apps/live/out/` plus a small worker (`apps/live/src/worker.ts`) that rewrites every `/design/<id>` request to the single statically-built `/design/placeholder/` page ([New design route](../007-editor/new-design-route.md)). `/help` is liveworkspace's one help centre: the router's `HELP` binding goes to `liveworkspace-help` (staging `liveworkspace-help-staging`) with `x-help-app: livesites` ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)). The api worker holds the REST + WebSocket layer ([API](../015-api/api.md)). The AI tools are served by liveworkspace's one MCP at `mcp.liveworkspace.app` (it binds to the api worker, not the router; [MCP server](../015-api/mcp-server.md)). The router holds **no application logic**: only `MARKETING`, `LIVE`, `HELP` and `API` service bindings that forward requests to the right downstream worker.
+The marketing worker serves files from `apps/marketing/out/` (`output: 'export'`). The live worker serves files from `apps/live/out/` plus a small worker (`apps/live/src/worker.ts`) that rewrites every `/site/<id>` request to the single statically-built `/site/placeholder/` page ([New site route](../007-editor/new-site-route.md)). `/help` is liveworkspace's one help centre: the router's `HELP` binding goes to `liveworkspace-help` (staging `liveworkspace-help-staging`) with `x-help-app: livesites` ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)). The api worker holds the REST + WebSocket layer ([API](../015-api/api.md)). The AI tools are served by liveworkspace's one MCP at `mcp.liveworkspace.app` (it binds to the api worker, not the router; [MCP server](../015-api/mcp-server.md)). The router holds **no application logic**: only `MARKETING`, `LIVE`, `HELP` and `API` service bindings that forward requests to the right downstream worker.
 
 `wrangler.toml` for each app sits at the app root and is the source of truth for the worker's name, compatibility date, `[assets]`, `[[services]]`, R2 buckets, Durable Object bindings and their `[[migrations]]` tags, the account it deploys to (`account_id`, the liveworkspace account) and its public hostnames (see [Custom domain](#custom-domain)). Secrets **never** go in `wrangler.toml` ([Secrets policy](../002-project-scope/secrets-policy.md)).
 
@@ -92,9 +92,9 @@ the account. The worker secrets are listed in [Secrets policy](../002-project-sc
 
 ### Durable Object migrations
 
-The api worker keeps no database of its own. Each design's content lives in its own `DesignRoom` Durable Object (its own SQLite, beside its realtime room) and photo tiles in R2 (previews are liveworkspace's media service's); where every design is filed, and who may open it, is liveworkspace's index. So there is no schema migration to run before a deploy.
+The api worker keeps no database of its own. Each site's content lives in its own `SiteRoom` Durable Object (its own SQLite, beside its realtime room) and photo tiles in R2 (previews are liveworkspace's media service's); where every site is filed, and who may open it, is liveworkspace's index. So there is no schema migration to run before a deploy.
 
-The Durable Object classes themselves are declared through `[[migrations]]` tags in `apps/api/wrangler.toml` (and again under `[env.staging]`, since migrations are not inherited), and `wrangler deploy` applies a new tag itself. A new class is a new tag with `new_sqlite_classes`. Renaming or deleting a class is a new tag too (`renamed_classes`, `deleted_classes`), never an edit to an existing one: deleting a class deletes every object's storage, so it ships to **staging first**. Each object's own SQLite tables are made by the class's code on first use (`apps/api/src/design-room/design-schema.ts` for a design).
+The Durable Object classes themselves are declared through `[[migrations]]` tags in `apps/api/wrangler.toml` (and again under `[env.staging]`, since migrations are not inherited), and `wrangler deploy` applies a new tag itself. A new class is a new tag with `new_sqlite_classes`. Renaming or deleting a class is a new tag too (`renamed_classes`, `deleted_classes`), never an edit to an existing one: deleting a class deletes every object's storage, so it ships to **staging first**. Each object's own SQLite tables are made by the class's code on first use (`apps/api/src/site-room/site-schema.ts` for a site).
 
 ### Old and new workers side by side
 
@@ -103,7 +103,7 @@ The apps' workers deploy separately, so for a minute or so old and new versions 
 - The api deploys a tier before the sites, so a new editor never calls an api that lacks its routes, and the
   router deploys last, after the four it binds.
 - A save that fails in the window is retried on its own
-  ([Per-tab storage](../006-design/per-tab-storage.md#retrying-a-failed-save)).
+  ([Per-tab storage](../006-site/per-tab-storage.md#retrying-a-failed-save)).
 
 ## Hosted profile
 

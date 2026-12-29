@@ -38,7 +38,7 @@ The kit lives in `apps/mcp/eval/`:
    about a minute per run at that concurrency.
 7. Each run gets its own throwaway account and API token from the local accounts Worker (its development-only
    `POST /api/auth/internal/bench-accounts`, with the accounts Worker's `ADMIN_TOKEN`, `local-admin-token` by default),
-   so it starts in an empty library and never sees another run's designs ("our onboarding screens" finds its own). The
+   so it starts in an empty library and never sees another run's sites ("our onboarding screens" finds its own). The
    tokens are kept in `runs/<round>/tokens.json` so a run's library can be read again.
 8. Each run is `claude -p` from an empty temp directory outside the repo, with `--strict-mcp-config`, `--tools ""`,
    `--setting-sources ""`, a short chat-app system prompt (with a fixed date) and `ENABLE_TOOL_SEARCH=false`, so the
@@ -61,7 +61,7 @@ The kit lives in `apps/mcp/eval/`:
     (a field name, a page line it could not parse, a miscount in the prompt's own arithmetic).
 16. Cross-test the bank after changing checks: run each task's checks on every other task's snapshot. A check that
     passes on unrelated output (or on none) is vacuous: make it require the thing it is about.
-17. A task that needs something to exist first (a page to fill, a design to edit) makes it in `setup`, and answers
+17. A task that needs something to exist first (a page to fill, a site to edit) makes it in `setup`, and answers
     the ids of what it made so the snapshot reads them too.
 
 ## Act on the findings
@@ -86,7 +86,7 @@ The kit lives in `apps/mcp/eval/`:
 
 ## Look at the pictures
 
-26. Checks judge content and structure, not looks. For layout and polish, open the renders: a run's `read_design`
+26. Checks judge content and structure, not looks. For layout and polish, open the renders: a run's `read_site`
     with `image: true` in its transcript, or render a snapshot's tab again with `mcp-call.mjs`.
 27. When judging looks, a subagent may stand in for the user with `brief.md`; record what it saw as defects with
     element ids, never as a score, and change the product only where two runs agree.
@@ -114,7 +114,7 @@ The kit lives in `apps/mcp/eval/`:
   step 8 instead.
 - A tool result can carry its JSON and then a lint as separate text parts; read the first part that parses, not the
   joined text (`resultJson` in `packages/mcp-kit/eval/mcp-client.mjs`, shared).
-- `read_design` with `format: "json"` puts the elements under `tab.elements`, not at the top.
+- `read_site` with `format: "json"` puts the elements under `tab.elements`, not at the top.
 - A token from an earlier round is refused once the local accounts Worker's state is reset ("the token is not
   accepted"); `run.mjs` mints fresh throwaway accounts and tokens from the accounts Worker at the start of every
   round, so never reuse a saved `token.env` across a reset.
@@ -125,7 +125,7 @@ The kit lives in `apps/mcp/eval/`:
   blaming the assistant's pace.
 - Links point at livesites.app when the local server has no public host set; a check on a link compares its code,
   never its host.
-- A lint finding that names a template's own design (its colours, its shape) invites the agent to undo it. Check
+- A lint finding that names a template's own site (its colours, its shape) invites the agent to undo it. Check
   `templates.test.ts` stays clean after a lint change, and lint a fresh template of each kind the round touched.
 - Measure a new layout pass at 2,000 boxes and 2,000 arrows before the PR: a per-arrow scan of the tab looked free on
   a fourteen-box tab and took 1.8 s there.

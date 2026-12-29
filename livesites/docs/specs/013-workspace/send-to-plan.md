@@ -12,7 +12,7 @@ livesites's own.
   toolbar's **Send To** button), its **Plan** tile: one card each, or one card with a checklist.
 - **A comment thread**: the thread's header, **Send to Plan** beside Resolve.
 
-Each place's link opens this design at the place (`#t=<tab>&el=<element>`, with `&open=comments` for a thread), as
+Each place's link opens this site at the place (`#t=<tab>&el=<element>`, with `&open=comments` for a thread), as
 an Inbox row does (lib/collab-deep-link.ts). The words are what the person sees, never the stored markup.
 
 ## The chip

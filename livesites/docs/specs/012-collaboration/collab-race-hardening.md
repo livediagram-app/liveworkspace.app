@@ -2,7 +2,7 @@
 
 Status: **implemented** (phases 1 to 5).
 
-"The store" below is the design's own SQLite, in its Durable Object ([API app](../015-api/api.md) "Storage").
+"The store" below is the site's own SQLite, in its Durable Object ([API app](../015-api/api.md) "Storage").
 
 A room of people pressing the same elements at once must not lose, duplicate or
 retract anybody's action. A review of every element several people write at once found
@@ -39,7 +39,7 @@ Six shared causes. Most element bugs are one of these showing through.
    The page list merges by id since two Editors adding a page in the same second kept only one (Work Tracker #669),
    see [A save is merged with the stored tab](#a-save-is-merged-with-the-stored-tab).)
    An autosave made over an older copy than the stored one is refused and made again over it
-   ([A save over a newer copy](../006-design/delta-saves.md#a-save-over-a-newer-copy)).
+   ([A save over a newer copy](../006-site/delta-saves.md#a-save-over-a-newer-copy)).
 6. **Whole-tab fallbacks.** A cleared tab field (a reset background) or a
    change of more than 20 elements travels as a whole `tab` op, which
    replaces every element on receivers, wiping their unsaved presses.
@@ -112,7 +112,7 @@ One storage key per element, and
 a ledger that would outgrow the storage value limit stops recording rather
 than failing.
 
-**A save is merged with it.** When a tab PUT arrives for a design with a
+**A save is merged with it.** When a tab PUT arrives for a site with a
 room carrying the room cursor its snapshot was taken at
 (`X-Room-Cursor: <epoch>:<seq>`), the api reads the room's ledger for that tab
 (`GET /ledger` on the DO stub, internal only) and merges into the incoming tab
@@ -124,7 +124,7 @@ the merge is exactly what a peer receiving those deltas would do: ticks are re-s
 comments the snapshot is missing are added.
 
 If the room can't be reached, the save goes through unmerged, as before.
-Every server-stored design has a room, since an agent is a second writer
+Every server-stored site has a room, since an agent is a second writer
 even on a personal one ([Agent changesets](../024-agents/agent-changesets.md#rooms-for-personal-designs));
 an agent's changesets merge into a save by their own rule, not through this ledger.
 
@@ -191,13 +191,13 @@ and the next save from anybody repairs it.
   edit-own over REST (`403 room_credited`), changes them. A comment that already has an author id is never
   re-claimed.
 - **Ops sent while the socket is down are held, not dropped.** The room
-  client keeps an outbox of design ops (bounded at 500)
+  client keeps an outbox of site ops (bounded at 500)
   and flushes it, in order, right after the reconnect's hello and sync.
   Cursors, selections and other presence ops are not held.
-- **Sent before the room client exists, held too.** A shared design can be on screen a moment before its room
-  client is made (the design is still being confirmed as saved on the server), and an element edit (a checklist tick, a comment change) sent then once reached
-  nobody. Such a send is held for the design it was made on (`@liveworkspace/workbench/lib/pre-room-outbox`, at most 100) and handed to the client the moment it is made, whose outbox carries it over the hello. The hold is emptied as
-  it is handed over, so each send reaches the room once whatever reopens it; leaving the design drops what it holds,
+- **Sent before the room client exists, held too.** A shared site can be on screen a moment before its room
+  client is made (the site is still being confirmed as saved on the server), and an element edit (a checklist tick, a comment change) sent then once reached
+  nobody. Such a send is held for the site it was made on (`@liveworkspace/workbench/lib/pre-room-outbox`, at most 100) and handed to the client the moment it is made, whose outbox carries it over the hello. The hold is emptied as
+  it is handed over, so each send reaches the room once whatever reopens it; leaving the site drops what it holds,
   and so does age: a send more than 30 seconds old when the room is made is dropped, since the save has carried the
   change to the server by then. It holds only what the outbox would: cursors, lasers, viewports, reactions and other
   presence ops from that moment are dropped.
@@ -288,14 +288,14 @@ they reload, and their later saves of it are left out the same way.
 
 ## Tab lists
 
-A peer's `design-meta` op carries the tab list as of their last save. On screen it keeps what this editor has not
+A peer's `site-meta` op carries the tab list as of their last save. On screen it keeps what this editor has not
 saved yet (`keepUnsavedTabChanges`, judged against the save baseline as it was before the op): a tab added here and
 not yet saved stays, after the tab it followed, and a tab deleted here and not yet saved stays deleted. Replacing the
 screen with the list dropped a new tab before its first save, and brought a deleted one back as an empty placeholder
 whose next save emptied the real tab for everyone. The baseline takes the list as it is.
 
 A list that is already saved can still cross another. When one editor adds or deletes a tab while another renames or
-moves one, each `design-meta` op leaves before the other arrives, and each lists the tabs as its sender had them, so the
+moves one, each `site-meta` op leaves before the other arrives, and each lists the tabs as its sender had them, so the
 later one used to drop the new tab from the screens that had it, or bring the deleted one back as an empty
 placeholder, and the screens no longer agreed on which tabs there were. So an editor's list op also names the tabs its
 save added and deleted (`added`, `removed`, from the save baseline), and a receiver changes which tabs it holds by

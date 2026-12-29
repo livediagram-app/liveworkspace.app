@@ -22,16 +22,16 @@ Measured 2026-10-11 (gzip level 9), before and after the changes that set these 
 | Editor: `/explorer/home` (and most sections) | 1,780 KiB | 570 KiB   |
 | Editor: `/new`                               | 1,877 KiB | 669 KiB   |
 | Editor: `/join`, `/oauth/*`                  | ~1,500    | 316–354   |
-| Editor: `/design/<id>`                       | 1,493 KiB | 1,489 KiB |
+| Editor: `/site/<id>`                         | 1,493 KiB | 1,489 KiB |
 | Help: an article                             | 238 KiB   | 207 KiB   |
 | Telemetry: the dashboard                     | 287 KiB   | 280 KiB   |
 | Marketing: `/` (HTML, gzipped)               | 114 KiB   | 93 KiB    |
 
-Then the design page's own first load (measured 2026-10-11 the same way, on top of the above):
+Then the site page's own first load (measured 2026-10-11 the same way, on top of the above):
 
 | Page                          | Before    | After     |
 | ----------------------------- | --------- | --------- |
-| Editor: `/design/<id>`        | 1,489 KiB | 1,240 KiB |
+| Editor: `/site/<id>`          | 1,489 KiB | 1,240 KiB |
 | Marketing: a `/features` page | 221 KiB   | 207 KiB   |
 
 ## Rules
@@ -41,10 +41,10 @@ Then the design page's own first load (measured 2026-10-11 the same way, on top 
 The editor app's root layout, its providers and its root `not-found.tsx` ship with **every route**.
 Next renders the root not-found slot inside the layout, so its code is part of every page.
 
-- `app/not-found.tsx` renders the editor (that is how a real `/design/<id>` URL reaches it in the
-  static export; [New design route](../007-editor/new-design-route.md)), and loads it with
-  `next/dynamic`, never a static import. A design URL already has the editor from
-  `/design/placeholder`'s own import, so it pays nothing extra; the opening screen covers the one
+- `app/not-found.tsx` renders the editor (that is how a real `/site/<id>` URL reaches it in the
+  static export; [New site route](../007-editor/new-site-route.md)), and loads it with
+  `next/dynamic`, never a static import. A site URL already has the editor from
+  `/site/placeholder`'s own import, so it pays nothing extra; the opening screen covers the one
   tick the import takes.
 - `app/global-error.tsx` (the root error boundary, [Stale builds](stale-builds.md)) ships with every route as
   well. It imports only what the root layout already loads (the app's `Button`, the stale-chunk recovery and the
@@ -61,22 +61,22 @@ The Explorer's Settings and move picker, and every telemetry dashboard view but 
 this way. Where switching to one must stay instant, its code is fetched once the page is idle
 (the telemetry dashboard).
 
-### The design page loads what a design may not need on demand
+### The site page loads what a site may not need on demand
 
 `apps/live/lib/editor-deferred-code.ts` names every module the editor loads on demand, so a surface's
 `next/dynamic` and the prefetch below share one import:
 
-- **Content a board may draw on open**: the pages and their writing, and tables. Fetched as the editor mounts (`prefetchWhenIdle`), alongside the design
-  request, so a design that has one finds its code already in, while the first load does not carry it.
+- **Content a board may draw on open**: the pages and their writing, and tables. Fetched as the editor mounts (`prefetchWhenIdle`), alongside the site
+  request, so a site that has one finds its code already in, while the first load does not carry it.
 - **Surfaces someone opens**: the Explorer popover (mounted from its first opening on,
-  then kept, so its state survives), search, the Quick Style bar and the tool panels. Fetched once the opened design has rendered and the page is idle.
+  then kept, so its state survives), search, the Quick Style bar and the tool panels. Fetched once the opened site has rendered and the page is idle.
 - **At the press**: a template's canvas overrides load with its builders when one is applied. Inspect's Export
   loads the tab exporters (and the page motion they draw) when it is pressed (`lib/inspect-export.ts`): the
   Inspect host names that module as the canvas mounts, and a static import there put the exporters in every
-  design's first load. 1,059 KiB gzipped, 1,049 KiB with the import at the press (measured 2026-11-09).
+  site's first load. 1,059 KiB gzipped, 1,049 KiB with the import at the press (measured 2026-11-09).
 - A panel whose code cannot load (offline behind the load-error card) draws nothing rather than
   throwing into the screen around it.
-- `apps/live/app/design/[id]/design-lazy-load.test.ts` fails if any of these become static
+- `apps/live/app/site/[id]/site-lazy-load.test.ts` fails if any of these become static
   imports again.
 
 ### A page loads only the scene it shows
@@ -120,7 +120,7 @@ sections while rendering, never by rewriting the DOM after hydration, and the re
 holds its height before the time is counted.
 
 A slow device paints a page while it is still parsing it, so a layout never depends on markup
-further down the design: the help article's sidebar column is a grid track, there before the
+further down the site: the help article's sidebar column is a grid track, there before the
 sidebar is, where a flex row let the article take the full width until the sidebar was parsed
 (a 0.24 layout shift at 6× CPU throttling).
 
@@ -138,7 +138,7 @@ and shared; a failed answer is not kept, so the next caller asks again.
 
 A timer that re-renders a large tree (the editor's presence clock) skips its tick while the page
 is hidden, catching up when it returns, and while it has nothing to update (nobody else has been
-seen on the design).
+seen on the site).
 
 ### Per keystroke, the least work
 
@@ -152,11 +152,11 @@ seen on the design).
 
 ## The api
 
-- A query that serves one person starts from that person's rows (their visible designs, their
+- A query that serves one person starts from that person's rows (their visible sites, their
   candidates) and seeks everything else by index. A query led by a table-wide index (all open
-  threads, every design in id order, every design-scoped event) slows as the database grows,
+  threads, every site in id order, every design-scoped event) slows as the database grows,
   not as the person's work does.
-- A check that needs only a design's owner and team reads that row, not the full design.
+- A check that needs only a site's owner and team reads that row, not the full design.
 - A realtime room reads a socket's fixed session facts once, not on every frame.
-- The tab save reads its design in one query and fetches the room's ledger alongside its other
+- The tab save reads its site in one query and fetches the room's ledger alongside its other
   reads ([API](../015-api/api.md) "Tab save").

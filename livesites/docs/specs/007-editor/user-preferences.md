@@ -143,7 +143,7 @@ the localStorage cache is the only store. No SaaS call is required.
 type UserPreferences = {
   // When false, the live editor skips the auto-rebind that moves a
   // pinned arrow end to the side facing the other end once its drawn
-  // path runs through a shape after a move (packages/design's
+  // path runs through a shape after a move (packages/site's
   // `rebindArrowAnchorsAfterMove`, see ../008-canvas/arrow-anchors.md).
   // Defaults to ON.
   autoRebindArrows?: boolean;
@@ -230,8 +230,8 @@ type UserPreferences = {
   // toasts, not email.
   //
   // When false, suppress the "someone first opened one of my shared
-  // designs" email. Defaults to true (notify).
-  notifyDesignJoin?: boolean;
+  // sites" email. Defaults to true (notify).
+  notifySiteJoin?: boolean;
   // When false, suppress the "someone accepted/declined a team invite I
   // sent" email (sent to the team's admins). Defaults to true (notify).
   notifyInviteResponse?: boolean;
@@ -343,13 +343,13 @@ Missing key === undefined === default behaviour. Concretely:
   `--lvd-panel-opacity` custom property, on every surface: docked,
   popover (the cluster popovers), the Map, Quick style and the Toolbar
   strip. Buttons stay opaque. The **Explorer** is always fully opaque,
-  docked or as a popover: it is where designs are read and managed,
+  docked or as a popover: it is where sites are read and managed,
   and its menus open outside the panel, so a fade would set in just as
   one of them is in use. A touch screen (no
   hover) keeps every panel opaque, since nothing there would bring a
   faded panel back while it is in use. Emits
   `UI`/`Changed`/`PanelOpacity` on release ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)).
-- `uiScale` undefined / 1 → the chrome at its design size (the default).
+- `uiScale` undefined / 1 → the chrome at its site size (the default).
   Any other value in 0.8..1.2 draws the panels, the toolbar and the
   bottom-right corner buttons at that factor on desktop; a phone always draws
   at 1. `uiScalePanels` / `uiScaleToolbar` / `uiScaleCornerButtons` undefined
@@ -362,13 +362,13 @@ Missing key === undefined === default behaviour. Concretely:
   reaches it, leaving the feature working (see the data model). Emits
   `UI`/`Toggled`/`CollaboratePanel{On,Off}` and `QuickStylePanel{On,Off}`.
 - **Keys this editor does not read.** The Layers panel's `layersPanelEnabled`, `layersShowPreview`,
-  `layersShowCount` and `layerHoverPreview` (the panel retired on 8 November 2026, [Layers](../006-design/layers.md)
+  `layersShowCount` and `layerHoverPreview` (the panel retired on 8 November 2026, [Layers](../006-site/layers.md)
   "Retired: the Layers panel") are read by nothing here; they stay common settings for livediagram, so a stored
   value is left as it is.
 - **Retired keys.** A key no setting reads (`activityPanelEnabled`, the Activity panel's revert hover preview,
   `skipLocationStep`) is ignored on read and dropped on the next write: Undo and Redo always show in the
-  bottom-right cluster, and `/new` never asks where a design goes
-  ([New design route](new-design-route.md#what-new-makes)), so new designs follow the
+  bottom-right cluster, and `/new` never asks where a site goes
+  ([New site route](new-site-route.md#what-new-makes)), so new sites follow the
   [default folders](../013-workspace/default-folders.md).
   The keys livediagram stored for its other modes (`pagesModeEnabled`, `infographicModeEnabled`,
   `planModeEnabled`, `recogniseShapes`, `tourSeen`, `planTourSeen`, `planTourTracks`, `workshopTourSeen`,
@@ -388,17 +388,17 @@ Missing key === undefined === default behaviour. Concretely:
   itself bounded for everyone: chrome settles within 250ms and hovers
   within 150ms ([Motion](../004-interface-design/motion.md)); reduce
   motion is the stricter of the two and wins.
-- `notifyDesignJoin` / `notifyInviteResponse` undefined / true → the
+- `notifySiteJoin` / `notifyInviteResponse` undefined / true → the
   matching email notification is on (the default; [Account settings & email notifications](../014-identity/profile-and-email-notifications.md)). Setting
   either to `false` is the only state that suppresses its email. Read
   server-side by the api worker before sending; flipped from the
-  Settings dialog. Emit `UI`/`Toggled`/`NotifyDesignJoin{On,Off}`
+  Settings dialog. Emit `UI`/`Toggled`/`NotifySiteJoin{On,Off}`
   and `NotifyInviteResponse{On,Off}` ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)).
 - `notificationsEnabled` undefined / true → notifications on (the
   default). Setting it to `false` suppresses the success + info toasts
   the editor shows for consequential, otherwise-silent actions (a
   design moved to a folder, duplicated, or deleted from a long list; a
-  tab linked into another design). **Error and warning toasts are never
+  tab linked into another site). **Error and warning toasts are never
   gated by this** ([Toasts](../004-interface-design/toasts.md)): a failure the user would otherwise never see still surfaces,
   so turning notifications off quiets the chatter without hiding
   breakage. The gate is read fresh on each toast push (a synchronous
@@ -527,7 +527,7 @@ and the dialog stays as the one complete, browsable index of them.
   device-local Hide Participant Cursors switch, shown only while the tab draws other people's cursors,
   [Collaborator enhancements](../012-collaboration/collaborator-enhancements.md)),
   **Accessibility** (reduce motion), **Getting Started** (Suggest Other Apps alone, see **Getting Started** below),
-  **Explorer** (once its own **Designs** category, id kept: **Automatically Open Explorer** (`autoOpenExplorer`, common, off by default: the homepage opens the Explorer, [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-on-the-explorer)), **Show Home Banner**, then a **Default Folders** section with one row per
+  **Explorer** (once its own **Sites** category, id kept: **Automatically Open Explorer** (`autoOpenExplorer`, common, off by default: the homepage opens the Explorer, [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-on-the-explorer)), **Show Home Banner**, then a **Default Folders** section with one row per
   [default folder](../013-workspace/default-folders.md#settings) entry, with Change and Clear; those are not a
   preference, they read and write the index's placement defaults); Show Home Banner
   writes `homeBanner` (missing means shown; [Explorer Home](../013-workspace/explorer-home.md#hiding-the-banner))), **Account** (identity, **Reset All Settings** and delete account, the two rows of its Danger Zone, see
@@ -588,7 +588,7 @@ and the dialog stays as the one complete, browsable index of them.
   link to them still opens the same pane.
 
   **Webhooks** are no longer in Settings (since 8 November 2026), nor a tool anywhere (since 20 November 2026): what
-  is left of one is a connection, set per design on the Connections tab inside its
+  is left of one is a connection, set per site on the Connections tab inside its
   [Automations](../013-workspace/automations.md).
   The old category id `webhooks` is an alias of Profile, so an old `?settings=webhooks` link opens Profile.
 
@@ -642,7 +642,7 @@ and the dialog stays as the one complete, browsable index of them.
   A row nested under a parent row (`parent`) renders inside the same card,
   indented and faintly tinted, beneath it. What every row of a section shares
   is said **once**, in a **section note** under its heading (`sectionNotes` on
-  the category: Designs' Default Folders), not
+  the category: Sites' Default Folders), not
   repeated under each row. A row reused outside a group (`SettingsRow`) draws the same cell inside a card of its
   own.
 
@@ -689,7 +689,7 @@ and the dialog stays as the one complete, browsable index of them.
   **Getting Started** is a category of its own, and in livesites it holds **Suggest Other Apps** alone (its
   **Suggestions** section). The fork's tours (Pages Tours over its Wireframe, Logo and Photo tracks, and the closed
   **Show Me** section of element tours with Show Me on Every Element over a switch per element) are not offered: they
-  tour a design's pages and elements and start from the footer's Learn button, and a site tab has none of those. With
+  tour a site's pages and elements and start from the footer's Learn button, and a site tab has none of those. With
   them went the category's **Offer Again** section note and its closed section. The tour preferences (`pagesTourSeen`, `pagesTourKinds`, `elementToursSeen`,
   `elementTourKinds`) stay in the data model, unread by Settings.
 
@@ -780,7 +780,7 @@ and the dialog stays as the one complete, browsable index of them.
   (`allowAll` in the shared host, `../packages/workbench/src/components/dialogs/EditorSettingsDialog.tsx`): signed in,
   not in a workbench, and preferences not kept only in this browser (`preferencesKeptLocally`,
   `../packages/workbench/src/lib/preferences-local-only.ts`, set when the api keeps none for the account). A guest's
-  settings stay in this browser, a workbench's Settings reach only its one design, and with preferences kept locally there is no account copy
+  settings stay in this browser, a workbench's Settings reach only its one site, and with preferences kept locally there is no account copy
   for All to show (before 14 November 2026 livediagram, livesites and livehuddle still offered All then); the footer then says they are kept in this browser, never that they sync to the account; the dialog always opens on livesites, whatever was chosen last time (nothing is remembered; All is
   one press away). The host part is one copy for every editor, `createSettingsPanelHost` (the app's id, its logos
   and the bearer request, `../packages/workbench/src/components/dialogs/settings/settings-panel-host.tsx`), which `apps/live/components/dialogs/settings/settings-panel-host.ts`

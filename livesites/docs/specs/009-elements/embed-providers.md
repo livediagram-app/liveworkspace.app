@@ -33,7 +33,7 @@ One function, `(url) => { provider, embedUrl, posterUrl?, label } | null`.
 Figma takes the **original URL as a query parameter** rather than a rewritten
 path, so anything Figma accepts keeps working without this having to know
 Figma's file-URL grammar. Google's `/preview` is its documented read-only embed
-form, and the path check keeps a Google **Form**, which is not a design,
+form, and the path check keeps a Google **Form**, which is not a site,
 from being treated as one.
 
 Host matching is exact after stripping `www.`, so `evil-vimeo.com` and

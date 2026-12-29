@@ -31,7 +31,7 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livesit
 | Chips                                                   | `BulkFieldChips.tsx` in `CanvasElementsLayer`, reading `bulk-create-open.ts`                                                                                                                                    |
 | Export                                                  | `bulk-export.ts` over `apps/live/lib/export-pages.ts` `exportPages`                                                                                                                                             |
 | Icon and art                                            | `../packages/ui/src/icons/actions.tsx` `BulkCreateIcon` (lucide `stamp`); `../packages/ui/src/tool-explainer-art.tsx` `bulkCreateArt`                                                                           |
-| Relay too large                                         | `apps/live/app/design/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts`                                                 |
+| Relay too large                                         | `apps/live/app/site/[id]/tab-save-flow.ts`, `room-op-receive.ts`; `../packages/api-schema/src/tab-delta.ts`; `../packages/workbench/src/lib/api/tab-saved.ts`                                                   |
 
 ## Behaviour and state
 
@@ -93,7 +93,7 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livesit
   `BulkPeekBar` (a portalled bar, `role="region"` named "Bulk Create") while it is set, with `BulkPreviewStepper` (shared
   with the view) while previewing. It clears on unmount and when `sheet` turns false. Findings carry `elementId` and
   `label`, drawn "Row N · Column (label)".
-- **Export** (`exportBulkPages({ format, tab, tabs, madeIds, imageContext, designName })`): `exportPages({ tab, pages:
+- **Export** (`exportBulkPages({ format, tab, tabs, madeIds, imageContext, siteName })`): `exportPages({ tab, pages:
 the made pages still on the tab, page: first, scope: 'all', format, opts: { pattern, images, resolveTabWindow } })`,
   `downloadBlob` as `<design> - <tab> - Bulk Create.<ext>`, tracked as the Export dialog's `PagesPDFPages` /
   `PagesPNGPages`; false when no made page is left.
@@ -116,12 +116,12 @@ the made pages still on the tab, page: first, scope: 'all', format, opts: { patt
 | The tab locks mid run               | `commitTab` takes nothing on a locked tab; the run's plan refuses a photo or model template          |
 | Size past the tab's caps            | refused before committing, with the spec's sentence                                                  |
 | A picture URL repeated across rows  | downloaded and stored once                                                                           |
-| Offline design                      | the pipeline embeds; its 8 MB budget makes later pictures misses                                     |
+| Offline site                        | the pipeline embeds; its 8 MB budget makes later pictures misses                                     |
 
 ## Security and trust
 
 - A Sheet is read only through the index with the person's own token (`indexClient`); nothing is watched or stored
-  beyond the made pages' values, which the Editor chose to put in the design.
+  beyond the made pages' values, which the Editor chose to put in the site.
 - Picture URLs are fetched by the person's browser, `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`; the bytes
   go through the pipeline's decode and re-encode (metadata stripped), never placed as a URL.
 - CSV is parsed left to right (no backtracking pattern); a file past `BULK_CSV_MAX_BYTES` is refused unread.
@@ -170,7 +170,7 @@ chips on the canvas `aria-hidden`. Touch: rows, menus and the stepper reach 44 p
 | The row's roles                                             | `apps/live/components/bulk-create/bulk-create-tools-item.test.tsx` |
 | The view: CSV, sheet, fields, preview, create, result, keys | `apps/live/components/bulk-create/BulkCreateToolView.test.tsx`     |
 | The run                                                     | `apps/live/components/bulk-create/useBulkRun.test.tsx`             |
-| Relay too large                                             | `apps/live/app/design/[id]/room-op-tab-saved.test.ts`              |
+| Relay too large                                             | `apps/live/app/site/[id]/room-op-tab-saved.test.ts`                |
 
 ## Constants and configuration
 

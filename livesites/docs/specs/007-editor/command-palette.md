@@ -6,7 +6,7 @@ grouped, keyboard-navigable results list with an **Actions** group backed by
 the command registry (`lib/editor-commands.ts`). This spec promotes that
 Actions group into a full command palette by (a) binding the conventional
 **Cmd/Ctrl+K** shortcut alongside the existing Cmd/Ctrl+., and (b) widening
-the registry from selection/design verbs to the whole app surface.
+the registry from selection/site verbs to the whole app surface.
 
 ## Shortcut
 
@@ -35,7 +35,7 @@ forks, no drifted telemetry):
 
 For read-only views the registry returns
 the **view-safe subset** (zen mode, fit to screen, export, Collaborators, and
-the canvas tool switches that do not write to the design); mutating
+the canvas tool switches that do not write to the site); mutating
 commands and the Format painter tool stay editor-only. `CommandContext` carries `isReadOnly` so the gating lives
 in the pure builder where it's unit-tested.
 
@@ -43,7 +43,7 @@ in the pure builder where it's unit-tested.
 
 The palette offers only what would do something. On a **locked tab** (`tabLocked`) the element
 verbs, layout cleanup and the Format tool are withheld, since the tab refuses every element edit;
-the design, tab and view commands stay.
+the site, tab and view commands stay.
 
 ## On a site tab
 
@@ -65,7 +65,7 @@ the site editor's own commands (`lib/editor-commands-site.ts`), each the action 
   section's kind, else Hero's, opened as from the keyboard); **Add Page**; **Style** (the bottom-right
   Style button's panel); **Remix the Look** (on a phone); **Shuffle the Look** (not on a phone); **Publish…** where
   the Publish pill shows (an Editor, a site saved to the cloud).
-- Zen, Fit to Screen (the site's Fit), Export… (the site's export), Collaborators, Undo, Redo, the design commands,
+- Zen, Fit to Screen (the site's Fit), Export… (the site's export), Collaborators, Undo, Redo, the site commands,
   Share, Import…, Settings and Keyboard Shortcuts stay as on every tab. The tab commands (New Tab, Duplicate Tab,
   Rename Tab, Lock Tab, Split Right, Next Tab and Previous Tab, Add a Tab from a Template) are not offered: a site
   has one tab ([Site editor](../004-interface-design/site-editor.md) "One site, one tab").

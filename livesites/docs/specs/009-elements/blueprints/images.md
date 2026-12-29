@@ -19,17 +19,17 @@ Scope, by file:
 | `packages/api-schema/src/embed-images.ts`                  | `embedTabImages`, `tabImageIds`: the tab's ids for the shared embedder       |
 | `../packages/api-schema/src/sha256.ts`                     | `sha256Hex`, shared by editor and worker                                     |
 | `packages/api-schema/src/index.ts`                         | `ImageSummary`                                                               |
-| `apps/api/src/design-room/design-schema.ts`                | `image_owners`; the `outbox` keys that carry references to the media service |
+| `apps/api/src/site-room/site-schema.ts`                    | `image_owners`; the `outbox` keys that carry references to the media service |
 | `apps/api/src/routes/images.ts`                            | `handleImages`: the five `/api/images*` routes; `originalNameOf`             |
 | `apps/api/src/media.ts`                                    | The media service client, image owners, the reference push                   |
 | `apps/api/src/routes/images.ts` `imageUsage`               | The usage map, from the media service                                        |
-| `apps/api/src/db/image-grants.ts`                          | `designServesImage`, `servableImageIds`: the share read's gate               |
+| `apps/api/src/db/image-grants.ts`                          | `siteServesImage`, `servableImageIds`: the share read's gate                 |
 | `apps/api/src/index.ts`                                    | Size gate, write limiter, `scheduled()`: `announceMediaRefs`                 |
 | `apps/api/src/thumbnail.ts`                                | `loadEmbeddedImages` for the preview and live image                          |
 | `apps/api/wrangler.toml`                                   | The daily `0 3 * * *` cron, `MEDIA_KEY` comment                              |
 | `apps/api/hosted-vars.json`                                | Hosted livesites.app's `MEDIA_URL`, per environment                          |
 | `apps/live/lib/api/images.ts`                              | `apiListImages`, `apiUploadImage`, `apiDeleteImage`, `apiImageUsage`, …      |
-| `apps/live/lib/upload-image.ts`                            | `uploadImageFile`, `addImageFileForDesign`, `ImageUploadError`               |
+| `apps/live/lib/upload-image.ts`                            | `uploadImageFile`, `addImageFileForSite`, `ImageUploadError`                 |
 | `apps/live/hooks/canvas/useEditorImages.ts`                | Picker state, attach, detach, place-from-gallery                             |
 | `apps/live/hooks/canvas/useClipboard.ts`                   | `pasteImageFile`: Cmd/Ctrl+V image paste                                     |
 | `apps/live/hooks/persistence/useImageBlobUrl.ts`           | Authenticated fetch to a revocable blob URL                                  |
@@ -39,12 +39,12 @@ Scope, by file:
 | `apps/live/components/canvas/ImageDropZone.tsx`            | Drop, paste, file-input zone shared with the Explorer gallery                |
 | `apps/live/lib/export-tab-images.ts`                       | `loadTabImages`: client export prefetch                                      |
 | `apps/live/components/palette/tile-defs/element-tiles.tsx` | `tools:image` tile (`needsImage: true`, shortcut `9`)                        |
-| `apps/live/app/design/[id]/useElementCreation.ts`          | `addImage`: arms the draw gesture                                            |
+| `apps/live/app/site/[id]/useElementCreation.ts`            | `addImage`: arms the draw gesture                                            |
 | `apps/live/hooks/canvas/useShapeDrawing.ts`                | Commit of the draw: telemetry, selects the placeholder (no picker)           |
 
 Out of this blueprint, cited where they touch images: the reference index
 ([Image reference index](image-reference-index.md)), Offline Mode data-URI embedding
-(`apps/live/lib/offline/offline-images.ts`, [Offline Mode](../../006-design/offline-mode.md)), the
+(`apps/live/lib/offline/offline-images.ts`, [Offline Mode](../../006-site/offline-mode.md)), the
 import pipeline (`apps/live/lib/import-images/`,
 [Import image pipeline](../../020-import-export/import-image-pipeline.md)), the Explorer gallery
 (`../packages/explorer/src/library/GalleryPane.tsx`, [Folders](../../013-workspace/folders.md)),
@@ -61,20 +61,20 @@ the media service itself ([liveworkspace/docs/specs/006-media/media.md](../../..
 | Placeholder      | `imageId === null`                     | The empty, dashed state awaiting a pick                           |
 | Gallery          | `media.list(owner)`                    | Every image one person has uploaded, from every app               |
 | Image summary    | `ImageSummary`                         | Wire DTO of one gallery image (the service's, minus `app`)        |
-| Image owner      | `image_owners.owner_id` (the design's) | Whose an image is, as the media service names owners              |
+| Image owner      | `image_owners.owner_id` (the site's)   | Whose an image is, as the media service names owners              |
 | Media owner      | `mediaOwner(owner)`                    | The owner as the service knows them; a guest id is hashed         |
 | Dedupe key       | person and `sha256`, in the service    | SHA-256 of the uploaded (pre-strip) bytes, per person             |
 | Gallery cap      | the service's, 1 GB                    | Per-person byte ceiling, across every app; no count cap           |
 | Metadata strip   | the service's metadata strip           | Byte-level removal of a picture's metadata (JPEG, PNG, WebP, GIF) |
 | Reference        | row of `image_refs` naming the id      | A tab places the image; see the index blueprint                   |
-| Reference outbox | the design's `outbox` media key        | The design's images changed since the service last heard          |
+| Reference outbox | the site's `outbox` media key          | The site's images changed since the service last heard            |
 | Retention sweep  | the media service's                    | Daily reaping of unplaced images, for every app                   |
 | Embed budget     | `IMAGE_EMBED_BUDGET_BYTES`             | Raw bytes one server-side snapshot may inline                     |
 | Export image map | `ExportImageMap`                       | `imageId → { href, image }` prefetched for a client export        |
 | Images available | `mediaClient(env) !== null`            | The deployment has `MEDIA_KEY` for the media service              |
 
 Banned synonyms: "asset", "upload" as a noun for the stored row (say image), "photo" in code, "GC"
-(say retention sweep), "thumbnail" for a gallery tile (thumbnail is the design snapshot).
+(say retention sweep), "thumbnail" for a gallery tile (thumbnail is the site snapshot).
 
 ## Behaviour and state
 
@@ -149,9 +149,9 @@ Invariants:
 1. `mediaImageOwnerFor(media, id, caller)`: asked of the service and remembered per isolate for
    a minute (`''` when it has no such image) → no owner → 404. The caller's resolved
    owner equals it, and the caller is not a design-scope workbench session → allowed.
-2. Otherwise, with `?d=<designId>`: the index grants the caller the design (never one in the
-   Trash), and `designServesImage(d, id, grant.tabScope)` is true → allowed:
-   the design places the image and may serve it (its owner owns `d`, or `d` holds a placement
+2. Otherwise, with `?d=<siteId>`: the index grants the caller the site (never one in the
+   Trash), and `siteServesImage(d, id, grant.tabScope)` is true → allowed:
+   the site places the image and may serve it (its owner owns `d`, or `d` holds a placement
    grant). The reference is read from the index
    ([Image reference index](image-reference-index.md#readers)). A tab-scoped visitor counts only
    their tab ([Tab-scoped share links](../../013-workspace/tab-scoped-share-links.md)). `[QB8]`
@@ -166,17 +166,17 @@ the first failure answers.
 
 1. No media service → 503 `images_unavailable`. Pre-dispatch as an upload: a read-only token → 403, the write
    limiter → 429.
-2. No resolved owner → 400 (`requireOwner`). A workbench session → 404 (it is the design's owner's, whose
+2. No resolved owner → 400 (`requireOwner`). A workbench session → 404 (it is the site's owner's, whose
    images serve there without a grant).
 3. No `d` → 400. The body is not `{ ids }` of 1 to `IMAGE_GRANT_IDS_MAX` (100) gallery ids
    (`parseImageGrantIds`, `@liveworkspace/media`) → 400.
-4. The index's grant on `d` (`resolveDesignGrant`): its refusal answers as sent; none → 404; `view`, or a design
+4. The index's grant on `d` (`resolveSiteGrant`): its refusal answers as sent; none → 404; `view`, or a site
    in the Trash → 403 `forbidden`.
-5. One RPC, `grantOwnImages(ids, owner)`, to the design's object: `@liveworkspace/index-app` `grantOwn` reads each
+5. One RPC, `grantOwnImages(ids, owner)`, to the site's object: `@liveworkspace/index-app` `grantOwn` reads each
    id's owner from `image_owners` (asking the service once for an id never met), keeps those whose owner is
    `mediaOwner(owner)`, and inserts them into `image_grants` (`INSERT OR IGNORE`). 200 `{ granted }`.
 
-The editor (`apps/live/app/design/[id]/tab-save-flow.ts` `relayParticipantChanges`) takes the ids from the
+The editor (`apps/live/app/site/[id]/tab-save-flow.ts` `relayParticipantChanges`) takes the ids from the
 save's ops (`placedImageIds`: each `add` or `update` of an image element with a gallery id), awaits
 `apiClaimPlacedImages` (`lib/api/images.ts`, over `createImageClaims`: each `(design, id)` sent until one claim
 succeeds, then never again on the page; at most 2,000 remembered; a failure swallowed), then relays the ops to
@@ -194,7 +194,7 @@ Participant sends no beacon, so nothing else shares it.
   the image is theirs (another owner's → 403, D34) and answers ok for one already gone; then 200
   `{ ok: true }`.
 - `GET /api/images`: owner only; `media.list(mediaOwner(owner))`, the gallery from every app,
-  newest first. Whose an image is is the service's answer, so a design of theirs placing an image
+  newest first. Whose an image is is the service's answer, so a site of theirs placing an image
   uploaded in another app serves it.
 - `GET /api/images/usage`: owner only; `imageUsage` reads the service's references for the
   owner's images in every app (`media.usage`) and names each item through `@liveworkspace/media`'s `galleryUsage`
@@ -207,7 +207,7 @@ Participant sends no beacon, so nothing else shares it.
   `{ usage: {}, unchecked: [] }` without asking the index.
 - `GET /api/images/unused?d=<design>&ids=a,b`: signed-in owner only (`ctx.accountUserId`; a guest, an API token and a
   design-scope workbench session get 400 or 403); the ids parsed by `@liveworkspace/media`'s `parseUnusedImageIds`
-  (1 to 50 gallery ids, else 400 `invalid_ids`), `d` an id (else 400 `invalid_design`); then one
+  (1 to 50 gallery ids, else 400 `invalid_ids`), `d` an id (else 400 `invalid_site`); then one
   `media.unused(mediaOwner(owner), d, ids)`, its `{ unused }` passed on, a service failure answered as its status.
   The editor's `apiUnusedImages` answers `[]` for anything but 200, and `useUnusedImagePrompt`
   (`@liveworkspace/workbench`) decides and offers ([Deleting an unused picture](../images.md#deleting-an-unused-picture)).
@@ -215,11 +215,11 @@ Participant sends no beacon, so nothing else shares it.
 ### Retention
 
 Images in the media service are swept by the service once every app has told it which images
-its designs place ([media.md](../../../../../liveworkspace/docs/specs/006-media/media.md) "Retention"). The
-reference index's writers change `image_refs` in the design's own SQLite, whose triggers queue a
-media key in the design's `outbox` in the same transaction (a tab linked in or out too); the
-design's alarm sends its whole set (`pushDesignMediaRefs`, `complete: true`), and keeps the key to
-retry when the service refuses. A purged design is sent an empty set (`forgetDesignMediaRefs`).
+its sites place ([media.md](../../../../../liveworkspace/docs/specs/006-media/media.md) "Retention"). The
+reference index's writers change `image_refs` in the site's own SQLite, whose triggers queue a
+media key in the site's `outbox` in the same transaction (a tab linked in or out too); the
+site's alarm sends its whole set (`pushSiteMediaRefs`, `complete: true`), and keeps the key to
+retry when the service refuses. A purged site is sent an empty set (`forgetSiteMediaRefs`).
 `scheduled()` on `0 3 * * *` says `complete` daily even when nothing changed
 (`announceMediaRefs`). Without `MEDIA_KEY` nothing is sent. The api keeps no image bytes of its
 own and sweeps nothing. A null or `data:` id references nothing.
@@ -227,7 +227,7 @@ own and sweeps nothing. A null or `data:` id references nothing.
 ### Client export and server snapshot
 
 - Client: `loadTabImages` takes the distinct ids of the tab, uses a `data:` id as is, otherwise
-  `apiFetchImageDataUrl` with `designId` and `shareCode`, decodes each to an
+  `apiFetchImageDataUrl` with `siteId` and `shareCode`, decodes each to an
   `HTMLImageElement`, concurrently, with no budget (D45). A failure skips that id.
 - `describeBoxedExport`: `radius = BORDER_RADIUS_PX[borderRadius]` or 4, `objectFit ??
 'contain'`, `href = resolveImageHref?.(imageId)`; the alt-text label only when `href` is
@@ -236,7 +236,7 @@ own and sweeps nothing. A null or `data:` id references nothing.
   `totalBudgetBytes: IMAGE_EMBED_BUDGET_BYTES`, in document order, `EMBED_IMAGE_CONCURRENCY` (6)
   reads in flight, each judged in document order once those before it are, so the outcome is
   reading one at a time's; an image that does not fit is skipped and later smaller ones may still
-  fit (D44). Only ids the design may serve (`servableImageIds`, one query for the tab) are read;
+  fit (D44). Only ids the site may serve (`servableImageIds`, one query for the tab) are read;
   none without `MEDIA_KEY`. `[QB7]`
 
 ### Availability
@@ -308,17 +308,17 @@ export function mediaImageOwnerFor(
   caller: string | null,
   now?: number,
 ): Promise<string | null>;
-export function pushDesignMediaRefs(
-  env: DesignEnv,
-  designId: string,
+export function pushSiteMediaRefs(
+  env: SiteEnv,
+  siteId: string,
   images?: readonly string[],
 ): Promise<void>;
 export function announceMediaRefs(env: Env): Promise<void>;
 
 // apps/api/src/db/image-grants.ts
-export function designServesImage(
-  env: DesignEnv,
-  designId: string,
+export function siteServesImage(
+  env: SiteEnv,
+  siteId: string,
   imageId: string,
   onlyTabId?: string | null,
 ): Promise<boolean>;
@@ -328,9 +328,9 @@ export function originalNameOf(header: string | null): string | null;
 
 // apps/live/lib/upload-image.ts
 export function uploadImageFile(ownerId: string, file: File): Promise<UploadResult>;
-export function addImageFileForDesign(
+export function addImageFileForSite(
   ownerId: string,
-  designId: string | null,
+  siteId: string | null,
   file: File,
 ): Promise<UploadResult>;
 ```
@@ -359,14 +359,14 @@ read a 503 as `null` and `{}`.
 - **The media service** keeps each image (bytes, type, size, dimensions, `sha256`, original name,
   owner, app) and the gallery, across every app
   ([media.md](../../../../../liveworkspace/docs/specs/006-media/media.md)).
-- **`image_owners`**, in the design's own SQLite (`design-room/design-schema.ts`): `image_id`
+- **`image_owners`**, in the site's own SQLite (`site-room/site-schema.ts`): `image_id`
   TEXT PK, `owner_id` TEXT (as the service names the owner, or `''` for an id it does not know),
-  `WITHOUT ROWID`. Learned once per image when the design first judges it; read by the placement
+  `WITHOUT ROWID`. Learned once per image when the site first judges it; read by the placement
   grants.
-- **The design's `outbox`**: a media key, queued by the `image_refs` and `design_tabs` triggers
+- **The site's `outbox`**: a media key, queued by the `image_refs` and `site_tabs` triggers
   and deleted once the alarm's push lands.
 - **Design previews** are liveworkspace's media service's
-  ([Design SVG snapshots](../../006-design/design-snapshots.md)); no image bytes are kept here.
+  ([Design SVG snapshots](../../006-site/site-snapshots.md)); no image bytes are kept here.
 - **Tab body**: the element fields above, validated by `validate.ts` (`imageId` string or null).
 - **Never on the wire**: the owner and the service's `app` (`imageSummary`).
 - **Snapshot / restore**: a tab snapshot carries only `imageId`; restoring an element whose image
@@ -378,13 +378,13 @@ read a 503 as `null` and `{}`.
   **Guest to account**: the index's merge notice has the api call `media.mergeOwner(guest,
 account)` (`mergeMediaOwner`; idempotent, and a failure keeps the notice to ask again), so every
   guest image they place keeps serving.
-- **Trash**: a trashed design keeps its tabs, so its images stay referenced until the purge
+- **Trash**: a trashed site keeps its tabs, so its images stay referenced until the purge
   ([Trash](../../013-workspace/trash.md)); its share link grants no image read meanwhile.
 - **Reference index**: `image_refs` is derived from tab bodies and owned by the
   [Image reference index](image-reference-index.md) blueprint.
-- **Offline designs** hold `data:` URIs in `imageId`; Take Offline and Sync Design convert
-  ([Offline Mode](../../006-design/offline-mode.md)).
-- **Schema**: the design's schema (`design-schema.ts`) creates `image_owners`, `image_grants`
+- **Offline sites** hold `data:` URIs in `imageId`; Take Offline and Sync Site convert
+  ([Offline Mode](../../006-site/offline-mode.md)).
+- **Schema**: the site's schema (`site-schema.ts`) creates `image_owners`, `image_grants`
   and the outbox triggers; `image_refs` belongs to the index blueprint.
 
 ## Errors and edge cases
@@ -399,13 +399,13 @@ account)` (`mergeMediaOwner`; idempotent, and a failure keeps the notice to ask 
 | E5   | Same bytes uploaded concurrently                | The service answers the existing image, `deduped: true`                                                       |
 | E5a  | Racing uploads that together pass a cap         | The service refuses the later insert: 403 `gallery_full`, or 409 when room returned                           |
 | E6   | Service refuses the key or is down              | 401 or 5xx logged `[images] media service answered`; 503 `images_unavailable`                                 |
-| E7   | Image uploaded in another app, placed here      | First read asks the service whose it is and remembers it; served by the owner's designs and grants            |
+| E7   | Image uploaded in another app, placed here      | First read asks the service whose it is and remembers it; served by the owner's sites and grants              |
 | E8   | Delete of a referenced image                    | 200; references render **broken**                                                                             |
 | E9   | Referenced id the service does not have         | Read 404 (remembered as `''`); canvas **broken**; export and snapshot keep the placeholder                    |
 | E10  | Snapshot images over the budget                 | Placeholder for each that does not fit                                                                        |
 | E11  | Offline `data:` id sent to the api              | Not servable, placeholder in snapshots; canvas and client export use it directly                              |
 | E12  | Reference edge cases                            | [Image reference index](image-reference-index.md#errors-and-edge-cases)                                       |
-| E13  | Share read of a design in the Trash             | `getDesign` misses it; 404                                                                                    |
+| E13  | Share read of a site in the Trash               | `getSite` misses it; 404                                                                                      |
 | E15  | Picker opened by a view role                    | `openImagePickerFor` no-ops; placeholder shows "No image"                                                     |
 | E15a | Picker opened on a locked image or a locked tab | Opens; the pick commits through `commit(…, { picture: true })`, which holds to `pictureBlocked` (no tab lock) |
 | E16  | Image with zero natural height                  | `readImageDimensions` fails, "Could not read image dimensions."                                               |
@@ -417,9 +417,9 @@ account)` (`mergeMediaOwner`; idempotent, and a failure keeps the notice to ask 
 - **Stored XSS.** SVG is never accepted (`ACCEPTED_IMAGE_TYPES`); served bytes carry their sniffed
   type. An `imageId` is written into export SVG as `href` and must be XML-escaped; `validate.ts`
   admits only a uuid or a `data:image/(png|jpeg|gif|webp);base64,` URI (GB1).
-- **Read authorisation.** Owner, or a reader of a design that references the id. Knowing an id
+- **Read authorisation.** Owner, or a reader of a site that references the id. Knowing an id
   is therefore a read capability: ids travel in tab JSON to every reader of that tab. `[QB8]`
-- **Server-side embed.** Only ids the design may serve are read, and only from the media
+- **Server-side embed.** Only ids the site may serve are read, and only from the media
   service, so a tab cannot pull another person's image or any other key into its public live image. `[QB7]`
 - **Guest ids.** A guest id is a credential and never leaves this api: the service holds a guest's
   images under `mediaOwner(guestId)`, a one-way hash.
@@ -436,11 +436,11 @@ account)` (`mergeMediaOwner`; idempotent, and a failure keeps the notice to ask 
 - Upload: the body read whole (at most 10 MiB) and one request to the service, which does the
   dedupe, caps, sniff, strip and store.
 - Read by reference: one service lookup for the owner (remembered a minute per isolate), one
-  indexed lookup on `image_refs` in the design's SQLite, then the bytes streamed from the service;
+  indexed lookup on `image_refs` in the site's SQLite, then the bytes streamed from the service;
   no tab body is read.
-- Reference sync: one outbox key in the transaction that changes a design's images; the
-  design's alarm sends its whole set, at most the media contract's per-item cap of ids, in one request.
-- Usage: one service request, then one index lookup for up to 200 designs;
+- Reference sync: one outbox key in the transaction that changes a site's images; the
+  site's alarm sends its whole set, at most the media contract's per-item cap of ids, in one request.
+- Usage: one service request, then one index lookup for up to 200 sites;
   deduped in flight on the client (`dedupeInFlight`).
 - Snapshot: at most `IMAGE_EMBED_BUDGET_BYTES` raw (about 4 MiB base64) per snapshot, read one
   at a time.
@@ -519,12 +519,12 @@ O1 exists. O2 to O5 do not; Observability stays unchecked until GB5 lands.
 | Tab-scoped read                                      | `asks whether the scoped tab…`                           | `apps/api/src/routes/images.test.ts`             |
 | Delete: owner, idempotent, 403                       | three DELETE tests                                       | `apps/api/src/routes/images.test.ts`             |
 | Unused after a delete: owner, guest, ids, service    | `GET /api/images/unused` suite                           | `apps/api/src/routes/images.test.ts`             |
-| Outbox, its push, account delete and merge           | `a design's references`, `the account`                   | `apps/api/src/media.test.ts`                     |
+| Outbox, its push, account delete and merge           | `a site's references`, `the account`                     | `apps/api/src/media.test.ts`                     |
 | Hosted profile points at each media service          | `turns telemetry on and points each environment…`        | `apps/api/src/hosted-vars.test.ts`               |
 | Caps, sniff, strip, dedupe                           | the media service's own tests                            |                                                  |
 | Whitelist, cap, no SVG                               | `MAX_IMAGE_BYTES`, `ACCEPTED_IMAGE_TYPES`                | `packages/api-schema/src/image-limits.test.ts`   |
-| Usage and share read from the index                  | `imageUsageByOwner`, `designServesImage`                 | apps/api/src/db/images.test.ts (removed)         |
-| Snapshot embeds, missing keeps placeholder           | two `drawDesign` tests                                   | `apps/api/src/thumbnail.test.ts`                 |
+| Usage and share read from the index                  | `imageUsageByOwner`, `siteServesImage`                   | apps/api/src/db/images.test.ts (removed)         |
+| Snapshot embeds, missing keeps placeholder           | two `drawSite` tests                                     | `apps/api/src/thumbnail.test.ts`                 |
 | Embed budget in document order                       | `spends a total budget in document order…`               | `packages/api-schema/src/embed-images.test.ts`   |
 | Export embeds `<image>`, placeholder without href    | `image elements` suite                                   | `packages/design/src/svg-render.test.ts`         |
 | Client gate: type, size, empty, error mapping        | `uploadImageFile` suites                                 | `apps/live/lib/upload-image.test.ts`             |

@@ -1,16 +1,16 @@
 # Tab-scoped share links
 
-A share link ([Auth + guest access](../014-identity/auth-and-guest-access.md), [API app](../015-api/api.md)) has a **scope**: either **All tabs** (the whole design) or **one tab**. A tab-scoped link opens only its tab. The other tabs stay visible in the visitor's tab bar as nameless "Not shared" pills, and the server never sends their content. That covers REST and the realtime room.
+A share link ([Auth + guest access](../014-identity/auth-and-guest-access.md), [API app](../015-api/api.md)) has a **scope**: either **All tabs** (the whole site) or **one tab**. A tab-scoped link opens only its tab. The other tabs stay visible in the visitor's tab bar as nameless "Not shared" pills, and the server never sends their content. That covers REST and the realtime room.
 
 ## Why
 
-Owners sometimes want to show one tab of a design, not the whole thing: the roadmap tab to a client, but not the pricing tab beside it. Until now the answer was to duplicate the tab into a new design, which forks it. A scoped link shares the living tab. See issue #29.
+Owners sometimes want to show one tab of a site, not the whole thing: the roadmap tab to a client, but not the pricing tab beside it. Until now the answer was to duplicate the tab into a new site, which forks it. A scoped link shares the living tab. See issue #29.
 
 ## Scope
 
 - Every link has a role (`view` / `edit`, unchanged) and a scope. Role and scope are independent: a tab-scoped link can be view or edit.
 - **All tabs is the default.** A link created without a tab is exactly the link that existed before this spec.
-- A design holds any number of links, of any mix of scopes: different tabs to different people, several links to the same tab, all-tab links alongside.
+- A site holds any number of links, of any mix of scopes: different tabs to different people, several links to the same tab, all-tab links alongside.
 - The owner can **change a link's scope** after creation, both ways (All tabs ↔ a tab, one tab ↔ another tab). The code stays the same, and the change takes effect immediately for everyone holding it (see [Rescoping](#revoking-and-rescoping)).
 - Only the owner manages links, as for every share-link operation.
 
@@ -27,36 +27,36 @@ The `ShareLink` DTO has `tabId: string | null`, and `SharedWithItem` has `tabId:
 
 ## Access
 
-A scoped link grants its role **on its tab only**. The worker enforces this in one place, the design access resolution: it answers not just "may this caller read/edit" but "with what tab scope". Every route applies the scope:
+A scoped link grants its role **on its tab only**. The worker enforces this in one place, the site access resolution: it answers not just "may this caller read/edit" but "with what tab scope". Every route applies the scope:
 
-| Door                                                  | Scoped visitor gets                                                                                                                                                                                                                                                                                                 |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/share/:code`                                | `{ design, role, tabId }`, with the design redacted (see [Redaction](#redaction)).                                                                                                                                                                                                                                  |
-| `GET /api/designs/:id`                                | The same redacted design.                                                                                                                                                                                                                                                                                           |
-| `PUT /api/designs/:id` (rename, reorder, tab folders) | 403. The design's structure isn't theirs to change.                                                                                                                                                                                                                                                                 |
-| `GET/PUT/DELETE /api/designs/:id/tabs/:tabId`         | Their tab only, with the role's usual rules. Another tab id is a 404 (no existence leak). DELETE of their own tab is 403: a scoped link can't delete the tab it's scoped to. A `PUT`, or a changeset to their tab, never creates a tab: their tab gone is a 404, so a save racing its deletion can't bring it back. |
-| `PUT /api/designs/:id/tabs/:tabId/name`               | 403 on their own tab, 404 on another. A tab's name is structure; a scoped editor's whole-tab `PUT` keeps the stored name.                                                                                                                                                                                           |
-| Changeset `POST`, revert, Pages `POST`                | Their tab only, with the role's usual rules. Another tab id is a 404, as every read and write door answers it (`deniedEdit` in `apps/api/src/routes/context.ts`); no grant, or one below Editor, is a 403.                                                                                                          |
-| Comment `POST`/`DELETE`                               | Their tab only; otherwise 404.                                                                                                                                                                                                                                                                                      |
-| `POST /api/designs/:id/copy`                          | A copy holding **only their tab**.                                                                                                                                                                                                                                                                                  |
-| The design's preview (`GET /api/previews/items/:id`)  | Their tab's image, not the first tab's: the index names the link's tab to liveworkspace's previews.                                                                                                                                                                                                                 |
-| `GET /api/images/:id?d=`                              | Only images referenced by their tab.                                                                                                                                                                                                                                                                                |
-| Design timeline feed                                  | Refused: it spans every tab.                                                                                                                                                                                                                                                                                        |
-| `GET /api/share/:code/image.svg`                      | Always their tab. A `?tab=` naming another tab is a 404.                                                                                                                                                                                                                                                            |
-| Room ticket / WS upgrade                              | Admitted with the role and the scope (see [Realtime](#realtime)).                                                                                                                                                                                                                                                   |
+| Door                                                | Scoped visitor gets                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/share/:code`                              | `{ design, role, tabId }`, with the site redacted (see [Redaction](#redaction)).                                                                                                                                                                                                                                    |
+| `GET /api/sites/:id`                                | The same redacted site.                                                                                                                                                                                                                                                                                             |
+| `PUT /api/sites/:id` (rename, reorder, tab folders) | 403. The site's structure isn't theirs to change.                                                                                                                                                                                                                                                                   |
+| `GET/PUT/DELETE /api/sites/:id/tabs/:tabId`         | Their tab only, with the role's usual rules. Another tab id is a 404 (no existence leak). DELETE of their own tab is 403: a scoped link can't delete the tab it's scoped to. A `PUT`, or a changeset to their tab, never creates a tab: their tab gone is a 404, so a save racing its deletion can't bring it back. |
+| `PUT /api/sites/:id/tabs/:tabId/name`               | 403 on their own tab, 404 on another. A tab's name is structure; a scoped editor's whole-tab `PUT` keeps the stored name.                                                                                                                                                                                           |
+| Changeset `POST`, revert, Pages `POST`              | Their tab only, with the role's usual rules. Another tab id is a 404, as every read and write door answers it (`deniedEdit` in `apps/api/src/routes/context.ts`); no grant, or one below Editor, is a 403.                                                                                                          |
+| Comment `POST`/`DELETE`                             | Their tab only; otherwise 404.                                                                                                                                                                                                                                                                                      |
+| `POST /api/sites/:id/copy`                          | A copy holding **only their tab**.                                                                                                                                                                                                                                                                                  |
+| The site's preview (`GET /api/previews/items/:id`)  | Their tab's image, not the first tab's: the index names the link's tab to liveworkspace's previews.                                                                                                                                                                                                                 |
+| `GET /api/images/:id?d=`                            | Only images referenced by their tab.                                                                                                                                                                                                                                                                                |
+| Design timeline feed                                | Refused: it spans every tab.                                                                                                                                                                                                                                                                                        |
+| `GET /api/share/:code/image.svg`                    | Always their tab. A `?tab=` naming another tab is a 404.                                                                                                                                                                                                                                                            |
+| Room ticket / WS upgrade                            | Admitted with the role and the scope (see [Realtime](#realtime)).                                                                                                                                                                                                                                                   |
 
 Holding several links is never merged: each request is judged on the code it carries.
 
-### The tab must still belong to the design
+### The tab must still belong to the site
 
-A scoped link is only valid while its tab is still in the design. Deleting that tab **deletes every link scoped to it** in the same request, and broadcasts `share-revoked` for each, so the visitors holding them leave the editor exactly as on a manual revoke. The access resolution also treats a scoped link whose tab is gone as no link at all, so a race can't open anything.
+A scoped link is only valid while its tab is still in the site. Deleting that tab **deletes every link scoped to it** in the same request, and broadcasts `share-revoked` for each, so the visitors holding them leave the editor exactly as on a manual revoke. The access resolution also treats a scoped link whose tab is gone as no link at all, so a race can't open anything.
 
 ### Redaction
 
-A scoped visitor's copy of the design:
+A scoped visitor's copy of the site:
 
 - `tabs`: every tab keeps its `id` and `orderIndex`, so the bar can draw it in place. The other tabs carry `name: ''`, no `folder`, `updatedAt: 0` and `outOfScope: true`. (Not `locked`: `Tab.locked` is the existing user-toggled read-only lock, a different thing.) Their tab is unchanged.
-- The design's name, owner name and colour stay: the visitor sees those when resolving any link.
+- The site's name, owner name and colour stay: the visitor sees those when resolving any link.
 
 ### Shared with you and the Inbox
 
@@ -70,8 +70,8 @@ The upgrade forwards the resolved scope to the room with the role (`X-Verified-T
 
 For a scoped session:
 
-- **Outbound**: the room doesn't send it any op carrying a different `tabId`: element, tab, cursor, selection, reaction, viewport and focus ops. A `select` without a `tabId` is dropped, as is a `log` op whose entry is on another tab. `design-meta` is redacted the same way the REST design is, and one whose tab list holds anything but tabs is withheld. Catch-up replay applies the same filter. Its `seq` can lag because of filtered ops, which is harmless: every op on its own tab still reaches it, and the ledger merge is per tab.
-- **Inbound**: the room drops any op from it that carries a different `tabId` (presence included, so a `tab-focus` elsewhere too), a `select` with no `tabId`, and `design-meta` outright (and the retired `log` / `log-remove` ops of the removed Activity panel). Anything else fails closed.
+- **Outbound**: the room doesn't send it any op carrying a different `tabId`: element, tab, cursor, selection, reaction, viewport and focus ops. A `select` without a `tabId` is dropped, as is a `log` op whose entry is on another tab. `site-meta` is redacted the same way the REST design is, and one whose tab list holds anything but tabs is withheld. Catch-up replay applies the same filter. Its `seq` can lag because of filtered ops, which is harmless: every op on its own tab still reaches it, and the ledger merge is per tab.
+- **Inbound**: the room drops any op from it that carries a different `tabId` (presence included, so a `tab-focus` elsewhere too), a `select` with no `tabId`, and `site-meta` outright (and the retired `log` / `log-remove` ops of the removed Activity panel). Anything else fails closed.
 - **Its tab's name**: a tab's name is structure, so the room drops a scoped session's `tab-meta` that sets or clears `name`, and relays its whole `tab` op without a `name` (`opFromScopedSender`); a receiving editor keeps its own name when a whole tab arrives without one.
 - **From anyone**, scoped or not, the room drops a tab op whose payload reaches past the tab it names: a whole `tab` op whose `tab.id` is not its `tabId`, or a `tab-meta` whose patch carries `id`, `elements` or `photos`. A receiving editor would take that payload as its tab's own, and its next save would write it over another tab.
 - A scoped session's facilitator **unlock** (free a held selection) reaches only someone working on its own tab; aimed at anyone on another tab it is dropped.
@@ -87,14 +87,14 @@ A socket still joining when its link is revoked or rescoped would miss both the 
 ### Revoking and rescoping
 
 Links are liveworkspace's index's. When a link is revoked or rescoped (another level or tab), the index tells the
-design's room (`revoke`, `apps/api/src/routes/internal-items.ts`), and the room's `revokeCodes` broadcasts a system op
+site's room (`revoke`, `apps/api/src/routes/internal-items.ts`), and the room's `revokeCodes` broadcasts a system op
 to the sessions that joined with that code, `share-revoked { code }` or `share-rescoped { code }`, then closes their
 sockets and clears any agent presence on them. A rescoped session's editor reloads (the resolve then hands it the new
 scope); a revoked one leaves for the Explorer. Sessions on other codes ignore it.
 
 ## Visitor experience
 
-- A scoped visitor lands **on their tab**, whatever tab the design last had open.
+- A scoped visitor lands **on their tab**, whatever tab the site last had open.
 - Other tabs render as **"Not shared" pills**: greyed, an eye-off glyph, the label "Not shared", not clickable, not draggable, no context menu. The hover card reads "This tab isn't shared with you". They never sit inside a tab folder (the folder name is withheld too).
 - Everything that works across tabs, or on the tab bar itself, is off for a scoped visitor: the add-tab button, the tab menu (so rename, duplicate, delete and lock too), drag-reordering, tab folders and design rename.
 - An element link, search result or keyboard switch pointing at a tab outside the scope does nothing but show the toast "That tab isn't shared with you".
@@ -110,8 +110,8 @@ scope); a revoked one leaves for the Explorer. Sessions on other codes ignore it
 
 ## API
 
-- `POST /api/designs/:id/share` body gains optional `tabId: string | null`. An unknown tab, or one not in this design, is `400 invalid tab`.
-- Rescoping a link is the index's (`PATCH /share/:code`, the owner or a joined team member on a team design), from the shared Share dialog; the index tells the api, which sends the link's visitors into what it now opens.
+- `POST /api/sites/:id/share` body gains optional `tabId: string | null`. An unknown tab, or one not in this site, is `400 invalid tab`.
+- Rescoping a link is the index's (`PATCH /share/:code`, the owner or a joined team member on a team site), from the shared Share dialog; the index tells the api, which sends the link's visitors into what it now opens.
 - `GET /api/share/:code` returns `tabId` alongside `role`.
 
 ## Testing

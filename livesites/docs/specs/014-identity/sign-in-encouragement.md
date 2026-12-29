@@ -14,7 +14,7 @@ action. Pure encouragement, never a wall: the canvas keeps working without signi
 
 ## Where it shows
 
-In the editor only (`app/design/[id]/EditorView.tsx`, through the shared `useSignInToast`,
+In the editor only (`app/site/[id]/EditorView.tsx`, through the shared `useSignInToast`,
 `packages/workbench/src/hooks/ui/useSignInToast.ts`). The Explorer shows no sign-in toast and no banner (the owner,
 2026-11-20); its sidebar's Sign In to Use Teams nudge still asks a guest to sign in.
 
@@ -23,7 +23,7 @@ It shows when all of these hold:
 - the visitor is **not** signed in (no `accountUserId`; a guest owner id doesn't count);
 - the visitor hasn't closed it in this browser (see Dismissal);
 - about **five minutes** have passed in this editor session (`SIGNIN_BANNER_DELAY_MS` in the shared
-  `packages/workbench/src/hooks/ui/useSignInNudge.ts`), so it never greets someone the instant they open a design.
+  `packages/workbench/src/hooks/ui/useSignInNudge.ts`), so it never greets someone the instant they open a site.
 
 It is never shown:
 

@@ -84,7 +84,7 @@ image on the canvas:
     frame's centre, kept covering the frame.
   - **Reset** (back to the whole picture at the box's size, still cropping), **Cancel** and **Done**.
 - **Ending**: **Done** or Enter applies; **Cancel** or Escape leaves the image as it was; a press anywhere off the
-  picture applies, as clicking away does in a design app. Selecting another element, an undo (Ctrl or Cmd+Z, which
+  picture applies, as clicking away does in a site app. Selecting another element, an undo (Ctrl or Cmd+Z, which
   then undoes as usual), the image leaving the tab or losing its picture ends cropping without a change.
 - **The bar keeps its keys.** With focus on one of its controls, Enter presses that control (Enter on Cancel cancels)
   and the arrows step the Zoom slider; Escape still cancels. A text field or a dialog elsewhere (Search, opened by its
@@ -130,7 +130,7 @@ greyscale stay with the lock's other style edits: refused.
 ## Agents
 
 The MCP server and the REST API take `crop`, `mask` and `greyscale` on an image element, with the rules above; a value
-out of range is refused naming the field. `read_design` lists them with the element.
+out of range is refused naming the field. `read_site` lists them with the element.
 
 ## Performance
 

@@ -7,7 +7,7 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 
 ## Where it lives
 
-- A site rides on its tab as **`Tab.site`** (one site a tab; a design's first tab is its site). It is saved, synced,
+- A site rides on its tab as **`Tab.site`** (one site a tab; a site's first tab is its site). It is saved, synced,
   kept offline, snapshotted and undone with the tab, through the same commit, autosave and room ops as every tab
   edit ([Realtime conflict resolution](../012-collaboration/realtime-conflict-resolution.md)).
 - A tab with a `site` is a **site tab**: the canvas draws its pages at the three breakpoints in place of Pages mode's

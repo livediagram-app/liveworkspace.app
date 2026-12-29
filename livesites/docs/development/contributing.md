@@ -154,7 +154,7 @@ Open a [GitHub issue](https://github.com/livesites-app/livesites.app/issues). Fo
 
 - What you expected vs what happened.
 - The browser / OS if visible UI is involved.
-- A design id, share code, or repro steps if applicable.
+- A site id, share code, or repro steps if applicable.
 - Whether you're on livesites.app, staging or local development.
 
 For feature requests, link to (or propose) a spec entry. A new feature without a spec is hard to review meaningfully; one with a spec is straightforward.

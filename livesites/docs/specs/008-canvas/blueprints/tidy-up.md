@@ -22,7 +22,7 @@ Scope, by file:
 | `../packages/element-model/src/auto-layout-route.ts`      | Square arrow routes around the boxes                                                         |
 | `../packages/model-core/src/auto-layout-route-grid.ts`    | Bucket grid of the boxes a route must clear                                                  |
 | `apps/live/hooks/canvas/useCleanupPreview.ts`             | `previewCleanup(kind)` / `endCleanupPreview()`, `assessCleanupKind`: snapshot, revert, judge |
-| `apps/live/app/design/[id]/useEditorState.ts`             | Mounts `useCleanupPreview` and returns its functions                                         |
+| `apps/live/app/site/[id]/useEditorState.ts`               | Mounts `useCleanupPreview` and returns its functions                                         |
 
 ## Domain and naming
 
@@ -87,8 +87,8 @@ element moves refused by `applyParticipantOp`.
   fifteen CPU-time runs, from Smart 36.6 / Flow down 34.3 / Flow right 32.1 ms to 22.0 / 17.5 / 18.8 ms: CI runs
   this test under coverage on slower runners, where the earlier figures read 156 to 170 ms and broke the budget.
 - **First load:** the tidy profile, its router, the verdicts and `cleanupElements` load on demand
-  (`lib/tidy-engine.ts`): a palette command loads them at the press. The design page's initial JS, measured as the
-  gzip sum of the scripts `out/design/placeholder.html` loads: 1,334.8 KiB before this work, 1,343.9 KiB with
+  (`lib/tidy-engine.ts`): a palette command loads them at the press. The site page's initial JS, measured as the
+  gzip sum of the scripts `out/site/placeholder.html` loads: 1,334.8 KiB before this work, 1,343.9 KiB with
   the tidiers static, 1,337.1 KiB loaded on demand. The remaining 2.3 KiB is Auto-align's line logic, which the AI
   apply path runs at first load.
 - Judging one tidier costs one cleanup plus the overlap sweep: at 300 nodes one layout takes about 130 ms when it

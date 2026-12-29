@@ -1,21 +1,21 @@
 # Folders
 
-> **Where folders live.** Folders, and which folder each design is in, are liveworkspace's index's: one tree per
+> **Where folders live.** Folders, and which folder each site is in, are liveworkspace's index's: one tree per
 > person and one per team, shared by every app, managed through the index's folder routes
 > ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Folders and
 > defaults") from the shared Explorer. livesites's api lists them and makes one for API clients (`GET` / `POST /api/folders`)
-> and files a new design where its create asks. The index's contract is the source of truth for the storage, routes and refusals below.
+> and files a new site where its create asks. The index's contract is the source of truth for the storage, routes and refusals below.
 
-Designs in the Explorer are organised into a tree of folders. Every
+Sites in the Explorer are organised into a tree of folders. Every
 design belongs to exactly one folder (or none); folders themselves
-can nest under other folders. Designs without an explicit folder
+can nest under other folders. Sites without an explicit folder
 sit at the **root** of their space, listed beside its root folders.
 
 ## Motivation
 
-The Explorer's Recent Designs accordion is fine for the last few
-designs the user touched, but as the library grows it stops being a
-useful surface for "find that design I made three weeks ago". A
+The Explorer's Recent Sites accordion is fine for the last few
+sites the user touched, but as the library grows it stops being a
+useful surface for "find that site I made three weeks ago". A
 single flat list also has no story for users who want to group work
 by project / customer / topic.
 
@@ -29,19 +29,19 @@ My Work. Expand-on-demand so the Explorer stays compact.
 In scope:
 
 - Folders in the index, each with an optional parent for nesting.
-- Each design's folder, on its index item (`folderId`).
+- Each site's folder, on its index item (`folderId`).
 - The index's routes to create / rename / delete / move folders and to move
-  a design into one.
-- Explorer UI: recursive accordion tree under each space. Designs
+  a site into one.
+- Explorer UI: recursive accordion tree under each space. Sites
   without a folder are listed at the space's root, beside its root
   folders, so a freshly created design is in plain sight.
 - A per-design-row "Move to folder…" menu item. The picker is a
   centred modal (`MoveToFolderDialog`) around the **shared placement
   browser** (the shared Explorer's `PlacementBrowser`,
-  [Save Locations](../006-design/save-locations.md#the-folder-browser)), so the product has exactly
-  one way to choose where a design lives. Spaces first (My Work +
-  each team, [Team shared designs](team-shared-designs.md), on an overview that is shown even when My
-  designs is the only space, so the choice is deliberate and the screen has
+  [Save Locations](../006-site/save-locations.md#the-folder-browser)), so the product has exactly
+  one way to choose where a site lives. Spaces first (My Work +
+  each team, [Team shared sites](team-shared-sites.md), on an overview that is shown even when My
+  sites is the only space, so the choice is deliberate and the screen has
   room for a create-team option; only team-scoped surfaces skip it and
   open straight inside their team), then the folder drill-down with a
   "here" card at every level, an inline New Folder tile, and a
@@ -56,12 +56,12 @@ In scope:
   single-line field no Enter key, so tapping away is the only submit
   gesture there); blurring it empty, or pressing Escape, cancels. The dialog opens with the subject's current placement
   pre-selected ("always something selected"), at the level that lists it when it is a folder
-  ([Save locations](../006-design/save-locations.md), "It opens where its selection is"); the "Move Here" button
+  ([Save locations](../006-site/save-locations.md), "It opens where its selection is"); the "Move Here" button
   stays disabled until the choice changes, and double-clicking a
   destination card commits the move in one gesture. Shared by the
   /explorer page, the editor's Explorer, and the team library,
   and every design-move surface offers every space (My Work + each
-  team, [Team shared designs](team-shared-designs.md)), so a design is never trapped in a scope; only folder
+  team, [Team shared sites](team-shared-sites.md)), so a site is never trapped in a scope; only folder
   moves stay scoped to their own tree. It replaced the earlier
   filterable indented-tree modal, which itself outgrew an anchored
   popover.
@@ -75,7 +75,7 @@ Every Explorer section is its own page under `/explorer` (the chrome, meaning he
 | Home ([Explorer Home](explorer-home.md))                       | `/explorer/home` (default)                                         |
 | Inbox ([Inbox](inbox.md))                                      | `/explorer/inbox`                                                  |
 | Shared With Me                                                 | `/explorer/shared`                                                 |
-| Recent designs                                                 | `/explorer/recent` (no sidebar row)                                |
+| Recent sites                                                   | `/explorer/recent` (no sidebar row)                                |
 | My Work, the root of the personal tree                         | `/explorer/all`                                                    |
 | Search results ([Explorer filters](explorer-filters.md#views)) | `/explorer/search` (no sidebar row)                                |
 | Retired: Unsorted and Dynamic                                  | `/explorer/unsorted`, `/explorer/dynamic`, opening `/explorer/all` |
@@ -84,49 +84,49 @@ Every Explorer section is its own page under `/explorer` (the chrome, meaning he
 | A folder                                                       | `/explorer/folder?id=<id>`                                         |
 | A team ([Teams](teams.md))                                     | `/explorer/team?id=<id>`                                           |
 | Invites ([Teams](teams.md))                                    | `/explorer/invites`                                                |
-| Offline ([Offline Mode](../006-design/offline-mode.md))        | `/explorer/offline`                                                |
+| Offline ([Offline Mode](../006-site/offline-mode.md))          | `/explorer/offline`                                                |
 | Image gallery                                                  | `/explorer/images`                                                 |
 | Trash ([Trash](trash.md))                                      | `/explorer/trash`                                                  |
 
-A retired address replaces itself with its successor, so links already out there keep working, and the sidebar highlights the successor's row at once; the Inbox was once called Activity, hence `/explorer/activity`. `/explorer` itself redirects to `/explorer/home` (worker-level 302 in production, client replace in dev). Folder and team ids ride the **query string**, not a path segment: `output: 'export'` can't enumerate user-minted ids, and the `/design/<id>` placeholder-rewrite workaround ([Dedicated route for new-design creation](../007-editor/new-design-route.md)) is deliberately kept single-purpose. The sidebar's groups, rows, labels and visibility rules are [Explorer structure](explorer-structure.md).
+A retired address replaces itself with its successor, so links already out there keep working, and the sidebar highlights the successor's row at once; the Inbox was once called Activity, hence `/explorer/activity`. `/explorer` itself redirects to `/explorer/home` (worker-level 302 in production, client replace in dev). Folder and team ids ride the **query string**, not a path segment: `output: 'export'` can't enumerate user-minted ids, and the `/site/<id>` placeholder-rewrite workaround ([Dedicated route for new-design creation](../007-editor/new-site-route.md)) is deliberately kept single-purpose. The sidebar's groups, rows, labels and visibility rules are [Explorer structure](explorer-structure.md).
 
 Out of scope (V1):
 
 - Drag-and-drop reordering between folders.
 - Shared / collaborative folder ownership: folders are scoped to
-  the owner just like designs.
+  the owner just like sites.
 - Per-folder permissions or sharing.
 - Folder colour / icon customisation.
-- Bulk move (multi-select designs + assign).
+- Bulk move (multi-select sites + assign).
 
 ## Data model
 
-A folder is `{ id, name, parentId, teamId, ownerId, createdAt, updatedAt }` in the index; a design's place is its
+A folder is `{ id, name, parentId, teamId, ownerId, createdAt, updatedAt }` in the index; a site's place is its
 item's `folderId` and `teamId`, and how it came to exist its `source`.
 
-- `folder_id IS NULL` means the design sits at the root of its space
+- `folder_id IS NULL` means the site sits at the root of its space
   (My Work, or its team). The root has no row in the folders
   table, so it can't be renamed or deleted.
-- `source` records how the design came to exist: NULL
+- `source` records how the site came to exist: NULL
   for one a person made in the editor; `'mcp'` for one an external AI tool
   created through the MCP server ([MCP server](../015-api/mcp-server.md)); `'cli'` for one the [CLI](../015-api/cli.md) created, which
   is a front door for scripts as much as for agents and so does not count as Made by AI
   (`isMadeByAiSource`). Set once on create and never
   rewritten by the metadata upsert (rename / autosave / move can't clear
   it). Provenance is a **filter**, not a place: the `made-by:ai` token of
-  [Explorer filters](explorer-filters.md) finds AI-made designs wherever
+  [Explorer filters](explorer-filters.md) finds AI-made sites wherever
   they are filed.
 
 ### The root, and the retired buckets
 
-The root of a space lists its root folders, then its root designs
-(`folder_id IS NULL`), newest first, AI-made designs included. The
+The root of a space lists its root folders, then its root sites
+(`folder_id IS NULL`), newest first, AI-made sites included. The
 Explorer once split the personal root into two synthetic buckets,
 **Unsorted** (made by a person) and **Generated** (made by AI), under a
 **Dynamic** overview. They are gone; their addresses still answer
 ([Explorer routes](#explorer-routes)), and the **Made by AI** filter
 (`made-by:ai`, [Explorer filters](explorer-filters.md)) finds AI-made
-designs wherever they are filed.
+sites wherever they are filed.
 
 - `parent_id IS NULL` means the folder is at the tree root.
 - Deleting a folder never deletes its contents: they **move up to the
@@ -146,55 +146,55 @@ designs wherever they are filed.
 - Folder names are non-empty strings of at most `MAX_NAME_LEN`
   characters; a missing, empty or non-string `name` (or a non-string
   `id` / `parentId` / `teamId`) is `400` before anything is written.
-- Filing a design (the index's item move) checks the
+- Filing a site (the index's item move) checks the
   folder's existence and scope inside the same UPDATE that files it, so
   a folder deleted after the route's own read files nothing and the
   move answers `404`.
 
 ### Deleting a folder
 
-- A deleted folder's **direct designs and direct subfolders move to
+- A deleted folder's **direct sites and direct subfolders move to
   its parent**: the folder it sat in, or the root of its space (My
-  designs, or the team's root) when it sat at the top. Its subfolders
+  sites, or the team's root) when it sat at the top. Its subfolders
   keep their own contents, so a whole branch moves up one level intact.
-- Designs in the [Trash](trash.md) that were in the folder move with
+- Sites in the [Trash](trash.md) that were in the folder move with
   the rest, so a later restore lands in the parent.
 - **One transaction.** The index's `DELETE /folders/:id` re-parents the
-  subfolders, re-files the designs and deletes
+  subfolders, re-files the sites and deletes
   the folder in one batch: either all of it happens or none of it.
   The parent is read inside the batch, so a concurrent move of the
   folder cannot strand its contents under a parent it has left.
 - The same rule holds for personal and team folders.
-- The delete confirmation names where the contents go: "Its designs
+- The delete confirmation names where the contents go: "Its sites
   and subfolders move to <parent>.", <parent> being the parent
   folder's name, "My Work", or "the team's root". When the folder
   is one of the reader's [default folders](default-folders.md), it adds
   the default-folder line ([Deleting a default
   folder](default-folders.md#deleting-a-default-folder)).
 - A dangling [default folder](default-folders.md#dangling-defaults) is
-  kept; designs created afterwards skip it.
+  kept; sites created afterwards skip it.
 
 ## API
 
 livesites's api serves the folder routes API clients need: `GET /api/folders`, the caller's personal tree,
 `{ folders: Folder[] }`, read from the index, and `POST /api/folders` (`{ name, id?, parentId?, teamId? }`), a new
 folder made at the index as the caller (the CLI's `folder create`). Renaming, moving and deleting folders, and
-moving a design between them, are the index's routes, which the shared Explorer calls directly. `GET /api/designs` includes
+moving a site between them, are the index's routes, which the shared Explorer calls directly. `GET /api/sites` includes
 `folderId` on each row (null for the root).
 
 ### Placement on create
 
-A design is placed by the write that creates it. `POST /api/designs` carries the
+A site is placed by the write that creates it. `POST /api/sites` carries the
 **placement** beside `id` and `name`: `teamId` (absent or null = My Work, a string =
 that team's library) and `folderId` (a string = that folder; `null` = the root of that space,
 chosen on purpose; absent = no folder chosen). There is no second placement request
-after a create, so a design never exists, even for a moment, in a place the caller did not ask
+after a create, so a site never exists, even for a moment, in a place the caller did not ask
 for.
 
 - **Chosen or not.** A placement is **chosen** when the body names a team or carries the
   `folderId` key at all, `null` included. `folderId: null` with no team is the **explicit root**
-  of My Work. A body with neither is **no choice**: the design lands at the root of My
-  designs unless a [default folder](default-folders.md) answers for its `intent`. A `teamId: null`
+  of My Work. A body with neither is **no choice**: the site lands at the root of My
+  sites unless a [default folder](default-folders.md) answers for its `intent`. A `teamId: null`
   alone is no choice, like an absent one.
 
 - **Resolution order.** The space first, then the folder: a chosen placement (a folder, or a
@@ -217,7 +217,7 @@ for.
     `teamId`, a folder of a team they have joined with no or another `teamId`) is
     `folder_scope_mismatch`.
 - **Named rejections, never a fallback.** An invalid placement refuses the whole create
-  before anything is written: the design is not filed somewhere else instead.
+  before anything is written: the site is not filed somewhere else instead.
 
   | Rejection               | Status | When                                                             |
   | ----------------------- | ------ | ---------------------------------------------------------------- |
@@ -233,9 +233,9 @@ for.
   re-committing it: the stored placement stands and the body's placement is not applied
   (moving is the index's item move). A malformed placement is still
   `placement_invalid`.
-- **One feed event.** A create into a team records one `design_created` event whose
+- **One feed event.** A create into a team records one `site_created` event whose
   audience is the team ([History](history.md)); there is no separate "Shared with a Team"
-  event, because the design was never personal.
+  event, because the site was never personal.
 - **Observability.** Every decision logs one line with the `placement:` fingerprint:
   `placement: resolved scope=personal|team folder=set|root via=explicit|default|root` (`explicit`
   for any chosen placement, a chosen root included; `root` only when nothing was chosen and no
@@ -245,9 +245,9 @@ for.
   `placement: skipped reason=existing` for a re-commit.
 
 What a caller does with a rejection is its own: `/new` shows it
-([New design route](../007-editor/new-design-route.md#placement-rides-the-create)), an Offline
-Mode sync files the design at the root of My Work on a refused folder, saying so in its log
-([Offline Mode](../006-design/offline-mode.md)).
+([New site route](../007-editor/new-site-route.md#placement-rides-the-create)), an Offline
+Mode sync files the site at the root of My Work on a refused folder, saying so in its log
+([Offline Mode](../006-site/offline-mode.md)).
 
 ## Explorer UI: two surfaces
 
@@ -258,15 +258,15 @@ layouts because they're solving different problems.
 
 This is the Explorer the editor's menu button opens as a popover
 ([Toolbar layout](../007-editor/toolbar-layout.md)), a stand-alone corner panel on the status screens: a rail of
-sections beside a pane that shows the picked one, so the whole library is browsable without leaving the design
+sections beside a pane that shows the picked one, so the whole library is browsable without leaving the site
 ([Explorer structure: the editor's Explorer](explorer-structure.md#the-editors-explorer)). The panel header carries a single
 **⋯** button, left of the help `?`, whose click-open menu of full-width
-icon-left rows holds the design's and the app's verbs in three bands
+icon-left rows holds the site's and the app's verbs in three bands
 split by separators:
 
-1. **New Design**, **Open Explorer** (the full-page Explorer's Recent
+1. **New Site**, **Open Explorer** (the full-page Explorer's Recent
    list, `/explorer/recent`).
-2. **Share** (the owner, or any joined member of a team design's team: the header Share button's gate) and
+2. **Share** (the owner, or any joined member of a team site's team: the header Share button's gate) and
    **Export** (the active tab, as the tab menu's Export).
 3. **Search**, **GitHub** (the open-source repo, new tab), **Licences** (the
    third-party licences page, new tab, see
@@ -274,16 +274,16 @@ split by separators:
 
 A row whose handler the host doesn't pass is absent, and a band left
 empty takes its separator with it (the Explorer behind an error screen
-has no design, so no Share / Export). This replaced a **+ New** chip
+has no site, so no Share / Export). This replaced a **+ New** chip
 whose hover-open popover held only band 1, and took GitHub off the
 editor's bottom bar, which keeps Search, Settings and the appearance
 toggle ([Live app](../007-editor/live-app.md)).
 
-- A "Current Design" card sits at the top. Beneath it, the panel shows
+- A "Current Site" card sits at the top. Beneath it, the panel shows
   the sidebar's three groups, Overview, Spaces and More, built from the
   same rows ([Explorer structure: the editor's Explorer](explorer-structure.md#the-editors-explorer)).
   In the panel, My Work, each folder and each team expand to show
-  their folders, then their designs, as rows; expansion is local state
+  their folders, then their sites, as rows; expansion is local state
   (not persisted) and starts collapsed so the panel stays compact.
 - A folder with nothing inside shows no expand chevron (its gutter stays,
   so names line up).
@@ -294,7 +294,7 @@ toggle ([Live app](../007-editor/live-app.md)).
   Explorer opens the team page.
 - **Right-clicking anywhere on a folder or design row** opens that row's ellipsis menu (suppressing the browser's default context menu), anchored to the row's ellipsis button: the same menu the `⋯` click opens. Applies in both the editor's Explorer and the full-page `/explorer`, including the page's sidebar folder tree (a no-op while a row is being renamed). Every row and card shares one `useRowMenu` hook and one `EllipsisTriggerButton`, so the trigger always reports `aria-expanded` and, on the panel's hover-revealed rows, stays visible while its menu is open.
 - Folder-row ellipsis menu: Rename, New subfolder, Change Folder, Use as Default for (the [default folder](default-folders.md#use-as-default-for) submenu), Delete.
-- Deleting a design moves it to the [Trash](trash.md) for 30 days. A design restored after its folder was deleted lands in that folder's parent (the folder delete moved it there, [Deleting a folder](#deleting-a-folder)).
+- Deleting a site moves it to the [Trash](trash.md) for 30 days. A site restored after its folder was deleted lands in that folder's parent (the folder delete moved it there, [Deleting a folder](#deleting-a-folder)).
   Rename is inline (same pattern as the design-row rename). Delete
   pops a confirmation dialog ("Delete <name>?" naming where the
   contents go, [Deleting a folder](#deleting-a-folder)) via the
@@ -306,20 +306,20 @@ toggle ([Live app](../007-editor/live-app.md)).
 - Design-row ellipsis menu gains a "Change Folder" sub-action that
   opens the shared placement browser (personal folders + the root,
   and teams with their folders; see the move-picker note above).
-  Picking one moves the design in the index.
+  Picking one moves the site in the index.
 - **Drag-and-drop**: design rows are HTML5-draggable. Drop targets
   are personal folder rows (any nested depth) and the My Work
-  row, which files the design at the root. Drag-over highlights the target with a brand-blue ring so
-  the user sees where the design will land. A drop takes the same
+  row, which files the site at the root. Drag-over highlights the target with a brand-blue ring so
+  the user sees where the site will land. A drop takes the same
   path as the move picker, so the move travels through the same index
   call and optimistic update. Drags carry the shared Explorer's own
   types (`application/x-liveworkspace-item`, `-folder`,
   `-this-browser`, `packages/explorer/src/drag/drag.tsx`), so dragging
-  a design never triggers a browser navigation when dropped outside any target.
-  On the Explorer page a design, or one of the reader's own folders, can also be dragged onto the sidebar's
+  a site never triggers a browser navigation when dropped outside any target.
+  On the Explorer page a site, or one of the reader's own folders, can also be dragged onto the sidebar's
   **Trash** row to delete it ([Explorer structure: Dragging to the Trash](explorer-structure.md#dragging-to-the-trash)).
   **Resting a drag on a row with a chevron** for 800 ms
-  (`DRAG_HOVER_OPEN_MS`) opens it, so a design reaches a subfolder in
+  (`DRAG_HOVER_OPEN_MS`) opens it, so a site reaches a subfolder in
   one gesture; resting on an open row closes it. One rest toggles once:
   the row toggles again only after the drag has left it and come back.
   A drag passing over a row never toggles it.
@@ -332,7 +332,7 @@ toggle ([Live app](../007-editor/live-app.md)).
 This is the full-page library view. Open to both guests and signed-in
 users: the owner id resolves the same way every other surface in the
 live app does (the account userId when signed in, the guest token's `guest_…` id
-otherwise), so a guest sees the designs + folders + Image Gallery their
+otherwise), so a guest sees the sites + folders + Image Gallery their
 guest id owns. AuthControls in the page header
 surfaces a "Sign in" CTA for guests who want to upgrade. The page is
 modelled on Windows Explorer: a sidebar tree drives navigation, a
@@ -355,55 +355,55 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
     ancestor of the focused folder. Each segment is a button that
     jumps the focus.
   - List view with four columns: Name, Updated, Visibility, action.
-    The Visibility column shows a "Shared" badge on designs that
+    The Visibility column shows a "Shared" badge on sites that
     have an active share link (blank otherwise), and is hidden below
     the mobile breakpoint to keep rows readable. Direct subfolders and
-    direct designs render in the same list (Windows Explorer pattern).
-    Folder rows open the folder; design rows open the design.
+    direct sites render in the same list (Windows Explorer pattern).
+    Folder rows open the folder; design rows open the site.
   - "Shared With Me" replaces the list with a Role + Updated table
-    of accepted shares; each row is a link into the shared design.
+    of accepted shares; each row is a link into the shared site.
   - "Image Gallery" replaces the list with a drop-zone (upload via
     drag, paste, or click) above a grid of thumbnails. Each tile
     shows the file name, dimensions, byte size, a delete action,
-    and a "Used in N designs" badge backed by `GET /api/images/usage`
+    and a "Used in N sites" badge backed by `GET /api/images/usage`
     (see [11-api.md](../015-api/api.md)). The badge expands inline to a
-    list of links into those designs so the user can spot
+    list of links into those sites so the user can spot
     orphaned bytes that are safe to delete. Upload validation +
     hashing share the editor's path via `apps/live/lib/upload-image.ts`.
 - **Create:** a single floating action button at the bottom-right
-  opens a popover with "New Design" and "New folder" (or "New
+  opens a popover with "New Site" and "New folder" (or "New
   subfolder" when a folder is focused). The designs-page FAB on the
   editor / new-design routes is unrelated.
-- **Drag-and-drop:** any design the reader can move (their own, a
+- **Drag-and-drop:** any site the reader can move (their own, a
   team's, one in this browser) drags from its list row or card; a
   design shared with them does not, nor one being renamed. It drops on
   a sidebar folder, My Work (the root), a team or team folder, or a
   folder row or card in the pane. The drop takes the move picker's path,
   so it moves within a space or across spaces exactly
   as a pick does, with the same toast, rollback and telemetry. Dropping
-  on the place the design already is does nothing. A design in this
+  on the place the site already is does nothing. A site in this
   browser shows no drop on a team (the team's library is server-side).
   The target wears the brand-blue ring while the drag is over it, and
   sidebar rows open and close on a resting drag as in the editor's
   Explorer (above). The page logs `[explorer-drop] <move|already-there|refused-local-only>`
   for every drop.
-- **Move:** designs and folders share the move-to-folder picker.
+- **Move:** sites and folders share the move-to-folder picker.
   For a folder move, the target folder's own subtree is filtered
   out client-side so cycle-creating choices don't appear (the index
   still rejects them via its cycle check).
 - **A move that fails says so.** Every move the picker or a drop starts
   either lands or ends in an error toast; none fails silently. A move that
   took the row away first puts it back.
-  - Each names the design or folder it failed on, quoted and cut to fit
+  - Each names the site or folder it failed on, quoted and cut to fit
     ([Toasts](../004-interface-design/toasts.md#naming-what-it-acted-on));
-    "the design" / "the folder" stands in for a blank or unknown name.
-  - A design into a folder of My Work: the row goes back to its
+    "the site" / "the folder" stands in for a blank or unknown name.
+  - A site into a folder of My Work: the row goes back to its
     folder; "Could not move “Roadmap”. Try again."
-  - A design into a team: the row comes back to My Work; "Couldn’t
+  - A site into a team: the row comes back to My Work; "Couldn’t
     move “Roadmap” to the team. Try again."
-  - A team design to another folder of its team: "Could not move
+  - A team site to another folder of its team: "Could not move
     “Roadmap”. Try again."
-  - A team design out of its team, to My Work or another team:
+  - A team site out of its team, to My Work or another team:
     "Couldn’t move “Roadmap” out of the team. Try again."
   - A folder under another folder: "Could not move “Plans”. Try again."
   - A folder made from the picker's New Folder tile: "Could not create
@@ -421,7 +421,7 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
   - A folder rename: "Could not rename “Plans”. Try again.", the
     old name back.
   - A folder delete: "Could not delete “Plans”. Try again."
-  - A design's rename: "Could not rename “Roadmap”. Try again."; its
+  - A site's rename: "Could not rename “Roadmap”. Try again."; its
     duplicate: "Could not duplicate “Roadmap”. Try again."
   - Within a team's library, a folder or design move says what the
     Explorer's own moves say (above), with the same log line.
@@ -435,14 +435,14 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
 
 Empty states:
 
-- No folders and no designs: My Work shows its empty state.
-  With designs but no folders, it lists the designs.
+- No folders and no sites: My Work shows its empty state.
+  With sites but no folders, it lists the sites.
 
 ## Non-goals for V1
 
 - Folder-scoped sharing. The folder is an organisational shell for
   the owner; share state remains per-design.
-- Bulk move (multi-select designs + assign). One-at-a-time menu
+- Bulk move (multi-select sites + assign). One-at-a-time menu
   action for now.
 - Persisted expansion state across reloads. V1 always starts
   collapsed for a clean entry point.

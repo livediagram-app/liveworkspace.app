@@ -41,7 +41,7 @@ The **Copies** toggles are the setting most likely to be wrong later: someone le
 
 ## Locks
 
-A lock holds an element's look as well as its place. The Format tool never paints onto a locked element, an element on a locked or hidden layer, or anything on a locked tab: the tap does nothing, counts as no paint (no `Element·Changed·FormatPainter`), and leaves a Paint once brush loaded. A locked element can still be the source, since copying its look changes nothing; a hidden or locked layer's element can be neither, as it takes no presses at all ([Layers](../006-design/layers.md)). The Eraser protects the same three locks ([Canvas and palette](canvas-and-palette.md) "Eraser").
+A lock holds an element's look as well as its place. The Format tool never paints onto a locked element, an element on a locked or hidden layer, or anything on a locked tab: the tap does nothing, counts as no paint (no `Element·Changed·FormatPainter`), and leaves a Paint once brush loaded. A locked element can still be the source, since copying its look changes nothing; a hidden or locked layer's element can be neither, as it takes no presses at all ([Layers](../006-site/layers.md)). The Eraser protects the same three locks ([Canvas and palette](canvas-and-palette.md) "Eraser").
 
 ## Telemetry
 

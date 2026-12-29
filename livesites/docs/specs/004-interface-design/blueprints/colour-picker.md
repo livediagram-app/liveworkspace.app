@@ -4,17 +4,17 @@ Derived from [Colour picker](../colour-picker.md). Engineering detail only; desi
 
 ## Domain and naming
 
-| Spec term            | Identifier                                                                                                                                                                              |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| colour picker        | `ColourPicker` (`apps/live/components/colour/ColourPicker.tsx`)                                                                                                                         |
-| swatch               | `ColourSwatch`, `SwatchChip` (`../packages/workbench/src/components/colour/ColourSwatch.tsx`)                                                                                           |
-| standard colours     | `STANDARD_COLOUR_NAMES`, `standardColours(tone, appearance)` (`../packages/element-model/src/standard-colours.ts`)                                                                      |
-| tone                 | `StandardTone = 'strong' \| 'soft'`                                                                                                                                                     |
-| theme colours        | the host's `ColourOption[]` passed as `theme`, named by `colourWords` (`../packages/element-model/src/quick-swatches.ts`)                                                               |
-| Custom colours       | `Tab.customColours`, `customColoursOf` / `withCustomColour` (`packages/design`), `designColours(...)` (`apps/live/lib/design-colours.ts`), `useDesignColours()` (`apps/live/hooks/ui/`) |
-| custom colour editor | `CustomColourEditor` (`packages/workbench/src/components/colour/CustomColourEditor.tsx`)                                                                                                |
-| skins                | inline `ColourPicker`; row (`ColourRow`, `LaserColourRow`); `ColourSwatchButton`, `useColourWell`; all popovers are `ColourPopover`                                                     |
-| no colour            | a leading `ColourOption` with `none: true` (`noColour(id, label)`)                                                                                                                      |
+| Spec term            | Identifier                                                                                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| colour picker        | `ColourPicker` (`apps/live/components/colour/ColourPicker.tsx`)                                                                                                                   |
+| swatch               | `ColourSwatch`, `SwatchChip` (`../packages/workbench/src/components/colour/ColourSwatch.tsx`)                                                                                     |
+| standard colours     | `STANDARD_COLOUR_NAMES`, `standardColours(tone, appearance)` (`../packages/element-model/src/standard-colours.ts`)                                                                |
+| tone                 | `StandardTone = 'strong' \| 'soft'`                                                                                                                                               |
+| theme colours        | the host's `ColourOption[]` passed as `theme`, named by `colourWords` (`../packages/element-model/src/quick-swatches.ts`)                                                         |
+| Custom colours       | `Tab.customColours`, `customColoursOf` / `withCustomColour` (`packages/design`), `siteColours(...)` (`apps/live/lib/site-colours.ts`), `useSiteColours()` (`apps/live/hooks/ui/`) |
+| custom colour editor | `CustomColourEditor` (`packages/workbench/src/components/colour/CustomColourEditor.tsx`)                                                                                          |
+| skins                | inline `ColourPicker`; row (`ColourRow`, `LaserColourRow`); `ColourSwatchButton`, `useColourWell`; all popovers are `ColourPopover`                                               |
+| no colour            | a leading `ColourOption` with `none: true` (`noColour(id, label)`)                                                                                                                |
 
 Grey is a **neutral stock colour**: `GREY_PEN_COLOUR = 'grey'`, `PenColourName = 'ink' | 'grey' | HuedPenColourName`.
 It is not in `PEN_COLOURS` (the hued list the snap measures hues against), so snapping is unchanged.
@@ -179,9 +179,9 @@ judged, onUse: onPick, onArrive })`; `onArrive` previews the swatch `arrive` ret
 - `addCustomColour(hex)` on the editor state (`hooks/editor/useAddCustomColour.ts`): `tickTabs` on the active tab
   (no history step), a no-op without edit rights or when nothing changes. `ColourPicker` calls it, lower-cased, on the
   custom editor's **Use**, before `onPick`; outside an `EditorContext` there is none.
-- `designColours(tabs, offered = [], firstTabId?)` (`apps/live/lib/design-colours.ts`): `customColoursOf` of
+- `siteColours(tabs, offered = [], firstTabId?)` (`apps/live/lib/site-colours.ts`): `customColoursOf` of
   `firstTabId`'s tab, then the others in tab order; leaves out `offered`; deduped; stops at `YOUR_COLOURS_MAX`
-  (= `CUSTOM_COLOURS_MAX`). Never reads elements or pages. `useDesignColours(offered?)` memoises on the
+  (= `CUSTOM_COLOURS_MAX`). Never reads elements or pages. `useSiteColours(offered?)` memoises on the
   editor's `tabs`, the active tab id and the joined `offered`; with no editor context, `[]`. `ColourPicker` also leaves
   out of Custom Colours any colour another group offers.
 - `stableColours(shown, next, max)` (`../packages/workbench/src/components/colour/colour-options.ts`): colours in `next` not in `shown` go
@@ -204,7 +204,7 @@ from typed constants; nothing is injected as markup.
 ## Performance and limits
 
 - `standardColours` tables: built once at module load (20 tunes of at most 200 OKLCH steps, plus 20 soft washes).
-- `designColours`: reads at most 12 stored colours a tab, never the elements, so its cost is the tab count, not the
+- `siteColours`: reads at most 12 stored colours a tab, never the elements, so its cost is the tab count, not the
   design size; memoised on the tabs.
 - `ColourPicker` renders at most about 50 buttons; no context provider, no per-swatch store read.
 - A text ground is worked out only while its picker is open. A hover previews the colour live, changing the tab:
@@ -251,7 +251,7 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 | pick, custom Use, value matching, yours cap                               | `ColourPicker.test.tsx`                                                                                                       |
 | preview and revert                                                        | `ColourPicker.test.tsx`                                                                                                       |
 | skins open, pick closes, Escape refocuses                                 | `ColourSkins.test.tsx`                                                                                                        |
-| custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/design-colours.test.ts`                                |
+| custom colours kept and listed                                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/live/lib/site-colours.test.ts`                                  |
 | no new pickers: no colour well, editor only in the picker                 | `apps/live/components/colour/one-picker.test.ts`                                                                              |
 | element menu rows                                                         | `components/palette/context-menu-input-rows.test.tsx`                                                                         |
 | Quick Style rows, More colours, keys                                      | `components/canvas/QuickStyleBar.test.tsx`, `quick-style-rows.test.tsx`, `hooks/canvas/useQuickStyle.test.tsx`                |

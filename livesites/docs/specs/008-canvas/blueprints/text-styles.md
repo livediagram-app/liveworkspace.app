@@ -12,7 +12,7 @@ Scope, by file:
 | `packages/design/src/text-presets.ts`                      | livesites's table (`TEXT_PRESETS`, `TEXT_PRESET_LIST`), `createPresetText`, `applyTextPreset`, read-back |
 | `apps/live/lib/draw-mode.ts`                               | The `text` intent carries `preset?: TextPresetId`; the banner names the style                            |
 | `apps/live/lib/draw-commit.ts`                             | `presetTextAt`, `buildDrawnText`: tap and drag placement of a style                                      |
-| `apps/live/app/design/[id]/useElementCreation.ts`          | `addText(preset?)`; a double-click on empty canvas places a Paragraph                                    |
+| `apps/live/app/site/[id]/useElementCreation.ts`            | `addText(preset?)`; a double-click on empty canvas places a Paragraph                                    |
 | `apps/live/hooks/canvas/useElementSelectionActions.ts`     | Quick add Text places a Paragraph                                                                        |
 | `apps/live/components/palette/tile-defs/tool-tiles.tsx`    | The seven `tools:text-*` tiles                                                                           |
 | `apps/live/components/palette/palette-layouts.ts`          | Where each kind's palette offers them                                                                    |

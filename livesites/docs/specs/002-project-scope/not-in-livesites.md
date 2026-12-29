@@ -12,7 +12,7 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
   and a favicon in a .zip). A site's mark is an image or a vector drawing placed on its pages.
 - **Photo pages.** The layered pixel editor (`packages/photo-engine`): pixel layers, masks, blend modes, adjustment
   layers, filters, the paint, select and retouch tools, PSD import and export, and the photo blob store behind them
-  (the `PHOTO_BLOBS` R2 bucket, its routes under `/api/designs/<id>/tabs/<tabId>/photo-blobs`, the
+  (the `PHOTO_BLOBS` R2 bucket, its routes under `/api/sites/<id>/tabs/<tabId>/photo-blobs`, the
   `photo_blob_refs` table, the daily sweep and the share carry, and `PHOTO_MAX_BYTES_PER_TAB`). Pictures on a site
   are image elements, with crop, masks and greyscale (009-elements/picture-crop-and-mask.md).
 - **3D model pages.** The model engine (`packages/model-engine`): the build plate, shapes, holes and fixings, the
@@ -56,6 +56,6 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
 - **Community and Offline Mode.** The platform's sharing of finished work, and a guest's site kept in their browser
   until they share it.
 - **Identifiers.** The item is a Site in every word a person reads, but the code keeps livedesign's names: the
-  `@livesites/design` package, `apiNoun` `design`, the `/design/<id>` route, the `find_designs` and `read_design`
-  tools and the `livesites design` CLI group. Renaming them would touch the wire format and every shared platform
+  `@livesites/design` package, `apiNoun` `design`, the `/site/<id>` route, the `find_sites` and `read_site`
+  tools and the `livesites site` CLI group. Renaming them would touch the wire format and every shared platform
   contract for no gain to anyone using the product.

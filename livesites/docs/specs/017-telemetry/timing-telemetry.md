@@ -5,7 +5,7 @@ Status: shipped
 ## What
 
 How long the key moments of the experience take, measured in real browsers and reported as anonymous
-[Telemetry + public transparency dashboard](telemetry.md) events: opening a design, switching to a tab,
+[Telemetry + public transparency dashboard](telemetry.md) events: opening a site, switching to a tab,
 an autosave, the live room connecting and reconnecting, and the three Core Web Vitals (LCP, INP, CLS) of
 every app. The dashboard gets a **Timings** tab that shows each one as a distribution with its median,
 75th and 95th percentile.
@@ -18,13 +18,13 @@ element, dragging, typing).
 
 The existing events say what people do and what fails ([Load recovery](../007-editor/load-recovery.md)
 counts loads that pass 10 seconds or time out), but nothing says how fast the product feels when it
-works. "Did that release make designs open slower?", "how long does a save take for most people?",
+works. "Did that release make sites open slower?", "how long does a save take for most people?",
 "is the landing page's LCP good?" had no answer.
 
 ## The event
 
 A timing is an ordinary telemetry event: **`Timing` · `Measured` · `<Metric>.<Bucket>`**, e.g.
-`Timing·Measured·DesignLoad.Under1000ms`, `Timing·Measured·Lcp.Marketing.Under2500ms`.
+`Timing·Measured·SiteLoad.Under1000ms`, `Timing·Measured·Lcp.Marketing.Under2500ms`.
 
 The duration is **bucketed in the browser**; the raw number never leaves it. Carrying it in the `type`
 rather than a new numeric column means it rides the whole existing pipeline unchanged (the buffered
@@ -65,17 +65,17 @@ product. Every timing is also skipped when it ends in failure; failures are alre
 
 ### Editor (`apps/live`)
 
-- **`DesignLoad`**: opening an existing design, from when the person asked for it to the first frame
+- **`SiteLoad`**: opening an existing site, from when the person asked for it to the first frame
   painted after the load finished (the load's `done` step, [Load recovery](../007-editor/load-recovery.md)).
-  "Asked for it" is the page's navigation start when the design page is the page the browser loaded
+  "Asked for it" is the page's navigation start when the site page is the page the browser loaded
   (a typed URL, a shared link, a refresh: the number includes downloading the app), or the start of the
   load when the person arrived in-app (from the Explorer). Once per load. Not recorded for a password
   retry, whose time is a person typing. A load that finishes after its watchdog still records
   (`Over30000ms`), because that wait was real.
-- **`WarmPaint`**: a design this browser opened before showing its last seen copy
-  ([Offline Mode, Warm open of a cloud design](../006-design/offline-mode.md)), from the same start as
-  `DesignLoad` to the first frame painted with the copy. Once per warm open; an open with no copy to paint records
-  none. Its gap to `DesignLoad` is how long the person looked at the copy before the fresh one replaced it.
+- **`WarmPaint`**: a site this browser opened before showing its last seen copy
+  ([Offline Mode, Warm open of a cloud site](../006-site/offline-mode.md)), from the same start as
+  `SiteLoad` to the first frame painted with the copy. Once per warm open; an open with no copy to paint records
+  none. Its gap to `SiteLoad` is how long the person looked at the copy before the fresh one replaced it.
 - **`TabLoad`**: switching to a tab whose content has not been fetched yet, from the fetch starting to
   the first frame painted with the content in place. The same loads that count `Tab·Loaded`: never the
   search panel's background sweep or the side by side pane's fetch.
@@ -126,6 +126,6 @@ A **Timings** section on the dashboard's Health tab, after Exceptions (liveworks
 ## Privacy
 
 Timings are ordinary events: three fields, a closed vocabulary, no id, no content. A bucket says "this page
-opened in under a second somewhere", never which page instance, which design or whose browser. The
+opened in under a second somewhere", never which page instance, which site or whose browser. The
 per-user opt-out ([User preferences](../007-editor/user-preferences.md)) and the server
 `TELEMETRY_ENABLED` gate stop timings exactly as they stop every other event.

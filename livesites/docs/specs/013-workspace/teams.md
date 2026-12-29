@@ -1,6 +1,6 @@
 # Teams
 
-Groups of signed-in people. Teams belong to the liveworkspace account, not to livesites: a team is the same in every liveworkspace app, and it is made, renamed, deleted and staffed in the Explorer, on `livesites.app/explorer`, on liveworkspace.app and in the editor's Explorer panel ([liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Teams are run in the Explorer", which holds the journeys). livesites keeps no copy of them: it shows the teams its people are in and gives each a shared library of designs ([Team Shared Designs](team-shared-designs.md)).
+Groups of signed-in people. Teams belong to the liveworkspace account, not to livesites: a team is the same in every liveworkspace app, and it is made, renamed, deleted and staffed in the Explorer, on `livesites.app/explorer`, on liveworkspace.app and in the editor's Explorer panel ([liveworkspace/docs/specs/004-index/one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Teams are run in the Explorer", which holds the journeys). livesites keeps no copy of them: it shows the teams its people are in and gives each a shared library of sites ([Team Shared Sites](team-shared-sites.md)).
 
 ## Why
 
@@ -11,8 +11,8 @@ Multi-user team permissions have been "still ahead" since [Build phase](../005-p
 livesites keeps no table of teams. An account's teams come from its access token's `teams` claim, and from
 liveworkspace for a team made or joined since the token was minted (`createTeamAccess` in
 `@liveworkspace/index-app`). A team's people, for the assignee picker and @-mentions, are asked of liveworkspace
-when needed. Designs and folders a team holds are the index's, in the team's own tree
-([Team Shared Designs](team-shared-designs.md)).
+when needed. Sites and folders a team holds are the index's, in the team's own tree
+([Team Shared Sites](team-shared-sites.md)).
 
 ## Identity: signed-in only
 
@@ -25,7 +25,7 @@ Teams are keyed by account user ids, so the whole feature requires a verified si
 
 Two roles, `admin` and `member`, set on the team's card in the Explorer. In livesites the role decides nothing beyond what liveworkspace already enforces: every joined member can read the team, work in its library, mention and assign teammates.
 
-Share roles (Editor / Participant / Viewer) do not apply here: the team page is reached from the Explorer by signed-in members, never from inside a shared design's session.
+Share roles (Editor / Participant / Viewer) do not apply here: the team page is reached from the Explorer by signed-in members, never from inside a shared site's session.
 
 ## API
 
@@ -35,8 +35,8 @@ All under `/api/teams`, account Bearer or API token required, handled by `apps/a
 - `POST /api/teams` `{ name, organisation? }`: makes a team ([Making a team](#making-a-team)). A signed-in session only.
 - `GET /api/teams/invites`: the invitations waiting for the caller on liveworkspace.app ([Invitations](#invitations)).
 - `GET /api/teams/:id/members`: the team's joined and invited people, asked of liveworkspace, for the assignee picker and @-mentions. Members only, and never an API token; a team the caller is not in is `404 team_not_found`.
-- `GET /api/teams/:id/library`: the team's folders and designs, read from the index ([Team Shared Designs](team-shared-designs.md)). Members only.
-- The assignment and mention emails are the design's, not the team's: `POST /api/designs/:id/notify-action`, and mentions from the comment post and tab save, as [Assigned actions](../012-collaboration/assigned-actions.md) and [Comment mentions](../012-collaboration/comment-mentions.md) describe.
+- `GET /api/teams/:id/library`: the team's folders and sites, read from the index ([Team Shared Sites](team-shared-sites.md)). Members only.
+- The assignment and mention emails are the site's, not the team's: `POST /api/sites/:id/notify-action`, and mentions from the comment post and tab save, as [Assigned actions](../012-collaboration/assigned-actions.md) and [Comment mentions](../012-collaboration/comment-mentions.md) describe.
 - Administering a team (rename, delete, invite, change a role, remove, an invite link, accept, decline) happens in the Explorer, against liveworkspace's account API through the router's `/api/workspace/account/…`; this API has no routes for it.
 
 Wire DTOs (`Team`, `TeamListItem`, `TeamMember`, `TeamRole`, `TeamInvite`) live in `@livesites/api-schema`.
@@ -78,7 +78,7 @@ In the editor's Explorer panel the team's pane opens the same card from its **Me
 
 ## Telemetry
 
-Category `Team` ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). Making a team is counted as `Team/Created` by liveworkspace's accounts Worker. Moving designs in and out of a team sends `Team/Added/Design`, `Team/Moved/Design` and `Team/Removed/Design`. Editing and deleting teams, invites and roles are counted by the accounts Worker too, under the app the person signed up through.
+Category `Team` ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). Making a team is counted as `Team/Created` by liveworkspace's accounts Worker. Moving sites in and out of a team sends `Team/Added/Design`, `Team/Moved/Design` and `Team/Removed/Design`. Editing and deleting teams, invites and roles are counted by the accounts Worker too, under the app the person signed up through.
 
 ## Out of scope
 

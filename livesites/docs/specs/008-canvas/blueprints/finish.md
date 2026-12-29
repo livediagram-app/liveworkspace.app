@@ -395,7 +395,7 @@ is. `svgChecklistShape`, `svgLegendShape` and the empty tab window letter in the
 
 ### Agents
 
-`packages/agent-verbs/src/mcp/schema.ts`: `finishField = z.enum(FINISHES).optional()` on `create_design`,
+`packages/agent-verbs/src/mcp/schema.ts`: `finishField = z.enum(FINISHES).optional()` on `create_site`,
 passed through like `theme`; `finish` added to the element format allowlists for shape, arrow, text,
 sticky and table.
 

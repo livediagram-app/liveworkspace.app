@@ -154,7 +154,7 @@ into "during the gesture" and "at release", at the reference speed.
   that also lifted the arrows' canvas-sized SVGs crashed the page. An emulated GPU (SwiftShader) was
   no better: it does its GPU work on the CPU.
 - At release, ~105 ms is the Map's picture being parsed (`SVGImage::DataChanged`, an
-  `IsolatedSVGDesignHost` for a 1,000-element design) and ~100 ms the commit's script.
+  `IsolatedSVGSiteHost` for a 1,000-element design) and ~100 ms the commit's script.
 
 ## The Map without labels
 

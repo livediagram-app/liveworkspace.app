@@ -4,7 +4,7 @@ A top-level palette category in the **Structure** band for the elements that **h
 **Stack** ([The stack](../009-elements/stack.md)) and the **Table**. A stack lines up what is dropped into it, a
 table organises cells. A **Frame** has no tile: no page kind's palette offered one, and Search offers only what the
 page's palette does ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Search panel"), so a frame is made
-with `F` and a design's frames load and edit as before. You reach for them at the same moment, when you
+with `F` and a site's frames load and edit as before. You reach for them at the same moment, when you
 have decided how a page is arranged and before you have decided what goes in it.
 
 The **Timeline** and the **Sankey** ([Sankey diagram](../009-elements/sankey.md)) once sat here too and have

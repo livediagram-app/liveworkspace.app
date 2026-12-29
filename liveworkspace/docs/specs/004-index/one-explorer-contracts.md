@@ -30,8 +30,8 @@ set.
 
 livesites (its kind `site`, a person's "Site") is an app since its registration
 ([livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md)): every link
-level (Editor, Participant, Viewer), Editor the default, as livedesign, which it was forked from. Its code keeps
-livedesign's apiNoun (`design`) and editor route (`/design/<id>`). The `items` table takes `livesites` and `site` since
+level (Editor, Participant, Viewer), Editor the default, as livedesign, which it was forked from. Its apiNoun is
+`site` and its editor route `/site/<id>`. The `items` table takes `livesites` and `site` since
 the third rebuild (`0045_items_livesites.sql`, rehearsed on a production export before it deploys:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITES` is set.
 

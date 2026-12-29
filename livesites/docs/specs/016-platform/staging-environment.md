@@ -6,7 +6,7 @@ A second, complete copy of the platform at **https://staging.livesites.app**, de
 
 The point is to have somewhere a change is _running_ before anyone decides to ship it,
 in particular somewhere a new Durable Object `[[migrations]]` tag is applied to real
-remote Durable Objects before it reaches the ones holding people's designs.
+remote Durable Objects before it reaches the ones holding people's sites.
 
 ## The two environments
 
@@ -58,16 +58,16 @@ drifting apart unnoticed.
 The router binds six workers. In `[env.staging]` every `service =`
 value gains the `-staging` suffix, so the staging router forwards to the staging api and
 never to production's. A missed suffix here is the single worst failure mode available
-(staging frontend, production designs), so `apps/router/wrangler.toml` keeps its staging
+(staging frontend, production sites), so `apps/router/wrangler.toml` keeps its staging
 bindings adjacent to the production ones for eyeball comparison, and the dry-run in CI
 prints the resolved binding table.
 
 ## Data isolation
 
 Staging gets its own **R2 buckets** and **KV namespace**, and points at staging
-liveworkspace (`INDEX_ORIGIN`, `MEDIA_URL`, `TELEMETRY_URL`), so its designs are filed in
+liveworkspace (`INDEX_ORIGIN`, `MEDIA_URL`, `TELEMETRY_URL`), so its sites are filed in
 staging's index, not production's. Durable Objects come free: a different script is a
-different DO namespace, so the staging `DESIGN_ROOM` and `WORKBENCH` are already
+different DO namespace, so the staging `SITE_ROOM` and `WORKBENCH` are already
 separate. livesites keeps no database of its own, in either environment.
 
 Rate-limiter namespace ids are deliberately **left identical** to production's. They are

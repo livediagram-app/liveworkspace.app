@@ -22,10 +22,10 @@ Scope, by file:
 | `packages/design/src/element-fingerprint.ts`                                       | `canonicalElementJson`, `elementFingerprint`                                                                                          |
 | `packages/design/src/comments.ts`                                                  | Exports `LIVE_ELEMENT_FIELDS`; `opForTheWire` strips comment author ids from a `changeset` op                                         |
 | `packages/design/src/element-ops.ts`                                               | `invertElementOps(before, ops)`, shared by the engine and the revert                                                                  |
-| `apps/api/src/design-room/design-schema.ts`                                        | `tabs.rev`, the `tabs_rev_advances` trigger, `agent_changesets`, `agent_changeset_parts`                                              |
+| `apps/api/src/site-room/site-schema.ts`                                            | `tabs.rev`, the `tabs_rev_advances` trigger, `agent_changesets`, `agent_changeset_parts`                                              |
 | `apps/api/src/tab-row.ts`                                                          | `TabRow.rev`; `rowToTab` returns it                                                                                                   |
 | `apps/api/src/db/tabs.ts`                                                          | `getTab` reads `rev`; `upsertTab`, `seedTabs`, `swapTabData` advance it; new `upsertTabAtRev`, `renameTab`                            |
-| `apps/api/src/db/designs.ts`                                                       | The copy's tab insert starts at `rev` 1                                                                                               |
+| `apps/api/src/db/sites.ts`                                                         | The copy's tab insert starts at `rev` 1                                                                                               |
 | `apps/api/src/db/changesets.ts`                                                    | Record and part statements; reads for the merge, the list, one changeset, the revert; the sweep                                       |
 | `apps/api/src/db/account.ts`, `account-owner-columns.test.ts`                      | `agent_changesets.author_id` on deletion and guest migration                                                                          |
 | `apps/api/src/changesets/changeset-id.ts`                                          | `mintChangesetId`                                                                                                                     |
@@ -39,31 +39,31 @@ Scope, by file:
 | `apps/api/src/changesets/after.ts`                                                 | Timeline, comment email and the `Agent` telemetry, one literal emit per action                                                        |
 | `apps/api/src/changesets/front-door.ts`, `log.ts`                                  | `frontDoorOf(request)`; `changesetLog` and the fingerprints                                                                           |
 | `apps/api/src/routes/changesets.ts`                                                | `handleChangesetRoutes`: submit, list, one, revert                                                                                    |
-| `apps/api/src/routes/tab-put-route.ts`                                             | `handleTabPut`, lifted out of `design-subresource-routes.ts`: token refusal, seen merge, CAS write                                    |
+| `apps/api/src/routes/tab-put-route.ts`                                             | `handleTabPut`, lifted out of `site-subresource-routes.ts`: token refusal, seen merge, CAS write                                      |
 | `apps/api/src/routes/tab-name-route.ts`                                            | `handleTabRename`: `PUT .../tabs/:tabId/name`, relayed as `tab-meta`                                                                  |
-| `apps/api/src/routes/design-subresource-routes.ts`                                 | Tab GET sets `ETag`; delegates the PUT, the rename and the changeset routes                                                           |
+| `apps/api/src/routes/site-subresource-routes.ts`                                   | Tab GET sets `ETag`; delegates the PUT, the rename and the changeset routes                                                           |
 | `apps/api/src/index.ts`                                                            | The daily sweep                                                                                                                       |
-| `apps/api/src/room-client.ts`                                                      | `roomStubFor(env, designId)` for every design; `relayChangeset`, `relayTabRename`, `relayDesignRename`, `readRoomSelections`          |
+| `apps/api/src/room-client.ts`                                                      | `roomStubFor(env, siteId)` for every site; `relayChangeset`, `relayTabRename`, `relaySiteRename`, `readRoomSelections`                |
 | `apps/api/src/room-selections.ts`                                                  | `RoomSelectionStore`: each session's selection in DO storage                                                                          |
-| `apps/api/src/person-tag.ts`, `routes/design-room-routes.ts`                       | The person tag ([agent presence](agent-presence.md)): derived from the room ticket's grant, forwarded on the upgrade                  |
-| `apps/api/src/design-room/design-room.ts`, `room-internal.ts`                      | `/mutation` accepts `changeset` and `tab-meta`; `GET /selections`; `select` recorded; close prunes                                    |
+| `apps/api/src/person-tag.ts`, `routes/site-room-routes.ts`                         | The person tag ([agent presence](agent-presence.md)): derived from the room ticket's grant, forwarded on the upgrade                  |
+| `apps/api/src/site-room/site-room.ts`, `room-internal.ts`                          | `/mutation` accepts `changeset` and `tab-meta`; `GET /selections`; `select` recorded; close prunes                                    |
 | `apps/api/src/responses.ts`                                                        | CORS allows `X-Changeset-Seen`, `X-Livesites-Client`; exposes `ETag`                                                                  |
 | `apps/api/src/openapi/{manifest,design}.ts`, `scripts/gen-openapi-schemas`         | The five routes, `Tab.rev`, the header, the error bodies, the PUT's 405                                                               |
 | `apps/mcp/src/changeset-client.ts`                                                 | `submitChangeset`, `mcpOpsToEditOperations`, `changesetErrorText`                                                                     |
-| `apps/mcp/src/tools.ts`, `tab-tools.ts`, `schema.ts`, `output-schema.ts`, `api.ts` | `update_design` (`tab-tools.ts`) on changesets; `rev`; the client header; no `add_tab` (`retired-tools.ts` refuses it)                |
+| `apps/mcp/src/tools.ts`, `tab-tools.ts`, `schema.ts`, `output-schema.ts`, `api.ts` | `update_site` (`tab-tools.ts`) on changesets; `rev`; the client header; no `add_tab` (`retired-tools.ts` refuses it)                  |
 | `apps/live/lib/api/tabs.ts`                                                        | `apiLoadTabRevisioned`; `apiSaveTab` and the unload beacon send `X-Changeset-Seen`                                                    |
 | `apps/live/lib/api/changesets.ts`                                                  | `apiRevertChangeset`, `apiListChangesets` (the join check)                                                                            |
-| `apps/live/app/design/[id]/editor-realtime.ts`, `design-arrival.ts`                | `designServerStored`, the room gate                                                                                                   |
-| `apps/live/app/design/[id]/useRoomConnection.ts`                                   | Room for every server-stored design; the `changeset` branch in `room-op-receive.ts`                                                   |
-| `apps/live/app/design/[id]/usePresenceBroadcast.ts`                                | `select` (with `elementIds`) and `tab-focus` for every open room                                                                      |
-| `apps/live/app/design/[id]/room-op-apply.ts`                                       | `applyRoomOpToTabs` case `changeset`                                                                                                  |
+| `apps/live/app/site/[id]/editor-realtime.ts`, `site-arrival.ts`                    | `siteServerStored`, the room gate                                                                                                     |
+| `apps/live/app/site/[id]/useRoomConnection.ts`                                     | Room for every server-stored site; the `changeset` branch in `room-op-receive.ts`                                                     |
+| `apps/live/app/site/[id]/usePresenceBroadcast.ts`                                  | `select` (with `elementIds`) and `tab-focus` for every open room                                                                      |
+| `apps/live/app/site/[id]/room-op-apply.ts`                                         | `applyRoomOpToTabs` case `changeset`                                                                                                  |
 | `../packages/workbench/src/lib/changeset-seen.ts`                                  | `ChangesetSeen`, `noteLoadedRev`, `admitChangesetOp`, pure                                                                            |
-| `apps/live/app/design/[id]/changeset-toast.ts`                                     | `coalesceChangesetToast`, `changesetToastCopy`, pure                                                                                  |
+| `apps/live/app/site/[id]/changeset-toast.ts`                                       | `coalesceChangesetToast`, `changesetToastCopy`, pure                                                                                  |
 | `../packages/workbench/src/hooks/editor/useChangesetSeen.ts`                       | `seenRef` for admission, `seen` state committed with the content it describes, `noteSeen`                                             |
-| `apps/live/app/design/[id]/useChangesetFeed.ts`                                    | Gap refetch, the join check, reveal state, toast, Show, Undo                                                                          |
+| `apps/live/app/site/[id]/useChangesetFeed.ts`                                      | Gap refetch, the join check, reveal state, toast, Show, Undo                                                                          |
 | `packages/workbench/src/lib/changeset-reveals.ts`                                  | `createRevealStore`: the outlines as an external store; `boundsOfElements` for Show                                                   |
-| `apps/live/app/design/[id]/{usePerTabLoad,useRoomResync,seed-fetched-...}`         | Record each loaded tab's `rev` (the loader itself: `packages/workbench/src/hooks/persistence/usePerTabLoad.ts`); resync of named tabs |
-| `apps/live/app/design/[id]/useAutosave.ts`                                         | Passes the seen revision per tab                                                                                                      |
+| `apps/live/app/site/[id]/{usePerTabLoad,useRoomResync,seed-fetched-...}`           | Record each loaded tab's `rev` (the loader itself: `packages/workbench/src/hooks/persistence/usePerTabLoad.ts`); resync of named tabs |
+| `apps/live/app/site/[id]/useAutosave.ts`                                           | Passes the seen revision per tab                                                                                                      |
 | `apps/live/components/canvas/ChangesetRevealOverlay.tsx`, `CanvasElementsLayer`    | The outline in the author's colour; `ChangesetRevealContext` provided by `EditorView`                                                 |
 | `apps/live/e2e/signed-in/agent-changesets.spec.ts`                                 | The end-to-end spec, signed in (only an account mints a token)                                                                        |
 | `apps/live/hooks/ui/useToast.tsx`                                                  | `toast.action`: a keyed info toast with buttons, upserted by key, no timeout                                                          |
@@ -89,7 +89,7 @@ Scope, by file:
 | Before / after image | `fingerprints.before[id]`, `fingerprints.after[id]`                        | An element as the changeset found it / left it                                |
 | Target               | `targets` (engine `OperationTargets[]`), `createdIds`                      | Ids an operation addressed by selector; never a make-room shift               |
 | Held                 | `HeldElement { id, by: { name, color } }`, `409 elements_held`             | Selected by a person in an open editor, other than the agent's owner          |
-| Person tag           | `personTagFor(designId, ownerId)`, attachment `personTag`                  | The room's opaque stand-in for an owner ([agent presence](agent-presence.md)) |
+| Person tag           | `personTagFor(siteId, ownerId)`, attachment `personTag`                    | The room's opaque stand-in for an owner ([agent presence](agent-presence.md)) |
 | Seen revision        | `X-Changeset-Seen`, `ChangesetSeen`                                        | The highest changeset revision an editor has applied to a tab                 |
 | Merge on save        | `mergeChangesetsIntoSave`                                                  | Step 8 of the spec                                                            |
 | Superseded           | `superseded` count                                                         | A changeset's version not taken because a person changed it after             |
@@ -97,7 +97,7 @@ Scope, by file:
 | Kept                 | `kept: { id, reason }[]`                                                   | An element a revert leaves because it changed since                           |
 | Reveal               | `ChangesetRevealOverlay`, `CHANGESET_REVEAL_MS`                            | The outline in the author's colour                                            |
 | Front door           | `frontDoorOf`, `X-Livesites-Client`, type `Mcp` / `Cli` / `Api` / `Editor` | Which surface submitted it                                                    |
-| Server-stored        | `designServerStored`                                                       | Saved on the server: has a room                                               |
+| Server-stored        | `siteServerStored`                                                         | Saved on the server: has a room                                               |
 
 Banned: "batch", "commit", "patch" for a changeset; "op" for an edit operation (an op is a room op); "version" or
 "etag" for the tab revision in copy and identifiers other than the header; "lock" for held (the selection lock is
@@ -108,11 +108,11 @@ is revert; Undo is the toast's button label); "account key" for the person tag.
 
 ### The pipeline (`submitChangeset`)
 
-Inputs: the design (`getDesign`), the tab id, the parsed `ChangesetRequest`, the caller (`RouteContext`, its
+Inputs: the site (`getSite`), the tab id, the parsed `ChangesetRequest`, the caller (`RouteContext`, its
 `token` when one presented), `dryRun`. One attempt:
 
-1. **Read.** In parallel: `getTab(env, designId, tabId)` (null means create), `lastChangesetRev(env, tabId)`,
-   and `readRoomSelections(env, designId, tabId, personTagFor(designId, author))`.
+1. **Read.** In parallel: `getTab(env, siteId, tabId)` (null means create), `lastChangesetRev(env, tabId)`,
+   and `readRoomSelections(env, siteId, tabId, personTagFor(siteId, author))`.
 2. **Compile.** Operations: `applyEditOperations(stored, operations, { selected, log })`. Replace: `applyReplace(stored ?? null, replace, { tabId, name, themeId, selected, log })`. Both return `{ tab, results, elementOps, inverse, warnings, targets, createdIds } | { errors }`. The engine resolves selectors, normalises and coerces values, lays out what it touched and ends with `isValidTab`. `selected` is the union of `elementIds` of the selections marked `mine`, or `null` when the room did not answer.
 3. **Check the base** with `checkBase` (below). When the engine refused and the base's revision is behind, the base
    check runs over `base.elements` alone first; its conflict wins over the engine's errors (CS13).
@@ -122,14 +122,14 @@ Inputs: the design (`getDesign`), the tab id, the parsed `ChangesetRequest`, the
 6. **No-op.** No element op and no new tab: answer 200 with `changeset: null`; nothing is written (CS11).
 7. **Bound.** `CHANGESET_MAX_OPERATIONS` is checked before compile; after it, each part against
    `CHANGESET_PART_MAX_BYTES` (CS43) and the tab through `storeTab`, all `too_large`.
-8. **Write and record** in one batch in the design's SQLite: `upsertTabAtRev(env, designId, tab, orderIndex, stored?.rev ?? 0)`,
+8. **Write and record** in one batch in the site's SQLite: `upsertTabAtRev(env, siteId, tab, orderIndex, stored?.rev ?? 0)`,
    `insertChangesetStatement(...)` and three `insertChangesetPartStatement(...)`. The trigger aborts the batch
    when the row moved (`tab_rev_stale`).
 9. **Lost race.** On `tab_rev_stale`, or a primary-key or unique failure on a create, repeat from step 1 once;
    a second loss answers `409 tab_busy` (CS40).
-10. **Relay** `relayChangeset(env, designId, changesetRoomOp(record))` to the submitting design's room only,
+10. **Relay** `relayChangeset(env, siteId, changesetRoomOp(record))` to the submitting site's room only,
     awaited with `ROOM_RELAY_TIMEOUT_MS`; a failure logs `[changeset] relay-failed` and the answer stays 200.
-    Other designs linking the tab are protected by the merge on save.
+    Other sites linking the tab are protected by the merge on save.
 11. **After**, off the response path (`ctx.waitUntil`): `recordTabSave` and the new-comment email exactly as a
     save does (CS29), and the `Agent` telemetry. The agent presence refresh of the
     [agent presence blueprint](agent-presence.md) joins here when agent presence is built.
@@ -183,7 +183,7 @@ holds a changeset's after-images is unchanged by it.
 
 1. A request with `ctx.token` is refused `405 use_changesets` before anything is read (CS45). The PUT is the
    editor's autosave alone.
-2. Gate, migrate, `isValidTab`, `bodyExceedsCap`, strip `rev`, `designId`, `orderIndex`, `updatedAt` from the
+2. Gate, migrate, `isValidTab`, `bodyExceedsCap`, strip `rev`, `siteId`, `orderIndex`, `updatedAt` from the
    body (CS32). Parse `X-Changeset-Seen` (CS19).
 3. Attempt: in parallel `getTab` and the records after the seen revision; `mergeChangesetsIntoSave` on the
    received tab; then `applyRoomLedger` on its result (changesets first, so the before-image compare sees the
@@ -195,16 +195,16 @@ holds a changeset's after-images is unchanged by it.
 
 ### The tab rename (`handleTabRename`)
 
-`PUT /api/designs/:id/tabs/:tabId/name { name }`: `gateEdit` with the tab; `capStoredName(name, stored.name,
+`PUT /api/sites/:id/tabs/:tabId/name { name }`: `gateEdit` with the tab; `capStoredName(name, stored.name,
 'tab')`; `renameTab(env, tabId, name)` (`UPDATE tabs SET name = ?, rev = rev + 1`, CS42); then
-`relayTabRename(env, designId, tabId, name)`, the `tab-meta { name }` an editor's own rename sends, through
+`relayTabRename(env, siteId, tabId, name)`, the `tab-meta { name }` an editor's own rename sends, through
 `/mutation` (CS42).
 Open to tokens and sessions alike. Answers `{ tab: TabSummary }` with the stored name.
 
-`PUT /api/designs/:id { name }` from a token whose name changed the stored one: after the write,
-`relayDesignRename(env, designId, name, tabs)` in `waitUntil`, the `design-meta { name, tabs }` an editor's own
+`PUT /api/sites/:id { name }` from a token whose name changed the stored one: after the write,
+`relaySiteRename(env, siteId, name, tabs)` in `waitUntil`, the `site-meta { name, tabs }` an editor's own
 rename sends (tabs in order, with their folders), through `/mutation`; a failure warns
-`[room-mutation] design-meta did not reach the room` and the rename stands. A session's rename is not relayed.
+`[room-mutation] site-meta did not reach the room` and the rename stands. A session's rename is not relayed.
 
 ### The room
 
@@ -221,21 +221,21 @@ rename sends (tabs in order, with their folders), through `/mutation`; a failure
   true when the session's attachment `personTag` equals `person` (both non-empty; CS39). Agent presence entries are never
   in the answer.
 
-### Rooms for every server-stored design
+### Rooms for every server-stored site
 
-- `roomStubFor(env, designId)` returns a stub for every design; the `shareable`/`teamId` gate goes. Its
-  callers (`fetchRoomLedger`, `relayElementDelta`, `broadcastDesignTrashed`, `relayChangeset`,
-  `readRoomSelections`) take the design id; `relayTabRename` is a rename's.
-- The editor opens its room when `hydrated && designId && designServerStored`, where
-  `designServerStored = fetched.ownerId !== OFFLINE_OWNER_ID` (set by `useIdentityBootstrap`'s own-address arrival,
-  `openOwnAddress` in `@liveworkspace/workbench/lib/editor-arrival`, with `DESIGN_ARRIVAL` in `design-arrival.ts`
+- `roomStubFor(env, siteId)` returns a stub for every site; the `shareable`/`teamId` gate goes. Its
+  callers (`fetchRoomLedger`, `relayElementDelta`, `broadcastSiteTrashed`, `relayChangeset`,
+  `readRoomSelections`) take the site id; `relayTabRename` is a rename's.
+- The editor opens its room when `hydrated && siteId && siteServerStored`, where
+  `siteServerStored = fetched.ownerId !== OFFLINE_OWNER_ID` (set by `useIdentityBootstrap`'s own-address arrival,
+  `openOwnAddress` in `@liveworkspace/workbench/lib/editor-arrival`, with `SITE_ARRIVAL` in `site-arrival.ts`
   naming the sentinel; false for a never-saved draft). `useRoomConnection` and `usePresenceBroadcast` use it. The presence streams
   (`useEditorBroadcast`, `useDragPreviewBroadcast`), and the presence rows keep the audience gate
-  `designShareable || designTeamId`.
+  `siteShareable || siteTeamId`.
 
 ### The editor
 
-State, per design, in `useChangesetSeen` (held by `useEditorRealtime`) and `useChangesetFeed`:
+State, per site, in `useChangesetSeen` (held by `useEditorRealtime`) and `useChangesetFeed`:
 
 - `seenRef: Map<tabId, number>` (`ChangesetSeen`), raised the moment content lands, read by `admitChangesetOp`.
 - `seen`, the same map as React state, set by `noteSeen(tabId, rev)` in the same synchronous block as the tab update
@@ -288,15 +288,15 @@ editor`; the toast then reads the outcome.
 
 ### REST
 
-| Method | Path                                              | Gate                                   | Success                                              | Failures                                                                                                                                                                                                      |
-| ------ | ------------------------------------------------- | -------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/designs/:id/tabs/:tabId/changesets`         | `gateEdit(..., tabId)`                 | 200 `ChangesetResponse`                              | 400 `invalid_body`, `parse_error`, `unknown_operation`, `invalid_base`, `strict_needs_base`; 403; 404; 409 `changeset_conflict`, `elements_held`, `tab_busy`; 410; 412 `stale_tab`; 413 `too_large`; 422; 429 |
-| GET    | `/api/designs/:id/changesets[?tab=&limit=]`       | `gateRead`; a scoped link its tab only | 200 `{ changesets: ChangesetSummary[] }`             | 400 bad `limit`; 404; 410                                                                                                                                                                                     |
-| GET    | `/api/designs/:id/changesets/:changesetId`        | `gateRead` on the record's tab         | 200 `{ changeset: ChangesetSummary, results, text }` | 404 (no record for this design, or its tab outside a scoped link); 410                                                                                                                                        |
-| POST   | `/api/designs/:id/changesets/:changesetId/revert` | `gateEdit` on the record's tab         | 200 `RevertResponse`                                 | 403; 404 (no record for this design, or tab unlinked); 409 `tab_busy`; 410                                                                                                                                    |
-| PUT    | `/api/designs/:id/tabs/:tabId/name`               | `gateEdit(..., tabId)`                 | 200 `{ tab: TabSummary }`                            | 400 `invalid_name`; 403; 404; 410                                                                                                                                                                             |
-| GET    | `/api/designs/:id/tabs/:tabId`                    | unchanged                              | `tab.rev`; header `ETag: W/"<rev>"` (CS5)            | unchanged                                                                                                                                                                                                     |
-| PUT    | `/api/designs/:id/tabs/:tabId`                    | unchanged; tokens refused              | `tab.rev` in the echo                                | adds 405 `use_changesets` (any token), 409 `tab_busy`                                                                                                                                                         |
+| Method | Path                                            | Gate                                   | Success                                              | Failures                                                                                                                                                                                                      |
+| ------ | ----------------------------------------------- | -------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/sites/:id/tabs/:tabId/changesets`         | `gateEdit(..., tabId)`                 | 200 `ChangesetResponse`                              | 400 `invalid_body`, `parse_error`, `unknown_operation`, `invalid_base`, `strict_needs_base`; 403; 404; 409 `changeset_conflict`, `elements_held`, `tab_busy`; 410; 412 `stale_tab`; 413 `too_large`; 422; 429 |
+| GET    | `/api/sites/:id/changesets[?tab=&limit=]`       | `gateRead`; a scoped link its tab only | 200 `{ changesets: ChangesetSummary[] }`             | 400 bad `limit`; 404; 410                                                                                                                                                                                     |
+| GET    | `/api/sites/:id/changesets/:changesetId`        | `gateRead` on the record's tab         | 200 `{ changeset: ChangesetSummary, results, text }` | 404 (no record for this site, or its tab outside a scoped link); 410                                                                                                                                          |
+| POST   | `/api/sites/:id/changesets/:changesetId/revert` | `gateEdit` on the record's tab         | 200 `RevertResponse`                                 | 403; 404 (no record for this site, or tab unlinked); 409 `tab_busy`; 410                                                                                                                                      |
+| PUT    | `/api/sites/:id/tabs/:tabId/name`               | `gateEdit(..., tabId)`                 | 200 `{ tab: TabSummary }`                            | 400 `invalid_name`; 403; 404; 410                                                                                                                                                                             |
+| GET    | `/api/sites/:id/tabs/:tabId`                    | unchanged                              | `tab.rev`; header `ETag: W/"<rev>"` (CS5)            | unchanged                                                                                                                                                                                                     |
+| PUT    | `/api/sites/:id/tabs/:tabId`                    | unchanged; tokens refused              | `tab.rev` in the echo                                | adds 405 `use_changesets` (any token), 409 `tab_busy`                                                                                                                                                         |
 
 The role a token or a share link needs is exactly the named gate's; this file names no role. `?dryRun=1` on the
 submit answers the same 200 shape with `dryRun: true`, `changeset: null`; any other value of `dryRun` is false.
@@ -351,7 +351,7 @@ type RevertResponse = {
 ```
 
 Engine codes map to statuses by CS9: 400 `parse_error`, `unknown_operation`; 413 `too_large`; 422 every other code.
-Design reads (`GET /api/designs/:id`, tab summaries) carry no `rev` (CS33). Error bodies: `{ error: code, ... }`
+Design reads (`GET /api/sites/:id`, tab summaries) carry no `rev` (CS33). Error bodies: `{ error: code, ... }`
 with `conflicts: ChangesetConflict[]` (409 `changeset_conflict`, plus `rev`), `held: HeldElement[]` (409
 `elements_held`), `rev` (412), `errors: EditRejection[]` and `text` from `formatRejections` (400 / 422 engine
 codes), `cap` (413), `message` (405, CS45). `now` elements pass `redactCommentAuthorIds` for a non-owner.
@@ -410,11 +410,11 @@ before)`. Derived by diffing back rather than op by op, so removes, adds and a r
 
 ### Clients
 
-- `apiLoadTabRevisioned(ownerId, designId, tabId, shareCode, opts) → { tab: Tab; rev: number } | null`
-  (deduped like `apiLoadTab`); `apiLoadTab` maps it to `tab` (CS41). Offline designs answer `rev: 0`.
-- `apiSaveTab(..., { allowEmpty, roomCursor, changesetSeen })`; `flushDesignSavesBeacon` takes
+- `apiLoadTabRevisioned(ownerId, siteId, tabId, shareCode, opts) → { tab: Tab; rev: number } | null`
+  (deduped like `apiLoadTab`); `apiLoadTab` maps it to `tab` (CS41). Offline sites answer `rev: 0`.
+- `apiSaveTab(..., { allowEmpty, roomCursor, changesetSeen })`; `flushSiteSavesBeacon` takes
   `changesetSeen: Map<string, number>` and sends the header per tab.
-- `apiRevertChangeset(ownerId, designId, changesetId, shareCode) → RevertResponse`.
+- `apiRevertChangeset(ownerId, siteId, changesetId, shareCode) → RevertResponse`.
 - `toast.action({ key, message, actions: { label, ariaLabel, onSelect }[] })`: an info-tone toast, so the "Show
   notifications" preference silences it; inserts, or replaces the entry with the same `key` in place; no timeout.
 
@@ -422,16 +422,16 @@ before)`. Derived by diffing back rather than op by op, so removes, adds and a r
 
 - No tool does a whole-tab save.
 - No `add_tab`: a site has one tab (`retired-tools.ts` answers a call in words), and the route refuses a `replace` on a
-  new tab id of a design that has one, 409 `one_tab`. `update_design`'s structured output gains `changesetId`, `rev`,
+  new tab id of a site that has one, 409 `one_tab`. `update_site`'s structured output gains `changesetId`, `rev`,
   `text`, `lint`.
-- `update_design` `replace`: `{ replace: { elements, layout } }`, no base.
-- `update_design` `ops`: `mcpOpsToEditOperations(args.ops)` in the JSON form: `add` → `add` of the whole element; `update` → `set` with the element's given fields; `remove` → `rm` (pinned arrows go too and are listed). `elementId` is an id or a ref as `read_design` prints it, resolved with `resolveRef` against the loaded tab; the target is that element's always-safe `id:"…"` ref, and a word naming nothing goes as given for the engine to refuse (EO54). Base: `{ rev: args.rev ?? loaded.rev, elements }` with the fingerprints of the elements the ops name, from the tab the tool loads at call time. Input gains optional `rev`, the revision `read_design` returned.
+- `update_site` `replace`: `{ replace: { elements, layout } }`, no base.
+- `update_site` `ops`: `mcpOpsToEditOperations(args.ops)` in the JSON form: `add` → `add` of the whole element; `update` → `set` with the element's given fields; `remove` → `rm` (pinned arrows go too and are listed). `elementId` is an id or a ref as `read_site` prints it, resolved with `resolveRef` against the loaded tab; the target is that element's always-safe `id:"…"` ref, and a word naming nothing goes as given for the engine to refuse (EO54). Base: `{ rev: args.rev ?? loaded.rev, elements }` with the fingerprints of the elements the ops name, from the tab the tool loads at call time. Input gains optional `rev`, the revision `read_site` returned.
 - A 4xx from the route returns `errorResult(changesetErrorText(err))` (the route's `text` or `message`, never
   reported to the Error category); a 5xx is reported as today.
 
 ## Data and persistence
 
-In the design's own SQLite (`apps/api/src/design-room/design-schema.ts`, made on the object's first use):
+In the site's own SQLite (`apps/api/src/site-room/site-schema.ts`, made on the object's first use):
 
 ```sql
 -- on tabs: rev INTEGER NOT NULL DEFAULT 0, and
@@ -440,7 +440,7 @@ CREATE TRIGGER tabs_rev_advances BEFORE UPDATE OF data ON tabs
   BEGIN SELECT RAISE(ABORT, 'tab_rev_stale'); END;
 CREATE TABLE agent_changesets (
   id TEXT PRIMARY KEY,
-  design_id TEXT NOT NULL REFERENCES design(id) ON DELETE CASCADE,
+  site_id TEXT NOT NULL REFERENCES design(id) ON DELETE CASCADE,
   tab_id TEXT NOT NULL REFERENCES tabs(id) ON DELETE CASCADE,
   rev INTEGER NOT NULL,
   base_rev INTEGER,
@@ -458,7 +458,7 @@ CREATE TABLE agent_changesets (
   created_at INTEGER NOT NULL
 );
 CREATE UNIQUE INDEX agent_changesets_tab_rev ON agent_changesets(tab_id, rev);
-CREATE INDEX agent_changesets_design_created ON agent_changesets(design_id, created_at);
+CREATE INDEX agent_changesets_site_created ON agent_changesets(site_id, created_at);
 CREATE INDEX agent_changesets_created ON agent_changesets(created_at);
 CREATE INDEX agent_changesets_author_idx ON agent_changesets(author_id);
 CREATE TABLE agent_changeset_parts (
@@ -473,7 +473,7 @@ CREATE TABLE agent_changeset_parts (
 | ----------------------------- | ------------------ | ------------------------------------------------------------------------ |
 | `tabs.rev`                    | state              | 1 on insert (CS2); +1 on every write of the tab                          |
 | `agent_changesets.id`         | identity           | `cs_` + 10                                                               |
-| `design_id`, `tab_id`, `rev`  | reference          | `(tab_id, rev)` unique: one changeset per revision                       |
+| `site_id`, `tab_id`, `rev`    | reference          | `(tab_id, rev)` unique: one changeset per revision                       |
 | `base_rev`                    | audit              | Null without a base                                                      |
 | `author_id`                   | personal           | Owner-keyed; deleted with the account, moved by guest migration (CS27)   |
 | `author_name`, `author_color` | personal, snapshot | From the author's profile at write; fallback CS16                        |
@@ -489,20 +489,20 @@ CREATE TABLE agent_changeset_parts (
 
 Writers of the tab and their `rev`: `upsertTab` (`ON CONFLICT ... rev = tabs.rev + 1`, `RETURNING rev`, used by
 the comment routes), `upsertTabAtRev` (`rev = expected + 1` on both the insert and the conflict update),
-`renameTab` (`rev = rev + 1`), `seedTabs` and the design copy (insert at 1), `swapTabData` (`rev = rev + 1`).
+`renameTab` (`rev = rev + 1`), `seedTabs` and the site copy (insert at 1), `swapTabData` (`rev = rev + 1`).
 The trigger is the compare-and-swap: a batch whose tab statement does not advance `rev` by exactly one aborts whole,
 so the record, its parts and the index rows never land without their tab write (CS3). `stampTabElementCount`
 writes no `data` and does not advance `rev`.
 
 Snapshot and restore: the record and its parts are the snapshot of its change; nothing else is copied. Trash: the
-rows wait with their design and go with its purge (cascade). A tab unlinked from every design takes its records
+rows wait with their site and go with its purge (cascade). A tab unlinked from every site takes its records
 (cascade). Retention: `deleteOldChangesets(env, cutoff)` from the daily cron through
 `scheduleSweep(ctx, env, 'changesets', 'rows', now - CHANGESET_RETENTION_MS, ...)`; parts follow by cascade (CS28).
 
 ## Errors and edge cases
 
-- **E1** Submit to a trashed design: 410 through `missingDesign`. A stranger: 404.
-- **E2** `replace` on a tab id this design lacks makes that tab here (a tab id is the design's own, so another
+- **E1** Submit to a trashed site: 410 through `missingSite`. A stranger: 404.
+- **E2** `replace` on a tab id this site lacks makes that tab here (a tab id is the site's own, so another
   design holding the same id is no conflict); an id over 128 characters: 422 `invalid_value` (CS31).
 - **E3** Both `operations` and `replace`, or neither: `400 invalid_body`. More than `CHANGESET_MAX_OPERATIONS`
   operations (comment lines excluded; a `replace` counts as one): 413 `too_large` before compile.
@@ -522,14 +522,14 @@ rows wait with their design and go with its purge (cascade). A tab unlinked from
 - **E11** Relays reaching the room out of order: the later revision carries `prevRev` of the earlier; an editor
   that sees it first refetches, and then skips the earlier one by `rev <= seen`.
 - **E12** A merged save outgrows `MAX_TAB_BYTES`: 413 as today.
-- **E13** Revert after the record's sweep: 404. Revert of a record whose tab left the design: 404.
+- **E13** Revert after the record's sweep: 404. Revert of a record whose tab left the site: 404.
 - **E14** Revert where every element changed since, a second revert of one changeset included: no write,
   `changeset: null`, every element in `kept` (CS11). A revert of a tab-creating changeset empties the tab and keeps
   it.
 - **E15** A revert's inverse of an add whose element is gone: `kept` with `gone`; of a remove whose id is back:
   `kept` with `present`.
 - **E16** `X-Changeset-Seen` ahead of the tab (a forged or stale header): nothing merges; the editor's own risk.
-- **E17** A tab PUT with a token: `405 use_changesets` naming `POST /api/designs/:id/tabs/:tabId/changesets`. A
+- **E17** A tab PUT with a token: `405 use_changesets` naming `POST /api/sites/:id/tabs/:tabId/changesets`. A
   PUT without the header comes only from a bundle older than this change: the window rule applies.
 - **E18** An oversize relay: editors refetch the tab in place; the outline still shows from `touched`.
 - **E19** A make-room shift moves an element a person is dragging: allowed (only targets are held); the update lands
@@ -581,7 +581,7 @@ rows wait with their design and go with its purge (cascade). A tab unlinked from
   change of a connected editor.
 - Editor: one `changeset` op applies in one `applyRemoteTabs` update, one render; 500 element ops over a
   2,000-element tab is about 10^6 element visits, inside a 50 ms long-task budget.
-- Personal designs hold a socket each; with the presence streams gated on an audience, an idle personal room
+- Personal sites hold a socket each; with the presence streams gated on an audience, an idle personal room
   sends only `hello`, `select` and `tab-focus`.
 
 ## Presentation and UX
@@ -633,7 +633,7 @@ rows wait with their design and go with its purge (cascade). A tab unlinked from
 
 ## Observability
 
-Every api line carries `designId`, `tabId`, `changesetId` (when one exists) and counts, never content.
+Every api line carries `siteId`, `tabId`, `changesetId` (when one exists) and counts, never content.
 
 | Fingerprint                                                   | Where                       | Level |
 | ------------------------------------------------------------- | --------------------------- | ----- |
@@ -670,13 +670,13 @@ type `frontDoorOf(request)`: `Mcp`, `Cli`, `Api` or, for the toast's Undo, `Edit
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Id `cs_` + 10 base32, minted by the api                                                                       | `apps/api/src/changesets/changeset-id.test.ts`                                                                                                 |
 | #343 end to end at the route: no token PUT, relayed, kept by a stale save, a save between read and write kept | `apps/api/src/routes/agent-writes.test.ts`                                                                                                     |
-| One tab per changeset; a new tab is a replace on a missing id                                                 | `apps/api/src/routes/changesets.test.ts` "creates a tab", "refuses another design's tab"                                                       |
+| One tab per changeset; a new tab is a replace on a missing id                                                 | `apps/api/src/routes/changesets.test.ts` "creates a tab", "refuses another site's tab"                                                         |
 | Agent = token; absent for a session                                                                           | `changesets.test.ts` "records the token", "records no token for a session"                                                                     |
 | Summary up to 80                                                                                              | `packages/api-schema/src/changesets.test.ts`; `changesets.test.ts` "refuses a long summary"                                                    |
 | Atomic; a rejection writes nothing and says why                                                               | `changesets.test.ts` "writes nothing on any refusal" (tab row, record, parts, relay all absent)                                                |
 | Whole-tab PUT is the editor's; a token is refused 405                                                         | `apps/api/src/routes/tab-put-route.test.ts` "token PUT answers use_changesets"                                                                 |
-| Tab rename route, relayed as `tab-meta`                                                                       | `apps/api/src/routes/tab-name-route.test.ts`; `design-room.test.ts` "sequences the tab-meta of a rename"                                       |
-| A token's design rename, relayed as `design-meta`                                                             | `apps/api/src/routes/design-rename-relay.test.ts`                                                                                              |
+| Tab rename route, relayed as `tab-meta`                                                                       | `apps/api/src/routes/tab-name-route.test.ts`; `site-room.test.ts` "sequences the tab-meta of a rename"                                         |
+| A token's design rename, relayed as `site-meta`                                                               | `apps/api/src/routes/site-rename-relay.test.ts`                                                                                                |
 | Every write advances `rev`                                                                                    | `apps/api/src/db/tabs.test.ts` (real SQLite): upsert, at-rev, rename, seed, swap, copy, trigger aborts                                         |
 | Every tab read returns `rev` and `ETag`                                                                       | `design-subresource-routes` GET test; `tab-row.test.ts`                                                                                        |
 | Any edit identity may submit; dry run writes nothing                                                          | `changesets.test.ts` "share-link editor submits", "dry run answers the plan only"                                                              |
@@ -687,7 +687,7 @@ type `frontDoorOf(request)`: `Mcp`, `Cli`, `Api` or, for the toast's Undo, `Edit
 | Compile through the engine and `isValidTab`                                                                   | `changesets.test.ts` with the engine, "invalid_result"                                                                                         |
 | CAS; lost race repeats once then 409                                                                          | `apps/api/src/changesets/submit.test.ts` (real SQLite, injected interleaving)                                                                  |
 | Record and parts                                                                                              | `apps/api/src/db/changesets.test.ts`; "a part at the cap is refused too_large"                                                                 |
-| One sequenced op to the submitting room; relay failure never fails                                            | `design-room.test.ts` "/mutation sequences a changeset"; `submit.test.ts` "relay throws, 200"                                                  |
+| One sequenced op to the submitting room; relay failure never fails                                            | `site-room.test.ts` "/mutation sequences a changeset"; `submit.test.ts` "relay throws, 200"                                                    |
 | Merge on save: each element rule, reorder, live-field graft, idempotence                                      | `../packages/api-kit/src/testing/changeset-plans-suite.ts` (run by `apps/api/src/changesets/plans.test.ts`)                                    |
 | Header absent: the window                                                                                     | `tab-put-route.test.ts` "no header merges the last 10 minutes"                                                                                 |
 | Survives a dropped relay, a sleeping room, an offline editor                                                  | `tab-put-route.test.ts` "merges a changeset no editor saw"; `useChangesetFeed.test.tsx` gap refetch; e2e                                       |
@@ -695,8 +695,8 @@ type `frontDoorOf(request)`: `Mcp`, `Cli`, `Api` or, for the toast's Undo, `Edit
 | A save never claims a changeset its snapshot predates                                                         | `useChangesetSeen.test.tsx`; `useAutosave.test.tsx` "and changesets"                                                                           |
 | Op carries id, rev, name, colour, summary, element ops                                                        | `apps/api/src/changesets/room-op.test.ts`                                                                                                      |
 | Oversize relay: no element ops, editors refetch                                                               | `room-op.test.ts`; `changeset-seen.test.ts` "refetch"                                                                                          |
-| `GET /selections`                                                                                             | `apps/api/src/room-selections.test.ts`; `design-room.test.ts` "answers selections", "mine by person tag"                                       |
-| Rooms for every server-stored design, none offline                                                            | `room-client.test.ts` "stub for a personal design"; `useRoomConnection` gate test                                                              |
+| `GET /selections`                                                                                             | `apps/api/src/room-selections.test.ts`; `site-room.test.ts` "answers selections", "mine by person tag"                                         |
+| Rooms for every server-stored site, none offline                                                              | `room-client.test.ts` "stub for a personal site"; `useRoomConnection` gate test                                                                |
 | Revert: inverse as a new changeset, kept list, twice, created tab                                             | `../packages/api-kit/src/testing/changeset-plans-suite.ts` (run by `apps/api/src/changesets/plans.test.ts`); `changesets.test.ts` revert cases |
 | One changeset read                                                                                            | `changesets.test.ts` "GET one answers results and text"                                                                                        |
 | Toast Undo is the revert; Ctrl+Z never reverts                                                                | `useChangesetFeed.test.tsx`                                                                                                                    |

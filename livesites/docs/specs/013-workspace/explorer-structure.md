@@ -4,16 +4,16 @@ Status: shipped
 
 The Explorer page is liveworkspace's shared Explorer ([`@liveworkspace/explorer`](../../../../packages/explorer/README.md)),
 shown on liveworkspace.app alone ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#one-explorer-on-liveworkspaceapp) "One Explorer, on liveworkspace.app"): opened from livesites (`?from=livesites`) it wears livesites's
-colours. Designs kept Offline show there from the pointers the editor sends ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"). What is livesites's own reaches it through the sites registry
+colours. Sites kept Offline show there from the pointers the editor sends ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on liveworkspace.app"). What is livesites's own reaches it through the sites registry
 (`@liveworkspace/sites` `APP_ITEMS.livesites`): its addresses, its Image Gallery (`imagesPath`, `/explorer/images`),
-and its Offline action page (`/offline-action`; the editor at a design's own address runs Take Offline and Sync
+and its Offline action page (`/offline-action`; the editor at a site's own address runs Take Offline and Sync
 handed over from it, `offlineConversions`). Every `/explorer/*` on livesites's address, Offline's view included,
 redirects to liveworkspace.app, and `/offline`, the old Offline page, goes to liveworkspace.app's Offline. Teams are made
 and run over liveworkspace's account API through the router (`/api/workspace/account`). Signed in, the header has a **Settings** button beside Appearance that opens
 livesites's settings in place, and any `?settings=` address opens them here too. A workbench's
 workspace frame keeps its own copy of the Explorer (`apps/live/app/embed/workbench/ExplorerHost.tsx`).
 
-**From an open design.** The editor's doors to the Explorer from an open design, the header's logo (`apps/live/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/live/components/panels/ExplorerHeaderMenu.tsx`), pass only the design's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the design marked: its My Work folder or My Work, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the design. Every other door (a page with no design, a trashed design's card) opens the Explorer as before.
+**From an open site.** The editor's doors to the Explorer from an open site, the header's logo (`apps/live/components/chrome/EditorHeader.tsx`) and **Open Explorer** in the Explorer panel's ⋯ menu (`apps/live/components/panels/ExplorerHeaderMenu.tsx`), pass only the site's id (`/explorer?item=<id>`, `explorerItemHref`). The Explorer opens the place that holds it, with the site marked: its My Work folder or My Work, its team's library at its folder, Offline at its local folder, or Shared With Me ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item"). Back returns to the site. Every other door (a page with no site, a trashed site's card) opens the Explorer as before.
 
 **Offline, by name.** The Explorer names the place **Offline**, as the editor's badge on an open item kept only in
 this browser does ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Offline, a
@@ -24,13 +24,13 @@ on 2026-11-10, for clarity, then "Browser Storage" to "Offline" on 2026-11-19.
 ## What
 
 The Explorer's sidebar is one navigation tree in three **groups**. It answers two questions at once: where a
-design **lives**, and which **views** compute lists of designs from wherever they live.
+design **lives**, and which **views** compute lists of sites from wherever they live.
 
-- **Places.** A design lives in exactly one place: **My Work**, a **team**, or **this browser**
-  ([Offline Mode](../006-design/offline-mode.md)). Moving a design changes its place.
+- **Places.** A site lives in exactly one place: **My Work**, a **team**, or **this browser**
+  ([Offline Mode](../006-site/offline-mode.md)). Moving a site changes its place.
 - **Views.** Everything else (Home, Inbox, Shared With Me, Recent, Search results, the Library pages,
-  Trash) is a computed view. A view never owns a design; it lists designs that live somewhere else.
-- **A space's root holds designs.** A design filed in no folder sits at the root of its space, listed beside the
+  Trash) is a computed view. A view never owns a site; it lists sites that live somewhere else.
+- **A space's root holds sites.** A site filed in no folder sits at the root of its space, listed beside the
   root folders: there is no Unsorted bucket and no Generated bucket. What an AI made is found with the **Made by AI**
   filter ([Explorer filters](explorer-filters.md)), wherever it is filed.
 - **Spaces are root folders.** My Work and each team are root-level folder rows in one tree, with their folders
@@ -39,9 +39,9 @@ design **lives**, and which **views** compute lists of designs from wherever the
 The sidebar holds navigation only. It carries no greeting, no search field, no New button and no pins:
 
 - **Search** lives in the top bar: the lens field of [Explorer filters](explorer-filters.md#the-field), left of the
-  account control, searches and filters the designs of the current view. On Home it sits in the
+  account control, searches and filters the sites of the current view. On Home it sits in the
   [hero](explorer-home.md#the-hero) instead. The bottom bar's Search opens the app-wide search panel.
-- **New folder** and **New Design** live in the page header of the view they create in (Home's hero on Home). Home's
+- **New folder** and **New Site** live in the page header of the view they create in (Home's hero on Home). Home's
   hero also pictures what livesites makes (Logo, App Wireframe, Web Wireframe, Photo), each starting its template
   ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero").
 - The account is reached from the header's account menu.
@@ -79,7 +79,7 @@ Top to bottom. "Opens" names the view a row selects; every view keeps its own ro
 | -------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
 | Home           | `/explorer/home` ([Explorer Home](explorer-home.md)) | None                                                          |
 | Inbox          | `/explorer/inbox` ([Inbox](inbox.md))                | Open actions assigned to the reader, always shown, 0 included |
-| Shared With Me | `/explorer/shared`                                   | Designs shared with the reader                                |
+| Shared With Me | `/explorer/shared`                                   | Sites shared with the reader                                  |
 
 Home is the Explorer's landing view. The **Inbox** is what is outstanding for the reader now; what happened to one
 design is its **History**, on its menu ([History](history.md)). Recent has no sidebar row; its route
@@ -93,20 +93,20 @@ The retired `/explorer/activity` opens the Inbox, and the retired `/explorer/tim
 | --------- | --------------------------------- | ----------------------- | -------------------------- |
 | My Work   | `/explorer/all`, the My Work root | The root folders        | None                       |
 | Each team | `/explorer/team?id=<id>`          | The team's root folders | Member count, when above 1 |
-| Offline   | `/explorer/offline`               | None                    | Designs kept Offline       |
+| Offline   | `/explorer/offline`               | None                    | Sites kept Offline         |
 | Invites   | `/explorer/invites`               | None                    | Pending invites            |
 | New Team  | The team dialog, then the team    | None                    | None                       |
 
 - **Offline** is a Space of its own ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#offline-on-liveworkspaceapp) "Offline on
   liveworkspace.app"). liveworkspace.app can't read this browser's storage for livesites, so the editor sends the
-  index a pointer to each design it keeps Offline once its first change is saved (`OfflinePointerBoot`: its id, title
+  index a pointer to each site it keeps Offline once its first change is saved (`OfflinePointerBoot`: its id, title
   and last change, never content, at most 50, kept 45 days from the last send), and the Space lists them, flat (the
   local folders stay in the editor's Explorer panel), with their count, shown while it holds one. One sent from
-  another of the person's browsers shows as **Offline on another browser** and can't be opened. **Sync Design**
+  another of the person's browsers shows as **Offline on another browser** and can't be opened. **Sync Site**
   (signed in), **Delete** (asked first), **Move to Folder** and **Archive** run on livesites's action page
   (`/offline-action?do=…&id=…&return=…`), which does the one thing in this browser's storage and goes straight back.
-  Its designs are the reader's own ([designs kept Offline](#offline-designs)).
-- **The My Work root** lists its root folders, then its root designs, newest first. A team's root does the
+  Its sites are the reader's own ([sites kept Offline](#offline-designs)).
+- **The My Work root** lists its root folders, then its root sites, newest first. A team's root does the
   same for the team. The old Unsorted, Generated and Dynamic addresses still answer: `/explorer/unsorted` and
   `/explorer/dynamic` open the My Work root, `/explorer/generated` opens Search results filtered by
   `made-by:ai`.
@@ -135,25 +135,25 @@ The retired `/explorer/activity` opens the Inbox, and the retired `/explorer/tim
 
 - **Library** has no view of its own: activating it expands or collapses it. It opens by itself when one of its
   pages is the current view. Its **Image Gallery** is the person's images, read from livesites's API
-  (`/api/images`) with the designs each is used in; images are uploaded and deleted there.
+  (`/api/images`) with the sites each is used in; images are uploaded and deleted there.
 
 The group's title is **More**.
 
 ## Dragging to the Trash
 
-The sidebar's **Trash** row takes a design or a folder dragged onto it.
+The sidebar's **Trash** row takes a site or a folder dragged onto it.
 
-- **What drags.** Every design that drags to a folder today (its own, a team's, one in this browser; never one shared
+- **What drags.** Every site that drags to a folder today (its own, a team's, one in this browser; never one shared
   with the reader, nor one being renamed), and the reader's own folders: a folder card or folder row in the pane, and
   a folder row in the sidebar. A folder carries its own drag type, so a folder dropped on a folder is no drop: folders
   are not moved by dragging.
-- **The Trash wakes while anything drags.** As soon as a design or folder is picked up, the Trash row becomes a
+- **The Trash wakes while anything drags.** As soon as a site or folder is picked up, the Trash row becomes a
   target: a dashed rose edge round the row and its label reads **Drop to Trash**, so it can be found mid-drag.
 - **Over it, it opens up.** With the drag over it, the row fills with the solid brand colour, its label turns white
   and reads **Let go to trash it**, and its bin tips its lid (a small turn and grow). Never red: putting something in
   the Trash is undoable, not a warning.
 - **Let go, it swallows.** The drop goes through the same action as the item's own Delete, and the bin gives one short
-  bounce once the item is gone: a design moves to the Trash at once, with the **Design deleted** toast and its
+  bounce once the item is gone: a site moves to the Trash at once, with the **Design deleted** toast and its
   **Undo** ([Trash](trash.md)); a folder goes through **Delete Folder**, with its confirmation, and its contents move up
   to its parent ([Folders](folders.md)). Cancelling that confirmation keeps the folder, and the bin does not bounce.
 - **Leaving it, or letting go elsewhere**, puts the row back as it was. A drag of anything else (text, a file from the
@@ -165,12 +165,12 @@ The sidebar's **Trash** row takes a design or a folder dragged onto it.
   path).
 - **Phone**: the drawer's Trash row takes no drops (touch has no HTML drag).
 - The editor's Explorer panel is unchanged.
-- **Telemetry**: `UI·Selected·Sidebar.TrashDropDesign` / `Sidebar.TrashDropFolder` on a drop, beside the delete's own
+- **Telemetry**: `UI·Selected·Sidebar.TrashDropSite` / `Sidebar.TrashDropFolder` on a drop, beside the delete's own
   `Document·Deleted` / `Folder·Deleted`.
 
 ## Page titles follow the rows
 
-A view is named by its row, everywhere it is named: the page heading, the design title (`<label> | livesites`),
+A view is named by its row, everywhere it is named: the page heading, the site title (`<label> | livesites`),
 the breadcrumb and the help centre's copy. Routes stay as they are.
 
 | Row            | Route               | Page title     |
@@ -187,17 +187,17 @@ Home, and its breadcrumb leads back to it (**Home › Recent**).
 
 ## Visibility at a glance
 
-| Row           | Guest                  | Signed in              |
-| ------------- | ---------------------- | ---------------------- |
-| Overview      | All four               | All four               |
-| My Work       | Yes                    | Yes                    |
-| Teams         | None                   | One row per team       |
-| Offline       | While it holds designs | While it holds designs |
-| Invites       | No                     | While one is pending   |
-| New Team      | No                     | Yes                    |
-| Sign-in nudge | Yes                    | No                     |
-| Library       | Yes                    | Yes                    |
-| Trash         | Yes                    | Yes                    |
+| Row           | Guest                | Signed in            |
+| ------------- | -------------------- | -------------------- |
+| Overview      | All four             | All four             |
+| My Work       | Yes                  | Yes                  |
+| Teams         | None                 | One row per team     |
+| Offline       | While it holds sites | While it holds sites |
+| Invites       | No                   | While one is pending |
+| New Team      | No                   | Yes                  |
+| Sign-in nudge | Yes                  | No                   |
+| Library       | Yes                  | Yes                  |
+| Trash         | Yes                  | Yes                  |
 
 ## Expansion
 
@@ -242,7 +242,7 @@ The sidebar follows the WAI-ARIA tree pattern, one tree per group:
 - **Shift+F10** or the **Menu** key opens a folder row's (or My Work') menu, the same menu as its `⋯` button and a
   right-click.
 - Keys typed into a folder's inline rename field are the field's, never the tree's.
-- Every inline rename field (a folder's, a design's, New Folder's) is named "Rename <name>" for a screen reader
+- Every inline rename field (a folder's, a site's, New Folder's) is named "Rename <name>" for a screen reader
   (`InlineRenameInput`'s required `ariaLabel`): it replaces the row's label while open, and was announced only as
   "edit text" with the old name.
 - Focus is shown with a visible ring on the row (WCAG 2.2 AA focus appearance); mouse clicks show none.
@@ -258,7 +258,7 @@ stays inside, the page behind it does not scroll, and closing it hands focus bac
 ## The editor's Explorer
 
 The editor's Explorer, the panel under the menu button ([Folders: the editor's Explorer](folders.md#the-editors-explorer-editor--new)),
-is a small Explorer page beside the canvas: the same groups, rows and views, without leaving the design. It replaced
+is a small Explorer page beside the canvas: the same groups, rows and views, without leaving the site. It replaced
 a single stacked tree, which was cramped and sent half its rows off to the Explorer page.
 
 ### Layout
@@ -267,27 +267,27 @@ Top to bottom:
 
 1. **The panel header**: "Explorer", the `⋯` menu ([Folders](folders.md#the-editors-explorer-editor--new)) and Help;
    a phone's sheet drops the `⋯` menu, every entry of it a tap away there already.
-2. **The Current Design card**, when a design is open: its thumbnail, the label "Current Design", the
-   design's **name**, "Updated <relative time>". The design's **visibility badge** (the editor header's badge:
-   Private, Shared, Team or Offline, with its legend, [Offline Mode](../006-design/offline-mode.md)) sits
-   at the right of the label's row and its `⋯` (the design menu) at the right of the date's, so the name has the
+2. **The Current Site card**, when a site is open: its thumbnail, the label "Current Site", the
+   site's **name**, "Updated <relative time>". The site's **visibility badge** (the editor header's badge:
+   Private, Shared, Team or Offline, with its legend, [Offline Mode](../006-site/offline-mode.md)) sits
+   at the right of the label's row and its `⋯` (the site menu) at the right of the date's, so the name has the
    card's whole width. The badge's legend opens over everything, right-aligned under it, never clipped
    by the panel.
-   - **Click the name to rename it**, for someone who may rename the design (an Editor of their own or a shared
+   - **Click the name to rename it**, for someone who may rename the site (an Editor of their own or a shared
      design); hovering the name underlines it (dotted) and shows a pencil, the name's own width, never a block of
      fill. The name becomes a text field in place: Enter or leaving it saves, Escape keeps the old name, an empty name
      keeps the old one. For anyone else it is plain text.
-   - **A design kept only in this browser** (the index never holds it) still has its card, drawn from Offline's
-     list: livesites's picture of a local design, the **Offline** pill, "Updated <relative time>",
+   - **A site kept only in this browser** (the index never holds it) still has its card, drawn from Offline's
+     list: livesites's picture of a local site, the **Offline** pill, "Updated <relative time>",
      its name renamed by the editor's own rename (this browser's store; nothing goes to the index), and Offline's
-     menu (Open, Sync Design signed in, Delete Design asked first)
+     menu (Open, Sync Site signed in, Delete Site asked first)
      ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address-before-2026-12-12) "The Explorer on each app's address": the editors' panel).
 3. **The rail and the pane**, side by side on a desktop: the rail on the left lists the sections, the pane on the right
    shows the picked one.
 4. **The footer**: the product's surfaces as links, one row: **Home** (the landing page), **Explorer** (the Explorer
    page), **Help**. They are the product menu's entries but Telemetry; the editor
    header carries no product menu ([Live app: header](../007-editor/live-app.md)).
-5. **The sign-in note** for a signed-out guest: one quiet line under the Current Design card ("Keep your work. A free
+5. **The sign-in note** for a signed-out guest: one quiet line under the Current Site card ("Keep your work. A free
    account saves it across devices." with **Sign In**, on a phone "Keep your work." with **Sign In** alone so it stays one
    line), dismissible as the sign-in notice is.
 
@@ -297,16 +297,16 @@ rest, the rail 13rem wide; the pane's preview cards are compact, three across on
 is 42rem (every desktop popover). A dimmed **scrim** (translucent slate, a fade
 where motion is allowed) sits behind it on every screen size, over the canvas and its chrome and under the panel and
 its menus and dialogs; a press on it closes the panel and focus goes back to the menu button, as Esc does. The rail's
-**New Design** is 36 px tall (44 px on touch), never squeezed.
+**New Site** is 36 px tall (44 px on touch), never squeezed.
 
 While the panel is open, the trays that hang from the palette strip (a tab's "is empty" tray, the mode banners) step
 aside: the panel reaches under the strip and they would cover its header.
 
 ### The rail
 
-The rail opens with **New Design** (one click to a new design; a "New" chip first in the row on a phone), then the
+The rail opens with **New Site** (one click to a new site; a "New" chip first in the row on a phone), then the
 sidebar's three groups, Overview, Spaces and More, as one column of entries: Home, Inbox,
-Shared With Me; My Work, each team, Offline (while this browser holds designs or a local folder, with their
+Shared With Me; My Work, each team, Offline (while this browser holds sites or a local folder, with their
 count) and New Team (signed in); Library and Trash. Shared With Me carries its count (the panel reads no other feed until
 its section is shown). No
 Invites or sign-in nudge: those are the Explorer page's. A team's pane has a **Members** button that opens the
@@ -324,35 +324,35 @@ tooltip: the section's own, and the app switch with livesites's logo and, for Al
 content, which scrolls inside the pane with room round it. Every section is drawn for the pane from the same parts:
 **cards**: rows (a 60 × 44 thumbnail or tile, the name over one quiet line, a trailing slot for pills and the `⋯`
 menu) and two-column preview cards (a picture across the top, the name and a line under it), each a raised surface that
-lifts on hover, the open design's ringed in brand. Tiles take a tone by what they show (made: emerald, talked about:
+lifts on hover, the open site's ringed in brand. Tiles take a tone by what they show (made: emerald, talked about:
 sky, shared: violet, moved: amber, removed: rose, changed: brand);
 **section headings** (small capitals with an action at the end), the Explorer's **illustrated empty state** at a
 compact size, skeleton rows while loading, and one line with **Try Again** when a read fails.
 
-| Section        | The pane shows                                                                                                                                                                                                                                                                                                       | Action     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Home           | **Most Used** and **Recent**: up to eight designs (most used, then most recent), never the one open, as cards (four per row) with **See all** (Recent); when the open one is the only one, the empty state says "Nothing else yet" rather than "No designs yet".                                                     | None       |
-| Inbox          | The Inbox ([Inbox](inbox.md)): assigned to you, you assigned, open comment threads                                                                                                                                                                                                                                   | None       |
-| Shared With Me | The designs shared with the reader, as rows                                                                                                                                                                                                                                                                          | None       |
-| My Work        | The root folders as preview cards (their counts on the picture), then the root designs as rows; a folder opens **in the pane** under the import and export screens' back bar (back to the folder above, the folder as its chip). New Folder makes the folder in the one open here; a folder's New Subfolder opens it | New Folder |
-| Offline        | Its local folders as cards, then the designs kept only in this browser, each a row with a compact mark, opening in the editor; signed in, **Sync Design** runs in place                                                                                                                                              | None       |
-| A team         | The team's folders, then its designs, the same way                                                                                                                                                                                                                                                                   | New Folder |
-| Library        | The Image Gallery, read over livesites's own API (`/api/images`, the sites registry's `imagesPath`) with the person's Bearer (`apps/live/lib/explorer-library.ts`)                                                                                                                                                   | None       |
-| Trash          | A line on the 30 days, then each deleted design as a row with **Restore** and **Delete** as icon buttons named by their tooltips (Delete asked first)                                                                                                                                                                | None       |
+| Section        | The pane shows                                                                                                                                                                                                                                                                                                     | Action     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Home           | **Most Used** and **Recent**: up to eight sites (most used, then most recent), never the one open, as cards (four per row) with **See all** (Recent); when the open one is the only one, the empty state says "Nothing else yet" rather than "No sites yet".                                                       | None       |
+| Inbox          | The Inbox ([Inbox](inbox.md)): assigned to you, you assigned, open comment threads                                                                                                                                                                                                                                 | None       |
+| Shared With Me | The sites shared with the reader, as rows                                                                                                                                                                                                                                                                          | None       |
+| My Work        | The root folders as preview cards (their counts on the picture), then the root sites as rows; a folder opens **in the pane** under the import and export screens' back bar (back to the folder above, the folder as its chip). New Folder makes the folder in the one open here; a folder's New Subfolder opens it | New Folder |
+| Offline        | Its local folders as cards, then the sites kept only in this browser, each a row with a compact mark, opening in the editor; signed in, **Sync Site** runs in place                                                                                                                                                | None       |
+| A team         | The team's folders, then its sites, the same way                                                                                                                                                                                                                                                                   | New Folder |
+| Library        | The Image Gallery, read over livesites's own API (`/api/images`, the sites registry's `imagesPath`) with the person's Bearer (`apps/live/lib/explorer-library.ts`)                                                                                                                                                 | None       |
+| Trash          | A line on the 30 days, then each deleted site as a row with **Restore** and **Delete** as icon buttons named by their tooltips (Delete asked first)                                                                                                                                                                | None       |
 
-- **Every design the pane shows** (a place's rows and Home's cards)
+- **Every site the pane shows** (a place's rows and Home's cards)
   carries the Explorer page's design menu (`⋯`, right-click, Shift+F10), the same verbs as on the Explorer page. The
   `⋯` shows on hover or focus under a mouse, always on a touch screen.
-- **Rows with designs**: a design row shows its thumbnail and "Updated <relative time>"; activating it opens the
-  design; it carries the design menu, and, for an offline
-  design, the Offline pill; the open design's row is the current one. A folder row shows its counts ("2
-  folders · 5 designs") and opens the folder in the pane; Up and Down move between rows.
-- **Filing.** One of the reader's own design rows drags onto a personal folder row (resting on it opens it), or onto
+- **Rows with sites**: a site row shows its thumbnail and "Updated <relative time>"; activating it opens the
+  design; it carries the site menu, and, for an offline
+  design, the Offline pill; the open site's row is the current one. A folder row shows its counts ("2
+  folders · 5 sites") and opens the folder in the pane; Up and Down move between rows.
+- **Filing.** One of the reader's own site rows drags onto a personal folder row (resting on it opens it), or onto
   the My Work rail entry to file it at the root ([Folders: drag-and-drop](folders.md#the-editors-explorer-editor--new)).
   A personal folder row carries the folder menu plus Show in Explorer; a team folder row carries the team folder verbs
   the session may use; My Work carries its Use as Default for menu.
 - **An empty place** says so in the Explorer's empty state: "Nothing shared with you yet", "Nothing in this browser",
-  "No designs yet", "This folder is empty", "You’re all caught up", "No activity yet", "Nothing in the Trash right
+  "No sites yet", "This folder is empty", "You’re all caught up", "No activity yet", "Nothing in the Trash right
   now".
 - **Motion**: picking a section slides its content in, opening a folder slides its contents in, and rows and cards
   cascade in as they arrive (the dialogs' view and row motions, a fade alone under reduced motion).
@@ -363,7 +363,7 @@ compact size, skeleton rows while loading, and one line with **Try Again** when 
 
 The panel is a **sheet** under the menu button: the canvas's full width, edge to edge, reaching down to the tab bar,
 and it **opens on Home every time** (a pick lasts while it is open and is not remembered). The rail becomes a **row of
-section chips** under the Current Design card, scrolling sideways, the picked chip filled and scrolled into view;
+section chips** under the Current Site card, scrolling sideways, the picked chip filled and scrolled into view;
 the chips are squared (rounded corners, not pills), 36 px to the eye with a 44 px tap. The pane fills the rest of the
 sheet's height above its footer, its header tight under the chips, its header actions their glyph alone, and the
 footer links spread across its width (scrolling sideways should they not fit; below 360 px they drop their icons, so all
@@ -374,26 +374,26 @@ pinned footer, rather than leaving the pane a sliver.
 ### Keyboard and ARIA
 
 The rail is a `nav` named "Explorer sections" of buttons; Up and Down move between entries (Left and Right on a phone's
-chip row), Enter or Space picks one. The pane's rows are lists of buttons named by the design or folder (the open
-design's `aria-current`); Up and Down move between them, Enter opens one, and the `⋯` menu, right-click or Shift+F10
+chip row), Enter or Space picks one. The pane's rows are lists of buttons named by the site or folder (the open
+site's `aria-current`); Up and Down move between them, Enter opens one, and the `⋯` menu, right-click or Shift+F10
 opens its menu. A folder's breadcrumb is a `nav` named "Folder path". The footer is a `nav` named "Go to".
 
 ### Who may do what
 
-The panel is the reader's own: it lists their designs and views whatever the open design's share role. Renaming
+The panel is the reader's own: it lists their sites and views whatever the open site's share role. Renaming
 from the card follows the editor's rename (an Editor only); a Participant or Viewer sees the name as text.
 
-## offline designs
+## offline sites
 
-A design saved only in this browser ([Offline Mode](../006-design/offline-mode.md)) is the reader's own: it counts
-wherever the reader's own designs count (Space `mine`, owner "You"), the same as a design in My Work. Every
+A site saved only in this browser ([Offline Mode](../006-site/offline-mode.md)) is the reader's own: it counts
+wherever the reader's own sites count (Space `mine`, owner "You"), the same as a site in My Work. Every
 row and card of one, wherever it is listed (folders, Offline, Recent, Search results, the
 editor's Explorer, the Trash), carries the **Offline** pill
-([Offline Mode: Offline pill](../006-design/offline-mode.md#offline-pill)).
+([Offline Mode: Offline pill](../006-site/offline-mode.md#offline-pill)).
 
-The editor header names such a design with the matching **Offline** badge. Home's Recent carries the
-same pill (`ThisBrowserPill`) on the design's card, which is the same size and shape as the rest of its group, with
-the same ⋯ menu and right-click (Open, Sync Design) and the same drag: to the Trash, deleted for good after a
+The editor header names such a site with the matching **Offline** badge. Home's Recent carries the
+same pill (`ThisBrowserPill`) on the site's card, which is the same size and shape as the rest of its group, with
+the same ⋯ menu and right-click (Open, Sync Site) and the same drag: to the Trash, deleted for good after a
 confirmation where the host can; to a folder, synced to the account first
 ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Offline on Home",
 [Explorer Home](explorer-home.md)).
@@ -401,7 +401,7 @@ confirmation where the host can; to a folder, synced to the account first
 ## Telemetry
 
 Each sidebar activation emits `UI / Selected / Sidebar.<Row>`, where `<Row>` is the row kind from a closed set (Home,
-Inbox, SharedWithMe, MyDesigns, Folder, Team, TeamFolder, Invites, NewTeam, ThisBrowser, Library, ImageGallery,
+Inbox, SharedWithMe, MySites, Folder, Team, TeamFolder, Invites, NewTeam, ThisBrowser, Library, ImageGallery,
 Trash), never a name or id
 ([Telemetry](../017-telemetry/telemetry.md)). Creating the team is still `Team / Created`. The Inbox row was the Activity row, and
 `Sidebar.Activity` (and `ExplorerPanel.Activity`) stay readable on the dashboard as its history.

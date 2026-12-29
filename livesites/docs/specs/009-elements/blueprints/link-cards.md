@@ -30,7 +30,7 @@ Scope, by file:
 | `apps/live/components/canvas/editor-canvas-host/useEditCanvasProps.ts`         | `onEditLink: isReadOnly ? undefined : setLinkPickerOpenForId`                                                             |
 | `apps/live/components/dialogs/LinkPickerDialog.tsx`                            | The shared link editor                                                                                                    |
 | `apps/live/components/palette/tile-defs/concept-tiles.tsx`                     | `tools:link-card` tile                                                                                                    |
-| `apps/live/app/design/[id]/useElementCreation.ts`                              | `addLinkCard`: arms the draw gesture                                                                                      |
+| `apps/live/app/site/[id]/useElementCreation.ts`                                | `addLinkCard`: arms the draw gesture                                                                                      |
 | `apps/live/hooks/canvas/useShapeDrawing.ts`                                    | Commit: `track('Element', 'Added', 'LinkCard')`                                                                           |
 | `apps/live/lib/search.ts`                                                      | Palette search entry                                                                                                      |
 

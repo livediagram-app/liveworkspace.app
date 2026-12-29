@@ -36,7 +36,7 @@ livesites sends the rest, two kinds:
    liveworkspace account are gone.
 
 [Account settings & email notifications](profile-and-email-notifications.md) adds a further opt-out
-notification, **someone joined my design**, read from the person's
+notification, **someone joined my site**, read from the person's
 [User preferences](../007-editor/user-preferences.md), set in the Settings dialog.
 
 **Notifications (same gate + best-effort `ctx.waitUntil` contract):**
@@ -48,7 +48,7 @@ notification, **someone joined my design**, read from the person's
    **First share** (opt-out `notifyMilestones`) is the same, claimed as
    `firstShare` when an owner makes their first share link.
 3. **New comment** (#1, opt-out `notifyComments`): when someone other than the
-   owner comments on a design (either comment path), the owner is emailed
+   owner comments on a site (either comment path), the owner is emailed
    **immediately** (no cron). Never includes the comment text. On the tab save
    it counts only the saver's own new comments: a save can carry a peer's
    comment that reached the saver live first, and that is not the saver
@@ -58,7 +58,7 @@ notification, **someone joined my design**, read from the person's
 5. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the
    recipient in a comment ([Comment mentions](../012-collaboration/comment-mentions.md)). Unlike the owner's new-comment email it
    quotes the comment (the first 280 characters): the recipient was named in
-   it, and the design is in their own team's library.
+   it, and the site is in their own team's library.
 
 The opt-out notification categories (`notifyComments`, `notifyMilestones`,
 `notifyMentions`, `notifyActionAssigned`) join the [Account settings & email notifications](profile-and-email-notifications.md) pair in `getNotificationPrefs`
@@ -103,7 +103,7 @@ or not telemetry is on.
 
 ## 5. Activity
 
-When an owner saves their own design (a create, or a tab save by the owner), the
+When an owner saves their own site (a create, or a tab save by the owner), the
 api reports **activity** to the accounts Worker (`reportActivity`,
 `reportOwnerActivity`), which is what its win-back email reads. Reports are
 throttled to once a minute per owner and design in each isolate, so a minute of
@@ -159,8 +159,8 @@ name, or a recipient count.
 ## 7. Privacy / security
 
 - Authenticated-only; the address is the verified token claim, never input.
-- No design content, names, or anything the user typed is ever in an email
-  beyond what the notification is about (a design's name, a team the two share)
+- No site content, names, or anything the user typed is ever in an email
+  beyond what the notification is about (a site's name, a team the two share)
   and the user's own email.
 - Off without the binding; a deployment opts in by declaring it, with a sender on an onboarded domain
   (keeps [Open source + distribution](../002-project-scope/open-source-and-business-model.md) intact: no required SaaS call).

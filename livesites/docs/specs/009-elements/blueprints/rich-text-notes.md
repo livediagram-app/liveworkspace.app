@@ -16,7 +16,7 @@ Scope, by file:
 | `apps/live/components/panels/EditorAnchoredPopovers.tsx`                        | Mounts `NotePopover`; lifecycle telemetry on commit                              |
 | `apps/live/components/notes/NotePopover.tsx`                                    | The anchored shell: position, flip, outside-click commit, Delete note            |
 | `apps/live/components/notes/NoteRichTextEditor.tsx`                             | The contentEditable surface and its keys                                         |
-| `apps/live/components/notes/useNoteRichTextSession.ts`                          | Note session over the shared design hook (`collapsedScope: 'word'`)              |
+| `apps/live/components/notes/useNoteRichTextSession.ts`                          | Note session over the shared site hook (`collapsedScope: 'word'`)                |
 | `apps/live/components/notes/NoteFormatToolbar.tsx`                              | Docked toolbar and the inline link field                                         |
 | `../packages/workbench/src/components/notes/NoteRichText.tsx`                   | The one read-only renderer; `runsToLines`, `noteRuns`                            |
 | `../packages/workbench/src/components/notes/note-run-style.ts`                  | Note typography; `noteRunHref`, `noteRunStyle`                                   |
@@ -210,7 +210,7 @@ response.
 
 ## Data and persistence
 
-- **Persisted:** `note`, `noteRich` on the element, in the tab JSON (the design's Durable Object or IndexedDB), through the
+- **Persisted:** `note`, `noteRich` on the element, in the tab JSON (the site's Durable Object or IndexedDB), through the
   normal tab sync.
 - **Never persisted:** `noteOpenId`, the popover position, the link field's draft, `ActiveFormat`.
 - **Readers of the mirror:** the note indicator's has-a-note test (`buildIndicatorItems`), the menu's Add / Edit Note

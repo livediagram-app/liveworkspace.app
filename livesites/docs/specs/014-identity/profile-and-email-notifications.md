@@ -91,14 +91,14 @@ Account self-deletion (`DELETE /api/account`, `apps/api/src/routes/account.ts`; 
 type-your-email confirmation, then the code emailed to the account) is the **Delete account** row on Settings › Account's Danger Zone, its one home. It
 removes livesites's data first, then closes the liveworkspace account, which closes it in every liveworkspace app
 ([Auth + guest access](auth-and-guest-access.md) "Deleting an account"): the data first, so a failure leaves a
-signed-in person who can try again. The person's own designs go for good through the index, **including every one
+signed-in person who can try again. The person's own sites go for good through the index, **including every one
 in their [Trash](../013-workspace/trash.md)**, which the dialog and the Danger Zone row both say; ten at a time and up to
-1,000 a run, so a person with more is told to try again. Team designs stay with the team.
+1,000 a run, so a person with more is told to try again. Team sites stay with the team.
 
-**Teams on deletion** are liveworkspace's: the accounts Worker removes the memberships and hands a team's designs on
+**Teams on deletion** are liveworkspace's: the accounts Worker removes the memberships and hands a team's sites on
 ([liveworkspace/docs/specs/003-accounts/accounts.md](../../../../liveworkspace/docs/specs/003-accounts/accounts.md) "Teams"). When the index reports the
 closed account (`personClosed`, `apps/api/src/routes/internal-items.ts`), livesites removes what it keeps for them
-beside their designs (their images) and their name from each design of someone else's that names them.
+beside their sites (their images) and their name from each site of someone else's that names them.
 
 ## 2. Capabilities gains `emailEnabled`
 
@@ -117,11 +117,11 @@ Per-user flags, kept with the **same preferences** as the editor flags
 with `localStorage` and moved by the sign-up migration. `notifyInviteResponse`,
 `notifyComments`, `notifyMilestones`, `notifyActionAssigned` and
 `notifyMentions` are shared by every liveworkspace app (the All scope, so the
-Settings dialog marks them **All apps**); `notifyDesignJoin` is livesites's own:
+Settings dialog marks them **All apps**); `notifySiteJoin` is livesites's own:
 
 ```ts
 // added to UserPreferences (docs/specs/007-editor/user-preferences.md)
-notifyDesignJoin?: boolean;     // someone first opens one of my shared designs
+notifySiteJoin?: boolean;     // someone first opens one of my shared sites
 notifyInviteResponse?: boolean;  // someone accepts/declines a team invite I (an admin) sent
 notifyMentions?: boolean;        // a teammate @-mentions me in a comment (docs/specs/012-collaboration/comment-mentions.md)
 ```
@@ -131,7 +131,7 @@ toggle is an opt-**out**, mirroring [User preferences](../007-editor/user-prefer
 profile page reads/writes them through the existing
 `readUserPreferences` / `writeUserPreferences(prefs, ownerId)` round-trip, so
 a flip is saved to the account and syncs across devices and apps. Each flip emits
-`UI` / `Toggled` / `NotifyDesignJoin{On,Off}` /
+`UI` / `Toggled` / `NotifySiteJoin{On,Off}` /
 `NotifyInviteResponse{On,Off}` telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)) before persisting.
 
 ### Server-side read
@@ -152,28 +152,28 @@ request's critical path, the same contract as every [Transactional email](transa
 addresses come only from trusted server state (the account's verified
 address, asked of the accounts Worker), never from a client header.
 
-### a. Someone joins my design: `notifyDesignJoin`
+### a. Someone joins my site: `notifySiteJoin`
 
-The signal is **a new person opening one of my shared designs for the first
+The signal is **a new person opening one of my shared sites for the first
 time**. liveworkspace's index records every visit through a link, and on a person's first it sends livesites a
-join notice (`notice`, `apps/api/src/routes/internal-items.ts`), which the api answers with the design room's
+join notice (`notice`, `apps/api/src/routes/internal-items.ts`), which the api answers with the site room's
 `joined(personId)` and `Document·Joined` by the link's level. A guest visit is counted as `Document·Joined` but never
 emails: a guest token is free to get, so every fresh guest would be another first visit. The room's
-`notifyDesignJoin`:
+`notifySiteJoin`:
 
 - no-ops unless `emailEnabled(env)`;
 - resolves the owner's verified address from their liveworkspace account (so
   it only fires for a signed-in owner; a guest-owned design has no address
   and is silently skipped);
-- no-ops when the owner's `notifyDesignJoin` pref is `false`;
+- no-ops when the owner's `notifySiteJoin` pref is `false`;
 - no-ops unless it wins the per-design throttle: at most one join email per
-  design per 15 minutes (claimed inside the design's Durable Object, which sends the email,
-  `apps/api/src/email/notifications.ts` `notifyDesignJoin`; the new-comment email's rule
+  design per 15 minutes (claimed inside the site's Durable Object, which sends the email,
+  `apps/api/src/email/notifications.ts` `notifySiteJoin`; the new-comment email's rule
   on its own claim);
 - otherwise sends the **design-joined** email: "Someone just opened
-  _{design name}_", with a CTA back to the design.
+  _{design name}_", with a CTA back to the site.
 
-The design **name** is the recipient owner's _own_ content going back to
+The site **name** is the recipient owner's _own_ content going back to
 them, so including it does not widen the [Transactional email](transactional-email.md) §7 content rule (which is
 about not leaking _other_ users' content). The joiner's display name is
 included when known (the owner already sees it in live presence and the
@@ -187,13 +187,13 @@ so an active collaborator doesn't generate a mail per reload. This is the
 only server-observable "join" signal; live-room reconnects in the Durable
 Object are deliberately **not** wired (they'd be far too chatty).
 
-### Someone asks for access (`notifyDesignJoin`)
+### Someone asks for access (`notifySiteJoin`)
 
 The same switch holds the **access requested** email
 ([Request Access](../../../../liveworkspace/docs/specs/004-index/request-access.md#the-emails)): a signed-in person
-asked for access to a design you manage, from its Not Found screen or a live embed's no-access card. It names them,
+asked for access to a site you manage, from its Not Found screen or a live embed's no-access card. It names them,
 quotes their note and opens the Inbox on the request, where **Share** grants it in one click. The index's limits are its
-only throttle: one per person and design a week, at most ten a design a day. When you share it, the person who asked
+only throttle: one per person and design a week, at most ten a site a day. When you share it, the person who asked
 gets the **access granted** email, which no switch holds back: they asked for it.
 
 ### b. Someone responds to a team invite: `notifyInviteResponse`
@@ -211,7 +211,7 @@ Settings because it is a setting every app shares.
 - Signed-in only; every recipient address comes from verified server state,
   never a client header (consistent with [Teams](../013-workspace/teams.md)'s removal of
   `X-Owner-Email` and [Transactional email](transactional-email.md) §7).
-- The only user-influenced strings in a notification body (a design name, a
+- The only user-influenced strings in a notification body (a site name, a
   joiner name) are HTML-escaped, and each is
   either the recipient's own content or already known to the recipient.
 - Off by default at the deployment level (no `EMAIL` binding → no sends, no

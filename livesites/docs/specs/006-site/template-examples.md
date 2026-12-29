@@ -1,7 +1,7 @@
 # Template example content
 
 A template a person picks lands with example values that show how it is used: the Dashboard wireframe's chart
-figures, a wireframe's sample sentences. **Clear Example Content** empties them in one step and keeps the design: every element, where it is and how
+figures, a wireframe's sample sentences. **Clear Example Content** empties them in one step and keeps the site: every element, where it is and how
 it looks, ready to fill in fresh. It is liveplanner's Clear Example Cards for a canvas (Work Tracker 1181). The
 engineering detail, shared by livediagram, livedocuments and livesites, is in
 [liveworkspace's blueprint](../../../../liveworkspace/docs/specs/002-architecture/blueprints/template-examples.md).
@@ -43,7 +43,7 @@ glyph, **"Example content shows how this works."**, and two buttons.
 - Either way no example is left, so the tray goes, for everyone on the tab. Undo brings it back with the values.
 
 The tray appears as soon as the template lands, and stays while any untouched example is on the tab. It belongs to
-the tab: each tab of a design answers for its own. It is a standing message: it steps aside while a mode's message
+the tab: each tab of a site answers for its own. It is a standing message: it steps aside while a mode's message
 takes its place, and without the strip it stands at the top centre. On a phone the buttons alone show. A page
 framed while it shows (landing, Fit to Screen, Shift+1, a page's label) centres below the tray too, so the tray never
 covers the page's name or its bar. When the tray goes (Clear Example Content, Keep It) the page stays where it is; the
@@ -55,5 +55,5 @@ the telemetry site's Look & Feel stack. The help centre's Templates article expl
 
 ## Who sees it
 
-Only an **Editor**: it changes the design's content. A **Participant** and a **Viewer** never see it. Not in zen, an
+Only an **Editor**: it changes the site's content. A **Participant** and a **Viewer** never see it. Not in zen, an
 embed or on a locked tab.

@@ -16,7 +16,7 @@ been reorganised into the buckets below.
   (`useFolders.ts`, `useTeams.ts`).
 
 The blessed counter-example already in the tree is `apps/live/lib/api/*`,
-which is split by domain (`designs.ts`, `tabs.ts`, `share.ts`, …). A new
+which is split by domain (`sites.ts`, `tabs.ts`, `share.ts`, …). A new
 contributor can find the persistence boundary instantly; finding "the
 canvas components" means scrolling 157 alphabetised entries. This is the
 flat-directory half of the consistency review (item #9); it complements
@@ -58,11 +58,11 @@ Rules:
 - Cross-app primitives keep migrating to `@livesites/ui` (see review #4/#5:
   `Button`, `TextInput`); domain folders are for app-local code.
 
-## `apps/live/app/design/[id]/editor-state/`
+## `apps/live/app/site/[id]/editor-state/`
 
-The editor's state, one slice per concern (`use<Concern>.ts`), composed in a fixed order by `app/design/[id]/useEditorState.ts`,
+The editor's state, one slice per concern (`use<Concern>.ts`), composed in a fixed order by `app/site/[id]/useEditorState.ts`,
 and `editor-view.ts`, the view-model built from them ([architecture](../../development/architecture.md#editor-state)).
-Slice names come from the vocabulary every product's editor shares (`useEditorDesign`, `useEditorSelection`,
+Slice names come from the vocabulary every product's editor shares (`useEditorSite`, `useEditorSelection`,
 `useEditorTools`, `useEditorViewport`, `useEditorCollaboration`, `useEditorPersistence`, `useEditorComments`,
 `useEditorUndoState`, ...); a product-only concern is `useEditor<Name>` (`useEditorComponents`).
 

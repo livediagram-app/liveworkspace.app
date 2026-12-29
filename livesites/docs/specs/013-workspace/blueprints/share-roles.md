@@ -1,6 +1,6 @@
 # Share roles: blueprint
 
-Share links, their levels and who may reach a design are liveworkspace's index's
+Share links, their levels and who may reach a site are liveworkspace's index's
 ([One Explorer: contracts](../../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#sharing-and-access)), and the
 Share dialog is the shared one from `@liveworkspace/explorer`. This blueprint covers what livesites builds on them:
 the level on a session, the room's op gate and the participant content rule.
@@ -15,26 +15,26 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 
 ## Scope, by file
 
-| File                                                                                                                                                                         | Role                                                                                                                                 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `../packages/api-schema/src/access-levels.ts`                                                                                                                                | `ACCESS_LEVELS`, `AccessLevel`, the ladder, `parseStoredLevel`, `LEVEL_TELEMETRY_TYPE`                                               |
-| `packages/design/src/participant-content.ts`                                                                                                                                 | The participant content rule: `applyParticipantOp`, `participantTabChange`, field sets                                               |
-| `packages/design/src/element-types.ts`, `validate.ts`                                                                                                                        | `addedBy?: string` on `StickyElement` and `TextElement`; validated                                                                   |
-| `apps/api/src/routes/context.ts`                                                                                                                                             | `gateEdit`, `gateParticipate` on the index's grant                                                                                   |
-| `apps/api/src/adder-key.ts`                                                                                                                                                  | `adderKeyFor(designId, ownerId)`                                                                                                     |
-| `apps/api/src/routes/design-room-routes.ts`                                                                                                                                  | The ticket carries `adderKey` for a Participant; the upgrade forwards `X-Verified-Adder`                                             |
-| `apps/api/src/design-room/design-room.ts`, `apps/api/src/design-room/design-room-frames.ts`, `room-op-gate.ts`, `design-room-rules.ts`                                       | Level on the session; op gate by kind; participant `el` ops through the tab write queue                                              |
-| `apps/api/src/room-participant.ts`                                                                                                                                           | The per-socket pending cap (`PARTICIPANT_PENDING_MAX`, `@liveworkspace/api-kit/participant-pending`)                                 |
-| `apps/api/src/participant-write.ts`                                                                                                                                          | `writeParticipantOp`: compare-and-swap writes of the rule's output                                                                   |
-| `packages/agent-verbs/src/mcp/schema.ts`                                                                                                                                     | `share_design.role` takes three levels, default `participate`                                                                        |
-| `apps/live/lib/editor-capabilities.ts`                                                                                                                                       | `resolveEditorCapabilities`, `EditorCapabilities`                                                                                    |
-| `apps/live/app/design/[id]/*` (`useParticipantSession`, `useEditorState`, `tab-save-flow`)                                                                                   | `sessionRole: AccessLevel`; `can`; the participant save flow                                                                         |
-| `apps/live/lib/collaborator-roster.ts`                                                                                                                                       | Participant badge                                                                                                                    |
-| `../packages/api-kit/src/hidden-people.ts` (new)                                                                                                                             | Ids a Viewer sees: `peopleForReader`, `hidePeople`, `copyDataWithoutPeople`, `frameForViewer`, `viewerOwnIds`, `restoreHiddenPeople` |
-| `apps/api/src/routes/design-subresource-routes.ts`, `component-redact.ts`, `routes/component-routes.ts`, `routes/comment-routes.ts`                                          | A Viewer's reads go through `peopleForReader`                                                                                        |
-| `apps/api/src/design-room/design-content.ts`                                                                                                                                 | A non-owner's copy through `copyDataWithoutPeople`                                                                                   |
-| `apps/api/src/design-room/design-room-presence.ts` (`../packages/index-app/src/room/sessions/sockets.ts`), `design-room/design-room-frames.ts`, `design-room/design-room.ts` | `viewerOf` (cached per socket on `viewers`); Viewer frames and catch-ups hide ids                                                    |
-| `apps/api/src/routes/tab-put-route.ts`, `changesets/submit.ts`                                                                                                               | Saves put hidden ids back with `restoreHiddenPeople`                                                                                 |
+| File                                                                                                                                                             | Role                                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `../packages/api-schema/src/access-levels.ts`                                                                                                                    | `ACCESS_LEVELS`, `AccessLevel`, the ladder, `parseStoredLevel`, `LEVEL_TELEMETRY_TYPE`                                               |
+| `packages/design/src/participant-content.ts`                                                                                                                     | The participant content rule: `applyParticipantOp`, `participantTabChange`, field sets                                               |
+| `packages/design/src/element-types.ts`, `validate.ts`                                                                                                            | `addedBy?: string` on `StickyElement` and `TextElement`; validated                                                                   |
+| `apps/api/src/routes/context.ts`                                                                                                                                 | `gateEdit`, `gateParticipate` on the index's grant                                                                                   |
+| `apps/api/src/adder-key.ts`                                                                                                                                      | `adderKeyFor(siteId, ownerId)`                                                                                                       |
+| `apps/api/src/routes/site-room-routes.ts`                                                                                                                        | The ticket carries `adderKey` for a Participant; the upgrade forwards `X-Verified-Adder`                                             |
+| `apps/api/src/site-room/site-room.ts`, `apps/api/src/site-room/site-room-frames.ts`, `room-op-gate.ts`, `site-room-rules.ts`                                     | Level on the session; op gate by kind; participant `el` ops through the tab write queue                                              |
+| `apps/api/src/room-participant.ts`                                                                                                                               | The per-socket pending cap (`PARTICIPANT_PENDING_MAX`, `@liveworkspace/api-kit/participant-pending`)                                 |
+| `apps/api/src/participant-write.ts`                                                                                                                              | `writeParticipantOp`: compare-and-swap writes of the rule's output                                                                   |
+| `packages/agent-verbs/src/mcp/schema.ts`                                                                                                                         | `share_site.role` takes three levels, default `participate`                                                                          |
+| `apps/live/lib/editor-capabilities.ts`                                                                                                                           | `resolveEditorCapabilities`, `EditorCapabilities`                                                                                    |
+| `apps/live/app/site/[id]/*` (`useParticipantSession`, `useEditorState`, `tab-save-flow`)                                                                         | `sessionRole: AccessLevel`; `can`; the participant save flow                                                                         |
+| `apps/live/lib/collaborator-roster.ts`                                                                                                                           | Participant badge                                                                                                                    |
+| `../packages/api-kit/src/hidden-people.ts` (new)                                                                                                                 | Ids a Viewer sees: `peopleForReader`, `hidePeople`, `copyDataWithoutPeople`, `frameForViewer`, `viewerOwnIds`, `restoreHiddenPeople` |
+| `apps/api/src/routes/site-subresource-routes.ts`, `component-redact.ts`, `routes/component-routes.ts`, `routes/comment-routes.ts`                                | A Viewer's reads go through `peopleForReader`                                                                                        |
+| `apps/api/src/site-room/site-content.ts`                                                                                                                         | A non-owner's copy through `copyDataWithoutPeople`                                                                                   |
+| `apps/api/src/site-room/site-room-presence.ts` (`../packages/index-app/src/room/sessions/sockets.ts`), `site-room/site-room-frames.ts`, `site-room/site-room.ts` | `viewerOf` (cached per socket on `viewers`); Viewer frames and catch-ups hide ids                                                    |
+| `apps/api/src/routes/tab-put-route.ts`, `changesets/submit.ts`                                                                                                   | Saves put hidden ids back with `restoreHiddenPeople`                                                                                 |
 
 The Share dialog's three cards (`LEVEL_PASS`, `RolePicker`) are `packages/explorer/src/dialogs/share/`'s.
 
@@ -68,7 +68,7 @@ Doors by level (server):
 | Room: `reaction`                                                                        | participate                       |
 | Room: `el` (`add`, `update`, `remove`) through the participant rule                     | participate                       |
 | Placement claim (`POST /api/images/grants`): the caller's own pictures                  | participate                       |
-| Tab PUT, tab DELETE, design PUT; room `tab`, `tab-meta`, `design-meta`, `el` `reorder`  | edit                              |
+| Tab PUT, tab DELETE, design PUT; room `tab`, `tab-meta`, `site-meta`, `el` `reorder`    | edit                              |
 | Room: `el-delta` `check`, `comment-*`; `drag-preview`                                   | edit                              |
 
 An Editor's `el` op is relayed as today. A Participant's `el` op takes the participant path:
@@ -76,8 +76,8 @@ An Editor's `el` op is relayed as today. A Participant's `el` op takes the parti
 1. **Gate.** The session's level is `participate`, the op's tab passes the tab-scope check, and the op kind is `add`,
    `update` or `remove`. A `reorder` is dropped.
 2. **Queue.** The op joins the room's tab write queue (`tabWriteQueue`, SR2), so
-   participant writes on a design run one at a time.
-3. **Write.** `writeParticipantOps(env, { designId, tabId, ops: [op], adderKey })` reads the stored tab, runs
+   participant writes on a site run one at a time.
+3. **Write.** `writeParticipantOps(env, { siteId, tabId, ops: [op], adderKey })` reads the stored tab, runs
    `applyParticipantOp` and compare-and-swaps the result (up to `TAB_CAS_MAX_ATTEMPTS`).
    The ops waiting on one tab drain together (`TabChangeQueue`, `@liveworkspace/api-kit/tab-swap`): one read, each op
    applied in order to the tab the op before it produced, one write. Each op is answered exactly as it would be
@@ -123,10 +123,10 @@ element's update must leave it addable, else `refused` (`not-holdable`).
 - On its own element a Participant cannot change `locked`, and an update that lands it on a locked layer is refused
   `locked`.
 
-Adder key: `adderKeyFor(designId, ownerId)` is the first `ADDER_KEY_LENGTH` hex characters of
-SHA-256(`livesites:adder:v1:<designId>:<ownerId>`) (SR4). The ticket mint stores it on the ticket when the
+Adder key: `adderKeyFor(siteId, ownerId)` is the first `ADDER_KEY_LENGTH` hex characters of
+SHA-256(`livesites:adder:v1:<siteId>:<ownerId>`) (SR4). The ticket mint stores it on the ticket when the
 effective level is `participate` and an owner resolves, and answers it beside the ticket (`RoomTicketResponse`) so the
-editor knows which elements are its own; the upgrade forwards it as `X-Verified-Adder` and the design id as
+editor knows which elements are its own; the upgrade forwards it as `X-Verified-Adder` and the site id as
 `X-Verified-Design` (both set on every path, empty when none); the room keeps both on the attachment. A Participant
 session always mints a ticket. A Participant session without one (an older
 bundle's `?s=` upgrade, or a failed mint) may update but never add or remove (SR5).
@@ -158,7 +158,7 @@ held back.
 
 A Participant's save: the autosave runs for a Participant, but takes the participant branch
 (`relayParticipantChanges`): the ops are `diffToElementOps(before, after)` without `reorder`, sent over the socket as
-`el` ops; no tab PUT, no tab delete, no design metadata, no whole `tab`. The socket being closed fails the save,
+`el` ops; no tab PUT, no tab delete, no site metadata, no whole `tab`. The socket being closed fails the save,
 which the autosave retries as today; the unload flush sends the same ops at once.
 
 Hooks that write a tab's structure, or write without passing `commit`, take `structureBlocked`
@@ -183,7 +183,7 @@ is the first `COLLAB_KEY_LENGTH` (32) hex characters of SHA-256(`liveworkspace:c
 `COLLAB_KEY_HEADER` (`X-Verified-Collab-Key`) on every path, empty when no person resolves (a link code).
 `newSessionAttachment` keeps `sessionCollabKey(header)`: the header when it `isCollabKey`, else `mintCollabKey()` (32
 hex from `crypto.getRandomValues`). `helloPresence` sets `presence.key` from `session.collabKey`, never from the
-`hello`. After each `hello` the room (`apps/api/src/design-room/design-room-frames.ts`) sends `{ kind: 'collab-key', key }` (`CollabKeyMessage`,
+`hello`. After each `hello` the room (`apps/api/src/site-room/site-room-frames.ts`) sends `{ kind: 'collab-key', key }` (`CollabKeyMessage`,
 `../packages/api-schema/src/collab-key.ts`) to that socket alone; the connector hands a key that `isCollabKey` to
 `onCollabKey`, and `useRoomConnection` sets `selfParticipant.key` to it. `gateClientOp` (`apps/api/src/room-op-gate.ts`) drops, at
 every level and before the ladder, an op that `namesAnotherPerson(op, sender.key)`: a `vote` whose `voter`, or an
@@ -243,7 +243,7 @@ export type ParticipantWriteResult =
   { ok: true; outcome: ParticipantOpResult } | { ok: false; status: 404 | 409 | 413 };
 export function writeParticipantOp(
   env: Env,
-  req: { designId: string; tabId: string; op: ElementOp; adderKey: string | null },
+  req: { siteId: string; tabId: string; op: ElementOp; adderKey: string | null },
 ): Promise<ParticipantWriteResult>;
 ```
 
@@ -251,9 +251,9 @@ REST: links are made on the index ([One Explorer: contracts](../../../../../live
 the api reads the session's level from the grant. `POST .../room-ticket` answers `RoomTicketResponse { ticket,
 adderKey? }`, the key only for a Participant.
 
-MCP: `share_design.role` is `z.enum(['view', 'participate', 'edit']).optional()`, default `participate`; the
+MCP: `share_site.role` is `z.enum(['view', 'participate', 'edit']).optional()`, default `participate`; the
 description reads `"participate" (default): recipients comment, react, and add stickies and text, but cannot reshape
-it; right for feedback on a design. "view": they only look, with no comments. "edit": they can change anything. No
+it; right for feedback on a site. "view": they only look, with no comments. "edit": they can change anything. No
 sign-in is needed to open any.`
 
 ## Data and persistence
@@ -266,12 +266,12 @@ sign-in is needed to open any.`
 | Room attachment `adderKey` | ephemeral  | Per socket, survives hibernation                                  |
 
 Readers take `parseStoredLevel(level)`: an unknown level reads as `view`. Copies, exports, templates and duplicates
-keep `addedBy` as data (it identifies nobody outside its design); a Make a copy lands in a new design, where no adder
+keep `addedBy` as data (it identifies nobody outside its site); a Make a copy lands in a new site, where no adder
 key matches it.
 
 ## Errors and edge cases
 
-- **E1** An MCP `share_design` with a `role` outside the three: refused by the schema, nothing written.
+- **E1** An MCP `share_site` with a `role` outside the three: refused by the schema, nothing written.
 - **E2** A client that saves a Participant's tab whole: its tab PUT is refused 403 and `writesForbiddenRef` stops
   its autosave; its room ops outside the participant classes are dropped.
 - **E3** A Participant adds a shape (crafted client): refused `not-addable`; the sender gets `remove`.
@@ -303,8 +303,8 @@ key matches it.
   presentation only (I5).
 - Every trust header the upgrade forwards, `X-Verified-Adder` included, is set on every path so a client cannot
   supply its own.
-- `addedBy` is derived from the caller's identity on the design and the design id, so it cannot be turned back
-  into an owner id and differs per design; a Participant cannot claim another's element by writing `addedBy`
+- `addedBy` is derived from the caller's identity on the site and the site id, so it cannot be turned back
+  into an owner id and differs per site; a Participant cannot claim another's element by writing `addedBy`
   (the rule keeps the stored value).
 - Rate: room frames ride `OP_RATE_CAP`, and a Participant's content `PARTICIPANT_PENDING_MAX` more a second (`frameCapFor`), so a
   closing page's burst is not cut; each drain of a tab's waiting ops is one read and one compare-and-swap.
@@ -330,7 +330,7 @@ role, caller)` passes a Participant's and an Editor's value through untouched.
 - Fails closed: an unknown level hides; the regex pre-scan (`mayNamePeople`) can only say "maybe", never skip a field
   that names someone.
 - Tests: `apps/api/src/routes/viewer-ids.test.ts` (each level's read, the comment list, the Viewer-copy save) and
-  `apps/api/src/design-room-viewer-ids.test.ts` (frames and catch-up by level, own id kept); the rule in
+  `apps/api/src/site-room-viewer-ids.test.ts` (frames and catch-up by level, own id kept); the rule in
   `packages/api-kit/src/hidden-people.test.ts`, with CPU budgets.
 - Cost, measured: hiding a 2,000-element tab (541 KB) 1.9 ms CPU, 5,000 (1.4 MB) 4.6 ms, on Viewer reads only. Restore
   on every save: 0.26 ms at 2,000 and 0.71 ms at 5,000 when nothing was hidden, 1.9 ms and 4.9 ms when it was. A
@@ -340,7 +340,7 @@ role, caller)` passes a Participant's and an Editor's value through untouched.
 
 - `isParticipationOp` and the op class check are constant-time on `op.kind` and `delta.kind`.
 - A Participant op costs one read and one compare-and-swap write of the tab row (≤ `MAX_TAB_BYTES`), serialised
-  per design on the tab write queue. Measured CPU for one op (parse, rule, stringify): 0.23 ms on a 200-element
+  per site on the tab write queue. Measured CPU for one op (parse, rule, stringify): 0.23 ms on a 200-element
   tab (23 KB), 2.2 ms at 2,000 elements (242 KB), 4.5 ms at 5,000 (611 KB). The editor's commit guard
   (`participantTabChange`) costs 0.10 ms, 1.5 ms and 1.6 ms on the same tabs, once per commit.
 - The autosave's 600 ms debounce batches a person's typing into one op per element. A lone op still costs one read and one
@@ -388,30 +388,30 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 
 ## Observability
 
-| Fingerprint                                               | Where                    |
-| --------------------------------------------------------- | ------------------------ |
-| `[access-levels] invalid role <value>`                    | api, share create (warn) |
-| `[participant-write] refused <designId> <tabId> <reason>` | room (info)              |
-| `[participant-write] failed <designId> <tabId> <status>`  | room (error)             |
-| `[participant] change held back <tabId>`                  | editor (debugLog)        |
+| Fingerprint                                             | Where                    |
+| ------------------------------------------------------- | ------------------------ |
+| `[access-levels] invalid role <value>`                  | api, share create (warn) |
+| `[participant-write] refused <siteId> <tabId> <reason>` | room (info)              |
+| `[participant-write] failed <siteId> <tabId> <status>`  | room (error)             |
+| `[participant] change held back <tabId>`                | editor (debugLog)        |
 
 ## Testing
 
-| Rule                                                                             | Test                                                                                                        |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Collab key: derivation, shape, mint, `namesAnotherPerson`, CPU budget            | `../packages/api-kit/src/collab-key.test.ts`                                                                |
-| Collab key: pinned at upgrade, stamped at hello, sent alone, gate at every level | `apps/api/src/room-session.test.ts`, the room rules, op gate and room tests                                 |
-| Collab key adopted from the room                                                 | `apps/live/lib/api/room.test.ts`                                                                            |
-| Ladder, `parseStoredLevel`, telemetry types                                      | `../packages/api-schema/src/access-levels.test.ts`                                                          |
-| Op classes                                                                       | `packages/api-schema/src/room-messages.test.ts`                                                             |
-| Every row of the participant rule, every refusal and correction                  | `packages/design/src/participant-content.test.ts`                                                           |
-| `addedBy` validation                                                             | `packages/design/src/validate.test.ts`                                                                      |
-| Write: applied, unchanged, refused, CAS retry, 404, 409, 413                     | `apps/api/src/participant-write.test.ts`                                                                    |
-| Room: op gate per level; participant path; adder header                          | `apps/api/src/room-op-gate.test.ts`, `design-room-participant.test.ts`, `routes/design-room-routes.test.ts` |
-| Pending cap                                                                      | `apps/api/src/room-participant.test.ts`                                                                     |
-| Capabilities per level                                                           | `apps/live/lib/editor-capabilities.test.ts`                                                                 |
-| Participant save branch                                                          | `apps/live/app/design/[id]/tab-save-flow.test.ts`                                                           |
-| MCP default and enum                                                             | `packages/agent-verbs` MCP schema tests                                                                     |
+| Rule                                                                             | Test                                                                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Collab key: derivation, shape, mint, `namesAnotherPerson`, CPU budget            | `../packages/api-kit/src/collab-key.test.ts`                                                            |
+| Collab key: pinned at upgrade, stamped at hello, sent alone, gate at every level | `apps/api/src/room-session.test.ts`, the room rules, op gate and room tests                             |
+| Collab key adopted from the room                                                 | `apps/live/lib/api/room.test.ts`                                                                        |
+| Ladder, `parseStoredLevel`, telemetry types                                      | `../packages/api-schema/src/access-levels.test.ts`                                                      |
+| Op classes                                                                       | `packages/api-schema/src/room-messages.test.ts`                                                         |
+| Every row of the participant rule, every refusal and correction                  | `packages/design/src/participant-content.test.ts`                                                       |
+| `addedBy` validation                                                             | `packages/design/src/validate.test.ts`                                                                  |
+| Write: applied, unchanged, refused, CAS retry, 404, 409, 413                     | `apps/api/src/participant-write.test.ts`                                                                |
+| Room: op gate per level; participant path; adder header                          | `apps/api/src/room-op-gate.test.ts`, `site-room-participant.test.ts`, `routes/site-room-routes.test.ts` |
+| Pending cap                                                                      | `apps/api/src/room-participant.test.ts`                                                                 |
+| Capabilities per level                                                           | `apps/live/lib/editor-capabilities.test.ts`                                                             |
+| Participant save branch                                                          | `apps/live/app/site/[id]/tab-save-flow.test.ts`                                                         |
+| MCP default and enum                                                             | `packages/agent-verbs` MCP schema tests                                                                 |
 
 ## Constants and configuration
 

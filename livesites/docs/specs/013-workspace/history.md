@@ -1,7 +1,7 @@
 # History
 
 An item's own record of what happened to it, shown by **History** on its menu in the shared Explorer. liveworkspace's
-index keeps a short-lived log of events for every app; livesites reports who edited which design, and the dialog is
+index keeps a short-lived log of events for every app; livesites reports who edited which site, and the dialog is
 rendered through [`@liveworkspace/explorer`](../../../../packages/explorer/README.md)
 (`packages/explorer/src/library/HistoryDialog.tsx`). The call and its types are in
 [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md).
@@ -14,17 +14,17 @@ shows.
 
 ## 1. What is recorded
 
-The index records what it changes itself, in the same batch as the change: a design made (`created`, with `source`
+The index records what it changes itself, in the same batch as the change: a site made (`created`, with `source`
 `ai` for an MCP create and `import` for a CLI one, or `copiedFrom` for a copy), `renamed`, `moved`, `trashed`,
 `restored`, `shared` (a share link made, with its level) and `unshared`.
 
-livesites reports `edited`. The design's room records the editor of every save made through an HTTP route that
-carries an identity (`design-room.ts`, `recordItemEditor` from `@liveworkspace/index-app`): one outbox row per person, replaced on each
-save, so a burst of saves is one row. The outbox drains them with the design's other index reports, up to
+livesites reports `edited`. The site's room records the editor of every save made through an HTTP route that
+carries an identity (`site-room.ts`, `recordItemEditor` from `@liveworkspace/index-app`): one outbox row per person, replaced on each
+save, so a burst of saves is one row. The outbox drains them with the site's other index reports, up to
 `APP_EVENTS_MAX` a batch, as `PUT /app/items/:id/events`. The index keeps one `edited` event per person, design and
-UTC day, moving its time forward, and records a use day for that person, so editing a design counts toward Most Used.
-The create (`POST /api/designs`) is not an edit: the index records the making as `created`, and whether making it is
-a use is the create's `markUsed` ([Marking a design used](../015-api/api.md#marking-a-design-used)).
+UTC day, moving its time forward, and records a use day for that person, so editing a site counts toward Most Used.
+The create (`POST /api/sites`) is not an edit: the index records the making as `created`, and whether making it is
+a use is the create's `markUsed` ([Marking a site used](../015-api/api.md#marking-a-design-used)).
 Writes from a WebSocket participant carry no account and are not attributed.
 
 An agent's write (any request with an API token: the MCP server's tools, the CLI, a script) is still its person's, and
@@ -41,8 +41,8 @@ How long the index keeps an event is the index's
 
 ## 2. Who sees it
 
-History is on the menu of a design the person reaches directly: one in their own space, or a team's design for a
-team they belong to (including what happened before they joined). A design reached through a share link has no
+History is on the menu of a site the person reaches directly: one in their own space, or a team's design for a
+team they belong to (including what happened before they joined). A site reached through a share link has no
 History, and the index refuses the read. The index keeps no names: an entry says "You" for the reader's own doing,
 the name an app reported, or "a teammate".
 
@@ -94,8 +94,8 @@ at a time with `itemHistory(itemId, { limit, cursor })`.
 ## 4. Connections and the Audit Log
 
 There is no **Webhooks** on that menu or in Tools. What is left of a webhook is a **connection**, an address this
-design's rules send messages through, managed on the Connections tab inside [Automations](automations.md) by a
-signed-in account who can edit the whole design (its owner, its team's people, or an Editor link to every tab; never a
+site's rules send messages through, managed on the Connections tab inside [Automations](automations.md) by a
+signed-in account who can edit the whole site (its owner, its team's people, or an Editor link to every tab; never a
 guest, a Viewer, a Participant or a one-tab Editor). A connection hears nothing by itself: a rule says what is sent.
 The index checks the role on every call
 ([webhooks.md](../../../../liveworkspace/docs/specs/004-index/webhooks.md)).

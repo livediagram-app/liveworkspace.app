@@ -301,8 +301,8 @@ help scope yet ([help-centre.md](../017-help/help-centre.md#liveknowledge)).
 **livesites** (`livesites.app`, port block 3700, its item a **Site**, its index kind `site`) was registered the same way,
 listed but held, by [livesites's platform registration](../../../../livesites/docs/specs/016-platform/platform-registration.md):
 its row went straight into `APP_SITES`, `TELEMETRY_APPS` and every other list, with its telemetry dashboard and its
-Explorer hero pictures in the same change. It was forked from livedesign, so its code keeps livedesign's apiNoun
-(`design`) and editor route (`/design/<id>`). Its API resource (`https://livesites.app/api`) is in every
+Explorer hero pictures in the same change. It was forked from livedesign, and names its item a site throughout: its
+apiNoun is `site` and its editor route `/site/<id>`. Its API resource (`https://livesites.app/api`) is in every
 `INDEX_AUDIENCES`, and the index, media, Drive, Community and export services name its keys (`INDEX_KEY_LIVESITES`,
 `MEDIA_KEY_LIVESITES`, `DRIVE_KEY_LIVESITES`, `COMMUNITY_KEY_LIVESITES`, `DATA_EXPORT_KEY_LIVESITES`, with
 `TELEMETRY_KEY_LIVESITES` on telemetry and media) and its `APP_ORIGIN_LIVESITES`. What waited was the owner's (its domain, accounts client, KV namespaces and R2), so its CI group was `held: true`

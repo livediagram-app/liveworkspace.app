@@ -154,7 +154,7 @@ bound their access levels, and what that means for livesites's proposed four: **
 
 - **Whimsical:** workspace roles (admin, member, guest) and file sharing with view, comment and edit, where free
   viewers may comment; it now ships an MCP connector. **(unverified)**
-- **Canva:** **Can view**, **Can comment**, **Can edit** on designs, by link or invite; the owner deletes and
+- **Canva:** **Can view**, **Can comment**, **Can edit** on sites, by link or invite; the owner deletes and
   transfers; a separate "template link" gives people a copy rather than access. **(unverified)**
 
 ### Facilitation-first tools
@@ -188,7 +188,7 @@ bound their access levels, and what that means for livesites's proposed four: **
 | MS Whiteboard / Loop                                                                                            | can view, can edit (unverified)                        | Edit (unverified)                                                                                         | Tenant policy                                                          | OneDrive owner                                              | Sharing links                                                                | Graph scopes                                                                                                           |
 | [Excalidraw+](https://plus.excalidraw.com/docs/mcp/auth-and-permissions) / tldraw                               | Edit room link; host-defined                           | n/a                                                                                                       | Anyone with link                                                       | n/a                                                         | Link only                                                                    | Read-only, full, route-restricted keys                                                                                 |
 | Whimsical / Canva                                                                                               | view, comment, edit (unverified)                       | n/a                                                                                                       | Link viewers                                                           | Owner transfers (unverified)                                | Both                                                                         | MCP / Connect APIs                                                                                                     |
-| [Mentimeter](https://help.mentimeter.com/en/articles/5422663-collaborate-on-mentis-and-folders-with-colleagues) | Collaborators: View, Comment, Edit; **audience** apart | **Audience**, no design access                                                                            | Audience anonymous by default                                          | Owner manages collaborators                                 | Invite for collaborators; code for audience                                  | n/a here                                                                                                               |
+| [Mentimeter](https://help.mentimeter.com/en/articles/5422663-collaborate-on-mentis-and-folders-with-colleagues) | Collaborators: View, Comment, Edit; **audience** apart | **Audience**, no site access                                                                              | Audience anonymous by default                                          | Owner manages collaborators                                 | Invite for collaborators; code for audience                                  | n/a here                                                                                                               |
 | Slido, Parabol, retro tools                                                                                     | Host/facilitator + participants                        | **Participation is the baseline**                                                                         | Anonymous by design ([Parabol](https://github.com/ParabolInc/parabol)) | Facilitator role passes                                     | Join link or code                                                            | n/a here                                                                                                               |
 
 ## Recurring patterns
@@ -233,7 +233,7 @@ bound their access levels, and what that means for livesites's proposed four: **
 ### What exists today
 
 - Two link roles, `view` and `edit` ([API app](../../specs/015-api/api.md)); owners and joined team members always
-  edit; team `admin` and `member` govern the team, not designs ([Teams](../../specs/013-workspace/teams.md)).
+  edit; team `admin` and `member` govern the team, not sites ([Teams](../../specs/013-workspace/teams.md)).
 - The realtime room relays **presence** ops from anyone and **mutation** ops from `edit` only
   ([API app, op classes](../../specs/015-api/api.md)).
 - A `view` link can therefore already: read, comment and delete its own comment, add and upvote on the Q&A board,
@@ -262,7 +262,7 @@ bound their access levels, and what that means for livesites's proposed four: **
 - **Facilitating stays a session role**, held by an Editor through the baton, as Lucid and Miro do. It should not
   become a fifth access level.
 - **Ownership carries the familiar bundle**: delete, transfer, share-link management, password and expiry. For team
-  designs the owner is effectively the team, which Miro and Notion model with admins and broad grants; the open
+  sites the owner is effectively the team, which Miro and Notion model with admins and broad grants; the open
   question is who in a team holds those powers.
 - **Tokens should take the same vocabulary**, narrowed from the user, never widened (Figma, Excalidraw). A
   Participant token has a precedent in Notion's comment capabilities and gives an agent a safe way to comment or
@@ -282,7 +282,7 @@ bound their access levels, and what that means for livesites's proposed four: **
    namely comments, Q&A, polls, dot votes, estimates, temperature checks, quiz answers, idea-box cards and Done
    checks. Move the response family off the edit-only mutation gate onto a participant gate, as the comment and Q&A
    endpoints already do.
-3. Keep **ownership a relationship, not a level**: the owner (or, for team designs, the team's admins) holds
+3. Keep **ownership a relationship, not a level**: the owner (or, for team sites, the team's admins) holds
    delete, transfer, share-link management, password and expiry. Editors never manage sharing, matching the draft.
 4. Keep **facilitation a session role** held by an Editor via the baton; Participants take part, never run.
 5. Give **tokens the same three levels**, documented as the minting user's access narrowed, and never above it.
@@ -303,7 +303,7 @@ bound their access levels, and what that means for livesites's proposed four: **
    - **Every response**: comments, Q&A, polls, dot votes, estimates, temperature, quiz, idea box, Done check (recommended)
    - **Only ephemeral ones**: comments, Q&A, polls (today's view link), votes stay with editors
    - **Per tool**, set by the facilitator when starting it
-   - **Per design**, an owner switch "participants may vote"
+   - **Per site**, an owner switch "participants may vote"
 
 3. **What do existing `view` links become?**
    - **Participant**, keeping comments and gaining votes (recommended)

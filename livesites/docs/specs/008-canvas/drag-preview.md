@@ -1,17 +1,17 @@
 # Drag preview
 
 While someone moves, resizes or reshapes elements, the canvas shows the elements where the pointer
-puts them without changing the design. The design changes once, when the gesture ends. Everyone
+puts them without changing the site. The site changes once, when the gesture ends. Everyone
 else in the room sees the movement live, as a preview, and the real change when it lands. This keeps
 a drag's cost to what it moves, whatever the size of the board
 ([Canvas performance](canvas-performance.md)).
 
 ## The preview
 
-- **A gesture draws from a preview, not the design.** A move, a resize or an arrow reshape (a
+- **A gesture draws from a preview, not the site.** A move, a resize or an arrow reshape (a
   bend, a curve, an elbow, an end, a label) keeps the gesture's elements as they would be after it,
-  in a preview beside the design. The canvas draws an element from the preview when it has one,
-  else from the design. Nothing in the design changes until the gesture ends.
+  in a preview beside the site. The canvas draws an element from the preview when it has one,
+  else from the site. Nothing in the site changes until the gesture ends.
 - **It covers what the gesture changes:** the dragged elements, and every arrow whose drawing
   depends on them (pinned to them, or routed behind them). Nothing else is redrawn while it lasts:
   not the canvas, and not the layer that holds the elements, only each previewed element itself,
@@ -19,16 +19,16 @@ a drag's cost to what it moves, whatever the size of the board
 - **Everything derived from the board stays as it was** while the preview lasts: the element index,
   the element grid, the arrow labels of arrows the drag does not touch, the Map (which already holds
   its drawing through a gesture, [Minimap](minimap.md)), the selection chrome (already hidden while
-  the selection moves). Alignment guides and snapping read the design, which is the board
+  the selection moves). Alignment guides and snapping read the site, which is the board
   without the dragged elements' movement, as they do today.
-- **On release the preview becomes the design in one change**: one undo step, one autosave,
+- **On release the preview becomes the site in one change**: one undo step, one autosave,
   one set of element ops to the room, as a drag makes today.
 - **What the release adds is part of that change.** A freshly drawn arrow's collision bow
   ([Arrow collision avoidance](arrow-collision-avoidance.md)) is applied to the preview before it
-  is written, not written after it: a later write through `commit` starts from the design as
+  is written, not written after it: a later write through `commit` starts from the site as
   last rendered, before the release has landed, and put a quick-connect arrow's end back at its
   start.
-- **A cancelled gesture leaves the design untouched**: Escape, the browser cancelling the
+- **A cancelled gesture leaves the site untouched**: Escape, the browser cancelling the
   pointer, or the canvas going away drops the preview, and nothing is written.
 
 ## A dragged element keeps its look
@@ -58,10 +58,10 @@ in hand.
 ## Moves ride an offset
 
 A move only shifts elements, so drawing it needs no element drawn again: a moved element looks as
-the design has it, somewhere else.
+the site has it, somewhere else.
 
 - **An element the preview only translates rides an offset.** A box whose only change is its
-  position, by any amount, keeps the drawing the design gave it, and the page shifts it by that
+  position, by any amount, keeps the drawing the site gave it, and the page shifts it by that
   amount (a CSS `translate`, written straight to its nodes, outside React). So does an arrow whose
   ends both move by the same amount: pinned to elements riding the same offset, or free ends the
   gesture shifted. The element's grips, which sit in the grips layer above every element, ride the
@@ -77,7 +77,7 @@ the design has it, somewhere else.
   them, as they should.
 - **A stack's children do not ride**: they glide when their stack reflows, and a glide would replay
   as the offset is dropped; they are drawn from the preview, as before.
-- **The offset is dropped as the design changes**: on release, in the same paint as the elements
+- **The offset is dropped as the site changes**: on release, in the same paint as the elements
   drawn at their new place, so nothing jumps back; on a cancel, before the next paint. An element
   that stops only translating mid-gesture (a resize, a rebind turning an arrow end) leaves the offset
   and is drawn from the preview.
@@ -131,14 +131,14 @@ elements' layer instead.
   change arrives (which follows the release by the autosave's wait), so the elements never jump back
   to where they started. Either way it also ends when the peer leaves, or after 2 s without a
   message. In every case the
-  canvas falls back to the design.
+  canvas falls back to the site.
 - **Only an editor's preview is drawn.** The room relays a preview only from an editor, and a
   collaborator draws one only from an editor: other presence travels from any role, and a preview
   must never let a viewer make others' elements appear to move.
 - **Two people dragging the same element** each see their own preview. Whoever releases last wins,
   as two edits to one element do today ([Realtime conflict
   resolution](../012-collaboration/realtime-conflict-resolution.md)).
-- **A real change arriving mid-gesture** for an element being dragged updates the design beneath
+- **A real change arriving mid-gesture** for an element being dragged updates the site beneath
   the preview; the release then writes the dragged result over it, as today.
 
 ## Dropping into a container
@@ -148,7 +148,7 @@ Container switch is on ([Canvas and palette](canvas-and-palette.md) "A closed sh
 
 - **It lights only when the drop would land inside.** While an element is dragged, the container that would hold it
   if it were let go now has its outline lit in the selection colour with a soft halo that follows its own silhouette.
-  "Would hold it" is the containment rule itself, the one the design applies once the element lands: its centre
+  "Would hold it" is the containment rule itself, the one the site applies once the element lands: its centre
   inside, the smallest container of strictly greater area (a stack also of equal area), the tie rule on a tie. A
   container moving with the drag never lights, so a container dragged with its contents lights nothing of its own.
 - **Only one container lights**, the innermost: a card dropped in a stack inside a frame lights the stack.
@@ -163,7 +163,7 @@ Container switch is on ([Canvas and palette](canvas-and-palette.md) "A closed sh
   livesites and livedocuments share (`@liveworkspace/workbench/lib/container-drop-preview`), which reads the shared
   containment rule (`holderAmong` in `@liveworkspace/element-model`).
 - **Off the per-frame path.** What a drag can drop into is worked out once per drag; each frame scans that list,
-  O(containers), and a design without a container exits at once. The light is an attribute on the container's own
+  O(containers), and a site without a container exits at once. The light is an attribute on the container's own
   node, so no element re-renders.
 - **Selected**, a container shape rings each element it holds with a faint dashed outline, hidden while anything
   moves (livediagram's [Container shapes](../../../../livediagram/docs/specs/009-elements/container-shapes.md) "How it
@@ -176,8 +176,8 @@ Container switch is on ([Canvas and palette](canvas-and-palette.md) "A closed sh
 
 - Snapping, alignment guides, the Shift constraints,
   Shift-duplicate and the aspect lock behave as they do; they work from the preview instead of a
-  written design.
-- Keyboard nudges are not gestures: each writes the design at once, as today.
+  written site.
+- Keyboard nudges are not gestures: each writes the site at once, as today.
 
 ## Observability
 

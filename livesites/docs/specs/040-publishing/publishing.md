@@ -10,7 +10,7 @@ what the build makes, what is kept, and what the Publish panel shows. Where the 
 
 A publish is one **build** of the site's latest saved content, made in one go and switched live in one step.
 
-1. **Snapshot.** The site as its room last saved it (`Tab.site` of the design's site tab,
+1. **Snapshot.** The site as its room last saved it (`Tab.site` of the site's site tab,
    [The site model](../030-site/site-model.md)): every page and route, its sections and components, the site-wide
    header and footer, the Theme and the settings (name, description, language, favicon, social picture). Nothing unsaved in
    anyone's browser is published. Two people pressing Publish at once publish the same snapshot or the later one,

@@ -20,7 +20,7 @@ Each **lint finding** has a code, a severity, the refs involved and a fix phrase
 
 - The lint judges text only. Shapes may overlap by design (a logo's marks, a wireframe's layers), so overlapping
   boxes are not findings.
-- Whether the design reads well is not linted; that is what the preview is for.
+- Whether the site reads well is not linted; that is what the preview is for.
 - The severity scale keeps `error` and `info` for the wire contract; both codes are warnings today.
 
 ## Output
@@ -43,10 +43,10 @@ W text-overflow   t7 prints over t8           fix: move t8 below:t7
 - Every changeset result's last line carries the lint verdict, `lint clean` or `lint 2 warnings`
   ([Edit operations](edit-operations.md#results)); `tab lint` shows the findings. A changeset lints its whole result
   tab, not only what it touched.
-- The api serves a stored tab's lint as a view, `GET /api/designs/:id/tabs/:tabId?view=lint`
-  ([Design views](design-views.md)); the CLI's `tab lint` reads it.
-- The MCP appends the summary line to the result of every tool that writes a tab's elements: `create_design`
-  and `update_design`. An `update_design` whose edit changed nothing records no changeset and so has
+- The api serves a stored tab's lint as a view, `GET /api/sites/:id/tabs/:tabId?view=lint`
+  ([Design views](site-views.md)); the CLI's `tab lint` reads it.
+- The MCP appends the summary line to the result of every tool that writes a tab's elements: `create_site`
+  and `update_site`. An `update_site` whose edit changed nothing records no changeset and so has
   no changeset lint: it reads the tab's lint view instead, so the answer still lists what is wrong with the tab.
 
 ## Properties

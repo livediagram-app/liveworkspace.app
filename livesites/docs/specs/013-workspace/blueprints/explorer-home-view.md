@@ -1,9 +1,9 @@
 # Explorer Home view: blueprint
 
-Derived from [Explorer Home](../explorer-home.md) "Opens" and [Offline Mode](../../006-design/offline-mode.md). Home
+Derived from [Explorer Home](../explorer-home.md) "Opens" and [Offline Mode](../../006-site/offline-mode.md). Home
 itself is the shared Explorer's view over liveworkspace's index
-([one-explorer.md](../../../../../liveworkspace/docs/specs/004-index/one-explorer.md)); the index counts a cloud design's opens. This
-blueprint covers the one part livesites keeps: the opens of a design stored only in this browser. The spec
+([one-explorer.md](../../../../../liveworkspace/docs/specs/004-index/one-explorer.md)); the index counts a cloud site's opens. This
+blueprint covers the one part livesites keeps: the opens of a site stored only in this browser. The spec
 decides; this file only adds engineering precision.
 
 ## Scope, by file
@@ -21,7 +21,7 @@ The server never sees an Offline Mode design, so this browser counts its opens b
 
 - **What counts.** Only the editor's marked first-tab read (`apiLoadTab` with `{ open: true }`). Every other read of
   the same tab counts nothing, and nothing reaches the network.
-- **What is kept.** `LocalOpens = { days: string[]; lastOpenedAt: number }` on the design's own record: the UTC days
+- **What is kept.** `LocalOpens = { days: string[]; lastOpenedAt: number }` on the site's own record: the UTC days
   (`YYYY-MM-DD`, newest first) with an open inside the use window, and the last open.
 - **One open.** `nextLocalOpens(prev, now)` puts today first (once), drops days before `windowStartOf(now)` and moves
   `lastOpenedAt` forwards (`Math.max`). `savedAt` is left alone: an open is not an edit.
@@ -29,7 +29,7 @@ The server never sees an Offline Mode design, so this browser counts its opens b
   one day; anything unreadable is never opened. The next open rewrites it in the current shape.
 - **Listing.** The Explorer's This Browser list (`apps/live/lib/offline/this-browser.ts`) reads each record's last open through
   `localOpensOf`.
-- **Where it goes.** The record carries it, so it follows the record into the local Trash, a purge or Sync Design,
+- **Where it goes.** The record carries it, so it follows the record into the local Trash, a purge or Sync Site,
   and never leaves the browser.
 
 ## Errors and edge cases

@@ -29,7 +29,7 @@ geometry check are [Iconography](../iconography.md)'s; this blueprint builds eve
 | `apps/live/e2e/optical-snap.spec.ts`                                                                                       | The snap guard: the browser paints baselines where `paintedBaseline` says, and transforms move them after                       |
 | `apps/live/e2e/optical-audit.spec.ts`                                                                                      | The editor's audited screens                                                                                                    |
 | `apps/live/e2e/optical-audit-sites.spec.ts`                                                                                | The help centre and marketing site                                                                                              |
-| `apps/live/e2e/audit-screens.ts`                                                                                           | Screen setup shared with the contrast audit (seeded design, dark visitor, share link)                                           |
+| `apps/live/e2e/audit-screens.ts`                                                                                           | Screen setup shared with the contrast audit (seeded site, dark visitor, share link)                                             |
 | `scripts/e2e-stack.mjs`                                                                                                    | Also serves `liveworkspace/apps/help/out` at `/help/*`, marketing on its own port                                               |
 | `.github/workflows/e2e.yml`                                                                                                | Its Sites audit job builds help and marketing beside live and runs the `sites` project                                          |
 
@@ -115,7 +115,7 @@ type GlyphDiscProps = {
   Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'disabled'>;
 
 type ChipProps = {
-  height?: number; // px; pinned only where a fixed size is the design, else padding sizes it
+  height?: number; // px; pinned only where a fixed size is the site, else padding sizes it
   icon?: ReactNode; // leading icon, sized by the caller, rendered as the chip's first child
   caps?: boolean; // text-optical-caps
   radius?: 'full' | 'sm'; // pill (default) or a 4px-corner badge
@@ -256,7 +256,7 @@ center`, or shrink-wrapped content (its in-flow children, text and gaps fill the
    `data-testid`) and the first 24 characters of text.
 
 **Screens** (each `expect.soft(failures).toEqual([])` and `measured > 0`): `/new`; the editor with a
-seeded design and its default panels, a shape selected, Settings, Share; the name card (its tray's Change Name)
+seeded site and its default panels, a shape selected, Settings, Share; the name card (its tray's Change Name)
 (`optical-audit.spec.ts`); help home, a category and an article; marketing home and a feature page
 (`optical-audit-sites.spec.ts`). Help is same-origin under the e2e stack; marketing is on
 `E2E_MARKETING_PORT` (default `3713`). Against dev servers: `E2E_HELP_URL`, `E2E_MARKETING_URL`. A site

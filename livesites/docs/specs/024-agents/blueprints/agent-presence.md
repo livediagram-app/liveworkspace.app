@@ -2,7 +2,7 @@
 
 Derived from [Agent presence](../agent-presence.md), with the levels of
 [Share roles](../../013-workspace/share-roles.md), the rooms and revisions of
-[Agent changesets](../agent-changesets.md), the refs of [Design views](../design-views.md), the room and
+[Agent changesets](../agent-changesets.md), the refs of [Design views](../site-views.md), the room and
 comment routes of [API app](../../015-api/api.md) and the identity rules of
 [Public API and API tokens](../../015-api/public-api-and-tokens.md) §6. The spec decides; this file only adds
 engineering precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and
@@ -16,68 +16,68 @@ It builds on the sibling blueprints and calls what they provide by these names:
 | share-roles      | `gateParticipate`, `gateEdit` `(ctx, id, ownerId, teamId, tabId?)`                | True when the caller's grant and its token (if any) pass that gate; until share roles land, `gateParticipate` is read access (`apps/api/src/routes/context.ts`), read-only tokens refused writes at the choke point |
 | share-roles      | The write choke point's route-gate matcher                                        | Lets a token's write reach a route only when the token passes that route's gate                                                                                                                                     |
 | agent-changesets | `ctx.token: { id, ownerId, role } \| null` on `RouteContext`                      | The presenting API token, null for a session or a guest                                                                                                                                                             |
-| agent-changesets | `roomStubFor` returns a stub for every server-stored design                       | Rooms for personal designs                                                                                                                                                                                          |
-| agent-changesets | `upsertTabAtRev(env, designId, tab, orderIndex, rev)`, `tabs.rev`                 | The compare-and-swap tab write; every write increments `rev`                                                                                                                                                        |
+| agent-changesets | `roomStubFor` returns a stub for every server-stored site                         | Rooms for personal sites                                                                                                                                                                                            |
+| agent-changesets | `upsertTabAtRev(env, siteId, tab, orderIndex, rev)`, `tabs.rev`                   | The compare-and-swap tab write; every write increments `rev`                                                                                                                                                        |
 | agent-changesets | `frontDoorOf(request): 'Mcp' \| 'Cli' \| 'Editor' \| 'Api'`                       | The telemetry type of an agent request                                                                                                                                                                              |
 | agent-changesets | The changeset route's success step                                                | Calls `refreshAgentPresence` here                                                                                                                                                                                   |
 | design           | `tabRefs(tab)`, `resolveRef(tab, input)` in `packages/design/src/element-refs.ts` | Refs and ref resolution                                                                                                                                                                                             |
-| design-views     | `buildViewModel(tab)`, `commentHosts(model)`                                      | The refs and labels of the elements holding a thread, in outline order                                                                                                                                              |
+| site-views       | `buildViewModel(tab)`, `commentHosts(model)`                                      | The refs and labels of the elements holding a thread, in outline order                                                                                                                                              |
 
 Scope, by file:
 
-| File                                                                                                                                        | Role                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `../packages/api-schema/src/agent-presence.ts` (+ test)                                                                                     | Constants, `AgentPresence` (wire), `AgentPresenceRequest`, `parseAgentPresenceRequest`, codes                                                           |
-| `packages/api-schema/src/comment-threads.ts` (+ test)                                                                                       | `COMMENT_LIST_STATUSES`, `CommentListStatus`, `isCommentListStatus`, `DesignCommentThread`, `DesignCommentsResponse`, `COMMENT_TEXT_MAX`                |
-| `packages/api-schema/src/room-messages.ts`                                                                                                  | The `presence` frame gains `agents: AgentPresence[]`                                                                                                    |
-| `packages/api-schema/src/index.ts`                                                                                                          | Re-exports the two new modules                                                                                                                          |
-| `packages/api-schema/src/telemetry-schema.ts`, `server-emitted-events.ts`                                                                   | Action `Present` (category `Agent`); `Agent·Present` is server-emitted                                                                                  |
-| `packages/design/src/comments.ts`                                                                                                           | `Comment.tokenId`; `withoutCommentAuthorId` strips it too                                                                                               |
-| `apps/api/src/db/tabs.ts`                                                                                                                   | `tabIdsWithComments(env, designId)`                                                                                                                     |
-| `apps/api/src/person-tag.ts`                                                                                                                | `personTagFor(designId, ownerId)`                                                                                                                       |
-| `apps/api/src/comments.ts`                                                                                                                  | `tokenId` locked by `rewriteCommentAuthors`, blanked by `redactCommentAuthorIds`; `threadsOfTab`                                                        |
-| `apps/api/src/routes/comment-routes.ts` (+ test)                                                                                            | `handleCommentRoutes`: add, delete-own (moved, PR28), reply, resolve, reopen, list                                                                      |
-| `packages/design-views/src/comments.ts`                                                                                                     | `commentHosts(model)`: the elements holding a thread in outline order, with ref and label                                                               |
-| `apps/api/src/routes/agent-presence-routes.ts` (+ test), `../packages/api-kit/src/refusal-log.ts` (+ test)                                  | `handleAgentPresenceRoute`: `PUT` / `DELETE .../tabs/:tabId/presence`; `logRefusal` for both route families                                             |
-| `apps/api/src/routes/design-subresource-routes.ts`                                                                                          | Dispatches to the two handlers above; loses the inline add and delete-own                                                                               |
-| `apps/api/src/routes/context.ts`                                                                                                            | `deniedOnTab` moves here from the subresource routes; `gateParticipate`                                                                                 |
-| `apps/api/src/routes/design-room-routes.ts`                                                                                                 | The mint stores the person tag; the upgrade sets `X-Verified-Person`                                                                                    |
-| `apps/api/src/room-client.ts`                                                                                                               | `putAgentPresence`, `deleteAgentPresence`, `refreshAgentPresence`; `relayElementDelta` logs                                                             |
-| `../packages/api-kit/src/room-agent-presence.ts` (+ test)                                                                                   | `RoomAgentPresence` (storage, set, refresh, clear, sweep), the pure `agentRosterFor`, `answerAgentPresence`, `clearAgentsForOp`, `agentPresenceWriteOf` |
-| `apps/api/src/design-room/design-room.ts`, `apps/api/src/design-room/design-room-presence.ts`, `room-internal.ts`, api-kit `room-roster.ts` | `PUT` / `DELETE /presence`, restore, `armAlarm`, `alarm`, roster, clears on trash and revoke                                                            |
-| `apps/api/src/index.ts`                                                                                                                     | Unchanged: the choke point already refuses every write from a read-only token                                                                           |
-| `apps/api/src/openapi/manifest.ts`, `schemas.generated.ts`, `apps/api/scripts/gen-openapi-schemas.mjs`                                      | Six new routes, `tokenUsable` on the comment routes, the new schemas                                                                                    |
-| `apps/live/lib/api/room.ts`                                                                                                                 | `onPresence(participants, agents)`                                                                                                                      |
-| `apps/live/lib/api/tabs.ts`                                                                                                                 | `apiSetThreadResolved` (resolve or reopen)                                                                                                              |
-| `apps/live/lib/agent-presence-rows.ts` (+ test)                                                                                             | `splitPresenceFrame`, `foldAgentPresence`, `buildAgentFocusByElement`                                                                                   |
-| `apps/live/lib/identity.ts`                                                                                                                 | `Participant.statusLine`, `Participant.agent`                                                                                                           |
-| `apps/live/lib/collaborator-roster.ts`                                                                                                      | `peopleCount` and `peopleTabCount` leave agent rows out; `collaboratorRowDetail`; `participantBadges` reads the agent's level                           |
-| `apps/live/app/design/[id]/usePresenceState.ts`, `useRoomConnection.ts`                                                                     | `liveAgents` state, set from the frame                                                                                                                  |
-| `apps/live/app/design/[id]/usePresenceRows.ts`, `useEditorState.ts`                                                                         | Composes the fold and the focus map; the roll call reads `withoutAgentRows`                                                                             |
-| `apps/live/hooks/collab/useEditorComments.ts`, `components/panels/EditorAnchoredPopovers.tsx`, `CommentThreadPopover.tsx`                   | A non-edit session resolves and reopens through the endpoints; the toggle shows to anyone who may comment                                               |
-| `apps/live/components/primitives/ParticipantAvatar.tsx`                                                                                     | The status line in the hover card and the accessible name                                                                                               |
-| `apps/live/components/dialogs/CollaboratorsDialog.tsx`                                                                                      | The status line on a row; no Follow button on an agent row                                                                                              |
-| `../packages/workbench/src/components/canvas/AgentFocusOverlay.tsx` (+ test), `CanvasElementsLayer.tsx`, `EditorView.tsx`                   | `AgentFocusOverlay` beneath the remote cursors, fed by `AgentFocusContext`                                                                              |
-| `../liveworkspace/apps/site/app/telemetry/livesites/catalogue/`                                                                             | The `Present` series on the Agent stack the agent-changesets blueprint adds                                                                             |
-| `packages/api-schema/src/index.ts`                                                                                                          | `MAX_PARTICIPANT_NAME_LEN`, `MAX_COLOR_LEN`, moved from `apps/api/src/limits.ts` so the editor clamps to them                                           |
+| File                                                                                                                                | Role                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../packages/api-schema/src/agent-presence.ts` (+ test)                                                                             | Constants, `AgentPresence` (wire), `AgentPresenceRequest`, `parseAgentPresenceRequest`, codes                                                           |
+| `packages/api-schema/src/comment-threads.ts` (+ test)                                                                               | `COMMENT_LIST_STATUSES`, `CommentListStatus`, `isCommentListStatus`, `SiteCommentThread`, `SiteCommentsResponse`, `COMMENT_TEXT_MAX`                    |
+| `packages/api-schema/src/room-messages.ts`                                                                                          | The `presence` frame gains `agents: AgentPresence[]`                                                                                                    |
+| `packages/api-schema/src/index.ts`                                                                                                  | Re-exports the two new modules                                                                                                                          |
+| `packages/api-schema/src/telemetry-schema.ts`, `server-emitted-events.ts`                                                           | Action `Present` (category `Agent`); `Agent·Present` is server-emitted                                                                                  |
+| `packages/design/src/comments.ts`                                                                                                   | `Comment.tokenId`; `withoutCommentAuthorId` strips it too                                                                                               |
+| `apps/api/src/db/tabs.ts`                                                                                                           | `tabIdsWithComments(env, siteId)`                                                                                                                       |
+| `apps/api/src/person-tag.ts`                                                                                                        | `personTagFor(siteId, ownerId)`                                                                                                                         |
+| `apps/api/src/comments.ts`                                                                                                          | `tokenId` locked by `rewriteCommentAuthors`, blanked by `redactCommentAuthorIds`; `threadsOfTab`                                                        |
+| `apps/api/src/routes/comment-routes.ts` (+ test)                                                                                    | `handleCommentRoutes`: add, delete-own (moved, PR28), reply, resolve, reopen, list                                                                      |
+| `packages/site-views/src/comments.ts`                                                                                               | `commentHosts(model)`: the elements holding a thread in outline order, with ref and label                                                               |
+| `apps/api/src/routes/agent-presence-routes.ts` (+ test), `../packages/api-kit/src/refusal-log.ts` (+ test)                          | `handleAgentPresenceRoute`: `PUT` / `DELETE .../tabs/:tabId/presence`; `logRefusal` for both route families                                             |
+| `apps/api/src/routes/site-subresource-routes.ts`                                                                                    | Dispatches to the two handlers above; loses the inline add and delete-own                                                                               |
+| `apps/api/src/routes/context.ts`                                                                                                    | `deniedOnTab` moves here from the subresource routes; `gateParticipate`                                                                                 |
+| `apps/api/src/routes/site-room-routes.ts`                                                                                           | The mint stores the person tag; the upgrade sets `X-Verified-Person`                                                                                    |
+| `apps/api/src/room-client.ts`                                                                                                       | `putAgentPresence`, `deleteAgentPresence`, `refreshAgentPresence`; `relayElementDelta` logs                                                             |
+| `../packages/api-kit/src/room-agent-presence.ts` (+ test)                                                                           | `RoomAgentPresence` (storage, set, refresh, clear, sweep), the pure `agentRosterFor`, `answerAgentPresence`, `clearAgentsForOp`, `agentPresenceWriteOf` |
+| `apps/api/src/site-room/site-room.ts`, `apps/api/src/site-room/site-room-presence.ts`, `room-internal.ts`, api-kit `room-roster.ts` | `PUT` / `DELETE /presence`, restore, `armAlarm`, `alarm`, roster, clears on trash and revoke                                                            |
+| `apps/api/src/index.ts`                                                                                                             | Unchanged: the choke point already refuses every write from a read-only token                                                                           |
+| `apps/api/src/openapi/manifest.ts`, `schemas.generated.ts`, `apps/api/scripts/gen-openapi-schemas.mjs`                              | Six new routes, `tokenUsable` on the comment routes, the new schemas                                                                                    |
+| `apps/live/lib/api/room.ts`                                                                                                         | `onPresence(participants, agents)`                                                                                                                      |
+| `apps/live/lib/api/tabs.ts`                                                                                                         | `apiSetThreadResolved` (resolve or reopen)                                                                                                              |
+| `apps/live/lib/agent-presence-rows.ts` (+ test)                                                                                     | `splitPresenceFrame`, `foldAgentPresence`, `buildAgentFocusByElement`                                                                                   |
+| `apps/live/lib/identity.ts`                                                                                                         | `Participant.statusLine`, `Participant.agent`                                                                                                           |
+| `apps/live/lib/collaborator-roster.ts`                                                                                              | `peopleCount` and `peopleTabCount` leave agent rows out; `collaboratorRowDetail`; `participantBadges` reads the agent's level                           |
+| `apps/live/app/site/[id]/usePresenceState.ts`, `useRoomConnection.ts`                                                               | `liveAgents` state, set from the frame                                                                                                                  |
+| `apps/live/app/site/[id]/usePresenceRows.ts`, `useEditorState.ts`                                                                   | Composes the fold and the focus map; the roll call reads `withoutAgentRows`                                                                             |
+| `apps/live/hooks/collab/useEditorComments.ts`, `components/panels/EditorAnchoredPopovers.tsx`, `CommentThreadPopover.tsx`           | A non-edit session resolves and reopens through the endpoints; the toggle shows to anyone who may comment                                               |
+| `apps/live/components/primitives/ParticipantAvatar.tsx`                                                                             | The status line in the hover card and the accessible name                                                                                               |
+| `apps/live/components/dialogs/CollaboratorsDialog.tsx`                                                                              | The status line on a row; no Follow button on an agent row                                                                                              |
+| `../packages/workbench/src/components/canvas/AgentFocusOverlay.tsx` (+ test), `CanvasElementsLayer.tsx`, `EditorView.tsx`           | `AgentFocusOverlay` beneath the remote cursors, fed by `AgentFocusContext`                                                                              |
+| `../liveworkspace/apps/site/app/telemetry/livesites/catalogue/`                                                                     | The `Present` series on the Agent stack the agent-changesets blueprint adds                                                                             |
+| `packages/api-schema/src/index.ts`                                                                                                  | `MAX_PARTICIPANT_NAME_LEN`, `MAX_COLOR_LEN`, moved from `apps/api/src/limits.ts` so the editor clamps to them                                           |
 
 ## Domain and naming
 
-| Term            | Identifier                                                             | Meaning                                                               |
-| --------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Agent           | `ctx.token` present                                                    | A caller holding an API token; never a session or a guest             |
-| Agent presence  | `AgentPresence` (wire), `AgentPresenceRecord` (room storage)           | One token's presence on one tab                                       |
-| Presence entry  | storage key `agent-presence:<tokenId>:<tabId>` (PR3)                   | The room's record of it                                               |
-| Status line     | `status` (request, wire), `Participant.statusLine` (editor)            | The optional words beside the owner ("adding payment service")        |
-| Focus           | `focus: string[]` (element ids), `AgentFocusOverlay`                   | Elements the agent marks, drawn with a ring in the owner's colour     |
-| Time to live    | `ttl` (request, ms), `expiresAt` (epoch ms)                            | How long the entry lives without a refresh                            |
-| Refresh         | `refreshAgentPresence`, room mode `refresh`                            | A changeset extending the entry, keeping status and focus             |
-| Person tag      | `personTag`, `X-Verified-Person`                                       | Opaque per-design stand-in for an owner id, held inside the room only |
-| Joins           | `AgentPresence.joins`, `AgentPresence.self`, `AgentPresence.person`    | Which roster sessions are the same person as the agent, per recipient |
-| Thread verbs    | reply, resolve, reopen (`CommentVerb`)                                 | The comment endpoints beside add and delete-own                       |
-| Thread listing  | `DesignCommentThread`, `CommentListStatus` (`open`, `resolved`, `all`) | One thread across the design, with its element's ref and label        |
-| Comment's token | `Comment.tokenId`                                                      | The token a comment was posted with; audit only                       |
-| Effective level | `AgentPresence.role`                                                   | The level the gates resolve for the token on this design (PR27)       |
+| Term            | Identifier                                                           | Meaning                                                               |
+| --------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Agent           | `ctx.token` present                                                  | A caller holding an API token; never a session or a guest             |
+| Agent presence  | `AgentPresence` (wire), `AgentPresenceRecord` (room storage)         | One token's presence on one tab                                       |
+| Presence entry  | storage key `agent-presence:<tokenId>:<tabId>` (PR3)                 | The room's record of it                                               |
+| Status line     | `status` (request, wire), `Participant.statusLine` (editor)          | The optional words beside the owner ("adding payment service")        |
+| Focus           | `focus: string[]` (element ids), `AgentFocusOverlay`                 | Elements the agent marks, drawn with a ring in the owner's colour     |
+| Time to live    | `ttl` (request, ms), `expiresAt` (epoch ms)                          | How long the entry lives without a refresh                            |
+| Refresh         | `refreshAgentPresence`, room mode `refresh`                          | A changeset extending the entry, keeping status and focus             |
+| Person tag      | `personTag`, `X-Verified-Person`                                     | Opaque per-design stand-in for an owner id, held inside the room only |
+| Joins           | `AgentPresence.joins`, `AgentPresence.self`, `AgentPresence.person`  | Which roster sessions are the same person as the agent, per recipient |
+| Thread verbs    | reply, resolve, reopen (`CommentVerb`)                               | The comment endpoints beside add and delete-own                       |
+| Thread listing  | `SiteCommentThread`, `CommentListStatus` (`open`, `resolved`, `all`) | One thread across the site, with its element's ref and label          |
+| Comment's token | `Comment.tokenId`                                                    | The token a comment was posted with; audit only                       |
+| Effective level | `AgentPresence.role`                                                 | The level the gates resolve for the token on this site (PR27)         |
 
 Banned: "bot", "AI user", "assistant" (domain language); "virtual participant", "ghost"; "lock", "claim" or "hold"
 for focus (focus never holds); "heartbeat" for a refresh; "unresolve" on the API surface (the verb is reopen; the
@@ -100,7 +100,7 @@ or a refresh on another tab clears its other entries first (PR39).
 | live   | a set or refresh of that token on another tab               | absent | the other tab's entry goes live in its place (PR39)                                |
 | live   | `DELETE .../presence`                                       | absent | none                                                                               |
 | live   | `expiresAt <= now` (alarm, or the sweep on any roster read) | absent | logs `expired`                                                                     |
-| live   | `design-trashed` reaches the room                           | absent | every entry (PR15)                                                                 |
+| live   | `site-trashed` reaches the room                             | absent | every entry (PR15)                                                                 |
 | live   | `share-revoked` / `share-rescoped` for the entry's code     | absent | entries admitted by that code (PR15)                                               |
 | absent | `DELETE .../presence`                                       | absent | 204 all the same                                                                   |
 
@@ -142,20 +142,20 @@ Client state: `usePresenceState` gains `liveAgents: AgentPresence[]`, replaced o
 
 ### REST
 
-All `guest-or-account`; tab-scoped grants reach their own tab only; a trashed design answers 410 through
-`missingDesign`.
+All `guest-or-account`; tab-scoped grants reach their own tab only; a trashed site answers 410 through
+`missingSite`.
 
-| Method | Path                                                       | Gate                                                       | Success                                   |
-| ------ | ---------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
-| PUT    | `/api/designs/:id/tabs/:tabId/presence`                    | token; `gateParticipate`                                   | 200 `{ presence: AgentPresenceResult }`   |
-| DELETE | `/api/designs/:id/tabs/:tabId/presence`                    | token; `gateParticipate`                                   | 204                                       |
-| POST   | `/api/designs/:id/tabs/:tabId/comments`                    | `gateParticipate`                                          | 201 `{ comment }`                         |
-| DELETE | `/api/designs/:id/tabs/:tabId/comments/:commentId`         | `gateParticipate`; author only; a token only its `ai` ones | 204                                       |
-| PUT    | `/api/designs/:id/tabs/:tabId/comments/:commentId`         | `gateParticipate`; author only; a token only its `ai` ones | 200 `{ comment }`, a `comment-edit` delta |
-| POST   | `/api/designs/:id/tabs/:tabId/comments/:commentId/reply`   | `gateParticipate`                                          | 201 `{ comment }`                         |
-| POST   | `/api/designs/:id/tabs/:tabId/comments/:commentId/resolve` | `gateParticipate`                                          | 204                                       |
-| POST   | `/api/designs/:id/tabs/:tabId/comments/:commentId/reopen`  | `gateParticipate`                                          | 204                                       |
-| GET    | `/api/designs/:id/comments?status=open\|resolved\|all`     | `gateGrant` (any level, any token)                         | 200 `{ threads: DesignCommentThread[] }`  |
+| Method | Path                                                     | Gate                                                       | Success                                   |
+| ------ | -------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| PUT    | `/api/sites/:id/tabs/:tabId/presence`                    | token; `gateParticipate`                                   | 200 `{ presence: AgentPresenceResult }`   |
+| DELETE | `/api/sites/:id/tabs/:tabId/presence`                    | token; `gateParticipate`                                   | 204                                       |
+| POST   | `/api/sites/:id/tabs/:tabId/comments`                    | `gateParticipate`                                          | 201 `{ comment }`                         |
+| DELETE | `/api/sites/:id/tabs/:tabId/comments/:commentId`         | `gateParticipate`; author only; a token only its `ai` ones | 204                                       |
+| PUT    | `/api/sites/:id/tabs/:tabId/comments/:commentId`         | `gateParticipate`; author only; a token only its `ai` ones | 200 `{ comment }`, a `comment-edit` delta |
+| POST   | `/api/sites/:id/tabs/:tabId/comments/:commentId/reply`   | `gateParticipate`                                          | 201 `{ comment }`                         |
+| POST   | `/api/sites/:id/tabs/:tabId/comments/:commentId/resolve` | `gateParticipate`                                          | 204                                       |
+| POST   | `/api/sites/:id/tabs/:tabId/comments/:commentId/reopen`  | `gateParticipate`                                          | 204                                       |
+| GET    | `/api/sites/:id/comments?status=open\|resolved\|all`     | `gateGrant` (any level, any token)                         | 200 `{ threads: SiteCommentThread[] }`    |
 
 The six writes above are gated by `gateParticipate` and belong to the participation-class routes, beside the
 participation writes share-roles owns (comments, a Participant's stickies). The choke point lets a token that
@@ -163,7 +163,7 @@ passes `gateParticipate` but not `gateEdit` reach those routes and no other writ
 `gateParticipate` reaches none of them. Every other write keeps `gateEdit`.
 
 `deniedOnTab(ctx, liveDoc)` answers a refused participation-class request: 404 when the caller holds a grant (to
-another tab, or a tab the design does not have), 403 when it holds none.
+another tab, or a tab the site does not have), 403 when it holds none.
 `DELETE .../presence` skips the tab-existence check, so an entry on a deleted tab can still be cleared (PR34).
 
 `AgentPresenceRequest` (PUT body, JSON object; unknown fields ignored):
@@ -190,18 +190,18 @@ does; the add's route answers 201 too, as the OpenAPI manifest says. Resolve and
 
 Side effects, all in `waitUntil` (PR24, PR25):
 
-| Verb    | Timeline                                                                                      | Email                                               |
-| ------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| add     | `recordCommentAdded`, `reply` when the thread held a comment                                  | `notifyNewComment` when the caller is not the owner |
-| reply   | `recordCommentAdded` with `reply: true`                                                       | as add                                              |
-| resolve | `recordCommentResolved` with thread key `<designId>:<elementId>` and the first comment's text | none                                                |
-| reopen  | none                                                                                          | none                                                |
-| delete  | none                                                                                          | none                                                |
+| Verb    | Timeline                                                                                    | Email                                               |
+| ------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| add     | `recordCommentAdded`, `reply` when the thread held a comment                                | `notifyNewComment` when the caller is not the owner |
+| reply   | `recordCommentAdded` with `reply: true`                                                     | as add                                              |
+| resolve | `recordCommentResolved` with thread key `<siteId>:<elementId>` and the first comment's text | none                                                |
+| reopen  | none                                                                                        | none                                                |
+| delete  | none                                                                                        | none                                                |
 
-`DesignCommentThread`:
+`SiteCommentThread`:
 
 ```ts
-type DesignCommentThread = {
+type SiteCommentThread = {
   tabId: string;
   tabName: string;
   elementId: string;
@@ -221,15 +221,15 @@ type DesignCommentThread = {
 };
 ```
 
-`status` absent means `open` (PR19); any other value is 400 `invalid_status`. Threads are ordered by the design's
+`status` absent means `open` (PR19); any other value is 400 `invalid_status`. Threads are ordered by the site's
 tab order, then by `readingOrder` within a tab; comments keep their stored order (PR20). A tab-scoped grant lists
 its own tab only.
 
 The tabs are found by `tabIdsWithComments` (PR21):
 
 ```sql
-SELECT dt.tab_id FROM design_tabs dt JOIN tabs t ON t.id = dt.tab_id
- WHERE dt.design_id = ? AND instr(t.data, '"commentThread"') > 0
+SELECT dt.tab_id FROM site_tabs dt JOIN tabs t ON t.id = dt.tab_id
+ WHERE dt.site_id = ? AND instr(t.data, '"commentThread"') > 0
  ORDER BY dt.order_index
 ```
 
@@ -266,7 +266,7 @@ A lost compare-and-swap re-reads the tab and repeats the verb once, then answers
 Internal, reached only through the stub:
 
 - `PUT /presence` body
-  `{ designId, tokenId, tabId, personTag, shareCode, name, color, role, status, focus, ttlMs, mode }`, `mode`
+  `{ siteId, tokenId, tabId, personTag, shareCode, name, color, role, status, focus, ttlMs, mode }`, `mode`
   `'set' | 'refresh'`. Answers 200 `{ expiresAt, created }`, or 409 `{ error: 'agent_presence_full' }` when a new
   entry would pass `AGENT_PRESENCE_ROOM_MAX`. A refresh of an absent entry creates one with `status: null`,
   `focus: []`.
@@ -287,7 +287,7 @@ failure. The changeset route calls it in `waitUntil` after a token's changeset o
 
 ### Read stamps
 
-`refreshAfterRead(ctx, design, tabId, owner)` runs on `GET /api/designs/:id/tabs/:tabId` (any view) once the read
+`refreshAfterRead(ctx, design, tabId, owner)` runs on `GET /api/sites/:id/tabs/:tabId` (any view) once the read
 gate has passed and the tab exists, for a token caller only. It first asks `agentPresenceStamps.shouldStamp(id, tokenId,
 tabId, now)` (`@liveworkspace/api-kit/agent-presence-stamps`), an in-memory map per isolate keyed by design and
 token, bounded at `AGENT_PRESENCE_STAMPS_MAX` with the oldest let go: it answers no for the tab last stamped inside
@@ -322,7 +322,7 @@ entry's, `self` when the recipient's `personTag` equals it (both non-null), `per
 in the frame. A frame with no live entries carries `agents: []`.
 
 Upgrade: the room ticket carries the grant (`@liveworkspace/index-app` `sealRoomTicket`); the upgrade opens it and
-sets `X-Verified-Person` on every path to `personTagFor(designId, claims.sub)` for a person's grant, empty for a
+sets `X-Verified-Person` on every path to `personTagFor(siteId, claims.sub)` for a person's grant, empty for a
 share-link visitor (PR2), and the room pins it on the session attachment as `personTag`.
 
 ### Editor
@@ -337,13 +337,13 @@ share-link visitor (PR2), and the room pins it on the session attachment as `per
   `{ id, name: agentRowName(name), color, role, status: 'online', lastActiveAt: now, statusLine, agent: true }` is
   appended to the tab's bucket, beside the owner's own row when they are there (`joins` and `self` stay on the wire
   and fold nothing). `agentRowName(owner)` is "{owner}'s Agent". Entries on unknown tabs are skipped (PR16).
-- `buildParticipantsByTab` takes `agentsPresent: boolean`: a design neither shareable nor in a team, whose map is
-  otherwise empty, builds it (self on the active tab) while any agent entry is present, so a personal design's
+- `buildParticipantsByTab` takes `agentsPresent: boolean`: a site neither shareable nor in a team, whose map is
+  otherwise empty, builds it (self on the active tab) while any agent entry is present, so a personal site's
   stack shows its owner's agent.
 - `buildAgentFocusByElement(agents, activeId, elementIds)` returns `Map<elementId, { name, color }[]>` for entries on
   the active tab, ids missing from the tab skipped, once per person. It reaches the canvas through `AgentFocusContext`,
   apart from `remoteSelectionsByElement`, and never reaches `isElementHeldByOther`.
-- `apiSetThreadResolved(ownerId, designId, tabId, commentId, resolved, shareCode)`: a session that may participate
+- `apiSetThreadResolved(ownerId, siteId, tabId, commentId, resolved, shareCode)`: a session that may participate
   but not edit calls it from `resolveThread` / `unresolveThread` with the thread's first comment id, as its add calls
   `apiAddComment`; a session that may edit keeps the room path. A refused call puts the thread back (PR36).
 
@@ -355,14 +355,14 @@ share-link visitor (PR2), and the room pins it on the session attachment as `per
 | DO storage `agent-presence:<t>:<tab>` | ephemeral | `AgentPresenceRecord`, at most 120 s without a refresh     |
 | `Comment.tokenId`                     | audit     | Inside `tabs.data`; written once; deleted with its comment |
 
-`AgentPresenceRecord = { id, designId, tokenId, tabId, personTag, shareCode, name, color, role, status, focus,
+`AgentPresenceRecord = { id, siteId, tokenId, tabId, personTag, shareCode, name, color, role, status, focus,
 setAt, expiresAt }`.
 
 - The person tag is derived from the room ticket's grant at the upgrade; no column is stored for it.
 - The room restores every entry in its constructor (`storage.list({ prefix: 'agent-presence:' })` inside
-  `blockConcurrencyWhile`), drops the expired ones and arms the alarm. Nothing about presence reaches the design's SQLite.
+  `blockConcurrencyWhile`), drops the expired ones and arms the alarm. Nothing about presence reaches the site's SQLite.
 - `Comment.tokenId` is optional: every stored comment without one parses, an Offline Mode copy keeps it unread,
-  a design copy carries it (redacted for every viewer but its author). Account deletion removes the account's
+  a site copy carries it (redacted for every viewer but its author). Account deletion removes the account's
   tokens; a comment's token id then names nothing.
 
 ## Errors and edge cases
@@ -370,7 +370,7 @@ setAt, expiresAt }`.
 - **E1** Presence without a token (session, guest): 403 `presence_requires_token`.
 - **E2** A token that fails `gateParticipate`, by its own level or its grant's: 403; one the choke point refuses never
   reaches the route.
-- **E3** A tab outside a tab-scoped grant or not in the design: 404, as `deniedOnTab` decides.
+- **E3** A tab outside a tab-scoped grant or not in the site: 404, as `deniedOnTab` decides.
 - **E4** A malformed body: 400 with the codes in the request table; `invalid_json` when it does not parse.
 - **E5** The room cannot be reached on PUT or DELETE: 503 `room_unavailable` (PR11); logged.
 - **E6** The room is full: 409 `agent_presence_full`; logged.
@@ -391,14 +391,14 @@ setAt, expiresAt }`.
 - **E18** A lost compare-and-swap twice: 409 `tab_busy`, nothing written.
 - **E19** A relay that fails: the write stands; `[room-mutation] el-delta did not reach the room` warns (PR26); editors get
   it from the stored tab on their next read, and the ledger merge does not apply because the room never saw it.
-- **E20** A list over a design with no threads: 200 `{ threads: [] }` after one query.
+- **E20** A list over a site with no threads: 200 `{ threads: [] }` after one query.
 - **E21** A tab body that fails to parse during the list: skipped, logged `[comment] list skipped tab`.
 
 ## Security and trust
 
 - Presence is token-only: a browser shows itself through its socket, and only a token can mark an agent.
 - The name and colour come from the token owner's participant record; nothing in a request names anyone.
-- The person tag is a SHA-256 of the design id and the owner id: never the owner id, unusable outside the
+- The person tag is a SHA-256 of the site id and the owner id: never the owner id, unusable outside the
   design, and kept in the room's attachments and storage. `joins` and `self` reveal only that two roster entries
   are one person, which their shared name already shows.
 - The token id is stored in room storage and in comments for audit, never sent to a socket, and returned on a
@@ -428,7 +428,7 @@ setAt, expiresAt }`.
   tab over 100 seconds stamp 4 times; 10,000 refreshes of one entry over 100 seconds write storage 4 times.
 - Comment verbs: one tab read, one compare-and-swap write (two of each on a lost race) and one relay.
 - The list: one `instr` query naming the tabs that hold a thread, then one read per such tab, one tab in memory
-  at a time (each at most `MAX_TAB_BYTES`). A design with T threaded tabs costs 1 + T queries.
+  at a time (each at most `MAX_TAB_BYTES`). A site with T threaded tabs costs 1 + T queries.
 
 ## Presentation and UX
 
@@ -439,10 +439,10 @@ the tab pill.
   62% of the disc) instead of initials, and never a picture, always online (PR32). Its name is "{owner}'s Agent".
   Its hover card title carries the badges `participantBadges` gives it, "Agent" then its level, and its description
   reads "{status line}", or "Working on this tab" without one (`agentRowDetail`).
-- Everyone on the design sees it, its owner included: the owner's own avatar is unchanged and the agent's sits
+- Everyone on the site sees it, its owner included: the owner's own avatar is unchanged and the agent's sits
   beside it.
 - Two tokens of one owner on one tab are one row, showing the status set last.
-- A personal design's stack, otherwise hidden, shows while its owner's agent is present.
+- A personal site's stack, otherwise hidden, shows while its owner's agent is present.
 - The Collaborators modal lists agent rows under their tab, with the status line as the row's second line, no
   Follow button, and outside the "{n} people across {m} tabs" count.
 - Focus rings: a 2 px outline in the owner's colour, 4 px outside the element's bounds (`elementBounds`), over a
@@ -467,18 +467,18 @@ the tab pill.
 
 | Fingerprint                                             | Where         | Fields (never text)                                |
 | ------------------------------------------------------- | ------------- | -------------------------------------------------- |
-| `[agent-presence] set`                                  | api           | designId, tabId, tokenId, created                  |
+| `[agent-presence] set`                                  | api           | siteId, tabId, tokenId, created                    |
 | `[agent-presence] set` / `cleared` / `expired`          | room          | tabId, tokenId                                     |
-| `[agent-presence] refused`                              | api, warn     | designId, tabId, method, tokenId, status, code     |
-| `[agent-presence] room unavailable` / `room full`       | api, warn     | designId, tabId, error or tokenId                  |
-| `[agent-presence] refresh refused` / `refresh failed`   | api, warn     | designId, tabId, error                             |
-| `[comments] added` / `replied` / `deleted`              | api           | designId, tabId, agent                             |
-| `[comments] resolved` / `reopened` / `<verb> unchanged` | api           | designId, tabId, agent                             |
-| `[comments] lost race`                                  | api           | designId, tabId, attempt                           |
-| `[comments] refused`                                    | api, warn     | designId, tabId, route, agent, status, code        |
-| `[comments] listed`                                     | api           | designId, status, tabsRead, threads                |
-| `[comments] list skipped tab`                           | api, warn     | designId, tabId, error                             |
-| `[room-mutation] el-delta did not reach the room`       | api, warn     | designId, tabId, delta (its kind), error           |
+| `[agent-presence] refused`                              | api, warn     | siteId, tabId, method, tokenId, status, code       |
+| `[agent-presence] room unavailable` / `room full`       | api, warn     | siteId, tabId, error or tokenId                    |
+| `[agent-presence] refresh refused` / `refresh failed`   | api, warn     | siteId, tabId, error                               |
+| `[comments] added` / `replied` / `deleted`              | api           | siteId, tabId, agent                               |
+| `[comments] resolved` / `reopened` / `<verb> unchanged` | api           | siteId, tabId, agent                               |
+| `[comments] lost race`                                  | api           | siteId, tabId, attempt                             |
+| `[comments] refused`                                    | api, warn     | siteId, tabId, route, agent, status, code          |
+| `[comments] listed`                                     | api           | siteId, status, tabsRead, threads                  |
+| `[comments] list skipped tab`                           | api, warn     | siteId, tabId, error                               |
+| `[room-mutation] el-delta did not reach the room`       | api, warn     | siteId, tabId, delta (its kind), error             |
 | `[agent-presence] skipped entry`                        | editor, debug | reason (`invalid_shape` with count, `unknown_tab`) |
 
 Refusals are logged once each, at the route family's entry (`logRefusal` in `../packages/api-kit/src/refusal-log.ts`), from the
@@ -494,15 +494,15 @@ client's copy.
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Presence and comments carry the owner's name and colour           | `apps/api/src/routes/agent-presence-routes.test.ts`, `comment-routes.test.ts`                                                                                                 |
 | The token id is recorded on every comment, never shown as a name  | `comment-routes.test.ts`, `apps/api/src/comments.test.ts`, `packages/design/src/comments.test.ts`                                                                             |
-| Appears as "{owner}'s Agent" beside its owner, with a status line | `apps/live/lib/agent-presence-rows.test.ts` (also a personal design, two tokens of one owner, the owner's own agent beside them)                                              |
+| Appears as "{owner}'s Agent" beside its owner, with a status line | `apps/live/lib/agent-presence-rows.test.ts` (also a personal site, two tokens of one owner, the owner's own agent beside them)                                                |
 | Owner with the tab open: they and their agent side by side        | `agent-presence-rows.test.ts`, `../packages/api-kit/src/room-agent-presence.test.ts` (`agentRosterFor`)                                                                       |
 | Every changeset refreshes for `AGENT_PRESENCE_ACTIVITY_TTL_MS`    | `room-agent-presence.test.ts`; the changeset route test (agent-changesets)                                                                                                    |
 | PUT `status` (80), `focus` (20), `ttl` (max); DELETE clears       | `packages/api-schema/src/agent-presence.test.ts`, `agent-presence-routes.test.ts`                                                                                             |
-| The agent holds no socket                                         | `apps/api/src/design-room.test.ts` (agent presence) (entries with no socket, restored on wake)                                                                                |
-| The room expires entries on their ttl                             | `design-room.test.ts` (alarm, sweep)                                                                                                                                          |
+| The agent holds no socket                                         | `apps/api/src/site-room.test.ts` (agent presence) (entries with no socket, restored on wake)                                                                                  |
+| The room expires entries on their ttl                             | `site-room.test.ts` (alarm, sweep)                                                                                                                                            |
 | Reads stamp presence, throttled; one tab per agent                | `packages/api-kit/src/agent-presence-stamps.test.ts`, `packages/api-kit/src/room-agent-presence.test.ts` (worst-case burst, a move between tabs)                              |
-| Never holds an element                                            | `design-room.test.ts` (`/selections`), `agent-presence-rows.test.ts` (lock map)                                                                                               |
-| Never in a head count, the Done check or a roll call              | `agent-presence-rows.test.ts` (`splitPresenceFrame`), `collaborator-roster.test.ts`, `design-room.test.ts` (multiplayer)                                                      |
+| Never holds an element                                            | `site-room.test.ts` (`/selections`), `agent-presence-rows.test.ts` (lock map)                                                                                                 |
+| Never in a head count, the Done check or a roll call              | `agent-presence-rows.test.ts` (`splitPresenceFrame`), `collaborator-roster.test.ts`, `site-room.test.ts` (multiplayer)                                                        |
 | An agent comments through the comment endpoints                   | `comment-routes.test.ts` (token caller)                                                                                                                                       |
 | Reply, resolve, reopen, each relayed as an `el-delta`             | `comment-routes.test.ts` (fake room stub records the deltas)                                                                                                                  |
 | Agents and people use the same endpoints                          | `comment-routes.test.ts` (session, guest Participant link, token); `apps/live/lib/api/tabs.test.ts`                                                                           |
@@ -511,7 +511,7 @@ client's copy.
 | Levels: reading, participation (comments, presence), changesets   | `apps/api/src/index.test.ts` (choke point), `comment-routes.test.ts`, `agent-presence-routes.test.ts`                                                                         |
 | The two constants                                                 | `packages/api-schema/src/agent-presence.test.ts` pins values and order                                                                                                        |
 | Logs and telemetry                                                | the route and room tests assert each fingerprint; `server-emitted-events.test.ts`                                                                                             |
-| Person tag through the ticket                                     | `routes/design-room-routes.test.ts`                                                                                                                                           |
+| Person tag through the ticket                                     | `routes/site-room-routes.test.ts`                                                                                                                                             |
 | OpenAPI parity                                                    | `apps/api/src/openapi/route-parity.test.ts`, `manifest.test.ts`                                                                                                               |
 | End to end, dark mode                                             | `apps/live/e2e/signed-in/agent-presence.spec.ts`: a token sets presence, the avatar and status show, a ring draws, a short ttl expires it, a REST reply and resolve land live |
 

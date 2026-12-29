@@ -53,7 +53,7 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
 
 Sizes are CSS px (points), portrait, width × height. Apple's sizes are from the Human Interface Guidelines' Layout
 specifications (Apple removed the table on 2026-09-09; its last copy is Apple's own data, archived 2026-06-16:
-`web.archive.org/web/20260616160055id_/https://developer.apple.com/tutorials/data/design/human-interface-guidelines/layout.json`)
+`web.archive.org/web/20260616160055id_/https://developer.apple.com/tutorials/data/site/human-interface-guidelines/layout.json`)
 and the device's apple.com specs page; Google's from Chrome DevTools' device presets
 (`ChromeDevTools/devtools-frontend`, `front_end/models/emulation/EmulatedDevices.ts`) and store.google.com's specs;
 Samsung's from samsung.com's specs (pixels) at the scale noted. `DEVICES` in `apps/live/components/site/devices.ts`

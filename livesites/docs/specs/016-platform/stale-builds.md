@@ -3,10 +3,10 @@
 A tab keeps running the editor build it loaded. Every deploy renames the editor's code chunks
 (their names are content hashes) and the old files are gone, so a tab from an earlier build that
 navigates within the app asks for chunks that no longer exist. Without care, that navigation ends
-on the framework's crash page ("This page couldn't load"), as going back from a design to the
+on the framework's crash page ("This page couldn't load"), as going back from a site to the
 Explorer did after a deploy, when the editor still served its own Explorer pages. The Explorer is
 liveworkspace's now (the router serves it at `/explorer`); the editor's own pages are `/new`,
-`/design/<id>` and `/join`, and the e2e specs prove these layers on them.
+`/site/<id>` and `/join`, and the e2e specs prove these layers on them.
 
 Two layers handle it: the app **learns when a newer build is live** and stops navigating in-app
 until reloaded, and a **safety net** turns any chunk that still fails to load into a full page
@@ -60,7 +60,7 @@ sets them.
 A small inline script, the first script the editor's layout puts in its `<head>`, for stale HTML
 that still slips through (a bfcache restore, a proxy that ignores `no-store`). The framework hoists
 its own stylesheet and async chunk tags above every inline script, so a build asset can fail before
-the guard runs; it therefore both listens and, once the design is parsed, looks back:
+the guard runs; it therefore both listens and, once the site is parsed, looks back:
 
 - **A build asset that fails to load:** a capture-phase `error` listener on the window sees a
   `<script>` or `<link rel="stylesheet">` under `/_next/static/` fail; at `DOMContentLoaded` it
@@ -98,7 +98,7 @@ back, so a later failure on the page can still reload once.
   design format number ([New version prompt](./new-version-prompt.md)): every api response
   carries `X-Livesites-Build: <id>` beside `X-Livesites-Format`, and the realtime room's
   `format` message carries `build`. No request is made for it and nothing polls.
-- **Stale** means both ids are known and differ. One mechanism, two responses: a newer design
+- **Stale** means both ids are known and differ. One mechanism, two responses: a newer site
   format offers a reload (the prompt); a newer build changes how the app navigates (below), and
   shows nothing.
 - An id is a short token (letters, digits, `.`, `_`, `-`, at most 64 characters); anything else is

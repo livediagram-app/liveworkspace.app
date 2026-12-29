@@ -10,7 +10,7 @@ Tidy, Mirror and the construction guides) are not in livesites.
 
 A text element carries four optional fields for wordmark type. They render wherever the text is (on any page, in
 every export), and their controls sit in a **Wordmark** section of a text element's **Text** options (its element
-menu), on any page. A value out of its range is refused by the design's validation, as any malformed field is.
+menu), on any page. A value out of its range is refused by the site's validation, as any malformed field is.
 
 - **Tracking** (`letterSpacing`): the space added between letters, in em, from -0.2 to 1 (absent is 0). Shown as a
   slider from -20 to 100 (hundredths of an em).

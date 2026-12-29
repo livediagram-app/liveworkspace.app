@@ -4,7 +4,7 @@ The livesites editor is livedesign's canvas editor and chrome, for a site
 ([Purpose](../001-project-vision/purpose.md), [Domain language](../003-system-architecture/domain-language.md)). It
 looks and behaves like every liveworkspace editor: floating pills over the canvas, the same menus, the same Explorer,
 the same Share, Comments and Inbox. What is a site's own is the canvas's content and the panels that edit it. This
-spec is the design the owner chose from the Work Tracker 1710 illustrations (2026-12).
+spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-12).
 
 ## The canvas
 
@@ -137,7 +137,7 @@ What an item is, each layout's limits and what a new one holds are the Section L
   **Alt+Down** or **Alt+Right** later, **Mod+D** duplicates it, and with the item itself selected **Delete** removes
   it. Escape steps from a part to its item, then to the section.
 - **Phone**: the item toolbar and the + handles show on the phone frame and on a phone, their buttons finger-sized;
-  the Design sheet carries the same Items group.
+  the Site sheet carries the same Items group.
 - **Connected sections** have no Items group: their items are their source's
   ([Connected content](../050-connected-content/connected-content.md)).
 - A Participant and a Viewer see neither the item toolbar nor the + handles, nor the Items group.
@@ -158,7 +158,7 @@ pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab st
 | Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
 A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
-`/new?start=blank`) never does: it opens on the Blank Site already made ([New design route](../007-editor/new-design-route.md)
+`/new?start=blank`) never does: it opens on the Blank Site already made ([New site route](../007-editor/new-site-route.md)
 "Start Blank"). **Cancel** (or Escape) makes the Blank Site, as Blank Site's card does: a tab with no site is the fork's
 wireframe page with livedesign's palette (shapes, arrows, stickers, charts), which a website builder has no use for, so
 Cancel never leaves a tab there. One Undo takes the Blank Site back off, and Start a Site shows again.
@@ -186,7 +186,7 @@ added ([The Section Library](../030-site/section-library.md)).
   | Conversion | Pricing, Call to Action, Contact         |
   | Footers    | Footer                                   |
 
-- **More** (named "More" while the bar is named) holds **Connected** (Articles, Docs, Forms, Designs, the
+- **More** (named "More" while the bar is named) holds **Connected** (Articles, Docs, Forms, Sites, the
   same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then **Saved**
   with its count under **Yours** when the site has saved components.
 - **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of
@@ -332,7 +332,7 @@ shows that selection's Design panel.
   something is still selected.
 - **Connect Content** takes the panel's place the same way while open. Sections are added from the category bar's
   flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
-  shows its Design.
+  shows its Site.
 
 Below that line, only what applies, in plain-word groups (Thomas, 2026-12-20: "Improve the UX of the Right sidebar
 editing fields, some are terrible, we want world class, amazing and intuitive for every one"). Every field has the

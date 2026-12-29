@@ -207,7 +207,7 @@ Draws exactly as livesites did before finishes existed.
   note) in the chosen finish on the tab's own background and font. Picking a finish applies to the whole tab at once: every
   element's own finish on the tab is cleared so they all follow it again.
 - **New tabs** start Flexible. Duplicated and imported tabs keep their finish.
-- **Agents (MCP):** `create_design` takes an optional `finish` (and `style_design` changes it); an element's `finish` is an
+- **Agents (MCP):** `create_site` takes an optional `finish` (and `style_site` changes it); an element's `finish` is an
   ordinary element field agents may set.
 
 ## Where it shows

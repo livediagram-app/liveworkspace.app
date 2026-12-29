@@ -97,7 +97,7 @@ embedding and the image menu all keep working with no second image pipeline. The
 can be turned off and on from the image's context menu, which also means any image can become a
 hero.
 
-## Existing designs
+## Existing sites
 
 - Components already on a tab were built as loose primitives and **stay as they are**: they
   are simply separate elements. We do not try to recognise and fuse them.
@@ -110,8 +110,8 @@ hero.
 
 ## No groups
 
-Components ([Components](components.md)) reuse a piece of a design across screens without bringing groups back:
-an instance is one element, and its main lives in the design's library, off the tab.
+Components ([Components](components.md)) reuse a piece of a site across screens without bringing groups back:
+an instance is one element, and its main lives in the site's library, off the tab.
 
 The editor has none of these:
 

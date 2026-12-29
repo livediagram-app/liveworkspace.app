@@ -9,7 +9,7 @@ polygon-tool paths.
 - Pen strokes are the bulk of a hand-drawn tab (the format was measured on livediagram's whiteboards, where it
   began). Stored as `{ nx, ny }` objects with full doubles, a
   point costs about 29 to 46 bytes, and a large board's tab outgrows what one database row holds.
-- A tab is saved as one row in its design's SQLite (a Durable Object), capped like Cloudflare D1 at 2,000,000 bytes a row, so a tab must fit
+- A tab is saved as one row in its site's SQLite (a Durable Object), capped like Cloudflare D1 at 2,000,000 bytes a row, so a tab must fit
   within it ([API](../015-api/api.md)). Compact points keep large boards well inside
   it without thinning strokes visibly.
 - Every point as an object also means a large board becomes tens of thousands of small objects
@@ -84,7 +84,7 @@ pen's pressure at each point when it reported one. It replaces the former `point
   browser reads both directly: a version 1 file or payload imports through the migration, and an
   older editor refuses a version 2 one (a file with its existing "update the editor" message)
   rather than pasting strokes it cannot draw.
-- The design file (`livesites.design`) stays at version 1: it is only ever read
+- The site file (`livesites.site`) stays at version 1: it is only ever read
   into the api's design create, which migrates.
 
 ## The wire

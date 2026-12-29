@@ -7,7 +7,7 @@ Status: shipped
 Count **every page viewed** across the site, by page: the landing and other
 marketing pages, each help article, the Explorer's pages and the editor. A view is recorded whether the page arrived as a
 full load (typed URL, shared link, refresh) or as a client-side navigation
-inside a Next app (Explorer → a design, one help article → another).
+inside a Next app (Explorer → a site, one help article → another).
 
 The dashboard's **Pages** section shows page views for the selected
 window, broken down by app (`pageViewApp`: Marketing, Live, Help, and Dashboard for a
@@ -38,7 +38,7 @@ router stays pure routing.
 
 A page view is an ordinary [Telemetry + public transparency dashboard](telemetry.md) event: **`Page` · `View` · `<path>`**. The
 `type` is the normalised page path, e.g. `/`, `/alternatives/miro`,
-`/help/canvas/the-canvas`, `/explorer/recent`, `/design`.
+`/help/canvas/the-canvas`, `/explorer/recent`, `/site`.
 
 Carrying it as an event rather than a new table or endpoint means it rides the
 whole pipeline: the buffered emitter, the page-hide send,
@@ -53,13 +53,13 @@ it is reduced to _which page_, never _which thing on it_:
 
 - **Query string and hash dropped.** Never sent. This is where invites
   (`/join?token=`), share codes and folder ids live.
-- **Ids dropped, not replaced.** `/design/<anything>` becomes `/design`: the
-  dashboard shows hits to the design route, not to any one design. Any other
+- **Ids dropped, not replaced.** `/site/<anything>` becomes `/site`: the
+  dashboard shows hits to the site route, not to any one site. Any other
   segment that looks like an id (a UUID, or a long token containing a digit)
   is cut off along with everything after it, since what follows an id is about
   that one thing. There is no `[id]` placeholder either: it read as though an
   id were being stored, so the stored path carries nothing id-shaped at all,
-  and the ingest rejects one. A design id never leaves the browser.
+  and the ingest rejects one. A site id never leaves the browser.
 - **Canonical form.** Lower-cased, trailing slash and `.html` / `index.html`
   removed, so `/help/tabs/` and `/help/tabs` are one page.
 - **Anything else is dropped, not sent.** A segment with characters outside
@@ -86,8 +86,8 @@ A page that doesn't exist is still a page view, and is counted under whatever
 path was asked for, within the grammar above. That is useful (it shows broken
 links arriving), bounded by the same deny-by-default normaliser, and cannot
 carry anything the grammar rejects. The editor's not-found slot renders the
-editor ([Dedicated route for new-design creation](../007-editor/new-design-route.md)), so every `/design/...` URL is counted as `/design`
-whether or not the design exists.
+editor ([Dedicated route for new-design creation](../007-editor/new-site-route.md)), so every `/site/...` URL is counted as `/site`
+whether or not the site exists.
 
 ### Counting
 

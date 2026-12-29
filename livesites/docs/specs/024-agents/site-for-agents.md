@@ -18,20 +18,20 @@ three or four calls, never told a change worked when the site does not show it.
 | **section ref** | How a change names a section: its id, or `header` / `footer` for the site-wide ones                          |
 | **node**        | One node of a section's tree (`SiteNode`), named by its id as the detailed site view prints it               |
 
-Words: every text an agent reads calls the item a **site**, a route's page a **page**, never a design or a document
+Words: every text an agent reads calls the item a **site**, a route's page a **page**, never a site or a document
 ([MCP server](../015-api/mcp-server.md#415a-words-a-site)).
 
 ## The front doors
 
-- **MCP**: `read_design` with `view: "site"` (the default for a tab that holds a site), `change_site` and
-  `publish_site` ([MCP server](../015-api/mcp-server.md#49h-the-site-tools)); `create_design` takes `site`
+- **MCP**: `read_site` with `view: "site"` (the default for a tab that holds a site), `change_site` and
+  `publish_site` ([MCP server](../015-api/mcp-server.md#49h-the-site-tools)); `create_site` takes `site`
   (`{template}`, `{blank: true}` or `{describe}`) to make an item of one tab named Site and start it with
   `change_site`'s `start`, answering its pages. The one MCP lists them as `read_site` (its view `site`),
   `change_site`, `publish_site` and `create_site`.
 - **CLI**: `site outline`, `site change`, `site start` and `site publish` ([CLI](../015-api/cli.md)).
-- Both read the stored tab (`GET /api/designs/:id/tabs/:tabId`), change it through one api route,
-  `POST /api/designs/:id/tabs/:tabId/site`, and publish through the Publish panel's own routes
-  (`/api/designs/:id/publish`). The route runs one pure engine (`@livesites/edit-operations` `applySiteChanges`)
+- Both read the stored tab (`GET /api/sites/:id/tabs/:tabId`), change it through one api route,
+  `POST /api/sites/:id/tabs/:tabId/site`, and publish through the Publish panel's own routes
+  (`/api/sites/:id/publish`). The route runs one pure engine (`@livesites/edit-operations` `applySiteChanges`)
   over the model's own edit functions, the same ones the editor calls (`@livesites/design/site` `edit.ts` and
   `theme-edit.ts`, `@livesites/templates/site` for the Section Library, templates and Connect Content). There is no
   second copy of an edit.
@@ -44,8 +44,8 @@ or a name one tab alone has); absent, the first tab. A tab with no site answers 
 
 ## The site view
 
-`read_design` `view: "site"` and `site outline` print the site as text, fitted to `budget` tokens (8,000 by
-default, as every view). Built from the stored tab by `siteView` (`@livesites/design-views`), with the publish state
+`read_site` `view: "site"` and `site outline` print the site as text, fitted to `budget` tokens (8,000 by
+default, as every view). Built from the stored tab by `siteView` (`@livesites/site-views`), with the publish state
 beside it.
 
 - **Head**: the site's name, its page and section counts, its language, the theme (preset, heading and body faces, weight,
@@ -136,7 +136,7 @@ ref>}`, `{"url"}`, `{"email"}` or `{"section": <id>}`. A section showing a compo
   `darkMode` `off|system|always`. A value off its list is refused (`theme_invalid`) naming the list. After a theme
   change the answer says whether every pair passes, and names each pair that does not, with its ratio.
 - **Connect**: `source` is `{ kind, itemId, name, ... }` as the section's link stores it (`parseSource`): an
-  Articles source `show` and `count`, a Form source `tabId` and `code`, a Designs source `tabId` and `pages`; the item
+  Articles source `show` and `count`, a Form source `tabId` and `code`, a Sites source `tabId` and `pages`; the item
   is found with the source app's own tools (the one MCP's `find_items`). The link is written as Connect Content
   writes it; the content is read when the site is drawn and when it is published, with the reader's own access.
 - **Start**: `template` one of `SITE_TEMPLATES` (`bakery`, `saas`, `architect`, `event`, `journal`, `personal`); `describe` up to 600 characters, sent
@@ -146,7 +146,7 @@ ref>}`, `{"url"}`, `{"email"}` or `{"section": <id>}`. A section showing a compo
 - **Limits**: the model's (`SITE_LIMITS`: 60 pages, 600 sections, 400 nodes a section): a change past one is refused
   (`limit`), never silently skipped.
 
-The answer: `{ designId, tabId, rev, lines, pages, checks, url }` (the CLI's `site change` prints the lines, a line a
+The answer: `{ siteId, tabId, rev, lines, pages, checks, url }` (the CLI's `site change` prints the lines, a line a
 page and each check): a line a change (`+ page p3k… /menu "Menu"`, `+ section s9…
 hero.split on /`, `~ theme Night`, `- section s2…`), every page with its id, route, title and section count, and the
 checks (route problems, contrast).
@@ -155,13 +155,13 @@ checks (route problems, contrast).
 (as with every agent write, [Agent changesets](agent-changesets.md)); a person changes it back in the editor, or the
 agent with another change.
 
-**The default read**: `read_design` with no `view` reads the tab once to see whether it holds a site, and answers
+**The default read**: `read_site` with no `view` reads the tab once to see whether it holds a site, and answers
 the site view when it does (the outline otherwise), so an agent's first read of a site is the site view.
 
 ## `publish_site`
 
-`{ designId, name?, unpublish? }`. Publishes the site as the Publish panel's **Publish** does
-(`POST /api/designs/:id/publish`, `name` the address's name on a first publish, else the suggested one), or with
+`{ siteId, name?, unpublish? }`. Publishes the site as the Publish panel's **Publish** does
+(`POST /api/sites/:id/publish`, `name` the address's name on a first publish, else the suggested one), or with
 `unpublish: true` takes it down (`POST …/publish/unpublish`). The answer is the publish state: `state`, the
 `address` (`https://<name>.livesites.app`), the changes behind, and any warnings; a publish the checks stop answers
 its problems (each route and why). The publish reads a connected section's source as the person publishing, so a

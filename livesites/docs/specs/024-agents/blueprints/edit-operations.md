@@ -1,13 +1,13 @@
 # Edit operations: blueprint
 
 Derived from [Edit operations](../edit-operations.md), with the changeset body and limits of
-[Agent changesets](../agent-changesets.md), the refs and containment of [Design views](../design-views.md),
+[Agent changesets](../agent-changesets.md), the refs and containment of [Design views](../site-views.md),
 the lint summary of [Page lint](../page-lint.md), the `replace` inputs and normalisation of
 [MCP server](../../015-api/mcp-server.md) §4.4, §4.7 and §4.7a, and the token style of
 [Explorer filters](../../013-workspace/explorer-filters.md). The spec decides; this file only adds engineering
 precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as
 `EOn`. Refs, slug ids, kind tokens, containment and the content origin are the shared modules the
-[Design views](design-views.md) blueprint defines in `@livesites/design`; this file consumes them.
+[Design views](site-views.md) blueprint defines in `@livesites/design`; this file consumes them.
 
 Scope, by file:
 
@@ -387,7 +387,7 @@ originY, fixedSizeIds })`, origin the selection's bounding-box top-left, every s
   or a sibling. A raw-element `add` of an instance without `width` / `height` takes the main's frame the same way.
 - **`detach <instance>`.** One target; not an instance (`isInstance`) is `invalid_value` ("is not a component
   instance"); a locked one `element_locked`; a main `options.components` does not hold is `invalid_value` ("its main
-  is not in the design"). `detachInstance(currentElements, id, main, newId)` gives the elements: the instance's
+  is not in the site"). `detachInstance(currentElements, id, main, newId)` gives the elements: the instance's
   place in the order takes the main's elements as it draws them (`resolveInstance` with `rotate`, overrides
   applied), each new id minted as `add` mints one from the main element's label or kind word, in the main's order;
   arrows pinned to the instance become free at their drawn point (written, as `rm keep-arrows` writes them). Result
@@ -468,13 +468,13 @@ On the working state, in order:
 ### Replace
 
 `applyReplace(tab | null, body, options)` builds the next tab as the MCP does and returns the same outcome shape
-(EO41). The api's `POST /api/designs` compiles each `template` tab through it with
-`tab === null`, and a changeset with a `replace` body on a tab id the design lacks creates that tab.
+(EO41). The api's `POST /api/sites` compiles each `template` tab through it with
+`tab === null`, and a changeset with a `replace` body on a tab id the site lacks creates that tab.
 
 - `elements`: `normaliseElements`, shape kinds coerced, `applyLayout(body.layout, elements)`, then `buildTab`'s
   facing bends (`withFacingBends`, [Layout cleanup](../../008-canvas/layout-cleanup.md) "Angled lines bend twice").
 - `template`: `buildTemplateTab(...).elements`; on a new tab the whole `buildTemplateTab` result.
-- Existing tab: every tab field kept, `elements` replaced; a `template` also sets the fields it lands with (`templateOntoTab`: `templateChosen` and its canvas overrides, the tab's `articles` dropped when the template brings pages and no writing). The api relays what changed beyond the elements with `pagesRoomOps(stored, next, TEMPLATE_TAB_FIELDS)` (`apps/api/src/changesets/tab-fields.ts`), and a replace that changes no element is written by `writeTabAtRev` with no changeset recorded. A locked tab is `element_locked`. New tab (`tab === null`): `buildTab` / `buildTemplateTab` with `options.tabId`, `options.name` and the theme, as `create_design` builds its tab (only for a design with no tab yet: the route refuses `one_tab` otherwise).
+- Existing tab: every tab field kept, `elements` replaced; a `template` also sets the fields it lands with (`templateOntoTab`: `templateChosen` and its canvas overrides, the tab's `articles` dropped when the template brings pages and no writing). The api relays what changed beyond the elements with `pagesRoomOps(stored, next, TEMPLATE_TAB_FIELDS)` (`apps/api/src/changesets/tab-fields.ts`), and a replace that changes no element is written by `writeTabAtRev` with no changeset recorded. A locked tab is `element_locked`. New tab (`tab === null`): `buildTab` / `buildTemplateTab` with `options.tabId`, `options.name` and the theme, as `create_site` builds its tab (only for a site with no tab yet: the route refuses `one_tab` otherwise).
 - Validation, `elementOps` and `inverse` as for operations; the results are one line per added and removed element
   and no `»` lines; `targets` is empty; `createdIds` lists every element of the new tab not in the old one.
 
@@ -653,8 +653,8 @@ Text, two spaces after the ref, `·` between changes:
 
 Footer (`formatResultFooter`), composed by the api or the CLI from what only they know:
 
-- Write: `rev 41→42 · cs_8k2m4q7d1x · <lint summary> · revert: livesites changeset revert <designId> cs_8k2m4q7d1x`
-  (the design's full id, so the command resolves without a search);
+- Write: `rev 41→42 · cs_8k2m4q7d1x · <lint summary> · revert: livesites changeset revert <siteId> cs_8k2m4q7d1x`
+  (the site's full id, so the command resolves without a search);
   rebased: `rev 41→44 · rebased over 3 writes · cs_… · …`. The lint summary is the summary line of the api's
   `?view=lint` for the next tab.
 - Dry run: `dry run · rev 41 · <lint summary> · nothing written` (EO44).
@@ -665,7 +665,7 @@ Footer (`formatResultFooter`), composed by the api or the CLI from what only the
 | ---------------------------------- | --------- | ----------------------------------------------------------------------------------------- |
 | `EditOperation`                    | transient | Parsed per request; the changeset record stores what the changesets blueprint names       |
 | `elementOps`, `inverse`            | derived   | JSON-serialisable `ElementOp[]`; stored and relayed by the changeset pipeline             |
-| New elements                       | content   | Written in the current `DESIGN_FORMAT` (`normaliseElement` packs stroke points)           |
+| New elements                       | content   | Written in the current `SITE_FORMAT` (`normaliseElement` packs stroke points)             |
 | `fillSwatch` on a slot             | content   | The quick-style binding the editor re-derives on a theme change (`rederiveQuickSwatches`) |
 | `results`, `targets`, `createdIds` | derived   | Recomputed on every apply; never stored by the engine                                     |
 
@@ -774,7 +774,7 @@ Worst case: `MAX_ELEMENTS_PER_TAB` (10,000) elements, `CHANGESET_MAX_OPERATIONS`
 
 ## Observability
 
-The engine logs through `options.log` (no logger, no logs); the api passes one that prefixes the design, tab
+The engine logs through `options.log` (no logger, no logs); the api passes one that prefixes the site, tab
 and changeset ids. Fields are counts, codes and names only.
 
 | Fingerprint                   | When                                         | Fields                                                               |
@@ -847,7 +847,7 @@ Every suite uses `packages/edit-operations/src/fixtures/checkout-flow.ts` and a 
 | Moved MCP modules behave as before                                                                                       | `packages/design/src/{element-normalise,label-box,tab-builders}.test.ts`                                                              |
 | Every stored field listed per type                                                                                       | `packages/design/src/element-fields.test.ts` (plus the compile-time `satisfies`)                                                      |
 | Validation names the field and rule                                                                                      | `packages/design/src/validate.test.ts` › "elementValidationIssue"                                                                     |
-| Refs, slugs, kind words, containment, origin (the design-views blueprint's tests; `isContainer` here)                    | `packages/design/src/{element-refs,containment}.test.ts`                                                                              |
+| Refs, slugs, kind words, containment, origin (the site-views blueprint's tests; `isContainer` here)                      | `packages/design/src/{element-refs,containment}.test.ts`                                                                              |
 | Batched element ops equal the sequential reduce                                                                          | `../packages/element-model/src/element-ops.test.ts` › "applyElementOps, batched"                                                      |
 | Observability: each fingerprint fires with its fields and no content                                                     | `apply.test.ts` › "logs" (a recording `log`), `make-room.test.ts` › "logs what it shifted"                                            |
 
@@ -861,8 +861,8 @@ Every suite uses `packages/edit-operations/src/fixtures/checkout-flow.ts` and a 
 | `PLACEMENT_GAP_MAX`        | 2,000                     | Larger reads as a separate drawing (EO23)                                             | 500 to 10,000   |
 | `INSERT_MIN_GAP`           | 16                        | Below it boxes read as touching (EO32)                                                | 8 to 40         |
 | `FRAME_PAD`, `FRAME_TOP`   | 32, 64                    | The clustered layout's frame padding and header band                                  | 16 to 96        |
-| `SLUG_ID_PATTERN`          | `^[a-z][a-z0-9_-]{0,23}$` | [Design views](../design-views.md), from `@livesites/design`                          | fixed           |
-| `REF_MIN_LENGTH`           | 4                         | [Design views](../design-views.md), from `@livesites/design`                          | fixed           |
+| `SLUG_ID_PATTERN`          | `^[a-z][a-z0-9_-]{0,23}$` | [Design views](../site-views.md), from `@livesites/design`                            | fixed           |
+| `REF_MIN_LENGTH`           | 4                         | [Design views](../site-views.md), from `@livesites/design`                            | fixed           |
 | `EDIT_LINE_MAX_CHARS`      | 16,384                    | A 4,000-character code value with escapes and its other fields fits (EO3)             | 8,192 to 65,536 |
 | `EDIT_MAX_ERRORS`          | 10                        | Enough to fix a batch of typos in one round (EO7)                                     | 1 to 50         |
 | `REJECTION_CANDIDATES_MAX` | 10                        | A readable list; the rest counted (EO45)                                              | 5 to 25         |

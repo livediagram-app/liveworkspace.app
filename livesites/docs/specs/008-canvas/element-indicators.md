@@ -123,7 +123,7 @@ moves: content that moved out of their way stays put, so selecting never shifts 
 - They are editor chrome: exports, thumbnails and embeds (view or edit role) never draw them,
   whatever style the person chose (`SuppressElementIndicators` above the canvas reads as **Off**);
   the lock badge hides with them, so an export shows only what its reader should see.
-  The share view (`/design/shared`) is the editor reached by a share link, so it draws them like
+  The share view (`/site/shared`) is the editor reached by a share link, so it draws them like
   the editor.
 
 ## Accessibility

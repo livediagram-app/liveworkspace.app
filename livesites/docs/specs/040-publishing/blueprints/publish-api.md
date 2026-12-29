@@ -4,16 +4,16 @@ Derived from [Publishing](../publishing.md), [Custom domains](../custom-domains.
 
 ## Where things live
 
-| Thing                                                    | Where                                                                                                                                                                                          |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A site's builds and history                              | The design's Durable Object SQLite, tables `publish_builds`, `publish_pictures`, `publish_meta`, versioned by `_publish_schema` (`src/publish/publish-schema.ts`), apart from `_design_schema` |
-| Names, domains, live pointers, reports, holds, takedowns | The `SiteRegistry` Durable Object (one instance, `idFromName('registry')`), SQLite, `src/publish/site-registry.ts`                                                                             |
-| What the host reads                                      | KV namespace `SITES_KV`: `host:<hostname>` and `site:<siteId>`; only `SiteRegistry` writes it                                                                                                  |
-| Built files, pictures                                    | R2 bucket `SITES_BUCKET`: `sites/<siteId>/<buildId>/<path>`, `sites/<siteId>/media/<sha>`                                                                                                      |
-| Fonts                                                    | `SITES_BUCKET`: `fonts/<sha>.woff2`                                                                                                                                                            |
+| Thing                                                    | Where                                                                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A site's builds and history                              | The site's Durable Object SQLite, tables `publish_builds`, `publish_pictures`, `publish_meta`, versioned by `_publish_schema` (`src/publish/publish-schema.ts`), apart from `_site_schema` |
+| Names, domains, live pointers, reports, holds, takedowns | The `SiteRegistry` Durable Object (one instance, `idFromName('registry')`), SQLite, `src/publish/site-registry.ts`                                                                         |
+| What the host reads                                      | KV namespace `SITES_KV`: `host:<hostname>` and `site:<siteId>`; only `SiteRegistry` writes it                                                                                              |
+| Built files, pictures                                    | R2 bucket `SITES_BUCKET`: `sites/<siteId>/<buildId>/<path>`, `sites/<siteId>/media/<sha>`                                                                                                  |
+| Fonts                                                    | `SITES_BUCKET`: `fonts/<sha>.woff2`                                                                                                                                                        |
 
 No D1 database: the api still has none (root AGENTS.md); the registry's uniqueness comes from its single instance
-and its SQLite primary keys. A site's id is its design's id: one design, one site.
+and its SQLite primary keys. A site's id is its site's id: one site, one site.
 
 The registry's logic is `src/publish/registry-core.ts` over a small SQL interface, wrapped by the Durable Object
 (`site-registry.ts`); every check and write runs synchronously on its SQLite before the first await, so two calls
@@ -48,7 +48,7 @@ A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 
 ## Doors
 
-All under `/api/designs/<id>/publish`, answered inside the design's Durable Object after the grant
+All under `/api/sites/<id>/publish`, answered inside the site's Durable Object after the grant
 (`src/routes/publish-routes.ts`). JSON in and out; DTOs in `@livesites/api-schema` (`publish.ts`).
 
 | Method and path                  | Needs         | Body           | Answers                                                                        |
@@ -91,7 +91,7 @@ All under `/api/designs/<id>/publish`, answered inside the design's Durable Obje
 | 409    | `domain_taken`            | Another site holds the domain                                                   |
 | 409    | `not_published`           | A domain or rollback before any publish                                         |
 | 409    | `publish_running`         | A publish of the site is under way                                              |
-| 409    | `not_a_site`              | The design has no site tab                                                      |
+| 409    | `not_a_site`              | The site has no site tab                                                        |
 | 422    | `checks_failed`           | With `problems`                                                                 |
 | 429    | `publish_limited`         | With `retryAfter` seconds                                                       |
 | 502    | `cloudflare_failed`       | Cloudflare refused or was unreachable, with `detail`                            |
@@ -102,7 +102,7 @@ All under `/api/designs/<id>/publish`, answered inside the design's Durable Obje
 1. Refuse unless bound, permitted, not running (an in-memory flag on the Durable Object, which runs one request's
    critical section at a time with `blockConcurrencyWhile` around the go-live write), within the limits
    (`PUBLISH_RATE_LIMITER` per account, 10 a minute; the site's 60 an hour in `publish_meta`).
-2. Read the tabs; `siteOfTabs` finds the site tab's `Site` (a design with no site tab is `409 not_a_site`).
+2. Read the tabs; `siteOfTabs` finds the site tab's `Site` (a site with no site tab is `409 not_a_site`).
 3. Connected content: every connected section's source is read as the publisher
    ([Connected content blueprint](../../050-connected-content/blueprints/reads-and-publish.md) "Publishing"); a
    source that can't be read answers `422 checks_failed`.

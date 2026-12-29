@@ -18,7 +18,7 @@ It records evidence and recommendations; the spec, once written, decides.
 - **Give several views of one tab, each sized for one question.** `outline` covers structure and wording,
   `layout` covers geometry, `comments` covers open threads, `check` covers problems, and `json` covers everything.
 - **Use short refs that stay stable.** Show the shortest unique id prefix, at least 4 characters, the way git
-  shortens SHAs. Also accept an exact label, and a design name or a pasted livesites URL.
+  shortens SHAs. Also accept an exact label, and a site name or a pasted livesites URL.
   A full UUID costs 23 tokens. A prefix costs 4.
 - **After every write, print the delta**: `+ e7a1 square "Token cache" @520,140 160x60`. In SWE-agent, showing
   the result after each edit, with guardrails, was the largest single interface win (+7.7 pp).
@@ -193,9 +193,9 @@ a huge API at 485 at the top. Past about 900 tokens, the help is a manual.
 
 | Tool                                                              | Tokens          |
 | ----------------------------------------------------------------- | --------------- |
-| `create_design`                                                   | 4,631           |
+| `create_site`                                                     | 4,631           |
 | `add_tab`                                                         | 2,439           |
-| `update_design`                                                   | 2,401           |
+| `update_site`                                                     | 2,401           |
 | the other eight                                                   | 257 to 384 each |
 | **11 current tools**                                              | **≈12.2k**      |
 | **all 19 advertised (with `*_diagram` aliases until 2027-04-30)** | **21.5k**       |
@@ -325,14 +325,14 @@ Rules:
 
 - `el ls` has the same views plus filters (`--kind`, `--in <frame>`, `--grep <text>`, `--near <el>`), so an
   agent can zoom in on part of a 300-element board without reading all of it.
-- `doc view` gives a design summary: its tabs with element counts and open-thread counts, share state,
+- `doc view` gives a site summary: its tabs with element counts and open-thread counts, share state,
   library and URL. That is the "context" call that replaces several (§2.2).
 - Both `outline` and `layout` are **lossy on purpose** and say so in the header when content is omitted
   (`… 12 freehand strokes not shown; --kind freehand`).
 
 ### 4.5 Refs and ids
 
-- **Designs**: an exact name, a unique case-insensitive substring, an id prefix, or a pasted
+- **Sites**: an exact name, a unique case-insensitive substring, an id prefix, or a pasted
   `livesites.app` URL. The last matters most for chat agents, which get handed links.
 - **Tabs**: `doc/tab` by name or prefix. A bare `doc` means its first tab.
 - **Elements**: the shortest unique id prefix within the tab (at least 4 characters, git-style), or an
@@ -364,7 +364,7 @@ Every write:
 
 ### 4.7 Comments
 
-- `comment ls <doc[/tab]>` lists open threads across the design, newest first, with `--all` to include
+- `comment ls <doc[/tab]>` lists open threads across the site, newest first, with `--all` to include
   resolved ones.
 - `comment add <el> "text"` starts or extends a thread. `comment reply <el>` is an alias that makes the intent
   readable. `comment resolve|reopen <el>`.
@@ -411,7 +411,7 @@ This aligns with gh's 4 for auth. The codes stay few enough to state in the top 
 - **No interactive prompts unless stdin and stdout are both TTYs.** `LIVESITES_NO_PROMPT=1` and `CI` also
   disable them. A command that would have asked fails with exit 2 and names the flag (`--yes`).
 - **Prefer reversibility to confirmation.** Confirmation teaches agents to append `--yes` reflexively.
-  - `doc rm` moves the design to the Trash (30 days) and prints the `doc restore` command. No prompt.
+  - `doc rm` moves the site to the Trash (30 days) and prints the `doc restore` command. No prompt.
   - `tab rm`, `tab replace` and `el rm` of more than N elements are irreversible on the server (no tab history).
     The CLI writes the pre-image to a **local undo journal** (`$XDG_STATE_HOME/livesites/undo/`) and prints
     `undo: livesites undo 7f2c`. They need `--yes` only when not on a TTY **and** more than N elements would
@@ -432,7 +432,7 @@ This aligns with gh's 4 for auth. The codes stay few enough to state in the top 
 ### 4.12 Idempotency and retries
 
 - Agents retry after timeouts, so creates need protection from duplicates. Give `doc create` and `tab add`
-  `--if-absent`: if a design or tab with that exact name already exists, print it with
+  `--if-absent`: if a site or tab with that exact name already exists, print it with
   `= exists` and exit 0. This is kubectl `apply` semantics without a manifest.
 - `el set`, `move` and `rename` are naturally idempotent. `el add` in a batch with `$names` is atomic, so a
   retried batch either wrote all of it or none of it.
@@ -448,7 +448,7 @@ This aligns with gh's 4 for auth. The codes stay few enough to state in the top 
 - No pager, no spinner, no update notice, no ANSI and no emoji on stderr when piped (unlike wrangler, §2.5).
 - Stdin is a first-class input (`-` for any file argument), so `mermaid | livesites tab add … --mermaid -`
   works.
-- Deterministic ordering in every list (by position for elements, newest-saved first for designs), so two
+- Deterministic ordering in every list (by position for elements, newest-saved first for sites), so two
   identical calls give identical text and a diff of views is meaningful.
 
 ### 4.14 One source of truth, and evaluation
@@ -474,7 +474,7 @@ This aligns with gh's 4 for auth. The codes stay few enough to state in the top 
 3. **Use git-style id prefixes, label refs and URL refs**, with loud ambiguity errors.
 4. **Echo the delta after every write**, with `--dry-run` everywhere and a one-line lint summary.
 5. **Use model-correctable errors**: what was wrong, valid values, one runnable fix, and the exit codes of §4.9.
-6. **Rely on reversibility over prompts**: the Trash for designs, and the local undo journal for tab writes.
+6. **Rely on reversibility over prompts**: the Trash for sites, and the local undo journal for tab writes.
 7. **Put the editing core in a shared package** so the CLI and the MCP converge (and the MCP's 12.2k-token
    definitions can shrink by reusing the compact views).
 8. **Unblock the API first** (section 7). Without it, "change it while I talk" silently loses edits.
@@ -486,13 +486,13 @@ Measured with `o200k_base`; mocks only, not a committed interface.
 ### 6.1 `livesites --help` (380 tokens)
 
 ```bash
-livesites - read, edit and comment on livesites designs.
+livesites - read, edit and comment on livesites sites.
 
 Usage: livesites <resource> <verb> [ref] [flags]
 
 Resources
-  doc        designs: ls, view, create, rename, share, rm, restore
-  tab        canvases in a design: ls, view, add, replace, rename, rm, render
+  doc        sites: ls, view, create, rename, share, rm, restore
+  tab        canvases in a site: ls, view, add, replace, rename, rm, render
   el         elements on a tab: ls, add, set, connect, move, rm, apply
   comment    element threads: ls, add, reply, resolve, reopen
   template   scaffolds to start from: ls, view
@@ -510,7 +510,7 @@ Output
   Writes print the change they made. --dry-run shows it without writing.
 
 Start
-  livesites doc ls "auth"                   find a design
+  livesites doc ls "auth"                   find a site
   livesites tab view "Auth flow"            outline of its first tab
   livesites tab add "Auth flow" --mermaid - build a tab from Mermaid on stdin
   livesites guide build                     building a diagram from scratch
@@ -634,7 +634,7 @@ hint: use an id prefix, e.g. el set 01f8 --label "Edge gateway"
 ```yaml
 ---
 name: livesites
-description: Read, build, edit and comment on livesites.app diagrams (flowcharts, architecture, ER, boards) with the livesites CLI. Use when a task mentions a livesites design or link, or asks to draw or change a diagram.
+description: Read, build, edit and comment on livesites.app diagrams (flowcharts, architecture, ER, boards) with the livesites CLI. Use when a task mentions a livesites site or link, or asks to draw or change a diagram.
 ---
 ```
 
@@ -646,7 +646,7 @@ must settle.
 - **Live edits from an agent.** A token's tab `PUT` carries no `X-Room-Cursor`, so no ledger merge happens,
   and the room does not broadcast it. Connected viewers see it only on reload, and their next autosave can
   overwrite it (last writer wins on the whole tab). The "chat agent changes the diagram while the person
-  watches" scenario needs a server **element-ops endpoint applied through the design's room** (Durable Object),
+  watches" scenario needs a server **element-ops endpoint applied through the site's room** (Durable Object),
   so ops broadcast live and merge at element level. The CLI's `el` verbs and the MCP's `ops` mode would both
   target it.
 - **Stale writes.** Nothing like `If-Match`/a tab revision exists, so a read-modify-write races. Exit 5 in
@@ -656,7 +656,7 @@ must settle.
 - **Rendering.** `tab render` can rasterise locally (resvg in Node, the shared `svg-render.ts`), or use a server
   endpoint. Doing it locally keeps it working offline and on any host.
 - **Design lookup by name across team libraries**, without the client sweeping every team, would make
-  `doc ls` and name refs a single call (the MCP sweeps today, `find-designs.ts`).
+  `doc ls` and name refs a single call (the MCP sweeps today, `find-sites.ts`).
 - **Short ids.** If evals show prefixes still produce wrong refs, the alternative is server-issued short element
   ids for new elements. That is a data-model change, so it is deferred until evals ask for it.
 

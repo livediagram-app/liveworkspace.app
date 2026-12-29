@@ -14,10 +14,10 @@ stages.
 | ------------- | -------------------------------------------------------------------------------------------- |
 | **design**    | the item rules belong to (`itemWord: 'design'`); emails say "design" too                     |
 | **engine**    | the room's one `ItemEngine` (`room.automations`, `env.AUTOMATIONS` inside the room)          |
-| **kit**       | what the room hands the engine (`designKit(room)`)                                           |
+| **kit**       | what the room hands the engine (`siteKit(room)`)                                             |
 | **put away**  | archived or in the Trash, as the index last said (`room.standing.putAway`)                   |
 | **collab**    | the comment and action triggers' watch over each tab's threads (`room.collab`, `env.COLLAB`) |
-| **main**      | a main component of the design's library (docs/specs/009-elements/components.md)             |
+| **main**      | a main component of the site's library (docs/specs/009-elements/components.md)               |
 | **call site** | a place a write queues the event its rules hear                                              |
 
 ## Files
@@ -26,40 +26,40 @@ stages.
 packages/design/src/automations/            @livesites/design/automations (pure)
   kinds.ts                                    KINDS, AUTOMATIONS_TELEMETRY_CATEGORY
   triggers.ts                                 Agent Made Changes
-packages/design/src/design-envelope.ts        `design.automations` in the file; copyDesignEnvelope answers `tabIds`
+packages/design/src/site-envelope.ts        `design.automations` in the file; copySiteEnvelope answers `tabIds`
 packages/api-schema/src/automations.ts        the wire types, filled in with the item engine's rule and run
 packages/api-schema/src/telemetry-schema.ts   the `Ran` action
 
-apps/api/src/design-room/
-  design-schema.ts                            steps 10 to 20
-  design-room.ts                              `standing`, `automations`, `collab`; the alarm; the doors' RPC methods
-  design-room-content.ts                      restoreAutomations on wake; the purge
-  design-room-doors.ts                        a grant's standing; `joined`, `accessRequested`; a copy's `withRules`
-  design-outbox.ts                            the collab diff's call
-  design-snapshots.ts                         `kept`, the silent revert, Snapshot Taken
-  design-file.ts, design-content.ts           rules in the file and in a copy
+apps/api/src/site-room/
+  site-schema.ts                            steps 10 to 20
+  site-room.ts                              `standing`, `automations`, `collab`; the alarm; the doors' RPC methods
+  site-room-content.ts                      restoreAutomations on wake; the purge
+  site-room-doors.ts                        a grant's standing; `joined`, `accessRequested`; a copy's `withRules`
+  site-outbox.ts                            the collab diff's call
+  site-snapshots.ts                         `kept`, the silent revert, Snapshot Taken
+  site-file.ts, site-content.ts           rules in the file and in a copy
   automations/
-    design-automations.ts                     the engine, the collab watch, the standing, the doors, wake, alarm, purge
-    design-kit.ts                             designKit
-    kit-outline.ts                            designItemOutline, designUrl, designTabUrl
+    site-automations.ts                     the engine, the collab watch, the standing, the doors, wake, alarm, purge
+    site-kit.ts                             siteKit
+    kit-outline.ts                            siteItemOutline, siteItemUrl, designTabUrl
     kit-snapshots.ts                          kitSnapshots
-    kit-text.ts                               designText
+    kit-text.ts                               siteText
     kit-mail.ts                               kitMail
     component-events.ts                       a token's write to a main: Agent Made Changes, queued
-    test-automation-world.ts                  tests only: one design's real room on node:sqlite
+    test-automation-world.ts                  tests only: one site's real room on node:sqlite
 apps/api/src/routes/
-  automation-routes.ts                        /api/designs/:id/automations[/…]
-  automation-hook-route.ts                    POST /api/hooks/automations/:designId/:ruleId
-  email-optout-route.ts                       POST /api/email-optout/:designId/:token
+  automation-routes.ts                        /api/sites/:id/automations[/…]
+  automation-hook-route.ts                    POST /api/hooks/automations/:siteId/:ruleId
+  email-optout-route.ts                       POST /api/email-optout/:siteId/:token
   component-routes.ts                         the call site of a token's write to a main
 apps/api/src/email/email-shell.ts             the email shell, automationEmailLook
-apps/api/src/openapi/manifest.ts              the platform's operations under `designs`
+apps/api/src/openapi/manifest.ts              the platform's operations under `sites`
 apps/api/test/workerd-automations/            the room on workerd: worker.ts, wrangler.toml, automations.workerd.test.ts
 ```
 
 ## Kinds
 
-`KINDS = defineItemKinds({ itemWord: 'design', collab: true, tabTemplates: false, triggers, unavailableSteps })`, its own package entry so nothing that only reads a design pulls the engine in. livesites has
+`KINDS = defineItemKinds({ itemWord: 'design', collab: true, tabTemplates: false, triggers, unavailableSteps })`, its own package entry so nothing that only reads a site pulls the engine in. livesites has
 no step of its own, and the engine's `add_tab` is not offered: `unavailableSteps` holds it (`ADD_TAB_UNAVAILABLE`,
 `packages/design/src/automations/kinds.ts`) so a rule saved before loads, shows the step as Not Available, skips it
 when it runs and is refused when it is saved again (automations.md "Steps of its own").
@@ -78,22 +78,22 @@ change with its tab, so the fork's Component Changed (which hears the library's 
 
 ## Schema
 
-Appended to `design-schema.ts` `STEPS` after step 9 (the tab folder colour, which shipped first), never edited once shipped: steps 10 to 18 are
-`itemAutomationSchemaSteps({ links: 'design_tabs' })`, one entry each (the item step a function, so the migrate loop
+Appended to `site-schema.ts` `STEPS` after step 9 (the tab folder colour, which shipped first), never edited once shipped: steps 10 to 18 are
+`itemAutomationSchemaSteps({ links: 'site_tabs' })`, one entry each (the item step a function, so the migrate loop
 runs a function step with the transaction's `exec`); step 19 is `COLLAB_SEEN_SCHEMA_STEP`; step 20 is
-`automationSchemaStep('wake')`: `automation_wake`, the engine's failed wakes in a row and the next try's hold-off. `DESIGN_SCHEMA_VERSION` is 20. The snapshot store keeps making its own tables on first use (`@liveworkspace/snapshots`).
+`automationSchemaStep('wake')`: `automation_wake`, the engine's failed wakes in a row and the next try's hold-off. `SITE_SCHEMA_VERSION` is 20. The snapshot store keeps making its own tables on first use (`@liveworkspace/snapshots`).
 
 ## The engine in the room
 
 As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `ItemStandingKeeper`, `watchRules`):
 
-- **Made** in the constructor (`design-automations.ts` `newDesignAutomations`): `sql` the object's SQLite, `ready`
-  `room.schemaReady`, `arm` `room.armAlarm()`, `kit` `designKit(room)`, `putAway` `room.standing.putAway`.
+- **Made** in the constructor (`site-automations.ts` `newSiteAutomations`): `sql` the object's SQLite, `ready`
+  `room.schemaReady`, `arm` `room.armAlarm()`, `kit` `siteKit(room)`, `putAway` `room.standing.putAway`.
   `env.AUTOMATIONS` and `env.COLLAB` are the same objects, for the content modules' call sites. The standing is read
-  in the constructor's `blockConcurrencyWhile`, under the storage key `designStanding`.
+  in the constructor's `blockConcurrencyWhile`, under the storage key `siteStanding`.
 - **Restored** on wake once the schema stands (`restoreContentState` → `restoreAutomations`).
 - **The alarm.** `armAlarm`'s due list gains `room.automations.schedule.wakeAt` and `room.collab.at`; `alarm` runs
-  `room.collab.baseline(now)` before the outbox's drain and `runDesignAutomations` after the upkeep.
+  `room.collab.baseline(now)` before the outbox's drain and `runSiteAutomations` after the upkeep.
 - **Put away.** The index's standing push (`routes/internal-items.ts` `standing`) reaches `room.takeStanding`, and
   `route` hands every grant to `takeGrantStanding`.
 - **Purged.** After `deleteAll`: `forgetAutomations` (standing, engine, settlers, collab).
@@ -102,9 +102,9 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
 
 | Binding     | Bound to                                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------------------------- |
-| `outline`   | `readDesignOutline`: name, `${APP_BASE_URL}/design/<id>`, owner, tabs, last save; people through `readParticipants` |
-| `tabUrl`    | the design's link with the editor's tab pin, `#t=<tabId>`                                                           |
-| `snapshots` | the platform's `kitSnapshots` over `@liveworkspace/snapshots` and the design's snapshot door                        |
+| `outline`   | `readSiteItemOutline`: name, `${APP_BASE_URL}/site/<id>`, owner, tabs, last save; people through `readParticipants` |
+| `tabUrl`    | the site's link with the editor's tab pin, `#t=<tabId>`                                                             |
+| `snapshots` | the platform's `kitSnapshots` over `@liveworkspace/snapshots` and the site's snapshot door                          |
 | `text`      | the `pages` view (`renderView`): each page (frame) with its elements and their text; header, note, layouts dropped  |
 | `mail`      | the platform's `kitMail` over `automationEmailLook`                                                                 |
 | `sends`     | `kitSends(indexAppClient(env))`                                                                                     |
@@ -118,11 +118,11 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
 ## Routes
 
 As livediagram's, the bodies the platform's (`itemAutomationPath`, `itemCallerOf`, `serveItemAutomations`,
-`serveItemHook`, `serveItemOptOut`): `handleAutomationRoutes` first in `handleDesignSubresources`, refusing any path
-the engine does not serve before it reads the design; `editor` is `!ctx.workbench && gateEdit(ctx, id)` with no tab;
+`serveItemHook`, `serveItemOptOut`): `handleAutomationRoutes` first in `handleSiteSubresources`, refusing any path
+the engine does not serve before it reads the site; `editor` is `!ctx.workbench && gateEdit(ctx, id)` with no tab;
 `signedIn` `ctx.verifiedUserId !== null && !ctx.workbench`; `reader` `grantOn(ctx, id) !== null`. `index.ts` answers
 `segments[1] === 'hooks'` and `'email-optout'` before identity. `ROUTE_MANIFEST` spreads
-`itemAutomationOperations({ collection: 'designs', itemWord: 'design' })`, its `auth` words mapped to this api's
+`itemAutomationOperations({ collection: 'sites', itemWord: 'design' })`, its `auth` words mapped to this api's
 (`clerk` → `account`, `guest-or-clerk` → `guest-or-account`); the generator roots the fifteen bodies; the manifest
 test adds the two segments.
 
@@ -136,8 +136,8 @@ synchronous stretch as its write.
 | Tab Added          | SQL trigger; who from `asTabWriter` in `tab-put-route.ts` and `changesets/write.ts` | `by`, `role`, `data['tab.name']`               |
 | Tab Removed        | SQL trigger; who from `asTabWriter` round the tab delete                            | `by`, `role` (`agent` for a token)             |
 | Edited, Then Quiet | SQL trigger                                                                         |                                                |
-| Snapshot Taken     | `serveDesignSnapshots`, after a person's take answers 201                           | `by`, `role: 'editor'`                         |
-| Someone Joined     | `design-room-doors.ts` `joined`                                                     | `by`, `role` from the link's level             |
+| Snapshot Taken     | `serveSiteSnapshots`, after a person's take answers 201                             | `by`, `role: 'editor'`                         |
+| Someone Joined     | `site-room-doors.ts` `joined`                                                       | `by`, `role` from the link's level             |
 | Access Requested   | `accessRequested` (the index's notice, by RPC)                                      | `by` the requester                             |
 | The comment and    | `CollabWatch.note`, from `drainOutbox`'s `collab` read: the only source, since an   | the comment's text and author; a resolve or an |
 | action triggers    | action's change rides a tab save                                                    | action names nobody (the drain keeps no saver) |
@@ -150,7 +150,7 @@ synchronous stretch as its write.
 
 ## Files and copies
 
-As livediagram's: the file export passes `automations: hostRulesForFile(env)`; `readDesignFile` (not `keepIds`)
+As livediagram's: the file export passes `automations: hostRulesForFile(env)`; `readSiteFile` (not `keepIds`)
 hands `copy.automations = { rules, tabs }`; `exportCopy` sets `withRules` unless the copy is made through a share
 link or a Community post's link; the copy's import appends `landedRuleStatements` (every rule off; tabs remapped;
 snapshots and connections left to pick). A revert reads no rules.
@@ -163,7 +163,7 @@ dashboard's categories are every product's, and livesites's item events already 
 
 ## Share roles
 
-Held by `routes/automation-routes.test.ts`, through the real gates: an Editor of the whole design, signed in, does
+Held by `routes/automation-routes.test.ts`, through the real gates: an Editor of the whole site, signed in, does
 everything; an Editor through a one-tab link, a Participant, a Viewer and a guest on an Editor link get 403
 `automations_need_editor` and change nothing; a read-only token reads and is refused every write (403
 `read_only_token`, the Worker's); a token cannot make a secret or save a rule holding Revert to Snapshot (403
@@ -182,7 +182,7 @@ a baseline pass.
 | File                                            | Holds                                                                                                 |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `packages/design/src/automations/kinds.test.ts` | the kinds, their words and refusals; no kind undescribed; no Component Changed; Add a Tab unavailable |
-| `packages/design/src/design-envelope.test.ts`   | rules in the file; `tabIds`                                                                           |
+| `packages/design/src/site-envelope.test.ts`     | rules in the file; `tabIds`                                                                           |
 | `apps/api/src/routes/automation-routes.test.ts` | the share roles                                                                                       |
 | `apps/api/src/routes/automation-doors.test.ts`  | the two public doors through the Worker                                                               |
 | `…/automations/automation-events.test.ts`       | every call site; a token's write to a main; nothing queued with no rule                               |
@@ -191,7 +191,7 @@ a baseline pass.
 | `…/automations/kit.test.ts`                     | the outline, the text, no `owns`, no `addTab`, email to a person                                      |
 | `apps/api/test/workerd-automations/`            | the real room on workerd                                                                              |
 
-The workerd test runs the real `DesignRoom` through the platform's harness
+The workerd test runs the real `SiteRoom` through the platform's harness
 (`@liveworkspace/automations/testing/workerd`): the schema applies, a save with no rule queues nothing, a Scheduled
 rule runs, Take Snapshot and Revert to Snapshot by rule, and an
 Incoming Webhook call with a good and a bad signature.
@@ -207,22 +207,22 @@ in an item editor".
 ### Files
 
 ```
-packages/design/src/automations/templates.ts   DESIGN_TEMPLATES, TEMPLATE_CATEGORIES
+packages/design/src/automations/templates.ts   SITE_TEMPLATES, TEMPLATE_CATEGORIES
 packages/api-schema/src/telemetry-schema.ts    the `Tested` action
 packages/api-schema/src/page-views.ts          `email-optout` among LIVE_ROUTE_SEGMENTS
 apps/live/components/automations/
-  design-plumbing.ts           DESIGN_AUTOMATIONS_CLIENT, DESIGN_AUTOMATIONS_PLUMBING, trackDesignAutomations
-  design-item.ts               DesignItemContext, useDesignItem, useDesignItemView, peopleOf
-  use-design-automations.ts    useDesignAutomations: the scope, the gate, signedIn, the ItemView
-  DesignAutomationsHost.tsx    AutomationsHost with the plumbing, the lazy screen and gate; provides the ItemView
-  DesignAutomationsScreen.tsx  lazy: AutomationsKitProvider + AutomationsDialog over the kit
-  DesignAutomationsGate.tsx    lazy: AutomationsSyncGate with the workbench's SyncGateDialog over SyncDesignPrompt
-  design-kit.tsx               DESIGN_AUTOMATIONS_KIT (defineItemAutomationsKit), the describe examples
-  design-scenes.tsx            the own triggers' vignettes
-apps/live/components/dialogs/SyncDesignPrompt.tsx  `title` and `signInHref` (Sign In in place of Sync Design)
-apps/live/components/dialogs/ShareOfflineGate.tsx  the workbench's SyncGateDialog over SyncDesignPrompt
+  site-plumbing.ts           SITE_AUTOMATIONS_CLIENT, SITE_AUTOMATIONS_PLUMBING, trackSiteAutomations
+  site-item.ts               SiteItemContext, useSiteItem, useSiteItemView, peopleOf
+  use-site-automations.ts    useSiteAutomations: the scope, the gate, signedIn, the ItemView
+  SiteAutomationsHost.tsx    AutomationsHost with the plumbing, the lazy screen and gate; provides the ItemView
+  SiteAutomationsScreen.tsx  lazy: AutomationsKitProvider + AutomationsDialog over the kit
+  SiteAutomationsGate.tsx    lazy: AutomationsSyncGate with the workbench's SyncGateDialog over SyncSitePrompt
+  site-kit.tsx               SITE_AUTOMATIONS_KIT (defineItemAutomationsKit), the describe examples
+  site-scenes.tsx            the own triggers' vignettes
+apps/live/components/dialogs/SyncSitePrompt.tsx  `title` and `signInHref` (Sign In in place of Sync Site)
+apps/live/components/dialogs/ShareOfflineGate.tsx  the workbench's SyncGateDialog over SyncSitePrompt
 apps/live/components/chrome/ChromeControls.tsx     the Tools row (useAutomationsToolsItem), after Search
-apps/live/app/design/[id]/EditorView.tsx           useDesignAutomations, the host round the view
+apps/live/app/site/[id]/EditorView.tsx           useSiteAutomations, the host round the view
 apps/live/app/globals.css                          the package's `@source`, automation-scenes.css
 apps/live/app/email-optout/                        page.tsx and EmailOptOutView.tsx: EmailOptOutPage of automations-ui
 apps/live/lib/help-articles.ts                     `automations`: `tools/automations`
@@ -235,16 +235,16 @@ Share's offline gate draws the same one.
 
 ### The plumbing
 
-`createItemAutomationsClient` over `lib/api/core` (`${API_BASE}/designs/<id>/automations`, `apiHeaders(ownerId,
+`createItemAutomationsClient` over `lib/api/core` (`${API_BASE}/sites/<id>/automations`, `apiHeaders(ownerId,
 { share, body })`), then `defineItemPlumbing({ itemWord: 'design', examples, client, track })`, examples "Tell Slack
 when someone comments, snapshot every Friday, or email me when an agent edits." `track` is livediagram's table,
 event for event, through this editor's `track`, under the shared `Document` category.
 
 ### The item
 
-As livediagram's: `useDesignItemView` memoised on the tabs' ids and names and the people's (the account, then the
+As livediagram's: `useSiteItemView` memoised on the tabs' ids and names and the people's (the account, then the
 design team's joined members from `commentMentions.candidates`), so an edit that gives `tabs` a new identity answers
-the same view; `name` falls back to "Untitled design".
+the same view; `name` falls back to "Untitled site".
 
 ### The kit
 
@@ -254,8 +254,8 @@ the same view; `name` falls back to "Untitled design".
 | `snapshots`    | `snapshotsApi({ apiFetch, apiHeaders: apiHeaders('', …), itemUrl }).list()`'s `snapshots` |
 | `tabTemplates` | none: a site has one tab, so no rule adds one (`KINDS.tabTemplates` is false)             |
 | `own.triggers` | `agent_changed`: picture and `TabTriggerPanel`                                            |
-| `templates`    | `DESIGN_TEMPLATES`, `TEMPLATE_CATEGORIES`; pictures composed (`ItemTemplateScene`)        |
-| `describe`     | three examples and a placeholder for a design                                             |
+| `templates`    | `SITE_TEMPLATES`, `TEMPLATE_CATEGORIES`; pictures composed (`ItemTemplateScene`)          |
+| `describe`     | three examples and a placeholder for a site                                               |
 | `helpButton`   | `HelpArticleLink article="automations" variant="button" label="How Rules Work"`           |
 | the rest       | as livediagram's: `indexClient`, `useAuthHrefs().signInHref`, `WEBHOOK_SIGNATURE_HEADER`  |
 
@@ -265,7 +265,7 @@ the same view; `name` falls back to "Untitled design".
 
 ### Templates
 
-`DESIGN_TEMPLATES` is the spec's table in its order, each `ItemTemplate` building a fresh body in the person's time
+`SITE_TEMPLATES` is the spec's table in its order, each `ItemTemplate` building a fresh body in the person's time
 zone. Picks: `steps.0: connection` for Feedback to Slack, Tell Slack When This Changes and Access
 Requests to Slack; `steps.1: connection` for Ready for Build; none else. Ids: `feedback-slack`, `feedback-done`,
 `ready-for-build`, `slack-on-change`, `snapshot-friday`, `weekly-summary`, `agent-edits`,
@@ -274,15 +274,15 @@ Safe, `library` Agents.
 
 ### The door
 
-As livediagram's, with `badges` `Sign In`, `Sync Design`, and the gate's `item` "Design".
+As livediagram's, with `badges` `Sign In`, `Sync Site`, and the gate's `item` "Design".
 
-| Who                                          | Row                        | Opens                 |
-| -------------------------------------------- | -------------------------- | --------------------- |
-| An Editor of the whole design, signed in     | Automations…               | the screen            |
-| A guest Editor                               | Automations… `Sign In`     | the gate, Sign In     |
-| An Editor on a design kept Offline           | Automations… `Sync Design` | the gate, Sync Design |
-| An Editor through a one-tab link             | none                       |                       |
-| A Participant, a Viewer, an embed, workbench | none                       |                       |
+| Who                                          | Row                      | Opens               |
+| -------------------------------------------- | ------------------------ | ------------------- |
+| An Editor of the whole site, signed in       | Automations…             | the screen          |
+| A guest Editor                               | Automations… `Sign In`   | the gate, Sign In   |
+| An Editor on a site kept Offline             | Automations… `Sync Site` | the gate, Sync Site |
+| An Editor through a one-tab link             | none                     |                     |
+| A Participant, a Viewer, an embed, workbench | none                     |                     |
 
 ### Unsubscribing
 
@@ -291,24 +291,24 @@ As livediagram's, with `badges` `Sign In`, `Sync Design`, and the gate's `item` 
 
 ### Performance
 
-- **First load.** `EditorView` and `ChromeControls` reach the host, the plumbing, `design-item.ts` and the hook, and
+- **First load.** `EditorView` and `ChromeControls` reach the host, the plumbing, `site-item.ts` and the hook, and
   of the package only the door's entry, `automations-gate`, `use-automations-gate`, `automations-tools-item` and
-  `item/plumbing` (`design-automations-lazy.test.ts`). The screen, the kit, the pictures and the templates
+  `item/plumbing` (`site-automations-lazy.test.ts`). The screen, the kit, the pictures and the templates
   load with the screen's chunk; the gate with its own.
-- **Renders.** The `ItemView` and the scope keep their identity through an edit (`design-item.test.tsx`,
-  `design-automations-roles.test.tsx`).
+- **Renders.** The `ItemView` and the scope keep their identity through an edit (`site-item.test.tsx`,
+  `site-automations-roles.test.tsx`).
 
 ### Editor tests
 
-| File                                                       | Holds                                                                |
-| ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| `packages/design/src/automations/templates.test.ts`        | the nine; each reads once picked; exactly its picks left             |
-| `components/automations/design-automations-lazy.test.ts`   | the editor's first load reaches the door and `…/item/plumbing` alone |
-| `components/automations/design-item.test.tsx`              | the view, its people, its identity through an edit                   |
-| `components/automations/design-plumbing.test.ts`           | every event's call; the routes' address                              |
-| `components/automations/design-automations-roles.test.tsx` | the row by share role, each gate's dialog, the scope's identity      |
-| `components/automations/design-scenes.test.tsx`            | each own trigger's picture; the kit builds; the describe examples    |
-| `lib/telemetry-coverage.test.ts`                           | the new pairs in the manifest                                        |
+| File                                                     | Holds                                                                |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `packages/design/src/automations/templates.test.ts`      | the nine; each reads once picked; exactly its picks left             |
+| `components/automations/site-automations-lazy.test.ts`   | the editor's first load reaches the door and `…/item/plumbing` alone |
+| `components/automations/site-item.test.tsx`              | the view, its people, its identity through an edit                   |
+| `components/automations/site-plumbing.test.ts`           | every event's call; the routes' address                              |
+| `components/automations/site-automations-roles.test.tsx` | the row by share role, each gate's dialog, the scope's identity      |
+| `components/automations/site-scenes.test.tsx`            | each own trigger's picture; the kit builds; the describe examples    |
+| `lib/telemetry-coverage.test.ts`                         | the new pairs in the manifest                                        |
 
 ## Agents
 

@@ -14,8 +14,8 @@ the owner's save of the move, because the lock was gone before that save reached
 
 ## The problem it fixed
 
-The realtime room (`apps/api/src/design-room/design-room.ts`) was a **stateless relay**: it
-broadcast ops between peers and tracked presence, but held no design state and
+The realtime room (`apps/api/src/site-room/site-room.ts`) was a **stateless relay**: it
+broadcast ops between peers and tracked presence, but held no site state and
 merged nothing. The conflict unit was a **whole tab**: editing anything on a tab
 broadcast the tab's entire element array and receivers **replaced** their copy.
 So if A moved element X and B moved element Y on the same tab within the sync
@@ -133,7 +133,7 @@ that let `viewport` through.
 - **A ticket mint that gets no answer opens no socket.** Each reconnect mints a fresh room ticket first. When
   that mint never reaches the api (no response after its own retries, or a 5xx or 429 each time), the client
   spends one reconnect attempt and waits out the backoff, without opening a socket. A socket with no ticket
-  is always refused, and the editor reads a refused join as a reason to ask whether the design was trashed,
+  is always refused, and the editor reads a refused join as a reason to ask whether the site was trashed,
   so a laptop waking before its wifi used to send the mint three times, a doomed upgrade and a trash check
   on every attempt. A mint the api refuses (a 4xx) still opens the socket, so the refusal path runs as before.
 - **The cursor must include the client's own ops.** The relay skips the
@@ -159,7 +159,7 @@ that let `viewport` through.
 **The stored tabs stay the system of record.** Tab content is persisted by clients (each
 editor PUTs its whole copy of a changed tab); the op log is a warm catch-up
 cache, not a second writer. One later addition puts the room on the
-persistence path without making it hold the design: the tab PUT merges the
+persistence path without making it hold the site: the tab PUT merges the
 room's collaboration ledger in before writing
 ([Collaboration race hardening](collab-race-hardening.md) phase 3).
 
@@ -169,8 +169,8 @@ The room relays an Editor's op as it was sent and keeps it in the catch-up log, 
 design-changing op's envelope before applying it (`roomOpIsWellFormed`, `room-op-shape.ts`): a `tab` carries a
 tab with its elements, an `el` an element op (an add or update an element with an id and a type, a remove an id, a
 reorder a list, a patch an id and its fields), an `el-delta` an element id and a delta, a `changeset` a list of
-element ops if any, a `tab-meta` a patch, a `design-meta`
-a name and a list of tabs with ids (never empty) and names; each but `design-meta` names its tab. One that does not is dropped
+element ops if any, a `tab-meta` a patch, a `site-meta`
+a name and a list of tabs with ids (never empty) and names; each but `site-meta` names its tab. One that does not is dropped
 and logged (`[room] malformed op dropped`), so it can no longer stop every editor in the room, or each one that
 reconnects, from rendering. What an element or a patch holds is the stored-element migrations' to settle; a kind
 this build does not apply passes, to be ignored as before.
@@ -256,9 +256,9 @@ the editor until a reload, and nothing says so. The client therefore checks its 
    oldest snapshot still held and keeps at most `REMOTE_OP_LOG_LIMIT` (500) ops; past that, the snapshots
    behind take its oldest half and it is dropped. So a peer op costs one pass over the present however deep
    the history, snapshots keep sharing their unchanged tabs, and a restore replays at most 500 ops.
-2. **The stored tabs are the system of record.** The design's Durable Object keeps them in its SQLite beside the
+2. **The stored tabs are the system of record.** The site's Durable Object keeps them in its SQLite beside the
    room's ordering and collaboration state (epoch + seq, the op log, the collaboration ledger); the room never holds a
-   live in-memory copy of the design. REST reads, exports, and offline durability read the stored tabs.
+   live in-memory copy of the site. REST reads, exports, and offline durability read the stored tabs.
 3. **The selection lock stays advisory.** The [Live app](../007-editor/live-app.md) lock soft-locks a
    selected element for peers on the client. It makes same-element concurrent
    editing rare, not impossible: the room does not enforce it between people.
@@ -284,11 +284,11 @@ It was dropped because the cost outweighed the benefit:
 - **The cost is paid by everyone, always.** It pulled in a third-party CRDT
   library (~60 KB gzipped) that shipped in the editor bundle regardless of use,
   added a permanent second sync path to maintain alongside the element-op path,
-  and made the room hold a live copy of the whole design in memory: a second
+  and made the room hold a live copy of the whole site in memory: a second
   copy beside the stored tabs, which the room otherwise never holds.
 - **It was unverified.** It was never exercised with two live clients, so
   keeping it meant carrying risk that a future change flips it on and corrupts
-  designs.
+  sites.
 
 If same-element field-level merge ever becomes a real need, revisit it then,
 verified end-to-end and turned on properly, not carried as dormant code.
@@ -304,9 +304,9 @@ verified end-to-end and turned on properly, not carried as dormant code.
 - `packages/design`: `element-deltas.ts` (`applyElementDelta`,
   `mergeIncomingElement`), `collab-ledger.ts` (the ledger's entries and the
   save merge), `comments.ts` (`opForTheWire`, `stampCommentAuthor`).
-- `apps/api/src/design-room/design-room.ts`: the role / class gate, seq + epoch
+- `apps/api/src/site-room/site-room.ts`: the role / class gate, seq + epoch
   (persisted as `order-state`), the bounded in-memory op log and the
-  `sync` → `catchup` handler (`resolveCatchup` in `design-room-rules.ts`). It
+  `sync` → `catchup` handler (`resolveCatchup` in `site-room-rules.ts`). It
   rewrites comment authors in every mutation it relays and keeps collaboration
   state in Durable Object storage: the per-element ledger
   (`@liveworkspace/api-kit/room-ledger-store`). The full description is

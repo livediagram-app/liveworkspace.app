@@ -57,7 +57,7 @@ a lasting address asks for an account, because a published site needs an owner w
   A style set at a larger breakpoint cascades down to the smaller ones, and an override at a smaller one is marked
   where it is set.
 - **Sections and components**: a Section Library (Hero, Work, Text, Gallery, Team, Pricing, and the connected kinds:
-  Articles, Docs, Forms, Designs), each previewed in the site's own theme, and the team's own components.
+  Articles, Docs, Forms, Sites), each previewed in the site's own theme, and the team's own components.
 - **Theme Studio**: presets, type pairings, a contrast scale, a palette with locks, colours from a photo and a
   contrast check, shape (Square, Soft, Round), motion (Calm, Lively, Snappy), and Shuffle and Remix for a fresh take.
   A site is meant to look like its owner's, not like a template.

@@ -9,7 +9,7 @@ Scope, by file:
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `../packages/ui/src/menu/menu-constants.ts`                                 | Every selector, attribute and timing, named                                                                                 |
 | `../packages/ui/src/menu/menu-keys.ts`                                      | Pure keyboard model: key to intent, index stepping, typeahead, initial index                                                |
-| `../packages/ui/src/menu/input-modality.ts`                                 | The last interaction (key or pointer) and the last focused element, tracked on the design                                   |
+| `../packages/ui/src/menu/input-modality.ts`                                 | The last interaction (key or pointer) and the last focused element, tracked on the site                                     |
 | `../packages/ui/src/menu/menu-dom.ts`                                       | DOM reads: a menu's own items, focusables, tabbable neighbour, focus ownership                                              |
 | `../packages/ui/src/menu/menu-tree.ts`                                      | `MenuTreeContext`: the kind and id of the menu a component renders inside                                                   |
 | `../packages/ui/src/menu/useMenu.ts`                                        | Command menu hook: roles, label, initial focus, keys, Tab, focus return                                                     |
@@ -137,7 +137,7 @@ Options: `onClose()`, `onEscape?()` (default `onClose`), `trigger?`, `label: str
 | C3  | Element goes away | As M10                                                                                                                                              |
 
 `openedFromKeyboard()` is true when the last interaction was a key press rather than a pointer press, tracked by
-`input-modality.ts` on the design (D51).
+`input-modality.ts` on the site (D51).
 
 ### Hosts
 
@@ -217,7 +217,7 @@ export function isInMenuSurface(target: EventTarget | null): boolean;
 | Safari does not focus a clicked button                  | `returnTarget` is `body`, so the trigger is used                                                 |
 | Trigger in a composite widget (tree row, `tabIndex -1`) | Return target is the tree row that held focus, so the tree keeps its one tab stop                |
 | Hover-opened menu                                       | `initialFocus: 'none'`; keys still work once focus is inside                                     |
-| Pointer-opened control menu                             | No focus moves; Escape on the design still closes it                                             |
+| Pointer-opened control menu                             | No focus moves; Escape on the site still closes it                                               |
 | Disabled item                                           | Focusable, announced, never activated                                                            |
 | Typeahead finds nothing                                 | Focus stays; the query keeps building until the reset                                            |
 

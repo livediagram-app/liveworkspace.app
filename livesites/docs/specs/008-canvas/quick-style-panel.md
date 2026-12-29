@@ -233,7 +233,7 @@ The seven colours are **theme-relative**:
 - **Then More colours**, every colour row's last target: a swatch button opening the full colour
   picker ([Colour picker](../004-interface-design/colour-picker.md#quick-style)) with the row's own
   colours as its Theme Palette, the standard colours (strong on Stroke and Text colour, by name; soft
-  on Background), the design's Custom colours and **Add a custom colour** (four coloured dots). A pick there styles the selection like any
+  on Background), the site's Custom colours and **Add a custom colour** (four coloured dots). A pick there styles the selection like any
   hand-picked colour: it binds no slot.
 - Every swatch is named by a colour word ("Theme default", "Green", "Deep orange"), never a hex, for
   its tooltip and its accessible name.
@@ -277,10 +277,10 @@ identity otherwise, and into this browser's cache either way.
   a different colour in Forest than in Ocean. An override is recorded against the theme it was made
   in, and switching theme shows that theme's own slots with whatever overrides you set for it,
   and none from other themes.
-- **Per user, not per design.** A palette you build is a working habit that follows you between
-  designs and devices. Colours a design should share with everyone who
-  opens it come from its [theme](../011-theme/README.md). Keeping overrides per design and per user
-  would fragment them further, so the same person would rebuild the same palette in every design.
+- **Per user, not per site.** A palette you build is a working habit that follows you between
+  sites and devices. Colours a site should share with everyone who
+  opens it come from its [theme](../011-theme/README.md). Keeping overrides per site and per user
+  would fragment them further, so the same person would rebuild the same palette in every site.
 - **Multi-colour themes** work the same way: their six slots are the branch colours, and an
   override replaces one of them in the bar only. The theme's branch colouring of the diagram is
   untouched.
@@ -346,9 +346,9 @@ element of the same kind you draw.
   Shift-drag), a forked arrow branch (it takes its trunk's look), templates, import, the MCP server
   and AI never read memory: they carry styles of their own, and applying memory to them would
   silently restyle content the user did not draw.
-- **Per design, on this device.** Memory is kept in the browser (`localStorage`), keyed by design. It
-  is not synced, not in the design, and not part of [User preferences](../007-editor/user-preferences.md):
-  it is a working habit for one design's notation, like the panel placements are a habit for one screen.
+- **Per site, on this device.** Memory is kept in the browser (`localStorage`), keyed by design. It
+  is not synced, not in the site, and not part of [User preferences](../007-editor/user-preferences.md):
+  it is a working habit for one site's notation, like the panel placements are a habit for one screen.
 
 ## Clear Styles
 

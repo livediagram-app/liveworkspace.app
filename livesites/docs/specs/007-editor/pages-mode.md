@@ -122,7 +122,7 @@ kind. A tab stored before the one-kind rule, holding pages of more than one kind
 its palette follows the page someone is on (see "Selecting on a page" for which page that is), as
 it did before. Taking the wireframe kind opens its own category, Elements. A change of kind moves: the new categories come in as a quick cascade, each rising
 and fading in a moment after the one before (160 ms each, the whole within the 250 ms chrome
-budget); nothing moves under reduced motion. Opening a design plays nothing: the palette arrives in
+budget); nothing moves under reduced motion. Opening a site plays nothing: the palette arrives in
 its kind.
 
 ## Page kinds
@@ -414,7 +414,7 @@ fill twice changes nothing the second time.
   card's fill as re-inked, so the card itself needs only to separate from the page; 1.25:1 is
   where a white card on a near-white page stops reading as a card. A card or mark whose border is
   drawn and already reaches its floor against the ground keeps its fill: the outline separates it.
-  The fill is nudged rather than a border added, so the element keeps its design (its border
+  The fill is nudged rather than a border added, so the element keeps its site (its border
   width, its corners) and only its tone moves.
 
 - **Left as they are**, their colours being what they are, and their text sitting on their own
@@ -434,7 +434,7 @@ fill twice changes nothing the second time.
   fill: the page's ink is made for a near-white or near-black paper, so on a mid-tone fill (a
   slate glyph on teal, a sky progress bar on yellow) it can fall under its floor, and then it is
   given that ink re-inked as a colour of its own. On the plain paper and a white fill it is never
-  judged: the design's own pairing is kept there.
+  judged: the site's own pairing is kept there.
 - **Locks**: a locked page takes no new fill, so nothing on it is re-inked. A locked element and an
   element on a locked layer are re-inked: a lock holds where an element is and how big, not how it
   looks, as with the tab's theme.
@@ -443,7 +443,7 @@ fill twice changes nothing the second time.
   judged from the author's own colour: restored when that reads on the new fill, else re-inked
   from it. So Midnight and back to the paper returns every colour as it was, and two fills in turn
   never drift. A colour changed since (by anyone) is the author's new choice, and its memory goes.
-  The memory is not stored in the design: it would go stale the moment an element is recoloured,
+  The memory is not stored in the site: it would go stale the moment an element is recoloured,
   and every reader (the api, the AI tools, the exports) would have to carry it; Undo restores
   exactly in any case. A fill set by an AI tool re-inks from the colours as they are.
 - **Theme**: a re-inked colour is no longer the theme's, so a later theme switch keeps it as the
@@ -570,7 +570,7 @@ A wireframe page can be painted with a picture:
 - **Hover previews**: hovering or focusing a result paints its Openverse thumbnail on the page
   under the overlay a pick would get; leaving the results puts the page back. A press downloads
   and stores the picture as the picker's pick does (into the gallery, or embedded in an
-  [Offline Mode](../006-design/offline-mode.md) design), with the same stages and failure
+  [Offline Mode](../006-site/offline-mode.md) design), with the same stages and failure
   copy, then commits **one edit**: the fill with its credit and tone, and the overlay. An upload
   commits the same way, with no credit.
 - **Fit**: the picture **covers** the sheet, cropped and never stretched, centred across.
@@ -615,11 +615,11 @@ A wireframe page can be painted with a picture:
   the Contents thumbnails and layout previews paint the page in its tone: a picture at their size is a
   smudge, and they draw without the image store.
 - **Stored like an image element's picture**, never as a web address: `imageId` is a gallery id
-  (1 to 128 letters, digits, `-` or `_`) or an Offline Mode design's base64 PNG, JPEG, GIF or WebP
+  (1 to 128 letters, digits, `-` or `_`) or an Offline Mode site's base64 PNG, JPEG, GIF or WebP
   data URI. A fill with anything else, or an overlay or position it does not know, is dropped on
   read (the overlay's strength is clamped to 0 to 0.9). A page background counts as a reference in
   the image reference index ([Images](../009-elements/images.md) "Reference index"), so retention
-  keeps its bytes and a share visitor can load it; Take Offline embeds it and Sync Design uploads
+  keeps its bytes and a share visitor can load it; Take Offline embeds it and Sync Site uploads
   it, as for image elements. A new page carries it over with the rest of the background.
 - **The credit** stays on the fill while its picture does; replacing or removing the picture
   replaces or drops it. Exports do not print it, as for image elements.
@@ -965,7 +965,7 @@ canvas's ink.
   "Keep Contents open beside the canvas."), which closes the popover and docks the sidebar.
 
 Which home is the person's own, kept in their synced preferences (`contentsPlacement`,
-[User preferences](user-preferences.md)), so it follows them across devices and designs; Settings
+[User preferences](user-preferences.md)), so it follows them across devices and sites; Settings
 › Editor's Pages section › **Contents** (Sidebar or Button) sets it too. The sidebar docks from the
 tab's first page: it is where pages are added, named and reordered, so it is there from the start
 rather than appearing with a second page and shifting the canvas. A phone never has the sidebar, whatever the
@@ -1076,8 +1076,8 @@ From the page panel's footer.
 - **Move left** / **Move right**: swaps the page with its neighbour; both sides' content moves with them. Disabled at the row's ends.
 - **Delete page**: removes the page **and everything on it** (arrows pinned to it too); the pages
   after it close the gap. Deleting the only page clears the
-  tab (its pages and elements, one edit) and brings Start Designing back
-  ([Template starts](start-diagramming.md) "Start Designing").
+  tab (its pages and elements, one edit) and brings Start Building back
+  ([Template starts](start-diagramming.md) "Start Building").
 - **Split Into Pages** (a Fit to Content page only): splits the page into one page per cluster of
   its content, nothing scaled ("Into pages" › "Split Into Pages"). Its icon button sits first in
   the action row, tooltip **Split Into Pages**.
@@ -1206,7 +1206,7 @@ is while the rest of the tab is worked on.
   never loses your place. The page you are on is the one under the middle of the view (else the
   nearest), taken once the view has rested for 400 ms (`LAST_PAGE_SETTLE_MS`), and
   straight away as you leave the tab or close the page. It is each person's, kept in this browser
-  per design and tab (the latest 200 tabs), never in the design: a collaborator lands on their
+  per site and tab (the latest 200 tabs), never in the site: a collaborator lands on their
   own page. The first time, or once that page is deleted, landing fits the first page. For everyone
   who can see the pages, whatever their role.
 - **A page is something in view**: the canvas's "Nothing in view" toast counts every page, an
@@ -1237,7 +1237,7 @@ The Export dialog exports **pages**, not the tab's content bounds.
   resolved ends) that reaches onto the page is drawn; the rest are left out of the file.
 - A PDF page is the page's size in print points (CSS px x 0.75: A4 is 595.5 x 842.25 pt).
 - The Background Pattern option is not offered: a page is its own background.
-- There is no Hidden layers option (retired with the Layers panel, [Layers](../006-design/layers.md) "Retired: the
+- There is no Hidden layers option (retired with the Layers panel, [Layers](../006-site/layers.md) "Retired: the
   Layers panel"): a hidden layer's elements stay out of the export as they stay off its canvas.
 - The preview is the download.
 
@@ -1317,7 +1317,7 @@ livesites has no slides: a tab's pages are not a deck and are not presented
 ## Chrome
 
 - **No Layers**: there is no Layers button or panel (a page is arranged by its pages, not layers; the panel was
-  removed on 8 November 2026, [Layers](../006-design/layers.md) "Retired: the Layers panel"); a tab's stored
+  removed on 8 November 2026, [Layers](../006-site/layers.md) "Retired: the Layers panel"); a tab's stored
   layers are left untouched and keep shaping the canvas.
 
 ## Non-goals

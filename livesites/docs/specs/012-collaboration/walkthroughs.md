@@ -1,6 +1,6 @@
 # Walkthroughs
 
-Record yourself talking someone through a design, and let them play it back later over the canvas itself: your
+Record yourself talking someone through a site, and let them play it back later over the canvas itself: your
 voice, your camera as a round bubble in a corner if you turn it on, and every pan, zoom and tab change you
 made, with your pointer. A viewer can pause, look around the live canvas, and resume where you were. This is
 the asynchronous half of [Presentation mode](presentation-mode.md), which runs only live: Loom's walkthrough,
@@ -83,7 +83,7 @@ name you shouldn't show.
 - **They stay out of what is stored**, not only out of the player: a press on a hidden element is not recorded, and
   your pointer over one is recorded as off the canvas, so the stored events cannot trace one. The stored list of
   hidden ids holds ids alone.
-- It hides elements from the walkthrough, not from the canvas: anyone who can open the design can still see them
+- It hides elements from the walkthrough, not from the canvas: anyone who can open the site can still see them
   there.
 
 ## Playing
@@ -102,7 +102,7 @@ Pressing a walkthrough in the Walkthroughs panel plays it.
 - **Pause, pan and resume.** Any pan, zoom or press of your own on the canvas, or going to another tab, pauses it
   and leaves the view with you; the bar says "Paused. Look around, then Resume." **Resume** puts the tab and the view back on the recording's and plays
   on.
-- **Edited since recording.** When the design has changed since it was recorded (any tab it visits), a line above the
+- **Edited since recording.** When the site has changed since it was recorded (any tab it visits), a line above the
   bar says "Edited since recording. It plays over the canvas as it is now." It still plays; an element that has gone
   is simply not there.
 - **Closing** puts you back on the tab and view you had, and shows the hidden elements again.
@@ -145,7 +145,7 @@ list leads with the newest recording, the way a video app opens (Work Tracker 16
   the saved video. For anyone else there is nothing to show, so there is no row.
 
 Escape or a press outside closes the panel. On a phone (below `sm`) the list is there to play, rename, share and delete, but nothing records there (recording has
-no dock), so there is no Record Walkthrough and an empty list has no row. The row is not in Tools in an embed or the workbench frame, before the design has hydrated, for a design kept Offline, or
+no dock), so there is no Record Walkthrough and an empty list has no row. The row is not in Tools in an embed or the workbench frame, before the site has hydrated, for a site kept Offline, or
 for a tab-scoped link. Opening Tools fetches nothing: the row is drawn from the list the editor already asked for once
 it was idle after opening the item. Until that read answers, the row is there and opens on the list's skeleton (the
 newest's preview, Earlier and three rows, each at its own size); only once it has answered with nothing to play or
@@ -153,13 +153,13 @@ record does a guest's row ask them to sign in.
 
 ## Share roles
 
-| Role        | Play | Record | Delete                        |
-| ----------- | ---- | ------ | ----------------------------- |
-| Editor      | Yes  | Yes    | Any walkthrough on the design |
-| Participant | Yes  | No     | Their own                     |
-| Viewer      | Yes  | No     | Their own                     |
+| Role        | Play | Record | Delete                      |
+| ----------- | ---- | ------ | --------------------------- |
+| Editor      | Yes  | Yes    | Any walkthrough on the site |
+| Participant | Yes  | No     | Their own                   |
+| Viewer      | Yes  | No     | Their own                   |
 
-Recording is an Editor's because a walkthrough speaks for the design to everyone who opens it, as an edit does.
+Recording is an Editor's because a walkthrough speaks for the site to everyone who opens it, as an edit does.
 "Their own" covers someone who recorded while they were an Editor and has since become a Participant or a Viewer.
 The api enforces all of it; the panel only leaves out what the role may not do.
 
@@ -167,11 +167,11 @@ The api enforces all of it; the panel only leaves out what the role may not do.
 
 Ten minutes, and 40 MB for the recording (the platform spec says why). The recorder stops itself at ten minutes and
 records at a bit rate that keeps ten minutes under the size limit, so the size refusal is for a browser that
-overshoots. A person keeps up to 50 walkthroughs, and 1 GB of them, across every app; a design holds up to 50.
+overshoots. A person keeps up to 50 walkthroughs, and 1 GB of them, across every app; a site holds up to 50.
 
 ## Deleting
 
-Deleting a walkthrough deletes its recording and its events from the media service. Purging the design from the
+Deleting a walkthrough deletes its recording and its events from the media service. Purging the site from the
 Trash deletes every walkthrough on it, and deleting an account deletes every walkthrough it recorded.
 
 ## Out of scope
@@ -179,5 +179,5 @@ Trash deletes every walkthrough on it, and deleting an account deletes every wal
 - Recording another window or the whole screen: a walkthrough films this tab only.
 - Editing a recording (trimming, cutting), and captions or a transcript.
 - Comments on a moment in a walkthrough.
-- A walkthrough link for someone who cannot open the design.
+- A walkthrough link for someone who cannot open the site.
 - Telemetry, which comes with its dashboard cards.

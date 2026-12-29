@@ -13,7 +13,7 @@ who re-renders when it changes.
 | `../packages/workbench/src/hooks/canvas/useSelectionStore.tsx`             | `SelectionStoreProvider`, `useSelectionStore`, `useSelectionOf`          |
 | `../packages/workbench/src/hooks/ui/useStableEventProps.ts`                | `useStableEventProps`: every `on*` function prop identity-stable         |
 | `../packages/workbench/src/components/primitives/withStableEventProps.tsx` | `withStableEventProps(Inner)`: `memo` plus stable `on…` props            |
-| `apps/live/app/design/[id]/editor-ui-state.ts`                             | Creates the store; `selectedId` / setters come from it                   |
+| `apps/live/app/site/[id]/editor-ui-state.ts`                               | Creates the store; `selectedId` / setters come from it                   |
 | `apps/live/components/canvas/EditorCanvasHost.tsx`                         | Provides the store; passes the canvas stable event props                 |
 | `apps/live/components/canvas/Canvas.tsx`                                   | `memo`; no `selectedId` / `multiSelectedIds` props                       |
 | `apps/live/components/canvas/CanvasElementsLayer.tsx`                      | No selection props; each view reads its own flags                        |

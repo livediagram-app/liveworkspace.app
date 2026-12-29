@@ -4,9 +4,9 @@ Status: accepted
 
 ## Problem
 
-A person opening a design can sit on the opening screen ("Opening your
-design", [New design route](new-design-route.md) "The opening screen")
-forever while a colleague opens the same design fine. Nothing in the load
+A person opening a site can sit on the opening screen ("Opening your
+design", [New site route](new-site-route.md) "The opening screen")
+forever while a colleague opens the same site fine. Nothing in the load
 ever gave up: no step had a time limit, and a step that threw outside the
 handled branches left the screen up with no error. The only way out was the
 Refresh button, which re-runs the same load against the same browser state.
@@ -15,7 +15,7 @@ Support had nothing to go on either: the person could only say "it spins".
 Three per-browser causes survive a refresh:
 
 - **IndexedDB never answers.** Every load first asks the offline store whether
-  the id is an Offline Mode design ([Offline mode](../006-design/offline-mode.md)), and a browser
+  the id is an Offline Mode design ([Offline mode](../006-site/offline-mode.md)), and a browser
   whose IndexedDB `open` never settles held that question open forever.
 - **A sign-in session that never hands out a token.** A signed-in load awaits
   the session token on every request, with no limit.
@@ -39,16 +39,16 @@ screen. It never stays on the opening screen indefinitely.
   timeout), only the newer load's result is kept.
 - **The offline-store check gives up.** Opening the offline store waits at
   most **4 seconds**. A store that does not open in time (or reports
-  `blocked`) counts as having no offline designs, for the rest of that page
-  load, so the cloud load continues. An offline design in that browser
+  `blocked`) counts as having no offline sites, for the rest of that page
+  load, so the cloud load continues. An offline site in that browser
   cannot open until its IndexedDB recovers, which was already true.
 - **The session token gives up.** Asking the sign-in session for a token waits
   at most **10 seconds** per attempt. A signed-in load with no token fails
   with the existing "no session token" error, which shows the load-error
   screen.
-- **The last copy seen never holds the load.** A load that reaches the design keeps its
+- **The last copy seen never holds the load.** A load that reaches the site keeps its
   copy, and one that ends on not found, the deleted card or the password gate forgets it
-  ([Offline Mode → Warm open of a cloud design](../006-design/offline-mode.md#warm-open-of-a-cloud-design)),
+  ([Offline Mode → Warm open of a cloud site](../006-site/offline-mode.md#warm-open-of-a-cloud-design)),
   without waiting: the store's calls never throw and are never awaited by the load. A warm
   open paints the copy before auth settles, read-only, and the load above still runs to its
   end with the same watchdog and the same steps: it replaces the copy in place, or puts the
@@ -97,14 +97,14 @@ button, a recovery card. It shows for every load error, timed out or not:
   clears livesites's saved settings and caches in this browser." and what is
   kept, with **Repair and Reload** and **Cancel**. Inline rather than a modal,
   so the same component serves the editor and the help page.
-- **Troubleshooting steps** links to the "A Design Will Not Load" help
+- **Troubleshooting steps** links to the "A Site Will Not Load" help
   article.
 - When copying is refused (no clipboard permission), the report shows in a
   read-only text box to copy by hand.
 
 The card shows under "Still not loading?" in the full app only; an embed's
 load-error card keeps just Retry. The load-error message reads "We couldn't
-load this design: it didn't finish loading. Check your connection and try
+load this site: it didn't finish loading. Check your connection and try
 again.", since a timed-out load is not always the server's silence.
 
 ## Diagnostics
@@ -122,10 +122,10 @@ holding identifiers and states only, never design content:
     whether but not who; with no such cookie it reports "unknown".
   - **Guest id in this browser:** only the first 8 characters of the id the
     guest token names (the token is a credential), or "none".
-  - When signed in with a guest token still present: "Guest designs moved to
-    the account: NOT YET". Signing in moves a guest's designs and then
+  - When signed in with a guest token still present: "Guest sites moved to
+    the account: NOT YET". Signing in moves a guest's sites and then
     drops the guest token, so one still there means the move has not happened,
-    the usual cause of "my designs went missing after I signed in";
+    the usual cause of "my sites went missing after I signed in";
 - the load: the step it reached (`identity`, `participant`, `design`,
   `share`, `first-tab`, `done`), how long it has run, and whether it timed out;
 - the browser: the user agent, online state, and the results of the browser
@@ -142,16 +142,16 @@ Repair clears what is safe to lose and keeps what would lose work or identity.
 
 **Cleared:** every `localStorage` and `sessionStorage` key starting with
 `livesites:` or `livesites-` that is not kept below. This covers editor
-preferences, panel layout, dismissed banners, an old recent-designs
+preferences, panel layout, dismissed banners, an old recent-sites
 note, cached share passwords, and the stale-build reload guards.
 
 **Kept, always:**
 
 - the guest identity: `guest-token` and `name-confirmed` (both under
-  `livesites:v2:`). Losing the guest token loses every design a guest owns;
+  `livesites:v2:`). Losing the guest token loses every site a guest owns;
 - `collab-key`, the per-browser key that past answers and votes are matched
   against;
-- the offline store (IndexedDB `livesites-offline`): Offline Mode designs
+- the offline store (IndexedDB `livesites-offline`): Offline Mode sites
   exist nowhere else;
 - cookies and the sign-in provider's own storage: repair never signs anyone
   out.
@@ -160,8 +160,8 @@ The kept list lives in one shared module, so the editor's Repair button and the
 help centre's Repair page clear exactly the same set, and a test fails if a
 guest-identity key is not on it.
 
-There is no "wipe everything" button. A full wipe destroys a guest's designs
-and Offline Mode designs, and the problems a wipe would fix are covered by
+There is no "wipe everything" button. A full wipe destroys a guest's sites
+and Offline Mode sites, and the problems a wipe would fix are covered by
 the repair plus signing out.
 
 ## Repair page in the help centre
@@ -172,9 +172,9 @@ It lives there, not only in the editor, because every app shares one origin:
 the help page can repair the editor's storage even when the editor itself
 cannot start. The page lists what is cleared and kept, runs the browser checks
 and the identity lines on open and shows both, and offers Copy Diagnostics
-(identity and browser checks, as it has no load) and Repair This Browser. After a repair it says "Done. Open your design
-again." with a link to the Explorer. The "A Design Will Not Load" article
-gains two sections: "Stuck on "Opening your design"" (the escalation above)
+(identity and browser checks, as it has no load) and Repair This Browser. After a repair it says "Done. Open your site
+again." with a link to the Explorer. The "A Site Will Not Load" article
+gains two sections: "Stuck on "Opening your site"" (the escalation above)
 and "It opens for a colleague but not for you" (account first, then the share
 link, the repair, another browser or network).
 
@@ -182,13 +182,13 @@ link, the repair, another browser or network).
 
 ([Telemetry](../017-telemetry/telemetry.md))
 
-- `Error·Warning·DesignLoad.Slow`: the 10-second message showed.
-- `Error·Warning·DesignLoad.TimedOut.<Step>`: the watchdog fired, with the
+- `Error·Warning·SiteLoad.Slow`: the 10-second message showed.
+- `Error·Warning·SiteLoad.TimedOut.<Step>`: the watchdog fired, with the
   step the load reached (`Identity`, `Participant`, `Design`, `Share`,
   `FirstTab`).
-- `Error·Warning·DesignLoad.AutoReload`: the self-healing reload ran.
-- `Error·Warning·DesignLoad.Late`: a load finished after its watchdog.
-- `Error·Client·DesignLoad.<ErrorName>`: the load threw.
+- `Error·Warning·SiteLoad.AutoReload`: the self-healing reload ran.
+- `Error·Warning·SiteLoad.Late`: a load finished after its watchdog.
+- `Error·Client·SiteLoad.<ErrorName>`: the load threw.
 - `Error·Warning·OfflineStore.Unavailable`: the offline store did not open in
   time.
 - `Error·Warning·SessionToken.TimedOut`: a token request gave up.
@@ -219,7 +219,7 @@ the server, which the rest of this spec covers.
   straight to the load-error screen; reloading cannot help until the
   connection is back.
 - **Load-error screen.** While offline its card reads eyebrow "Offline", title
-  "You're offline", message "This design will open as soon as you
+  "You're offline", message "This site will open as soon as you
   reconnect." The recovery card stays below it. When the connection comes back
   the page reloads on its own, once; a card shown while online never reloads
   itself.
@@ -256,9 +256,9 @@ the server, which the rest of this spec covers.
   reached (no answer about the session), it says "Can’t reach your account, so nothing is saving yet. Retrying, so
   keep this tab open." and only while a save waits on it, so a moment's blip says nothing. Viewers see neither. A
   different account signing in from another tab never saves this page's work: the page stays signed out.
-- **A design that did not load is never written.** The load-error and Not
-  found paths still hand the editor the design id, and its empty default tab
-  would look like an unsaved change, saved on reconnect into the real design as a
+- **A site that did not load is never written.** The load-error and Not
+  found paths still hand the editor the site id, and its empty default tab
+  would look like an unsaved change, saved on reconnect into the real site as a
   second "Tab 1". The autosave treats both states as read-only.
 - **Reconnecting saves at once.** A failed save waiting on its retry timer (5 s
   to 60 s) is retried as soon as the browser comes back online.

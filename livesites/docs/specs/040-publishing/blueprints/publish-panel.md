@@ -5,13 +5,13 @@ Derived from [Publishing](../publishing.md) "The Publish panel" and [Custom doma
 ## Files
 
 `apps/live/components/publish/`: `PublishPill.tsx` (the corner pill), `PublishStatusLine.tsx` (the bottom strip's
-line), `PublishHost.tsx` (binds the store to the open design, reads the status, mounts the sheet lazily),
+line), `PublishHost.tsx` (binds the store to the open site, reads the status, mounts the sheet lazily),
 `PublishSheet.tsx` (the sheet: frame, first publish, Publish Again, notices, badge and Unpublish),
 `PublishProgress.tsx`, `PublishAddresses.tsx`, `AddressField.tsx` (the name field and its debounced check),
 `CustomDomainRow.tsx`, `PublishSpeed.tsx`, `PublishHistory.tsx`, `publish-ui.tsx` (heading, state dot, row button,
 `useNow`), `usePublishAction.ts` (one door call: busy, the answer taken as status, a refusal kept),
 `publish-client.ts` (the doors, the NDJSON reader), `publish-store.ts` (the status, the open flag and the running
-publish, shared by the pill, the line and the sheet; refreshed when the design opens, on opening the sheet, after a
+publish, shared by the pill, the line and the sheet; refreshed when the site opens, on opening the sheet, after a
 publish, 3 s after the editor's last save lands, and every 30 s while a domain is not Live and the sheet is open),
 `publish-words.ts` (every sentence, pure).
 
@@ -23,7 +23,7 @@ publish, 3 s after the editor's last save lands, and every 30 s while a domain i
   the pill's dot says changes are waiting.
 - `PublishHost` sits beside the corner card in the header, so it stays mounted on a phone, where the card's actions
   move to the Apps drawer.
-- Who sees them: an Editor (`can.level === 'edit'`), on a design the cloud holds (not Offline), once hydrated. The
+- Who sees them: an Editor (`can.level === 'edit'`), on a site the cloud holds (not Offline), once hydrated. The
   server is still the rule ([Publishing](../publishing.md) "Who may publish").
 - "Show Me" beside a failed check (`useShowProblem.ts`, `problem-target.ts`): the problem's route and node id find
   its page and section in the active tab's site (a header or footer node is shown on the problem's page); pressing it
@@ -47,5 +47,5 @@ Escape closes; the progress bar is `role="progressbar"` with `aria-valuenow`; ea
 
 `publish-words.test.ts`, `publish-client.test.ts` (NDJSON, refusals), `publish-store.test.ts` (a run's steps),
 `PublishSheet.test.tsx` (states: never published, publishing, live, failed checks, guest, an Editor who is not the
-owner, held, custom domain states; the pill and the line), `app/design/[id]/editor-view-bars.publish.test.tsx` (who
+owner, held, custom domain states; the pill and the line), `app/site/[id]/editor-view-bars.publish.test.tsx` (who
 sees Publish).

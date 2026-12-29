@@ -15,7 +15,7 @@ Derived from [Connected content](../connected-content.md) "Reading a source" and
 | `articles.ts` | A document tab to `ConnectedArticle` (first article page's writing, `articleHtml`, cover, slug) |
 | `docs.ts`     | A knowledgebase's tree and tabs to `ConnectedDocsPage[]`                                        |
 | `forms.ts`    | liveplanner's `PublicForm` to fields, with the types the site can't draw in `skipped`           |
-| `design.ts`   | A design's pages to pictures (the SVG export, stored by the caller)                             |
+| `site.ts`     | A site's pages to pictures (the SVG export, stored by the caller)                               |
 | `slug.ts`     | `slugOf(title, taken)`                                                                          |
 | `version.ts`  | `contentVersion(content)`                                                                       |
 | `fixtures.ts` | `fixtureReader()`: the same answers from fixed sources, for tests and local runs only           |
@@ -29,11 +29,11 @@ init) => Promise<Response> /* an app's api */, names: (ownerIds) => Promise<Reco
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (items whose `summary.pageKind` is `article`, and folders) |
 | `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                        |
-| `designPages(designId)`     | grant; `GET /api/designs/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                              |
+| `designPages(siteId)`       | grant; `GET /api/sites/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                                |
 | `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`      |
 | `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                       |
 | `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                      |
-| `read(source)` design       | grant; `GET /api/designs/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                 |
+| `read(source)` design       | grant; `GET /api/sites/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                   |
 
 A grant is asked once per item a read, kept for its lifetime less a minute. A refusal maps to `ReadFailure`:
 `signed_out` (401), `no_access` (the index's 403 or 404), `gone` (the item in the Trash or deleted), `not_published`
@@ -41,7 +41,7 @@ A grant is asked once per item a read, kept for its lifetime less a minute. A re
 
 ## The api's doors (`apps/api/src/connected/`)
 
-Answered in the Worker before any design's Durable Object, with the person's own bearer (`ctx.bearer`); an API
+Answered in the Worker before any site's Durable Object, with the person's own bearer (`ctx.bearer`); an API
 token, a workbench session, a guest and a link visitor are `401 signed_out` ("Sign in to connect content.").
 
 | Method and path                                   | Answers                                                                                                                                      |
@@ -49,7 +49,7 @@ token, a workbench session, a guest and a link visitor are `401 signed_out` ("Si
 | `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                                                                                  |
 | `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
 | `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
-| `GET  /api/connected/wireframe?designId=&pageId=` | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
+| `GET  /api/connected/wireframe?siteId=&pageId=`   | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
 | `GET  /api/connected/picture?item=&image=[&tab=]` | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
 | `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
 
@@ -71,7 +71,7 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
   page and source; nothing is uploaded.
 - Covers, the pictures in an article's or docs page's writing (`pictures`) and design pages become the build's
   pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
-  read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a design page's SVG is stored once by its hash
+  read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a site page's SVG is stored once by its hash
   (`sites/<siteId>/media/<sha>`) and named `connected:design/<itemId>/<pageId>`.
 - `BuildInput.connected` carries the content by section id; the build never reads.
 - The live build's manifest records `connected: Record<sectionId, version>`; `publishStatus` counts a source whose

@@ -50,7 +50,7 @@ export default defineProject({ test: { environment: 'jsdom' } });
 - **No magic globals.** `describe` / `it` / `expect` are imported from
   `vitest`. This keeps test files lint-clean and explicit (`globals: false`).
 - **Prefer pure-function tests.** The highest-value, lowest-cost units are the
-  pure helpers: the design data model, the wire-format serializers, and the
+  pure helpers: the site data model, the wire-format serializers, and the
   canvas geometry. Those are tested first.
 - **Speed budgets are CPU time, not wall-clock.** A test asserting that work
   is fast (a linear scan, a converter) measures it with
@@ -123,8 +123,8 @@ export default defineProject({ test: { environment: 'jsdom' } });
   base64 character carries padding bits, so editing the text can decode to the
   very same bytes.
 - **A real store in `apps/api`.** `src/test-sqlite-d1.ts` is a real in-memory
-  SQLite (`node:sqlite`) holding the designs' tables under the design schema,
-  with foreign keys on, as each design's Durable Object has them, and with
+  SQLite (`node:sqlite`) holding the sites' tables under the site schema,
+  with foreign keys on, as each site's Durable Object has them, and with
   what the index holds in production scaffolded beside them. Use it wherever
   the behaviour lives in the schema: cascades, primary-key collisions,
   `INSERT OR IGNORE` outcomes.
@@ -166,12 +166,12 @@ tests," not a number. The editor (`apps/live`) as a whole has a floor that only 
 One set of files is the exception, held at **100% statements, branches,
 functions and lines** by per-glob thresholds in `apps/api/vitest.config.ts`:
 
-| Files                                                                 | Why                                                                                                                                                                                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/auth/**`                                                         | Decides WHO a request is: access-token checks, guest-id signatures, api tokens, the read/edit gates                                                                                                          |
-| `../packages/auth-client/src/api-tokens.ts`, `src/routes/tokens.ts`   | Check the liveworkspace tokens that act as an account                                                                                                                                                        |
-| `src/routes/share.ts`                                                 | The unauthenticated reads a share code opens: what the link opens                                                                                                                                            |
-| `src/image-refs/**`, `src/db/image-refs.ts`, `src/db/image-grants.ts` | Decide whether an uploaded image is still placed anywhere, which the media service's sweep trusts, and which designs may serve an image they don't own ([Images](../009-elements/images.md#reference-index)) |
+| Files                                                                 | Why                                                                                                                                                                                                        |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/auth/**`                                                         | Decides WHO a request is: access-token checks, guest-id signatures, api tokens, the read/edit gates                                                                                                        |
+| `../packages/auth-client/src/api-tokens.ts`, `src/routes/tokens.ts`   | Check the liveworkspace tokens that act as an account                                                                                                                                                      |
+| `src/routes/share.ts`                                                 | The unauthenticated reads a share code opens: what the link opens                                                                                                                                          |
+| `src/image-refs/**`, `src/db/image-refs.ts`, `src/db/image-grants.ts` | Decide whether an uploaded image is still placed anywhere, which the media service's sweep trusts, and which sites may serve an image they don't own ([Images](../009-elements/images.md#reference-index)) |
 
 The rest of the worker fails visibly. These fail by serving the right response
 to the **wrong person**, or by deleting a picture someone placed: an outcome no amount of production monitoring
@@ -264,10 +264,10 @@ never replays a cached pass of those guards.
     [Optical alignment](../004-interface-design/optical-alignment.md)), and every
     UI workspace's `motion-budget.test.ts` ([Motion](../004-interface-design/motion.md)).
   - `apps/api`: auth guards (account access tokens, guest tokens, index grants, API tokens),
-    every defensive row mapper, the content modules against a design's real
+    every defensive row mapper, the content modules against a site's real
     schema in in-memory SQLite (`apps/api/src/test-sqlite-d1.ts`, over `nodeItemSql`
-    from `@liveworkspace/index-app/testing`), the `DesignRoom` Durable Object's rules, ledger
-    and multiplayer paths, every route family (designs, tabs, share, images,
+    from `@liveworkspace/index-app/testing`), the `SiteRoom` Durable Object's rules, ledger
+    and multiplayer paths, every route family (sites, tabs, share, images,
     thumbnails, folders, teams, trash, timeline, activity, tokens, OAuth, unfurl,
     events, AI), the event log's writers and its catalogue
     against its spec, the image reference index, email lifecycle, the OpenAPI
@@ -322,7 +322,7 @@ never replays a cached pass of those guards.
 
 - **Hooks and components** in `apps/live` and `packages/ui` render in tests, and the
   environment is opted into **per file** rather than per workspace. A test
-  that needs a design opens with a docblock:
+  that needs a site opens with a docblock:
 
   ```ts
   // @vitest-environment jsdom
@@ -362,7 +362,7 @@ never replays a cached pass of those guards.
 - **Ahead:**
   - Worker-runtime tests for `apps/api`: the current suites run under plain
     vitest in the `node` environment with fakes for `WebSocket` / Durable
-    Object state, and each design's SQLite as in-memory SQLite (see
+    Object state, and each site's SQLite as in-memory SQLite (see
     Conventions); a future move to `@cloudflare/vitest-pool-workers` would
     let the Durable Objects and their storage run in a real `workerd` runtime, but
     that's an aspiration, not the current setup.

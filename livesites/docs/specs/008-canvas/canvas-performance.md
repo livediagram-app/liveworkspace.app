@@ -63,7 +63,7 @@ A gesture's cost scales with what it changes and what is on screen, never with t
 - **Nothing in canvas space blurs what is behind it.** Chrome drawn in the canvas world (a page's
   title bar, an empty page's Choose a Layout invite) wears no backdrop filter: it sits under the
   element layer, and Safari then repainted every element above it on each frame of a drag, about
-  110 ms a frame on a design of 20 pages and 2,000 elements at an iPad's size (a one-element drag
+  110 ms a frame on a site of 20 pages and 2,000 elements at an iPad's size (a one-element drag
   went from 3.4 s of frames over 50 ms to 0.1 s without it). Such a card is near-opaque instead
   (`bg-white/95`), which looks the same.
 - **A masked arrow paints its own box.** An arrow that breaks round a box or a label draws through a mask
@@ -158,7 +158,7 @@ A gesture's cost scales with what it changes and what is on screen, never with t
   opacity, and the props every row shares), so a row nothing reached is not drawn again. Seeded
   tests check that the carried-over geometry equals the geometry derived afresh after random edits.
 - **A move that only translates renders nothing.** When a gesture shifts elements without
-  reshaping them (a move, of any number of elements), each of them is drawn where the design has
+  reshaping them (a move, of any number of elements), each of them is drawn where the site has
   it, shifted by one offset written to the page outside React, so a move frame renders no element
   view at all, however large the selection. Arrows with both ends on moved elements ride along the
   same way; only an arrow with one end in the selection and the other outside it re-routes, frame by
@@ -201,7 +201,7 @@ A gesture's cost scales with what it changes and what is on screen, never with t
 - **Nothing shown over the page restyles the editor.** A tooltip, a menu, a toast, a dialog or a
   dragged copy is added at the end of the page and taken away again. Safari restyles the whole of
   whatever was last in the page before it, and after it goes, and the editor was last: showing and
-  hiding one tooltip over a design of 2,000 boxes and 1,999 arrows froze it for about 0.87 s (three frames
+  hiding one tooltip over a site of 2,000 boxes and 1,999 arrows froze it for about 0.87 s (three frames
   of 0.2 to 0.4 s). An empty element stays at the end of the page while an editor is up, so what comes
   and goes there restyles only that (one frame of about 0.19 s, measured in WebKit).
 - **A press on the canvas selects no text.** The canvas is not selectable text, yet Safari starts a

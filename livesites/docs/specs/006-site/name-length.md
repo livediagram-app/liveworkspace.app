@@ -10,9 +10,9 @@ whitespace inside a name is collapsed to single spaces.
 ## Why 60, and why a cap at all
 
 Names had no limit. That is mostly invisible when you type one by hand, but
-the editor also **auto-names** a tab and the design from the first element's
-label ([Design structure](design-structure.md)). Paste a paragraph into the welcome rectangle and the entire
-paragraph became the design's name, newlines included, and then had to be
+the editor also **auto-names** a tab and the site from the first element's
+label ([Design structure](site-structure.md)). Paste a paragraph into the welcome rectangle and the entire
+paragraph became the site's name, newlines included, and then had to be
 rendered in the header, the browser tab title, the Explorer list, the tab pill
 and every share surface.
 
@@ -45,7 +45,7 @@ from any direction: inline rename, command palette, an import, or an API-driven 
 
 ### The server is the enforcement point
 
-The api worker applies `truncateName` to every design and tab name it is asked
+The api worker applies `truncateName` to every site and tab name it is asked
 to store, so the cap holds for every caller: the editor, an API-token script
 ([Public API and API tokens](../015-api/public-api-and-tokens.md)), an AI tool
 through the [MCP server](../015-api/mcp-server.md), or an Offline Mode sync.
@@ -53,16 +53,16 @@ The worker **shortens, it does not reject**: a name over the cap is stored in
 its truncated form and the response carries the stored name, exactly as the
 editor would have shortened it. The write points are:
 
-- `POST /api/designs`: the design name and the name of every seeded tab.
-- `PUT /api/designs/<id>`: a design rename.
-- `PUT /api/designs/<id>/tabs/<tabId>`: a tab's name (a tab rename rides the
+- `POST /api/sites`: the site name and the name of every seeded tab.
+- `PUT /api/sites/<id>`: a site rename.
+- `PUT /api/sites/<id>/tabs/<tabId>`: a tab's name (a tab rename rides the
   ordinary tab save).
-- `POST /api/designs/<id>/copy`: the copy's name, whether the caller sent one
+- `POST /api/sites/<id>/copy`: the copy's name, whether the caller sent one
   or it defaulted to `Copy of <name>`, which can itself run past the cap.
 
-A name that collapses to nothing (only whitespace) is refused on a design
+A name that collapses to nothing (only whitespace) is refused on a site
 create or rename with `400 bad_request` (message `missing id/name` on create,
-`missing name` on rename): a design always has a name. A tab
+`missing name` on rename): a site always has a name. A tab
 name may be empty, as it may in the editor.
 
 A name the caller sends **unchanged** (identical to the one stored) is kept as
@@ -72,7 +72,7 @@ never rewrites it (see Out of scope). Only a new or changed name is shortened.
 The server logs `[names] capped <design|tab> name` with the original and
 stored lengths whenever it shortens one, so an over-long writer is visible.
 
-The MCP tool schemas (`create_design`, `rename_design`) state the
+The MCP tool schemas (`create_site`, `rename_site`) state the
 cap in each name field's description and shorten the name with the same
 `truncateName` before the call, so the name a tool reports back is the one
 stored. The REST reference ([API documentation](../015-api/api-documentation.md))

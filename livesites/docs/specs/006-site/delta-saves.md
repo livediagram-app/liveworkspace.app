@@ -11,13 +11,13 @@ what livesites binds and where it differs.
 
 ## Why
 
-- Every autosave (600 ms after the last edit, [Per-tab storage](per-tab-storage.md#saving)) `PUT`s the whole tab. A design of 2,000 elements across its pages sends hundreds of kilobytes each time someone pauses typing; a one-label edit
+- Every autosave (600 ms after the last edit, [Per-tab storage](per-tab-storage.md#saving)) `PUT`s the whole tab. A site of 2,000 elements across its pages sends hundreds of kilobytes each time someone pauses typing; a one-label edit
   is one `update` op of a few hundred bytes. The cost is the upload, which hurts on phones and slow connections.
 - The unload flush has a 64 KB keepalive budget; a large tab's whole body cannot ride it. A delta usually can.
 
 ## What a delta save is
 
-`POST /api/designs/:id/tabs/:tabId/delta`, a JSON body `{ baseRev, ops, digest, tab }`:
+`POST /api/sites/:id/tabs/:tabId/delta`, a JSON body `{ baseRev, ops, digest, tab }`:
 
 - `baseRev`: the tab revision the editor's base copy is ([Agent changesets](../024-agents/agent-changesets.md));
 - `ops`: the element ops that turn the base copy's elements into the editor's (`diffToElementOps`);
@@ -61,7 +61,7 @@ bug in applying ops can only ever cost a fallback, never a tab.
 - The unload flush sends a delta where it has one, as a `keepalive` request when it fits what is left of the 60 KB
   budget; otherwise the tab goes whole as before. A refused flushed delta is followed by the whole tab when the page
   lives on to hear the refusal.
-- An offline design (Offline) never sends one: it has no api. Comments a Participant or a Viewer posts, and the other subresource writes, are their own routes and are unchanged.
+- An offline site (Offline) never sends one: it has no api. Comments a Participant or a Viewer posts, and the other subresource writes, are their own routes and are unchanged.
 
 ## A peer's save moves the base copy
 
@@ -126,7 +126,7 @@ peer that is offline then catches up on the logged `tab-saved` when it reconnect
 
 ## Drafts of unsaved changes
 
-The unload flush writes a draft of each tab it sends (an Editor's, of a cloud design, over a held base copy) in this
+The unload flush writes a draft of each tab it sends (an Editor's, of a cloud site, over a held base copy) in this
 browser's IndexedDB, in a database of its own (`livesites-drafts`), before anything is sent. A later save of the tab
 that lands removes it. On the next load of that tab for the same person:
 

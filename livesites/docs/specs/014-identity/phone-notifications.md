@@ -9,15 +9,15 @@ gives each notification its link. The install that iPhone and iPad need first is
 ## When livesites notifies
 
 - **A comment** in a tab save, a changeset or the REST comment routes: each new comment the writer wrote (at most 5 a
-  save, all sent to accounts in one request) tells the people it @mentions (a team design, from one of its joined people), who wrote earlier in its
-  thread, and the design's owner, one notification each, the strongest kind first. Beside the comment and
+  save, all sent to accounts in one request) tells the people it @mentions (a team site, from one of its joined people), who wrote earlier in its
+  thread, and the site's owner, one notification each, the strongest kind first. Beside the comment and
   mention emails, but not behind them: a deployment without email still notifies, and the switches are the person's
   own (`pushComments`, `pushMentions`, `pushThreadReplies`).
 - **An assigned action** (`POST /api/<items>/<id>/notify-action`): the assignee, when they have an account and can
-  open the design, whether or not the dialog's Email box is ticked (`email: false` sends the notification alone).
+  open the site, whether or not the dialog's Email box is ticked (`email: false` sends the notification alone).
   The editor asks on every new teammate assignee, with the action's tab and element.
 - **Never** for an API token's comment or changeset, a guest's, or the person's own; never to someone already in the
-  design's room (the room's `ROOM_PEOPLE`); never to someone who can't read the design (owner, joined team
+  site's room (the room's `ROOM_PEOPLE`); never to someone who can't read the site (owner, joined team
   people, or the index's grant, a password link included). Editors, Participants and Viewers can all read, so all
   can be told.
 
@@ -27,12 +27,12 @@ Everything runs after the answer (`waitUntil`, or the changeset's after-work), a
 
 Every link is on livesites's own address (`APP_BASE_URL`), in the editor's deep-link grammar (`lib/collab-deep-link.ts`):
 
-- **A thread on an element** (a Sheet cell's thread opens its element's): `/design/<id>#t=<tab>&el=<element>&open=comments`.
+- **A thread on an element** (a Sheet cell's thread opens its element's): `/site/<id>#t=<tab>&el=<element>&open=comments`.
   Tag `<id>:<element>`, so a burst of replies on one thread is one notification.
-- **An assigned action**: `/design/<id>#t=<tab>&el=<element>&open=action`, or `/design/<id>` from an older editor
+- **An assigned action**: `/site/<id>#t=<tab>&el=<element>&open=action`, or `/site/<id>` from an older editor
   that sends no place. Tag `<id>:<element>`.
 
-A title names who and the design, never what they wrote: `Ada commented on Roadmap`.
+A title names who and the site, never what they wrote: `Ada commented on Roadmap`.
 
 ## Code
 

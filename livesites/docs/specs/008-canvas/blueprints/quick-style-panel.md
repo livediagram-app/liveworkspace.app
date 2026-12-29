@@ -33,8 +33,8 @@ Scope, by file:
 | `packages/workbench/src/lib/swatch-overrides.ts`                                                                 | Pure: apply to a row, the theme-keyed store (set, clear, caps), parse                                                                              |
 | `apps/live/hooks/canvas/useSwatchOverrides.ts`                                                                   | The active theme's overrides, read from and written to the synced preferences                                                                      |
 | `packages/workbench/src/components/canvas/SwatchOverridePopover.tsx`                                             | The right-click popover: picker, hex field, Clear override                                                                                         |
-| `apps/live/app/design/[id]/useEditorState.ts`                                                                    | Wires memory into the style hooks and the creation hooks; exposes the bar's view-model and `pages`                                                 |
-| `apps/live/app/design/[id]/EditorView.tsx`                                                                       | Mounts `QuickStyleHost` (picks the page, renders the bar)                                                                                          |
+| `apps/live/app/site/[id]/useEditorState.ts`                                                                      | Wires memory into the style hooks and the creation hooks; exposes the bar's view-model and `pages`                                                 |
+| `apps/live/app/site/[id]/EditorView.tsx`                                                                         | Mounts `QuickStyleHost` (picks the page, renders the bar)                                                                                          |
 
 ## Domain and naming
 
@@ -245,12 +245,12 @@ Derived from the spec's Multi-selection rules for any mix of kinds (a whole past
 - `forgetStyleKinds(memory, kinds)`: removes those entries.
 - `parseStyleMemory(raw)`: `safeJson`, keeps only known kind keys and memorable fields with the right
   primitive type (string / number); anything else is dropped (D36).
-- Storage: `localStorage` key `livesites:v2:style-memory:<designId>`, written through
+- Storage: `localStorage` key `livesites:v2:style-memory:<siteId>`, written through
   `writeLocalStorageSafe`, at most once per `STYLE_MEMORY_WRITE_DEBOUNCE_MS = 250` (D37), and flushed
-  on unmount. Read once per design id.
+  on unmount. Read once per site id.
 
-`useStyleMemory({ designId, theme })` returns `recordEdit(before, after)`, `styleNewElement(el)`,
-`forget(kindKeys)`. With `designId === null` (still loading) nothing is read or written and
+`useStyleMemory({ siteId, theme })` returns `recordEdit(before, after)`, `styleNewElement(el)`,
+`forget(kindKeys)`. With `siteId === null` (still loading) nothing is read or written and
 `styleNewElement` is the identity.
 
 Capture points (the bar **or** the context menu):
@@ -368,7 +368,7 @@ styleable things keeps the sidebar mounted (its rows change in place); it unmoun
   then `QuickMoreColours`: a `ColourSwatchButton` named "More colours, <row title>" drawing four
   standard dots, opening the full picker (row's colours as Theme, `standardGroup` strong by name on
   Stroke and Text colour, soft hex on Background,
-  `useDesignColours`). Its pick calls `setColour(role, id)`.
+  `useSiteColours`). Its pick calls `setColour(role, id)`.
 - Three-option rows: three equal buttons, 28 px tall, glyph-only (line weights, dash patterns, align
   glyphs, icon-before / above / after glyphs); selected = `bg-brand-50 text-brand-700 ring-brand-300`,
   dark `bg-brand-500/15 text-brand-200`. Marker width: its six in one row.
@@ -430,7 +430,7 @@ alignment", "Icon alignment". Option names: swatch names; "Thin", "Medium", "Thi
 | Selection changes while a tooltip is open         | Tooltip unmounts with its option                                           |
 | Element deleted by a peer mid-choice              | The commit maps the live elements; a missing id is simply not there        |
 | Locked element in the selection                   | Not a target; never written                                                |
-| `designId` null                                   | Memory inert                                                               |
+| `siteId` null                                     | Memory inert                                                               |
 
 ## Security and trust
 
@@ -447,7 +447,7 @@ new network surface.
   of the bar and per bound element in a theme walk. Worst case a 2 000-element theme switch with
   every element bound: 4 000 calls, well under a frame each.
 - Memory size: kind keys are bounded by `ShapeKind` count + 1, each with at most 10 fields: well
-  under 10 KB per design.
+  under 10 KB per site.
 - `recordEdit` diffs the active tab's elements by id with a `Map`: `O(n)` per style commit.
 
 ## Observability

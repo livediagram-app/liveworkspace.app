@@ -16,7 +16,7 @@ This section describes the process of organising and layering empirical informat
 It guides the engineering efforts by having agents specify with sufficient detail.
 The goal is for agents to become increasingly self-sufficient when working on systems they already know.
 
-This is achieved by iteratively capturing contextual information about the domain and designing intentions from humans.
+This is achieved by iteratively capturing contextual information about the domain and building intentions from humans.
 
 This section is exclusively human-hand-written; agents MUST NOT edit this section directly.
 
@@ -46,9 +46,9 @@ Further details below.
 - They are indexed under `docs/README.md`.
 - The docs index includes entry points to `specs` and `instructions`.
 - Docs convey information in scope of the project.
-- All docs SHOULD be treated as persistent designs that can be iterated on.
+- All docs SHOULD be treated as persistent sites that can be iterated on.
 - Stay cognizant of the deltas of each change.
-- Reuse designs where it makes sense.
+- Reuse sites where it makes sense.
 - Folders of substance SHOULD hold a `README.md` with an index.
 - Docs, indexes and references **MUST be continuously kept-up-to-date** throughout all work.
 
@@ -110,7 +110,7 @@ _Note:_ There is no need to stop in between phases; just keep going.
 - Blueprints live in a `blueprints/` folder inside their spec's category folder `docs/specs/NNN-<category>/blueprints/`,
 - They are indexed under `docs/specs/NNN-<category>/blueprints/README.md`.
 - Blueprints are the meticulously detailed natural language source holding all implementation details, written before the code exists.
-- Derive the blueprint mechanically from the spec before building; it adds engineering precision, not new design.
+- Derive the blueprint mechanically from the spec before building; it adds engineering precision, not new site.
 - Derivation is one-directional and deterministic: the spec is the input, the blueprint the output.
 - Change flows in one-direction and is deterministic: a spec change updates the blueprint and then the code.
 - Any changes outside that are folded back into the spec and blueprint.
@@ -191,16 +191,18 @@ in the monorepo, the ones it shares in `catalogue/shared/` ([Platform registrati
 
 See [Domain language](docs/specs/003-system-architecture/domain-language.md).
 
-- **Mode** is how a tab is worked on. livesites has one, **Pages**; a mode stored by livediagram (Diagram, Draw, Workshop, Plan) reads as Pages. Never a type of design or tab.
-- **Site** is what a person makes, never a "document" (`packages/design/src/design-naming.test.ts` enforces that) and,
-  in copy, never a "design". In code the site is still the fork's design model (`packages/design`, `/design/<id>`,
-  `apiNoun: 'design'`). The DOM's `document` keeps its name.
+- **Mode** is how a tab is worked on. livesites has one, **Pages**; a mode stored by livediagram (Diagram, Draw, Workshop, Plan) reads as Pages. Never a type of site or tab.
+- **Site** is what a person makes, never a "document" (`packages/design/src/site-naming.test.ts` enforces that) and
+  never a "design", in copy and in code: `siteId`, `/api/sites`, `/site/<id>`, `apiNoun: 'site'`, the `*_site` tools.
+  "Design" stays only as a craft (the Design panel, design tokens, `@livesites/design`, the package of the site's
+  model) and for livedesign's own designs (a connected Designs section, Start From a livedesign Wireframe). The DOM's
+  `document` keeps its name.
 - **Page** is one route of a site (`/`, `/menu`, `/journal/*`), a wireframe page; **breakpoint**, **section**,
   **component**, **Theme**, **connected content** and **Publish** are defined in the domain language. livesites has
   only wireframe pages: no logo, photo or 3D model pages ([Not in livesites](docs/specs/002-project-scope/not-in-livesites.md)),
   and no slide deck or presenting.
 - **Template** is what a site was made from, never a kind.
-- **Offline** names a design saved only in this browser, its place, pill and badge alike; never "Local Only" or "Local Browser".
+- **Offline** names a site saved only in this browser, its place, pill and badge alike; never "Local Only" or "Local Browser".
 
 ## Repo layout
 
@@ -220,7 +222,7 @@ packages/
   templates/      # template catalogue + pure element builders (editor template starts + MCP)
   template-previews/ # per-template preview SVGs (editor template starts + marketing template gallery)
   help-registry/  # livesites's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search, CLI and MCP
-  design-views/ # read-only text views of a tab (outline, pages, layout, ...) for agents and scripts
+  site-views/ # read-only text views of a tab (outline, pages, layout, ...) for agents and scripts
   api-schema/     # this product's wire-format DTOs the api worker emits + the live editor consumes, over @liveworkspace/api-schema
   agent-verbs/    # the verbs the CLI routes to: schemas, handlers, compact text, addressing, guides
   edit-operations/ # the engine agent changesets run on: edit operations and replace, into element ops (pure)
@@ -259,7 +261,7 @@ See [Secrets policy](docs/specs/002-project-scope/secrets-policy.md). **Repo is 
 - All secrets via env vars: `.env.local` (gitignored) for dev, Worker secrets (`corepack pnpm keys install`) for Workers.
 - Client bundles only carry values explicitly prefixed `NEXT_PUBLIC_*` and only when documented as publishable (e.g. `NEXT_PUBLIC_API_BASE`).
 - Server-only secrets (the accounts client secret, the index, media and telemetry keys) never appear in client code.
-- Each app/worker that needs env vars ships a `.env.example` designing what's required.
+- Each app/worker that needs env vars ships a `.env.example` building what's required.
 
 ## Auth model
 
@@ -270,9 +272,9 @@ See [Auth + guest access](docs/specs/014-identity/auth-and-guest-access.md).
   - **Guest path**: a liveworkspace guest token (minted by the accounts Worker, kept in `localStorage`) in `Authorization: Bearer <token>`. Default for unsigned visitors. Full feature set (persistence, share links, real-time collab).
   - **Authed path**: an account access token in `Authorization: Bearer <token>`, verified against the accounts Worker's published keys (`ACCOUNTS_URL`) and this API's audience (`API_RESOURCE`).
   - The api worker uses the `sub` claim as the owner id.
-- Every request about one design also carries the index's grant on it (`X-Index-Grant`), which the api and the design's room check.
+- Every request about one site also carries the index's grant on it (`X-Index-Grant`), which the api and the site's room check.
 - The two paths coexist forever: a signed-in user can still hand a share link to a guest who edits without auth.
-- Sign-in lives at `/sign-in/` and sign-up at `/get-started/` (both hand off to the liveworkspace accounts site; email code). On sign-up the accounts Worker merges the guest into the account: the index moves their designs and the media service their images.
+- Sign-in lives at `/sign-in/` and sign-up at `/get-started/` (both hand off to the liveworkspace accounts site; email code). On sign-up the accounts Worker merges the guest into the account: the index moves their sites and the media service their images.
 
 ## Core principle: reuse over duplication
 
@@ -308,7 +310,7 @@ When the right place for code is genuinely unclear, default to `packages/`.
 
 - **All websites must be static and deploy as Cloudflare Workers Static Assets** (from the monorepo's root deploy workflows). Next.js apps use `output: 'export'`: no SSR, no Node runtime, no Next API routes (use a Cloudflare Worker), no server-required image loader.
 - Server-side logic lives in Cloudflare Workers, **not** in Next.js. Frontends call those Workers.
-- Stored data is reached through a Worker, never from the browser. A design's content lives in its Durable Object behind the api worker; the index, accounts and media are liveworkspace's services, reached with the app's keys.
+- Stored data is reached through a Worker, never from the browser. A site's content lives in its Durable Object behind the api worker; the index, accounts and media are liveworkspace's services, reached with the app's keys.
 
 ## Tech stack
 
@@ -322,13 +324,13 @@ See [Deployment](docs/specs/016-platform/deployment.md) and [Staging environment
 
 ## Guidelines
 
-- **Every feature decides its share roles.** When specifying or building anything a shared design can reach, state what an Editor, a Participant and a Viewer may do with it, gate it on the session's `can`, never on `isReadOnly` alone, and lock it with tests: follow [`docs/instructions/gate-a-feature-by-share-role.md`](docs/instructions/gate-a-feature-by-share-role.md).
+- **Every feature decides its share roles.** When specifying or building anything a shared site can reach, state what an Editor, a Participant and a Viewer may do with it, gate it on the session's `can`, never on `isReadOnly` alone, and lock it with tests: follow [`docs/instructions/gate-a-feature-by-share-role.md`](docs/instructions/gate-a-feature-by-share-role.md).
 - Don't add SSR, Next.js API routes, or Node-only runtime code to a frontend app: it breaks the static-assets deploy.
 - Put any logic shared by two or more apps in `packages/` rather than copying it.
 - **One colour picker.** Anything that lets someone choose a colour uses the shared picker in `apps/live/components/colour/` (see [Colour picker](docs/specs/004-interface-design/colour-picker.md#the-rule-for-new-work)); never build a new swatch grid, custom colour editor or `<input type="color">`. If no skin fits, extend the picker.
 - This is a public repo, rely on CI rather than running full E2E locally before a PR
 - Worker apps target the Cloudflare Workers runtime; prefer Web APIs (`fetch`, `Request`, `Response`, `crypto.subtle`) over Node-only APIs.
-- The api has no D1 database and no migrations. A design's SQLite schema lives with its Durable Object (`apps/api/src/design-room/design-schema.ts`, versioned steps); a Durable Object class change is a `[[migrations]]` tag in `apps/api/wrangler.toml`.
+- The api has no D1 database and no migrations. A site's SQLite schema lives with its Durable Object (`apps/api/src/site-room/site-schema.ts`, versioned steps); a Durable Object class change is a `[[migrations]]` tag in `apps/api/wrangler.toml`.
 - The router worker (`apps/router`) holds **no business logic**, only routing. If you're tempted to add logic to it, that logic belongs in the service it forwards to.
 - **Track key new functionality** via the anonymous-events schema ([spec](docs/specs/017-telemetry/telemetry.md)).
 - A feature that meaningfully changes user behaviour gets a one-liner `track(category, action, type)` in its handler.

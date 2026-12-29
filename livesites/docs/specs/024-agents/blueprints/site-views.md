@@ -1,8 +1,8 @@
 # Design views: blueprint
 
-Derived from [Design views](../design-views.md), with the selector vocabulary and rejection codes of
+Derived from [Design views](../site-views.md), with the selector vocabulary and rejection codes of
 [Edit operations](../edit-operations.md), the tab revision of [Agent changesets](../agent-changesets.md), the findings
-of [Page lint](../page-lint.md), the route row of [API](../../015-api/api.md) ("Agents"), `read_design` of
+of [Page lint](../page-lint.md), the route row of [API](../../015-api/api.md) ("Agents"), `read_site` of
 [MCP server](../../015-api/mcp-server.md) §4.2, the anonymous events of [Telemetry](../../017-telemetry/telemetry.md)
 and the terms of [Domain language](../../003-system-architecture/domain-language.md#agents). The spec decides; this
 file only adds engineering precision. Defaults applied where the spec is silent are ledgered in
@@ -16,51 +16,51 @@ Scope, by file:
 | `../packages/element-model/src/containment.ts`                                | The centre rule and the content origin: `boxCentre`, `boxHoldsPoint`, `smallestHolder`, `deriveContainers`, `contentOrigin` |
 | `../packages/model-core/src/style-keys.ts`                                    | `STYLE_KEYS`, `styleKeysFor`: the style keys views print and edit operations write                                          |
 | `packages/design/src/index.ts`                                                | Re-exports `./element-refs`, `./containment` and `./style-keys`                                                             |
-| `packages/api-schema/src/design-views.ts`                                     | `VIEW_NAMES`, `ViewName`, `VIEW_QUERY`, `ViewDoor`, every view's JSON wire type, `UNKNOWN_VIEW_ERROR`                       |
+| `packages/api-schema/src/site-views.ts`                                       | `VIEW_NAMES`, `ViewName`, `VIEW_QUERY`, `ViewDoor`, every view's JSON wire type, `UNKNOWN_VIEW_ERROR`                       |
 | `../packages/api-schema/src/ref-errors.ts`                                    | `TARGET_NOT_FOUND_ERROR`, `TARGET_AMBIGUOUS_ERROR`, `RefCandidate`, `RefErrorBody`                                          |
 | `packages/api-schema/src/telemetry-schema.ts`                                 | `TELEMETRY_ACTIONS` gains `Viewed`                                                                                          |
 | `packages/api-schema/src/index.ts`                                            | Re-exports both new files                                                                                                   |
-| `packages/design-views/{package.json,tsconfig.json,oxlint.config.ts}`         | The new package `@livesites/design-views` (depends on `design`, `api-schema`), shaped like the former explorer-lens package |
-| `packages/design-views/vitest.config.ts`                                      | 100% line, branch, function and statement thresholds                                                                        |
-| `packages/design-views/src/index.ts`                                          | The public surface: `renderView`, every view function, the budget                                                           |
-| `packages/design-views/src/constants.ts`                                      | The view constants in [Constants and configuration](#constants-and-configuration)                                           |
-| `packages/design-views/src/text.ts`                                           | `cutAtWord`, `jsonString`, `attrValue`, `cellText`, `plural`                                                                |
-| `packages/design-views/src/fields.ts`                                         | Typed reads of shared optional fields (`textField`, `boxOf`, `threadOf`, …): views never cast an element                    |
-| `packages/design-views/src/view-attribute.ts`                                 | `ViewAttribute`, `flagAttribute`, `countAttribute`, `shapeKindOf`                                                           |
-| `packages/design-views/src/visibility.ts`                                     | `partitionVisible`: printed elements, hidden-layer elements                                                                 |
-| `packages/design-views/src/tree.ts`                                           | `buildViewTree`: `deriveContainers`, then reading order per container                                                       |
-| `packages/design-views/src/reading-order.ts`                                  | `readingOrder`, `rowsOf`                                                                                                    |
-| `packages/design-views/src/freehand-runs.ts`                                  | `freehandRuns`: consecutive bare strokes folded into one line                                                               |
-| `packages/design-views/src/content-summary.ts`                                | `contentSummaryOf`: entity, table, code block, charts, checklist, Sankey                                                    |
-| `packages/design-views/src/state-attribute.ts`                                | `stateAttributeOf`: the one state attribute of each content kind that has one                                               |
-| `packages/design-views/src/attributes.ts`                                     | `attributesOf`: the ordered attribute list of one element                                                                   |
-| `packages/design-views/src/style-attributes.ts`                               | `styleAttributesOf` for `style`                                                                                             |
-| `packages/design-views/src/edges.ts`                                          | `edgesOf`: outgoing arrows per source, own-line arrows, end rendering                                                       |
-| `packages/design-views/src/header.ts`                                         | `countElements`, `viewHeader`, `headerLine`                                                                                 |
-| `packages/design-views/src/model.ts`                                          | `buildViewModel(tab, context)` (`ViewContext.selected` too), the model every view reads; `headerFactsOf`, `tabRefsFor`      |
-| `packages/design-views/src/{outline,graph,layout,comments}.ts`                | One view each                                                                                                               |
-| `packages/design-views/src/{show,find,diff,overview}.ts`                      | One view each                                                                                                               |
-| `packages/design-views/src/show-selected.ts` (new, + test)                    | `showSelectedView(model, elements, options)`: `show` for `ref=selected` (VW65 to VW68)                                      |
-| `packages/design-views/src/budget.ts`                                         | `estimateTokens`, `fitLines`, `fitOf`, `ViewFit`, `ViewResult` (the outline's ladder, `fitOutline`, is in `outline.ts`)     |
-| `packages/design-views/src/elision.ts`                                        | `buildElision`, `elisionLine`, `elisionCommand`, in the reading door's own syntax                                           |
-| `packages/design-views/src/render-view.ts`                                    | `renderView(request, tab, context)`: resolves `ref` and `only`, then dispatches; the api and the CLI call it                |
-| `packages/design-views/src/performance.test.ts`                               | A 10,000-element tab with 100 containers renders and fits within a second                                                   |
-| `packages/design-views/src/__fixtures__/*.ts`                                 | The checkout tab, its "after" twin, the three-tab design, the agent-built tab, the 300-element tab, the edge cases          |
-| `packages/design-views/src/__fixtures__/golden/*`                             | One golden file per view (see [Testing](#testing))                                                                          |
-| `apps/api/package.json`                                                       | Depends on `@livesites/design-views`                                                                                        |
+| `packages/site-views/{package.json,tsconfig.json,oxlint.config.ts}`           | The new package `@livesites/site-views` (depends on `design`, `api-schema`), shaped like the former explorer-lens package   |
+| `packages/site-views/vitest.config.ts`                                        | 100% line, branch, function and statement thresholds                                                                        |
+| `packages/site-views/src/index.ts`                                            | The public surface: `renderView`, every view function, the budget                                                           |
+| `packages/site-views/src/constants.ts`                                        | The view constants in [Constants and configuration](#constants-and-configuration)                                           |
+| `packages/site-views/src/text.ts`                                             | `cutAtWord`, `jsonString`, `attrValue`, `cellText`, `plural`                                                                |
+| `packages/site-views/src/fields.ts`                                           | Typed reads of shared optional fields (`textField`, `boxOf`, `threadOf`, …): views never cast an element                    |
+| `packages/site-views/src/view-attribute.ts`                                   | `ViewAttribute`, `flagAttribute`, `countAttribute`, `shapeKindOf`                                                           |
+| `packages/site-views/src/visibility.ts`                                       | `partitionVisible`: printed elements, hidden-layer elements                                                                 |
+| `packages/site-views/src/tree.ts`                                             | `buildViewTree`: `deriveContainers`, then reading order per container                                                       |
+| `packages/site-views/src/reading-order.ts`                                    | `readingOrder`, `rowsOf`                                                                                                    |
+| `packages/site-views/src/freehand-runs.ts`                                    | `freehandRuns`: consecutive bare strokes folded into one line                                                               |
+| `packages/site-views/src/content-summary.ts`                                  | `contentSummaryOf`: entity, table, code block, charts, checklist, Sankey                                                    |
+| `packages/site-views/src/state-attribute.ts`                                  | `stateAttributeOf`: the one state attribute of each content kind that has one                                               |
+| `packages/site-views/src/attributes.ts`                                       | `attributesOf`: the ordered attribute list of one element                                                                   |
+| `packages/site-views/src/style-attributes.ts`                                 | `styleAttributesOf` for `style`                                                                                             |
+| `packages/site-views/src/edges.ts`                                            | `edgesOf`: outgoing arrows per source, own-line arrows, end rendering                                                       |
+| `packages/site-views/src/header.ts`                                           | `countElements`, `viewHeader`, `headerLine`                                                                                 |
+| `packages/site-views/src/model.ts`                                            | `buildViewModel(tab, context)` (`ViewContext.selected` too), the model every view reads; `headerFactsOf`, `tabRefsFor`      |
+| `packages/site-views/src/{outline,graph,layout,comments}.ts`                  | One view each                                                                                                               |
+| `packages/site-views/src/{show,find,diff,overview}.ts`                        | One view each                                                                                                               |
+| `packages/site-views/src/show-selected.ts` (new, + test)                      | `showSelectedView(model, elements, options)`: `show` for `ref=selected` (VW65 to VW68)                                      |
+| `packages/site-views/src/budget.ts`                                           | `estimateTokens`, `fitLines`, `fitOf`, `ViewFit`, `ViewResult` (the outline's ladder, `fitOutline`, is in `outline.ts`)     |
+| `packages/site-views/src/elision.ts`                                          | `buildElision`, `elisionLine`, `elisionCommand`, in the reading door's own syntax                                           |
+| `packages/site-views/src/render-view.ts`                                      | `renderView(request, tab, context)`: resolves `ref` and `only`, then dispatches; the api and the CLI call it                |
+| `packages/site-views/src/performance.test.ts`                                 | A 10,000-element tab with 100 containers renders and fits within a second                                                   |
+| `packages/site-views/src/__fixtures__/*.ts`                                   | The checkout tab, its "after" twin, the three-tab design, the agent-built tab, the 300-element tab, the edge cases          |
+| `packages/site-views/src/__fixtures__/golden/*`                               | One golden file per view (see [Testing](#testing))                                                                          |
+| `apps/api/package.json`                                                       | Depends on `@livesites/site-views`                                                                                          |
 | `apps/api/src/responses.ts`                                                   | `textPlain(body, init)`                                                                                                     |
-| `apps/api/src/routes/design-views-route.ts`                                   | `parseViewQuery`, `answerTabView` (+ the selection for `show selected`), `answerOverview`, the `Agent·Viewed` event         |
-| `apps/api/src/room-client.ts`                                                 | `readRoomSelections(env, designId, tabId, personTag, reader)`: the warning names its reader                                 |
-| `apps/api/src/routes/design-subresource-routes.ts`                            | The tab GET hands a `view` query to `answerTabView` after its gate and redaction                                            |
-| `apps/api/src/routes/designs.ts`                                              | The design GET hands `view=overview` to `answerOverview` after its gate and redaction                                       |
-| `apps/api/src/db/tabs.ts`                                                     | `tabBodiesInOrder(env, designId, offset, limit)`                                                                            |
+| `apps/api/src/routes/site-views-route.ts`                                     | `parseViewQuery`, `answerTabView` (+ the selection for `show selected`), `answerOverview`, the `Agent·Viewed` event         |
+| `apps/api/src/room-client.ts`                                                 | `readRoomSelections(env, siteId, tabId, personTag, reader)`: the warning names its reader                                   |
+| `apps/api/src/routes/site-subresource-routes.ts`                              | The tab GET hands a `view` query to `answerTabView` after its gate and redaction                                            |
+| `apps/api/src/routes/sites.ts`                                                | The site GET hands `view=overview` to `answerOverview` after its gate and redaction                                         |
+| `apps/api/src/db/tabs.ts`                                                     | `tabBodiesInOrder(env, siteId, offset, limit)`                                                                              |
 | `apps/api/src/openapi/{manifest,design,types}.ts`                             | The view query parameters; `textResponse` on the two GETs                                                                   |
 | `apps/api/scripts/gen-openapi-schemas.mjs`                                    | The view wire types join `ROOT_TYPES`                                                                                       |
 | `apps/mcp/src/api.ts`                                                         | `apiText` → `{ text, etag }`, through the shared api client as `apiJson`                                                    |
 | `apps/mcp/src/tool-helpers.ts`                                                | `viewResult`: the view text first, then its one-line JSON                                                                   |
-| `apps/mcp/src/read-design.ts`                                                 | `readDesign`: the view (the outline by default), `format: "json"`, `image: true`, ref refusals as results                   |
-| `apps/mcp/src/{tools,schema,output-schema}.ts`                                | `read_design` registered on `readDesign`; its input and output schemas; `READ_DESIGN_DEFAULT_BUDGET`                        |
-| `apps/mcp/src/image-result.ts`                                                | `tabPreview`: the PNG on its own, which `imageResult` and `readDesign` attach                                               |
+| `apps/mcp/src/read-site.ts`                                                   | `readSiteItem`: the view (the outline by default), `format: "json"`, `image: true`, ref refusals as results                 |
+| `apps/mcp/src/{tools,schema,output-schema}.ts`                                | `read_site` registered on `readSiteItem`; its input and output schemas; `READ_SITE_DEFAULT_BUDGET`                          |
+| `apps/mcp/src/image-result.ts`                                                | `tabPreview`: the PNG on its own, which `imageResult` and `readSiteItem` attach                                             |
 | `../liveworkspace/apps/site/app/telemetry/livesites/catalogue/connections.ts` | The `Agent·Viewed` chart, by view                                                                                           |
 | `docs/development/architecture.md`, `README.md`                               | The new package in the layout and the package list                                                                          |
 | `@livesites/edit-operations`, `@livesites/page-lint` (own)                    | Import refs, slug ids, kind words, `deriveContainers` and `contentOrigin` from `@livesites/design`                          |
@@ -73,7 +73,7 @@ edited without it); the change names the gap.
 
 | Term            | Identifier                                                               | Meaning                                                                        |
 | --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| View            | `ViewName`, `VIEW_NAMES`, query `view`                                   | One read-only text projection; `overview` of a design, the rest of a tab       |
+| View            | `ViewName`, `VIEW_NAMES`, query `view`                                   | One read-only text projection; `overview` of a site, the rest of a tab         |
 | Door            | `ViewDoor` (`cli`, `mcp`), query `door`                                  | The front door a view is read through; it chooses the elision command's syntax |
 | Ref             | `RefTable` (`refOf(id)`), `computeRefs`                                  | The short name a view prints for an element or tab                             |
 | Slug id         | `isSlugId`, `SLUG_ID_PATTERN`, `slugIdFor`                               | An id matching `^[a-z][a-z0-9_-]{0,23}$`; printed verbatim as its ref          |
@@ -98,7 +98,7 @@ edited without it); the change names the gap.
 | Revision        | `rev` (from [Agent changesets](../agent-changesets.md#the-tab-revision)) | The tab revision a view was rendered from                                      |
 
 Banned: "handle", "alias", "short id", "short code" (for a ref); "mode", "format", "snapshot", "render" (for a view;
-"render" stays the image preview's verb, and `format` names only `read_design`'s choice between a view and the
+"render" stays the image preview's verb, and `format` names only `read_site`'s choice between a view and the
 elements); "parent" for a frame (it is the container); "group",
 "cluster" (a frame is a container; a cluster is graph input's word); "query" or "filter" (those are selectors and
 Explorer lenses); "token" for a kind word (a token is an API token); "truncate" in copy ("hidden", "left out").
@@ -124,8 +124,8 @@ No view reads a clock, a random source or a locale; `overview` takes `now` as an
 5. **Edges.** `edgesOf(printed)`: each printed arrow is either a `ViewEdge` on its source's line or an own-line arrow.
 6. **Header.** `countElements` and the thread counts over printed elements; `rev` and the tab ref from the context.
 
-`context` is `{ rev?: number; tabIds?: readonly string[]; selected?; components?: readonly DesignComponent[] }`;
-`tabIds` (the design's tab ids in order) makes the tab ref unique within the design (`VW4`); `components` (the mains
+`context` is `{ rev?: number; tabIds?: readonly string[]; selected?; components?: readonly CanvasComponent[] }`;
+`tabIds` (the site's tab ids in order) makes the tab ref unique within the site (`VW4`); `components` (the mains
 the tab's instances use, or the whole library) names each instance's main (`VW70`); without it an instance prints
 `(main not loaded)`.
 
@@ -183,7 +183,7 @@ non-empty unique ids. The round-trip tests in [Testing](#testing) hold this.
 
 An unknown name prints bare when it matches `^[A-Za-z0-9_.:-]+$`, else as a JSON string (I4).
 
-`SHAPE_KINDS` and `ELEMENT_TYPES` are `packages/design/src/validate.ts`'s sets, so the kind words know exactly what the design model knows.
+`SHAPE_KINDS` and `ELEMENT_TYPES` are `packages/design/src/validate.ts`'s sets, so the kind words know exactly what the site model knows.
 
 ### Containment (`@livesites/design`, `containment.ts`)
 
@@ -233,8 +233,8 @@ its strokes' refs are in `layout`. A lone bare stroke prints as itself.
 
 ### Budgets
 
-A view is fitted only when the request carries a budget. The api and the CLI give none by default; `read_design`
-gives `READ_DESIGN_DEFAULT_BUDGET` to every view it reads unless the caller passes one (`VW45`).
+A view is fitted only when the request carries a budget. The api and the CLI give none by default; `read_site`
+gives `READ_SITE_DEFAULT_BUDGET` to every view it reads unless the caller passes one (`VW45`).
 
 `fitOutline(model, budget)` steps down a fixed ladder; each state is entered only while the estimate exceeds the
 budget:
@@ -263,7 +263,7 @@ Invariants:
 - **I3** Every ref a view prints resolves, through `resolveRef` against the same tab, to the element it names.
 - **I4** Every user-authored string a view prints passes through `jsonString`, `attrValue` or `cellText`, so no
   content can start a line, fake a header or break a line's grammar.
-- **I5** Every tab view's first line is its header line; `overview`'s is its design line.
+- **I5** Every tab view's first line is its header line; `overview`'s is its site line.
 - **I6** A view that leaves anything out ends with exactly one elision line; a view that leaves nothing out has none.
 - **I7** Elements on hidden layers are never printed and always counted in the header.
 
@@ -325,7 +325,7 @@ are escaped as `\;` and `\}` too.
 | `sankey`                          | `flows=<sankeyFlows.length> nodes=<distinct from / to names, trimmed and space-collapsed>`                                                                                                                                                                                    |        |
 | `layer-stack`, `pyramid`, `cycle` | `rows=` then each row's `label` (`?` when it has none) as `cellText`, joined `\|`; then ` variant=<pyramidVariant>` when set                                                                                                                                                  |        |
 
-The table line prints its label first when it has one. Every text a summary prints from the design goes through
+The table line prints its label first when it has one. Every text a summary prints from the site goes through
 `cellText` (JSON escapes, `|` escaped), so a newline in a column name can never forge a line of the view.
 
 **State attributes** (`stateAttributeOf`), one per element of these kinds, printed after the summary (`VW22`):
@@ -346,17 +346,17 @@ Every other kind has no state attribute; `show` has its content.
 
 **Attributes** (`attributesOf`), in this order after the summary and the state attribute (`VW14`):
 
-| Attribute        | When                                                 | Form                                                                                                                                                                                                                            |
-| ---------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `icon=`          | a non-`icon`-shape with `iconId`, or an `icon` shape | `icon=<iconId>`                                                                                                                                                                                                                 |
-| `link=`          | `link` set (`VW28`)                                  | `link=<url>`, `link=tab:<tabRef>`, `link=tab:<tabRef>#<elementId>`, `link=doc:<designId>`, `link=page:<pageId>`, `link=back`; then `transition=<slide\|dissolve>` when not instant and `broken` when the page is not on the tab |
-| `alt=`           | an `image` with `alt`                                | `alt=` cut at `ALT_CUT_CHARS`                                                                                                                                                                                                   |
-| `locked`         | `locked: true`                                       | flag                                                                                                                                                                                                                            |
-| `action=`        | one `action` (`VW29`)                                | `action="<name cut at ACTION_CUT_CHARS>" @<assignee name>`, then `done` when done                                                                                                                                               |
-| `actions=`       | an `actions` list                                    | `actions=<open> open/<total>`                                                                                                                                                                                                   |
-| `note=`          | `note` non-blank                                     | `note=` JSON string cut at `NOTE_CUT_CHARS`                                                                                                                                                                                     |
-| `comments=`      | a thread                                             | `comments=<count> open` or `comments=<count> resolved`                                                                                                                                                                          |
-| style attributes | only with `style` (`VW50`)                           | see below                                                                                                                                                                                                                       |
+| Attribute        | When                                                 | Form                                                                                                                                                                                                                          |
+| ---------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon=`          | a non-`icon`-shape with `iconId`, or an `icon` shape | `icon=<iconId>`                                                                                                                                                                                                               |
+| `link=`          | `link` set (`VW28`)                                  | `link=<url>`, `link=tab:<tabRef>`, `link=tab:<tabRef>#<elementId>`, `link=doc:<siteId>`, `link=page:<pageId>`, `link=back`; then `transition=<slide\|dissolve>` when not instant and `broken` when the page is not on the tab |
+| `alt=`           | an `image` with `alt`                                | `alt=` cut at `ALT_CUT_CHARS`                                                                                                                                                                                                 |
+| `locked`         | `locked: true`                                       | flag                                                                                                                                                                                                                          |
+| `action=`        | one `action` (`VW29`)                                | `action="<name cut at ACTION_CUT_CHARS>" @<assignee name>`, then `done` when done                                                                                                                                             |
+| `actions=`       | an `actions` list                                    | `actions=<open> open/<total>`                                                                                                                                                                                                 |
+| `note=`          | `note` non-blank                                     | `note=` JSON string cut at `NOTE_CUT_CHARS`                                                                                                                                                                                   |
+| `comments=`      | a thread                                             | `comments=<count> open` or `comments=<count> resolved`                                                                                                                                                                        |
+| style attributes | only with `style` (`VW50`)                           | see below                                                                                                                                                                                                                     |
 
 **Style attributes** (`styleAttributesOf`): `fill=` (`fillColor`), `stroke=` (`strokeColor`), `text-color=`
 (`textColor`), `border=` (`strokeStyle` on a box), `line=` (`arrowStyle` on an arrow), `text=` (`textSize`),
@@ -367,7 +367,7 @@ with a fixed id). The keys are the edit-operations field keys, so a printed styl
 
 ### Every view
 
-All take a tab (`overview` a design) and `ViewOptions { budget?, json?, only?, coarse?, style?, ref?, q?, all?,
+All take a tab (`overview` a site) and `ViewOptions { budget?, json?, only?, coarse?, style?, ref?, q?, all?,
 door?, now? }`. `renderView(request, tab, context)` builds the model once, resolves `ref` and `only` (a hidden-layer
 element is `target_not_found` "on a hidden layer", I7, `VW62`; `find` without `q` is `invalid_value`, `VW64`) and
 dispatches by `request.view`, answering `{ ok: true, view, text, json, fit, elements }` or `{ ok: false, refusal }`.
@@ -388,7 +388,7 @@ is the full view's estimate and the step it took (a ladder state, or `lines-drop
 | `components` | `componentsView(design, components, options)` | api                      | The library: `design <ref> "<name>" · <n> components (<k> archived)`, then per main `component <id> "<name>" <w>x<h> [archived] · <n> elements` and its elements indented (`<kind> <id> "<text>" takes=<override fields>`); a budget drops element lines of the largest mains first, named in the elision line (`VW71`) |
 
 `renderView` dispatches `lint` to the page-lint package's renderer; this package owns only its header and the
-query plumbing (`VW58`). `diff` has no api door: the CLI keeps the last tab it read per design, tab and `rev` and runs
+query plumbing (`VW58`). `diff` has no api door: the CLI keeps the last tab it read per site, tab and `rev` and runs
 `diffView` on that copy and the current tab.
 
 **`graph`** (`VW30`):
@@ -495,8 +495,8 @@ doc <design id> <jsonString(name)> · <n> tabs · edited <age>
   tab <tabRef> (out of scope)
 ```
 
-The design prints its full id: one design cannot know what prefix is unique in a library (`VW5`). `<age>` from
-the design's `savedAt` and `now`: `just now` under a minute, `<n>m ago`, `<n>h ago`, `<n>d ago` under
+The site prints its full id: one site cannot know what prefix is unique in a library (`VW5`). `<age>` from
+the site's `savedAt` and `now`: `just now` under a minute, `<n>m ago`, `<n>h ago`, `<n>d ago` under
 30 days, else `YYYY-MM-DD` UTC. A tab outside a tab-scoped visitor's scope (`outOfScope`) prints its ref only.
 
 ### Elision line
@@ -517,11 +517,11 @@ written in the reading door's syntax (`VW54`):
 | Door (`door`)   | Command form                                                                                                      | Example                                         |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `cli` (default) | `view` then ` --<flag> <value>` per argument; a value outside `[A-Za-z0-9_.,:/@%+=-]` single-quoted for the shell | `view --only c991`, `view --only 'id:"Node A"'` |
-| `mcp`           | `read_design` then the arguments as one object                                                                    | `read_design {"only":"c991"}`                   |
+| `mcp`           | `read_site` then the arguments as one object                                                                      | `read_site {"only":"c991"}`                     |
 
 ### JSON forms
 
-The `json` option returns the same model as the text, as the wire types in `packages/api-schema/src/design-views.ts`
+The `json` option returns the same model as the text, as the wire types in `packages/api-schema/src/site-views.ts`
 (`VW49`). Strings are uncut (`VW46`); the budget applies, and `elision` says what was dropped.
 
 ```ts
@@ -644,20 +644,20 @@ stale: boolean }`.
 ### REST
 
 Both doors are `guest-or-account`, token-usable, read-gated exactly like the plain GETs they extend (`gateRead` on the
-tab, `gateGrant` on the design), and answer `200 text/plain; charset=utf-8` (or `application/json` with `json=1`)
+tab, `gateGrant` on the site), and answer `200 text/plain; charset=utf-8` (or `application/json` with `json=1`)
 through `textPlain`, with `Cache-Control: no-cache`, the CORS set and the `ETag` the tab read carries
 ([Agent changesets](../agent-changesets.md#the-tab-revision)); a view never answers 304 (`VW44`).
 
-| Method | Path                                 | Query (`VIEW_QUERY`, `VW42`)                                                                                                      | Failures                                                                                                     |
-| ------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| GET    | `/api/designs/:id/tabs/:tabId?view=` | `view`, `json=1`, `budget`, `only` (outline, layout), `coarse=1`, `style=1`, `ref`, `q`, `all=1`, `door`                          | 400 `unknown_view`, 400 `invalid_value`, 404 `target_not_found`, 400 `target_ambiguous`, the GET's 404 / 410 |
-| GET    | `/api/designs/:id?view=overview`     | `view=overview`, `json=1`, `budget`, `door`                                                                                       | 400 `unknown_view`, 400 `invalid_value`, the GET's 404 / 410                                                 |
-| GET    | `/api/designs/:id?view=components`   | `view=components`, `json=1`, `budget`, `door`; the library from `readComponents(env, { tabIds })`, a tab-scoped reader's tab only | as `overview`                                                                                                |
+| Method | Path                               | Query (`VIEW_QUERY`, `VW42`)                                                                                                      | Failures                                                                                                     |
+| ------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/sites/:id/tabs/:tabId?view=` | `view`, `json=1`, `budget`, `only` (outline, layout), `coarse=1`, `style=1`, `ref`, `q`, `all=1`, `door`                          | 400 `unknown_view`, 400 `invalid_value`, 404 `target_not_found`, 400 `target_ambiguous`, the GET's 404 / 410 |
+| GET    | `/api/sites/:id?view=overview`     | `view=overview`, `json=1`, `budget`, `door`                                                                                       | 400 `unknown_view`, 400 `invalid_value`, the GET's 404 / 410                                                 |
+| GET    | `/api/sites/:id?view=components`   | `view=components`, `json=1`, `budget`, `door`; the library from `readComponents(env, { tabIds })`, a tab-scoped reader's tab only | as `overview`                                                                                                |
 
 `parseViewQuery(url, scope)` validates (`VW43`), each failure a JSON `{ error, message }` naming the parameter and its
 allowed values:
 
-- `view` in the door's names: `overview` on the design; `outline`, `graph`, `layout`, `comments`, `show`, `find`,
+- `view` in the door's names: `overview` on the site; `outline`, `graph`, `layout`, `comments`, `show`, `find`,
   `lint` on the tab once the lint is built. `diff` is `unknown_view` with the message "diff is computed by the CLI:
   livesites tab diff"; until then `lint` is `unknown_view` with "the lint view arrives with the page lint".
 - `budget`: an integer in `[1, VIEW_BUDGET_MAX]`.
@@ -670,14 +670,14 @@ allowed values:
 - Flags (`json`, `coarse`, `style`, `all`) take `1`; `only` and `ref` take 1 to `REF_INPUT_MAX_LENGTH` characters.
 
 The tab door renders after `gateRead`, `getTab` and `redactCommentAuthorIds`, with `context.tabIds` from
-`getDesign`'s tab summaries and `context.rev` from the tab row. The design door renders after `gateGrant` and
-`redactDesignForScope`, reading in-scope tab bodies through `tabBodiesInOrder` in batches of `OVERVIEW_TAB_BATCH`,
+`getSite`'s tab summaries and `context.rev` from the tab row. The site door renders after `gateGrant` and
+`redactSiteForScope`, reading in-scope tab bodies through `tabBodiesInOrder` in batches of `OVERVIEW_TAB_BATCH`,
 summarising each batch (`headerFactsOf`) and dropping it before the next (`VW47`); a tab-scoped visitor's one tab is
 read alone. A view read records no visitor open and no Home open: those signal a person at the canvas.
 
 For `show` with `ref=selected` only, the tab door reads the owner's selection before it renders, as the changeset
-submit reads it ([Agent changesets](agent-changesets.md)): `readRoomSelections(env, designId, tabId,
-personTagFor(designId, owner))` with the tab GET's owner, the `mine` selections' `elementIds` flattened into
+submit reads it ([Agent changesets](agent-changesets.md)): `readRoomSelections(env, siteId, tabId,
+personTagFor(siteId, owner))` with the tab GET's owner, the `mine` selections' `elementIds` flattened into
 `context.selected`, `null` when the room could not be read. No other view asks the room.
 
 Every answered view sends one anonymous event, `reportServerEvent(env, 'Agent', 'Viewed', <type>)`, off the
@@ -685,21 +685,21 @@ response path through `ctx.waitUntil`, with the type the view in title case (`Ov
 `Layout`, `Comments`, `Show`, `Find`, `Lint`) (`VW51`). The `Agent` category is the one the changesets add; `Viewed`
 joins `TELEMETRY_ACTIONS`.
 
-OpenAPI: `RouteSpec` gains `textResponse?: { description: string }`; `design.ts` designs a 200 with both
+OpenAPI: `RouteSpec` gains `textResponse?: { description: string }`; `site.ts` sites a 200 with both
 `application/json` and `text/plain` when it is set. The two GETs list the query parameters above; the view wire
 types join `ROOT_TYPES`.
 
-### MCP `read_design`
+### MCP `read_site`
 
-- `readDesignShape` gains, each described: `view` (`z.enum(['outline', 'graph', 'layout', 'comments', 'show',
-'find', 'lint'])`, default `outline`), `budget` (an integer, default `READ_DESIGN_DEFAULT_BUDGET`), `only`, `ref`,
+- `readSiteShape` gains, each described: `view` (`z.enum(['outline', 'graph', 'layout', 'comments', 'show',
+'find', 'lint'])`, default `outline`), `budget` (an integer, default `READ_SITE_DEFAULT_BUDGET`), `only`, `ref`,
   `q`, `coarse`, `all`, `style`, `format` (`z.enum(['view', 'json'])`, default `view`; `json` returns the elements)
   and `image` (boolean, default false) (`VW59`).
-- The handler fetches `GET /designs/:id`, then the tab's view through `apiText` with `door=mcp` and the arguments as
+- The handler fetches `GET /sites/:id`, then the tab's view through `apiText` with `door=mcp` and the arguments as
   query parameters. With `image: true` it also loads the plain tab through `loadTab`, in parallel, for the PNG
   `imageResult` draws (`VW48`). With `format: "json"` it loads the plain tab only.
 - The result (`VW55`): the first text block is the view text verbatim, then a newline and one line of JSON,
-  `{ id, name, tab: { id, name, rev }, url }`, built by `viewResult`. `structuredContent` and `readDesignOutput`
+  `{ id, name, tab: { id, name, rev }, url }`, built by `viewResult`. `structuredContent` and `readSiteOutput`
   are `{ id, name, tab: { id, name, rev, view, text }, url }`; with `format: "json"`, `tab` is
   `{ id, name, rev, elements }` and the text block is the structured object, as `textResult` writes it. The PNG
   follows only with `image: true`.
@@ -721,15 +721,15 @@ dropped online or offline.
 
 ## Data and persistence
 
-| Datum                  | Class          | Notes                                                                                       |
-| ---------------------- | -------------- | ------------------------------------------------------------------------------------------- |
-| View text and JSON     | derived        | Never stored; recomputed per request                                                        |
-| Element ids from slugs | identity       | Stored as any element id, in `tabs.data`; the slug rule only chooses them                   |
-| `tabs.rev`             | state (theirs) | Owned by [Agent changesets](../agent-changesets.md); views read it                          |
-| The diff's before tab  | cache (CLI)    | The last tab the CLI read per design, tab and `rev`, in its cache directory (CLI blueprint) |
-| `Agent·Viewed` events  | telemetry      | Category, action and view type only; no id, label or content                                |
+| Datum                  | Class          | Notes                                                                                     |
+| ---------------------- | -------------- | ----------------------------------------------------------------------------------------- |
+| View text and JSON     | derived        | Never stored; recomputed per request                                                      |
+| Element ids from slugs | identity       | Stored as any element id, in `tabs.data`; the slug rule only chooses them                 |
+| `tabs.rev`             | state (theirs) | Owned by [Agent changesets](../agent-changesets.md); views read it                        |
+| The diff's before tab  | cache (CLI)    | The last tab the CLI read per site, tab and `rev`, in its cache directory (CLI blueprint) |
+| `Agent·Viewed` events  | telemetry      | Category, action and view type only; no id, label or content                              |
 
-No migration. Snapshot and restore are the tab's own. A design export or `pull` file holds what a local view needs:
+No migration. Snapshot and restore are the tab's own. A site export or `pull` file holds what a local view needs:
 the tab and its `rev`.
 
 ## Errors and edge cases
@@ -761,7 +761,7 @@ the tab and its `rev`.
 | E22  | Tab-scoped visitor asks `overview`             | Out-of-scope tabs print `(out of scope)`; their bodies are never read                            |
 | E23  | Tab-scoped visitor asks a view of another tab  | The GET's 404, unchanged                                                                         |
 | E24  | `view=diff` asked of the api                   | 400 `unknown_view`, naming the CLI's `tab diff`                                                  |
-| E25  | Trashed design                                 | The GET's 410, unchanged                                                                         |
+| E25  | Trashed site                                   | The GET's 410, unchanged                                                                         |
 | E26  | Table with ragged rows                         | Columns = the longest row's length; missing cells print empty                                    |
 | E27  | One bare stroke, or strokes split by a shape   | A lone stroke prints as itself; a run breaks wherever reading order puts another element         |
 | E29  | CLI cache holds no tab at `--since`            | The CLI's own refusal (CLI blueprint); the api is never asked                                    |
@@ -789,7 +789,7 @@ the tab and its `rev`.
 
 - Worst case: `MAX_ELEMENTS_PER_TAB` (10,000) elements in a tab of up to `MAX_TAB_BYTES`. The outline costs about
   12 tokens (36 characters) an element: about 360 KB of text for a full 10,000-element tab. Through the MCP the
-  default budget holds it to `READ_DESIGN_DEFAULT_BUDGET` tokens (about 24 KB).
+  default budget holds it to `READ_SITE_DEFAULT_BUDGET` tokens (about 24 KB).
 - Refs O(n log n); reading order O(n log n); containment O(n · c) for c containers, about 10⁶ checks at 100
   containers, measured by the bench below; budget O(n + c log c) on the precomputed cost model.
 - Collapsing containers one at a time keeps the hidden length and the elided totals running and measures the
@@ -803,7 +803,7 @@ the tab and its `rev`.
   as much.
 - The api reads one tab body per view; `overview` holds at most `OVERVIEW_TAB_BATCH` bodies at once (about 15 MB at
   the tab cap) and makes one query per batch.
-- `read_design` makes two service-binding calls (design, view), three with `image: true` (the tab, in parallel).
+- `read_site` makes two service-binding calls (design, view), three with `image: true` (the tab, in parallel).
 - `[views] slow` logs any render over `VIEW_SLOW_MS`.
 
 ## Observability
@@ -818,8 +818,8 @@ the tab and its `rev`.
 | `[views] slow <view> ms=<n> elements=<n>`                                  | api, warn                           |
 | `[views] overview doc=<id> tabs=<n> batches=<n> ms=<n>`                    | api, overview                       |
 | `[views] selection doc=<id> tab=<id> read=<bool> count=<n>`                | api, `show selected`                |
-| `[views] selections-unreachable designId=<id> tabId=<id>`                  | api, warn: the room did not answer  |
-| `[mcp] read_design <view or json> image=<bool> budget=<n>`                 | mcp, per call                       |
+| `[views] selections-unreachable siteId=<id> tabId=<id>`                    | api, warn: the room did not answer  |
+| `[mcp] read_site <view or json> image=<bool> budget=<n>`                   | mcp, per call                       |
 
 No log line carries a label, note, comment, query text or ref input. Telemetry: `Agent·Viewed·<View>` per answered
 view (above), beside the front doors' `Mcp·Used` and `Cli·Used`.
@@ -828,45 +828,45 @@ view (above), beside the front doors' `Mcp·Used` and `Cli·Used`.
 
 Every rule maps to a deterministic test; the spec's rules are numbered here.
 
-| Rule                                                                 | Test                                                                                                                                                   |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R1 A slug id is its own ref                                          | `packages/design/src/element-refs.test.ts`                                                                                                             |
-| R2 Otherwise the shortest unique prefix, at least 4; `id:"…"` unsafe | `element-refs.test.ts` (collisions at 4, 5, an id that prefixes another, short ids, unsafe ids)                                                        |
-| R3 A ref, any unique prefix or a full id resolves                    | `element-refs.test.ts`                                                                                                                                 |
-| R4 An ambiguous prefix is refused with candidates, never guessed     | `element-refs.test.ts`, `apps/api/src/routes/design-views-route.test.ts`                                                                               |
-| R5 A prefix made ambiguous by an add says so                         | `element-refs.test.ts` (`stale`), `design-views-route.test.ts`                                                                                         |
-| R6 A label is never a ref                                            | `element-refs.test.ts` (an element labelled like another's id)                                                                                         |
-| R7 Agent-added elements take label slugs, `-2` on a clash            | `element-refs.test.ts`; `slug-id-roundtrip.test.ts` (isValidTab, `applyElementDelta`); `../packages/element-model/src/collab-index-rows.test.ts`       |
-| R8 One line per element, indentation is containment                  | `packages/design-views/src/outline.test.ts`, golden `checkout.outline.txt`                                                                             |
-| R9 Kind words, notations, `es:actor`                                 | `element-refs.test.ts` (kind words)                                                                                                                    |
-| R10 JSON strings, cut 60 / 48 on a word boundary                     | `text.test.ts`                                                                                                                                         |
-| R11 Smallest frame holding the centre                                | `packages/design/src/containment.test.ts`                                                                                                              |
-| R12 Arrows on the source line; free ends on their own                | `edges.test.ts`                                                                                                                                        |
-| R13 Reading order                                                    | `reading-order.test.ts`                                                                                                                                |
-| R14 Content summaries and state attributes                           | `content-summary.test.ts`, `state-attribute.test.ts` (every kind in the table)                                                                         |
-| R15 Bare strokes fold into one counted line                          | `freehand-runs.test.ts`, golden `edge-cases.outline.txt`                                                                                               |
-| R16 What the outline leaves out; hidden counted                      | `outline.test.ts`, `header.test.ts`                                                                                                                    |
-| R17 Each view holds what the table says                              | `{graph,layout,comments,show,find,diff,overview}.test.ts` and their goldens                                                                            |
-| R18 Every view opens with the header and its `rev`                   | `render-view.test.ts` (every served view; `lint` with the lint)                                                                                        |
-| R19 `json` carries the same data; the plain GET is the raw tab       | `render-view.test.ts` (text and JSON agree on refs and counts)                                                                                         |
-| R20 Budget ladder, chars ÷ 3; no default budget but the MCP's        | `outline.test.ts` (each ladder state), `fixtures-goldens.test.ts` (300 elements); `apps/mcp/src/read-design.test.ts` (8,000)                           |
-| R21 Never silent: one elision line, in the door's syntax             | `outline.test.ts`, `graph.test.ts`, `comments.test.ts`, `overview.test.ts`, `diff.test.ts` (both doors)                                                |
-| R22 One pure package                                                 | `render-view.test.ts` (twice, byte-equal; no clock)                                                                                                    |
-| R23 `?view=` answers `text/plain`; overview on the design; no diff   | `design-views-route.test.ts` (real SQLite: gates, scope, 400s, `diff` refused, headers)                                                                |
-| R24 `read_design` reads a view; JSON and the PNG only on request     | `apps/mcp/src/read-design.test.ts`, `output-schema.test.ts` (text block layout, no image by default)                                                   |
-| R25 Unknown kinds print `?`, counted, never dropped                  | `outline.test.ts`, `fixtures-goldens.test.ts` (the edge-case tab)                                                                                      |
-| R26 One `Agent·Viewed` event per answered view                       | `design-views-route.test.ts`; `packages/api-schema/src/telemetry-schema.test.ts`; `../liveworkspace/apps/site/app/telemetry/livesites` catalogue suite |
-| R27 `show selected`: the owner's selection, tab order, refusals      | `packages/design-views/src/show-selected.test.ts`, `design-views-route.test.ts`, `room-client.test.ts`                                                 |
-| OpenAPI parity                                                       | `apps/api/src/openapi/*.test.ts`                                                                                                                       |
+| Rule                                                                 | Test                                                                                                                                                 |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 A slug id is its own ref                                          | `packages/design/src/element-refs.test.ts`                                                                                                           |
+| R2 Otherwise the shortest unique prefix, at least 4; `id:"…"` unsafe | `element-refs.test.ts` (collisions at 4, 5, an id that prefixes another, short ids, unsafe ids)                                                      |
+| R3 A ref, any unique prefix or a full id resolves                    | `element-refs.test.ts`                                                                                                                               |
+| R4 An ambiguous prefix is refused with candidates, never guessed     | `element-refs.test.ts`, `apps/api/src/routes/site-views-route.test.ts`                                                                               |
+| R5 A prefix made ambiguous by an add says so                         | `element-refs.test.ts` (`stale`), `site-views-route.test.ts`                                                                                         |
+| R6 A label is never a ref                                            | `element-refs.test.ts` (an element labelled like another's id)                                                                                       |
+| R7 Agent-added elements take label slugs, `-2` on a clash            | `element-refs.test.ts`; `slug-id-roundtrip.test.ts` (isValidTab, `applyElementDelta`); `../packages/element-model/src/collab-index-rows.test.ts`     |
+| R8 One line per element, indentation is containment                  | `packages/site-views/src/outline.test.ts`, golden `checkout.outline.txt`                                                                             |
+| R9 Kind words, notations, `es:actor`                                 | `element-refs.test.ts` (kind words)                                                                                                                  |
+| R10 JSON strings, cut 60 / 48 on a word boundary                     | `text.test.ts`                                                                                                                                       |
+| R11 Smallest frame holding the centre                                | `packages/design/src/containment.test.ts`                                                                                                            |
+| R12 Arrows on the source line; free ends on their own                | `edges.test.ts`                                                                                                                                      |
+| R13 Reading order                                                    | `reading-order.test.ts`                                                                                                                              |
+| R14 Content summaries and state attributes                           | `content-summary.test.ts`, `state-attribute.test.ts` (every kind in the table)                                                                       |
+| R15 Bare strokes fold into one counted line                          | `freehand-runs.test.ts`, golden `edge-cases.outline.txt`                                                                                             |
+| R16 What the outline leaves out; hidden counted                      | `outline.test.ts`, `header.test.ts`                                                                                                                  |
+| R17 Each view holds what the table says                              | `{graph,layout,comments,show,find,diff,overview}.test.ts` and their goldens                                                                          |
+| R18 Every view opens with the header and its `rev`                   | `render-view.test.ts` (every served view; `lint` with the lint)                                                                                      |
+| R19 `json` carries the same data; the plain GET is the raw tab       | `render-view.test.ts` (text and JSON agree on refs and counts)                                                                                       |
+| R20 Budget ladder, chars ÷ 3; no default budget but the MCP's        | `outline.test.ts` (each ladder state), `fixtures-goldens.test.ts` (300 elements); `apps/mcp/src/read-site.test.ts` (8,000)                           |
+| R21 Never silent: one elision line, in the door's syntax             | `outline.test.ts`, `graph.test.ts`, `comments.test.ts`, `overview.test.ts`, `diff.test.ts` (both doors)                                              |
+| R22 One pure package                                                 | `render-view.test.ts` (twice, byte-equal; no clock)                                                                                                  |
+| R23 `?view=` answers `text/plain`; overview on the site; no diff     | `site-views-route.test.ts` (real SQLite: gates, scope, 400s, `diff` refused, headers)                                                                |
+| R24 `read_site` reads a view; JSON and the PNG only on request       | `apps/mcp/src/read-site.test.ts`, `output-schema.test.ts` (text block layout, no image by default)                                                   |
+| R25 Unknown kinds print `?`, counted, never dropped                  | `outline.test.ts`, `fixtures-goldens.test.ts` (the edge-case tab)                                                                                    |
+| R26 One `Agent·Viewed` event per answered view                       | `site-views-route.test.ts`; `packages/api-schema/src/telemetry-schema.test.ts`; `../liveworkspace/apps/site/app/telemetry/livesites` catalogue suite |
+| R27 `show selected`: the owner's selection, tab order, refusals      | `packages/site-views/src/show-selected.test.ts`, `site-views-route.test.ts`, `room-client.test.ts`                                                   |
+| OpenAPI parity                                                       | `apps/api/src/openapi/*.test.ts`                                                                                                                     |
 
 Golden files, through `expect(text).toMatchFileSnapshot(path)` (`VW52`), in
-`packages/design-views/src/__fixtures__/golden/`:
+`packages/site-views/src/__fixtures__/golden/`:
 
 | Fixture                 | Built from                                                                                                                                                                                   | Goldens                                                                                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkout-tab.ts`       | The research's 30-element "Checkout platform" tab (below), `rev: 41`                                                                                                                         | `checkout.outline.txt`, `.outline.json`, `.outline-mcp-budget-200.txt`, `.graph.txt`, `.layout.txt`, `.layout-coarse.txt`, `.comments.txt`, `.show-146b.txt`, `.find-pay.txt`, `.style.txt` |
 | `checkout-tab-after.ts` | The checkout tab with six changes: rename e4a8 "Payments", add cylinder "Redis cache" in c991 and an arrow 202b→it, remove arrow 0cee, resolve 0c84's thread, move cb02 by +200,0; `rev: 47` | `checkout.diff.txt`                                                                                                                                                                         |
-| `checkout-design.ts`    | Three tabs: the checkout tab, a 42-element lanes tab, a 24-sticky tab                                                                                                                        | `checkout.overview.txt`, `checkout.overview-scoped.txt`                                                                                                                                     |
+| `checkout-site.ts`      | Three tabs: the checkout tab, a 42-element lanes tab, a 24-sticky tab                                                                                                                        | `checkout.overview.txt`, `checkout.overview-scoped.txt`                                                                                                                                     |
 | `agent-built-tab.ts`    | The Services frame built through `graphToElements` with slug node ids                                                                                                                        | `agent-built.outline.txt`                                                                                                                                                                   |
 | `large-tab.ts`          | Ten copies of the checkout tab offset in x (300 elements)                                                                                                                                    | `large.budget-2000.txt`, `large.budget-200.txt`                                                                                                                                             |
 | `edge-cases-tab.ts`     | E1 to E28 in one tab where they compose, separate tabs where they do not; every state-attribute kind                                                                                         | `edge-cases.outline.txt`                                                                                                                                                                    |
@@ -890,28 +890,28 @@ out of Prettier (`.prettierignore`).
 
 ## Constants and configuration
 
-| Constant                     | Value                         | Provenance                                                               | Safe range      |
-| ---------------------------- | ----------------------------- | ------------------------------------------------------------------------ | --------------- |
-| `SLUG_ID_PATTERN`            | `^[a-z][a-z0-9_-]{0,23}$`     | Spec, "Refs" (in `@livesites/design`)                                    | fixed           |
-| `SLUG_ID_MAX_LENGTH`         | 24                            | Spec (the pattern's bound)                                               | fixed           |
-| `REF_MIN_LENGTH`             | 4                             | Spec                                                                     | fixed           |
-| `LABEL_CUT_CHARS`            | 60                            | Spec                                                                     | fixed           |
-| `NOTE_CUT_CHARS`             | 48                            | Spec                                                                     | fixed           |
-| `ENTITY_FIELDS_SHOWN`        | 8                             | Spec                                                                     | fixed           |
-| `CHARS_PER_TOKEN`            | 3                             | Spec (measured 3.07 for the outline)                                     | fixed           |
-| `READ_DESIGN_DEFAULT_BUDGET` | 8,000                         | Spec, "Budgets" (in `packages/agent-verbs/src/mcp/schema.ts`)            | 2,000 to 32,000 |
-| `ALT_CUT_CHARS`              | 48                            | As notes (`VW53`)                                                        | 24 to 120       |
-| `ACTION_CUT_CHARS`           | 48                            | As notes (`VW53`)                                                        | 24 to 120       |
-| `ATTR_BARE_PATTERN`          | `^[A-Za-z0-9._:/#?&=%+@~-]+$` | URL-safe without quotes or spaces (`VW15`)                               | narrower only   |
-| `REF_NEAREST_MAX`            | 5                             | Enough to choose from (`VW53`)                                           | 1 to 20         |
-| `REF_INPUT_MAX_LENGTH`       | 256                           | Above any stored id in practice (`VW53`); in `@livesites/api-schema`     | 64 to 1,024     |
-| `SELECTED_REF`               | `selected`                    | Spec: the edit operations' selector                                      | fixed           |
-| `FIND_QUERY_MAX_LENGTH`      | 200                           | A phrase, not a design (`VW53`); in `@livesites/api-schema`              | 50 to 1,000     |
-| `VIEW_BUDGET_MAX`            | 1,000,000                     | Above a full 10,000-element outline (`VW53`); in `@livesites/api-schema` | 200,000 and up  |
-| `OVERVIEW_TAB_BATCH`         | 8                             | About 15 MB of bodies at the tab cap (`VW47`)                            | 1 to 16         |
-| `VIEW_SLOW_MS`               | 100                           | Well above a 1,000-element render (`VW53`)                               | 50 to 1,000     |
-| `ELISION_CONTAINERS_NAMED`   | 3                             | A line that stays short (`VW60`)                                         | 1 to 10         |
-| `PROGRESS_DEFAULT`           | 50                            | Where the editor draws an unset progress                                 | fixed           |
+| Constant                   | Value                         | Provenance                                                               | Safe range      |
+| -------------------------- | ----------------------------- | ------------------------------------------------------------------------ | --------------- |
+| `SLUG_ID_PATTERN`          | `^[a-z][a-z0-9_-]{0,23}$`     | Spec, "Refs" (in `@livesites/design`)                                    | fixed           |
+| `SLUG_ID_MAX_LENGTH`       | 24                            | Spec (the pattern's bound)                                               | fixed           |
+| `REF_MIN_LENGTH`           | 4                             | Spec                                                                     | fixed           |
+| `LABEL_CUT_CHARS`          | 60                            | Spec                                                                     | fixed           |
+| `NOTE_CUT_CHARS`           | 48                            | Spec                                                                     | fixed           |
+| `ENTITY_FIELDS_SHOWN`      | 8                             | Spec                                                                     | fixed           |
+| `CHARS_PER_TOKEN`          | 3                             | Spec (measured 3.07 for the outline)                                     | fixed           |
+| `READ_SITE_DEFAULT_BUDGET` | 8,000                         | Spec, "Budgets" (in `packages/agent-verbs/src/mcp/schema.ts`)            | 2,000 to 32,000 |
+| `ALT_CUT_CHARS`            | 48                            | As notes (`VW53`)                                                        | 24 to 120       |
+| `ACTION_CUT_CHARS`         | 48                            | As notes (`VW53`)                                                        | 24 to 120       |
+| `ATTR_BARE_PATTERN`        | `^[A-Za-z0-9._:/#?&=%+@~-]+$` | URL-safe without quotes or spaces (`VW15`)                               | narrower only   |
+| `REF_NEAREST_MAX`          | 5                             | Enough to choose from (`VW53`)                                           | 1 to 20         |
+| `REF_INPUT_MAX_LENGTH`     | 256                           | Above any stored id in practice (`VW53`); in `@livesites/api-schema`     | 64 to 1,024     |
+| `SELECTED_REF`             | `selected`                    | Spec: the edit operations' selector                                      | fixed           |
+| `FIND_QUERY_MAX_LENGTH`    | 200                           | A phrase, not a site (`VW53`); in `@livesites/api-schema`                | 50 to 1,000     |
+| `VIEW_BUDGET_MAX`          | 1,000,000                     | Above a full 10,000-element outline (`VW53`); in `@livesites/api-schema` | 200,000 and up  |
+| `OVERVIEW_TAB_BATCH`       | 8                             | About 15 MB of bodies at the tab cap (`VW47`)                            | 1 to 16         |
+| `VIEW_SLOW_MS`             | 100                           | Well above a 1,000-element render (`VW53`)                               | 50 to 1,000     |
+| `ELISION_CONTAINERS_NAMED` | 3                             | A line that stays short (`VW60`)                                         | 1 to 10         |
+| `PROGRESS_DEFAULT`         | 50                            | Where the editor draws an unset progress                                 | fixed           |
 
 No environment variable or binding; a deployment needs nothing new.
 
@@ -919,7 +919,7 @@ No environment variable or binding; a deployment needs nothing new.
 
 The fixtures and goldens are the only assets: TypeScript fixtures in `src/__fixtures__/` built from
 `@livesites/design` factories (MIT, this repo), and golden text regenerated by `pnpm --filter
-@livesites/design-views test -- -u`, which CI never runs (a missing or changed golden fails CI). No font, image
+@livesites/site-views test -- -u`, which CI never runs (a missing or changed golden fails CI). No font, image
 or external resource.
 
 ## Defaults ledger
