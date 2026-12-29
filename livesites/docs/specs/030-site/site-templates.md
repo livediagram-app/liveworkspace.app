@@ -133,7 +133,7 @@ names, the questions customers ask. Its look is its own (Themes, below).
 | hotel            | The Linden                   | A boutique hotel and B&B, Harrogate             | Rooms, Breakfast, Offers, Book                   | Linden green, luxe serif            |
 | estate-agent     | Ashby & Wren                 | An independent estate agent, Oxford             | Buy, Sell, Let, Valuation                        | Crisp navy, modern                  |
 | tour-guide       | Old Town Walks               | Walking tours, Edinburgh                        | Tours, Private Tours, Reviews, Book              | Heritage, map                       |
-| personal         | Ines Carvalho                | A personal site and CV                          | Work, CV, Contact                                | Night preset                        |
+| personal         | Rowan Hale                   | A personal site and CV                          | Work, CV, Contact                                | Night preset                        |
 | journal          | Weather Permitting           | A writer's journal                              | Essays, About, Subscribe                         | Broadsheet preset                   |
 | cv               | Sam Whitfield                | A one-person CV for a job search                | Experience, Projects, Contact                    | Plain, precise                      |
 | links            | Juno Reyes                   | A link-in-bio page for a creator                | Shop, Collabs                                    | Bold gradient-free pop              |
