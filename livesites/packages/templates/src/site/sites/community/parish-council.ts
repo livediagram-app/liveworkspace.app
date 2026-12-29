@@ -65,7 +65,7 @@ export const PARISH_COUNCIL_SITE: SiteTemplate = {
     content: {
       brand: 'Little Haddon Parish Council',
       body: 'The parish council for Little Haddon, Oxfordshire, in the district of South Oxfordshire.',
-      note: '© 2026 Little Haddon Parish Council · Accessibility statement and transparency documents on request from the clerk',
+      note: '© 2026 Little Haddon Parish Council · Accessibility statement and transparency papers on request from the clerk',
       items: [
         { title: 'Clerk', text: 'Helen Marsh\nMonday, Wednesday and Thursday mornings' },
         {
