@@ -53,7 +53,8 @@ function open(path: string): DatabaseSync {
 
 function rehearse(exportFile: string): number {
   // An export lists tables in its own order, children before parents at times: load it with keys off, then check them.
-  const db = new DatabaseSync(':memory:');
+  // node:sqlite turns foreign keys on by default (enableForeignKeyConstraints), so it is switched off here.
+  const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
   db.exec(readFileSync(exportFile, 'utf8'));
   db.exec('PRAGMA foreign_keys = ON');
   const broken = foreignKeyProblems(db);
