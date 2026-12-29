@@ -165,24 +165,32 @@ function navTree(
 const NAV_CHEVRON = `<svg class="ls-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
 function navHtml(node: SiteNode, ctx: Ctx): string {
-  const link = (p: SitePage, extra = '', inner = escapeHtml(p.title)) => {
+  // The page being read is `page`; the parent whose dropdown holds it is `true` (section-library.md "Nested pages").
+  const link = (p: SitePage, extra = '', inner = escapeHtml(p.title), holds = false) => {
     const href =
       hrefOf({ kind: 'page', pageId: p.id }, ctx) ?? (isRouteShape(p.route) ? p.route : '#');
-    const current = p.id === ctx.options.pageId ? ' aria-current="page"' : '';
+    const current =
+      p.id === ctx.options.pageId ? ' aria-current="page"' : holds ? ' aria-current="true"' : '';
     return `<a href="${escapeHtml(href)}"${current}${extra}>${inner}</a>`;
   };
   // Depth as a class, never a style attribute (the published page's CSP has no inline styles); deeper ones share 3.
   const deep = (depth: number) => ` class="ls-nav-d${Math.min(depth, 3)}"`;
   const tree = navTree(ctx.site.pages);
+  const holdsCurrent = (kids: { page: SitePage }[]) =>
+    kids.some((k) => k.page.id === ctx.options.pageId);
   const links = tree
     .map(({ page, kids }) =>
       kids.length
-        ? `<div class="ls-nav-drop">${link(page, ' aria-haspopup="true"', `${escapeHtml(page.title)}${NAV_CHEVRON}`)}<div class="ls-nav-sub">${kids.map((k) => link(k.page, deep(k.depth))).join('')}</div></div>`
+        ? `<div class="ls-nav-drop">${link(page, ' aria-haspopup="true"', `${escapeHtml(page.title)}${NAV_CHEVRON}`, holdsCurrent(kids))}<div class="ls-nav-sub">${kids.map((k) => link(k.page, deep(k.depth))).join('')}</div></div>`
         : link(page),
     )
     .join('');
   const menuLinks = tree
-    .map(({ page, kids }) => link(page) + kids.map((k) => link(k.page, deep(k.depth))).join(''))
+    .map(
+      ({ page, kids }) =>
+        link(page, '', escapeHtml(page.title), holdsCurrent(kids)) +
+        kids.map((k) => link(k.page, deep(k.depth))).join(''),
+    )
     .join('');
   const menu = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
   return `<nav ${attrs(node, 'ls-nav', ctx)} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${menuLinks}</div></details></nav>`;

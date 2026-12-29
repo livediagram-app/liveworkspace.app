@@ -468,7 +468,7 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
     `${R} .ls-nav{display:flex;align-items:center;gap:28px;font-weight:500}`,
     `${R} .ls-nav-links{display:var(--ls-nav-links,flex);flex-wrap:wrap;align-items:center;gap:inherit}`,
     `${R} .ls-nav a{text-decoration:none}`,
-    `${R} .ls-nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}`,
+    `${R} .ls-nav a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}`,
     `${R} .ls-nav-drop{position:relative;display:flex;align-items:center}`,
     `${R} .ls-nav-drop>a{display:inline-flex;align-items:center;gap:4px}`,
     `${R} .ls-nav-chev{width:14px;height:14px;opacity:0.7;transition:transform 160ms ease-out}`,
