@@ -412,8 +412,10 @@ export function useClipboard(deps: ClipboardDeps) {
       // the element clipboard on the canvas.
       if (e.defaultPrevented) return;
       if (primaryPaste.current?.isPrimarySelectionPaste()) return;
-      // A DOM target: `Element` in this file is the diagram element type.
-      const target = e.target;
+      // A DOM target: `Element` in this file is the diagram element type. The innermost node on the event's path: words
+      // typed in a site's frame sit in its shadow root, whose paste reaches the document retargeted to the frame's
+      // host, which is no typing target, and the paste was claimed for the canvas and lost.
+      const target = e.composedPath?.()[0] ?? e.target;
       // An empty start search hands the editor a paste of canvas content (docs/specs/007-editor/start-diagramming.md
       // "Undo and redo reach the editor through an empty search"): elements copied from another tab land on this
       // new one rather than their JSON in the search. Text still searches.
