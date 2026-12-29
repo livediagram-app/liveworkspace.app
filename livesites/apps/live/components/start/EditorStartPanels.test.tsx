@@ -19,6 +19,7 @@ vi.mock('@/app/site/[id]/EditorContext', () => ({
     pendingDraw: null,
     isReadOnly: false,
     activeTabConnected: false,
+    activeTabLoadState: 'ready',
     editorMode: { mode: 'pages' },
     siteId: 'd1',
     activeTab: { id: 't1', name: 'Tab 1', elements: [] },
