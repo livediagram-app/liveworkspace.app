@@ -73,7 +73,7 @@ const siteChange = z
       .record(z.string(), z.unknown())
       .optional()
       .describe(
-        'set_node: Design props (text, textStyle, color, background, padding, gap, align, columns, src, alt, art, link, hidden...); null clears one. src is a picture address (https://, or /api/images/<id>?d=<site> for a gallery picture); art names a built-in picture by id.',
+        'set_node: Design props (text, textStyle, color, background, padding, gap, align, columns, src, alt, art, link, hidden, opacity (per cent)...); null clears one. src is a picture address (https://, or /api/images/<id>?d=<site> for a gallery picture); art names a built-in picture by id.',
       ),
     source: z
       .record(z.string(), z.unknown())

@@ -74,6 +74,12 @@ function parseLink(v: unknown): SiteLink | undefined {
   return undefined;
 }
 
+/** A whole per cent, 0 to 100 (an opacity). */
+const percent = (v: unknown): number | undefined => {
+  const n = num(v, 0, 100);
+  return n === undefined ? undefined : Math.round(n);
+};
+
 const ASPECT = /^\d{1,2}\/\d{1,2}$/;
 
 /** The props that are valid, each checked against its own rule. */
@@ -103,6 +109,7 @@ export function parseProps(v: unknown): NodeProps {
   set('color', parseColour(v.color));
   set('border', parseColour(v.border));
   set('radius', oneOf(['none', 'theme', 'pill'] as const, v.radius));
+  set('opacity', percent(v.opacity));
   if (typeof v.hidden === 'boolean') out.hidden = v.hidden;
   set('text', str(v.text, SITE_LIMITS.textLength));
   set('textStyle', oneOf(TEXT_STYLES, v.textStyle));
@@ -146,6 +153,7 @@ export function parseProps(v: unknown): NodeProps {
     'bgOverlayOpacity',
     num(v.bgOverlayOpacity, 0, 90) && Math.round(num(v.bgOverlayOpacity, 0, 90)!),
   );
+  set('bgOpacity', percent(v.bgOpacity));
   return out;
 }
 

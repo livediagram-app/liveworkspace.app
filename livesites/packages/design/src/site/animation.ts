@@ -218,7 +218,9 @@ export function animationCss(
     `${R} [data-anim="rise"][data-anim-each]{--ls-a-from:translateY(0.6em)}`,
     `${R} [data-anim="blur-in"]{--ls-a-blur:blur(12px)}`,
     `${R} .ls-w{display:inline-block}`,
-    `@media screen{${targets(`:not(.${ANIM_IN_CLASS}):not(.${ANIM_SEEN_CLASS})`, `.${ANIM_READY_CLASS}`)}{opacity:0}}`,
+    // Waiting, a node is transparent over its own Opacity (an unlayered node rule); it then fades in to that opacity:
+    // the keyframe names no end opacity.
+    `@media screen{${targets(`:not(.${ANIM_IN_CLASS}):not(.${ANIM_SEEN_CLASS})`, `.${ANIM_READY_CLASS}`)}{opacity:0!important}}`,
     `${targets(`.${ANIM_IN_CLASS}`)}{animation:ls-a var(--ls-a-dur) var(--ls-a-ease) calc(var(--ls-a-delay) + var(--ls-a-i) * var(--ls-a-step)) backwards}`,
     `${R} [data-anim="flip"]:not([data-anim-each]),${R} [data-anim="flip"][data-anim-each]>*{transform-origin:50% 0}`,
     `@keyframes ls-a{from{opacity:0;transform:var(--ls-a-from);filter:var(--ls-a-blur)}}`,

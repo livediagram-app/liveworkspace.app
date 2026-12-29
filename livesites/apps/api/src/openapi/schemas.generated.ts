@@ -5098,6 +5098,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/BgMedia",
         "description": "Picture or video behind the content; absent is none (the other bg props are kept, unshown)."
       },
+      "bgOpacity": {
+        "description": "How much of the picture or video shows, 0 to 100 per cent, apart from the content's `opacity`. Absent is 100.",
+        "type": "number"
+      },
       "bgOriginalSrc": {
         "description": "The background picture `bgSrc` was cut out of by Remove Background, for Restore Background (as `originalSrc`).",
         "type": "string"
@@ -5222,6 +5226,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "nowrap": {
         "description": "Kept on one line, never broken (a price, a date, a short label beside a title).",
         "type": "boolean"
+      },
+      "opacity": {
+        "description": "How much of the node shows, 0 to 100 per cent (a section's: the whole of it). Absent is 100.",
+        "type": "number"
       },
       "originalSrc": {
         "description": "The picture `src` was cut out of by Remove Background (site-editor.md \"Right panel\", Remove Background): a picture address as `src`, kept so Restore Background brings it back. Never published.",

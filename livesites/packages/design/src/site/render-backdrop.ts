@@ -77,6 +77,9 @@ export function backdropDecls(p: NodeProps, out: Decls): void {
     out['--ls-ov'] = tint;
     out['--ls-ov-o'] = String(overlayStrength(p) / 100);
   }
+  // Picture Opacity: the picture's and the video's, never the overlay's or the content's.
+  if (p.bgOpacity !== undefined && p.bgOpacity < 100)
+    out['--ls-bgo'] = String(Math.max(0, Math.round(p.bgOpacity)) / 100);
   if (p.bgFit === 'contain') out['--ls-bg-fit'] = 'contain';
   if (p.bgFocus && p.bgFocus !== 'center') out['--ls-bg-pos'] = FOCUS_POSITION[p.bgFocus];
 }
@@ -165,7 +168,7 @@ export function boxesWithGround(node: SiteNode): SiteNode[] {
 export function backdropBaseRules(R: string, container: string): string[] {
   return [
     `${R} .ls-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}`,
-    `${R} .ls-bg>:is(img,video,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:var(--ls-bg-fit,cover);object-position:var(--ls-bg-pos,50% 50%)}`,
+    `${R} .ls-bg>:is(img,video,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:var(--ls-bg-fit,cover);object-position:var(--ls-bg-pos,50% 50%);opacity:var(--ls-bgo,1)}`,
     `${R} .ls-bg-tint{position:absolute;inset:0;background:var(--ls-ov,transparent);opacity:var(--ls-ov-o,0.5)}`,
     `@container ${container} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-bg>video{display:none}}`,
     `@media (prefers-reduced-motion: reduce){${R} .ls-bg>video{display:none}}`,

@@ -91,14 +91,14 @@ export function logoBaseRules(
 ): string[] {
   const h = `var(--ls-logo-h,${DEFAULT_LOGO_HEIGHT}px)`;
   const rules = [
-    `${R} .ls-lgo{--ls-lh:${h};display:inline-flex;align-items:center;gap:calc(var(--ls-lh) * 0.3);height:var(--ls-lh);max-width:100%;min-width:0;margin:0;color:inherit;filter:var(--ls-logo-f,grayscale(1));opacity:var(--ls-logo-o,0.62)}`,
+    `${R} .ls-lgo{--ls-lh:${h};display:inline-flex;align-items:center;gap:calc(var(--ls-lh) * 0.3);height:var(--ls-lh);max-width:100%;min-width:0;margin:0;color:inherit;filter:var(--ls-logo-f,grayscale(1));opacity:calc(var(--ls-logo-o,0.62)*var(--ls-op,1))}`,
     `${R} .ls-lgo>img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}`,
     `${R} .ls-lgo>svg{display:block;flex:none;height:100%;width:auto;aspect-ratio:1}`,
     `${R} .ls-lgo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ls-heading-font);font-size:calc(var(--ls-lh) * 0.5);font-weight:700;line-height:1.1;letter-spacing:-0.02em}`,
     `${R} .ls-lw-2>span{font-size:calc(var(--ls-lh) * 0.38);text-transform:uppercase;letter-spacing:0.14em}`,
     `${R} .ls-lw-3>span{font-family:Georgia,"Times New Roman",serif;font-size:calc(var(--ls-lh) * 0.56);font-style:italic;font-weight:500;letter-spacing:0}`,
     `${R} .ls-lw-4>span{font-size:calc(var(--ls-lh) * 0.54);font-weight:800;text-transform:lowercase;letter-spacing:-0.045em}`,
-    `${R} .ls-lgo:hover,${R} .ls-stack:hover>.ls-lgo{filter:none;opacity:1}`,
+    `${R} .ls-lgo:hover,${R} .ls-stack:hover>.ls-lgo{filter:none;opacity:var(--ls-op,1)}`,
     `@container ${container} (max-width: ${phoneMax}px){${R} .ls-lgo{--ls-lh:calc(${h} * ${PHONE_SHARE})}}`,
     // A ruled wall: hairlines between and round its children, whatever its columns.
     `${R} .ls-ruled{border-top:1px solid var(--ls-border);border-left:1px solid var(--ls-border)}`,

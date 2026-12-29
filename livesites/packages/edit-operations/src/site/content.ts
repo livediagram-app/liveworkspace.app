@@ -241,6 +241,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   color: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   border: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
   radius: 'none, theme or pill',
+  opacity:
+    "a whole per cent, 0 to 100: how much of the node shows (a section's: the whole of it; 100 by default)",
   hidden: 'true or false',
   text: `words, at most ${SITE_LIMITS.textLength} characters`,
   textStyle: 'display, h1, h2, h3, lead, body, small or eyebrow',
@@ -279,6 +281,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   bgFocus: 'top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right',
   bgOverlay: '{ "token": <palette role> } or { "hex": "#rrggbb" }: a tint the words follow',
   bgOverlayOpacity: 'per cent, 0 to 90',
+  bgOpacity:
+    'per cent, 0 to 100: how much of the background picture or video shows, apart from the content (100 by default)',
 };
 
 /** The props an agent gives for `set_node`, as a patch for the model's setPropsAt: `null` clears a prop. */

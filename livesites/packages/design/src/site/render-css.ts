@@ -220,7 +220,14 @@ function boxDecls(
   if (kind === 'box' && p.padding) out.padding = `${spacePx(p.padding, bp)}px`;
   if (p.grow !== undefined) out.flex = `${p.grow} 1 0`;
   if (p.hidden) out.display = 'none';
+  // Opacity, written only under full; a logo's is multiplied by its Colours' own (render-logo.ts).
+  const o = opacityCss(p.opacity);
+  if (o) out[p.logo ? '--ls-op' : 'opacity'] = o;
 }
+
+/** An opacity in per cent as CSS, or null at full (or absent). */
+export const opacityCss = (pct: number | undefined): string | null =>
+  pct === undefined || pct >= 100 ? null : String(Math.max(0, Math.round(pct)) / 100);
 
 /** A node's declarations at one breakpoint. */
 export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: string): Decls {
@@ -521,7 +528,7 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
   if (options.motion) {
     rules.push(
       `@media (prefers-reduced-motion: no-preference){${R} .ls-btn:hover{transform:translateY(-2px)}@supports (animation-timeline: view()){${R} .ls-reveal{animation:ls-rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}`,
-      `@keyframes ls-rise{from{opacity:0;transform:translateY(var(--ls-rise))}to{opacity:1;transform:none}}`,
+      `@keyframes ls-rise{from{opacity:0;transform:translateY(var(--ls-rise))}to{transform:none}}`,
     );
   }
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;

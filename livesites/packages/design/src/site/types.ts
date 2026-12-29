@@ -351,12 +351,16 @@ export type NodeProps = {
   bgOverlay?: ColourRef;
   /** The tint's strength, 0 to 90 per cent. Absent is 50. */
   bgOverlayOpacity?: number;
+  /** How much of the picture or video shows, 0 to 100 per cent, apart from the content's `opacity`. Absent is 100. */
+  bgOpacity?: number;
   // Appearance (every node)
   background?: SiteBackground;
   color?: ColourRef;
   border?: ColourRef;
   /** Corners: `theme` follows the theme's shape; `pill` is fully round; `none` is square. Absent is none. */
   radius?: 'none' | 'theme' | 'pill';
+  /** How much of the node shows, 0 to 100 per cent (a section's: the whole of it). Absent is 100. */
+  opacity?: number;
   /** Hidden at this breakpoint (and, by the cascade, smaller ones). */
   hidden?: boolean;
   // Text, button, link, field

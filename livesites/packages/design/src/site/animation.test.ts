@@ -182,7 +182,7 @@ describe('the shared rules', () => {
   const css = animationCss({ motion: 'calm' }, { root: '.ls-site', layer: 'ls-base' });
 
   it('hides a waiting node only once the script has marked the root ready, and only on screen', () => {
-    const hidden = /@media screen\{([^{]*)\{opacity:0\}\}/.exec(css)?.[1] ?? '';
+    const hidden = /@media screen\{([^{]*)\{opacity:0!important\}\}/.exec(css)?.[1] ?? '';
     expect(hidden).toBeTruthy();
     for (const sel of hidden.split(',')) expect(sel).toMatch(/^\.ls-site\.ls-anim-ready /);
     expect(hidden).toContain(':not(.ls-a-in):not(.ls-a-seen)');

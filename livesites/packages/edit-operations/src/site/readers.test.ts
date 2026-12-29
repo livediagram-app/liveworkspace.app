@@ -253,6 +253,10 @@ describe('propsOf', () => {
     });
     expect('grow' in patch && patch.grow).toBeUndefined();
     expect(propsOf(site, { src: '' }, none)).toEqual({ src: '' });
+    expect(propsOf(site, { opacity: 50, bgOpacity: null }, none)).toEqual({
+      opacity: 50,
+      bgOpacity: undefined,
+    });
     expect(propsOf(site, { background: { token: 'accent' } }, none)).toEqual({
       background: { token: 'accent' },
     });
@@ -284,6 +288,10 @@ describe('propsOf', () => {
     );
     expect(refusal(() => propsOf(site, { direction: 'diagonal' }, none)).code).toBe('prop_invalid');
     expect(refusal(() => propsOf(site, { hidden: 'yes' }, none)).code).toBe('prop_invalid');
+    expect(refusal(() => propsOf(site, { opacity: 140 }, none)).message).toMatch(
+      /^opacity takes a whole per cent, 0 to 100/,
+    );
+    expect(refusal(() => propsOf(site, { bgOpacity: 'half' }, none)).code).toBe('prop_invalid');
     expect(refusal(() => propsOf(site, { link: { page: '/nowhere' } }, none)).code).toBe(
       'page_unknown',
     );
