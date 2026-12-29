@@ -1,6 +1,6 @@
 # liveworkspace
 
-The monorepo for the liveworkspace platform and its six products, livediagram, liveplanner, livedocuments,
+The monorepo for the liveworkspace platform and its products, livediagram, liveplanner, livedocuments,
 livedesign, livehuddle and liveknowledge, plus what they share.
 
 ![livediagram tab](https://www.livediagram.app/api/share/C2K8DCA6Z9CVLS/image.svg)

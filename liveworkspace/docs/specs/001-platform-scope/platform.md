@@ -1,6 +1,6 @@
 # The platform
 
-liveworkspace is the platform six apps stand on: livediagram (Canvas: diagrams, drawing, workshops),
+liveworkspace is the platform every app stands on: livediagram (Canvas: diagrams, drawing, workshops),
 liveplanner (Plan: boards, sheets, dashboards, forms), livedocuments (Document: articles, slides, infographics),
 livedesign (Design: logos, wireframes, photos), livehuddle (Space: meetings and workshops; launched with Work
 Tracker #189) and liveknowledge (Knowledgebase: a team knowledgebase, for people and for AI; registered 2026-11-20,
