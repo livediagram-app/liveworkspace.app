@@ -50,7 +50,7 @@ const open = () => siteEditorState().connectFor !== null;
 describe('Escape on the Connect Content sheet', () => {
   it('closes it with focus in the sheet', () => {
     render(<ConnectContentSheet />);
-    const search = screen.getByRole('searchbox');
+    const search = screen.getByRole('textbox', { name: /^Search/ });
     search.focus();
     fireEvent.keyDown(search, { key: 'Escape' });
     expect(open()).toBe(false);
@@ -84,7 +84,7 @@ describe('Escape on the Connect Content sheet', () => {
 
   it('leaves it open for an input method choosing a word', () => {
     render(<ConnectContentSheet />);
-    const search = screen.getByRole('searchbox');
+    const search = screen.getByRole('textbox', { name: /^Search/ });
     fireEvent.keyDown(search, { key: 'Escape', isComposing: true });
     expect(open()).toBe(true);
   });

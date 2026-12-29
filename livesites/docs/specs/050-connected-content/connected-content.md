@@ -70,7 +70,10 @@ connected section's **Change Source**.
   row with the source app's logo, its name and what it holds ("livedocuments · Article", "liveknowledge · 64 pages",
   "liveplanner · Form · Answers go to a sheet", "livedesign · 6 pages", "livediagram · Diagram", "liveplanner ·
   Plan"). Articles also list folders that hold
-  articles ("livedocuments folder · 18 articles"). A search field filters as the person types.
+  articles ("livedocuments folder · 18 articles"). A search field filters as the person types: the shared 32 px
+  search box, left out while the person has none of the kind at all. With none, the shared empty state, in Title Case
+  ("No Diagrams Yet", its line and a link to the app); with words that find nothing, the shared no-match state with its
+  Clear Search.
 - **Choose how it shows**, under the list once an item is picked. Every kind has a **Show**, its layout, and each of
   the Connected gallery's cards is one of them: inserting a card opens the sheet with its Show already chosen
   ("Layouts" below).

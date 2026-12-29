@@ -44,42 +44,42 @@ export const LIST_LABEL: Record<ConnectedSectionKind, string> = {
 export const EMPTY: Record<ConnectedSectionKind, { title: string; line: string; action: string }> =
   {
     articles: {
-      title: 'No articles yet',
+      title: 'No Articles Yet',
       line: 'Articles you write in livedocuments show here.',
       action: 'Write One in livedocuments',
     },
     docs: {
-      title: 'No knowledgebases yet',
+      title: 'No Knowledgebases Yet',
       line: 'Knowledgebases you keep in liveknowledge show here.',
       action: 'Start One in liveknowledge',
     },
     form: {
-      title: 'No published forms yet',
+      title: 'No Published Forms Yet',
       line: 'Publish a form in liveplanner and it shows here.',
       action: 'Open liveplanner',
     },
     design: {
-      title: 'No designs yet',
+      title: 'No Designs Yet',
       line: 'What you make in livedesign shows here.',
       action: 'Start One in livedesign',
     },
     diagram: {
-      title: 'No diagrams yet',
+      title: 'No Diagrams Yet',
       line: 'Diagrams you draw in livediagram show here.',
       action: 'Draw One in livediagram',
     },
     cards: {
-      title: 'No plans yet',
+      title: 'No Plans Yet',
       line: 'Plans you keep in liveplanner show here, with their cards.',
       action: 'Start One in liveplanner',
     },
     deck: {
-      title: 'No slide decks yet',
+      title: 'No Slide Decks Yet',
       line: 'Slide decks you make in livedocuments show here.',
       action: 'Make One in livedocuments',
     },
     infographic: {
-      title: 'No infographics yet',
+      title: 'No Infographics Yet',
       line: 'Infographics you make in livedocuments show here.',
       action: 'Make One in livedocuments',
     },

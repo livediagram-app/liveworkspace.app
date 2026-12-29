@@ -5,7 +5,8 @@
 // and a failure in words with Try Again.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
-import { isComposingKey } from '@liveworkspace/ui';
+import { CompactEmptyState, isComposingKey, NoMatches } from '@liveworkspace/ui';
+import { SearchInput } from '@liveworkspace/ui/search-input';
 import { Callout } from '@liveworkspace/ui/callout';
 import type { ConnectedSectionKind } from '@livesites/design/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
@@ -73,7 +74,7 @@ export function SourceList({
   }, [ownerId, kind, q, key]);
 
   const items = state.status === 'ready' ? state.items : [];
-  const onKey = (e: KeyboardEvent) => {
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     // A key that confirms an input method's word is the input method's.
     if (isComposingKey(e.nativeEvent) || !items.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -92,17 +93,20 @@ export function SourceList({
 
   return (
     <div className="flex flex-col gap-2">
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        onKeyDown={onKey}
-        aria-label={SEARCH_LABEL[kind]}
-        aria-controls={listId}
-        aria-activedescendant={activeId}
-        placeholder={SEARCH_LABEL[kind]}
-        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-600/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400"
-      />
+      {/* Nothing to search among (the kind's empty state): no search box at all. */}
+      {!q && state.status === 'ready' && items.length === 0 ? null : (
+        <SearchInput
+          size="row"
+          value={q}
+          onChange={setQ}
+          onKeyDown={onKey}
+          ariaLabel={SEARCH_LABEL[kind]}
+          placeholder={SEARCH_LABEL[kind]}
+          clearAriaLabel="Clear Search"
+          clearDescription="Show them all again."
+          activeDescendantId={activeId}
+        />
+      )}
       {state.status === 'loading' ? (
         <div role="status" aria-busy="true" aria-label="Loading" className="flex flex-col gap-1.5">
           {[0, 1, 2].map((i) => (
@@ -128,27 +132,31 @@ export function SourceList({
           {state.message}
         </Callout>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 px-4 py-5 text-center dark:border-slate-700">
+        // The shared empty states, in the dashed well the list fills.
+        <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
           {q.trim() ? (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              Nothing matches “{q.trim()}”.
-            </p>
+            <NoMatches
+              things={SEARCH_LABEL[kind].replace(/^Search /, '').toLowerCase()}
+              query={q}
+              onClear={() => setQ('')}
+            />
           ) : (
-            <>
-              <BrandMark app={KIND_APP[kind]} className="mx-auto mb-2 size-7" />
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                {empty.title}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{empty.line}</p>
-              <a
-                href={appHome(kind)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
-              >
-                {empty.action}
-              </a>
-            </>
+            <CompactEmptyState
+              size="small"
+              icon={<BrandMark app={KIND_APP[kind]} className="size-7" />}
+              title={empty.title}
+              description={empty.line}
+              action={
+                <a
+                  href={appHome(kind)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center rounded-lg border border-slate-200 px-3 text-[13px] font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+                >
+                  <span className="text-optical-line">{empty.action}</span>
+                </a>
+              }
+            />
           )}
         </div>
       ) : (

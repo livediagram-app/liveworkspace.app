@@ -135,7 +135,7 @@ describe('words and tiles', () => {
   it('names each kind’s app, its empty list and what publishing shows', () => {
     expect(KIND_APP.diagram).toBe('livediagram');
     expect(KIND_APP.cards).toBe('liveplanner');
-    expect(EMPTY.deck.title).toBe('No slide decks yet');
+    expect(EMPTY.deck.title).toBe('No Slide Decks Yet');
     expect(publicSentence({ kind: 'cards' })).toBe(
       'Publishing shows these cards to anyone who visits the site.',
     );
