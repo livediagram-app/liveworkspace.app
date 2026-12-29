@@ -55,7 +55,7 @@ const DATE_BOX = '!h-8 !w-[8.75rem] shrink-0 !py-0 tabular-nums';
 const DATE_ON =
   '!border-brand-300 !bg-brand-50 !text-brand-800 dark:!border-brand-400/60 dark:!bg-brand-500/15 dark:!text-brand-100';
 // The Filters sheet's fields: a thumb's 44 px and 16 px type on a phone (iOS zooms into smaller), 36 px from `sm`.
-const SHEET_FIELD = 'h-11 text-base sm:h-9 sm:text-[13px]';
+const SHEET_FIELD = 'h-11 !text-base sm:h-9 sm:!text-[13px]';
 const SHEET_ON =
   '!border-brand-300 !bg-brand-50 !text-brand-800 dark:!border-brand-400/60 dark:!bg-brand-500/15 dark:!text-brand-100';
 // The toolbar's buttons: the boxes' 32 px, a thumb's 36 px on a phone.
