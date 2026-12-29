@@ -59,7 +59,7 @@ export const EMPTY: Record<ConnectedSectionKind, { title: string; line: string; 
       action: 'Open liveplanner',
     },
     design: {
-      title: 'No Designs Yet',
+      title: 'Nothing in livedesign Yet',
       line: 'What you make in livedesign shows here.',
       action: 'Start One in livedesign',
     },
