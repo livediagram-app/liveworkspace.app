@@ -134,13 +134,24 @@ The unload flush writes a draft of each tab it sends (an Editor's, of a cloud do
 browser's IndexedDB, in a database of its own (`livehuddle-drafts`), before anything is sent. A later save of the tab
 that lands removes it. On the next load of that tab for the same person:
 
-- the stored tab already holds the draft's change: the draft is removed, nothing is said;
+- the stored tab already holds the draft's change, every part of it (its elements and every other field it changed,
+  such as a page's writing or name): the draft is removed, nothing is said;
 - the api still holds the draft's revision, or this editor's own save over it ([A save nobody
   answered](#a-save-nobody-answered)): the draft goes on screen as an unsaved edit over the stored tab, so the
   autosave saves it, and a toast says "Restored your last unsaved edit to “Tab name”." A tab already edited since its
   load keeps those edits, and the draft is removed;
-- somebody saved the tab since: the draft is removed and a warning toast says "Couldn't apply your last unsaved edit to
-  “Tab name”: the tab changed since."
+- somebody saved the tab since, and left alone everything the draft changed (a Verify that only moved the tab's
+  revision, or a change to other elements or fields): what the draft changed goes onto the stored tab, everything else
+  stays as stored, and that goes on screen as above, with the same toast. Changing nothing of theirs, it is never
+  their work that is lost, nor this person's;
+- somebody saved a change to something the draft changed too: the draft is removed and a warning toast says
+  "Couldn't apply your last unsaved edit to “Tab name”: the tab changed since."
+
+To tell these apart, the draft also keeps what it changed over the save baseline: each field and each element it
+changed or removed, with a fingerprint (SHA-256 of its canonical JSON) of the baseline's value, or none where the
+baseline had no such field or element. A part the stored tab holds with the baseline's fingerprint is one nobody
+else changed. A draft written before it kept these (or with no baseline to compare) is judged by its elements
+alone, as before.
 
 A draft is kept even when the flush can send nothing (a signed-in session whose token lapsed): the edit
 comes back on the next load once signed in again. A draft over 4,000,000 characters is not kept. A browser without IndexedDB keeps no drafts and works as before.

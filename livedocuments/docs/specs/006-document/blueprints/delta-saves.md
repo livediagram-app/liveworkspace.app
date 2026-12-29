@@ -48,7 +48,12 @@ what livedocuments binds, and its own tests.
 - **The editor** (`createTabCalls` with `delta` and `drafts`): base copies held from the load (before
   `normalizeElement`), the whole save's echo (`holdEcho`) and a matching delta answer, at most
   `TAB_DELTA_BASES_MAX` (16) tabs; `send` before the whole `PUT`, `null` (no base, too large, refused) saves whole in
-  the same call; the unload flush plans with `planUnload`, keepalive within the 60 KB budget, writes a draft first.
+  the same call; the unload flush plans with `planUnload`, keepalive within the 60 KB budget, writes a draft first, with
+  `over: draftChangesOver(baseline, tab)` when the product's beacon passes `lastSavedTabs` (each
+  `useUnloadFlush.ts` passes `o.lastSavedTabsRef.current`). A load settles the draft against the whole stored tab
+  (`judgeTabDraft`): over a newer revision, a draft with `over` is `saved` when every part it names is stored as
+  the draft has it, `replay` of the stored tab with those parts put on when each is stored with the baseline's
+  fingerprint, else `stale`; one without `over` is judged by its elements alone.
 - **The announcement**: `saveTabAndRelay` relays the save's ops, then, for a numeric revision, `announceTabSave`
   sends `tab-saved` with `apiSavedTabDigest(tabId, rev)` (null when no copy is held at `rev`: nothing sent). A peer's
   `receiveRoomOp` hands a loaded tab's baseline copy to `receiveTabSaved`; the room hook calls `apiAdoptPeerSave` only
