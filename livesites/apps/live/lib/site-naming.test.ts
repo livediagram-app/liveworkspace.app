@@ -119,6 +119,9 @@ const ITEM_NOUN =
 const ITEM_LABEL =
   /\b(?:New|Open|Edit|Delete|Rename|Duplicate|Sync|Share|Copy|Move|Trash|Restore|Export|Import|Save|Leave|Find|Search|All|My|Untitled|This|Your|Recent|Shared|Team|Other)\s+Designs?\b/g;
 
+/** The Connected sections' own words, which name livedesign's items (site-editor.md "Connected"). */
+const CONNECTED = /(^|\/)components\/site\/connected\//;
+
 function itemWords(copy: string): string[] {
   const words = copy.replace(CODE, '').replace(IDENTIFIER, '\u2016');
   // A Title Case label is an item noun too: counted once.
@@ -132,6 +135,12 @@ describe('the editor calls what a person makes a Site', () => {
     const found: string[] = [];
     for (const file of files) {
       copyByLine(readFileSync(join(app, file), 'utf8')).forEach((copy, i) => {
+        // Connected content names other apps' items by their own nouns: livedesign's are designs.
+        if (
+          CONNECTED.test(file) &&
+          /^No designs yet$/.test(copy.trim().replace(/^['"`]|['"`],?$/g, ''))
+        )
+          return;
         for (const word of itemWords(copy)) found.push(`${file}:${i + 1} ${word}`);
       });
     }
