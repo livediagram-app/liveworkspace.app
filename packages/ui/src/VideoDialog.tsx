@@ -1,8 +1,8 @@
 'use client';
 
 // A video in a dialog centred over the page (owner, 2026-11-17: modals open in the middle), under the illustrated hero
-// header: the art, the title and a line under it, the page's own actions (a walkthrough's Share) beside Full Screen,
-// then Help and Close in one pill. Then the video with the browser's own controls. A walkthrough plays in it from
+// header: the art, the title and a line under it, the page's own actions (a walkthrough's Share), then Help, Full
+// Screen and Close in one pill (close-button.md "Maximise, inside the pill"). Then the video with the browser's own controls. A walkthrough plays in it from
 // the editor's Tools and from the Explorer's library alike, and an app's tour from its landing hero (liveworkspace/docs/specs/006-media/tours.md
 // "The player"), which adds its poster, its own events, a layer over the video (loading, an error) and its chapters
 // under it.
@@ -25,11 +25,8 @@ import {
 import { Dialog } from './dialog/Dialog';
 import { HeroDialogHeader } from './dialog/hero/HeroDialogHeader';
 import type { HeroArt } from './dialog/hero/hero-art';
-import { MaximizeIcon } from './icons/navigation';
+import { HeaderMaximiseButton } from './dialog/HeaderMaximiseButton';
 import { Tooltip } from './Tooltip';
-
-const ICON_BUTTON =
-  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-black/5 hover:text-slate-800 dark:hover:bg-white/10 dark:hover:text-slate-100';
 
 export function VideoDialog({
   art,
@@ -93,6 +90,11 @@ export function VideoDialog({
     // iPhone Safari: only the video's own full screen.
     else v.webkitEnterFullscreen?.();
   };
+  // Full Screen, inside the Help and close pill (close-button.md "Maximise, inside the pill"). No tooltip: the icon
+  // says it (owner, 2026-11-17); its name is for screen readers.
+  const fullScreenButton = (
+    <HeaderMaximiseButton label="Full Screen" onClick={fullScreen} tooltip={false} />
+  );
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="3xl" initialFocus="container">
       <div data-video-dialog="" className="flex min-h-0 flex-1 flex-col">
@@ -108,20 +110,8 @@ export function VideoDialog({
           subtitle={meta}
           help={help}
           onClose={onClose}
-          actions={
-            <>
-              {actions}
-              {/* No tooltip: the icon says it (owner, 2026-11-17); its name is for screen readers. */}
-              <button
-                type="button"
-                aria-label="Full Screen"
-                onClick={fullScreen}
-                className={ICON_BUTTON}
-              >
-                <MaximizeIcon size={14} />
-              </button>
-            </>
-          }
+          actions={actions}
+          maximise={fullScreenButton}
         />
         {/* A column, so on a short screen (a phone, under a tour's chapters) the video itself shrinks with its box,
             letterboxed, instead of spilling over what is under it. */}

@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { HeaderCloseWell } from './HeaderCloseWell';
 import { HeaderHelpLink } from './HeaderHelpLink';
+import { HeaderMaximiseButton } from './HeaderMaximiseButton';
 import { HeaderMenuButton } from './HeaderMenuButton';
 import { DialogInlineContext } from './dialog-slot';
 
@@ -212,14 +213,15 @@ describe('HeaderCloseWell', () => {
 
     it('rounds the ⋯ at the end it holds when Help or the close is left out', () => {
       const { container, rerender } = render(<HeaderCloseWell help={help} menu={menu()} />);
-      const well = () => container.querySelector<HTMLElement>('[data-header-close-well]')!;
+      const part = () => container.querySelector<HTMLElement>('[data-header-well-part="menu"]')!;
       expect(parts(container)).toEqual(['help', 'menu']);
-      expect(well().className).toMatch(/\[&_\[data-header-menu\]\]:rounded-r-full/);
+      expect(part().className).toMatch(/\[&_\[data-header-well-button\]\]:rounded-r-full/);
+      expect(part().className).not.toMatch(/rounded-l-full/);
       expect(lines(container)).toHaveLength(1);
       rerender(<HeaderCloseWell menu={menu()} onClose={() => {}} />);
       expect(parts(container)).toEqual(['menu', 'close']);
-      expect(well().className).toMatch(/\[&_\[data-header-menu\]\]:rounded-l-full/);
-      expect(well().className).not.toMatch(/rounded-r-full\]/);
+      expect(part().className).toMatch(/\[&_\[data-header-well-button\]\]:rounded-l-full/);
+      expect(part().className).not.toMatch(/rounded-r-full/);
     });
 
     it('takes the dark tone over a picture', () => {
@@ -246,6 +248,114 @@ describe('HeaderCloseWell', () => {
       expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
       expect(screen.getByRole('button', { name: 'More for WI-12' })).toBeTruthy();
       expect(container.firstElementChild?.className).toMatch(/rounded-full/);
+    });
+  });
+  // close-button.md "Maximise, inside the pill": `?`, then Maximise, then X; with a ⋯ too, `?`, ⋯, Maximise, X.
+  describe('with a Maximise', () => {
+    const parts = (root: HTMLElement) =>
+      [
+        ...root.querySelectorAll<HTMLElement>('[data-header-close-well] > [data-header-well-part]'),
+      ].map((p) => p.dataset.headerWellPart);
+    const maximise = (maximised?: boolean, onClick = () => {}) => (
+      <HeaderMaximiseButton
+        label={maximised ? 'Minimise Card' : 'Maximise Card'}
+        maximised={maximised}
+        onClick={onClick}
+      />
+    );
+
+    it('puts Maximise between Help and the close, a hairline either side, in the one 44px pill', () => {
+      const onClick = vi.fn();
+      const { container } = render(
+        <HeaderCloseWell help={help} maximise={maximise(false, onClick)} onClose={() => {}} />,
+      );
+      const well = container.querySelector<HTMLElement>('[data-header-close-well]')!;
+      expect(well.className).toMatch(/\bh-11\b/);
+      expect(
+        [...well.children].map((c) => c.getAttribute('data-header-well-part') ?? 'line'),
+      ).toEqual(['help', 'line', 'maximise', 'line', 'close']);
+      const button = screen.getByRole('button', { name: 'Maximise Card' });
+      expect(button.className).toMatch(/\bsize-11\b/);
+      expect(button.className).not.toMatch(/rounded/);
+      expect(button.className).toMatch(/focus-visible:outline-brand-600/);
+      expect(button.className).toMatch(/dark:hover:bg-white\/\[0\.1\]/);
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      fireEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      // Tab order: Help, Maximise, the close.
+      expect(
+        [...well.querySelectorAll('a, button')].map((el) => el.getAttribute('aria-label')),
+      ).toEqual(['Learn about Import', 'Maximise Card', 'Close']);
+    });
+
+    it('is pressed, and draws Minimise, while maximised', () => {
+      const { container, rerender } = render(
+        <HeaderCloseWell help={help} maximise={maximise(false)} onClose={() => {}} />,
+      );
+      const glyph = () => container.querySelector('[data-header-maximise] svg')?.innerHTML ?? '';
+      const before = glyph();
+      rerender(<HeaderCloseWell help={help} maximise={maximise(true)} onClose={() => {}} />);
+      const button = screen.getByRole('button', { name: 'Minimise Card' });
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+      expect(glyph()).not.toBe(before);
+    });
+
+    it('is a plain action, not pressed, with no state and no tooltip when asked', () => {
+      render(
+        <HeaderCloseWell
+          help={help}
+          maximise={<HeaderMaximiseButton label="Full Screen" onClick={() => {}} tooltip={false} />}
+          onClose={() => {}}
+        />,
+      );
+      const button = screen.getByRole('button', { name: 'Full Screen' });
+      expect(button.hasAttribute('aria-pressed')).toBe(false);
+    });
+
+    it('runs Help, ⋯, Maximise, then the close with both middle parts', () => {
+      const { container } = render(
+        <HeaderCloseWell
+          help={help}
+          menu={<HeaderMenuButton label="More for WI-12" onClick={() => {}} />}
+          maximise={maximise(false)}
+          onClose={() => {}}
+        />,
+      );
+      expect(parts(container)).toEqual(['help', 'menu', 'maximise', 'close']);
+      expect(
+        container.querySelectorAll('[data-header-close-well] > span[aria-hidden]'),
+      ).toHaveLength(3);
+    });
+
+    it('rounds Maximise at the end it holds when Help or the close is left out', () => {
+      const { container, rerender } = render(<HeaderCloseWell help={help} maximise={maximise()} />);
+      const part = () =>
+        container.querySelector<HTMLElement>('[data-header-well-part="maximise"]')!;
+      expect(part().className).toMatch(/\[&_\[data-header-well-button\]\]:rounded-r-full/);
+      rerender(<HeaderCloseWell maximise={maximise()} onClose={() => {}} />);
+      expect(parts(container)).toEqual(['maximise', 'close']);
+      expect(part().className).toMatch(/\[&_\[data-header-well-button\]\]:rounded-l-full/);
+    });
+
+    it('takes the dark tone over a picture', () => {
+      render(<HeaderCloseWell help={help} maximise={maximise()} onClose={() => {}} tone="dark" />);
+      const button = screen.getByRole('button', { name: 'Maximise Card' });
+      expect(button.className).toMatch(/\btext-white\b/);
+      expect(button.className).toMatch(/hover:bg-white\/20/);
+    });
+
+    it('keeps Maximise alone, round, inside Tools', () => {
+      const { container } = render(
+        <DialogInlineContext.Provider value={true}>
+          <HeaderCloseWell help={help} maximise={maximise()} onClose={() => {}} />
+        </DialogInlineContext.Provider>,
+      );
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Maximise Card' })).toBeTruthy();
+      expect(container.firstElementChild?.className).toMatch(
+        /\[&_\[data-header-well-button\]\]:rounded-full/,
+      );
     });
   });
 });
