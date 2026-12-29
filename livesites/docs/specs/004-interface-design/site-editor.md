@@ -583,7 +583,8 @@ that is visual is picked by its picture, never by a word list.
   for a group or section, **Stagger Children**, a switch, with **Step** (a slider, 40 ms to 300 ms) while on. For a
   button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
   on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
-  the canvas; nothing plays as the canvas redraws.
+  the canvas; nothing plays as the canvas redraws. The canvas plays entrances as they scroll into its view and hovers
+  under the pointer, as the published page does ([Animation](../030-site/animation.md) "The editor and Preview").
 - **Visibility**: a switch, **Show on Desktop** (Tablet, Phone), and **Opacity** (every node and the whole section;
   Thomas, 2026-12-29: "On images and other elements I want to be able to configure opacity"), a slider from 0% to
   100% in steps of 10, its step read out above it ("60%"), an agent's value read as the nearest step. Opacity is set

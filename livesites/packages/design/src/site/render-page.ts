@@ -114,7 +114,7 @@ export function siteSharedCss(
     .join('\n');
   // A node's own animations' rules, only where a node animates (animation.md "Rendering"); the editor's always.
   const anim = options.animation
-    ? `\n${animationCss(site.theme, { root: `.${ROOT_CLASS}`, layer: BASE_LAYER, editor: options.editor })}`
+    ? `\n${animationCss(site.theme, { root: `.${ROOT_CLASS}`, layer: BASE_LAYER })}`
     : '';
   return `${baseCss(options)}\n${textStylesCss(site.theme)}\n.${ROOT_CLASS}{--ls-body-size:${site.theme.type.baseSize}px}${dark ? `\n${dark}` : ''}${anim}`;
 }

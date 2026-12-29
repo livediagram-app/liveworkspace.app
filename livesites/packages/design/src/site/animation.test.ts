@@ -6,6 +6,7 @@ import {
   animAttrs,
   animNodeRules,
   defaultSiteTheme,
+  HOVER_TRANSITION,
   parseAnim,
   parseProps,
   parseSite,
@@ -172,9 +173,10 @@ describe('rendering', () => {
     expect(css).toContain('--ls-a-step:90ms');
     const editor = siteSharedCss(still, { motion: false, editor: true, animation: true });
     expect(editor).toContain('@keyframes ls-a');
-    // Hovers are the published page's and Preview's.
-    expect(editor).not.toContain('[data-hover="lift"]:hover');
+    // Hovers play on the canvas as on the published page (animation.md "The editor and Preview").
+    expect(editor).toContain('[data-hover="lift"]:hover');
     expect(css).toContain('[data-hover="lift"]:hover');
+    expect(css).toContain(`[data-hover]{transition:${HOVER_TRANSITION}}`);
   });
 });
 

@@ -1,7 +1,7 @@
 // A node's own animation (docs/specs/030-site/animation.md): its entrance as it scrolls into view and its hover, as
 // data attributes on its element, custom properties in its own rule, and the shared rules a page that animates
 // carries. The same for the editor's frames and the published page; nothing here hides a node by CSS alone (only
-// under `.ls-anim-ready`, which the published page's script or Preview puts on the root). Pure.
+// under `.ls-anim-ready`, which the published page's script, Preview or the editor's canvas puts on the root). Pure.
 import { MOTION_SPECS } from './theme';
 import {
   ANIM_EASINGS,
@@ -69,7 +69,8 @@ export const RISE_STEP_MS = 60;
 export const STAGGER_TYPES: readonly NodeType[] = ['section', 'stack'];
 export const HOVER_TYPES: readonly NodeType[] = ['button', 'image', 'stack'];
 
-/** The class the published page's script (or Preview) puts on the root once it runs: only then does a node wait. */
+/** The class the published page's script (or Preview, or the editor's canvas) puts on the root once it runs: only then
+ *  does a node wait. */
 export const ANIM_READY_CLASS = 'ls-anim-ready';
 /** A node playing its entrance. */
 export const ANIM_IN_CLASS = 'ls-a-in';
@@ -193,11 +194,17 @@ const FROM: Readonly<Record<AnimEffect, string>> = {
   rise: 'translateY(40px)',
 };
 
+/** What a hover eases: its movement and shadow, and the colours a button's own hover changes. The editor's canvas
+ *  writes it after its outline's own transition (SiteFrame's chrome), which would otherwise replace it. */
+export const HOVER_TRANSITION =
+  'translate 250ms var(--ls-a-ease0),scale 250ms var(--ls-a-ease0),transform 250ms var(--ls-a-ease0),box-shadow 250ms var(--ls-a-ease0),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)';
+
 /** The shared rules a page with animated nodes carries, in the base layer: the theme's default timing, each effect's
- *  starting point, the waiting and playing states, reduced motion, and (on a published page and Preview) hovers. */
+ *  starting point, the waiting and playing states, reduced motion, and hovers. The same for the editor's canvas and
+ *  the published page (animation.md "The editor and Preview"). */
 export function animationCss(
   theme: Pick<SiteTheme, 'motion'>,
-  options: { root: string; layer: string; editor?: boolean },
+  options: { root: string; layer: string },
 ): string {
   const R = options.root;
   const t = themeAnimTiming(theme);
@@ -227,11 +234,10 @@ export function animationCss(
     // Reduced motion: nothing moves; each entrance is a plain, short fade with no wait (animation.md).
     `@media (prefers-reduced-motion: reduce){${R} [data-anim]{--ls-a-from:none!important;--ls-a-blur:none!important;--ls-a-dur:200ms!important;--ls-a-delay:0ms!important;--ls-a-step:0ms!important;--ls-a-ease:linear!important}}`,
   ];
-  if (!options.editor)
-    rules.push(
-      `@media (hover: hover){${R} [data-hover]{transition:translate 250ms var(--ls-a-ease0),scale 250ms var(--ls-a-ease0),transform 250ms var(--ls-a-ease0),box-shadow 250ms var(--ls-a-ease0),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}${R} [data-hover="glow"]:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--ls-accent) 28%,transparent),0 12px 32px -10px color-mix(in srgb,var(--ls-accent) 60%,transparent)}}`,
-      `@media (hover: hover) and (prefers-reduced-motion: no-preference){${R} [data-hover="lift"]:hover{translate:0 -4px;box-shadow:0 14px 30px -14px rgb(0 0 0 / 0.35)}${R} [data-hover="grow"]:hover{scale:1.03}${R} [data-hover="tilt"]:hover{transform:perspective(700px) rotateX(4deg) rotateY(-5deg)}}`,
-    );
+  rules.push(
+    `@media (hover: hover){${R} [data-hover]{transition:${HOVER_TRANSITION}}${R} [data-hover="glow"]:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--ls-accent) 28%,transparent),0 12px 32px -10px color-mix(in srgb,var(--ls-accent) 60%,transparent)}}`,
+    `@media (hover: hover) and (prefers-reduced-motion: no-preference){${R} [data-hover="lift"]:hover{translate:0 -4px;box-shadow:0 14px 30px -14px rgb(0 0 0 / 0.35)}${R} [data-hover="grow"]:hover{scale:1.03}${R} [data-hover="tilt"]:hover{transform:perspective(700px) rotateX(4deg) rotateY(-5deg)}}`,
+  );
   return `@layer ${options.layer}{${rules.join('\n')}}`;
 }
 

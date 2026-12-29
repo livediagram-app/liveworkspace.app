@@ -39,6 +39,7 @@ import {
   type Flow,
 } from './item-geometry';
 import { PAGE_LEAVES } from '../toolbar-place';
+import { FRAME_MOVED } from '../canvas-motion';
 
 const Grip = lucideGlyph(lucideGripVertical, 16);
 const Left = lucideGlyph(lucideArrowLeft, 16);
@@ -135,6 +136,8 @@ export function ItemControls({
   // sibling), again when the window or the frame changes size (fonts landing, pictures loading).
   useEffect(() => {
     window.addEventListener('resize', bump);
+    // An entrance or a hover finished moving what it measured (canvas-motion.ts).
+    window.addEventListener(FRAME_MOVED, bump);
     const host = document.querySelector(
       `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
     );
@@ -142,6 +145,7 @@ export function ItemControls({
     if (host) ro?.observe(host);
     return () => {
       window.removeEventListener('resize', bump);
+      window.removeEventListener(FRAME_MOVED, bump);
       ro?.disconnect();
     };
   }, [pageId, frame]);

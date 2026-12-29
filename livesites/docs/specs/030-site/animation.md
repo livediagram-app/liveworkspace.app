@@ -91,8 +91,24 @@ nothing and shows everything.
 
 ## The editor and Preview
 
-- The editor's frames draw the attributes and rules but never put `.ls-anim-ready` on their root, so editing shows
-  every node in place and a redraw plays nothing. An entrance plays on the canvas when its settings change and when
-  **Play** is pressed (`replayAnimation`), each time once. Hovers are the published page's and Preview's.
+- **The canvas plays them as the page does** (Thomas, 2026-12-29: "motion animations and hover animations should also
+  work in build mode btw"). Each frame watches its own nodes with one `IntersectionObserver` of its own
+  (`canvas-motion.ts`), against what the canvas shows, which is zoomed and panned rather than scrolled: a node scrolled
+  or panned into view plays its entrance once (every time with Every Time), and hovers play under the pointer as on the
+  published page, the selection's outline and the hover's fading with them, picking and the toolbar as before.
+- **Nothing waits hidden where it can be seen.** What a frame shows when it is first drawn is shown as it is, as the
+  published page's first screen; only what is drawn off the canvas's view waits for its entrance. A redraw (an edit,
+  undo, a section moved or swapped) plays nothing: each node keeps the state it had (played, shown or still waiting),
+  and a node new to the frame (an element just added, a Motion just chosen) is shown as it is. Words being typed are
+  never touched.
+- **Changing any of a node's Motion, or Play,** plays its entrance once on the canvas, in every frame that draws it
+  (`replayAnimation`).
+- **Measured at rest.** When an entrance or a hover finishes moving a node, the frame says so
+  (`livesites:frame-moved`) and the selection's toolbar and an item's controls measure again, so they sit at the node's
+  resting place, not where it was mid-movement.
+- **Reduced motion** (the system's setting or the editor's own) leaves the canvas still: nothing waits or plays as it
+  scrolls in or is changed (Play still plays it, as a short fade under the system's setting), and hovers do not move
+  (Glow still lights).
+- A frame that is only a picture of a page (a template's, a preset's, Remix's) plays no entrance: it is drawn still.
 - Preview runs the same entrances on its document from the editor's side (`startAnimations`), its sandbox running no
   script of its own.

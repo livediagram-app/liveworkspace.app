@@ -8,7 +8,6 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { builtMarkup, setHtml, useAppearance } from '@livesites/ui';
-import type { Breakpoint } from '@livesites/design/site';
 import { BUILT_WITH_CSS, builtWithHtml, builtWithMarkDataCss } from '@livesites/site-build';
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
@@ -16,6 +15,13 @@ import { hiddenSections, hiddenSectionsCss, syncHiddenTags } from './hidden-sect
 import { deferPictures, fillPictures } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
 import { onHeaderMenu } from './add-line';
+import {
+  canvasMotion,
+  watchFrameMoves,
+  type CanvasMotion,
+  type DrawnSection,
+} from './canvas-motion';
+import { HOVER_TRANSITION, type Breakpoint } from '@livesites/design/site';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export type FramePick = {
@@ -84,6 +90,7 @@ function chromeCss(
   node: string | null,
   hover: string | null,
   commenting = false,
+  reduced = false,
 ): string {
   const out = [
     ':host{display:block;contain:content}',
@@ -95,8 +102,12 @@ function chromeCss(
     // over an outline's bottom edge and the section's own bands over its top, leaving only the sides.
     `[data-section]::after{content:"";position:absolute;inset:0;z-index:${RING_Z};pointer-events:none;border:2px solid transparent}`,
     '[data-node]{outline:2px solid transparent;outline-offset:1px}',
-    `@media (prefers-reduced-motion:no-preference){[data-section]::after{transition:border-color ${SELECT_FADE_MS}ms ease-out}[data-node]{transition:outline-color ${SELECT_FADE_MS}ms ease-out}}`,
+    // A node with a hover eases its hover too (animation.md "The editor and Preview"): this rule would replace it.
+    `@media (prefers-reduced-motion:no-preference){[data-section]::after{transition:border-color ${SELECT_FADE_MS}ms ease-out}[data-node]{transition:outline-color ${SELECT_FADE_MS}ms ease-out}[data-node][data-hover]{transition:outline-color ${SELECT_FADE_MS}ms ease-out,${HOVER_TRANSITION}}}`,
   ];
+  // The editor's own Reduce Motion, which the site's media queries cannot see: hovers do not move (Glow still lights).
+  // Under every node's own rule, so a node's own turn or scale stays.
+  if (reduced) out.push(':where([data-hover]:hover){translate:none;scale:none;transform:none}');
   if (commenting) out.push(`.ls-site,.ls-site *{cursor:${COMMENT_CURSOR}!important}`);
   if (hover && hover !== node)
     out.push(
@@ -149,6 +160,10 @@ function SiteFrameImpl(props: Props) {
     open: string;
     drawn: Map<string, { html: string; el: Element }>;
     hover: string | null;
+    /** Whether the hover rules were last written for reduced motion (the editor's own setting can change any time). */
+    reduced: boolean;
+    /** Its entrances, played as they come into the canvas's view (canvas-motion.ts). */
+    motion: CanvasMotion;
   } | null>(null);
   const latest = useRef(props);
   useLayoutEffect(() => {
@@ -196,6 +211,20 @@ function SiteFrameImpl(props: Props) {
       open: '',
       drawn: new Map(),
       hover: null,
+      reduced: false,
+      motion: canvasMotion(),
+    };
+  }, []);
+
+  // Entrances and hovers that finish moving a node: what is measured off the frame measures again.
+  useEffect(() => {
+    const p = parts.current;
+    const host = hostRef.current;
+    if (!p || !host) return;
+    const stopMoves = watchFrameMoves(p.shadow, host);
+    return () => {
+      stopMoves();
+      p.motion.stop();
     };
   }, []);
 
@@ -209,6 +238,8 @@ function SiteFrameImpl(props: Props) {
     if (p.shared.textContent !== render.shared) p.shared.textContent = render.shared;
     const css = render.sections.map((s) => s.css).join('\n');
     if (p.sections.textContent !== css) p.sections.textContent = css;
+    // What each section was drawn as, kept across a new root, so a redraw carries every node's entrance state.
+    const before = new Map(p.drawn);
     if (p.open !== render.open) {
       setHtml(p.mount, builtMarkup(`${render.open}</div>`));
       p.open = render.open;
@@ -218,6 +249,7 @@ function SiteFrameImpl(props: Props) {
     if (!root) return;
     const next = new Map<string, { html: string; el: Element }>();
     const els: Element[] = [];
+    const shown: DrawnSection[] = [];
     for (const s of render.sections) {
       const had = p.drawn.get(s.id);
       let el: Element;
@@ -231,6 +263,7 @@ function SiteFrameImpl(props: Props) {
       }
       els.push(el);
       next.set(s.id, { html: s.html, el });
+      shown.push({ el, was: before.get(s.id)?.el ?? null });
     }
     if (props.builtWith) els.push(p.builtWith);
     // A move (the sections kept, in another order) slides them from where they stood to where they go, so a swap
@@ -258,6 +291,8 @@ function SiteFrameImpl(props: Props) {
     }
     for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
+    // Entrances play as they come into view, on the canvas alone and not under reduced motion.
+    p.motion.sync(root, shown, props.interactive && !prefersReducedMotion());
   }, [render, ownerId, props.interactive, props.builtWith]);
 
   const { appearance } = useAppearance();
@@ -287,11 +322,13 @@ function SiteFrameImpl(props: Props) {
   useLayoutEffect(() => {
     const p = parts.current;
     if (!p) return;
+    p.reduced = prefersReducedMotion();
     p.chrome.textContent = chromeCss(
       props.selectedSection,
       props.selectedNode,
       p.hover,
       props.commenting,
+      p.reduced,
     );
   }, [props.selectedSection, props.selectedNode, props.commenting]);
 
@@ -449,13 +486,16 @@ function SiteFrameImpl(props: Props) {
         const p = parts.current;
         if (!p || !props.interactive) return;
         const { nodeId, sectionEl } = targetOf(e.nativeEvent);
-        if (nodeId !== p.hover) {
+        const reduced = prefersReducedMotion();
+        if (nodeId !== p.hover || reduced !== p.reduced) {
           p.hover = nodeId;
+          p.reduced = reduced;
           p.chrome.textContent = chromeCss(
             props.selectedSection,
             props.selectedNode,
             nodeId,
             props.commenting,
+            reduced,
           );
         }
         if (props.onHoverSection && hostRef.current) {
@@ -475,6 +515,7 @@ function SiteFrameImpl(props: Props) {
           props.selectedNode,
           null,
           props.commenting,
+          p.reduced,
         );
       }}
     />

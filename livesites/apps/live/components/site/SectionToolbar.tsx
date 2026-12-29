@@ -40,6 +40,7 @@ import { useSectionActions } from './useSectionActions';
 import { useSiteEditor } from './site-editor-store';
 import { PAGE_LEAVES, placeSectionToolbar, type Box } from './toolbar-place';
 import { selectedItem } from './items/selected-item';
+import { FRAME_MOVED } from './canvas-motion';
 import { openCount, useSectionThreads } from './comments/useSectionThreads';
 
 const Up = lucideGlyph(lucideArrowUp, 16);
@@ -95,7 +96,12 @@ export function SectionToolbar({
   const [, onResize] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    // An entrance or a hover finished moving what it measured (canvas-motion.ts).
+    window.addEventListener(FRAME_MOVED, onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener(FRAME_MOVED, onResize);
+    };
   }, []);
   useLayoutEffect(() => {
     const el = box.current;
