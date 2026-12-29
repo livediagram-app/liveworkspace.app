@@ -73,18 +73,18 @@ A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 All under `/api/sites/<id>/publish`, answered inside the site's Durable Object after the grant
 (`src/routes/publish-routes.ts`). JSON in and out; DTOs in `@livesites/api-schema` (`publish.ts`).
 
-| Method and path                  | Needs         | Body           | Answers                                                                        |
-| -------------------------------- | ------------- | -------------- | ------------------------------------------------------------------------------ |
-| `GET  .../publish`               | participate   |                | `PublishStatus`                                                                |
-| `POST .../publish`               | edit, account | `{ name? }`    | `PublishResult`, or NDJSON `PublishEvent`s with `Accept: application/x-ndjson` |
-| `POST .../publish/rollback`      | edit, account | `{ buildId }`  | `PublishStatus`                                                                |
-| `POST .../publish/unpublish`     | manage        |                | `PublishStatus`                                                                |
-| `GET  .../publish/address?name=` | edit          |                | `{ name, ok, reason? }`                                                        |
-| `PUT  .../publish/address`       | manage        | `{ name }`     | `PublishStatus`                                                                |
-| `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                |
-| `POST .../publish/domain/check`  | participate   |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                  |
-| `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                |
-| `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                             |
+| Method and path                  | Needs         | Body           | Answers                                                                          |
+| -------------------------------- | ------------- | -------------- | -------------------------------------------------------------------------------- |
+| `GET  .../publish`               | participate   |                | `PublishStatus`                                                                  |
+| `POST .../publish`               | edit, account | `{ name? }`    | `PublishResult`, or NDJSON `PublishEvent`s with `Accept: application/x-ndjson`   |
+| `POST .../publish/rollback`      | edit, account | `{ buildId }`  | `PublishStatus`                                                                  |
+| `POST .../publish/unpublish`     | manage        |                | `PublishStatus`                                                                  |
+| `GET  .../publish/address?name=` | edit          |                | `{ name, ok, reason? }`                                                          |
+| `PUT  .../publish/address`       | manage        | `{ name }`     | `PublishStatus`                                                                  |
+| `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                  |
+| `POST .../publish/domain/check`  | participate   |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                    |
+| `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                  |
+| `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                               |
 | `GET  .../publish/contact-reach` | edit          |                | `{ unreachable: [section id] }`: Contact forms whose plan its chooser can't edit |
 
 - **participate**: `gateParticipate`. **edit**: `gateEdit`. **account**: `ctx.verifiedUserId` (a guest is
@@ -206,6 +206,8 @@ and still never verified, so a domain that went Live or was replaced during the 
 | `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                   |
 | `MODERATION_TOKEN`      | secret         | owner only                                                             |
 | `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                               |
+| `TURNSTILE_SITE_KEY`    | var            | the forms Turnstile widget's site key, written into the form script    |
+| `TURNSTILE_SECRET_KEY`  | secret         | owner only, that widget's secret; unset refuses every form post        |
 
 ## Tests
 

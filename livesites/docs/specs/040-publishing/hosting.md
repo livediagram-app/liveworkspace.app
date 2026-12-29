@@ -215,8 +215,8 @@ fails closed: nothing is passed on. A token is redeemed once: a second post need
   "One More Step", the livesites mark, the Turnstile widget and a Send button, the visitor's answers carried as
   hidden fields (escaped, never drawn). The page is the host's alone (no site content, no inline script or style:
   `/_host/challenge.js` and `/_host/host.css`), so it is served without the sandbox, under `default-src 'none';
-  script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self';
-  img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`. When the widget answers, the
+script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self';
+img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`. When the widget answers, the
   page posts the answers again with the token, and the visitor is sent back to their page at the form's sent or
   failed message. A plain post from a custom domain with no token (script off) gets the same page.
 - **What the visitor reads** when the check fails: "We couldn't check this was sent by a person. Try again." (a
