@@ -389,7 +389,7 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   Items, else its first row of two or more), so the choice o1-phone shows is one tap away.
 - **Icon** (an icon): the site's icon set as one grid of glyph tiles, six across, the current one raised; a press
   swaps the glyph and keeps its colour and size (Thomas, 2026-12-29: "how to change this icon?").
-- **Colour**: **Background** (a group or section) and **Text** (text, an icon, a group or section), each a full-width
+- **Colour**: **Text** (text, an icon, a group or section), a full-width
   field showing the colour in force (its chip and name) that opens the one
   [colour picker](colour-picker.md) beside the panel: **Auto** (no colour) leading, the site's palette roles as its
   Theme Palette (picked as roles, so they follow the Theme), the standard colours, and Custom colours with the custom
@@ -404,6 +404,29 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   Smooth, Bouncy, Snappy, Linear, each a curve glyph), **Plays** (Once or Every Time, the words inside the tiles) and,
   for a group or section, **Stagger Children**, a switch, with **Step** (a slider, 40 ms to 300 ms) while on. For a
   button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
+- **Background** (a group or section, its own group after Colour; Thomas, 2026-12-29: "I want to be able to set
+  picture or video backgrounds on sections optionally", and "I want background to be a whole seciton where I can
+  choose colour, picture, video or even the things in livedocuments like designs"): **Show** as six tiles, three
+  across, each its glyph with its name inside it (no readout above): **Colour**, **Gradient**, **Pattern**,
+  **Design**, **Picture** and **Video** ([The site model](../030-site/site-model.md) "Sections and nodes"). Under it,
+  the chosen one's settings, at the breakpoint shown. A fill starts from the colour there was (a gradient from it to
+  the page's colour, a pattern over it). Choosing Picture or Video for the first time starts it with a Text overlay
+  at 65%, so the words read at once; choosing a fill after it turns the picture off, keeping it for later.
+  - **Colour**: one colour field (Auto, the Theme Palette, any colour).
+  - **Gradient**: **From** and **To** (colour fields), **Angle** (a slider, 0 to 315 degrees) and **Moves Slowly**.
+  - **Pattern**: Dots, Grid or Lines (tiles drawing each), its **Colour** (the ground) and **Pattern Colour**.
+  - **Design**: Mesh or Aurora (tiles drawing each) and **Moves Slowly**.
+  - **Picture**: the image's own picture card (a thumbnail with Replace and Remove, opening the one image picker:
+    Upload, Gallery, Search and Built In; Use a Link under it). For a video the same card is its **Poster**.
+  - **Video Link** (Video only): the address of an MP4 or WebM file, with the line "Plays muted and on a loop. Phones
+    and anyone who asks for less motion see the poster. Publishing keeps a copy, up to 25 MB."
+  - **Overlay**: a colour field (None leading, then the theme's roles and any colour) and, while there is one,
+    **Strength**, a slider (None, 20%, 35%, 50%, 65%, 80%).
+  - **Fit** (Fill or Fit) and **Position** (a three by three grid of the part kept in view), each tile its picture
+    with its name inside it.
+    The picture, the poster and the video are set on Desktop's base whichever breakpoint is shown (the same at every
+    size); Overlay, Strength, Fit and Position are set at the breakpoint shown, with their dots and Reset to Desktop.
+    A fill chosen after keeps the picture and video, so choosing Picture or Video again brings them back.
   on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
   the canvas; nothing plays as the canvas redraws.
 - **Visibility**: one switch, **Show on Desktop** (Tablet, Phone).

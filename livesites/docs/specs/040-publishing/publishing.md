@@ -201,6 +201,16 @@ shows is what publishes. The build wraps what it draws in the page around it and
 - The **first picture of the first section** (the hero) loads eagerly with `fetchpriority="high"` and is preloaded;
   every other picture is `loading="lazy"` and `decoding="async"`.
 
+### Videos
+
+- A background video's link is fetched once at publish, like a picture from the web: an MP4 or WebM (by its first
+  bytes), up to 25 MB, kept by its content hash and served from the site's own address
+  ([Hosting](hosting.md) "Videos"). One that can't be fetched, or is not a video, publishes as its poster, and the
+  progress says so ("1 video couldn't be fetched, so its picture shows instead").
+- The video is never the page's largest paint: its poster is the box's picture, sized, preloaded as the hero when
+  it is the page's first, and the speed estimate counts it, not the video. A phone page never loads the video
+  (its `<source>` asks for 640 px and up), so the phone weight and the estimate leave it out.
+
 ### Fonts
 
 - The Theme's heading and body faces are the site's (`SITE_FONTS`, [The site model](../030-site/site-model.md) "The Theme"): the same families,

@@ -83,6 +83,42 @@ the floor described):
   and **Accent Card** (the footer on an accent card inset from the page's edges; its columns wrap beside the brand,
   however many there are).
 
+### Over a picture
+
+Some layouts draw their section over a background picture or video, with an overlay so the words read
+([The site model](site-model.md) "Sections and nodes"; Thomas, 2026-12-29: "have a few of each templates for
+categories that use image backgrounds too where it looks good"). Their sample's picture is a built-in one, so the
+gallery card always shows it in the theme's colours; the section's picture (`SectionContent.image`) is the
+background's, its description kept with it (`alt` on the box, never drawn: a background is decorative). Each reads in
+light and dark at every breakpoint: the overlay is the Text role at 65 per cent (a card of the page's colour holds
+the words in Photo Card, over a 20 per cent tint), and the words follow it, at least 4.5:1 over the lightest
+picture in a light theme and the darkest in a dark one.
+
+- **Hero**: **Full Bleed Photo** (a tall band, the headline, words and buttons centred over the picture), **Video
+  Hero** (a tall band over a looping video, its poster until it plays, the words at the left, the line and
+  buttons in a row under the headline) and **Photo
+  Card** (the picture fills a tall band; the words on a card of the page's colour at its left, the card full width
+  from Tablet).
+- **Text**: **Over a Picture** (a short run of words centred on a tinted picture).
+- **Features**: **Over a Picture** (the intro, then the points on outlined tiles over the picture, one under
+  another on a phone).
+- **Testimonials**: **Quote over Photo** (one quote large and centred over the picture, its author under it; 1 to 1)
+  and **Cards over Photo** (the quotes on cards of the page's colour over the picture, a row to swipe on a phone).
+- **Stats**: **Over a Picture** (the numbers in Heading 1, each under a rule, in a row over the picture, two by
+  two on a phone).
+- **Call to Action**: **Photo Band** (the ask and buttons centred over a picture running the band) and **Photo
+  Panel** (a rounded panel inside the page, its own picture behind it, the ask at its left and the buttons at its
+  right; the buttons under the ask from Tablet). Its picture is the panel's, a group's background.
+- **Contact**: **Form over Photo** (the intro and details at the left over the picture, the form on a card of the
+  page's colour at the right; under them on a phone).
+
+**The background carries across a swap.** A layout drawn over a picture builds its background from the section's
+picture, so swapping to one shows the picture there, and swapping away puts it in the new layout's Image. The
+person's own choices (a video, the overlay, Fit, Position) go with the section: to another layout over a picture
+they apply there; to one with none they stay on the section, unshown, for the next. A background the person set
+themselves on a layout that has none stays as it is through any swap, and so does a gradient, pattern or design
+the person set (no layout draws one).
+
 ### Where the answers go
 
 A Contact section with fields is a working form on the published site (Thomas, 2026-12-28): its fields sit in a real

@@ -107,7 +107,7 @@ already the address they name ([Publishing](publishing.md) "SEO and social"). A 
 
 Every answer carries:
 
-- `Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src
+- `Content-Security-Policy: default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; font-src 'self'; script-src
 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';
 upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a published page carries no inline style
   or script ([Publishing](publishing.md) "Pages"). A section that embeds another app's content (connected content)
@@ -135,6 +135,14 @@ SHA-256). The build names its widths as `/_media/<sha>/<width>` and the original
   still works, only heavier.
 - A width that is not one of the build's (480, 768, 1080, 1440, 1920) is a `404`, so nobody can make the host resize
   to arbitrary sizes.
+
+## Videos
+
+A section's background video ([The site model](../030-site/site-model.md) "Sections and nodes") is stored like a
+picture, once per site at `sites/<siteId>/media/<sha>`, and served as `/_media/<sha>` at its original size with its
+own type (`video/mp4` or `video/webm`), never resized. The host answers a `Range` request with `206` and that byte
+range (`Accept-Ranges: bytes`, `Content-Range`), since a browser asks for a video in parts and Safari plays none
+without; a range it cannot serve is `416`. The policy's `media-src 'self'` lets only the site's own copy play.
 
 ## Fonts
 

@@ -64,6 +64,59 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   (`blob`), never nothing. `src` is a picture address: one of the editor's own (`/api/images/<id>?d=<site>`, from
   the image picker), a web address (`https://`), or, on an Offline site, the picture itself (`data:`). Removing the
   picture shows the built-in one again.
+- A section's or a group's **background** (`background`) is one colour or a **fill** (Thomas, 2026-12-29: "ATM we
+  can set background color, I want background to be a whole seciton where I can choose colour, picture, video or
+  even the things in livedocuments like designs, and then pull over the designs we have there which make sense for
+  this app also"). Every colour in one is a palette role or a colour, so a fill in roles follows the Theme and Dark
+  Mode for Visitors (`SiteBackground`, `fills.ts`):
+  - **Colour**: `{ token }` or `{ hex }`, as before.
+  - **Gradient**: `{ kind: 'gradient', from, to, angle?, moving? }`, two colours at an angle (160 degrees by
+    default, livedocuments' page gradient angle).
+  - **Pattern**: `{ kind: 'pattern', pattern, ground?, ink? }`, livedocuments' three patterns (Dots, Grid, Lines,
+    `PAGE_PATTERNS` of `@liveworkspace/page-background`), its ink (the text colour at 14% by default) over its ground
+    (the page's colour by default). The ink is a layer behind the content cut by a small SVG tile (a mask), never a
+    hard-stopped CSS gradient: a browser draws a picture smoothed at the size it shows, so the pattern reads the same
+    seen small (the editor zoomed out to 25%, a gallery card) as at full size, where a 1px gradient falls between the
+    pixels and vanishes (Thomas, 2026-12-29: "I set a pattern on a section but it doesn't show when zoomed out").
+  - **Design**: `{ kind: 'design', design, moving? }`: **Mesh** (soft glows of the accent and muted colours over the
+    page's colour) or **Aurora** (bands of light in the same), drawn in the theme's colours.
+  - **Moving** (a gradient or a design): one slow sweep of the fill (24 s, there and back) as a CSS animation, only
+    where the Theme's Motion is on and under `prefers-reduced-motion: no-preference`; still otherwise. It costs no
+    script, and a browser paints nothing off screen.
+  - Of livedocuments' animated backgrounds (`PAGE_MOTIONS`) only these are offered. The others (Starfield, Snowfall,
+    Confetti, Fireflies, Warp, Orbits, Radar, Equaliser, Retro Grid, Beams, Sunburst, Lava, Threads, Ribbons, Bokeh,
+    Waves, Ripple, Dot Wave, Clouds, Spotlight) are left out: their motion runs on a script drawing each frame, which
+    a published page would have to send and run, and most are made for a slide, fighting a page's words for the eye.
+  - A gradient, design or pattern counts as its first colour (a gradient's `from`, a pattern's ground, a design's page
+    colour) wherever one colour is asked for: a band in the text colour's accent (`bandAccent`).
+  - The editor's frames and the published page draw it with the one renderer, in CSS.
+- A section or a group (`stack`) may carry a **background picture or video** behind its content, over its
+  background colour (Thomas, 2026-12-29: "I want to be able to set picture or video backgrounds on sections
+  optionally"). `bgMedia` is `picture` or `video` (absent: none, the colour alone). The rest:
+  - **The picture** (`bgSrc`, the same picture addresses as an image's `src`; with none, the built-in picture
+    `bgArt`, drawn in the theme's colours). For a video it is the **poster**: what shows until the video plays, and
+    in its place wherever it does not play.
+  - **The video** (`bgVideo`): an `https` address of an MP4 or WebM file. It is always muted, looping, playing by
+    itself inline, with no controls and no sound, and decorative (hidden from screen readers). Uploading a video is
+    not offered: the media service takes pictures and PDFs only, so a video is a link until it takes videos.
+  - **Fit** (`bgFit`: `cover`, the default, fills the box, cropped; `contain` shows all of it on the background
+    colour) and **Position** (`bgFocus`: the part kept in view when it is cropped, one of nine, `center` by default:
+    `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`). A built-in
+    picture always fills, from its centre.
+  - **Overlay** (`bgOverlay`, a palette role or a colour; absent: no tint) laid over the picture at a **strength**
+    (`bgOverlayOpacity`, 0 to 90 per cent, absent 50), so the words stay readable.
+  - **The words follow the overlay**: a section with an overlay draws its content in the ink that reads on it, unless
+    it sets its own Text colour. On a Text or Muted overlay (dark on a light theme, light on a dark one) the words take
+    the page's background colour, quieter words the same a little faded, rules and tinted surfaces a veil of it, and
+    the accent the band accent (`bandAccent`), as a band in the text colour does; on an Accent overlay the words take
+    the accent's ink and the buttons turn over; on a Background or Surface overlay the words stay as they are; on a
+    custom colour, white words on a dark one and the text colour on a light one. Being palette roles, they swap with
+    Dark Mode for Visitors and keep reading.
+  - The picture and the video are the same at every breakpoint (Desktop's base); Fit, Position and the overlay may
+    differ at Tablet and Phone.
+  - **Where a video plays**: never on a phone page (under 640 px) and never for a visitor who asks for reduced motion:
+    both see the poster only, and a phone never loads the video, to save its data (`<source media>` in the published
+    page; the same rule as a container query in the editor's frames).
 - A **link** with a `src` draws that picture before its words, inside the link, as tall as its line: a header's
   logo left of the site name ([Section library](section-library.md) "A header's logo sits left of its name"). With
   no `src` a link is its words alone.
@@ -176,6 +229,12 @@ editor shows is what publishes (`site/render-page.ts`):
   one that shows on it: the theme's accent where it stands 3:1 against the band, else the page's background colour
   with the text colour as its ink (`bandAccent`, as `--ls-band-accent`), so a dark accent never melts into a dark
   band.
+- **A background picture or video** (`render-backdrop.ts`) is drawn as the box's first child, `.ls-bg`, behind
+  everything else and filling the box: the picture as an `<img>` (`alt=""`, `aria-hidden`), so the static build
+  sizes it, gives it its `srcset` and preloads it as the hero picture when it is the page's first; a built-in picture
+  as its SVG; a video as a `<video autoplay muted loop playsinline>` over the poster, its `<source>` carrying
+  `media="(min-width: 640px) and (prefers-reduced-motion: no-preference)"`; then the overlay. The words-follow-the-
+  overlay colours are custom properties on the box's other children, so every token inside reads on the overlay.
 - **Dark Mode for Visitors** ([Theme Studio](theme-studio.md)) adds the dark palette's variables
   (`darkModeCss`): inside `@media (prefers-color-scheme: dark)` for Follow System, for every visitor for Always, and
   in the editor only under the frame root's `ls-dark` class, so the frames follow their own light and dark switch,
