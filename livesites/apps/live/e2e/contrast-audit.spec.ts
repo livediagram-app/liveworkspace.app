@@ -45,7 +45,7 @@ test.describe('Contrast audit, dark mode', () => {
   test('Start a Site', async ({ page, pageErrors }) => {
     await darkVisitor(page);
     await page.goto(await serverNewUrl(page, '/new'));
-    await startSiteDialog(page).locator('[data-start-template]').first().waitFor();
+    await startSiteDialog(page).locator('[data-start-card]').first().waitFor();
     expectAA(await auditContrast(page), 'Start a Site');
     expectNoPageErrors(pageErrors);
   });

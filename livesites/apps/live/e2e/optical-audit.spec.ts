@@ -58,7 +58,7 @@ test.describe('Optical alignment audit', () => {
   test('Start a Site', async ({ page, pageErrors }) => {
     await darkVisitor(page);
     await page.goto(await serverNewUrl(page, '/new'));
-    await startSiteDialog(page).locator('[data-start-template]').first().waitFor();
+    await startSiteDialog(page).locator('[data-start-card]').first().waitFor();
     await expectCentred(page, 'Start a Site');
     expectNoPageErrors(pageErrors);
   });

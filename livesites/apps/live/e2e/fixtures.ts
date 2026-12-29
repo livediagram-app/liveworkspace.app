@@ -144,50 +144,53 @@ export async function untilHydrated(locator: Locator): Promise<void> {
 // Start Tour button is the one way in), so there is nothing to dismiss: kept so the specs that call it need not change.
 export async function dismissQuickTour(_page: Page): Promise<void> {}
 
-// Start a Site (docs/specs/004-interface-design/site-editor.md): what an Editor sees on a tab with no site yet. Every
-// new site but a Start Blank opens on it, and so does a seeded tab (seedTab writes elements, never a site).
+// Start a Site (docs/specs/004-interface-design/site-editor.md): what an Editor sees on a tab with no site yet, the
+// shared start panel (a region named by its title). Every new site but a Start Blank opens on it, and so does a seeded
+// tab (seedTab writes elements, never a site).
 export const startSiteDialog = (page: Page): Locator =>
-  page.getByRole('dialog', { name: 'Start a Site', exact: true });
+  page.getByRole('region', { name: 'Start a Site', exact: true });
 
-// Put Start a Site away through its own Cancel, which makes the Blank Site (site-editor.md "The chrome": a tab never
+// Put Start a Site away through its own close, which makes the Blank Site (site-editor.md "Start a Site": a tab never
 // stays without a site), and wait for its frame.
 export async function putStartSiteAway(page: Page): Promise<void> {
-  const dialog = startSiteDialog(page);
-  const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
-  await cancel.waitFor({ timeout: 30_000 });
-  await untilHydrated(cancel);
-  await cancel.click();
-  await dialog.waitFor({ state: 'detached' });
+  const start = startSiteDialog(page);
+  const close = start.getByRole('button', { name: 'Close', exact: true });
+  await close.waitFor({ timeout: 30_000 });
+  await untilHydrated(close);
+  await close.click();
+  await start.waitFor({ state: 'detached' });
   await page.locator('[data-site-frame]').first().waitFor();
 }
 
 /** What Start a Site makes: the Blank Site, or one of its templates by id (`bakery`, ...). */
 export type SiteStart = { blank: true } | { template: string };
 
-// A new site made through the real Start a Site: /new on the server (serverNewUrl), then the way and template chosen
-// and Make the Site pressed. Waits for the site's frames and for the autosave that keeps it, so a spec's reload or
-// second visitor finds it saved.
+// A new site made through the real Start a Site: /new on the server (serverNewUrl), then Start Fresh's Blank Site, or
+// the template found by its id in the search, pressed (a card makes its site at once). Waits for the site's frames and
+// for the autosave that keeps it, so a spec's reload or second visitor finds it saved.
 export async function startSite(page: Page, start: SiteStart): Promise<void> {
   await page.goto(await serverNewUrl(page, '/new'));
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
-  const dialog = startSiteDialog(page);
-  await dialog.waitFor({ timeout: 30_000 });
+  const panel = startSiteDialog(page);
+  await panel.waitFor({ timeout: 30_000 });
+  let card: Locator;
   if ('blank' in start) {
-    const blank = dialog.getByRole('button', { name: /^Blank Site/ });
-    await untilHydrated(blank);
-    await blank.click();
-    await expect(blank).toHaveAttribute('aria-pressed', 'true');
+    const fresh = panel.locator('[data-rail="start-fresh"]');
+    await untilHydrated(fresh);
+    await fresh.click();
+    card = panel.locator('[data-start-card="start:blank"]');
   } else {
-    const card = dialog.locator(`[data-start-template="${start.template}"]`);
-    await untilHydrated(card);
-    await card.click();
-    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    const search = panel.getByRole('textbox', { name: /^Search \d+ templates$/ });
+    await untilHydrated(search);
+    await search.fill(start.template);
+    card = panel.locator(`[data-start-card="${start.template}"]`).first();
   }
+  await card.waitFor();
   const saved = page.waitForResponse(
     (r) => r.request().method() === 'PUT' && /\/api\/sites\/[^/]+\/tabs\//.test(r.url()),
   );
-  await dialog.getByRole('button', { name: 'Make the Site', exact: true }).click();
-  await dialog.waitFor({ state: 'detached' });
+  await card.click();
+  await panel.waitFor({ state: 'detached' });
   await page.locator('[data-site-frame]').first().waitFor();
   await saved;
 }

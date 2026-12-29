@@ -22,6 +22,8 @@ export type StartPanelCard = {
   name: string;
   line: string;
   picture: ReactNode;
+  // Words that, typed whole, lead it under Best Match as its exact name would (best-match.ts).
+  bestFor?: readonly string[];
   // One badge at most, beside the name (Community, on a Community tile).
   badge?: string;
   // A count on the right of the name row (a template's tabs).
@@ -32,6 +34,10 @@ export type StartPanelCard = {
   footer?: ReactNode;
   // Under the line at every width (a Community tile's credit, where the card leads).
   note?: ReactNode;
+  // The picture is a page itself (a site template's home page, livesites): it fills its panel edge to edge in a wide
+  // 16:10 frame, and on a phone the card keeps the picture over its words rather than turning into a row, so the page
+  // still reads.
+  cover?: boolean;
 };
 
 // The accent softened to a strength, as a fill.
@@ -63,7 +69,7 @@ function StartCard({
         onClick={onChoose}
         aria-label={`${card.name}${card.ariaKind ? ` ${card.ariaKind}` : ''}: ${card.line}`}
         // On a phone a row: the picture small at the left, the words beside it, so a screen holds several.
-        className={`group flex w-full cursor-pointer flex-col rounded-2xl border p-2 text-left max-sm:flex-row max-sm:items-center max-sm:gap-1 max-sm:rounded-xl transition duration-micro ease-out hover:-translate-y-0.5 hover:border-[var(--start-accent)] hover:shadow-lg focus-visible:-translate-y-0.5 focus-visible:border-[var(--start-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--start-accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0${pointed ? ` ${POINTED}` : ''}`}
+        className={`group flex w-full cursor-pointer flex-col rounded-2xl border p-2 text-left ${card.cover ? '' : 'max-sm:flex-row max-sm:items-center max-sm:gap-1 max-sm:rounded-xl '}transition duration-micro ease-out hover:-translate-y-0.5 hover:border-[var(--start-accent)] hover:shadow-lg focus-visible:-translate-y-0.5 focus-visible:border-[var(--start-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--start-accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0${pointed ? ` ${POINTED}` : ''}`}
         style={{
           // The accent's border comes from the class while pointed out; an inline colour would win over it.
           borderColor: pointed ? undefined : palette.border,
@@ -72,12 +78,18 @@ function StartCard({
       >
         {/* The picture, larger than it draws elsewhere, on a soft panel of the palette's column colour. */}
         <span
-          className="flex h-28 w-full items-center justify-center overflow-hidden rounded-xl p-3 max-sm:h-[4.5rem] max-sm:w-24 max-sm:shrink-0 max-sm:rounded-lg max-sm:p-1.5 [&>*]:!h-full"
+          className={
+            card.cover
+              ? 'flex aspect-[16/10] w-full overflow-hidden rounded-xl [&>*]:!h-full [&>*]:w-full'
+              : 'flex h-28 w-full items-center justify-center overflow-hidden rounded-xl p-3 max-sm:h-[4.5rem] max-sm:w-24 max-sm:shrink-0 max-sm:rounded-lg max-sm:p-1.5 [&>*]:!h-full'
+          }
           style={{ backgroundColor: palette.column }}
         >
           {card.picture}
         </span>
-        <span className="flex min-w-0 flex-col gap-1 px-1.5 pb-1 pt-2.5 max-sm:flex-1 max-sm:py-0.5">
+        <span
+          className={`flex min-w-0 flex-col gap-1 px-1.5 pb-1 pt-2.5 ${card.cover ? '' : 'max-sm:flex-1 max-sm:py-0.5'}`}
+        >
           {/* The name in full, on a second line when its tag leaves it no room: cut, "Company Knowle…" named nothing. */}
           <span className="flex min-w-0 items-start gap-2">
             <span

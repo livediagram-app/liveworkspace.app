@@ -56,13 +56,13 @@ export function WireframeStart({
 
   if (!ownerId)
     return (
-      <p className="mt-6 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+      <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
         Sign in to start from one of your livedesign wireframes.
       </p>
     );
   const shown = answer && answer.designId === designId ? answer : null;
   return (
-    <div className="mt-6 grid gap-5 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       <section aria-labelledby="start-wire-designs">
         <h3
           id="start-wire-designs"

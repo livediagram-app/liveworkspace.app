@@ -480,7 +480,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {/* A site tab's toolbar in the palette's place (docs/specs/004-interface-design/site-editor.md "Chrome"). */}
       {siteTab ? (
         <SiteToolbar hidden={chromeHidden} leading={menuInStrip ? explorerMenuButton : undefined} />
-      ) : paletteShown ? (
+      ) : paletteShown && !siteApi.canEdit ? (
+        // No site yet: an Editor sees Start a Site, never livedesign's palette behind it, whose categories would step
+        // the start aside to add shapes to the fork's wireframe page (site-editor.md "Start a Site").
         <ToolbarPalette
           key={readOnly ? 'participant' : 'standard'}
           participant={readOnly}
@@ -544,7 +546,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
         // from 36px up to their usual 44px (always 44px tall to tap), so Undo, Contents, Theme and Fit fill the
         // row on a 360px screen and up. It may still wrap, from the right, on a narrower one, so Undo is never
         // pushed off the screen.
-        className={`pointer-events-none absolute bottom-4 right-4 z-[var(--z-panel)] flex items-center gap-2 phone:left-4 phone:flex-wrap phone:justify-end phone:gap-1.5 ${clusterLeft === null ? '' : 'flex-wrap-reverse justify-end'} ${PHONE_CLUSTER_BUTTON_WIDTH} ${PHONE_TOOLBAR_ITEMS}`}
+        // On a phone Start a Site's sheet (no site yet, an Editor's) runs to the bottom edge: the cluster goes while it
+        // shows, rather than sitting over its cards.
+        className={`pointer-events-none absolute bottom-4 right-4 z-[var(--z-panel)] flex items-center gap-2 phone:left-4 phone:flex-wrap phone:justify-end phone:gap-1.5 ${clusterLeft === null ? '' : 'flex-wrap-reverse justify-end'} ${!siteTab && siteApi.canEdit ? 'phone:hidden' : ''} ${PHONE_CLUSTER_BUTTON_WIDTH} ${PHONE_TOOLBAR_ITEMS}`}
       >
         {offscreenContent ? <OffscreenContentHint onBringBack={onFitToScreen} /> : null}
         {/* Undo / Redo: see UndoRedoClusterStrip. A Participant undoes its own changes too

@@ -25,7 +25,7 @@ test('/new makes a site and opens on Start a Site', async ({ page, pageErrors })
   await page.goto('/new');
   await expect(page).toHaveURL(/\/site\/[0-9a-f-]{36}/, { timeout: 30_000 });
   await expect(start(page)).toBeVisible();
-  await expect(start(page).locator('[data-start-template]').first()).toBeVisible();
+  await expect(start(page).locator('[data-start-card]').first()).toBeVisible();
   expectNoPageErrors(pageErrors);
 });
 

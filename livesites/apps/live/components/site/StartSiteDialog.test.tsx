@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-// Start a Site (docs/specs/004-interface-design/site-editor.md "The chrome"; docs/specs/030-site/site-ai.md): Cancel
-// makes the Blank Site rather than leaving the fork's wireframe page; a guest's Describe It opens the Sign In screen at
-// once, and the api's refusal (the backstop) still shows with a Sign In link that comes back here. From a Template's list filters by category and words
-// (docs/specs/030-site/site-templates.md "In Start a Site").
+// Start a Site (docs/specs/004-interface-design/site-editor.md "Start a Site"; docs/specs/030-site/site-ai.md): the
+// shared start panel. Its × makes the Blank Site rather than leaving the fork's wireframe page; a card makes its site at
+// once; a guest's Describe It is badged Sign In and opens the Sign In screen at once, and the api's refusal (the
+// backstop) still shows with a Sign In link that comes back here; From a livedesign Wireframe opens its dialog, whose
+// Cancel goes back to the start.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SITE_AI_WORDS } from '@livesites/api-schema';
@@ -46,8 +47,11 @@ vi.mock('@/lib/api/connected', () => ({
   connectedApi: { wireframe: () => new Promise(() => {}) },
 }));
 vi.mock('./connected/useConnectedReads', () => ({ useConnectedOwner: () => 'user-1' }));
-vi.mock('./start/WireframeStart', () => ({ WireframeStart: () => null }));
+vi.mock('./start/WireframeStart', () => ({
+  WireframeStart: () => <p data-wireframe-start="" />,
+}));
 vi.mock('./start/template-preview', () => ({ SiteTemplatePreview: () => null }));
+vi.mock('@/components/start/StartSaveSwitch', () => ({ StartSaveSwitch: () => null }));
 
 import { StartSiteDialog } from './StartSiteDialog';
 import { DescribeSignInDoor, resetDescribeSignInForTests } from './library/DescribeSignInGate';
@@ -71,10 +75,20 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+const card = (id: string) => document.querySelector<HTMLElement>(`[data-start-card="${id}"]`);
+const rail = (id: string) => document.querySelector<HTMLElement>(`[data-rail="${id}"]`)!;
+
 describe('Start a Site', () => {
-  it('makes the Blank Site on Cancel, closing the fork start for the tab', () => {
+  it('is the shared start panel, opening on Recommended', () => {
     render(<StartSiteDialog />);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('region', { name: 'Start a Site' })).toBeTruthy();
+    expect(rail('recommended').getAttribute('aria-current')).toBe('true');
+    expect(card('bakery')).toBeTruthy();
+  });
+
+  it('makes the Blank Site on its close, closing the fork start for the tab', () => {
+    render(<StartSiteDialog />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(host.closed).toEqual(['tab-1']);
     expect(host.made).toHaveLength(1);
     const site = host.made[0]!;
@@ -82,10 +96,51 @@ describe('Start a Site', () => {
     expect(site.pages.map((p) => p.route)).toEqual(['/']);
   });
 
-  it("shows a guest Describe It's refusal with a Sign In link that comes back here", async () => {
+  it("makes the Blank Site from Start Fresh's card", () => {
+    render(<StartSiteDialog />);
+    fireEvent.click(rail('start-fresh'));
+    fireEvent.click(card('start:blank')!);
+    expect(host.closed).toEqual(['tab-1']);
+    expect(host.made[0]!.pages.map((p) => p.route)).toEqual(['/']);
+  });
+
+  it('makes a template at once from its category', () => {
+    render(<StartSiteDialog />);
+    fireEvent.click(rail('events'));
+    expect(card('bakery')).toBeNull();
+    fireEvent.click(card('wedding')!);
+    expect(host.made[0]!.settings.template).toBe('wedding');
+  });
+
+  it('finds a template by the words people use, leading with the one it names', () => {
+    render(<StartSiteDialog />);
+    const search = screen.getByRole('textbox', { name: /^Search \d+ templates$/ });
+    fireEvent.change(search, { target: { value: 'weddings' } });
+    const best = screen.getByRole('region', { name: 'Best Match' });
+    expect(best.querySelector('[data-start-card]')!.getAttribute('data-start-card')).toBe(
+      'wedding',
+    );
+    fireEvent.change(search, { target: { value: 'sourdough' } });
+    const shown = [...document.querySelectorAll('[data-start-card]')].map((c) =>
+      c.getAttribute('data-start-card'),
+    );
+    expect(shown).toEqual(['bakery']);
+    fireEvent.change(search, { target: { value: 'zzqx' } });
+    expect(screen.getAllByText(/No site templates/).length).toBeGreaterThan(0);
+  });
+
+  it('offers no Describe It where AI cannot be asked', () => {
+    render(<StartSiteDialog />);
+    fireEvent.click(rail('start-fresh'));
+    expect(card('start:describe')).toBeNull();
+    expect(card('start:wireframe')).toBeTruthy();
+  });
+
+  it("shows Describe It's refusal with a Sign In link that comes back here", async () => {
     host.send = () => Promise.reject(new Error(SITE_AI_WORDS.needsAccount));
     render(<StartSiteDialog />);
-    fireEvent.click(screen.getByText('Describe It'));
+    fireEvent.click(rail('start-fresh'));
+    fireEvent.click(card('start:describe')!);
     fireEvent.change(screen.getByLabelText('What Is the Site For?'), {
       target: { value: 'A bike repair shop in Leeds' },
     });
@@ -97,7 +152,25 @@ describe('Start a Site', () => {
     await waitFor(() => expect(host.made).toEqual([]));
   });
 
-  it("opens the Sign In screen at once on a guest's Describe It, never the field", async () => {
+  it("makes the site Describe It's words write, and its Cancel goes back to the start", async () => {
+    host.send = vi.fn(() => Promise.resolve('{}'));
+    render(<StartSiteDialog />);
+    fireEvent.click(rail('start-fresh'));
+    fireEvent.click(card('start:describe')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('What Is the Site For?')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Start a Site' })).toBeTruthy();
+    expect(host.made).toEqual([]);
+    fireEvent.click(card('start:describe')!);
+    fireEvent.change(screen.getByLabelText('What Is the Site For?'), {
+      target: { value: 'A bike repair shop in Leeds' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Make the Site/ }));
+    await waitFor(() => expect(host.made).toHaveLength(1));
+    expect(host.send).toHaveBeenCalledWith('A bike repair shop in Leeds', expect.anything());
+  });
+
+  it("badges a guest's Describe It Sign In and opens the Sign In screen at once, never the field", async () => {
     host.guest = true;
     host.send = vi.fn(() => Promise.resolve('{}'));
     render(
@@ -106,43 +179,24 @@ describe('Start a Site', () => {
         <DescribeSignInDoor />
       </>,
     );
-    fireEvent.click(screen.getByText('Describe It'));
+    fireEvent.click(rail('start-fresh'));
+    expect(card('start:describe')!.textContent).toContain('Sign In');
+    fireEvent.click(card('start:describe')!);
     expect(await screen.findByRole('dialog', { name: 'Sign In for Describe a Site' })).toBeTruthy();
     expect(screen.queryByLabelText('What Is the Site For?')).toBeNull();
     expect(host.send).not.toHaveBeenCalled();
   });
 
-  it('narrows the templates by category and by words, and makes only a template in view', () => {
+  it('opens From a livedesign Wireframe over the start, its Make the Site off until a page is chosen', () => {
     render(<StartSiteDialog />);
-    const cards = () =>
-      [...document.querySelectorAll('[data-start-template]')].map((c) =>
-        c.getAttribute('data-start-template'),
-      );
-    expect(
-      screen.getByRole('button', { name: /^All, \d+ templates$/ }).getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(cards()).toContain('bakery');
-    fireEvent.click(screen.getByRole('button', { name: /^Events, \d+ templates?$/ }));
-    expect(cards()).toContain('wedding');
-    expect(cards()).not.toContain('bakery');
-    // The bakery, chosen at the start, is out of view: Make the Site waits for a template in view.
-    const makeIt = screen.getByRole<HTMLButtonElement>('button', { name: /Make the Site/ });
+    fireEvent.click(rail('start-fresh'));
+    fireEvent.click(card('start:wireframe')!);
+    const dialog = screen.getByRole('dialog', { name: 'From a livedesign Wireframe' });
+    expect(dialog.querySelector('[data-wireframe-start]')).toBeTruthy();
+    const makeIt = screen.getByRole<HTMLButtonElement>('button', { name: 'Make the Site' });
     expect(makeIt.disabled).toBe(true);
-    fireEvent.click(document.querySelector('[data-start-template="wedding"]')!);
-    expect(makeIt.disabled).toBe(false);
-    fireEvent.click(makeIt);
-    expect(host.made[0]!.settings.template).toBe('wedding');
-  });
-
-  it('finds a template by the words people use, and says when nothing matches', () => {
-    render(<StartSiteDialog />);
-    const search = screen.getByRole('textbox', { name: 'Search templates' });
-    fireEvent.change(search, { target: { value: 'sourdough' } });
-    const shown = [...document.querySelectorAll('[data-start-template]')].map((c) =>
-      c.getAttribute('data-start-template'),
-    );
-    expect(shown).toEqual(['bakery']);
-    fireEvent.change(search, { target: { value: 'zzqx' } });
-    expect(screen.getAllByText(/No templates/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'From a livedesign Wireframe' })).toBeNull();
+    expect(host.made).toEqual([]);
   });
 });
