@@ -107,12 +107,7 @@ describe('siteBarFold', () => {
   });
 });
 
-function siteWith(): {
-  site: Site;
-  home: string;
-  about: string;
-  ids: string[];
-} {
+function siteWith(): { site: Site; home: string; about: string; ids: string[] } {
   const base = blankSite('Bakery');
   const home = base.pages[0]!.id;
   const about = 'p-about';
@@ -141,22 +136,16 @@ describe('placementWords', () => {
 
   it('lands after the selected section', () => {
     const { site, ids } = siteWith();
-    expect(
-      placementWords(site, 'pricing', {
-        ...none,
-        selection: { sectionId: ids[0]! },
-      }),
-    ).toBe('after Hero');
+    expect(placementWords(site, 'pricing', { ...none, selection: { sectionId: ids[0]! } })).toBe(
+      'after Hero',
+    );
   });
 
   it("lands where the Add Section line aims, else at an empty page's end", () => {
     const { site, home, about } = siteWith();
-    expect(
-      placementWords(site, 'pricing', {
-        ...none,
-        insertAt: { pageId: home, index: 0 },
-      }),
-    ).toBe('before Hero');
+    expect(placementWords(site, 'pricing', { ...none, insertAt: { pageId: home, index: 0 } })).toBe(
+      'before Hero',
+    );
     expect(placementWords(site, 'pricing', { ...none, pageId: about })).toBe('at the end of About');
   });
 });
@@ -186,7 +175,13 @@ describe('siteBarCategories', () => {
       describe: false,
       gallery,
     });
-    expect(kinds.map((k) => k.label)).toEqual(['Intro', 'Content', 'Proof', 'Convert', 'Footers']);
+    expect(kinds.map((k) => k.label)).toEqual([
+      'Intro',
+      'Content',
+      'Proof',
+      'Convert',
+      'Footers',
+    ]);
     const every = [...SITE_GALLERIES, CONNECTED_GALLERY].flatMap((g) => g.kinds);
     expect(new Set(every).size).toBe(every.length);
     expect([...every].sort()).toEqual(
@@ -226,13 +221,7 @@ describe('siteBarCategories', () => {
   });
 
   it('disables every card for a Participant, saying why', () => {
-    siteBarCategories({
-      site,
-      inUse: new Set(),
-      canEdit: false,
-      describe: false,
-      gallery,
-    });
+    siteBarCategories({ site, inUse: new Set(), canEdit: false, describe: false, gallery });
     for (const id of ['heroes', 'content', 'proof', 'conversion', 'footers'])
       expect(drawn.get(id)!.every((g) => g.items.every((t) => t.disabled?.reason))).toBe(true);
   });
@@ -263,13 +252,9 @@ describe('siteBarCategories', () => {
     expect(cardDrags({ variant: 'header.bar', kind: 'header' })).toBe(false);
     expect(cardDrags({ variant: 'footer.big', kind: 'footer' })).toBe(false);
     expect(cardDrags({ kind: 'hero' })).toBe(false);
-    expect(
-      cardDrags({
-        variant: 'hero.split',
-        kind: 'hero',
-        disabled: { reason: 'x' },
-      }),
-    ).toBe(false);
+    expect(cardDrags({ variant: 'hero.split', kind: 'hero', disabled: { reason: 'x' } })).toBe(
+      false,
+    );
   });
 });
 

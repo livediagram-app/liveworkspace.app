@@ -145,9 +145,7 @@ test.describe('a site', () => {
     pageErrors,
   }) => {
     await page.goto(await serverNewUrl(page, '/new?blank=1'));
-    await expect(page.locator('[data-site-frame]').first()).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(page.locator('[data-site-frame]').first()).toBeVisible({ timeout: 30_000 });
     await expect(startSiteDialog(page)).toHaveCount(0);
     const site = await saved(page, () => true);
     expect(site.pages.map((p) => p.route)).toEqual(['/']);
@@ -394,10 +392,7 @@ test.describe('a site', () => {
     const sections = onPage(site, menu.id);
     expect(sections.length).toBeGreaterThan(1);
     await siteMap(page)
-      .getByRole('button', {
-        name: `Show Sections of ${menu.title}`,
-        exact: true,
-      })
+      .getByRole('button', { name: `Show Sections of ${menu.title}`, exact: true })
       .click();
     const list = page.getByRole('list', { name: `Sections of ${menu.title}` });
     await expect(list.getByRole('button')).toHaveCount(sections.length);
