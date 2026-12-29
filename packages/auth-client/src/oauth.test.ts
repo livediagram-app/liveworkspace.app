@@ -11,6 +11,9 @@ import {
   randomState,
   refreshTokens,
   signOutEverywhere,
+  TokenRequestError,
+  UNUSED_RETRY_MS,
+  withUnusedRetry,
 } from './oauth';
 
 const credentials = {
@@ -226,6 +229,63 @@ describe('refreshTokens', () => {
     const body = new URLSearchParams(String(fetchImpl.mock.calls[0]![1]?.body));
     expect(body.get('grant_type')).toBe('refresh_token');
     expect(body.get('refresh_token')).toBe('rt');
+  });
+});
+
+describe('a token request turned away unused (accounts.md "When the accounts site doesn\'t answer")', () => {
+  const refreshWith = (response: Response) =>
+    refreshTokens(
+      credentials,
+      { refreshToken: 'rt', resource: 'https://livediagram.app/api' },
+      vi.fn<typeof fetch>(async () => response),
+    ).then(
+      (): TokenRequestError => {
+        throw new Error('expected the request to fail');
+      },
+      (err: unknown) => err as TokenRequestError,
+    );
+
+  it('is unused only for a 408, 425 or 429, or the accounts site saying its sign-in is not ready', async () => {
+    for (const status of [408, 425, 429]) {
+      expect((await refreshWith(new Response('', { status }))).unused).toBe(true);
+    }
+    const notReady = Response.json({ error: 'auth_not_ready' }, { status: 503 });
+    expect((await refreshWith(notReady)).unused).toBe(true);
+    for (const response of [
+      Response.json({ error: 'auth_not_ready' }, { status: 500 }),
+      Response.json({ error: 'storage_unavailable' }, { status: 503 }),
+      Response.json(null, { status: 503 }),
+      new Response('<html>', { status: 503 }),
+      new Response('', { status: 502 }),
+      Response.json({ error: 'invalid_grant' }, { status: 400 }),
+    ]) {
+      expect((await refreshWith(response)).unused).toBe(false);
+    }
+    expect(new TokenRequestError(null, 'no answer').unused).toBe(false);
+  });
+
+  it('asks once more after UNUSED_RETRY_MS, and only then', async () => {
+    vi.useFakeTimers();
+    try {
+      const unused = new TokenRequestError(503, 'not ready', true);
+      const request = vi
+        .fn<() => Promise<string>>()
+        .mockRejectedValueOnce(unused)
+        .mockResolvedValueOnce('tokens');
+      const pending = withUnusedRetry(request);
+      await vi.advanceTimersByTimeAsync(UNUSED_RETRY_MS - 1);
+      expect(request).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await pending).toBe('tokens');
+      // Anything else fails at once, never asked again.
+      for (const err of [new TokenRequestError(500, 'down'), new Error('no token'), 'odd']) {
+        const once = vi.fn<() => Promise<string>>().mockRejectedValue(err);
+        await expect(withUnusedRetry(once)).rejects.toBe(err);
+        expect(once).toHaveBeenCalledOnce();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

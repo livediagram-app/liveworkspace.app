@@ -42,6 +42,7 @@ import {
   randomState,
   refreshTokens,
   signOutEverywhere,
+  withUnusedRetry,
   type TokenSet,
 } from './oauth';
 import {
@@ -343,15 +344,18 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     }
     let tokens: TokenSet;
     try {
-      tokens = await exchangeCode(
-        credentials(config),
-        {
-          code,
-          redirectUri: callbackUrl(env, request),
-          codeVerifier: pkce.verifier,
-          resource: config.resource,
-        },
-        accountsFetch(env.ACCOUNTS),
+      // A code turned away unused (the accounts site's own refusal before reading it) is still good: asked once more.
+      tokens = await withUnusedRetry(() =>
+        exchangeCode(
+          credentials(config),
+          {
+            code,
+            redirectUri: callbackUrl(env, request),
+            codeVerifier: pkce.verifier,
+            resource: config.resource,
+          },
+          accountsFetch(env.ACCOUNTS),
+        ),
       );
     } catch (err) {
       console.warn('[auth] code_exchange_failed', err instanceof Error ? err.message : 'unknown');
@@ -379,11 +383,15 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     }
     let tokens: TokenSet;
     try {
+      // Turned away before the token was used (accounts.md "When the accounts site doesn't answer"): asked once more,
+      // which cannot trip reuse detection. Anything that may have used it is never resent.
       const refresh = () =>
-        refreshTokens(
-          credentials(config),
-          { refreshToken, resource: config.resource },
-          accountsFetch(env.ACCOUNTS),
+        withUnusedRetry(() =>
+          refreshTokens(
+            credentials(config),
+            { refreshToken, resource: config.resource },
+            accountsFetch(env.ACCOUNTS),
+          ),
         );
       tokens = await refresh().catch(async (err: unknown) => {
         // Two tabs refreshing at once: the second meets a token the first has just rotated, before its answer is

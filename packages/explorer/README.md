@@ -319,7 +319,8 @@ Explorer words (`teamErrorMessage`). One client, `data/teams.ts`; no host writes
   row is pinned, and Leave is offered to them only when they are alone (it then deletes the team, and says so).
 - **The Audit Log** (`explorer/audit/AuditLog.tsx`), a team page's tab, for its admins alone
   ([team-audit-log.md](../../liveworkspace/docs/specs/004-index/team-audit-log.md#the-audit-log-on-a-teams-page)):
-  read when the tab opens, then the Person, Event, From and To filters, the rows by day with Show Older Events, and
+  read when the tab opens, then the Person, Event, From and To filters, the rows by day with Show Older Events (a
+  file's name a link to it, `audit/useAuditFiles.ts` checking the page's files in one `lookupItems`), and
   Export CSV, which follows `X-Next-Cursor` and saves one file (`downloadBlob` from `@liveworkspace/ui/download-blob`).
 - **Invite by Link** (`teams/InviteLinkDialog.tsx`): Turn On, then the link with Copy (it says Copied, or selects the
   field when the clipboard refuses), when it ends, New Link (the old stops working) and Turn Off.

@@ -136,6 +136,27 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
   }
 }
 
+// The kinds whose bold word is the document's own title: its name opens it (team-audit-log.md "A file's name opens
+// the file"). A connection's bold word is its address, and a team's own event has no document.
+const AUDIT_FILE_TYPES: ReadonlySet<TeamAuditEventType> = new Set<TeamAuditEventType>([
+  'shared',
+  'unshared',
+  'moved',
+  'trashed',
+  'restored',
+  'deleted',
+  'approval_requested',
+  'approval_approved',
+  'approval_changes_requested',
+  'approval_cancelled',
+  'setting_changed',
+]);
+
+/** The document a row's bold name is, so it can open it; null for a row with none (an older row with no id). */
+export function auditFileId(event: Pick<TeamAuditEvent, 'type' | 'itemId'>): string | null {
+  return AUDIT_FILE_TYPES.has(event.type) && event.itemId ? event.itemId : null;
+}
+
 // A team AI key's change (003-accounts/ai-keys.md "Changes are deliberate"), and its provider beside the label.
 const AI_KEY_CHANGE_WORDS: Readonly<Record<string, string>> = {
   set: 'added the team’s AI key',

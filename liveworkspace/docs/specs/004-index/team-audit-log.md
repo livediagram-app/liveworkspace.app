@@ -140,6 +140,20 @@ accounts says the reader is an admin, and the read would refuse them anyway.
   (its mark and name; a team's own and a connection's read liveworkspace) and the time. Rows sit under day bands
   (the reader's date) in one card, newest first; a row's time carries the UTC time as its tooltip. A closed account reads
   "Deleted account"; a person with no name reads "Someone".
+- **A file's name opens the file** (Work Tracker 2028). In a row about one of the team's documents (shared,
+  unshared, moved, trashed, restored, deleted, the four approval kinds and a setting changed), the bold name is a
+  link to the document in its own app, by its id (`itemHref`, as every Explorer row opens it), so a document renamed
+  or moved since still opens from its older rows, and the name the row shows stays the one it had then. It is an
+  ordinary link: hover and keyboard focus show it, Enter opens it, and it opens in a new tab like any other. Which
+  names link is read once a page arrives, in one `POST /items/lookup` for the page's documents (never one read per
+  row): the lookup answers only what the reader could open themselves (`GET /items/:id`'s rule), so a row never gives
+  access to a document. A document the lookup leaves out (deleted for good, moved somewhere the reader can't reach,
+  or no longer theirs to open) stays plain text, and its row adds **No longer available** beside its pill (its
+  tooltip: "It was deleted for good, or you can no longer open it"), except a `deleted` row, whose line says so
+  already. A document in the Trash stays plain text too, with **In the Trash** beside its pill (none on its own
+  `trashed` row), since it opens only once restored. A row with no document id (older rows, a team's own event, a
+  connection's, whose bold word is the address) stays plain text, and so does every name while its lookup is
+  pending or if it fails.
 - **Pages**: 50 rows, then **Show Older Events** for the next page. One that fails keeps the rows and says so, with
   Try again.
 - **Export CSV** saves every row the filters match as one file, `<team>-audit-log-<YYYY-MM-DD>.csv`: it reads the

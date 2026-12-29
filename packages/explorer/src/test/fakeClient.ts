@@ -589,6 +589,14 @@ export function createFakeIndex(
         return { events: slice, nextCursor: next };
       }),
     getItem: (id: string) => answer('getItem', [id], undefined, () => ({ item: { ...find(id) } })),
+    // Those of the ids the fake holds, in the order asked: one it doesn't hold is left out, as one out of reach is.
+    lookupItems: (ids: readonly string[]) =>
+      answer('lookupItems', [ids], undefined, () => ({
+        items: ids.flatMap((id) => {
+          const item = items.find((i) => i.id === id);
+          return item ? [{ ...item }] : [];
+        }),
+      })),
     updateItem: (id: string, input: Partial<Item>) =>
       answer('updateItem', [id, input], undefined, () => {
         const item = find(id);

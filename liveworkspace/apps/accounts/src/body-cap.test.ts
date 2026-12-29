@@ -1,6 +1,7 @@
 // The body cap on every accounts route (liveworkspace/docs/specs/003-accounts/accounts.md "How big a request may be").
 import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { settleAuth } from './auth.ts';
 import { ACCOUNTS_BODY_MAX_BYTES, withinBodyCap } from './body-cap.ts';
 import type { Env } from './env.ts';
 import worker from './index.ts';
@@ -41,6 +42,14 @@ const post = (path: string, body: BodyInit, headers: Record<string, string> = {}
     env,
     ctx,
   );
+
+// The isolate's Better Auth is settled before the first request, as an isolate past its first request has it: the
+// setup's own D1 reads (here, to a database that is down) would otherwise turn the building request's answer into 503.
+beforeAll(async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await settleAuth(env);
+  vi.restoreAllMocks();
+});
 
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});

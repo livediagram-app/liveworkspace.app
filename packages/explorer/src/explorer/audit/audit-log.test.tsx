@@ -352,6 +352,101 @@ describe('the Audit Log', () => {
     expect(screen.queryByRole('button', { name: 'Show Older Events' })).toBeNull();
   });
 
+  it('opens a file from its bold name, by its id, renamed or moved since, in every kind that names one', async () => {
+    const index = createFakeIndex({
+      audit: [
+        // Renamed since: the row keeps its old name, and still opens the file.
+        row(1, 'moved', { itemId: 'item-1', title: 'Old Name', detail: { teamId: 't1' } }),
+        row(2, 'approval_requested', { itemId: 'item-2', app: 'livediagram', title: 'Flow' }),
+        row(3, 'setting_changed', { itemId: 'item-3', title: 'Budget' }),
+        // A connection's bold word is its address, never the file.
+        row(4, 'webhook_added', {
+          itemId: 'item-1',
+          app: 'liveworkspace',
+          detail: { kind: 'slack', host: 'hooks.slack.com' },
+        }),
+        // An older row with no id stays plain.
+        row(5, 'shared', { itemId: null, title: 'No Id' }),
+      ],
+      items: [
+        makeItem(1, { teamId: 't1', title: 'New Name', folderId: 'f9' }),
+        makeItem(2, { teamId: 't1', app: 'livediagram', kind: 'canvas' }),
+        makeItem(3, { teamId: 't1' }),
+      ],
+    });
+    await open(index);
+    const link = await screen.findByRole('link', { name: 'Old Name' });
+    expect(link.getAttribute('href')).toBe('/p/item-1');
+    expect(link.className).toContain('focus-visible:outline-2');
+    expect(link.className).toContain('hover:text-brand-700');
+    expect((await screen.findByRole('link', { name: 'Flow' })).getAttribute('href')).toBe(
+      '/p/item-2',
+    );
+    expect((await screen.findByRole('link', { name: 'Budget' })).getAttribute('href')).toBe(
+      '/p/item-3',
+    );
+    expect(screen.queryByRole('link', { name: 'hooks.slack.com' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'No Id' })).toBeNull();
+    expect(screen.getByText('No Id').closest('a')).toBeNull();
+    // The page's documents in one lookup, each once, never a read a row.
+    const lookups = index.calls.filter((c) => c.method === 'lookupItems');
+    expect(lookups.map((c) => c.args[0])).toEqual([['item-1', 'item-2', 'item-3']]);
+    expect(index.count('getItem')).toBe(0);
+    expect(document.querySelector('[data-audit-file-note]')).toBeNull();
+  });
+
+  it('keeps a file the reader can’t open as plain text and says why, and one in the Trash too', async () => {
+    const index = createFakeIndex({
+      audit: [
+        // Deleted for good, or out of the reader's reach: the lookup leaves it out.
+        row(1, 'shared', { itemId: 'item-gone', title: 'Gone' }),
+        // Its own line already says it was deleted for good.
+        row(2, 'deleted', { itemId: 'item-gone2', title: 'Deleted One' }),
+        row(3, 'restored', { itemId: 'item-1', title: 'Binned' }),
+        row(4, 'trashed', { itemId: 'item-1', title: 'Binned Again' }),
+      ],
+      items: [makeItem(1, { teamId: 't1', trashedAt: Date.now(), trashReason: 'deleted' })],
+    });
+    await open(index);
+    const [gone, deleted, binned, trashed] = await waitFor(() => {
+      const found = [...document.querySelectorAll<HTMLElement>('[data-audit-event]')];
+      expect(found[0]!.querySelector('[data-audit-file-note]')).toBeTruthy();
+      return found;
+    });
+    expect(screen.queryAllByRole('link', { name: /Gone|Deleted One|Binned/ })).toEqual([]);
+    const goneNote = gone!.querySelector<HTMLElement>('[data-audit-file-note]')!;
+    expect(goneNote.textContent).toBe('No longer available');
+    expect(await hintOf(goneNote)).toContain('deleted for good, or you can no longer open it');
+    expect(deleted!.querySelector('[data-audit-file-note]')).toBeNull();
+    expect(binned!.querySelector('[data-audit-file-note]')!.textContent).toBe('In the Trash');
+    expect(trashed!.querySelector('[data-audit-file-note]')).toBeNull();
+  });
+
+  it('asks only about new files when more rows load, and leaves names plain when the lookup fails', async () => {
+    const audit = Array.from({ length: 60 }, (_, i) =>
+      row(i + 1, 'shared', { itemId: `item-${(i % 55) + 1}` }),
+    );
+    const index = createFakeIndex({
+      audit,
+      items: Array.from({ length: 55 }, (_, i) => makeItem(i + 1, { teamId: 't1' })),
+    });
+    index.fail.set('lookupItems', new IndexError(500, 'internal'));
+    await open(index);
+    await waitFor(() => expect(rows().length).toBe(50));
+    await waitFor(() => expect(index.count('lookupItems')).toBe(1));
+    expect(screen.queryAllByRole('link', { name: /^Plan / })).toEqual([]);
+    expect(document.querySelector('[data-audit-file-note]')).toBeNull();
+    index.fail.delete('lookupItems');
+    fireEvent.click(screen.getByRole('button', { name: 'Show Older Events' }));
+    await waitFor(() => expect(rows().length).toBe(60));
+    // The failed page's ids are asked again with the next page's, once each.
+    expect(await screen.findByRole('link', { name: 'Plan 60' })).toBeTruthy();
+    const asked = index.calls.filter((c) => c.method === 'lookupItems').map((c) => c.args[0]);
+    expect(asked).toHaveLength(2);
+    expect(asked[1]).toHaveLength(55);
+    expect(screen.getAllByRole('link', { name: /^Plan / })).toHaveLength(60);
+  });
+
   it('tells an admin who has just stepped down that it is the admins’ alone', async () => {
     const index = createFakeIndex();
     index.fail.set('teamAudit', new IndexError(403, 'not_team_admin'));
