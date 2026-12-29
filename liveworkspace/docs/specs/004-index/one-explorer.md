@@ -1603,8 +1603,9 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
 - **Moving items.** A live item has **Move to Folder** (a folder button on its row, beside Move to Archived, and on
   its card's menu on Home), which picks among Offline's root and its folders (the placement browser's tree, Offline's
   own); signed in, the account's places are offered too, and choosing one goes through Sync (below). A drag of a
-  Offline item onto a local folder (its sidebar row, its card) or onto Offline's own row moves it there,
-  with "Moved “X” to Y." and an Undo; onto an account folder, My Work or a team it asks to Sync, as before. Folders
+  Offline item onto a local folder (its sidebar row, its card) or onto Offline's own row moves it there, quietly as
+  any drop does ("A drop moves quietly", below); Move to Folder still says "Moved “X” to Y." with an
+  Undo. Onto an account folder, My Work or a team it asks to Sync, as before. Folders
   are not moved by dragging, as in My Work.
 - **The view.** `/explorer/offline` is Offline's root, `/explorer/offline?folder=<id>` one of its folders (an
   unknown id shows the root). The header names it (Offline, or the folder's name) after the header's Back (below), **New Folder**, and the help. The folders show
@@ -2563,8 +2564,27 @@ to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `
 right-to-left name, or one holding a bidi override, stays inside its own run and never turns the words after it
 around.
 
+**A drop moves quietly.** Dragging an item onto a folder, My Work, a team or one of Offline's folders moves it with
+no toast: the person put it there and watched it land (Work Tracker 2030, Thomas: "I really don't need a toast to tell
+me that it's moved because I actually did it"). It is the same in every space, in the page and the editors' panel, and
+in every app. What the toast did is kept:
+
+- **Screen readers hear it.** The Explorer's own polite live region (`DropSaidProvider`, `packages/explorer/src/drag/drop-said.tsx`) says "Moved “Plan” to
+  Roadmaps.", and "Moved “Plan” back to My Work." for an undo; nothing shows on screen.
+- **Undo is Cmd/Ctrl+Z**, as in a desktop file manager: it moves the last dropped item back to where it was, once.
+  It answers only while the focus is in the Explorer (the page, or the editors' panel), or nowhere in particular
+  on a page that holds one; it stands aside while the person is typing, while one of the Explorer's dialogs is open,
+  and when another handler took the key first. A press outside the Explorer (the canvas behind the panel) lets the
+  undo go, so the editor's own Cmd/Ctrl+Z is never taken; so does the item having moved again since (it is no longer
+  where it was dropped).
+- **A refusal still speaks.** A drop the index (or this browser's storage) refuses takes the item back where it was
+  and shows the refusal's error toast ("Couldn’t move “Plan”. Try again."), as Change Folder's does.
+
+A drop onto the Trash is a delete, not a move, and keeps its toast with its Undo. Change Folder, Move to Folder and
+the other menus keep their "Moved “Plan” to Roadmaps." toast with its Undo: the person did not see that one land.
+
 **Toasts with Undo are short.** The Explorer's confirmations with an Undo ("Moved “Plan” to Roadmaps.", "Moved
-“Plan” to the Trash.", a drag's move), and its one other toast with a button (a drop's Open), stay up 5 seconds
+“Plan” to the Trash."), and its one other toast with a button (a drop's Open), stay up 5 seconds
 (`EXPLORER_UNDO_TOAST_MS`), not the shared 10 for a toast with buttons, so a run of moves or deletes never piles up over the list (the owner, Work Tracker 1628). Hovering,
 focusing or hiding the page pauses them as every toast; a plain confirmation ("“Plan” restored.") times out by its
 tone, 4 seconds. A missed Undo is still a Restore in the Trash ([Toasts](../016-notifications/toasts.md) "Timing").
