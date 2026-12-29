@@ -203,7 +203,7 @@ element is still.
   (`ElementAnimationTiles.tsx` `ConceptAnimTiles`: None, Build, Pulse, Flow on a Cycle; Speed; Repeat); a concept
   graphic takes no Shape set (`animation-membership.ts` `hasOwnBodySet`).
 - Ring: Add Layer / Add Tier / Add Step / Add Satellite / Add Ring / Add Stage / Add Milestone.
-- Palette **Concepts** category (Structure band, rows with blurbs): Layer Stack, Pyramid, Funnel, Cycle, Hub, Onion,
+- Palette **Concepts** category (Structure band, a gallery of live previews; palette-top-level-categories.md "Concepts is a gallery of previews"): Layer Stack, Pyramid, Funnel, Cycle, Hub, Onion,
   Chevrons, Timeline (the Timeline's tile keeps its old id, `tools:timeline`, so a pinned layout keeps it).
 
 ## Accessibility
