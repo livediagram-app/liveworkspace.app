@@ -12,7 +12,7 @@ import {
   type SiteTheme,
   type ShuffleKeep,
 } from '@livesites/design/site';
-import { shuffleLayout } from '@livesites/templates/site';
+import { pickLayout, swapLayout } from '@livesites/templates/site';
 import { seededRandom } from '@livesites/design/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
@@ -28,24 +28,47 @@ export function themeToastText(site: Site, lead: string): string {
   return `${lead} on ${plural(site.pages.length, 'page')} and ${plural(sections, 'section')}`;
 }
 
+/** A shuffled look's layouts: each section's id to the variant its tile moves it to. */
+export type RolledLayouts = Readonly<Record<string, string>>;
+
+/** The layouts a shuffled tile moves the site's sections to, rolled once from `seed` against the site as it was when
+ *  Shuffle was pressed, so its preview and a press on it agree however the site has changed since (theme-studio.md
+ *  "Shuffle"). A section from a component, or of a kind with one layout, is left out. */
+export function rolledLayouts(site: Site, seed: number): RolledLayouts {
+  const r = seededRandom(seed);
+  const out: Record<string, string> = {};
+  for (const sec of site.sections) {
+    if (sec.componentId) continue;
+    const id = pickLayout(sec, r);
+    if (id) out[sec.id] = id;
+  }
+  return out;
+}
+
+/** The site in `theme`, each section the `layouts` name moved to its layout there (one already in it, or one added
+ *  since the roll, left as it is). Pressing a tile twice gives the same site. */
+export function applyLook(site: Site, theme: SiteTheme, layouts: RolledLayouts | null): Site {
+  const out = setTheme(site, theme);
+  if (!layouts) return out;
+  return {
+    ...out,
+    sections: out.sections.map((sec) => {
+      const to = layouts[sec.id];
+      return to && to !== sec.variant ? (swapLayout(sec, to) ?? sec) : sec;
+    }),
+  };
+}
+
 export function useApplyTheme() {
   const { site, commit } = useSite();
   const toast = useToast();
   const undo = useOptionalEditorContext()?.undo;
   return useCallback(
-    (next: SiteTheme, lead: string, opts: { layouts?: boolean; seed?: number } = {}) => {
+    (next: SiteTheme, lead: string, opts: { layouts?: RolledLayouts | null } = {}) => {
       if (!site) return;
       const before = site;
-      const r = seededRandom(opts.seed ?? Date.now());
       // One function for the toast's count and the commit, so both see the same sections.
-      const restyle = (s: Site): Site => {
-        const out = setTheme(s, next);
-        if (!opts.layouts) return out;
-        return {
-          ...out,
-          sections: out.sections.map((sec) => (sec.componentId ? sec : shuffleLayout(sec, r))),
-        };
-      };
+      const restyle = (s: Site): Site => applyLook(s, next, opts.layouts ?? null);
       const after = restyle(site);
       commit((s) => (s === site ? after : restyle(s)));
       setSiteEditor({ compare: null });

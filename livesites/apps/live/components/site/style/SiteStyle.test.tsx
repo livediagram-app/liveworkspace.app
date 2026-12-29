@@ -5,8 +5,8 @@
 // the bottom-right cluster or a toast. An Editor's alone.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { THEME_PRESETS, type Site } from '@livesites/design/site';
-import { blankSite } from '@livesites/templates/site';
+import { THEME_PRESETS, type Site, type SiteTheme } from '@livesites/design/site';
+import { blankSite, buildSection } from '@livesites/templates/site';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
 
 const held: { site: Site | null; canEdit: boolean; phone: boolean } = {
@@ -15,7 +15,12 @@ const held: { site: Site | null; canEdit: boolean; phone: boolean } = {
   phone: false,
 };
 const shuffle = vi.fn(() => setSiteEditor({ stylePicks: 7 }));
-const apply = vi.fn();
+// Applies as the real hook commits (useShuffle.ts applyLook), so the tiles see the site change under them.
+const apply = vi.fn(
+  (theme: SiteTheme, _lead: string, opts: { layouts?: Record<string, string> | null } = {}) => {
+    held.site = applyLook(held.site!, theme, opts.layouts ?? null);
+  },
+);
 const tracked = vi.fn<(...a: unknown[]) => void>();
 
 vi.mock('../useSite', () => ({
@@ -34,7 +39,14 @@ vi.mock('../useShuffle', async (orig) => ({
 }));
 vi.mock('../SiteFrame', () => ({ loadSiteFonts: vi.fn() }));
 vi.mock('./PresetPreview', () => ({
-  PresetPreview: () => <span data-preview />,
+  // What a tile draws: its theme and its sections' layouts.
+  PresetPreview: ({ cut, theme }: { cut: { site: Site }; theme: SiteTheme }) => (
+    <span
+      data-preview=""
+      data-look={JSON.stringify(theme)}
+      data-layouts={cut.site.sections.map((s) => s.variant).join(',')}
+    />
+  ),
   previewSite: (s: Site) => ({ site: s, pageId: s.pages[0]!.id }),
 }));
 vi.mock('@/lib/telemetry', () => ({ track: (...a: unknown[]) => tracked(...a) }));
@@ -46,6 +58,7 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
 }));
 
 const { SiteStyle, STYLE_KEEPS_OPEN_ON } = await import('./SiteStyle');
+const { applyLook } = await import('../useShuffle');
 
 beforeEach(() => {
   resetSiteEditorForTests();
@@ -86,8 +99,7 @@ describe('Style', () => {
     const first = THEME_PRESETS[0]!;
     fireEvent.click(region.getByRole('button', { name: new RegExp(`^${first.label}:`) }));
     expect(apply).toHaveBeenCalledWith(expect.any(Object), `${first.label} theme`, {
-      layouts: false,
-      seed: undefined,
+      layouts: null,
     });
     expect(tracked).toHaveBeenCalledWith('Theme', 'Changed', 'SitePreset');
   });
@@ -101,12 +113,42 @@ describe('Style', () => {
     const tile = region.getAllByRole('button', { pressed: false })[0]!;
     fireEvent.click(tile);
     expect(apply).toHaveBeenCalledWith(expect.any(Object), 'New look', {
-      layouts: true,
-      seed: 7,
+      layouts: expect.any(Object),
     });
     expect(tracked).toHaveBeenCalledWith('Theme', 'Changed', 'SiteShuffle');
     fireEvent.click(screen.getByRole('button', { name: 'Back to Presets' }));
     expect(siteEditorState().stylePicks).toBeNull();
+  });
+
+  it('applies exactly the shuffled tile pressed, ringing it, and leaves every tile as it was', () => {
+    const site = held.site!;
+    const home = site.pages[0]!.id;
+    held.site = {
+      ...site,
+      sections: [...site.sections, { ...buildSection('hero.centred'), pageId: home }],
+    };
+    const { rerender } = render(<SiteStyle />);
+    fireEvent.click(screen.getByRole('button', { name: 'Shuffle' }));
+    rerender(<SiteStyle />);
+    const drawn = () =>
+      [...document.querySelectorAll('[data-style-preset] [data-preview]')].map((el) => ({
+        look: el.getAttribute('data-look'),
+        layouts: el.getAttribute('data-layouts'),
+      }));
+    const rolled = drawn();
+    expect(rolled.length).toBeGreaterThan(3);
+    for (const at of [2, 0, 4, 2]) {
+      fireEvent.click(presets()[at]!);
+      rerender(<SiteStyle />);
+      // The site is what the tile drew: its theme and its sections' layouts.
+      expect(JSON.stringify(held.site.theme)).toBe(rolled[at]!.look);
+      expect(held.site.sections.map((s) => s.variant).join(',')).toBe(rolled[at]!.layouts);
+      // The tiles stay put, and the one in use is ringed.
+      expect(drawn()).toEqual(rolled);
+      expect(presets().map((el) => el.getAttribute('aria-pressed'))).toEqual(
+        rolled.map((_, i) => String(i === at)),
+      );
+    }
   });
 
   it('offers Remix beside Shuffle on a phone alone', () => {

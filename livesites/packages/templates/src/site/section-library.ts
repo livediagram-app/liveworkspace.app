@@ -290,10 +290,10 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   };
 }
 
-/** A random other variant of the section's kind, for Shuffle with Layout unkept. */
-export function shuffleLayout(section: SiteSection, rand: () => number): SiteSection {
+/** A random other variant of the section's kind, by its id, for Shuffle with Layout unkept; none when the kind has
+ *  no other. */
+export function pickLayout(section: SiteSection, rand: () => number): string | undefined {
   const options = variantsOf(section.kind).filter((v) => v.id !== section.variant);
-  if (!options.length) return section;
-  const pick = options[Math.floor(rand() * options.length)]!;
-  return swapLayout(section, pick.id) ?? section;
+  if (!options.length) return undefined;
+  return options[Math.floor(rand() * options.length)]!.id;
 }

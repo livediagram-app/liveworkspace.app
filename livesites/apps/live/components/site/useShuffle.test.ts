@@ -2,7 +2,8 @@
 // twice, and no two tiles side by side, nor one over the other in a row of three, named by the same font pairing.
 import { describe, expect, it } from 'vitest';
 import { THEME_PRESETS } from '@livesites/design/site';
-import { STYLE_PICKS, rolledLooks } from './useShuffle';
+import { blankSite, buildSection } from '@livesites/templates/site';
+import { STYLE_PICKS, applyLook, rolledLayouts, rolledLooks } from './useShuffle';
 
 const pair = (t: { type: { heading: string; body: string } }) => `${t.type.heading}|${t.type.body}`;
 
@@ -28,5 +29,30 @@ describe('rolledLooks', () => {
     const keys = looks.map((l) => JSON.stringify(l));
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys).not.toContain(JSON.stringify(theme));
+  });
+});
+
+describe('rolledLayouts and applyLook', () => {
+  const base = blankSite('Shop');
+  const site = {
+    ...base,
+    sections: [...base.sections, { ...buildSection('hero.centred'), pageId: base.pages[0]!.id }],
+  };
+  const variants = (s: typeof site) => s.sections.map((x) => x.variant);
+
+  it('moves each section to its tile’s layout from any layout the site is in now, and twice is once', () => {
+    const a = rolledLayouts(site, 11);
+    const b = rolledLayouts(site, 12);
+    expect(rolledLayouts(site, 11)).toEqual(a);
+    expect(Object.keys(a).length).toBeGreaterThan(0);
+    const theme = THEME_PRESETS[1]!.theme;
+    const onA = applyLook(site, theme, a);
+    expect(onA.theme).toEqual(theme);
+    expect(variants(onA)).toEqual(site.sections.map((x) => a[x.id] ?? x.variant));
+    expect(variants(applyLook(onA, theme, a))).toEqual(variants(onA));
+    // B from A's layouts lands where B from the site's own did.
+    expect(variants(applyLook(onA, theme, b))).toEqual(variants(applyLook(site, theme, b)));
+    // Without layouts, the theme alone.
+    expect(variants(applyLook(site, theme, null))).toEqual(variants(site));
   });
 });

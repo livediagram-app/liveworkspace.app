@@ -33,7 +33,14 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor, type StyleView } from '../site-editor-store';
 import { useSite } from '../useSite';
-import { rolledLooks, useApplyTheme, useShuffle } from '../useShuffle';
+import {
+  applyLook,
+  rolledLayouts,
+  rolledLooks,
+  useApplyTheme,
+  useShuffle,
+  type RolledLayouts,
+} from '../useShuffle';
 import { loadSiteFonts } from '../SiteFrame';
 import { KeepChips } from '../theme/theme-ui';
 import { TypeSection } from '../theme/TypeSection';
@@ -236,8 +243,10 @@ type Tile = {
   look: SiteTheme;
   ringed: boolean;
   lead: string;
-  layouts: boolean;
-  seed: number | undefined;
+  // A shuffled look's layouts, rolled with it: what its preview draws and a press applies.
+  layouts: RolledLayouts | null;
+  // What its preview draws: the site's header and first section, a shuffled look's in its layouts.
+  cut: ReturnType<typeof previewSite>;
 };
 
 /** The presets, or a shuffle's looks, six at a time in the shared carousel, as livedocuments' Quick Picks are. */
@@ -249,15 +258,32 @@ function Presets({ theme }: { theme: SiteTheme }) {
   const inUse = presetInUse(theme);
   const seed = useSiteEditor((s) => s.stylePicks);
   const keep = useSiteEditor((s) => s.keep);
-  // Shuffled, the tiles are looks rolled from the seed (rolled once per seed and what is kept, not per edit), else the
-  // named presets.
+  // Shuffled, the tiles are looks rolled from the seed with their layouts, once per seed and what is kept, from the
+  // site as it was then: applying one changes the site under the roll, never the roll (theme-studio.md "Shuffle").
   const rolled = useMemo(
-    () => (seed === null ? null : rolledLooks(theme, keep, seed)),
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site's look changes under it
+    () =>
+      seed === null || !site
+        ? null
+        : rolledLooks(theme, keep, seed).map((look, i) => ({
+            look,
+            layouts: keep.layout ? null : rolledLayouts(site, seed + i),
+          })),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a roll holds while the site changes under it
     [seed, keep],
   );
+  // The cut the previews draw: the site's header and first section, the same object while those are unchanged.
+  const cut = useMemo(() => (site ? previewSite(site) : null), [site]);
+  // A shuffled tile's cut in its own layouts, so it draws what a press on it gives.
+  const cuts = useMemo(
+    () =>
+      cut && rolled
+        ? rolled.map(({ look, layouts }) => ({ ...cut, site: applyLook(cut.site, look, layouts) }))
+        : null,
+    [cut, rolled],
+  );
+  const current = JSON.stringify(theme);
   const tiles: Tile[] =
-    rolled?.map((look, i) => {
+    rolled?.map(({ look, layouts }, i) => {
       const line = `${cap(look.shape)} corners, ${motionLine(look.motion)}`;
       return {
         id: `rolled-${i}`,
@@ -265,10 +291,10 @@ function Presets({ theme }: { theme: SiteTheme }) {
         line,
         blurb: line,
         look,
-        ringed: false,
+        ringed: JSON.stringify(look) === current,
         lead: 'New look',
-        layouts: !keep.layout,
-        seed: seed! + i,
+        layouts,
+        cut: cuts?.[i] ?? cut,
       };
     }) ??
     THEME_PRESETS.map((preset) => ({
@@ -279,11 +305,9 @@ function Presets({ theme }: { theme: SiteTheme }) {
       look: applyPreset(theme, preset),
       ringed: inUse === preset.id,
       lead: `${preset.label} theme`,
-      layouts: false,
-      seed: undefined,
+      layouts: null,
+      cut,
     }));
-  // The cut the previews draw: the site's header and first section, the same object while those are unchanged.
-  const cut = useMemo(() => (site ? previewSite(site) : null), [site]);
   useEffect(() => {
     loadSiteFonts(googleFontsHref(THEME_PRESETS.flatMap((p) => themeFonts(p.theme))));
   }, []);
@@ -335,7 +359,7 @@ function Presets({ theme }: { theme: SiteTheme }) {
             aria-label={`${tile.label}: ${tile.blurb}`}
             data-style-preset={tile.id}
             onClick={() => {
-              apply(tile.look, tile.lead, { layouts: tile.layouts, seed: tile.seed });
+              apply(tile.look, tile.lead, { layouts: tile.layouts });
               track('Theme', 'Changed', rolled ? 'SiteShuffle' : 'SitePreset');
             }}
             className="group relative flex cursor-pointer flex-col gap-0.5 rounded-lg p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -343,7 +367,7 @@ function Presets({ theme }: { theme: SiteTheme }) {
             <span
               className={`relative mb-0.5 block w-full overflow-hidden rounded-md transition-shadow ${tile.ringed ? 'ring-2 ring-brand-500 dark:ring-brand-400' : 'ring-1 ring-slate-200 group-hover:ring-slate-300 dark:ring-slate-700 dark:group-hover:ring-slate-500'}`}
             >
-              {cut ? <PresetPreview cut={cut} theme={tile.look} width={TILE} /> : null}
+              {tile.cut ? <PresetPreview cut={tile.cut} theme={tile.look} width={TILE} /> : null}
             </span>
             {/* A shuffled look's name is its pairing, which wraps to a second line rather than being cut. */}
             <span
