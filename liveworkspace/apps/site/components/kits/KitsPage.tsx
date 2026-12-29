@@ -85,7 +85,7 @@ function StepBar({ step, onBack }: { step: 0 | 1; onBack: (() => void) | null })
           className="relative -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-slate-700 transition-colors duration-micro hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-300 dark:hover:text-white"
         >
           <BackGlyph />
-          Back to Kits
+          <span className="text-optical-line">Back to Kits</span>
         </button>
       ) : (
         <span />
@@ -102,13 +102,13 @@ function StepBar({ step, onBack }: { step: 0 | 1; onBack: (() => void) | null })
               <span aria-current={current ? 'step' : undefined} className="flex items-center gap-2">
                 <span
                   aria-hidden
-                  className={`text-optical-line flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-short ${
+                  className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-short ${
                     current || done
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
                       : 'border border-slate-300 text-slate-600 dark:border-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  {i + 1}
+                  <span className="text-optical-centre">{i + 1}</span>
                 </span>
                 <span
                   className={`${current ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'} ${current ? '' : 'max-sm:sr-only'}`}

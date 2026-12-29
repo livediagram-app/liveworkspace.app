@@ -25,7 +25,7 @@ export function piecesByApp(kit: Kit): { app: App; parts: KitPart[] }[] {
 const ON_COLOUR = '#10b981';
 
 const ROW =
-  'flex w-full items-start justify-between gap-4 rounded-xl px-4 py-3.5 text-left transition-[background-color,opacity] duration-short hover:bg-slate-50 motion-reduce:transition-none dark:hover:bg-slate-800/60';
+  'flex w-full items-start justify-between gap-4 rounded-xl px-4 py-3.5 text-left transition-[background-color,opacity] duration-micro hover:bg-slate-50 motion-reduce:transition-none dark:hover:bg-slate-800/60';
 
 function PieceWords({
   part,

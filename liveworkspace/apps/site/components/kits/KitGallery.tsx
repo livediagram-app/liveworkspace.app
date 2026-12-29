@@ -8,7 +8,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { KitId } from '@liveworkspace/index-client';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
-import { prefersReducedMotion } from '@liveworkspace/ui';
+import { isComposingKey, prefersReducedMotion } from '@liveworkspace/ui';
 import { SearchInput } from '@liveworkspace/ui/search-input';
 import { explorerPath } from '@liveworkspace/explorer';
 import { KitCards, KITS } from './KitCards';
@@ -74,9 +74,10 @@ export function KitGallery({
       e.preventDefault();
       first.focus();
     } else if (e.key === 'Enter') {
+      if (isComposingKey(e.nativeEvent)) return;
       e.preventDefault();
       if (kits[0]) onPick(kits[0].id);
-    } else if (e.key === 'Escape' && query) {
+    } else if (e.key === 'Escape' && query && !isComposingKey(e.nativeEvent)) {
       e.preventDefault();
       reflow(() => onQuery(''));
     }
@@ -120,9 +121,9 @@ export function KitGallery({
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
               }`}
             >
-              {categoryLabel(c)}
+              <span className="text-optical-line">{categoryLabel(c)}</span>
               <span
-                className={`tabular-nums text-xs ${on ? 'text-white/75 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`}
+                className={`text-optical-line tabular-nums text-xs ${on ? 'text-white/75 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`}
               >
                 {counts[c]}
               </span>
