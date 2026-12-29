@@ -52,6 +52,17 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   shows between the sidebar and the right panel's lane with its margins, the frame's top under the top chrome;
   never over 100%, so a small phone is drawn at its own size and centred rather than blown up. Zoom, pan and live cursors are the
   canvas's; comments are on sections ([Comments on a section](../030-site/section-comments.md)).
+- **Opening a site moves nothing** (Thomas, 2026-12-29: "when loading the editor the page jumps around a bit for the
+  first few seconds"). The frame opens on the device the site was left at, read by the site's id in the address
+  before the load lands, never Desktop first and the remembered device a moment later. It is drawn unseen until the
+  opening Fit has placed it and the theme's fonts have loaded (its words never reflow from a fallback font), then
+  fades in where it stays (150 ms, at once under reduced motion; shown after a second however the Fit or the fonts
+  fare). Only the site's own Fit frames a site tab: Pages mode's landing frame (the empty row, at
+  another zoom) and its reframing as the chrome loads in never run there. Fit's room does not change as the chrome
+  arrives: with no right lane yet (or none at all, a Viewer's) the frame is centred as with the lane shut, so the
+  lane mounting shut never nudges the page. The top chrome that waits on the load (the category bar's categories,
+  and Publish, Share and Call in the corner card) is held unseen until the load has landed, then fades in whole, so
+  the bar is never drawn short and then pushed aside by the corner card growing.
 - Fit, choosing a page and a section brought into view leave the frame's line clear of the floating top chrome
   (the toolbar, the corner cards and a standing tray under the toolbar), measured as drawn (`topClearance`), and clear
   of the Pages sidebar at the left and the right panel at the right (`siteSideInsets`).
