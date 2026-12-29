@@ -146,10 +146,62 @@ describe('Rows', () => {
     expect(document.activeElement?.getAttribute('data-plan-card')).toBe('i2');
   });
 
-  it('shows the empty state on a board with no cards', async () => {
+  // board-layouts.md "Empty": never No Cards Yet; every column an empty section with its own Add Card.
+  const COLUMNS = presetSetup('kanban').columns;
+  const sectionOf = (name: string) =>
+    screen
+      .getByRole('list', { name: `${name}, 0 items` })
+      .closest<HTMLElement>('[data-plan-section]')!;
+
+  it('draws every column as an empty section on a board with no cards', async () => {
     draw(plan([]));
-    expect(await screen.findByText('No Cards Yet')).toBeTruthy();
-    expect(screen.getByText(/lands in Backlog/)).toBeTruthy();
+    await screen.findByRole('list', { name: `${COLUMNS[0]!.name}, 0 items` });
+    expect(screen.queryByText('No Cards Yet')).toBeNull();
+    expect(document.querySelector('[data-rows-headings]')).toBeTruthy();
+    for (const col of COLUMNS) {
+      const section = sectionOf(col.name);
+      expect(section.dataset.planStatus).toBe(col.status);
+      expect(
+        within(section).getByRole('button', { name: new RegExp(`^${col.name}`) }),
+      ).toBeTruthy();
+      expect(within(section).getAllByText('Add Card')).toHaveLength(1);
+    }
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
+
+  it('adds from an empty section into that column', async () => {
+    const value = plan([]);
+    draw(value);
+    const col = COLUMNS[2]!;
+    await screen.findByRole('list', { name: `${col.name}, 0 items` });
+    fireEvent.click(within(sectionOf(col.name)).getByText('Add Card'));
+    const box = await screen.findByRole('textbox', { name: `Card title in ${col.name}` });
+    fireEvent.change(box, { target: { value: 'Ship it' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(value.addItem).toHaveBeenCalledWith(
+      expect.objectContaining({ status: col.status, fields: { title: 'Ship it' } }),
+    );
+  });
+
+  it('shows a Viewer the empty sections with no Add Card', async () => {
+    draw(plan([], { canEdit: false, canEditCards: false }));
+    await screen.findByRole('list', { name: `${COLUMNS[0]!.name}, 0 items` });
+    for (const col of COLUMNS) expect(sectionOf(col.name)).toBeTruthy();
+    expect(screen.queryByText('Add Card')).toBeNull();
+    expect(screen.queryByText('No Cards Yet')).toBeNull();
+  });
+
+  it('folds an empty section as any section folds', async () => {
+    draw(plan([]));
+    const col = COLUMNS[1]!;
+    await screen.findByRole('list', { name: `${col.name}, 0 items` });
+    const head = within(sectionOf(col.name)).getByRole('button', {
+      name: new RegExp(`^${col.name}`),
+    });
+    fireEvent.click(head);
+    expect(head.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('list', { name: `${col.name}, 0 items` })).toBeNull();
+    expect(screen.getAllByText('Add Card')).toHaveLength(COLUMNS.length - 1);
   });
 
   it('sections by a field, and a field section keeps the card in its column', async () => {

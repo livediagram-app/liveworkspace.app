@@ -66,8 +66,9 @@ person?, status, laneKey, count, overLimit, limit?, items }`; a field section's 
 - `apps/editor/components/plan/rows/row-grid.ts`: `rowGrid(fields, types, ticks)`: the three grid templates (wide,
   tablet, phone), each field's place, the phone's meta line.
 - `apps/editor/components/plan/rows/PlanBoardRows.tsx`: the heading line and the sections (`RowsSection.tsx`, each
-  section's rows `PlanBoardRow`, memoised, in `PlanCardRun`s on a busy board), drop gaps, Add Card and the title box, the empty,
-  loading and filtered states. The section element carries `data-plan-status` and `data-plan-lane`; a row
+  section's rows `PlanBoardRow`, memoised, in `PlanCardRun`s on a busy board), drop gaps, Add Card and the title box, the
+  loading and filtered states. An empty board draws the same headings and sections (none of them holding rows),
+  never `CompactEmptyState`. The section element carries `data-plan-status` and `data-plan-lane`; a row
   `data-plan-card`, so `usePlanCardDrag`'s hit test is unchanged.
 - `apps/editor/components/plan/rows/TickCircle.tsx`, `RowFieldCell.tsx`, `RowDragGhost.tsx`, `rows-keys.ts`
   (`rowsKey`).

@@ -256,17 +256,42 @@ describe('Adding a card in Rows', () => {
     expect(value.addItem).toHaveBeenCalledWith(expect.objectContaining({ type: 'bug' }));
   });
 
-  it('gives the first card of an empty board no value of its own', async () => {
-    const LIST: ItemTypeDef = {
-      ...task,
-      fields: [...task.fields, 'f-list'],
-      custom: [{ id: 'f-list', label: 'List', kind: 'choice', options: ['Home', 'Work'] }],
-    };
+  // board-layouts.md "Empty": a board sectioned by a field shows its values' sections and No <Field>, each adding there.
+  const LIST: ItemTypeDef = {
+    ...task,
+    fields: [...task.fields, 'f-list'],
+    custom: [{ id: 'f-list', label: 'List', kind: 'choice', options: ['Home', 'Work'] }],
+  };
+  const addIn = async (section: string) => {
+    const list = await screen.findByRole('list', { name: `${section}, 0 items` });
+    const at = list.closest<HTMLElement>('[data-plan-section]')!;
+    fireEvent.click(within(at).getByText('Add Card'));
+  };
+
+  it('draws an empty board sectioned by a field as its sections, No List among them', async () => {
+    draw(plan([], { types: [LIST] }), { rows: { sectionBy: 'field', sectionField: 'f-list' } });
+    for (const name of ['Home', 'Work', 'No List'])
+      expect(await screen.findByRole('list', { name: `${name}, 0 items` })).toBeTruthy();
+    expect(screen.queryByText('No Cards Yet')).toBeNull();
+    expect(screen.getAllByText('Add Card')).toHaveLength(3);
+  });
+
+  it('gives a card added in an empty board’s No List section no value of its own', async () => {
     const listed = plan([], { types: [LIST] });
     draw(listed, { rows: { sectionBy: 'field', sectionField: 'f-list' } });
-    fireEvent.click(await screen.findByText('Add Card'));
+    await addIn('No List');
     typeTitle('Milk');
     expect(vi.mocked(listed.addItem).mock.calls[0]![0].fields).toEqual({ title: 'Milk' });
+  });
+
+  it('gives a card added in an empty board’s value section that value', async () => {
+    const listed = plan([], { types: [LIST] });
+    draw(listed, { rows: { sectionBy: 'field', sectionField: 'f-list' } });
+    await addIn('Work');
+    typeTitle('Milk');
+    expect(vi.mocked(listed.addItem).mock.calls[0]![0].fields).toEqual(
+      expect.objectContaining({ title: 'Milk', 'f-list': 'Work' }),
+    );
   });
 
   it('unfolds the section a chip opens its title box in', async () => {
@@ -278,10 +303,12 @@ describe('Adding a card in Rows', () => {
     expect(screen.getByRole('textbox', { name: 'Card title in To Do' })).toBeTruthy();
   });
 
-  it('takes a drop on an empty board: its empty state is the first column’s place', async () => {
+  it('takes a drop on an empty board in each of its sections', async () => {
     draw(plan([]));
-    const at = (await screen.findByText('No Cards Yet')).closest<HTMLElement>('[data-plan-status]');
-    expect(at?.dataset.planStatus).toBe('backlog');
+    const at = (await screen.findByRole('list', { name: 'To Do, 0 items' })).closest<HTMLElement>(
+      '[data-plan-status]',
+    );
+    expect(at?.dataset.planStatus).toBe('todo');
     expect(at?.dataset.planLane).toBe('');
   });
 });
