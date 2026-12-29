@@ -25,6 +25,15 @@ const PREVIEW = { width: 480, height: 270 };
 /** The tile's drawing: a wide section's shape, as the tile shows it. */
 const TILE = { width: 640, height: 280 };
 
+/** The gallery's widest, and its narrowest, so its family rail and two columns of designs still fit. */
+export const DESIGN_POPOVER_MAX = 312;
+const DESIGN_POPOVER_MIN = 200;
+
+/** The Design gallery's width for a tile `tile` wide: the tile's own, within the gallery's bounds. */
+export function designPopoverWidth(tile: number): number {
+  return Math.round(Math.min(DESIGN_POPOVER_MAX, Math.max(DESIGN_POPOVER_MIN, tile)));
+}
+
 /** The palette previews draw in: the frames' scheme. */
 export function usePreviewPalette(theme: SiteTheme): {
   palette: ReturnType<typeof designPaletteOf>;
@@ -62,6 +71,8 @@ export function DesignPicker({
   const [open, setOpen] = useState(false);
   // The tile the gallery hangs from, held as state so the popover reads it during render.
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  // The gallery is the tile's own width (site-editor.md), taken as it opens, so it never stands past the panel's edge.
+  const [width, setWidth] = useState(DESIGN_POPOVER_MAX);
   const { palette, paper } = usePreviewPalette(theme);
   const meta = SITE_DESIGN_META.find((d) => d.id === value.design) ?? SITE_DESIGN_META[0]!;
   const family = SITE_DESIGN_FAMILIES.find((f) => f.id === meta.family);
@@ -79,7 +90,10 @@ export function DesignPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Design: ${meta.label}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open && anchor) setWidth(designPopoverWidth(anchor.getBoundingClientRect().width));
+          setOpen((o) => !o);
+        }}
         data-design-tile={meta.id}
         className="group block w-full cursor-pointer overflow-hidden rounded-lg bg-white text-left outline-none ring-1 ring-slate-900/10 transition-shadow duration-micro hover:ring-slate-900/25 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:bg-slate-950 dark:ring-white/10 dark:hover:ring-white/25"
       >
@@ -102,7 +116,7 @@ export function DesignPicker({
         <PopoverOrSheet
           anchor={anchor}
           name="Design"
-          width={312}
+          width={width}
           align="start"
           onClose={() => setOpen(false)}
         >
