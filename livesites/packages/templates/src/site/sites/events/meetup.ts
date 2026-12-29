@@ -171,7 +171,7 @@ export const MEETUP_SITE: SiteTemplate = {
             heading: 'Why people keep coming back',
             items: [
               {
-                text: 'I gave my first ever talk here, shaking. They ran a rehearsal for me the week before. Now I speak at conferences.',
+                text: 'I gave my first talk here, shaking, after a rehearsal they ran for me. Now I speak at conferences.',
                 title: 'Hana Sato',
                 meta: 'Front-end developer, Leeds',
                 image: { art: 'portrait' },
@@ -192,7 +192,7 @@ export const MEETUP_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.row',
+          variant: 'logos.badges',
           content: {
             eyebrow: 'Fed and housed by',
             heading: 'Our sponsors',
@@ -406,7 +406,7 @@ export const MEETUP_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'What we give speakers',
             heading: 'You give us a talk, we look after you',
@@ -571,7 +571,7 @@ export const MEETUP_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.card',
+          variant: 'cta.band',
           content: {
             heading: 'Hiring web developers in Leeds?',
             body: 'There is no better room to be thanked in. Tell us what you have in mind.',
