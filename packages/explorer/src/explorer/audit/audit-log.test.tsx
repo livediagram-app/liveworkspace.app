@@ -14,6 +14,7 @@ import { Explorer } from '../Explorer';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { AUDIT_EXPORT_FILES_MAX, exportAuditCsv, streamAuditCsv } from './useAuditLog';
 import { hintOf } from '../../test/hint';
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 
 const saved = vi.hoisted(() => ({ files: [] as { blob: Blob; name: string }[] }));
 vi.mock('@liveworkspace/ui/download-blob', () => ({
@@ -238,7 +239,10 @@ describe('the Audit Log', () => {
     // Two days, two bands; the UTC time is the row's tooltip.
     expect(document.querySelectorAll('[data-audit-day]').length).toBe(2);
     expect(await hintOf(first!.querySelector('time')!)).toBe('2026-11-30 11:59 UTC');
-    expect(screen.getByText('3 events')).toBeTruthy();
+    // No count in the bar: the list's foot says in words that the list is whole.
+    expect(document.querySelector('[data-audit-foot]')!.textContent).toBe(
+      'All 3 events from the last year',
+    );
   });
 
   it('sends every filter as the read takes it, and Clear Filters reads everything again', async () => {
@@ -263,7 +267,12 @@ describe('the Audit Log', () => {
     await waitFor(() => expect(rows().length).toBe(1));
     expect(reads(index).at(-1)).toEqual({ team: 't1', person: 'user_gone', limit: 50 });
     expect(person.value).toBe('user_gone');
-    expect(screen.getByText('1 event match')).toBeTruthy();
+    expect(screen.getByText('The one event these filters match')).toBeTruthy();
+    // A set filter is tinted, so what is on is plain at a glance.
+    expect(person.closest('[data-audit-filter]')!.className).toContain('bg-brand-50');
+    expect(screen.getByLabelText('Event').closest('[data-audit-filter]')!.className).not.toContain(
+      'bg-brand-50',
+    );
     // Their name stays offered when no loaded row names them any more.
     fireEvent.change(screen.getByLabelText('Event'), { target: { value: 'deleted' } });
     expect(await screen.findByText('No events match')).toBeTruthy();
@@ -296,6 +305,32 @@ describe('the Audit Log', () => {
       }),
     );
     await waitFor(() => expect(rows().length).toBe(1));
+
+    // One Clear for both dates: it shows only while a date is set, and reads the range away.
+    const clearDates = screen.getByRole('button', { name: 'Clear the dates' });
+    expect(clearDates.className).not.toContain('invisible');
+    fireEvent.click(clearDates);
+    await waitFor(() =>
+      expect(reads(index).at(-1)).toEqual({ team: 't1', kind: 'moved', limit: 50 }),
+    );
+    expect(screen.getByLabelText<HTMLInputElement>('From').value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>('To').value).toBe('');
+    expect(document.querySelector('button[aria-label="Clear the dates"]')!.className).toContain(
+      'invisible',
+    );
+  });
+
+  it('keeps each date box a whole date wide, empty or set, with no Clear of its own inside it', async () => {
+    const index = createFakeIndex({ audit: [row(1, 'shared')] });
+    await open(index);
+    await waitFor(() => expect(rows().length).toBe(1));
+    const from = screen.getByLabelText<HTMLInputElement>('From');
+    expect(from.className).toContain('!w-[8.75rem]');
+    expect(from.className).toContain('shrink-0');
+    fireEvent.change(from, { target: { value: '2026-11-12' } });
+    expect(screen.getByLabelText<HTMLInputElement>('From').className).toContain('!w-[8.75rem]');
+    expect(screen.queryByRole('button', { name: 'Clear From' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear To' })).toBeNull();
   });
 
   it('says when nothing matches, and offers to clear the filters', async () => {
@@ -312,10 +347,10 @@ describe('the Audit Log', () => {
   it('says so when the team has no events yet', async () => {
     await open(createFakeIndex());
     expect(await screen.findByText('No audit events yet')).toBeTruthy();
-    expect(screen.getByText('No events')).toBeTruthy();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export CSV' }).disabled).toBe(
-      true,
-    );
+    // Nothing to filter or export: neither is offered.
+    expect(screen.queryByRole('button', { name: 'Export CSV' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Filter the audit log' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
   });
 
   it('disables Export CSV when a filter matches nothing, and enables it again once it does', async () => {
@@ -338,9 +373,12 @@ describe('the Audit Log', () => {
     const index = createFakeIndex({ audit });
     await open(index);
     await waitFor(() => expect(rows().length).toBe(50));
-    expect(screen.getByText('50+ events')).toBeTruthy();
+    expect(document.querySelector('[data-audit-foot]')!.textContent).toContain(
+      'Showing the newest 50 events',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Show Older Events' }));
     await waitFor(() => expect(rows().length).toBe(100));
+    expect(screen.getByText('Showing the newest 100 events')).toBeTruthy();
     expect(reads(index).at(-1)).toEqual({ team: 't1', limit: 50, cursor: '50' });
     index.fail.set('teamAudit', new IndexError(500, 'internal'));
     fireEvent.click(screen.getByRole('button', { name: 'Show Older Events' }));
@@ -350,6 +388,7 @@ describe('the Audit Log', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(rows().length).toBe(120));
     expect(screen.queryByRole('button', { name: 'Show Older Events' })).toBeNull();
+    expect(screen.getByText('All 120 events from the last year')).toBeTruthy();
   });
 
   it('opens a file from its bold name, by its id, renamed or moved since, in every kind that names one', async () => {
@@ -467,19 +506,39 @@ describe('the Audit Log', () => {
     await waitFor(() => expect(rows().length).toBe(1));
   });
 
-  it('folds the filters behind Filters on a phone, and says when one is set', async () => {
-    const index = createFakeIndex({ audit: [row(1, 'shared')] });
+  it('folds the fields behind Filters in a narrow pane, which opens them in a sheet and counts those set', async () => {
+    const index = createFakeIndex({
+      audit: [row(1, 'shared'), row(2, 'moved', { occurredAt: at(10) })],
+    });
     await open(index);
-    await waitFor(() => expect(rows().length).toBe(1));
+    await waitFor(() => expect(rows().length).toBe(2));
     const toggle = screen.getByRole('button', { name: 'Filters' });
+    // The row of fields shows from a 42rem pane; below it, Filters stands in.
     const group = screen.getByRole('group', { name: 'Filter the audit log' });
+    expect(group.className).toContain('@min-[42rem]/audit:flex');
+    expect(toggle.className).toContain('@min-[42rem]/audit:hidden');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(group.className).toContain('max-sm:hidden');
     fireEvent.click(toggle);
+    const sheet = await screen.findByRole('dialog', { name: 'Filters' });
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(group.className).not.toContain('max-sm:hidden');
-    fireEvent.change(screen.getByLabelText('Event'), { target: { value: 'shared' } });
-    expect(await screen.findByRole('button', { name: 'Filters On' })).toBeTruthy();
+    fireEvent.change(within(sheet).getByLabelText('Event'), { target: { value: 'moved' } });
+    await waitFor(() => expect(rows().length).toBe(1));
+    fireEvent.change(within(sheet).getByLabelText('Person'), { target: { value: 'user_ann' } });
+    fireEvent.change(within(sheet).getByLabelText('From'), { target: { value: '2026-11-01' } });
+    fireEvent.change(within(sheet).getByLabelText('To'), { target: { value: '2026-11-20' } });
+    expect(await screen.findByRole('button', { name: 'Filters, 4 on' })).toBeTruthy();
+    // What is on, in words, under the button.
+    const day = (d: number) => DAY_MONTH_YEAR.format(new Date(2026, 10, d));
+    expect(document.querySelector('[data-audit-filters-on]')!.textContent).toBe(
+      `Ann Lee, Moved, ${day(1)} to ${day(20)}`,
+    );
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Clear Dates' }));
+    expect(await screen.findByRole('button', { name: 'Filters, 2 on' })).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Clear All' }));
+    expect(await screen.findByRole('button', { name: 'Filters' })).toBeTruthy();
+    await waitFor(() => expect(rows().length).toBe(2));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull());
   });
 
   it('links its help article in the same help centre as the team’s', async () => {
@@ -489,8 +548,67 @@ describe('the Audit Log', () => {
       () => 'https://x.test/help/explorer/team-spaces/',
       'audit',
     );
-    const help = await screen.findByRole('link', { name: 'Help: the audit log' });
+    const help = await screen.findByRole('link', { name: 'Help: the Audit Log' });
     expect(help.getAttribute('href')).toBe('https://x.test/help/collaboration/teams/audit-log/');
+    // A bordered Help button, the Explorer's own, never a bare question mark.
+    expect(help.className).toContain('border-slate-200');
+    expect(help.querySelector('svg')).toBeTruthy();
+  });
+
+  it('puts Help and Export CSV at the tab bar’s right end from lg, and keeps Help there with nothing logged', async () => {
+    const was = window.matchMedia;
+    const wide = (query: string) => ({
+      matches: query.includes('min-width: 1024px'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    window.matchMedia = wide as unknown as typeof window.matchMedia;
+    try {
+      const index = createFakeIndex({ audit: [row(1, 'shared')] });
+      const view = renderTeam(
+        index,
+        details(),
+        () => 'https://x.test/help/explorer/team-spaces/',
+        'audit',
+      );
+      await waitFor(() => expect(rows().length).toBe(1));
+      const bar = document.querySelector<HTMLElement>('[data-space-tabs-controls]')!;
+      expect(within(bar).getByRole('link', { name: 'Help: the Audit Log' }).textContent).toBe(
+        'Help',
+      );
+      expect(within(bar).getByRole('button', { name: 'Export CSV' })).toBeTruthy();
+      // Not also on the row.
+      const toolbar = document.querySelector<HTMLElement>('[data-audit-toolbar]')!;
+      expect(within(toolbar).queryByRole('button', { name: 'Export CSV' })).toBeNull();
+      view.unmount();
+
+      renderTeam(
+        createFakeIndex(),
+        details(),
+        () => 'https://x.test/help/explorer/team-spaces/',
+        'audit',
+      );
+      expect(await screen.findByText('No audit events yet')).toBeTruthy();
+      const empty = document.querySelector<HTMLElement>('[data-space-tabs-controls]')!;
+      expect(within(empty).getByRole('link', { name: 'Help: the Audit Log' })).toBeTruthy();
+      expect(within(empty).queryByRole('button', { name: 'Export CSV' })).toBeNull();
+    } finally {
+      window.matchMedia = was;
+    }
+  });
+
+  it('keeps Help on the row, as its glyph, with nothing logged below lg', async () => {
+    renderTeam(
+      createFakeIndex(),
+      details(),
+      () => 'https://x.test/help/explorer/team-spaces/',
+      'audit',
+    );
+    expect(await screen.findByText('No audit events yet')).toBeTruthy();
+    const help = screen.getByRole('link', { name: 'Help: the Audit Log' });
+    expect(help.textContent).toBe('');
+    expect(help.closest('[data-space-tabs-controls]')).toBeNull();
   });
 
   it('exports every file the filters match as one CSV under one header', async () => {

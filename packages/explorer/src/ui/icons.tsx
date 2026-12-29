@@ -605,6 +605,8 @@ export const DownloadIcon = lucide(
   <path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />,
   14,
 );
+// The Audit Log's Filters button (team-audit-log.md "One toolbar row"): lucide's list-filter.
+export const FilterLinesIcon = lucide(<path d="M3 6h18M7 12h10M10 18h4" />, 14);
 export const ChevronLeftIcon = lucide(<path d="m15 18-6-6 6-6" />, 14);
 export const CircleCheckIcon = lucide(
   <>

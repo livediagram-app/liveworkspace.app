@@ -283,17 +283,29 @@ function HeroCorner({ onHide }: { onHide?: () => void }) {
 }
 
 /** livediagram's Help button: a neutral bordered button with the help glyph, opening the article in a new
- *  tab. */
-export function HelpButton({ href }: { href: string }) {
+ *  tab. `label` names what it helps with to assistive technology ("Help: the Audit Log"); `glyphOnly` draws the
+ *  glyph alone in a square of the row's height (`className` sets it), where a narrow row has no room for the word. */
+export function HelpButton({
+  href,
+  label,
+  glyphOnly = false,
+  className = '',
+}: {
+  href: string;
+  label?: string;
+  glyphOnly?: boolean;
+  className?: string;
+}) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className={`relative touch-target-y inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`}
+      aria-label={label}
+      className={`relative touch-target-y inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white ${glyphOnly ? 'justify-center' : 'gap-1.5 px-3 py-1.5'} ${FOCUS_RING} ${className}`}
     >
       <HelpMarkIcon />
-      <span>{HERO_COPY.help}</span>
+      {glyphOnly ? null : <span>{HERO_COPY.help}</span>}
     </a>
   );
 }
