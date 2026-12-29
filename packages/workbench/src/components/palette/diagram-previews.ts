@@ -23,12 +23,35 @@ const WIDE_MIN_UNITS = 480;
 // A preview is a few kilobytes; this many covers every gallery tile in both halves and several looks.
 export const PREVIEW_CACHE_LIMIT = 120;
 
-/** Whether a drawn picture is a big strip, from its root's size (no size: not). */
+/** Whether a drawn picture is a big strip, from its root's size (no size: not). Read by a left-to-right scan of the
+ *  root tag, never a regular expression, so a long or hostile document costs one pass. */
 export function isStripSvg(svg: string): boolean {
-  const size = /^<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/.exec(svg);
-  if (!size) return false;
-  const [width, height] = [Number(size[1]), Number(size[2])];
+  if (!svg.startsWith('<svg')) return false;
+  const end = svg.indexOf('>');
+  const root = end < 0 ? svg : svg.slice(0, end);
+  const width = rootSize(root, 'width');
+  const height = rootSize(root, 'height');
+  if (width === null || height === null || height <= 0) return false;
   return width >= WIDE_MIN_UNITS && width / height >= WIDE_ASPECT;
+}
+
+const isSpace = (c: string | undefined) => c === ' ' || c === '\t' || c === '\n' || c === '\r';
+
+// An attribute's number on the root tag (`width="640"`), the attribute named after white space; null when it has
+// none or its value is not a number of digits and dots.
+function rootSize(root: string, name: string): number | null {
+  const opener = `${name}="`;
+  for (let at = root.indexOf(opener); at >= 0; at = root.indexOf(opener, at + 1)) {
+    if (!isSpace(root[at - 1])) continue;
+    const start = at + opener.length;
+    const close = root.indexOf('"', start);
+    if (close < 0) return null;
+    const value = root.slice(start, close);
+    for (const c of value) if (c !== '.' && (c < '0' || c > '9')) return null;
+    const n = Number(value);
+    return value !== '' && Number.isFinite(n) ? n : null;
+  }
+  return null;
 }
 
 /** A look's identity, from the fields it is drawn in: two looks with the same key draw the same previews. */

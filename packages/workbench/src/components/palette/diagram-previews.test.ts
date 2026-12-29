@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { createDiagramPreviews, isStripSvg, previewLookKey } from './diagram-previews';
 
 // The shared side of a Diagrams (Concepts) gallery's pictures (Work Trackers 1922 and 1955): drawn once per tile,
@@ -47,6 +48,25 @@ describe('a strip', () => {
     expect(isStripSvg(svg(400, 100))).toBe(false);
     expect(isStripSvg(svg(600, 300))).toBe(false);
     expect(isStripSvg('<svg></svg>')).toBe(false);
+    expect(isStripSvg('<rect width="600" height="100"/>')).toBe(false);
+    // Only an attribute named after white space, with a number of digits and dots, counts.
+    expect(isStripSvg('<svg data-width="600" width="600" height="200">')).toBe(true);
+    expect(isStripSvg('<svg width="6e2" height="200">')).toBe(false);
+    expect(isStripSvg('<svg width="" height="200">')).toBe(false);
+    expect(isStripSvg('<svg width="600" height="0">')).toBe(false);
+    expect(isStripSvg('<svg width="600" height="2')).toBe(false);
+    // The root tag only: a size on a later element is not the picture's.
+    expect(isStripSvg('<svg><rect width="600" height="100"/></svg>')).toBe(false);
+  });
+
+  it('reads a long, hostile root in one pass', () => {
+    const hostile = '<svg' + '\twidth=".'.repeat(50_000);
+    const unclosed = '<svg' + ' width'.repeat(50_000) + ' height="1"';
+    const ms = cpuMsOf(() => {
+      expect(isStripSvg(hostile)).toBe(false);
+      expect(isStripSvg(unclosed)).toBe(false);
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(50));
   });
 });
 
