@@ -215,7 +215,8 @@ another site, is refused. With no secret set the check fails closed: nothing is 
   build, the form, the site's address as the visitor knows it, and the page to come back to, and answers `303` to
   `<app origin>/live/_check/<id>`. No answer ever rides in a URL. At most 5 checks a minute are kept per network
   (`CHECK_RATE_LIMITER` on the host); past that the post is sent back at the form's failed message. A script's post
-  (`Accept: application/json`) can't be checked and gets the refusal as JSON, status 403.
+  (`Accept: application/json`) can't be checked and gets the refusal as JSON, status 403. A post that already carries
+  a token (`cf-turnstile-response`, only ever made on the check page) is checked and passed on at once.
 - **The check page**, `GET /live/_check/<id>` on the app's host (the router forwards `/live/_check/*` to the host,
   [Router](../016-platform/router-app.md) "Published sites"): the livesites mark, "One More Step", one line naming the
   site's address ("Confirm you're a person to send your message to harbour.example.", "your answers" for a Form

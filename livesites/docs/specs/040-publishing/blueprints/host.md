@@ -19,7 +19,8 @@ Derived from [Hosting](../hosting.md) and [Abuse](../abuse.md) "Reporting a site
 | `src/report.ts`        | Reads the report form's `POST` and forwards it to the api                                                                                                                 |
 | `src/forms.ts`         | `POST /_form/<code>`: the build's forms, honeypot, time trap, then a kept check; `deliverForm` checks the token and passes the answers to liveplanner                     |
 | `src/contact.ts`       | `POST /_contact/<section id>`: the same for a Contact form; `deliverContact` passes the answers and token to the api                                                      |
-| `src/challenge.ts`     | The person check: `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), the check page and its files, `answerCheck` (take once, return address, deliver)          |
+| `src/challenge.ts`     | The check page and its expired page, their policy and script, `siteKeyOf`, `checkFormToken`                                                                               |
+| `src/check.ts`         | `keepCheck` (KV `check:<id>`, 10 minutes, per-network limit), `answerCheck` (the page, its files, its post: take once, the way back, deliver)                             |
 | `src/content-types.ts` | Extension to content type                                                                                                                                                 |
 
 ## Bindings
