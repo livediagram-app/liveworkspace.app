@@ -104,10 +104,13 @@ test.describe('menus by keyboard', () => {
     pageErrors,
   }) => {
     await startSite(page, { blank: true });
-    // No header bar (experiment): the logo has a card of its own beside the menu card (MenuCardLogo).
+    // No header bar (experiment): the logo has a card of its own beside the menu card (MenuCardLogo), or, with the
+    // menu card heading the docked Pages sidebar, leads the card's band (ToolbarMenuCard's data-logo-in-band).
     const header = page.locator('[data-toolbar-menu]').locator('..');
-    // The logo card's link: the canvas's own "Built with livesites" line links home too.
-    const logo = page.locator('[data-logo-card]').getByRole('link', { name: 'livesites' });
+    // The logo's own link: the canvas's "Built with livesites" line links home too.
+    const logo = page
+      .locator('[data-logo-card], [data-logo-in-band]')
+      .getByRole('link', { name: 'livesites', exact: true });
     await untilHydrated(logo);
     await logo.hover();
     await logo.focus();

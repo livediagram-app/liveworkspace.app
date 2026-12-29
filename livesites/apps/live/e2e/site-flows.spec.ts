@@ -440,11 +440,13 @@ test.describe('a site', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await startSite(page, { blank: true });
-    // A section selected opens Design in the right panel.
+    // A section selected opens Design in the right panel. A blank site's page is its header and footer with the
+    // empty page card between them, so the press lands on the header, at its left end, clear of the Style popover
+    // that opens over the frame's middle below.
     await pageRows(page)
       .first()
       .locator('[data-site-frame="desktop"]')
-      .click({ position: { x: 400, y: 300 } });
+      .click({ position: { x: 12, y: 12 } });
     const panel = page.locator('[data-site-right-panel]');
     await expect(panel).toBeVisible();
     const card = page.locator('[data-corner-actions]');
@@ -457,12 +459,16 @@ test.describe('a site', () => {
         return Math.abs(c.x + c.width - (p.x + p.width)) <= 12 && c.y < p.y + 80;
       })
       .toBe(true);
-    // The frame is fitted into the room between the Pages sidebar and the panel.
-    const frame = (await pageRows(page).first().locator('[data-site-frame]').boundingBox())!;
-    const sidebar = (await page.getByRole('complementary', { name: 'Pages' }).boundingBox())!;
-    const p = (await panel.boundingBox())!;
-    expect(frame.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width);
-    expect(frame.x + frame.width).toBeLessThanOrEqual(p.x + 1);
+    // The frame is fitted into the room between the Pages sidebar and the panel: the refit glides there as the
+    // panel opens, so it is read once it has settled.
+    await expect
+      .poll(async () => {
+        const frame = (await pageRows(page).first().locator('[data-site-frame]').boundingBox())!;
+        const sidebar = (await page.getByRole('complementary', { name: 'Pages' }).boundingBox())!;
+        const p = (await panel.boundingBox())!;
+        return frame.x >= sidebar.x + sidebar.width && frame.x + frame.width <= p.x + 1;
+      })
+      .toBe(true);
     // Style is a popover beside it, never the panel's: the panel and the card stay joined while it is open.
     await page.getByRole('button', { name: 'Style', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Style' })).toBeVisible();
@@ -471,7 +477,7 @@ test.describe('a site', () => {
     await pageRows(page)
       .first()
       .locator('[data-site-frame="desktop"]')
-      .click({ position: { x: 400, y: 300 } });
+      .click({ position: { x: 12, y: 12 } });
     await expect(page.getByRole('dialog', { name: 'Style' })).toHaveCount(0);
     await expect(panel).toBeVisible();
     // Nothing selected lets the card stand alone again.

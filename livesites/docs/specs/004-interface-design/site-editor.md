@@ -41,7 +41,9 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   expected the page to be centred in the space"). The panel opening, shutting or changing width
   fits again, gliding (at once under reduced motion), unless the person has scrolled or zoomed since the last Fit,
   whose view is then kept (Thomas, 2026-12-29: "when the right sidebar is not open, I want the content centred in
-  the viewport, when its open, fit it between the two - unless the user has a custom scroll position / size"). Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
+  the viewport, when its open, fit it between the two - unless the user has a custom scroll position / size"). A Fit's glide is never stopped part way by the
+  editor's own settling of an earlier Fit (the panel opened just after the site did): that waits, and the glide
+  settles when it ends. Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
   menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). **Every change of device zooms to the
   frame's width** (Thomas, 2026-12-20: "when I change the screen size in the top left control, always zoom to width"):
   a device picked, Portrait or Landscape, Custom's width or height, and 1, 2 and 3 all run Fit, so the whole width

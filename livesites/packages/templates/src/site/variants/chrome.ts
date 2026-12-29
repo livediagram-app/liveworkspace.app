@@ -139,10 +139,11 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
             // Inset from the bar's rounded end, so the brand clears its curve.
             stack({ gap: 'none', padding: 'xs' }, [brand(c)], 'Start'),
             // The button is a pill too, inset as the brand is, so it follows the bar's rounded end rather than
-            // butting a square corner into its curve (Thomas, 2026-12-29: "start free button looks broken").
+            // butting a square corner into its curve (Thomas, 2026-12-29: "start free button looks broken"). A phone
+            // hides the button, so the inset goes there and the brand keeps the room to stay on one line.
             row({ gap: 'xl', align: 'center', padding: 'xs' }, [nav(), pillButton(c)], 'Actions', {
               tablet: { gap: 'md' },
-              phone: { direction: 'row', gap: 'sm' },
+              phone: { direction: 'row', gap: 'sm', padding: 'none' },
             }),
           ],
           'Bar',

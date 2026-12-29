@@ -185,10 +185,9 @@ export function SitePagesSidebar({ peek }: { peek?: Peek } = {}) {
               onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
               className={`optical-edges @container ${CONTENTS_FOOT_BUTTON} ${CONTENTS_FOOT_IDLE} h-[38px] w-full min-w-0 px-2.5`}
             >
-              {/* At the sidebar's narrowest the + gives way, so the words stay whole beside Preview and Collapse. */}
-              <span className="flex shrink-0 @max-[85px]:hidden">
-                <Plus />
-              </span>
+              {/* At the sidebar's narrowest the + gives way, so the words stay whole beside Preview and Collapse. The
+                  svg stays the button's own first child, so optical-edges still pulls it in by its blank margin. */}
+              <Plus className="shrink-0 @max-[85px]:hidden" />
               <span className="truncate">Add Page</span>
             </button>
           </HoverCard>

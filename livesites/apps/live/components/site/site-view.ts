@@ -359,6 +359,9 @@ function settle(
   if (!canvas || !viewport || typeof window === 'undefined') return;
   window.setTimeout(() => {
     if (!row.isConnected) return;
+    // A Fit gliding meanwhile (the right panel opening just after the editor opened) settles itself when it ends;
+    // moving the view now would stop its glide part way, the frame left half zoomed under the panel.
+    if (viewFrame !== null) return;
     const box = canvas.getBoundingClientRect();
     const shift = clearShift(rowTextTop(row), box.top, topClearance(box));
     if (shift <= 0) return;
