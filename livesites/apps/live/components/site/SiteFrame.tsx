@@ -14,6 +14,7 @@ import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { deferPictures, fillPictures } from './pictures/site-pictures';
 import { selectForTyping } from './text-caret';
+import { onHeaderMenu } from './add-line';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export type FramePick = {
@@ -387,6 +388,9 @@ function SiteFrameImpl(props: Props) {
         const sectionId = sectionEl?.getAttribute('data-section');
         if (!sectionId || !hostRef.current) return;
         e.preventDefault();
+        // The press is kept from moving focus (no text selection, no drag), so a panel or the Pages sidebar that held
+        // it would keep the keys: hand them back to the canvas.
+        releaseFocus(hostRef.current);
         if (e.detail >= 2) editPress.current = { x: e.clientX, y: e.clientY, at: Date.now() };
         props.onPick({
           sectionId,
@@ -431,8 +435,11 @@ function SiteFrameImpl(props: Props) {
           );
         }
         if (props.onHoverSection && hostRef.current) {
-          const id = sectionEl?.getAttribute('data-section') ?? null;
-          props.onHoverSection(id, sectionEl ? boxOf(sectionEl, hostRef.current, scaleOf()) : null);
+          // On a header's dropdown (a page's links under its parent) no section is pointed at: the Add Section line
+          // along the header's foot would cross the open menu and cover its links (site-editor.md "Sections").
+          const at = onHeaderMenu(e.nativeEvent.composedPath()) ? null : sectionEl;
+          const id = at?.getAttribute('data-section') ?? null;
+          props.onHoverSection(id, at ? boxOf(at, hostRef.current, scaleOf()) : null);
         }
       }}
       onPointerLeave={() => {
@@ -451,3 +458,11 @@ function SiteFrameImpl(props: Props) {
 }
 
 export const SiteFrame = memo(SiteFrameImpl);
+
+/** Blurs whatever outside the frame holds focus (a Pages sidebar row, a panel's field), so the canvas's keys act on
+ *  what a press on the frame selects. Words being typed in the frame keep it. */
+export function releaseFocus(frame: HTMLElement): void {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active !== document.body && !frame.contains(active))
+    active.blur();
+}

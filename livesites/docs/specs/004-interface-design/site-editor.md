@@ -70,7 +70,8 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 ## Sections
 
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
-  footer: at its end), a dashed line across the frame with an Add Section pill. The pill aims the next section at
+  footer: at its end), a dashed line across the frame with an Add Section pill. On a header's dropdown (a page's
+  links under its parent) there is no line, so it never crosses the open menu. The pill aims the next section at
   that place and opens a short menu at the pill: the bar's galleries (Intro, Content, Proof, Convert, Footers), then
   Connected, then Saved when the site has components, a grid of two columns (368 px wide), one boxed tile each, its glyph, name and kinds centred in it, the kinds in a quiet line under the name
   (Proof: Testimonials, Logos, Stats), never a long list of every kind. Choosing one opens that gallery, its kinds on
