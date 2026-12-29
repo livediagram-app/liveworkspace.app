@@ -35,6 +35,25 @@ export function parseSendTo(v: unknown): ContactSendTo | undefined {
   return { kind: 'plan', planId, cardTypeId, status, ...(planName ? { planName } : {}) };
 }
 
+/** A section's stored destination: a complete one, or Plan chosen with its plan, type or column still to pick (kept
+ *  so the choice sticks; the build reads it with parseSendTo, which sends an incomplete one to email). */
+export function parseStoredSendTo(v: unknown): ContactSendTo | undefined {
+  const whole = parseSendTo(v);
+  if (whole || !v || typeof v !== 'object') return whole;
+  const r = v as Record<string, unknown>;
+  if (r.kind !== 'plan') return undefined;
+  const id = (x: unknown) => (typeof x === 'string' && ID.test(x) ? x : '');
+  const planId = id(r.planId);
+  const planName = planId ? str(r.planName, NAME_MAX) : null;
+  return {
+    kind: 'plan',
+    planId,
+    cardTypeId: planId ? id(r.cardTypeId) : '',
+    status: planId ? (str(r.status, STATUS_MAX) ?? '') : '',
+    ...(planName ? { planName } : {}),
+  };
+}
+
 /** Where the section's answers go: its own choice, else the owner's account email. */
 export const sendToOf = (section: Pick<SiteSection, 'sendTo'>): ContactSendTo =>
   section.sendTo ?? { kind: 'email' };

@@ -3,7 +3,7 @@
 // through here before anything draws it.
 import { parseSource } from './connected';
 import { parseBackground } from './fills';
-import { parseSendTo } from './contact';
+import { parseStoredSendTo } from './contact';
 import { parseAnim, parseHover } from './animation';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
@@ -304,7 +304,7 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
     const source = parseSource(s.kind, raw.source);
     if (source) s.source = source;
     if (s.kind === 'contact') {
-      const sendTo = parseSendTo(raw.sendTo);
+      const sendTo = parseStoredSendTo(raw.sendTo);
       if (sendTo) s.sendTo = sendTo;
     }
     sections.push(s);

@@ -6,6 +6,7 @@ import {
   defaultSiteTheme,
   hostContacts,
   parseSendTo,
+  parseStoredSendTo,
   parseSite,
   renderSitePage,
   type Site,
@@ -121,6 +122,29 @@ describe('where the answers go', () => {
       defaultSiteTheme(),
     );
     expect(site?.sections[0]?.sendTo).toEqual({ kind: 'email' });
+  });
+
+  it('keeps Plan chosen before its plan is picked, and builds it as email', () => {
+    const chosen = { kind: 'plan', planId: '', cardTypeId: '', status: '' } as const;
+    const site = parseSite(
+      JSON.parse(JSON.stringify(siteWith({ sendTo: chosen }))),
+      defaultSiteTheme(),
+    );
+    expect(site?.sections[0]?.sendTo).toEqual(chosen);
+    expect(hostContacts(site!)?.sec_1?.sendTo).toEqual({ kind: 'email' });
+    expect(parseStoredSendTo({ kind: 'plan', planId: 'p1', planName: 'Leads' })).toEqual({
+      kind: 'plan',
+      planId: 'p1',
+      planName: 'Leads',
+      cardTypeId: '',
+      status: '',
+    });
+    expect(
+      parseStoredSendTo({ kind: 'plan', planId: 'bad id', cardTypeId: 'x', status: 'y' }),
+    ).toEqual(chosen);
+    expect(parseStoredSendTo({ kind: 'email' })).toEqual({ kind: 'email' });
+    expect(parseStoredSendTo({ kind: 'fax' })).toBeUndefined();
+    expect(parseStoredSendTo(null)).toBeUndefined();
   });
 
   it('has no forms to name on a site without a Contact form', () => {

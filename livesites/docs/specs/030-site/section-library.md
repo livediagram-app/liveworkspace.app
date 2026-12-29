@@ -173,7 +173,9 @@ the section lays them out). In the editor the form stays a drawing and sends not
   answer by label; the visitor's address, when there is one, is its From email; it is made by "<site name> contact
   form" at the foot of its column. A plan the owner can no longer edit whole, or a type or column that is gone, takes
   nothing, and the visitor is told it couldn't be sent. Until a plan, type and status are all chosen, the published
-  form emails the owner.
+  form emails the owner. Choosing Plan is kept as soon as it is chosen, before any plan is picked (a reload or another
+  editor still sees Plan), and What Gets Published says the form sends to email until its plan is chosen
+  ([Publishing](../040-publishing/publishing.md) "The Publish panel" 5).
 
 **A plan made for the answers** (Thomas, 2026-12-29: "should offer to create one configured correctly for them"). With
 Plan chosen, the panel offers to make the plan rather than send the person to liveplanner first:
