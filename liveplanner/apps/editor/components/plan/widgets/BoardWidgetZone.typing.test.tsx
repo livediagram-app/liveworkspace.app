@@ -13,7 +13,7 @@ import { BoardWidgetZone } from './BoardWidgetZone';
 afterEach(cleanup);
 
 // The header's cap on the zone, and the widths jsdom has no layout for: each widget 100 px, the Filter 200 (234 with
-// its Save), the + and Edit Widgets 28 px each, More 70 px, the compact Filter 30.
+// its Save), the + 28 px, More 70 px, the compact Filter 30.
 let cap = 1000;
 let observers: (() => void)[] = [];
 beforeEach(() => {
@@ -111,13 +111,13 @@ describe('typing in the Filter one key at a time', () => {
     expect(first.value).toBe('login');
     const zone = document.querySelector<HTMLElement>('[data-widget-zone]')!;
     expect(zone.hasAttribute('data-widget-zone-pinned')).toBe(false);
-    // Every widget and the buttons: 100 + 100 + 234 + 56, and four gaps.
-    expect(zone.style.width).toBe('514px');
+    // Every widget and the +: 100 + 100 + 234 + 28, and three gaps.
+    expect(zone.style.width).toBe('480px');
   });
 
   it('still pins the Filter when the header cannot give the zone that room', () => {
-    // Room for the Filter as it was (480) but not with its Save (514).
-    cap = 490;
+    // Room for the Filter as it was (446) but not with its Save (480).
+    cap = 456;
     render(<Board />);
     field().focus();
     press('l');

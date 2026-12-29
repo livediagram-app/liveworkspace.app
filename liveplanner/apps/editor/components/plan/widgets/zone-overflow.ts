@@ -64,7 +64,7 @@ type FitInput = {
   widths: ReadonlyMap<BoardWidgetId, number>;
   // The zone's room across.
   room: number;
-  // The widths of the zone's buttons after the widgets (the + and Edit Widgets), none for someone who may not edit.
+  // The widths of the zone's buttons after the widgets (the +), none for someone who may not edit.
   controls: readonly number[];
   // More's width, unpressed.
   more: number;

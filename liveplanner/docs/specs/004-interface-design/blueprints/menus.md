@@ -143,6 +143,7 @@ Options: `onClose()`, `onEscape?()` (default `onClose`), `trigger?`, `label: str
 | `ContextMenu`                                 | Control, `label` prop                                | None: the focused element at open |
 | `TabMenu` (workbench)                         | Control, "Tab menu" / "Canvas menu"                  | `anchor` (tab ⋯) or none (canvas) |
 | Custom colour menu (`ColourPicker`)           | Command, "<colour> menu"                             | The swatch                        |
+| `WidgetMenu` (plan, `widget-menu/`)           | Control, "Widget menu", on `ContextMenu`             | The focused widget at open        |
 | `ElementEllipsisMenu`                         | `kind` prop                                          | Its ⋯                             |
 | `ZoomMenu`                                    | Command, `initialFocus` `none` on hover              | The percentage button             |
 | `AuthControls`, `EmbedChrome`, `SiteSwitcher` | Command                                              | Their trigger                     |
@@ -185,7 +186,9 @@ export function isInMenuSurface(target: EventTarget | null): boolean;
 ```
 
 - `PortalMenu` gains `surface?: MenuKind`, `label?: string`, `initialFocus?: MenuInitialFocus`.
-- `ContextMenu` gains `label: string`. `ElementEllipsisMenu` gains `kind: MenuKind`. `EllipsisTriggerButton` gains
+- `ContextMenu` gains `label: string` and `zClassName?: string`, its stacking class (`z-[var(--z-overlay)]` when
+  absent; the widget menu passes the popover layer plus one, so it shows above More Widgets, which a widget in it opens
+  it from). `ElementEllipsisMenu` gains `kind: MenuKind`. `EllipsisTriggerButton` gains
   `onKeyDown`. `MenuFlyoutPanel`'s `FlyoutPanel` gains `trigger` and `kind`.
 - Rejections: `useMenu` with no own items opens empty and warns (Observability); an unknown key is `null`.
 

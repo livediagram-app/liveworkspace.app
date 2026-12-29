@@ -12,6 +12,7 @@ import { useKeepOnScreen } from '@/hooks/plan/useKeepOnScreen';
 import {
   isFieldWidgetKey,
   itemTitle,
+  placeWidget,
   removeWidget,
   widgetsOf,
   type BoardProjection,
@@ -28,6 +29,10 @@ import { BoardWidgetView, type WidgetContext } from './widgets/BoardWidgetView';
 import { BoardWidgetZone } from './widgets/BoardWidgetZone';
 import { FieldWidgetView } from './widgets/FieldWidgetView';
 import { useFieldWidgets } from './widgets/use-field-widgets';
+import { quickLeft, quickRestored } from './widgets/widget-narrowing';
+import { useCloseRemovedToasts, widgetRemovedKey } from './widget-menu/undo-toast-keys';
+import { useUndoableAction } from '@liveworkspace/ui/undo';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { BoardTitle } from './BoardTitle';
 import { useInHeaderBand, useMenuNameSlot } from './menu-name-slot';
 import { createPortal } from 'react-dom';
@@ -140,6 +145,36 @@ export function PlanBoardHeader({
   };
   // The field widgets' fields, reader, names and For You (use-field-widgets.ts).
   const fieldWidgets = useFieldWidgets({ setup: counted, items, types, widgets, now: today });
+  // A widget taken off from its menu or with Delete (board-widgets.md "The widget menu"): at once, with a toast whose
+  // Undo puts it back where it was, with the narrowing it cleared, over the board as it is by then.
+  const offerUndo = useUndoableAction();
+  const latest = useLatest({ widgets, quick });
+  // A widget back (its toast's Undo, the editor's Undo or Cmd/Ctrl-Z): its Remove toast closes.
+  const removedKey = (kind: BoardWidgetId) => widgetRemovedKey(boardId ?? '', kind);
+  useCloseRemovedToasts(widgets.map(removedKey));
+  const removeWithUndo = (kind: BoardWidgetId) => {
+    const at = widgets.indexOf(kind);
+    if (at < 0) return;
+    const before = quick;
+    const next = removeWidget(widgets, kind);
+    const left = quickLeft(next, before);
+    const name = fieldWidgets.labelOf(kind);
+    void offerUndo({
+      message: `Removed ${name}.`,
+      undoLabel: `Undo removing ${name}`,
+      key: removedKey(kind),
+      act: () => onWidgets(next, left.changed ? left.kept : undefined),
+      undo: () => {
+        const now = latest.current;
+        if (now.widgets.includes(kind)) return true;
+        onWidgets(
+          placeWidget(now.widgets, kind, at),
+          left.changed ? quickRestored(now.quick, before, left.kept) : undefined,
+        );
+        return true;
+      },
+    });
+  };
   const [renaming, setRenaming] = useState(false);
   // In a header band, the title and widgets ride in the menu box (menu-name-slot).
   const nameSlot = useMenuNameSlot();
@@ -157,23 +192,12 @@ export function PlanBoardHeader({
         canEdit={canEdit}
         palette={palette}
         onChange={(next) => {
-          // Taking a widget off clears what it narrowed.
-          const kept: QuickFilter = { ...quick };
-          if (!next.includes('filter')) {
-            delete kept.text;
-            delete kept.filters;
-          }
-          if (!next.includes('mine')) delete kept.mine;
-          if (!next.includes('types')) delete kept.type;
-          if (!next.includes('due')) delete kept.due;
-          if (!next.includes('priorities')) delete kept.priority;
-          if (!next.includes('people') && !next.includes('unassigned')) delete kept.person;
-          // One set-up write: the widgets with the filter they leave, so neither write undoes the other.
-          onWidgets(
-            next,
-            Object.keys(kept).length !== Object.keys(quick).length ? kept : undefined,
-          );
+          // Taking a widget off clears what it narrowed (widget-narrowing.ts). One set-up write: the widgets with the
+          // filter they leave, so neither write undoes the other.
+          const left = quickLeft(next, quick);
+          onWidgets(next, left.changed ? left.kept : undefined);
         }}
+        onRemove={removeWithUndo}
         labelOf={fieldWidgets.labelOf}
         fields={fieldWidgets.fields}
         suggest={fieldWidgets.suggest}
@@ -192,7 +216,7 @@ export function PlanBoardHeader({
                 quick,
                 onQuick,
                 canFilter,
-                onRemove: (gone) => onWidgets(removeWidget(widgets, gone)),
+                onRemove: removeWithUndo,
               }}
             />
           ) : (

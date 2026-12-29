@@ -10,8 +10,7 @@ import { BoardWidgetZone } from './BoardWidgetZone';
 // press inside More shows on More. With room again every widget is back in its own order.
 afterEach(cleanup);
 
-// The widths jsdom has no layout for: the zone's room, each widget 100 px (the Filter 200), the + and Edit Widgets
-// 28 px each, More 70 px.
+// The widths jsdom has no layout for: the zone's room, each widget 100 px (the Filter 200), the + 28 px, More 70 px.
 let room = 1000;
 let observers: (() => void)[] = [];
 beforeEach(() => {
@@ -99,7 +98,7 @@ describe('a widget zone too full for its widgets', () => {
     expect(more()).toBeNull();
     expect(screen.queryByRole('group', { name: 'Filter widget' })).toBeNull();
     expect(row()).toEqual(WIDGETS);
-    expect(document.querySelector<HTMLElement>('[data-widget-zone]')!.style.width).toBe('798px');
+    expect(document.querySelector<HTMLElement>('[data-widget-zone]')!.style.width).toBe('764px');
   });
 
   // Work Tracker 1288: beside a phone's Form strip the zone had no room at all and its row ran on under the corner card.
@@ -130,7 +129,7 @@ describe('a widget zone too full for its widgets', () => {
     show();
     expect(
       screen.getByRole('group', { name: 'Filter widget' }).getAttribute('aria-keyshortcuts'),
-    ).toBe('Delete');
+    ).toBe('Enter Shift+F10 Delete');
     expect(row()).toEqual(['count', 'progress']);
     expect(more()!.getAttribute('aria-label')).toBe('More widgets, 3 more');
     expect(more()!.textContent).toContain('More');
@@ -178,14 +177,13 @@ describe('a widget zone too full for its widgets', () => {
     expect(within(panel()).queryByRole('button', { name: /^Remove / })).toBeNull();
   });
 
-  it('shows the × in More in edit mode, and a press in More keeps edit mode', () => {
+  it('opens a widget in More its menu, whose Remove takes it off', async () => {
     room = 600;
     const { onChange } = show();
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Widgets' }));
     openMore();
-    fireEvent.pointerDown(within(panel()).getByText('people'));
-    expect(screen.getByRole('button', { name: 'Done Editing Widgets' })).toBeTruthy();
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Remove people' }));
+    fireEvent.contextMenu(within(panel()).getByText('people'), { clientX: 40, clientY: 40 });
+    const menu = await screen.findByRole('dialog', { name: 'Widget menu' });
+    fireEvent.click(within(menu).getByRole('button', { name: 'Remove' }));
     expect(onChange).toHaveBeenCalledWith(['count', 'progress', 'filter', 'mine', 'due']);
   });
 

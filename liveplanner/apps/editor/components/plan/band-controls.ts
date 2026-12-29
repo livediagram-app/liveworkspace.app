@@ -15,7 +15,7 @@ export const BAND_CONTROLS_CLASS =
 // Experiment (no header bar): and short of the top-right corner card (EditorCornerActions, --corner-card-span), which
 // stands on the band's right end as the menu box does on its left. The span is the card as drawn, at the toolbar's
 // UI scale: the band is not drawn at that scale, so the card's layout width (--corner-card-room) fell short of it and
-// the card covered the band's last control (Edit Widgets) once the approval badge widened it.
+// the card covered the band's last control (then Edit Widgets) once the approval badge widened it.
 // On a phone held sideways the bars handle (LandscapeBars) floats at the canvas's top-right instead, so the header ends
 // 56 px short of it (docs/specs/007-editor/editor-app.md "The bars handle"), or it covered More's caret.
 export const BAND_HEADER_END =

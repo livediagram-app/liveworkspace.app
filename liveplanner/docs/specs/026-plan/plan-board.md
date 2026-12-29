@@ -1326,7 +1326,7 @@ A board can be maximised to work on it without the rest of the canvas around it.
 - **The header arrives laid out, then fans in**: a board filling its tab (a tab switch, a reload) is measured before
   it is first drawn, so its header shows in the band at once, never first as a canvas header that then jumps (the
   name, chips and widgets moving between frames). Its card type chips, left to right, and its widgets then the
-  widget zone's + and Edit Widgets, left to right, fan in as the header mounts: each fades up from 6 px low at 97%
+  widget zone's +, left to right, fan in as the header mounts: each fades up from 6 px low at 97%
   scale over the `micro` motion token, 25 ms after the one before (the delay stopping at 100 ms, so the row lands
   within the 250 ms ceiling). It plays only as the header mounts (its tab shown, the board placed or loaded), never on
   a re-render, a filter or a count changing, or a widget or chip added or reordered later (those simply appear in
@@ -1542,8 +1542,8 @@ some card types, an Editor is offered, optionally, to tidy those away too, as de
 - **No collapsed columns** on a phone: no Collapse Column, and a column collapsed on a wider screen shows open (it is
   collapsed again there).
 - **The header has no card type chips** on a phone: the title, taking the room up to the header's controls (beside widgets
-  it keeps to 40% of the header), the widgets, then the controls. The widgets work there without their **+** and
-  **Edit Widgets**, and the board's filter applies as on a wider screen: when it hides every card, the board says so
+  it keeps to 40% of the header), the widgets, then the controls. The widgets work there without their **+** (a long press
+  still opens a widget's menu for an Editor, [The widget menu](board-widgets.md#the-widget-menu)), and the board's filter applies as on a wider screen: when it hides every card, the board says so
   ([When the filter hides every card](board-widgets.md#when-the-filter-hides-every-card)).
 - A board that scrolls on its own (maximised, filling its tab, or in a Dashboard slot) shows one column a screen (see
   "Five slots across"); covering the canvas, its body ends 8.5 rem (and the home indicator's safe area) past its last

@@ -380,7 +380,9 @@ it stays in view as the dashboard scrolls; Settings opens the same synced
   a sidebar folder, My Work (the root), a team or team folder, or a
   folder row or card in the pane. The drop takes the move picker's path,
   so it moves within a space or across spaces exactly
-  as a pick does, with the same toast, rollback and telemetry. Dropping
+  as a pick does, with the same rollback and telemetry, but no toast: the
+  person watched it land, so a screen reader hears it and Cmd/Ctrl+Z puts it
+  back ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "A drop moves quietly"). Dropping
   on the place the design already is does nothing. A design in this
   browser shows no drop on a team (the team's library is server-side).
   The target wears the brand-blue ring while the drag is over it, and
