@@ -20,6 +20,7 @@ import { renderEditorPage, type ConnectedReads } from './site-render-cache';
 import { useConnectedReads } from './connected/useConnectedReads';
 import type { UpdatedSection } from './connected/live-badge';
 import { useChangedSourcesToPublish } from '../publish/usePublishStatus';
+import { usePublishState } from '../publish/publish-store';
 import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
@@ -234,6 +235,9 @@ function PageFrame(props: {
   const scheme = useSiteEditor((s) => s.scheme);
   // Sections whose source changed since the last publish say so on the canvas (connected-content.md "Publishing").
   const changed = useChangedSourcesToPublish();
+  // "Built with livesites" ends the page as it will when published: the site's setting once the status is read
+  // (a Free owner's is always on), on until then.
+  const builtWith = usePublishState((s) => s.status?.badge.shown ?? true);
   const updated = useMemo<UpdatedSection[]>(
     () =>
       changed.flatMap((c) => c.sectionIds.map((sectionId) => ({ sectionId, kind: c.source.kind }))),
@@ -326,6 +330,7 @@ function PageFrame(props: {
             selectedNode={props.selection?.nodeId ?? null}
             editingNode={props.editing}
             interactive
+            builtWith={builtWith}
             label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
             commenting={props.commenting && props.canComment}
             onPick={(pick) => props.onPick(pageId, pick)}

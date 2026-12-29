@@ -9,6 +9,7 @@ import { hostContacts } from '@livesites/design/site';
 import { connectedFiles } from './connected/files';
 import { connectedPlan, type DrawTarget } from './connected/plan';
 import { drawnProblems, drawPage, rolesOf, type DrawnPage } from './draw';
+import { BUILT_WITH_MARK_PATH, builtWithMarkFile } from './built-with';
 import { withDesignPictureFiles } from './design-pictures';
 import { file, TYPES } from './files';
 import { byteLength, shortHash } from './hash';
@@ -175,6 +176,11 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
     ),
   );
   files.push(await file('robots.txt', TYPES.txt, robotsTxt(input.origin), 'revalidate'));
+  // The livesites mark "Built with livesites" draws (built-with.ts), once for every page.
+  if (input.badge)
+    files.push(
+      await file(BUILT_WITH_MARK_PATH.slice(1), TYPES.svg, builtWithMarkFile(), 'revalidate'),
+    );
   // What the host and api need of each Contact form (hosting.md "Contact answers"): never served.
   const contacts = hostContacts(site);
   if (contacts)

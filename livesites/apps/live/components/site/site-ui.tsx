@@ -36,6 +36,7 @@ import {
   lucideSmartphone,
   lucideSmile,
   lucideSparkles,
+  lucideStamp,
   lucideType,
 } from '@liveworkspace/icons/lucide';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -203,6 +204,7 @@ const GROUP_GLYPHS: Record<string, ReturnType<typeof lucideGlyph>> = {
   Size: lucideGlyph(lucideScaling, 14),
   Visibility: lucideGlyph(lucideEye, 14),
   'Around the Pages': lucideGlyph(lucidePanelsTopLeft, 14),
+  'Built with livesites': lucideGlyph(lucideStamp, 14),
 };
 const GroupFallback = lucideGlyph(lucideLayers, 14);
 

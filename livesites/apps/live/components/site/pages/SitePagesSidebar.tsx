@@ -337,7 +337,7 @@ export function SitePagesRail({
           </button>
         </HoverCard>
       </div>
-      <SiteChromeControls publishLine={false} vertical />
+      <SiteChromeControls vertical />
     </nav>
   );
 }

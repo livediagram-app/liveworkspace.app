@@ -6,7 +6,6 @@ import { Children, isValidElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { PublishHost } from '@/components/publish/PublishHost';
 import { PublishPill } from '@/components/publish/PublishPill';
-import { PublishStatusLine } from '@/components/publish/PublishStatusLine';
 import { editorViewFooter, editorViewHeader } from './editor-view-bars';
 
 vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
@@ -67,7 +66,7 @@ describe('Publish in the editor bars', () => {
     const head = typesIn(editorViewHeader(ctxAs('edit'), header(false)));
     expect(head).toContain(PublishPill);
     expect(head).toContain(PublishHost);
-    // No bottom bar: where the site is live sits at the Pages sidebar's foot (SiteChromeControls).
+    // No bottom bar: where the site stands is the corner card's Publish button's fill.
     expect(editorViewFooter(ctxAs('edit'), footer(false))).toBeNull();
   });
 
@@ -76,15 +75,11 @@ describe('Publish in the editor bars', () => {
       const head = typesIn(editorViewHeader(ctxAs(level), header(false)));
       expect(head).not.toContain(PublishPill);
       expect(head).not.toContain(PublishHost);
-      expect(typesIn(editorViewFooter(ctxAs(level), footer(false)))).not.toContain(
-        PublishStatusLine,
-      );
     });
   }
 
   it('is not offered on an Offline site', () => {
     const head = typesIn(editorViewHeader(ctxAs('edit'), header(true)));
     expect(head).not.toContain(PublishPill);
-    expect(typesIn(editorViewFooter(ctxAs('edit'), footer(true)))).not.toContain(PublishStatusLine);
   });
 });

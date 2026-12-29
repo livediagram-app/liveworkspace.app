@@ -9,6 +9,7 @@ import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { builtMarkup, setHtml, useAppearance } from '@livesites/ui';
 import type { Breakpoint } from '@livesites/design/site';
+import { BUILT_WITH_CSS, builtWithHtml, builtWithMarkDataCss } from '@livesites/site-build';
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 import { deferPictures, fillPictures } from './pictures/site-pictures';
@@ -44,6 +45,9 @@ type Props = {
   commenting?: boolean;
   /** A right-click on a section, or a long press on a touch screen: the section menu, at a screen point. */
   onMenu?: (pick: FramePick, at: { x: number; y: number }) => void;
+  /** End the page with "Built with livesites · Report", as the published page does (section-library.md "Footer"):
+   *  the editor's canvas passes the site's setting, so what the editor shows is what visitors get. */
+  builtWith?: boolean;
 };
 
 /** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
@@ -133,6 +137,8 @@ function SiteFrameImpl(props: Props) {
     chrome: HTMLStyleElement;
     badge: HTMLStyleElement;
     mount: HTMLDivElement;
+    /** The "Built with livesites" line, made once and placed after the last section while it is shown. */
+    builtWith: Element;
     open: string;
     drawn: Map<string, { html: string; el: Element }>;
     hover: string | null;
@@ -159,6 +165,13 @@ function SiteFrameImpl(props: Props) {
     const chrome = style();
     // A connected section's Live badge, the editor's alone, drawn for the editor's appearance.
     const badge = style();
+    // "Built with livesites": the published build's own markup and styles (site-build's built-with.ts).
+    style().textContent = `${BUILT_WITH_CSS}\n${builtWithMarkDataCss()}`;
+    const holder = document.createElement('div');
+    setHtml(holder, builtMarkup(builtWithHtml()));
+    const builtWith = holder.firstElementChild ?? holder;
+    builtWith.setAttribute('data-built-with', '');
+    quietFocus(builtWith);
     const mount = shadow.appendChild(document.createElement('div'));
     parts.current = {
       shadow,
@@ -167,6 +180,7 @@ function SiteFrameImpl(props: Props) {
       chrome,
       badge,
       mount,
+      builtWith,
       open: '',
       drawn: new Map(),
       hover: null,
@@ -206,6 +220,7 @@ function SiteFrameImpl(props: Props) {
       els.push(el);
       next.set(s.id, { html: s.html, el });
     }
+    if (props.builtWith) els.push(p.builtWith);
     // A move (the sections kept, in another order) slides them from where they stood to where they go, so a swap
     // reads as one; an edit that only changes a section's height moves nothing.
     const kept = (ids: Iterable<string>) =>
@@ -231,7 +246,7 @@ function SiteFrameImpl(props: Props) {
     }
     for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
-  }, [render, ownerId, props.interactive]);
+  }, [render, ownerId, props.interactive, props.builtWith]);
 
   const { appearance } = useAppearance();
   useLayoutEffect(() => {

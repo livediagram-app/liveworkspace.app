@@ -5,7 +5,6 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DomainStatus, PublishStatus } from '@livesites/api-schema/publish';
 import { PublishSheet } from './PublishSheet';
-import { PublishStatusLine } from './PublishStatusLine';
 import { PublishPill } from './PublishPill';
 import {
   acceptStatus,
@@ -319,6 +318,27 @@ describe('the Publish sheet', () => {
     expect(screen.getByText('Sends visitors to www.example.com')).toBeTruthy();
   });
 
+  it('keeps "Built with livesites" on and locked for Free, with Upgrade, and lets Pro switch it', () => {
+    const { unmount } = show(liveStatus({ badge: { shown: true, canHide: false } }));
+    const free = screen.getByRole<HTMLButtonElement>('switch', {
+      name: 'Show “Built with livesites”',
+    });
+    expect(free.disabled).toBe(true);
+    expect(free.getAttribute('aria-checked')).toBe('true');
+    expect(free.getAttribute('aria-describedby')).toBe('publish-built-with-note');
+    expect(screen.getByText('Pro can hide it.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upgrade' })).toBeTruthy();
+    unmount();
+    show(liveStatus({ badge: { shown: false, canHide: true } }));
+    const pro = screen.getByRole<HTMLButtonElement>('switch', {
+      name: 'Show “Built with livesites”',
+    });
+    expect(pro.disabled).toBe(false);
+    expect(pro.getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryByRole('button', { name: 'Upgrade' })).toBeNull();
+    expect(screen.getByText('Ends every page. Changes at the next publish.')).toBeTruthy();
+  });
+
   it('says a held site is on hold, and offers no Publish', () => {
     show(liveStatus({ state: 'suspended' }));
     expect(screen.getByText(/on hold while reports about it are reviewed/)).toBeTruthy();
@@ -326,21 +346,27 @@ describe('the Publish sheet', () => {
   });
 });
 
-describe('the pill and the strip line', () => {
-  it('say the changes waiting, and open the sheet', () => {
+describe('the corner card’s Publish button', () => {
+  it('says the changes waiting, is amber for them, and opens the sheet', () => {
     act(() => acceptStatus('site-1', liveStatus()));
-    render(
-      <>
-        <PublishPill />
-        <PublishStatusLine />
-      </>,
-    );
-    expect(screen.getByRole('button', { name: 'Publish, 3 changes to publish' })).toBeTruthy();
-    const line = screen.getByRole('button', {
-      name: 'Live at livesites.app/live/harbour-and-hearth · 3 changes to publish',
-    });
-    fireEvent.click(line);
+    render(<PublishPill />);
+    const pill = screen.getByRole('button', { name: 'Publish, 3 changes to publish' });
+    expect(pill.getAttribute('data-publish-tone')).toBe('pending');
+    expect(pill.className).toContain('bg-amber-700');
+    fireEvent.click(pill);
     expect(getPublishState().open).toBe(true);
+  });
+
+  it('is green while live and up to date, and plain before the site is live', () => {
+    act(() => acceptStatus('site-1', liveStatus({ changes: 0 })));
+    const { unmount } = render(<PublishPill />);
+    expect(screen.getByRole('button', { name: 'Publish' }).className).toContain('bg-emerald-700');
+    unmount();
+    act(() => acceptStatus('site-1', liveStatus({ state: 'never', changes: null })));
+    render(<PublishPill />);
+    const plain = screen.getByRole('button', { name: 'Publish' });
+    expect(plain.getAttribute('data-publish-tone')).toBe('idle');
+    expect(plain.className).not.toMatch(/bg-(emerald|amber)-700/);
   });
 
   // The phone Apps drawer showed the Publish tile as a bare globe: it undoes `phone:sr-only` on its tiles' names

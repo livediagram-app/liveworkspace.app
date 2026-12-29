@@ -28,7 +28,16 @@ export {
 } from './domain';
 export { lookalikeBrand } from './checks/lookalike';
 export { estimateVitals, formatBytes, rate, THRESHOLDS } from './speed';
-export { REPORT_PATH } from './page-shell';
+export {
+  BUILT_WITH_CSS,
+  BUILT_WITH_HOME,
+  BUILT_WITH_MARK_PATH,
+  BUILT_WITH_MARK_SOURCE,
+  builtWithMarkDataCss,
+  builtWithMarkFile,
+  REPORT_PATH,
+  builtWithHtml,
+} from './built-with';
 export { sha256Hex } from './hash';
 // The editor's Preview of the unpublished draft (docs/specs/004-interface-design/site-editor.md "Preview").
 export {

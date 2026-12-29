@@ -133,8 +133,15 @@ describe('buildSite', () => {
     expect(fileOf(on.files, 'index.html')).toContain(
       '<a href="/.well-known/report" rel="nofollow">Report</a>',
     );
+    // The logo is a file of the build, so the page names it and carries no drawing of its own.
+    expect(fileOf(on.files, 'index.html')).toContain('<span class="ls-bw-m"></span>');
+    expect(fileOf(on.files, '_assets/built-with.svg')).toMatch(
+      /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/,
+    );
+    expect(fileOf(on.files, '_assets/built-with.svg')).not.toContain('style=');
     const off = await buildSite(bakeryInput({ badge: false, free: false }));
     expect(fileOf(off.files, 'index.html')).not.toContain('ls-badge');
+    expect(off.files.some((f) => f.path === '_assets/built-with.svg')).toBe(false);
   });
 
   it('writes the sitemap and robots for the primary address', async () => {

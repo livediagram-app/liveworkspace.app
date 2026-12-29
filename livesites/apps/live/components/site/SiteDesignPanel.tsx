@@ -22,6 +22,7 @@ import {
   isContactForm,
   replaceSection,
   sectionRoot,
+  SITE_FOOTER,
 } from '@livesites/design/site';
 import { kindLabel } from '@livesites/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
@@ -33,6 +34,7 @@ import { NodeControls } from './design/NodeControls';
 import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
+import { FooterBuiltWith } from './design/FooterBuiltWith';
 import { headerBrand } from './design/LogoControls';
 import { LogoItemControls, logoItemOf } from './design/LogoItemControls';
 import { LogosLook } from './design/LogosLook';
@@ -170,6 +172,10 @@ export function SiteDesignPanel() {
             })
           }
         />
+      ) : null}
+      {/* A footer offers Show "Built with livesites", the Publish panel's own setting (section-library.md "Footer"). */}
+      {node === root && (section.pageId === SITE_FOOTER || section.kind === 'footer') ? (
+        <FooterBuiltWith />
       ) : null}
       {node === root || item || node.type === 'nav' ? (
         <SectionItemsGroups

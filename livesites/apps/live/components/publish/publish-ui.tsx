@@ -39,9 +39,10 @@ const CHIP: Record<ChipTone, { box: string; dot: string }> = {
     box: 'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-800/70',
     dot: 'bg-emerald-500',
   },
+  // Amber, as the corner card's Publish button is while changes wait (statusTone).
   pending: {
-    box: 'bg-brand-50 text-brand-800 ring-brand-200 dark:bg-brand-950/50 dark:text-brand-200 dark:ring-brand-800/70',
-    dot: 'bg-brand-600 dark:bg-brand-400',
+    box: 'bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-800/70',
+    dot: 'bg-amber-600 dark:bg-amber-400',
   },
   working: {
     box: 'bg-brand-50 text-brand-800 ring-brand-200 dark:bg-brand-950/50 dark:text-brand-200 dark:ring-brand-800/70',

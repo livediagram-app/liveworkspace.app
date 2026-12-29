@@ -42,37 +42,16 @@ export function changesWords(n: number): string {
   return `${n} ${n === 1 ? 'change' : 'changes'}`;
 }
 
-/** The bottom strip's line, or null when it says nothing (a site never published, a status not loaded). */
-export function statusLine(status: PublishStatus | null): string | null {
-  if (!status) return null;
-  const host =
-    status.domain?.state === 'live'
-      ? status.domain.hostname
-      : status.address && freeAddressLabel(status.address.freeUrl);
-  switch (status.state) {
-    case 'never':
-      return 'Not Published';
-    case 'unpublished':
-      return 'Unpublished';
-    case 'suspended':
-      return 'On Hold for Review';
-    case 'taken-down':
-      return 'Taken Down';
-    case 'live': {
-      const at = host ? `Live at ${host}` : 'Live';
-      if (status.changes === null || status.changes === 0) return at;
-      return `${at} · ${changesWords(status.changes)} to publish`;
-    }
-  }
-}
-
-/** The tone of the strip's dot: green live and up to date, cyan live with changes, slate otherwise, red when held. */
+/** Where the site stands, one tone for the corner card's Publish button and the Publish panel's chip
+ *  (site-editor.md "Corner card"): green live and up to date, amber live with changes, slate before it is live, amber
+ *  or red when held. */
 export type Tone = 'live' | 'pending' | 'idle' | 'warning' | 'error';
 
 export function statusTone(status: PublishStatus | null): Tone {
   if (!status) return 'idle';
   if (status.state === 'live') return status.changes ? 'pending' : 'live';
-  if (status.state === 'suspended' || status.state === 'taken-down') return 'error';
+  if (status.state === 'suspended') return 'warning';
+  if (status.state === 'taken-down') return 'error';
   return 'idle';
 }
 
@@ -81,15 +60,22 @@ export function pillLabel(running: boolean): string {
   return running ? 'Publishing' : 'Publish';
 }
 
-/** The pill's hover card sentence. */
+/** The pill's hover card: where the site stands in words first, so its fill is never the only sign. */
 export function pillDescription(status: PublishStatus | null): string {
   if (!status || status.state === 'never')
-    return 'Put this site on the web at a free address, in seconds.';
-  if (status.state === 'live')
-    return status.changes
-      ? `${changesWords(status.changes)} since the last publish. Publish to put them live.`
-      : 'The live site is up to date. See its address, speed and history.';
-  return 'See where this site is published, and publish it again.';
+    return 'Not published yet. Put it on the web at a free address, in seconds.';
+  switch (status.state) {
+    case 'live':
+      return status.changes
+        ? `${changesWords(status.changes)} not published. Publish to put them live.`
+        : 'Live, up to date. See its address, speed and history.';
+    case 'unpublished':
+      return 'Unpublished. Publish to put it back on the web.';
+    case 'suspended':
+      return 'On hold while reports about it are reviewed.';
+    case 'taken-down':
+      return 'Taken down for breaking the Acceptable Use rules.';
+  }
 }
 
 /** Each publish step, while it runs. */
@@ -242,29 +228,30 @@ export function overviewWords(status: PublishStatus, now: number, running: boole
   const ago = at === null ? null : formatRelativeTime(Math.max(0, now - at));
   const by = status.liveBuild?.by ? ` by ${status.liveBuild.by}` : '';
   if (running) return { chip: 'Publishing', tone: 'working', line: 'Going live in a few seconds.' };
+  const tone = statusTone(status);
   switch (status.state) {
     case 'never':
       return {
         chip: 'Not Published',
-        tone: 'idle',
+        tone,
         line: 'Not on the web yet.',
       };
     case 'unpublished':
       return {
         chip: 'Unpublished',
-        tone: 'idle',
+        tone,
         line: 'Off the web. Its address is kept for 30 days.',
       };
     case 'suspended':
       return {
         chip: 'On Hold',
-        tone: 'warning',
+        tone,
         line: 'Visitors see a holding page while reports are reviewed.',
       };
     case 'taken-down':
       return {
         chip: 'Taken Down',
-        tone: 'error',
+        tone,
         line: 'It broke the Acceptable Use rules and can’t be published.',
       };
     case 'live': {
@@ -272,14 +259,14 @@ export function overviewWords(status: PublishStatus, now: number, running: boole
       if (changes > 0)
         return {
           chip: 'Changes Not Published',
-          tone: 'pending',
+          tone,
           line: ago
             ? `${changesWords(changes)} since it was published ${ago}`
             : `${changesWords(changes)} since the last publish`,
         };
       return {
         chip: 'Live',
-        tone: 'live',
+        tone,
         line: ago ? `Published ${ago}${by}` : 'The live site matches what you see here.',
       };
     }

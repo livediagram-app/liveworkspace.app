@@ -144,6 +144,39 @@ describe('publishing a site', () => {
     expect(after.liveBuild!.speed[0]).toMatchObject({ route: '/', imageCount: 4 });
   });
 
+  it('builds "Built with livesites" for a Free owner whatever the setting says, and leaves it off for Pro', async () => {
+    const homeOf = async (pro: boolean) => {
+      const { pc, objects, registry } = setUp();
+      const first = await publishSite(
+        pc,
+        { name: 'harbour-and-hearth', by: 'user_o', byName: 'Ada' },
+        () => {},
+      );
+      // The setting says hide, as only a Pro owner's switch may; a Free owner's site still builds with the line.
+      await registry.api.setBadge('site-1', false);
+      const owner: PublishContext = { ...pc, pro };
+      const done = await publishSite(owner, { by: 'user_o', byName: 'Ada' }, () => {});
+      expect(done.buildId).not.toBe(first.buildId);
+      const status = await publishStatus(owner, {
+        can: CAN,
+        customDomainsAvailable: false,
+        siteName: 'Bakery',
+      });
+      const html = new TextDecoder().decode(
+        objects.get(`sites/site-1/${done.buildId}/index.html`)!.body,
+      );
+      return { html, badge: status.badge };
+    };
+    const free = await homeOf(false);
+    expect(free.html).toContain(
+      '<a class="ls-bw" href="https://www.livesites.app/" rel="noopener">Built with',
+    );
+    expect(free.badge).toEqual({ shown: true, canHide: false });
+    const pro = await homeOf(true);
+    expect(pro.html).not.toContain('ls-badge');
+    expect(pro.badge).toEqual({ shown: false, canHide: true });
+  });
+
   it('counts the changes since the live build', async () => {
     const { pc, writeSite, status } = setUp();
     await publishSite(pc, { name: 'bakery-two', by: 'user_o', byName: null }, () => {});

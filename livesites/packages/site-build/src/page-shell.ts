@@ -3,18 +3,11 @@
 // `<footer>` (each `display: contents`, so the layout is the renderer's), adds Skip to Content, a visually hidden
 // `<h1>` when the page has none, and the badge. Pure.
 
+import { builtWithHtml as badgeHtml } from './built-with';
 import { esc, scanTags } from './html';
 import { elementRanges, sectionRanges, type Range } from './tree';
 
 export type SectionRole = 'header' | 'page' | 'footer';
-
-export const BADGE_HOME = 'https://www.livesites.app/?ref=made-with';
-export const REPORT_PATH = '/.well-known/report';
-
-/** "Made with livesites · Report" (abuse.md "Reporting a site"). */
-export function badgeHtml(): string {
-  return `<p class="ls-badge">Made with <a href="${BADGE_HOME}">livesites</a> · <a href="${REPORT_PATH}" rel="nofollow">Report</a></p>`;
-}
 
 type Edit = { at: number; text: string; order: number };
 
@@ -44,6 +37,7 @@ export function withLandmarks(
   badge: boolean,
   mainContent?: string,
 ): Landmarks {
+  const line = badge ? badgeHtml() : '';
   const ranges = elementRanges(html);
   const sections = sectionRanges(ranges);
   const byRole = (role: SectionRole): Range[] =>
@@ -87,9 +81,9 @@ export function withLandmarks(
     // `</main>` comes before anything else inserted where it ends (the footer's wrapper).
     edits.push({ at: mainEnd, text: '</main>', order: -1 });
   }
-  if (footers[0]) wrap(footers[0], 'footer', badge ? badgeHtml() : '');
+  if (footers[0]) wrap(footers[0], 'footer', line);
   const body = applyEdits(html, edits);
-  const tail = !footers[0] && badge ? `<footer class="ls-landmark">${badgeHtml()}</footer>` : '';
+  const tail = !footers[0] && line ? `<footer class="ls-landmark">${line}</footer>` : '';
   return { html: body + tail, hasH1: hasH1 || mainContent !== undefined || opening !== '' };
 }
 

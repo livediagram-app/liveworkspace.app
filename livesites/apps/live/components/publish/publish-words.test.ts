@@ -7,48 +7,28 @@ import {
   formatBytes,
   formatMs,
   historyWords,
+  overviewWords,
   pillDescription,
   recordLine,
-  statusLine,
   statusTone,
   tidyHostname,
   tidyName,
 } from './publish-words';
 
-describe('the strip line', () => {
-  it('says where the site is live and the changes waiting', () => {
-    expect(statusLine(liveStatus())).toBe(
-      'Live at livesites.app/live/harbour-and-hearth · 3 changes to publish',
-    );
-    expect(statusLine(liveStatus({ changes: 1 }))).toBe(
-      'Live at livesites.app/live/harbour-and-hearth · 1 change to publish',
-    );
-    expect(statusLine(liveStatus({ changes: 0 }))).toBe(
-      'Live at livesites.app/live/harbour-and-hearth',
-    );
-  });
-  it('names a Live custom domain over the free address', () => {
-    const domain = {
-      hostname: 'www.example.com',
-      state: 'live' as const,
-      detail: null,
-      records: [],
-      checkedAt: null,
-    };
-    expect(statusLine(liveStatus({ domain, changes: 0 }))).toBe('Live at www.example.com');
-  });
-  it('says the other states', () => {
-    expect(statusLine(null)).toBeNull();
-    expect(statusLine(liveStatus({ state: 'never', changes: null }))).toBe('Not Published');
-    expect(statusLine(liveStatus({ state: 'unpublished' }))).toBe('Unpublished');
-    expect(statusLine(liveStatus({ state: 'suspended' }))).toBe('On Hold for Review');
-    expect(statusLine(liveStatus({ state: 'taken-down' }))).toBe('Taken Down');
-  });
-  it('tones the dot', () => {
+describe('where the site stands', () => {
+  it('is one tone for the corner button and the panel’s chip', () => {
     expect(statusTone(liveStatus())).toBe('pending');
     expect(statusTone(liveStatus({ changes: 0 }))).toBe('live');
+    expect(statusTone(liveStatus({ state: 'never', changes: null }))).toBe('idle');
+    expect(statusTone(liveStatus({ state: 'unpublished' }))).toBe('idle');
+    expect(statusTone(liveStatus({ state: 'suspended' }))).toBe('warning');
     expect(statusTone(liveStatus({ state: 'taken-down' }))).toBe('error');
     expect(statusTone(null)).toBe('idle');
+    for (const state of ['never', 'unpublished', 'suspended', 'taken-down', 'live'] as const)
+      for (const changes of [0, 3]) {
+        const status = liveStatus({ state, changes });
+        expect(overviewWords(status, Date.now(), false).tone).toBe(statusTone(status));
+      }
   });
 });
 
@@ -68,8 +48,11 @@ describe('numbers', () => {
 describe('the pill', () => {
   it('describes what it does next', () => {
     expect(pillDescription(null)).toMatch(/free address/);
-    expect(pillDescription(liveStatus())).toMatch(/^3 changes since the last publish/);
-    expect(pillDescription(liveStatus({ changes: 0 }))).toMatch(/up to date/);
+    expect(pillDescription(liveStatus())).toMatch(/^3 changes not published\./);
+    expect(pillDescription(liveStatus({ changes: 0 }))).toMatch(/^Live, up to date\./);
+    expect(pillDescription(liveStatus({ state: 'never', changes: null }))).toMatch(
+      /^Not published yet\./,
+    );
   });
 });
 

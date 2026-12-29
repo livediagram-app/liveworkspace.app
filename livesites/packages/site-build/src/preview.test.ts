@@ -24,6 +24,19 @@ describe('previewPage', () => {
     expect(doc.title).toBeTruthy();
   });
 
+  it('ends the page with "Built with livesites" as the build does, unless told it is hidden', () => {
+    const shown = previewPage(bakerySite(), 'home', { pageHref }).html;
+    expect(shown).toContain(
+      '<a class="ls-bw" href="https://www.livesites.app/" rel="noopener">Built with',
+    );
+    // The Preview has no build files: the mark comes as a data: picture in its own styles.
+    expect(shown).toContain('.ls-bw-m{background-image:url("data:image/svg+xml,');
+    // No tracking parameters on the link.
+    expect(shown).not.toContain('?ref=');
+    const hidden = previewPage(bakerySite(), 'home', { pageHref, builtWith: false }).html;
+    expect(hidden).not.toContain('class="ls-badge"');
+  });
+
   it('points page links at the preview, never at the bare route', () => {
     const { html } = previewPage(bakerySite(), 'home', { pageHref });
     const hrefs = scanTags(html)

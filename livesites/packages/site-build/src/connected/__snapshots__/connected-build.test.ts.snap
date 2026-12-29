@@ -3,6 +3,7 @@
 exports[`a build with connected content > builds the same bytes from the same content 1`] = `
 [
   "404.html",
+  "_assets/built-with.svg",
   "_assets/design.#.svg",
   "_assets/design.#.svg",
   "_assets/design.#.svg",

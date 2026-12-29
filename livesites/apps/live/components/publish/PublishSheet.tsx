@@ -8,14 +8,13 @@
 // goes back to what opened it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HeaderCloseWell } from '@liveworkspace/ui';
-import { Button, Portal, Switch, useFocusTrap } from '@livesites/ui';
+import { Button, Portal, useFocusTrap } from '@livesites/ui';
 
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import type { PublishStatus } from '@livesites/api-schema/publish';
 import { AddressField, useAddressCheck, type AddressCheck } from './AddressField';
-import { setBadgeShown } from './publish-client';
 import {
   clearPublishRun,
   closePublish,
@@ -27,6 +26,7 @@ import {
 import { useChangedSourcesToPublish, usePublishStatus } from './usePublishStatus';
 import { ChangedSources } from '@/components/site/connected/ChangedSources';
 import { ERROR_WORDS, primaryAddressWords } from './publish-words';
+import { BuiltWithSetting } from './BuiltWithSetting';
 import { CustomDomainSection } from './CustomDomainRow';
 import { PublishAddresses } from './PublishAddresses';
 import { PublishContents, usePublishBlocked } from './PublishContents';
@@ -36,7 +36,6 @@ import { PublishOverview } from './PublishOverview';
 import { PublishProgress } from './PublishProgress';
 import { PublishSpeed } from './PublishSpeed';
 import { PanelHeading, Reveal } from './publish-ui';
-import { usePublishAction } from './usePublishAction';
 import { useShowProblem } from './useShowProblem';
 
 const TITLE_ID = 'publish-sheet-title';
@@ -236,7 +235,7 @@ function PublishPanel({
           locked={running}
         />
       ) : null}
-      {status.state !== 'never' ? <BadgeSetting status={status} /> : null}
+      <BadgeSetting status={status} onUpgrade={onUpgrade} />
     </div>
   );
   const foot = (
@@ -375,37 +374,13 @@ function ChangedSourcesToPublish() {
   return <ChangedSources sources={useChangedSourcesToPublish()} />;
 }
 
-/** Made with livesites: the badge's switch (Pro may hide it). */
-function BadgeSetting({ status }: { status: PublishStatus }) {
-  const action = usePublishAction();
+/** Built with livesites: the line's switch (Pro may hide it), the same setting as the Footer group's. */
+function BadgeSetting({ status, onUpgrade }: { status: PublishStatus; onUpgrade: () => void }) {
   if (!status.can.manage) return null;
   return (
     <section aria-labelledby="publish-badge-heading" className="flex flex-col gap-2.5">
-      <PanelHeading id="publish-badge-heading">Badge</PanelHeading>
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p id="publish-badge" className="text-sm font-medium text-slate-900 dark:text-slate-100">
-            Show “Made with livesites”
-          </p>
-          <p id="publish-badge-note" className="text-xs text-slate-500 dark:text-slate-400">
-            {status.badge.canHide
-              ? 'A small line at the foot of every page, with a Report link. Takes effect at the next publish.'
-              : 'Every page on Free ends with a small “Made with livesites · Report” line. Pro can hide it.'}
-          </p>
-        </div>
-        <Switch
-          checked={status.badge.shown}
-          disabled={!status.badge.canHide || action.busy !== null}
-          labelledBy="publish-badge"
-          describedBy="publish-badge-note"
-          onChange={(show) => void action.run('badge', (who, d) => setBadgeShown(who, d, show))}
-        />
-      </div>
-      {action.error && action.error.key === 'badge' ? (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-          {action.error.message}
-        </p>
-      ) : null}
+      <PanelHeading id="publish-badge-heading">Built with livesites</PanelHeading>
+      <BuiltWithSetting status={status} idPrefix="publish" onUpgrade={onUpgrade} />
     </section>
   );
 }

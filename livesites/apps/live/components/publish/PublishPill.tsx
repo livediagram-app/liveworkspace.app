@@ -1,21 +1,30 @@
 'use client';
 
-// The corner card's Publish pill (docs/specs/040-publishing/publishing.md "The Publish panel"): beside Share, filled in
-// the brand colour once the site is live and plain before, as Share and Copy are full-height corner actions. It opens the Publish sheet; while a publish
-// runs it says so with a spinner, and a small dot marks changes waiting to go live.
+// The corner card's Publish button (docs/specs/004-interface-design/site-editor.md "Corner card"): beside Share, its
+// fill says where the site stands (Thomas, 2026-12-29: "If nothing is published the Publish Button in the top right
+// has no background, if its published and up to date, its green, if published but out of date, its orange"): plain
+// like Share before the site is live (and when unpublished or held), green while live and up to date, amber while live
+// with changes not published. The tone is the Publish panel's chip's (statusTone), its hover card says it in words,
+// and the fill changes quietly (none under reduced motion). It opens the Publish sheet; while a publish runs it says so
+// with a spinner.
 import { HoverCard, lucideGlyph, Spinner } from '@livesites/ui';
 import { lucideGlobe } from '@liveworkspace/icons/lucide';
 import {
   CORNER_BTN,
-  CORNER_ON,
   CORNER_TONE,
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import { useToolGate } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { openPublish, usePublishState } from './publish-store';
 import { usePublishStatus } from './usePublishStatus';
-import { changesWords, pillDescription, pillLabel } from './publish-words';
+import { changesWords, pillDescription, pillLabel, statusTone, type Tone } from './publish-words';
 
 const GlobeIcon = lucideGlyph(lucideGlobe, 14);
+
+// White on 700 in both themes: 5.5:1 on emerald, 5:1 on amber (AA for its 12 px label).
+const FILL: Partial<Record<Tone, string>> = {
+  live: 'bg-emerald-700 text-white hover:bg-emerald-800',
+  pending: 'bg-amber-700 text-white hover:bg-amber-800',
+};
 
 export function PublishPill() {
   const status = usePublishStatus();
@@ -24,20 +33,19 @@ export function PublishPill() {
   const running = !!run && run.outcome === null;
   const changes = status?.state === 'live' ? (status.changes ?? 0) : 0;
   const label = pillLabel(running);
-  // Filled only while the site is live, so the fill says it is published; before that it is a plain corner action
-  // like Share, the same padding and gaps as its neighbours.
-  const live = status?.state === 'live';
+  const tone = statusTone(status);
   return (
     <HoverCard title="Publish" description={pillDescription(status)}>
       <button
         type="button"
         data-publish-pill=""
+        data-publish-tone={tone}
         data-tour-id="publish"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={changes > 0 ? `${label}, ${changesWords(changes)} to publish` : label}
         onClick={openPublish}
-        className={`${CORNER_BTN} ${live ? CORNER_ON : CORNER_TONE} relative`}
+        className={`${CORNER_BTN} ${FILL[tone] ?? CORNER_TONE} relative duration-short ease-out motion-reduce:transition-none`}
       >
         {/* Drawn as Share's glyph is, with no header icon slot, its label trimmed to the cap band: the filled pill
             centres its ink (optical-alignment.md). Where the card is compact the label is not drawn at all (its
@@ -45,12 +53,6 @@ export function PublishPill() {
             class the Apps drawer's tiles undo, so the drawer's Publish tile keeps its name (corner-actions.css). */}
         {running ? <Spinner size={13} /> : <GlobeIcon />}
         <span className="text-optical-centre phone:sr-only [[data-compact]_&]:hidden">{label}</span>
-        {changes > 0 && !running ? (
-          <span
-            aria-hidden
-            className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-white bg-amber-400 dark:border-slate-900"
-          />
-        ) : null}
       </button>
     </HoverCard>
   );

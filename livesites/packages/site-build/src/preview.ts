@@ -15,6 +15,7 @@ import {
 import { BASE_CSS } from './base-css';
 import { rolesOf } from './draw';
 import { scanTags, writeTag } from './html';
+import { builtWithMarkDataCss } from './built-with';
 import { pageHtml, withLandmarks } from './page-shell';
 import { publishablePages } from './site-of';
 
@@ -23,6 +24,9 @@ export type PreviewOptions = {
   pageHref: (route: string) => string;
   /** What each connected section draws, as the editor reads it. */
   connected?: Readonly<Record<string, ConnectedState>>;
+  /** End the page with "Built with livesites · Report", as the published page will (default on: a Free owner's
+   *  always does). */
+  builtWith?: boolean;
 };
 
 export type PreviewPage = {
@@ -88,14 +92,14 @@ export function previewPage(site: Site, pageId: string, options: PreviewOptions)
     withFormsOff(rendered.html),
     rolesOf(site, pageId),
     rendered.title,
-    false,
+    options.builtWith ?? true,
   );
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escapeText(rendered.title)}</title>`,
     rendered.fontsHref ? `<link rel="stylesheet" href="${escapeText(rendered.fontsHref)}">` : '',
-    `<style>${BASE_CSS}\n${rendered.css}</style>`,
+    `<style>${BASE_CSS}\n${builtWithMarkDataCss()}\n${rendered.css}</style>`,
   ]
     .filter(Boolean)
     .join('\n');
