@@ -101,11 +101,15 @@ describe('page actions', () => {
 
   it('adds a page and shows it, and one inside another starts out of the navigation', () => {
     const r = actions();
-    act(() => r.current.add('About'));
+    act(() => {
+      r.current.add('About');
+    });
     expect(titles()).toContain('About');
     expect(held.site.pages.find((p) => p.title === 'About')!.nav).toBeUndefined();
     expect(siteEditorState().pageId).toBe(idOf('About'));
-    act(() => r.current.add('Team', idOf('About')));
+    act(() => {
+      r.current.add('Team', idOf('About'));
+    });
     const team = held.site.pages.find((p) => p.title === 'Team')!;
     expect(team.nav).toBe(false);
     expect(pageParents(held.site.pages).get(team.id)).toBe(idOf('About'));
@@ -231,7 +235,9 @@ describe('page actions', () => {
     const full = actions();
     const n = held.site.pages.length;
     if (full.current.full) {
-      act(() => full.current.add('One more'));
+      act(() => {
+        full.current.add('One more');
+      });
       act(() => {
         full.current.duplicate('p1');
       });
