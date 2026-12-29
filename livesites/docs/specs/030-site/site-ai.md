@@ -64,7 +64,8 @@ the Pages sidebar, the rail and the phone's Pages sheet (a link's Add Page keeps
   motion), and **Cancel**, which stops the request and leaves the page empty. The page is not locked: a section added
   meanwhile stays, and the built ones go after it.
 - **A failure** says so quietly in the same card with the api's own words ("AI could not be reached.", the daily
-  limit or credits message, "Describing with AI needs an account." for a guest), **Try Again** and **Dismiss**.
+  limit or credits message), **Try Again** and **Dismiss**. A guest never reaches it: the switch asks them to sign in
+  (below).
   Moving to another page lets it carry on (its card is there on coming back); deleting the page drops it.
 
 ## The route
@@ -94,9 +95,27 @@ the Pages sidebar, the rail and the phone's Pages sheet (a link's Add Page keeps
 | Participant | Nothing: the field, card and switch are not drawn; api 403s |
 | Viewer      | Nothing, as a Participant                                   |
 
-A guest is told it needs an account ("Describing with AI needs an account."), with a **Sign In** button beside the
-words that signs in and comes back to the same site. The role is the index's grant on the site; a site kept in this browser only
-(no grant) is the caller's own.
+The role is the index's grant on the site; a site kept in this browser only (no grant) is the caller's own.
+
+## A guest
+
+Describing with AI needs an account, so a guest is asked to sign in the moment they press a way in, never after typing
+a description (Thomas, 2026-12-29: "Should automatically show the common sign in banner when clicking the describe
+button then, not wait till I finish"). Every way in is still drawn for a guest Editor, and its press opens the
+platform's one Sign In screen ([Sync and Sign In screens](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md),
+the workbench's `GateDialog`) naming what asked, in place of the field. One screen at a time, drawn by one door the
+site's panels mount, so a way in inside a menu or a sheet steps aside for it (`library/DescribeSignInGate.tsx`):
+
+| Way in                              | Its press, for a guest                                                                                                                                                | Named as           |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| The bar's **Describe** (the wand)   | opens the screen; Describe a New One's flyout stays shut                                                                                                              | Describe a Section |
+| Start a Site's **Describe It** card | opens the screen; the way stays as it was                                                                                                                             | Describe a Site    |
+| Add Page's **Build with AI** switch | takes Add Page's place (a phone's Pages sheet steps aside too); Not Now puts them back, the title typed so far kept and the switch off; a guest's page is never built | Build with AI      |
+
+Sign In comes back to this very site (the screen's own return path), and Not Now closes it with nothing changed. Until
+sign-in has answered, a press does as it does for an account; the api's refusal ("Describing with AI needs an
+account. Sign in to use it.", `403`) stays the backstop, and Start a Site still shows it with **Sign In** beside it
+should it ever be reached. A signed-in Editor sees no change.
 
 ## From a livedesign Wireframe
 
