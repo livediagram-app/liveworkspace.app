@@ -62,9 +62,10 @@ The host Worker serves published sites (`apps/host`, [Hosting](../specs/040-publ
 `corepack pnpm --filter @livesites/host dev` runs it on **3820**, sharing its local bucket and KV with the api in
 `livesites/.wrangler-sites`. Its `dev` script makes `apps/host/.dev.vars` from `apps/host/.dev.vars.example` when there
 is none, as the api's does (`LOCAL_HOSTS=true`, and the local api and liveplanner api origins); an existing
-`.dev.vars` is never changed, only given keys the example gained since. Without `LOCAL_HOSTS` every `?site=` answers
-404 `no_site`. Open a site at `http://localhost:3820/?site=<name>`; the pick is remembered in a cookie so
-its links keep working (`wrangler dev` rewrites the `Host` header, so `<name>.localhost` does not reach it). To put a
+`.dev.vars` is never changed, only given keys the example gained since. Open a site through the router at
+`http://localhost:3700/live/<name>`: the router's local env forwards `/live/<name>` to the host on 3820
+(`HOST_ORIGIN`). `wrangler dev` rewrites the `Host` header, so `LOCAL_HOSTS=true` lets any host's `/live/<name>` be
+that free address; without it a local free address answers 404 `no_site`. To put a
 site there without the editor, publish a site template through the real publish:
 
 ```bash
@@ -72,8 +73,8 @@ cd livesites/apps/api
 node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts bakery harbour-and-hearth
 ```
 
-The api's own publish doors use the same state: copy `SITES_DEV_ORIGIN` from `apps/api/.dev.vars.example` so the
-Publish panel's Open goes to the local host.
+The api's own publish doors use the same state, and the Publish panel's Open goes to `http://localhost:3700/live/<name>/`
+(the api's `APP_BASE_URL`, which its `dev` script sets), so nothing needs setting.
 
 ## Scoping commands to one workspace
 
@@ -181,8 +182,9 @@ on `E2E_API_PORT`.
 `.next/out-signed-in`), and `E2E_ACCOUNTS_STUB=1` makes the stack stand in for the accounts Worker:
 the api verifies access tokens the stack mints on `/e2e/token?sub=user_…` ([End-to-end tests](../specs/003-system-architecture/e2e-smoke.md)).
 `E2E_HOST_PORT=<port>` also runs the host Worker (`apps/host`) on that port, on the api's own local bucket and
-namespace (`apps/api/.wrangler/state`), with `LOCAL_HOSTS` on, so a site published in the editor is served at
-`http://localhost:<port>/?site=<name>` and the panel's Open Site goes there; the signed-in run uses `:3717`.
+namespace (`apps/api/.wrangler/state`), with `LOCAL_HOSTS` on, and the stack's editor server forwards `/live/<name>`
+to it as the router does, so a site published in the editor is served at `http://localhost:<editor port>/live/<name>/`
+(the api's `APP_BASE_URL`) and the panel's Open Site goes there; the signed-in run uses `:3717` for the host.
 
 ## Four gotchas
 

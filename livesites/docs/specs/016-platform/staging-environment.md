@@ -10,16 +10,17 @@ remote Durable Objects before it reaches the ones holding people's sites.
 
 ## The two environments
 
-|               | Production                                      | Staging                                    |
-| ------------- | ----------------------------------------------- | ------------------------------------------ |
-| Hostname      | `livesites.app`                                 | `staging.livesites.app`                    |
-| MCP host      | `mcp.liveworkspace.app` (the one MCP)           | `mcp-staging.liveworkspace.app`            |
-| Trigger       | Manual (`workflow_dispatch`)                    | Automatic, on every green CI run on `main` |
-| Workflow      | `deploy-production.yml` (**Deploy Production**) | `deploy-staging.yml` (**Deploy Staging**)  |
-| Worker names  | `livesites-<app>`                               | `livesites-<app>-staging`                  |
-| R2            | `livesites-photo-blobs`                         | `livesites-photo-blobs-staging`            |
-| liveworkspace | `liveworkspace.app`                             | `staging.liveworkspace.app`                |
-| Indexable     | Yes                                             | **No**: `X-Robots-Tag: noindex, nofollow`  |
+|               | Production                                      | Staging                                     |
+| ------------- | ----------------------------------------------- | ------------------------------------------- |
+| Hostname      | `livesites.app`                                 | `staging.livesites.app`                     |
+| MCP host      | `mcp.liveworkspace.app` (the one MCP)           | `mcp-staging.liveworkspace.app`             |
+| Free sites    | `https://www.livesites.app/live/<name>`         | `https://staging.livesites.app/live/<name>` |
+| Trigger       | Manual (`workflow_dispatch`)                    | Automatic, on every green CI run on `main`  |
+| Workflow      | `deploy-production.yml` (**Deploy Production**) | `deploy-staging.yml` (**Deploy Staging**)   |
+| Worker names  | `livesites-<app>`                               | `livesites-<app>-staging`                   |
+| R2            | `livesites-photo-blobs`                         | `livesites-photo-blobs-staging`             |
+| liveworkspace | `liveworkspace.app`                             | `staging.liveworkspace.app`                 |
+| Indexable     | Yes                                             | **No**: `X-Robots-Tag: noindex, nofollow`   |
 
 ### "live" is an app, not an environment
 
@@ -189,15 +190,18 @@ the one MCP's `OAUTH_KV` serves every app ([the app MCPs fold in](../../../../li
 The **workers** are not on this list: a worker is its uploaded script, so every
 `livesites-*-staging` worker comes into existence on the first staging deploy. The tiers
 bootstrap them in order: the api first, then the sites, then the
-router (bound to the four) ([Deployment](deployment.md) "First deploy").
+router (bound to them, the host among them) ([Deployment](deployment.md) "First deploy").
 
 **Nothing to do for hostnames**: it is declared in the router's `[env.staging]` block
 and attached by the deploy itself, as production's are ([Deployment](deployment.md#custom-domain)):
 
 - `staging.livesites.app` → `livesites-router-staging`
 
-Only that worker gets a hostname. The other six are reached exclusively over the
-router's service bindings and never touch DNS, exactly as in production.
+Only that worker gets a hostname. The others are reached exclusively over the
+router's service bindings and never touch DNS, exactly as in production. That includes the staging host:
+staging's published sites are paths on the router's host (`https://staging.livesites.app/live/<name>`, Thomas,
+2026-12-29: "can we not use subdomains for now and use /live/_sitename_ (unique)"), forwarded over the `HOST`
+binding, so staging needs no wildcard hostname and no certificate of its own.
 
 **Sign-in needs one registration**: staging's OAuth client on the accounts Worker, with
 `https://staging.livesites.app/api/auth/callback` as its redirect URI and its own

@@ -28,7 +28,7 @@ Tablet 834, Phone 402), built from **sections** and the components a team alread
 ([Domain language](../003-system-architecture/domain-language.md),
 [Site editor](../004-interface-design/site-editor.md)). A **Theme** gives the whole site its type, colour, shape and
 motion. **Connected content** fills sections from the other apps. **Publish** puts the site on the open web at a free
-`<name>.livesites.app` address, or, as a Pro feature, at the team's own domain with automatic HTTPS.
+`livesites.app/live/<name>` address, or, as a Pro feature, at the team's own domain with automatic HTTPS.
 
 What gets published is a fast, plain website: indexable, with green Core Web Vitals, and no editor code in it.
 

@@ -25,7 +25,7 @@ On every address, whatever the tier:
 
 ## Names that look like someone else's
 
-A free address may not be made to look like another company's sign-in page. A name is refused when, once hyphens
+A free address (`livesites.app/live/<name>`) may not be made to look like another company's sign-in page. A name is refused when, once hyphens
 and digits that stand for letters (`0` o, `1` l or i, `3` e, `4` a, `5` s, `7` t) are read as letters, it contains a
 brand from the list (`paypal`, `apple`, `icloud`, `google`, `gmail`, `microsoft`, `outlook`, `office365`,
 `amazon`, `netflix`, `facebook`, `instagram`, `whatsapp`, `meta`, `coinbase`, `binance`, `metamask`, `chase`,
@@ -44,7 +44,8 @@ A site on a custom domain is not held to this: the domain itself shows whose it 
   and size, after the site's own footer content: "Made with livesites · Report". A Pro owner may turn it off (**Show
   "Made with livesites"** in the Publish panel, taking effect at the next publish; with Pro off, everyone may); a Free
   owner may not.
-- Every address answers `/.well-known/report` with the **Report This Site** page, whether or not the link is shown,
+- Every address answers `/.well-known/report` (a free address under its own path, `/live/<name>/.well-known/report`)
+  with the **Report This Site** page, whether or not the link is shown,
   so a report never depends on the site's own footer ([Hosting](hosting.md) "The Report path").
 - The page asks why (Phishing or Fraud, Malware, Spam, Hate or Harassment, Sexual Content, Impersonation, Copyright,
   Something Else), an optional note (500 characters) and an optional email for a reply; it says the site's owner is

@@ -163,7 +163,7 @@ the site view when it does (the outline otherwise), so an agent's first read of 
 `{ siteId, name?, unpublish? }`. Publishes the site as the Publish panel's **Publish** does
 (`POST /api/sites/:id/publish`, `name` the address's name on a first publish, else the suggested one), or with
 `unpublish: true` takes it down (`POST …/publish/unpublish`). The answer is the publish state: `state`, the
-`address` (`https://<name>.livesites.app`), the changes behind, and any warnings; a publish the checks stop answers
+`address` (`https://www.livesites.app/live/<name>/`), the changes behind, and any warnings; a publish the checks stop answers
 its problems (each route and why). The publish reads a connected section's source as the person publishing, so a
 site with connected sections publishes only from the editor while an API token cannot read another app's items
 (the index's delegated reads stop at the app's own items); the problem says so.

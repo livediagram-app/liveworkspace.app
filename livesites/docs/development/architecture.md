@@ -9,7 +9,7 @@ apps/
   api/          REST + WebSocket worker (Durable Objects + R2, /api)
   mcp/          MCP package for AI tools (run in process by liveworkspace/apps/mcp)
   router/       service-binding router stitching the apps under one hostname
-  host/         serves published sites at <name>.livesites.app and custom domains (R2 + KV)
+  host/         serves published sites at www.livesites.app/live/<name> (via the router) and custom domains (R2 + KV)
   cli/          the livesites command line for agents and scripts (Node, one esbuild bundle)
 packages/
   ui/             this product's site chrome (Brand, SiteHeader, SiteFooter), appearance, SEO + site constants, over @liveworkspace/ui

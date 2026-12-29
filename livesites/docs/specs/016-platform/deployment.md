@@ -6,15 +6,15 @@ There is a second environment, **staging**, which does deploy on its own: every 
 
 ## Apps and their Cloudflare Workers
 
-| App                       | Cloudflare Worker                      | Type                                                                                                                                                             |
-| ------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/marketing`          | `livesites-marketing`                  | Static assets only (Next.js `output: 'export'`).                                                                                                                 |
-| `apps/live`               | `livesites-live`                       | Static assets + a tiny path-rewrite worker.                                                                                                                      |
-| `liveworkspace/apps/help` | `liveworkspace-help` (liveworkspace's) | The one help centre, this app's `livesites` scope; deploys with liveworkspace ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)). |
-| `apps/api`                | `livesites-api`                        | Worker (Durable Objects + R2; no database of its own).                                                                                                           |
-| `apps/mcp`                | none (a package)                       | The MCP tools; liveworkspace's one MCP runs them in process ([MCP server](../015-api/mcp-server.md)), so livesites has no MCP Worker.                            |
-| `apps/router`             | `livesites-router`                     | Worker (service bindings to marketing, live, api and help).                                                                                                      |
-| `apps/host`               | `livesites-host`                       | Worker serving published sites at `*.livesites.app` and custom domains, from R2 and KV the api writes ([Hosting](../040-publishing/hosting.md)).                 |
+| App                       | Cloudflare Worker                      | Type                                                                                                                                                                                |
+| ------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/marketing`          | `livesites-marketing`                  | Static assets only (Next.js `output: 'export'`).                                                                                                                                    |
+| `apps/live`               | `livesites-live`                       | Static assets + a tiny path-rewrite worker.                                                                                                                                         |
+| `liveworkspace/apps/help` | `liveworkspace-help` (liveworkspace's) | The one help centre, this app's `livesites` scope; deploys with liveworkspace ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)).                    |
+| `apps/api`                | `livesites-api`                        | Worker (Durable Objects + R2; no database of its own).                                                                                                                              |
+| `apps/mcp`                | none (a package)                       | The MCP tools; liveworkspace's one MCP runs them in process ([MCP server](../015-api/mcp-server.md)), so livesites has no MCP Worker.                                               |
+| `apps/router`             | `livesites-router`                     | Worker (service bindings to marketing, live, api and help).                                                                                                                         |
+| `apps/host`               | `livesites-host`                       | Worker serving published sites at `www.livesites.app/live/<name>` (through the router) and custom domains, from R2 and KV the api writes ([Hosting](../040-publishing/hosting.md)). |
 
 The marketing worker serves files from `apps/marketing/out/` (`output: 'export'`). The live worker serves files from `apps/live/out/` plus a small worker (`apps/live/src/worker.ts`) that rewrites every `/site/<id>` request to the single statically-built `/site/placeholder/` page ([New site route](../007-editor/new-site-route.md)). `/help` is liveworkspace's one help centre: the router's `HELP` binding goes to `liveworkspace-help` (staging `liveworkspace-help-staging`) with `x-help-app: livesites` ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)). The api worker holds the REST + WebSocket layer ([API](../015-api/api.md)). The AI tools are served by liveworkspace's one MCP at `mcp.liveworkspace.app` (it binds to the api worker, not the router; [MCP server](../015-api/mcp-server.md)). The router holds **no application logic**: only `MARKETING`, `LIVE`, `HELP` and `API` service bindings that forward requests to the right downstream worker.
 
@@ -78,7 +78,7 @@ moves only when every tier succeeded, so a failed Worker is retried
 next time.
 
 **Order.** Three tiers, each waiting for the one before: the services and apis (`livesites-api`), then the sites
-(`livesites-marketing`, `livesites-live`, and `livesites-host`, which binds the api for reports; liveworkspace's one MCP, which binds the api, deploys in the same tier), then the router in front (`livesites-router`, which binds to all four). A failing tier stops the ones after it.
+(`livesites-marketing`, `livesites-live`, and `livesites-host`, which binds the api for reports; liveworkspace's one MCP, which binds the api, deploys in the same tier), then the router in front (`livesites-router`, which binds to all four, the host for published sites' free addresses). A failing tier stops the ones after it.
 
 **One Worker** (the root `deploy-group.mjs`, run by `deploy-group.yml` for each group of Workers: the api with the
 other services and apis, livesites's sites in a job of their own, and the router with the other routers,
@@ -128,12 +128,13 @@ Production lives at **`https://www.livesites.app`**. Only the router has a hostn
 | `livesites-router`         | `livesites.app`, `www.livesites.app` |
 | `livesites-router-staging` | `staging.livesites.app`              |
 
-Published sites are the exception: `livesites-host` takes the zone routes `*.livesites.app/*` and `*/*` (custom domains through Cloudflare for SaaS), and staging's `*.staging.livesites.app/*`. Routes, unlike custom domains, never outrank a Worker's custom domain, so the router's hostnames stay the router's ([Hosting](../040-publishing/hosting.md), [Custom domains](../040-publishing/custom-domains.md)).
+Published sites are the exception: `livesites-host` takes the zone route `*/*` (custom domains through Cloudflare for SaaS); its free addresses are paths on the router's host, forwarded over the router's `HOST` binding, and staging's host has no route at all. Routes, unlike custom domains, never outrank a Worker's custom domain, so the router's hostnames stay the router's ([Hosting](../040-publishing/hosting.md), [Custom domains](../040-publishing/custom-domains.md)).
 
 `wrangler deploy` attaches each one, and Cloudflare creates its DNS record and certificate, so no hostname is a dashboard step and none can be forgotten. `www.livesites.app` is attached because it is the canonical origin links are built from (`APP_BASE_URL`, [Hosted profile](#hosted-profile)). Changing a hostname needs **Zone → Workers Routes → Edit** on `livesites.app` for the deploy token; a deploy that leaves them as they are needs only the Workers permission. The other workers have no hostname: they are reached only over the router's service bindings (and the api, also over liveworkspace's one MCP's). From the router:
 
 - `https://www.livesites.app/api/*` → api worker (REST + WebSocket).
-- `https://www.livesites.app/live` and `https://www.livesites.app/live/<anything>` → live editor (the router strips the `/live` prefix before forwarding).
+- `https://www.livesites.app/live/<name>` and everything under it → the host, as-is: a published site's free address ([Router app](router-app.md) "Published sites").
+- `https://www.livesites.app/live/_next/*` and any other `/live/*` → live editor (the router strips the `/live` prefix before forwarding).
 - `https://www.livesites.app/help` → help centre (prefix-stripped); `https://www.livesites.app/telemetry` redirects to liveworkspace's telemetry dashboard ([Router app](router-app.md)).
 - Everything else → marketing.
 

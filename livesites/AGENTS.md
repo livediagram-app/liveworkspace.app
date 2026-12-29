@@ -213,7 +213,7 @@ apps/
   api/          # Cloudflare Worker REST + WebSocket API (Durable Objects + R2, no database of its own, /api)
   mcp/          # MCP package (tools for AI tools); liveworkspace/apps/mcp runs it in process, no Worker of its own
   router/       # Cloudflare Worker stitching the apps under one hostname
-  host/         # Cloudflare Worker serving published sites from R2 (<name>.livesites.app and custom domains), and a Form section's answers
+  host/         # Cloudflare Worker serving published sites from R2 (www.livesites.app/live/<name> and custom domains), and a Form section's answers
   cli/          # the livesites command line for agents and scripts (Node, one esbuild bundle)
 packages/
   ui/             # this product's own UI (Brand, SiteHeader, Select, chrome icons), re-exporting @liveworkspace/ui

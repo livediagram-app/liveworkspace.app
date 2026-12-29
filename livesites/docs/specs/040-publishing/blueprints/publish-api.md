@@ -31,8 +31,25 @@ counter moved under it, so the KV always ends on the latest state (a takedown ra
 - `moderation (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT, by TEXT NOT NULL, at INTEGER NOT NULL)`.
 
 KV values: `host:<h>` is `{"siteId":"…"}` or `{"redirect":"<name>.<SITES_DOMAIN>"}`; `site:<id>` is
-`{"state":"live"|"unpublished"|"suspended"|"taken-down","buildId":"…","primary":"<host>","hsts":"free"|"custom","frameOrigins":[…]}`
-(`readSiteRecord` and `readHostRecord` in `@livesites/api-schema/publish` read them on the host's side).
+`{"state":"live"|"unpublished"|"suspended"|"taken-down","buildId":"…","primary":"<host>","frameOrigins":[…]}`
+(`readSiteRecord` and `readHostRecord` in `@livesites/api-schema/publish` read them on the host's side). A free
+address's `<h>`, a redirect's target and a free `primary` are its internal key, `<name>.<SITES_DOMAIN>`
+(`freeAddressKey`), never its URL; `names`, `sites.primary_host` and `domains` keep the same keys, so the move of free
+addresses to `/live/<name>` (Thomas, 2026-12-29) changed no stored data. A site record has no `hsts` any more: a free
+address sets none, a custom domain always the same one ([Hosting](../hosting.md) "Headers").
+
+### Free address URLs
+
+Every free address that becomes a URL goes through `@livesites/api-schema/publish`'s `free-address.ts`, so going back
+to subdomains is a change there:
+
+- `freeAddressOrigin(APP_BASE_URL, name)`, `https://www.livesites.app/live/<name>`: the build's `origin` while the
+  free address is primary (canonical links, `og:url`, the sitemap, the feeds, `robots.txt`'s sitemap line).
+- `freeAddressUrl(APP_BASE_URL, name)`, the same with a trailing slash: `PublishAddress.freeUrl`, and `url` while the
+  free address is primary. Emails and the CLI and MCP name this one.
+- `nameOfFreeAddressKey(key, SITES_DOMAIN)` turns an internal key back into its name.
+- `APP_BASE_URL` is the api's public origin (`hosted-vars.json`; `http://localhost:3700` locally, the router), so the
+  free address follows the environment with no var of its own.
 
 ### Design Durable Object tables
 
@@ -67,7 +84,10 @@ All under `/api/sites/<id>/publish`, answered inside the site's Durable Object a
 - **participate**: `gateParticipate`. **edit**: `gateEdit`. **account**: `ctx.verifiedUserId` (a guest is
   `403 sign_in_required`). **manage**: edit, an account, and a grant with no share code (the owner, or a team member
   through the team).
-- `PublishStatus`: `{ state, address, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, skipped }`.
+- `PublishStatus`: `{ state, address, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, freeAddressBase, skipped }`.
+  `address` is `{ name, host, freeUrl, url }`: `host` the internal key, `freeUrl` the free address's URL, `url` the
+  primary address's. `freeAddressBase` is `freeAddressUrl` without the name (`https://www.livesites.app/live/`), what
+  the address field shows before the name.
   `changes` is null before a first publish. `customDomains` is `{ available, included }`: `available` false when
   `CUSTOM_DOMAINS` is off; `included` from the owner's entitlement (`customDomains`), null with Pro off (included).
 - `PublishEvent`: `{ type: 'step', step: 'snapshot'|'pictures'|'build'|'check'|'upload'|'live', detail }`, then
@@ -149,21 +169,20 @@ sentence. Tests replace `fetch`; nothing calls Cloudflare unless `CUSTOM_DOMAINS
 
 ## Bindings and secrets
 
-| Name                    | Kind           | Notes                                                                     |
-| ----------------------- | -------------- | ------------------------------------------------------------------------- |
-| `SITES_BUCKET`          | R2             | `livesites-sites` (`livesites-sites-staging`); owner creates              |
-| `SITES_KV`              | KV             | `livesites-sites` (and staging); owner creates, ids into both tomls       |
-| `SITE_REGISTRY`         | Durable Object | class `SiteRegistry`, migration tag `v3`                                  |
-| `PUBLISH_RATE_LIMITER`  | ratelimit      | namespace `1007`, 10 / 60 s                                               |
-| `REPORT_RATE_LIMITER`   | ratelimit      | namespace `1008`, 5 / 60 s (the hourly count is the registry's)           |
-| `SITES_DOMAIN`          | var            | `livesites.app`, staging `staging.livesites.app`                          |
-| `SITES_CNAME_TARGET`    | var            | `sites.livesites.app`, staging `sites-staging.livesites.app`              |
-| `CUSTOM_DOMAINS`        | var            | `false` until the owner sets Cloudflare for SaaS up                       |
-| `SAAS_ZONE_ID`          | var            | the `livesites.app` zone's id                                             |
-| `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                      |
-| `MODERATION_TOKEN`      | secret         | owner only                                                                |
-| `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                                  |
-| `SITES_DEV_ORIGIN`      | var (dev)      | `http://localhost:3820/?site={name}`: the address the panel opens locally |
+| Name                    | Kind           | Notes                                                                  |
+| ----------------------- | -------------- | ---------------------------------------------------------------------- |
+| `SITES_BUCKET`          | R2             | `livesites-sites` (`livesites-sites-staging`); owner creates           |
+| `SITES_KV`              | KV             | `livesites-sites` (and staging); owner creates, ids into both tomls    |
+| `SITE_REGISTRY`         | Durable Object | class `SiteRegistry`, migration tag `v3`                               |
+| `PUBLISH_RATE_LIMITER`  | ratelimit      | namespace `1007`, 10 / 60 s                                            |
+| `REPORT_RATE_LIMITER`   | ratelimit      | namespace `1008`, 5 / 60 s (the hourly count is the registry's)        |
+| `SITES_DOMAIN`          | var            | `livesites.app`, staging `staging.livesites.app`: free addresses' keys |
+| `SITES_CNAME_TARGET`    | var            | `sites.livesites.app`, staging `sites-staging.livesites.app`           |
+| `CUSTOM_DOMAINS`        | var            | `false` until the owner sets Cloudflare for SaaS up                    |
+| `SAAS_ZONE_ID`          | var            | the `livesites.app` zone's id                                          |
+| `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                   |
+| `MODERATION_TOKEN`      | secret         | owner only                                                             |
+| `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                               |
 
 ## Tests
 

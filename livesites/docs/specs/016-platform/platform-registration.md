@@ -12,7 +12,7 @@ capability. Its item is a **Site** (plural **Sites**); what is inside one is its
 (`apiNoun: 'design'`, `/api/sites/…`, the editor at `/site/<id>`), so the editor, api and room stay one with
 livedesign's.
 
-Publishing (the free `<name>.livesites.app` addresses and, for Pro, custom domains through Cloudflare for SaaS) is new
+Publishing (the free `livesites.app/live/<name>` addresses and, for Pro, custom domains through Cloudflare for SaaS) is new
 infrastructure of livesites's own. It is not part of this registration: its spec comes with the publishing step of the
 [build plan](../005-project-roadmap/build-plan.md).
 
@@ -176,8 +176,9 @@ pins, from the launch change on:
   `LIVESITES_API`.
 
 Staging is `staging.livesites.app`; production is `www.livesites.app`, with the bare domain redirecting to `www.` as
-every product's does. Published sites are served from `<name>.livesites.app` by `livesites-host`
-([Hosting](../040-publishing/hosting.md)).
+every product's does. Published sites are served from `www.livesites.app/live/<name>` by `livesites-host`, which the router reaches over
+its `HOST` binding ([Hosting](../040-publishing/hosting.md)), so the host deploys before the router (it is in the
+second tier).
 
 The platform's own Workers deploy with the registration, in the same deploy: accounts and the index apply
 `0033_livesites.sql` and `0045_items_livesites.sql` then. Every internal service key (`INDEX_KEY_LIVESITES` and the rest,
@@ -200,7 +201,8 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
   rebuild takes on the real data; one that runs far past 30 seconds is the sign to split it first.
 - **Domain:** `livesites.app` as a zone on the liveworkspace account (`851be7d244b76a6557bcbe6c4ded80f5`), so the
   router's custom domains (`livesites.app`, `www.livesites.app`, `staging.livesites.app`) attach and the host's
-  `*.livesites.app/*` and `*.staging.livesites.app/*` routes have a zone. The one MCP takes no address on it: livesites
+  `*/*` route (custom domains) has a zone. Free addresses are paths on the router's host, so no wildcard hostname or
+  certificate is needed, on production or staging (Thomas, 2026-12-29). The one MCP takes no address on it: livesites
   came after the fold, so it has no old `mcp.livesites.app` to carry, and every AI tool connects to
   `mcp.liveworkspace.app`.
 - **Publishing storage** ([Publishing blueprint](../040-publishing/blueprints/publish-api.md) "Bindings and
@@ -208,7 +210,6 @@ deploy, and the one MCP, which binds `livesites-api`, fails with it, holding bac
   `livesites-sites-staging`, their ids put in place of the placeholders in `apps/api/wrangler.toml` and
   `apps/host/wrangler.toml` (committed on the branch); the Images binding enabled on the account (Cloudflare Images,
   for resized pictures).
-- **Staging's sites**: an Advanced Certificate for `*.staging.livesites.app`.
 - **Email sending** for `livesites.app`: the domain onboarded on the account's Email Service, so the api Worker's
   `EMAIL` binding delivers.
 - **Billing:** Durable Object requests and duration, KV and R2 for a seventh product on the account's Workers paid

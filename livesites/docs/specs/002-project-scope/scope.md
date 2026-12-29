@@ -41,7 +41,7 @@ Work Tracker 1710 is the card it comes from.
 ### Publishing
 
 - **Publish** builds the site into static files and serves them from Cloudflare at a free address,
-  `<name>.livesites.app`.
+  `livesites.app/live/<name>`.
 - **Custom domains** with automatic HTTPS (Cloudflare for SaaS custom hostnames) are a Pro feature.
 - The Publish panel shows progress, every address with its state (a DNS error says what to fix), and speed checks.
 - Published sites are fast (Core Web Vitals green), indexable (titles, descriptions, a sitemap, social cards) and

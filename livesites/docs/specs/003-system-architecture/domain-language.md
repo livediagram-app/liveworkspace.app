@@ -23,7 +23,7 @@ platform's shared names (an OpenAPI document, `@liveworkspace/api-schema/documen
 | **connected content** | A section or route filled from another app's item (an article, a knowledgebase page, a form, a site)     | embed (an embed is an element), feed |
 | **Started From**      | The livedesign wireframe a site was made from, kept as a link                                            | source, parent, origin               |
 | **Publish**           | Building the site into static files and serving them at its addresses                                    | deploy, export, go live              |
-| **address**           | Where a published site is served: its free `<name>.livesites.app` or a custom domain (Pro)               | URL, host, endpoint (in copy)        |
+| **address**           | Where a published site is served: its free `livesites.app/live/<name>` or a custom domain (Pro)          | URL, host, endpoint (in copy)        |
 
 - A site is one tab of its item (the storage keeps the platform's tabs; livesites shows and offers none). The Pages
   sidebar lists a site's pages as a site map by route, and the canvas draws one page at one breakpoint at a time.

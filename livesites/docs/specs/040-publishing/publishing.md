@@ -59,7 +59,9 @@ needs an owner who can be reached about it.
 
 ### The address
 
-Every published site has one free address, `<name>.livesites.app` ([Hosting](hosting.md) "Addresses").
+Every published site has one free address, `https://www.livesites.app/live/<name>`, shown as
+`livesites.app/live/<name>` ([Hosting](hosting.md) "Addresses"). Free addresses are paths on the app's host, not
+subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and use /live/_sitename_ (unique)").
 
 - The first publish asks for it, suggesting one made from the site's name (`Harbour & Hearth` suggests
   `harbour-and-hearth`), with the next free variant (`harbour-and-hearth-2`) when it is taken.
@@ -170,6 +172,10 @@ site's name, logo and the footer's links on the home page).
 - `sitemap.xml` lists every page at its canonical address with the build's date as `lastmod`.
 - `robots.txt` allows everything and names the sitemap. A page whose SEO says **noIndex** carries
   `<meta name="robots" content="noindex">` and is left out of the sitemap.
+- On a free address the build's origin is the address itself, `https://www.livesites.app/live/<name>`, so the
+  canonical links are `…/live/<name>/` and `…/live/<name>/menu`, the paths the host serves without a redirect. A
+  crawler reads `robots.txt` only at a host's root, so `/live/<name>/robots.txt` means nothing to it: a free address
+  is found through its sitemap and its canonical links (and a custom domain's `robots.txt` works as ever).
 
 ### Typography, layout and breakpoints
 
@@ -253,7 +259,7 @@ pill. Its globe is drawn as Share's glyph is, with no icon slot, and its label i
 (`text-optical-centre`), so glyph and label centre in the pill as one chip; where the corner card is compact, and
 on a phone, the label is not drawn at all (the button's name still says Publish and the changes waiting), so the globe
 alone centres in the square ([Optical alignment](../004-interface-design/optical-alignment.md)). The bottom strip says where the site is live and how many changes are waiting: "Live at
-harbour-and-hearth.livesites.app · 3 changes to publish". Clicking that line opens the panel too.
+livesites.app/live/harbour-and-hearth · 3 changes to publish". Clicking that line opens the panel too.
 
 The panel is a sheet from the right on desktop and tablet (460 pixels wide) and a bottom sheet on a phone, titled
 **Publish &lt;site name&gt;**, with:

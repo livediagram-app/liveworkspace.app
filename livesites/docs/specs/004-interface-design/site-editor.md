@@ -487,7 +487,7 @@ Open in &lt;app&gt; link.
 The Publish button opens the Publish panel:
 
 - **Progress**: building, checking and publishing, each step ticked as it finishes.
-- **Addresses**: the free `<name>.livesites.app` address (always on), and custom domains (Pro). Each shows its state:
+- **Addresses**: the free `livesites.app/live/<name>` address (always on), and custom domains (Pro). Each shows its state:
   Live, Waiting for DNS (with the record to add, copyable) or a **DNS error** saying exactly what is wrong and what
   to change.
 - **Speed checks**: the page weight and the Core Web Vitals estimates for each page, with what to fix where one is

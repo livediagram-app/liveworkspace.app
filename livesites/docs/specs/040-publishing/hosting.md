@@ -6,11 +6,18 @@ business logic beyond finding the site and serving its files; publishing, addres
 
 ## Addresses
 
-- Every published site has a **free address**, `<name>.livesites.app` ([Publishing](publishing.md) "The address").
-  The domain is one setting, `SITES_DOMAIN` ("Environments" below), so a fork serves its sites from its own domain.
+- Every published site has a **free address**, a path on the app's own host: `https://www.livesites.app/live/<name>`
+  ([Publishing](publishing.md) "The address"). Free addresses are paths, not subdomains, for now (Thomas, 2026-12-29:
+  "can we not use subdomains for now and use /live/_sitename_ (unique)"). A name is still unique, one name per site,
+  with the same rules. The app's host is one setting, `APP_HOST` ("Environments" below).
+- Inside, a free address keeps the key it had as a subdomain, `<name>.<SITES_DOMAIN>`: the sites KV's `host:` key, the
+  registry's hostname and a site record's `primary` (`packages/api-schema/src/free-address.ts`). The key is never shown
+  and never a URL, so no stored data moved when free addresses became paths, and moving them back to subdomains is a
+  change to that one module and the host's routing.
 - A Pro site may add a **custom domain** ([Custom domains](custom-domains.md)); it serves the same build as the free
-  address.
-- An old name after Change Address redirects (`301`) to the new one, path and query kept, for 30 days.
+  address, at the root of its own domain.
+- An old name after Change Address redirects (`301`) to the new one, path and query kept, for 30 days:
+  `/live/<old>/menu` to `/live/<new>/menu`.
 
 ### Reserved names
 
@@ -21,27 +28,34 @@ These names are never a site's, because the platform uses them or they would mis
 `accounts`, `auth`, `oauth`, `sso`, `billing`, `pay`, `payments`, `security`, `abuse`, `report`, `legal`,
 `privacy`, `terms`, `community`, `explorer`, `design`, `editor`, `preview`, `dev`, `test`, `localhost`, `livesites`,
 `liveworkspace`, `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge`.
-`sites` is the custom domains' target ([Custom domains](custom-domains.md) "The record").
+`sites` is the custom domains' target ([Custom domains](custom-domains.md) "The record"). The list stays as it was
+when names were subdomains, so a name stays valid if they become subdomains again. `/live/_next/` is the editor's own
+assets, which no name can reach: a name starts with a letter or a digit.
 
 ### Environments
 
-| Environment | Free addresses                       | Custom domains' target        |
-| ----------- | ------------------------------------ | ----------------------------- |
-| Production  | `<name>.livesites.app`               | `sites.livesites.app`         |
-| Staging     | `<name>.staging.livesites.app`       | `sites-staging.livesites.app` |
-| Local       | `http://localhost:3820/?site=<name>` | none                          |
+| Environment | Free addresses                              | `APP_HOST`               | Custom domains' target        |
+| ----------- | ------------------------------------------- | ------------------------ | ----------------------------- |
+| Production  | `https://www.livesites.app/live/<name>`     | `www.livesites.app`      | `sites.livesites.app`         |
+| Staging     | `https://staging.livesites.app/live/<name>` | `staging.livesites.app`  | `sites-staging.livesites.app` |
+| Local       | `http://localhost:3700/live/<name>`         | any host (`LOCAL_HOSTS`) | none                          |
 
-- `www`, `staging` and `mcp` under `livesites.app` are the platform's own Worker custom domains, which Cloudflare
-  answers before any route, so the host's `*.livesites.app/*` route never sees them.
-- Staging's wildcard is a second-level one (`*.staging.livesites.app`), which Cloudflare's free certificate does not
-  cover: it needs an Advanced Certificate on the zone (an owner step, [Platform registration](../016-platform/platform-registration.md)).
+- The router answers the app's host and forwards `/live/<name>` and everything under it to the host over its `HOST`
+  binding, path kept ([Router app](../016-platform/router-app.md) "Published sites"). The host has no route of its
+  own on the app's host, and none at all on staging, which it is reached on only through the staging router.
+- In production the host keeps the zone route `*/*`, for custom domains through Cloudflare for SaaS. The platform's own
+  hostnames (www, staging, mcp) are Worker custom domains, which Cloudflare answers before any route.
 
 ## Finding a site
 
 A request is answered in this order:
 
-1. **Host to site.** The request's hostname (lower-cased, port dropped) is looked up as `host:<hostname>` in the
-   sites KV namespace: the site's id, or a redirect to another name. No entry: the **No Site Here** page (`404`).
+1. **Host to site.** A request on the app's host (`APP_HOST`) whose path is `/live/<name>` or under it is that
+   name's free address: it is looked up as `host:<name>.<SITES_DOMAIN>`, and the `/live/<name>` prefix is taken off
+   before step 3 (`/live/<name>` alone redirects (`301`) to `/live/<name>/`, so the site's relative paths resolve).
+   Any other request is a custom domain at its root: its hostname (lower-cased, port dropped) is looked up as
+   `host:<hostname>`. Either lookup gives the site's id, or a redirect to another name. No entry: the **No Site Here**
+   page (`404`).
 2. **Site to build.** `site:<siteId>` in the same namespace: the live build's id and the site's state. The states:
    - `live`: serve the build.
    - `unpublished`: **This Site Isn't Published** (`410`).
@@ -56,6 +70,25 @@ A request is answered in this order:
 Both KV reads are cached in the Worker's memory for 30 seconds and at the edge, so a busy site costs no KV read per
 request. A publish or a takedown is therefore seen everywhere within about a minute (KV's own propagation), and at
 once at the edge location that made it.
+
+### Serving under `/live/<name>`
+
+A build is the same files whichever address serves it, so a site moves between its free address and a custom domain
+without a rebuild. Its pages name their own files and pages by root paths (`/menu`, `/_assets/site.<hash>.css`,
+`/_media/<sha>/768`), which are right at a custom domain's root. On a free address the host puts `/live/<name>` in
+front of every root path it answers (a path that starts with `/` but not `//`):
+
+- **HTML** (the build's pages, its `404.html` and the host's own pages), through `HTMLRewriter`: `href`, `src`,
+  `action`, `formaction`, `poster`, `data` and `xlink:href`; each candidate of `srcset` and `imagesrcset`; `url(...)`
+  in a `style` attribute and in a `<style>` element; and the docs search's `data-docs-search` and `data-docs-root`
+  (the search script puts `data-docs-root` in front of each result's path, so the search index itself stays as built).
+- **CSS files**: every `url(/...)`, quoted or not.
+- **Redirects**: a `Location` that is a root path. The name-moved redirect goes to `/live/<new>/...` itself.
+- The **Report** page's links and its form, as any HTML.
+
+Absolute URLs (the canonical link, `og:` tags, the sitemap and the feed) are never rewritten: the build's origin is
+already the address they name ([Publishing](publishing.md) "SEO and social"). A rewritten answer loses its
+`Content-Length`; its `ETag` is the build's, which is safe because the free address's URLs are its own.
 
 ## Caching
 
@@ -79,13 +112,16 @@ Every answer carries:
 upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a published page carries no inline style
   or script ([Publishing](publishing.md) "Pages"). A section that embeds another app's content (connected content)
   widens `frame-src` to that app's origin only, from the build's manifest.
-- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` on free addresses, and `max-age=31536000`
-  (no `includeSubDomains`, no `preload`) on custom domains, whose other subdomains are not ours to bind.
+- `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`, no `preload`) on custom domains, whose other
+  subdomains are not ours to bind. A free address sets none of its own: its host is the app's, and HSTS names a whole
+  host, so a site's path may not set the editor's policy. The app's host has the one policy the platform gives it.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`,
   `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` (no `interest-cohort`: that feature
   was retired, and Chrome logs a console warning for it on every page).
 - The content type from the file's extension, `charset=utf-8` for text.
-- No cookie is ever set, and the host reads none.
+- No cookie is ever set, and the host reads none. On a free address the visitor's browser sends the app's own cookies
+  with every request (the site shares the editor's origin); the host never reads, forwards or echoes them, and it
+  passes on to liveplanner and the api only what each form names.
 
 ## Pictures
 
@@ -119,7 +155,8 @@ The host has three pages of its own, all small, all in livesites's neutral style
 
 ## The Report path
 
-Every address answers `/.well-known/report` with livesites's **Report This Site** page ([Abuse](abuse.md) "Reporting
+Every address answers `/.well-known/report` (on a free address, `/live/<name>/.well-known/report`) with livesites's
+**Report This Site** page ([Abuse](abuse.md) "Reporting
 a site"), served by the host, whatever the site's build holds at that path. The page posts to the api.
 
 ## Form answers
@@ -153,17 +190,16 @@ script a Form section's does.
 shared with the api's `wrangler dev` (the same `--persist-to` folder, `livesites/.wrangler-sites`), so a publish from
 a local editor is served at once.
 
-- `http://localhost:3820/?site=<name>` serves the site named `<name>` and remembers the pick in a local-only cookie
-  (`livesites_dev_site`, `HttpOnly`, `SameSite=Lax`), so the site's own links keep serving it. This is the form to
-  browse with: `wrangler dev` rewrites every request's `Host` to the routes' zone, so the hostname the browser sent
-  never reaches the Worker. Only when `LOCAL_HOSTS` is on (it is in `.dev.vars.example`, never in a deployed
-  Worker).
-- `http://<name>.localhost:3820` is read as `<name>.<SITES_DOMAIN>` where the Host arrives as sent (the tests, a
-  plain `workerd`), with `LOCAL_HOSTS` on too.
+- A site is browsed through the local router as everywhere else: `http://localhost:3700/live/<name>`. The router's
+  local env forwards `/live/<name>` to `HOST_ORIGIN` (`http://127.0.0.1:3820`).
+- `wrangler dev` rewrites every request's `Host` to the routes' zone, so locally the host can't tell its app's host by
+  name: with `LOCAL_HOSTS` on (it is in `.dev.vars.example`, never in a deployed Worker) any host's `/live/<name>` is
+  that name's free address, and a free address never redirects to a custom domain.
 - `node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts [template] [name]` in `apps/api`
   publishes a site template into this local state through the real publish (fonts from Google Fonts), for checking
   the host and the built pages without the editor.
-- A request's `Host` header (curl's `-H 'Host: harbour.livesites.app'`) is read as any hostname is.
+- A request's `Host` header (curl's `-H 'Host: www.example.com'`) is read as any hostname is, so a custom domain can
+  be tried with curl straight at 3820.
 
 ## Logs
 

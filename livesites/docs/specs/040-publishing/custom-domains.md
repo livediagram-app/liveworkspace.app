@@ -26,7 +26,8 @@ issues a certificate and sends the domain's traffic to the host ([Hosting](hosti
   www.example.com, and set example.com to forward to it at your domain provider." (Pointing an apex at a CNAME
   needs a DNS provider that flattens it, and Cloudflare for SaaS's apex proxying is an Enterprise feature.)
 - Lower-cased, trimmed, a trailing dot dropped, punycode for international names; at most 253 characters, each label
-  at most 63. Never a hostname under `SITES_DOMAIN` or one of the platform's own domains.
+  at most 63. Never a hostname under `SITES_DOMAIN` (free addresses' internal keys) or one of the platform's own
+  domains.
 - **Unique across livesites.** A domain another site holds is refused ("www.example.com is already connected to
   another livesites site."). Removing it frees it at once.
 
@@ -65,8 +66,11 @@ A domain is always in exactly one state, read from Cloudflare's custom hostname 
 ## Primary address
 
 While a custom domain is Live it is the site's **primary address**: the pages' canonical links, `og:url` and the
-sitemap name it, and the free address redirects (`301`) to it, path kept. While it is not Live the free address is
-primary and serves the site itself. The switch happens at the next publish, which the panel offers ("Publish to make
+sitemap name it, and the free address redirects (`301`) to it, path kept (`/live/<name>/menu` to
+`https://www.example.com/menu`). The custom domain serves the build at its root, the free address under
+`/live/<name>`: the same files, with the host fitting their paths to each ([Hosting](hosting.md) "Serving under
+`/live/<name>`"), so a switch never needs a rebuild beyond the canonical links. While it is not Live the free address
+is primary and serves the site itself. The switch happens at the next publish, which the panel offers ("Publish to make
 www.example.com the main address").
 
 ## Removing a domain
@@ -87,4 +91,5 @@ unpublished keeps its domain; one that is deleted or taken down has its domain r
 5. `CUSTOM_DOMAINS = "true"` on the api.
 
 Staging uses its own fallback origin (`sites-staging.livesites.app`) on the same zone, its own token, and the same
-steps with `--env staging`.
+steps with `--env staging`, except step 3: the staging host has no route at all (its free addresses come through the
+staging router's binding), so a custom domain on staging is set up and checked but not served until it is given one.
