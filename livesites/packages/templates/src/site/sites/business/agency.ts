@@ -69,9 +69,9 @@ export const AGENCY_SITE: SiteTemplate = {
         'Fieldwork is a 22-person digital agency in Ancoats, Manchester. We design brands, websites and digital products that people actually use, for clients who want the work to prove itself.',
       sections: [
         {
-          variant: 'hero.cover',
+          variant: 'hero.editorial',
           content: {
-            eyebrow: 'Digital agency, Ancoats, Manchester',
+            eyebrow: 'Digital agency, Ancoats',
             heading: 'We make websites and products that earn their keep.',
             body: 'Brand, web and product design for museums, retailers, universities and start-ups. Twenty-two people in one room, measuring everything we ship.',
             buttons: [
@@ -79,16 +79,16 @@ export const AGENCY_SITE: SiteTemplate = {
               { text: 'Start a Project', link: pageLink('contact') },
             ],
             image: {
-              art: 'blob',
-              alt: 'The studio’s brick walls and big windows, a design review on the screen',
+              art: 'stack',
+              alt: 'A design review in the studio: screens from a new site laid out side by side',
             },
           },
         },
         {
-          variant: 'logos.wall',
+          variant: 'logos.list',
           content: {
-            eyebrow: 'Trusted by',
-            heading: 'Recent clients',
+            eyebrow: 'Clients',
+            heading: 'Who we have worked with lately',
             items: [
               { title: 'Mersey Maritime Museum' },
               { title: 'Kindred Coffee' },
@@ -107,7 +107,7 @@ export const AGENCY_SITE: SiteTemplate = {
             eyebrow: 'Selected work',
             heading: 'Recent projects',
             body: 'A few of the forty or so things we shipped in the last two years.',
-            buttons: [{ text: 'All Our Work', link: pageLink('work') }],
+            buttons: [{ text: 'All Work', link: pageLink('work') }],
             items: [
               {
                 title: 'Mersey Maritime Museum',
@@ -134,34 +134,34 @@ export const AGENCY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.list',
           content: {
             eyebrow: 'What we do',
-            heading: 'One team from the first workshop to the last line of code.',
-            body: 'Strategists, designers and developers sit together, so nothing gets lost in a hand-off.',
+            heading: 'One team, first workshop to last line of code',
+            body: 'Strategists, designers and developers sit at the same tables, so nothing gets lost in a hand-off.',
             items: [
               {
                 icon: 'sparkles',
                 title: 'Brand',
-                text: 'Names, identities and the guidelines your team will actually open.',
-                image: { art: 'blob', alt: 'Brand guidelines spread across a table' },
+                text: 'Names, identities and guidelines your team will actually open. From £9,500.',
               },
               {
                 icon: 'code',
                 title: 'Websites',
-                text: 'Fast, accessible sites your team can edit, built to WCAG 2.2 AA.',
+                text: 'Fast, accessible sites your team can edit themselves, built to WCAG 2.2 AA. From £24,000.',
               },
               {
                 icon: 'layers',
                 title: 'Product design',
-                text: 'Apps and services, from research and prototypes to a design system.',
+                text: 'Apps and services, from research and prototypes to a design system your developers like.',
               },
               {
                 icon: 'chart',
                 title: 'Growth',
-                text: 'Analytics, testing and a monthly report that says what to change next.',
+                text: 'Analytics, testing and a monthly report that says plainly what to change next.',
               },
             ],
+            buttons: [{ text: 'Services and Prices', link: pageLink('services') }],
           },
         },
         {
@@ -179,13 +179,13 @@ export const AGENCY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'testimonials.spotlight',
+          variant: 'testimonials.rows',
           content: {
-            eyebrow: 'Clients',
+            eyebrow: 'In their words',
             heading: 'What it is like to work with us',
             items: [
               {
-                text: 'Fieldwork treated our visitors like the most important people in the project, because they were. Bookings doubled and our front-of-house team finally has a site they are proud of.',
+                text: 'Bookings doubled, and our front-of-house team finally has a site they are proud of.',
                 title: 'Siobhan Keegan',
                 meta: 'Director of Audiences, Mersey Maritime Museum',
                 image: { art: 'portrait' },
@@ -232,7 +232,10 @@ export const AGENCY_SITE: SiteTemplate = {
               { text: 'Start a Project', link: pageLink('contact') },
               { text: 'What We Do', link: pageLink('services') },
             ],
-            image: { art: 'grid', alt: 'Printed screens pinned to the studio wall' },
+            image: {
+              art: 'stripes',
+              alt: 'Printed case study boards pinned along the studio wall',
+            },
           },
         },
         {
@@ -267,34 +270,42 @@ export const AGENCY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'gallery.grid',
+          variant: 'work.index',
           content: {
             eyebrow: 'More work',
             heading: 'From the last two years',
+            body: 'Smaller projects and long-running ones, a line each. Ask and we will walk you through any of them.',
+            buttons: [{ text: 'Ask Us', link: newBusiness }],
             items: [
               {
+                title: 'Peak Outdoor',
+                meta: 'E-commerce · 2026',
+                text: 'A faster shop for walking kit: checkout down from six steps to two.',
                 image: { art: 'peaks', alt: 'Peak Outdoor’s product pages on a laptop' },
-                title: 'Peak Outdoor, e-commerce',
               },
               {
+                title: 'Salford Arts Trust',
+                meta: 'Brand · 2025',
+                text: 'A loud, local identity for twelve venues and a year-round programme.',
                 image: { art: 'arches', alt: 'Salford Arts Trust posters with the new identity' },
-                title: 'Salford Arts Trust, brand',
               },
               {
+                title: 'Northern Lights Theatre',
+                meta: 'Website · 2025',
+                text: 'A season site with seat maps that work on a phone in the bar queue.',
                 image: { art: 'stripes', alt: 'A theatre’s season brochure and website' },
-                title: 'Northern Lights Theatre, website',
               },
               {
+                title: 'Brook & Bramble',
+                meta: 'Brand and shop · 2025',
+                text: 'Seed packets, a shop and a newsletter 11,000 gardeners open.',
                 image: { art: 'leaf', alt: 'Brook & Bramble’s seed packets and shop' },
-                title: 'Brook & Bramble, brand and shop',
               },
               {
+                title: 'University of the Pennines',
+                meta: 'Course finder · 2024',
+                text: 'Four hundred courses, found in three questions, tested with sixth-formers.',
                 image: { art: 'stack', alt: 'A university course finder on a tablet' },
-                title: 'University of the Pennines, course finder',
-              },
-              {
-                image: { art: 'sun', alt: 'A festival’s app on a phone in the sun' },
-                title: 'Ancoats Food Festival, app',
               },
             ],
           },
@@ -353,7 +364,7 @@ export const AGENCY_SITE: SiteTemplate = {
               { text: 'Book a Scoping Call', link: pageLink('contact') },
               { text: 'See the Work', link: pageLink('work') },
             ],
-            image: { art: 'stack', alt: 'Wireframes and colour swatches laid out on a desk' },
+            image: { art: 'blob', alt: 'Logo sketches and colour swatches laid out on a desk' },
           },
         },
         {
@@ -400,18 +411,13 @@ export const AGENCY_SITE: SiteTemplate = {
           variant: 'features.steps',
           content: {
             eyebrow: 'How a project runs',
-            heading: 'Five steps, the same team throughout',
+            heading: 'Four stages, the same team throughout',
             body: 'You get one lead, one Slack channel and a demo every other Friday.',
             items: [
               {
-                icon: 'message',
-                title: 'Scope',
-                text: 'A free call and a fixed quote within a week.',
-              },
-              {
                 icon: 'users',
-                title: 'Research',
-                text: 'We meet your customers and your front-line staff.',
+                title: 'Scope and Research',
+                text: 'A fixed quote within a week, then time with your customers and front-line staff.',
               },
               {
                 icon: 'pen',
@@ -501,7 +507,7 @@ export const AGENCY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'team.grid',
+          variant: 'team.list',
           content: {
             eyebrow: 'The team',
             heading: 'Some of the people you would work with',
@@ -525,7 +531,7 @@ export const AGENCY_SITE: SiteTemplate = {
             heading: 'Where the work happens',
             items: [
               {
-                image: { art: 'arches', alt: 'Arched mill windows over the canal' },
+                image: { art: 'waves', alt: 'The Rochdale Canal from the studio windows' },
                 title: 'Canal side',
               },
               {
@@ -533,11 +539,11 @@ export const AGENCY_SITE: SiteTemplate = {
                 title: 'The crit wall',
               },
               {
-                image: { art: 'rings', alt: 'Friday lunch around the big table' },
+                image: { art: 'plate', alt: 'Friday lunch around the big table' },
                 title: 'Friday lunch',
               },
               {
-                image: { art: 'blob', alt: 'A risograph print drying on the rack' },
+                image: { art: 'stack', alt: 'Risograph prints drying on the rack' },
                 title: 'The print corner',
               },
               {
@@ -570,6 +576,7 @@ export const AGENCY_SITE: SiteTemplate = {
               { text: 'Send Your Work', link: email },
               { text: 'Start a Project', link: pageLink('contact') },
             ],
+            image: { art: 'portrait', alt: 'This summer’s two interns at the crit wall' },
           },
         },
       ],
