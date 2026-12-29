@@ -1,8 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { localPaths } from '@liveworkspace/vitest-config/local-paths';
 import { UNDER_COVERAGE_ENV } from '@liveworkspace/vitest-config/cpu-time';
 
 export default defineConfig({
+  plugins: [localPaths()],
   // The Workers runtime's own module, which node has not: the Durable Object base class the webhook dispatcher
   // extends (@liveworkspace/api-kit's testing/cloudflare-workers.ts), so a test can reach the Worker's entry.
   resolve: {

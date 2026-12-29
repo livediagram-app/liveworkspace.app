@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import { localPaths } from '@liveworkspace/vitest-config/local-paths';
 import { UNDER_COVERAGE_ENV } from '@liveworkspace/vitest-config/cpu-time';
 
 export default defineConfig({
+  plugins: [localPaths()],
   test: {
     globals: false,
     environment: 'node',
