@@ -14,7 +14,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
   category: 'Business',
   keywords: ['consultancy', 'consultant', 'strategy', 'advisory', 'management consulting', 'board'],
   theme: templateTheme({
-    type: themeType('playfair-display', 'work-sans', 600, 1.36, {
+    type: themeType('playfair-display', 'work-sans', 600, 1.28, {
       headingTracking: -0.015,
       baseSize: 17,
     }),
@@ -79,7 +79,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
               { text: 'How We Work', link: pageLink('approach') },
             ],
             image: {
-              art: 'grid',
+              art: 'arches',
               alt: 'Two partners talking at a long table in a Georgian meeting room',
             },
           },
@@ -102,7 +102,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'What we do',
             heading: 'Four kinds of work, all of it at board level.',
@@ -169,7 +169,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
             heading: 'Why boards come back',
             items: [
               {
-                text: 'They asked the question nobody on our board wanted to ask, then stayed long enough to help us answer it. Two years on, we still use their paper as our plan.',
+                text: 'They asked the question nobody on our board wanted to ask, then stayed to help us answer it. Their paper is still our plan.',
                 title: 'Catherine Hollis',
                 meta: 'Chair, Hollis & Grey',
                 image: { art: 'portrait', alt: 'Catherine Hollis, chair of Hollis & Grey' },
@@ -178,7 +178,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.type',
+          variant: 'cta.centred',
           content: {
             heading: 'Bring us the question your board keeps putting off.',
             body: 'A first meeting is an hour with a partner, free of charge, and you leave it with a clearer question even if you never hire us.',
