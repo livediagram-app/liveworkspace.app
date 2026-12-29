@@ -143,6 +143,7 @@ Options: `onClose()`, `onEscape?()` (default `onClose`), `trigger?`, `label: str
 | `ContextMenu`                                 | Control, `label` prop                                | None: the focused element at open |
 | `TabMenu` (workbench)                         | Control, "Tab menu" / "Canvas menu"                  | `anchor` (tab ⋯) or none (canvas) |
 | Custom colour menu (`ColourPicker`)           | Command, "<colour> menu"                             | The swatch                        |
+| `WidgetMenu` (plan, `widget-menu/`)           | Control, "Widget menu", on `ContextMenu`             | The focused widget at open        |
 | `ElementEllipsisMenu`                         | `kind` prop                                          | Its ⋯                             |
 | `ZoomMenu`                                    | Command, `initialFocus` `none` on hover              | The percentage button             |
 | `AuthControls`, `EmbedChrome`, `SiteSwitcher` | Command                                              | Their trigger                     |

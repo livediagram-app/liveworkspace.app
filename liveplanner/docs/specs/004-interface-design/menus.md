@@ -193,24 +193,25 @@ Each menu, how it opens, what it holds, and what the keyboard could do before th
 
 ### Command menus
 
-| Menu                  | Opens from                                                     | Holds                                                                    | Keyboard before                                     |
-| --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------- |
-| Project menu          | ⋯ on an Explorer row, card or tree row; right-click; Shift+F10 | Name header, verbs, Delete or Dismiss under a separator                  | Tab only; no Escape; buttons in a `menu`            |
-| Folder menu           | Same, on a folder; My Work in the sidebar and panel            | Name header, verbs, **Use as Default for** ▸ (checkable entries), Delete | Tab only; submenu unreachable by arrows             |
-| Explorer More menu    | More in the Explorer panel header                              | Verbs in bands                                                           | Tab only                                            |
-| New menus             | + in the Explorer pane header and a team library header        | Project, Folder tiles                                                    | Tab only                                            |
-| Team menu             | ⋯ on a team in the Teams pane                                  | Tiles                                                                    | Tab only                                            |
-| Slide menu            | ⋯ on a presentation slide row                                  | Tool buttons, accordion groups of tiles                                  | Tab only, into collapsed rows too                   |
-| Embed copy menu       | Embed on a share pass                                          | Copy rows                                                                | Tab only                                            |
-| Selection filter menu | The filter button on a mixed selection                         | One tile per element type                                                | Tab only                                            |
-| Custom colour menu    | Right-click, long press or Shift+F10 on a custom Draw colour   | Remove                                                                   | Focus in, Escape                                    |
-| Editor mode menu      | The mode chip                                                  | One-of-a-set modes                                                       | Arrows, Home, End, Escape; no typeahead, Tab        |
-| Zoom menu             | Hovering or focusing the zoom percentage                       | One-of-a-set zoom levels, Fit to screen                                  | Opened on focus; Tab through; no arrows             |
-| Account menu          | The account pill                                               | Name header, Account, Sign out                                           | Tab only; trigger had no `aria-haspopup`; no Escape |
-| Embed tab menu        | The tab pill on an embedded project                            | One-of-a-set tabs                                                        | Tab, Escape                                         |
-| Element quick menus   | ⋯ on a Session button, Temperature check                       | Verbs, All Settings… under a separator                                   | Tab only                                            |
-| Product switcher      | The section name in the help, telemetry and marketing headers  | Section links                                                            | Tab only                                            |
-| Telemetry view picker | The view button on the sticky window bar                       | Views                                                                    | Tab only                                            |
+| Menu                  | Opens from                                                                        | Holds                                                                     | Keyboard before                                     |
+| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| Project menu          | ⋯ on an Explorer row, card or tree row; right-click; Shift+F10                    | Name header, verbs, Delete or Dismiss under a separator                   | Tab only; no Escape; buttons in a `menu`            |
+| Folder menu           | Same, on a folder; My Work in the sidebar and panel                               | Name header, verbs, **Use as Default for** ▸ (checkable entries), Delete  | Tab only; submenu unreachable by arrows             |
+| Explorer More menu    | More in the Explorer panel header                                                 | Verbs in bands                                                            | Tab only                                            |
+| New menus             | + in the Explorer pane header and a team library header                           | Project, Folder tiles                                                     | Tab only                                            |
+| Team menu             | ⋯ on a team in the Teams pane                                                     | Tiles                                                                     | Tab only                                            |
+| Slide menu            | ⋯ on a presentation slide row                                                     | Tool buttons, accordion groups of tiles                                   | Tab only, into collapsed rows too                   |
+| Embed copy menu       | Embed on a share pass                                                             | Copy rows                                                                 | Tab only                                            |
+| Selection filter menu | The filter button on a mixed selection                                            | One tile per element type                                                 | Tab only                                            |
+| Custom colour menu    | Right-click, long press or Shift+F10 on a custom Draw colour                      | Remove                                                                    | Focus in, Escape                                    |
+| Widget menu           | Right-click, long press, Enter or Shift+F10 on a board widget or a Dashboard slot | Name header, Customise… (where it has settings), Remove under a separator | New (Work Tracker 2031)                             |
+| Editor mode menu      | The mode chip                                                                     | One-of-a-set modes                                                        | Arrows, Home, End, Escape; no typeahead, Tab        |
+| Zoom menu             | Hovering or focusing the zoom percentage                                          | One-of-a-set zoom levels, Fit to screen                                   | Opened on focus; Tab through; no arrows             |
+| Account menu          | The account pill                                                                  | Name header, Account, Sign out                                            | Tab only; trigger had no `aria-haspopup`; no Escape |
+| Embed tab menu        | The tab pill on an embedded project                                               | One-of-a-set tabs                                                         | Tab, Escape                                         |
+| Element quick menus   | ⋯ on a Session button, Temperature check                                          | Verbs, All Settings… under a separator                                    | Tab only                                            |
+| Product switcher      | The section name in the help, telemetry and marketing headers                     | Section links                                                             | Tab only                                            |
+| Telemetry view picker | The view button on the sticky window bar                                          | Views                                                                     | Tab only                                            |
 
 ### Control menus
 
