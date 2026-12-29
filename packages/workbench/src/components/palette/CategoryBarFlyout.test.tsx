@@ -609,6 +609,29 @@ describe('an editor’s own arrangement', () => {
     expect(catalogue).toHaveBeenCalledWith(expect.anything(), 'icons');
   });
 
+  it('drops the header’s rule over a rail’s search, so one rule sits under the search, and keeps it elsewhere', () => {
+    // palette-category-browse.md "One rule under the search" (Thomas, 2026-12-29: "double seperator inside").
+    const merged = '[&:has([data-rail-search])>header]:border-b-0';
+    show({
+      kit: testKit({
+        catalogue: () => (
+          <div>
+            <div data-rail-search="" />
+          </div>
+        ),
+      }),
+    });
+    open('Icons');
+    const menu = document.querySelector<HTMLElement>('[data-tour-id="palette-category-menu"]')!;
+    expect(menu.className).toContain(merged);
+    expect(menu.querySelector(':scope > header')).not.toBeNull();
+    expect(menu.querySelector('[data-rail-search]')).not.toBeNull();
+    open('Shapes');
+    const tiles = document.querySelector<HTMLElement>('[data-tour-id="palette-category-menu"]')!;
+    expect(tiles.querySelector('[data-rail-search]')).toBeNull();
+    expect(tiles.querySelector(':scope > header')!.className).toContain('border-b');
+  });
+
   it('carries a piece by the pointer where the kit says so, and not a tile that does not drag', () => {
     const carry = vi.fn();
     show({ kit: testKit({ carryStart: (d) => (d.id === 'square' ? carry : undefined) }) });

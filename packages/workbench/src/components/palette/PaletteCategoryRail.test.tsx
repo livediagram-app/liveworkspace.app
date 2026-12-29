@@ -232,3 +232,79 @@ describe('the rail’s top', () => {
     expect(side.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+// palette-category-browse.md "Groups under headings": livesites's Connected kinds under their apps.
+describe('the rail’s sections', () => {
+  const sectioned = [
+    {
+      id: 'diagram',
+      label: 'Diagrams',
+      icon: null,
+      items: ['d'],
+      section: { id: 'livediagram', label: 'livediagram' },
+    },
+    {
+      id: 'form',
+      label: 'Forms',
+      icon: null,
+      items: ['f'],
+      section: { id: 'liveplanner', label: 'liveplanner' },
+    },
+    {
+      id: 'cards',
+      label: 'Cards',
+      icon: null,
+      items: ['c'],
+      section: { id: 'liveplanner', label: 'liveplanner' },
+    },
+  ];
+  const draw = (matches: string[] | null, categories = sectioned) =>
+    render(
+      <PaletteCategoryRail<string>
+        categories={categories}
+        openId={null}
+        onOpen={() => {}}
+        renderItems={(items) => <span>{items.join()}</span>}
+        query={matches ? 'q' : ''}
+        onQueryChange={() => {}}
+        matches={matches}
+        search={{
+          placeholder: 'Search',
+          ariaLabel: 'Search',
+          clearAriaLabel: 'Clear',
+          clearDescription: 'Clear',
+        }}
+        things="sections"
+        loading={false}
+        loadingMessage=""
+        matchGroups={(found) =>
+          sectioned
+            .filter((c) => c.items.some((t) => found.includes(t)))
+            .map((c) => ({ id: c.id, label: c.label, count: 1 }))
+        }
+        gallery
+      />,
+    );
+  // The rail's rows in order: a heading as `# name`, a group as its name.
+  const rows = () =>
+    [...document.querySelector('[data-category-rail]')!.children].map((el) =>
+      el.hasAttribute('data-rail-section')
+        ? `# ${el.textContent}`
+        : el.querySelector('[data-rail-label]')!.textContent,
+    );
+
+  it('heads each section’s groups once, above its first', () => {
+    draw(null);
+    expect(rows()).toEqual(['# livediagram', 'Diagrams', '# liveplanner', 'Forms', 'Cards']);
+  });
+
+  it('keeps the headings of a search’s result groups', () => {
+    draw(['c']);
+    expect(rows()).toEqual(['# liveplanner', 'Cards']);
+  });
+
+  it('draws no heading for a browse with no sections', () => {
+    draw(null, CATEGORIES.map((c) => ({ ...c, items: [...c.items], section: undefined })) as never);
+    expect(document.querySelector('[data-rail-section]')).toBeNull();
+  });
+});

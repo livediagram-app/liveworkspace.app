@@ -87,5 +87,10 @@ export function ToolsBreadcrumb({
   return <BackBar label={root} current={label} onClick={onBack} gap="tight" />;
 }
 
-/** A browse group with its entries: what the category browse and its two-pane rail are handed. */
-export type BrowserCategory<T> = ToolsCategory & { items: T[] };
+/** A heading the rail files groups under (livediagram/docs/specs/010-palette/palette-category-browse.md "Groups under
+ *  headings"): livesites's Connected gallery's apps. */
+export type RailSection = { id: string; label: string; icon?: ReactNode };
+
+/** A browse group with its entries: what the category browse and its two-pane rail are handed. `section`: the
+ *  heading the rail draws it under, with the groups beside it that share it. */
+export type BrowserCategory<T> = ToolsCategory & { items: T[]; section?: RailSection | undefined };

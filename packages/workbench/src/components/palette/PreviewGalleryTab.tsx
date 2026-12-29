@@ -2,6 +2,7 @@
 
 import { useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
+import type { RailSection } from './palette-tools-nav';
 import { DEFAULT_HINT, FlyoutFooter, Kbd, TOUCH_HINT } from './category-flyout-items';
 import { ResultGroup } from './PaletteResultGroup';
 
@@ -27,6 +28,8 @@ export type PreviewGalleryGroup<T> = {
   label: string;
   icon: ReactNode;
   items: T[];
+  // The heading the rail files it under, with its neighbours that share it (livesites's Connected kinds by app).
+  section?: RailSection | undefined;
 };
 
 /** The gallery, made once per editor at module scope with its browse. */
@@ -80,6 +83,7 @@ export function createPreviewGalleryTab({
       label: g.label,
       icon: g.icon,
       items: g.items,
+      section: g.section,
     }));
     const open = groups.some((g) => g.id === group) ? group : (groups[0]?.id ?? null);
     // By id: a host may hand the same items as new objects each render (Shapes' sides are built afresh). An item in
