@@ -80,7 +80,6 @@ export const DIAGRAM_CSS: readonly string[] = [
 const SLIDESHOW = [
   `${R} .ls-cx-show{position:relative;display:flex;flex-direction:column;gap:16px;width:100%}`,
   `${R} .ls-cx-show-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:var(--ls-r);background:var(--ls-surface);border:1px solid var(--ls-border);box-shadow:${SHADOW};scrollbar-width:none}`,
-  `${R} .ls-cx-show-track::-webkit-scrollbar{display:none}`,
   `${R} .ls-cx-slide{flex:0 0 100%;margin:0;scroll-snap-align:center}${R} .ls-cx-slide img{display:block;width:100%;height:auto}`,
   `${R} .ls-cx-show-ctl{display:none}${R} .ls-cx-show[data-ready] .ls-cx-show-ctl{display:contents}`,
   `${R} .ls-cx-show-prev,${R} .ls-cx-show-next{position:absolute;top:calc(50% - 28px);transform:translateY(-50%)}`,
