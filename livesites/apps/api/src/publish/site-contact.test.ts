@@ -160,7 +160,7 @@ describe('the limits', () => {
           headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
           body: JSON.stringify({ siteId: 's1', sectionId: 'sec_1', answers }),
         }),
-        { ...env(), CONTACT_RATE_LIMITER: limiter } as unknown as Env,
+        { ...env(), CONTACT_RATE_LIMITER: limiter },
         (p) => void p,
       );
     const networks = keys.filter((k) => !k.startsWith('site:'));

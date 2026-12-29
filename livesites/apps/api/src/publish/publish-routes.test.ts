@@ -313,14 +313,14 @@ describe('custom domains', () => {
     await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' });
     expect((await registry.api.site('D'))?.domain?.cfId).toBe('cf1');
     expect([...objects.keys()].some((k) => k.startsWith('sites/D/'))).toBe(true);
-    await forgetPublishedSite(db.env as Env, 'D');
+    await forgetPublishedSite(db.env, 'D');
     const after = await registry.api.site('D');
     expect(after?.state).toBe('unpublished');
     expect(after?.domain ?? null).toBeNull();
     expect(cf.calls.at(-1)).toMatchObject({ method: 'DELETE' });
     expect([...objects.keys()].filter((k) => k.startsWith('sites/D/'))).toEqual([]);
     // A site never published has nothing to forget.
-    await forgetPublishedSite(db.env as Env, 'never');
+    await forgetPublishedSite(db.env, 'never');
   });
 
   it("is Pro's: a Free owner is refused", async () => {

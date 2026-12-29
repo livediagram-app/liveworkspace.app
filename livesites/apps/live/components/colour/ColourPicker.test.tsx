@@ -143,9 +143,7 @@ describe('ColourPicker', () => {
       theme: [{ id: 'accent', colour: '#A84A24', label: 'Accent' }],
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add a custom colour' }));
-    expect((screen.getByRole('textbox', { name: 'Hex' }) as HTMLInputElement).value).toBe(
-      '#a84a24',
-    );
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Hex' }).value).toBe('#a84a24');
   });
 
   it('previews on focus and on mouse hover, and reverts on leaving and unmounting', () => {
