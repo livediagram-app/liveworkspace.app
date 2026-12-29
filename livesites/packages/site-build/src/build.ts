@@ -11,6 +11,7 @@ import { connectedPlan, type DrawTarget } from './connected/plan';
 import { drawnProblems, drawPage, rolesOf, type DrawnPage } from './draw';
 import { BUILT_WITH_MARK_PATH, builtWithMarkFile } from './built-with';
 import { withDesignPictureFiles } from './design-pictures';
+import { withoutEditorIds } from './editor-ids';
 import { file, TYPES } from './files';
 import { byteLength, shortHash } from './hash';
 import { headHtml } from './head';
@@ -133,7 +134,12 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       d.page.title,
       input.badge,
     );
-    const doc = pageHtml(lang, head(d, [looks.fontPreloadTag, d.preload]), body);
+    // The landmarks read the sections' ids; the editor's handles go after (editor-ids.ts).
+    const doc = pageHtml(
+      lang,
+      head(d, [looks.fontPreloadTag, d.preload]),
+      withoutEditorIds(body, d.css),
+    );
     files.push(await file(filePathOf(d.page.route), TYPES.html, doc, 'revalidate'));
     const htmlBytes = byteLength(doc);
     if (htmlBytes > MAX_PAGE_HTML_BYTES)
@@ -163,7 +169,11 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       input.badge,
       NOT_FOUND_HTML,
     );
-    const doc = pageHtml(lang, head(homeDrawn, [looks.fontPreloadTag], true), body);
+    const doc = pageHtml(
+      lang,
+      head(homeDrawn, [looks.fontPreloadTag], true),
+      withoutEditorIds(body, homeDrawn.css),
+    );
     files.push(await file('404.html', TYPES.html, doc, 'revalidate'));
   }
 
