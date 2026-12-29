@@ -1,21 +1,21 @@
 import type { ComponentType, ReactNode } from 'react';
+import { breadcrumbJsonLd } from './breadcrumb-json-ld';
 import { Glyph } from './icons/Glyph';
+import { JsonLd } from './JsonLd';
 
 // The breadcrumb trail every app's marketing site and help centre share: a
 // home-icon root, chevron separators, and truncating labels.
 //
-// Only the TRAIL lives here, not the bar around it. The two surfaces genuinely
-// differ on the container — help's is sticky under a 64px header and emits its
-// own BreadcrumbList JSON-LD inline, marketing's is a plain bar with the
-// structured data emitted separately — and folding those differences into one
-// component would mean a prop per difference. What was actually duplicated is
-// the part below: two hand-written SVGs and the map that renders the trail,
-// copied into both apps down to the class strings.
+// Two layers. BreadcrumbTrail is the trail alone, for a caller that brings its
+// own bar (each app's marketing site draws a plain one at its own width).
+// BreadcrumbBar, below, is the help centre's whole bar (sticky under the header,
+// the BreadcrumbList from the same trail), which the liveworkspace Blog draws
+// too so the two read and work alike (Work Tracker 2044).
 //
-// The link element is a prop rather than a fixed tag because the two apps
-// disagree there too: the help centre routes with next/link, marketing uses
-// plain anchors. Rendering the trail is the shared part; how a link navigates
-// is the app's call.
+// The link element is a prop rather than a fixed tag because the apps
+// disagree there: the help centre routes with next/link, marketing and the
+// site use plain anchors. Rendering the trail is the shared part; how a link
+// navigates is the app's call.
 
 export type BreadcrumbItem = {
   label: string;
@@ -59,7 +59,7 @@ const ChevronIcon = (
  * padding, stickiness and structured data.
  *
  * An item without an `href` renders as plain text, which is how the last crumb
- * — the page you are already on — is meant to be passed.
+ * (the page you are already on) is meant to be passed.
  */
 export function BreadcrumbTrail({
   items,
@@ -99,5 +99,74 @@ export function BreadcrumbTrail({
         </span>
       ))}
     </>
+  );
+}
+
+// Where the bar sits: under whose header it sticks, and on whose column its trail starts, so the home icon lines up
+// with the logo above it. The help centre's header is 72px on a `md:px-8` column; the liveworkspace site's (its
+// Blog) is 64px on `sm:px-6`. Literal class strings, so Tailwind finds them here.
+const BAR_LAYOUT = {
+  help: { top: 'top-18', column: 'md:px-8' },
+  site: { top: 'top-16', column: 'sm:px-6' },
+} as const;
+
+export type BreadcrumbBarLayout = keyof typeof BAR_LAYOUT;
+
+/**
+ * The breadcrumb bar the help centre and the liveworkspace Blog share (liveworkspace/docs/specs/017-help/help-centre.md
+ * "Breadcrumb bar"): a quiet slate band that sticks under the site header, the trail on the page's `max-w-7xl` column,
+ * and, given `jsonLdOrigin`, the trail's BreadcrumbList rooted at the root crumb (none for the root alone, a
+ * one-item list search engines reject). Pass the current page last, without an `href`, so it reads as text.
+ */
+export function BreadcrumbBar({
+  items,
+  rootLabel,
+  rootHref = '/',
+  linkComponent,
+  layout = 'help',
+  jsonLdOrigin,
+  skipForAgents = false,
+}: {
+  items: BreadcrumbItem[];
+  rootLabel: string;
+  rootHref?: string;
+  linkComponent?: LinkLike;
+  layout?: BreadcrumbBarLayout;
+  /** The absolute origin the hrefs sit under, for the BreadcrumbList; leave it out to emit none. */
+  jsonLdOrigin?: string;
+  /** Leave the bar out of the page's Markdown for agents (`data-agent-skip`). */
+  skipForAgents?: boolean;
+}) {
+  const { top, column } = BAR_LAYOUT[layout];
+  return (
+    <div
+      {...(skipForAgents ? { 'data-agent-skip': '' } : {})}
+      className={`sticky ${top} z-40 border-b border-slate-200 bg-slate-50/85 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85`}
+    >
+      <div className={`mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 ${column}`}>
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400"
+        >
+          <BreadcrumbTrail
+            items={items}
+            rootLabel={rootLabel}
+            rootHref={rootHref}
+            {...(linkComponent ? { linkComponent } : {})}
+          />
+        </nav>
+      </div>
+      {jsonLdOrigin !== undefined && items.length > 0 ? (
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: rootLabel, url: `${jsonLdOrigin}${rootHref}` },
+            ...items.map((item) => ({
+              name: item.label,
+              url: item.href ? `${jsonLdOrigin}${item.href}` : undefined,
+            })),
+          ])}
+        />
+      ) : null}
+    </div>
   );
 }

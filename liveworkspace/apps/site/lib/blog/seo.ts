@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { breadcrumbJsonLd } from '@liveworkspace/ui/breadcrumb-json-ld';
 import {
   BLOG_FEED_PATH,
   BLOG_PATH,
@@ -14,7 +13,7 @@ import {
 
 // Every blog page's head and structured data (liveworkspace/docs/specs/010-site/site.md "The Blog", Search): its
 // own title, description, canonical address and share card, the feed linked from each page, and on a guide its
-// BlogPosting and BreadcrumbList.
+// BlogPosting (each page's BreadcrumbList comes with its breadcrumb bar, components/blog/BlogBreadcrumb.tsx).
 
 export const BLOG_NAME = 'liveworkspace Blog';
 
@@ -102,26 +101,6 @@ export function blogPostingJsonLd(article: BlogArticle) {
     publisher: ORGANISATION,
     isPartOf: { '@type': 'Blog', '@id': `${SITE_ORIGIN}${BLOG_PATH}#blog`, name: BLOG_NAME },
   };
-}
-
-/** A guide's trail: Home, Blog, its topic, the guide. */
-export function articleBreadcrumbJsonLd(article: BlogArticle) {
-  const topic = topicById(article.topic);
-  return breadcrumbJsonLd([
-    { name: 'Home', url: `${SITE_ORIGIN}/` },
-    { name: 'Blog', url: `${SITE_ORIGIN}${BLOG_PATH}` },
-    ...(topic ? [{ name: topic.name, url: `${SITE_ORIGIN}${BLOG_PATH}/topic/${topic.id}` }] : []),
-    { name: article.title, url: `${SITE_ORIGIN}${articlePath(article.slug)}` },
-  ]);
-}
-
-/** A list page's trail: Home, Blog, and the filter when it is one. */
-export function listBreadcrumbJsonLd(filter?: { name: string; path: string }) {
-  return breadcrumbJsonLd([
-    { name: 'Home', url: `${SITE_ORIGIN}/` },
-    { name: 'Blog', url: `${SITE_ORIGIN}${BLOG_PATH}` },
-    ...(filter ? [{ name: filter.name, url: `${SITE_ORIGIN}${filter.path}` }] : []),
-  ]);
 }
 
 /** The front page's Blog, naming each guide it lists. */

@@ -23,7 +23,7 @@ const titleOf = (shape: LibraryShape, index: number) => shape.title.trim() || `S
 const plural = (n: number) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'shape' : 'shapes'}`;
 
 const BUTTON =
-  'rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300';
+  'rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:hover:text-brand-300';
 
 type Loaded =
   { status: 'loading' } | { status: 'failed' } | { status: 'ready'; libraries: ShapeLibrary[] };

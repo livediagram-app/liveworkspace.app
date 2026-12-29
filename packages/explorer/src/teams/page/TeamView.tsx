@@ -601,7 +601,7 @@ function PeopleTab({
                     className={`relative touch-target-y inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition ${
                       filter === f
                         ? 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-white'
                     }`}
                   >
                     {PEOPLE_FILTER_LABELS[f]}

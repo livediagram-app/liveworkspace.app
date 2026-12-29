@@ -1162,7 +1162,16 @@ on their way. Until then, start from a template or see what others have made.", 
 `/templates`) and **See the Community**; it is `noindex` and left out of the sitemap until it has a guide. A topic's
 page names the topic in the hero (the eyebrow **Blog**, a link back), its line under it, and no chip on.
 
-**The guide page** (`/blog/<slug>`): a breadcrumb (**Blog** / its topic), its apps, the title, the lede, "By the
+**The breadcrumb** (Work Tracker 2044, Thomas: "needs to work like it does in help center and look the same"): every
+blog page opens, under the header, on the help centre's own breadcrumb bar (`BreadcrumbBar`, `@liveworkspace/ui`, the
+one component both draw): the quiet slate band that sticks under the header, a home icon, chevron separators, labels
+that truncate, the page open last as plain text and every level before it a link to its page. It is rooted at the
+site's **Home** (the help centre's at **Help**), so the front page reads Home › Blog, a filter Home › Blog ›
+<topic> or <app> Guides, and a guide Home › Blog › <topic> › <its title>. It sticks under this site's 64px header
+(`top-16`) and starts on its `sm:px-6` column, where the help centre's sticks under its 72px one on `md:px-8`; on a
+phone it wraps and each link keeps a 44px tap area. It carries the page's BreadcrumbList.
+
+**The guide page** (`/blog/<slug>`): the breadcrumb bar, then its apps, the title, the lede, "By the
 liveworkspace Team · Updated <day> · <n> min read" and its picture beside them from `lg`. Then three columns from
 `lg`: **On This Page** (every section, the one being read marked once the page runs; a closed disclosure above the
 words below `lg`), the words (680px at most), and a card for its board, plan or page that stays in view (its name, a
@@ -1186,8 +1195,10 @@ side card (`data-agent-skip`).
 (the platform's card with the page's own kicker, headline and line, `lib/blog/card.ts`), and links the feed in its
 head. A guide is an Open Graph `article` with its published and modified times and its topic as its section, and
 carries schema.org **BlogPosting** (headline, description, its card as image, both dates, the organisation as author
-and publisher, read time, its topic and search terms) and a **BreadcrumbList** (Home, Blog, its topic, the guide); the
-front page carries **Blog**, listing every guide, and each filter a BreadcrumbList. The sitemap lists `/blog`, every
+and publisher, read time, its topic and search terms); the front page carries **Blog**, listing every guide. Every
+blog page carries a **BreadcrumbList** from its breadcrumb bar, the same trail it shows (Home, Blog, then the filter or
+the guide's topic and the guide), each linked level absolute and the page open last without an address, as the help
+centre's. The sitemap lists `/blog`, every
 guide and each filter with a guide, each with the day its newest guide last changed. A guide's title is final only once
 its search terms are checked with real volume data.
 
@@ -1765,7 +1776,10 @@ session and the `all` scope. Help's "Set Up liveworkspace" article and Settings 
   (`@source`), or only its light classes, used everywhere, are emitted, and it paints light in dark mode. A third
   guard (`package-reach-guard.test.ts`) follows what the sheet's own files import from a package's entry points
   (`@liveworkspace/explorer/new-team`, not a whole barrel), through that package's files, and fails when one of them
-  has a `dark:` class the sheet never emits.
+  has a `dark:` class the sheet never emits. A fourth (`dark-hover-text-guard.test.ts`) reads the same files and
+  fails on an element that darkens its text on hover in light mode (`hover:text-slate-900`) and sets its own text
+  in dark (`dark:text-slate-300`) without a dark hover text (`dark:hover:text-white`): the light hover would paint
+  near-black text on the dark hover fill, as the People tab's filter chips did (Work Tracker 2043).
 - The front door, Organisations, Comparison, the dashboard, Status and the privacy policy and terms are indexable: title, description, canonical,
   Open Graph, `robots.txt` (which also points at the help centre's own sitemap) and `sitemap.xml`. Every other page's title names the page and then the site
   (`Status · liveworkspace`), the same in its Open Graph and X cards, so a search result or a tab never reads

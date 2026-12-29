@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { blogCardFor, blogCardParams, blogCards } from './card';
 import { BLOG_APPS, BLOG_ARTICLES, articleBySlug } from './index';
-import {
-  articleBreadcrumbJsonLd,
-  blogJsonLd,
-  blogMetadata,
-  blogPostingJsonLd,
-  listBreadcrumbJsonLd,
-} from './seo';
+import { blogJsonLd, blogMetadata, blogPostingJsonLd } from './seo';
 
 // The blog's head and structured data (site.md "The Blog", Search): Google's BlogPosting fields (headline, image,
-// dates, author with a name and url), a BreadcrumbList whose every item has an absolute address, and each page's own
-// title, canonical and card.
+// dates, author with a name and url), and each page's own title, canonical and card. The BreadcrumbList is the
+// breadcrumb bar's (components/blog/BlogBreadcrumb.test.tsx).
 const retro = articleBySlug('sprint-retrospective')!;
 
 describe('blogMetadata', () => {
@@ -72,22 +66,6 @@ describe('the structured data', () => {
     expect(post.publisher.logo.url).toMatch(/^https:\/\/.+\.png$/);
     expect(post.mainEntityOfPage['@id']).toBe(`https://www.liveworkspace.app/blog/${a.slug}`);
     expect(post.timeRequired).toMatch(/^PT\d+M$/);
-  });
-
-  it('trails a guide Home, Blog, its topic, itself, every item absolute', () => {
-    const trail = articleBreadcrumbJsonLd(retro);
-    expect(trail['@type']).toBe('BreadcrumbList');
-    expect(trail.itemListElement.map((i) => [i.position, i.name, i.item])).toEqual([
-      [1, 'Home', 'https://www.liveworkspace.app/'],
-      [2, 'Blog', 'https://www.liveworkspace.app/blog'],
-      [3, 'Better Meetings', 'https://www.liveworkspace.app/blog/topic/meetings'],
-      [4, retro.title, 'https://www.liveworkspace.app/blog/sprint-retrospective'],
-    ]);
-    expect(listBreadcrumbJsonLd().itemListElement).toHaveLength(2);
-    expect(
-      listBreadcrumbJsonLd({ name: 'livediagram Guides', path: '/blog/app/livediagram' })
-        .itemListElement[2],
-    ).toMatchObject({ item: 'https://www.liveworkspace.app/blog/app/livediagram' });
   });
 
   it('lists every guide in the front page’s Blog', () => {
