@@ -82,18 +82,22 @@ function TokenRow({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p
-            className={`flex min-w-0 items-center gap-2 font-semibold text-slate-900 dark:text-white ${compact ? 'text-sm' : ''}`}
+            className={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-slate-900 dark:text-white ${compact ? 'text-sm' : ''}`}
           >
-            {idle && (
-              <span
-                aria-hidden
-                data-token-idle
-                className="flex shrink-0 text-amber-700 dark:text-amber-300"
-              >
-                <ClockGlyph />
-              </span>
-            )}
-            <bdi className="truncate">{token.name}</bdi>
+            {/* The clock and the name stay together and the name wraps, so on a phone the whole name reads and the
+                Read only pill drops under it rather than squeezing it to a few letters. */}
+            <span className="flex min-w-0 items-start gap-2">
+              {idle && (
+                <span
+                  aria-hidden
+                  data-token-idle
+                  className={`flex shrink-0 text-amber-700 dark:text-amber-300 ${compact ? 'mt-0.5' : 'mt-1'}`}
+                >
+                  <ClockGlyph />
+                </span>
+              )}
+              <bdi className="min-w-0 [overflow-wrap:anywhere]">{token.name}</bdi>
+            </span>
             {token.readOnly && (
               <Chip className="bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 Read only
