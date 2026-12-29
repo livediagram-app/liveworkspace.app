@@ -1,6 +1,7 @@
 // Local Services (docs/specs/030-site/site-templates.md "Categories"), in the gallery's order.
 import type { SiteTemplate } from '../../site-template';
 import { BARBER_SITE } from './barber';
+import { BUILDER_SITE } from './builder';
 import { CLEANING_SITE } from './cleaning';
 import { DENTIST_SITE } from './dentist';
 import { DRIVING_SCHOOL_SITE } from './driving-school';
@@ -10,6 +11,7 @@ import { VET_SITE } from './vet';
 
 export const LOCAL_SERVICES_SITES: readonly SiteTemplate[] = [
   PLUMBER_SITE,
+  BUILDER_SITE,
   CLEANING_SITE,
   BARBER_SITE,
   DENTIST_SITE,
