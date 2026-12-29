@@ -266,8 +266,10 @@ function CornerCard({
           // Fades with the panel-opacity preference as the palette strip does, so the two read as one row of chrome.
           data-panel-translucent=""
           data-region="header"
+          // Joined, the card is the panel's width: its controls sit centred in it, so the room either side is even
+          // (Thomas, 2026-12-29: "padding on left is uneven").
           style={joined ? { width: joinedMenuCardWidth(joinedWidth, scale) } : undefined}
-          className={`pointer-events-auto flex h-[46px] items-center justify-end gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40 ${MENU_CARD_FRAME_MOTION} ${joined ? MENU_CARD_JOINED : ''}`}
+          className={`pointer-events-auto flex h-[46px] items-center ${joined ? 'justify-center' : 'justify-end'} gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40 ${MENU_CARD_FRAME_MOTION} ${joined ? MENU_CARD_JOINED : ''}`}
         >
           {presence ? (
             <span className="mr-auto flex min-w-0 items-center pl-1">{presence}</span>
