@@ -153,7 +153,7 @@ export function ContactSendTo({
               <div {...motion.rowProps(0)}>
                 <CompactEmptyState
                   icon={<PlanIcon />}
-                  title="No Plans Yet"
+                  title="No plans yet"
                   description="Make one set up for this form: its fields, and a board of New, Replied and Done."
                   className="animate-slide-row-in rounded-lg border border-dashed border-slate-200 dark:border-slate-700"
                   action={

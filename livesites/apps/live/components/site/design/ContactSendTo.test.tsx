@@ -75,7 +75,7 @@ afterEach(cleanup);
 describe('Send Answers To, Plan', () => {
   it('offers to make a plan when there are none, in place of a dead end', async () => {
     render(<Host start={PLAN} />);
-    expect(await screen.findByText('No Plans Yet')).toBeTruthy();
+    expect(await screen.findByText('No plans yet')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByLabelText('Plan')).toBeNull();
     expect(screen.getByRole('button', { name: 'Create a Plan for Answers' })).toBeTruthy();
