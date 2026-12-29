@@ -12,9 +12,13 @@ import {
   previewLookKey,
   type DiagramPreview,
 } from '@liveworkspace/workbench/components/palette/diagram-previews';
-import { TAB_PREVIEW_LOOK_FIELDS } from '@liveworkspace/workbench/components/palette/preview-look';
+import { PAGE_PREVIEW_LOOK_FIELDS } from '@liveworkspace/workbench/components/palette/preview-look';
 import { buildDrawnBoxed } from '@/lib/draw-commit';
-import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
+import {
+  createStockColourProjector,
+  plainPaper,
+  type PageView,
+} from '@/lib/stock-colour-projector';
 import { themeViewMap } from '@/lib/themes';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import type { PaletteTileDef } from '@/components/palette/tile-defs/types';
@@ -46,7 +50,11 @@ export type PreviewLook = Pick<
   | 'font'
   | 'finish'
   | 'defaultTextSize'
->;
+> & {
+  // The tone of the page a tap lands on, where it has a fill of its own (the host gives the current page's): what
+  // lands there is drawn for that page, not for the viewer's chrome (stock-colour-projector "PageView").
+  pageTone?: string;
+};
 
 export { PREVIEW_PADDING, type DiagramPreview };
 
@@ -82,13 +90,16 @@ export function diagramPreviewSvg(
   appearance: Appearance,
 ): string {
   const paper = previewPaper(look, appearance);
-  const surface = canvasSurface(paper);
+  // The canvas's own surface, as the host projects the board on it; an element on a filled page is drawn for the page.
+  const surface = canvasSurface(resolveViewBackdrop(look, appearance).backgroundColor);
+  const placed = previewElements(action, look);
   // A fresh projector: it caches per board, and each preview is drawn once.
   const seen = createStockColourProjector()(
-    previewElements(action, look),
+    placed,
     surface,
     themeViewMap(look.theme, appearance),
     plainPaper(surface),
+    onPage(placed, look),
   );
   return renderElementsToSvg(previewTab(look, seen), {
     padding: PREVIEW_PADDING,
@@ -116,12 +127,26 @@ export function diagramPreview(
 
 /** The canvas colour this viewer sees the tab on, which a preview is drawn on. */
 export function previewPaper(look: PreviewLook, appearance: Appearance): string {
-  return resolveViewBackdrop(look, appearance).backgroundColor;
+  return look.pageTone ?? resolveViewBackdrop(look, appearance).backgroundColor;
+}
+
+// The page view of what lands on a page with a fill of its own (the canvas's usePageView for one page): each
+// element's surface the page's, its theme colours in the half that matches the page, its labels read against the
+// page's tone. None on the plain paper or off pages.
+function onPage(elements: Element[], look: PreviewLook): PageView | undefined {
+  const tone = look.pageTone;
+  if (!tone) return undefined;
+  const surface = canvasSurface(tone);
+  return {
+    surfaces: new Map(elements.map((el) => [el.id, surface])),
+    maps: { light: themeViewMap(look.theme, 'light'), dark: themeViewMap(look.theme, 'dark') },
+    tones: new Map(elements.map((el) => [el.id, tone])),
+  };
 }
 
 /** A look's identity: two looks with the same key draw the same previews. */
 export function lookKey(look: PreviewLook): string {
-  return previewLookKey(look, TAB_PREVIEW_LOOK_FIELDS);
+  return previewLookKey(look, PAGE_PREVIEW_LOOK_FIELDS);
 }
 
 /** Empties the preview cache (tests). */
@@ -129,6 +154,6 @@ export function clearDiagramPreviews(): void {
   previews.clear();
 }
 
-function previewTab(look: Partial<PreviewLook>, elements: Element[]): Tab {
+function previewTab({ pageTone: _page, ...look }: Partial<PreviewLook>, elements: Element[]): Tab {
   return { ...look, id: 'diagram-preview', name: '', elements };
 }

@@ -8,7 +8,7 @@ import { PresentingProvider } from '@/components/canvas/PresentingContext';
 import { useBuildEntrance } from '@/components/canvas/useBuildEntrance';
 import { BuildStepsProvider } from '@/components/canvas/BuildStepsContext';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
-import { canvasSurface } from '@livedocuments/document';
+import { canvasSurface, pageFillTone } from '@livedocuments/document';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { usePageView } from '@/hooks/canvas/usePageView';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
@@ -35,6 +35,7 @@ import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditMap } from '@/lib/map-edit';
 import { CanvasThemeProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { DiagramPreviewLookProvider } from '@/components/palette/diagram-preview-look';
+import { useCurrentPageId } from '@/lib/current-page-kind';
 import { useCanvasHostBrush } from '@/components/canvas/useCanvasHostBrush';
 import { useCanvasHostExplorer } from '@/components/canvas/useCanvasHostExplorer';
 import { useCanvasHostMenus } from '@/components/canvas/useCanvasHostMenus';
@@ -194,6 +195,7 @@ export function EditorCanvasHost() {
   // canvas repaint when it changes — resolveViewBackdrop would otherwise read a
   // module store nothing re-renders for.
   const { appearance } = useAppearance();
+  const currentPageId = useCurrentPageId();
   const landscapePhone = useIsLandscapePhone();
   // A workspace frame's hooks: its Back, at the canvas's top left (WB59).
   const workbenchFrame = useWorkbenchSession()?.frame ?? null;
@@ -263,6 +265,14 @@ export function EditorCanvasHost() {
 
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
+  // The look the palette's Concepts previews are drawn in: the tab's, and the paint of the page a tap lands on (the
+  // current page, else the first), so a card shows what lands there (lib/diagram-previews "pageTone").
+  const previewPage = pagesMode?.pages.find((p) => p.id === currentPageId) ?? pagesMode?.pages[0];
+  const previewFill = previewPage?.background?.fill;
+  const previewLook = {
+    ...activeTab,
+    pageTone: previewFill ? pageFillTone(previewFill) : undefined,
+  };
   const activeTheme = getTheme(activeTab.theme, appearance);
   // The Canvas props by concern (beside this file, in editor-canvas-host/).
   const insertProps = useInsertCanvasProps({ handleStartArrow });
@@ -282,7 +292,7 @@ export function EditorCanvasHost() {
       <TagColoursProvider tab={activeTab}>
         {/* The tab's look, which the palette's Concepts previews are drawn in (docs/specs/010-palette/
           palette-top-level-categories.md "Concepts is a gallery of previews"). */}
-        <DiagramPreviewLookProvider tab={activeTab}>
+        <DiagramPreviewLookProvider tab={previewLook}>
           {/* Each built element's step number for its badge (presentation-mode.md "Setting builds up"). */}
           <BuildStepsProvider
             slides={slideDeck?.deck.slides}

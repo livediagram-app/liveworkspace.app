@@ -21,6 +21,11 @@ export const TAB_PREVIEW_LOOK_FIELDS = [
   'defaultTextSize',
 ] as const;
 
+/** The look fields for an editor whose pages carry their own paint (livedocuments, livedesign): the tab's, then the
+ *  tone of the page a tap lands on (`pageTone`, the current page's fill; absent on the plain paper or off pages), so a
+ *  card is drawn for that page as the canvas draws what lands on it. */
+export const PAGE_PREVIEW_LOOK_FIELDS = [...TAB_PREVIEW_LOOK_FIELDS, 'pageTone'] as const;
+
 /** An editor's look context, made once at module scope with the fields its previews are drawn in. Outside an editor
  *  (a test, a story) the look is empty: the previews are drawn on a Default tab. */
 export function createPreviewLook<L extends object>(fields: readonly (keyof L & string)[]) {

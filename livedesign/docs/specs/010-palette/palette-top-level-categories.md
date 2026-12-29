@@ -94,7 +94,11 @@ was built as.
   two cannot drift. The person's remembered style is not applied: it is theirs, not the card's.
 - **In the tab's look and the viewer's half**: the active tab's scheme, canvas, type and finish, each colour the scheme
   painted redrawn in this viewer's appearance, on the backdrop the canvas paints (light on a light canvas, dark on a
-  dark one), as the canvas draws the tab.
+  dark one), as the canvas draws the tab. **On a page with a paint of its own** (a slide's or an infographic's fill),
+  the card is drawn for the page a tap lands on (the current page, else the first), as the canvas draws what lands on
+  it ([Light and dark](../011-theme/light-and-dark.md) "A page's own paper"): on the page's tone, its theme colours in
+  the half that matches the page, whatever the viewer's appearance. A light slide in a dark app shows the light
+  picture; a dark infographic page in a light app shows the dark one (Work Tracker 1955, from the browser check).
 - **Fast to open**: each preview is drawn once per tile, look and appearance and then kept for the session (at most
   120 kept, the oldest dropped), as an image (`data:image/svg+xml`) decoded off the main path. Their code (the builder
   and the export's renderer) stays out of the editor's first load: it is fetched once the page is idle

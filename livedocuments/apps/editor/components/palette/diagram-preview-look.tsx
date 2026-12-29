@@ -2,7 +2,7 @@
 
 import {
   createPreviewLook,
-  TAB_PREVIEW_LOOK_FIELDS,
+  PAGE_PREVIEW_LOOK_FIELDS,
 } from '@liveworkspace/workbench/components/palette/preview-look';
 import type { PreviewLook } from '@/lib/diagram-previews';
 
@@ -14,4 +14,4 @@ import type { PreviewLook } from '@/lib/diagram-previews';
 export const {
   PreviewLookProvider: DiagramPreviewLookProvider,
   usePreviewLook: useDiagramPreviewLook,
-} = createPreviewLook<PreviewLook>(TAB_PREVIEW_LOOK_FIELDS);
+} = createPreviewLook<PreviewLook>(PAGE_PREVIEW_LOOK_FIELDS);

@@ -3,7 +3,7 @@
 import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
-import { canvasSurface, PEN_INK } from '@livedesign/design';
+import { canvasSurface, pageFillTone, PEN_INK } from '@livedesign/design';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { usePageView } from '@/hooks/canvas/usePageView';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
@@ -25,6 +25,7 @@ import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/sta
 import { useTemplateStartOpen } from '@/components/start/useTemplateStartShown';
 import { CanvasThemeProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { DiagramPreviewLookProvider } from '@/components/palette/diagram-preview-look';
+import { useCurrentPageId } from '@/lib/current-page-kind';
 import { ComponentFaceContext } from './component/component-face-context';
 import { ComponentSessionBar } from './component/ComponentSessionBar';
 import { useDeadPageBrush } from '@liveworkspace/workbench/hooks/editor/useDeadPageBrush';
@@ -169,6 +170,7 @@ export function EditorCanvasHost() {
   // canvas repaint when it changes: resolveViewBackdrop would otherwise read a
   // module store nothing re-renders for.
   const { appearance } = useAppearance();
+  const currentPageId = useCurrentPageId();
   const landscapePhone = useIsLandscapePhone();
   // A workspace frame's hooks: its Back, at the canvas's top left (WB59).
   const workbenchFrame = useWorkbenchSession()?.frame ?? null;
@@ -222,6 +224,14 @@ export function EditorCanvasHost() {
     setFormatSourceId,
   );
 
+  // The look the palette's Concepts previews are drawn in: the tab's, and the paint of the page a tap lands on (the
+  // current page, else the first), so a card shows what lands there (lib/diagram-previews "pageTone").
+  const previewPage = pagesMode?.pages.find((p) => p.id === currentPageId) ?? pagesMode?.pages[0];
+  const previewFill = previewPage?.background?.fill;
+  const previewLook = {
+    ...activeTab,
+    pageTone: previewFill ? pageFillTone(previewFill) : undefined,
+  };
   const activeTheme = getTheme(activeTab.theme, appearance);
   // Instances (docs/specs/009-elements/components.md "How an instance draws"): the library and the tab's look.
   const { font, finish, theme } = activeTab;
@@ -260,7 +270,7 @@ export function EditorCanvasHost() {
       <TagColoursProvider tab={activeTab}>
         {/* The tab's look, which the palette's Concepts previews are drawn in (docs/specs/010-palette/
           palette-top-level-categories.md "Concepts is a gallery of previews"). */}
-        <DiagramPreviewLookProvider tab={activeTab}>
+        <DiagramPreviewLookProvider tab={previewLook}>
           <ComponentFaceContext.Provider value={componentFaces}>
             <InspectSessionContext.Provider value={inspectSession}>
               <Canvas

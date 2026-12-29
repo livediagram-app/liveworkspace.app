@@ -95,6 +95,26 @@ describe('the Concepts previews', () => {
     expect(a).not.toBe(b);
   });
 
+  // The paint of the page a tap lands on decides how what lands is drawn, not the viewer's chrome (Work Tracker 1955
+  // rework): a dark page in a light app and a light page in a dark app.
+  it('draws for the page it lands on: a dark page in a light app, a light page in a dark app', () => {
+    const pyramid = tile('concepts:pyramid').action;
+    const darkPage = { pageTone: '#0f3d3e' };
+    const lightPage = { pageTone: '#ffffff' };
+    expect(previewPaper(darkPage, 'light')).toBe('#0f3d3e');
+    const onDarkInLight = diagramPreviewSvg(pyramid, darkPage, 'light');
+    expect(onDarkInLight).toContain('fill="#0f3d3e"');
+    // What lands on a page is drawn for the page whichever half the viewer is in.
+    expect(onDarkInLight).toBe(diagramPreviewSvg(pyramid, darkPage, 'dark'));
+    expect(onDarkInLight).not.toBe(diagramPreviewSvg(pyramid, {}, 'light'));
+    const onLightInDark = diagramPreviewSvg(pyramid, lightPage, 'dark');
+    expect(onLightInDark).toBe(diagramPreviewSvg(pyramid, lightPage, 'light'));
+    expect(onLightInDark).not.toBe(diagramPreviewSvg(pyramid, {}, 'dark'));
+    // And keyed apart, so a page change draws afresh.
+    expect(lookKey(darkPage)).not.toBe(lookKey(lightPage));
+    expect(diagramPreview('concepts:pyramid', pyramid, darkPage, 'light').paper).toBe('#0f3d3e');
+  });
+
   it('draws each tile once per look and appearance, as an image source on its paper', () => {
     const t = tile('concepts:cycle');
     const first = diagramPreview(t.id, t.action, {}, 'light');
