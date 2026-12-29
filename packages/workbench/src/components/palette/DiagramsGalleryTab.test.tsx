@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createLazyEngine } from '../../lib/lazy-engine';
 import type { CategoryBrowserProps } from './category-browser-types';
 import {
+  CONCEPTS_GROUP_KEY,
+  CONCEPTS_GROUPS,
+  createConceptsGalleryTab,
   createDiagramsGalleryTab,
   galleryGroups,
   runsByGroupTiles,
@@ -199,5 +203,83 @@ describe('the gallery’s cards', () => {
     const [card] = await screen.findAllByRole('button', { name: 'funnel' });
     fireEvent.pointerEnter(card!);
     expect(await screen.findByText(/Narrowing bands\. Click/)).toBeTruthy();
+  });
+});
+
+describe('the Concepts gallery', () => {
+  type ConceptTile = DiagramGalleryTile & { action: string };
+  const concept = (id: string): ConceptTile => ({
+    ...tile(id),
+    action: id === 'tools:sticky' ? 'text' : 'shape',
+  });
+  const drawn = vi.fn();
+  const load = vi.fn(() =>
+    Promise.resolve({
+      hasDiagramPreview: (action: string) => action === 'shape',
+      diagramPreview: (
+        id: string,
+        _action: string,
+        look: { theme?: string },
+        appearance: string,
+      ) => {
+        drawn(id, look, appearance);
+        return PICTURE;
+      },
+    }),
+  );
+  const previews = createLazyEngine(load);
+  const { PaletteDiagramsTab: ConceptsTab, diagramsGalleryGroups: conceptGroups } =
+    createConceptsGalleryTab<
+      ConceptTile,
+      { pressed: string[] },
+      string,
+      { theme?: string },
+      string
+    >({
+      PaletteCategoryBrowser: FakeBrowser,
+      search: (q, items) => items.filter((t) => t.id.includes(q)),
+      name: (t) => t.id,
+      active: () => false,
+      press: () => () => {},
+      dragStart: () => undefined,
+      dragEnd: () => {},
+      previews,
+      usePreviewLook: () => ({ theme: 'forest' }),
+      useAppearance: () => ({ appearance: 'dark' }),
+    });
+  const TILES_C = [...CONCEPTS_GROUPS.flatMap((g) => g.tiles), 'tools:sticky'].map(concept);
+
+  it('groups Layers, Process and Relationships, a tile none names under Concepts', () => {
+    expect(conceptGroups(TILES_C).map((g) => [g.id, g.label, g.items.length])).toEqual([
+      ['layers', 'Layers', 3],
+      ['process', 'Process', 4],
+      ['relationships', 'Relationships', 2],
+      ['tools:sticky', 'Concepts', 1],
+    ]);
+  });
+
+  it('shows glyphs until its pictures load, then each in the tab’s look and the viewer’s half', async () => {
+    render(<ConceptsTab tiles={TILES_C} actions={{ pressed: [] }} pendingDraw={null} />);
+    expect(document.querySelector('[data-root]')?.getAttribute('data-root')).toBe('Concepts');
+    const [card] = screen.getAllByRole('button', { name: 'concepts:pyramid' });
+    await waitFor(() => expect(card!.querySelector('img')).not.toBeNull());
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(drawn).toHaveBeenCalledWith('concepts:pyramid', { theme: 'forest' }, 'dark');
+    fireEvent.click(screen.getByRole('button', { name: 'group Process' }));
+    expect(localStorage.getItem(CONCEPTS_GROUP_KEY)).toBe('process');
+  });
+
+  it('draws at once once its pictures are in, and no picture for a tile it cannot draw', async () => {
+    await previews.load();
+    render(
+      <ConceptsTab
+        tiles={[concept('tools:sticky')]}
+        actions={{ pressed: [] }}
+        pendingDraw={null}
+      />,
+    );
+    const [card] = screen.getAllByRole('button', { name: 'tools:sticky' });
+    expect(card!.querySelector('img')).toBeNull();
+    expect(previews.current()).not.toBeNull();
   });
 });

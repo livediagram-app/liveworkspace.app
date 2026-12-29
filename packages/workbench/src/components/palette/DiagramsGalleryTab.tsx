@@ -1,7 +1,8 @@
 'use client';
 
-import type { DragEvent, ReactNode } from 'react';
+import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { useCoarsePointer } from '../../hooks/ui/useCoarsePointer';
+import type { LazyEngine } from '../../lib/lazy-engine';
 import type { CategoryBrowser } from './category-browser-types';
 import { TILE_HINT } from './category-flyout-items';
 import type { DiagramPreview } from './diagram-previews';
@@ -257,4 +258,90 @@ export function createDiagramsGalleryTab<T extends DiagramGalleryTile, A, P>(
   }
 
   return { PaletteDiagramsTab, diagramsGalleryGroups, groupStore: store };
+}
+
+/** The groups of the Concepts gallery, in the rail's order (livedocuments', livedesign's and liveknowledge's
+ *  docs/specs/010-palette/palette-top-level-categories.md "Concepts is a gallery of previews", Work Tracker 1955): the
+ *  concept graphics and the Sankey, with no Structures (those editors have no structures that grow as you type). A
+ *  tile none names (a new concept graphic) joins a last group under the category's name. */
+export const CONCEPTS_GROUPS = [
+  {
+    id: 'layers',
+    title: 'Layers',
+    glyphTile: 'concepts:pyramid',
+    tiles: ['concepts:layer-stack', 'concepts:pyramid', 'concepts:onion'],
+  },
+  {
+    id: 'process',
+    title: 'Process',
+    glyphTile: 'concepts:chevrons',
+    tiles: ['concepts:funnel', 'concepts:chevrons', 'tools:timeline', 'tools:sankey'],
+  },
+  {
+    id: 'relationships',
+    title: 'Relationships',
+    glyphTile: 'concepts:hub',
+    tiles: ['concepts:cycle', 'concepts:hub'],
+  },
+] as const satisfies readonly DiagramGalleryGroupDef[];
+
+// The Concepts group last opened, kept in this browser: Layers the first time, then the group last used.
+export const CONCEPTS_GROUP_KEY = 'palette:concepts-group';
+
+/** An editor's pictures module (its lib/diagram-previews): whether a tile's action can be drawn, and its drawing. */
+export type ConceptPreviewModule<Act, L, Ap> = {
+  hasDiagramPreview: (action: Act) => boolean;
+  diagramPreview: (tileId: string, action: Act, look: L, appearance: Ap) => DiagramPreview;
+};
+
+/** The Concepts gallery, made once per editor at module scope: the shared groups and names, bound to the editor's
+ *  browse, tiles and pictures. The pictures' module is loaded on demand (`previews`, a lazy engine the editor's idle
+ *  prefetch also starts), so its builder and the export's renderer stay out of the first load; until it is in, a
+ *  card shows its glyph. */
+export function createConceptsGalleryTab<
+  T extends DiagramGalleryTile & { action: unknown },
+  A,
+  P,
+  L,
+  Ap,
+>(
+  binding: Pick<
+    DiagramsGalleryBinding<T, A, P>,
+    | 'PaletteCategoryBrowser'
+    | 'search'
+    | 'visible'
+    | 'name'
+    | 'active'
+    | 'press'
+    | 'dragStart'
+    | 'dragEnd'
+  > & {
+    previews: LazyEngine<ConceptPreviewModule<T['action'], L, Ap>>;
+    usePreviewLook: () => L;
+    useAppearance: () => { appearance: Ap };
+  },
+) {
+  const { previews, usePreviewLook, useAppearance, ...rest } = binding;
+  /** The card's picture for a tile, in the active tab's look and the viewer's half. */
+  function usePreview() {
+    const look = usePreviewLook();
+    const { appearance } = useAppearance();
+    const [module, setModule] = useState(previews.current);
+    useEffect(() => {
+      if (!module) void previews.load().then(setModule);
+    }, [module]);
+    return (def: T) =>
+      module?.hasDiagramPreview(def.action)
+        ? module.diagramPreview(def.id, def.action, look, appearance)
+        : null;
+  }
+  return createDiagramsGalleryTab<T, A, P>({
+    ...rest,
+    root: 'Concepts',
+    things: 'concept graphics',
+    thing: 'concept graphic',
+    storageKey: CONCEPTS_GROUP_KEY,
+    groups: CONCEPTS_GROUPS,
+    usePreview,
+  });
 }

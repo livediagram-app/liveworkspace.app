@@ -12,11 +12,11 @@ import {
   previewLookKey,
   type DiagramPreview,
 } from '@liveworkspace/workbench/components/palette/diagram-previews';
+import { TAB_PREVIEW_LOOK_FIELDS } from '@liveworkspace/workbench/components/palette/preview-look';
 import { buildDrawnBoxed } from '@/lib/draw-commit';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { themeViewMap } from '@/lib/themes';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
-import { PREVIEW_LOOK_FIELDS } from '@/components/palette/diagram-preview-look';
 import type { PaletteTileDef } from '@/components/palette/tile-defs/types';
 
 type PaletteTileAction = PaletteTileDef['action'];
@@ -122,7 +122,7 @@ export function previewPaper(look: PreviewLook, appearance: Appearance): string 
 
 /** A look's identity: two looks with the same key draw the same previews. */
 export function lookKey(look: PreviewLook): string {
-  return previewLookKey(look, PREVIEW_LOOK_FIELDS);
+  return previewLookKey(look, TAB_PREVIEW_LOOK_FIELDS);
 }
 
 /** Empties the preview cache (tests). */

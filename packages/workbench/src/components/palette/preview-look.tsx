@@ -7,6 +7,20 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 // rather than threaded through the chrome and the palette's props. Only the look's own fields, kept while they are
 // unchanged: an edit to the tab's elements never reaches the palette.
 
+/** The tab fields a preview is drawn in where the canvas draws the tab's own scheme and backdrop (livediagram,
+ *  livedocuments, livedesign): its scheme, canvas and type. They are also the look's identity, which the pictures'
+ *  cache keys on (diagram-previews `previewLookKey`). */
+export const TAB_PREVIEW_LOOK_FIELDS = [
+  'theme',
+  'backgroundColor',
+  'backgroundPattern',
+  'patternColor',
+  'backgroundOpacity',
+  'font',
+  'finish',
+  'defaultTextSize',
+] as const;
+
 /** An editor's look context, made once at module scope with the fields its previews are drawn in. Outside an editor
  *  (a test, a story) the look is empty: the previews are drawn on a Default tab. */
 export function createPreviewLook<L extends object>(fields: readonly (keyof L & string)[]) {

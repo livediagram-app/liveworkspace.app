@@ -102,9 +102,11 @@ was built as.
   else: Search lists them, and the Palette panel browses the same gallery.
 
 Built once in `../packages/workbench/src/components/palette/DiagramsGalleryTab.tsx` (the gallery and its cards, over
-`PreviewGalleryTab`), with its pictures' cache in `diagram-previews.ts` and the look in `preview-look.tsx` beside it;
-this editor's groups and binding are `apps/editor/components/palette/DiagramsCategoryTab.tsx`, its pictures
-`apps/editor/lib/diagram-previews.ts`, and the canvas host gives the look (`diagram-preview-look.tsx`).
+`PreviewGalleryTab`; the Concepts groups, names and on-demand pictures in `createConceptsGalleryTab`, which every
+editor with this category binds), with its pictures' cache in `diagram-previews.ts` and the look in `preview-look.tsx`
+beside it. This editor only binds it, in `apps/editor/components/palette/DiagramsCategoryTab.tsx`, to its browse, tiles and
+pictures (`apps/editor/lib/diagram-previews.ts`, its own builder and renderer); the canvas host gives the look
+(`diagram-preview-look.tsx`).
 
 ## Rows, not tiles, for most categories
 
