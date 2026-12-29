@@ -10,7 +10,7 @@ import {
   thumbnailKey,
   type ThumbnailEntry,
 } from '@/lib/thumbnail-cache';
-import { ThumbnailLoader } from '@liveworkspace/workbench/components/panels/ThumbnailLoader';
+import { SiteSketch } from './SiteSketch';
 
 // A cached SVG snapshot of a site (docs/specs/006-site/site-snapshots.md) so you can recognise it
 // without opening it. Shared by every Explorer surface that lists
@@ -23,9 +23,9 @@ import { ThumbnailLoader } from '@liveworkspace/workbench/components/panels/Thum
 // lightweight (no element data); a thumbnail is fetched only once its
 // row/card scrolls into view, so a long list never fires dozens of
 // requests / server renders for things the user never reaches. While
-// idle / loading it shows that sketch drawing itself (ThumbnailLoader);
-// broken, the still sketch of an undrawn diagram (and, where there's
-// room, says so). Same box throughout, so the layout never shifts, and an
+// idle / loading it shows a site's sketch with its blocks lighting in turn
+// (SiteSketch); broken, the still, dashed sketch of an undrawn site (and,
+// where there's room, says so), never a diagram's. Same box throughout, so the layout never shifts, and an
 // empty or access-denied design degrades gracefully. Settled snapshots
 // live in a page-wide cache (lib/thumbnail-cache.ts), so a remount (a
 // view switch, a folder, back to the Explorer) paints straight away.
@@ -159,7 +159,7 @@ export function SiteThumbnail({
         // The api saying there is no snapshot, which for a site you can
         // open means it has nothing drawn on it yet; the caption says so,
         // because a bare sketch in a big preview box reads as a broken image.
-        (fallback ?? <BlankCanvasIllustration />)
+        (fallback ?? <SiteSketch caption="Nothing drawn yet" />)
       ) : (
         // Idle / loading: the sketch draws itself, so it never sits there looking like an empty one. The snapshot,
         // once fetched, waits invisible over it until the browser has decoded it, then fades in while the sketch
@@ -175,48 +175,10 @@ export function SiteThumbnail({
             markThumbnailBroken(fetchKey);
             setLoaded({ key: fetchKey, status: 'broken' });
           }}
-          skeleton={<ThumbnailLoader seed={siteId} />}
+          skeleton={<SiteSketch loading seed={siteId} />}
           className="object-contain"
         />
       )}
-    </span>
-  );
-}
-
-// Placeholder shown when there's no snapshot: three nodes and two
-// arrows, the smallest thing that still says "diagram". Scales with the
-// box, capped so it stays a modest
-// centred sketch in a card. Inlined so the component carries no
-// cross-folder icon dependency (it's imported from both app/ and
-// components/ surfaces).
-function BlankCanvasIllustration() {
-  return (
-    <span className="flex h-full flex-col items-center justify-center gap-2 p-1">
-      <svg
-        viewBox="0 0 64 40"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-        className="h-full max-h-20 w-auto text-slate-300 dark:text-slate-600"
-      >
-        {/* Three nodes and two connectors, dashed: a diagram that hasn't
-            been drawn yet rather than a thumbnail of one that has. The
-            box is plain (no canvas dot grid) so the caption under it
-            stays readable. */}
-        <rect x="4" y="14" width="18" height="12" rx="3" strokeDasharray="3 2.5" />
-        <rect x="42" y="3" width="18" height="12" rx="3" strokeDasharray="3 2.5" />
-        <rect x="42" y="25" width="18" height="12" rx="3" strokeDasharray="3 2.5" />
-        <path d="M22 20c8 0 10-11 18-11M22 20c8 0 10 11 18 11" />
-        <path d="M37 6.5l3 2.5-3 2.5M37 28.5l3 2.5-3 2.5" />
-      </svg>
-      {/* Container-queried: only where the box is wide enough to hold
-          the words without crowding the sketch (a card, not a row). */}
-      <span className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 @min-[140px]:block">
-        Nothing drawn yet
-      </span>
     </span>
   );
 }

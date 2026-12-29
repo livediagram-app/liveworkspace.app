@@ -43,7 +43,7 @@ afterEach(() => cleanup());
 
 const thumb = (version: number) => <SiteThumbnail ownerId="me" siteId="d1" version={version} />;
 const img = () => document.querySelector('img');
-const loader = () => document.querySelector('[data-testid="thumbnail-loader"]');
+const loader = () => document.querySelector('[data-site-sketch="loading"]');
 
 describe('SiteThumbnail', () => {
   it('shows the snapshot once it lands', async () => {
@@ -108,6 +108,8 @@ describe('SiteThumbnail', () => {
     await act(async () => pending[0]!(null));
     expect(loader()).toBeNull();
     expect(document.body.textContent).toContain('Nothing drawn yet');
+    // A site's sketch, never livediagram's three nodes and connectors.
+    expect(document.querySelector('[data-site-sketch="empty"]')).not.toBeNull();
   });
 
   it('paints a remount straight from the cache without refetching', async () => {

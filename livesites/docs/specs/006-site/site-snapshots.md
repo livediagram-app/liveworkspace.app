@@ -88,11 +88,12 @@ media service; `?v=` only keys the browser's cache.
   design, version and share code (`lib/thumbnail-cache.ts`). A remount (a view switch, a folder, coming back to the
   Explorer) paints from it at once, and two thumbnails of one site share one request. The cache owns each blob
   URL and revokes it on eviction.
-- While the picture is on its way the box shows the **loader**: the placeholder's three-node sketch drawing itself
-  in the placeholder's own slate, so it never reads as a real preview. On a 5.4s loop the first node traces, then a
-  small spinner appears and turns inside it, the connectors grow and their arrowheads land, the other two nodes
-  trace, a dot runs down each connector, and the sketch fades to start over. Each card starts at a point in the
-  loop derived from its site id, so a loading grid ripples rather than pulsing in step. Under reduced motion it
+- **The sketch is a site's, never a diagram's** (the tester saw livediagram's three nodes on This Site and Live Now):
+  a browser window (its bar with three dots), a header line, a wide hero block and two cards under it, in the
+  placeholder's own slate (`SiteSketch`). Another app's item keeps its app's mark (`OtherAppThumbnail`).
+- While the picture is on its way the box shows the **loader**: the site sketch with its blocks lighting in turn,
+  header, hero, then the cards, on a 2.4s loop, so it never reads as a real preview. Each card starts at a point in
+  the loop derived from its site id, so a loading grid ripples rather than pulsing in step. Under reduced motion it
   is the finished sketch, still.
 - Loader to picture is a **crossfade**, never a cut: the image stays hidden until the browser has decoded it, then fades in (`duration-long`, on opacity alone) while the loader fades out beneath it; the picture's own box wears the site's background colour, so the letterbox fades in with it. The fade is the Explorer's shared `PreviewFade` (`@liveworkspace/explorer/preview-fade`): CSS, with no timer and no render per thumbnail, and under reduced motion the picture simply replaces the loader. A picture already cached when the thumbnail mounts paints at once, with no loader. The box never changes
   size.
