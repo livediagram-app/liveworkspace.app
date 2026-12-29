@@ -102,7 +102,7 @@ describe('the Publish sheet', () => {
         },
       }),
     );
-    expect(screen.getByText('Live', { selector: '[data-state-chip]' })).toBeTruthy();
+    expect(screen.getByText('Live', { selector: '[data-state-chip] span' })).toBeTruthy();
     expect(screen.getByText(/^Published .* by Thomas$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Publish Again' })).toBeTruthy();
   });
