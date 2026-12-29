@@ -26,7 +26,7 @@ import {
   siteBarCategories,
   type GalleryGroups,
 } from './site-bar-categories';
-import { CONNECTED_GALLERY, SITE_GALLERIES, galleryOfKind } from './site-galleries';
+import { CONNECTED_GALLERY, SITE_GALLERIES, byApp, galleryOfKind } from './site-galleries';
 
 // Fifteen kinds, each named button 90 px with an 8 px gap from x = 10.
 const measure = (over: Partial<SiteBarMeasure> = {}): SiteBarMeasure => ({
@@ -175,13 +175,7 @@ describe('siteBarCategories', () => {
       describe: false,
       gallery,
     });
-    expect(kinds.map((k) => k.label)).toEqual([
-      'Intro',
-      'Content',
-      'Proof',
-      'Convert',
-      'Footers',
-    ]);
+    expect(kinds.map((k) => k.label)).toEqual(['Intro', 'Content', 'Proof', 'Convert', 'Footers']);
     const every = [...SITE_GALLERIES, CONNECTED_GALLERY].flatMap((g) => g.kinds);
     expect(new Set(every).size).toBe(every.length);
     expect([...every].sort()).toEqual(
@@ -218,6 +212,37 @@ describe('siteBarCategories', () => {
     expect(saved.count).toBe(1);
     expect(saved.section).toBe('Yours');
     expect(drawn.get(SAVED_CATEGORY)![0]!.items[0]!.badge).toBeTruthy();
+  });
+
+  it('orders Connected by app, each kind under its app’s heading with its first layout’s glyph', () => {
+    // section-library.md "Connected" (Thomas, 2026-12-29: "Order the connected categories by app please, and sub
+    // categorise by app in the popover").
+    expect(CONNECTED_GALLERY.kinds).toEqual([
+      'diagram',
+      'form',
+      'cards',
+      'articles',
+      'deck',
+      'infographic',
+      'design',
+      'docs',
+    ]);
+    expect(byApp(['docs', 'diagram', 'deck'])).toEqual(['diagram', 'deck', 'docs']);
+    siteBarCategories({ site, inUse: new Set(), canEdit: true, describe: false, gallery });
+    const groups = drawn.get('connected')!;
+    expect(groups.map((g) => [g.section?.label, g.label])).toEqual([
+      ['livediagram', 'Diagrams'],
+      ['liveplanner', 'Forms'],
+      ['liveplanner', 'Cards'],
+      ['livedocuments', 'Articles'],
+      ['livedocuments', 'Slides'],
+      ['livedocuments', 'Infographics'],
+      ['livedesign', 'Designs'],
+      ['liveknowledge', 'Docs'],
+    ]);
+    for (const g of groups) expect(g.section?.icon).toBeTruthy();
+    // The galleries on the bar are no app's.
+    expect(drawn.get('proof')!.every((g) => !g.section)).toBe(true);
   });
 
   it('disables every card for a Participant, saying why', () => {

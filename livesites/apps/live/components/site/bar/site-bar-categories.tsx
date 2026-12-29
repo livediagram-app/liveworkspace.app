@@ -14,6 +14,7 @@ import type {
   FlyoutCategory,
   FlyoutKit,
 } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
+import type { RailSection } from '@liveworkspace/workbench/components/palette/palette-tools-nav';
 import { BrowseLayoutContext } from '@/components/palette/PaletteCategoryBrowser';
 import { componentKey } from '../library/library-preview';
 import { appGlyph, connectedVariantGlyph, kindGlyph, variantGlyph } from './kind-icons';
@@ -57,6 +58,8 @@ export type GalleryGroups = readonly {
   label: string;
   icon: ReactNode;
   items: SectionCard[];
+  // The heading the side files it under: a connected kind's app.
+  section?: RailSection | undefined;
 }[];
 
 /** The bar's categories: the galleries of SITE_GALLERIES (on the bar, folding into More as the room runs out), then
@@ -89,17 +92,24 @@ export function siteBarCategories({
     variant: v.id,
     previewKey: v.id,
   });
-  const kindGroup = (kind: SectionKind) => {
+  const kindGroup = (kind: SectionKind): GalleryGroups[number] => {
     const lib = LIBRARY_KINDS.find((k) => k.kind === kind);
     const connected = CONNECTED_LIBRARY_KINDS.find((k) => k.kind === kind);
-    const icon = lib ? kindGlyph(lib.icon) : connected ? appGlyph(connected.app) : null;
+    const variants = variantsOf(kind);
+    const mark = connected ? appGlyph(connected.app) : null;
+    // A connected kind sits under its app's heading (the app's mark and name), so its own row shows its first
+    // layout's glyph rather than the mark again (section-library.md "Connected").
+    const icon = lib
+      ? kindGlyph(lib.icon)
+      : ((variants[0] && connectedVariantGlyph(variants[0].id)) ?? mark);
     return {
       id: kind,
       label: lib?.label ?? connected?.label ?? kind,
       icon,
-      items: variantsOf(kind).map((v) =>
-        card(kind, lib ? variantGlyph(v.id, lib.icon) : (connectedVariantGlyph(v.id) ?? icon), v),
+      items: variants.map((v) =>
+        card(kind, lib ? variantGlyph(v.id, lib.icon) : (connectedVariantGlyph(v.id) ?? mark), v),
       ),
+      section: connected ? { id: connected.app, label: connected.app, icon: mark } : undefined,
     };
   };
   const asCategory = (g: SiteGallery, section?: string): SiteBarCategory => {

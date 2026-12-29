@@ -15,6 +15,7 @@ import {
   createPaletteSides,
   type PaletteSides,
 } from '@liveworkspace/workbench/components/palette/palette-sides';
+import type { RailSection } from '@liveworkspace/workbench/components/palette/palette-tools-nav';
 import { PointerWords } from '@liveworkspace/workbench/components/palette/PointerWords';
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
 import { PaletteCategoryBrowser } from '@/components/palette/PaletteCategoryBrowser';
@@ -30,6 +31,8 @@ export type SectionGalleryGroup = {
   label: string;
   icon: ReactNode;
   items: SectionCard[];
+  // The heading the side files it under (a connected kind's app).
+  section?: RailSection | undefined;
 };
 
 const STORES = new Map<string, PaletteSides<string>>();
