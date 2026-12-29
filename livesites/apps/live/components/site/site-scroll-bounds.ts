@@ -6,6 +6,7 @@
 // are the person's.
 import { useEffect } from 'react';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
+import { smoothZoomFor } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { topClearance } from './site-view';
 
 /** Screen px the pages' top may come below the top chrome, and their foot above the canvas's bottom. */
@@ -46,6 +47,9 @@ export function useSiteScrollBounds(on: boolean): void {
     let frame = 0;
     const check = () => {
       frame = 0;
+      // Not while a zoom button's ease runs: moving the view would end it partway (smooth-zoom.ts `live`). Its last
+      // frame calls this again, and the pages come back in reach then.
+      if (smoothZoomFor(viewport).running()) return;
       const canvas = main?.current?.getBoundingClientRect();
       const pages = pagesBox();
       if (!canvas || !pages) return;
