@@ -98,7 +98,7 @@ export const CERAMICS_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.grid',
           content: {
             eyebrow: 'How the pots are made',
             heading: 'Slow work you can feel in your hand.',
@@ -106,9 +106,8 @@ export const CERAMICS_SITE: SiteTemplate = {
             items: [
               {
                 icon: 'layers',
-                title: 'Thrown, then trimmed by hand',
-                text: 'Mugs are thrown in the morning, handled at teatime and trimmed the next day, so the weight sits low and the rim is thin.',
-                image: { art: 'rings', alt: 'Hands pulling the wall of a bowl on the wheel' },
+                title: 'Thrown and trimmed',
+                text: 'Thrown in the morning, handled at teatime and trimmed the next day, so the weight sits low and the rim is thin.',
               },
               {
                 icon: 'leaf',
@@ -124,7 +123,6 @@ export const CERAMICS_SITE: SiteTemplate = {
                 icon: 'heart',
                 title: 'Seconds, honestly priced',
                 text: 'A pot with a glaze run or a wobble goes on the seconds shelf at a third off, never in the bin.',
-                image: { art: 'stack', alt: 'The seconds shelf with mugs marked down' },
               },
             ],
           },
@@ -165,6 +163,38 @@ export const CERAMICS_SITE: SiteTemplate = {
                 },
               },
             ],
+          },
+        },
+        {
+          variant: 'pricing.menu',
+          content: {
+            eyebrow: 'Workshops',
+            heading: 'Learn on the wheel',
+            body: 'Six people at most, every tool and firing included, tea on the go.',
+            items: [
+              {
+                title: 'Wheel taster',
+                meta: '£75',
+                text: 'Saturdays, 10am to 1pm. Two pots glazed, fired and ready four weeks later.',
+                points: ['No experience needed'],
+                button: { text: 'Book a Taster', link: pageLink('workshops') },
+              },
+              {
+                title: 'Six-week course',
+                meta: '£295',
+                text: 'Tuesday evenings from 12 January 2027: centring, throwing, handles and glazing.',
+                points: [],
+                button: { text: 'See the Course', link: pageLink('workshops') },
+              },
+              {
+                title: 'Private session for two',
+                meta: '£180',
+                text: 'A weekday morning of your choosing, with prosecco or tea.',
+                points: ['A good present'],
+                button: { text: 'Ask for a Date', link: pageLink('workshops') },
+              },
+            ],
+            note: 'Gift vouchers for any workshop, valid for a year.',
           },
         },
         {
@@ -653,7 +683,7 @@ export const CERAMICS_SITE: SiteTemplate = {
             eyebrow: 'The studio',
             heading: 'Since 2018',
             items: [
-              { title: '1', text: 'Wheel, one kiln and one potter' },
+              { title: '3 weeks', text: 'From a lump of clay to your shelf' },
               { title: '11,400', text: 'Pots fired, give or take a few' },
               { title: '12', text: 'Miles to the clay pit at St Agnes' },
               { title: '640', text: 'People taught to throw their first bowl' },
