@@ -3,23 +3,22 @@
 Derived from [Connected content](../connected-content.md) "Connect Content" and "On the canvas".
 Code: `apps/live/components/site/connected/`.
 
-| File                      | Does                                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `lib/api/connected.ts`    | The api's `/api/connected/*` doors, typed, with `AbortSignal`s                                      |
-| `connected-store.ts`      | Reads by source key (`sourceKey(source)`), shared by every frame and section; `useConnected(site)`  |
-| `ConnectContentSheet.tsx` | The sheet: list, search, how it shows, preview, the public sentence, Connect                        |
-| `SourceList.tsx`          | The listbox of items with each app's logo, skeleton rows, empty and error states                    |
-| `ShowOptions.tsx`         | Each kind's choices (shared by the sheet and From)                                                  |
-| `DiagramOptions.tsx`      | A diagram's tabs as checkboxes: one for a one-tab Show, up to 12 for Gallery and Tabs               |
-| `CardsOptions.tsx`        | Which Cards (board, column, type, Hide Done Cards, sort, how many) and Fields (each slot's select)  |
-| `ConnectedPreview.tsx`    | The section drawn in the site's theme in a shadow root at the sheet's width                         |
-| `ConnectedFrom.tsx`       | The Design panel's From: the source, Live, the choices, Edit in, Refresh, Change Source, Disconnect |
-| `connect-draft.ts`        | The sheet's draft (the picked item and its choices) and the link it makes                           |
-| `connected-samples.ts`    | The Section Library tiles' stand-in content                                                         |
-| `connect-actions.ts`      | `connectSection`, `disconnectSection`: pure site edits, one commit each                             |
-| `ChangedSources.tsx`      | The Publish sheet's Updated Since You Published list, from `changedSources` in the store            |
-| `live-badge.ts`           | The canvas's Live badge and the Updated pill, as rules in the frame's own style                     |
-| `disconnect.ts`           | `disconnectedSection`: the ordinary section Disconnect leaves, from the last read                   |
+| File                      | Does                                                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lib/api/connected.ts`    | The api's `/api/connected/*` doors, typed, with `AbortSignal`s                                                                                                                 |
+| `connected-store.ts`      | Reads by source key (`sourceKey(source)`), shared by every frame and section; `useConnected(site)`                                                                             |
+| `ConnectContentSheet.tsx` | The sheet: list, search, how it shows, preview, the public sentence, Connect                                                                                                   |
+| `SourceList.tsx`          | The listbox of items with each app's logo, skeleton rows, empty and error states                                                                                               |
+| `ShowOptions.tsx`         | Each kind's choices (shared by the sheet and From)                                                                                                                             |
+| `DiagramOptions.tsx`      | A diagram's tabs as checkboxes: one for a one-tab Show, up to 12 for Gallery and Tabs                                                                                          |
+| `CardsOptions.tsx`        | Which Cards (board, column, type, Hide Done Cards, sort, how many) and Fields (each slot's select)                                                                             |
+| `ConnectedPreview.tsx`    | The section drawn in the site's theme in a shadow root at the sheet's width                                                                                                    |
+| `ConnectedFrom.tsx`       | The Design panel's From: the source, Live, the choices, Edit in, Refresh, Change Source, Disconnect                                                                            |
+| `connect-draft.ts`        | The sheet's draft (the picked item and its choices) and the link it makes                                                                                                      |
+| `connected-samples.ts`    | The Section Library tiles' stand-in content                                                                                                                                    |
+| `connect-actions.ts`      | `connectSection`, `disconnectSection`: pure site edits, one commit each, from `@livesites/templates/site` (with `disconnectedSection`, the ordinary section Disconnect leaves) |
+| `ChangedSources.tsx`      | The Publish sheet's Updated Since You Published list, from `changedSources` in the store                                                                                       |
+| `live-badge.ts`           | The canvas's Live badge and the Updated pill, as rules in the frame's own style                                                                                                |
 
 - The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Sites, Diagrams, Cards, Slides,
   Infographics), each a variant tile drawn

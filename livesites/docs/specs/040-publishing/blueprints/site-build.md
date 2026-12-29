@@ -120,6 +120,9 @@ answer (`estimated: true`).
 ## Tests
 
 `build.test.ts` (shape, one h1, landmarks, srcset and sizes, eager hero, lazy rest, canonical and OG),
-`build.snapshot.test.ts` (HTML and CSS snapshots of a three-page site), `no-editor-code.test.ts`,
-`page-weight.test.ts` (home under 60 KB HTML + CSS), `checks.test.ts`, `address.test.ts`, `domain.test.ts`,
-`speed.test.ts`, `fingerprint.test.ts`, `css.test.ts`, `pictures.test.ts` and `determinism.test.ts`.
+`real-renderer.test.ts` (the build over `renderSitePage`, as the api runs it), `budgets.test.ts` (home under 60 KB
+HTML + CSS, nothing of the editor in any file), `templates.test.ts` (every site template: no blocking problem, home
+under the budget), `checks.test.ts`, `address.test.ts`, `domain.test.ts`, `fingerprint.test.ts`, `css.test.ts`,
+`fonts.test.ts`, `motion.test.ts`, `videos.test.ts`, `design-pictures.test.ts`, `footer-links.test.ts`,
+`free-origin.test.ts`, `preview.test.ts`, `site-of.test.ts`, `linear-scans.test.ts`, `determinism.test.ts` and
+`connected/connected-build.test.ts` with its snapshot.

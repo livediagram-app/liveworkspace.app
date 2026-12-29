@@ -117,8 +117,8 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
   the pages that need them. `/_host/forms.json` lists the form codes the build posts to (the host reads it; it is
   never served).
 - Checks: `form_password` and `form_card` read connected form fields' labels as they read the site's own fields.
-- Budgets: `connected-budget.test.ts` holds a post of a 3,000-word article and a docs page of a 64-page
-  knowledgebase under 60 KB of HTML and CSS; `scripts.test.ts` holds each script under 2 KB gzipped.
+- Budgets: `connected-build.test.ts` holds a long post and a docs page of a 64-page knowledgebase under 60 KB of
+  HTML and CSS, and each script under 2 KB gzipped.
 
 ## The host
 
@@ -135,8 +135,7 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 
 `packages/connected-content`: `reader.test.ts` (every call over a fake fetch: grants, refusals, bounds, timeouts),
 `pictures-read.test.ts` and `cards.test.ts` (tabs, slides and pages read and bounded, notes only for Featured, cards
-filtered, ordered and written, people left out, the slot rules),
-`articles.test.ts`, `docs.test.ts`, `forms.test.ts`, `slug.test.ts`. `apps/api`: `connected-routes.test.ts` (who may,
-fixtures mode), `publish-connected.test.ts` (read failures stop a publish, content reaches the build, the changes
+filtered, ordered and written, people left out, the slot rules), `figures.test.ts`, `normalise.test.ts`. `apps/api`:
+`routes/connected.test.ts` and `routes/connected-tabs.test.ts` (who may, fixtures mode), `publish-connected.test.ts` (read failures stop a publish, content reaches the build, the changes
 count). `site-build`: `connected-build.test.ts` (posts, feed, docs pages, search index, scripts only where used,
-`forms.json`, clash warnings, snapshot), `connected-budget.test.ts`. `apps/host`: `forms.test.ts`.
+`forms.json`, clash warnings, the budgets, snapshot), `connected-pictures-build.test.ts`. `apps/host`: `forms.test.ts`.

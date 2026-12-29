@@ -215,6 +215,7 @@ of `APP_BASE_URL`; Cloudflare's test keys need no hostname.
 
 ## Tests
 
-`publish-routes.test.ts` (roles, guests, limits, NDJSON, failures leave live untouched), `site-registry.test.ts`
-(atomic claims, holds, redirects, takedown beats publish, KV writes), `cloudflare-saas.test.ts` (state mapping, every
-call mocked), `site-reports.test.ts`, `moderation.test.ts`, `publish-pictures.test.ts`, `publish-fonts.test.ts`.
+`publish-routes.test.ts` (roles, guests, limits, NDJSON, failures leave live untouched), `publish-service.test.ts`,
+`registry-core.test.ts` (atomic claims, holds, redirects, takedown beats publish), `cloudflare-saas.test.ts` (state
+mapping, every call mocked), `domain-sweep.test.ts`, `challenge.test.ts` (the person check), `site-contact.test.ts`,
+`trash-site.test.ts`, `fonts.test.ts` and `videos.test.ts`, all in `apps/api/src/publish/`.

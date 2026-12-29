@@ -251,6 +251,6 @@ tabindex="0">` with a scroll-snap track of slides, `data-deck-prev` and `data-de
 ## Tests
 
 `connected.test.ts` (parse keeps and drops; fingerprints move with the source), `connected-pictures.test.ts` and
-`connected-cards.test.ts` (each Show, slots and their fallbacks, escaping, done ticks, the scripts' hooks), `connected-render.test.ts` (each
-kind and show, skeleton, error, escaping, one `<h1>`, a post, a docs page with its tree and Previous and Next, no
-script, no inline handler).
+`connected-cards.test.ts` (each Show, slots and their fallbacks, escaping, done ticks, the scripts' hooks); each kind
+drawn published (a post, a docs page with its tree and Previous and Next, one `<h1>`, no inline handler) is held by
+site-build's `connected/connected-build.test.ts`.

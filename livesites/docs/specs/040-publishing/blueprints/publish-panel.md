@@ -4,8 +4,7 @@ Derived from [Publishing](../publishing.md) "The Publish panel" and [Custom doma
 
 ## Files
 
-`apps/live/components/publish/`: `PublishPill.tsx` (the corner pill), `PublishStatusLine.tsx` (the bottom strip's
-line), `PublishHost.tsx` (binds the store to the open site, reads the status, mounts the sheet lazily),
+`apps/live/components/publish/`: `PublishPill.tsx` (the corner pill), `PublishHost.tsx` (binds the store to the open site, reads the status, mounts the sheet lazily),
 `PublishSheet.tsx` (the sheet: frame, the order of its sections, notices and the badge), `PublishOverview.tsx` (the
 home page's picture and the state chip), `PublishFoot.tsx` (the pinned foot: the primary button, Preview left of it
 (`PreviewButton` in `components/site/preview`, opening `/site/<id>/preview` in the site's one Preview tab), Unpublish
@@ -16,7 +15,7 @@ grows in and folds away),
 `CustomDomainRow.tsx`, `PublishSpeed.tsx`, `PublishHistory.tsx`, `publish-ui.tsx` (heading, state dot, row button,
 `useNow`), `usePublishAction.ts` (one door call: busy, the answer taken as status, a refusal kept),
 `publish-client.ts` (the doors, the NDJSON reader), `publish-store.ts` (the status, the open flag and the running
-publish, shared by the pill, the line and the sheet; refreshed when the site opens, on opening the sheet, after a
+publish, shared by the pill and the sheet; refreshed when the site opens, on opening the sheet, after a
 publish, 3 s after the editor's last save lands, and every 30 s while a domain is not Live and the sheet is open),
 `publish-words.ts` (every sentence, pure).
 
@@ -24,8 +23,6 @@ publish, 3 s after the editor's last save lands, and every 30 s while a domain i
 
 - The pill is passed as `leadAction` of the editor's corner card beside Prototype (`editor-view-bars.tsx`), so on a
   phone it is in the Apps drawer's actions too.
-- The line is passed to the tab bar's `status` slot, ahead of its right-hand controls; hidden under 640 px, where
-  the pill's dot says changes are waiting.
 - `PublishHost` sits beside the corner card in the header, so it stays mounted on a phone, where the card's actions
   move to the Apps drawer.
 - Who sees them: an Editor (`can.level === 'edit'`), on a site the cloud holds (not Offline), once hydrated. The
@@ -53,5 +50,5 @@ Escape closes; the progress bar is `role="progressbar"` with `aria-valuenow`; ea
 `publish-words.test.ts`, `publish-client.test.ts` (NDJSON, refusals), `publish-store.test.ts` (a run's steps),
 `publish-checks.test.ts` (the pages line and each note), `PublishSheet.test.tsx` (states: never published,
 publishing, published, live, failed checks, guest, an Editor who is not the owner, held, the overview's chip, custom
-domain states including not set up and Free; the pill and the line), `app/site/[id]/editor-view-bars.publish.test.tsx` (who
+domain states including not set up and Free; the pill), `app/site/[id]/editor-view-bars.publish.test.tsx` (who
 sees Publish).
