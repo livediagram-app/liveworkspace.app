@@ -495,8 +495,11 @@ step and size on the right, the slider full width below; a setting overridden at
 and Reset to Desktop in a row over its control. Every control is 32 px tall (44 px hit areas on touch), and a choice
 that is visual is picked by its picture, never by a word list.
 
-- **Template** (a section; Thomas, 2026-12-29: "Look -> Template"): its kind's variants, as chips; choosing one swaps
-  the layout, words kept.
+- **Template** (a section; Thomas, 2026-12-29: "Look -> Template"): its kind's variants as small live thumbnails, two
+  across (the panel's grid of tiles): each tile the layout drawn by the editor's own render in the site's theme (the
+  gallery card's picture, its top 64 px, the rest faded), its name inside the tile under it, wrapping to two lines
+  rather than clipping; the one in use ringed. Choosing one swaps the layout, words kept (Thomas, 2026-12-29: "replace
+  the word chips with small live thumbnails of each layout").
 - **Add Eyebrow** (a section, or its heading, with no eyebrow): an eyebrow is optional ([Section
   library](../030-site/section-library.md) "Content"), so one without offers it back as a dashed Add Eyebrow button,
   like an Items group's Add. One press sets an eyebrow just before the heading, drawn as the layout draws its own (in
@@ -507,7 +510,11 @@ that is visual is picked by its picture, never by a word list.
   ends it; a growing box for text). Text adds **Style**, a list of the site's text styles each drawn in its own face,
   weight and case, with how many places use the one chosen, and **Align**, three alignment glyphs (aligned words fill their column's width, so the choice always shows). A button adds
   **Look**, three small buttons drawn as the site draws them (Filled, Outline, Plain).
-- **Link** (a button or link): **Goes To**, as segments, **None**, **Page**, **Website** or **Email**; then the page
+- **Field** (a form field): its **Label**, its **Kind** as the panel's choice tiles (**Text**, **Email** or **Long
+  Text**, a box of several lines), and its **Example**, the placeholder words in the box until a visitor types (Example, not Placeholder, so the name fits inside its field). Like a text's
+  words they are the page's at every size, set on Desktop. A field's group was missing before (Thomas, 2026-12-29:
+  "review all UI"): a selected field showed only Visibility and Motion.
+- **Link** (a button or link): **Goes To**, as the panel's choice tiles, **None**, **Page**, **Website** or **Email**; then the page
   (a list of the site's pages, each with its address, ending with **New Page…**) or the address. New Page… asks for a
   name in place (the address it will get shown under it, Enter to add, Escape to go back to the list) and adds that
   page with the link pointed at it, in one undo step, so a button can lead to a page that doesn't exist yet. It is
@@ -657,7 +664,9 @@ things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Pad
 (Square, Theme, Pill). Each snaps to its steps, which stay the stored values (nothing in the site model, the api or
 the MCP changes), and reads out the step's name and its size at the breakpoint shown in its label row ("Roomy
 144px", "XL 32px", "Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`).
-Choices that are not sizes stay segments (`SegmentedRadio`, its highlight sliding, arrow keys moving it); a segment
+Choices that are not sizes are the panel's one choice control (`PictureChoice`: a tray of tiles, the chosen one raised
+in white, a lighter slate in dark, arrow keys moving it), so Goes To, Send Answers To, On Phone, Hover and Look read
+alike, never a filled segment beside a raised one (Thomas, 2026-12-29: "review all UI"); a segment
 shows a glyph with its name, or its name alone, never a one to three letter label (the optical audit reads such a
 label by its ink, and a label's ink is never as centred as its advance). Each setting overridden at the shown
 breakpoint keeps its dot and its own Reset to Desktop in its label row.

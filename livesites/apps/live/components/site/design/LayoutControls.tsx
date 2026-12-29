@@ -9,7 +9,6 @@ import {
   type Breakpoint,
   type NodeProps,
 } from '@livesites/design/site';
-import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
 import { Field, MoreOptions, PictureChoice, SwitchField } from './fields';
@@ -90,13 +89,13 @@ function OnPhone({ editor, title }: { editor: PropEditor; title?: string }) {
       {title ? (
         <p className="-mt-0.5 mb-1.5 text-[11px] text-slate-500 dark:text-slate-400">{title}</p>
       ) : null}
-      <SegmentedRadio
+      <PictureChoice
         label="On Phone"
         value={editor.props.phoneLayout ?? 'stack'}
         options={[
-          { id: 'stack', label: 'Stack' },
-          { id: 'swipe', label: 'Swipe Row' },
-          { id: 'two-up', label: 'Two Up' },
+          { value: 'stack', label: 'Stack', picture: null, caption: true },
+          { value: 'swipe', label: 'Swipe Row', picture: null, caption: true },
+          { value: 'two-up', label: 'Two Up', picture: null, caption: true },
         ]}
         onChange={(v) => editor.set({ phoneLayout: v })}
       />

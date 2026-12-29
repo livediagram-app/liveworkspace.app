@@ -31,6 +31,7 @@ import { useSite } from './useSite';
 import { useLiveSiteEdit } from './useLiveSiteEdit';
 import { EditingLine } from './design/EditingLine';
 import { NodeControls } from './design/NodeControls';
+import { FieldControls } from './design/FieldControls';
 import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
@@ -155,7 +156,7 @@ export function SiteDesignPanel() {
       {node === root ? (
         <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
       ) : null}
-      {node === root ? <SectionLooks section={section} /> : null}
+      {node === root ? <SectionLooks site={site} section={section} /> : null}
       {/* An eyebrow is optional: a section, or its heading, without one offers it back (site-editor.md "Right panel"). */}
       {node === root || node.name === 'Heading' ? (
         <AddEyebrow site={site} sectionId={section.id} />
@@ -202,6 +203,9 @@ export function SiteDesignPanel() {
           name={logoItem.name ? editorFor(logoItem.name, 'desktop') : null}
           showName={node.type !== 'text'}
         />
+      ) : null}
+      {node.type === 'field' ? (
+        <FieldControls editor={bp === 'desktop' ? editor : editorFor(node, 'desktop')} />
       ) : null}
       <NodeControls
         editor={editor}

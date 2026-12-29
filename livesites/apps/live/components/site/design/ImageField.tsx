@@ -69,6 +69,14 @@ const LETTERING: Record<1 | 2 | 3 | 4, string> = {
 };
 
 /** A built-in logo mark drawn in the site's colours with the logo's name beside it, centred in its box. */
+/** The size a logo mark and its name are drawn at in the 88 px thumbnail: 11 px, smaller for a longer name so the
+ *  whole name shows (a mark is 1.9em, its gap 0.35em, a letter about 0.62em, in the 72 px inside the padding), and
+ *  never under 7 px, past which the name is cut. */
+export function thumbMarkPx(name: string): number {
+  const room = 72 / (2.25 + 0.62 * [...name].length);
+  return Math.max(7, Math.min(11, Math.floor(room * 2) / 2));
+}
+
 export function LogoMarkPreview({
   site,
   id,
@@ -212,7 +220,12 @@ export function ImageField({
               <span className="block size-full animate-pulse bg-slate-200 motion-reduce:animate-none dark:bg-slate-700" />
             )
           ) : mark ? (
-            <LogoMarkPreview site={site} id={mark.id} name={marks?.name ?? ''} size={11} />
+            <LogoMarkPreview
+              site={site}
+              id={mark.id}
+              name={marks?.name ?? ''}
+              size={thumbMarkPx(marks?.name ?? '')}
+            />
           ) : words ? (
             <span
               className="grid size-full place-items-center overflow-hidden px-2 text-center text-[12px] font-semibold leading-tight"

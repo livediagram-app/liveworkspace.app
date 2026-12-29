@@ -255,7 +255,14 @@ export function PictureChoice<T extends string | number | boolean>({
             }`}
           >
             {o.picture}
-            {o.caption ? (
+            {o.caption && tall ? (
+              // A fixed two-line box, centred, so a name that wraps ("Fade Down") keeps every tile one height.
+              <span data-tile-caption className="flex h-6 w-full items-center justify-center px-1">
+                <span className="line-clamp-2 break-words text-center text-[11px] font-medium leading-3">
+                  {o.label}
+                </span>
+              </span>
+            ) : o.caption ? (
               <span className="text-[11px] font-medium leading-none">{o.label}</span>
             ) : null}
           </button>

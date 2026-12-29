@@ -95,7 +95,7 @@ describe('Send Answers To, Plan', () => {
     render(<Host start={PLAN} />);
     expect(await screen.findByText('No plans yet')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.queryByLabelText('Plan')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Plan' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Create a Plan for Answers' })).toBeTruthy();
   });
 
@@ -112,7 +112,7 @@ describe('Send Answers To, Plan', () => {
         status: 'sc-new',
       }),
     );
-    const plan = await screen.findByLabelText<HTMLSelectElement>('Plan');
+    const plan = await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Plan' });
     expect(plan.value).toBe('p_new');
     expect((await screen.findByLabelText<HTMLSelectElement>('Status')).value).toBe('sc-new');
     expect(api.cardTargets).toHaveBeenCalledWith('user_1', 'p_new', expect.anything());
@@ -157,7 +157,7 @@ describe('Send Answers To, Plan', () => {
       },
     ]);
     render(<Host start={PLAN} />);
-    const plan = await screen.findByLabelText<HTMLSelectElement>('Plan');
+    const plan = await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Plan' });
     await waitFor(() => expect(plan.options.length).toBe(3));
     const options = [...plan.options].map((o) => o.textContent);
     expect(options).toEqual(['Choose a Plan…', 'Orders', 'Create a New Plan…']);

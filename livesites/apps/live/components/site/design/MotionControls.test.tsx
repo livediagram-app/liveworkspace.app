@@ -45,6 +45,20 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Motion', () => {
+  it('gives every Entrance name the same two-line box, centred, so a wrapped name keeps its tile one height', () => {
+    render(<MotionControls editor={editorFor(node('text', { text: 'Hi' }))} />);
+    const tiles = within(screen.getByRole('radiogroup', { name: 'Entrance' })).getAllByRole(
+      'radio',
+    );
+    for (const t of tiles) {
+      const box = t.querySelector('[data-tile-caption]')!;
+      expect(box.className).toContain('h-6');
+      expect(box.className).toContain('justify-center');
+      expect(box.firstElementChild!.className).toContain('line-clamp-2');
+      expect(box.firstElementChild!.className).toContain('text-center');
+    }
+  });
+
   it('offers the entrances as tiles named inside them, and nothing else until one is chosen', () => {
     render(<MotionControls editor={editorFor(node('text', { text: 'Hi' }))} />);
     const tiles = within(screen.getByRole('radiogroup', { name: 'Entrance' })).getAllByRole(

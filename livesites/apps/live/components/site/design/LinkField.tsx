@@ -7,8 +7,7 @@
 import { useId, useState } from 'react';
 import { isComposingKey, Select } from '@livesites/ui';
 import { SITE_LIMITS, type Site, type SiteLink } from '@livesites/design/site';
-import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
-import { INPUT } from './fields';
+import { INPUT, PictureChoice } from './fields';
 import { AddPageForm } from '../pages/AddPageForm';
 
 const NEW_PAGE = '__new-page';
@@ -60,9 +59,9 @@ export function LinkField({
   const pageId = useId();
   return (
     <div className="space-y-2">
-      <SegmentedRadio<Kind>
+      <PictureChoice<Kind>
         label="Goes To"
-        options={KINDS}
+        options={KINDS.map((k) => ({ value: k.id, label: k.label, picture: null, caption: true }))}
         value={kind}
         onChange={(next) => {
           if (next === kind) return;

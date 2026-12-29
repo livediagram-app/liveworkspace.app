@@ -99,6 +99,10 @@ describe('words', () => {
       { variant: 'ghost' },
     ]);
     const goesTo = screen.getByRole('radiogroup', { name: 'Goes To' });
+    // The panel's one choice control (PictureChoice, as Look and Hover are): its tiles named inside them.
+    expect(within(goesTo).getByRole('radio', { name: 'None' }).textContent).toBe('None');
+    expect(within(goesTo).getByRole('radio', { name: 'None' }).className).toContain('rounded-md');
+    expect(goesTo.className).toContain('bg-slate-100');
     fireEvent.click(within(goesTo).getByRole('radio', { name: 'Website' }));
     expect(set).toHaveBeenLastCalledWith({ link: { kind: 'url', url: '' } });
     fireEvent.click(within(goesTo).getByRole('radio', { name: 'Page' }));

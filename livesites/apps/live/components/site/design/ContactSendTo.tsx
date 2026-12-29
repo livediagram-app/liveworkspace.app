@@ -16,9 +16,9 @@ import {
   type Site,
   type SiteSection,
 } from '@livesites/design/site';
-import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import { ConnectedError, connectedApi } from '@/lib/api/connected';
 import { PanelSection } from '../site-ui';
+import { PictureChoice } from './fields';
 import { useConnectedOwner } from '../connected/useConnectedReads';
 import { useContactPlanCreate } from './useContactPlanCreate';
 import { useContactReach } from '../../publish/useContactReach';
@@ -141,9 +141,14 @@ export function ContactSendTo({
   return (
     <PanelSection title="Send Answers To">
       <div className="space-y-2">
-        <SegmentedRadio<Kind>
+        <PictureChoice<Kind>
           label="Send Answers To"
-          options={KINDS}
+          options={KINDS.map((k) => ({
+            value: k.id,
+            label: k.label,
+            picture: null,
+            caption: true,
+          }))}
           value={value.kind}
           onChange={(next) => {
             if (next === value.kind) return;

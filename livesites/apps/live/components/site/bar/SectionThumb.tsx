@@ -33,7 +33,17 @@ function useSize(ref: React.RefObject<HTMLElement | null>): { width: number; hei
   return size;
 }
 
-export default function SectionThumb({ site, previewKey }: { site: Site; previewKey: string }) {
+export default function SectionThumb({
+  site,
+  previewKey,
+  plateHeight,
+}: {
+  site: Site;
+  previewKey: string;
+  /** A fixed height, the section's top in view and the rest faded out (the Design panel's Template tiles, one
+   *  height a row); absent, as tall as the section up to the cap. */
+  plateHeight?: number;
+}) {
   // A Concept Graphic's card draws its graphic once the drawer is in (concept-drawer.ts).
   const concepts = useConceptDrawer(previewKey.startsWith('concept.'));
   const render = useMemo(
@@ -50,8 +60,9 @@ export default function SectionThumb({ site, previewKey }: { site: Site; preview
   // As wide as the card: the section at the frame's width, scaled to fill it.
   const scale = plate.width > 0 ? plate.width / frameWidth : 0;
   const full = section.height * scale;
-  const height = section.height > 0 ? Math.min(full, MAX_PLATE_PX) : 128;
-  const cut = full > MAX_PLATE_PX + 1;
+  const cap = plateHeight ?? MAX_PLATE_PX;
+  const height = plateHeight ?? (section.height > 0 ? Math.min(full, MAX_PLATE_PX) : 128);
+  const cut = full > cap + 1;
   return (
     <div
       ref={box}
