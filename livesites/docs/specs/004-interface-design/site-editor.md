@@ -352,6 +352,10 @@ shows that selection's Design panel.
   in a container, so its easier to distinguish between categories"): each group of the Design panel (Content, Layout,
   Colour, Frame, Visibility and the rest) sits in a container of its own, a rounded tinted card with a hairline
   border and its name at its top, 12 px from its neighbours and the panel's sides.
+  Each group's name carries a small glyph of what it sets before it (Thomas, 2026-12-29: "Add Icons to the right
+  sidebar categories"); a group of items takes Layers. The whole heading row, edge to edge of the card, is the fold's
+  button, so a folded group opens from anywhere on it and an open one closes from anywhere along its top (Thomas,
+  2026-12-29: "the whole accordion should open and the whole top section should close").
   A group's name folds and unfolds it, a chevron at its right (Thomas, 2026-12-29: "let me collapse and expand the
   categories in the right sidebar"); which are folded is kept in this browser, by name, for every selection. Untouched,
   the finer groups start folded (Layout, Background, Colour, Frame, Size, Orientation, Visibility, Motion, Around the
@@ -425,9 +429,11 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   - **Pattern**: Dots, Grid or Lines (tiles drawing each), its **Colour** (the ground) and **Pattern Colour**.
   - **Design**: Mesh or Aurora (tiles drawing each) and **Moves Slowly**.
   - **Picture**: the image's own picture card (a thumbnail with Replace and Remove, opening the one image picker:
-    Upload, Gallery, Search and Built In; Use a Link under it). For a video the same card is its **Poster**.
-  - **Video Link** (Video only): the address of an MP4 or WebM file, with the line "Plays muted and on a loop. Phones
-    and anyone who asks for less motion see the poster. Publishing keeps a copy, up to 25 MB."
+    Upload, Gallery, Search and Built In; Use a Link under it).
+  - **Video Link** (Video only, first): the address of an MP4 or WebM file, with the line "Plays muted and on a loop.
+    Phones and anyone who asks for less motion see the poster. Publishing keeps a copy, up to 25 MB." Under it the
+    same picture card is its **Poster**, without Use a Link, so a video shows one address field (Thomas, 2026-12-29:
+    "when using video background I see two url fields?").
   - **Overlay**: a colour field (None leading, then the theme's roles and any colour) and, while there is one,
     **Strength**, a slider (None, 20%, 35%, 50%, 65%, 80%).
   - **Fit** (Fill or Fit) and **Position** (a three by three grid of the part kept in view), each tile its picture

@@ -178,9 +178,6 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
         <FillControls editor={editor} kind={show} />
       ) : (
         <>
-          <Field label={show === 'video' ? 'Poster' : 'Picture'} k={['bgSrc', 'bgArt']}>
-            <ImageField editor={asBackgroundPicture(base)} />
-          </Field>
           {show === 'video' ? (
             <Field label="Video Link" k="bgVideo" labelFor={`bgvideo-${base.node.id}`}>
               <LiveText
@@ -202,6 +199,11 @@ export function BackgroundControls({ editor, base }: { editor: PropEditor; base:
               </p>
             </Field>
           ) : null}
+          {/* For a video the link is the video's and comes first; the poster below takes no link of its own, so
+              there is one address field (Thomas, 2026-12-29: "I see two url fields?"). */}
+          <Field label={show === 'video' ? 'Poster' : 'Picture'} k={['bgSrc', 'bgArt']}>
+            <ImageField editor={asBackgroundPicture(base)} noLink={show === 'video'} />
+          </Field>
           <Field label="Overlay" k="bgOverlay" editor={editor}>
             <ColourField
               label="Overlay"

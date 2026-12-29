@@ -49,7 +49,16 @@ function pictureKind(src: string): string {
   return 'From a Link';
 }
 
-export function ImageField({ editor, logo = false }: { editor: PropEditor; logo?: boolean }) {
+export function ImageField({
+  editor,
+  logo = false,
+  noLink = false,
+}: {
+  editor: PropEditor;
+  logo?: boolean;
+  /** Leaves out Use a Link (a video's poster: the video's own link is the one link field). */
+  noLink?: boolean;
+}) {
   const { node, props: p, set, site } = editor;
   const ctx = useOptionalEditorContext();
   const ownerId = ctx?.selfParticipant?.id ?? null;
@@ -147,22 +156,24 @@ export function ImageField({ editor, logo = false }: { editor: PropEditor; logo?
           {problem}
         </p>
       ) : null}
-      <MoreOptions label="Use a Link">
-        <LiveText
-          key={`${node.id}:${editor.bp}`}
-          label="Picture Link"
-          field="src"
-          type="url"
-          inputMode="url"
-          value={linked ? (p.src ?? '') : ''}
-          placeholder="https://example.com/picture.jpg"
-          editor={editor}
-          toValue={(v) => ({ src: v.trim() || undefined })}
-        />
-        <p className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-          A picture on another site. Publishing keeps a copy, so it stays if that site changes.
-        </p>
-      </MoreOptions>
+      {noLink ? null : (
+        <MoreOptions label="Use a Link">
+          <LiveText
+            key={`${node.id}:${editor.bp}`}
+            label="Picture Link"
+            field="src"
+            type="url"
+            inputMode="url"
+            value={linked ? (p.src ?? '') : ''}
+            placeholder="https://example.com/picture.jpg"
+            editor={editor}
+            toValue={(v) => ({ src: v.trim() || undefined })}
+          />
+          <p className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+            A picture on another site. Publishing keeps a copy, so it stays if that site changes.
+          </p>
+        </MoreOptions>
+      )}
       {picking && ownerId && siteId ? (
         <ImagePicker
           ownerId={ownerId}

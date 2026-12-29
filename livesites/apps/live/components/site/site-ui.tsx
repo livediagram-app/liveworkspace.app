@@ -16,7 +16,27 @@ import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel'
 import { useSite } from './useSite';
 import { setPanelFolded, usePanelFolded } from './panel-folds';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
-import { lucideChevronDown } from '@liveworkspace/icons/lucide';
+import {
+  lucideBrush,
+  lucideChevronDown,
+  lucideCrop,
+  lucideEye,
+  lucideGrid3x3,
+  lucideImage,
+  lucideLayers,
+  lucideLayoutGrid,
+  lucideLink,
+  lucidePaintBucket,
+  lucidePalette,
+  lucidePanelsTopLeft,
+  lucideScaling,
+  lucideSend,
+  lucideShapes,
+  lucideSmartphone,
+  lucideSmile,
+  lucideSparkles,
+  lucideType,
+} from '@liveworkspace/icons/lucide';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   TOOLBAR_CONTROL_PRESSED,
@@ -160,6 +180,30 @@ export function SitePanel({
 /** A labelled group inside a panel. */
 const FoldChevron = lucideGlyph(lucideChevronDown, 14);
 
+// Each group's glyph by its title, beside it in the heading (Thomas, 2026-12-29: "Add Icons to the right sidebar
+// categories"); a group of items (FAQ questions, buttons, ...) and any other takes Layers.
+const GROUP_GLYPHS: Record<string, ReturnType<typeof lucideGlyph>> = {
+  Layout: lucideGlyph(lucideLayoutGrid, 14),
+  Background: lucideGlyph(lucidePaintBucket, 14),
+  Colour: lucideGlyph(lucidePalette, 14),
+  Content: lucideGlyph(lucideType, 14),
+  Frame: lucideGlyph(lucideCrop, 14),
+  Icon: lucideGlyph(lucideSmile, 14),
+  Image: lucideGlyph(lucideImage, 14),
+  Link: lucideGlyph(lucideLink, 14),
+  Links: lucideGlyph(lucideLink, 14),
+  Logo: lucideGlyph(lucideShapes, 14),
+  Look: lucideGlyph(lucideBrush, 14),
+  Motion: lucideGlyph(lucideSparkles, 14),
+  Orientation: lucideGlyph(lucideSmartphone, 14),
+  Pattern: lucideGlyph(lucideGrid3x3, 14),
+  'Send Answers To': lucideGlyph(lucideSend, 14),
+  Size: lucideGlyph(lucideScaling, 14),
+  Visibility: lucideGlyph(lucideEye, 14),
+  'Around the Pages': lucideGlyph(lucidePanelsTopLeft, 14),
+};
+const GroupFallback = lucideGlyph(lucideLayers, 14);
+
 /** A group of the Design panel: its name folds and unfolds it (panel-folds.ts). */
 export function PanelSection({
   title,
@@ -171,6 +215,7 @@ export function PanelSection({
   children: ReactNode;
 }) {
   const folded = usePanelFolded(title);
+  const Glyph = GROUP_GLYPHS[title] ?? GroupFallback;
   // Clipped while it moves: from a fold until it has finished opening. Worked out as the fold changes, in render
   // (React's state from a changed value), not in an effect.
   const [moving, setMoving] = useState(folded);
@@ -185,23 +230,26 @@ export function PanelSection({
     // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together").
     <section
       data-panel-section={title}
-      className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 last:mb-3 dark:border-slate-700/50 dark:bg-slate-800/35"
+      className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 last:mb-3 dark:border-slate-700/50 dark:bg-slate-800/35"
     >
+      {/* The whole heading row is the fold's button, edge to edge of the card, so a folded group opens from anywhere on
+          it and an open one closes from anywhere along its top (Thomas, 2026-12-29). */}
       <div className="flex items-center gap-2">
         <h3 className="min-w-0 flex-1">
           <button
             type="button"
             aria-expanded={!folded}
             onClick={() => setPanelFolded(title, !folded)}
-            className="-mx-1 flex w-[calc(100%+0.5rem)] cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-xs font-semibold text-slate-500 outline-none transition-colors duration-micro hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none dark:text-slate-400 dark:hover:text-slate-100"
+            className={`group/fold flex w-full cursor-pointer items-center gap-1.5 py-3 pl-3.5 text-left text-xs font-semibold text-slate-500 outline-none transition-colors duration-micro hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 motion-reduce:transition-none dark:text-slate-400 dark:hover:text-slate-100 ${folded || !aside ? 'rounded-xl pr-3.5' : 'rounded-tl-xl pr-1'}`}
           >
+            <Glyph className="shrink-0 opacity-80" />
             <span className="min-w-0 flex-1 truncate">{title}</span>
             <FoldChevron
               className={`shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${folded ? '-rotate-90' : ''}`}
             />
           </button>
         </h3>
-        {folded ? null : aside}
+        {folded || !aside ? null : <div className="shrink-0 pr-3.5">{aside}</div>}
       </div>
       {/* Its settings ease open and shut (the KB's UI Motion rule): the row's height runs from 0fr to 1fr, still under
           reduced motion. Kept mounted and inert while folded; clipped only while folded or moving, so focus rings and
@@ -212,10 +260,10 @@ export function PanelSection({
         onTransitionEnd={(e) => {
           if (e.target === e.currentTarget && !folded) setMoving(false);
         }}
-        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${folded ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
+        className={`grid px-3.5 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${folded ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
       >
         <div className={`min-h-0 ${folded || moving ? 'overflow-hidden' : ''}`}>
-          <div className="pt-2.5">{children}</div>
+          <div className="pb-3">{children}</div>
         </div>
       </div>
     </section>
