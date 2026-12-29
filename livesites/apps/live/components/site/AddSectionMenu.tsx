@@ -12,20 +12,30 @@ import { requestBarFlyout, setSiteEditor, useSiteEditor } from './site-editor-st
 import { useSite } from './useSite';
 import { kindGlyph } from './bar/kind-icons';
 import { SAVED_CATEGORY } from './bar/site-bar-categories';
-import { CONNECTED_GALLERY, SITE_GALLERIES } from './bar/site-galleries';
+import {
+  CONCEPT_GROUPS,
+  CONCEPTS_GALLERY,
+  CONNECTED_GALLERY,
+  SITE_GALLERIES,
+} from './bar/site-galleries';
 
 // Wide enough that two tiles across keep each gallery's kinds to a line or two.
 const ADD_MENU_WIDTH = 368;
 
 type Row = { id: string; label: string; icon: string; kinds: string };
 
-/** The menu's rows: the bar's galleries in its order, then Connected, then Saved when the site has components. */
+/** The menu's rows: the bar's galleries in its order, then Connected and Concepts, then Saved when the site has
+ *  components. */
 export function addMenuRows(savedCount: number): Row[] {
-  const rows: Row[] = [...SITE_GALLERIES, CONNECTED_GALLERY].map((g) => ({
+  const rows: Row[] = [...SITE_GALLERIES, CONNECTED_GALLERY, CONCEPTS_GALLERY].map((g) => ({
     id: g.id,
     label: g.label,
     icon: g.icon,
-    kinds: g.kinds.map(kindLabel).join(', '),
+    // Concepts is one kind in three groups: its groups say more than its kind.
+    kinds:
+      g === CONCEPTS_GALLERY
+        ? CONCEPT_GROUPS.map((c) => c.label).join(', ')
+        : g.kinds.map(kindLabel).join(', '),
   }));
   if (savedCount > 0)
     rows.push({

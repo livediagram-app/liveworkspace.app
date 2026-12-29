@@ -3,6 +3,7 @@
 // own render. Memoised per variant and theme, so reopening the panel or scrolling back draws nothing again, and a theme
 // change redraws each tile once.
 import {
+  hasConceptDrawer,
   isConnectedKind,
   type Site,
   type SiteSection,
@@ -23,6 +24,7 @@ const PREVIEW_PAGES: Site['pages'] = [
 ];
 const builtSections = new Map<string, SiteSection>();
 const renders = new WeakMap<SiteTheme, Map<string, EditorPageRender>>();
+const drawnConcepts = new WeakSet<EditorPageRender>();
 
 function previewSection(site: Site, key: string): SiteSection | null {
   if (key.startsWith('component:')) {
@@ -59,8 +61,14 @@ export function previewRender(site: Site, key: string): EditorPageRender | null 
     renders.set(site.theme, byKey);
   }
   const hit = byKey.get(key);
-  // A component's tree changes when it is edited; a variant's sample never does.
-  if (hit && !key.startsWith('component:')) return hit;
+  // A component's tree changes when it is edited; a variant's sample never does. A Concept Graphic drawn before its
+  // drawer was in is drawn again once it is.
+  if (
+    hit &&
+    !key.startsWith('component:') &&
+    !(key.startsWith('concept.') && !drawnConcepts.has(hit))
+  )
+    return hit;
   const section = previewSection(site, key);
   if (!section) return null;
   const out = renderEditorPage(
@@ -72,6 +80,7 @@ export function previewRender(site: Site, key: string): EditorPageRender | null 
     PREVIEW_PAGE,
     isConnectedKind(section.kind) ? { [section.id]: sampleContent(section.kind) } : undefined,
   );
+  if (hasConceptDrawer()) drawnConcepts.add(out);
   if (hit && hit.sections[0]?.html === out.sections[0]?.html) return hit;
   byKey.set(key, out);
   return out;

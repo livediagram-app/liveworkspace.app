@@ -6,7 +6,9 @@
 // post page draws its first post where the published site draws each one.
 import {
   articlesForPostPage,
+  conceptSectionCss,
   CONNECTED_KINDS,
+  hasConceptDrawer,
   connectedCss,
   DARK_CLASS,
   designCss,
@@ -52,6 +54,9 @@ function hiddenAtOf(root: SiteNode): RenderedSection['hiddenAt'] {
 
 type Entry = {
   pages: Site['pages'];
+  /** A Concept Graphic's picture is drawn in the theme's colours, and once its drawer is in. */
+  theme: Site['theme'];
+  drawn: boolean;
   components: Site['components'];
   pageId: string;
   content: ConnectedState | undefined;
@@ -78,7 +83,8 @@ function renderSection(
     hit.pageId === pageId &&
     hit.content === content &&
     hit.pages === site.pages &&
-    hit.components === site.components
+    hit.components === site.components &&
+    (section.kind !== 'concept' || (hit.theme === site.theme && hit.drawn === hasConceptDrawer()))
   )
     return hit.out;
   const t0 = performance.now();
@@ -92,7 +98,15 @@ function renderSection(
   const hiddenAt = hiddenAtOf(root);
   if (hiddenAt) out.hiddenAt = hiddenAt;
   measure(t0);
-  cache.set(section, { pages: site.pages, components: site.components, pageId, content, out });
+  cache.set(section, {
+    pages: site.pages,
+    components: site.components,
+    theme: site.theme,
+    drawn: hasConceptDrawer(),
+    pageId,
+    content,
+    out,
+  });
   return out;
 }
 
@@ -133,8 +147,10 @@ export function renderEditorPage(
   let shared = sharedCache.get(site.theme);
   if (shared === undefined) {
     // Every connected kind's rules: small, and a section connected later draws without a new sheet.
-    // The animation rules too, so Play and a changed animation play on the canvas (animation.md "The editor").
-    shared = `${siteSharedCss(site, { motion: false, editor: true, animation: true, logos: true })}\n${connectedCss(ALL_CONNECTED)}`;
+    // The animation rules too, so entrances, Play and a changed animation play on the canvas, and the theme's Motion
+    // as the published page draws it (animation.md "The editor and Preview").
+    const motion = site.theme.motion !== 'none';
+    shared = `${siteSharedCss(site, { motion, editor: true, animation: true, logos: true })}\n${connectedCss(ALL_CONNECTED)}\n${conceptSectionCss(site.theme, { editor: true })}`;
     sharedCache.set(site.theme, shared);
   }
   const sections = pageSections(site, pageId).map((s) => renderSection(site, s, pageId, connected));
@@ -166,7 +182,10 @@ function editorDesignCss(site: Site, pageId: string): string {
   if (!byTheme) designCache.set(site.theme, (byTheme = new Map<string, string>()));
   let css = byTheme.get(key);
   if (css === undefined) {
-    css = designCss(site.theme, fills.values(), { editor: true });
+    css = designCss(site.theme, fills.values(), {
+      editor: true,
+      motion: site.theme.motion !== 'none',
+    });
     byTheme.set(key, css);
   }
   return css;

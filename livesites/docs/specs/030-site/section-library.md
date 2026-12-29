@@ -17,6 +17,8 @@ kept. Then the **Connected** group, Articles, Docs, Forms, Sites, Diagrams, Card
 (`CONNECTED_LIBRARY_KINDS`): each tile is drawn
 with sample content, and inserting one opens Connect Content for it
 ([Connected content](../050-connected-content/connected-content.md)).
+Then **Concept Graphic** (`concept`, `CONCEPT_LIBRARY_KIND`): a pyramid, a funnel, a timeline, a cycle and the other
+concept graphics, drawn by the section itself from rows a person writes (Concept graphics, below).
 
 ## Variants
 
@@ -325,7 +327,9 @@ press), and a picture can be chosen for any of them.
   all twelve are used.
 - Rendering is the one renderer's, in classes and the site's stylesheet (no style attribute: the published page's
   Content Security Policy allows none). A Marquee's repeat is `aria-hidden` and `inert`, so it is read and tabbed
-  once; the editor draws it standing still, unrepeated, so its logos can be selected.
+  once. The editor draws it moving too, as the published page does (Thomas, 2026-12-29); it pauses while hovered, as it
+  does for a visitor, and while it or one of its logos is selected, so a logo can be picked and its toolbar stays on
+  it. A press on the repeat picks the Marquee itself.
 
 ## Content
 
@@ -449,6 +453,36 @@ changes the component's tree, on every page.
 - Every other layout changes only the nodes moved, added or removed, so a person's own styling of an item (a card
   coloured by hand) goes with it.
 
+## Concept graphics
+
+A **Concept Graphic** section (`kind: 'concept'`) is the canvas palette's Concepts gallery on a site (Thomas,
+2026-12-29: give site tabs the Concepts gallery): the shapes ideas come in
+([Concept graphics](../009-elements/concept-graphics.md)) as a section of a page, with an intro over it.
+
+- **Its variants are the graphics** (`CONCEPT_GRAPHICS`, `concept-graphic.ts`): Layer Stack, Pyramid, Onion
+  (Layers); Funnel, Chevrons, Timeline (Process); Cycle, Hub and Spoke (Relationships), the Concepts gallery's own
+  groups and names (`CONCEPTS_GROUPS`). The Sankey is the canvas's alone: its flows are a table of its own, not rows.
+  Each draws the section's eyebrow, heading and body centred over the graphic, at the wide width.
+- **Its rows are the section's** (`SiteSection.concept`: `rows`, each a `label` and an optional `note`, and the
+  centre `label` a Cycle and a Hub draw), not nodes, so **Swap Layout** turns a Pyramid into a Funnel or a Cycle with
+  the same rows, as a kind switch on the canvas keeps them. A graphic draws as many rows as it can take (a Pyramid's
+  first six) and keeps the rest for a swap back; notes show where the graphic draws them (a layer's side note, a
+  funnel tier's value, a stage's note, a milestone's when). A new section starts from the graphic's own sample rows,
+  in words for a business (Discover, Design, Build, Launch), not a tech stack.
+- **Edited in the Design panel**: the section's **Rows** group, named for the graphic ("Pyramid"), holds the
+  canvas's own row editor (`ConceptRowsEditor`): a label each, a note where it is drawn, up, down and remove, and
+  Add, bounded by the graphic's minimum and maximum; a Cycle or a Hub has its **Centre** too. Typing commits on
+  leaving the field, one undo step.
+- **Drawn as a picture, in the theme**: the one renderer builds the canvas element (`createShape` and its variant)
+  at the graphic's site size and draws it with the export's headless renderer (`renderElementsToSvg`), filled in the
+  theme's accent on the page's background, its words in the ink the renderer picks for them. It goes in as an
+  `<img>` of a `data:image/svg+xml` picture with its size written (the published page's policy allows a `data:`
+  picture and nothing inline), its alt text the graphic's name and its rows in order ("Pyramid: Vision, Strategy,
+  Objectives"). Where the theme has a dark palette, a second picture drawn in it sits beside the first, `aria-hidden`,
+  and the dark palette's scope (`darkScope`) shows it in the light one's place. A picture is as wide as its graphic
+  (a Pyramid 640 px, Chevrons and Timeline the column's width), never wider than its column, its height following.
+  Only a page holding one carries its rules.
+
 ## In the category bar
 
 The library has no panel of its own: the category bar is the library ([Site editor](../004-interface-design/site-editor.md)
@@ -488,6 +522,10 @@ is in the bar, so nothing keeps it reachable.
   one **Show** with a glyph of its own; a card's preview draws sample content in that Show, and inserting one opens
   Connect Content with that Show chosen ([Connected content](../050-connected-content/connected-content.md)
   "Layouts"). A connected section's Look chips are its kind's Shows: choosing one changes the link's Show with it.
+- **Concepts**, in More under **Graphics**: the Concept Graphic section's graphics as preview cards, down the side in
+  the Concepts gallery's groups (Layers, Process, Relationships; `CONCEPTS_GROUPS`), each card the real section
+  renderer drawing that graphic with its sample rows in the site's theme, inserted and dragged like any card. It is
+  the Concepts gallery a canvas tab's palette has, reached from a site tab's own bar.
 - **Describe a New One**, from the bar's Describe button where AI can be reached: its flyout holds the line of words ("a menu with prices in
   two columns") sent through AI with the kinds and variants as context ([Describing with AI](site-ai.md)); the answer
   names a kind, a variant and content, and is inserted like a card. Only an Editor sees it.

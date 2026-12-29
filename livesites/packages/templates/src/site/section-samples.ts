@@ -223,6 +223,11 @@ export const SECTION_SAMPLES: Partial<Record<SectionKind, SectionContent>> = {
       { title: '2', text: 'RIBA Yorkshire awards' },
     ],
   },
+  concept: {
+    eyebrow: 'How a project runs',
+    heading: 'From first sketch to the last door',
+    body: 'Every building goes the same way: the same steps, the same people, no surprises.',
+  },
   footer: {
     brand: 'Fieldwork',
     body: 'A design and build studio in Leeds, working within an hour of the city.',

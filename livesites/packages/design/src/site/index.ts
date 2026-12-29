@@ -34,6 +34,7 @@ export * from './connected-html';
 export * from './connected-docs';
 export * from './connected-form';
 export * from './connected-css';
+export * from './concept-graphic';
 export * from './section-threads';
 export * from './built-in-images';
 export * from './logo-marks';

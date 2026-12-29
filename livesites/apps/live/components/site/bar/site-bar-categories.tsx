@@ -5,7 +5,12 @@
 // More; and the kit that lays each gallery's own body in the workbench's shared flyout (CategoryBarFlyout).
 import type { ReactNode } from 'react';
 import type { SectionKind, Site } from '@livesites/design/site';
-import { CONNECTED_LIBRARY_KINDS, LIBRARY_KINDS, variantsOf } from '@livesites/templates/site';
+import {
+  CONCEPT_LIBRARY_KIND,
+  CONNECTED_LIBRARY_KINDS,
+  LIBRARY_KINDS,
+  variantsOf,
+} from '@livesites/templates/site';
 import {
   PREVIEW_GALLERY_FLYOUT_PX,
   type BarCategoryBase,
@@ -18,7 +23,13 @@ import type { RailSection } from '@liveworkspace/workbench/components/palette/pa
 import { BrowseLayoutContext } from '@/components/palette/PaletteCategoryBrowser';
 import { componentKey } from '../library/library-preview';
 import { appGlyph, connectedVariantGlyph, kindGlyph, variantGlyph } from './kind-icons';
-import { CONNECTED_GALLERY, SITE_GALLERIES, type SiteGallery } from './site-galleries';
+import {
+  CONCEPT_GROUPS,
+  CONCEPTS_GALLERY,
+  CONNECTED_GALLERY,
+  SITE_GALLERIES,
+  type SiteGallery,
+} from './site-galleries';
 
 /** A card in a kind's flyout: a variant, or one of the site's saved components. */
 export type SectionCard = {
@@ -66,7 +77,7 @@ export type GalleryGroups = readonly {
 export type GalleryShelf = { id: string; label: string; groups: GalleryGroups };
 
 /** The bar's categories: the galleries of SITE_GALLERIES (on the bar, folding into More as the room runs out), then
- *  the ones always in More: Connected, Saved (with a count, when the site has components) and Describe a New One (when
+ *  the ones always in More: Connected, Concepts, Saved (with a count, when the site has components) and Describe a New One (when
  *  there is one to show). `gallery` draws a gallery's flyout from its kinds' cards. */
 export function siteBarCategories({
   site,
@@ -136,8 +147,37 @@ export function siteBarCategories({
       section,
     };
   };
+  // Concepts: the Concept Graphic kind's graphics down the side in the palette's Concepts groups (Layers, Process,
+  // Relationships), not by kind (section-library.md "Concept graphics").
+  const conceptsCategory = (): SiteBarCategory => {
+    const g = CONCEPTS_GALLERY;
+    const variants = variantsOf('concept');
+    const groups: GalleryGroups = CONCEPT_GROUPS.map((group) => ({
+      id: group.id,
+      label: group.label,
+      icon: variantGlyph(group.glyph, CONCEPT_LIBRARY_KIND.icon),
+      items: group.variants.flatMap((id) => {
+        const v = variants.find((x) => x.id === id);
+        return v ? [card('concept', variantGlyph(v.id, CONCEPT_LIBRARY_KIND.icon), v)] : [];
+      }),
+    }));
+    every.push({ id: g.id, label: g.label, groups });
+    return {
+      id: g.id,
+      label: g.label,
+      description: g.blurb,
+      icon: kindGlyph(g.icon),
+      tiles: null,
+      content: gallery(g.id, g.label, groups, every),
+      width: PREVIEW_GALLERY_FLYOUT_PX,
+      section: 'Graphics',
+    };
+  };
   const kinds = SITE_GALLERIES.map((g) => asCategory(g));
-  const moreOnly: SiteBarCategory[] = [asCategory(CONNECTED_GALLERY, 'From Your Work')];
+  const moreOnly: SiteBarCategory[] = [
+    asCategory(CONNECTED_GALLERY, 'From Your Work'),
+    conceptsCategory(),
+  ];
   const components = site.components ?? [];
   if (components.length > 0) {
     // The saved components by their kind, in the library's order.

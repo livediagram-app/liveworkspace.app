@@ -13,6 +13,7 @@ import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { darkScope } from './dark-scope';
+import { conceptCss } from './concept-graphic';
 import { contrastRatio, isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
@@ -98,6 +99,12 @@ export function bandDarkCss(theme: SiteTheme, options: { editor?: boolean } = {}
     `--ls-text:${d.surface};--ls-background:${d.text};--ls-band-accent:${shows ? d.accent : d.text};--ls-band-accent-ink:${shows ? d['accent-ink'] : d.surface}`,
     '.ls-band',
   );
+}
+
+/** A Concept Graphic section's rules (section-library.md "Concept graphics"): its picture's width, and its dark
+ *  picture under the theme's dark scope. */
+export function conceptSectionCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
+  return conceptCss(`.${ROOT_CLASS}`, darkScope(theme, options));
 }
 
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
@@ -227,7 +234,7 @@ export function renderSitePage(
   const body = drawn.join('');
   const seen = new Set<string>();
   const shared = siteSharedCss(site, {
-    motion: !options.editor && site.theme.motion !== 'none',
+    motion: site.theme.motion !== 'none',
     editor: options.editor,
     animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
     logos: sections.some((s) => treeHasLogos(sectionRoot(site, s))),
@@ -247,14 +254,19 @@ export function renderSitePage(
   // The Design backgrounds' pictures, in the theme's colours (site-designs.ts).
   const designRules = designCss(site.theme, designs.values(), {
     editor: options.editor,
-    motion: !options.editor && site.theme.motion !== 'none',
+    motion: site.theme.motion !== 'none',
   });
+  // A Concept Graphic's picture, only on a page that shows one (concept-graphic.ts).
+  const concepts = sections.some((s) => s.kind === 'concept')
+    ? conceptSectionCss(site.theme, { editor: options.editor })
+    : '';
   // A published Contact form's messages (contact.ts).
   const contact =
     !options.editor && sections.some((s) => isContactForm(site, s)) ? contactFormCss() : '';
   const css = [
     shared,
     connectedCss(kinds),
+    concepts,
     contact,
     designRules,
     compactNodeCss(own.join('\n')),

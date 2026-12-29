@@ -11,6 +11,7 @@ import {
   renderSitePage,
   themeFonts,
   type Site,
+  setConceptDrawer,
 } from '@livesites/design/site';
 import {
   buildSite,
@@ -24,6 +25,7 @@ import {
   type BuildProblem,
   type SiteRenderer,
 } from '@livesites/site-build';
+import { drawConcept } from '@livesites/design/concept-draw';
 import type {
   BuildSummary,
   DnsRecord,
@@ -56,6 +58,9 @@ import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from '
 import { ensureVideos, fetchWebVideo } from './videos';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
 import type { GoLive, GoLiveResult, RegistrySite, UnverifiedDomain } from './registry-core';
+
+// A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
+setConceptDrawer(drawConcept);
 
 /** The registry's methods publishing calls: the Durable Object's stub, or its core in tests. */
 export type RegistryApi = {

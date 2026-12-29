@@ -34,12 +34,16 @@ import { imageRefIds } from '@liveworkspace/api-kit/image-refs';
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { readComponentsById } from './db/components';
 import { resolvePage } from '@livesites/edit-operations';
-import { siteThumbnailSvg, type Site } from '@livesites/design/site';
+import { setConceptDrawer, siteThumbnailSvg, type Site } from '@livesites/design/site';
+import { drawConcept } from '@livesites/design/concept-draw';
 import { pictureAddresses } from '@livesites/site-build';
 import { bytesToBase64 } from '@livesites/api-schema';
 import { parsePictureAddress } from '@liveworkspace/media';
 import { mediaClient } from './media';
 import type { SiteEnv } from './types';
+
+// A Concept Graphic section's picture is drawn by the canvas export's renderer (section-library.md "Concept graphics").
+setConceptDrawer(drawConcept);
 
 // Ceiling on the raw image bytes inlined into one drawing. The renderer
 // embeds each referenced image as a base64 data URL (so the SVG is

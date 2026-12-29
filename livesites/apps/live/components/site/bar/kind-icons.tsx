@@ -94,6 +94,8 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesites/ui';
 import type { CONNECTED_LIBRARY_KINDS } from '@livesites/templates/site';
+import { CONCEPT_TILES } from '@/components/palette/tile-defs/concept-tiles';
+import { CONCEPT_TILE_VARIANT } from './site-galleries';
 
 type Glyph = ComponentType<{ size?: number }>;
 const g = (icon: Parameters<typeof lucideGlyph>[0]): Glyph => lucideGlyph(icon, 18);
@@ -286,17 +288,31 @@ const CONNECTED_GLYPHS: Readonly<Record<string, Glyph>> = {
   'infographic.lightbox': g(lucideMaximize2),
 };
 
+// The Concept Graphic's variants by the palette's own Concepts glyphs (concept-tiles.tsx), so a graphic reads the same
+// on a site's bar as in a canvas palette; the kind's own is the Pyramid's.
+const CONCEPT_GLYPHS: Readonly<Record<string, Glyph>> = Object.fromEntries(
+  CONCEPT_TILES.flatMap((t) => {
+    const variant = CONCEPT_TILE_VARIANT[t.id];
+    const glyph: Glyph = () => <>{t.icon}</>;
+    return variant ? [[variant, glyph] as const] : [];
+  }),
+);
+
 const Fallback = KIND_GLYPHS.layers!;
 
 /** A kind's glyph by its LIBRARY_KINDS icon name. */
 export function kindGlyph(icon: string): ReactNode {
-  const Glyph = KIND_GLYPHS[icon] ?? Fallback;
+  const Glyph =
+    KIND_GLYPHS[icon] ??
+    (icon === 'concept' ? CONCEPT_GLYPHS['concept.pyramid'] : undefined) ??
+    Fallback;
   return <Glyph />;
 }
 
 /** A variant card's glyph, else its kind's. */
 export function variantGlyph(variantId: string, kindIcon: string): ReactNode {
-  const Glyph = VARIANT_GLYPHS[variantId] ?? KIND_GLYPHS[kindIcon] ?? Fallback;
+  const Glyph =
+    VARIANT_GLYPHS[variantId] ?? CONCEPT_GLYPHS[variantId] ?? KIND_GLYPHS[kindIcon] ?? Fallback;
   return <Glyph />;
 }
 
@@ -312,8 +328,11 @@ export function appGlyph(app: (typeof CONNECTED_LIBRARY_KINDS)[number]['app']): 
 }
 
 /** The glyphs this module knows each variant by, for its test. */
-export const VARIANT_GLYPH_IDS: readonly string[] = Object.keys(VARIANT_GLYPHS);
+export const VARIANT_GLYPH_IDS: readonly string[] = [
+  ...Object.keys(VARIANT_GLYPHS),
+  ...Object.keys(CONCEPT_GLYPHS),
+];
 /** The Connected variants this module has glyphs for, for its test. */
 export const CONNECTED_GLYPH_IDS: readonly string[] = Object.keys(CONNECTED_GLYPHS);
 /** The kind icon names this module draws, for its test. */
-export const KIND_GLYPH_NAMES: readonly string[] = Object.keys(KIND_GLYPHS);
+export const KIND_GLYPH_NAMES: readonly string[] = [...Object.keys(KIND_GLYPHS), 'concept'];

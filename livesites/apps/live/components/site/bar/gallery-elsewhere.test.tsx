@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { blankSite } from '@livesites/templates/site';
 import { elsewhereIn, galleryWithHits } from './SectionGallery';
 import { siteBarCategories, type GalleryShelf } from './site-bar-categories';
-import { CONNECTED_GALLERY, SITE_GALLERIES } from './site-galleries';
+import { CONCEPTS_GALLERY, CONNECTED_GALLERY, SITE_GALLERIES } from './site-galleries';
 
 function shelves(): readonly GalleryShelf[] {
   let every: readonly GalleryShelf[] = [];
@@ -24,7 +24,7 @@ function shelves(): readonly GalleryShelf[] {
 describe('a gallery search with no hits here', () => {
   it('lists every gallery, in the bar’s order then More’s', () => {
     expect(shelves().map((s) => s.id)).toEqual(
-      [...SITE_GALLERIES, CONNECTED_GALLERY].map((g) => g.id),
+      [...SITE_GALLERIES, CONNECTED_GALLERY, CONCEPTS_GALLERY].map((g) => g.id),
     );
   });
 

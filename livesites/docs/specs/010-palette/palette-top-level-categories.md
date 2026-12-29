@@ -118,6 +118,11 @@ was built as.
 - On the category bar its flyout is the two panes at 45rem (wider than a catalogue's 37.5rem) so the pictures read;
   the pane is as tall as its tallest group, up to the room the flyout has. Its tiles stay the category's everywhere
   else: Search lists them, and the Palette panel browses the same gallery.
+- **On a site tab** the canvas palette is not shown (the site's own category bar is), so the same gallery is reached
+  from the site bar's More, **Concepts** under **Graphics**: the same groups, names and order (`CONCEPTS_GROUPS`),
+  each graphic placed as a Concept Graphic section whose rows are edited in the Design panel with the same row editor
+  ([The Section Library](../030-site/section-library.md) "Concept graphics"). Its cards are the site bar's: the
+  section renderer drawing the graphic in the site's theme. The Sankey stays on the canvas.
 
 Built once in `../packages/workbench/src/components/palette/DiagramsGalleryTab.tsx` (the gallery and its cards, over
 `PreviewGalleryTab`; the Concepts groups, names and on-demand pictures in `createConceptsGalleryTab`, which every

@@ -2,6 +2,7 @@
 // content in its own words, and the variants each kind's content can be laid out in. A section is built from a variant
 // and content; Swap Layout reads its content back and builds the kind's next variant from it.
 import {
+  conceptGraphicOf,
   siteNodeId,
   type ConnectedSectionKind,
   type SectionKind,
@@ -28,6 +29,7 @@ import { CTA_VARIANTS } from './variants/cta';
 import { LOGOS_VARIANTS } from './variants/logos';
 import { STATS_VARIANTS } from './variants/stats';
 import { CONNECTED_VARIANTS, connectedShowOf } from './variants/connected';
+import { CONCEPT_VARIANTS } from './variants/concept';
 import { withMore } from './section-more';
 import { SECTION_SAMPLES } from './section-samples';
 import type { SectionVariant } from './section-variant';
@@ -184,6 +186,15 @@ export const CONNECTED_LIBRARY_KINDS: readonly {
   },
 ];
 
+/** The library's Concept Graphic kind (section-library.md "Concept graphics"): the Concepts gallery's graphics as a
+ *  section, its variants the graphics (variants/concept.ts). In More, apart from the bar's galleries. */
+export const CONCEPT_LIBRARY_KIND = {
+  kind: 'concept',
+  label: 'Concept Graphic',
+  icon: 'concept',
+  blurb: 'A pyramid, a funnel, a timeline or a cycle, drawn from rows you write.',
+} as const satisfies { kind: SectionKind; label: string; icon: string; blurb: string };
+
 export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...HERO_VARIANTS,
   ...FEATURES_VARIANTS,
@@ -203,6 +214,7 @@ export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...HEADER_VARIANTS,
   ...FOOTER_VARIANTS,
   ...CONNECTED_VARIANTS,
+  ...CONCEPT_VARIANTS,
   // Each lays out every paragraph and button where its first goes (section-more.ts).
 ].map(withMore);
 
@@ -220,7 +232,7 @@ export function kindLabel(kind: SectionKind): string {
   return (
     LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
     CONNECTED_LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
-    'Section'
+    (kind === CONCEPT_LIBRARY_KIND.kind ? CONCEPT_LIBRARY_KIND.label : 'Section')
   );
 }
 
@@ -267,7 +279,11 @@ export function buildSection(
     : opts.sample === false
       ? content
       : fillFromSample(v.kind, content);
-  return { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
+  const built = { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
+  // A Concept Graphic starts from its graphic's own rows (section-library.md "Concept graphics").
+  return v.kind === 'concept'
+    ? { ...built, concept: structuredClone(conceptGraphicOf(v.id).sample) }
+    : built;
 }
 
 /** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.

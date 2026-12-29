@@ -258,8 +258,11 @@ added ([The Section Library](../030-site/section-library.md)).
   | Footers | Footer                                   |
 
 - **More** (named "More" while the bar is named) holds **Connect** (Articles, Docs, Forms, Sites, the
-  same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then **Saved**
-  with its count under **Yours** when the site has saved components.
+  same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then
+  **Concepts** under **Graphics** (the canvas palette's Concepts gallery for a site: Layers, Process and Relationships
+  down the side, each graphic a card that adds a Concept Graphic section, [The Section
+  Library](../030-site/section-library.md) "Concept graphics"), then **Saved** with its count under **Yours** when the
+  site has saved components.
 - **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of
   the light dark mode in the palette"): its own button, a wand, closes the bar immediately left of Preview Dark,
   its glyph alone at every width and the size of Preview Dark (Thomas, 2026-12-20: "remove the label from describe"),
@@ -441,6 +444,10 @@ press that travels more than 4 px pans and closes nothing (`useCanvasClickAway`)
   its answers go) (Thomas, 2026-12-29: "collapse categories in the right sidebar by default except the most critical
   ones"). A group eases open and shut, its height and its settings' opacity over 200 ms, still under reduced motion
   (Thomas: "they should animate open and closing").
+- **A Concept Graphic section's Rows**: with the whole section selected, a group named for its graphic ("Pyramid",
+  "Hub and Spoke"), open at first, holds the graphic's rows in the canvas's own row editor (a label each, a note where
+  the graphic draws one, up, down, remove and Add within its bounds) and, for a Cycle or a Hub, its **Centre**. An
+  edit lands on leaving the field, one undo step, and the picture redraws with it.
 - **Connect Content** takes the panel's place the same way while open. Sections are added from the category bar's
   flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
   shows its Site.
@@ -592,7 +599,8 @@ that is visual is picked by its picture, never by a word list.
   button, a group or a picture, **Hover**: None, Lift, Grow, Glow or Tilt, each its name inside its tile. Motion is set
   on Desktop's base whichever breakpoint is shown (it is the same at every size). Changing any of it plays it once on
   the canvas; nothing plays as the canvas redraws. The canvas plays entrances as they scroll into its view and hovers
-  under the pointer, as the published page does ([Animation](../030-site/animation.md) "The editor and Preview").
+  under the pointer, and the theme's own Motion (reveals, the button lift, moving fills and marquees), as the published
+  page does ([Animation](../030-site/animation.md) "The editor and Preview").
 - **Visibility**: a switch, **Show on Desktop** (Tablet, Phone), and **Opacity** (every node and the whole section;
   Thomas, 2026-12-29: "On images and other elements I want to be able to configure opacity"), a slider from 0% to
   100% in steps of 10, its step read out above it ("60%"), an agent's value read as the nearest step. Opacity is set

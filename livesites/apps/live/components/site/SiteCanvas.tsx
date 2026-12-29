@@ -38,6 +38,8 @@ import { FRAME_LABEL } from './site-frame';
 import { frameDeviceLabel, frameSize } from './devices';
 import { useSiteView } from './site-view';
 import { EmptyPageCard, emptySlotHeight, pageIsEmpty, withEmptySlot } from './EmptyPageCard';
+import { useConceptDrawer } from '@/lib/concept-drawer';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 /** World layout: a label band above the frame, room under it to scroll past the page's end. */
 export const LABEL_BAND = 40;
@@ -244,9 +246,11 @@ function PageFrame(props: {
       changed.flatMap((c) => c.sectionIds.map((sectionId) => ({ sectionId, kind: c.source.kind }))),
     [changed],
   );
+  // A Concept Graphic's drawer loads once the site has one; `concepts` in the inputs redraws the page when it is in.
+  const concepts = useConceptDrawer(site.sections.some((s) => s.kind === 'concept'));
   const render = useMemo(
-    () => renderEditorPage(site, pageId, connected, scheme),
-    [site, pageId, connected, scheme],
+    () => readAt(concepts, () => renderEditorPage(site, pageId, connected, scheme)),
+    [site, pageId, connected, scheme, concepts],
   );
   // A page with nothing of its own keeps room between its header and footer for its first-section card (an Editor's
   // canvas only): the slot as tall as the card drawn at screen size, with room round it.

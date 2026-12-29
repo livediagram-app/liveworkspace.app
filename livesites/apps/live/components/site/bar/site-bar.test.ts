@@ -188,7 +188,7 @@ describe('siteBarCategories', () => {
     expect(galleryOfKind(SAVED_CATEGORY)).toBeUndefined();
   });
 
-  it('keeps Connected, Saved and Describe a New One in More, Saved with its count', () => {
+  it('keeps Connected, Concepts, Saved and Describe a New One in More, Saved with its count', () => {
     const withSaved = {
       components: [
         {
@@ -206,12 +206,36 @@ describe('siteBarCategories', () => {
       describe: true,
       gallery,
     });
-    expect(moreOnly.map((c) => c.id)).toEqual(['connected', SAVED_CATEGORY, DESCRIBE_CATEGORY]);
+    expect(moreOnly.map((c) => c.id)).toEqual([
+      'connected',
+      'concepts',
+      SAVED_CATEGORY,
+      DESCRIBE_CATEGORY,
+    ]);
     expect(moreOnly[0]!.section).toBe('From Your Work');
+    expect(moreOnly[1]!.section).toBe('Graphics');
     const saved = moreOnly.find((c) => c.id === SAVED_CATEGORY)!;
     expect(saved.count).toBe(1);
     expect(saved.section).toBe('Yours');
     expect(drawn.get(SAVED_CATEGORY)![0]!.items[0]!.badge).toBeTruthy();
+  });
+
+  it('gives Concepts the palette’s Concepts groups, each graphic a Concept Graphic card', () => {
+    // section-library.md "Concept graphics": the canvas palette's gallery for a site tab.
+    siteBarCategories({ site, inUse: new Set(), canEdit: true, describe: false, gallery });
+    const groups = drawn.get('concepts')!;
+    expect(groups.map((g) => g.label)).toEqual(['Layers', 'Process', 'Relationships']);
+    expect(groups.map((g) => g.items.map((c) => c.variant))).toEqual([
+      ['concept.layer-stack', 'concept.pyramid', 'concept.onion'],
+      ['concept.funnel', 'concept.chevrons', 'concept.timeline'],
+      ['concept.cycle', 'concept.hub'],
+    ]);
+    // Every Concept Graphic variant is one of its cards, each a drag onto the page like any section.
+    expect(groups.flatMap((g) => g.items).length).toBe(variantsOf('concept').length);
+    expect(groups.every((g) => g.items.every((c) => c.kind === 'concept' && cardDrags(c)))).toBe(
+      true,
+    );
+    expect(galleryOfKind('concept')?.id).toBe('concepts');
   });
 
   it('orders Connected by app, each kind under its app’s heading with its first layout’s glyph', () => {

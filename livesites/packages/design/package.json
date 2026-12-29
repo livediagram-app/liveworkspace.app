@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./automations": "./src/automations/index.ts",
-    "./site": "./src/site/index.ts"
+    "./site": "./src/site/index.ts",
+    "./concept-draw": "./src/site/concept-draw.ts"
   },
   "dependencies": {
     "@liveworkspace/automations": "workspace:^",

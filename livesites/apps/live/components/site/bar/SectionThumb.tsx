@@ -10,6 +10,8 @@ import { SiteFrame } from '../SiteFrame';
 import { previewRender } from '../library/library-preview';
 import { useSiteEditor } from '../site-editor-store';
 import { frameBreakpoint, frameSize } from '../devices';
+import { useConceptDrawer } from '@/lib/concept-drawer';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 const noop = () => {};
 // The tallest a picture stands; a taller section is cut there and fades out, its opening in view.
@@ -32,7 +34,12 @@ function useSize(ref: React.RefObject<HTMLElement | null>): { width: number; hei
 }
 
 export default function SectionThumb({ site, previewKey }: { site: Site; previewKey: string }) {
-  const render = useMemo(() => previewRender(site, previewKey), [site, previewKey]);
+  // A Concept Graphic's card draws its graphic once the drawer is in (concept-drawer.ts).
+  const concepts = useConceptDrawer(previewKey.startsWith('concept.'));
+  const render = useMemo(
+    () => readAt(concepts, () => previewRender(site, previewKey)),
+    [site, previewKey, concepts],
+  );
   const frame = useSiteEditor((s) => s.frame);
   const breakpoint = frameBreakpoint(frame);
   const frameWidth = frameSize(frame).width;

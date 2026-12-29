@@ -15,9 +15,14 @@ describe('dropWords', () => {
 });
 
 describe('addMenuRows', () => {
-  it("lists the bar's galleries with their kinds, then Connected, then Saved when there is one", () => {
+  it("lists the bar's galleries with their kinds, then Connected and Concepts, then Saved when there is one", () => {
     const rows = addMenuRows(0);
-    expect(rows.map((r) => r.id)).toEqual([...SITE_GALLERIES.map((g) => g.id), 'connected']);
+    expect(rows.map((r) => r.id)).toEqual([
+      ...SITE_GALLERIES.map((g) => g.id),
+      'connected',
+      'concepts',
+    ]);
+    expect(rows.find((r) => r.id === 'concepts')!.kinds).toBe('Layers, Process, Relationships');
     expect(rows.find((r) => r.id === 'proof')!.kinds).toBe('Testimonials, Logos, Stats');
     expect(rows.some((r) => r.id === SAVED_CATEGORY)).toBe(false);
     expect(addMenuRows(1).at(-1)).toMatchObject({ id: SAVED_CATEGORY, kinds: '1 component' });
