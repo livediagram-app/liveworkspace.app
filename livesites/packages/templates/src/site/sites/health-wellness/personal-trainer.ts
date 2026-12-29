@@ -117,7 +117,8 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
               {
                 icon: 'dumbbell',
                 title: 'Strength first',
-                text: 'Squat, hinge, push, pull and carry, coached properly from your first session.',
+                image: { art: 'stack', alt: 'Bumper plates stacked by the squat rack' },
+                text: 'Squat, hinge, push, pull and carry, coached properly from your first session and round any old niggles.',
               },
               {
                 icon: 'chart',
@@ -132,12 +133,11 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
               {
                 icon: 'utensils',
                 title: 'Food that fits',
+                image: {
+                  art: 'plate',
+                  alt: 'A simple post-session lunch: rice, chicken and greens',
+                },
                 text: 'Simple nutrition coaching, no meal plans you will never stick to.',
-              },
-              {
-                icon: 'shield',
-                title: 'Injury aware',
-                text: 'We work alongside local physios to train round niggles safely.',
               },
             ],
           },
