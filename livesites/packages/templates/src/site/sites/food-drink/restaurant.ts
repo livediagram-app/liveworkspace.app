@@ -227,7 +227,7 @@ export const RESTAURANT_SITE: SiteTemplate = {
           variant: 'hero.editorial',
           content: {
             eyebrow: 'Menus',
-            heading: 'Set when you want to be looked after, à la carte when you want to choose.',
+            heading: 'A set menu, or à la carte from the grill.',
             body: 'Our menus change with what arrives on Monday morning. These are this week’s, and prices include VAT. A list of the fourteen allergens in every dish is always at the pass.',
             buttons: [
               { text: 'Book a Table', link: pageLink('book') },
