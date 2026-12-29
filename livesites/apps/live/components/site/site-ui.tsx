@@ -88,8 +88,7 @@ export function ToolButton({
   );
 }
 
-/** A panel: the right panel on a desktop (docked, joined to the Share card), a bottom sheet on a phone. `side` is kept
- *  for the phone sheets' names; every desktop panel docks at the right. */
+/** A panel: the right panel on a desktop (docked, joined to the Share card), a bottom sheet on a phone. */
 export function SitePanel({
   name,
   title,
@@ -107,8 +106,6 @@ export function SitePanel({
   help: HelpArticleKey;
   // Beside the title in a quieter tone: the Pages sheet's page count, as the Pages sidebar's head shows it.
   count?: number;
-  side?: 'left' | 'right';
-  width?: number;
   onClose: () => void;
   actions?: ReactNode;
   children: ReactNode;

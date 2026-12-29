@@ -59,7 +59,6 @@ import { kindGlyph } from '../bar/kind-icons';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { PAGE_FIELD } from './PageSettingsForm';
 import { PageSettingsPopover } from './PageSettingsPopover';
-import { AddPageForm } from './AddPageForm';
 import type { PageActions } from './usePageActions';
 
 const House = lucideGlyph(lucideHouse, 16);
@@ -113,7 +112,6 @@ export function SiteMapList({
   actions,
   commit,
   onShown,
-  inlineAdd = false,
 }: {
   site: Site;
   canEdit: boolean;
@@ -121,11 +119,8 @@ export function SiteMapList({
   commit: (fn: (s: Site) => Site) => void;
   // After a press shows a page (a phone's sheet closes).
   onShown?: () => void;
-  /** Add Page Inside's fields under its row (the phone's Pages sheet); elsewhere they open in AddPagePopover. */
-  inlineAdd?: boolean;
 }) {
   const current = useSiteEditor((s) => s.pageId) ?? site.pages[0]?.id;
-  const adding = useSiteEditor((s) => s.addingPage);
   const rows = siteMap(site.pages);
   const selected = useSiteEditor((s) => s.selection?.sectionId ?? null);
   // The pages whose sections are listed: kept while the editor is open, never saved.
@@ -281,18 +276,6 @@ export function SiteMapList({
                     onShown?.();
                   }}
                 />
-              ) : null}
-              {inlineAdd && adding?.parentId === page.id && canEdit ? (
-                <div className="px-2.5 pb-2 pt-1" style={{ marginLeft: (row.depth + 1) * INDENT }}>
-                  <AddPageForm
-                    site={site}
-                    parentId={page.id}
-                    onDone={(added) => {
-                      setSiteEditor({ addingPage: null });
-                      if (added) actions.add(added.title, page.id, added.route);
-                    }}
-                  />
-                </div>
               ) : null}
             </li>
           );

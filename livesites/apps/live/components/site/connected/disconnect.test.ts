@@ -7,9 +7,8 @@ import {
   type SectionSource,
   type SiteNode,
 } from '@livesites/design/site';
-import { buildSection, extractContent } from '@livesites/templates/site';
+import { buildSection, disconnectedSection, extractContent } from '@livesites/templates/site';
 import { fixtureReader } from '@liveworkspace/connected-content';
-import { disconnectedSection } from './disconnect';
 import { disconnectToast } from './connected-words';
 
 const links = { formHref: (code: string) => `https://liveplanner.app/form/${code}` };
