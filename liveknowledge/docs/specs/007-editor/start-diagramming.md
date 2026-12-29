@@ -132,7 +132,7 @@ lands one empty page of its kind, already chosen.
 `showsTemplateStart` (`components/start/template-start-mode.ts`) decides, from the editor's state:
 
 - To someone who can edit (an **Editor**), after hydration, outside zen and an embed, with no draw tool armed.
-- While the tab is empty: no elements, and its one page still has no kind.
+- While the tab is empty: no elements, and its one page still has no kind, once its content has loaded (its load state is `ready`, [Per-tab storage](../006-document/per-tab-storage.md) "No start over a loading tab"). A tab not loaded yet shows the loader, never the start, and so does its empty-canvas card.
 
 While one of the palette's popovers is open (a category's flyout or Search), the start **steps aside**: it
 stays mounted, so its search, its group and its scroll are kept, but is hidden, and the tiles hang over a clear

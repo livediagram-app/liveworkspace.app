@@ -115,6 +115,12 @@ clear-canvas, drag) is refused until the tab is `ready`. The overlay and
 the edit lock derive from the same `deriveTabLoadState`, so they can't
 disagree.
 
+**No start over a loading tab.** The start and the empty-canvas card read the same load state: they show
+only once the active tab is `ready` and still empty. A tab whose content has not arrived shows the loader from its
+first frame, and one whose fetch failed (offline included) shows the error card, never the start, so switching to a
+tab not loaded yet never flashes the start before its content. A tab already loaded, or made here, is `ready` at
+once: it switches with no loader, and an empty one reaches its start straight away.
+
 Only tabs that originate on the server take part in this. A tab created
 locally (add / duplicate / import) is treated as already-loaded: its
 content is authoritative in memory and there is nothing to fetch, so it

@@ -137,7 +137,7 @@ lands one empty page of its kind, already chosen.
 `showsTemplateStart` (`components/start/template-start-mode.ts`) decides, from the editor's state:
 
 - To someone who can edit (an **Editor**), after hydration, outside zen and an embed, with no draw tool armed.
-- While the tab is empty: no elements, and its one page still has no kind.
+- While the tab is empty: no elements, and its one page still has no kind, once its content has loaded (its load state is `ready`, [Per-tab storage](../006-document/per-tab-storage.md) "No start over a loading tab"). A tab not loaded yet shows the loader, never the start, and so does its empty-canvas card.
 - A pick lands only on a tab still empty by that same rule once its template has loaded (`landTemplateOnTab`,
   `app/document/[id]/template-tab-set.ts`): a collaborator who adds an element or chooses the page's kind meanwhile
   keeps the tab as they left it, writing included, and the pick lands nothing: it names nothing and selects nothing.

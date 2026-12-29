@@ -123,7 +123,7 @@ copy.
 
 - To someone who can edit (an **Editor**), after hydration, outside zen and an embed, with
   no draw tool armed. Draw keeps a pen in hand on an empty tab, so there an armed pen does not hide it.
-- While the tab is empty: no elements.
+- While the tab is empty: no elements, and its content has loaded (its load state is `ready`, [Per-tab storage](../006-document/per-tab-storage.md) "No start over a loading tab"). A tab not loaded yet shows the loader, never the start, and so does its empty-canvas card.
 - In Diagram, Draw or Workshop.
 
 While one of the palette's popovers is open (a category's flyout, More or Search), the start **steps aside**: it

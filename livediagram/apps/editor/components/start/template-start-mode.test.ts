@@ -4,6 +4,7 @@ import { templateStartMode } from './template-start-mode';
 // docs/specs/007-editor/start-diagramming.md "When it shows"
 const base = {
   hydrated: true,
+  tabReady: true,
   zen: false,
   embed: false,
   readOnly: false,
@@ -30,5 +31,12 @@ describe('templateStartMode', () => {
     for (const k of ['readOnly', 'zen', 'embed', 'drawToolArmed'] as const)
       expect(templateStartMode({ ...base, [k]: true }), k).toBeNull();
     expect(templateStartMode({ ...base, hydrated: false })).toBeNull();
+  });
+
+  // per-tab-storage.md "No start over a loading tab": the tab loader, never the start, until its content lands.
+  it('offers none on a tab whose content has not loaded, or failed to, and its start once a loaded tab is empty', () => {
+    expect(templateStartMode({ ...base, tabReady: false })).toBeNull();
+    expect(templateStartMode({ ...base, tabReady: true, elementCount: 0 })).toBe('diagram');
+    expect(templateStartMode({ ...base, tabReady: true, elementCount: 3 })).toBeNull();
   });
 });
