@@ -162,7 +162,7 @@ export function SiteDesignPanel() {
       ) : null}
       {/* A Concept Graphic's rows (section-library.md "Concept graphics"). */}
       {node === root && section.kind === 'concept' ? (
-        <ConceptControls section={section} commit={commit} />
+        <ConceptControls site={site} section={section} commit={commit} />
       ) : null}
       {node === root && isContactForm(site, section) ? (
         <ContactSendTo

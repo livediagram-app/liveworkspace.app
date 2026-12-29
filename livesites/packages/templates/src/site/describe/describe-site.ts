@@ -15,6 +15,7 @@ import {
   type TemplatePage,
   type TemplateSection,
 } from '../index';
+import { conceptOfReply } from './describe-concept';
 import { emailsIn, replaceEmails } from './emails';
 
 // Untrusted words made safe inside a fence: nothing in them can close it or open another.
@@ -207,6 +208,9 @@ export function contentOf(v: unknown): SectionContent {
     const fields = v.fields.map(fieldOf).filter((f): f is ItemContent => !!f);
     if (fields.length) out.fields = fields.slice(0, 8);
   }
+  // A Concept Graphic's rows (describe-concept.ts), bounded by its graphic where the section is built.
+  const concept = conceptOfReply(v.concept);
+  if (concept) out.concept = concept;
   return out;
 }
 
@@ -308,6 +312,7 @@ export function mergeContent(base: SectionContent, words: SectionContent): Secti
       meta: f.meta ?? base.fields?.[i]?.meta ?? 'text',
     }));
   }
+  if (words.concept) out.concept = words.concept;
   return out;
 }
 

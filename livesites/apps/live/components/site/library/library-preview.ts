@@ -35,6 +35,8 @@ function previewSection(site: Site, key: string): SiteSection | null {
           id: `preview-${c.id}`,
           pageId: PREVIEW_PAGE,
           kind: c.kind,
+          // A Concept Graphic's graphic; its rows are the component's (conceptOf).
+          ...(c.variant ? { variant: c.variant } : {}),
           root: c.root,
           componentId: c.id,
         }

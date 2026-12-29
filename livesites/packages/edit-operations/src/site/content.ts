@@ -177,6 +177,8 @@ const CONTENT_KEYS = new Set([
   'buttons',
   'items',
   'fields',
+  // A Concept Graphic's rows, read apart (./concept.ts): they are not the section's words.
+  'concept',
 ]);
 
 /** An agent's content as the Section Library's. */
@@ -184,13 +186,13 @@ export function contentOf(site: Site, v: unknown, added: Added): SectionContent 
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',
-      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields }.',
+      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields, concept }.',
     );
   const unknown = Object.keys(v).filter((k) => !CONTENT_KEYS.has(k));
   if (unknown.length)
     throw new SiteRefused(
       'invalid_change',
-      `content takes eyebrow, heading, body, note, brand, image, buttons, items and fields, not ${unknown.join(', ')}.`,
+      `content takes eyebrow, heading, body, note, brand, image, buttons, items, fields and concept, not ${unknown.join(', ')}.`,
     );
   const out: SectionContent = {};
   for (const k of ['eyebrow', 'heading', 'body', 'note', 'brand'] as const) {

@@ -2,6 +2,7 @@
 // content in its own words, and the variants each kind's content can be laid out in. A section is built from a variant
 // and content; Swap Layout reads its content back and builds the kind's next variant from it.
 import {
+  conceptAfterSwap,
   conceptGraphicOf,
   siteNodeId,
   type ConnectedSectionKind,
@@ -280,9 +281,9 @@ export function buildSection(
       ? content
       : fillFromSample(v.kind, content);
   const built = { id: siteNodeId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
-  // A Concept Graphic starts from its graphic's own rows (section-library.md "Concept graphics").
+  // A Concept Graphic starts from the rows it is given, else its graphic's own (section-library.md "Concept graphics").
   return v.kind === 'concept'
-    ? { ...built, concept: structuredClone(conceptGraphicOf(v.id).sample) }
+    ? { ...built, concept: structuredClone(content?.concept ?? conceptGraphicOf(v.id).sample) }
     : built;
 }
 
@@ -304,9 +305,15 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   const source =
     section.source && show ? ({ ...section.source, show } as SectionSource) : section.source;
   // Whatever the new layout has no place for is kept in the section, hidden, for a later swap (./section-keep.ts).
+  // A Concept Graphic keeps the rows it showed, and a Cycle or Hub it becomes is never left without a centre.
+  const concept =
+    next.kind === 'concept'
+      ? conceptAfterSwap(section.variant, next.id, section.concept, content.heading)
+      : undefined;
   return {
     ...section,
     ...(source ? { source } : {}),
+    ...(concept ? { concept } : {}),
     variant: next.id,
     // Its animations stay where their nodes survive (./section-motion.ts).
     root: carryMotion(

@@ -41,7 +41,8 @@ const content = z
   .record(z.string(), z.unknown())
   .describe(
     `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
-      "items [{title, text, meta, image, icon, points, button}] (a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}]. Left out keeps what is there.",
+      "items [{title, text, meta, image, icon, points, button}] (a Logos item's image may name a built-in logo mark: image {mark}; a point is words, or {text, page | url | email} for a footer column's line that links), fields [{title, meta}], " +
+      "concept {rows: [{label, note?}], label?} (a concept.* section's graphic: its rows in order, within the graphic's fewest and most, a note where it draws one, label a cycle's or hub's centre; rows replaces them, label alone changes the centre). Left out keeps what is there.",
   );
 
 // Each op's fields, in one line an agent reads beside the op: cheaper in the tool list than a field each.

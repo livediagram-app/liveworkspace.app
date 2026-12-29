@@ -220,6 +220,36 @@ describe('siteBarCategories', () => {
     expect(drawn.get(SAVED_CATEGORY)![0]!.items[0]!.badge).toBeTruthy();
   });
 
+  it('files a saved Concept Graphic in Saved under its own kind', () => {
+    const withConcept = {
+      components: [
+        {
+          id: 'c1',
+          name: 'Our Hero',
+          kind: 'hero' as const,
+          root: buildSection('hero.split').root,
+        },
+        {
+          id: 'c2',
+          name: 'Our Values',
+          kind: 'concept' as const,
+          variant: 'concept.pyramid',
+          root: buildSection('concept.pyramid').root,
+        },
+      ],
+    } as unknown as Pick<Site, 'components'>;
+    siteBarCategories({
+      site: withConcept,
+      inUse: new Set(),
+      canEdit: true,
+      describe: false,
+      gallery,
+    });
+    const groups = drawn.get(SAVED_CATEGORY)!;
+    expect(groups.map((g) => g.label)).toEqual(['Hero', 'Concept Graphic']);
+    expect(groups[1]!.items.map((c) => c.componentId)).toEqual(['c2']);
+  });
+
   it('gives Concepts the palette’s Concepts groups, each graphic a Concept Graphic card', () => {
     // section-library.md "Concept graphics": the canvas palette's gallery for a site tab.
     siteBarCategories({ site, inUse: new Set(), canEdit: true, describe: false, gallery });

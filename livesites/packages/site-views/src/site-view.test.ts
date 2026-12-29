@@ -8,7 +8,7 @@ import {
   type Site,
   type SiteNode,
 } from '@livesites/design/site';
-import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesites/templates/site';
+import { SITE_TEMPLATES, buildSection, buildSiteFromTemplate } from '@livesites/templates/site';
 import { estimateTokens } from './budget';
 import { noSiteView, siteView } from './site-view';
 
@@ -187,6 +187,34 @@ describe('siteView pages and sections', () => {
     expect(text).toContain('component comp_1');
     expect(text).toContain('connected livedocuments "Journal" (doc_1)');
     expect(text).toMatch(/\d+ items/);
+  });
+
+  it('prints a Concept Graphic’s rows, its notes and centre where its graphic draws them, and its graphics', () => {
+    const site = bakery();
+    const page = site.pages[0]!.id;
+    const add = (variant: string, id: string, concept?: Site['sections'][number]['concept']) => ({
+      ...buildSection(variant),
+      id,
+      pageId: page,
+      ...(concept ? { concept } : {}),
+    });
+    const funnel = add('concept.funnel', 'sf', {
+      rows: [{ label: 'Visitors', note: '120' }, { label: 'Bookings' }],
+    });
+    const pyramid = add('concept.pyramid', 'sp', {
+      rows: [{ label: 'Purpose', note: 'unseen' }],
+      label: 'unseen',
+    });
+    const hub = { ...add('concept.hub', 'sh'), concept: undefined };
+    const empty = add('concept.cycle', 'sc', { rows: [] });
+    const text = viewText({ ...site, sections: [...site.sections, funnel, pyramid, hub, empty] });
+    expect(text).toContain('rows "Visitors" (120), "Bookings"');
+    expect(text).toContain('rows "Purpose"');
+    expect(text).not.toContain('unseen');
+    // A section with no rows of its own draws its graphic's sample, centre and all.
+    expect(text).toMatch(/sh concept\.hub[^\n]*rows "Design"[^\n]*centre "You"/);
+    expect(text).toMatch(/sc concept\.cycle[^\n]*rows none/);
+    expect(text).toContain('concept layer-stack|pyramid|onion|funnel|chevrons|timeline|cycle|hub');
   });
 
   it('takes a section’s key text from its brand, else its first words, else none', () => {

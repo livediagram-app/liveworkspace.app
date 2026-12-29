@@ -180,9 +180,11 @@ export function siteBarCategories({
   ];
   const components = site.components ?? [];
   if (components.length > 0) {
-    // The saved components by their kind, in the library's order.
-    const byKind = LIBRARY_KINDS.filter((k) => components.some((c) => c.kind === k.kind)).map(
-      (k) => ({
+    // The saved components by their kind, in the library's order; a saved Concept Graphic under its own kind, after
+    // the library's (section-library.md "Concept graphics").
+    const byKind = [...LIBRARY_KINDS, CONCEPT_LIBRARY_KIND]
+      .filter((k) => components.some((c) => c.kind === k.kind))
+      .map((k) => ({
         id: k.kind,
         label: k.label,
         icon: kindGlyph(k.icon),
@@ -199,8 +201,7 @@ export function siteBarCategories({
             componentId: c.id,
             previewKey: componentKey(c.id),
           })),
-      }),
-    );
+      }));
     every.push({ id: SAVED_CATEGORY, label: 'Saved', groups: byKind });
     moreOnly.push({
       id: SAVED_CATEGORY,

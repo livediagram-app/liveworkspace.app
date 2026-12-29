@@ -5122,6 +5122,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "An https address of an MP4 or WebM file: muted, looping, inline; never on a phone or under reduced motion.",
         "type": "string"
       },
+      "bleed": {
+        "description": "A box straight in its section that runs past the section's width to the window's edges (Filmstrip's strip), while the rest of the section keeps its column, lined up with its neighbours'.",
+        "type": "boolean"
+      },
       "border": {
         "$ref": "#/components/schemas/ColourRef"
       },
@@ -7422,7 +7426,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "diagram",
       "cards",
       "deck",
-      "infographic"
+      "infographic",
+      "concept"
     ],
     "type": "string"
   },
@@ -9478,6 +9483,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "A part saved to reuse on many pages (Save as Component), changed in one place.",
     "properties": {
+      "concept": {
+        "$ref": "#/components/schemas/SiteConcept",
+        "description": "A Concept Graphic's rows (section-library.md \"Concept graphics\"): every use draws and edits these."
+      },
       "id": {
         "type": "string"
       },
@@ -9489,6 +9498,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "root": {
         "$ref": "#/components/schemas/SiteNode"
+      },
+      "variant": {
+        "description": "The Section Library variant it was saved from, which a placed use takes (a Concept Graphic's graphic).",
+        "type": "string"
       }
     },
     "required": [
@@ -9496,6 +9509,26 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "name",
       "kind",
       "root"
+    ],
+    "type": "object"
+  },
+  "SiteConcept": {
+    "additionalProperties": false,
+    "description": "A Concept Graphic section's rows: what its graphic draws, kept across Swap Layout.",
+    "properties": {
+      "label": {
+        "description": "The centre's words: a Cycle's middle, a Hub's hub.",
+        "type": "string"
+      },
+      "rows": {
+        "items": {
+          "$ref": "#/components/schemas/ConceptRow"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "rows"
     ],
     "type": "object"
   },
@@ -10049,6 +10082,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "componentId": {
         "description": "A saved component this section shows (`SiteComponent.id`): editing it edits every page's.",
         "type": "string"
+      },
+      "concept": {
+        "$ref": "#/components/schemas/SiteConcept",
+        "description": "A Concept Graphic section's rows, which its graphic draws after its tree (section-library.md \"Concept graphics\"); absent draws its graphic's sample."
       },
       "id": {
         "type": "string"

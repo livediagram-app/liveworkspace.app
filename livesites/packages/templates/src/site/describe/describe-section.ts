@@ -12,6 +12,13 @@ import {
   type SectionContent,
 } from '../index';
 import { PRICE_PLACEHOLDER, guardContent } from './describe-page';
+import {
+  CONCEPT_RULES,
+  CONCEPT_SHAPE,
+  conceptForGraphic,
+  conceptLibraryLine,
+  conceptOfReply,
+} from './describe-concept';
 
 /** The most of the person's words sent. */
 export const DESCRIBE_MAX_CHARS = 300;
@@ -29,14 +36,18 @@ export type DescribePrompt = { system: string; message: string };
 
 const fence = (s: string) => s.replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'));
 
-/** The library as the model reads it: each kind with its variants' ids and names. */
+/** The library as the model reads it: each kind with its variants' ids and names, then the Concept Graphic's
+ *  graphics with their rows' bounds. */
 export function libraryContext(): string {
-  return LIBRARY_KINDS.map(
-    (k) =>
-      `- ${k.kind} (${k.label}): ${variantsOf(k.kind)
-        .map((v) => `${v.id} "${v.label}"`)
-        .join(', ')}`,
-  ).join('\n');
+  return [
+    ...LIBRARY_KINDS.map(
+      (k) =>
+        `- ${k.kind} (${k.label}): ${variantsOf(k.kind)
+          .map((v) => `${v.id} "${v.label}"`)
+          .join(', ')}`,
+    ),
+    conceptLibraryLine(),
+  ].join('\n');
 }
 
 const SHAPE = `{
@@ -50,7 +61,8 @@ const SHAPE = `{
     "buttons"?: [{ "text": string }],
     "items"?: [{ "title"?: string, "text"?: string, "meta"?: string, "points"?: string[], "button"?: { "text": string } }],
     "brand"?: string,
-    "fields"?: [{ "title": string, "meta": "text" | "email" | "textarea" | "select", "text"?: string }]
+    "fields"?: [{ "title": string, "meta": "text" | "email" | "textarea" | "select", "text"?: string }],
+    ${CONCEPT_SHAPE}
   }
 }`;
 
@@ -66,6 +78,7 @@ How to answer:
 - Pick the one kind that best fits the description, and one of that kind's variant ids exactly as listed.
 - Write the section's content in British English, short and real: no lorem ipsum, no emoji, no links and no image addresses.
 - items are the section's repeated parts (features, plans, questions, people, menu entries); meta is a small line on one (a price, a role, a date). fields are a form's fields. brand is a header's or footer's name.
+- ${CONCEPT_RULES}
 - Nothing invented: use only the prices, emails, phone numbers and addresses the description gives. Where one is needed and not given, write exactly "${PRICE_PLACEHOLDER}", "hello@example.com", "Your phone number" or "Your street address".
 - Leave out any part the section does not need.
 
@@ -146,6 +159,8 @@ export function cleanContent(v: unknown): SectionContent {
   if (buttons.length) out.buttons = buttons;
   if (items.length) out.items = items;
   if (fields.length) out.fields = fields;
+  const concept = conceptOfReply(o.concept);
+  if (concept) out.concept = concept;
   return out;
 }
 
@@ -184,6 +199,10 @@ export function parseDescribed(text: string, words?: string): DescribedSection |
     variant = variantsOf(o.kind)[0]?.id;
   }
   if (!kind || !variant) return null;
-  const content = cleanContent(o.content);
+  const { concept, ...rest } = cleanContent(o.content);
+  const content: SectionContent = rest;
+  // A Concept Graphic's rows, bounded by its graphic; too few draw its sample's.
+  const rows = kind === 'concept' ? conceptForGraphic(variant, concept) : undefined;
+  if (rows) content.concept = rows;
   return { kind, variant, content: words === undefined ? content : guardContent(content, words) };
 }

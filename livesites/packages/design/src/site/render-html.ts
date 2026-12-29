@@ -15,7 +15,7 @@ import { isCollectionRoute, isRouteShape } from './routes';
 import { pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
 import { autoLink } from './auto-link';
-import { conceptHtml } from './concept-graphic';
+import { conceptHtml, conceptOf } from './concept-graphic';
 import { darkScope } from './dark-scope';
 import { darkPalette } from './theme';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
@@ -396,10 +396,14 @@ function logoItemHtml(node: SiteNode, ctx: Ctx): string | null {
 /** A Concept Graphic's picture in the theme's palette, and in its dark one where that applies. */
 function conceptBlock(section: SiteSection, ctx: Ctx): string {
   const theme = ctx.site.theme;
-  return conceptHtml(section, {
-    light: theme.palette,
-    dark: darkScope(theme, { editor: !!ctx.options.editor }) ? darkPalette(theme) : null,
-  });
+  // A component's use draws the component's rows, as it draws its tree.
+  return conceptHtml(
+    { variant: section.variant, concept: conceptOf(ctx.site, section) },
+    {
+      light: theme.palette,
+      dark: darkScope(theme, { editor: !!ctx.options.editor }) ? darkPalette(theme) : null,
+    },
+  );
 }
 
 const CONNECTED_CLASS = {

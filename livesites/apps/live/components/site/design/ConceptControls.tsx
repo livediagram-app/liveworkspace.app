@@ -2,14 +2,16 @@
 // A Concept Graphic section's Rows (docs/specs/004-interface-design/site-editor.md "Right panel"; section-library.md
 // "Concept graphics"): a group named for its graphic, holding the canvas's own row editor (ConceptRowsEditor: a label
 // each, a note where the graphic draws one, up, down, remove and Add within its bounds) and, for a Cycle or a Hub, its
-// Centre. Each edit is one undo step, and the section's picture redraws with it.
+// Centre. Each edit is one undo step, and the section's picture redraws with it. A component's use edits the
+// component's rows, so every page that shows it changes (conceptOf, setSectionConcept).
 import { useId } from 'react';
 import { CONCEPT_LABEL_MAX, CONCEPT_ROWS } from '@livesites/design';
 import {
   conceptGraphicCentre,
   conceptGraphicNotes,
   conceptGraphicOf,
-  replaceSection,
+  conceptOf,
+  setSectionConcept,
   type Site,
   type SiteConcept,
   type SiteSection,
@@ -20,21 +22,23 @@ import { PanelSection } from '../site-ui';
 import { INSIDE_BOX, INSIDE_INPUT, InsideLabel } from './fields';
 
 export function ConceptControls({
+  site,
   section,
   commit,
 }: {
+  site: Site;
   section: SiteSection;
   commit: (fn: (s: Site) => Site) => void;
 }) {
   const graphic = conceptGraphicOf(section.variant);
-  const concept = section.concept ?? graphic.sample;
+  const concept = conceptOf(site, section) ?? graphic.sample;
   const bounds = CONCEPT_ROWS[graphic.shape];
   const set = (patch: Partial<SiteConcept>) =>
     commit((s) => {
       const now = s.sections.find((x) => x.id === section.id);
       if (!now) return s;
-      const was = now.concept ?? conceptGraphicOf(now.variant).sample;
-      return replaceSection(s, section.id, { ...now, concept: { ...was, ...patch } });
+      const was = conceptOf(s, now) ?? conceptGraphicOf(now.variant).sample;
+      return setSectionConcept(s, section.id, { ...was, ...patch });
     });
   return (
     <PanelSection title={graphic.name}>

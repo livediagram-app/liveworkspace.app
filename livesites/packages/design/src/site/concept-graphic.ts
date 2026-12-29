@@ -12,9 +12,8 @@ import {
   type ConceptShape,
   type PyramidVariant,
 } from '@liveworkspace/element-model/concept';
-import { svgDataUrl } from '@liveworkspace/page-designs';
 import type { DarkRule } from './dark-scope';
-import type { SiteSection, ThemePalette } from './types';
+import type { Site, SiteSection, ThemePalette } from './types';
 
 /** A Concept Graphic section's rows: what its graphic draws, kept across Swap Layout. */
 export type SiteConcept = {
@@ -181,9 +180,49 @@ export function conceptGraphicNotes(g: ConceptGraphic): boolean {
 export const conceptGraphicCentre = (g: ConceptGraphic): boolean =>
   g.shape === 'cycle' || g.shape === 'hub';
 
+/** The fewest and most rows a graphic takes, as the canvas bounds its kind (a Pyramid 2 to 6). */
+export function conceptRowBounds(g: ConceptGraphic): { min: number; max: number } {
+  const { min, max } = CONCEPT_ROWS[g.shape];
+  return { min, max };
+}
+
 /** The rows a graphic draws: at most its kind's maximum, the rest kept for a swap back. */
 export function drawnRows(g: ConceptGraphic, concept: SiteConcept): ConceptRow[] {
   return concept.rows.slice(0, CONCEPT_ROWS[g.shape].max);
+}
+
+/** The rows a section draws: its component's for a component's use (a use's rows are the component's, as its tree
+ *  is), else its own; undefined draws its graphic's sample. */
+export function conceptOf(
+  site: Pick<Site, 'components'>,
+  section: Pick<SiteSection, 'componentId' | 'concept'>,
+): SiteConcept | undefined {
+  if (section.componentId) {
+    const c = site.components?.find((x) => x.id === section.componentId);
+    if (c?.concept) return c.concept;
+  }
+  return section.concept;
+}
+
+/** The longest heading a swap makes a Cycle's or Hub's centre: more would not sit in its middle. */
+export const CONCEPT_CENTRE_FROM_HEADING_MAX = 24;
+
+/** A section's rows after Swap Layout from the graphic `from` to `to` (section-library.md "Concept graphics"): the
+ *  rows it showed (its old graphic's sample when it held none), and for a graphic that draws a centre, never an empty
+ *  one: the centre it had, else its heading when that is short, else the new graphic's sample centre. */
+export function conceptAfterSwap(
+  from: string | undefined,
+  to: string,
+  concept: SiteConcept | undefined,
+  heading?: string,
+): SiteConcept {
+  const shown = structuredClone(concept ?? conceptGraphicOf(from).sample);
+  const next = conceptGraphicOf(to);
+  if (!conceptGraphicCentre(next) || shown.label) return shown;
+  const words = heading?.replace(/\s+/g, ' ').trim() ?? '';
+  const label =
+    words && words.length <= CONCEPT_CENTRE_FROM_HEADING_MAX ? words : next.sample.label;
+  return label ? { ...shown, label } : shown;
 }
 
 const MAX_ROWS = 8;
@@ -257,10 +296,24 @@ const graphicClass = (g: ConceptGraphic) => `ls-gx-${g.id.slice('concept.'.lengt
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The section's picture, after its tree: the graphic in the light palette and, where the dark one applies, again in
+/** A drawing put inline: its root `<svg>` given the copy's class and, for the read copy, its name as an image; every
+ *  other copy hidden from assistive tech. The drawing holds no ids and no style, so its copies sit on one page. */
+function inlineSvg(svg: string, cls: string, alt: string | null): string {
+  const a11y =
+    alt === null ? ' aria-hidden="true" focusable="false"' : ` role="img" aria-label="${esc(alt)}"`;
+  // Its words take the site's face from the stylesheet (conceptCss), so the drawing's own is left out.
+  return svg
+    .trim()
+    .replace(/>\s+</g, '><')
+    .replace(/ font-family="[^"]*"/g, '')
+    .replace(/^<svg\b/, `<svg class="${cls}"${a11y}`);
+}
+
+/** The section's drawing, after its tree: the graphic in the light palette and, where the dark one applies, again in
  *  it, which the dark scope shows instead; each drawn at its own size (`ls-gx-w`) and at a phone's (`ls-gx-n`), which
- *  the Phone container query shows instead (conceptCss), a strip's in a row to swipe. A class per graphic gives it
- *  its width; no style attribute (the published page's policy allows none). */
+ *  the Phone container query shows instead (conceptCss), a strip's in a row to swipe. Inline SVG, so its words take
+ *  the site's own fonts from the stylesheet; a class per graphic gives it its width; no style attribute (the published
+ *  page's policy allows none). `concept` is what it draws (conceptOf: a component's use draws the component's). */
 export function conceptHtml(
   section: Pick<SiteSection, 'variant' | 'concept'>,
   palettes: {
@@ -276,18 +329,17 @@ export function conceptHtml(
   const draw = drawer;
   const wide = { width: g.width, height: g.height };
   const phone = conceptPhoneSize(g);
-  const alt = esc(conceptAlt(g, concept));
-  // Only the light wide picture is read; the others are the same words, drawn for another size or palette.
-  const img = (
+  const alt = conceptAlt(g, concept);
+  // Only the light wide drawing is read; the others are the same words, drawn for another size or palette.
+  const svg = (
     palette: ConceptDraw['palette'],
     size: ConceptDraw['size'],
     cls: string,
     read: boolean,
-  ) =>
-    `<img src="${esc(svgDataUrl(draw({ graphic: g, concept, palette, size })))}" width="${size.width}" height="${size.height}" alt="${read ? alt : ''}"${read ? '' : ' aria-hidden="true"'} class="${cls}" decoding="async">`;
+  ) => inlineSvg(draw({ graphic: g, concept, palette, size }), cls, read ? alt : null);
   const at = (palette: ConceptDraw['palette'], tone: string) => ({
-    wide: img(palette, wide, `${tone} ls-gx-w`, tone === 'ls-gx-l'),
-    phone: img(palette, phone, `${tone} ls-gx-n`, false),
+    wide: svg(palette, wide, `${tone} ls-gx-w`, tone === 'ls-gx-l'),
+    phone: svg(palette, phone, `${tone} ls-gx-n`, false),
   });
   const light = at(palettes.light, 'ls-gx-l');
   const dark = palettes.dark ? at(palettes.dark, 'ls-gx-d') : { wide: '', phone: '' };
@@ -301,11 +353,13 @@ export function conceptCss(root: string, dark: DarkRule | null, phoneQuery: stri
   const g = `${root} .ls-gx`;
   const rules = [
     `${g}{margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center}`,
-    `${g} img{display:none;width:100%;height:auto}`,
+    `${g} svg{display:none;width:100%;height:auto}`,
     `${g} .ls-gx-l.ls-gx-w{display:block}`,
+    // Its words in the site's body face (the drawing carries none of its own).
+    `${g} text{font-family:var(--ls-body-font)}`,
     // A strip on a phone keeps its words' size and swipes sideways, snapped to its start.
     `${g} .ls-gx-swipe{width:100%;overflow-x:auto;overscroll-behavior-x:contain}`,
-    `${g} .ls-gx-swipe img{width:auto;max-width:none}`,
+    `${g} .ls-gx-swipe svg{width:${CONCEPT_PHONE_STRIP_WIDTH}px;max-width:none}`,
     `${phoneQuery}{${g} .ls-gx-l.ls-gx-w{display:none}${g} .ls-gx-l.ls-gx-n{display:block}}`,
     // The room kept while the drawer loads: the graphic's own shape, so the page does not move when it draws.
     `${root} .ls-gx-room{display:block;width:100%}`,

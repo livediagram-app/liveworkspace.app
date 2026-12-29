@@ -169,6 +169,7 @@ function parseOverrides(v: unknown): NodeOverrides | undefined {
     // An animation is the same at every size: Desktop's alone (animation.md "The model").
     delete p.anim;
     delete p.hover;
+    delete p.reveal;
     if (Object.keys(p).length) out[bp] = p;
   }
   return Object.keys(out).length ? out : undefined;
@@ -337,12 +338,18 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
       const parsed = parseSectionRoot(raw.root, fresh);
       if (!parsed) continue;
       const kind = oneOf(SECTION_KINDS, raw.kind) ?? 'custom';
-      components.push({
+      const component: SiteComponent = {
         id: raw.id,
         name: str(raw.name, SITE_LIMITS.nameLength) || 'Component',
         kind,
         root: kind === 'footer' ? footerLines(parsed) : parsed,
-      });
+      };
+      const variant = str(raw.variant, 60);
+      if (variant) component.variant = variant;
+      // A Concept Graphic's rows, which its uses draw (section-library.md "Concept graphics").
+      const concept = kind === 'concept' ? parseConcept(raw.concept) : undefined;
+      if (concept) component.concept = concept;
+      components.push(component);
     }
   }
   const s = isRecord(v.settings) ? v.settings : {};

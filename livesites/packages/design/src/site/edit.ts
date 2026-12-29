@@ -2,6 +2,7 @@
 // sections and nodes, as pure functions from one site to the next. Each returns the site unchanged (the same object)
 // when it changes nothing, so a commit that does nothing is no undo step.
 import { resetOverride, setPropsAt } from './breakpoints';
+import type { SiteConcept } from './concept-graphic';
 import { siteNodeId } from './parse';
 import { checkRoute, HOME_ROUTE, homePageOf, makeHomePage, suggestRoute } from './routes';
 import {
@@ -310,11 +311,14 @@ export function saveAsComponent(
   if (!s || s.componentId || (site.components?.length ?? 0) >= SITE_LIMITS.components)
     return { site, componentId: null };
   const id = siteNodeId('c');
+  // A Concept Graphic's graphic and rows go with its tree (section-library.md "Concept graphics").
   const component = {
     id,
     name: name.slice(0, SITE_LIMITS.nameLength) || 'Component',
     kind: s.kind,
     root: s.root,
+    ...(s.variant ? { variant: s.variant } : {}),
+    ...(s.concept ? { concept: structuredClone(s.concept) } : {}),
   };
   const next = replaceSection(
     { ...site, components: [...(site.components ?? []), component] },
@@ -337,7 +341,13 @@ export function placeComponent(
   return insertSection(
     site,
     pageId,
-    { id, kind: c.kind, root: cloneTree(c.root), componentId },
+    {
+      id,
+      kind: c.kind,
+      ...(c.variant ? { variant: c.variant } : {}),
+      root: cloneTree(c.root),
+      componentId,
+    },
     index,
   );
 }
@@ -348,7 +358,25 @@ export function detachComponent(site: Site, sectionId: string): Site {
   const c = s?.componentId && site.components?.find((x) => x.id === s.componentId);
   if (!s || !c) return site;
   const { componentId: _gone, ...rest } = s;
-  return replaceSection(site, sectionId, { ...rest, root: cloneTree(c.root) });
+  return replaceSection(site, sectionId, {
+    ...rest,
+    root: cloneTree(c.root),
+    ...(c.concept ? { concept: structuredClone(c.concept) } : {}),
+  });
+}
+
+/** A Concept Graphic's rows set where they live: its component's for a component's use (so every page that shows it
+ *  changes, section-library.md "Concept graphics"), else the section's own. */
+export function setSectionConcept(site: Site, sectionId: string, concept: SiteConcept): Site {
+  const s = site.sections.find((x) => x.id === sectionId);
+  if (!s || s.kind !== 'concept') return site;
+  const c = s.componentId ? site.components?.find((x) => x.id === s.componentId) : undefined;
+  if (c)
+    return {
+      ...site,
+      components: site.components!.map((x) => (x === c ? { ...c, concept } : x)),
+    };
+  return replaceSection(site, sectionId, { ...s, concept });
 }
 
 /** How many sections show each component. */
@@ -430,6 +458,7 @@ export function duplicatePage(
     kind: s.kind,
     ...(s.variant ? { variant: s.variant } : {}),
     ...(s.componentId ? { componentId: s.componentId } : {}),
+    ...(s.concept ? { concept: structuredClone(s.concept) } : {}),
     root: cloneTree(s.root),
   }));
   const added = addPage(site, `${page.title} Copy`, copies, copyId);

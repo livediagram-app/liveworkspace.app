@@ -12,6 +12,10 @@ import {
   THEME_PRESETS,
   checkPalette,
   checkRoutes,
+  conceptGraphicCentre,
+  conceptGraphicNotes,
+  conceptGraphicOf,
+  conceptOf,
   sectionRoot,
   sectionsOf,
   walkNodes,
@@ -24,6 +28,7 @@ import {
 } from '@livesites/design/site';
 import {
   LIBRARY_KINDS,
+  CONCEPT_LIBRARY_KIND,
   CONNECTED_LIBRARY_KINDS,
   extractContent,
   variantsOf,
@@ -46,6 +51,7 @@ export type SiteViewOptions = { budget: number; ref?: string; publish?: SiteView
 export type SiteViewAnswer = { text: string } | { unknownRef: string };
 
 const KEY_TEXT_MAX = 60;
+const CONCEPT_TEXT_MAX = 40;
 const NODE_TEXT_MAX = 120;
 
 const cut = (s: string, max: number) => {
@@ -107,7 +113,26 @@ function sectionLine(site: Site, s: SiteSection, place: string, withText: boolea
   if (s.source)
     parts.push(`connected ${s.source.app} ${q(s.source.name, 40)} (${s.source.itemId})`);
   if (hasOverrides(root)) parts.push('overrides');
+  if (s.kind === 'concept') parts.push(...conceptWords(site, s));
   return parts.join(', ');
+}
+
+/** A Concept Graphic's rows in order (each note where its graphic draws one) and its centre where it draws one. */
+function conceptWords(site: Site, s: SiteSection): string[] {
+  const g = conceptGraphicOf(s.variant);
+  const concept = conceptOf(site, s) ?? g.sample;
+  const notes = conceptGraphicNotes(g);
+  const rows = concept.rows
+    .map(
+      (r) =>
+        `${q(r.label, CONCEPT_TEXT_MAX)}${notes && r.note ? ` (${cut(r.note, CONCEPT_TEXT_MAX)})` : ''}`,
+    )
+    .join(', ');
+  const centre =
+    conceptGraphicCentre(g) && concept.label
+      ? [`centre ${q(concept.label, CONCEPT_TEXT_MAX)}`]
+      : [];
+  return [`rows ${rows || 'none'}`, ...centre];
 }
 
 function pageHead(p: SitePage, place: number, problem: string | undefined): string {
@@ -172,7 +197,11 @@ function sectionDetail(site: Site, s: SiteSection, out: string[]): void {
 }
 
 const variantsLine = () =>
-  `section variants (add_section's variant): ${[...LIBRARY_KINDS, ...CONNECTED_LIBRARY_KINDS]
+  `section variants (add_section's variant): ${[
+    ...LIBRARY_KINDS,
+    ...CONNECTED_LIBRARY_KINDS,
+    CONCEPT_LIBRARY_KIND,
+  ]
     .map(
       (k) =>
         `${k.kind} ${variantsOf(k.kind)

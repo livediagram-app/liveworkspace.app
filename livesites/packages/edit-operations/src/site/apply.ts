@@ -67,6 +67,7 @@ import {
 import { parseDescribedSite, siteFromDescription } from '@livesites/templates/site/describe';
 import type { SiteChange, SiteRefusal } from '@livesites/api-schema';
 import { contentOf, itemOf, propsOf } from './content';
+import { conceptPatchOf, newConcept, withConcept } from './concept';
 import {
   counted,
   groupOf,
@@ -131,7 +132,7 @@ function variantOf(id: unknown) {
     'variant_unknown',
     same.length
       ? `No variant "${text}". ${kind} has ${same.map((x) => x.id).join(', ')}.`
-      : `No variant "${text}". Kinds: header, hero, features, work, text, gallery, testimonials, team, pricing, faq, contact, cta, logos, stats, footer, articles, docs, form, design; each kind's variants are <kind>.<name> (the site view lists them).`,
+      : `No variant "${text}". Kinds: header, hero, features, work, text, gallery, testimonials, team, pricing, faq, contact, cta, logos, stats, footer, articles, docs, form, design, concept; each kind's variants are <kind>.<name> (the site view lists them).`,
   );
 }
 
@@ -152,7 +153,9 @@ function newSection(
     input.content !== undefined && input.content !== null
       ? contentOf(site, input.content, added)
       : chromeContent(site, v.kind);
-  return buildSection(v.id, content);
+  // A Concept Graphic's rows over its graphic's sample (./concept.ts).
+  const concept = newConcept(v.kind, v.id, conceptPatchOf(input.content));
+  return buildSection(v.id, concept ? { ...content, concept } : content);
 }
 
 function needsRoom(site: Site, sections: number) {
@@ -534,9 +537,13 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const site = siteOf(state);
       const section = sectionOf(site, c.section, added);
       const content = contentOf(site, c.content, added);
-      state.site = filled(site, section, content);
+      // A Concept Graphic's rows are set apart from its words, which stay as they are when none are given.
+      const concept = conceptPatchOf(c.content);
+      const words = Object.keys(content);
+      const next = concept ? withConcept(site, section, concept) : site;
+      state.site = words.length || !concept ? filled(next, section, content) : next;
       lines.push(
-        `~ section ${section.id} ${section.variant}: ${Object.keys(content).join(', ') || 'nothing new'}`,
+        `~ section ${section.id} ${section.variant}: ${[...words, ...(concept ? ['concept'] : [])].join(', ') || 'nothing new'}`,
       );
       return;
     }

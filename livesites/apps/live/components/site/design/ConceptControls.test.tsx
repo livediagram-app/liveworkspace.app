@@ -3,7 +3,13 @@
 // and its picture on the canvas once the drawer is in (docs/specs/030-site/section-library.md "Concept graphics").
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setConceptDrawer, type Site, type SiteSection } from '@livesites/design/site';
+import {
+  placeComponent,
+  saveAsComponent,
+  setConceptDrawer,
+  type Site,
+  type SiteSection,
+} from '@livesites/design/site';
 import { blankSite, buildSection } from '@livesites/templates/site';
 import { loadConceptDrawer } from '@/lib/concept-drawer';
 import { renderEditorPage } from '../site-render-cache';
@@ -21,14 +27,14 @@ function siteWith(variant: string): { site: Site; section: SiteSection } {
   return { site: { ...base, sections: [...base.sections, section] }, section };
 }
 
-function mount(variant: string) {
-  let { site, section } = siteWith(variant);
+function mount(variant: string, start = siteWith(variant)) {
+  let { site, section } = start;
   const commit = (fn: (s: Site) => Site) => {
     site = fn(site);
     section = site.sections.find((s) => s.id === section.id)!;
   };
-  render(<ConceptControls section={section} commit={commit} />);
-  return { now: () => section };
+  render(<ConceptControls site={site} section={section} commit={commit} />);
+  return { now: () => section, site: () => site };
 }
 
 describe('a Concept Graphic’s Rows', () => {
@@ -56,6 +62,20 @@ describe('a Concept Graphic’s Rows', () => {
     fireEvent.blur(centre);
     expect(now().concept!.label).toBe('Our studio');
   });
+
+  it('shows and edits a component’s rows on its use, for every page that shows it', () => {
+    const { site, section } = siteWith('concept.pyramid');
+    const saved = saveAsComponent(site, section.id, 'Values').site;
+    const placed = placeComponent(saved, saved.components![0]!.id, section.pageId, undefined, 'su');
+    const use = placed.sections.find((s) => s.id === 'su')!;
+    const { site: now } = mount('concept.pyramid', { site: placed, section: use });
+    const first = screen.getByLabelText<HTMLInputElement>('Tier 1');
+    expect(first.value).toBe('Purpose');
+    fireEvent.change(first, { target: { value: 'Why' } });
+    fireEvent.blur(first);
+    expect(now().components![0]!.concept!.rows[0]!.label).toBe('Why');
+    expect(now().sections.find((s) => s.id === 'su')!.concept).toBeUndefined();
+  });
 });
 
 describe('a Concept Graphic on the canvas', () => {
@@ -67,7 +87,7 @@ describe('a Concept Graphic on the canvas', () => {
     expect(before.html).toContain('ls-gx-wait');
     await loadConceptDrawer();
     const after = renderEditorPage(site, section.pageId).sections.find((s) => s.id === section.id)!;
-    expect(after.html).toContain('alt="Pyramid: Purpose, Values, Goals, Everyday work"');
+    expect(after.html).toContain('aria-label="Pyramid: Purpose, Values, Goals, Everyday work"');
     expect(after.html).not.toContain('ls-gx-wait');
   });
 });

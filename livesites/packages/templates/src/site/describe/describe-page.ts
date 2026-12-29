@@ -37,6 +37,7 @@ import {
   withoutWords,
   type DescribedSection,
 } from './describe-site';
+import { CONCEPT_RULES, conceptForGraphic, conceptLibraryLine } from './describe-concept';
 import { emailsIn, replaceEmails } from './emails';
 
 /** The longest brief sent (the api refuses a longer one). */
@@ -225,12 +226,13 @@ export function describePageSystem(): string {
 
 Section kinds, each with its layouts (variant ids):
 ${library}
+${conceptLibraryLine()}
 
 Pages from the builder's templates, as examples of the layouts that suit a page of that name:
 ${templatePages(new Set(kinds))}
 
 Reply with JSON only, nothing before or after it, in this shape:
-{"description": "<one sentence for search engines>", "sections": [{"variant": "<variant id>", "content": {"eyebrow": "", "heading": "", "body": "", "note": "", "alt": "<the picture's alt text>", "buttons": [{"text": ""}], "items": [{"title": "", "text": "", "meta": "", "alt": "", "points": [""], "button": ""}], "fields": [{"title": "", "text": "<hint>", "kind": "text|email|textarea"}]}}]}
+{"description": "<one sentence for search engines>", "sections": [{"variant": "<variant id>", "content": {"eyebrow": "", "heading": "", "body": "", "note": "", "alt": "<the picture's alt text>", "buttons": [{"text": ""}], "items": [{"title": "", "text": "", "meta": "", "alt": "", "points": [""], "button": ""}], "fields": [{"title": "", "text": "<hint>", "kind": "text|email|textarea"}], "concept": {"rows": [{"label": "", "note": ""}], "label": ""}}}]}
 
 How to write it:
 - The page is what its title says, for this site's visitors: write what they need on it, drawn from what the site says about the business, its products, services, people and places. Do not repeat another page wholesale.
@@ -238,6 +240,7 @@ How to write it:
 - Use the site's own voice, names and words for things.
 - Nothing invented: use only the contact details, prices, figures, dates, names, awards and claims the brief gives. Where one is needed and not given, write exactly "hello@example.com", "Your phone number", "Your street address" or "${PRICE_PLACEHOLDER}". Write no quotes or reviews from customers.
 - team: only when the brief names the site's people, and only those names.
+- concept: only where the page explains steps, stages, layers or milestones the brief gives (how they work, their history); a funnel's figures or a timeline's years only from the brief. ${CONCEPT_RULES}
 - Use only the variant ids listed. Write in British English, short and specific, with no em dashes, no emoji and no links.`;
 }
 
@@ -265,7 +268,8 @@ export function parseDescribedPage(
     if (!s || typeof s !== 'object' || sections.length >= MAX_SECTIONS) continue;
     const r = s as Record<string, unknown>;
     const variant = typeof r.variant === 'string' ? sectionVariant(r.variant.trim()) : undefined;
-    if (variant && kinds.has(variant.kind))
+    // A Concept Graphic may be one of them (site-ai.md "Build with AI's page").
+    if (variant && (kinds.has(variant.kind) || variant.kind === 'concept'))
       sections.push({ variant: variant.id, content: contentOf(r.content) });
   }
   if (!sections.length) return null;
@@ -359,7 +363,15 @@ export function pageSections(
     if (!v) continue;
     const sample = sampleContent(v.kind);
     const base = withoutLostLinks(withoutWords(sample), site);
-    const content = tidy(guarded(mergeContent(base, s.content), guard), !!sample.fields);
+    const { concept, ...merged } = tidy(
+      guarded(mergeContent(base, s.content), guard),
+      !!sample.fields,
+    );
+    // A Concept Graphic draws the reply's rows, bounded by its graphic; one with none is left out (the sample's rows
+    // are another business's).
+    const rows = v.kind === 'concept' ? conceptForGraphic(v.id, concept) : undefined;
+    if (v.kind === 'concept' && !rows) continue;
+    const content = rows ? { ...merged, concept: rows } : merged;
     if (hasWords(content)) out.push({ variant: v.id, content });
   }
   return out;

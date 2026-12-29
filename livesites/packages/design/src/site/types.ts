@@ -705,6 +705,10 @@ export type SiteComponent = {
   name: string;
   kind: SectionKind;
   root: SiteNode;
+  /** The Section Library variant it was saved from, which a placed use takes (a Concept Graphic's graphic). */
+  variant?: string;
+  /** A Concept Graphic's rows (section-library.md "Concept graphics"): every use draws and edits these. */
+  concept?: SiteConcept;
 };
 
 export type SiteSettings = {

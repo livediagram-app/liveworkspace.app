@@ -4,6 +4,7 @@
 import {
   SITE_FOOTER,
   SITE_HEADER,
+  conceptOf,
   replaceSection,
   sectionRoot,
   updateSectionTree,
@@ -19,18 +20,25 @@ export function swapSectionLayout(site: Site, sectionId: string, variantId?: str
   const section = site.sections.find((x) => x.id === sectionId);
   if (!section) return site;
   if (section.componentId) {
-    // A component's sections share one tree: the layout changes on every page that shows it.
+    // A component's sections share one tree: the layout changes on every page that shows it. A Concept Graphic's
+    // graphic and rows are the component's too (section-library.md "Concept graphics").
     let variant = section.variant;
+    let concept = conceptOf(site, section);
     const next = updateSectionTree(site, sectionId, (root) => {
-      const out = swapLayout({ ...section, root }, variantId);
+      const out = swapLayout({ ...section, root, ...(concept ? { concept } : {}) }, variantId);
       variant = out?.variant;
+      concept = out?.concept;
       return out?.root ?? root;
     });
     if (next === site) return site;
+    const id = section.componentId;
     return {
       ...next,
-      sections: next.sections.map((x) =>
-        x.componentId === section.componentId ? { ...x, variant } : x,
+      sections: next.sections.map((x) => (x.componentId === id ? { ...x, variant } : x)),
+      components: next.components?.map((c) =>
+        c.id === id
+          ? { ...c, ...(variant ? { variant } : {}), ...(concept ? { concept } : {}) }
+          : c,
       ),
     };
   }
