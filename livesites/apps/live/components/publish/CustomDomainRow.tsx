@@ -16,7 +16,14 @@ import type {
   PublishStatus,
 } from '@livesites/api-schema/publish';
 import { addDomain, checkDomain, removeDomain } from './publish-client';
-import { DOMAIN_HINT, DOMAIN_LABEL, checkedWords, recordLine, tidyHostname } from './publish-words';
+import {
+  DOMAIN_HINT,
+  DOMAIN_LABEL,
+  checkedWords,
+  recordLine,
+  releaseWords,
+  tidyHostname,
+} from './publish-words';
 import { PanelHeading, Reveal, RowButton, StateChip, useNow, type ChipTone } from './publish-ui';
 import { usePublishAction } from './usePublishAction';
 
@@ -193,6 +200,7 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
   }, [live, run]);
 
   const checked = checkedWords(domain.checkedAt, now);
+  const release = live ? '' : releaseWords(domain.releasesAt, now);
   const label = live ? DOMAIN_LABEL.live : domain.detail || DOMAIN_LABEL[domain.state];
   const copyRecords = () => {
     const text = domain.records.map(recordLine).join('\n');
@@ -220,6 +228,14 @@ function DomainCard({ domain, canManage }: { domain: DomainStatus; canManage: bo
             {label}
             {checked && !live ? ` · ${checked}` : ''}
           </p>
+          {release ? (
+            <p
+              data-domain-release
+              className="pt-0.5 text-[13px] text-slate-600 dark:text-slate-400"
+            >
+              {release}
+            </p>
+          ) : null}
         </div>
         {live ? (
           <a

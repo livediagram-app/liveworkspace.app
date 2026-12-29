@@ -13,7 +13,10 @@ import {
 } from '@livesites/api-schema';
 import { handleTokens } from './routes/tokens';
 import { SiteRoom as SiteRoomObject } from './site-room/site-room';
-import { SiteRegistry as SiteRegistryObject } from './publish/site-registry';
+import { SiteRegistry as SiteRegistryObject, siteRegistry } from './publish/site-registry';
+import { sweepUnverifiedDomains } from './publish/domain-sweep';
+import { saasOf } from './publish/publish-routes';
+import type { RegistryApi } from './publish/publish-service';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
@@ -436,11 +439,19 @@ const worker = {
   // Object, swept by its daily upkeep alarm (site-room.ts `maintain`); its images' references go to the media
   // service from its outbox (site-outbox.ts); a person's workbench is liveworkspace's. What is
   // left is the daily announce that this app's set of image references is complete, so a quiet day never holds the
-  // media service's unused-image sweep up.
+  // media service's unused-image sweep up, and the release of custom domains never Live within 7 days of being added
+  // (publish/domain-sweep.ts; docs/specs/040-publishing/custom-domains.md).
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
       announceMediaRefs(env).catch((err) => console.error('media announce failed', err)),
     );
+    const registry = siteRegistry(env) as unknown as RegistryApi | null;
+    if (registry)
+      ctx.waitUntil(
+        sweepUnverifiedDomains(registry, saasOf(env)).catch((err) =>
+          console.error('domain sweep failed', err),
+        ),
+      );
   },
 } satisfies ExportedHandler<Env>;
 

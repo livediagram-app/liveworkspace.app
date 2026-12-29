@@ -161,6 +161,18 @@ export function checkedWords(checkedAt: number | null, now: number): string {
   return `checked ${formatRelativeTime(Math.max(0, now - checkedAt))}`;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How long a domain that has never been Live has before it is released (custom-domains.md "A domain that never
+ *  connects is released"): "6 days left to connect it, then it's released.", or nothing once it has been Live. */
+export function releaseWords(releasesAt: number | null, now: number): string {
+  if (releasesAt === null) return '';
+  const left = releasesAt - now;
+  if (left <= 0) return 'Released at the next check.';
+  const days = Math.ceil(left / DAY_MS);
+  return `${days} ${days === 1 ? 'day' : 'days'} left to connect it, then it's released.`;
+}
+
 /** A record as one line to copy into a DNS provider's form. */
 export function recordLine(record: { type: string; name: string; value: string }): string {
   return `${record.type} ${record.name} ${record.value}`;

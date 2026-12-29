@@ -115,6 +115,8 @@ export type DomainStatus = {
   records: DnsRecord[];
   /** Epoch ms of the last check, or null. */
   checkedAt: number | null;
+  /** Epoch ms when a domain that has never been Live is released (7 days after it was added), else null. */
+  releasesAt: number | null;
 };
 
 export type PublishAddress = {

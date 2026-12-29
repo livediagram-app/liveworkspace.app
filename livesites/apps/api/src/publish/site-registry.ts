@@ -49,6 +49,18 @@ export class SiteRegistry extends DurableObject<Env> {
   unpublish(siteId: string) {
     return this.core.unpublish(siteId);
   }
+  trash(siteId: string) {
+    return this.core.trash(siteId);
+  }
+  untrash(siteId: string) {
+    return this.core.untrash(siteId);
+  }
+  unverifiedDomains(before: number, limit?: number) {
+    return this.core.unverifiedDomains(before, limit);
+  }
+  releaseDomain(siteId: string, hostname: string) {
+    return this.core.releaseDomain(siteId, hostname);
+  }
   changeName(siteId: string, name: string) {
     return this.core.changeName(siteId, name);
   }

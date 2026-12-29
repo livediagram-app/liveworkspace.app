@@ -43,12 +43,19 @@ import {
 } from '@livesites/api-schema/publish';
 import type { ConnectedReader } from '@liveworkspace/connected-content';
 import { readConnected } from '../connected/publish-connected';
-import { HISTORY_SHOWN, HOUR_MS, KEEP_BUILDS, PUBLISH_PER_HOUR, UPLOAD_BATCH } from './constants';
+import {
+  DOMAIN_UNVERIFIED_RELEASE_MS,
+  HISTORY_SHOWN,
+  HOUR_MS,
+  KEEP_BUILDS,
+  PUBLISH_PER_HOUR,
+  UPLOAD_BATCH,
+} from './constants';
 import { ensureFonts } from './fonts';
 import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
 import { ensureVideos, fetchWebVideo } from './videos';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
-import type { GoLive, GoLiveResult, RegistrySite } from './registry-core';
+import type { GoLive, GoLiveResult, RegistrySite, UnverifiedDomain } from './registry-core';
 
 /** The registry's methods publishing calls: the Durable Object's stub, or its core in tests. */
 export type RegistryApi = {
@@ -77,6 +84,10 @@ export type RegistryApi = {
   ): Promise<RegistrySite | null>;
   removeDomain(siteId: string): Promise<RegistrySite | null>;
   setBadge(siteId: string, show: boolean): Promise<RegistrySite | null>;
+  trash(siteId: string): Promise<RegistrySite | null>;
+  untrash(siteId: string): Promise<RegistrySite | null>;
+  unverifiedDomains(before: number, limit?: number): Promise<UnverifiedDomain[]>;
+  releaseDomain(siteId: string, hostname: string): Promise<boolean>;
 };
 
 export type PublishContext = {
@@ -227,6 +238,11 @@ function domainOf(reg: RegistrySite | null): DomainStatus | null {
     detail: reg.domain.detail,
     records,
     checkedAt: reg.domain.checkedAt,
+    // Never Live yet: when the daily sweep releases it (custom-domains.md "A domain that never connects is released").
+    releasesAt:
+      reg.domain.verifiedAt === null && reg.domain.addedAt !== null
+        ? reg.domain.addedAt + DOMAIN_UNVERIFIED_RELEASE_MS
+        : null,
   };
 }
 

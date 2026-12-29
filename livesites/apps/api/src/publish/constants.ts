@@ -14,6 +14,8 @@ export const NAME_HOLD_MS = 30 * DAY;
 export const UNPUBLISHED_RELEASE_MS = 30 * DAY;
 /** Check Again asks Cloudflare at most this often. */
 export const DOMAIN_CHECK_FLOOR_MS = 10_000;
+// A custom domain not Live this long after it was added is released (custom-domains.md).
+export const DOMAIN_UNVERIFIED_RELEASE_MS = 7 * DAY;
 /** Reports are kept this long. */
 export const REPORT_KEEP_MS = 90 * DAY;
 /** The automatic hold: this many networks reporting one free site within the window, one of them seriously. */

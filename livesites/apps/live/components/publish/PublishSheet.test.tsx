@@ -47,6 +47,7 @@ const domain = (over: Partial<DomainStatus>): DomainStatus => ({
   detail: null,
   records: [{ type: 'CNAME', name: 'www', value: 'sites.livesites.app' }],
   checkedAt: Date.now() - 120_000,
+  releasesAt: null,
   ...over,
 });
 

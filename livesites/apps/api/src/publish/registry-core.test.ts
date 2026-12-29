@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { testRegistry } from './testing';
+import { RegistryCore } from './registry-core';
+import { nodeRegistrySql, testRegistry } from './testing';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -200,5 +201,123 @@ describe('the site registry', () => {
         network: n,
       });
     expect(core.site('s1')?.state).toBe('live');
+  });
+
+  it('takes a live site offline in the Trash and puts it back on restore, its domain kept', async () => {
+    const c = clock();
+    const { core, kv } = testRegistry(c.now);
+    await core.goLive({ siteId: 's1', owner: 'a', buildId: 'b1', name: 'binned' });
+    await core.setDomain('s1', {
+      hostname: 'www.binned.com',
+      cfId: 'cf1',
+      state: 'live',
+      detail: null,
+      records: '[]',
+    });
+    await core.trash('s1');
+    expect(kv.read('site:s1')).toMatchObject({ state: 'unpublished', buildId: 'b1' });
+    // The domain stays attached (serving the not-published page) and the name stays the site's.
+    expect(kv.read('host:www.binned.com')).toEqual({ siteId: 's1' });
+    expect(core.checkName('binned', 's2')).toEqual({ ok: false, reason: 'taken' });
+    // A repeated standing changes nothing.
+    await core.trash('s1');
+    c.advance(3 * DAY);
+    await core.untrash('s1');
+    expect(kv.read('site:s1')).toMatchObject({
+      state: 'live',
+      buildId: 'b1',
+      primary: 'www.binned.com',
+    });
+    expect(core.site('s1')?.unpublishedAt).toBeNull();
+    // A restore with nothing remembered (a move, or a second restore) changes nothing.
+    await core.unpublish('s1');
+    await core.untrash('s1');
+    expect(kv.read('site:s1')).toMatchObject({ state: 'unpublished' });
+  });
+
+  it('leaves a site not live when trashed as it was on restore', async () => {
+    const { core, kv } = testRegistry();
+    await core.goLive({ siteId: 's1', owner: 'a', buildId: 'b1', name: 'off' });
+    await core.unpublish('s1');
+    await core.trash('s1');
+    await core.untrash('s1');
+    expect(kv.read('site:s1')).toMatchObject({ state: 'unpublished' });
+    await core.goLive({ siteId: 's2', owner: 'a', buildId: 'b1', name: 'held' });
+    await core.moderate('s2', 'hold', null, 'moderator');
+    await core.trash('s2');
+    await core.untrash('s2');
+    expect(kv.read('site:s2')).toMatchObject({ state: 'suspended' });
+    expect(await core.trash('nope')).toBeNull();
+    expect(await core.untrash('nope')).toBeNull();
+  });
+
+  it('keeps a site trashed past its name unpublished on restore', async () => {
+    const c = clock();
+    const { core, kv } = testRegistry(c.now);
+    await core.goLive({ siteId: 's1', owner: 'a', buildId: 'b1', name: 'late' });
+    await core.trash('s1');
+    c.advance(31 * DAY);
+    await core.untrash('s1');
+    expect(kv.read('site:s1')).toMatchObject({ state: 'unpublished' });
+    expect(core.site('s1')?.name).toBeNull();
+    // Its next publish is a fresh one, needing a name, and clears what the Trash remembered.
+    await core.goLive({ siteId: 's1', owner: 'a', buildId: 'b2', name: 'later' });
+    await core.unpublish('s1');
+    await core.untrash('s1');
+    expect(kv.read('site:s1')).toMatchObject({ state: 'unpublished' });
+  });
+
+  it('lists domains never Live past their cut-off and frees one only while it still is', async () => {
+    const c = clock();
+    const { core, kv } = testRegistry(c.now);
+    const added = c.now();
+    for (const [id, host] of [
+      ['s1', 'www.one.com'],
+      ['s2', 'www.two.com'],
+    ] as const) {
+      await core.goLive({ siteId: id, owner: 'a', buildId: 'b1', name: `site-${id}` });
+      await core.setDomain(id, {
+        hostname: host,
+        cfId: `cf-${id}`,
+        state: 'waiting_dns',
+        detail: null,
+        records: '[]',
+      });
+    }
+    expect(core.site('s1')?.domain).toMatchObject({ addedAt: added, verifiedAt: null });
+    // s2 goes Live once, then breaks: it is never released by the sweep.
+    await core.updateDomain('s2', { state: 'live', detail: null, records: null });
+    await core.updateDomain('s2', { state: 'dns_error', detail: 'x', records: null });
+    expect(core.site('s2')?.domain?.verifiedAt).toBe(added);
+    expect(core.unverifiedDomains(added - 1)).toEqual([]);
+    c.advance(8 * DAY);
+    expect(core.unverifiedDomains(c.now() - 7 * DAY)).toEqual([
+      { siteId: 's1', hostname: 'www.one.com', cfId: 'cf-s1' },
+    ]);
+    // A hostname the site no longer holds, or one that went Live, stays.
+    expect(await core.releaseDomain('s1', 'www.other.com')).toBe(false);
+    expect(await core.releaseDomain('s2', 'www.two.com')).toBe(false);
+    expect(await core.releaseDomain('s1', 'www.one.com')).toBe(true);
+    expect(kv.read('host:www.one.com')).toBeNull();
+    expect(core.site('s1')?.domain).toBeNull();
+    expect(core.siteOfHost('www.one.com')).toBeNull();
+  });
+
+  it('adds the newer columns to a registry made before them', async () => {
+    const sql = nodeRegistrySql();
+    sql.script(`CREATE TABLE domains (hostname TEXT PRIMARY KEY, site_id TEXT NOT NULL UNIQUE, cf_id TEXT,
+      status TEXT NOT NULL, detail TEXT, records TEXT, checked_at INTEGER);
+      CREATE TABLE sites (site_id TEXT PRIMARY KEY, owner TEXT NOT NULL, state TEXT NOT NULL, build_id TEXT, name TEXT,
+      primary_host TEXT, free INTEGER NOT NULL DEFAULT 1, show_badge INTEGER NOT NULL DEFAULT 1, frame_origins TEXT,
+      version INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, unpublished_at INTEGER);
+      INSERT INTO sites (site_id, owner, state, build_id, name, primary_host, updated_at)
+        VALUES ('s1', 'a', 'live', 'b1', 'old', 'www.old.com', 1), ('s2', 'a', 'live', 'b1', 'new', 'new.livesites.app', 1);
+      INSERT INTO domains (hostname, site_id, cf_id, status) VALUES ('www.old.com', 's1', 'cf1', 'live'),
+        ('www.new.com', 's2', 'cf2', 'waiting_dns');`);
+    const core = new RegistryCore(sql, null, 'livesites.app', () => 5_000);
+    expect(core.site('s1')?.domain).toMatchObject({ addedAt: 5_000, verifiedAt: 5_000 });
+    expect(core.site('s2')?.domain).toMatchObject({ addedAt: 5_000, verifiedAt: null });
+    await core.trash('s2');
+    expect(core.site('s2')?.state).toBe('unpublished');
   });
 });

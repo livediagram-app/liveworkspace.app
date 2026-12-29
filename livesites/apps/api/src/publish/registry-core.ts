@@ -29,6 +29,14 @@ import {
   UNPUBLISHED_RELEASE_MS,
 } from './constants';
 
+// Columns added to a table after it was first made: `CREATE TABLE IF NOT EXISTS` never adds them to a registry that
+// already has the table, so ensure() adds each one missing (the registry's own SQLite, no D1 migration).
+const ADDED_COLUMNS: { table: string; column: string; ddl: string }[] = [
+  { table: 'domains', column: 'added_at', ddl: 'added_at INTEGER' },
+  { table: 'domains', column: 'verified_at', ddl: 'verified_at INTEGER' },
+  { table: 'sites', column: 'trashed_live', ddl: 'trashed_live INTEGER NOT NULL DEFAULT 0' },
+];
+
 /** The slice of SQLite the registry uses: `SqlStorage.exec` in the Durable Object, node's SQLite in tests. */
 export type RegistrySql = {
   rows<T>(query: string, ...bindings: unknown[]): T[];
@@ -54,7 +62,9 @@ CREATE TABLE IF NOT EXISTS domains (
   status     TEXT NOT NULL,
   detail     TEXT,
   records    TEXT,
-  checked_at INTEGER
+  checked_at INTEGER,
+  added_at   INTEGER,
+  verified_at INTEGER
 );
 CREATE TABLE IF NOT EXISTS sites (
   site_id        TEXT PRIMARY KEY,
@@ -68,7 +78,8 @@ CREATE TABLE IF NOT EXISTS sites (
   frame_origins  TEXT,
   version        INTEGER NOT NULL DEFAULT 0,
   updated_at     INTEGER NOT NULL,
-  unpublished_at INTEGER
+  unpublished_at INTEGER,
+  trashed_live   INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS reports (
   id      TEXT PRIMARY KEY,
@@ -105,6 +116,7 @@ type SiteRow = {
   version: number;
   updated_at: number;
   unpublished_at: number | null;
+  trashed_live: number;
 };
 
 type DomainRow = {
@@ -115,6 +127,8 @@ type DomainRow = {
   detail: string | null;
   records: string | null;
   checked_at: number | null;
+  added_at: number | null;
+  verified_at: number | null;
 };
 
 export type RegistrySite = {
@@ -133,8 +147,15 @@ export type RegistrySite = {
     detail: string | null;
     records: string | null;
     checkedAt: number | null;
+    /** When the hostname was claimed, and when it first went Live (null before): an unverified one is released
+     *  7 days after it was added (custom-domains.md "A domain that never connects is released"). */
+    addedAt: number | null;
+    verifiedAt: number | null;
   } | null;
 };
+
+/** A claim the release sweep may free: never Live, added before its cut-off. */
+export type UnverifiedDomain = { siteId: string; hostname: string; cfId: string | null };
 
 export type NameCheck = { ok: true } | { ok: false; reason: NameRefusal | 'taken' };
 
@@ -190,6 +211,21 @@ export class RegistryCore {
   private ensure() {
     if (this.ready) return;
     this.sql.script(SCHEMA);
+    for (const { table, column, ddl } of ADDED_COLUMNS) {
+      const has = this.sql
+        .rows<{ name: string }>(`PRAGMA table_info(${table})`)
+        .some((c) => c.name === column);
+      if (has) continue;
+      this.sql.run(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+      // A claim from before the column gets its 7 days from now; one already Live counts as verified.
+      if (column === 'added_at')
+        this.sql.run('UPDATE domains SET added_at = ? WHERE added_at IS NULL', this.now());
+      if (column === 'verified_at')
+        this.sql.run(
+          "UPDATE domains SET verified_at = ? WHERE verified_at IS NULL AND status = 'live'",
+          this.now(),
+        );
+    }
     this.ready = true;
   }
 
@@ -226,6 +262,8 @@ export class RegistryCore {
             detail: d.detail,
             records: d.records,
             checkedAt: d.checked_at,
+            addedAt: d.added_at,
+            verifiedAt: d.verified_at,
           }
         : null,
     };
@@ -330,7 +368,7 @@ export class RegistryCore {
       } else {
         this.sql.run(
           `UPDATE sites SET state = 'live', build_id = ?, name = ?, primary_host = COALESCE(?, primary_host), owner = ?,
-             unpublished_at = NULL, version = version + 1, updated_at = ? WHERE site_id = ?`,
+             unpublished_at = NULL, trashed_live = 0, version = version + 1, updated_at = ? WHERE site_id = ?`,
           input.buildId,
           name,
           this.domainRow(input.siteId)?.status === 'live' ? null : this.freeHost(name),
@@ -341,7 +379,7 @@ export class RegistryCore {
       }
     } else {
       this.sql.run(
-        `UPDATE sites SET state = 'live', build_id = ?, owner = ?, unpublished_at = NULL, version = version + 1,
+        `UPDATE sites SET state = 'live', build_id = ?, owner = ?, unpublished_at = NULL, trashed_live = 0, version = version + 1,
            updated_at = ? WHERE site_id = ?`,
         input.buildId,
         input.owner,
@@ -367,6 +405,48 @@ export class RegistryCore {
         siteId,
       );
     }
+    this.sql.run('UPDATE sites SET trashed_live = 0 WHERE site_id = ?', siteId);
+    await this.syncSite(siteId);
+    return this.site(siteId);
+  }
+
+  /** A site moved to the Trash (publishing.md "A site in the Trash"): a live one goes offline as Unpublish takes it,
+   *  remembered as live when trashed; anything else is left as it is. Repeating it changes nothing. */
+  async trash(siteId: string): Promise<RegistrySite | null> {
+    this.ensure();
+    const row = this.siteRow(siteId);
+    if (!row) return null;
+    if (row.state === 'live') {
+      const now = this.now();
+      this.sql.run(
+        "UPDATE sites SET state = 'unpublished', unpublished_at = ?, trashed_live = 1, version = version + 1, updated_at = ? WHERE site_id = ?",
+        now,
+        now,
+        siteId,
+      );
+      await this.syncSite(siteId);
+    }
+    return this.site(siteId);
+  }
+
+  /** A site restored from the Trash: one live when trashed is live again on its last build, at its name, when it
+   *  still has both; anything else is left as it is. Repeating it changes nothing. */
+  async untrash(siteId: string): Promise<RegistrySite | null> {
+    this.ensure();
+    const released = this.release();
+    const row = this.siteRow(siteId);
+    if (!row) return null;
+    if (row.trashed_live === 1) {
+      const back = row.state === 'unpublished' && !!row.name && !!row.build_id;
+      this.sql.run(
+        back
+          ? "UPDATE sites SET state = 'live', unpublished_at = NULL, trashed_live = 0, version = version + 1, updated_at = ? WHERE site_id = ?"
+          : 'UPDATE sites SET trashed_live = 0, updated_at = ? WHERE site_id = ?',
+        this.now(),
+        siteId,
+      );
+    }
+    await this.dropHosts(released);
     await this.syncSite(siteId);
     return this.site(siteId);
   }
@@ -441,17 +521,23 @@ export class RegistryCore {
       this.sql.run('DELETE FROM domains WHERE site_id = ?', siteId);
       await this.kv?.delete(hostKey(previous.hostname));
     }
+    // A new claim starts its 7 days; the same hostname set again (Connect repeated) keeps the ones it had.
+    const now = this.now();
     this.sql.run(
-      `INSERT INTO domains (hostname, site_id, cf_id, status, detail, records, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO domains (hostname, site_id, cf_id, status, detail, records, checked_at, added_at, verified_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (hostname) DO UPDATE SET cf_id = excluded.cf_id, status = excluded.status, detail = excluded.detail,
-         records = excluded.records, checked_at = excluded.checked_at`,
+         records = excluded.records, checked_at = excluded.checked_at,
+         verified_at = COALESCE(domains.verified_at, excluded.verified_at)`,
       domain.hostname,
       siteId,
       domain.cfId,
       domain.state,
       domain.detail,
       domain.records,
-      this.now(),
+      now,
+      now,
+      domain.state === 'live' ? now : null,
     );
     this.applyPrimary(siteId);
     await this.syncSite(siteId);
@@ -466,11 +552,13 @@ export class RegistryCore {
     this.ensure();
     if (!this.domainRow(siteId)) return this.site(siteId);
     this.sql.run(
-      'UPDATE domains SET status = ?, detail = ?, records = COALESCE(?, records), checked_at = ? WHERE site_id = ?',
+      `UPDATE domains SET status = ?, detail = ?, records = COALESCE(?, records), checked_at = ?,
+         verified_at = COALESCE(verified_at, ?) WHERE site_id = ?`,
       update.state,
       update.detail,
       update.records,
       this.now(),
+      update.state === 'live' ? this.now() : null,
       siteId,
     );
     this.applyPrimary(siteId);
@@ -489,6 +577,29 @@ export class RegistryCore {
     }
     await this.syncSite(siteId);
     return this.site(siteId);
+  }
+
+  /** Claims never Live that were added at or before `before` (the release sweep's cut-off), oldest first. */
+  unverifiedDomains(before: number, limit = 100): UnverifiedDomain[] {
+    this.ensure();
+    return this.sql
+      .rows<{ site_id: string; hostname: string; cf_id: string | null }>(
+        `SELECT site_id, hostname, cf_id FROM domains
+          WHERE verified_at IS NULL AND added_at IS NOT NULL AND added_at <= ? ORDER BY added_at LIMIT ?`,
+        before,
+        limit,
+      )
+      .map((r) => ({ siteId: r.site_id, hostname: r.hostname, cfId: r.cf_id }));
+  }
+
+  /** Frees a claim the sweep released at Cloudflare, only while the site still holds that hostname unverified (one
+   *  that went Live, or was replaced, meanwhile stays). Answers whether it went. */
+  async releaseDomain(siteId: string, hostname: string): Promise<boolean> {
+    this.ensure();
+    const d = this.domainRow(siteId);
+    if (!d || d.hostname !== hostname || d.verified_at !== null) return false;
+    await this.removeDomain(siteId);
+    return true;
   }
 
   /** The primary address: the custom domain once Live, else the free one. */

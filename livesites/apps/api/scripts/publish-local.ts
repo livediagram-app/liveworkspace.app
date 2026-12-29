@@ -58,6 +58,10 @@ try {
     updateDomain: (id, u) => core.updateDomain(id, u),
     removeDomain: (id) => core.removeDomain(id),
     setBadge: async (id, show) => core.setBadge(id, show),
+    trash: (id) => core.trash(id),
+    untrash: (id) => core.untrash(id),
+    unverifiedDomains: async (before, limit) => core.unverifiedDomains(before, limit),
+    releaseDomain: (id, h) => core.releaseDomain(id, h),
   };
 
   const pc = {
