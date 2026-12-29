@@ -261,6 +261,24 @@ describe('publishing a site', () => {
     ).rejects.toMatchObject({ error: 'not_found' });
   });
 
+  it("never rolls a Free owner back to a build that hides the line (Pro's)", async () => {
+    const { pc, registry, advance } = setUp();
+    const pro: PublishContext = { ...pc, pro: true };
+    await publishSite(pro, { name: 'downgraded', by: 'user_o', byName: 'Ada' }, () => {});
+    await registry.api.setBadge('site-1', false);
+    advance(1000);
+    const hidden = await publishSite(pro, { by: 'user_o', byName: 'Ada' }, () => {});
+    advance(1000);
+    const free: PublishContext = { ...pc, pro: false };
+    await publishSite(free, { by: 'user_o', byName: 'Ada' }, () => {});
+    advance(1000);
+    await expect(
+      rollBack(free, { buildId: hidden.buildId, by: 'user_o', byName: 'Ada' }),
+    ).rejects.toMatchObject({ error: 'custom_domain_needs_pro', status: 403 });
+    await rollBack(pro, { buildId: hidden.buildId, by: 'user_o', byName: 'Ada' });
+    expect(registry.kv.read('site:site-1')).toMatchObject({ buildId: hidden.buildId });
+  });
+
   it(`keeps the files of the newest ${KEEP_BUILDS} builds only`, async () => {
     const { pc, objects, advance, status } = setUp();
     const ids: string[] = [];

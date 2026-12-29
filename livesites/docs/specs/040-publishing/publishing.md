@@ -82,6 +82,9 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
   build runs, so it is instant. Roll Back is itself a history entry naming the publish it went back to ("Rolled back to 14 December, 10:42
   by Thomas"), with no page count or weight of its own.
 - A build older than the last 10 has its files deleted; its history line stays, without Roll Back.
+- A build's "Built with livesites" line is in its files, so an owner on Free can't Roll Back to one built without it
+  on Pro: the server refuses ("That version hides "Built with livesites", which comes with Pro. Publish again to put
+  it back with the line.").
 
 ### Unpublish
 

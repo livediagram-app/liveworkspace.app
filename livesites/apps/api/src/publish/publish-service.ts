@@ -573,6 +573,13 @@ export async function rollBack(
     .first<BuildRow>();
   if (!row || row.kept !== 1)
     throw new PublishFailure('not_found', "That version isn't kept any more.", 404);
+  // A build's badge is in its files: one built without the line while the owner had Pro can't go back live on Free.
+  if (pc.pro === false && (JSON.parse(row.manifest || '{}') as StoredManifest).badge === false)
+    throw new PublishFailure(
+      'custom_domain_needs_pro',
+      'That version hides "Built with livesites", which comes with Pro. Publish again to put it back with the line.',
+      403,
+    );
   const now = pc.now();
   const recent = await pc.db
     .prepare('SELECT COUNT(*) AS n FROM publish_builds WHERE at > ?')
