@@ -8,6 +8,7 @@ import { animAttrs, risesByWord, riseWordsHtml } from './animation';
 import { artSvg, iconSvg } from './render-art';
 import { backdropHtml } from './render-backdrop';
 import { isLogo, logoHtml, logoShows, marqueeHtml } from './render-logo';
+import { resolveProps } from './breakpoints';
 import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute, isRouteShape } from './routes';
 import { pageParents } from './site-map';
@@ -94,7 +95,32 @@ type Ctx = {
   /** A published Contact section being drawn: its id, whether its form is drawn yet, and whether a node is inside it
    *  (contact.ts). */
   contact?: { sid: string; drawn: boolean; inside: boolean };
+  /** The header being drawn's buttons hidden from its row at Tablet or Phone, drawn again at its menu's foot. */
+  menuButtons?: string;
 };
+
+/** A header's buttons hidden from its row at a smaller width, for the foot of its phone menu (section-library.md "A
+ *  header's hidden button is in its menu"): each a plain copy in its own style, shown (`ls-ma-t`, `ls-ma-p`) only at
+ *  the widths that hide it. A button hidden at Desktop too, or with no link, is left out. */
+function menuButtonsHtml(root: SiteNode, ctx: Ctx): string {
+  const out: string[] = [];
+  const walk = (n: SiteNode) => {
+    if (n.type === 'button' && !n.props.hidden) {
+      const href = hrefOf(n.props.link, ctx);
+      const at = [
+        resolveProps(n, 'tablet').hidden ? ' ls-ma-t' : '',
+        resolveProps(n, 'phone').hidden ? ' ls-ma-p' : '',
+      ].join('');
+      if (href && at)
+        out.push(
+          `<a class="ls-btn ls-btn-${n.props.variant ?? 'primary'}${at}" href="${escapeHtml(href)}">${wordsHtml(n.props.text ?? '')}</a>`,
+        );
+    }
+    for (const c of n.children ?? []) if (!hiddenEverywhere(c)) walk(c);
+  };
+  walk(root);
+  return out.length ? `<div class="ls-menu-acts">${out.join('')}</div>` : '';
+}
 
 const hasField = (n: SiteNode): boolean => n.type === 'field' || (n.children ?? []).some(hasField);
 
@@ -193,7 +219,7 @@ function navHtml(node: SiteNode, ctx: Ctx): string {
     )
     .join('');
   const menu = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
-  return `<nav ${attrs(node, 'ls-nav', ctx)} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${menuLinks}</div></details></nav>`;
+  return `<nav ${attrs(node, 'ls-nav', ctx)} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${menuLinks}${ctx.menuButtons ?? ''}</div></details></nav>`;
 }
 
 function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
@@ -228,8 +254,10 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const whole = !!contact && (node.children ?? []).some((c) => c.type === 'field');
       if (contact && whole) contact.drawn = contact.inside = true;
       ctx.contact = contact;
+      ctx.menuButtons = section?.kind === 'header' ? menuButtonsHtml(node, ctx) : undefined;
       const inner = kids();
       ctx.contact = undefined;
+      ctx.menuButtons = undefined;
       const body =
         contact && whole
           ? `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${contact.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form class="ls-cf" data-form="${contact.sid}" method="post" action="${contactAction(contact.sid)}">${contactHidden(contact.sid)}${inner}<div class="ls-cx-failed" id="form-error-${contact.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></form></div>`

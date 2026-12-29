@@ -490,7 +490,13 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
     `${R} .ls-menu>summary svg{width:22px;height:22px}`,
     `${R} .ls-menu-links{position:absolute;right:0;top:52px;z-index:5;min-width:200px;display:flex;flex-direction:column;padding:8px;background:var(--ls-background);color:var(--ls-text);border:1px solid var(--ls-border);border-radius:var(--ls-r);box-shadow:0 12px 32px rgb(0 0 0 / 0.14)}`,
     `${R} .ls-menu-links a{padding:12px;text-decoration:none;border-radius:var(--ls-r-sm)}`,
-    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-nav{--ls-nav-links:none;--ls-nav-menu:block}}`,
+    // A header's buttons hidden from its row, at its menu's foot only at the widths that hide them (render-html.ts
+    // menuButtonsHtml); the Phone rules follow Tablet's, so a button shown again at Phone leaves the menu there.
+    `${R} .ls-menu-acts{display:none;flex-direction:column;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--ls-border)}`,
+    `${R} .ls-menu-links .ls-menu-acts>.ls-btn{display:none;width:100%;padding:12px 22px}`,
+    `${R} .ls-menu-links .ls-menu-acts>.ls-btn-ghost{padding-inline:0}`,
+    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px){${R} .ls-menu-acts:has(>.ls-ma-t){display:flex}${R} .ls-menu-links .ls-menu-acts>.ls-ma-t{display:flex}}`,
+    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-nav{--ls-nav-links:none;--ls-nav-menu:block}${R} .ls-menu-acts{display:none}${R} .ls-menu-acts:has(>.ls-ma-p){display:flex}${R} .ls-menu-links .ls-menu-acts>.ls-btn{display:none}${R} .ls-menu-links .ls-menu-acts>.ls-ma-p{display:flex}}`,
     `${R} .ls-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;width:100%}`,
     `${R} .ls-field :where(input,textarea,select){font:400 16px/1.4 var(--ls-body-font);padding:13px 16px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);background:var(--ls-background);color:var(--ls-text);width:100%}`,
     `${R} .ls-field textarea{min-height:120px;resize:vertical}`,

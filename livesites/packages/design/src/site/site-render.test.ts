@@ -399,3 +399,55 @@ describe('nested pages in the header', () => {
     expect(html()).not.toMatch(/<a[^>]*style=/);
   });
 });
+
+describe("a header's hidden button in its menu", () => {
+  const header = (button: SiteNode): Site => {
+    const s = siteWith([
+      {
+        id: 'row',
+        type: 'stack',
+        props: { direction: 'row' },
+        children: [{ id: 'nav', type: 'nav', props: {} }, button],
+      },
+    ]);
+    s.sections[0]!.kind = 'header';
+    return s;
+  };
+  const book = (over: Partial<SiteNode> = {}): SiteNode => ({
+    id: 'book',
+    type: 'button',
+    props: { text: 'Book a Table', link: { kind: 'url', url: 'https://example.com/book' } },
+    overrides: { phone: { hidden: true } },
+    ...over,
+  });
+  const menuOf = (s: Site) => {
+    const out = renderSectionHtml(s, s.sections[0]!, { pageId: 'home' });
+    return out.slice(out.indexOf('ls-menu-links'), out.indexOf('</details>'));
+  };
+
+  it('draws a button hidden at Phone at the menu foot, as a button, only at Phone', () => {
+    expect(menuOf(header(book()))).toMatch(
+      /<div class="ls-menu-acts"><a class="ls-btn ls-btn-primary ls-ma-p" href="https:\/\/example\.com\/book">Book a Table<\/a><\/div>/,
+    );
+  });
+
+  it('marks one hidden from Tablet for both smaller widths', () => {
+    expect(menuOf(header(book({ overrides: { tablet: { hidden: true } } })))).toContain(
+      'ls-btn ls-btn-primary ls-ma-t ls-ma-p',
+    );
+  });
+
+  it('leaves out a button shown everywhere, hidden everywhere or with no link', () => {
+    expect(menuOf(header(book({ overrides: undefined })))).not.toContain('ls-menu-acts');
+    expect(menuOf(header(book({ props: { text: 'Book', hidden: true } })))).not.toContain(
+      'ls-menu-acts',
+    );
+    expect(menuOf(header(book({ props: { text: 'Book' } })))).not.toContain('ls-menu-acts');
+  });
+
+  it('draws no menu buttons outside a header', () => {
+    const s = header(book());
+    s.sections[0]!.kind = 'features';
+    expect(menuOf(s)).not.toContain('ls-menu-acts');
+  });
+});
