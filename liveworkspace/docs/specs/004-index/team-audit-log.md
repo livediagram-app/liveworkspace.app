@@ -124,6 +124,56 @@ accounts says the reader is an admin, and the read would refuse them anyway.
 - **Read when its tab opens**: nothing is read until then. A note heads it: "Only admins see the Audit Log: who
   joined, left or changed role, what was shared, moved or deleted, and every approval and connection. Kept for a
   year."
+- **One toolbar row** above the list, no card of its own (Work Tracker 2029, Thomas's pick: Direction A, One Toolbar
+  Row): **Person**, **Event**, then the dates as "From [day] to [day]" with **one Clear** for both, and **Clear
+  Filters** at the row's end while any is set. Each control is sized to what it holds, its name inside its box
+  ("Person Everyone", "Event All Events"): Person is at most 14rem wide and cuts a long name with an ellipsis, Event
+  at most 13rem, and each date box is a fixed 8.75rem that always shows a whole date, empty or set, at every width
+  (the box no longer keeps room for a Clear of its own). A set filter is tinted in the brand's colour, light and
+  dark, so what is on is plain at a glance. Each change reads the first page again. Where the pane is narrower than
+  42rem (a narrow window, a phone) the fields fold behind a **Filters** button with a count of the filters set
+  (Clear Filters beside it while any is), and a line under the row says in words what is on ("Ann Lee, Share Link
+  Made, 1 Dec 2026 to 29 Dec 2026"). Filters opens a popover under it, and on a phone a bottom sheet (the shared
+  `ResponsivePopover`): Person and Event full width, From and To side by side, **Clear Dates**, then **Clear All**
+  and **Done**; each change applies at once, as on the row.
+  - **Person**: who did it: Everyone, the team's joined members by name, then anyone else the loaded rows name, such
+    as a member who has left. **Event**: All Events, or one kind by its label, grouped People, the host app's own
+    items in its word (Canvases, Plans, Documents, Designs, Spaces) and Connections. **From** and **To**: whole days
+    in the reader's time zone, both included (To is sent as the next day's midnight). There is no filter by whom an
+    event is about (`IDX32`). A From after To is turned round, never refused. A day not on the calendar (2026-02-31)
+    bounds nothing, never rolling into the next month.
+  - **Help and Export CSV sit at the right end of the tab bar** from `lg`, as the Files list's controls do ([The
+    toolbar](one-explorer.md#the-toolbar)): Help is the Explorer's Help button (the help glyph and "Help"), Export
+    CSV a secondary button with the download glyph. Below `lg` they stand at the toolbar row's right end, Help as a
+    bordered glyph button ("Help: the Audit Log" to assistive technology). An organisation's Audit Log tab draws the
+    same bar, its tab bar holding the same slot.
+  - **No count in the bar.** The list's foot says in words how much it shows: "Showing the newest 50 events" while
+    older ones remain (with **Show Older Events** beside it), and once the list is whole "All 24 events these
+    filters match", or "All 24 events from the last year" with no filter set ("The one event ..." for one). No
+    total is counted on the server: a large team's year would be slow to count.
+- **Each row**: its id, kind and app; who did it (`actor`: their id and name) and whom a team event is about
+  (`subject`); the document's id and its name then; the event's detail; and when. An invitation's row has no
+  `subject` and no `detail.personId` (its `detail.memberName`, the address typed, says whom), in the JSON and the
+  CSV alike.
+- **Names come from accounts** on each read, as the person is named now, members who have left included (they still
+  have an account). A name accounts doesn't know falls back to the one accounts sent with the event; a closed
+  account's rows read `deleted` with no name, as everywhere else.
+
+`GET /team-audit?team=<id>&format=csv` is the same read as a CSV file (the same filters), for a spreadsheet: one row
+per event, newest first, with the time (UTC, ISO 8601), kind, app, who did it, whom it is about, the document and the
+detail, each with its id. One file holds at most 10,000 rows; when more match, the response says where the next file
+starts (`X-Next-Cursor`, passed back as `cursor`), so a year of a busy team is a few files, or a narrower date range.
+A cell a spreadsheet would run as a formula is opened with an apostrophe.
+
+## The Audit Log on a team's page
+
+A team's admins read the log in the Explorer, on the team's page (`/explorer/team?id=<id>&tab=audit`, in every app),
+in its **Audit Log** tab. A member never sees the tab, and its address opens People for them: it is drawn only when
+accounts says the reader is an admin, and the read would refuse them anyway.
+
+- **Read when its tab opens**: nothing is read until then. A note heads it: "Only admins see the Audit Log: who
+  joined, left or changed role, what was shared, moved or deleted, and every approval and connection. Kept for a
+  year."
 - **Filters**, in one card above the list with the count ("24 events"), Help and **Export CSV**, each reading the first page again (on a phone the four fields fold behind a **Filters** button, "Filters On" while any is set): **Person** (who did it: Everyone, the team's joined
   members by name, then anyone else the loaded rows name, such as a member who has left), **Event** (All Events, or
   one kind by its label, grouped People, the host app's own items in its word (Canvases, Plans, Documents, Designs,
@@ -154,8 +204,8 @@ accounts says the reader is an admin, and the read would refuse them anyway.
   `trashed` row), since it opens only once restored. A row with no document id (older rows, a team's own event, a
   connection's, whose bold word is the address) stays plain text, and so does every name while its lookup is
   pending or if it fails.
-- **Pages**: 50 rows, then **Show Older Events** for the next page. One that fails keeps the rows and says so, with
-  Try again.
+- **Pages**: 50 rows, then **Show Older Events** in the list's foot for the next page. One that fails keeps the rows
+  and says so, with Try again, in the foot's place.
 - **Export CSV** saves every row the filters match as one file, `<team>-audit-log-<YYYY-MM-DD>.csv`: it reads the
   CSV a file at a time (10,000 rows), follows `X-Next-Cursor` to the next, and joins them under one header, with a
   byte-order mark. At most 20 files (200,000 rows) are joined; past that, the file holds the newest 200,000 and a
@@ -166,8 +216,9 @@ accounts says the reader is an admin, and the read would refuse them anyway.
   the click, before any read, and the file is written a CSV file (10,000 rows) at a time, so the largest export never
   holds its 200,000 rows (about 40 MB of text) in memory; closing the picker cancels quietly, and a failure drops
   the half-written file. Elsewhere the files are joined and saved as one download, as before.
-- **States**: three placeholder rows while the first page loads; empty, "No audit events yet" ("Who joins or leaves,
-  shares, moves or deletes the team's documents, and the team's connections show here for a year."); nothing matching,
+- **States**: three placeholder rows while the first page loads, the toolbar already there and working; empty, "No audit events yet" ("Who joins or leaves,
+  shares, moves or deletes the team's documents, and the team's connections show here for a year.", with no filters
+  and no Export CSV to offer, Help still in its place); nothing matching,
   "No events match" with Clear Filters; refused (`403 not_team_admin`, an admin who has just stepped down), "Only the
   team's admins can see its audit log."; anything else (`503 team_audit_unavailable` included), "Couldn't load the
   audit log" with Try again.

@@ -37,7 +37,8 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 (the current site highlighted), two menus and the account control (owner, 2026-11-22: the bar had grown cluttered).
 
 - **Product**: Our Apps (`/#apps`), Organisations (`/organisations`, "Every team, run in one place"), Pricing (with
-  Pro on), Comparison (`/compare`) and Community (`/community`, every app's posts).
+  Pro on), Comparison (`/compare`), Community (`/community`, every app's posts) and Blog (`/blog`, "Guides you can use
+  today", [The Blog](#the-blog-blog)).
 - **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Build with CLI (`/cli`),
   Web Extension (`/extension`), Status (`/status`), Telemetry (`/telemetry`) and GitHub Repository (the public
   repository, "Our open source code"; owner, 2026-12-06). The three ways to reach every app from outside its tab sit
@@ -1056,6 +1057,93 @@ are `app/community/`, `components/community/` and `lib/community/`.
   sitemap). On an app's address the router makes its head the app's own, and fills each post's.
 
 Its styles are in their own stylesheet, `app/community/community.css`, so the other pages don't carry them.
+
+### The Blog (`/blog`)
+
+Guides that answer the things teams search for, each built round one or more of the apps and handing over a board,
+plan or page to open (Work Tracker 2035; Thomas picked Option 1, "Front Page", of the blog's designs). Fewer, better
+guides beat volume: a thin one weakens the site. Its parts are `app/blog/`, `components/blog/` and `lib/blog/`. It is
+pages of this site, with no Worker, route or domain of its own.
+
+**Addresses.** Every one a static page of the export:
+
+| Address               | What it is                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `/blog`               | The front page: every guide                                                                |
+| `/blog/<slug>`        | A guide, its slug short and in the words people search for (`/blog/sprint-retrospective`)  |
+| `/blog/app/<app>`     | An app's filter (`/blog/app/livediagram`): every app has one, so each chip leads somewhere |
+| `/blog/topic/<topic>` | A topic's filter (`/blog/topic/meetings`), where a guide's breadcrumb leads                |
+| `/blog/rss.xml`       | The feed                                                                                   |
+| `/blog/og/<card>.png` | Each page's share card (`blog`, `app-<app>`, `topic-<topic>`, `guide-<slug>`)              |
+
+**A guide's fields** (`lib/blog/types.ts`), written in code, one file a guide under `lib/blog/articles/`, never fetched:
+its slug and title (Title Case), the search it is written for (`searchTerm`), its description (the search result's
+line, at most 160 characters), lede and card summary; its apps, the first the one it leans on most; its topic; the day
+it was published and the day its words last changed (`published`, `updated`); its owner (the app team that keeps it
+true) and the day its claims are checked against the apps again (`reviewBy`, three months on); its picture; the Short
+Answer; its sections (paragraphs, lists, numbered steps with their minutes, tables, and where the call to open its
+board stands); its Common Questions; the call itself (`try`: its heading, line, button, the address it opens and the
+app it opens in); and Read Next's picks. Links are written `[words](href)` in the words and read left to right
+(`lib/blog/inline.ts`); every product claim links to the help article that says it (an article for two or more apps at
+`/help/…` here, one app's at that app's own `/help`), and `lib/blog/blog-content.test.ts` fails when one no longer
+exists. Read time is counted from the words at 220 a minute. The topics are Better Meetings, AI and Automation,
+Planning, Remote Work and Team Knowledge.
+
+**Front page** (`/blog`, Option 1): the hero (the eyebrow **Blog**, "Good ways of working, ready to use." with its last
+words in the front door's sky to violet gradient, and the line "Practical guides for teams, each with a board, plan or
+page you can open and make your own." beside it from `lg`, under it below), then a row of filters as chips, **All
+Guides** then each app's logo, the current one filled (it scrolls sideways on a phone). Then the newest guide as the
+**lead**, the page's width: its picture beside its apps, title, summary and "Updated <day> · <n> min read" from `lg`,
+over them below. Then **Latest Guides**, two to a row (one on a phone), each its picture over its apps, title, summary
+and date, with **RSS Feed** at the heading's end. Last, the front door's closing banner, "Try it on your own work.",
+"Every app, on one free account." and **Create Your Free Account** (back to the page after), **Open Explorer** for
+someone signed in, in the same box.
+
+**Filters.** An app's page is the front page with its chip on and only its guides. One with no guides yet keeps its
+hero and chips and says so in a card: the app's mark, "No <app> Guides Yet", "The first ones are on their way. Until
+then, start from a template or see what others have made.", **Browse Templates** (the app's `/templates`) and **See the
+Community**; it is `noindex` and left out of the sitemap until it has a guide. A topic's page names the topic in the
+hero (the eyebrow **Blog**, a link back), its line under it, and no chip on.
+
+**The guide page** (`/blog/<slug>`): a breadcrumb (**Blog** / its topic), its apps, the title, the lede, "By the
+liveworkspace Team · Updated <day> · <n> min read" and its picture beside them from `lg`. Then three columns from
+`lg`: **On This Page** (every section, the one being read marked once the page runs; a closed disclosure above the
+words below `lg`), the words (680px at most), and a card for its board, plan or page that stays in view (its name, a
+line, the button and "Free. Opens in <app>."; below `lg` the call in the words is the one). The words open with **The
+Short Answer** in a tinted box, the call to open the board stands where the guide puts it, steps are numbered in the
+colour of the guide's first app, and **Common Questions** open in place, the first open. Then **Read Next**, three
+guides (the guide's own picks first), and the closing banner.
+
+**Pictures.** 16:9, sized in container units so they keep their shape on every width: the retrospective's board drawn
+in the page (its notes, the voted one ringed, the card it became), or a still of the app at work (`public/blog/`,
+730x384 WebP, about 30 KB) set into its app's tinted ground, with the prompt drawn over it on the Claude guide. Each is
+a `role="img"` with words saying what it shows. Only the lead picture (a guide's own, and the front page's lead) loads
+at once; every other is `loading="lazy"`, with its width and height set so nothing moves when it arrives.
+
+**Static and readable.** Every blog page is static HTML from the build, the whole guide in it, so it reads with
+JavaScript off; the only script a blog page adds is On This Page's marker. Each answers Markdown to an agent like the
+site's other static pages ([Markdown for agents](markdown-for-agents.md)), without the breadcrumb, On This Page and the
+side card (`data-agent-skip`).
+
+**Search.** Each page has its own title (`<page> · liveworkspace`), description, canonical address and share card
+(the platform's card with the page's own kicker, headline and line, `lib/blog/card.ts`), and links the feed in its
+head. A guide is an Open Graph `article` with its published and modified times and its topic as its section, and
+carries schema.org **BlogPosting** (headline, description, its card as image, both dates, the organisation as author
+and publisher, read time, its topic and search terms) and a **BreadcrumbList** (Home, Blog, its topic, the guide); the
+front page carries **Blog**, listing every guide, and each filter a BreadcrumbList. The sitemap lists `/blog`, every
+guide and each filter with a guide, each with the day its newest guide last changed. A guide's title is final only once
+its search terms are checked with real volume data.
+
+**The feed** (`/blog/rss.xml`): RSS 2.0, every guide newest first with its title, address, line, topic and published
+day, and the blog's last change as `lastBuildDate`.
+
+**In the header and footer.** **Blog** is the Product menu's last row, "Guides you can use today", with an open book
+([The header](#the-header)), marked current on any blog page; and in the footer's Platform list after Community, here
+and in the All Apps help centre's footer.
+
+**Keeping it true.** Each guide names its owner and review day. The content loop checks a guide whose review day has
+passed against the apps on main and its help articles, and moves the day on. The page is public, outside any item, so
+Editor, Participant and Viewer do not apply.
 
 ### Your account (`/account/…`)
 

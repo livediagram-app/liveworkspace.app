@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Metadata } from 'next';
 import { metadata as root } from './layout';
 import { metadata as ai } from './ai/page';
+import { metadata as blog } from './blog/page';
 import { metadata as cli } from './cli/page';
 import { metadata as community } from './community/page';
 import { metadata as compare } from './compare/page';
@@ -17,6 +18,7 @@ import { metadata as terms } from './terms/page';
 // Open Graph block of its own, whose address is its canonical, never the root layout's `/` and home-page title.
 const PAGES: Record<string, Metadata> = {
   '/ai': ai,
+  '/blog': blog,
   '/cli': cli,
   '/community': community,
   '/compare': compare,

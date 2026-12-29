@@ -1,29 +1,18 @@
 'use client';
 
 // A team's Audit Log tab (liveworkspace/docs/specs/004-index/team-audit-log.md "The Audit Log on a team's page"):
-// the team's admins alone see it. It is read when the tab opens: a note on what it records, the filters (Person,
-// Event, From, To) with the count and Export CSV in one card, then the rows under day bands in another, newest
-// first, a page at a time.
+// the team's admins alone see it. It is read when the tab opens: a note on what it records, one toolbar row of
+// filters (Person, Event, From and To, Work Tracker 2029) with Help and Export CSV at the tab bar's right end, then the
+// rows under day bands in one card, newest first, a page at a time, its foot saying how much it shows.
 
-import { useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   isApp,
   TEAM_AUDIT_EVENT_LABELS,
   type TeamAuditEvent,
-  type TeamAuditEventType,
-  isTeamAuditEventType,
   type Item,
 } from '@liveworkspace/index-client';
-import {
-  Button,
-  DateInput,
-  EmptyState,
-  GlyphDisc,
-  HoverCard,
-  PictureDisc,
-  Select,
-  Tooltip,
-} from '@liveworkspace/ui';
+import { Button, EmptyState, GlyphDisc, HoverCard, PictureDisc } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import { downloadBlob } from '@liveworkspace/ui/download-blob';
@@ -42,8 +31,8 @@ import { MoreFailed } from '../MoreFailed';
 import {
   auditDetail,
   auditFileId,
-  auditGroups,
   auditPill,
+  auditFoot,
   auditSentence,
   dayRange,
   fileSlug,
@@ -52,14 +41,12 @@ import {
 import { pickCsvSink } from './csv-sink';
 import { exportAuditCsv, streamAuditCsv, useAuditLog, type AuditFilter } from './useAuditLog';
 import { useAuditFiles, type AuditFiles } from './useAuditFiles';
+import { AuditToolbar, NO_FILTERS, type Filters } from './AuditToolbar';
 
 /** An empty or refused log: on the list's own card, as the list would be. */
 const EMPTY_CARD = `${LIST_CARD} px-4 py-10`;
 
 const AUDIT_LOG_TITLE = 'Audit Log';
-
-// The two selects at the date fields' height and 13px type, so the four filters line up in one row.
-const FILTER_SELECT = 'h-[34px] text-[13px]';
 
 /** The tab's body. Drawn only for a team admin; keyed on the team by its caller. */
 export function AuditLog({
@@ -74,7 +61,7 @@ export function AuditLog({
   helpHref?: string;
 }) {
   return (
-    <div className="flex flex-col gap-4" data-audit-log={teamId}>
+    <div className="@container/audit flex flex-col gap-4" data-audit-log={teamId}>
       <p className={`m-0 flex items-start gap-2 text-[13px] leading-normal ${MUTED}`}>
         <span className="mt-0.5 text-emerald-600 dark:text-emerald-400" aria-hidden>
           <ShieldIcon size={14} />
@@ -89,18 +76,6 @@ export function AuditLog({
   );
 }
 
-type Filters = {
-  person: string;
-  // The chosen person's name, so the choice stays offered while their rows load.
-  personLabel?: string;
-  kind: TeamAuditEventType | '';
-  from?: string;
-  to?: string;
-};
-const NO_FILTERS: Filters = { person: '', kind: '' };
-
-const FIELD_LABEL = `mb-1 block text-xs font-medium ${MUTED}`;
-
 function AuditBody({
   teamId,
   teamName,
@@ -112,10 +87,8 @@ function AuditBody({
   members: readonly TeamMember[];
   helpHref?: string;
 }) {
-  const { client, kind } = useExplorer();
-  const groups = useMemo(() => auditGroups(kind.many), [kind.many]);
+  const { client } = useExplorer();
   const toast = useToast();
-  const ids = useId();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const filtered = Boolean(filters.person || filters.kind || filters.from || filters.to);
   const query = useMemo<AuditFilter>(() => {
@@ -137,10 +110,6 @@ function AuditBody({
     [members],
   );
   const [exporting, setExporting] = useState<number | null>(null);
-  // On a phone the four fields fold behind Filters, so the rows start higher; from sm: they always show.
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
-  const set = (patch: Partial<Filters>) => setFilters((was) => ({ ...was, ...patch }));
 
   async function exportCsv() {
     if (exporting !== null) return;
@@ -180,151 +149,24 @@ function AuditBody({
     }
   }
 
-  // Nothing logged yet and nothing filtered: no filters to offer (Progressive Disclosure), only the empty state.
+  // Nothing logged yet and nothing filtered: no filters or export to offer (Progressive Disclosure), only the empty
+  // state, and Help where it always stands.
   const blank = !log.loading && log.error === null && log.events.length === 0 && !filtered;
+  const nothing = !log.loading && log.error === null && log.events.length === 0;
+
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${LIST_CARD} flex flex-col gap-3 p-4 ${blank ? 'hidden' : ''}`}>
-        <div
-          role="group"
-          id={`${ids}-filters`}
-          aria-label="Filter the audit log"
-          className={`${filtersOpen ? 'grid' : 'max-sm:hidden sm:grid'} grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,9rem)_minmax(0,9rem)]`}
-        >
-          <div className="col-span-2 sm:col-span-1">
-            <label htmlFor={`${ids}-person`} className={FIELD_LABEL}>
-              Person
-            </label>
-            <Select
-              id={`${ids}-person`}
-              className="w-full"
-              selectClassName={FILTER_SELECT}
-              value={filters.person}
-              onChange={(e) => {
-                const id = e.target.value;
-                set({ person: id, personLabel: people.find((p) => p.id === id)?.label });
-              }}
-            >
-              <option value="">Everyone</option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="col-span-2 sm:col-span-1">
-            <label htmlFor={`${ids}-kind`} className={FIELD_LABEL}>
-              Event
-            </label>
-            <Select
-              id={`${ids}-kind`}
-              className="w-full"
-              selectClassName={FILTER_SELECT}
-              value={filters.kind}
-              onChange={(e) => {
-                const kind = e.target.value;
-                set({ kind: isTeamAuditEventType(kind) ? kind : '' });
-              }}
-            >
-              <option value="">All Events</option>
-              {groups.map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.kinds.map((kind) => (
-                    <option key={kind} value={kind}>
-                      {TEAM_AUDIT_EVENT_LABELS[kind]}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </Select>
-          </div>
-          <div className="min-w-0">
-            <label htmlFor={`${ids}-from`} className={FIELD_LABEL}>
-              From
-            </label>
-            <DateInput
-              id={`${ids}-from`}
-              compact
-              clearLabel="Clear From"
-              value={filters.from}
-              onCommit={(day) => set({ from: day })}
-            />
-          </div>
-          <div className="min-w-0">
-            <label htmlFor={`${ids}-to`} className={FIELD_LABEL}>
-              To
-            </label>
-            <DateInput
-              id={`${ids}-to`}
-              compact
-              clearLabel="Clear To"
-              value={filters.to}
-              onCommit={(day) => set({ to: day })}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className={`m-0 text-xs ${MUTED}`} aria-live="polite">
-            {log.loading || log.error
-              ? ' '
-              : log.events.length === 0
-                ? 'No events'
-                : `${log.events.length.toLocaleString()}${log.hasMore ? '+' : ''} ${
-                    log.events.length === 1 ? 'event' : 'events'
-                  }${filtered ? ' match' : ''}`}
-          </p>
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="secondary"
-              size="xs"
-              className="sm:hidden"
-              aria-expanded={filtersOpen}
-              aria-controls={`${ids}-filters`}
-              onClick={() => setFiltersOpen((was) => !was)}
-            >
-              {filtered ? 'Filters On' : 'Filters'}
-            </Button>
-            {filtered ? (
-              <Button variant="ghost" size="xs" onClick={() => setFilters(NO_FILTERS)}>
-                Clear Filters
-              </Button>
-            ) : null}
-            {helpHref ? (
-              <Tooltip label={'Help'}>
-                <a
-                  href={helpHref}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label="Help: the audit log"
-                  className="relative touch-target-y inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
-                >
-                  ?
-                </a>
-              </Tooltip>
-            ) : null}
-            <Button
-              variant="secondary"
-              size="xs"
-              busy={exporting !== null}
-              disabled={log.error !== null || (!log.loading && log.events.length === 0)}
-              title={
-                !log.loading && log.error === null && log.events.length === 0
-                  ? 'Nothing to export'
-                  : 'Save every event these filters match as a CSV file'
-              }
-              onClick={() => void exportCsv()}
-            >
-              {exporting === null
-                ? 'Export CSV'
-                : exporting > 0
-                  ? `Exporting… ${exporting.toLocaleString()}`
-                  : 'Exporting…'}
-            </Button>
-          </div>
-        </div>
-      </div>
+      <AuditToolbar
+        filters={filters}
+        setFilters={setFilters}
+        people={people}
+        helpHref={helpHref}
+        blank={blank}
+        nothing={nothing}
+        failed={log.error !== null}
+        exporting={exporting}
+        onExport={() => void exportCsv()}
+      />
 
       {log.loading ? (
         <AuditSkeleton />
@@ -373,14 +215,14 @@ function AuditBody({
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col">
           <div className={LIST_CARD}>
             {days.map((day) => (
               <section key={day.key} aria-label={day.label} data-audit-day={day.key}>
                 <h3 className="m-0 border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-300">
                   {day.label}
                 </h3>
-                <ul className="m-0 list-none divide-y divide-slate-100 p-0 dark:divide-slate-700/60 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-slate-100 dark:[&:not(:last-child)]:border-slate-700/60">
+                <ul className="m-0 list-none divide-y divide-slate-100 border-b border-slate-100 p-0 dark:divide-slate-700/60 dark:border-slate-700/60">
                   {day.events.map((event) => (
                     <AuditRow
                       key={event.id}
@@ -393,16 +235,22 @@ function AuditBody({
                 </ul>
               </section>
             ))}
-          </div>
-          {log.moreFailed ? (
-            <MoreFailed onRetry={log.loadMore} loading={log.loadingMore} />
-          ) : log.hasMore ? (
-            <div className="flex justify-center">
-              <Button variant="secondary" size="xs" busy={log.loadingMore} onClick={log.loadMore}>
-                {log.loadingMore ? 'Loading…' : 'Show Older Events'}
-              </Button>
+            {/* The list's foot: how much it shows in words (no total is counted), and the next page. */}
+            <div
+              data-audit-foot=""
+              className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 bg-slate-50 px-4 py-3 dark:bg-slate-900/40"
+            >
+              <p role="status" className={`m-0 text-xs ${MUTED}`}>
+                {auditFoot(log.events.length, log.hasMore, filtered)}
+              </p>
+              {log.hasMore && !log.moreFailed ? (
+                <Button variant="secondary" size="xs" busy={log.loadingMore} onClick={log.loadMore}>
+                  {log.loadingMore ? 'Loading…' : 'Show Older Events'}
+                </Button>
+              ) : null}
             </div>
-          ) : null}
+          </div>
+          {log.moreFailed ? <MoreFailed onRetry={log.loadMore} loading={log.loadingMore} /> : null}
         </div>
       )}
     </div>

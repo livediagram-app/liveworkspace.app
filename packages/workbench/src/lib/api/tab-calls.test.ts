@@ -6,11 +6,27 @@ import type { TabDraftRecord, TabDraftStore } from './tab-drafts';
 // "Drafts of unsaved changes"), over a stand-in api core and an in-memory draft store.
 
 type El = { id: string; type: string; label?: string };
-type Tab = { id: string; name: string; folder?: string; elements: El[] };
+type Tab = {
+  id: string;
+  name: string;
+  folder?: string;
+  elements: El[];
+  writing?: string;
+  knowledge?: { verifiedAt: number };
+};
 
-function setup(opts: { headers: Record<string, string> | null }) {
+const STORED_AT_4 = { id: 't1', name: 'Board', elements: [{ id: 'a', type: 'box' }], rev: 4 };
+
+function setup(opts: {
+  headers: Record<string, string> | null;
+  // The tab the api answers a GET with, and the draft store (one per browser, shared by its pages).
+  stored?: Record<string, unknown>;
+  drafts?: Map<string, TabDraftRecord>;
+  // The page goes before any write is answered.
+  unanswered?: boolean;
+}) {
   const sent: { url: string; init: RequestInit }[] = [];
-  const drafts = new Map<string, TabDraftRecord>();
+  const drafts = opts.drafts ?? new Map<string, TabDraftRecord>();
   const store: TabDraftStore = {
     read: async (key) => drafts.get(key),
     write: (key, record) => void drafts.set(key, record),
@@ -19,10 +35,9 @@ function setup(opts: { headers: Record<string, string> | null }) {
   const apiFetch = vi.fn(async (url: string, init: RequestInit = {}) => {
     sent.push({ url, init });
     if ((init.method ?? 'GET') === 'GET') {
-      return Response.json({
-        tab: { id: 't1', name: 'Board', elements: [{ id: 'a', type: 'box' }], rev: 4 },
-      });
+      return Response.json({ tab: opts.stored ?? STORED_AT_4 });
     }
+    if (opts.unanswered) return new Promise<Response>(() => {});
     return new Response(null, { status: 204 });
   });
   const calls = createTabCalls<Tab, null, unknown>({
@@ -106,5 +121,75 @@ describe('flushSavesBeacon', () => {
       'DELETE /api/documents/d1/tabs/gone',
       'PUT /api/documents/d1',
     ]);
+  });
+});
+
+// The Title lost to a reload (liveknowledge e2e knowledge-home "Yours to Review"): renamed and saved, then a Verify moved
+// the tab's revision on before the autosave went, and the page reloaded. The flush's PUT was refused for the newer copy
+// and the page was gone to hear it; the next load judged the draft by its elements alone, found them stored, and
+// dropped it as landed.
+describe('a draft over a revision moved on by a change to other fields', () => {
+  const baseline: Tab = { id: 't1', name: 'Board', elements: [{ id: 'a', type: 'box' }] };
+  const renamed: Tab = { ...baseline, name: 'Runbook', writing: 'Runbook' };
+  const verified = { ...STORED_AT_4, rev: 5, knowledge: { verifiedAt: 1 } };
+
+  async function flushThenReload(stored: Record<string, unknown>) {
+    const browser = new Map<string, TabDraftRecord>();
+    const before = setup({
+      headers: { Authorization: 'Bearer x' },
+      drafts: browser,
+      unanswered: true,
+    });
+    await before.calls.loadTabRevisioned('user_1', 'd1', 't1', null, { draft: true });
+    before.calls.flushSavesBeacon({
+      ...flushArgs,
+      changedTabs: [renamed],
+      deletedIds: [],
+      tabs: [renamed],
+      lastSavedTabs: [baseline],
+    });
+    const after = setup({ headers: { Authorization: 'Bearer x' }, drafts: browser, stored });
+    await after.calls.loadTabRevisioned('user_1', 'd1', 't1', null, { draft: true });
+    return { browser, replay: after.calls.takeDraftReplay('user_1', 'd1', 't1') };
+  }
+
+  it('keeps what the draft changed over the save baseline, fingerprinted', async () => {
+    const { browser } = await flushThenReload(verified);
+    expect(Object.keys(browser.get('user_1␟d1␟t1')?.over?.fields ?? {}).sort()).toEqual([
+      'name',
+      'writing',
+    ]);
+  });
+
+  it('puts the Title back on the next load, over the copy the Verify stored', async () => {
+    const { replay } = await flushThenReload(verified);
+    expect(replay).toEqual({
+      id: 't1',
+      name: 'Runbook',
+      writing: 'Runbook',
+      elements: [{ id: 'a', type: 'box' }],
+      knowledge: { verifiedAt: 1 },
+    });
+  });
+
+  it('removes it, silently, when the stored copy holds the Title after all', async () => {
+    const { browser, replay } = await flushThenReload({
+      ...verified,
+      rev: 6,
+      name: 'Runbook',
+      writing: 'Runbook',
+    });
+    expect(replay).toBeNull();
+    expect(browser.has('user_1␟d1␟t1')).toBe(false);
+  });
+
+  it('drops it when somebody saved a different Title since', async () => {
+    const { browser, replay } = await flushThenReload({
+      ...verified,
+      name: 'Theirs',
+      writing: 'Theirs',
+    });
+    expect(replay).toBeNull();
+    expect(browser.has('user_1␟d1␟t1')).toBe(false);
   });
 });

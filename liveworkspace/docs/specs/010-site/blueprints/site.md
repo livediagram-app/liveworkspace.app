@@ -4,13 +4,14 @@ Derived from [site.md](../site.md) and [site-switcher.md](../site-switcher.md). 
 
 ## Domain and naming
 
-| Term          | Identifier                         | Meaning                                                   |
-| ------------- | ---------------------------------- | --------------------------------------------------------- |
-| Site          | `@liveworkspace/site`              | A static Next.js export, served as Worker assets          |
-| Explorer page | `/explorer/*`                      | The One Explorer, also served on each app's address       |
-| Community     | `/community`, `/community/post`    | Every app's posts, also served on each app's address      |
-| Sign-in pages | `/sign-in`, `/sign-up`, `/consent` | Accounts' pages, drawn by the site                        |
-| Site switcher | `@liveworkspace/sites`             | Every site, in the public, Explorer and Community headers |
+| Term          | Identifier                         | Meaning                                                    |
+| ------------- | ---------------------------------- | ---------------------------------------------------------- |
+| Site          | `@liveworkspace/site`              | A static Next.js export, served as Worker assets           |
+| Explorer page | `/explorer/*`                      | The One Explorer, also served on each app's address        |
+| Community     | `/community`, `/community/post`    | Every app's posts, also served on each app's address       |
+| Blog          | `/blog`, `/blog/<guide>`           | Guides as data, built as static pages (site.md "The Blog") |
+| Sign-in pages | `/sign-in`, `/sign-up`, `/consent` | Accounts' pages, drawn by the site                         |
+| Site switcher | `@liveworkspace/sites`             | Every site, in the public, Explorer and Community headers  |
 
 ## Behaviour and state
 
@@ -534,6 +535,12 @@ where every item is another site's, the warm never loads. Its +~0.7 KiB lands on
 measured with each build's own export, 384,884 to 385,600 bytes (375.9 to 376.6 KiB, +716 bytes), the same 22
 scripts, under the 382 KiB budget.
 
+**The blog's pages (2026-12-29, Work Tracker 2035).** The blog adds no first-load code of its own beyond On This
+Page's scroll marker and the closing banner's account check: measured with the site's own export, `blog.html` 208.1
+KiB gzipped in 12 scripts and `blog/sprint-retrospective.html` 208.8 KiB in 13, against `/` at 210.1 KiB. Both are
+now in `FIRST_LOAD_BUDGETS`, at 212 and 213 KiB. Only the lead guide's picture loads eagerly; every other picture is
+730x384 WebP, sized and lazy.
+
 ## Presentation and UX
 
 The pages, their layout and their states are in [site.md](../site.md); the shared components come from
@@ -548,6 +555,12 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/account/settings`         | `liveworkspace/apps/site/app/account/settings/page.tsx`         |                                                                                                                                                                             |
 | `/account/tokens`           | `liveworkspace/apps/site/app/account/tokens/page.tsx`           |                                                                                                                                                                             |
 | `/ai`                       | `liveworkspace/apps/site/app/ai/page.tsx`                       | Build with AI: the shared BuildWithAi bound to the one MCP (lib/ai.ts), with its cross-app art and app cards (components/ai/).                                              |
+| `/blog`                     | `liveworkspace/apps/site/app/blog/page.tsx`                     | The blog's front page (Option 1, Front Page): hero, app chips, the lead guide, Latest Guides and the closing banner (components/blog/BlogList.tsx).                         |
+| `/blog/[slug]`              | `liveworkspace/apps/site/app/blog/[slug]/page.tsx`              | A guide: BlogPosting and breadcrumb JSON-LD, On This Page, the body, the side card and Read Next (components/blog/ArticlePage.tsx).                                         |
+| `/blog/app/[app]`           | `liveworkspace/apps/site/app/blog/app/[app]/page.tsx`           | One app's guides; an app with none shows the empty card and is noindex, kept out of the sitemap.                                                                            |
+| `/blog/topic/[topic]`       | `liveworkspace/apps/site/app/blog/topic/[topic]/page.tsx`       | One topic's guides (lib/blog BLOG_TOPICS).                                                                                                                                  |
+| `/blog/rss.xml`             | `liveworkspace/apps/site/app/blog/rss.xml/route.ts`             | The RSS 2.0 feed of every guide, built at build time (lib/blog/rss.ts).                                                                                                     |
+| `/blog/og/[card]`           | `liveworkspace/apps/site/app/blog/og/[card]/route.tsx`          | Each blog page's 1200x630 share picture, built at build time (lib/blog/card.ts).                                                                                            |
 | `/cli`                      | `liveworkspace/apps/site/app/cli/page.tsx`                      | Build with CLI: the CLI's install, steps and features, in the shared tool-page shape (components/tool-page/).                                                               |
 | `/community`                | `liveworkspace/apps/site/app/community/page.tsx`                | The Community, every app's posts; each app's router serves it at its own `/community`.                                                                                      |
 | `/community/post`           | `liveworkspace/apps/site/app/community/post/page.tsx`           | A post's shell; its head is filled by the post's app's router.                                                                                                              |
@@ -610,6 +623,13 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `liveworkspace/apps/site/lib/appearance/appearance-store.ts`     | The site's one Appearance store, under the page's address's key                                                                                                                                                                                                          |
 | `liveworkspace/apps/site/lib/appearance/appearance-hooks.tsx`    | `useSiteAppearance` and `SiteAppearanceToggle` on the site's store                                                                                                                                                                                                       |
 | `liveworkspace/apps/site/lib/apps.ts`                            | The page's own words for each app (liveworkspace/docs/specs/010-site/site.md "The apps"): what the card says beyond the shared name and pitch in @liveworkspace/sites                                                                                                    |
+| `liveworkspace/apps/site/lib/blog/index.ts`                      | The blog's guides, topics, addresses, Read Next, reading time and last-changed dates (site.md "The Blog").                                                                                                                                                               |
+| `liveworkspace/apps/site/lib/blog/types.ts`                      | A guide's fields: its body as blocks, its picture, its try panel, owner and review-by date.                                                                                                                                                                              |
+| `liveworkspace/apps/site/lib/blog/inline.ts`                     | A guide's inline text: `[words](href)` links and backtick code, read left to right in one pass.                                                                                                                                                                          |
+| `liveworkspace/apps/site/lib/blog/articles/*.ts`                 | The guides themselves, each claim linked to the help article behind it.                                                                                                                                                                                                  |
+| `liveworkspace/apps/site/lib/blog/seo.ts`                        | The blog's metadata (title, canonical, RSS alternate, share picture) and its BlogPosting, Blog and breadcrumb JSON-LD.                                                                                                                                                   |
+| `liveworkspace/apps/site/lib/blog/rss.ts`                        | The feed's XML.                                                                                                                                                                                                                                                          |
+| `liveworkspace/apps/site/lib/blog/card.ts`                       | The blog's share cards, from `@liveworkspace/ui/social-card`.                                                                                                                                                                                                            |
 | `liveworkspace/apps/site/lib/drive/client.ts`                    | The Drive service as this site's pages call it (liveworkspace/docs/specs/005-drive/drive.md "The service"): `/api/drive` on this origin, liveworkspace.app or an app's router, with the pe…                                                                              |
 | `liveworkspace/apps/site/lib/drive/pages.ts`                     | What liveworkspace's three Drive pages decide (liveworkspace/docs/specs/005-drive/drive.md "Connecting", "Open with"), pure so every outcome is tested: /drive/connect asks for a consent …                                                                              |
 | `liveworkspace/apps/site/lib/explorer/app-session.ts`            | The app's own session, for the Explorer shown on that app's address (page-app.ts): its signed-in account from the app's API, its sign-in and sign-out, and its guest token                                                                                               |

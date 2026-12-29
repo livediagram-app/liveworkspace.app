@@ -1,8 +1,50 @@
 import type { MetadataRoute } from 'next';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
+import {
+  BLOG_APPS,
+  BLOG_ARTICLES,
+  BLOG_PATH,
+  BLOG_TOPICS,
+  SITE_ORIGIN,
+  appPath,
+  articlePath,
+  articlesForApp,
+  articlesForTopic,
+  lastChanged,
+  topicPath,
+  type BlogArticle,
+} from '@/lib/blog';
 
 // Required for `output: 'export'`: resolved at build time.
 export const dynamic = 'force-static';
+
+// The blog (liveworkspace/docs/specs/010-site/site.md "The Blog", Search): its front page, every guide, and each app
+// or topic filter that has a guide, each dated by the newest change to the guides it shows. A filter with none yet is
+// a real page, but noindex and left out here.
+function blogEntries(): MetadataRoute.Sitemap {
+  const list = (path: string, articles: readonly BlogArticle[], priority: number) =>
+    articles.length
+      ? [
+          {
+            url: `${SITE_ORIGIN}${path}`,
+            lastModified: lastChanged(articles),
+            changeFrequency: 'weekly' as const,
+            priority,
+          },
+        ]
+      : [];
+  return [
+    ...list(BLOG_PATH, BLOG_ARTICLES, 0.7),
+    ...BLOG_ARTICLES.map((article) => ({
+      url: `${SITE_ORIGIN}${articlePath(article.slug)}`,
+      lastModified: article.updated,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+    ...BLOG_APPS.flatMap((app) => list(appPath(app), articlesForApp(app), 0.4)),
+    ...BLOG_TOPICS.flatMap((topic) => list(topicPath(topic.id), articlesForTopic(topic.id), 0.4)),
+  ];
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -40,5 +82,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: 'https://www.liveworkspace.app/privacy', changeFrequency: 'yearly', priority: 0.3 },
     { url: 'https://www.liveworkspace.app/terms', changeFrequency: 'yearly', priority: 0.3 },
     { url: 'https://www.liveworkspace.app/licences', changeFrequency: 'monthly', priority: 0.2 },
+    ...blogEntries(),
   ];
 }
