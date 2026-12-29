@@ -7,8 +7,12 @@ import { blankSite, buildSection, extractContent } from '@livesites/templates/si
 
 const commit = vi.fn<(fn: (s: Site) => Site) => void>();
 vi.mock('../useSite', () => ({ useSite: () => ({ commit }) }));
-const setSiteEditor = vi.fn();
-vi.mock('../site-editor-store', () => ({ setSiteEditor: (v: unknown) => setSiteEditor(v) }));
+const setSiteEditor = vi.fn<(v: unknown) => void>();
+vi.mock('../site-editor-store', () => ({
+  setSiteEditor: (v: unknown) => {
+    setSiteEditor(v);
+  },
+}));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 import { AddEyebrow } from './AddEyebrow';
