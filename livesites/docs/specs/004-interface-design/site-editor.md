@@ -471,9 +471,12 @@ press that travels more than 4 px pans and closes nothing (`useCanvasClickAway`)
   ones"). A group eases open and shut, its height and its settings' opacity over 200 ms, still under reduced motion
   (Thomas: "they should animate open and closing").
 - **A Concept Graphic section's Rows**: with the whole section selected, a group named for its graphic ("Pyramid",
-  "Hub and Spoke"), open at first, holds the graphic's rows in the canvas's own row editor (a label each, a note where
-  the graphic draws one, up, down, remove and Add within its bounds) and, for a Cycle or a Hub, its **Centre**. An
-  edit lands on leaving the field, one undo step, and the picture redraws with it.
+  "Hub and Spoke"), open at first, holds the graphic's rows in the canvas's own row editor as cards (one per stage,
+  tier or step: its number, the label as its first line, the note where the graphic draws one under it, both growing
+  to fit their words, and a More menu for Move Earlier, Move Later, Duplicate and Remove; a drag by the number moves
+  it; Add under the cards within its bounds; [Concept graphics](../009-elements/concept-graphics.md) "Editing") and,
+  for a Cycle or a Hub, its **Centre**. An edit lands on leaving the field, one undo step, and the picture redraws
+  with it.
 - **Connect Content** takes the panel's place the same way while open. Sections are added from the category bar's
   flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
   shows its Site.

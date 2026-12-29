@@ -1,8 +1,8 @@
 'use client';
 // A Concept Graphic section's Rows (docs/specs/004-interface-design/site-editor.md "Right panel"; section-library.md
-// "Concept graphics"): a group named for its graphic, holding the canvas's own row editor (ConceptRowsEditor: a label
-// each, a note where the graphic draws one, up, down, remove and Add within its bounds) and, for a Cycle or a Hub, its
-// Centre. Each edit is one undo step, and the section's picture redraws with it. A component's use edits the
+// "Concept graphics"): a group named for its graphic, its count and most in the label row, holding the canvas's own row
+// editor as cards (ConceptRowsEditor stacked: a label each, a note where the graphic draws one, a More menu to move,
+// duplicate and remove, a drag by its number, and Add within its bounds) and, for a Cycle or a Hub, its Centre. Each edit is one undo step, and the section's picture redraws with it. A component's use edits the
 // component's rows, so every page that shows it changes (conceptOf, setSectionConcept).
 import { useId } from 'react';
 import { CONCEPT_LABEL_MAX, CONCEPT_ROWS } from '@livesites/design';
@@ -42,7 +42,17 @@ export function ConceptControls({
       return setSectionConcept(s, section.id, { ...was, ...patch });
     });
   return (
-    <PanelSection title={graphic.name}>
+    <PanelSection
+      title={graphic.name}
+      aside={
+        <span
+          data-concept-count=""
+          className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400"
+        >
+          {concept.rows.length} of {bounds.max}
+        </span>
+      }
+    >
       {conceptGraphicCentre(graphic) ? (
         <CentreField value={concept.label ?? ''} onChange={(label) => set({ label })} />
       ) : null}
@@ -65,7 +75,7 @@ function CentreField({ value, onChange }: { value: string; onChange: (v: string)
   const id = useId();
   const [draft, setDraft] = useFollowingDraft(value);
   return (
-    <div className={`${INSIDE_BOX} mb-3 h-9`}>
+    <div className={`${INSIDE_BOX} mb-3 h-8`}>
       <InsideLabel htmlFor={id}>Centre</InsideLabel>
       <input
         id={id}

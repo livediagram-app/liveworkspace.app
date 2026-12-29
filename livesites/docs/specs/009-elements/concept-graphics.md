@@ -59,9 +59,15 @@ Chevron process and a Timeline take no label (they draw all their own text).
 on / off row in the Hub's section; off leaves the satellites floating round the hub.
 
 **Editing.** Once the element is selected, click a row's label (or note) to edit it in place: Enter commits, Escape
-restores. A **Rows** section in the menu (Tools flyout) lists the rows with a label input, a note input where the
-kind draws notes, ↑ / ↓ reorder, × remove (disabled at the kind's minimum) and Add (disabled at its maximum), the
-same row editor as the web components. A **Chevron process** has no Rows section: its stages are edited on the canvas.
+restores. A **Rows** section in the menu (Tools flyout) lists the rows in the same row editor as the web
+components: each row has a grip to drag it to a new place (Alt+Up and Alt+Down in its field move it too), its label
+input, a note input where the kind draws notes, and a **More** button (shown on hover or focus, always on touch)
+whose menu holds **Move Earlier** and **Move Later** (each left out at its end), **Duplicate** (off, saying why, at
+the kind's maximum) and **Remove** (off, saying why, at its minimum); **Add** sits under the rows, off at the
+maximum. Where the editor is narrow (a site's Design panel), each row is a **card**: its number (the grip on hover,
+always on touch) at its leading edge, the label as the card's first line and the note under it as a quieter second,
+each growing to fit its words, so no word is ever cut off; More sits at the card's top right (Thomas, 2026-12-29:
+"Poor UI, you must review all UI"). A **Chevron process** has no Rows section: its stages are edited on the canvas.
 While it is selected, the stage under the pointer shows a small bar inside its top edge, at a constant screen size:
 **Move Stage Left**, **Move Stage Right** (each off at its end), **Add Note** (only while no stage has a note, so the
 note line is not drawn to click into; it gives that stage the note "Note" to type over) and **Delete Stage** (off at
