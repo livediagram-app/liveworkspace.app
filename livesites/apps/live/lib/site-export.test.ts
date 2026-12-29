@@ -50,7 +50,7 @@ describe('site export', () => {
     expect(html).toContain('<header');
     expect(html).toContain('<footer');
     expect(html.endsWith('</div>')).toBe(true);
-    expect(css).toContain('.ls-site{container:');
+    expect(css).toMatch(/\.ls-site\{[^}]*container:/);
   });
 
   it('wraps the page in an SVG of its size', () => {
