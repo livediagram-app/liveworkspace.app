@@ -90,6 +90,19 @@ describe('canvasMotion', () => {
     expect(a.classList.contains('ls-a-seen')).toBe(true);
   });
 
+  it("plays the theme's reveal as an entrance, as the canvas has no page scroll to drive it", () => {
+    const f = fakeIO();
+    const s = section('s1', '<p data-node="r" class="ls-reveal">Hi</p>');
+    const root = page(s);
+    canvasMotion(f.IO, VIEW).sync(root, [{ el: s, was: null }], true);
+    const r = root.querySelector('[data-node="r"]')!;
+    expect(r.classList.contains('ls-a-seen')).toBe(true);
+    f.at(r, BELOW);
+    expect(r.classList.contains('ls-a-seen')).toBe(false);
+    f.at(r, IN_VIEW);
+    expect(r.classList.contains('ls-a-in')).toBe(true);
+  });
+
   it('plays an Every Time node again once it has left the window', () => {
     const f = fakeIO();
     const s = section('s1', node('a', 'data-anim="fade" data-anim-repeat'));
@@ -123,6 +136,24 @@ describe('canvasMotion', () => {
     expect(cls(root, 'c').contains('ls-a-seen')).toBe(true);
     expect(f.watched.has(b!)).toBe(false);
     for (const id of ['a', 'b', 'c']) expect(cls(root, id).contains('ls-a-in')).toBe(false);
+  });
+
+  it('keeps a node not yet reported on fresh across a redraw, so one drawn off the view still waits', () => {
+    const f = fakeIO();
+    const s = section('s1', node('a'));
+    const root = page(s);
+    const m = canvasMotion(f.IO, VIEW);
+    m.sync(root, [{ el: s, was: null }], true);
+    // Redrawn (a late render) before the observer has said anything.
+    const s2 = section('s1', node('a'));
+    s.replaceWith(s2);
+    m.sync(root, [{ el: s2, was: s }], true);
+    const a = root.querySelector('[data-node="a"]')!;
+    expect(a.classList.contains('ls-a-seen')).toBe(true);
+    f.at(a, BELOW);
+    expect(a.classList.contains('ls-a-seen')).toBe(false);
+    f.at(a, IN_VIEW);
+    expect(a.classList.contains('ls-a-in')).toBe(true);
   });
 
   it('shows a node whose Motion was just chosen, which had none', () => {
@@ -206,7 +237,8 @@ describe('watchFrameMoves', () => {
     const host = document.createElement('div');
     document.body.replaceChildren(host);
     const shadow = host.attachShadow({ mode: 'open' });
-    shadow.innerHTML = '<a data-node="b" data-hover="lift">Go</a><p data-node="c">Hi</p>';
+    shadow.innerHTML =
+      '<a data-node="b" data-hover="lift">Go</a><p data-node="c">Hi</p><a data-node="d" class="ls-btn">Do</a>';
     const said = vi.fn();
     window.addEventListener(FRAME_MOVED, said);
     const stop = watchFrameMoves(shadow, host);
@@ -215,15 +247,22 @@ describe('watchFrameMoves', () => {
       Object.assign(e, init);
       el.dispatchEvent(e);
     };
-    const [b, c] = [...shadow.querySelectorAll('[data-node]')];
+    const [b, c, btn] = [...shadow.querySelectorAll('[data-node]')];
     fire(b!, 'transitionend', { propertyName: 'translate' });
     fire(c!, 'animationend', { animationName: 'ls-a' });
     await vi.advanceTimersByTimeAsync(50);
     expect(said).toHaveBeenCalledTimes(1);
+    // The theme's reveal ending, and its button lift settling.
+    fire(c!, 'animationend', { animationName: 'ls-rise' });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(said).toHaveBeenCalledTimes(2);
+    fire(btn!, 'transitionend', { propertyName: 'transform' });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(said).toHaveBeenCalledTimes(3);
     fire(c!, 'transitionend', { propertyName: 'outline-color' });
     fire(c!, 'animationend', { animationName: 'other' });
     await vi.advanceTimersByTimeAsync(50);
-    expect(said).toHaveBeenCalledTimes(1);
+    expect(said).toHaveBeenCalledTimes(3);
     stop();
     window.removeEventListener(FRAME_MOVED, said);
     vi.useRealTimers();

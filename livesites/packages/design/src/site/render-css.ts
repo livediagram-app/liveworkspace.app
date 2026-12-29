@@ -2,7 +2,7 @@
 // the theme's text styles, and each node's rules at Desktop, then what changes at Tablet and Phone as container
 // queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
 import { resolveProps } from './breakpoints';
-import { animNodeRules } from './animation';
+import { ANIM_IN_CLASS, ANIM_READY_CLASS, ANIM_SEEN_CLASS, animNodeRules } from './animation';
 import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
 import { fillBaseRules, fillDecls, groundOf, patternBaseRules } from './fills';
 import {
@@ -450,8 +450,9 @@ export function textStylesCss(theme: SiteTheme): string {
 }
 
 /** The rules every site shares: the root, sections, stacks and leaves, buttons, the nav and its phone menu, fields,
- *  pictures, and motion (only where motion is wanted and allowed). */
-export function baseCss(options: { motion: boolean; logos?: boolean }): string {
+ *  pictures, and motion (only where motion is wanted and allowed). A reveal follows the page's scroll; on the editor's
+ *  canvas, zoomed and panned rather than scrolled, its observer plays it as an entrance (animation.md). */
+export function baseCss(options: { motion: boolean; logos?: boolean; editor?: boolean }): string {
   const R = `.${ROOT_CLASS}`;
   const rules = [
     `${R}{--ls-at:var(--ls-accent);container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
@@ -543,7 +544,7 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
   if (options.motion) rules.push(...fillBaseRules(R));
   if (options.motion) {
     rules.push(
-      `@media (prefers-reduced-motion: no-preference){${R} .ls-btn:hover{transform:translateY(-2px)}@supports (animation-timeline: view()){${R} .ls-reveal{animation:ls-rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}`,
+      `@media (prefers-reduced-motion: no-preference){${R} .ls-btn:hover{transform:translateY(-2px)}${options.editor ? `@media screen{${R}.${ANIM_READY_CLASS} .ls-reveal:not(.${ANIM_IN_CLASS}):not(.${ANIM_SEEN_CLASS}){opacity:0!important}}${R} .ls-reveal.${ANIM_IN_CLASS}{animation:ls-rise var(--ls-motion) var(--ls-ease) backwards}` : `@supports (animation-timeline: view()){${R} .ls-reveal{animation:ls-rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}`}}`,
       `@keyframes ls-rise{from{opacity:0;transform:translateY(var(--ls-rise))}to{transform:none}}`,
     );
   }

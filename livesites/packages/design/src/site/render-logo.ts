@@ -74,11 +74,12 @@ export function marqueeDecls(node: SiteNode, gap: string, out: Record<string, st
   out['--ls-mq-dur'] = `${Math.max(20, (node.children?.length ?? 4) * 5)}s`;
 }
 
-/** A marquee's runs: its children, then (on a published page) the same again, hidden from reading and tabbing, so the
- *  row joins up as it scrolls. The editor draws it still and once, so its logos can be selected. */
-export function marqueeHtml(kids: string, editor: boolean): string {
+/** A marquee's runs: its children, then the same again, hidden from reading and tabbing, so the row joins up as it
+ *  scrolls. The editor's canvas draws both and runs it too, pausing it while hovered or selected (section-library.md
+ *  "Logos"); at rest the repeat is not shown. */
+export function marqueeHtml(kids: string): string {
   const run = `<div class="ls-mq-run">${kids}</div>`;
-  return editor ? run : `${run}<div class="ls-mq-run" aria-hidden="true" inert>${kids}</div>`;
+  return `${run}<div class="ls-mq-run" aria-hidden="true" inert>${kids}</div>`;
 }
 
 /** The shared rules: logos (their lettering, Colours and height), ruled walls, and marquees, which move only where
@@ -103,7 +104,7 @@ export function logoBaseRules(
     // A ruled wall: hairlines between and round its children, whatever its columns.
     `${R} .ls-ruled{border-top:1px solid var(--ls-border);border-left:1px solid var(--ls-border)}`,
     `${R} .ls-ruled>*{border-right:1px solid var(--ls-border);border-bottom:1px solid var(--ls-border)}`,
-    // A marquee at rest: one run, wrapped and centred (the editor, reduced motion, a still theme).
+    // A marquee at rest: one run, wrapped and centred (reduced motion, a still theme).
     `${R} .ls-mq{overflow-x:clip}`,
     `${R} .ls-mq-run{display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;justify-content:center;gap:inherit;min-width:0}`,
     `${R} .ls-mq-run+.ls-mq-run{display:none}`,

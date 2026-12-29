@@ -96,6 +96,12 @@ nothing and shows everything.
   (`canvas-motion.ts`), against what the canvas shows, which is zoomed and panned rather than scrolled: a node scrolled
   or panned into view plays its entrance once (every time with Every Time), and hovers play under the pointer as on the
   published page, the selection's outline and the hover's fading with them, picking and the toolbar as before.
+- **The theme's own Motion plays there too** ([Theme Studio](theme-studio.md) "Shape and Motion"; Thomas,
+  2026-12-29): the button lift, moving gradient fills and designs, and running marquees, by the published page's own
+  rules. A **reveal** (`reveal: 'theme'`), which a published page drives from its scroll (`animation-timeline: view()`),
+  cannot follow a canvas that is zoomed and panned rather than scrolled: on the canvas it is one of the observer's
+  nodes like an entrance, rising in over the theme's Motion duration as it comes into view, under the same rules
+  below.
 - **Nothing waits hidden where it can be seen.** What a frame shows when it is first drawn is shown as it is, as the
   published page's first screen; only what is drawn off the canvas's view waits for its entrance. A redraw (an edit,
   undo, a section moved or swapped) plays nothing: each node keeps the state it had (played, shown or still waiting),
@@ -107,8 +113,10 @@ nothing and shows everything.
   (`livesites:frame-moved`) and the selection's toolbar and an item's controls measure again, so they sit at the node's
   resting place, not where it was mid-movement.
 - **Reduced motion** (the system's setting or the editor's own) leaves the canvas still: nothing waits or plays as it
-  scrolls in or is changed (Play still plays it, as a short fade under the system's setting), and hovers do not move
-  (Glow still lights).
+  scrolls in or is changed (Play still plays it, as a short fade under the system's setting), hovers do not move
+  (Glow still lights), and the theme's Motion stops (marquees stand still and unrepeated, fills and designs hold).
+  The editor's own setting reaches the frames as `ls-still` on their root, which the system's media query does not
+  need.
 - A frame that is only a picture of a page (a template's, a preset's, Remix's) plays no entrance: it is drawn still.
 - Preview runs the same entrances on its document from the editor's side (`startAnimations`), its sandbox running no
   script of its own.

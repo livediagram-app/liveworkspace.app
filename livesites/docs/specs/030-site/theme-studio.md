@@ -112,8 +112,12 @@ to read results, investigate and fix"). The rules live in the type system, not i
 ## Shape and Motion
 
 - **Corners**: Square, Soft, Round, as three tiles each drawing a card and a button in that shape.
-- **Motion**: None, Calm, Lively, Snappy. Motion is drawn on the published site and in Preview; the editor's frames
-  stay still so editing never waits on a reveal. Under `prefers-reduced-motion` the site does not move. Motion also
+- **Motion**: None, Calm, Lively, Snappy. Motion is drawn on the published site, in Preview and on the editor's
+  canvas alike (Thomas, 2026-12-29: the theme's own Motion should play while editing too): buttons lift on hover,
+  revealed nodes rise in as they come into view, moving fills and designs move and marquees run. On the canvas a
+  reveal is played by the canvas's own observer, not by the page's scroll ([Animation](animation.md) "The editor and
+  Preview"), so it works zoomed and panned. Under `prefers-reduced-motion`, and the editor's own Reduce Motion, the
+  site does not move. Motion also
   gives each node's own animation its default duration and easing ([Animation](animation.md)); it does not switch
   them off.
 

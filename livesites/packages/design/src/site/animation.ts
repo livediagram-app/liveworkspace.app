@@ -76,6 +76,9 @@ export const ANIM_READY_CLASS = 'ls-anim-ready';
 export const ANIM_IN_CLASS = 'ls-a-in';
 /** A node shown as it is: in view when the page loaded, so never hidden (animation.md "The first screen"). */
 export const ANIM_SEEN_CLASS = 'ls-a-seen';
+/** An editor frame's root under the editor's own Reduce Motion, which the system's media query cannot see: the site's
+ *  motion stands still (animation.md "The editor and Preview"). */
+export const STILL_CLASS = 'ls-still';
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

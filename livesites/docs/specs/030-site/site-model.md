@@ -268,7 +268,8 @@ editor shows is what publishes (`site/render-page.ts`):
   query), each cropped to its box, centred; the dark palette's drawings sit under the same rules as the dark palette
   (`darkScope`: the editor frame's dark switch, or the visitor's system, or always); a moving design's moving
   drawings (its layers moving by SMIL) last, inside `@media (prefers-reduced-motion: no-preference)`, only where the
-  Theme's Motion is on and never in the editor. The static build moves each picture into a file of its own,
+  Theme's Motion is on (the editor's canvas included, and not under its Reduce Motion: [Animation](animation.md)
+  "The editor and Preview"). The static build moves each picture into a file of its own,
   `_assets/design.<hash>.svg`, named from the sheet beside it (`design-pictures.ts`), so the sheets stay small and
   the picture is cached once for every page.
 - The output has no script. Motion is CSS: `@media (prefers-reduced-motion: no-preference)` around every animation.

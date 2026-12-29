@@ -21,7 +21,7 @@ import {
   type CanvasMotion,
   type DrawnSection,
 } from './canvas-motion';
-import { HOVER_TRANSITION, type Breakpoint } from '@livesites/design/site';
+import { HOVER_TRANSITION, STILL_CLASS, type Breakpoint } from '@livesites/design/site';
 import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 
 export type FramePick = {
@@ -66,6 +66,31 @@ type Props = {
  *  of every frame of every page (the canvas is picked with the pointer, and the Design panel by keyboard). */
 /** How long the selection and hover outlines take to fade in and out. */
 const SELECT_FADE_MS = 160;
+const OUTLINE = `outline-color ${SELECT_FADE_MS}ms ease-out`;
+// The theme's own transitions for a button and a logo (render-css.ts, render-logo.ts), then a node's own hover's.
+const OWN_TRANSITIONS = [
+  `.ls-btn[data-node]{transition:${OUTLINE},transform var(--ls-hover) var(--ls-ease),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}`,
+  `.ls-lgo[data-node]{transition:${OUTLINE},opacity var(--ls-hover,200ms) var(--ls-ease,ease-out),filter var(--ls-hover,200ms) var(--ls-ease,ease-out)}`,
+  `[data-node][data-hover]{transition:${OUTLINE},${HOVER_TRANSITION}}`,
+].join('');
+
+/** The editor's own Reduce Motion (STILL_CLASS on the root), which the site's media queries cannot see: hovers and the
+ *  button lift do not move (Glow still lights), moving fills hold, and a marquee stands still and unrepeated, as at
+ *  rest. Under every node's own rule (`:where`), so a node's own turn or scale stays; a moving design's drawings are
+ *  gated in its own rules (site-designs.ts). */
+const STILL_CSS = [
+  `:where(.${STILL_CLASS} :is([data-hover],.ls-btn):hover){translate:none;scale:none;transform:none}`,
+  `:where(.${STILL_CLASS} :is(.ls-sec,.ls-stack)){--ls-fill-anim:none!important}`,
+  `:where(.${STILL_CLASS} .ls-mq){-webkit-mask-image:none;mask-image:none}`,
+  `:where(.${STILL_CLASS} .ls-mq>.ls-mq-run){flex:1 1 auto;flex-wrap:wrap;justify-content:center;min-width:0;animation:none}`,
+  `:where(.${STILL_CLASS} .ls-mq>.ls-mq-run+.ls-mq-run){display:none}`,
+].join('\n');
+
+/** Marks the frame's root still under the editor's own Reduce Motion (STILL_CSS, site-designs.ts). */
+function markStill(mount: Element, reduced: boolean): void {
+  mount.firstElementChild?.classList.toggle(STILL_CLASS, reduced);
+}
+
 // Over everything a section draws, its own positioned and raised parts included.
 const RING_Z = 2147483000;
 
@@ -90,7 +115,6 @@ function chromeCss(
   node: string | null,
   hover: string | null,
   commenting = false,
-  reduced = false,
 ): string {
   const out = [
     ':host{display:block;contain:content}',
@@ -102,12 +126,11 @@ function chromeCss(
     // over an outline's bottom edge and the section's own bands over its top, leaving only the sides.
     `[data-section]::after{content:"";position:absolute;inset:0;z-index:${RING_Z};pointer-events:none;border:2px solid transparent}`,
     '[data-node]{outline:2px solid transparent;outline-offset:1px}',
-    // A node with a hover eases its hover too (animation.md "The editor and Preview"): this rule would replace it.
-    `@media (prefers-reduced-motion:no-preference){[data-section]::after{transition:border-color ${SELECT_FADE_MS}ms ease-out}[data-node]{transition:outline-color ${SELECT_FADE_MS}ms ease-out}[data-node][data-hover]{transition:outline-color ${SELECT_FADE_MS}ms ease-out,${HOVER_TRANSITION}}}`,
+    // A button's, a logo's and a node's own hover ease too (animation.md "The editor and Preview"): this rule would
+    // replace them.
+    `@media (prefers-reduced-motion:no-preference){[data-section]::after{transition:border-color ${SELECT_FADE_MS}ms ease-out}[data-node]{transition:${OUTLINE}}${OWN_TRANSITIONS}}`,
+    STILL_CSS,
   ];
-  // The editor's own Reduce Motion, which the site's media queries cannot see: hovers do not move (Glow still lights).
-  // Under every node's own rule, so a node's own turn or scale stays.
-  if (reduced) out.push(':where([data-hover]:hover){translate:none;scale:none;transform:none}');
   if (commenting) out.push(`.ls-site,.ls-site *{cursor:${COMMENT_CURSOR}!important}`);
   if (hover && hover !== node)
     out.push(
@@ -115,10 +138,12 @@ function chromeCss(
     );
   if (section && !node)
     out.push(`[data-section="${CSS.escape(section)}"]::after{border-color:${SELECTION}}`);
-  if (node)
-    out.push(
-      `[data-node="${CSS.escape(node)}"]{outline:2px solid ${SELECTION};outline-offset:1px}`,
-    );
+  if (node) {
+    const sel = `[data-node="${CSS.escape(node)}"]`;
+    out.push(`${sel}{outline:2px solid ${SELECTION};outline-offset:1px}`);
+    // A running marquee holds still while it or one of its logos is selected, so the toolbar stays on it.
+    out.push(`.ls-mq:is(${sel},:has(${sel}))>.ls-mq-run{animation-play-state:paused}`);
+  }
   return out.join('\n');
 }
 
@@ -160,7 +185,7 @@ function SiteFrameImpl(props: Props) {
     open: string;
     drawn: Map<string, { html: string; el: Element }>;
     hover: string | null;
-    /** Whether the hover rules were last written for reduced motion (the editor's own setting can change any time). */
+    /** Whether the root was last marked for reduced motion (the editor's own setting can change any time). */
     reduced: boolean;
     /** Its entrances, played as they come into the canvas's view (canvas-motion.ts). */
     motion: CanvasMotion;
@@ -292,7 +317,9 @@ function SiteFrameImpl(props: Props) {
     for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
     // Entrances play as they come into view, on the canvas alone and not under reduced motion.
-    p.motion.sync(root, shown, props.interactive && !prefersReducedMotion());
+    p.reduced = prefersReducedMotion();
+    markStill(p.mount, p.reduced);
+    p.motion.sync(root, shown, props.interactive && !p.reduced);
   }, [render, ownerId, props.interactive, props.builtWith]);
 
   const { appearance } = useAppearance();
@@ -323,12 +350,12 @@ function SiteFrameImpl(props: Props) {
     const p = parts.current;
     if (!p) return;
     p.reduced = prefersReducedMotion();
+    markStill(p.mount, p.reduced);
     p.chrome.textContent = chromeCss(
       props.selectedSection,
       props.selectedNode,
       p.hover,
       props.commenting,
-      p.reduced,
     );
   }, [props.selectedSection, props.selectedNode, props.commenting]);
 
@@ -486,16 +513,21 @@ function SiteFrameImpl(props: Props) {
         const p = parts.current;
         if (!p || !props.interactive) return;
         const { nodeId, sectionEl } = targetOf(e.nativeEvent);
+        // The editor's own Reduce Motion, turned on or off since: the site stands still at once (or moves again),
+        // and nothing waits for an entrance while it is on.
         const reduced = prefersReducedMotion();
-        if (nodeId !== p.hover || reduced !== p.reduced) {
-          p.hover = nodeId;
+        if (reduced !== p.reduced) {
           p.reduced = reduced;
+          markStill(p.mount, reduced);
+          if (reduced) p.motion.stop();
+        }
+        if (nodeId !== p.hover) {
+          p.hover = nodeId;
           p.chrome.textContent = chromeCss(
             props.selectedSection,
             props.selectedNode,
             nodeId,
             props.commenting,
-            reduced,
           );
         }
         if (props.onHoverSection && hostRef.current) {
@@ -515,7 +547,6 @@ function SiteFrameImpl(props: Props) {
           props.selectedNode,
           null,
           props.commenting,
-          p.reduced,
         );
       }}
     />

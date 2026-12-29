@@ -6,6 +6,7 @@ import {
   animAttrs,
   animNodeRules,
   defaultSiteTheme,
+  designCss,
   HOVER_TRANSITION,
   parseAnim,
   parseProps,
@@ -13,6 +14,7 @@ import {
   renderSitePage,
   sectionCss,
   siteSharedCss,
+  STILL_CLASS,
   themeAnimTiming,
   type Site,
   type SiteNode,
@@ -216,5 +218,64 @@ describe('the shared rules', () => {
     expect(css).toContain(
       '.ls-site{--ls-a-dur0:700ms;--ls-a-ease0:cubic-bezier(0.22, 1, 0.36, 1)}',
     );
+  });
+});
+
+describe("the theme's Motion on the canvas", () => {
+  const revealing = siteWith({
+    id: 'r1',
+    type: 'section',
+    props: {},
+    children: [
+      text('t', 'Hi', { reveal: 'theme' }),
+      {
+        id: 'mq',
+        type: 'stack',
+        props: { marquee: true },
+        children: [text('l1', 'Acme'), text('l2', 'Globex')],
+      },
+    ],
+  });
+  const editor = renderSitePage(revealing, 'home', { editor: true });
+  const published = renderSitePage(revealing, 'home');
+
+  it('draws the theme Motion in the editor as on the published page', () => {
+    for (const page of [editor, published]) {
+      expect(page.css).toContain('.ls-btn:hover{transform:translateY(-2px)}');
+      expect(page.html).toContain('ls-reveal');
+      // The marquee's repeat is drawn, so it joins up as it runs.
+      expect(page.html.match(/class="ls-mq-run"/g)).toHaveLength(2);
+    }
+  });
+
+  it("plays a reveal from the canvas's observer, not the page's scroll, in the editor alone", () => {
+    expect(editor.css).not.toContain('animation-timeline:view()');
+    expect(editor.css).toContain(
+      '.ls-site.ls-anim-ready .ls-reveal:not(.ls-a-in):not(.ls-a-seen){opacity:0!important}',
+    );
+    expect(editor.css).toContain(
+      '.ls-site .ls-reveal.ls-a-in{animation:ls-rise var(--ls-motion) var(--ls-ease) backwards}',
+    );
+    expect(published.css).toContain('animation-timeline:view()');
+    expect(published.css).not.toContain('.ls-reveal:not(.ls-a-in)');
+  });
+
+  it('draws none of it for a still theme', () => {
+    const still = { ...revealing, theme: { ...revealing.theme, motion: 'none' as const } };
+    expect(renderSitePage(still, 'home', { editor: true }).css).not.toContain('ls-rise');
+  });
+
+  it("gates a moving design's drawings on the editor's own Reduce Motion", () => {
+    const moving = [{ kind: 'design' as const, design: 'aurora' as const, moving: true }];
+    const [, motion] = designCss(defaultSiteTheme(), moving, {
+      motion: true,
+      editor: true,
+    }).split('@media (prefers-reduced-motion: no-preference)');
+    expect(motion).toContain(`.ls-site:not(.${STILL_CLASS})`);
+    expect(motion).not.toMatch(/\.ls-site(?![\w-]|:not)/);
+    const [, publishedMotion] = designCss(defaultSiteTheme(), moving, { motion: true }).split(
+      '@media (prefers-reduced-motion: no-preference)',
+    );
+    expect(publishedMotion).not.toContain(STILL_CLASS);
   });
 });

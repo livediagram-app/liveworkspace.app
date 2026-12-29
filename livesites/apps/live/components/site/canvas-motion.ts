@@ -14,7 +14,9 @@ import {
  *  frame (the section's toolbar, an item's controls) measures again, at the node's resting place. */
 export const FRAME_MOVED = 'livesites:frame-moved';
 
-const ANIMATED = '[data-anim]';
+// A node's own entrance, and the theme's reveal: a published page drives that from its scroll, which the canvas has
+// not (animation.md "The editor and Preview").
+const ANIMATED = '[data-anim],.ls-reveal';
 const REPEAT = 'data-anim-repeat';
 /** The properties a hover moves a node by (its shadow and colours move nothing). */
 const HOVER_MOVES = new Set(['translate', 'scale', 'transform']);
@@ -34,16 +36,18 @@ type View = { innerWidth: number; innerHeight: number };
 const ownObserver = (): ObserverCtor | undefined =>
   (globalThis as unknown as { IntersectionObserver?: ObserverCtor }).IntersectionObserver;
 
-/** A section's animated nodes, itself first when it animates. */
+/** A section's animated nodes (its entrances and reveals), itself first when it animates. */
 function animatedIn(el: Element): Element[] {
   const out = el.matches(ANIMATED) ? [el] : [];
   out.push(...el.querySelectorAll(ANIMATED));
   return out;
 }
 
-/** What each node of a section that was drawn had: shown (played, or shown as it is) or still waiting. */
-function statesOf(was: Element): Map<string, 'shown' | 'waiting'> {
-  const out = new Map<string, 'shown' | 'waiting'>();
+/** What each node of a section that was drawn had: shown (played, or shown as it is), still waiting, or not yet
+ *  reported on since the frame was first drawn (fresh: shown until the observer says it is off the window). */
+type State = 'shown' | 'waiting' | 'fresh';
+function statesOf(was: Element, fresh: WeakSet<Element>): Map<string, State> {
+  const out = new Map<string, State>();
   const nodes = was.matches('[data-node]') ? [was] : [];
   nodes.push(...was.querySelectorAll('[data-node]'));
   for (const n of nodes) {
@@ -53,7 +57,7 @@ function statesOf(was: Element): Map<string, 'shown' | 'waiting'> {
       n.matches(ANIMATED) &&
       !n.classList.contains(ANIM_IN_CLASS) &&
       !n.classList.contains(ANIM_SEEN_CLASS);
-    out.set(id, waiting ? 'waiting' : 'shown');
+    out.set(id, fresh.has(n) ? 'fresh' : waiting ? 'waiting' : 'shown');
   }
   return out;
 }
@@ -130,7 +134,7 @@ export function canvasMotion(
       if (!io) io = new IO(onEntries, { rootMargin: ANIM_ROOT_MARGIN });
       for (const { el, was } of sections) {
         if (was === el && !starting) continue;
-        const from = was && !starting ? statesOf(was) : null;
+        const from = was && !starting ? statesOf(was, fresh) : null;
         if (was && was !== el) for (const old of animatedIn(was)) unwatch(old);
         for (const n of animatedIn(el)) {
           const state = from?.get(n.getAttribute('data-node') ?? '');
@@ -140,7 +144,7 @@ export function canvasMotion(
             continue;
           }
           n.classList.add(ANIM_SEEN_CLASS);
-          if (!from) {
+          if (!from || state === 'fresh') {
             fresh.add(n);
             watch(n);
           } else if (n.hasAttribute(REPEAT)) watch(n);
@@ -169,13 +173,15 @@ export function watchFrameMoves(shadow: ShadowRoot, host: HTMLElement): () => vo
     });
   };
   const onAnimation = (e: Event) => {
-    if ((e as AnimationEvent).animationName === 'ls-a') say();
+    const name = (e as AnimationEvent).animationName;
+    if (name === 'ls-a' || name === 'ls-rise') say();
   };
   const onTransition = (e: Event) => {
     const t = e.target;
+    // A node's own hover, or the theme's button lift.
     if (
       t instanceof Element &&
-      t.hasAttribute('data-hover') &&
+      t.matches('[data-hover],.ls-btn') &&
       HOVER_MOVES.has((e as TransitionEvent).propertyName)
     )
       say();

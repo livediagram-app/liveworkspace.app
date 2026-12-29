@@ -166,8 +166,8 @@ function hrefOf(link: SiteLink | undefined, ctx: Ctx): string | null {
 
 const TEXT_TAG: Record<string, string> = { display: 'h1', h1: 'h1', h2: 'h2', h3: 'h3' };
 
-const attrs = (node: SiteNode, cls: string, ctx: Ctx) => {
-  const reveal = node.props.reveal === 'theme' && !ctx.options.editor ? ' ls-reveal' : '';
+const attrs = (node: SiteNode, cls: string) => {
+  const reveal = node.props.reveal === 'theme' ? ' ls-reveal' : '';
   return `class="${cls} ${nodeClass(node.id)}${reveal}" data-node="${escapeHtml(node.id)}"${animAttrs(node)}`;
 };
 
@@ -224,7 +224,7 @@ function navHtml(node: SiteNode, ctx: Ctx): string {
     )
     .join('');
   const menu = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
-  return `<nav ${attrs(node, 'ls-nav', ctx)} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${menuLinks}${ctx.menuButtons ?? ''}</div></details></nav>`;
+  return `<nav ${attrs(node, 'ls-nav')} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${menuLinks}${ctx.menuButtons ?? ''}</div></details></nav>`;
 }
 
 /** Whether a box is painted in the text colour (a dark band on a light page). */
@@ -256,7 +256,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           ctx.options.editor && isConnected(section)
             ? ` data-live="${escapeHtml(section.source.app)}"`
             : '';
-        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}>${bg()}<div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
+        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`)}${sid} data-connected="${section.kind}"${live}>${bg()}<div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
       }
       // A published Contact form posts (contact.ts): its first block holding fields is drawn as the form.
       const contact =
@@ -278,7 +278,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           : inner;
       // A Concept Graphic section's picture after its words (concept-graphic.ts).
       const graphic = section?.kind === 'concept' ? conceptBlock(section, ctx) : '';
-      return `<${tag} ${attrs(node, `ls-sec${width}${band}`, ctx)}${sid}>${bg()}<div class="ls-in">${body}${graphic}</div></${tag}>`;
+      return `<${tag} ${attrs(node, `ls-sec${width}${band}`)}${sid}>${bg()}<div class="ls-in">${body}${graphic}</div></${tag}>`;
     }
     case 'stack': {
       // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.
@@ -295,11 +295,11 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         // The script finds the sent and failed messages beside the form (FORM_JS), the failed one under it at full width
         // whatever the form's own layout (section-library.md "Where the answers go"); the wrapper draws no
         // box of its own.
-        return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`, ctx)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
+        return `<div class="ls-ct"><div class="ls-cx-sent" id="form-sent-${c.sid}" tabindex="-1"><p class="ls-t-lead">Thanks, your message was sent.</p></div><form ${attrs(node, `ls-stack${eq}`)} data-form="${c.sid}" method="post" action="${contactAction(c.sid)}">${contactHidden(c.sid)}${inner}</form><div class="ls-cx-failed" id="form-error-${c.sid}" role="alert"><p>Your message couldn't be sent. Try again.</p></div></div>`;
       }
-      const look = `${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ` ls-mq${ctx.options.editor ? ' ls-mq-still' : ''}` : ''}${inkGround(p) ? ' ls-band' : ''}`;
+      const look = `${p.bleed ? ' ls-bleed' : ''}${p.ruled ? ' ls-ruled' : ''}${p.marquee ? ' ls-mq' : ''}${inkGround(p) ? ' ls-band' : ''}`;
       const inner = logoItemHtml(node, ctx) ?? kids();
-      return `<div ${attrs(node, `ls-stack${eq}${look}`, ctx)}>${bg()}${p.marquee ? marqueeHtml(inner, !!ctx.options.editor) : inner}</div>`;
+      return `<div ${attrs(node, `ls-stack${eq}${look}`)}>${bg()}${p.marquee ? marqueeHtml(inner) : inner}</div>`;
     }
     case 'text': {
       const style = p.textStyle ?? 'body';
@@ -312,7 +312,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const words = risesByWord(node)
         ? ` aria-label="${escapeHtml(p.text ?? '')}">${riseWordsHtml(p.text ?? '', wordsHtml)}`
         : `>${wordsHtml(p.text ?? '')}`;
-      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}${words}</${tag}>`;
+      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`)}${words}</${tag}>`;
     }
     case 'button':
     case 'link': {
@@ -336,28 +336,27 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           : '') + wordsHtml(p.text ?? '');
       // A Contact form's button with no link of its own sends it.
       if (node.type === 'button' && ctx.contact?.inside && !href)
-        return `<button ${attrs(node, cls + style, ctx)} type="submit">${label}</button>`;
-      if (href)
-        return `<a ${attrs(node, cls + style, ctx)} href="${escapeHtml(href)}">${label}</a>`;
+        return `<button ${attrs(node, cls + style)} type="submit">${label}</button>`;
+      if (href) return `<a ${attrs(node, cls + style)} href="${escapeHtml(href)}">${label}</a>`;
       // A link that goes nowhere is its words (site-model.md): a footer line with no link reads as text.
       return node.type === 'link'
-        ? `<span ${attrs(node, cls + style, ctx)}>${label}</span>`
-        : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;
+        ? `<span ${attrs(node, cls + style)}>${label}</span>`
+        : `<a ${attrs(node, cls + style)} role="link" aria-disabled="true">${label}</a>`;
     }
     case 'image': {
       if (p.logo)
-        return logoHtml(node, (cls) => attrs(node, cls, ctx), p.alt ?? '', escapeHtml, safeSrc);
+        return logoHtml(node, (cls) => attrs(node, cls), p.alt ?? '', escapeHtml, safeSrc);
       const src = p.src ? safeSrc(p.src) : null;
       const inner = src
         ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
         : artSvg(p.art ?? 'blob', node.id);
       const label = !src && p.alt ? ` role="img" aria-label="${escapeHtml(p.alt)}"` : '';
-      return `<figure ${attrs(node, 'ls-img', ctx)}${label}>${inner}</figure>`;
+      return `<figure ${attrs(node, 'ls-img')}${label}>${inner}</figure>`;
     }
     case 'icon':
-      return `<span ${attrs(node, 'ls-icon', ctx)}>${iconSvg(p.icon)}</span>`;
+      return `<span ${attrs(node, 'ls-icon')}>${iconSvg(p.icon)}</span>`;
     case 'divider':
-      return `<hr ${attrs(node, 'ls-rule', ctx)}>`;
+      return `<hr ${attrs(node, 'ls-rule')}>`;
     case 'nav':
       return navHtml(node, ctx);
     case 'field': {
@@ -369,7 +368,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         p.fieldKind === 'textarea'
           ? `<textarea name="${name}"${ph}${editorAttr}></textarea>`
           : `<input type="${p.fieldKind === 'email' ? 'email' : 'text'}" name="${name}"${ph}${p.fieldKind === 'email' && !ctx.options.editor ? ' autocomplete="email"' : ''}${editorAttr}>`;
-      return `<label ${attrs(node, 'ls-field', ctx)}><span>${label}</span>${control}</label>`;
+      return `<label ${attrs(node, 'ls-field')}><span>${label}</span>${control}</label>`;
     }
   }
 }
@@ -387,7 +386,7 @@ function logoItemHtml(node: SiteNode, ctx: Ctx): string | null {
   return kids
     .map((c) => {
       if (c === logo)
-        return shows ? logoHtml(c, (cls) => attrs(c, cls, ctx), name, escapeHtml, safeSrc) : '';
+        return shows ? logoHtml(c, (cls) => attrs(c, cls), name, escapeHtml, safeSrc) : '';
       if (shows && c.type === 'text') return '';
       return nodeHtml(c, ctx);
     })

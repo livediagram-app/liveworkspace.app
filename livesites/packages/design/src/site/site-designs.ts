@@ -20,6 +20,7 @@ import { contrastRatio, hexToOklch, isDark, mix, oklchToHex } from './colour';
 import { CONTAINER_NAME, ROOT_CLASS } from './render-css';
 import { darkPalette } from './theme';
 import { darkScope } from './dark-scope';
+import { STILL_CLASS } from './animation';
 import { designVar, siteDesignAnimates, type SiteDesignFill } from './design-var';
 import {
   BREAKPOINT_MAX_WIDTH,
@@ -178,7 +179,10 @@ export function designCss(
     return out;
   };
   const still = rules(false);
-  const moving = options.motion ? rules(true) : [];
+  // On the editor's canvas the moving drawings stop under its own Reduce Motion, `ls-still` on the frame's root.
+  const moving = (options.motion ? rules(true) : []).map((r) =>
+    options.editor ? r.replace(/\.ls-site(?![\w-])/g, `${R}:not(.${STILL_CLASS})`) : r,
+  );
   return [
     ...still,
     ...(moving.length
