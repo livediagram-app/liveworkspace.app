@@ -137,6 +137,24 @@ describe('the Publish sheet', () => {
     expect(screen.getAllByRole('button', { name: 'Copy Link' }).length).toBeGreaterThan(0);
   });
 
+  it('shows the free address once while the success card is up, and again after Done', async () => {
+    show(liveStatus());
+    expect(screen.getByText('Free Address')).toBeTruthy();
+    act(() => {
+      const run = runAfter(
+        { steps: [], percent: 2, outcome: null, failure: null, warnings: [], startedAt: 0 },
+        { type: 'done', status: liveStatus({ changes: 0 }), warnings: [] },
+      );
+      Object.assign(getPublishState(), { run });
+      acceptStatus('site-1', liveStatus({ changes: 0 }));
+    });
+    await act(() => new Promise((r) => setTimeout(r, 400)));
+    expect(screen.queryByText('Free Address')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Copy Link' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Free Address')).toBeTruthy();
+  });
+
   it('tidies a typed address and publishes it without a trailing hyphen', () => {
     show(liveStatus({ state: 'never', address: null, changes: null }));
     const field = screen.getByLabelText<HTMLInputElement>('Address');

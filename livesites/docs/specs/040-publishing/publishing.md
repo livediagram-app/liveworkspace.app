@@ -331,7 +331,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    412 KB", "Every link checked, none broken", "Going live"). A failed check lists what to change, each with
    **Show Me** that selects the element on the canvas. **Once it is live** the progress gives way to a success card:
    "Your Site Is Live", the primary address as a link, **Copy Link** and **Open Site**, and anything worth a look
-   after it (at most three, then "and 2 more").
+   after it (at most three, then "and 2 more"). While it shows, the Free Address section (3) folds away when the
+   card's address is the free one, so the address is shown once; **Done**, or closing the panel, brings it back.
 3. **Free Address:** before the first publish, the address field with the suggestion and its verdict under it
    ("Available · Your site goes live at this address.", or why not). After it, the address card: its state dot, `livesites.app/live/<name>`, "Live · free
    address" (or "Sends visitors to www.example.com" while a custom domain is Live), **Copy Link** and **Open Site**

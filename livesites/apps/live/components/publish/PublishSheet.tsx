@@ -211,18 +211,21 @@ function PublishPanel({
         </Reveal>
       </div>
       <StateNotice status={status} />
-      {status.state === 'never' ? (
-        <FirstAddress
-          status={status}
-          name={name}
-          onName={setTyped}
-          check={check}
-          blocked={blocked}
-          running={running}
-        />
-      ) : (
-        <PublishAddresses status={status} />
-      )}
+      {/* The success card carries the free address, Copy Link and Open Site: the section folds while it shows. */}
+      <Reveal open={!(run?.outcome === 'done' && status.domain?.state !== 'live')}>
+        {status.state === 'never' ? (
+          <FirstAddress
+            status={status}
+            name={name}
+            onName={setTyped}
+            check={check}
+            blocked={blocked}
+            running={running}
+          />
+        ) : (
+          <PublishAddresses status={status} />
+        )}
+      </Reveal>
       <CustomDomainSection status={status} onUpgrade={onUpgrade} />
       {status.can.publish ? <PublishContents showMe={showMe} /> : null}
       {status.state !== 'never' ? <ChangedSourcesToPublish /> : null}
