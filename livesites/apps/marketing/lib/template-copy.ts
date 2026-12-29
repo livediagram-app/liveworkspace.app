@@ -63,6 +63,15 @@ export const TEMPLATE_TITLES: Readonly<Record<string, string>> = {
   church: 'Church Website',
   pta: 'PTA Website',
   'sports-club': 'Sports Club Website',
+  salon: 'Hair and Beauty Salon Website',
+  builder: 'Builder Website',
+  garage: 'Garage and MOT Website',
+  nursery: 'Nursery Website',
+  'parish-council': 'Parish Council Website',
+  coach: 'Coaching Website',
+  podcast: 'Podcast Website',
+  boutique: 'Clothing Boutique Website',
+  'wedding-venue': 'Wedding Venue Website',
 };
 
 export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
@@ -382,6 +391,58 @@ export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
       'Runs a club’s front door: Teams with training times and coaches, Fixtures with match day info, Join with subs, tasters and the welfare officer, and Sponsors with shirt and board packages.',
     usedBy:
       'Grassroots football, rugby, cricket and netball clubs run by volunteer coaches and parents.',
+  },
+  salon: {
+    useFor:
+      'Puts a salon’s whole menu online: cuts, colour and treatments on Services, every price by stylist level on Prices, the stylists and therapists on Our Team, and booking, patch tests and cancellation terms on Book.',
+    usedBy:
+      'Hair salons, beauty salons, nail bars and brow and lash studios that take bookings and want their prices in plain sight.',
+  },
+  builder: {
+    useFor:
+      'Wins the next job from the last one: extensions, lofts and renovations on Services, finished projects with their budgets on Projects, how a build runs from survey to sign-off on How We Work, and a quote request on Get a Quote.',
+    usedBy:
+      'Builders, renovation firms, loft and extension specialists and small construction companies who quote for homeowners.',
+  },
+  garage: {
+    useFor:
+      'Answers what drivers ring to ask: servicing and repairs, the MOT and what it covers, fixed prices for the common jobs, opening hours, and a booking form with a courtesy car option.',
+    usedBy: 'Independent garages, MOT centres, tyre and exhaust centres and mobile mechanics.',
+  },
+  nursery: {
+    useFor:
+      'Shows parents what a day is like: the rooms by age on Our Rooms, the day hour by hour on A Day Here, day rates and funded hours on Fees & Funding, and a show-round booking on Visit.',
+    usedBy:
+      'Day nurseries, pre-schools, childminders and holiday clubs who want parents to feel at home before they visit.',
+  },
+  'parish-council': {
+    useFor:
+      'Keeps a village informed in plain English: meeting dates, agendas and minutes on Meetings, who the councillors are on Councillors, a way to report potholes and streetlights on Report a Problem, and notices on News.',
+    usedBy:
+      'Parish, town and community councils, residents’ associations and village halls run by volunteers and a clerk.',
+  },
+  coach: {
+    useFor:
+      'Explains how coaching works and what it costs: one-to-one packages on Coaching, team programmes on For Teams, credentials and approach on About, and a free first call on Book a Call.',
+    usedBy: 'Career, leadership, executive and life coaches, mentors and independent trainers.',
+  },
+  podcast: {
+    useFor:
+      'Gives a show its home: every episode with its guest and running time on Episodes, the hosts on About, every app it is on under Listen, and audience numbers and rates for advertisers on Sponsor.',
+    usedBy:
+      'Interview, comedy, business and community podcasts, and radio shows that live on as podcasts.',
+  },
+  boutique: {
+    useFor:
+      'Brings people through the door: this week’s arrivals with prices on New In, the season’s looks on Lookbook, hours, alterations and styling appointments on Visit, and the story and brands stocked on About.',
+    usedBy:
+      'Independent clothing boutiques, vintage shops, menswear stores and gift shops without an online checkout.',
+  },
+  'wedding-venue': {
+    useFor:
+      'Sells the day and the place: ceremonies and receptions on Weddings, every room with its capacity on The Spaces, packages and seasonal prices on Packages, and open days and viewings on Visit.',
+    usedBy:
+      'Barn, country house, hotel and farm wedding venues, and event spaces that host celebrations.',
   },
 };
 
