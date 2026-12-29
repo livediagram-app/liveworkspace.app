@@ -190,6 +190,38 @@ export type ArtKind = (typeof ART_KINDS)[number];
 export const PHONE_LAYOUTS = ['stack', 'swipe', 'two-up'] as const;
 export type PhoneLayout = (typeof PHONE_LAYOUTS)[number];
 
+/** A section's or group's background fill beyond one colour (site-model.md "Sections and nodes"), its colours the
+ *  theme's roles so it follows light and dark: a two-stop gradient (perhaps flowing), a design (a soft mesh or an
+ *  aurora of the theme's colours, perhaps drifting), or a pattern in one role over another. */
+export const SITE_DESIGNS = ['mesh', 'aurora'] as const;
+export type SiteDesign = (typeof SITE_DESIGNS)[number];
+/** The patterns livedocuments' pages draw (`@liveworkspace/page-background`), the same three. */
+export const SITE_PATTERNS: readonly PagePattern[] = PAGE_PATTERNS;
+export type SitePattern = PagePattern;
+export type SiteFill =
+  | { kind: 'gradient'; from: ColourRef; to: ColourRef; angle?: number; moving?: boolean }
+  | { kind: 'design'; design: SiteDesign; moving?: boolean }
+  | { kind: 'pattern'; pattern: SitePattern; ground?: ColourRef; ink?: ColourRef };
+/** A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`). */
+export type SiteBackground = ColourRef | SiteFill;
+
+/** What a section or group draws behind its content (site-model.md "Sections and nodes"). Absent is none. */
+export const BG_MEDIA = ['picture', 'video'] as const;
+export type BgMedia = (typeof BG_MEDIA)[number];
+/** The part of a background picture kept in view when it is cropped. */
+export const BG_FOCI = [
+  'top-left',
+  'top',
+  'top-right',
+  'left',
+  'center',
+  'right',
+  'bottom-left',
+  'bottom',
+  'bottom-right',
+] as const;
+export type BgFocus = (typeof BG_FOCI)[number];
+
 /** Every style and content property a node may carry. One flat bag, so an override is a Partial of it. A node reads
  *  only the props that mean something for its type; the rest are ignored. */
 export type NodeProps = {
@@ -224,38 +256,6 @@ export type NodeProps = {
   /** Corners: `theme` follows the theme's shape; `pill` is fully round; `none` is square. Absent is none. */
   radius?: 'none' | 'theme' | 'pill';
   /** Hidden at this breakpoint (and, by the cascade, smaller ones). */
-/** A section's or group's background fill beyond one colour (site-model.md "Sections and nodes"), its colours the
- *  theme's roles so it follows light and dark: a two-stop gradient (perhaps flowing), a design (a soft mesh or an
- *  aurora of the theme's colours, perhaps drifting), or a pattern in one role over another. */
-export const SITE_DESIGNS = ['mesh', 'aurora'] as const;
-export type SiteDesign = (typeof SITE_DESIGNS)[number];
-/** The patterns livedocuments' pages draw (`@liveworkspace/page-background`), the same three. */
-export const SITE_PATTERNS: readonly PagePattern[] = PAGE_PATTERNS;
-export type SitePattern = PagePattern;
-export type SiteFill =
-  | { kind: 'gradient'; from: ColourRef; to: ColourRef; angle?: number; moving?: boolean }
-  | { kind: 'design'; design: SiteDesign; moving?: boolean }
-  | { kind: 'pattern'; pattern: SitePattern; ground?: ColourRef; ink?: ColourRef };
-/** A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`). */
-export type SiteBackground = ColourRef | SiteFill;
-
-/** What a section or group draws behind its content (site-model.md "Sections and nodes"). Absent is none. */
-export const BG_MEDIA = ['picture', 'video'] as const;
-export type BgMedia = (typeof BG_MEDIA)[number];
-/** The part of a background picture kept in view when it is cropped. */
-export const BG_FOCI = [
-  'top-left',
-  'top',
-  'top-right',
-  'left',
-  'center',
-  'right',
-  'bottom-left',
-  'bottom',
-  'bottom-right',
-] as const;
-export type BgFocus = (typeof BG_FOCI)[number];
-
   hidden?: boolean;
   // Text, button, link, field
   text?: string;
