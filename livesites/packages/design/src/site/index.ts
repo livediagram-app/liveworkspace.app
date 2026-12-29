@@ -21,6 +21,8 @@ export * from './render-css';
 export * from './render-backdrop';
 export * from './fills';
 export * from './render-html';
+export * from './animation';
+export * from './animation-runtime';
 export * from './render-page';
 export * from './contact';
 export * from './site-thumbnail';

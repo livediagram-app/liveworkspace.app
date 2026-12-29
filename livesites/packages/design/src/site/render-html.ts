@@ -4,6 +4,7 @@
 import { addressSpans } from './addresses';
 import { docsBase, isConnected, postsBase } from './connected';
 import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html';
+import { animAttrs, risesByWord, riseWordsHtml } from './animation';
 import { artSvg, iconSvg } from './render-art';
 import { backdropHtml } from './render-backdrop';
 import { hiddenEverywhere, nodeClass } from './render-css';
@@ -112,7 +113,7 @@ const TEXT_TAG: Record<string, string> = { display: 'h1', h1: 'h1', h2: 'h2', h3
 
 const attrs = (node: SiteNode, cls: string, ctx: Ctx) => {
   const reveal = node.props.reveal === 'theme' && !ctx.options.editor ? ' ls-reveal' : '';
-  return `class="${cls} ${nodeClass(node.id)}${reveal}" data-node="${escapeHtml(node.id)}"`;
+  return `class="${cls} ${nodeClass(node.id)}${reveal}" data-node="${escapeHtml(node.id)}"${animAttrs(node)}`;
 };
 
 function navHtml(node: SiteNode, ctx: Ctx): string {
@@ -193,7 +194,11 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         if (ctx.h1Left > 0) ctx.h1Left -= 1;
         else tag = 'h2';
       }
-      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}>${wordsHtml(p.text ?? '')}</${tag}>`;
+      // A Rise heading's words each rise on their own (animation.md); its name is still the whole heading.
+      const words = risesByWord(node)
+        ? ` aria-label="${escapeHtml(p.text ?? '')}">${riseWordsHtml(p.text ?? '', wordsHtml)}`
+        : `>${wordsHtml(p.text ?? '')}`;
+      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}${words}</${tag}>`;
     }
     case 'button':
     case 'link': {

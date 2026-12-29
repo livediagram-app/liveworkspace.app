@@ -12,7 +12,8 @@ import { connectedCss, contactFormCss } from './connected-css';
 import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
-import { baseCss, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
+import { animationCss, treeAnimates } from './animation';
+import { baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, sectionRoot, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
 import { darkPalette, paletteVariables, themeFonts, themeVariables } from './theme';
@@ -73,10 +74,14 @@ export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
 export function siteSharedCss(
   site: Pick<Site, 'theme'>,
-  options: { motion: boolean; editor?: boolean },
+  options: { motion: boolean; editor?: boolean; animation?: boolean },
 ): string {
   const dark = darkModeCss(site.theme, { editor: options.editor });
-  return `${baseCss(options)}\n${textStylesCss(site.theme)}\n.${ROOT_CLASS}{--ls-body-size:${site.theme.type.baseSize}px}${dark ? `\n${dark}` : ''}`;
+  // A node's own animations' rules, only where a node animates (animation.md "Rendering"); the editor's always.
+  const anim = options.animation
+    ? `\n${animationCss(site.theme, { root: `.${ROOT_CLASS}`, layer: BASE_LAYER, editor: options.editor })}`
+    : '';
+  return `${baseCss(options)}\n${textStylesCss(site.theme)}\n.${ROOT_CLASS}{--ls-body-size:${site.theme.type.baseSize}px}${dark ? `\n${dark}` : ''}${anim}`;
 }
 
 const NODE_RULE = /^(\.n-[\w-]+)\{([^{}]*)\}$/;
@@ -189,6 +194,7 @@ export function renderSitePage(
   const shared = siteSharedCss(site, {
     motion: !options.editor && site.theme.motion !== 'none',
     editor: options.editor,
+    animation: sections.some((s) => treeAnimates(sectionRoot(site, s))),
   });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);

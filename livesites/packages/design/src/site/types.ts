@@ -70,6 +70,40 @@ export type ThemeShape = (typeof THEME_SHAPES)[number];
 export const THEME_MOTIONS = ['none', 'calm', 'lively', 'snappy'] as const;
 export type ThemeMotion = (typeof THEME_MOTIONS)[number];
 
+/** A node's entrance as it scrolls into view (docs/specs/030-site/animation.md). */
+export const ANIM_EFFECTS = [
+  'fade',
+  'fade-up',
+  'fade-down',
+  'fade-left',
+  'fade-right',
+  'zoom-in',
+  'zoom-out',
+  'blur-in',
+  'slide-up',
+  'flip',
+  'rise',
+] as const;
+export type AnimEffect = (typeof ANIM_EFFECTS)[number];
+/** An entrance's easing; absent follows the theme's Motion. */
+export const ANIM_EASINGS = ['smooth', 'bouncy', 'snappy', 'linear'] as const;
+export type AnimEasing = (typeof ANIM_EASINGS)[number];
+export type SiteAnim = {
+  effect: AnimEffect;
+  /** ms, 100 to 3000; absent is the theme's. */
+  duration?: number;
+  /** ms before it starts, 0 to 3000; absent is none. */
+  delay?: number;
+  easing?: AnimEasing;
+  /** Plays each time it comes into view; absent plays once. */
+  repeat?: true;
+  /** A group's or section's children play in turn, this many ms apart (20 to 1000); absent: the box at once. */
+  stagger?: number;
+};
+/** A button's, group's or picture's effect under the pointer. */
+export const HOVER_EFFECTS = ['lift', 'grow', 'glow', 'tilt'] as const;
+export type HoverEffect = (typeof HOVER_EFFECTS)[number];
+
 export type ThemeType = {
   /** Heading and body faces: ids from SITE_FONTS (./fonts.ts). */
   heading: string;
@@ -303,6 +337,10 @@ export type NodeProps = {
   // Motion
   /** The reveal as this node scrolls in: `theme` follows the theme's motion. Absent is none. */
   reveal?: 'theme' | 'none';
+  /** Its entrance as it scrolls into view (animation.md); Desktop's only, the same at every size. Absent is none. */
+  anim?: SiteAnim;
+  /** Its effect under the pointer: a button's, a group's or a picture's. Absent is none. */
+  hover?: HoverEffect;
 };
 
 export type NodeOverrides = Partial<Record<OverrideBreakpoint, NodeProps>>;

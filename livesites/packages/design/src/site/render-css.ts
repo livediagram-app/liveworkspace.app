@@ -2,6 +2,7 @@
 // the theme's text styles, and each node's rules at Desktop, then what changes at Tablet and Phone as container
 // queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
 import { resolveProps } from './breakpoints';
+import { animNodeRules } from './animation';
 import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
 import { fillBaseRules, fillDecls, groundOf, patternBaseRules } from './fills';
 import {
@@ -348,6 +349,8 @@ export function sectionCss(root: SiteNode): string {
     }
     if (grounded.has(node.id)) for (const x of [d, t, ph]) backdropRestoreDecls(x);
     if (Object.keys(d).length) base.push(`${sel}{${declString(d)}}`);
+    // Its animation's timings and each child's turn, the same at every size (animation.ts).
+    base.push(...animNodeRules(node));
     const dt = diff(d, t);
     if (Object.keys(dt).length) tablet.push(`${sel}{${declString(dt)}}`);
     const tp = diff(t, ph);
