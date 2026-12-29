@@ -15,11 +15,11 @@ the same on the Free plan, from the pages' own build.
 
 The pages each site lists in its sitemap, the public content it wants found:
 
-| Site                                   | Pages                                                                                                                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| liveworkspace.app ([site.md](site.md)) | `/`, `/organisations`, `/compare`, `/pricing` (where Pro is on), `/ai`, `/cli`, `/extension`, `/privacy`, `/terms`, `/licences`. Not `/community`, `/status` or `/telemetry`: their content is drawn in the browser |
-| The help centre, every scope           | every page in the scope's sitemap: the home, each category and each article ([help-centre.md](../017-help/help-centre.md) "Markdown for agents")                                                                    |
-| Each product's marketing site          | every page in its sitemap: the home, the FAQ, Build with AI, each feature page, the comparisons, the licences                                                                                                       |
+| Site                                   | Pages                                                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| liveworkspace.app ([site.md](site.md)) | `/`, `/organisations`, `/compare`, `/pricing` (where Pro is on), `/ai`, `/cli`, `/extension`, `/privacy`, `/terms`, `/licences`, and the blog's `/blog`, every guide and each filter with a guide. Not `/community`, `/status` or `/telemetry`: their content is drawn in the browser |
+| The help centre, every scope           | every page in the scope's sitemap: the home, each category and each article ([help-centre.md](../017-help/help-centre.md) "Markdown for agents")                                                                                                                                      |
+| Each product's marketing site          | every page in its sitemap: the home, the FAQ, Build with AI, each feature page, the comparisons, the licences                                                                                                                                                                         |
 
 Editors, the Explorer, account and sign-in pages, the APIs and every other app page are unchanged: they never
 answer Markdown, and their responses are exactly what they were.
@@ -75,11 +75,11 @@ centre's list too (`/help/llms.txt`), which lists the scope's own articles.
 
 ## Where it runs
 
-| Site                | Who negotiates                                                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| liveworkspace.app   | the site's Worker, `liveworkspace-site` (`src/worker.ts`), which runs first only on the Markdown pages (`run_worker_first` names them); every other path, the build's assets and the app pages included, is served from the static assets as before |
-| The help centre     | its Worker (`src/worker.ts`), which already runs first on every request                                                                                                                                                                             |
-| Each marketing site | the product's router, which already runs on every request: a page it forwards to the marketing Worker is negotiated there (`createAppRouter` in `@liveworkspace/sites/app-router`)                                                                  |
+| Site                | Who negotiates                                                                                                                                                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| liveworkspace.app   | the site's Worker, `liveworkspace-site` (`src/worker.ts`), which runs first only on the Markdown pages (`run_worker_first` names them, the blog's as `/blog` and one `/blog/*`); every other path, the build's assets and the app pages included, is served from the static assets as before |
+| The help centre     | its Worker (`src/worker.ts`), which already runs first on every request                                                                                                                                                                                                                      |
+| Each marketing site | the product's router, which already runs on every request: a page it forwards to the marketing Worker is negotiated there (`createAppRouter` in `@liveworkspace/sites/app-router`)                                                                                                           |
 
 No new Worker, route, binding to another Worker, or zone setting. The site's Worker gains a script and an `ASSETS`
 binding to its own files, nothing that must exist first.
@@ -89,9 +89,9 @@ binding to its own files, nothing that must exist first.
 - A request that does not ask for Markdown takes the fast path: one header test and one `Vary` header on a page's
   response. Measured in `negotiate.test.ts` (CPU time, least of five runs).
 - The help centre and the marketing sites already run a Worker on every request, so they cost nothing new.
-- The liveworkspace site now runs its Worker on a load of one of its six Markdown pages (`run_worker_first`), where
-  those were static before: one Worker invocation per such page load. The build's assets and every other page stay
-  static.
+- The liveworkspace site runs its Worker on a load of one of its Markdown pages (`run_worker_first`), where those
+  were static before: one Worker invocation per such page load. Under `/blog/*` that includes the blog's feed and share
+  cards, which the Worker hands straight to the static assets. The build's assets and every other page stay static.
 - The build writes one `.md` file per Markdown page and one `llms.txt` per build.
 
 ## Tests
