@@ -2,36 +2,26 @@ import { JsonLd } from '@liveworkspace/ui';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { ClosingBanner } from '@/components/landing/ClosingBanner';
-import {
-  BLOG_PATH,
-  longDate,
-  readMinutes,
-  readNext,
-  topicById,
-  topicPath,
-  type BlogArticle,
-} from '@/lib/blog';
-import { articleBreadcrumbJsonLd, blogPostingJsonLd } from '@/lib/blog/seo';
+import { longDate, readMinutes, readNext, type BlogArticle } from '@/lib/blog';
+import { articleCrumbs } from '@/lib/blog/crumbs';
+import { blogPostingJsonLd } from '@/lib/blog/seo';
 import { ArticleBody, BUTTON, tocRows } from './ArticleBody';
 import { BlogClosingActions } from './BlogClosing';
+import { BlogBreadcrumb } from './BlogBreadcrumb';
 import { AppNames, GuideCard } from './BlogParts';
 import { GuideArt } from './GuideArt';
 import { OnThisPage } from './OnThisPage';
 
-// A guide (liveworkspace/docs/specs/010-site/site.md "The Blog", The guide page): its breadcrumb, apps, heading,
+// A guide (liveworkspace/docs/specs/010-site/site.md "The Blog", The guide page): the breadcrumb bar, then its apps, heading,
 // line and byline beside its picture; then On This Page, the words and a card for its board side by side (stacked
 // below `lg`, On This Page closed above the words); Read Next; and the closing banner.
 
-const CRUMB =
-  'relative touch-target-y underline underline-offset-[3px] transition-colors hover:text-slate-900 dark:hover:text-white';
-
 export function ArticlePage({ article }: { article: BlogArticle }) {
-  const topic = topicById(article.topic);
   return (
     <>
       <Header />
+      <BlogBreadcrumb items={articleCrumbs(article)} />
       <JsonLd data={blogPostingJsonLd(article)} />
-      <JsonLd data={articleBreadcrumbJsonLd(article)} />
       <main>
         <article>
           <header className="relative overflow-hidden">
@@ -40,26 +30,7 @@ export function ArticlePage({ article }: { article: BlogArticle }) {
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.12),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.12),transparent_70%)] dark:bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.18),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.18),transparent_70%)]"
             />
             <div className="relative mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6">
-              <nav
-                aria-label="Breadcrumb"
-                data-agent-skip=""
-                className="text-sm text-slate-500 dark:text-slate-400"
-              >
-                <a href={BLOG_PATH} className={CRUMB}>
-                  Blog
-                </a>
-                {topic ? (
-                  <>
-                    <span aria-hidden className="px-2">
-                      /
-                    </span>
-                    <a href={topicPath(topic.id)} className={CRUMB}>
-                      {topic.name}
-                    </a>
-                  </>
-                ) : null}
-              </nav>
-              <div className="mt-7 grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+              <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
                 <div className="flex flex-col gap-5">
                   <AppNames apps={article.apps} />
                   <h1 className="text-[2.25rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance text-slate-900 sm:text-[2.75rem] xl:text-[3.25rem] dark:text-white">

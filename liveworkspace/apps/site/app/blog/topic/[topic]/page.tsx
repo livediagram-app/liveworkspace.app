@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BlogList } from '@/components/blog/BlogList';
 import { BLOG_PATH, BLOG_TOPICS, articlesForTopic, topicById, topicPath } from '@/lib/blog';
-import { blogMetadata, listBreadcrumbJsonLd } from '@/lib/blog/seo';
+import { listCrumbs } from '@/lib/blog/crumbs';
+import { blogMetadata } from '@/lib/blog/seo';
 
 // A topic's guides at /blog/topic/<id> (liveworkspace/docs/specs/010-site/site.md "The Blog", Filters): the
 // breadcrumb a guide shows leads here. The hero names the topic, and no app chip is on.
@@ -41,7 +42,7 @@ export default async function TopicGuidesPage({ params }: Props) {
       }
       title={topic.name}
       lede={topic.description}
-      jsonLd={[listBreadcrumbJsonLd({ name: topic.name, path: topicPath(topic.id) })]}
+      crumbs={listCrumbs(topic.name)}
     />
   );
 }
