@@ -47,7 +47,7 @@ import {
   isTrashed,
 } from '@liveplanner/items';
 import { Chip } from '@liveplanner/ui';
-import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HeaderCloseWell, HeaderMaximiseButton } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { DebouncedText } from './item-field-editors';
@@ -524,13 +524,24 @@ function ItemPanelContent({
         </Tooltip>
       ) : null}
       {pill ? null : menu}
-      {onMaximise && !mobile ? (
+      {/* A desktop's Maximise Card: inside the pill, just before the close (close-button.md "Maximise, inside the
+          pill"); loose only where the panel has no pill of its own. */}
+      {onMaximise && !mobile && !pill ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
       {pill ? (
         <HeaderCloseWell
           help={<HelpArticleLink article="planCards" variant="header" />}
           menu={menu}
+          maximise={
+            onMaximise && !mobile ? (
+              <HeaderMaximiseButton
+                label={maximised ? 'Minimise Card' : 'Maximise Card'}
+                maximised={maximised}
+                onClick={() => onMaximise(!maximised)}
+              />
+            ) : undefined
+          }
           onClose={onClose}
         />
       ) : null}
