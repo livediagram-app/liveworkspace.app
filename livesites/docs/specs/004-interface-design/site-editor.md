@@ -234,7 +234,7 @@ added ([The Section Library](../030-site/section-library.md)).
   | Convert | Pricing, Call to Action, Contact         |
   | Footers | Footer                                   |
 
-- **More** (named "More" while the bar is named) holds **Connected** (Articles, Docs, Forms, Sites, the
+- **More** (named "More" while the bar is named) holds **Connect** (Articles, Docs, Forms, Sites, the
   same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then **Saved**
   with its count under **Yours** when the site has saved components.
 - **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of

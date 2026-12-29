@@ -199,19 +199,19 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test("adds a connected section from More's Connected gallery on that card's Look, and opens Connect Content", async ({
+  test("adds a connected section from More's Connect gallery on that card's Look, and opens Connect Content", async ({
     page,
     pageErrors,
   }) => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    // Connected is on the bar itself while it is More's only entry (toolbar-layout.md), else in More.
-    const onBar = toolbar(page).getByRole('button', { name: 'Connected', exact: true });
+    // Connect is on the bar itself while it is More's only entry (toolbar-layout.md), else in More.
+    const onBar = toolbar(page).getByRole('button', { name: 'Connect', exact: true });
     if (await onBar.isVisible()) await onBar.click();
     else {
       await toolbar(page).getByRole('button', { name: 'More' }).click();
-      await page.getByRole('menuitem', { name: /^Connected/ }).click();
+      await page.getByRole('menuitem', { name: /^Connect\b/ }).click();
     }
     // The gallery holds its own cards (it once showed Describe a New One's body instead): its kinds down the side.
     for (const kind of ['Articles', 'Docs', 'Forms', 'Designs'])

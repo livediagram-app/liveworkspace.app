@@ -401,7 +401,7 @@ is in the bar, so nothing keeps it reachable.
   its gallery with that kind open.
 - **Saved**, in More with its count: the site's saved components as preview cards, grouped down the side by kind,
   inserted the same way (not draggable).
-- **Connected**, in More: a gallery of Articles, Docs, Forms, Sites, Diagrams (a livediagram diagram's tabs), Cards
+- **Connect** (Thomas, 2026-12-29: "Connected in Palette -> Connect"), in More: a gallery of Articles, Docs, Forms, Sites, Diagrams (a livediagram diagram's tabs), Cards
   (a liveplanner plan's cards, its fields mapped: a menu, a stock list, reminders), Slides (a livedocuments deck) and
   Infographics (a livedocuments infographic), six layouts or more each. Its kinds are ordered **by the app each
   reads**, in the platform's app order (`APP_SITES`: livediagram, liveplanner, livedocuments, livedesign, livehuddle,

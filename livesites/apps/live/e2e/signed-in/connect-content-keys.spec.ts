@@ -11,9 +11,9 @@ import { freshUserId, installSession } from './session';
 const sheet = (page: Page) => page.getByRole('region', { name: 'Connect Content' });
 
 async function insertArticles(page: Page) {
-  // Articles is a kind in the Connected gallery, in the category bar's More.
+  // Articles is a kind in the Connect gallery, in the category bar's More.
   await page.getByRole('toolbar', { name: 'Site' }).getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Connected' }).click();
+  await page.getByRole('menuitem', { name: /^Connect\b/ }).click();
   const gallery = page.locator('[data-category-flyout]');
   await gallery.getByRole('button', { name: /^Articles/ }).click();
   await gallery.locator('[data-flyout-item]').first().click();

@@ -70,7 +70,7 @@ export function byApp(kinds: readonly (keyof typeof CONNECTED_KINDS)[]): Section
  *  heading down the side: site-bar-categories). */
 export const CONNECTED_GALLERY: SiteGallery = {
   id: 'connected',
-  label: 'Connected',
+  label: 'Connect',
   icon: 'link',
   blurb: 'Sections filled from your other apps. Adding one opens Connect Content.',
   kinds: byApp(['articles', 'deck', 'infographic', 'form', 'cards', 'design', 'diagram', 'docs']),
