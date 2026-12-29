@@ -56,7 +56,7 @@ export function PublishFoot({
       <Reveal open={confirming && canUnpublish}>
         <div className="pb-3.5">
           <p className="text-sm leading-snug text-slate-700 dark:text-slate-200">
-            Unpublish this site? {host} shows “This site isn’t published” straight away, and its
+            Unpublish this site? {host} shows “This site isn’t published” within a minute, and its
             address stays yours for 30 days. Publishing again brings it back.
           </p>
           {action.error && action.error.key === 'unpublish' ? (

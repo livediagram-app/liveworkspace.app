@@ -357,7 +357,8 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    ([Site editor](../004-interface-design/site-editor.md) "Preview"); **Unpublish** on the left while live (the
    owner). Unpublish opens its
    confirmation in the foot, its consequence spelt out ("Unpublish this site? livesites.app/live/harbour-and-hearth
-   shows "This site isn't published" straight away, and its address stays yours for 30 days."), with
+   shows "This site isn't published" within a minute, and its address stays yours for 30 days."; the host
+   holds a site's record for up to 30 seconds per isolate and in KV's edge cache, DEFAULTS P9), with
    **Unpublish Site** and **Keep It Live**. A held or taken-down site has no Publish.
 
 A guest sees **Sign In to Publish**; a Participant reads the overview, the addresses and the history, with no buttons.
