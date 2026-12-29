@@ -229,3 +229,70 @@ export function tidyHostname(typed: string): string {
     .replace(/[/?#].*$/, '')
     .replace(/\.$/, '');
 }
+
+/** The overview's chip and line (publishing.md "The Publish panel" 1): where the site is now, at a glance. */
+export type OverviewWords = {
+  chip: string;
+  tone: 'live' | 'pending' | 'idle' | 'warning' | 'error' | 'working';
+  line: string;
+};
+
+export function overviewWords(status: PublishStatus, now: number, running: boolean): OverviewWords {
+  const at = status.liveBuild?.at ?? status.history[0]?.at ?? null;
+  const ago = at === null ? null : formatRelativeTime(Math.max(0, now - at));
+  const by = status.liveBuild?.by ? ` by ${status.liveBuild.by}` : '';
+  if (running) return { chip: 'Publishing', tone: 'working', line: 'Going live in a few seconds.' };
+  switch (status.state) {
+    case 'never':
+      return {
+        chip: 'Not Published',
+        tone: 'idle',
+        line: 'Not on the web yet.',
+      };
+    case 'unpublished':
+      return {
+        chip: 'Unpublished',
+        tone: 'idle',
+        line: 'Off the web. Its address is kept for 30 days.',
+      };
+    case 'suspended':
+      return {
+        chip: 'On Hold',
+        tone: 'warning',
+        line: 'Visitors see a holding page while reports are reviewed.',
+      };
+    case 'taken-down':
+      return {
+        chip: 'Taken Down',
+        tone: 'error',
+        line: 'It broke the Acceptable Use rules and can’t be published.',
+      };
+    case 'live': {
+      const changes = status.changes ?? 0;
+      if (changes > 0)
+        return {
+          chip: 'Changes Not Published',
+          tone: 'pending',
+          line: ago
+            ? `${changesWords(changes)} since it was published ${ago}`
+            : `${changesWords(changes)} since the last publish`,
+        };
+      return {
+        chip: 'Live',
+        tone: 'live',
+        line: ago ? `Published ${ago}${by}` : 'The live site matches what you see here.',
+      };
+    }
+  }
+}
+
+/** The site's primary address as a person reads it: the custom domain while it is Live, else the free one. */
+export function primaryAddressWords(status: PublishStatus): string | null {
+  if (status.domain?.state === 'live') return status.domain.hostname;
+  return status.address ? freeAddressLabel(status.address.freeUrl) : null;
+}
+
+/** "7 pages", "1 page". */
+export function pagesWords(n: number): string {
+  return `${n} ${n === 1 ? 'page' : 'pages'}`;
+}

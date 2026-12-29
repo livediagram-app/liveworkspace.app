@@ -2,8 +2,10 @@
 
 // The Publish sheet (docs/specs/040-publishing/publishing.md "The Publish panel"): from the right, 460 pixels wide,
 // on a desktop and tablet; the phone drawer every editor's panels use on a phone. Titled "Publish <site name>", it
-// holds the run's progress, the first publish's address, the addresses with the custom domain, speed, history, the
-// badge and Unpublish. It is a modal dialog: focus moves to its title, stays inside, and goes back to what opened it.
+// reads top to bottom as one story: the overview (the home page's picture and the site's state) with a run's
+// progress under it, the free address, the custom domain, what gets published, speed, history and the badge, with the
+// primary button and Unpublish pinned in the foot. It is a modal dialog: focus moves to its title, stays inside, and
+// goes back to what opened it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { Button, Portal, Switch, useFocusTrap } from '@livesites/ui';
@@ -11,43 +13,62 @@ import { Button, Portal, Switch, useFocusTrap } from '@livesites/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
-import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
-import { AddressField, useAddressCheck } from './AddressField';
-import { setBadgeShown, unpublishSite } from './publish-client';
+import type { PublishStatus } from '@livesites/api-schema/publish';
+import { AddressField, useAddressCheck, type AddressCheck } from './AddressField';
+import { setBadgeShown } from './publish-client';
 import {
   clearPublishRun,
   closePublish,
   refreshPublishStatus,
   startPublish,
   usePublishState,
+  type PublishRun,
 } from './publish-store';
 import { useChangedSourcesToPublish, usePublishStatus } from './usePublishStatus';
 import { ChangedSources } from '@/components/site/connected/ChangedSources';
-import { ERROR_WORDS, changesWords } from './publish-words';
+import { ERROR_WORDS, primaryAddressWords } from './publish-words';
+import { CustomDomainSection } from './CustomDomainRow';
 import { PublishAddresses } from './PublishAddresses';
+import { PublishContents, usePublishBlocked } from './PublishContents';
+import { PublishFoot } from './PublishFoot';
 import { PublishHistory } from './PublishHistory';
+import { PublishOverview } from './PublishOverview';
 import { PublishProgress } from './PublishProgress';
 import { PublishSpeed } from './PublishSpeed';
+import { PanelHeading, Reveal } from './publish-ui';
 import { usePublishAction } from './usePublishAction';
 import { useShowProblem } from './useShowProblem';
 
 const TITLE_ID = 'publish-sheet-title';
 
+const FIRST_FORM_ID = 'publish-first-form';
+
+type Parts = { body: ReactNode; foot: ReactNode };
+
 export function PublishSheet({ siteName, onUpgrade }: { siteName: string; onUpgrade: () => void }) {
   const phone = useIsMobileViewport();
   const title = `Publish ${siteName.trim() || 'Site'}`;
-  const body = <PublishBody onUpgrade={onUpgrade} />;
-  if (phone) {
-    return (
-      <PhoneDrawer name={title} labelledBy={TITLE_ID} onClose={closePublish} layer="modal">
-        <div className="flex min-h-0 flex-col" data-publish-sheet="">
-          <SheetHeader title={title} />
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">{body}</div>
-        </div>
-      </PhoneDrawer>
-    );
-  }
-  return <SideSheet title={title}>{body}</SideSheet>;
+  return (
+    <PublishPanel onUpgrade={onUpgrade}>
+      {({ body, foot }) =>
+        phone ? (
+          <PhoneDrawer name={title} labelledBy={TITLE_ID} onClose={closePublish} layer="modal">
+            <div className="flex min-h-0 flex-col" data-publish-sheet="">
+              <SheetHeader title={title} />
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
+                {body}
+              </div>
+              {foot}
+            </div>
+          </PhoneDrawer>
+        ) : (
+          <SideSheet title={title} foot={foot}>
+            {body}
+          </SideSheet>
+        )
+      }
+    </PublishPanel>
+  );
 }
 
 function SheetHeader({ title }: { title: string }) {
@@ -71,7 +92,15 @@ function SheetHeader({ title }: { title: string }) {
   );
 }
 
-function SideSheet({ title, children }: { title: string; children: ReactNode }) {
+function SideSheet({
+  title,
+  foot,
+  children,
+}: {
+  title: string;
+  foot: ReactNode;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
   useFocusTrap(ref, true, 'container');
   useEffect(() => {
@@ -110,68 +139,117 @@ function SideSheet({ title, children }: { title: string; children: ReactNode }) 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
           {children}
         </div>
+        {foot}
       </section>
     </Portal>
   );
 }
 
-function PublishBody({ onUpgrade }: { onUpgrade: () => void }) {
+function PublishPanel({
+  onUpgrade,
+  children,
+}: {
+  onUpgrade: () => void;
+  children: (parts: Parts) => ReactNode;
+}) {
   const status = usePublishStatus();
   const loadError = usePublishState((s) => s.loadError);
   const loading = usePublishState((s) => s.loading);
   const run = usePublishState((s) => s.run);
   const running = !!run && run.outcome === null;
   const showMe = useShowProblem();
+  const blocked = usePublishBlocked();
+  // The first publish's name: the suggestion until it is typed over. Checked only while it is being chosen.
+  const [typed, setTyped] = useState<string | null>(null);
+  const choosing = status?.state === 'never' && status.can.publish;
+  const name = typed ?? status?.suggestion ?? '';
+  const check = useAddressCheck(choosing ? name : '', null);
+  // The run's card stays drawn while it folds away after Dismiss.
+  const [lastRun, setLastRun] = useState<PublishRun | null>(run);
+  if (run && run !== lastRun) setLastRun(run);
 
   if (!status) {
     if (loadError) {
-      return (
-        <div className="flex flex-col items-start gap-3 pt-2">
-          <p className="text-slate-700 dark:text-slate-200">{ERROR_WORDS[loadError]}</p>
-          {loadError !== 'not_a_site' ? (
-            <Button size="sm" variant="secondary" onClick={() => void refreshPublishStatus()}>
-              Try Again
-            </Button>
-          ) : null}
-        </div>
-      );
+      return children({
+        body: (
+          <div className="flex flex-col items-start gap-3 pt-2">
+            <p className="text-slate-700 dark:text-slate-200">{ERROR_WORDS[loadError]}</p>
+            {loadError !== 'not_a_site' ? (
+              <Button size="sm" variant="secondary" onClick={() => void refreshPublishStatus()}>
+                Try Again
+              </Button>
+            ) : null}
+          </div>
+        ),
+        foot: null,
+      });
     }
-    return <Loading busy={loading} />;
+    return children({ body: <Loading busy={loading} />, foot: null });
   }
-  if (!status.can.signedIn) return <SignInToPublish />;
+  if (!status.can.signedIn) return children({ body: <SignInToPublish />, foot: null });
 
   const liveUrl = status.state === 'live' ? (status.address?.url ?? null) : null;
-  return (
-    <div className="flex flex-col gap-5 pt-2">
-      {run ? (
-        <PublishProgress
-          run={run}
-          liveUrl={liveUrl}
-          onRetry={() => void startPublish()}
-          onDismiss={clearPublishRun}
-          showMe={showMe}
-        />
-      ) : null}
+  const shownRun = run ?? lastRun;
+  const body = (
+    <div className="flex flex-col gap-7 pt-1">
+      <div>
+        <PublishOverview status={status} running={running} />
+        <Reveal open={!!run}>
+          {shownRun ? (
+            <div className="pt-5">
+              <PublishProgress
+                run={shownRun}
+                liveUrl={liveUrl}
+                liveLabel={primaryAddressWords(status)}
+                onRetry={() => void startPublish()}
+                onDismiss={clearPublishRun}
+                showMe={showMe}
+              />
+            </div>
+          ) : null}
+        </Reveal>
+      </div>
       <StateNotice status={status} />
       {status.state === 'never' ? (
-        <FirstPublish status={status} running={running} />
+        <FirstAddress
+          status={status}
+          name={name}
+          onName={setTyped}
+          check={check}
+          blocked={blocked}
+          running={running}
+        />
       ) : (
-        <>
-          <PublishAgain status={status} running={running} />
-          <ChangedSourcesToPublish />
-          <PublishAddresses status={status} onUpgrade={onUpgrade} />
-          {status.liveBuild ? <PublishSpeed build={status.liveBuild} /> : null}
-          <PublishHistory
-            history={status.history}
-            liveBuildId={status.state === 'live' ? (status.liveBuild?.id ?? null) : null}
-            canPublish={status.can.publish && status.state !== 'taken-down'}
-            locked={running}
-          />
-          <SiteSettings status={status} running={running} />
-        </>
+        <PublishAddresses status={status} />
       )}
+      <CustomDomainSection status={status} onUpgrade={onUpgrade} />
+      {status.can.publish ? <PublishContents showMe={showMe} /> : null}
+      {status.state !== 'never' ? <ChangedSourcesToPublish /> : null}
+      {status.liveBuild && status.state !== 'never' ? (
+        <PublishSpeed build={status.liveBuild} />
+      ) : null}
+      {status.state !== 'never' ? (
+        <PublishHistory
+          history={status.history}
+          liveBuildId={status.state === 'live' ? (status.liveBuild?.id ?? null) : null}
+          canPublish={status.can.publish && status.state !== 'taken-down'}
+          locked={running}
+        />
+      ) : null}
+      {status.state !== 'never' ? <BadgeSetting status={status} /> : null}
     </div>
   );
+  const foot = (
+    <PublishFoot
+      status={status}
+      running={running}
+      blocked={blocked}
+      firstPublish={
+        choosing ? { formId: FIRST_FORM_ID, ready: !!name && check.verdict !== 'refused' } : null
+      }
+    />
+  );
+  return children({ body, foot });
 }
 
 function Loading({ busy }: { busy: boolean }) {
@@ -247,34 +325,48 @@ function Notice({ tone, children }: { tone: 'info' | 'warning' | 'error'; childr
   );
 }
 
-function FirstPublish({ status, running }: { status: PublishStatus; running: boolean }) {
-  const [name, setName] = useState(status.suggestion);
-  const check = useAddressCheck(name, null);
-  if (!status.can.publish)
-    return (
-      <p className="text-slate-700 dark:text-slate-200">
-        This site hasn’t been published yet. Its editors can publish it.
-      </p>
-    );
+/** Before the first publish: the free address, chosen in its field, which the foot's Publish submits. */
+function FirstAddress({
+  status,
+  name,
+  onName,
+  check,
+  blocked,
+  running,
+}: {
+  status: PublishStatus;
+  name: string;
+  onName: (name: string) => void;
+  check: AddressCheck;
+  blocked: boolean;
+  running: boolean;
+}) {
   return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void startPublish(name);
-      }}
-    >
-      <AddressField value={name} onChange={setName} base={status.freeAddressBase} check={check} />
-      <p className="text-slate-600 dark:text-slate-300">
-        Your site goes live at this address in a few seconds. You can change it later, or connect
-        your own domain.
-      </p>
-      <div>
-        <Button type="submit" disabled={running || !name || check.verdict === 'refused'}>
-          {running ? 'Publishing' : 'Publish'}
-        </Button>
-      </div>
-    </form>
+    <section aria-labelledby="publish-free-address" className="flex flex-col gap-2.5">
+      <PanelHeading id="publish-free-address">Free Address</PanelHeading>
+      {status.can.publish ? (
+        <form
+          id={FIRST_FORM_ID}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (running || blocked || !name || check.verdict === 'refused') return;
+            void startPublish(name);
+          }}
+        >
+          <AddressField
+            value={name}
+            onChange={onName}
+            base={status.freeAddressBase}
+            check={check}
+            hint="Your site goes live at this address."
+          />
+        </form>
+      ) : (
+        <p className="text-sm text-slate-700 dark:text-slate-200">
+          This site hasn’t been published yet. Its editors can publish it.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -283,51 +375,16 @@ function ChangedSourcesToPublish() {
   return <ChangedSources sources={useChangedSourcesToPublish()} />;
 }
 
-function PublishAgain({ status, running }: { status: PublishStatus; running: boolean }) {
-  if (!status.can.publish || status.state === 'taken-down' || status.state === 'suspended')
-    return null;
-  const changes = status.changes ?? 0;
-  const live = status.state === 'live';
-  const sentence = !live
-    ? 'This site is unpublished. Publishing again puts it back at its address.'
-    : changes > 0
-      ? `${changesWords(changes)} since the last publish.`
-      : 'The live site matches what you see here.';
-  const label = running
-    ? 'Publishing'
-    : !live
-      ? 'Publish Again'
-      : changes > 0
-        ? `Publish ${changes} ${changes === 1 ? 'Change' : 'Changes'}`
-        : 'Publish Again';
-  return (
-    <div className="flex items-center gap-3">
-      <p className="min-w-0 flex-1 text-slate-600 dark:text-slate-300">{sentence}</p>
-      <Button
-        disabled={running}
-        variant={live && changes === 0 ? 'secondary' : 'primary'}
-        onClick={() => void startPublish()}
-      >
-        {label}
-      </Button>
-    </div>
-  );
-}
-
-/** The badge and Unpublish, at the foot. */
-function SiteSettings({ status, running }: { status: PublishStatus; running: boolean }) {
+/** Made with livesites: the badge's switch (Pro may hide it). */
+function BadgeSetting({ status }: { status: PublishStatus }) {
   const action = usePublishAction();
-  const [confirming, setConfirming] = useState(false);
   if (!status.can.manage) return null;
-  const host = status.address ? freeAddressLabel(status.address.freeUrl) : 'its address';
   return (
-    <section
-      aria-label="Site settings"
-      className="flex flex-col gap-4 border-t border-slate-100 pt-4 dark:border-slate-800"
-    >
+    <section aria-labelledby="publish-badge-heading" className="flex flex-col gap-2.5">
+      <PanelHeading id="publish-badge-heading">Badge</PanelHeading>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p id="publish-badge" className="font-medium text-slate-900 dark:text-slate-100">
+          <p id="publish-badge" className="text-sm font-medium text-slate-900 dark:text-slate-100">
             Show “Made with livesites”
           </p>
           <p id="publish-badge-note" className="text-xs text-slate-500 dark:text-slate-400">
@@ -348,48 +405,6 @@ function SiteSettings({ status, running }: { status: PublishStatus; running: boo
         <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {action.error.message}
         </p>
-      ) : null}
-      {status.state === 'live' ? (
-        confirming ? (
-          <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <p className="text-slate-700 dark:text-slate-200">
-              Unpublish this site? {host} shows “This site isn’t published” straight away, and its
-              address stays yours for 30 days. Publishing again brings it back.
-            </p>
-            {action.error && action.error.key === 'unpublish' ? (
-              <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-                {action.error.message}
-              </p>
-            ) : null}
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                disabled={action.busy !== null || running}
-                onClick={() =>
-                  void action
-                    .run('unpublish', unpublishSite)
-                    .then((ok) => ok && setConfirming(false))
-                }
-              >
-                {action.busy === 'unpublish' ? 'Unpublishing' : 'Unpublish Site'}
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => setConfirming(false)}>
-                Keep It Live
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={running}
-              onClick={() => setConfirming(true)}
-            >
-              Unpublish
-            </Button>
-          </div>
-        )
       ) : null}
     </section>
   );

@@ -14,8 +14,7 @@ issues a certificate and sends the domain's traffic to the host ([Hosting](hosti
   legacy limits do; one that has not shows nothing about them.
 - **Set up or not.** Nothing calls Cloudflare until `CUSTOM_DOMAINS` is on and the zone id and API token are set
   ("Setting it up"). Until then the api answers `404` on its doors, and the panel still shows the Custom Domain
-  section, so an owner knows it is coming, with its field and **Connect Domain** disabled and "Custom domains aren't
-  switched on yet." under them (Thomas, 2026-12-29: the publish screen "doesn't offer me the pro custom domain").
+  section, so an owner knows it is coming, with **Connect Domain** disabled and "Not switched on yet." beside it (Thomas, 2026-12-29: the publish screen "doesn't offer me the pro custom domain").
 - **One per site.** A site has at most one custom domain beside its free address (the Free and the custom address
   both serve it). Several domains for one site, and apex redirects, are not in this build.
 - **The owner** adds and removes it ([Publishing](publishing.md) "Who may publish"). A site must be published before
@@ -26,13 +25,13 @@ issues a certificate and sends the domain's traffic to the host ([Hosting](hosti
 The Publish panel's **Custom Domain** section ([Publishing](publishing.md) "The Publish panel" 4), for the owner;
 an Editor who is not the owner sees a connected domain's state and nothing else.
 
-| Situation                              | The section shows                                                                                                    |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Not set up on this deployment          | "Connect a domain you own, like www.example.com.", the field and **Connect Domain** disabled, "Custom domains aren't switched on yet." |
-| Free, with Pro on                      | The outline Pro badge on the heading, "Put this site at www.yourname.com, with HTTPS included.", **Upgrade to Pro**, which opens the account's Subscription settings (the platform's upgrade path) |
-| Pro (or Pro off), not yet published    | The same sentence, **Connect Domain** disabled, "Publish the site first, then connect your domain."                 |
-| Pro (or Pro off), published, no domain | **Connect Domain**, which opens the field in place (its placeholder `www.example.com`, no label over it), **Connect** and **Cancel** |
-| A domain connected                     | Its card: the hostname, a status chip, the sentence for its state, the records, and its actions                      |
+| Situation                              | The section shows                                                                                                                                                                      |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Not set up on this deployment          | "Connect a domain you own, like www.example.com.", **Connect Domain** disabled, "Not switched on yet."                                                                                 |
+| Free, with Pro on                      | The outline Pro badge on the heading, "Use your own domain, like www.yourname.com.", **Upgrade to Pro**, which opens the account's Subscription settings (the platform's upgrade path) |
+| Pro (or Pro off), not yet published    | The same sentence, **Connect Domain** disabled, "Publish the site first, then connect your domain."                                                                                    |
+| Pro (or Pro off), published, no domain | **Connect Domain**, which opens the field in place (its placeholder `www.example.com`, no label over it), **Connect** and **Cancel**                                                   |
+| A domain connected                     | Its card: the hostname, a status chip, the sentence for its state, the records, and its actions                                                                                        |
 
 The card's **status chip** says the state in one word, its sentence the detail ("States" below):
 

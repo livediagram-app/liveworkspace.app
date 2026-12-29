@@ -66,13 +66,71 @@ describe('the Publish sheet', () => {
     expect(screen.getByText('livesites.app/live/')).toBeTruthy();
     expect(screen.queryByText(/\.livesites\.app/)).toBeNull();
     expect(screen.getByText(/goes live at this address/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Publish' })).toBeTruthy();
+    // The foot's Publish submits the address form.
+    const publish = screen.getByRole('button', { name: 'Publish' });
+    expect(publish.getAttribute('type')).toBe('submit');
+    expect(publish.getAttribute('form')).toBe('publish-first-form');
+    expect(document.getElementById('publish-first-form')?.tagName).toBe('FORM');
+    // The overview says it is not on the web, with the home page's picture.
+    expect(screen.getByText('Not Published')).toBeTruthy();
+    expect(document.querySelector('[data-publish-thumbnail]')).toBeTruthy();
+    // The custom domain is offered before the first publish, waiting on it.
+    expect(screen.getByText('Custom Domain')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Connect Domain' }).disabled).toBe(
+      true,
+    );
+    expect(screen.getByText(/Publish the site first, then connect your domain/)).toBeTruthy();
+  });
+
+  it('says in the overview whether the live site is up to date', () => {
+    const { unmount } = show(liveStatus());
+    expect(screen.getByText('Changes Not Published')).toBeTruthy();
+    expect(screen.getByText(/^3 changes since/)).toBeTruthy();
+    unmount();
+    show(
+      liveStatus({
+        changes: 0,
+        liveBuild: {
+          id: 'b1',
+          at: Date.now() - 7_200_000,
+          by: 'Thomas',
+          kind: 'publish',
+          ofBuild: null,
+          pages: 7,
+          bytes: 54_000,
+          kept: true,
+          speed: [],
+        },
+      }),
+    );
+    expect(screen.getByText('Live', { selector: '[data-state-chip]' })).toBeTruthy();
+    expect(screen.getByText(/^Published .* by Thomas$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Publish Again' })).toBeTruthy();
+  });
+
+  it('shows the live link once a publish is done', () => {
+    show(liveStatus());
+    act(() => {
+      const run = runAfter(
+        { steps: [], percent: 2, outcome: null, failure: null, warnings: [], startedAt: 0 },
+        { type: 'done', status: liveStatus({ changes: 0 }), warnings: [] },
+      );
+      Object.assign(getPublishState(), { run });
+      acceptStatus('site-1', liveStatus({ changes: 0 }));
+    });
+    expect(screen.getByText('Your Site Is Live')).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: 'livesites.app/live/harbour-and-hearth' })
+        .getAttribute('href'),
+    ).toBe('https://www.livesites.app/live/harbour-and-hearth/');
+    expect(screen.getAllByRole('button', { name: 'Copy Link' }).length).toBeGreaterThan(0);
   });
 
   it('asks a guest to sign in', () => {
     show(liveStatus({ can: { publish: false, manage: false, signedIn: false } }));
     expect(screen.getByRole('link', { name: 'Sign In to Publish' })).toBeTruthy();
-    expect(screen.queryByText('Addresses')).toBeNull();
+    expect(screen.queryByText('Free Address')).toBeNull();
   });
 
   it('shows a live site: changes, address, history and Unpublish for the owner', () => {
@@ -147,7 +205,8 @@ describe('the Publish sheet', () => {
     expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Change Address' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Unpublish' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add Domain' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Connect Domain' })).toBeNull();
+    expect(screen.queryByText('Custom Domain')).toBeNull();
   });
 
   it('shows a run, then what failed', () => {
@@ -197,12 +256,35 @@ describe('the Publish sheet', () => {
 
   it('offers Pro for a custom domain on Free', () => {
     show(liveStatus({ customDomains: { available: true, included: false } }));
-    expect(screen.getByRole('button', { name: 'See Pro' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Connect Domain' })).toBeNull();
   });
 
-  it('hides custom domains until they are set up here', () => {
+  it('opens Upgrade to Pro on the account’s subscription', () => {
+    act(() =>
+      acceptStatus('site-1', liveStatus({ customDomains: { available: true, included: false } })),
+    );
+    const onUpgrade = vi.fn();
+    render(<PublishSheet siteName="Harbour & Hearth" onUpgrade={onUpgrade} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Pro' }));
+    expect(onUpgrade).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers custom domains before they are set up here, switched off', () => {
     show(liveStatus({ customDomains: { available: false, included: true } }));
-    expect(screen.queryByText(/Connect a domain you own/)).toBeNull();
+    expect(screen.getByText(/Connect a domain you own/)).toBeTruthy();
+    expect(screen.getByText('Not switched on yet.')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Connect Domain' }).disabled).toBe(
+      true,
+    );
+  });
+
+  it('opens the domain field in place, labelled inside it', () => {
+    show(liveStatus());
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Domain' }));
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Your Domain' });
+    expect(field.placeholder).toBe('www.example.com');
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy();
   });
 
   it('shows Waiting for DNS with its record, Copy Record and Check Again', () => {
@@ -212,12 +294,15 @@ describe('the Publish sheet', () => {
     expect(screen.getByRole('columnheader', { name: 'Value' })).toBeTruthy();
     expect(screen.getByText('sites.livesites.app')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Copy Record' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy CNAME Value' })).toBeTruthy();
+    expect(screen.getByText('Pending')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Check Again' })).toBeTruthy();
   });
 
   it('shows Issuing Certificate, an error with its detail, and Live', () => {
     const { unmount } = show(liveStatus({ domain: domain({ state: 'issuing' }) }));
     expect(screen.getByText(/Issuing certificate/)).toBeTruthy();
+    expect(screen.getByText('Verifying')).toBeTruthy();
     unmount();
     const second = show(
       liveStatus({
@@ -225,9 +310,11 @@ describe('the Publish sheet', () => {
       }),
     );
     expect(screen.getByText(/The record points to another service/)).toBeTruthy();
+    expect(screen.getByText('Problem')).toBeTruthy();
     second.unmount();
     show(liveStatus({ domain: domain({ state: 'live' }) }));
     expect(screen.getByText('Live · your domain')).toBeTruthy();
+    expect(screen.getByText('Active')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Check Again' })).toBeNull();
     expect(screen.getByText('Sends visitors to www.example.com')).toBeTruthy();
   });

@@ -57,6 +57,7 @@ export function AddressField({
   onChange,
   base,
   check,
+  hint,
   autoFocus = false,
 }: {
   value: string;
@@ -64,13 +65,16 @@ export function AddressField({
   /** What the name is typed after, a free address's URL without its name (`https://www.livesites.app/live/`). */
   base: string;
   check: AddressCheck;
+  /** Said after the verdict while the name may be used: what happens at this address. */
+  hint?: string;
   autoFocus?: boolean;
 }) {
   const id = useId();
   const refused = check.verdict === 'refused' && !!value;
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-slate-700 dark:text-slate-200">
+    <div className="flex flex-col gap-2">
+      {/* The section's heading says what this is, and the prefix inside the field shows it: no second label over it. */}
+      <label htmlFor={id} className="sr-only">
         Address
       </label>
       <div
@@ -96,15 +100,27 @@ export function AddressField({
       <p
         id={`${id}-verdict`}
         aria-live="polite"
-        className={`min-h-5 text-xs ${
-          refused
-            ? 'text-red-700 dark:text-red-300'
-            : check.verdict === 'ok'
-              ? 'text-emerald-700 dark:text-emerald-300'
-              : 'text-slate-500 dark:text-slate-400'
-        }`}
+        className="min-h-5 text-xs leading-5 text-slate-500 dark:text-slate-400"
       >
-        {check.message}
+        {check.message ? (
+          <span
+            className={
+              refused
+                ? 'text-red-700 dark:text-red-300'
+                : check.verdict === 'ok'
+                  ? 'font-medium text-emerald-700 dark:text-emerald-300'
+                  : undefined
+            }
+          >
+            {check.message}
+          </span>
+        ) : null}
+        {hint && !refused ? (
+          <span>
+            {check.message ? ' · ' : ''}
+            {hint}
+          </span>
+        ) : null}
       </p>
     </div>
   );

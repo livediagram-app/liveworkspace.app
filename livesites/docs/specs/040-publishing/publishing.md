@@ -290,17 +290,17 @@ label over them. Anything that appears or goes (a form opening, a confirmation, 
 fades in and folds away (`row-open` / `row-close`), and simply appears and goes under reduced motion.
 
 1. **The overview**, at the top: the home page's picture beside the site's state, so it is clear at a glance what
-   is on the web. The picture is the site's snapshot (the Explorer's `SiteThumbnail`, read fresh as the sheet
-   opens), 16 by 10, in a rounded frame. Beside it a state chip and one line:
+   is on the web. The picture is the top of the home page as the frame draws it now (the Pages panel's own
+   `TopOfPage`, so it follows every edit with no request), 16 by 10, in a rounded frame. Beside it a state chip and one line:
 
-   | State                     | Chip (colour)                    | Line                                                       |
-   | ------------------------- | -------------------------------- | ---------------------------------------------------------- |
-   | Never published           | **Not Published** (slate)        | "Not on the web yet. Choose its address below."            |
-   | Live, up to date          | **Live** (green)                 | "Published 2 hours ago by Thomas" (who, when it is known)  |
-   | Live, with changes        | **Changes Not Published** (cyan) | "3 changes since it was published 2 hours ago"             |
-   | Unpublished               | **Unpublished** (slate)          | "Off the web. Its address is kept for 30 days."            |
-   | On hold                   | **On Hold** (amber)              | the held notice's sentence, shortened                      |
-   | Taken down                | **Taken Down** (red)             | "It broke the Acceptable Use rules and can't be published" |
+   | State              | Chip (colour)                    | Line                                                       |
+   | ------------------ | -------------------------------- | ---------------------------------------------------------- |
+   | Never published    | **Not Published** (slate)        | "Not on the web yet."                                      |
+   | Live, up to date   | **Live** (green)                 | "Published 2 hours ago by Thomas" (who, when it is known)  |
+   | Live, with changes | **Changes Not Published** (cyan) | "3 changes since it was published 2 hours ago"             |
+   | Unpublished        | **Unpublished** (slate)          | "Off the web. Its address is kept for 30 days."            |
+   | On hold            | **On Hold** (amber)              | the held notice's sentence, shortened                      |
+   | Taken down         | **Taken Down** (red)             | "It broke the Acceptable Use rules and can't be published" |
 
 2. **Progress** while a publish runs, in place of nothing (it grows in under the overview): a bar and the steps, each
    ticked as it finishes ("7 pages built, no editor code sent to visitors", "23 pictures resized, 1.8 MB down to
@@ -309,7 +309,7 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    "Your Site Is Live", the primary address as a link, **Copy Link** and **Open Site**, and anything worth a look
    after it (at most three, then "and 2 more").
 3. **Free Address:** before the first publish, the address field with the suggestion and its verdict under it
-   ("Available", or why not). After it, the address card: its state dot, `livesites.app/live/<name>`, "Live · free
+   ("Available · Your site goes live at this address.", or why not). After it, the address card: its state dot, `livesites.app/live/<name>`, "Live · free
    address" (or "Sends visitors to www.example.com" while a custom domain is Live), **Copy Link** and **Open Site**
    as icon buttons, and **Change Address**, which opens the field in place.
 4. **Custom Domain**, offered to every owner, published or not ([Custom domains](custom-domains.md) "The panel").
@@ -317,17 +317,18 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
 5. **What Gets Published:** the pages that go out ("7 pages: Home, Menu, About and 4 more") and what the editor can
    already see would stop the publish or make the site worse, worked out from the site as it is now (no request):
 
-   | Found                                                              | Kind   | Says                                                                                                      |
-   | ------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------- |
-   | The site has no pages                                              | Stops  | "The site has no pages yet. Add a page to publish it."                                                     |
-   | A Contact form sending to a plan not fully chosen                  | Worse  | "The form on /contact sends answers to your email until its plan, card type and column are chosen."        |
-   | Pictures on links from other websites (not uploaded to livesites)  | Worse  | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
-   | Pictures with no description (not a decorative logo)               | Worse  | "2 pictures have no description for screen readers."                                                      |
+   | Found                                                             | Kind  | Says                                                                                                                      |
+   | ----------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
+   | The site has no pages                                             | Stops | "The site has no pages yet. Add a page to publish it."                                                                    |
+   | A Contact form sending to a plan not fully chosen                 | Worse | "The form on /contact sends answers to your email until its plan, card type and column are chosen."                       |
+   | Pictures on links from other websites (not uploaded to livesites) | Worse | "3 pictures are linked from other websites. They are copied as you publish; one that can't be fetched stops the publish." |
+   | Pictures with no description (not a decorative logo)              | Worse | "2 pictures have no description for screen readers."                                                                      |
 
    Each names its page and has **Show Me** where it is one element. At most three show, the rest behind
    **Show All**; with none, the section says "Nothing to fix" with a tick. The build's own checks still decide
    ([What a publish is](#what-a-publish-is) 3): this is a heads-up, not the gate, so only a site with no pages
    disables Publish here.
+
 6. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
    with **All Pages** listing every page's weight and estimates. Published sites only.
 7. **History:** the last three publishes, each with when, who and its weight, **Roll Back** on each kept build, and
