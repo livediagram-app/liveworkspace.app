@@ -47,6 +47,15 @@ export function useSectionActions() {
   });
   return useMemo(() => {
     const find = (id: string): SiteSection | undefined => site?.sections.find((s) => s.id === id);
+    // Glided into view once the frame has drawn it, as a press on it in the site map would: one already in view
+    // stays (sectionShift).
+    const glideTo = (sectionId: string) => {
+      const { pageId, breakpoint } = siteEditorState();
+      if (!pageId) return;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => view.current.section(pageId, sectionId, breakpoint, true)),
+      );
+    };
     return {
       /** A library variant (with content, or its kind's sample) at a page's index, selected once it lands. */
       insert(variantId: string, pageId: string, index?: number, content?: SectionContent) {
@@ -62,16 +71,8 @@ export function useSectionActions() {
             : {}),
         });
         // Glided into view, however it was added (Thomas, 2026-12-28: "when I add a section to a page, always smooth
-        // scroll to it"): after the frame has drawn it, as a press on it in the site map would.
-        const shownPage = siteEditorState().pageId;
-        const { breakpoint } = siteEditorState();
-        if (shownPage) {
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() =>
-              view.current.section(shownPage, section.id, breakpoint, true),
-            ),
-          );
-        }
+        // scroll to it").
+        glideTo(section.id);
         track('Element', 'Added', 'SiteSection');
         return section.id;
       },
@@ -84,6 +85,9 @@ export function useSectionActions() {
         const copy = siteNodeId('s');
         commit((s) => duplicateSection(s, id, copy).site);
         setSiteEditor({ selection: { sectionId: copy } });
+        // The copy lands under the original: brought up when that is below the screen, so the selection and its
+        // toolbar never vanish out of sight.
+        glideTo(copy);
         track('Element', 'Duplicated', 'SiteSection');
       },
       swap(id: string, variantId?: string) {

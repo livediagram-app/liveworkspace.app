@@ -75,8 +75,10 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   (Proof: Testimonials, Logos, Stats), never a long list of every kind. Choosing one opens that gallery, its kinds on
   the rail down its side, still aimed there, so a press on a card
   inserts at the line and the flyout's footer names the place ("Click to add it before Features"). Closing the
-  flyout or the menu drops the aim. However a section is added (a card, a drop, the line, Duplicate aside), the
-  canvas glides to it once it is drawn and it is selected (Thomas, 2026-12-28: "always smooth scroll to it"). Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
+  flyout or the menu drops the aim. However a section is added (a card, a drop, the line, Duplicate), the
+  canvas glides to it once it is drawn and it is selected (Thomas, 2026-12-28: "always smooth scroll to it"); one
+  already in view, its top between the top chrome and the canvas's middle, stays where it is, so a copy that lands
+  below the screen comes up rather than its toolbar vanishing with the selection. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
 - The selected section has its **toolbar** at its top right corner, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
