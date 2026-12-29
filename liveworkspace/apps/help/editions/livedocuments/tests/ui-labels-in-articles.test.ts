@@ -141,6 +141,8 @@ function editorSource(): string {
   for (const dir of WALKTHROUGH_PACKAGES) walk(dir);
   // Home's Finish setting up card is the site's Explorer, which every app shows as its own Home.
   walk(`${ROOT}/../liveworkspace/apps/site/components/explorer`);
+  // Start a Project's kit gallery is the site's page (/kits), which the Explorer's Start a Project opens.
+  walk(`${ROOT}/../liveworkspace/apps/site/components/kits`);
   return all.toLowerCase();
 }
 
