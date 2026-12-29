@@ -1,4 +1,4 @@
-// The seven apps as the extension shows them, and our item links read back to an item (extension.md "Live links").
+// Every app as the extension shows them, and our item links read back to an item (extension.md "Live links").
 import { MY_SPACE } from './scope';
 import { APP_ITEMS, APP_NAMES, LOCAL_PORTS, type AppName, type SiteId } from '@liveworkspace/sites';
 import { appOrigin, ENVIRONMENT, type Environment } from './env';
