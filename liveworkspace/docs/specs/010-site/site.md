@@ -1111,7 +1111,8 @@ guides (the guide's own picks first), and the closing banner.
 
 **Pictures.** 16:9, sized in container units so they keep their shape on every width: the retrospective's board drawn
 in the page (its notes, the voted one ringed, the card it became), or a still of the app at work (`public/blog/`,
-730x384 WebP, about 30 KB) set into its app's tinted ground, with the prompt drawn over it on the Claude guide. Each is
+730x384 WebP, about 30 KB) set into its app's tinted ground, with a prompt drawn over it on the guides about asking an AI.
+A still shows the real app with a template or made-up data in it, never anyone's own work. Each is
 a `role="img"` with words saying what it shows. Only the lead picture (a guide's own, and the front page's lead) loads
 at once; every other is `loading="lazy"`, with its width and height set so nothing moves when it arrives.
 

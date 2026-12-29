@@ -1,8 +1,23 @@
 import type { BrandApp } from '@liveworkspace/brand';
 import { BRAND_APPS } from '@liveworkspace/brand';
+import { thirtySixtyNinetyDayPlan } from './articles/30-60-90-day-plan';
+import { aiKnowledgeBase } from './articles/ai-knowledge-base';
+import { claudeArchitectureDiagram } from './articles/claude-architecture-diagram';
 import { connectClaude } from './articles/connect-claude-to-project-board';
+import { ganttChart } from './articles/gantt-chart';
+import { importTrelloBoard } from './articles/import-trello-board';
+import { incidentPostmortem } from './articles/incident-postmortem';
+import { leaveJira } from './articles/leave-jira';
+import { mobileAppWireframe } from './articles/mobile-app-wireframe';
+import { moveFromConfluence } from './articles/move-from-confluence';
 import { moveWiki } from './articles/move-wiki-from-notion';
+import { okrs } from './articles/okrs';
+import { planningPoker } from './articles/planning-poker';
 import { processMap } from './articles/process-map';
+import { publicRoadmap } from './articles/public-roadmap';
+import { quarterlyBusinessReview } from './articles/quarterly-business-review';
+import { raciMatrix } from './articles/raci-matrix';
+import { sprintPlanning } from './articles/sprint-planning';
 import { sprintRetrospective } from './articles/sprint-retrospective';
 import { virtualOffice } from './articles/virtual-office-remote-teams';
 import { plainText } from './inline';
@@ -47,6 +62,21 @@ export const BLOG_TOPICS: readonly BlogTopic[] = [
 
 /** Every guide, newest first: the first is the blog's lead guide. */
 export const BLOG_ARTICLES: readonly BlogArticle[] = [
+  importTrelloBoard,
+  ganttChart,
+  moveFromConfluence,
+  raciMatrix,
+  leaveJira,
+  planningPoker,
+  claudeArchitectureDiagram,
+  aiKnowledgeBase,
+  mobileAppWireframe,
+  quarterlyBusinessReview,
+  sprintPlanning,
+  thirtySixtyNinetyDayPlan,
+  incidentPostmortem,
+  okrs,
+  publicRoadmap,
   sprintRetrospective,
   connectClaude,
   processMap,

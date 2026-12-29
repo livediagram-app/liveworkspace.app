@@ -93,9 +93,6 @@ describe('the share cards', () => {
     expect(blogCardFor('app-livediagram.png')?.subtitle).toBe(
       'Practical guides for teams using livediagram.',
     );
-    expect(blogCardFor('app-livedesign.png')?.subtitle).toBe(
-      'The first livedesign guides are on their way.',
-    );
     expect(blogCardFor('guide-nope.png')).toBeNull();
     expect(blogCardFor('blog.jpg')).toBeNull();
   });

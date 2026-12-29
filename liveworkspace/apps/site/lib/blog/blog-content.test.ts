@@ -1,8 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { isTemplateKind as livediagramKind } from '@livediagram/templates';
+import { isTemplateKind as livedesignKind } from '@livedesign/templates';
+import { isTemplateKind as livedocumentsKind } from '@livedocuments/templates';
 import { isTemplateKind as livehuddleKind } from '@livehuddle/templates';
 import { isTemplateKind as liveknowledgeKind } from '@liveknowledge/templates';
+import { isTemplateKind as liveplannerKind } from '@liveplanner/templates';
 import { allArticles } from '@liveworkspace/help-registry/catalogue';
 import {
   BLOG_ARTICLES,
@@ -39,8 +42,23 @@ function linksOf(article: BlogArticle): string[] {
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 describe('the blog’s guides', () => {
-  it('has the five first guides, each slug once', () => {
+  it('lists the guides newest first, each slug once', () => {
     expect(BLOG_ARTICLES.map((a) => a.slug)).toEqual([
+      'import-trello-board',
+      'gantt-chart',
+      'move-from-confluence',
+      'raci-matrix',
+      'leave-jira',
+      'planning-poker',
+      'claude-architecture-diagram',
+      'ai-knowledge-base',
+      'mobile-app-wireframe',
+      'quarterly-business-review',
+      'sprint-planning',
+      '30-60-90-day-plan',
+      'incident-postmortem',
+      'okrs',
+      'public-roadmap',
       'sprint-retrospective',
       'connect-claude-to-project-board',
       'process-map',
@@ -134,9 +152,25 @@ describe('the guides’ help links', () => {
   });
 });
 
+describe('the guides’ pictures', () => {
+  it.each(BLOG_ARTICLES.map((a) => [a.slug, a.picture] as const))(
+    '%s has its still, light enough to load',
+    (_slug, picture) => {
+      expect(picture.alt.length).toBeGreaterThan(40);
+      if (picture.kind !== 'shot') return;
+      const file = new URL(`../../public/blog/${picture.src}`, import.meta.url);
+      expect(existsSync(file), picture.src).toBe(true);
+      expect(statSync(file).size).toBeLessThan(40_000);
+    },
+  );
+});
+
 describe('the guides’ template links', () => {
   const KINDS: Record<string, (kind: string) => boolean> = {
     'www.livediagram.app': livediagramKind,
+    'www.liveplanner.app': liveplannerKind,
+    'www.livedocuments.app': livedocumentsKind,
+    'www.livedesign.app': livedesignKind,
     'www.livehuddle.app': livehuddleKind,
     'www.liveknowledge.app': liveknowledgeKind,
   };
