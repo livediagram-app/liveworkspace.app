@@ -154,7 +154,7 @@ export function ImageSearchPane({
           busy={loading || picking}
           onClick={search.loadMore}
         >
-          Load more
+          Load More
         </Button>
       ) : null}
 
