@@ -447,10 +447,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Settings<Category>, one per Settings category',
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch'],
+    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch', 'DiagramSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
-    values: ['IconGroup', 'TechGroup', 'StickerGroup', 'ShapeGroup'],
+    values: ['IconGroup', 'TechGroup', 'StickerGroup', 'ShapeGroup', 'DiagramGroup'],
   },
   'apps/editor/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
   'apps/editor/components/panels/SearchPanel.tsx Search·Selected': {

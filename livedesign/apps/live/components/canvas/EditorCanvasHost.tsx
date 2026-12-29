@@ -3,7 +3,7 @@
 import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
-import { canvasSurface, PEN_INK } from '@livedesign/design';
+import { canvasSurface, pageFillTone, PEN_INK } from '@livedesign/design';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { usePageView } from '@/hooks/canvas/usePageView';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
@@ -24,6 +24,8 @@ import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { useTemplateStartOpen } from '@/components/start/useTemplateStartShown';
 import { CanvasThemeProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { DiagramPreviewLookProvider } from '@/components/palette/diagram-preview-look';
+import { useCurrentPageId } from '@/lib/current-page-kind';
 import { ComponentFaceContext } from './component/component-face-context';
 import { ComponentSessionBar } from './component/ComponentSessionBar';
 import { useDeadPageBrush } from '@liveworkspace/workbench/hooks/editor/useDeadPageBrush';
@@ -168,6 +170,7 @@ export function EditorCanvasHost() {
   // canvas repaint when it changes: resolveViewBackdrop would otherwise read a
   // module store nothing re-renders for.
   const { appearance } = useAppearance();
+  const currentPageId = useCurrentPageId();
   const landscapePhone = useIsLandscapePhone();
   // A workspace frame's hooks: its Back, at the canvas's top left (WB59).
   const workbenchFrame = useWorkbenchSession()?.frame ?? null;
@@ -221,6 +224,14 @@ export function EditorCanvasHost() {
     setFormatSourceId,
   );
 
+  // The look the palette's Concepts previews are drawn in: the tab's, and the paint of the page a tap lands on (the
+  // current page, else the first), so a card shows what lands there (lib/diagram-previews "pageTone").
+  const previewPage = pagesMode?.pages.find((p) => p.id === currentPageId) ?? pagesMode?.pages[0];
+  const previewFill = previewPage?.background?.fill;
+  const previewLook = {
+    ...activeTab,
+    pageTone: previewFill ? pageFillTone(previewFill) : undefined,
+  };
   const activeTheme = getTheme(activeTab.theme, appearance);
   // Instances (docs/specs/009-elements/components.md "How an instance draws"): the library and the tab's look.
   const { font, finish, theme } = activeTab;
@@ -257,152 +268,156 @@ export function EditorCanvasHost() {
     <CanvasThemeProvider theme={activeTheme}>
       {/* The tab's tag colours (docs/specs/009-elements/tag-colours.md), for the cards that render them. */}
       <TagColoursProvider tab={activeTab}>
-        <ComponentFaceContext.Provider value={componentFaces}>
-          <InspectSessionContext.Provider value={inspectSession}>
-            <Canvas
-              {...menuProps}
-              {...panelProps}
-              {...insertProps}
-              {...editProps}
-              tabName={activeTab.name}
-              tabSummaries={tabSummaries}
-              activeTabId={activeTab.id}
-              activeTabLoaded={loadedTabIds.has(activeTab.id)}
-              tabLocked={activeTabLocked}
-              readOnly={isReadOnly}
-              participantPalette={participating && can.addContent}
-              takePart={can.takePart}
-              canMove={inspecting ? NEVER : can.move}
-              canWriteText={inspecting ? NEVER : can.writeText}
-              canResize={inspecting ? NEVER : can.resize}
-              designName={designName}
-              tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
-              tabBackgroundColor={backdrop.backgroundColor}
-              tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
-              tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
-              tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
-              tabPatternColor={backdrop.patternColor}
-              tabFont={activeTab.font}
-              tabFinish={activeTab.finish}
-              mainRef={canvasMainRef}
-              isPinchingRef={isPinchingRef}
-              setViewportZoom={setViewportZoom}
-              onFitToScreen={() => {
-                // In Pages, Fit frames the page you are nearest, not the whole tab.
-                if (pagesMode) pagesMode.fitPageInView();
-                else fitToScreen();
-                track('Canvas', 'Zoomed', 'Fit');
-              }}
-              setViewportOffset={setViewportOffset}
-              elements={canvasElements}
-              projectElement={projectStockColours.one}
-              tabLayers={activeTab.layers}
-              editorMode={editorMode.mode}
-              // No page while Start Designing is open (docs/specs/007-editor/start-diagramming.md "Start Designing"):
-              // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
-              pagesMode={startPanelOpen || !pagesMode ? null : pagesMode}
-              whiteboardInk={PEN_INK[surface]}
-              previewDrawnArrow={(intent, startX, startY, endX, endY) =>
-                drawnArrowAsShown(intent, startX, startY, endX, endY, {
-                  elements: activeTab.elements,
-                  layers: activeTab.layers,
-                  theme: activeTheme,
-                  styleNewElement,
-                  surface,
-                  pages: pagesMode?.pages ?? null,
-                })
-              }
-              layerInertIds={layerInertIds}
-              shiftDupGhostIds={shiftDupGhostIds}
-              snapGuideStore={snapGuideStore}
-              remoteSelectionsByElement={remoteSelectionsByElement}
-              remoteCursors={remoteCursorRows}
-              laserTrails={laserTrailRows}
-              onCanvasPointerMove={(x, y, target) => {
-                canvasPointerRef.current = pastePointer(x, y, target ?? null);
-                if (canvasTool === 'laser' && x !== null && y !== null) {
-                  // The pen rides the sample so peers draw MY laser (docs/specs/008-canvas/laser-panel.md).
-                  broadcastLaser(x, y, laserConfig);
-                  // Laser mode hides the cursor indicator on peer screens:
-                  // the laser dot is the cursor. Clear any prior position.
-                  broadcastCursor(null);
-                  return;
+        {/* The tab's look, which the palette's Concepts previews are drawn in (docs/specs/010-palette/
+          palette-top-level-categories.md "Concepts is a gallery of previews"). */}
+        <DiagramPreviewLookProvider tab={previewLook}>
+          <ComponentFaceContext.Provider value={componentFaces}>
+            <InspectSessionContext.Provider value={inspectSession}>
+              <Canvas
+                {...menuProps}
+                {...panelProps}
+                {...insertProps}
+                {...editProps}
+                tabName={activeTab.name}
+                tabSummaries={tabSummaries}
+                activeTabId={activeTab.id}
+                activeTabLoaded={loadedTabIds.has(activeTab.id)}
+                tabLocked={activeTabLocked}
+                readOnly={isReadOnly}
+                participantPalette={participating && can.addContent}
+                takePart={can.takePart}
+                canMove={inspecting ? NEVER : can.move}
+                canWriteText={inspecting ? NEVER : can.writeText}
+                canResize={inspecting ? NEVER : can.resize}
+                designName={designName}
+                tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
+                tabBackgroundColor={backdrop.backgroundColor}
+                tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
+                tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
+                tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
+                tabPatternColor={backdrop.patternColor}
+                tabFont={activeTab.font}
+                tabFinish={activeTab.finish}
+                mainRef={canvasMainRef}
+                isPinchingRef={isPinchingRef}
+                setViewportZoom={setViewportZoom}
+                onFitToScreen={() => {
+                  // In Pages, Fit frames the page you are nearest, not the whole tab.
+                  if (pagesMode) pagesMode.fitPageInView();
+                  else fitToScreen();
+                  track('Canvas', 'Zoomed', 'Fit');
+                }}
+                setViewportOffset={setViewportOffset}
+                elements={canvasElements}
+                projectElement={projectStockColours.one}
+                tabLayers={activeTab.layers}
+                editorMode={editorMode.mode}
+                // No page while Start Designing is open (docs/specs/007-editor/start-diagramming.md "Start Designing"):
+                // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
+                pagesMode={startPanelOpen || !pagesMode ? null : pagesMode}
+                whiteboardInk={PEN_INK[surface]}
+                previewDrawnArrow={(intent, startX, startY, endX, endY) =>
+                  drawnArrowAsShown(intent, startX, startY, endX, endY, {
+                    elements: activeTab.elements,
+                    layers: activeTab.layers,
+                    theme: activeTheme,
+                    styleNewElement,
+                    surface,
+                    pages: pagesMode?.pages ?? null,
+                  })
                 }
-                broadcastCursor(x !== null && y !== null ? { x, y } : null);
-              }}
-              onSelectMarquee={selectMarquee}
-              canvasTool={canvasTool}
-              onSetCanvasTool={setCanvasTool}
-              // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): resolved to a NAME here, where presence lives,
-              // so the pill doesn't have to look one up.
-              followingName={
-                followMe.followingId
-                  ? (livePresence.find((p) => p.id === followMe.followingId)?.name ?? 'someone')
-                  : null
-              }
-              onStopFollowing={followMe.stopFollowing}
-              settings={userPreferences}
-              userPreferences={userPreferences}
-              chartPalette={themeChartPalette(activeTheme)}
-              imageContext={imageContext}
-              // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
-              // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
-              // participant row, so there's no 403.
-              showIdentityPrompt={identityOnlyScreenOpen}
-              showIdentityTray={identityTrayOpen}
-              hydrated={hydrated}
-              // Visitor on someone else's design + signed in → lock the
-              // identity input to their account name. Owner branch never
-              // shows the identity prompt so `lockedName` is moot there;
-              // pure guests pass null and keep the editable name field.
-              identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
-              selfParticipant={selfParticipant}
-              onConfirmIdentity={confirmIdentity}
-              onCancelIdentity={cancelIdentity}
-              tabThemeId={(activeTab.theme as ThemeId | undefined) ?? 'brand'}
-              tabLoadState={tabLoadState}
-              onRetryTabLoad={retryActiveTabLoad}
-              // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
-              // and badge zen hides, embeds hide too. The zen TOGGLE is
-              // withheld so the ZoomControls dock doesn't offer an exit
-              // from a mode the embed can't actually leave.
-              zenMode={zenMode || embedMode}
-              // A phone held sideways has no Explorer at all (docs/specs/007-editor/live-app.md "A phone
-              // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
-              explorerHidden={workbenchMode || landscapePhone}
-              workbenchBack={workbenchFrame}
-              onToggleZen={embedMode ? undefined : toggleZenMode}
-            />
-          </InspectSessionContext.Provider>
-          {prototype.open ? (
-            <PageImageAccessProvider access={imageContext}>
-              <PrototypePlayer
-                tab={activeTab}
-                startId={prototype.startId}
-                onClose={prototype.close}
-                copyLink={prototype.copyLink}
+                layerInertIds={layerInertIds}
+                shiftDupGhostIds={shiftDupGhostIds}
+                snapGuideStore={snapGuideStore}
+                remoteSelectionsByElement={remoteSelectionsByElement}
+                remoteCursors={remoteCursorRows}
+                laserTrails={laserTrailRows}
+                onCanvasPointerMove={(x, y, target) => {
+                  canvasPointerRef.current = pastePointer(x, y, target ?? null);
+                  if (canvasTool === 'laser' && x !== null && y !== null) {
+                    // The pen rides the sample so peers draw MY laser (docs/specs/008-canvas/laser-panel.md).
+                    broadcastLaser(x, y, laserConfig);
+                    // Laser mode hides the cursor indicator on peer screens:
+                    // the laser dot is the cursor. Clear any prior position.
+                    broadcastCursor(null);
+                    return;
+                  }
+                  broadcastCursor(x !== null && y !== null ? { x, y } : null);
+                }}
+                onSelectMarquee={selectMarquee}
+                canvasTool={canvasTool}
+                onSetCanvasTool={setCanvasTool}
+                // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): resolved to a NAME here, where presence lives,
+                // so the pill doesn't have to look one up.
+                followingName={
+                  followMe.followingId
+                    ? (livePresence.find((p) => p.id === followMe.followingId)?.name ?? 'someone')
+                    : null
+                }
+                onStopFollowing={followMe.stopFollowing}
+                settings={userPreferences}
+                userPreferences={userPreferences}
+                chartPalette={themeChartPalette(activeTheme)}
+                imageContext={imageContext}
+                // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
+                // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
+                // participant row, so there's no 403.
+                showIdentityPrompt={identityOnlyScreenOpen}
+                showIdentityTray={identityTrayOpen}
+                hydrated={hydrated}
+                // Visitor on someone else's design + signed in → lock the
+                // identity input to their account name. Owner branch never
+                // shows the identity prompt so `lockedName` is moot there;
+                // pure guests pass null and keep the editable name field.
+                identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
+                selfParticipant={selfParticipant}
+                onConfirmIdentity={confirmIdentity}
+                onCancelIdentity={cancelIdentity}
+                tabThemeId={(activeTab.theme as ThemeId | undefined) ?? 'brand'}
+                tabLoadState={tabLoadState}
+                onRetryTabLoad={retryActiveTabLoad}
+                // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
+                // and badge zen hides, embeds hide too. The zen TOGGLE is
+                // withheld so the ZoomControls dock doesn't offer an exit
+                // from a mode the embed can't actually leave.
+                zenMode={zenMode || embedMode}
+                // A phone held sideways has no Explorer at all (docs/specs/007-editor/live-app.md "A phone
+                // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
+                explorerHidden={workbenchMode || landscapePhone}
+                workbenchBack={workbenchFrame}
+                onToggleZen={embedMode ? undefined : toggleZenMode}
               />
-            </PageImageAccessProvider>
-          ) : null}
-          {lockedMenu ? (
-            <LockedElementMenu
-              at={lockedMenu.at}
-              holders={lockedMenu.holders}
-              onRelease={(presenceId) => releaseSelectionLock(presenceId, lockedMenu.elementId)}
-              onClose={() => setLockedMenu(null)}
-            />
-          ) : null}
-          {sessionMain && componentSession.sessionInstanceId ? (
-            <ComponentSessionBar
-              name={sessionMain.name}
-              nothingSelected={() => {
-                const s = readSelection();
-                return s.selectedId === null && s.multiSelectedIds.size === 0;
-              }}
-              onDone={finishSession}
-            />
-          ) : null}
-        </ComponentFaceContext.Provider>
+            </InspectSessionContext.Provider>
+            {prototype.open ? (
+              <PageImageAccessProvider access={imageContext}>
+                <PrototypePlayer
+                  tab={activeTab}
+                  startId={prototype.startId}
+                  onClose={prototype.close}
+                  copyLink={prototype.copyLink}
+                />
+              </PageImageAccessProvider>
+            ) : null}
+            {lockedMenu ? (
+              <LockedElementMenu
+                at={lockedMenu.at}
+                holders={lockedMenu.holders}
+                onRelease={(presenceId) => releaseSelectionLock(presenceId, lockedMenu.elementId)}
+                onClose={() => setLockedMenu(null)}
+              />
+            ) : null}
+            {sessionMain && componentSession.sessionInstanceId ? (
+              <ComponentSessionBar
+                name={sessionMain.name}
+                nothingSelected={() => {
+                  const s = readSelection();
+                  return s.selectedId === null && s.multiSelectedIds.size === 0;
+                }}
+                onDone={finishSession}
+              />
+            ) : null}
+          </ComponentFaceContext.Provider>
+        </DiagramPreviewLookProvider>
       </TagColoursProvider>
     </CanvasThemeProvider>
   );

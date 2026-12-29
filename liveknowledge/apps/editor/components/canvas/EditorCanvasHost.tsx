@@ -27,6 +27,7 @@ import { useTemplateStartOpen } from '@/components/start/useTemplateStartShown';
 import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditMap } from '@/lib/map-edit';
 import { CanvasThemeProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { DiagramPreviewLookProvider } from '@/components/palette/diagram-preview-look';
 import { useCanvasHostBrush } from '@/components/canvas/useCanvasHostBrush';
 import { useCanvasHostExplorer } from '@/components/canvas/useCanvasHostExplorer';
 import { useCanvasHostMenus } from '@/components/canvas/useCanvasHostMenus';
@@ -236,6 +237,8 @@ export function EditorCanvasHost() {
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
   const activeTheme = getTheme(themeId, appearance);
+  // The Concepts previews are drawn in the knowledgebase's theme, as the page's drawings are (lib/diagram-previews).
+  const previewLook = { ...activeTab, theme: themeId };
   // The Canvas props by concern (beside this file, in editor-canvas-host/).
   const insertProps = useInsertCanvasProps({ handleStartArrow });
   const panelProps = usePanelCanvasProps({ styleOnPages, goToRowElement });
@@ -245,160 +248,164 @@ export function EditorCanvasHost() {
     <CanvasThemeProvider theme={activeTheme}>
       {/* The tab's tag colours (docs/specs/009-elements/tag-colours.md), for the cards that render them. */}
       <TagColoursProvider tab={activeTab}>
-        <Canvas
-          {...insertProps}
-          {...panelProps}
-          {...editProps}
-          tabName={activeTab.name}
-          tabSummaries={tabSummaries}
-          activeTabId={activeTab.id}
-          activeTabLoaded={loadedTabIds.has(activeTab.id)}
-          tabLocked={activeTabLocked}
-          readOnly={isReadOnly}
-          takePart={can.takePart}
-          canWriteText={can.writeText}
-          documentName={documentName}
-          tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
-          tabBackgroundColor={backdrop.backgroundColor}
-          tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
-          tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
-          tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
-          tabPatternColor={backdrop.patternColor}
-          tabFont={knowledgeStyle.bodyFont}
-          tabFinish={activeTab.finish}
-          mainRef={canvasMainRef}
-          isPinchingRef={isPinchingRef}
-          setViewportZoom={setViewportZoom}
-          onFitToScreen={() => {
-            // In Pages, Fit frames the page you are nearest, not the whole tab.
-            if (pagesMode) pagesMode.fitPageInView();
-            else fitToScreen();
-            track('Canvas', 'Zoomed', 'Fit');
-          }}
-          setViewportOffset={setViewportOffset}
-          elements={canvasElements}
-          projectElement={projectStockColours.one}
-          tabLayers={activeTab.layers}
-          editorMode={editorMode.mode}
-          // No page while Start Making Pages is open (docs/specs/007-editor/start-diagramming.md "Start Making Pages"):
-          // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
-          pagesMode={startPanelOpen ? null : pagesMode}
-          previewDrawnArrow={(intent, startX, startY, endX, endY) =>
-            drawnArrowAsShown(intent, startX, startY, endX, endY, {
-              elements: activeTab.elements,
-              layers: activeTab.layers,
-              theme: activeTheme,
-              styleNewElement,
-              surface,
-              pages: pagesMode?.pages ?? null,
-            })
-          }
-          layerInertIds={layerInertIds}
-          shiftDupGhostIds={shiftDupGhostIds}
-          snapGuideStore={snapGuideStore}
-          remoteSelectionsByElement={remoteSelectionsByElement}
-          remoteCursors={remoteCursorRows}
-          onCanvasPointerMove={(x, y, target) => {
-            canvasPointerRef.current = pastePointer(x, y, target ?? null);
-            broadcastCursor(x !== null && y !== null ? { x, y } : null);
-          }}
-          onSelectMarquee={selectMarquee}
-          canvasTool={canvasTool}
-          onSetCanvasTool={setCanvasTool}
-          // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): resolved to a NAME here, where presence lives,
-          // so the pill doesn't have to look one up.
-          followingName={
-            followMe.followingId
-              ? (livePresence.find((p) => p.id === followMe.followingId)?.name ?? 'someone')
-              : null
-          }
-          onStopFollowing={followMe.stopFollowing}
-          onDuplicateMultiSelected={duplicateMultiSelected}
-          onAlignMultiSelected={isReadOnly ? undefined : (action) => void alignSelection(action)}
-          onDeleteMultiSelected={deleteMultiSelected}
-          onToggleLockMultiSelected={toggleLockMultiSelected}
-          onFilterMultiSelected={narrowMultiSelection}
-          onExportMultiSelected={() => {
-            setExportScope('selection');
-            setExportOpen(true);
-          }}
-          editingId={editingId}
-          editCursorAtEnd={editCursorAtEnd}
-          formatSourceId={formatSourceId}
-          canUndo={canUndo && !activeTabLocked}
-          canRedo={canRedo && !activeTabLocked}
-          reshapingArrowId={reshapingArrowId}
-          settings={userPreferences}
-          onUndo={undo}
-          onRedo={redo}
-          layers={layers}
-          userPreferences={userPreferences}
-          formatBrushSource={formatBrushSource}
-          currentDocumentId={documentId}
-          currentShareCode={sessionShareCode}
-          onRenameCurrentDocument={nameDocument}
-          renameCurrentNonce={renameDocumentNonce}
-          onNewDocument={newDocument}
-          explorerMenuActions={explorerMenuActions}
-          onDeselect={onDeselect}
-          onSelect={selectElement}
-          onElementContextMenu={onElementContextMenu}
-          onMultiContextMenu={onMultiContextMenu}
-          onOpenMultiContextMenu={onOpenMultiContextMenu}
-          onCanvasContextMenu={onCanvasContextMenu}
-          chartPalette={themeChartPalette(activeTheme)}
-          onShiftSelect={toggleInMultiSelect}
-          onExitFormatTool={exitFormatTool}
-          onSetTextAlign={setTextAlignSelected}
-          onFollowLink={followLink}
-          onOpenComments={openComments}
-          // An action note's marker opens its action, or for an Editor the Assign Action dialog while none is
-          // assigned (docs/specs/007-editor/article-pages.md "Comments and actions"), as a click on its text does.
-          onOpenAction={isReadOnly ? openActionPopover : openAssignAction}
-          onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}
-          onOpenEditDialog={isReadOnly ? undefined : openEditDialog}
-          imageContext={imageContext}
-          // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
-          // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
-          // participant row, so there's no 403.
-          showIdentityPrompt={identityOnlyScreenOpen}
-          showIdentityTray={identityTrayOpen}
-          hydrated={hydrated}
-          // Visitor on someone else's document + signed in → lock the
-          // identity input to their account name. Owner branch never
-          // shows the identity prompt so `lockedName` is moot there;
-          // pure guests pass null and keep the editable name field.
-          identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
-          selfParticipant={selfParticipant}
-          onConfirmIdentity={confirmIdentity}
-          onCancelIdentity={cancelIdentity}
-          tabThemeId={themeId as ThemeId}
-          onToggleAspectLock={toggleAspectLockSelected}
-          // One gesture, one answer: while the element menu is open the
-          // quick-connect pluses stand down (see deriveCanvasSelection).
-          elementMenuOpen={contextMenu?.mode === 'element'}
-          onCanvasDoubleClick={handleCanvasDoubleClick}
-          tabLoadState={tabLoadState}
-          onRetryTabLoad={retryActiveTabLoad}
-          // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
-          // and badge zen hides, embeds hide too. The zen TOGGLE is
-          // withheld so the ZoomControls dock doesn't offer an exit
-          // from a mode the embed can't actually leave.
-          zenMode={zenMode || embedMode}
-          // A phone held sideways has no Explorer at all (docs/specs/007-editor/editor-app.md "A phone
-          // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
-          explorerHidden={workbenchMode || landscapePhone}
-          workbenchBack={workbenchFrame}
-          onToggleZen={embedMode ? undefined : toggleZenMode}
-        />
-        {lockedMenu ? (
-          <LockedElementMenu
-            at={lockedMenu.at}
-            holders={lockedMenu.holders}
-            onRelease={(presenceId) => releaseSelectionLock(presenceId, lockedMenu.elementId)}
-            onClose={() => setLockedMenu(null)}
+        {/* The tab's look, which the palette's Concepts previews are drawn in (docs/specs/010-palette/
+          palette-top-level-categories.md "Concepts is a gallery of previews"). */}
+        <DiagramPreviewLookProvider tab={previewLook}>
+          <Canvas
+            {...insertProps}
+            {...panelProps}
+            {...editProps}
+            tabName={activeTab.name}
+            tabSummaries={tabSummaries}
+            activeTabId={activeTab.id}
+            activeTabLoaded={loadedTabIds.has(activeTab.id)}
+            tabLocked={activeTabLocked}
+            readOnly={isReadOnly}
+            takePart={can.takePart}
+            canWriteText={can.writeText}
+            documentName={documentName}
+            tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
+            tabBackgroundColor={backdrop.backgroundColor}
+            tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
+            tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
+            tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
+            tabPatternColor={backdrop.patternColor}
+            tabFont={knowledgeStyle.bodyFont}
+            tabFinish={activeTab.finish}
+            mainRef={canvasMainRef}
+            isPinchingRef={isPinchingRef}
+            setViewportZoom={setViewportZoom}
+            onFitToScreen={() => {
+              // In Pages, Fit frames the page you are nearest, not the whole tab.
+              if (pagesMode) pagesMode.fitPageInView();
+              else fitToScreen();
+              track('Canvas', 'Zoomed', 'Fit');
+            }}
+            setViewportOffset={setViewportOffset}
+            elements={canvasElements}
+            projectElement={projectStockColours.one}
+            tabLayers={activeTab.layers}
+            editorMode={editorMode.mode}
+            // No page while Start Making Pages is open (docs/specs/007-editor/start-diagramming.md "Start Making Pages"):
+            // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
+            pagesMode={startPanelOpen ? null : pagesMode}
+            previewDrawnArrow={(intent, startX, startY, endX, endY) =>
+              drawnArrowAsShown(intent, startX, startY, endX, endY, {
+                elements: activeTab.elements,
+                layers: activeTab.layers,
+                theme: activeTheme,
+                styleNewElement,
+                surface,
+                pages: pagesMode?.pages ?? null,
+              })
+            }
+            layerInertIds={layerInertIds}
+            shiftDupGhostIds={shiftDupGhostIds}
+            snapGuideStore={snapGuideStore}
+            remoteSelectionsByElement={remoteSelectionsByElement}
+            remoteCursors={remoteCursorRows}
+            onCanvasPointerMove={(x, y, target) => {
+              canvasPointerRef.current = pastePointer(x, y, target ?? null);
+              broadcastCursor(x !== null && y !== null ? { x, y } : null);
+            }}
+            onSelectMarquee={selectMarquee}
+            canvasTool={canvasTool}
+            onSetCanvasTool={setCanvasTool}
+            // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): resolved to a NAME here, where presence lives,
+            // so the pill doesn't have to look one up.
+            followingName={
+              followMe.followingId
+                ? (livePresence.find((p) => p.id === followMe.followingId)?.name ?? 'someone')
+                : null
+            }
+            onStopFollowing={followMe.stopFollowing}
+            onDuplicateMultiSelected={duplicateMultiSelected}
+            onAlignMultiSelected={isReadOnly ? undefined : (action) => void alignSelection(action)}
+            onDeleteMultiSelected={deleteMultiSelected}
+            onToggleLockMultiSelected={toggleLockMultiSelected}
+            onFilterMultiSelected={narrowMultiSelection}
+            onExportMultiSelected={() => {
+              setExportScope('selection');
+              setExportOpen(true);
+            }}
+            editingId={editingId}
+            editCursorAtEnd={editCursorAtEnd}
+            formatSourceId={formatSourceId}
+            canUndo={canUndo && !activeTabLocked}
+            canRedo={canRedo && !activeTabLocked}
+            reshapingArrowId={reshapingArrowId}
+            settings={userPreferences}
+            onUndo={undo}
+            onRedo={redo}
+            layers={layers}
+            userPreferences={userPreferences}
+            formatBrushSource={formatBrushSource}
+            currentDocumentId={documentId}
+            currentShareCode={sessionShareCode}
+            onRenameCurrentDocument={nameDocument}
+            renameCurrentNonce={renameDocumentNonce}
+            onNewDocument={newDocument}
+            explorerMenuActions={explorerMenuActions}
+            onDeselect={onDeselect}
+            onSelect={selectElement}
+            onElementContextMenu={onElementContextMenu}
+            onMultiContextMenu={onMultiContextMenu}
+            onOpenMultiContextMenu={onOpenMultiContextMenu}
+            onCanvasContextMenu={onCanvasContextMenu}
+            chartPalette={themeChartPalette(activeTheme)}
+            onShiftSelect={toggleInMultiSelect}
+            onExitFormatTool={exitFormatTool}
+            onSetTextAlign={setTextAlignSelected}
+            onFollowLink={followLink}
+            onOpenComments={openComments}
+            // An action note's marker opens its action, or for an Editor the Assign Action dialog while none is
+            // assigned (docs/specs/007-editor/article-pages.md "Comments and actions"), as a click on its text does.
+            onOpenAction={isReadOnly ? openActionPopover : openAssignAction}
+            onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}
+            onOpenEditDialog={isReadOnly ? undefined : openEditDialog}
+            imageContext={imageContext}
+            // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
+            // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
+            // participant row, so there's no 403.
+            showIdentityPrompt={identityOnlyScreenOpen}
+            showIdentityTray={identityTrayOpen}
+            hydrated={hydrated}
+            // Visitor on someone else's document + signed in → lock the
+            // identity input to their account name. Owner branch never
+            // shows the identity prompt so `lockedName` is moot there;
+            // pure guests pass null and keep the editable name field.
+            identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
+            selfParticipant={selfParticipant}
+            onConfirmIdentity={confirmIdentity}
+            onCancelIdentity={cancelIdentity}
+            tabThemeId={themeId as ThemeId}
+            onToggleAspectLock={toggleAspectLockSelected}
+            // One gesture, one answer: while the element menu is open the
+            // quick-connect pluses stand down (see deriveCanvasSelection).
+            elementMenuOpen={contextMenu?.mode === 'element'}
+            onCanvasDoubleClick={handleCanvasDoubleClick}
+            tabLoadState={tabLoadState}
+            onRetryTabLoad={retryActiveTabLoad}
+            // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
+            // and badge zen hides, embeds hide too. The zen TOGGLE is
+            // withheld so the ZoomControls dock doesn't offer an exit
+            // from a mode the embed can't actually leave.
+            zenMode={zenMode || embedMode}
+            // A phone held sideways has no Explorer at all (docs/specs/007-editor/editor-app.md "A phone
+            // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
+            explorerHidden={workbenchMode || landscapePhone}
+            workbenchBack={workbenchFrame}
+            onToggleZen={embedMode ? undefined : toggleZenMode}
           />
-        ) : null}
+          {lockedMenu ? (
+            <LockedElementMenu
+              at={lockedMenu.at}
+              holders={lockedMenu.holders}
+              onRelease={(presenceId) => releaseSelectionLock(presenceId, lockedMenu.elementId)}
+              onClose={() => setLockedMenu(null)}
+            />
+          ) : null}
+        </DiagramPreviewLookProvider>
       </TagColoursProvider>
     </CanvasThemeProvider>
   );

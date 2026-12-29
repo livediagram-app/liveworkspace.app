@@ -126,7 +126,10 @@ scrolling when long:
   Shapes as its gallery ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category": its sides
   down a left rail with glyph, name and count, the side's shapes as 72 px picture tiles with their keys in caps beside it,
   a footer naming the pointed-at shape, at the Icons gallery's width); Popular as a grid of 72 px picture tiles with
-  their names under them; every other category as cards,
+  their names under them; Concepts as its gallery of previews (Work Tracker 1955: Layers, Process and Relationships
+  down the rail, each graphic a card two across showing exactly what it places, at 45rem; [Top-level
+  categories](../010-palette/palette-top-level-categories.md), "Concepts is a gallery of previews"); every other
+  category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
 - **A footer** saying what the pointed-at tile does and its key, without the hover card's wait; before anything is
@@ -226,6 +229,8 @@ which moved things under the pointer after every add; it is gone, its stored lis
 **Fixed dividers** split a category into its groups of related tiles (a tile's `dividerAfter`):
 
 - **Shapes**: none; its gallery splits it into sides instead (Basic, Flowchart, Other).
+- **Concepts**: none; its gallery of previews splits it into groups instead (Layers, Process, Relationships; Work
+  Tracker 1955).
 - **Write**: Text | Note, Callout.
 - **Components**: the layout blocks (Hero, Header, Banner, Stack, the Devices row) | the web blocks | Code, Checklist.
 - **Media**: Image | the embeds | Avatar.
