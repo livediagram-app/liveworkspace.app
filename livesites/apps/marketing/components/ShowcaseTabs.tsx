@@ -76,7 +76,7 @@ export function ShowcaseTabs({
               <span
                 className={`rounded-full px-1.5 py-px text-xs tabular-nums ${on ? COUNT_ON : COUNT_OFF}`}
               >
-                {t.count}
+                <span className="text-optical-line">{t.count}</span>
               </span>
             </button>
           );
