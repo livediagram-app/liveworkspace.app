@@ -13,6 +13,14 @@ import { renderEditorPage, type EditorPageRender } from '../site-render-cache';
 import { sampleContent, sampleSource } from '../connected/connected-samples';
 
 const PREVIEW_PAGE = 'preview';
+// The stand-in site's pages: the tile's own page is its Home, and the others give a header's or footer's links
+// something real-looking to list (section-library.md), never one lone "Preview".
+const PREVIEW_PAGES: Site['pages'] = [
+  { id: PREVIEW_PAGE, route: '/', title: 'Home' },
+  { id: 'preview-work', route: '/work', title: 'Work' },
+  { id: 'preview-about', route: '/about', title: 'About' },
+  { id: 'preview-contact', route: '/contact', title: 'Contact' },
+];
 const builtSections = new Map<string, SiteSection>();
 const renders = new WeakMap<SiteTheme, Map<string, EditorPageRender>>();
 
@@ -58,7 +66,7 @@ export function previewRender(site: Site, key: string): EditorPageRender | null 
   const out = renderEditorPage(
     {
       ...site,
-      pages: [{ id: PREVIEW_PAGE, route: '/', title: 'Preview' }],
+      pages: PREVIEW_PAGES,
       sections: [section],
     },
     PREVIEW_PAGE,

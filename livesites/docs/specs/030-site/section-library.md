@@ -2,7 +2,8 @@
 
 Where a page's sections come from: the **kinds** of section, gathered into five galleries on the editor's category
 bar, and each kind's **variants**, cards in its gallery, each always showing a live preview in the site's own theme
-([Site editor](../004-interface-design/site-editor.md) "The category bar"). One press inserts one; a drag drops it
+([Site editor](../004-interface-design/site-editor.md) "The category bar"). The preview stands alone on a stand-in
+site of four sample pages (Home, Work, About, Contact), so a header's or footer's card lists real-looking links. One press inserts one; a drag drops it
 where the pointer lets go. Code: `packages/templates/src/site/`.
 
 ## Kinds

@@ -237,7 +237,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     id: 'footer.big',
     kind: 'footer',
     label: 'Big Name',
-    blurb: 'The name set large under its links, on a dark band.',
+    blurb: 'The name set large under its links, on a contrasting band.',
     build: (c) =>
       section(
         {
