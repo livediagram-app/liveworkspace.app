@@ -425,7 +425,7 @@ function PageRow({
         aria-label={`${title}, ${routeLabel(page.route)}${home ? ', home page' : ''}${hidden ? ', hidden from the navigation' : ''}`}
         onClick={(e) => onShow(e.timeStamp)}
         onKeyDown={onKeyDown}
-        className="flex min-w-0 flex-1 cursor-pointer items-center self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="flex min-w-0 flex-auto cursor-pointer items-center self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         style={{ gap: GLYPH_GAP_PX }}
       >
         <PageThumb
@@ -447,14 +447,15 @@ function PageRow({
         </span>
       </button>
       {/* The address, or the struck eye, at the row's end; the More button takes its place in the same room. On the
-          current row, where More stays, the address is not drawn at all, so its room goes to the title. */}
+          current row, where More stays, the address is not drawn at all, so its room goes to the title. Short of room,
+          the address gives way first (down to 48 px of its last part), then the title. */}
       <span
-        className="relative flex h-6 shrink-0 items-center justify-end"
-        style={{ minWidth: 24 }}
+        className={`relative flex h-6 items-center justify-end ${canEdit && open ? 'shrink-0' : 'min-w-12 shrink-[1000]'}`}
+        style={canEdit && open ? { minWidth: 24 } : undefined}
       >
         {canEdit && open ? null : (
           <span
-            className={`flex items-center transition-opacity duration-micro motion-reduce:transition-none ${
+            className={`flex min-w-0 items-center transition-opacity duration-micro motion-reduce:transition-none ${
               canEdit
                 ? moreShown
                   ? 'opacity-0'
@@ -471,7 +472,7 @@ function PageRow({
                 data-row-route=""
                 aria-hidden
                 dir="rtl"
-                className="max-w-28 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
+                className="min-w-0 max-w-28 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
               >
                 <span dir="ltr">{routeLabel(page.route)}</span>
               </span>

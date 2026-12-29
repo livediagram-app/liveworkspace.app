@@ -290,7 +290,8 @@ Pages button.
   page's in its corner, ringed in the brand colour on the current page), its title, and at its right end its address in a quiet tone ("/menu",
   "/services/repairs" under /services, "/journal/*" for a collection's page per entry; "/" on Home), the same
   address its name gives a screen reader. An address too long for the row loses its start to an ellipsis, so its
-  last part stays in view. The current page (the one in the frame) sits on a soft brand tint with its title in semibold. Rows share one left edge: a nested page steps in 16 px with a hairline guide down from its parent.
+  last part stays in view; short of room, the address gives way first (to 48 px of its last part), so a long
+  title keeps most of the row. The current page (the one in the frame) sits on a soft brand tint with its title in semibold. Rows share one left edge: a nested page steps in 16 px with a hairline guide down from its parent.
 - **The navigation**: the header lists the site's pages in the site map's order, so a row needs no number. A page left
   out of the navigation shows an eye with a line through it in place of its address's tone, its title quieter
   ("Hidden from Navigation" to a screen reader, its hover card saying the page is live at its address). A collection
