@@ -1,5 +1,5 @@
 // The headers every answer carries (docs/specs/040-publishing/hosting.md "Headers"): a strict CSP with no inline and no
-// third party (a published page has neither), HSTS by kind of address, and the rest. Pure.
+// third party (a published page has neither), HSTS on a custom domain, and the rest. Pure.
 
 import type { SiteRecord } from '@livesites/api-schema/publish';
 
@@ -20,23 +20,19 @@ export function contentSecurityPolicy(frameOrigins: readonly string[] = []): str
   ].join('; ');
 }
 
-export const HSTS_FREE = 'max-age=63072000; includeSubDomains; preload';
 export const HSTS_CUSTOM = 'max-age=31536000';
 
 /** The security headers for a site's answer, or the host's own pages (`site` null). */
 export function securityHeaders(
-  site: Pick<SiteRecord, 'hsts' | 'frameOrigins'> | null,
+  site: Pick<SiteRecord, 'frameOrigins'> | null,
   free: boolean,
   secure = true,
 ): Headers {
   const h = new Headers();
   h.set('Content-Security-Policy', contentSecurityPolicy(site?.frameOrigins));
-  // Over plain http (local development) HSTS means nothing and is left off.
-  if (secure)
-    h.set(
-      'Strict-Transport-Security',
-      (site?.hsts ?? (free ? 'free' : 'custom')) === 'free' ? HSTS_FREE : HSTS_CUSTOM,
-    );
+  // A free address's host is the app's, and HSTS names a whole host: a site's path may not set the editor's policy, so
+  // it sets none. Over plain http (local development) HSTS means nothing and is left off.
+  if (secure && !free) h.set('Strict-Transport-Security', HSTS_CUSTOM);
   h.set('X-Content-Type-Options', 'nosniff');
   h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   h.set('X-Frame-Options', 'DENY');

@@ -5,12 +5,12 @@ import { handle } from './index';
 import { clearLookupCache } from './lookup';
 import { answersOf, MIN_FILL_MS } from './forms';
 import { resolvePath } from './paths';
-import { ctx, testEnv, type Stored } from './testing';
+import { ctx, testEnv, TestHTMLRewriter, type Stored } from './testing';
 
 const CODE = 'AbCdEfGhIjKlMnOpQrStUv';
 const KV = {
   'host:bakery.livesites.app': { siteId: 's1' },
-  'site:s1': { state: 'live', buildId: 'b1', primary: 'bakery.livesites.app', hsts: 'free' },
+  'site:s1': { state: 'live', buildId: 'b1', primary: 'bakery.livesites.app' },
 };
 const FILES: Record<string, Stored> = {
   'sites/s1/b1/_host/forms.json': {
@@ -25,6 +25,7 @@ const FILES: Record<string, Stored> = {
 let planner: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
 beforeEach(() => {
   clearLookupCache();
+  vi.stubGlobal('HTMLRewriter', TestHTMLRewriter);
   planner = vi.fn(async () => new Response(JSON.stringify({ number: 7 }), { status: 201 }));
 });
 
@@ -37,11 +38,11 @@ function post(
   const body = new URLSearchParams();
   for (const [k, v] of Object.entries(fields)) for (const x of [v].flat()) body.append(k, x);
   return handle(
-    new Request(`https://bakery.livesites.app/_form/${opts.code ?? CODE}`, {
+    new Request(`https://www.livesites.app/live/bakery/_form/${opts.code ?? CODE}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        Referer: 'https://bakery.livesites.app/classes',
+        Referer: 'https://www.livesites.app/live/bakery/classes',
         'CF-Connecting-IP': '203.0.113.9',
         ...(opts.json ? { Accept: 'application/json' } : {}),
       },
@@ -66,7 +67,7 @@ describe('POST /_form/<code>', () => {
   it('passes the answers on in liveplanner shape, with the visitor network, and sends them back to the page', async () => {
     const res = await post(filled);
     expect(res.status).toBe(303);
-    expect(res.headers.get('Location')).toBe('/classes#form-sent-sf');
+    expect(res.headers.get('Location')).toBe('/live/bakery/classes#form-sent-sf');
     const sent = planner.mock.calls[0]![0];
     expect(new URL(sent.url).pathname).toBe(`/api/forms/${CODE}/responses`);
     expect(sent.headers.get('CF-Connecting-IP')).toBe('203.0.113.9');
@@ -97,7 +98,7 @@ describe('POST /_form/<code>', () => {
   it('says a closed form is closed, and sends the visitor to the form error without the script', async () => {
     planner.mockResolvedValueOnce(new Response('{}', { status: 409 }));
     const res = await post(filled);
-    expect(res.headers.get('Location')).toBe('/classes#form-error-sf');
+    expect(res.headers.get('Location')).toBe('/live/bakery/classes#form-error-sf');
   });
 
   it('thanks and drops a filled honeypot', async () => {
@@ -116,7 +117,7 @@ describe('POST /_form/<code>', () => {
       'That was quick. Wait a moment and send it again.',
     );
     const noScript = await post({ ...filled, _ts: '' });
-    expect(noScript.headers.get('Location')).toBe('/classes#form-sent-sf');
+    expect(noScript.headers.get('Location')).toBe('/live/bakery/classes#form-sent-sf');
   });
 
   it('passes on only a form the live build names', async () => {
@@ -129,7 +130,7 @@ describe('POST /_form/<code>', () => {
     expect(resolvePath('/_host/forms.json')).toEqual({ kind: 'hidden' });
     expect(resolvePath('/_host/host.css')).toEqual({ kind: 'host-css' });
     const res = await handle(
-      new Request('https://bakery.livesites.app/_host/forms.json'),
+      new Request('https://www.livesites.app/live/bakery/_host/forms.json'),
       env(),
       ctx,
     );

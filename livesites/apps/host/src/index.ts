@@ -2,10 +2,15 @@
 // address it has. Host to site to build to file, with the host's own pages when there is nothing to serve. No business
 // logic: publishing, addresses and moderation are the api's, and it tells the host through KV.
 
-import type { SiteRecord } from '@livesites/api-schema/publish';
+import {
+  freeAddressLabel,
+  freeAddressPath,
+  nameOfFreeAddressKey,
+  type SiteRecord,
+} from '@livesites/api-schema/publish';
 import { localHostsOn, type Env } from './env';
 import { securityHeaders } from './headers';
-import { devSiteCookie, isFreeAddress, siteHostOf } from './hostname';
+import { addressOf, atSiteRoot, type Address } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
 import { HOST_CSS, noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
@@ -13,6 +18,7 @@ import { resolvePath } from './paths';
 import { submitForm } from './forms';
 import { submitContact } from './contact';
 import { forwardReport } from './report';
+import { underPrefix } from './rewrite';
 import { answer, serveBuildFile } from './serve';
 
 type Ctx = { waitUntil(p: Promise<unknown>): void };
@@ -50,11 +56,33 @@ function notLive(site: SiteRecord, security: Headers, siteId: string): Response 
   return hostPage(unavailablePage(), 503, security, { 'Retry-After': '86400' });
 }
 
+/** Every request: a free address is answered at its site's root and its answer put back under `/live/<name>`
+ *  (rewrite.ts); a custom domain is answered as it is. */
 export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+  const address = addressOf(request, env);
+  if (address?.kind !== 'free') return answerSite(request, env, ctx, address);
+  const url = new URL(request.url);
+  // `/live/<name>` alone has no root for the site's relative paths to resolve against.
+  if (address.rest === '')
+    return new Response(null, {
+      status: 301,
+      headers: { Location: `${address.prefix}/${url.search}`, 'Cache-Control': 'no-store' },
+    });
+  const answer = await answerSite(atSiteRoot(request, address.prefix), env, ctx, address);
+  return underPrefix(answer, address.prefix, request.method);
+}
+
+/** A request at a site's root, for the address it came to. */
+async function answerSite(
+  request: Request,
+  env: Env,
+  ctx: Ctx,
+  address: Address | null,
+): Promise<Response> {
   const url = new URL(request.url);
   const secure = url.protocol === 'https:';
-  const host = siteHostOf(request, env);
-  const free = host ? isFreeAddress(host, env.SITES_DOMAIN) : false;
+  const host = address ? (address.kind === 'free' ? address.key : address.host) : null;
+  const free = address?.kind === 'free';
   const plain = securityHeaders(null, free, secure);
   const path = resolvePath(url.pathname);
   const isReportPost = request.method === 'POST' && path.kind === 'report';
@@ -84,11 +112,16 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
     return hostPage(noSitePage(), 404, plain);
   }
   if ('redirect' in hostRecord) {
-    // A name moved elsewhere: the new one, path and query kept (publishing.md "The address").
-    const to = new URL(url.pathname + url.search, `${url.protocol}//${hostRecord.redirect}`);
-    if (localHostsOn(env))
-      to.host = `${hostRecord.redirect.split('.')[0]}.localhost${url.port ? `:${url.port}` : ''}`;
-    return Response.redirect(to.toString(), 301);
+    // A name moved elsewhere: the new one's free address, path and query kept (publishing.md "The address"). Built
+    // whole, so the rewriting never prefixes it twice.
+    const moved = nameOfFreeAddressKey(hostRecord.redirect, env.SITES_DOMAIN);
+    if (!moved) {
+      log(404, 'bad_redirect', null, host);
+      return hostPage(noSitePage(), 404, plain);
+    }
+    const origin = free ? url.origin : `https://${env.APP_HOST ?? 'www.livesites.app'}`;
+    const to = `${origin}${freeAddressPath(moved)}${url.pathname}${url.search}`;
+    return new Response(null, { status: 301, headers: { Location: to } });
   }
   const siteId = hostRecord.siteId;
   const site = await lookupSite(env.SITES_KV, siteId);
@@ -98,14 +131,20 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   }
   const security = securityHeaders(site, free, secure);
 
-  // The report path is answered on every address, whatever the site's state or build holds there.
+  // The report path is answered on every address, whatever the site's state or build holds there. A free address
+  // reads as its URL, never its internal key.
   if (path.kind === 'report') {
+    const label =
+      address?.kind === 'free' ? freeAddressLabel(`${url.origin}${address.prefix}`) : host;
     if (isReportPost) {
       const outcome = await forwardReport(request, env, host);
-      if (outcome === 'bad') return hostPage(reportPage(host, false), 400, security);
-      return Response.redirect(new URL('/.well-known/report?sent=1', url).toString(), 303);
+      if (outcome === 'bad') return hostPage(reportPage(host, false, label), 400, security);
+      return new Response(null, {
+        status: 303,
+        headers: { Location: '/.well-known/report?sent=1', 'Cache-Control': 'no-store' },
+      });
     }
-    return hostPage(reportPage(host, url.searchParams.get('sent') === '1'), 200, security);
+    return hostPage(reportPage(host, url.searchParams.get('sent') === '1', label), 200, security);
   }
   if (site.state !== 'live' || !site.buildId) return notLive(site, security, siteId);
 
@@ -189,20 +228,12 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const cookie = devSiteCookie(request, env);
-    return handle(request, env, ctx)
-      .then((res) => {
-        if (!cookie) return res;
-        const remembered = new Response(res.body, res);
-        remembered.headers.append('Set-Cookie', cookie);
-        return remembered;
-      })
-      .catch((err: unknown) => {
-        console.error('[host] 500 crashed', { reason: String(err) });
-        return new Response('This site is having trouble. Try again in a moment.', {
-          status: 500,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
-        });
+    return handle(request, env, ctx).catch((err: unknown) => {
+      console.error('[host] 500 crashed', { reason: String(err) });
+      return new Response('This site is having trouble. Try again in a moment.', {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
       });
+    });
   },
 } satisfies ExportedHandler<Env>;

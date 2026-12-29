@@ -1,51 +1,78 @@
-// Which hostname a request is for (docs/specs/040-publishing/hosting.md "Finding a site", "Local development"):
-// lower-cased, port and trailing dot dropped; locally, `<name>.localhost` and `?site=<name>` stand for
-// `<name>.<SITES_DOMAIN>`.
+// Which address a request is for (docs/specs/040-publishing/hosting.md "Finding a site", "Local development"): a free
+// address is `/live/<name>` on the app's own host (APP_HOST; any host locally, where `wrangler dev` rewrites Host),
+// looked up by its internal key `<name>.<SITES_DOMAIN>` (@livesites/api-schema/publish free-address.ts, kept from
+// when free addresses were subdomains, so no stored data moved). Every other request is a custom domain at its root,
+// by its lower-cased hostname, port and trailing dot dropped.
 
+import {
+  freeAddressKey,
+  freeAddressPath,
+  parseFreeAddressPath,
+} from '@livesites/api-schema/publish';
 import { localHostsOn, type Env } from './env';
 
-const NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+export type Address =
+  | {
+      kind: 'free';
+      name: string;
+      /** The internal key, `<name>.<SITES_DOMAIN>`: the KV `host:` key and a site record's `primary`. */
+      key: string;
+      /** `/live/<name>`, which the site's own paths are served under. */
+      prefix: string;
+      /** The site's own path under the prefix: `''` for `/live/<name>` alone, else `/`, `/menu`, ... */
+      rest: string;
+    }
+  | { kind: 'custom'; host: string };
 
-export function siteHostOf(
+function hostnameOf(request: Request): string {
+  const raw = (request.headers.get('host') ?? new URL(request.url).host).toLowerCase();
+  return raw.replace(/:\d+$/, '').replace(/\.$/, '');
+}
+
+export function addressOf(
   request: Request,
-  env: Pick<Env, 'SITES_DOMAIN' | 'LOCAL_HOSTS'>,
-): string | null {
+  env: Pick<Env, 'SITES_DOMAIN' | 'APP_HOST' | 'LOCAL_HOSTS'>,
+): Address | null {
+  const host = hostnameOf(request);
+  const free = parseFreeAddressPath(new URL(request.url).pathname);
+  if (free && (localHostsOn(env) || host === (env.APP_HOST ?? '').toLowerCase())) {
+    return {
+      kind: 'free',
+      name: free.name,
+      key: freeAddressKey(free.name, env.SITES_DOMAIN),
+      prefix: freeAddressPath(free.name),
+      rest: free.rest,
+    };
+  }
+  return host ? { kind: 'custom', host } : null;
+}
+
+/** The request as the site sees it at its root: the prefix off its path and off a same-host `Referer` (one on another
+ *  path is dropped, so a form never sends a visitor to another site), and no cookies, which on the app's host are the
+ *  editor's and never the host's to read. */
+export function atSiteRoot(request: Request, prefix: string): Request {
   const url = new URL(request.url);
-  const raw = (request.headers.get('host') ?? url.host).toLowerCase();
-  const host = raw.replace(/:\d+$/, '').replace(/\.$/, '');
-  if (!host) return null;
-  if (localHostsOn(env)) {
-    const param = url.searchParams.get('site')?.toLowerCase();
-    if (param && NAME.test(param)) return `${param}.${env.SITES_DOMAIN}`;
-    // `wrangler dev` rewrites Host to the routes' zone, so a site picked by `?site=` is remembered in a cookie for
-    // the pages its links lead to.
-    const remembered = devSiteOf(request.headers.get('cookie'));
-    if (remembered) return `${remembered}.${env.SITES_DOMAIN}`;
-    if (host.endsWith('.localhost')) {
-      const name = host.slice(0, -'.localhost'.length);
-      return NAME.test(name) ? `${name}.${env.SITES_DOMAIN}` : null;
+  url.pathname = url.pathname.slice(prefix.length) || '/';
+  const headers = new Headers(request.headers);
+  headers.delete('cookie');
+  const referer = headers.get('referer');
+  if (referer) {
+    try {
+      const r = new URL(referer);
+      if (r.host === url.host && (r.pathname === prefix || r.pathname.startsWith(`${prefix}/`))) {
+        r.pathname = r.pathname.slice(prefix.length) || '/';
+        headers.set('referer', r.toString());
+      } else if (r.host === url.host) headers.delete('referer');
+    } catch {
+      headers.delete('referer');
     }
   }
-  return host;
-}
-
-/** Whether a hostname is a free address (`<name>.<SITES_DOMAIN>`), which gets the stricter HSTS. */
-export function isFreeAddress(host: string, sitesDomain: string): boolean {
-  return host.endsWith(`.${sitesDomain}`);
-}
-
-/** The local-only cookie that remembers `?site=<name>`. */
-export const DEV_SITE_COOKIE = 'livesites_dev_site';
-
-function devSiteOf(cookie: string | null): string | null {
-  const match = (cookie ?? '').match(/(?:^|;\s*)livesites_dev_site=([a-z0-9-]+)/);
-  return match && NAME.test(match[1]!) ? match[1]! : null;
-}
-
-/** The Set-Cookie that remembers a `?site=` pick, locally only; null for any other request. */
-export function devSiteCookie(request: Request, env: Pick<Env, 'LOCAL_HOSTS'>): string | null {
-  if (!localHostsOn(env)) return null;
-  const param = new URL(request.url).searchParams.get('site')?.toLowerCase();
-  if (!param || !NAME.test(param)) return null;
-  return `${DEV_SITE_COOKIE}=${param}; Path=/; SameSite=Lax; HttpOnly`;
+  const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
+  return new Request(url.toString(), {
+    method: request.method,
+    headers,
+    body: hasBody ? request.body : null,
+    redirect: 'manual',
+    ...(hasBody ? { duplex: 'half' } : {}),
+  });
 }

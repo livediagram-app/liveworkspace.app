@@ -3,12 +3,12 @@ name = "livesites-host"
 account_id = "851be7d244b76a6557bcbe6c4ded80f5"
 main = "src/index.ts"
 compatibility_date = "2026-05-29"
-# Published sites (docs/specs/040-publishing/hosting.md): every free address, and every custom domain Cloudflare for
-# SaaS sends through the zone. The platform's own hostnames (www, staging, mcp) are Worker custom domains, which
-# Cloudflare answers before any route, so these never see them. `*/*` catches the custom hostnames
-# (docs/specs/040-publishing/custom-domains.md "Setting it up"); it does nothing until Cloudflare for SaaS is on.
+# Published sites (docs/specs/040-publishing/hosting.md "Addresses"). Free addresses are paths on the app's host,
+# www.livesites.app/live/<name>, which the router forwards over its HOST binding, so they need no route. `*/*` catches
+# the custom hostnames Cloudflare for SaaS sends through the zone (docs/specs/040-publishing/custom-domains.md "Setting
+# it up"); it does nothing until Cloudflare for SaaS is on. The platform's own hostnames (www, staging, mcp) are Worker
+# custom domains, which Cloudflare answers before any route, so it never sees them.
 routes = [
-  { pattern = "*.livesites.app/*", zone_name = "livesites.app" },
   { pattern = "*/*", zone_name = "livesites.app" },
 ]
 # No public *.workers.dev address or preview URLs: a copy there would skip the zone's WAF and rate-limit rules.
@@ -21,8 +21,11 @@ preview_urls = false
 port = 3820
 
 [vars]
-# The domain free addresses are under (`<name>.livesites.app`). A fork sets its own.
+# The domain free addresses' internal keys are under (`<name>.livesites.app`, the KV host: key; never a URL). A fork
+# sets its own.
 SITES_DOMAIN = "livesites.app"
+# The app's own host, where a free address is the path /live/<name>.
+APP_HOST = "www.livesites.app"
 
 # The built files, pictures and fonts (docs/specs/040-publishing/blueprints/publish-api.md "Where things live"),
 # written by the api, only read here. The owner creates the bucket (platform-registration.md "Publishing storage").
@@ -55,18 +58,18 @@ service = "liveplanner-api"
 
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Bindings are not inherited: everything is restated.
-# Its free addresses are <name>.staging.livesites.app, which needs an Advanced Certificate (an owner step).
+# Its free addresses are staging.livesites.app/live/<name>, reached only over the staging router's HOST binding, so it
+# has no route at all.
 # ---------------------------------------------------------------------------
 [env.staging]
 name = "livesites-host-staging"
 workers_dev = false
 preview_urls = false
-routes = [
-  { pattern = "*.staging.livesites.app/*", zone_name = "livesites.app" },
-]
+routes = []
 
 [env.staging.vars]
 SITES_DOMAIN = "staging.livesites.app"
+APP_HOST = "staging.livesites.app"
 
 [[env.staging.r2_buckets]]
 binding = "SITES_BUCKET"

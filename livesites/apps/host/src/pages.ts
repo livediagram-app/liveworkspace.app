@@ -39,7 +39,8 @@ export const unpublishedPage = () =>
 export const unavailablePage = () =>
   page("This Site Isn't Available", `<h1>This site isn't available.</h1>`);
 
-export function reportPage(host: string, sent: boolean): string {
+/** The Report page for an address: `host` its key (the hidden field the api reads), `label` what the visitor reads. */
+export function reportPage(host: string, sent: boolean, label: string = host): string {
   if (sent)
     return page(
       'Thanks for Telling Us',
@@ -51,7 +52,7 @@ export function reportPage(host: string, sent: boolean): string {
   ).join('');
   return page(
     'Report This Site',
-    `<h1>Report this site</h1><p>Tell us what's wrong with <strong>${esc(host)}</strong>. Its owner isn't told who reported it.</p>
+    `<h1>Report this site</h1><p>Tell us what's wrong with <strong>${esc(label)}</strong>. Its owner isn't told who reported it.</p>
 <form method="post" action="/.well-known/report">
 <input type="hidden" name="host" value="${esc(host)}">
 <fieldset><legend>What's wrong?</legend>${reasons}</fieldset>

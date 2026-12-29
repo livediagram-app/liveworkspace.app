@@ -1,5 +1,6 @@
 # Local development only (docs/specs/040-publishing/hosting.md "Local development"). `pnpm dev` copies it to .dev.vars when there is none.
-# ?site=<name> (remembered in a cookie) and <name>.localhost:3820 pick a site; never set in a deployed Worker.
+# Any host's /live/<name> is that free address (`wrangler dev` rewrites Host), browsed through the router at
+# http://localhost:3700/live/<name>; never set in a deployed Worker.
 LOCAL_HOSTS=true
 # The local api, which takes reports (`corepack pnpm --filter @livesites/api dev`).
 API_ORIGIN=http://localhost:9387

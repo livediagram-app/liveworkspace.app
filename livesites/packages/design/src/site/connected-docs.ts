@@ -77,7 +77,10 @@ function searchHtml(ctx: ConnectedCtx, big = false): string {
       ? `<div class="${cls}"><label class="ls-cx-search-field"><span class="ls-cx-sr">Search the Docs</span><input type="search" placeholder="Search" tabindex="-1" disabled></label></div>`
       : '';
   const searchBase = `${ctx.docsBase === '/' ? '' : ctx.docsBase}/search.json`;
-  return `<div class="${cls}" data-docs-search="${escapeHtml(searchBase)}" hidden><label class="ls-cx-search-field"><span class="ls-cx-sr">Search the Docs</span><input type="search" placeholder="Search" autocomplete="off" aria-controls="ls-cx-found"></label><ul id="ls-cx-found" class="ls-cx-found" aria-live="polite"></ul></div>`;
+  // `data-docs-root` is the site's root, which the script puts before each result's path: the host serves a free
+  // address under `/live/<name>` and rewrites this attribute to it, so the search index stays as built
+  // (docs/specs/040-publishing/hosting.md "Serving under `/live/<name>`").
+  return `<div class="${cls}" data-docs-search="${escapeHtml(searchBase)}" data-docs-root="/" hidden><label class="ls-cx-search-field"><span class="ls-cx-sr">Search the Docs</span><input type="search" placeholder="Search" autocomplete="off" aria-controls="ls-cx-found"></label><ul id="ls-cx-found" class="ls-cx-found" aria-live="polite"></ul></div>`;
 }
 
 /** The front page of an index layout (Cards, Help Centre, Contents): the front page's own words, then its index. */

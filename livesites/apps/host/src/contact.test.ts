@@ -5,11 +5,11 @@ import { handle } from './index';
 import { clearLookupCache } from './lookup';
 import { contactAnswers } from './contact';
 import { resolvePath } from './paths';
-import { ctx, testEnv, type Stored } from './testing';
+import { ctx, testEnv, TestHTMLRewriter, type Stored } from './testing';
 
 const KV = {
   'host:bakery.livesites.app': { siteId: 's1' },
-  'site:s1': { state: 'live', buildId: 'b1', primary: 'bakery.livesites.app', hsts: 'free' },
+  'site:s1': { state: 'live', buildId: 'b1', primary: 'bakery.livesites.app' },
 };
 const FILES: Record<string, Stored> = {
   'sites/s1/b1/_host/contact.json': {
@@ -25,16 +25,17 @@ const FILES: Record<string, Stored> = {
 let api: ReturnType<typeof vi.fn<(req: Request) => Promise<Response>>>;
 beforeEach(() => {
   clearLookupCache();
+  vi.stubGlobal('HTMLRewriter', TestHTMLRewriter);
   api = vi.fn(async () => new Response(null, { status: 201 }));
 });
 
 function post(fields: Record<string, string>, opts: { json?: boolean; section?: string } = {}) {
   return handle(
-    new Request(`https://bakery.livesites.app/_contact/${opts.section ?? 'sec_1'}`, {
+    new Request(`https://www.livesites.app/live/bakery/_contact/${opts.section ?? 'sec_1'}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        Referer: 'https://bakery.livesites.app/contact',
+        Referer: 'https://www.livesites.app/live/bakery/contact',
         'CF-Connecting-IP': '203.0.113.9',
         ...(opts.json ? { Accept: 'application/json' } : {}),
       },
@@ -62,7 +63,7 @@ describe('POST /_contact/<section id>', () => {
   it('passes the answers on to the api with the visitor network and sends the visitor back to the page', async () => {
     const res = await post(filled);
     expect(res.status).toBe(303);
-    expect(res.headers.get('Location')).toBe('/contact#form-sent-sec_1');
+    expect(res.headers.get('Location')).toBe('/live/bakery/contact#form-sent-sec_1');
     const sent = api.mock.calls[0]![0];
     expect(new URL(sent.url).pathname).toBe('/api/site-contact');
     expect(sent.headers.get('CF-Connecting-IP')).toBe('203.0.113.9');
@@ -103,7 +104,9 @@ describe('POST /_contact/<section id>', () => {
     expect(res.status).toBe(429);
     expect((await res.json<{ message: string }>()).message).toMatch(/Too many messages/);
     api.mockResolvedValueOnce(new Response(null, { status: 502 }));
-    expect((await post(filled)).headers.get('Location')).toBe('/contact#form-error-sec_1');
+    expect((await post(filled)).headers.get('Location')).toBe(
+      '/live/bakery/contact#form-error-sec_1',
+    );
   });
 });
 

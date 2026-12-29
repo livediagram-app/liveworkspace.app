@@ -15,14 +15,18 @@ export type ImagesBinding = {
 export type Env = {
   SITES_BUCKET: R2Bucket;
   SITES_KV: KVNamespace;
+  /** The domain free addresses' internal keys are under (`<name>.livesites.app`, free-address.ts). */
   SITES_DOMAIN: string;
+  /** The app's own host, where free addresses are paths (`www.livesites.app`, staging `staging.livesites.app`). */
+  APP_HOST?: string;
   IMAGES?: ImagesBinding;
   API?: Fetcher;
   API_ORIGIN?: string;
   /** liveplanner's api, where a Form section's answers go (forms.ts): its Worker bound, else its origin. */
   PLANNER_API?: Fetcher;
   FORMS_API_ORIGIN?: string;
-  /** `<name>.localhost` and `?site=` (local development only). */
+  /** Local development only: any host's `/live/<name>` is that free address (`wrangler dev` rewrites Host), and a
+   *  free address never redirects to a custom domain. */
   LOCAL_HOSTS?: string;
 };
 
