@@ -77,6 +77,7 @@ function mount(over: Record<string, unknown>) {
     renameTab: vi.fn(),
     projectId: null,
     activeTabConnected: false,
+    activeTabLoadState: 'ready',
     can: { level: 'view' },
     activeTabLocked: false,
     loadedTabIds: new Set(),
@@ -135,5 +136,31 @@ describe('EditorStartPanels, an empty tab', () => {
       plan: {},
     });
     expect(screen.queryByRole('region', { name: /is empty/ })).toBeNull();
+  });
+
+  // per-tab-storage.md "No start over a loading tab": a tab whose content has not landed, or failed to, shows the
+  // tab loader or its error card from the first frame, never Start Planning nor the empty-canvas card.
+  it('shows neither Start Planning nor the card over a tab still loading or whose load failed', () => {
+    const editor = {
+      hydrated: true,
+      activeTab: empty,
+      tabs: [empty],
+      isReadOnly: false,
+      can: { level: 'edit' },
+      planTabs: {},
+      forms: {},
+      trackerImport: {},
+      plan: {},
+    };
+    mount(editor);
+    expect(screen.getByText(/^Page/)).toBeTruthy();
+    for (const activeTabLoadState of ['loading', 'error']) {
+      cleanup();
+      mount({ ...editor, activeTabLoadState });
+      expect(screen.queryByText(/^Page/), activeTabLoadState).toBeNull();
+      cleanup();
+      mount({ hydrated: true, activeTab: empty, tabs: [empty], activeTabLoadState });
+      expect(screen.queryByRole('region', { name: /is empty/ }), activeTabLoadState).toBeNull();
+    }
   });
 });
