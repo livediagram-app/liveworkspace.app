@@ -73,7 +73,8 @@ billing page has its page heading; the subscription scopes around them draw noth
 - **Actions, then Help and the close.** The dialog's own controls (a primary button, Show Me) sit at the right, then
   Help and the standard close in one pill, last ([close-button.md](../022-interface-design/close-button.md) "Help and
   the close, one well"). A ⋯ menu is never one of the actions: it goes in the pill, between Help and the close (`menu`,
-  close-button.md "The ⋯ menu, inside the pill"). Every control keeps its own look, pointer cursor and hover card.
+  close-button.md "The ⋯ menu, inside the pill"), and so is a Maximise or a video's Full Screen: it goes in the pill
+  too, just before the close (`maximise`, close-button.md "Maximise, inside the pill"). Every control keeps its own look, pointer cursor and hover card.
 - **Focus starts in the body.** These actions come first in the page, but opening the dialog never puts focus on
   one, since a focused action shows its hover card over the dialog as it appears. Focus starts on the body's first
   real control: in Share, the selected tab when it has tabs, else the pass level picker, on a phone and a desktop
