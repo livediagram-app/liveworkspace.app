@@ -44,6 +44,11 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
 - `section()` glides the offset there (`glideOffset`, 240 ms, eased in and out, stopped by any other move of the
   view, at once under reduced motion), so a press on a section in the Pages sidebar scrolls smoothly.
 
+**The pages stay in reach** (Thomas, 2026-12-29: "dont let me scroll way off the top or bottom of a page"): a wheel,
+a pan or a zoom brings the pages' top no more than 48 px under the top chrome and their foot no higher than 96 px
+above the canvas's bottom; pages shorter than the canvas keep their top there. Up and down only. `useSiteScrollBounds`
+(`site-scroll-bounds.ts`) moves the view back on the frame after any change of it.
+
 ## The pieces
 
 | Piece                     | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
