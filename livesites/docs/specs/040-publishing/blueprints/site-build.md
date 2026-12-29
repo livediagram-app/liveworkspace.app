@@ -70,6 +70,10 @@ CSS rules in the order above. The snapshot tests assert byte-identical output fo
   links under 60 KB (`templates.test.ts`); in the 2026-12-20 templates they weigh 35 to 51 KB.
 - Inline `style` attributes the renderer leaves are moved into the stylesheet as `[data-node="<id>"]` rules, so
   the page needs no `unsafe-inline`.
+- A Design background's pictures (`--ls-dz-<hash>:url("data:image/svg+xml,…")`, site-model.md "Rendering") are
+  moved out of each page's CSS before the split (`withDesignPictureFiles`, `design-pictures.ts`): each distinct
+  picture becomes `_assets/design.<hash>.svg` (`image/svg+xml`, cached for good), the rule naming it by the address
+  beside the sheets (`url("design.<hash>.svg")`), so the sheets keep to their rules and the budget.
 
 ## Pictures
 

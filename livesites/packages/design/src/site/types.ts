@@ -12,6 +12,7 @@ import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
 
 /** The three widths a page is laid out at, largest first. Desktop is the base; Tablet and Phone hold overrides. */
 import { PAGE_PATTERNS, type PagePattern } from '@liveworkspace/page-background';
+import { PAGE_DESIGN_IDS, type PageDesignId } from '@liveworkspace/page-designs/catalogue';
 export const BREAKPOINTS = ['desktop', 'tablet', 'phone'] as const;
 export type Breakpoint = (typeof BREAKPOINTS)[number];
 /** A breakpoint that may hold overrides (every one but Desktop). */
@@ -242,16 +243,42 @@ export const PHONE_LAYOUTS = ['stack', 'swipe', 'two-up'] as const;
 export type PhoneLayout = (typeof PHONE_LAYOUTS)[number];
 
 /** A section's or group's background fill beyond one colour (site-model.md "Sections and nodes"), its colours the
- *  theme's roles so it follows light and dark: a two-stop gradient (perhaps flowing), a design (a soft mesh or an
- *  aurora of the theme's colours, perhaps drifting), or a pattern in one role over another. */
-export const SITE_DESIGNS = ['mesh', 'aurora'] as const;
-export type SiteDesign = (typeof SITE_DESIGNS)[number];
+ *  theme's roles so it follows light and dark: a two-stop gradient (perhaps flowing), a design (livedocuments' page
+ *  designs that suit a website section, @liveworkspace/page-designs, drawn in the theme's colours, perhaps moving), or
+ *  a pattern in one role over another. */
+export const SITE_DESIGNS_LEFT_OUT = [
+  // Frames draw a border, a margin rail or torn edges round a whole page: stacked sections would read as boxed pages.
+  'corner-accents',
+  'edge-bands',
+  'side-rail',
+  'torn-paper',
+  'offset-border',
+  // Cards and photo frames drawn at full strength read as content on a website, beside its real cards and pictures,
+  // and a section has no contrast guard to lay plates under words that land on them.
+  'layered-cards',
+  'card-cascade',
+  'polaroids',
+] as const satisfies readonly PageDesignId[];
+export type SiteDesign = Exclude<PageDesignId, (typeof SITE_DESIGNS_LEFT_OUT)[number]>;
+/** The designs a section offers, in the catalogue's order. */
+export const SITE_DESIGNS = PAGE_DESIGN_IDS.filter(
+  (id): id is SiteDesign => !(SITE_DESIGNS_LEFT_OUT as readonly string[]).includes(id),
+);
 /** The patterns livedocuments' pages draw (`@liveworkspace/page-background`), the same three. */
 export const SITE_PATTERNS: readonly PagePattern[] = PAGE_PATTERNS;
 export type SitePattern = PagePattern;
 export type SiteFill =
   | { kind: 'gradient'; from: ColourRef; to: ColourRef; angle?: number; moving?: boolean }
-  | { kind: 'design'; design: SiteDesign; moving?: boolean }
+  | {
+      kind: 'design';
+      design: SiteDesign;
+      /** One of the design's own styles (its catalogue `variants`); absent, its first. */
+      variant?: string;
+      /** How strongly it shows, 0.1 to 1; absent, the design's own default. */
+      intensity?: number;
+      /** Its layers move (a design that animates only). */
+      moving?: boolean;
+    }
   | { kind: 'pattern'; pattern: SitePattern; ground?: ColourRef; ink?: ColourRef };
 /** A box's background: one colour, or a fill. A picture or video lies over it (`bgMedia`). */
 export type SiteBackground = ColourRef | SiteFill;

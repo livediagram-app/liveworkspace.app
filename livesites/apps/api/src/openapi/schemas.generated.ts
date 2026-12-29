@@ -9514,8 +9514,53 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "SiteDesign": {
     "enum": [
-      "mesh",
-      "aurora"
+      "soft-mesh",
+      "aurora",
+      "duotone-sweep",
+      "radial-glow",
+      "sunset-bands",
+      "grid",
+      "dots",
+      "isometric",
+      "hexagons",
+      "triangles",
+      "concentric-rings",
+      "diagonal-stripes",
+      "moire",
+      "blobs",
+      "blob-echo",
+      "lava-lamp",
+      "waves",
+      "topographic",
+      "ribbons",
+      "marbled",
+      "paper-grain",
+      "noise",
+      "linen",
+      "risograph",
+      "riso-overprint",
+      "riso-fade",
+      "riso-lines",
+      "halftone",
+      "blueprint",
+      "terrazzo",
+      "glass-panels",
+      "spotlight",
+      "bokeh",
+      "soft-shadows",
+      "brutalist-blocks",
+      "memphis",
+      "swiss-grid",
+      "split-fields",
+      "type-watermark",
+      "bauhaus",
+      "brush-strokes",
+      "sunburst",
+      "circuit",
+      "starfield",
+      "constellations",
+      "data-grid",
+      "scanlines"
     ],
     "type": "string"
   },
@@ -9554,12 +9599,21 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "design": {
             "$ref": "#/components/schemas/SiteDesign"
           },
+          "intensity": {
+            "description": "How strongly it shows, 0.1 to 1; absent, the design's own default.",
+            "type": "number"
+          },
           "kind": {
             "const": "design",
             "type": "string"
           },
           "moving": {
+            "description": "Its layers move (a design that animates only).",
             "type": "boolean"
+          },
+          "variant": {
+            "description": "One of the design's own styles (its catalogue `variants`); absent, its first.",
+            "type": "string"
           }
         },
         "required": [

@@ -1,24 +1,27 @@
 'use client';
 // A Background's fill in the Design panel (site-editor.md "Right panel", Background): one Colour, a Gradient between
-// two of the theme's colours, a Pattern of one over another, or a Design (Mesh, Aurora) drawn in the theme's colours,
-// livedocuments' backgrounds as a website section takes them (@liveworkspace/page-background). Set at the
-// breakpoint shown.
+// two of the theme's colours, a Pattern of one over another, or a Design (livedocuments' page designs that suit a
+// section, @liveworkspace/page-designs) drawn in the theme's colours: its gallery, its Style, Strength and Moves
+// Slowly. livedocuments' backgrounds as a website section takes them. Set at the breakpoint shown.
 import {
+  designIntensity,
   isFill,
-  SITE_DESIGNS,
+  SITE_DESIGN_META,
+  siteDesignAnimates,
   SITE_PATTERNS,
   type ColourRef,
-  type SiteDesign,
+  type SiteDesignFill,
   type SiteFill,
   type SitePattern,
 } from '@livesites/design/site';
+import { DesignPicker, previewUrl, usePreviewPalette } from './DesignPicker';
 import type { PropEditor } from '../SiteDesignPanel';
 import { ColourField, Field, PictureChoice, SwitchField } from './fields';
 import { StepSlider, stepReadout } from './StepSlider';
 
 export type FillKind = 'colour' | SiteFill['kind'];
 
-/** What a fill starts as, in the theme's colours: a soft surface-to-page gradient, page dots, a mesh. */
+/** What a fill starts as, in the theme's colours: a soft surface-to-page gradient, page dots, a soft mesh. */
 export function startFill(
   kind: FillKind,
   colour: ColourRef | undefined,
@@ -33,7 +36,7 @@ export function startFill(
     };
   if (kind === 'pattern')
     return { kind: 'pattern', pattern: 'dots', ...(colour ? { ground: colour } : {}) };
-  return { kind: 'design', design: 'mesh' };
+  return { kind: 'design', design: 'soft-mesh' };
 }
 
 const ANGLES = [0, 45, 90, 135, 160, 180, 225, 270, 315] as const;
@@ -42,7 +45,19 @@ const nearestAngle = (a: number) =>
   ANGLES.reduce((best, s) => (Math.abs(s - a) < Math.abs(best - a) ? s : best), ANGLES[0]);
 
 const PATTERN_LABEL: Record<SitePattern, string> = { dots: 'Dots', grid: 'Grid', lines: 'Lines' };
-const DESIGN_LABEL: Record<SiteDesign, string> = { mesh: 'Mesh', aurora: 'Aurora' };
+
+/** A design's strengths; a stored strength between them, or the design's own default, reads as the nearest. */
+const INTENSITIES = [0.3, 0.5, 0.7, 0.85, 1] as const;
+const INTENSITY_STEPS = INTENSITIES.map((v, i) => ({
+  value: v,
+  label: ['Faint', 'Soft', 'Medium', 'Strong', 'Full'][i]!,
+  detail: `${Math.round(v * 100)}%`,
+}));
+const nearestIntensity = (v: number) =>
+  INTENSITIES.reduce(
+    (best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best),
+    INTENSITIES[0],
+  );
 
 /** A small swatch of a fill, drawn as the site draws it. */
 function Sample({ css }: { css: string }) {
@@ -53,12 +68,6 @@ const PATTERN_CSS: Record<SitePattern, string> = {
   grid: 'linear-gradient(currentColor 1px, transparent 1px) 0 0/7px 7px, linear-gradient(90deg, currentColor 1px, transparent 1px) 0 0/7px 7px',
   lines: 'repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 5px)',
 };
-const DESIGN_CSS: Record<SiteDesign, string> = {
-  mesh: 'radial-gradient(at 15% 20%, rgb(14 165 233 / .45), transparent 55%), radial-gradient(at 85% 80%, rgb(168 85 247 / .35), transparent 55%)',
-  aurora:
-    'linear-gradient(115deg, transparent 15%, rgb(16 185 129 / .4) 40%, transparent 65%), linear-gradient(160deg, transparent 30%, rgb(56 189 248 / .35) 55%, transparent 80%)',
-};
-
 export function FillControls({ editor, kind }: { editor: PropEditor; kind: FillKind }) {
   const bg = editor.props.background;
   const fill = isFill(bg) ? bg : undefined;
@@ -144,30 +153,92 @@ export function FillControls({ editor, kind }: { editor: PropEditor; kind: FillK
         </Field>
       </>
     );
-  if (fill?.kind === 'design')
-    return (
-      <>
-        <Field label="Design" k="background" editor={editor}>
+  if (fill?.kind === 'design') return <DesignControls editor={editor} fill={fill} put={put} />;
+  return null;
+}
+
+/** A Design's settings: the gallery's tile, its Style (each drawn small), its Strength and, for one that moves,
+ *  Moves Slowly. */
+function DesignControls({
+  editor,
+  fill,
+  put,
+}: {
+  editor: PropEditor;
+  fill: SiteDesignFill;
+  put: (next: SiteFill) => void;
+}) {
+  const theme = editor.site.theme;
+  const { palette, paper } = usePreviewPalette(theme);
+  const meta = SITE_DESIGN_META.find((d) => d.id === fill.design);
+  const intensity = nearestIntensity(designIntensity(fill));
+  const styles = meta?.variants ?? [];
+  return (
+    <>
+      <Field label="Design" k="background" editor={editor}>
+        <DesignPicker
+          theme={theme}
+          value={fill}
+          // A new design starts at its own defaults; only Moves Slowly carries over where it can move.
+          onChange={(design) =>
+            put({
+              kind: 'design',
+              design,
+              ...(fill.moving && siteDesignAnimates(design) ? { moving: true } : {}),
+            })
+          }
+        />
+      </Field>
+      {styles.length > 1 ? (
+        <Field label="Style">
           <PictureChoice
-            label="Design"
+            label="Design Style"
             tall
-            value={fill.design}
-            options={SITE_DESIGNS.map((d) => ({
-              value: d,
-              label: DESIGN_LABEL[d],
+            columns={Math.min(3, styles.length)}
+            value={fill.variant ?? styles[0]!.id}
+            options={styles.map((s) => ({
+              value: s.id,
+              label: s.label,
               caption: true,
-              picture: <Sample css={DESIGN_CSS[d]} />,
+              picture: (
+                <span
+                  aria-hidden
+                  className="relative block aspect-[16/9] w-[calc(100%-12px)] overflow-hidden rounded ring-1 ring-slate-900/10 dark:ring-white/10"
+                  style={{ background: paper }}
+                >
+                  <img
+                    alt=""
+                    src={previewUrl({ ...fill, variant: s.id }, palette, {
+                      width: 320,
+                      height: 180,
+                    })}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                </span>
+              ),
             }))}
-            onChange={(design) => put({ ...fill, design })}
+            onChange={(variant) =>
+              put({ ...fill, variant: variant === styles[0]!.id ? undefined : variant })
+            }
           />
         </Field>
+      ) : null}
+      <Field label="Strength" readout={stepReadout(INTENSITY_STEPS, intensity)}>
+        <StepSlider
+          label="Design Strength"
+          value={intensity}
+          steps={INTENSITY_STEPS}
+          onChange={(v) => put({ ...fill, intensity: v })}
+        />
+      </Field>
+      {siteDesignAnimates(fill.design) ? (
         <SwitchField
           label="Moves Slowly"
-          hint="A slow drift of the light. Still for anyone who asks for less motion."
+          hint="Its light drifts on the published page. Still for anyone who asks for less motion."
           checked={!!fill.moving}
           onChange={(moving) => put({ ...fill, moving: moving || undefined })}
         />
-      </>
-    );
-  return null;
+      ) : null}
+    </>
+  );
 }

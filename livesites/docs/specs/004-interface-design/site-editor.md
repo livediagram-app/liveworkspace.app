@@ -453,7 +453,18 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   - **Colour**: one colour field (Auto, the Theme Palette, any colour).
   - **Gradient**: **From** and **To** (colour fields), **Angle** (a slider, 0 to 315 degrees) and **Moves Slowly**.
   - **Pattern**: Dots, Grid or Lines (tiles drawing each), its **Colour** (the ground) and **Pattern Colour**.
-  - **Design**: Mesh or Aurora (tiles drawing each) and **Moves Slowly**.
+  - **Design** (Thomas, 2026-12-29: "Why not all the other amazing ones from livedocuments?"): every livedocuments
+    page design that suits a section ([The site model](../030-site/site-model.md) "Sections and nodes"). A tile the
+    panel's width shows the one in use, drawn whole at a section's shape, its name, family and a chevron inside it under the picture;
+    it opens a popover (a sheet on a phone) of the designs one family at a time: the families as chips across its
+    top (Gradients, Geometric, Organic, Texture, Light, Bold, Tech; the gallery opens on the chosen design's), then
+    the family's designs three across, each a small live preview in the site's colours (light or dark as the frames
+    are) with its name under it. A preview's ring darkens quietly under the pointer and the chosen one is ringed in
+    the brand colour; switching family fades the grid in, still under reduced motion. Choosing one closes it. Under
+    the tile: **Style** (for a design with styles: each style drawn small with its name inside its tile),
+    **Strength** (a slider: Faint, Soft, Medium, Strong, Full, the design's own default read as the nearest) and,
+    for a design that moves, **Moves Slowly** ("Its light drifts on the published page. Still for anyone who asks
+    for less motion."). A new design starts at its own defaults; Moves Slowly carries over where it can move.
   - **Picture**: the image's own picture card (a thumbnail with Replace and Remove, opening the one image picker:
     Upload, Gallery, Search and Built In; Use a Link under it).
   - **Video Link** (Video only, first): the address of an MP4 or WebM file, with the line "Plays muted and on a loop.

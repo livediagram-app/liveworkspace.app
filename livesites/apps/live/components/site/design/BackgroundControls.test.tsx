@@ -98,7 +98,7 @@ describe('Background', () => {
       background: { kind: 'pattern', pattern: 'dots', ground: { token: 'accent' } },
     });
     fireEvent.click(radios[3]!);
-    expect(set).toHaveBeenLastCalledWith({ background: { kind: 'design', design: 'mesh' } });
+    expect(set).toHaveBeenLastCalledWith({ background: { kind: 'design', design: 'soft-mesh' } });
   });
 
   it("sets a gradient's angle and motion, a pattern's kind and a design's", () => {
@@ -129,13 +129,73 @@ describe('Background', () => {
     );
     expect(set).toHaveBeenLastCalledWith({ background: { kind: 'pattern', pattern: 'grid' } });
     second.unmount();
-    draw(sectionNode({ background: { kind: 'design', design: 'mesh' } }));
+    draw(sectionNode({ background: { kind: 'design', design: 'soft-mesh' } }));
+    // The tile names the design in use; it opens the gallery on its family.
+    fireEvent.click(screen.getByRole('button', { name: 'Design: Soft Mesh' }));
+    const gallery = () => screen.getByRole('radiogroup', { name: 'Design' });
+    expect(
+      within(gallery()).getByRole('radio', { name: 'Soft Mesh' }).getAttribute('aria-checked'),
+    ).toBe('true');
+    fireEvent.click(within(gallery()).getByRole('radio', { name: 'Aurora' }));
+    expect(set).toHaveBeenLastCalledWith({ background: { kind: 'design', design: 'aurora' } });
+  });
+
+  it('finds a design by its family, then sets its style, strength and motion', () => {
+    const { unmount } = draw(sectionNode({ background: { kind: 'design', design: 'soft-mesh' } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Design: Soft Mesh' }));
+    const families = within(screen.getByRole('tablist', { name: 'Design Family' }))
+      .getAllByRole('tab')
+      .map((t) => t.textContent);
+    // Every family that holds a design a section is offered; page Frames are not.
+    expect(families).toEqual([
+      'Gradients',
+      'Geometric',
+      'Organic',
+      'Texture',
+      'Light',
+      'Bold',
+      'Tech',
+    ]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Organic' }));
+    const organic = within(screen.getByRole('radiogroup', { name: 'Design' })).getAllByRole(
+      'radio',
+    );
+    expect(organic.map((r) => r.textContent)).toContain('Waves');
+    // Each design is shown by its picture.
+    expect(organic[0]!.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/);
     fireEvent.click(
       within(screen.getByRole('radiogroup', { name: 'Design' })).getByRole('radio', {
-        name: 'Aurora',
+        name: 'Waves',
       }),
     );
-    expect(set).toHaveBeenLastCalledWith({ background: { kind: 'design', design: 'aurora' } });
+    expect(set).toHaveBeenLastCalledWith({ background: { kind: 'design', design: 'waves' } });
+    unmount();
+    draw(sectionNode({ background: { kind: 'design', design: 'waves' } }));
+    fireEvent.click(
+      within(screen.getByRole('radiogroup', { name: 'Design Style' })).getByRole('radio', {
+        name: 'Top',
+      }),
+    );
+    expect(set).toHaveBeenLastCalledWith({
+      background: { kind: 'design', design: 'waves', variant: 'top' },
+    });
+    fireEvent.change(screen.getByRole('slider', { name: 'Design Strength' }), {
+      target: { value: '4' },
+    });
+    expect(set).toHaveBeenLastCalledWith({
+      background: { kind: 'design', design: 'waves', intensity: 1 },
+    });
+    fireEvent.click(screen.getByRole('switch', { name: 'Moves Slowly' }));
+    expect(set).toHaveBeenLastCalledWith({
+      background: { kind: 'design', design: 'waves', moving: true },
+    });
+  });
+
+  it('offers no style or motion a design has not', () => {
+    draw(sectionNode({ background: { kind: 'design', design: 'isometric' } }));
+    expect(screen.queryByRole('radiogroup', { name: 'Design Style' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Moves Slowly' })).toBeNull();
+    expect(screen.getByRole('slider', { name: 'Design Strength' })).toBeTruthy();
   });
 
   it('turns a picture off when a fill is chosen, keeping it for later', () => {

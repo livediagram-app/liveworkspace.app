@@ -47,7 +47,9 @@ describe('background fills', () => {
       kind: 'design',
       design: 'aurora',
     });
-    expect(parseProps({ background: { kind: 'design', design: 'starfield' } })).toEqual({});
+    // A design livedocuments' catalogue holds but a section is not offered (a page frame), or none at all, drops.
+    expect(parseProps({ background: { kind: 'design', design: 'offset-border' } })).toEqual({});
+    expect(parseProps({ background: { kind: 'design', design: 'plaid' } })).toEqual({});
     expect(
       parseProps({ background: { kind: 'pattern', pattern: 'grid', ink: { token: 'muted' } } })
         .background,
@@ -59,6 +61,27 @@ describe('background fills', () => {
     expect(parseProps({ background: { kind: 'picture' } })).toEqual({});
   });
 
+  it("reads a design from before the catalogue was shared as its equal, and keeps the catalogue's settings", () => {
+    // Mesh became livedocuments' Soft Mesh; Aurora kept its id.
+    expect(parseProps({ background: { kind: 'design', design: 'mesh', moving: true } })).toEqual({
+      background: { kind: 'design', design: 'soft-mesh', moving: true },
+    });
+    expect(parseProps({ background: { kind: 'design', design: 'aurora' } })).toEqual({
+      background: { kind: 'design', design: 'aurora' },
+    });
+    expect(
+      parseProps({
+        background: { kind: 'design', design: 'waves', variant: 'top', intensity: 0.456 },
+      }).background,
+    ).toEqual({ kind: 'design', design: 'waves', variant: 'top', intensity: 0.46 });
+    // A style the design has not, a strength out of range, and moving for a design that never moves all drop.
+    expect(
+      parseProps({
+        background: { kind: 'design', design: 'grid', variant: 'top', intensity: 4, moving: true },
+      }).background,
+    ).toEqual({ kind: 'design', design: 'grid' });
+  });
+
   it('draws each in the theme colours', () => {
     expect(decls({ token: 'surface' })).toEqual({ background: 'var(--ls-surface)' });
     expect(
@@ -66,8 +89,9 @@ describe('background fills', () => {
     ).toEqual({
       background: 'linear-gradient(160deg,var(--ls-surface),var(--ls-background))',
     });
-    expect(decls({ kind: 'design', design: 'mesh' }).background).toMatch(
-      /^radial-gradient\(.*var\(--ls-accent\).*,var\(--ls-background\)$/,
+    // A design names its picture's custom property (site-designs.ts), over the page's colour.
+    expect(decls({ kind: 'design', design: 'soft-mesh' }).background).toMatch(
+      /^var\(--ls-dz-[a-z0-9]+,none\) center\/cover no-repeat,var\(--ls-background\)$/,
     );
     expect(decls({ kind: 'pattern', pattern: 'dots' })).toMatchObject({
       background: 'var(--ls-background)',
@@ -103,11 +127,22 @@ describe('background fills', () => {
     expect(css).toContain('mask:var(--ls-pat) 0 0/var(--ls-pat-size)');
   });
 
-  it('moves a moving one by a slow CSS sweep, only where motion is allowed', () => {
-    expect(decls({ kind: 'design', design: 'aurora', moving: true })).toMatchObject({
+  it('moves a moving gradient by a slow CSS sweep, only where motion is allowed', () => {
+    expect(
+      decls({
+        kind: 'gradient',
+        from: { token: 'surface' },
+        to: { token: 'accent' },
+        moving: true,
+      }),
+    ).toMatchObject({
       'background-size': '200% 200%',
       '--ls-fill-anim': 'ls-fill-flow',
     });
+    // A moving design moves its own layers in its picture instead (site-designs.test.ts).
+    expect(decls({ kind: 'design', design: 'aurora', moving: true })).not.toHaveProperty(
+      '--ls-fill-anim',
+    );
     const site = {
       v: 1 as const,
       settings: { name: 'S', language: 'en-GB' },

@@ -12,6 +12,8 @@ import { connectedCss, contactFormCss } from './connected-css';
 import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
+import { darkScope } from './dark-scope';
+import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { treeHasLogos } from './render-logo';
 import { baseCss, BASE_LAYER, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
@@ -41,9 +43,6 @@ export function pageSections(site: Pick<Site, 'sections'>, pageId: string): Site
   return [...header.slice(0, 1), ...own, ...footer.slice(0, 1)];
 }
 
-/** The class an editor frame's root takes to draw the site's dark palette (the frames' light and dark switch). */
-export const DARK_CLASS = 'ls-dark';
-
 /** The page root's opening tag, its theme as custom properties on it, in the site's language (`lang`, so the browser
  *  hyphenates its words by that language's rules). */
 export function rootOpenTag(theme: SiteTheme, extraClass = '', lang = 'en-GB'): string {
@@ -60,16 +59,16 @@ export function rootOpenTag(theme: SiteTheme, extraClass = '', lang = 'en-GB'): 
  *  inline style into a class rule that is `!important` too (site-build's hoist), so the published rules are written
  *  `html .ls-site`: one step more specific than the hoisted class, they win wherever it lands in the sheet. */
 export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
-  const mode = theme.darkMode ?? 'off';
-  // An editor frame can preview the dark palette before visitors get it (theme-studio.md "Preview").
-  if (mode === 'off' && !options.editor) return '';
+  const dark = darkScope(theme, options);
+  if (!dark) return '';
   const decls = `${Object.entries(paletteVariables(darkPalette(theme)))
     .map(([k, v]) => `${k}:${v}!important`)
     .join(';')};color-scheme:dark`;
-  if (options.editor) return `.${ROOT_CLASS}.${DARK_CLASS}{${decls}}`;
-  const published = `html .${ROOT_CLASS}`;
-  if (mode === 'always') return `${published}{${decls}}`;
-  return `.${ROOT_CLASS}{color-scheme:light dark}@media (prefers-color-scheme: dark){${published}{${decls}}}`;
+  const rule = dark(decls);
+  // With the visitor's system, the page offers both schemes.
+  return !options.editor && theme.darkMode === 'system'
+    ? `.${ROOT_CLASS}{color-scheme:light dark}${rule}`
+    : rule;
 }
 
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
@@ -200,6 +199,7 @@ export function renderSitePage(
   });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);
+  const designs = new Map<string, SiteDesignFill>();
   for (const s of sections) {
     if (isConnectedKind(s.kind)) kinds.add(s.kind);
     const root = sectionRoot(site, s);
@@ -207,13 +207,23 @@ export function renderSitePage(
     if (seen.has(root.id)) continue;
     seen.add(root.id);
     own.push(sectionCss(root));
+    designFillsIn(root, designs);
   }
+  // The Design backgrounds' pictures, in the theme's colours (site-designs.ts).
+  const designRules = designCss(site.theme, designs.values(), {
+    editor: options.editor,
+    motion: !options.editor && site.theme.motion !== 'none',
+  });
   // A published Contact form's messages (contact.ts).
   const contact =
     !options.editor && sections.some((s) => isContactForm(site, s)) ? contactFormCss() : '';
-  const css = [shared, connectedCss(kinds), contact, compactNodeCss(own.join('\n'))].filter(
-    Boolean,
-  );
+  const css = [
+    shared,
+    connectedCss(kinds),
+    contact,
+    designRules,
+    compactNodeCss(own.join('\n')),
+  ].filter(Boolean);
   const fonts = themeFonts(site.theme);
   const name = site.settings.name.trim();
   const docs = docsPageOf(sections, options);

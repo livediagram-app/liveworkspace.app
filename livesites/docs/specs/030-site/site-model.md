@@ -87,12 +87,25 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     hard-stopped CSS gradient: a browser draws a picture smoothed at the size it shows, so the pattern reads the same
     seen small (the editor zoomed out to 25%, a gallery card) as at full size, where a 1px gradient falls between the
     pixels and vanishes (Thomas, 2026-12-29: "I set a pattern on a section but it doesn't show when zoomed out").
-  - **Design**: `{ kind: 'design', design, moving? }`: **Mesh** (soft glows of the accent and muted colours over the
-    page's colour) or **Aurora** (bands of light in the same), drawn in the theme's colours.
-  - **Moving** (a gradient or a design): one slow sweep of the fill (24 s, there and back) as a CSS animation, only
-    where the Theme's Motion is on and under `prefers-reduced-motion: no-preference`; still otherwise. It costs no
-    script, and a browser paints nothing off screen.
-  - Of livedocuments' animated backgrounds (`PAGE_MOTIONS`) only these are offered. The others (Starfield, Snowfall,
+  - **Design**: `{ kind: 'design', design, variant?, intensity?, moving? }`, one of livedocuments' page designs
+    (`@liveworkspace/page-designs`, [the platform's Page Designs](../../../../liveworkspace/docs/specs/011-workbench/page-designs.md))
+    drawn in the theme's colours (`site-designs.ts`): its `variant` one of the design's own styles (absent, its
+    first), its `intensity` 0.1 to 1 (absent, the design's own default), `moving` only for a design that moves.
+    - **Offered** (`SITE_DESIGNS`, in the catalogue's order): every design but eight. The five Frames (Corner
+      Accents, Edge Bands, Side Rail, Torn Paper, Offset Border) draw a border, a margin rail or torn edges round a
+      whole page, so stacked sections would read as boxed pages. Layered Cards, Card Cascade and Polaroids draw
+      cards and photo frames at full strength, which read as content beside a website's real cards and pictures, and
+      a section has no contrast guard to lay plates under words that land on them (`SITE_DESIGNS_LEFT_OUT`).
+    - **Colours** (`designPaletteOf`): the accent, the accent turned 38 degrees one way and 42 the other round the
+      colour wheel (so a many-coloured design stays in the accent's family), the text colour for lines and grain, on
+      the page's colour; the dark palette's the same way in the dark.
+    - **Read** leniently: an id the catalogue does not offer a section drops the design; a site from before the
+      catalogue was shared keeps its look, `mesh` read as `soft-mesh` (Aurora kept its id); a style the design has
+      not, a strength out of range, or moving for a design that never moves drops that field.
+  - **Moving** (a gradient): one slow sweep of the fill (24 s, there and back) as a CSS animation, only where the
+    Theme's Motion is on and under `prefers-reduced-motion: no-preference`; still otherwise. It costs no script, and a
+    browser paints nothing off screen. A moving design moves its own layers in its picture instead ("Rendering").
+  - Of livedocuments' animated backgrounds (`PAGE_MOTIONS`) none are offered (its page designs that move are). The others (Starfield, Snowfall,
     Confetti, Fireflies, Warp, Orbits, Radar, Equaliser, Retro Grid, Beams, Sunburst, Lava, Threads, Ribbons, Bokeh,
     Waves, Ripple, Dot Wave, Clouds, Spotlight) are left out: their motion runs on a script drawing each frame, which
     a published page would have to send and run, and most are made for a slide, fighting a page's words for the eye.
@@ -219,6 +232,18 @@ editor shows is what publishes (`site/render-page.ts`):
   uses to redraw only the sections that changed.
 - Links to pages render as their route (`href="/menu"`); `options.linkFor` may change that (the editor keeps them
   inert). Every node carries `data-node` (its id) and every section `data-section`, which the editor reads to select.
+- **A Design background is a picture in the stylesheet** (`designCss`, `site-designs.ts`): the published page's
+  policy allows a `data:` picture and nothing inline, so each design the page shows is an SVG document
+  (`pageDesignDocument`) in a custom property, `--ls-dz-<hash>` of its design and settings, which every box wearing it
+  names (`background: var(--ls-dz-…, none) center/cover no-repeat, var(--ls-background)`). The section's own rules
+  name only that, so they never change with the theme and the editor's sections stay cached while it is edited. The
+  root holds a wide drawing (1440 by 810), a phone's boxes a tall one (780 by 1170, under the Phone container
+  query), each cropped to its box, centred; the dark palette's drawings sit under the same rules as the dark palette
+  (`darkScope`: the editor frame's dark switch, or the visitor's system, or always); a moving design's moving
+  drawings (its layers moving by SMIL) last, inside `@media (prefers-reduced-motion: no-preference)`, only where the
+  Theme's Motion is on and never in the editor. The static build moves each picture into a file of its own,
+  `_assets/design.<hash>.svg`, named from the sheet beside it (`design-pictures.ts`), so the sheets stay small and
+  the picture is cached once for every page.
 - The output has no script. Motion is CSS: `@media (prefers-reduced-motion: no-preference)` around every animation.
   A node's own entrance and hover ([Animation](animation.md)) are data attributes and CSS too; on a published page
   one small script starts the entrances, and without it everything shows.

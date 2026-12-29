@@ -9,6 +9,9 @@ import {
   CONNECTED_KINDS,
   connectedCss,
   DARK_CLASS,
+  designCss,
+  designFillsIn,
+  type SiteDesignFill,
   pageSections,
   postHtml,
   postsBase,
@@ -113,6 +116,8 @@ export function renderEditorPage(
   const sections = pageSections(site, pageId).map((s) => renderSection(site, s, pageId, connected));
   const post = postOf(site, pageId, connected);
   if (post) sections.splice(sections[0]?.kind === 'header' ? 1 : 0, 0, post);
+  const designs = editorDesignCss(site, pageId);
+  if (designs) shared = `${shared}\n${designs}`;
   return {
     open: rootOpenTag(
       site.theme,
@@ -122,6 +127,25 @@ export function renderEditorPage(
     shared,
     sections,
   };
+}
+
+// The Design backgrounds' pictures by theme, then by the set of designs a page shows: drawn again only when the theme
+// or the set changes (site-designs.ts), never for an edit that keeps them.
+const designCache = new WeakMap<Site['theme'], Map<string, string>>();
+
+function editorDesignCss(site: Site, pageId: string): string {
+  const fills = new Map<string, SiteDesignFill>();
+  for (const s of pageSections(site, pageId)) designFillsIn(sectionRoot(site, s), fills);
+  if (!fills.size) return '';
+  const key = [...fills.keys()].sort().join(',');
+  let byTheme = designCache.get(site.theme);
+  if (!byTheme) designCache.set(site.theme, (byTheme = new Map<string, string>()));
+  let css = byTheme.get(key);
+  if (css === undefined) {
+    css = designCss(site.theme, fills.values(), { editor: true });
+    byTheme.set(key, css);
+  }
+  return css;
 }
 
 const postCache = new WeakMap<object, RenderedSection>();

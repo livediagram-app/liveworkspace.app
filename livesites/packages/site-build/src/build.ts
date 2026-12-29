@@ -9,6 +9,7 @@ import { hostContacts } from '@livesites/design/site';
 import { connectedFiles } from './connected/files';
 import { connectedPlan, type DrawTarget } from './connected/plan';
 import { drawnProblems, drawPage, rolesOf, type DrawnPage } from './draw';
+import { withDesignPictureFiles } from './design-pictures';
 import { file, TYPES } from './files';
 import { byteLength, shortHash } from './hash';
 import { headHtml } from './head';
@@ -102,14 +103,23 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const fileRoutes = new Set(plan.files.map((f) => `/${f.path}`));
 
   const sizes = sizesFor(site);
-  const drawn = targets.map((t) => drawPage(input, t, plan.connected, sizes));
+  // Each Design background's picture becomes a file the sheets name (design-pictures.ts).
+  const pictured = await withDesignPictureFiles(
+    targets.map((t) => drawPage(input, t, plan.connected, sizes)),
+  );
+  const drawn = pictured.drawn;
   const linkable = new Set([...routes, ...fileRoutes]);
   for (const d of drawn) problems.push(...drawnProblems(d, linkable, skipped));
 
   const sheets = await stylesheets(input, drawn, [NOT_FOUND_CSS]);
   const looks = siteLooks(input);
   const extras = await connectedFiles(drawn, plan);
-  const files: BuildFile[] = [sheets.site, ...extras.files, ...pageSheetFiles(sheets)];
+  const files: BuildFile[] = [
+    sheets.site,
+    ...extras.files,
+    ...pageSheetFiles(sheets),
+    ...pictured.files,
+  ];
   const head = pageHead(input, sheets, looks, extras.scriptsOf, plan.feeds);
 
   const weights: PageWeight[] = [];

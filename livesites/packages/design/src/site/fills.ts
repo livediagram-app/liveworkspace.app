@@ -1,10 +1,13 @@
 // A section's or group's background fill (docs/specs/030-site/site-model.md "Sections and nodes"; Thomas, 2026-12-29:
 // "I want background to be a whole seciton where I can choose colour, picture, video or even the things in
-// livedocuments like designs"): one colour, a two-stop gradient, a design (Mesh, Aurora) or a pattern, every colour a
-// theme role so it follows light and dark. Drawn in CSS alone, for the editor and the published page the same: a
-// moving gradient or design is one slow `background-position` animation under `prefers-reduced-motion:
-// no-preference`, nothing to run and nothing a browser paints off screen. Pure.
+// livedocuments like designs"): one colour, a two-stop gradient, a design (livedocuments' page designs, site-designs.ts)
+// or a pattern, every colour a theme role so it follows light and dark. Drawn in CSS alone, for the editor and the
+// published page the same: a moving gradient is one slow `background-position` animation under
+// `prefers-reduced-motion: no-preference`, nothing to run and nothing a browser paints off screen; a design is a
+// picture its own custom property holds (designCss). Pure.
 import { PAGE_GRADIENT_ANGLE } from '@liveworkspace/page-background/page-paint';
+import { PAGE_DESIGN_BY_ID, DESIGN_RANGES } from '@liveworkspace/page-designs';
+import { designVar, siteDesignAnimates } from './design-var';
 import { colourCss } from './theme';
 import {
   PALETTE_ROLES,
@@ -12,6 +15,7 @@ import {
   SITE_PATTERNS,
   type ColourRef,
   type PaletteRole,
+  type SiteDesign,
   type SiteBackground,
   type SiteFill,
   type SitePattern,
@@ -38,22 +42,6 @@ export function groundOf(b: SiteBackground | undefined): ColourRef | undefined {
 
 const mixOf = (c: string, pct: number) => `color-mix(in srgb,${c} ${pct}%,transparent)`;
 const v = (role: string) => `var(--ls-${role})`;
-
-/** A design's layers, in the theme's colours. */
-function designImage(design: SiteFill & { kind: 'design' }): string {
-  if (design.design === 'mesh')
-    return [
-      `radial-gradient(at 12% 18%,${mixOf(v('accent'), 38)} 0,transparent 52%)`,
-      `radial-gradient(at 88% 12%,${mixOf(v('muted'), 22)} 0,transparent 48%)`,
-      `radial-gradient(at 70% 92%,${mixOf(v('accent'), 26)} 0,transparent 55%)`,
-      `radial-gradient(at 22% 88%,${mixOf(v('surface'), 90)} 0,transparent 50%)`,
-    ].join(',');
-  return [
-    `linear-gradient(115deg,transparent 18%,${mixOf(v('accent'), 30)} 38%,transparent 58%)`,
-    `linear-gradient(160deg,transparent 30%,${mixOf(v('muted'), 20)} 52%,transparent 74%)`,
-    `radial-gradient(120% 80% at 50% 0%,${mixOf(v('surface'), 90)} 0,transparent 70%)`,
-  ].join(',');
-}
 
 /** A pattern's tile, an SVG drawn in black for a mask, and its size. A mask picture, not a CSS gradient: a browser
  *  draws a picture at the size it shows with its edges smoothed, so a pattern seen small (the editor zoomed out, a
@@ -88,7 +76,8 @@ export function fillDecls(b: SiteBackground | undefined, out: Record<string, str
   if (b.kind === 'gradient') {
     out.background = `linear-gradient(${b.angle ?? PAGE_GRADIENT_ANGLE}deg,${colourCss(b.from)},${colourCss(b.to)})`;
   } else if (b.kind === 'design') {
-    out.background = `${designImage(b)},${v('background')}`;
+    // Its picture, drawn for the page's palette and width (designCss), cropped to the box, over the page's colour.
+    out.background = `var(${designVar(b)},none) center/cover no-repeat,${v('background')}`;
   } else {
     // The ground is the box's background; the ink a layer behind the content, cut to the tile (fillBaseRules).
     const tile = PATTERN_TILES[b.pattern];
@@ -100,7 +89,7 @@ export function fillDecls(b: SiteBackground | undefined, out: Record<string, str
     out['--ls-pat-size'] = tile.size;
     out['--ls-pat-ink'] = colourCss(b.ink) ?? mixOf(v('text'), 14);
   }
-  if (b.kind !== 'pattern' && b.moving) {
+  if (b.kind === 'gradient' && b.moving) {
     out['background-size'] = '200% 200%';
     out['--ls-fill-anim'] = FLOW;
   }
@@ -122,6 +111,38 @@ export function fillBaseRules(R: string): string[] {
     `@media (prefers-reduced-motion: no-preference){${R} :is(.ls-sec,.ls-stack){animation:var(--ls-fill-anim,none) ${FILL_MOTION_SECONDS}s ease-in-out infinite alternate}}`,
     `@keyframes ${FLOW}{from{background-position:0% 30%}to{background-position:100% 70%}}`,
   ];
+}
+
+/** The ids sites stored before the catalogue was shared, as the catalogue's (Aurora kept its id). */
+export const LEGACY_SITE_DESIGNS: Readonly<Record<string, SiteDesign>> = { mesh: 'soft-mesh' };
+
+/** A stored design, kept when the catalogue offers it to a section: an id from before the catalogue was shared as its
+ *  equal (`mesh` is Soft Mesh), a style it has, a strength in range, and moving only for a design that can move. */
+function parseDesign(x: Record<string, unknown>): SiteFill | undefined {
+  const raw =
+    typeof x.design === 'string' ? (LEGACY_SITE_DESIGNS[x.design] ?? x.design) : undefined;
+  if (!raw || !(SITE_DESIGNS as readonly string[]).includes(raw)) return undefined;
+  const design = raw as SiteDesign;
+  const meta = PAGE_DESIGN_BY_ID[design];
+  const [lo, hi] = DESIGN_RANGES.intensity;
+  const variant =
+    typeof x.variant === 'string' && meta.variants?.some((s) => s.id === x.variant)
+      ? x.variant
+      : undefined;
+  const intensity =
+    typeof x.intensity === 'number' &&
+    Number.isFinite(x.intensity) &&
+    x.intensity >= lo &&
+    x.intensity <= hi
+      ? Math.round(x.intensity * 100) / 100
+      : undefined;
+  return {
+    kind: 'design',
+    design,
+    ...(variant ? { variant } : {}),
+    ...(intensity !== undefined ? { intensity } : {}),
+    ...(x.moving === true && siteDesignAnimates(design) ? { moving: true } : {}),
+  };
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> =>
@@ -155,12 +176,7 @@ export function parseBackground(x: unknown): SiteBackground | undefined {
       ...(x.moving === true ? { moving: true } : {}),
     };
   }
-  if (x.kind === 'design' && (SITE_DESIGNS as readonly unknown[]).includes(x.design))
-    return {
-      kind: 'design',
-      design: x.design as (typeof SITE_DESIGNS)[number],
-      ...(x.moving === true ? { moving: true } : {}),
-    };
+  if (x.kind === 'design') return parseDesign(x);
   if (x.kind === 'pattern' && (SITE_PATTERNS as readonly unknown[]).includes(x.pattern)) {
     const ground = colourOf(x.ground);
     const ink = colourOf(x.ink);
