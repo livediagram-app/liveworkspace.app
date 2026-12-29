@@ -39,6 +39,8 @@ apps/editor/components/plan/widget-menu/useWidgetMenuOpener.ts  what opens a wid
                                                         (useLongPress), Menu key, Shift+F10, Enter (board widgets
                                                         and Dashboard slots alike)
 apps/editor/components/plan/widget-menu/WidgetMenu.tsx  the menu: MenuHeader, Customise…, Remove (ContextMenu)
+apps/editor/components/plan/widget-menu/undo-toast-keys.ts  Remove toast keys; useCloseRemovedToasts closes one once
+                                                        its widget or slot is back
 apps/editor/components/plan/widgets/FieldWidgetCustomise.tsx  Customise <name>: Show As (OptionRows), customisableViews
 apps/editor/components/plan/widgets/widget-narrowing.ts what taking a widget off clears (quickLeft) and Undo puts back
                                                         (quickRestored) (pure)
@@ -98,7 +100,12 @@ apps/editor/components/plan/FilterEmptyHint.tsx              the hint when the f
   `onChange(removeWidget(...))`. `removeWithUndo` runs `useUndoableAction`: act writes `onWidgets(next, kept)`
   (`quickLeft`); the toast reads "Removed <name>." with Undo named "Undo removing <name>", which writes
   `placeWidget(latest widgets, kind, index)` with `quickRestored(latest quick, before, kept)` (nothing when the widget
-  is back already). The gone pill's Remove uses it too.
+  is back already). The gone pill's Remove uses it too. The toast is keyed `widgetRemovedKey(boardId, kind)`
+  (`widget-menu/undo-toast-keys.ts`, through `useUndoableAction`'s `key`), and `useCloseRemovedToasts` over the keys of
+  `widgets` closes it once the widget is back by any path (its Undo, the editor's Undo, Ctrl/Cmd+Z); DashboardPage does
+  the same for each filled slot (`slotRemovedKey(slot.id)`).
+- `WidgetMenu`'s `onKeyDown` moves the focus between the menu's enabled rows on ArrowDown and ArrowUp, wrapping. It
+  opens with `ContextMenu`'s `zClassName` at the popover layer plus one, above More Widgets.
 - Focus after a removal from the keyboard (Delete, or the menu opened by a key): `remove` notes the removed kind and
   its index, and the layout effect on `widgets` that refocuses an Alt+arrow move puts it on the widget now at
   `min(index, length - 1)`. A removal from a pointer leaves the focus alone. Once none is left, `emptied` shows the zone's **+** (Add a widget) to this

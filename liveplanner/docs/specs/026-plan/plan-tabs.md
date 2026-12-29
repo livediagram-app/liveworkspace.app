@@ -237,7 +237,7 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   opens the slot's cog, as pressing it does (the Configure of what it shows, with the Slot section), and **Remove**
   removes the slot at once as **Remove Slot** does, what it showed going with it but a tab it showed and a Sheet's
   cells kept (the toolbar's Remove Slot still asks whether they go too), with a toast and **Undo** that puts the slot
-  and what it held back. Anything in the slot with a menu of its own keeps it (a card's menu, a cell's, the browser's
+  and what it held back (the toast closing once the slot is back, by its Undo or the editor's). Anything in the slot with a menu of its own keeps it (a card's menu, a cell's, the browser's
   in a note's text), and a press on its content still does what it did. An empty slot, and anyone but an Editor,
   has no slot menu: the right-click does what it did before.
   Each change is one undo step.

@@ -186,7 +186,9 @@ export function isInMenuSurface(target: EventTarget | null): boolean;
 ```
 
 - `PortalMenu` gains `surface?: MenuKind`, `label?: string`, `initialFocus?: MenuInitialFocus`.
-- `ContextMenu` gains `label: string`. `ElementEllipsisMenu` gains `kind: MenuKind`. `EllipsisTriggerButton` gains
+- `ContextMenu` gains `label: string` and `zClassName?: string`, its stacking class (`z-[var(--z-overlay)]` when
+  absent; the widget menu passes the popover layer plus one, so it shows above More Widgets, which a widget in it opens
+  it from). `ElementEllipsisMenu` gains `kind: MenuKind`. `EllipsisTriggerButton` gains
   `onKeyDown`. `MenuFlyoutPanel`'s `FlyoutPanel` gains `trigger` and `kind`.
 - Rejections: `useMenu` with no own items opens empty and warns (Observability); an unknown key is `null`.
 

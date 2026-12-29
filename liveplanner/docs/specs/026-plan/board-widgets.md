@@ -276,15 +276,18 @@ Every widget has a menu of its own (Work Tracker 2031), so a widget is changed o
   - **Customise…** (a sliders glyph), only where the widget has something to customise. Today that is a field widget
     whose field offers more than one view (a Number's Sum, Average, Range and Spread; a Choice's Breakdown and Donut):
     it opens **Customise <name>**, a popover hung from the widget, holding **Show As**, the field's views as one option
-    list (each view's glyph, its name and its line; the widget's own view marked). Picking one changes the widget to
+    list (each view's glyph, its name and its line, the line wrapping to a second rather than cut short; the widget's
+    own view marked). Picking one changes the widget to
     that view in place, one board edit, and closes the popover; a view of that field already on the board is listed
     turned off ("On the board already"). Escape or a press outside closes it. No built-in widget has settings of its
     own, so none shows Customise; a widget whose field is gone or changed kind shows none either.
   - **Remove** (a trash glyph), last, under a separator, styled like the rows above it: takes the widget off the
     board at once, one board edit, and a toast says "Removed <name>." with **Undo**, which puts it back where it was
     with its settings (its view, and the narrowing taking it off cleared: the Filter's words and chips, Only Mine, a
-    pressed person, type, priority or due count). Ctrl/Cmd+Z takes it back too, as any board edit.
-- **Keyboard**: the arrow keys move between its rows, Enter presses one, Escape closes it and puts the focus back on
+    pressed person, type, priority or due count). Ctrl/Cmd+Z takes it back too, as any board edit. Once the widget
+    is back, however it came back (the toast's Undo, the editor's Undo or Ctrl/Cmd+Z), the toast closes, so no toast
+    offers to undo what is already undone.
+- **Keyboard**: the Up and Down arrows move between its rows, wrapping at either end, Enter presses one, Escape closes it and puts the focus back on
   the widget. A widget is in the Tab order for an Editor, named "<Name> widget", its shortcuts announced
   (`Enter Shift+F10 Alt+ArrowLeft Alt+ArrowRight Delete`).
 - **Share roles** ([Share roles](../013-workspace/share-roles.md)): only an **Editor** has the menu, as only an

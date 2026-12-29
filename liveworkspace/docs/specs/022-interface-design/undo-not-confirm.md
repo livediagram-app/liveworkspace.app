@@ -29,6 +29,10 @@ One shared helper makes it, so every app says it the same way (`useUndoableActio
   asks, so it is never silenced.
 - Each action gets its own toast (its own key), so a second delete doesn't take the first one's Undo away. At most
   three toasts stand at once, as for every toast; one that leaves is still undone with Cmd/Ctrl-Z, or from the Trash.
+- A caller may name the toast's key itself (`useUndoableAction`'s `key`), after what it acted on: a second toast for
+  the same thing then takes the first one's place, and the caller closes it (`dismissAction`) once the action is
+  undone another way, by the editor's Undo or Cmd/Ctrl-Z, so no toast offers to undo what is already undone (a
+  liveplanner board widget or Dashboard slot taken off from its menu).
 - Pressing Undo closes the toast and takes the action back once; a second press does nothing. If the undo itself fails
   (the server refuses), an error toast says so.
 - Accessibility: the toast is a polite live region (`role="status"`), so the sentence and its Undo are announced; the
