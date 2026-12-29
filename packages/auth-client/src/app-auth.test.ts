@@ -16,7 +16,7 @@ import {
   guestRenewalPage,
   renewalToken,
 } from './guest-renewal';
-import { TOKEN_REQUEST_TIMEOUT_MS } from './oauth';
+import { AUTH_NOT_READY, TOKEN_REQUEST_TIMEOUT_MS } from './oauth';
 
 // The shared /api/auth routes (each product's docs/specs/014-identity/auth-and-guest-access.md "Signing in"). Each
 // product's apps/api routes/auth.test.ts drives its own binding end to end; these pin the options its copies had
@@ -302,7 +302,10 @@ describe('POST /api/auth/token when the accounts site is slow or bound (accounts
     expect(offline.status).toBe(503);
     expect(setCookies(offline)).toBe('');
     for (const status of [408, 425, 429]) {
-      fetchMock.mockResolvedValueOnce(new Response('later', { status }));
+      // Turned away unused, it is asked once more (below), and turned away again.
+      fetchMock
+        .mockResolvedValueOnce(new Response('later', { status }))
+        .mockResolvedValueOnce(new Response('later', { status }));
       const later = await call(routes(), '/api/auth/token', post);
       expect(later.status).toBe(503);
       expect(setCookies(later)).toBe('');
@@ -433,5 +436,82 @@ describe('POST /api/auth/token when the accounts site is slow or bound (accounts
     expect(back.headers.get('Location')).toBe('/sign-in?error=failed');
     expect(bound.mock.calls[1]?.[0]).toBe('https://accounts.example/api/auth/oauth2/token');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+// accounts.md "When the accounts site doesn't answer": asked once more only when the token was never used (Work Tracker
+// 2037).
+describe('POST /api/auth/token asks once more only when the accounts site turned it away unused', () => {
+  const post = { method: 'POST', headers: { Cookie: 'x_refresh=r1' } };
+  const setCookies = (res: Response) => res.headers.getSetCookie().join('\n');
+  const notReady = () => Response.json({ error: AUTH_NOT_READY }, { status: 503 });
+  const rotated = () =>
+    Response.json({ access_token: 'a.b.c', refresh_token: 'r2', expires_in: 900 });
+  const sentTokens = () =>
+    fetchMock.mock.calls.map(([, init]) =>
+      new URLSearchParams(String(init?.body)).get('refresh_token'),
+    );
+
+  it.each([
+    ['its sign-in not set up yet', notReady],
+    ['too many requests', () => new Response('slow down', { status: 429 })],
+    ['too early', () => new Response('', { status: 425 })],
+    ['asked too slowly', () => new Response('', { status: 408 })],
+  ])('refreshes on the second ask after %s, with the same token', async (_, first) => {
+    fetchMock.mockResolvedValueOnce(first()).mockResolvedValueOnce(rotated());
+    const res = await call(routes(), '/api/auth/token', post);
+    expect(res.status).toBe(200);
+    expect(setCookies(res)).toContain('x_refresh=r2');
+    expect(sentTokens()).toEqual(['r1', 'r1']);
+  });
+
+  it('answers 503 and keeps the cookies when the second ask is turned away too', async () => {
+    fetchMock.mockImplementation(async () => notReady());
+    const res = await call(routes(), '/api/auth/token', post);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'accounts_unreachable' });
+    expect(setCookies(res)).toBe('');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['a 5xx', () => new Response('{"error":"internal_error"}', { status: 500 })],
+    [
+      'a 503 for something else',
+      () => Response.json({ error: 'storage_unavailable' }, { status: 503 }),
+    ],
+    ['a 503 whose body is not JSON', () => new Response('down', { status: 503 })],
+    ['a 503 with no body', () => new Response(null, { status: 503 })],
+  ])('never asks again after %s, which may have used the token', async (_, first) => {
+    fetchMock.mockResolvedValueOnce(first()).mockResolvedValueOnce(rotated());
+    const res = await call(routes(), '/api/auth/token', post);
+    expect(res.status).toBe(503);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('never asks again after a network error', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('network')).mockResolvedValueOnce(rotated());
+    expect((await call(routes(), '/api/auth/token', post)).status).toBe(503);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('still signs out when the second ask is refused', async () => {
+    fetchMock
+      .mockResolvedValueOnce(notReady())
+      .mockResolvedValueOnce(Response.json({ error: 'invalid_grant' }, { status: 400 }));
+    const res = await call(routes(), '/api/auth/token', post);
+    expect(res.status).toBe(401);
+    expect(setCookies(res)).toContain('x_refresh=;');
+  });
+
+  it('swaps a code turned away unused on the second ask', async () => {
+    const pkce = encodeUtf8PkceCookie({ state: 's', verifier: 'v', returnTo: '/a' });
+    fetchMock.mockResolvedValueOnce(notReady()).mockResolvedValueOnce(rotated());
+    const back = await call(routes(), '/api/auth/callback?code=c&state=s', {
+      headers: { Cookie: `x_pkce=${pkce}` },
+    });
+    expect(back.headers.get('Location')).toBe('/a');
+    expect(setCookies(back)).toContain('x_refresh=r2');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

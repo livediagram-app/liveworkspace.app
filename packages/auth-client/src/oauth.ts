@@ -134,18 +134,39 @@ export function basicAuthorization(credentials: ClientCredentials): string {
 // request is given up on rather than held until the browser gives up.
 export const TOKEN_REQUEST_TIMEOUT_MS = 8_000;
 
-// 4xx answers about the asking, not the session: timed out, too early, too many requests.
+// 4xx answers about the asking, not the session: timed out, too early, too many requests. Each is turned away before
+// the request is acted on, so the token it carried was never used.
 const PASSING_STATUSES = new Set([408, 425, 429]);
+
+/** The accounts Worker's 503 when its sign-in instance could not be set up in that isolate: answered before Better
+ *  Auth read the request, so the token it carried was never used (liveworkspace/docs/specs/003-accounts/accounts.md
+ *  "The sign-in instance in each isolate"). */
+export const AUTH_NOT_READY = 'auth_not_ready';
+
+/** How long a token request turned away unused waits before it is asked once more. */
+export const UNUSED_RETRY_MS = 250;
+
+function notReadyAnswer(status: number, detail: string): boolean {
+  if (status !== 503) return false;
+  try {
+    return (JSON.parse(detail) as { error?: unknown } | null)?.error === AUTH_NOT_READY;
+  } catch {
+    return false;
+  }
+}
 
 /** A token request that failed. `status` is the accounts site's answer, or null when there was none in time (a
  *  stall, a network error). Only a 4xx says the session is over (`refused`), and not the ones that say ask
- *  again later (PASSING_STATUSES); anything else may pass. */
+ *  again later (PASSING_STATUSES); anything else may pass. `unused`: the accounts site said it turned the request
+ *  away before using what it carried, so asking again cannot read as a refresh token's reuse. */
 export class TokenRequestError extends Error {
   readonly status: number | null;
-  constructor(status: number | null, message: string) {
+  readonly unused: boolean;
+  constructor(status: number | null, message: string, unused = false) {
     super(message);
     this.name = 'TokenRequestError';
     this.status = status;
+    this.unused = unused;
   }
   get refused(): boolean {
     return (
@@ -190,6 +211,7 @@ async function requestTokens(
       throw new TokenRequestError(
         response.status,
         `token request failed (${response.status}): ${detail.slice(0, 200)}`,
+        PASSING_STATUSES.has(response.status) || notReadyAnswer(response.status, detail),
       );
     }
     body = (await response.json()) as Record<string, unknown>;
@@ -209,6 +231,20 @@ async function requestTokens(
     expiresAt: Date.now() + (typeof body.expires_in === 'number' ? body.expires_in : 0) * 1000,
     scope: typeof body.scope === 'string' ? body.scope : '',
   };
+}
+
+/** Runs a token request, and once more after UNUSED_RETRY_MS when the first was turned away unused. Never after a
+ *  stall, a network error or another 5xx: the token may have been used then, and a rotated refresh token sent again
+ *  could read as reuse and end the session (liveworkspace/docs/specs/003-accounts/accounts.md "When the accounts site
+ *  doesn't answer"). */
+export async function withUnusedRetry<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (err) {
+    if (!(err instanceof TokenRequestError) || !err.unused) throw err;
+    await new Promise((resolve) => setTimeout(resolve, UNUSED_RETRY_MS));
+    return request();
+  }
 }
 
 export function exchangeCode(

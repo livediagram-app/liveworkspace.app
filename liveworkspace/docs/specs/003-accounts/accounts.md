@@ -873,6 +873,12 @@ stayed on its placeholders. So:
   (asked too slowly, too early or too often) from the accounts site, `POST /api/auth/token` answers **503** `{ "error":
 "accounts_unreachable" }` and leaves every cookie as it is (the refresh token, the hint, the name). Only another 4xx
   from the accounts site (revoked, expired, a closed account) is signed out: 401 and the cookies cleared, as before.
+- **Asked once more, only when the token was never used.** A refresh is asked a second time, 250 ms later
+  (`UNUSED_RETRY_MS`), only when the accounts site says it turned the request away before reading the token: a
+  `408`, `425` or `429`, or a **503** `{ "error": "auth_not_ready" }` (`AUTH_NOT_READY`, its sign-in not set up in
+  that isolate, [The sign-in instance](#the-sign-in-instance-in-each-isolate)). Nothing else is retried: after a
+  stall, a network error or any other 5xx the token may already have rotated, and sending the old one again could
+  read as reuse and end the session. A second failure answers as above. The callback's code swap does the same.
 - **The pages.** The Explorer's token ask gives up after 10 s, and treats a 5xx, a network error and no answer
   alike: not signed out (no guest handoff), but its error state with **Try Again**
   ([site.md](../010-site/site.md#the-explorer)). The account menu's own ask gives up after 10 s too and reads
@@ -897,6 +903,27 @@ stayed on its placeholders. So:
   **Sign In** card, which comes back to the same address. Never an endless wait: a page restored from the
   back-forward cache while it was leaving on that bounce (the person came back before the accounts site answered)
   reloads, as the boot script's own bounce already did, rather than waiting on a bounce that is no longer under way.
+
+#### The sign-in instance in each isolate
+
+The accounts Worker keeps one Better Auth instance per isolate, so its setup (its plugins, and the token resources
+it seeds in D1) runs once rather than on every request. A setup reads D1, and the Workers runtime ties that I/O to the
+request that started it: if that request ends before the setup settles (a route that answers without the instance, as
+the index's calls to `/api/account/index/*` do, or a caller that gives up), the setup can never settle, and every
+later request that waited on it failed with "This promise was created by a request that has since ended" until the
+isolate was recycled, a few minutes later. Every app's refresh in that isolate then answered `accounts_unreachable`
+(Work Tracker 2037). So:
+
+- **Only a settled setup is shared.** A request that needs the instance and finds none settled builds its own and
+  waits for its setup inside itself, so no request ever waits on a promise another request made. Once a setup has
+  settled, the isolate keeps that instance and later requests use it at no cost.
+- **A setup that fails is never kept.** The request answers **503** `{ "error": "auth_not_ready" }` with
+  `Retry-After: 1`, before Better Auth has read anything the request carries, so an app may safely ask again; the next
+  request builds afresh.
+- **The runtime's own cross-request error drops the instance.** Should a request still fail with it, the isolate
+  forgets the instance it kept, and the next request builds a new one.
+
+The instances for Google on an app's address (one per app origin) follow the same rules.
 
 Every other Worker call to the accounts site, or to liveworkspace through an app's router, is bounded the same way,
 so none can hang a page the way the token answer did:
