@@ -343,7 +343,10 @@ fades in and folds away (`row-open` / `row-close`), and simply appears and goes 
    ([Section library](../030-site/section-library.md) "Built with livesites"). Shown before the first publish too.
 9. **The foot**, pinned under the scrolling body with a hairline over it: the primary button on the right,
    **Publish** before the first publish, **Publish 3 Changes** with changes, **Publish Again** when unpublished, and
-   a quiet **Publish Again** when up to date; **Unpublish** on the left while live (the owner). Unpublish opens its
+   a quiet **Publish Again** when up to date; **Preview** (secondary, an eye beside its label) directly left of it,
+   opening the draft at `/site/<id>/preview` in its own tab so the site can be tried before it goes out
+   ([Site editor](../004-interface-design/site-editor.md) "Preview"); **Unpublish** on the left while live (the
+   owner). Unpublish opens its
    confirmation in the foot, its consequence spelt out ("Unpublish this site? livesites.app/live/harbour-and-hearth
    shows "This site isn't published" straight away, and its address stays yours for 30 days."), with
    **Unpublish Site** and **Keep It Live**. A held or taken-down site has no Publish.

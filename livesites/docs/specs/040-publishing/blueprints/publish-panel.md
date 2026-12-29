@@ -7,8 +7,9 @@ Derived from [Publishing](../publishing.md) "The Publish panel" and [Custom doma
 `apps/live/components/publish/`: `PublishPill.tsx` (the corner pill), `PublishStatusLine.tsx` (the bottom strip's
 line), `PublishHost.tsx` (binds the store to the open site, reads the status, mounts the sheet lazily),
 `PublishSheet.tsx` (the sheet: frame, the order of its sections, notices and the badge), `PublishOverview.tsx` (the
-home page's picture and the state chip), `PublishFoot.tsx` (the pinned foot: the primary button, Unpublish and its
-confirmation; the first publish's field submits through it by `form`), `PublishContents.tsx` with `publish-checks.ts`
+home page's picture and the state chip), `PublishFoot.tsx` (the pinned foot: the primary button, Preview left of it
+(`PreviewButton` in `components/site/preview`, opening `/site/<id>/preview` in the site's one Preview tab), Unpublish
+and its confirmation; the first publish's field submits through it by `form`), `PublishContents.tsx` with `publish-checks.ts`
 (What Gets Published: the pages and the editor-side notes, pure), `Reveal` in `publish-ui.tsx` (what appears and goes
 grows in and folds away),
 `PublishProgress.tsx`, `PublishAddresses.tsx`, `AddressField.tsx` (the name field and its debounced check),

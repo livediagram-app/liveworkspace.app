@@ -81,6 +81,17 @@ describe('the Publish sheet', () => {
     expect(screen.getByText(/Publish the site first, then connect your domain/)).toBeTruthy();
   });
 
+  it('offers Preview in the foot, directly left of Publish, to try the site first', () => {
+    show(liveStatus({ state: 'never', address: null, changes: null }));
+    const foot = document.querySelector('[data-publish-foot]')!;
+    const names = [...foot.querySelectorAll('button')].map((b) => b.textContent);
+    expect(names).toEqual(['Preview', 'Publish']);
+    // With no editor around the sheet there is no site to try: Preview is off, not gone.
+    expect(screen.getByRole('button', { name: 'Preview' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+  });
+
   it('says in the overview whether the live site is up to date', () => {
     const { unmount } = show(liveStatus());
     expect(screen.getByText('Changes Not Published')).toBeTruthy();

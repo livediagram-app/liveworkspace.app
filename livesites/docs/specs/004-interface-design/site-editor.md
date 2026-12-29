@@ -171,7 +171,7 @@ pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab st
 | Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                                                                  |
 | Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                                  |
 | Top centre   | The site toolbar, centred over the frame: the **device selector** at its far left, then the **category bar** (five galleries of sections, More), then Preview Dark while the theme's Dark Mode for Visitors is not Always |
-| Top right    | Who is here (presence avatars), Preview, Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                     |
+| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                              |
 | Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                                     |
 | Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
@@ -617,15 +617,17 @@ Open in &lt;app&gt; link.
 
 ## Preview
 
-**Preview** sits directly left of Publish in the corner card (Thomas, 2026-12-29: "I need a preview button to the left
-of publish which shows me the site on /preview so I can interact with it before publishing to test it"). It is drawn
-as Publish is: an eye glyph beside its label, the label trimmed to the cap band, the glyph alone where the card is
-compact and on a phone. Its hover card says what it does ("Try the site as a visitor would, before you publish."). An
-Editor sees it wherever they see Publish, gated or not; on a site with no pages yet it is disabled, and its hover card
-says why ("Add a page to preview the site.").
+**Preview** lives in the Publish panel's foot, a step before publishing (Thomas, 2026-12-29: "move the preview into
+the publish menu, so they can preview first to check it"; it first sat left of Publish in the corner card, from "I
+need a preview button to the left of publish which shows me the site on /preview so I can interact with it before
+publishing to test it"). The corner card has no Preview of its own. In the foot it is a secondary button, an eye
+glyph beside its label, directly left of the primary Publish button, with a hover card that says what it does ("Try
+the site as a visitor would, before you publish."). It shows wherever the foot shows Publish; on a site with no pages
+yet it is disabled, and its hover card says why ("Add a page to preview the site.").
 
 - **Where it opens:** the site's draft at `/site/<id>/preview` in a tab of its own, as every "see it live" link in the
-  editor opens (the Publish panel's Open, a connected section's source), so the editor stays as it was. One tab per
+  editor opens (the Publish panel's Open, a connected section's source), so the editor and the Publish panel stay as
+  they were, ready to publish on return. One tab per
   site: pressing Preview again brings the same tab back to the page, not a second one.
 - **What it shows:** the latest saved draft, as a visitor would see it, full width and interactive, drawn by the
   renderer the published build uses (the site model's `renderSitePage`), with the site's theme, fonts, pictures and
@@ -673,8 +675,8 @@ story from top to bottom with its button pinned at the foot:
   and Upgrade).
 - **Speed checks** and **History** once published: the page weight and the Core Web Vitals estimates, and the last
   publishes with Roll Back.
-- **The foot**: Publish (or Publish 3 Changes, Publish Again) on the right, and Unpublish on the left while live,
-  its consequence spelt out in its confirmation.
+- **The foot**: Publish (or Publish 3 Changes, Publish Again) on the right with **Preview** just left of it (see
+  [Preview](#preview)), and Unpublish on the left while live, its consequence spelt out in its confirmation.
 
 ## Breakpoints of the editor itself
 

@@ -18,8 +18,6 @@ import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/It
 // Pages sidebar's foot).
 import { GatedPublishPill, PublishPill } from '@/components/publish/PublishPill';
 import { PublishHost } from '@/components/publish/PublishHost';
-// Preview (docs/specs/004-interface-design/site-editor.md "Preview"): directly left of Publish, wherever Publish is.
-import { PreviewButton } from '@/components/site/preview/PreviewButton';
 
 type EditorContextValue = ReturnType<typeof useEditorContext>;
 
@@ -61,7 +59,6 @@ export function editorViewHeader(
     prototype || publishing || gatedPublish ? (
       <>
         {prototype}
-        {publishing || gatedPublish ? <PreviewButton /> : null}
         {publishing ? <PublishPill /> : gatedPublish ? <GatedPublishPill /> : null}
       </>
     ) : undefined;

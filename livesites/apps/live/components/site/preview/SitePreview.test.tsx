@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Preview (docs/specs/004-interface-design/site-editor.md "Preview"): the corner card's button, the view drawn at
+// The Preview (docs/specs/004-interface-design/site-editor.md "Preview"): the Publish panel foot's button, the view drawn at
 // /site/<id>/preview, and the presses its page answers (page links inside the preview, sections, forms off).
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

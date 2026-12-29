@@ -1,17 +1,14 @@
 'use client';
 
-// The corner card's Preview (docs/specs/004-interface-design/site-editor.md "Preview"): directly left of Publish and
-// drawn as it is, the glyph beside the label. It opens the draft at `/site/<id>/preview` in the site's one Preview
-// tab, on the page the editor shows; disabled, with the reason in its hover card, while the site has no page.
-import { HoverCard, lucideGlyph } from '@livesites/ui';
+// The Publish panel foot's Preview (docs/specs/004-interface-design/site-editor.md "Preview"): a secondary button
+// directly left of Publish, the glyph beside the label, so the site can be tried before it goes out. It opens the
+// draft at `/site/<id>/preview` in the site's one Preview tab, on the page the editor shows; disabled, with the
+// reason in its hover card, while the site has no page.
+import { Button, HoverCard, lucideGlyph } from '@livesites/ui';
 import { lucideEye } from '@liveworkspace/icons/lucide';
-import {
-  CORNER_BTN,
-  CORNER_TONE,
-} from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import { publishablePages, siteOfTabs } from '@livesites/site-build';
 import type { Site } from '@livesites/design/site';
-import { useEditorContext } from '@/app/site/[id]/EditorContext';
+import { useOptionalEditorContext } from '@/app/site/[id]/EditorContext';
 import { previewHref, previewWindowName } from '@/lib/preview-path';
 import { track } from '@/lib/telemetry';
 import { useSiteEditor } from '../site-editor-store';
@@ -29,7 +26,10 @@ export function previewStartRoute(site: Site | null, pageId: string | null): str
 }
 
 export function PreviewButton() {
-  const { siteId, tabs } = useEditorContext();
+  // Optional: the Publish panel's own tests draw the foot with no editor around it, where Preview is simply off.
+  const ctx = useOptionalEditorContext();
+  const siteId = ctx?.siteId ?? null;
+  const tabs = ctx?.tabs ?? [];
   const pageId = useSiteEditor((s) => s.pageId);
   const site = siteOfTabs(tabs);
   const empty = !site || publishablePages(site).pages.length === 0;
@@ -44,18 +44,16 @@ export function PreviewButton() {
   return (
     <HoverCard title="Preview" description={empty ? PREVIEW_NO_PAGES : PREVIEW_DESCRIPTION}>
       {/* aria-disabled, not disabled: a disabled button takes no hover, and its hover card says why it is off. */}
-      <button
-        type="button"
+      <Button
+        size="md"
+        variant="secondary"
         data-preview-button=""
-        data-tour-id="preview"
-        aria-label="Preview"
         aria-disabled={disabled || undefined}
         onClick={open}
-        className={`${CORNER_BTN} ${disabled ? 'cursor-not-allowed text-slate-600 opacity-50 dark:text-slate-200' : CORNER_TONE}`}
       >
         <EyeIcon />
-        <span className="text-optical-centre phone:sr-only [[data-compact]_&]:hidden">Preview</span>
-      </button>
+        Preview
+      </Button>
     </HoverCard>
   );
 }

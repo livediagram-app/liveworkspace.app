@@ -1,11 +1,13 @@
 'use client';
 
 // The foot (docs/specs/040-publishing/publishing.md "The Publish panel" 9), pinned under the scrolling body: the
-// primary button on the right (Publish, Publish 3 Changes, Publish Again), Unpublish on the left while live, and
+// primary button on the right (Publish, Publish 3 Changes, Publish Again), Preview just left of it to try the site
+// first, Unpublish on the left while live, and
 // Unpublish's confirmation opening in the foot with its consequence spelt out. Before the first publish its button
 // submits the address form by `form`, so Enter in the field and the button do the same.
 import { useState } from 'react';
 import { Button } from '@livesites/ui';
+import { PreviewButton } from '@/components/site/preview/PreviewButton';
 import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publish';
 import { unpublishSite } from './publish-client';
 import { startPublish } from './publish-store';
@@ -94,9 +96,12 @@ export function PublishFoot({
                 Unpublish
               </Button>
             ) : null}
+            <span className="ml-auto">
+              <PreviewButton />
+            </span>
             <Button
               size="md"
-              className="ml-auto min-w-28"
+              className="min-w-28"
               variant={upToDate ? 'secondary' : 'primary'}
               busy={running}
               disabled={disabled && !running}
