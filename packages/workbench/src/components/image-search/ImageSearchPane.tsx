@@ -144,7 +144,11 @@ export function createImageSearchPane(useImageSearch: UseImageSearch) {
 
         {picking ? <PickStatus stage={search.pickStage} /> : null}
 
-        {search.pickError ? <Callout tone="error">{search.pickError}</Callout> : null}
+        {search.pickError ? (
+          <Callout tone="error" role="alert">
+            {search.pickError}
+          </Callout>
+        ) : null}
 
         {search.hasMore && !searching ? (
           <Button

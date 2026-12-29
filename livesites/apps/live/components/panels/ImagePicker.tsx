@@ -228,7 +228,7 @@ export function ImagePicker({
         ) : tab === 'built-in' && builtIn ? (
           <BuiltInGrid source={builtIn} />
         ) : tab === 'search' ? (
-          <ImageSearchPane ownerId={ownerId} siteId={siteId} onPicked={onSelect} />
+          <ImageSearchPane ownerId={ownerId} itemId={siteId} onPicked={onSelect} />
         ) : (
           <GalleryGrid
             ownerId={ownerId}
