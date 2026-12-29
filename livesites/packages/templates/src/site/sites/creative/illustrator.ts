@@ -80,7 +80,7 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
           variant: 'hero.panel',
           content: {
             eyebrow: 'Illustrator, Margate',
-            heading: 'Bright, busy drawings with a lot going on in the corners.',
+            heading: 'Busy drawings with a lot in the corners.',
             body: 'I draw for magazines, publishers, brands and the odd very large wall. Everything starts in pencil and ends in colour you can feel from across the room.',
             buttons: [
               { text: 'See the Portfolio', link: pageLink('portfolio') },
@@ -118,7 +118,7 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
               },
               {
                 image: {
-                  art: 'blob',
+                  art: 'rings',
                   alt: 'A crowd of cartoon dogs at a dog show, each with a rosette',
                 },
                 title: 'Best in Show, editorial',
@@ -134,7 +134,7 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'What I draw',
             heading: 'Hire me for',
@@ -504,7 +504,7 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'logos.wall',
+          variant: 'logos.list',
           content: {
             eyebrow: 'Clients include',
             items: [
