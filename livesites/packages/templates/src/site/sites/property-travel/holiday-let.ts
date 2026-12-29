@@ -90,7 +90,7 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'stats.row',
+          variant: 'stats.band',
           content: {
             eyebrow: 'At a glance',
             heading: 'The house in numbers',
@@ -110,7 +110,7 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
             items: [
               {
                 image: {
-                  art: 'waves',
+                  art: 'arches',
                   alt: 'The sitting room window looking straight onto the harbour',
                 },
                 title: 'The harbour window',
@@ -121,7 +121,7 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
                 title: 'Kitchen',
               },
               {
-                image: { art: 'arches', alt: 'The main bedroom under exposed roof beams' },
+                image: { art: 'stripes', alt: 'The main bedroom under exposed roof beams' },
                 title: 'Main bedroom',
               },
               {
@@ -211,7 +211,7 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
               { text: 'Check Dates', link: pageLink('book') },
               { text: 'See Rates', link: pageLink('rates') },
             ],
-            image: { art: 'waves', alt: 'The harbour at low tide in evening light' },
+            image: { art: 'sun', alt: 'The harbour at low tide in evening light' },
           },
         },
       ],
@@ -297,6 +297,14 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
               {
                 image: { art: 'grid', alt: 'Board games stacked on a cupboard' },
                 title: 'Rainy day games',
+              },
+              {
+                image: { art: 'sun', alt: 'Buckets, spades and a windbreak by the back door' },
+                title: 'Beach kit',
+              },
+              {
+                image: { art: 'plate', alt: 'The welcome hamper on the kitchen table' },
+                title: 'A welcome hamper',
               },
             ],
           },
@@ -481,7 +489,7 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
             heading: 'Our favourite day out, from the door',
             items: [
               {
-                image: { art: 'peaks', alt: 'The coast path to Dunstanburgh Castle' },
+                image: { art: 'arches', alt: 'The coast path to Dunstanburgh Castle' },
                 title: 'Morning: walk to Dunstanburgh',
                 text: 'Thirty minutes along the cliffs to the castle. Go early and you will have it to yourselves.',
               },
