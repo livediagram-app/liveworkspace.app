@@ -272,7 +272,8 @@ function CornerCard({
           className={`pointer-events-auto flex h-[46px] items-center ${joined ? 'justify-center' : 'justify-end'} gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40 ${MENU_CARD_FRAME_MOTION} ${joined ? MENU_CARD_JOINED : ''}`}
         >
           {presence ? (
-            <span className="mr-auto flex min-w-0 items-center pl-1">{presence}</span>
+            // Hidden while no one else is here: an empty slot would still push the controls to one side.
+            <span className="mr-auto flex min-w-0 items-center pl-1 empty:hidden">{presence}</span>
           ) : null}
           {/* Where the item's approval stands, first: the badge draws only inside an approvals door with an approval
             to show, so nothing here for anyone else. */}
