@@ -3,7 +3,7 @@
 // network). The live build's `_host/contact.json` names the form's fields and where its answers go, so nothing the
 // post says chooses a destination: the site owner's verified account email, or one card in a liveplanner plan
 // through its internal door (LIVEPLANNER_KEY). Limited per network and per site. Nothing is kept here.
-import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
+import { clientIp, clientNetwork } from '@liveworkspace/api-kit/client-ip';
 import type { ContactSendTo, HostContact } from '@livesites/design/site';
 import { emailOf } from '../accounts/people';
 import { sendEmail } from '../email/client';
@@ -120,7 +120,9 @@ export async function handleSiteContact(
 ): Promise<Response> {
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...CORS_HEADERS, Allow: 'POST' } });
-  const network = clientRateKey(request);
+  // The caller's network (a /24 or /56), as every anonymous form limiter keys (api-kit client-ip.ts), so rotating
+  // addresses inside what one person holds buys no more posts.
+  const network = clientNetwork(clientIp(request));
   if (env.CONTACT_RATE_LIMITER && !(await env.CONTACT_RATE_LIMITER.limit({ key: network })).success)
     return reply(429, 'busy');
   const len = Number(request.headers.get('content-length'));
