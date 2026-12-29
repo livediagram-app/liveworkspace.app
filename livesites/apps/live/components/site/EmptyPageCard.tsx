@@ -84,7 +84,9 @@ export function EmptyPageCard({
   const card = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ top: number; height: number } | null>(null);
   const report = useRef(onHeight);
-  report.current = onHeight;
+  useLayoutEffect(() => {
+    report.current = onHeight;
+  });
   useLayoutEffect(() => {
     const wrap = box.current?.parentElement;
     const host = wrap?.querySelector<HTMLElement>('[data-site-frame]');
