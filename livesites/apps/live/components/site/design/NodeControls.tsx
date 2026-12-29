@@ -11,7 +11,7 @@ import {
 } from '@livesites/design/site';
 import type { PropEditor } from '../SiteDesignPanel';
 import { PanelSection } from '../site-ui';
-import { ColourField, Field, PictureChoice, SwitchField, swatchReadout } from './fields';
+import { ColourField, Field, PictureChoice, SwitchField } from './fields';
 import { AlignCentreGlyph, AlignEndGlyph, AlignStartGlyph } from './glyphs';
 import { IconChoice } from './IconChoice';
 import { ImageControls } from './ImageControls';
@@ -162,12 +162,7 @@ export function NodeControls({
       {node.type === 'text' || node.type === 'icon' || box ? (
         <PanelSection title="Colour">
           {box ? (
-            <Field
-              label="Background"
-              k="background"
-              editor={editor}
-              readout={swatchReadout(p.background)}
-            >
+            <Field label="Background" k="background" editor={editor}>
               <ColourField
                 label="Background"
                 value={p.background}
@@ -176,7 +171,7 @@ export function NodeControls({
               />
             </Field>
           ) : null}
-          <Field label="Text" k="color" editor={editor} readout={swatchReadout(p.color)}>
+          <Field label="Text" k="color" editor={editor}>
             <ColourField
               label="Text Colour"
               value={p.color}
