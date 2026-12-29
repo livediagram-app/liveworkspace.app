@@ -10,6 +10,7 @@ import {
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   auditDetail,
+  auditFileId,
   auditGroups,
   auditPill,
   auditSentence,
@@ -331,5 +332,34 @@ describe('a resent invitation', () => {
     expect(says('team_invite_sent', { detail: { role: 'admin' } })).toBe(
       'Ann Lee invited Bo Chen as an Admin',
     );
+  });
+});
+
+describe('auditFileId', () => {
+  it('names the document of every kind whose bold word is its title, and none else', () => {
+    const files = TEAM_AUDIT_EVENT_TYPES.filter((type) => auditFileId({ type, itemId: 'i1' }));
+    expect([...files].sort()).toEqual(
+      [
+        'shared',
+        'unshared',
+        'moved',
+        'trashed',
+        'restored',
+        'deleted',
+        'approval_requested',
+        'approval_approved',
+        'approval_changes_requested',
+        'approval_cancelled',
+        'setting_changed',
+      ].sort(),
+    );
+    // Each of them says the document's title as its bold word.
+    for (const type of files)
+      expect(auditSentence(ev(type, { title: 'Roadmap' }), 't1').target).toBe('Roadmap');
+  });
+
+  it('names none for an older row with no id', () => {
+    expect(auditFileId({ type: 'shared', itemId: null })).toBeNull();
+    expect(auditFileId({ type: 'webhook_added', itemId: 'i1' })).toBeNull();
   });
 });
