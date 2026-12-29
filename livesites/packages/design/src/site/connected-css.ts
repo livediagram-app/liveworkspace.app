@@ -250,6 +250,8 @@ export function contactFormCss(): string {
     `${R} .ls-ct,${R} .ls-cf{display:contents}`,
     `${R} .ls-cx-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}`,
     `${R} .ls-ct .ls-cx-sent,${R} .ls-ct .ls-cx-failed{display:none;padding:18px 20px;border-radius:var(--ls-r-sm)}`,
+    // The thanks takes the form's place in its row, beside the details that stay (section-library.md "Where the answers go").
+    `${R} .ls-ct>.ls-cx-sent{flex:1 1 0;min-width:0;align-self:stretch}`,
     `${R} .ls-ct .ls-cx-sent{background:color-mix(in srgb,var(--ls-accent) 12%,var(--ls-background));border:1px solid color-mix(in srgb,var(--ls-accent) 40%,transparent)}`,
     `${R} .ls-ct .ls-cx-failed{background:color-mix(in srgb,#b42318 8%,var(--ls-background));border:1px solid color-mix(in srgb,#b42318 35%,transparent)}${R} .ls-ct .ls-cx-failed p,${R} .ls-ct .ls-cx-sent p{margin:0}`,
     `${R} .ls-ct .ls-cx-sent:target,${R} .ls-ct .ls-cx-sent.ls-cx-on,${R} .ls-ct .ls-cx-failed:target,${R} .ls-ct .ls-cx-failed.ls-cx-on{display:block}`,
