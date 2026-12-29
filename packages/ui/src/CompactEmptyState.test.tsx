@@ -114,6 +114,23 @@ describe('NoMatches', () => {
     expect(onClear).toHaveBeenCalledOnce();
   });
 
+  it('offers the one way to where the words do find something, in place of the clear', () => {
+    const onClick = vi.fn();
+    render(
+      <NoMatches
+        things="sections"
+        query="pricing"
+        hint="Pricing is in Convert."
+        onClear={() => {}}
+        go={{ label: 'Open Convert', onClick }}
+      />,
+    );
+    expect(screen.getByText('Pricing is in Convert.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Clear Search' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Convert' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
   it('offers Clear Filters when only filters narrowed it', () => {
     render(<NoMatches things="cards" filters={1} onClear={() => {}} />);
     expect(screen.getByRole('button', { name: 'Clear Filters' })).toBeTruthy();

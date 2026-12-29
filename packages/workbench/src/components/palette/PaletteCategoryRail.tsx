@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CountBadge, NoMatches } from '@liveworkspace/ui';
 import { SearchInput } from '../primitives/SearchInput';
 import type { BrowserCategory, RailSection } from './palette-tools-nav';
+import type { NoMatchesElsewhere } from './category-browser-types';
 
 // The category browse as a two-pane picker (docs/specs/007-editor/toolbar-layout.md "The category bar"), for the
 // category bar's flyouts (Icons, Stickers, Technology, Session): the groups down a rail on the left, each its glyph,
@@ -11,6 +12,29 @@ import type { BrowserCategory, RailSection } from './palette-tools-nav';
 // every group, as the drill-in browse's does. Nothing to drill into or back out of: every group is one press away,
 // and the one open is always in view. The panes keep one height, so switching group never moves the flyout; a browse
 // of one group (a Shapes side) hugs its entries instead.
+
+/** A search's no-match state, saying where the words do find something when the host knows. */
+function RailNoMatches({
+  things,
+  query,
+  onClear,
+  elsewhere,
+}: {
+  things: string;
+  query: string;
+  onClear: () => void;
+  elsewhere: NoMatchesElsewhere | undefined;
+}) {
+  const there = elsewhere?.(query.trim()) ?? null;
+  return (
+    <NoMatches
+      things={things}
+      query={query}
+      onClear={onClear}
+      {...(there ? { hint: there.hint, go: there.go } : {})}
+    />
+  );
+}
 
 export function PaletteCategoryRail<T>({
   categories,
@@ -28,6 +52,7 @@ export function PaletteCategoryRail<T>({
   itemsFooter,
   matchGroups,
   gallery = false,
+  elsewhere,
 }: {
   categories: BrowserCategory<T>[];
   // The open group, or null for the first.
@@ -62,6 +87,8 @@ export function PaletteCategoryRail<T>({
   // match leaves every group in the rail, dimmed at none. The Icons and Technology catalogues keep the standard fixed
   // height.
   gallery?: boolean;
+  // Where a search with no hits here finds some (CategoryBrowserProps `elsewhere`).
+  elsewhere?: NoMatchesElsewhere | undefined;
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
   // One group: shown without the rail (below). None (a catalogue chunk in flight) keeps the rail's frame.
@@ -306,7 +333,12 @@ export function PaletteCategoryRail<T>({
                   matches.length > 0 ? (
                     renderItems(matches)
                   ) : (
-                    <NoMatches things={things} query={query} onClear={() => onQueryChange('')} />
+                    <RailNoMatches
+                      things={things}
+                      query={query}
+                      onClear={() => onQueryChange('')}
+                      elsewhere={elsewhere}
+                    />
                   )
                 ) : open ? (
                   renderItems(open.items)

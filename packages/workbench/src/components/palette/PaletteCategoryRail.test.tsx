@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PaletteCategoryRail } from './PaletteCategoryRail';
 
 // The rail's pane (docs/specs/007-editor/toolbar-layout.md "The category bar"): the standard fixed height for the
@@ -23,7 +23,13 @@ const rail = ({
   gallery,
   matches = null,
   accessory,
-}: { gallery?: boolean; matches?: string[] | null; accessory?: ReactNode } = {}) =>
+  elsewhere,
+}: {
+  gallery?: boolean;
+  matches?: string[] | null;
+  accessory?: ReactNode;
+  elsewhere?: Parameters<typeof PaletteCategoryRail>[0]['elsewhere'];
+} = {}) =>
   render(
     <PaletteCategoryRail<string>
       categories={CATEGORIES}
@@ -44,6 +50,7 @@ const rail = ({
       loadingMessage=""
       matchGroups={(found) => [{ id: 'a', label: 'A', count: found.length }]}
       searchAccessory={accessory}
+      elsewhere={elsewhere}
       {...(gallery === undefined ? {} : { gallery })}
     />,
   );
@@ -306,5 +313,27 @@ describe('the rail’s sections', () => {
   it('draws no heading for a browse with no sections', () => {
     draw(null, CATEGORIES.map((c) => ({ ...c, items: [...c.items], section: undefined })) as never);
     expect(document.querySelector('[data-rail-section]')).toBeNull();
+  });
+});
+
+describe('a search with no match here', () => {
+  it('names where the words do find something, and goes there', () => {
+    const go = vi.fn();
+    const elsewhere = vi.fn((q: string) =>
+      q === 'q'
+        ? { hint: 'Pricing is in Convert.', go: { label: 'Open Convert', onClick: go } }
+        : null,
+    );
+    rail({ matches: [], elsewhere });
+    expect(elsewhere).toHaveBeenCalledWith('q');
+    expect(screen.getByText('Pricing is in Convert.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Convert' }));
+    expect(go).toHaveBeenCalledOnce();
+  });
+
+  it('is the plain no-match state where nothing else has them', () => {
+    rail({ matches: [], elsewhere: () => null });
+    expect(screen.getByRole('button', { name: 'Clear Search' })).toBeTruthy();
+    expect(screen.getByText('Try another word.')).toBeTruthy();
   });
 });

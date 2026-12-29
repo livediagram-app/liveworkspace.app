@@ -10,7 +10,7 @@ import type { PageActions } from './usePageActions';
 
 // The rows' pictures draw the page with the canvas's renderer; this stub site has no theme, so they draw nothing here.
 const renderEditorPage = vi.hoisted(() =>
-  vi.fn((_site: unknown, pageId: string) => ({
+  vi.fn((_site: unknown, pageId: string, _reads?: unknown, _scheme?: 'light' | 'dark') => ({
     open: `<div data-page="${pageId}">`,
     shared: '',
     sections: [],

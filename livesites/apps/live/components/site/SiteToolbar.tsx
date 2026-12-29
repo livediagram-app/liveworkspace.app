@@ -36,7 +36,12 @@ import {
   TOOLBAR_CONTROL_PRESSED,
   TOOLBAR_CONTROL_REST,
 } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
-import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
+import {
+  requestBarFlyout,
+  setSiteEditor,
+  siteEditorState,
+  useSiteEditor,
+} from './site-editor-store';
 import { ToolButton } from './site-ui';
 import { DeviceSelector } from './DeviceSelector';
 import { useSite } from './useSite';
@@ -51,7 +56,12 @@ import {
   siteBarCategories,
   type SiteBarCategory,
 } from './bar/site-bar-categories';
-import { SectionGallery, galleryKindStore } from './bar/SectionGallery';
+import {
+  SectionGallery,
+  elsewhereIn,
+  galleryKindStore,
+  seedGallerySearch,
+} from './bar/SectionGallery';
 import { galleryOfKind } from './bar/site-galleries';
 import { placementWords } from './bar/site-bar-model';
 import { useSiteBarFold } from './bar/useSiteBarFold';
@@ -116,7 +126,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
         inUse,
         canEdit,
         describe: !!describeSender,
-        gallery: (id, label, groups) => (
+        gallery: (id, label, groups, every) => (
           <SectionGallery
             site={site}
             galleryId={id}
@@ -126,6 +136,11 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
               if (insertCard(card)) close(false);
             }}
             footerLine={(card) => cardFooterLine(card, where)}
+            // A search with no hits here names the gallery that has them, and opens it with the words kept.
+            elsewhere={elsewhereIn(id, every, (there, query) => {
+              seedGallerySearch(there, query);
+              requestBarFlyout(there);
+            })}
           />
         ),
       }),

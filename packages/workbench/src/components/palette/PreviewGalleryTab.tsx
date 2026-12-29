@@ -1,7 +1,11 @@
 'use client';
 
 import { useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
-import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
+import type {
+  BrowserCategory,
+  CategoryBrowser,
+  NoMatchesElsewhere,
+} from './category-browser-types';
 import type { RailSection } from './palette-tools-nav';
 import { DEFAULT_HINT, FlyoutFooter, Kbd, TOUCH_HINT } from './category-flyout-items';
 import { ResultGroup } from './PaletteResultGroup';
@@ -50,6 +54,8 @@ export function createPreviewGalleryTab({
     searchInput,
     telemetry,
     hint = { click: DEFAULT_HINT, touch: TOUCH_HINT },
+    initialQuery = '',
+    elsewhere,
   }: {
     // The category's name, for the browse's breadcrumb where it drills in.
     root: string;
@@ -75,8 +81,12 @@ export function createPreviewGalleryTab({
     telemetry: { openedType: string; searchedType: string };
     // The footer's line while nothing is pointed at, for a pointer and for touch.
     hint?: { click: string; touch: string };
+    // The words the search opens with (livesites's gallery opened from another's no-match state, its search kept).
+    initialQuery?: string;
+    // Where a search with no hits here finds some (CategoryBrowserProps `elsewhere`).
+    elsewhere?: NoMatchesElsewhere | undefined;
   }) {
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(initialQuery);
     const [hovered, setHovered] = useState<T | null>(null);
     const categories: BrowserCategory<T>[] = groups.map((g) => ({
       id: g.id,
@@ -140,6 +150,7 @@ export function createPreviewGalleryTab({
           searchInput={searchInput}
           telemetry={telemetry}
           things={things}
+          elsewhere={elsewhere}
           matchGroups={(matches) =>
             hitsByGroup(matches).map(({ group: g, items }) => ({
               id: g.id,

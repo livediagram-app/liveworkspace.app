@@ -10,6 +10,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/palette-tools-nav';
 import { track } from '@/lib/telemetry';
 import { PaletteCategoryRail } from '@liveworkspace/workbench/components/palette/PaletteCategoryRail';
+import type { NoMatchesElsewhere } from '@liveworkspace/workbench/components/palette/category-browser-types';
 
 // The palette's drill-in browse pattern, once (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories",
 // docs/specs/010-palette/palette-category-browse.md).
@@ -100,6 +101,8 @@ type Props<T> = {
   onOpen?: (id: string) => void;
   // A gallery's pane, as tall as its tallest group (PaletteCategoryRail `gallery`): the Shapes gallery's.
   gallery?: boolean;
+  // Where a search with no hits here finds some (the category bar's other galleries).
+  elsewhere?: NoMatchesElsewhere | undefined;
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -120,6 +123,7 @@ export function PaletteCategoryBrowser<T>({
   openId: hostOpenId,
   onOpen,
   gallery,
+  elsewhere,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents; a strip's group tile opens on its group.
@@ -176,6 +180,7 @@ export function PaletteCategoryBrowser<T>({
         searchAccessory={searchAccessory}
         matchGroups={matchGroups}
         gallery={gallery}
+        elsewhere={elsewhere}
       />
     );
   return (

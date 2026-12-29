@@ -62,6 +62,9 @@ export type GalleryGroups = readonly {
   section?: RailSection | undefined;
 }[];
 
+/** Every gallery's groups, in the bar's order then More's: what a search with no hits in one looks through. */
+export type GalleryShelf = { id: string; label: string; groups: GalleryGroups };
+
 /** The bar's categories: the galleries of SITE_GALLERIES (on the bar, folding into More as the room runs out), then
  *  the ones always in More: Connected, Saved (with a count, when the site has components) and Describe a New One (when
  *  there is one to show). `gallery` draws a gallery's flyout from its kinds' cards. */
@@ -77,8 +80,15 @@ export function siteBarCategories({
   canEdit: boolean;
   // Whether Describe a New One shows (AI can be reached); its body is the bar's, which holds its insert.
   describe: boolean;
-  gallery: (id: string, label: string, groups: GalleryGroups) => ReactNode;
+  // `every`: each gallery's groups, filled as the categories are made (read at search time, once all are in).
+  gallery: (
+    id: string,
+    label: string,
+    groups: GalleryGroups,
+    every: readonly GalleryShelf[],
+  ) => ReactNode;
 }): { kinds: SiteBarCategory[]; moreOnly: SiteBarCategory[] } {
+  const every: GalleryShelf[] = [];
   const disabled = canEdit ? undefined : NOT_EDITOR;
   const card = (kind: SectionKind, icon: ReactNode, v: ReturnType<typeof variantsOf>[number]) => ({
     id: v.id,
@@ -114,13 +124,14 @@ export function siteBarCategories({
   };
   const asCategory = (g: SiteGallery, section?: string): SiteBarCategory => {
     const groups = g.kinds.map(kindGroup);
+    every.push({ id: g.id, label: g.label, groups });
     return {
       id: g.id,
       label: g.label,
       description: g.blurb,
       icon: kindGlyph(g.icon),
       tiles: null,
-      content: gallery(g.id, g.label, groups),
+      content: gallery(g.id, g.label, groups, every),
       width: PREVIEW_GALLERY_FLYOUT_PX,
       section,
     };
@@ -150,6 +161,7 @@ export function siteBarCategories({
           })),
       }),
     );
+    every.push({ id: SAVED_CATEGORY, label: 'Saved', groups: byKind });
     moreOnly.push({
       id: SAVED_CATEGORY,
       label: 'Saved',
@@ -158,7 +170,7 @@ export function siteBarCategories({
       count: components.length,
       section: 'Yours',
       tiles: null,
-      content: gallery(SAVED_CATEGORY, 'Saved', byKind),
+      content: gallery(SAVED_CATEGORY, 'Saved', byKind, every),
       width: PREVIEW_GALLERY_FLYOUT_PX,
     });
   }

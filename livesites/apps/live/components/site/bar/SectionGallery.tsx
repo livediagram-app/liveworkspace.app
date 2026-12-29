@@ -4,7 +4,7 @@
 // phone) and the open kind's layouts as cards two across. Every card always shows its preview, the section renderer
 // drawing it at Desktop width in the site's own style (SectionThumb); a press inserts it where the Section Library
 // puts it, a drag drops it on the page. The kind last opened in each gallery is kept in this browser.
-import { lazy, Suspense, type DragEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type DragEvent, type ReactNode } from 'react';
 import type { Site } from '@livesites/design/site';
 import {
   createPreviewGalleryTab,
@@ -18,9 +18,10 @@ import {
 import type { RailSection } from '@liveworkspace/workbench/components/palette/palette-tools-nav';
 import { PointerWords } from '@liveworkspace/workbench/components/palette/PointerWords';
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
+import type { NoMatchesElsewhere } from '@liveworkspace/workbench/components/palette/category-browser-types';
 import { PaletteCategoryBrowser } from '@/components/palette/PaletteCategoryBrowser';
 import { VARIANT_DRAG_TYPE } from '../library/library-model';
-import { cardDrags, type SectionCard } from './site-bar-categories';
+import { cardDrags, type GalleryShelf, type SectionCard } from './site-bar-categories';
 
 const { PreviewGalleryTab } = createPreviewGalleryTab({ PaletteCategoryBrowser });
 const SectionThumb = lazy(() => import('./SectionThumb'));
@@ -69,6 +70,53 @@ export function rankCards(query: string, items: readonly SectionCard[]): Section
     .map((x) => x.c);
 }
 
+/** The first other gallery whose cards a search finds (in the bar's order, then More's), named by the kind of its best
+ *  hit ("Pricing" in "Convert"); null when the words find nothing anywhere else, or nothing is typed. */
+export function galleryWithHits(
+  query: string,
+  here: string,
+  every: readonly GalleryShelf[],
+): { id: string; label: string; kind: string } | null {
+  if (!query.trim()) return null;
+  for (const shelf of every) {
+    if (shelf.id === here) continue;
+    const best = rankCards(
+      query,
+      shelf.groups.flatMap((g) => g.items),
+    )[0];
+    if (!best) continue;
+    const group = shelf.groups.find((g) => g.items.some((c) => c.id === best.id));
+    return { id: shelf.id, label: shelf.label, kind: group?.label ?? best.label };
+  }
+  return null;
+}
+
+// The words a gallery opens with, set by another gallery's "Pricing is in Convert" just before it opens, and taken
+// once by the gallery as it mounts.
+const SEEDED = new Map<string, string>();
+
+/** Opens with `query` in its search the next time gallery `id` mounts. */
+export function seedGallerySearch(id: string, query: string): void {
+  SEEDED.set(id, query);
+}
+
+/** The no-match state's "Pricing is in Convert" and its Open Convert, for a gallery among `every`; `open` opens
+ *  another gallery with the search kept. */
+export function elsewhereIn(
+  here: string,
+  every: readonly GalleryShelf[],
+  open: (id: string, query: string) => void,
+): NoMatchesElsewhere {
+  return (query) => {
+    const there = galleryWithHits(query, here, every);
+    if (!there) return null;
+    return {
+      hint: `${there.kind} is in ${there.label}.`,
+      go: { label: `Open ${there.label}`, onClick: () => open(there.id, query) },
+    };
+  };
+}
+
 export function SectionGallery({
   site,
   galleryId,
@@ -76,6 +124,7 @@ export function SectionGallery({
   groups,
   onInsert,
   footerLine,
+  elsewhere,
 }: {
   site: Site;
   galleryId: string;
@@ -85,7 +134,15 @@ export function SectionGallery({
   onInsert: (card: SectionCard) => void;
   /** What the footer says of a pointed-at card: its line and where a press puts it. */
   footerLine: (card: SectionCard) => string;
+  /** Where a search with no hits here finds some: the other galleries (elsewhereIn). */
+  elsewhere?: NoMatchesElsewhere | undefined;
 }) {
+  // The words another gallery sent it with, taken once as it mounts.
+  const [initialQuery] = useState(() => {
+    const q = SEEDED.get(galleryId) ?? '';
+    SEEDED.delete(galleryId);
+    return q;
+  });
   const store = galleryKindStore(
     galleryId,
     groups.map((g) => g.id),
@@ -102,6 +159,8 @@ export function SectionGallery({
         if (store.isSide(id)) store.setSide(id);
       }}
       search={rankCards}
+      initialQuery={initialQuery}
+      elsewhere={elsewhere}
       renderCards={(items, onHover, sizing) => (
         <PreviewCardGrid hug>
           {items.map((card, i) => (
