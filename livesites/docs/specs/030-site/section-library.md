@@ -367,7 +367,11 @@ is in the bar, so nothing keeps it reachable.
   inserted the same way (not draggable).
 - **Connected**, in More: a gallery of Articles, Docs, Forms, Sites, Diagrams (a livediagram diagram's tabs), Cards
   (a liveplanner plan's cards, its fields mapped: a menu, a stock list, reminders), Slides (a livedocuments deck) and
-  Infographics (a livedocuments infographic), six layouts or more each, every card
+  Infographics (a livedocuments infographic), six layouts or more each. Its kinds are ordered **by the app each
+  reads**, in the platform's app order (`APP_SITES`: livediagram, liveplanner, livedocuments, livedesign, livehuddle,
+  liveknowledge), and down the side each app's kinds sit under its heading, the app's mark and name (Thomas,
+  2026-12-29: "Order the connected categories by app please, and sub categorise by app in the popover"), so a kind's
+  row shows its first layout's glyph, not the app's mark again. Search runs across every app's kinds. Every card
   one **Show** with a glyph of its own; a card's preview draws sample content in that Show, and inserting one opens
   Connect Content with that Show chosen ([Connected content](../050-connected-content/connected-content.md)
   "Layouts"). A connected section's Look chips are its kind's Shows: choosing one changes the link's Show with it.
