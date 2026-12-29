@@ -7,6 +7,16 @@ import { zoneFiguresOf } from './figures';
 import { fixturePictureSize } from './fixture-pictures';
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
 import { formOf } from './forms';
+import {
+  DIAGRAM_TABS,
+  MORE_LIST,
+  fixtureCardPictureIds,
+  fixtureCards,
+  fixtureCardsOutline,
+  fixtureDeck,
+  fixtureDiagram,
+  fixtureInfographic,
+} from './fixtures-more';
 import type { ConnectedReader } from './reader';
 import { ReadFailure, type ConnectedArticle, type ListedSource } from './types';
 import { contentVersion } from './version';
@@ -427,7 +437,9 @@ export function fixtureReader(
       fail();
       if (options.empty) return [];
       const words = q?.trim().toLowerCase();
-      return (LIST[kind] ?? []).filter((s) => !words || s.name.toLowerCase().includes(words));
+      return (LIST[kind] ?? MORE_LIST[kind] ?? []).filter(
+        (s) => !words || s.name.toLowerCase().includes(words),
+      );
     },
     async forms() {
       fail();
@@ -467,6 +479,18 @@ export function fixtureReader(
       for (const fig of zoneFiguresOf(tab, { blocks: a.blocks }).values())
         for (const pic of fig.pictures) ids.push(pic.imageId);
       return ids;
+    },
+    async diagramTabs() {
+      fail();
+      return DIAGRAM_TABS.map((t) => ({ id: t.id, name: t.name }));
+    },
+    async cardsOutline() {
+      fail();
+      return fixtureCardsOutline();
+    },
+    async cardPictureIds() {
+      fail();
+      return fixtureCardPictureIds();
     },
     async designTab() {
       fail();
@@ -512,6 +536,14 @@ export function fixtureReader(
           const c = { kind: 'design' as const, name, pages, version: '' };
           return { ...c, version: contentVersion(c) };
         }
+        case 'diagram':
+          return fixtureDiagram(source, name);
+        case 'cards':
+          return fixtureCards(source, name);
+        case 'deck':
+          return fixtureDeck(name, source.featured === true || source.show === 'featured');
+        case 'infographic':
+          return fixtureInfographic(name);
       }
     },
   };

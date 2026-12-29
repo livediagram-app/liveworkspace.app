@@ -1455,7 +1455,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Sites',
     summary:
-      'The caller’s items another app holds, of one kind (`kind`: `articles`, `docs`, `form` or `design`), most recent first, through the index’s own list and search (`q`, `folder`): each with its app, name and what it holds. Articles also list the folders that hold them. Signed in only.',
+      'The caller’s items another app holds, of one kind (`kind`: `articles`, `docs`, `form`, `design`, `diagram`, `cards`, `deck` or `infographic`), most recent first, through the index’s own list and search (`q`, `folder`): each with its app, name and what it holds. Articles also list the folders that hold them. Signed in only.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 405, 503],
   },
@@ -1481,6 +1481,26 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
   },
   {
     method: 'GET',
+    path: '/connected/diagram-tabs',
+    segment: 'connected',
+    tag: 'Sites',
+    summary:
+      'A livediagram diagram’s tabs (`diagramId`), by id and name in its order, read with the caller’s own grant. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'GET',
+    path: '/connected/plan-cards',
+    segment: 'connected',
+    tag: 'Sites',
+    summary:
+      'A liveplanner plan’s boards with their columns, its card types and the card fields a Cards section may show (`planId`; never a person, email or phone field), read with the caller’s own grant. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'GET',
     path: '/connected/wireframe',
     segment: 'connected',
     tag: 'Sites',
@@ -1495,7 +1515,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Sites',
     summary:
-      'A picture of connected content for the editor (`item`, `image`, and `tab` for a knowledgebase page): only one the article places (its cover or a picture in its writing), or the knowledgebase page’s writing, read with the caller’s grant on the item. Signed in only.',
+      'A picture of connected content for the editor (`item`, `image`, and `tab` for a knowledgebase page): only one the article places (its cover or a picture in its writing), or the knowledgebase page’s writing, or with `plan` a card’s picture one of the plan’s cards shows, read with the caller’s grant on the item. Signed in only.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 404, 405, 503],
   },

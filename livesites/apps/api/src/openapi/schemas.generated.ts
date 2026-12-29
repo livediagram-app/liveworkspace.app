@@ -1504,6 +1504,28 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "CardsShow": {
+    "enum": [
+      "grid",
+      "list",
+      "menu",
+      "table",
+      "board",
+      "checklist",
+      "agenda"
+    ],
+    "type": "string"
+  },
+  "CardsSort": {
+    "enum": [
+      "board",
+      "title",
+      "date",
+      "newest",
+      "changed"
+    ],
+    "type": "string"
+  },
   "ChangesetAuthor": {
     "additionalProperties": false,
     "properties": {
@@ -2861,6 +2883,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "DeckShow": {
+    "enum": [
+      "slideshow",
+      "filmstrip",
+      "grid",
+      "featured",
+      "stack",
+      "split"
+    ],
+    "type": "string"
+  },
   "DesignShow": {
     "enum": [
       "gallery",
@@ -2869,6 +2902,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "browser",
       "stack",
       "mosaic"
+    ],
+    "type": "string"
+  },
+  "DiagramShow": {
+    "enum": [
+      "full",
+      "framed",
+      "split",
+      "gallery",
+      "zoom",
+      "tabs"
     ],
     "type": "string"
   },
@@ -4213,6 +4257,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "createdAt"
     ],
     "type": "object"
+  },
+  "InfographicShow": {
+    "enum": [
+      "full",
+      "framed",
+      "split",
+      "scroll",
+      "gallery",
+      "lightbox"
+    ],
+    "type": "string"
   },
   "ItemPart": {
     "properties": {
@@ -7186,7 +7241,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "articles",
       "docs",
       "form",
-      "design"
+      "design",
+      "diagram",
+      "cards",
+      "deck",
+      "infographic"
     ],
     "type": "string"
   },
@@ -7350,6 +7409,192 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "name",
           "tabId",
           "pages",
+          "show"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "livediagram",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "diagram",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/DiagramShow"
+          },
+          "tabs": {
+            "description": "The tabs shown, in the order chosen: 1 to 12. A Show of one tab draws the first.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
+          "tabs",
+          "show"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "liveplanner",
+            "type": "string"
+          },
+          "board": {
+            "description": "One board's cards (its element id); absent: every board's.",
+            "type": "string"
+          },
+          "column": {
+            "description": "One column's cards (its status); absent: every column's.",
+            "type": "string"
+          },
+          "count": {
+            "description": "How many to draw; 0 draws every one read (up to 100).",
+            "type": "number"
+          },
+          "hideDone": {
+            "const": true,
+            "description": "Leaves out cards in a done column.",
+            "type": "boolean"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "cards",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/CardsShow"
+          },
+          "slots": {
+            "additionalProperties": false,
+            "description": "Each slot's field id, '' for None; a slot left out is Automatic.",
+            "properties": {
+              "badge": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "picture": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/CardsSort"
+          },
+          "type": {
+            "description": "One card type's cards; absent: every type's.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
+          "sort",
+          "count",
+          "show"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "livedocuments",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "deck",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/DeckShow"
+          },
+          "slide": {
+            "description": "The slide Featured shows, by its page id; absent: the first.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
+          "show"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "livedocuments",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "infographic",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/InfographicShow"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
           "show"
         ],
         "type": "object"
@@ -9079,6 +9324,87 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "type": "object"
+  },
+  "SiteDesign": {
+    "enum": [
+      "mesh",
+      "aurora"
+    ],
+    "type": "string"
+  },
+  "SiteFill": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "type": "number"
+          },
+          "from": {
+            "$ref": "#/components/schemas/ColourRef"
+          },
+          "kind": {
+            "const": "gradient",
+            "type": "string"
+          },
+          "moving": {
+            "type": "boolean"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ColourRef"
+          }
+        },
+        "required": [
+          "kind",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/SiteDesign"
+          },
+          "kind": {
+            "const": "design",
+            "type": "string"
+          },
+          "moving": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "design"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "ground": {
+            "$ref": "#/components/schemas/ColourRef"
+          },
+          "ink": {
+            "$ref": "#/components/schemas/ColourRef"
+          },
+          "kind": {
+            "const": "pattern",
+            "type": "string"
+          },
+          "pattern": {
+            "$ref": "#/components/schemas/SitePattern"
+          }
+        },
+        "required": [
+          "kind",
+          "pattern"
+        ],
+        "type": "object"
+      }
+    ]
   },
   "SiteItem": {
     "additionalProperties": false,

@@ -5,6 +5,16 @@ import { articleFlowOf, articleOf, coverOf, type ArticleItem } from './articles'
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
 import { zoneFiguresOf } from './figures';
 import { formOf, type PublicFormAnswer } from './forms';
+import { readCardPictureIds, readCards, readCardsOutline, type CardsOutline } from './cards';
+import {
+  base64,
+  diagramTabsOf,
+  readDeck,
+  readDiagram,
+  readInfographic,
+  svgSize,
+  type AppReads,
+} from './pictures';
 import {
   CONNECTED_APPS,
   CONNECTED_LIMITS,
@@ -48,7 +58,14 @@ export type ConnectedReader = {
   designPages(designId: string): Promise<{ tabId: string; pages: DesignPageChoice[] }>;
   /** A design's first tab as stored (its pages and elements), for Start a Site's From a livedesign Wireframe. */
   designTab(designId: string): Promise<{ tabId: string; tab: object }>;
-  read(source: SourceRef & { name?: string }): Promise<ConnectedContent>;
+  /** A livediagram diagram's tabs, in its order, for Connect Content's choice. */
+  diagramTabs(diagramId: string): Promise<{ id: string; name: string }[]>;
+  /** A plan's boards, card types and the fields a Cards section may show. */
+  cardsOutline(planId: string): Promise<CardsOutline>;
+  /** The media ids a plan's cards show as pictures: what the editor may show of the media service for that plan. */
+  cardPictureIds(planId: string): Promise<string[]>;
+  /** `show`, a link's Show, lets a deck's read keep its notes for Featured. */
+  read(source: SourceRef & { name?: string; show?: string }): Promise<ConnectedContent>;
   /** The gallery ids an article places (its cover and its writing's pictures), or with `tabId` a knowledgebase page's
    *  writing's, read with the person's grant: what the editor may show of the media service for that item. */
   pictureIds(itemId: string, tabId?: string): Promise<string[]>;
@@ -386,6 +403,15 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     return content;
   }
 
+  const reads: AppReads = {
+    grantFor,
+    appGet,
+    json: bodyOf,
+    tabs: itemTabs,
+    tab: tabOf,
+    mapLimit,
+  };
+
   return {
     async list(kind, options = {}) {
       const app = CONNECTED_APPS[kind];
@@ -393,7 +419,14 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
       const q = options.q?.trim();
       if (q) query.q = q.slice(0, 200);
       if (options.folder) query.folder = options.folder;
-      const items = (await listItems(query)).filter((i) => i.app === app);
+      const all = (await listItems(query)).filter((i) => i.app === app);
+      // A slide deck and an infographic are livedocuments documents whose first page is one.
+      const items =
+        kind === 'deck'
+          ? all.filter((i) => i.summary?.pageKind === 'slide')
+          : kind === 'infographic'
+            ? all.filter((i) => i.summary?.pageKind === 'infographic')
+            : all;
       if (kind !== 'articles') {
         return items.map((i) => ({
           kind,
@@ -483,6 +516,10 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
 
     designTab: async (designId) => designTabWith(designId, await grantFor(designId, 'design')),
 
+    diagramTabs: (diagramId) => diagramTabsOf(reads, diagramId),
+    cardsOutline: (planId) => readCardsOutline(reads, planId),
+    cardPictureIds: (planId) => readCardPictureIds(reads, planId),
+
     async pictureIds(itemId, tabId) {
       const ids = new Set<string>();
       const app: ConnectedApp = tabId ? 'liveknowledge' : 'livedocuments';
@@ -512,6 +549,14 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
           return readForm(source, name);
         case 'design':
           return readDesign(source, name);
+        case 'diagram':
+          return readDiagram(reads, source, name);
+        case 'cards':
+          return readCards(reads, source, name);
+        case 'deck':
+          return readDeck(reads, source, name);
+        case 'infographic':
+          return readInfographic(reads, source, name);
       }
     },
   };
@@ -528,32 +573,19 @@ function detailOf(kind: ConnectedKind, item: IndexItem): string {
       return 'liveplanner · Plan';
     case 'design':
       return count('livedesign', 'Design');
+    case 'diagram':
+      return 'livediagram · Diagram';
+    case 'cards':
+      return 'liveplanner · Plan';
+    case 'deck':
+      return pages
+        ? `livedocuments · ${pages} ${pages === 1 ? 'slide' : 'slides'}`
+        : 'livedocuments · Slide Deck';
+    case 'infographic':
+      return 'livedocuments · Infographic';
     default:
       return 'livedocuments · Article';
   }
 }
 
-/** An SVG's drawn size from its width and height, else its viewBox, else 1280 by 800. */
-export function svgSize(svg: string): { width: number; height: number } {
-  const open = /<svg\b[^>]*>/i.exec(svg)?.[0] ?? '';
-  const attr = (name: string) => {
-    const m = new RegExp(`\\s${name}="([\\d.]+)(?:px)?"`, 'i').exec(open);
-    return m ? Number(m[1]) : Number.NaN;
-  };
-  let width = attr('width');
-  let height = attr('height');
-  if (!(width > 0 && height > 0)) {
-    const vb = /viewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/i.exec(open);
-    width = vb ? Number(vb[1]) : 1280;
-    height = vb ? Number(vb[2]) : 800;
-  }
-  return { width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
-}
-
-function base64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
+export { svgSize };

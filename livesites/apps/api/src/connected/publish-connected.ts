@@ -23,6 +23,10 @@ const KIND_LABEL: Readonly<Record<ConnectedSection['kind'], string>> = {
   docs: 'Docs',
   form: 'Form',
   design: 'Designs',
+  diagram: 'Diagrams',
+  cards: 'Cards',
+  deck: 'Slides',
+  infographic: 'Infographics',
   // The rest of the section kinds never carry a source.
 } as Readonly<Record<string, string>>;
 
@@ -67,7 +71,13 @@ export async function readConnected(
       return;
     }
     try {
-      const read = await reader.read({ ...section.source, name: section.source.name });
+      const s = section.source;
+      // A deck's notes are read only for Featured (connected-content.md "Slides").
+      const read = await reader.read(
+        s.kind === 'deck'
+          ? { kind: 'deck', itemId: s.itemId, featured: s.show === 'featured', name: s.name }
+          : { ...s, name: s.name },
+      );
       content[section.id] = read;
       const add = (src: string) => {
         if (!src.startsWith('data:')) pictures.add(src);
@@ -79,6 +89,17 @@ export async function readConnected(
         }
       if (read.kind === 'docs')
         for (const p of read.pages) for (const src of p.pictures ?? []) add(src);
+      // A card's pictures: its Image fields' and its cover attachment's addresses.
+      if (read.kind === 'cards') {
+        const pictured = new Set(
+          read.fields
+            .filter((f) => f.kind === 'image' || f.kind === 'attachments')
+            .map((f) => f.id),
+        );
+        for (const c of read.cards)
+          for (const [id, v] of Object.entries(c.values))
+            if (pictured.has(id) && typeof v === 'string' && v.startsWith('/api/images/')) add(v);
+      }
     } catch (err) {
       stop(
         err instanceof ReadFailure

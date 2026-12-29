@@ -16,12 +16,14 @@ const BINDING: Readonly<Record<ConnectedApp, keyof Env>> = {
   liveknowledge: 'LIVEKNOWLEDGE_API',
   liveplanner: 'LIVEPLANNER_API',
   livedesign: 'LIVEDESIGN_API',
+  livediagram: 'LIVEDIAGRAM_API',
 };
 const ORIGIN: Readonly<Record<ConnectedApp, keyof Env>> = {
   livedocuments: 'LIVEDOCUMENTS_API_ORIGIN',
   liveknowledge: 'LIVEKNOWLEDGE_API_ORIGIN',
   liveplanner: 'LIVEPLANNER_API_ORIGIN',
   livedesign: 'LIVEDESIGN_API_ORIGIN',
+  livediagram: 'LIVEDIAGRAM_API_ORIGIN',
 };
 
 const trimmed = (origin: string | undefined) => origin?.trim().replace(/\/+$/, '') || null;

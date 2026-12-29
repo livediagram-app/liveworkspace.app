@@ -41,4 +41,5 @@ SUBSCRIPTION_KEY=dev-livesites-subscription-key
 # LIVEKNOWLEDGE_API_ORIGIN=http://localhost:9287
 # LIVEPLANNER_API_ORIGIN=http://localhost:8887
 # LIVEDESIGN_API_ORIGIN=http://localhost:8989
+# LIVEDIAGRAM_API_ORIGIN=http://localhost:8687
 # CONNECTED_FIXTURES=true

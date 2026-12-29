@@ -97,10 +97,12 @@ export type Env = {
   // Contact form's card in a plan (publish/site-contact.ts). An internal service key the deploy tops up.
   LIVEPLANNER_KEY?: string;
   LIVEDESIGN_API?: Fetcher;
+  LIVEDIAGRAM_API?: Fetcher;
   LIVEDOCUMENTS_API_ORIGIN?: string;
   LIVEKNOWLEDGE_API_ORIGIN?: string;
   LIVEPLANNER_API_ORIGIN?: string;
   LIVEDESIGN_API_ORIGIN?: string;
+  LIVEDIAGRAM_API_ORIGIN?: string;
   // Local runs only (`.dev.vars`): "true" answers every connected read from the fixed sources
   // (@liveworkspace/connected-content fixtureReader), so the editor and publish run without the other apps. Never
   // set in a deployed Worker.

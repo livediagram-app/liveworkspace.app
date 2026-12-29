@@ -2,16 +2,31 @@
 // what a read of another app's item answers, already shaped for drawing. Only what a page draws is here: never an
 // item's comments, its people beyond an author's name, or anything its app keeps to itself.
 
-/** The four kinds of source, and the app each reads. */
+import type { CardFieldKind } from './cards-slots';
+
+/** The kinds of source, and the app each reads. */
 export const CONNECTED_APPS = {
   articles: 'livedocuments',
   docs: 'liveknowledge',
   form: 'liveplanner',
   design: 'livedesign',
+  diagram: 'livediagram',
+  cards: 'liveplanner',
+  deck: 'livedocuments',
+  infographic: 'livedocuments',
 } as const;
 export type ConnectedKind = keyof typeof CONNECTED_APPS;
 export type ConnectedApp = (typeof CONNECTED_APPS)[ConnectedKind];
-export const CONNECTED_KIND_LIST: readonly ConnectedKind[] = ['articles', 'docs', 'form', 'design'];
+export const CONNECTED_KIND_LIST: readonly ConnectedKind[] = [
+  'articles',
+  'docs',
+  'form',
+  'design',
+  'diagram',
+  'cards',
+  'deck',
+  'infographic',
+];
 
 /** Each source app's items segment in its api (`/api/<segment>/:id/...`). */
 export const ITEMS_SEGMENT: Readonly<Record<ConnectedApp, string>> = {
@@ -19,6 +34,7 @@ export const ITEMS_SEGMENT: Readonly<Record<ConnectedApp, string>> = {
   liveknowledge: 'documents',
   liveplanner: 'projects',
   livedesign: 'designs',
+  livediagram: 'documents',
 };
 
 /** Each app's name for the thing a kind connects, for sentences ("this article"). */
@@ -27,6 +43,10 @@ export const SOURCE_NOUN: Readonly<Record<ConnectedKind, { one: string; many: st
   docs: { one: 'knowledgebase', many: 'knowledgebases' },
   form: { one: 'form', many: 'forms' },
   design: { one: 'design', many: 'designs' },
+  diagram: { one: 'diagram', many: 'diagrams' },
+  cards: { one: 'plan', many: 'plans' },
+  deck: { one: 'slide deck', many: 'slide decks' },
+  infographic: { one: 'infographic', many: 'infographics' },
 };
 
 /** What a read names: the item, and for a form or a design which part of it. */
@@ -34,7 +54,19 @@ export type SourceRef =
   | { kind: 'articles'; itemId: string; folder?: boolean }
   | { kind: 'docs'; itemId: string }
   | { kind: 'form'; itemId: string; tabId: string; code: string }
-  | { kind: 'design'; itemId: string; tabId: string; pages: readonly string[] };
+  | { kind: 'design'; itemId: string; tabId: string; pages: readonly string[] }
+  | { kind: 'diagram'; itemId: string; tabs: readonly string[] }
+  | {
+      kind: 'cards';
+      itemId: string;
+      board?: string;
+      column?: string;
+      type?: string;
+      hideDone?: boolean;
+    }
+  /** A deck's notes are read only for Featured (`featured`), the one Show that draws them. */
+  | { kind: 'deck'; itemId: string; featured?: boolean }
+  | { kind: 'infographic'; itemId: string };
 
 /** One row of Connect Content's list. */
 export type ListedSource = {
@@ -179,7 +211,69 @@ export type ConnectedDesign = {
   version: string;
 };
 
-export type ConnectedContent = ConnectedArticles | ConnectedDocs | ConnectedForm | ConnectedDesign;
+/** A picture another app drew of its item: a diagram's tab, a slide, an infographic's page. */
+export type ConnectedPicture = {
+  id: string;
+  name: string;
+  /** A `data:image/svg+xml` address from a read, or the build's own address after a publish. */
+  src: string;
+  width: number;
+  height: number;
+};
+export type ConnectedDiagram = {
+  kind: 'diagram';
+  name: string;
+  tabs: ConnectedPicture[];
+  version: string;
+};
+export type ConnectedSlide = ConnectedPicture & {
+  /** Its speaker notes, read only for Featured. */
+  notes?: string;
+};
+export type ConnectedDeck = {
+  kind: 'deck';
+  name: string;
+  slides: ConnectedSlide[];
+  version: string;
+};
+export type ConnectedInfographic = {
+  kind: 'infographic';
+  name: string;
+  pages: ConnectedPicture[];
+  version: string;
+};
+
+/** A card field a site may show (never a person, an email, a phone, comments, votes, links or worked-out fields). */
+export type ConnectedCardField = { id: string; label: string; kind: CardFieldKind };
+export type ConnectedCard = {
+  id: string;
+  status: string;
+  /** In a done column. */
+  done: boolean;
+  /** Each field's value written for the site (blueprint model-and-render.md "The content"); a field with none is left
+   *  out. A list for Multiple Choice and Labels; `YYYY-MM-DD` for a date; a picture address for an Image. */
+  values: Record<string, string | string[]>;
+};
+export type ConnectedCards = {
+  kind: 'cards';
+  name: string;
+  fields: ConnectedCardField[];
+  /** The board's columns in order (or the plan's statuses), each card's `status` one of them. */
+  columns: { status: string; name: string; done?: true }[];
+  /** In board order: by column, then as the cards stand in it. */
+  cards: ConnectedCard[];
+  version: string;
+};
+
+export type ConnectedContent =
+  | ConnectedArticles
+  | ConnectedDocs
+  | ConnectedForm
+  | ConnectedDesign
+  | ConnectedDiagram
+  | ConnectedCards
+  | ConnectedDeck
+  | ConnectedInfographic;
 
 /** Why a read failed. */
 export type ReadFailureCode =
@@ -211,6 +305,10 @@ export const CONNECTED_LIMITS = {
   articles: 60,
   docsPages: 200,
   designPages: 12,
+  diagramTabs: 12,
+  cards: 100,
+  slides: 40,
+  infographicPages: 12,
   formFields: 64,
   /** One body's HTML, in characters. */
   bodyChars: 200_000,

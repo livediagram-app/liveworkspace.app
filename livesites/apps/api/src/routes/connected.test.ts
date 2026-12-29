@@ -100,6 +100,64 @@ describe('/api/connected', () => {
     expect(gone.status).toBe(404);
   });
 
+  it('lists a diagram tabs and a plan boards and fields for Cards', async () => {
+    const tabs = await (
+      await call('GET', '/api/connected/diagram-tabs?diagramId=dg_platform')
+    ).json<{
+      tabs: { name: string }[];
+    }>();
+    expect(tabs.tabs.map((t) => t.name)).toEqual([
+      'System Overview',
+      'Checkout Flow',
+      'Data Model',
+    ]);
+    expect((await call('GET', '/api/connected/diagram-tabs?diagramId=a%20b')).status).toBe(400);
+    const outline = await (
+      await call('GET', '/api/connected/plan-cards?planId=plan_menu')
+    ).json<{
+      boards: { name: string }[];
+      fields: { id: string }[];
+    }>();
+    expect(outline.boards.map((b) => b.name)).toEqual(['Spring Menu']);
+    expect(outline.fields.map((f) => f.id)).toContain('f-price');
+    expect(outline.fields.map((f) => f.id)).not.toContain('f-chef');
+  });
+
+  it('reads the new kinds', async () => {
+    const read = async (source: unknown) =>
+      (
+        await (
+          await call('POST', '/api/connected/read', { body: { source } })
+        ).json<{
+          content: Record<string, unknown>;
+        }>()
+      ).content;
+    expect(
+      (
+        (await read({ kind: 'diagram', itemId: 'dg_platform', tabs: ['dg_checkout'] }))
+          .tabs as unknown[]
+      ).length,
+    ).toBe(1);
+    const cards = await read({ kind: 'cards', itemId: 'plan_menu', column: 'mains' });
+    expect((cards.cards as unknown[]).length).toBe(3);
+    const plain = await read({ kind: 'deck', itemId: 'deck_launch' });
+    expect(JSON.stringify(plain)).not.toContain('notes');
+    const featured = await read({ kind: 'deck', itemId: 'deck_launch', show: 'featured' });
+    expect(JSON.stringify(featured)).toContain('notes');
+    expect((await read({ kind: 'infographic', itemId: 'ig_year' })).kind).toBe('infographic');
+  });
+
+  it('serves a card picture only the plan cards show', async () => {
+    const ok = await call('GET', '/api/connected/picture?plan=plan_menu&image=fx_rye');
+    expect(ok.status).toBe(200);
+    expect((await call('GET', '/api/connected/picture?plan=plan_menu&image=fx_baker')).status).toBe(
+      404,
+    );
+    expect(
+      (await call('GET', '/api/connected/picture?plan=plan_menu&image=fx_rye&tab=t')).status,
+    ).toBe(400);
+  });
+
   it('says why a read failed, with its status', async () => {
     const index = vi.fn(
       async () => new Response(JSON.stringify({ error: 'nope' }), { status: 404 }),
@@ -136,5 +194,21 @@ describe('sourceOf', () => {
       sourceOf({ kind: 'design', itemId: 'd', tabId: 't', pages: Array(13).fill('p') }),
     ).toBeNull();
     expect(sourceOf({ kind: 'docs', itemId: '../etc' })).toBeNull();
+    expect(sourceOf({ kind: 'diagram', itemId: 'd', tabs: [] })).toBeNull();
+    expect(sourceOf({ kind: 'diagram', itemId: 'd', tabs: Array(13).fill('t') })).toBeNull();
+    expect(
+      sourceOf({ kind: 'cards', itemId: 'p', board: 'b', column: 'x'.repeat(101), hideDone: true }),
+    ).toEqual({ kind: 'cards', itemId: 'p', board: 'b', hideDone: true, name: '' });
+    expect(sourceOf({ kind: 'deck', itemId: 'k', show: 'featured' })).toEqual({
+      kind: 'deck',
+      itemId: 'k',
+      featured: true,
+      name: '',
+    });
+    expect(sourceOf({ kind: 'infographic', itemId: 'i' })).toEqual({
+      kind: 'infographic',
+      itemId: 'i',
+      name: '',
+    });
   });
 });

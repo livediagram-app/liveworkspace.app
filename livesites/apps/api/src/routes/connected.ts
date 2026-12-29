@@ -48,6 +48,38 @@ export function sourceOf(v: unknown): (SourceRef & { name?: string }) | null {
       if (!tabId || pages.length > 12) return null;
       return { kind: 'design', itemId, tabId, pages, name };
     }
+    case 'diagram': {
+      const tabs = Array.isArray(s.tabs) ? s.tabs.filter((p): p is string => !!idOf(p)) : [];
+      if (tabs.length < 1 || tabs.length > 12) return null;
+      return { kind: 'diagram', itemId, tabs, name };
+    }
+    case 'cards': {
+      const board = idOf(s.board);
+      const type = idOf(s.type);
+      const column =
+        typeof s.column === 'string' && s.column.length > 0 && s.column.length <= 100
+          ? s.column
+          : null;
+      return {
+        kind: 'cards',
+        itemId,
+        ...(board ? { board } : {}),
+        ...(column ? { column } : {}),
+        ...(type ? { type } : {}),
+        ...(s.hideDone === true ? { hideDone: true } : {}),
+        name,
+      };
+    }
+    case 'deck':
+      // Notes are read only for Featured, the one Show that draws them.
+      return {
+        kind: 'deck',
+        itemId,
+        ...(s.featured === true || s.show === 'featured' ? { featured: true } : {}),
+        name,
+      };
+    case 'infographic':
+      return { kind: 'infographic', itemId, name };
     default:
       return null;
   }
@@ -106,6 +138,19 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
         if (!designId) return refuse(400, 'invalid', 'Choose a design.');
         return answer(await reader.designPages(designId));
       }
+      case 'diagram-tabs': {
+        if (request.method !== 'GET') return methodNotAllowed();
+        const diagramId = idOf(url.searchParams.get('diagramId'));
+        if (!diagramId) return refuse(400, 'invalid', 'Choose a diagram.');
+        return answer({ tabs: await reader.diagramTabs(diagramId) });
+      }
+      // A plan's boards, card types and the fields a Cards section may show (connected-content.md "Cards").
+      case 'plan-cards': {
+        if (request.method !== 'GET') return methodNotAllowed();
+        const planId = idOf(url.searchParams.get('planId'));
+        if (!planId) return refuse(400, 'invalid', 'Choose a plan.');
+        return answer(await reader.cardsOutline(planId));
+      }
       case 'wireframe': {
         if (request.method !== 'GET') return methodNotAllowed();
         const designId = idOf(url.searchParams.get('designId'));
@@ -122,12 +167,17 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
       // (publish-connected.ts).
       case 'picture': {
         if (request.method !== 'GET') return methodNotAllowed();
-        const item = idOf(url.searchParams.get('item'));
+        const plan = url.searchParams.has('plan') ? idOf(url.searchParams.get('plan')) : undefined;
+        const item = plan ?? idOf(url.searchParams.get('item'));
         const image = idOf(url.searchParams.get('image'));
         const tab = url.searchParams.has('tab') ? idOf(url.searchParams.get('tab')) : undefined;
-        if (!item || !image || tab === null)
+        if (!item || !image || tab === null || plan === null || (plan && tab))
           return refuse(400, 'invalid', 'Name the article and its picture.');
-        if (!(await reader.pictureIds(item, tab)).includes(image)) return notFound();
+        // A card's picture: only one the plan's cards show (cardPictureIds).
+        const placed = plan
+          ? await reader.cardPictureIds(plan)
+          : await reader.pictureIds(item, tab);
+        if (!placed.includes(image)) return notFound();
         const object = connectedFixturesOn(env)
           ? await fixtureObject(image)
           : await mediaClient(env)?.bytes(image);

@@ -6,6 +6,8 @@
 // Changing a shape here is a change to the stored format: add optional fields only, and read old data defensively
 // (./parse.ts).
 
+import type { CardSlot } from '@liveworkspace/connected-content/cards-slots';
+
 // --- Breakpoints --------------------------------------------------------------------------------------------------
 
 /** The three widths a page is laid out at, largest first. Desktop is the base; Tablet and Phone hold overrides. */
@@ -291,6 +293,10 @@ export const SECTION_KINDS = [
   'docs',
   'form',
   'design',
+  'diagram',
+  'cards',
+  'deck',
+  'infographic',
 ] as const;
 export type SectionKind = (typeof SECTION_KINDS)[number];
 
@@ -323,6 +329,38 @@ export const DESIGN_SHOWS = [
   'mosaic',
 ] as const;
 export type DesignShow = (typeof DESIGN_SHOWS)[number];
+/** How a Diagrams section draws its tabs. */
+export const DIAGRAM_SHOWS = ['full', 'framed', 'split', 'gallery', 'zoom', 'tabs'] as const;
+export type DiagramShow = (typeof DIAGRAM_SHOWS)[number];
+/** How a Cards section lays its cards out. */
+export const CARDS_SHOWS = [
+  'grid',
+  'list',
+  'menu',
+  'table',
+  'board',
+  'checklist',
+  'agenda',
+] as const;
+export type CardsShow = (typeof CARDS_SHOWS)[number];
+/** How a Cards section orders its cards. */
+export const CARDS_SORTS = ['board', 'title', 'date', 'newest', 'changed'] as const;
+export type CardsSort = (typeof CARDS_SORTS)[number];
+/** A Cards section's slots: each shows one card field (connected-content.md "Cards"). */
+export { CARD_SLOTS, type CardSlot } from '@liveworkspace/connected-content/cards-slots';
+/** How a Slides section shows its deck. */
+export const DECK_SHOWS = ['slideshow', 'filmstrip', 'grid', 'featured', 'stack', 'split'] as const;
+export type DeckShow = (typeof DECK_SHOWS)[number];
+/** How an Infographics section shows its pages. */
+export const INFOGRAPHIC_SHOWS = [
+  'full',
+  'framed',
+  'split',
+  'scroll',
+  'gallery',
+  'lightbox',
+] as const;
+export type InfographicShow = (typeof INFOGRAPHIC_SHOWS)[number];
 
 /** A connected section's link to its source: the source app's item and how it shows. What it draws is read from the
  *  source (connected-content.md "Reading a source"), never stored here. */
@@ -371,6 +409,51 @@ export type SectionSource =
       /** The pages shown, in order; empty shows every one. */
       pages: string[];
       show: DesignShow;
+    }
+  | {
+      kind: 'diagram';
+      app: 'livediagram';
+      itemId: string;
+      name: string;
+      /** The tabs shown, in the order chosen: 1 to 12. A Show of one tab draws the first. */
+      tabs: string[];
+      show: DiagramShow;
+    }
+  | {
+      kind: 'cards';
+      app: 'liveplanner';
+      itemId: string;
+      name: string;
+      /** One board's cards (its element id); absent: every board's. */
+      board?: string;
+      /** One column's cards (its status); absent: every column's. */
+      column?: string;
+      /** One card type's cards; absent: every type's. */
+      type?: string;
+      /** Leaves out cards in a done column. */
+      hideDone?: true;
+      sort: CardsSort;
+      /** How many to draw; 0 draws every one read (up to 100). */
+      count: number;
+      /** Each slot's field id, '' for None; a slot left out is Automatic. */
+      slots?: Partial<Record<CardSlot, string>>;
+      show: CardsShow;
+    }
+  | {
+      kind: 'deck';
+      app: 'livedocuments';
+      itemId: string;
+      name: string;
+      /** The slide Featured shows, by its page id; absent: the first. */
+      slide?: string;
+      show: DeckShow;
+    }
+  | {
+      kind: 'infographic';
+      app: 'livedocuments';
+      itemId: string;
+      name: string;
+      show: InfographicShow;
     };
 
 /** The page id site-wide sections carry: the header on top of every page, the footer under it. */
@@ -389,7 +472,8 @@ export type SiteSection = {
   root: SiteNode;
   /** A saved component this section shows (`SiteComponent.id`): editing it edits every page's. */
   componentId?: string;
-  /** A connected section's link (kind `articles`, `docs`, `form` or `design`). */
+  /** A connected section's link (a connected kind: `articles`, `docs`, `form`, `design`, `diagram`, `cards`, `deck`,
+   *  `infographic`). */
   source?: SectionSource;
   /** Where a Contact section's form sends its answers on the published site (docs/specs/030-site/section-library.md
    *  "Contact", "Where the answers go"); absent is the site owner's account email. */

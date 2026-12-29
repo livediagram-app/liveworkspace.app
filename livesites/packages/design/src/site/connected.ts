@@ -3,7 +3,14 @@
 import { COLLECTION_SEGMENT, HOME_ROUTE } from './routes';
 import {
   ARTICLES_SHOWS,
+  CARD_SLOTS,
+  CARDS_SHOWS,
+  CARDS_SORTS,
+  DECK_SHOWS,
   DESIGN_SHOWS,
+  DIAGRAM_SHOWS,
+  INFOGRAPHIC_SHOWS,
+  type CardSlot,
   DOCS_SHOWS,
   FORM_SHOWS,
   type SectionKind,
@@ -18,6 +25,10 @@ export const CONNECTED_KINDS = {
   docs: 'liveknowledge',
   form: 'liveplanner',
   design: 'livedesign',
+  diagram: 'livediagram',
+  cards: 'liveplanner',
+  deck: 'livedocuments',
+  infographic: 'livedocuments',
 } as const satisfies Partial<Record<SectionKind, string>>;
 export type ConnectedSectionKind = keyof typeof CONNECTED_KINDS;
 
@@ -109,6 +120,65 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
         show: oneOf(DESIGN_SHOWS, v.show, 'gallery'),
       };
     }
+    case 'diagram': {
+      const tabs = Array.isArray(v.tabs)
+        ? [...new Set(v.tabs.filter((p): p is string => typeof p === 'string' && ITEM_ID.test(p)))]
+        : [];
+      if (tabs.length < 1 || tabs.length > 12) return undefined;
+      return {
+        kind,
+        app: 'livediagram',
+        itemId: v.itemId,
+        name,
+        tabs,
+        show: oneOf(DIAGRAM_SHOWS, v.show, 'full'),
+      };
+    }
+    case 'cards': {
+      const id = (x: unknown) => (typeof x === 'string' && ITEM_ID.test(x) ? x : undefined);
+      const count = typeof v.count === 'number' && Number.isInteger(v.count) ? v.count : 12;
+      const slots: Partial<Record<CardSlot, string>> = {};
+      if (isRecord(v.slots))
+        for (const slot of CARD_SLOTS) {
+          const f = v.slots[slot];
+          if (f === '' || id(f)) slots[slot] = f as string;
+        }
+      const board = id(v.board);
+      const column =
+        typeof v.column === 'string' && v.column.length <= 100 && v.column ? v.column : undefined;
+      const type = id(v.type);
+      return {
+        kind,
+        app: 'liveplanner',
+        itemId: v.itemId,
+        name,
+        ...(board ? { board } : {}),
+        ...(column ? { column } : {}),
+        ...(type ? { type } : {}),
+        ...(v.hideDone === true ? { hideDone: true as const } : {}),
+        sort: oneOf(CARDS_SORTS, v.sort, 'board'),
+        count: Math.max(0, Math.min(100, count)),
+        ...(Object.keys(slots).length ? { slots } : {}),
+        show: oneOf(CARDS_SHOWS, v.show, 'grid'),
+      };
+    }
+    case 'deck':
+      return {
+        kind,
+        app: 'livedocuments',
+        itemId: v.itemId,
+        name,
+        ...(typeof v.slide === 'string' && ITEM_ID.test(v.slide) ? { slide: v.slide } : {}),
+        show: oneOf(DECK_SHOWS, v.show, 'slideshow'),
+      };
+    case 'infographic':
+      return {
+        kind,
+        app: 'livedocuments',
+        itemId: v.itemId,
+        name,
+        show: oneOf(INFOGRAPHIC_SHOWS, v.show, 'full'),
+      };
   }
 }
 

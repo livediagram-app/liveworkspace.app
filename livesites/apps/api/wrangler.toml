@@ -341,6 +341,10 @@ service = "liveplanner-api"
 binding = "LIVEDESIGN_API"
 service = "livedesign-api"
 
+[[services]]
+binding = "LIVEDIAGRAM_API"
+service = "livediagram-api"
+
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Deploys as `livesites-api-staging` via
 # `wrangler deploy --env staging`.
@@ -534,3 +538,7 @@ service = "liveplanner-api-staging"
 [[env.staging.services]]
 binding = "LIVEDESIGN_API"
 service = "livedesign-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEDIAGRAM_API"
+service = "livediagram-api-staging"
