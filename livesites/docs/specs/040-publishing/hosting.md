@@ -148,6 +148,9 @@ SHA-256). The build names its widths as `/_media/<sha>/<width>` and the original
   answer is cached at the edge with `Vary: Accept`, so each size is made once per location.
 - Without it (a fork without Images, and local development) the host serves the original for every width: the site
   still works, only heavier.
+- When Images refuses a resize (a picture it can't read, or the account past its month's free transformations: the
+  launch runs on Images' free allowance, owner 2026-12-29), the host serves the original with an `-original` ETag and
+  does not cache it, so the next request asks Images again and a refusal never stands in for the resized picture.
 - A width that is not one of the build's (480, 768, 1080, 1440, 1920) is a `404`, so nobody can make the host resize
   to arbitrary sizes.
 

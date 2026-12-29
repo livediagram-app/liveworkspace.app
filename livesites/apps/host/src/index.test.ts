@@ -234,6 +234,30 @@ describe('the host', () => {
     expect(transform).toHaveBeenCalledWith({ width: 1080, fit: 'scale-down' });
   });
 
+  it('serves the original, uncached and tagged so, when Images refuses a resize', async () => {
+    const put = vi.fn(async () => undefined);
+    vi.stubGlobal('caches', { default: { match: async () => undefined, put } });
+    try {
+      const transform = vi.fn(() => ({
+        output: async () => {
+          throw new Error('9422: transformation limit reached');
+        },
+      }));
+      const env = testEnv(KV, FILES, { IMAGES: { input: () => ({ transform }) } });
+      const res = await get(
+        `${BAKERY}/_media/${SHA}/1080`,
+        { headers: { Accept: 'image/avif,image/webp' } },
+        env,
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).not.toBe('image/avif');
+      expect(res.headers.get('etag')).toContain('-original');
+      expect(put).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('refuses everything but GET and HEAD, except the report form', async () => {
     expect((await get(`${BAKERY}/`, { method: 'POST' })).status).toBe(405);
   });

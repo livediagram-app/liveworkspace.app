@@ -84,7 +84,21 @@ export async function serveMedia(
       console.warn('[host] resize failed', { siteId, reason: String(err) });
       const again = await bucket.get(key);
       if (!again) return null;
-      body = again.body;
+      // Not cached, and tagged as the original: a refusal (past the month's free transformations, say) must not
+      // stand in for the resized picture for good. The next request asks Images again.
+      return vary(
+        answer(
+          request,
+          again.body,
+          {
+            path: `_media/${sha}`,
+            etag: `"${sha.slice(0, 16)}-original"`,
+            size: again.size,
+            contentType: original,
+          },
+          security,
+        ),
+      );
     }
   }
   const etag = `"${sha.slice(0, 16)}-${variant}"`;
