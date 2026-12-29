@@ -149,13 +149,21 @@ export function itemOf(site: Site, v: unknown, field: string, added: Added): Ite
   const meta = words(v.meta, `${field}.meta`, 300);
   const image = picture(v.image, `${field}.image`);
   const icon = words(v.icon, `${field}.icon`, 40);
-  const points = list(v.points, `${field}.points`, POINTS_MAX, (x, at) => words(x, at, 300) ?? '');
+  // A point is its words, or a line that links (a footer column's: `{ text, page | url | email }`).
+  const read = list(v.points, `${field}.points`, POINTS_MAX, (x, at) =>
+    isRecord(x)
+      ? buttonOf(site, x, at, added)
+      : ({ text: words(x, at, 300) ?? '' } as ButtonContent),
+  );
+  const points = read?.map((p) => p.text);
+  const pointLinks = read?.some((p) => p.link) ? read.map((p) => p.link ?? null) : undefined;
   if (title !== undefined) out.title = title;
   if (text !== undefined) out.text = text;
   if (meta !== undefined) out.meta = meta;
   if (image) out.image = image as ItemContent['image'];
   if (icon) out.icon = icon;
   if (points) out.points = points;
+  if (pointLinks) out.pointLinks = pointLinks;
   if (v.button !== undefined && v.button !== null)
     out.button = buttonOf(site, v.button, `${field}.button`, added);
   return out;

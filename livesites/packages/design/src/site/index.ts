@@ -38,3 +38,5 @@ export * from './section-threads';
 export * from './built-in-images';
 export * from './logo-marks';
 export * from './render-logo';
+export * from './auto-link';
+export { ITEM_LINES } from './footer-lines';

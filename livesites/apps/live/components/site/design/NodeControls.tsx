@@ -4,6 +4,7 @@
 // shape (fields.tsx); a choice that is visual is picked by its picture. Colours are the site's palette roles, sizes
 // its text styles and space steps, so a site stays on its theme.
 import {
+  autoLink,
   textStyleUses,
   themeVariables,
   type NodeProps,
@@ -151,6 +152,7 @@ export function NodeControls({
               value={p.link}
               onChange={(link) => set({ link })}
               onNewPage={editor.linkToNewPage}
+              auto={node.type === 'link' ? autoLink(p.text) : null}
             />
           </Field>
         </PanelSection>

@@ -14,6 +14,7 @@ import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute, isRouteShape } from './routes';
 import { pageParents } from './site-map';
 import { contactAction, isContactForm } from './contact';
+import { autoLink } from './auto-link';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
 export type RenderOptions = {
@@ -304,7 +305,11 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
     }
     case 'button':
     case 'link': {
-      const href = hrefOf(p.link, ctx);
+      // A link with no address of its own whose words are an email or a phone number goes there (auto-link.ts).
+      const href = hrefOf(
+        p.link ?? (node.type === 'link' ? (autoLink(p.text) ?? undefined) : undefined),
+        ctx,
+      );
       // A link's logo (a header's, left of the site name: section-library.md "A header's logo sits left of its
       // name"): decorative, since the words beside it say where the link goes. `src` leads, so the editor's
       // deferPictures finds it as it finds an image node's.
@@ -321,8 +326,11 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       // A Contact form's button with no link of its own sends it.
       if (node.type === 'button' && ctx.contact?.inside && !href)
         return `<button ${attrs(node, cls + style, ctx)} type="submit">${label}</button>`;
-      return href
-        ? `<a ${attrs(node, cls + style, ctx)} href="${escapeHtml(href)}">${label}</a>`
+      if (href)
+        return `<a ${attrs(node, cls + style, ctx)} href="${escapeHtml(href)}">${label}</a>`;
+      // A link that goes nowhere is its words (site-model.md): a footer line with no link reads as text.
+      return node.type === 'link'
+        ? `<span ${attrs(node, cls + style, ctx)}>${label}</span>`
         : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;
     }
     case 'image': {

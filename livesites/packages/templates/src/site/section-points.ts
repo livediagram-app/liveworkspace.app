@@ -1,7 +1,7 @@
 // The list inside an item (docs/specs/030-site/section-library.md "Items", a plan's features): its points, each a row
 // (a tick and its words) or its words alone. Read from the item's own tree, so a layout's own row for a point, and a
 // person's styling of it, is what a new point copies.
-import type { SectionKind, SiteNode } from '@livesites/design/site';
+import type { SectionKind, SiteLink, SiteNode } from '@livesites/design/site';
 import { SLOTS } from './section-kit';
 import type { ItemLimits } from './section-items';
 
@@ -36,6 +36,7 @@ export function pointRows(item: SiteNode): { holder: SiteNode; rows: SiteNode[] 
 /** What a kind's points are, one and many, lower case ("feature", "features"). */
 const POINT_NOUNS: Partial<Record<SectionKind, [string, string]>> = {
   pricing: ['feature', 'features'],
+  footer: ['link', 'links'],
 };
 
 export const pointNoun = (kind: SectionKind): [string, string] =>
@@ -46,11 +47,21 @@ export const POINT_LIMITS: ItemLimits = { min: 1, max: 12 };
 
 /** The words a new point starts with. */
 export const NEW_POINT = 'Another thing it includes';
+/** The words a footer column's new link starts with. */
+export const NEW_LINK = 'New Link';
 
-/** A point's row set to `words`: its Item Point's text. */
-export function setPointWords(row: SiteNode, words: string): SiteNode {
-  if (row.name === SLOTS.itemPoint) return { ...row, props: { ...row.props, text: words } };
+/** The words a kind's new point starts with. */
+export const newPointWords = (kind: SectionKind) => (kind === 'footer' ? NEW_LINK : NEW_POINT);
+
+/** A point's row set to `words`: its Item Point's text. With `link` given, a link point goes there (null: nowhere). */
+export function setPointWords(row: SiteNode, words: string, link?: SiteLink | null): SiteNode {
+  if (row.name === SLOTS.itemPoint) {
+    const props = { ...row.props, text: words };
+    if (link === null) delete props.link;
+    else if (link) props.link = link;
+    return { ...row, props };
+  }
   return row.children
-    ? { ...row, children: row.children.map((c) => setPointWords(c, words)) }
+    ? { ...row, children: row.children.map((c) => setPointWords(c, words, link)) }
     : row;
 }

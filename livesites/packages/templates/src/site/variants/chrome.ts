@@ -3,6 +3,7 @@
 import { SLOTS, button, grid, link, node, row, section, stack, text } from '../section-kit';
 import type { SectionVariant } from '../section-variant';
 import type { SectionContent } from '../section-content';
+import { columnLines } from '../footer-links';
 
 const home = { kind: 'url' as const, url: '/' };
 // The site's name, linking home, with its logo (when it has one) left of it in the same link (section-library.md
@@ -179,14 +180,29 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
   },
 ];
 
-// Footer columns: a title over lines. On a dark band they take the band's own colour.
-const columns = (c: SectionContent, onDark = false) =>
+// Footer columns: a title over its lines, each a link of its own (section-library.md "A footer column's lines are
+// links"), plain words where it goes nowhere. The column carries the lines' colour, its title its own. On a dark band
+// they take the band's own colour.
+const columns = (c: SectionContent, onDark = false, centre = false) =>
   (c.items ?? []).map((item) =>
     stack(
-      { gap: 'xs' },
+      {
+        gap: 'xs',
+        ...(onDark ? {} : { color: { token: 'muted' } }),
+        ...(centre ? { align: 'center' } : {}),
+      },
       [
-        text(SLOTS.itemTitle, item.title, 'eyebrow', onDark ? {} : { color: { token: 'text' } }),
-        text(SLOTS.itemText, item.text, 'small', onDark ? {} : { color: { token: 'muted' } }),
+        text(SLOTS.itemTitle, item.title, 'eyebrow', {
+          ...(onDark ? {} : { color: { token: 'text' } }),
+          ...(centre ? { textAlign: 'center' } : {}),
+        }),
+        ...columnLines(item).map((l) =>
+          link(
+            l,
+            { variant: 'ghost', textStyle: 'small', ...(centre ? { textAlign: 'center' } : {}) },
+            SLOTS.itemPoint,
+          ),
+        ),
       ],
       SLOTS.item,
     ),
@@ -268,24 +284,9 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
             measure: 48,
           }),
         ]),
-        row(
-          { gap: '3xl', justify: 'center', wrap: true },
-          (c.items ?? []).map((item) =>
-            stack(
-              { gap: 'xs', align: 'center' },
-              [
-                text(SLOTS.itemTitle, item.title, 'eyebrow', { textAlign: 'center' }),
-                text(SLOTS.itemText, item.text, 'small', {
-                  color: { token: 'muted' },
-                  textAlign: 'center',
-                }),
-              ],
-              SLOTS.item,
-            ),
-          ),
-          SLOTS.items,
-          { phone: { direction: 'column', gap: 'lg', align: 'center' } },
-        ),
+        row({ gap: '3xl', justify: 'center', wrap: true }, columns(c, false, true), SLOTS.items, {
+          phone: { direction: 'column', gap: 'lg', align: 'center' },
+        }),
         node('divider', undefined, {}),
         text(SLOTS.note, c.note, 'small', { color: { token: 'muted' }, textAlign: 'center' }),
       ]),

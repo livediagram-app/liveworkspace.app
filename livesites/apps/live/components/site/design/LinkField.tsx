@@ -32,17 +32,24 @@ export function normaliseUrl(typed: string): string {
   return `https://${t}`;
 }
 
+/** An automatic link's address as a person reads it: the email, or the number without `tel:`. */
+const autoWords = (link: SiteLink) =>
+  link.kind === 'email' ? link.email : link.kind === 'url' ? link.url.replace(/^tel:/, '') : '';
+
 export function LinkField({
   site,
   value,
   onChange,
   onNewPage,
+  auto,
 }: {
   site: Site;
   value: SiteLink | undefined;
   onChange: (link: SiteLink | undefined) => void;
   /** Adds a page with this name and points the link at it (one undo step). Without it, no New Page… */
   onNewPage?: (title: string) => void;
+  /** Where the link goes with None, by its words (an email or phone number: `autoLink`). */
+  auto?: SiteLink | null;
 }) {
   const [naming, setNaming] = useState(false);
   const canAdd = !!onNewPage && site.pages.length < SITE_LIMITS.pages;
@@ -65,6 +72,11 @@ export function LinkField({
           else onChange({ kind: 'email', email: '' });
         }}
       />
+      {!value && auto ? (
+        <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+          Goes to {autoWords(auto)} by itself.
+        </p>
+      ) : null}
       {value?.kind === 'page' && naming && onNewPage ? (
         <AddPageForm
           site={site}

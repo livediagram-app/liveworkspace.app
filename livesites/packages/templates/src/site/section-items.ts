@@ -27,7 +27,7 @@ import { KEPT_GROUP, keepLeftovers } from './section-keep';
 import { fillFromSample, sampleContent, sectionVariant } from './section-library';
 import { MOST_BUTTONS, mostParagraphs, ownSlotNodes } from './section-more';
 import { newLogoImage } from './logo-items';
-import { NEW_POINT, POINT_LIMITS, pointNoun, pointRows, setPointWords } from './section-points';
+import { POINT_LIMITS, newPointWords, pointNoun, pointRows, setPointWords } from './section-points';
 import { fillItem, freshField, freshOwn, placeholderItem } from './section-item-fill';
 export { NEW_BUTTON, NEW_PARAGRAPH, placeholderItem } from './section-item-fill';
 
@@ -568,11 +568,15 @@ export function addSectionItem(
   if (group === 'points') {
     const template = templateFor(plan.items, at);
     if (countNodes(plan.root) + countNodes(template) > SITE_LIMITS.nodes) return { site, id: null };
-    const words = opts.content?.text ?? opts.content?.title ?? NEW_POINT;
-    const made = { ...setPointWords(cloneTree(template), words), id };
+    const words = opts.content?.text ?? opts.content?.title ?? newPointWords(plan.section.kind);
+    // A new link goes nowhere until a person sets it (section-library.md "Items", Add).
+    const made = { ...setPointWords(cloneTree(template), words, opts.content?.link ?? null), id };
     return { site: insertAt(site, plan, at, made), id };
   }
   const words: ItemContent = { ...placeholderItem(plan.section.kind), ...opts.content };
+  // A footer column's words given as its text are its lines (footer-links.ts), not the placeholder's.
+  if (plan.section.kind === 'footer' && opts.content?.text !== undefined && !opts.content.points)
+    delete words.points;
   if (plan.section.kind === 'logos' && !words.image) {
     const image = newLogoImage(plan.items);
     if (image) words.image = image;

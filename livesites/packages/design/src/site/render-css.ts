@@ -455,6 +455,8 @@ export function baseCss(options: { motion: boolean; logos?: boolean }): string {
     `${R} .ls-btn-ghost{padding-inline:0;min-height:40px;color:inherit;text-decoration:underline;text-underline-offset:4px}`,
     `${R} .ls-link{color:var(--ls-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}`,
     `${R} .ls-link.ls-plain{color:inherit;text-decoration:none}`,
+    // A plain link that goes somewhere (a footer column's line) is underlined under the pointer; a brand is not.
+    `${R} a.ls-plain:not(.ls-has-logo,.ls-t-h3,.ls-t-display):hover{text-decoration:underline;text-underline-offset:3px}`,
     // A link's logo, left of its words and centred on their line, as tall as the line (32 to 40px), never cropped.
     `${R} .ls-has-logo{display:inline-flex;align-items:center;gap:0.5em;max-width:100%}`,
     `${R} .ls-logo{display:block;flex:none;height:clamp(32px,1.3em,40px);width:auto;max-width:160px;object-fit:contain}`,

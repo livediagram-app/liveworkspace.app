@@ -12,8 +12,11 @@ export type ItemContent = {
   image?: ImageContent;
   icon?: string;
   link?: SiteLink;
-  /** A list inside an item (a plan's features). */
+  /** A list inside an item (a plan's features, a footer column's lines). */
   points?: string[];
+  /** Where each point goes, at the same place as its words (a footer column's lines); none for one that links
+   *  nowhere. */
+  pointLinks?: (SiteLink | null)[];
   button?: ButtonContent;
 };
 
@@ -56,6 +59,7 @@ const buttonOf = (n: SiteNode): ButtonContent => ({
 
 function itemOf(item: SiteNode): ItemContent {
   const out: ItemContent = {};
+  let links: (SiteLink | null)[] | undefined;
   const walk = (n: SiteNode) => {
     switch (n.name) {
       case SLOTS.itemTitle:
@@ -75,6 +79,7 @@ function itemOf(item: SiteNode): ItemContent {
         break;
       case SLOTS.itemPoint:
         (out.points ??= []).push(textOf(n));
+        if (n.type === 'link') (links ??= []).push(n.props.link ?? null);
         break;
       case SLOTS.itemButton:
         out.button ??= buttonOf(n);
@@ -85,6 +90,7 @@ function itemOf(item: SiteNode): ItemContent {
   };
   walk(item);
   if (item.props.link) out.link = item.props.link;
+  if (links?.some(Boolean) && links.length === out.points?.length) out.pointLinks = links;
   return out;
 }
 

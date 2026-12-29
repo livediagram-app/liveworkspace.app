@@ -1,7 +1,8 @@
 // A section's items made new (docs/specs/030-site/section-library.md "Items"): the words a new item, paragraph or
 // button starts with, and an item's slots filled from content. Split from section-items.ts, which re-exports what
 // others read.
-import { cloneTree, type SectionKind, type SiteNode } from '@livesites/design/site';
+import { cloneTree, type SectionKind, type SiteLink, type SiteNode } from '@livesites/design/site';
+import { columnLines } from './footer-links';
 import { SLOTS } from './section-kit';
 import type { ItemContent } from './section-content';
 import { pointRows, setPointWords } from './section-points';
@@ -30,7 +31,7 @@ const PLACEHOLDER: Partial<Record<SectionKind, ItemContent>> = {
   contact: { title: 'New Detail', text: 'How to reach you' },
   logos: { title: 'New Logo' },
   stats: { title: '00', text: 'What the figure counts' },
-  footer: { title: 'New Column', text: 'A link\nAnother link' },
+  footer: { title: 'New Column', points: ['A link', 'Another link'] },
 };
 
 /** The words a new item of a kind starts with. */
@@ -41,7 +42,16 @@ export function placeholderItem(kind: SectionKind): ItemContent {
 /** An item's slot nodes set to `content`: words, picture, icon, points and button. A picture or button the content
  *  does not name keeps its sibling's art and loses its address and link when `fresh` (a new item). */
 export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): SiteNode {
-  const points = content.points;
+  // A footer column's lines are its points: words given as its text are its lines (footer-links.ts).
+  const lines =
+    !content.points &&
+    content.text !== undefined &&
+    hasLinkPoints(item) &&
+    !hasSlot(item, SLOTS.itemText)
+      ? columnLines({ text: content.text })
+      : null;
+  const points = lines?.length ? lines.map((l) => l.text) : content.points;
+  const pointLinks = lines?.length ? lines.map((l) => l.link ?? null) : content.pointLinks;
   const set = (n: SiteNode): SiteNode => {
     const props = { ...n.props };
     switch (n.name) {
@@ -75,6 +85,9 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
         if (content.button?.link) props.link = content.button.link;
         else if (fresh) delete props.link;
         break;
+      case SLOTS.itemPoint:
+        if (fresh) delete props.link;
+        break;
     }
     if (fresh && n.type === 'link' && n.name === SLOTS.item && !content.link) delete props.link;
     const children = n.children?.map(set);
@@ -86,19 +99,32 @@ export function fillItem(item: SiteNode, content: ItemContent, fresh: boolean): 
     out = { ...out, props: rest };
   }
   if (content.link) out = { ...out, props: { ...out.props, link: content.link } };
-  return points ? withPoints(out, points) : out;
+  return points ? withPoints(out, points, pointLinks) : out;
 }
 
+const hasSlot = (n: SiteNode, slot: string): boolean =>
+  n.name === slot || (n.children ?? []).some((c) => hasSlot(c, slot));
+const hasLinkPoints = (n: SiteNode): boolean =>
+  (n.type === 'link' && n.name === SLOTS.itemPoint) || (n.children ?? []).some(hasLinkPoints);
+
 /** An item's points as `points`: each point's words set, the last point's row copied for more, the last rows taken
- *  off for fewer. */
-export function withPoints(item: SiteNode, points: string[]): SiteNode {
+ *  off for fewer. With `links`, each point goes where its link says (none: nowhere); a copied row goes nowhere. */
+export function withPoints(
+  item: SiteNode,
+  points: string[],
+  links?: readonly (SiteLink | null)[],
+): SiteNode {
   if (!points.length) return item;
   const found = pointRows(item);
   if (!found) return item;
   const { holder, rows } = found;
   const kids = holder.children ?? [];
   const next = points.map((words, i) =>
-    setPointWords(i < rows.length ? rows[i]! : cloneTree(rows[rows.length - 1]!), words),
+    setPointWords(
+      i < rows.length ? rows[i]! : cloneTree(rows[rows.length - 1]!),
+      words,
+      links ? (links[i] ?? null) : i < rows.length ? undefined : null,
+    ),
   );
   const first = kids.indexOf(rows[0]!);
   const others = kids.filter((c) => !rows.includes(c));

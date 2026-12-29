@@ -5,6 +5,7 @@ import { parseSource } from './connected';
 import { parseBackground } from './fills';
 import { parseStoredSendTo } from './contact';
 import { parseAnim, parseHover } from './animation';
+import { footerLines } from './footer-lines';
 import { normaliseHex } from './colour';
 import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
@@ -290,14 +291,12 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
     if (!chrome && !pageIds.has(pageId)) continue;
     // One header and one footer.
     if (chrome && slots.has(pageId)) continue;
-    const root = parseSectionRoot(raw.root, fresh);
-    if (!root) continue;
-    const s: SiteSection = {
-      id: raw.id,
-      pageId,
-      kind: oneOf(SECTION_KINDS, raw.kind) ?? 'custom',
-      root,
-    };
+    const parsed = parseSectionRoot(raw.root, fresh);
+    if (!parsed) continue;
+    const kind = oneOf(SECTION_KINDS, raw.kind) ?? 'custom';
+    // An older footer's columns hold their lines as one Item Text: read as one link per line (footer-lines.ts).
+    const root = kind === 'footer' ? footerLines(parsed) : parsed;
+    const s: SiteSection = { id: raw.id, pageId, kind, root };
     const variant = str(raw.variant, 60);
     if (variant) s.variant = variant;
     if (isSiteId(raw.componentId)) s.componentId = raw.componentId;
@@ -315,13 +314,14 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
   if (Array.isArray(v.components)) {
     for (const raw of v.components.slice(0, SITE_LIMITS.components)) {
       if (!isRecord(raw) || !isSiteId(raw.id)) continue;
-      const root = parseSectionRoot(raw.root, fresh);
-      if (!root) continue;
+      const parsed = parseSectionRoot(raw.root, fresh);
+      if (!parsed) continue;
+      const kind = oneOf(SECTION_KINDS, raw.kind) ?? 'custom';
       components.push({
         id: raw.id,
         name: str(raw.name, SITE_LIMITS.nameLength) || 'Component',
-        kind: oneOf(SECTION_KINDS, raw.kind) ?? 'custom',
-        root,
+        kind,
+        root: kind === 'footer' ? footerLines(parsed) : parsed,
       });
     }
   }

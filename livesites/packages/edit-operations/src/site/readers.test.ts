@@ -66,6 +66,28 @@ describe('contentOf', () => {
     expect(content.fields).toEqual([{ title: 'Name', meta: 'text' }, {}]);
   });
 
+  it('reads a point that links (a footer column’s line) with its link at its place', () => {
+    const content = contentOf(
+      site,
+      {
+        items: [
+          {
+            title: 'Follow',
+            points: [{ text: 'Instagram', url: 'https://instagram.com/harbour' }, 'Newsletter'],
+          },
+          { points: ['Plain'] },
+        ],
+      },
+      none,
+    );
+    expect(content.items![0]).toEqual({
+      title: 'Follow',
+      points: ['Instagram', 'Newsletter'],
+      pointLinks: [{ kind: 'url', url: 'https://instagram.com/harbour' }, null],
+    });
+    expect(content.items![1]).toEqual({ points: ['Plain'] });
+  });
+
   it('leaves out what is not given, null included, and a picture with no address', () => {
     expect(contentOf(site, { heading: null, image: null, buttons: null }, none)).toEqual({});
     expect(contentOf(site, { image: { src: '', alt: '' } }, none)).toEqual({ image: {} });
