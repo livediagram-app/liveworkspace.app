@@ -12,6 +12,7 @@ import {
   type TeamAuditEvent,
   type TeamAuditEventType,
   isTeamAuditEventType,
+  type Item,
 } from '@liveworkspace/index-client';
 import {
   Button,
@@ -30,7 +31,7 @@ import { MEDIUM_DATE, TIME } from '@liveworkspace/ui/date-format';
 import type { TeamMember } from '../../data/teams';
 import { memberName } from '../../teams/rules';
 import { auditIcon, ShieldIcon } from '../../library/event-icons';
-import { LIST_CARD, MUTED, SKELETON } from '../../ui/classes';
+import { FOCUS_RING, LIST_CARD, MUTED, SKELETON } from '../../ui/classes';
 
 import { HistoryIcon } from '../../ui/library-icons';
 import { useToast } from '../../ui/Toasts';
@@ -40,6 +41,7 @@ import { useExplorer } from '../context';
 import { MoreFailed } from '../MoreFailed';
 import {
   auditDetail,
+  auditFileId,
   auditGroups,
   auditPill,
   auditSentence,
@@ -49,6 +51,7 @@ import {
 } from './rows';
 import { pickCsvSink } from './csv-sink';
 import { exportAuditCsv, streamAuditCsv, useAuditLog, type AuditFilter } from './useAuditLog';
+import { useAuditFiles, type AuditFiles } from './useAuditFiles';
 
 /** An empty or refused log: on the list's own card, as the list would be. */
 const EMPTY_CARD = `${LIST_CARD} px-4 py-10`;
@@ -126,6 +129,7 @@ function AuditBody({
     };
   }, [teamId, filters]);
   const log = useAuditLog(client, query);
+  const files = useAuditFiles(client, log.events);
   const people = usePeopleOptions(members, log.events, filters.person, filters.personLabel);
   const days = useMemo(() => byDay(log.events), [log.events]);
   const byUser = useMemo(
@@ -382,6 +386,7 @@ function AuditBody({
                       key={event.id}
                       event={event}
                       teamId={teamId}
+                      files={files}
                       person={event.actor ? byUser.get(event.actor.id) : undefined}
                     />
                   ))}
@@ -404,13 +409,42 @@ function AuditBody({
   );
 }
 
+// A row's file name (team-audit-log.md "A file's name opens the file"): an ordinary link, underlined at rest so it
+// reads as one, the brand's colour on hover, the focus ring from the keyboard.
+const FILE_LINK = `break-words rounded-sm font-medium text-slate-900 underline decoration-slate-300 decoration-1 underline-offset-2 transition-colors hover:text-brand-700 hover:decoration-brand-500 dark:text-slate-100 dark:decoration-slate-500 dark:hover:text-brand-300 dark:hover:decoration-brand-300 ${FOCUS_RING}`;
+
+/** Why a row's file name doesn't open, when its own line doesn't say so already: null when it opens, or has no
+ *  answer yet. */
+function fileNote(event: TeamAuditEvent, file: Item | null | undefined) {
+  if (file === undefined) return null;
+  if (file === null)
+    return event.type === 'deleted'
+      ? null
+      : {
+          key: 'gone',
+          title: 'No longer available',
+          description: 'It was deleted for good, or you can no longer open it.',
+        };
+  if (file.trashedAt === null) return null;
+  return event.type === 'trashed'
+    ? null
+    : {
+        key: 'trash',
+        title: 'In the Trash',
+        description: 'It opens again once it is restored from the Trash.',
+      };
+}
+
 function AuditRow({
   event,
   teamId,
+  files,
   person,
 }: {
   event: TeamAuditEvent;
   teamId: string;
+  // The rows' documents the reader can open (useAuditFiles).
+  files: AuditFiles;
   /** The actor as a member of the team, for their picture and colour. */
   person?: TeamMember;
 }) {
@@ -425,6 +459,11 @@ function AuditRow({
   const app = isApp(event.app) ? event.app : null;
   const who = personWords(named.actor);
   const pill = auditPill(event.type);
+  const { Link, itemHref } = useExplorer();
+  const fileId = auditFileId(event);
+  const file = fileId ? files.get(fileId) : undefined;
+  const opens = file && file.trashedAt === null ? file : null;
+  const note = fileId ? fileNote(event, file) : null;
   return (
     <li className="flex items-start gap-3 px-4 py-3" data-audit-event={event.id}>
       {event.actor && event.actor.id !== 'deleted' && who !== 'Someone' ? (
@@ -454,9 +493,15 @@ function AuditRow({
           {line.target ? (
             <>
               {' '}
-              <bdi className="break-words font-medium text-slate-900 dark:text-slate-100">
-                {line.target}
-              </bdi>
+              {opens ? (
+                <Link href={itemHref(opens)} className={FILE_LINK}>
+                  <bdi>{line.target}</bdi>
+                </Link>
+              ) : (
+                <bdi className="break-words font-medium text-slate-900 dark:text-slate-100">
+                  {line.target}
+                </bdi>
+              )}
             </>
           ) : null}
           {line.after ? ` ${line.after}` : null}
@@ -470,6 +515,12 @@ function AuditRow({
               <span className="text-optical-line">{pill}</span>
             </span>
           </HoverCard>
+          {note ? (
+            <HoverCard title={note.title} description={note.description}>
+              <span data-audit-file-note={note.key}>{note.title}</span>
+            </HoverCard>
+          ) : null}
+          {note ? <span aria-hidden>·</span> : null}
           {detail ? <bdi>{detail}</bdi> : null}
           {detail ? <span aria-hidden>·</span> : null}
           <span className="inline-flex items-center gap-1">
