@@ -206,13 +206,22 @@ test.describe('a site', () => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    await toolbar(page).getByRole('button', { name: 'More' }).click();
-    await page.getByRole('menuitem', { name: /^Connected/ }).click();
+    // Connected is on the bar itself while it is More's only entry (toolbar-layout.md), else in More.
+    const onBar = toolbar(page).getByRole('button', { name: 'Connected', exact: true });
+    if (await onBar.isVisible()) await onBar.click();
+    else {
+      await toolbar(page).getByRole('button', { name: 'More' }).click();
+      await page.getByRole('menuitem', { name: /^Connected/ }).click();
+    }
     // The gallery holds its own cards (it once showed Describe a New One's body instead): its kinds down the side.
     for (const kind of ['Articles', 'Docs', 'Forms', 'Designs'])
       await expect(
         flyout(page).getByRole('button', { name: new RegExp(`^${kind}`) }),
       ).toBeVisible();
+    // Its kinds come by app (livediagram first): open Articles for its List card.
+    await flyout(page)
+      .getByRole('button', { name: /^Articles/ })
+      .click();
     await flyout(page).getByRole('button', { name: 'List', exact: true }).first().click();
     const after = await saved(
       page,

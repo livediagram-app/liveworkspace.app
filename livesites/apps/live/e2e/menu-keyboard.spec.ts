@@ -106,7 +106,8 @@ test.describe('menus by keyboard', () => {
     await startSite(page, { blank: true });
     // No header bar (experiment): the logo has a card of its own beside the menu card (MenuCardLogo).
     const header = page.locator('[data-toolbar-menu]').locator('..');
-    const logo = header.getByRole('link', { name: 'livesites' });
+    // The logo card's link: the canvas's own "Built with livesites" line links home too.
+    const logo = page.locator('[data-logo-card]').getByRole('link', { name: 'livesites' });
     await untilHydrated(logo);
     await logo.hover();
     await logo.focus();
