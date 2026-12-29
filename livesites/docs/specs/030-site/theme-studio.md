@@ -107,7 +107,8 @@ to read results, investigate and fix"). The rules live in the type system, not i
   current theme, but the presets, like on livedocuments", as its Quick Picks roll): Style's header button, and
   `Shift+S` in the editor (which opens Style), rolls twelve fresh looks into the Presets grid, now headed **Shuffled
   Looks** with **Back to Presets** at its right, each tile drawn as the site's header and first section in that look
-  and named for its type pairing. The site changes only when a tile is pressed: that applies the look, one undo step
+  and named for its type pairing; no two tiles side by side share a pairing where the roll allows it (only with Type
+  kept do they all), and the name wraps to a second line rather than being cut. The site changes only when a tile is pressed: that applies the look, one undo step
   with the theme toast, and with Layout unkept moves each section to another site of its kind. A roll holds while
   Style is open and the site changes under it, and is not saved. Each look is drawn by `shuffleTheme`: a type
   pairing from the curated pairings with its scale nudged within 1.25 to 1.7, a palette (mostly one made around a

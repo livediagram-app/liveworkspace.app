@@ -82,6 +82,13 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
   already in view, its top between the top chrome and the canvas's middle, stays where it is, so a copy that lands
   below the screen comes up rather than its toolbar vanishing with the selection. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
+- **An empty page asks for its first section.** A page with no sections of its own (Start Blank, a new page) draws a
+  calm empty state between its header and footer on an Editor's canvas, never in Preview or on the published page: a
+  card centred in a band of room the frame keeps for it, **Add Your First Section** over one quiet line, four quick
+  picks (**Hero**, **Features**, **About**, **Contact**, each its kind's glyph and name, a press adding that kind's
+  first layout at the top of the page) and **Browse All Sections**, which opens the Intro gallery. The card is drawn
+  at screen size whatever the zoom, as the Add Section pill is; it fades and rises in (at once under reduced motion)
+  and goes as the first section lands (`EmptyPageCard`).
 - The selected section has its **toolbar** at its top right corner, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
   **Comment**, then **Delete** (with Undo in its toast), always the last (Thomas, 2026-12-28: "delete should always be the right most element"). A header or footer offers Swap Layout and Comment alone. A
@@ -197,6 +204,7 @@ first screen. The phone's header keeps its first sentence whole ("Begin from a w
 
 **From a Template** lists the templates ([Site templates](../030-site/site-templates.md)) under a search and a row of
 category chips (All first, then the ten categories, each with its count; the row scrolls sideways rather than wrapping).
+A chip's name gives its count its own words ("All, 55 templates"), never run together with the label ("All55").
 The search's words sit inside the field ("Search <count> templates, like bakery or wedding", on a phone "Search <count>
 templates"), never in a label above it, and find a template by a word of its name, label, category or keywords, a plural
 finding its singular ("weddings" the wedding); the chips' counts follow the words, and a category none of them is in
@@ -242,7 +250,9 @@ added ([The Section Library](../030-site/section-library.md)).
   the right as cards two across. **Every card always shows its preview**: the real section renderer drawing that
   layout at Desktop width in the site's own style, scaled to the card, over its name, **In Use** when the current page
   shows it, and its one-line blurb. A search at the top ("Search sections…") looks through every kind in the gallery,
-  its hits in labelled groups. The kind last opened in each gallery is remembered in this browser; the footer names the
+  its hits in labelled groups. A search with no hits here that another gallery has says where they are instead of a
+  bare No Sections Match: "Pricing is in Convert", with **Open Convert**, which opens that gallery with the search
+  kept (the galleries in the bar's order, then Connected and Saved; the first with a hit is named). The kind last opened in each gallery is remembered in this browser; the footer names the
   pointed-at card and where a press puts it: "Click to add it after Logos, or drag it onto the page."
 - **Press** a card: the section goes where the Section Library puts it (after the selected section, else at the end
   of the current page before the footer, or at an Add Section line's place), is selected, and the flyout closes.
@@ -286,7 +296,8 @@ Pages button.
 - **A quiet row** (Thomas, 2026-12-20: "the left sidebar with pages needs to look way better"): one line, 48 px, a
   picture of its page's top (Thomas, 2026-12-28: "the pages in the left sidebar should carry a preview of the top of
   the page, like pages in livedocuments do": the header and the page's first section as the frame draws them at
-  Desktop, 58 by 36 px (an even height, so it centres in its 48 px row), live as the page is edited, the house on Home's and the collection glyph on a collection
+  Desktop, 58 by 36 px (an even height, so it centres in its 48 px row), in the frames' scheme (dark while Preview
+  Dark is on), live as the page is edited, the house on Home's and the collection glyph on a collection
   page's in its corner, ringed in the brand colour on the current page), its title, and at its right end its address in a quiet tone ("/menu",
   "/services/repairs" under /services, "/journal/*" for a collection's page per entry; "/" on Home), the same
   address its name gives a screen reader. An address too long for the row loses its start to an ellipsis, so its
@@ -311,7 +322,8 @@ Pages button.
   Description; a popover anchored to the row's More button, **never inline** in the sidebar (Thomas, 2026-12-20:
   "page settings should be a popover never inline"): the workbench's control menu, Tab through its fields, Escape or
   a press outside closes it and hands the focus back to More; a sheet on a phone), **Add Page Inside** (a child page,
-  its address under this page's, starting out of the navigation because the header lists pages in one row), **Rename** (F2), **Set as Home Page**, **Duplicate Page**, **Show in Navigation** or
+  its address under this page's, starting out of the navigation because the header lists pages in one row), **Rename** (F2), **Set as Home Page**, **Duplicate Page** (the copy, "<title> Copy", lands after the page, is
+  shown in the frame and starts its rename in its row, its title selected, so it is named as it is made), **Show in Navigation** or
   **Hide from Navigation**, **Move Up** and **Move Down** (Alt+Up, Alt+Down), **Move Into Page Above** and **Move Out**
   (Alt+Right, Alt+Left), **Delete Page** (Delete; one undo step, the toast's **Undo** brings it back with its
   sections). Moving a page into another, or out, changes its address and its children's with it, so the site map
@@ -495,7 +507,8 @@ touch), and a choice that is visual is picked by its picture, never by a word li
     top (Gradients, Geometric, Organic, Texture, Light, Bold, Tech; the gallery opens on the chosen design's), then
     the family's designs three across, each a small live preview in the site's colours (light or dark as the frames
     are) with its name under it. A preview's ring darkens quietly under the pointer and the chosen one is ringed in
-    the brand colour; switching family fades the grid in, still under reduced motion. Choosing one closes it. Under
+    the brand colour; switching family fades the grid in, still under reduced motion. The popover is the tile's own
+    width, so it never sticks out past the panel's edges. Choosing one closes it. Under
     the tile: **Style** (for a design with styles: each style drawn small with its name inside its tile),
     **Strength** (a slider: Faint, Soft, Medium, Strong, Full, the design's own default read as the nearest) and,
     for a design that moves, **Moves Slowly** ("Its light drifts on the published page. Still for anyone who asks

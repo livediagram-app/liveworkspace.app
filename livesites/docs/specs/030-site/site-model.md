@@ -268,6 +268,10 @@ editor shows is what publishes (`site/render-page.ts`):
   one that shows on it: the theme's accent where it stands 3:1 against the band, else the page's background colour
   with the text colour as its ink (`bandAccent`, as `--ls-band-accent`), so a dark accent never melts into a dark
   band.
+- **Accent words on a design background** (an eyebrow, a link in the accent over Soft Mesh) read in the accent only
+  where it stands 4.5:1 against the design's colours over the page; else in whichever of the text and background
+  colours reads better there (`designAccent`, as `--ls-design-accent`, written with the page's designs for the light
+  and the dark palette). Buttons keep the accent: their own ink is on it.
 - **A background picture or video** (`render-backdrop.ts`) is drawn as the box's first child, `.ls-bg`, behind
   everything else and filling the box: the picture as an `<img>` (`alt=""`, `aria-hidden`), so the static build
   sizes it, gives it its `srcset` and preloads it as the hero picture when it is the page's first; a built-in picture
