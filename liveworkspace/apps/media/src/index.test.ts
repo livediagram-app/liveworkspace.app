@@ -236,6 +236,15 @@ describe('uploads', () => {
     expect(db.objects.size).toBe(0);
   });
 
+  it('refuses a JPEG whose segments do not hold as malformed_jpeg, and stores nothing', async () => {
+    // A table segment that claims more bytes than the file has.
+    const cut = new Uint8Array([0xff, 0xd8, 0xff, 0xdb, 0x01, 0x00, ...new Array(20).fill(0)]);
+    const res = await upload(cut, { type: 'image/jpeg' });
+    expect(res.status).toBe(415);
+    expect(await res.json()).toMatchObject({ error: 'malformed_jpeg' });
+    expect(db.objects.size).toBe(0);
+  });
+
   it('stores a PDF 0 by 0, keeps it out of the gallery, and lists it for the export', async () => {
     const pdf = new TextEncoder().encode('%PDF-1.7\n1 0 obj << >> endobj\n%%EOF');
     const picture = await uploaded(png(1));
