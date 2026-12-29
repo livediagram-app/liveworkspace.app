@@ -3,7 +3,7 @@
 // and the panel shell, built from the toolbar surface, the docked sidebar and the phone drawer every editor uses. On a
 // desktop a panel is the right panel, docked down the canvas's right and joined to the Share card above it
 // ("Joined to the corners"); on a phone, a bottom sheet.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CountBadge, HoverCard, lucideGlyph } from '@livesites/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
@@ -171,13 +171,15 @@ export function PanelSection({
   children: ReactNode;
 }) {
   const folded = usePanelFolded(title);
-  // Clipped while it moves: from a fold until it has finished opening.
+  // Clipped while it moves: from a fold until it has finished opening. Worked out as the fold changes, in render
+  // (React's state from a changed value), not in an effect.
   const [moving, setMoving] = useState(folded);
-  useEffect(() => {
-    if (folded) setMoving(true);
-    // No transition runs under reduced motion, so nothing would say it has finished.
-    else if (prefersReducedMotion()) setMoving(false);
-  }, [folded]);
+  const [was, setWas] = useState(folded);
+  if (was !== folded) {
+    setWas(folded);
+    // No transition runs under reduced motion, so nothing would say an opening has finished.
+    setMoving(folded || !prefersReducedMotion());
+  }
   return (
     // Each group of related settings in a container of its own, so the categories read apart at a glance
     // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together").
