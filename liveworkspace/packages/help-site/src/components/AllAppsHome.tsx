@@ -19,7 +19,7 @@ function pitchOf(app: AppId): string {
   return APP_SITES.find((s) => s.name === app)?.pitch ?? '';
 }
 
-/** Pick an App: the six apps' helps, each on its address in the page's deployment (SiteLink). */
+/** Pick an App: every app's help, each on its address in the page's deployment (SiteLink). */
 export function PickAnApp({ counts }: { counts: Partial<Record<AppId, number>> }) {
   return (
     <section aria-labelledby="pick-an-app" className="mx-auto max-w-7xl px-4 pt-14 md:px-8">
@@ -34,7 +34,7 @@ export function PickAnApp({ counts }: { counts: Partial<Record<AppId, number>> }
           Help for the app you are using
         </h2>
       </div>
-      {/* Six apps: three across (two by two from sm) makes full rows, where five across left liveknowledge alone. */}
+      {/* The apps: three across (two by two from sm) makes full rows, where five across left liveknowledge alone. */}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {APP_ORDER.map((app) => (
           <li key={app}>
@@ -85,7 +85,7 @@ export function AllAppsHome({
       home={home}
       lede={lede}
       title="Help for every app"
-      note="One help centre for all six apps"
+      note="One help centre for every app"
       afterHero={<PickAnApp counts={site.facts.guideCounts ?? {}} />}
     />
   );

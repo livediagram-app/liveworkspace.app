@@ -25,7 +25,7 @@ export function StartArt({
   const interactive = WELCOME_APPS.some((a) => items[a]);
   const label = interactive ? 'Where to start, in the picture' : undefined;
   if (phone) {
-    // A row of the six apps, the chosen one lit.
+    // A row of every app, the chosen one lit.
     return (
       <Frame width={PW} height={PH} label={label}>
         {chosen ? (

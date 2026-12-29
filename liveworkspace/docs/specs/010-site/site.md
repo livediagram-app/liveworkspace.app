@@ -190,7 +190,7 @@ moves between them, and the one account that joins them.
    poster is large on the left, and beside it "See liveworkspace in five minutes", a line and the chapters in two
    columns, each opening the tour at its start; under them, across the band, the tour in words (the transcript,
    closed: [tours](../006-media/tours.md) "Transcripts and captions"). Beside the words (under them below `lg`), **the
-   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and the six apps' prisms
+   orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and every app's prisms
    on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,
    each joined to the centre by a dashed line in its accent with a slow current along it. Each app is a tile with
    its prism, its name under it ("live" in its colour), and what it makes ("Boards · sheets · forms") shown on hover
@@ -412,7 +412,7 @@ The terms have a Calls section saying the same in a sentence, and that calls may
 [calls kill switch](../../../../livehuddle/docs/specs/016-platform/calls-kill-switch.md)). Every app is MIT-licensed, and the terms say so app by app. Wherever
 either page names all the apps (each page's description, the terms' opening and The software), it names every listed
 app, six today (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge), and so do the site's own
-description (`app/layout.tsx`) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
+description (`app/layout.tsx`, which the Open Graph and X cards reuse; it says the apps are shared with your team and your AI agents, in its first sentence so a search result's cut never drops that) and its install manifest; `app/app-lists.test.ts` fails when a listed app is missing from
 any of them. Each listed app has its own part under App by app, if only to say it does nothing beyond the rest. A
 sentence about a feature only some apps have (Image search: every app, but in liveplanner only its Forms builder) names just those. Both share
 `components/LegalPage.tsx`, and their date and contact form are in `lib/legal.ts`. Change them when what an app stores or who it uses changes.
