@@ -32,4 +32,6 @@ Follow the references below only as needed; never upfront.
   lesson cards and states, up next, the phone sheet, keys, and the data each app supplies
 - ./sync-and-sign-in-screens.md - when working on what shows when something needs the item synced or the person
   signed in, in any app: the one Sync screen and the one Sign In screen, their words, benefits, sizes and behaviour
+- ./page-designs.md - when working on the page designs livedocuments' pages and livesites' section backgrounds share:
+  the catalogue and drawing in `@liveworkspace/page-designs`, what each product keeps, a design as a picture
 - ./blueprints/README.md - when implementing a workbench spec: the blueprints hold the engineering detail derived from it

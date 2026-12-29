@@ -30,3 +30,5 @@ Follow the references below only as needed; never upfront.
   app's wiring, and tests
 - ./DEFAULTS.md - when you need a default the workbench specs leave open
 - ./COMPLETENESS.md - when checking which completeness categories the workbench blueprint covers
+- ./page-designs.md - when implementing the shared page designs: the package's modules, what livedocuments
+  re-exports, and tests

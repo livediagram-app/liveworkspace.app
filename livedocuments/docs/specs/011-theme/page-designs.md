@@ -6,6 +6,10 @@ and an article's writing, so a deck, an infographic or an article can look art d
 picked and tuned in Tab Style's **Page Design** panel ([Tab Style dialog](canvas-and-theme-dialog.md) "Page
 Design").
 
+The catalogue and its drawing are shared with livesites, whose sections wear the designs that suit a website as a
+Design background ([the platform's Page Designs](../../../../liveworkspace/docs/specs/011-workbench/page-designs.md)):
+a change to a design changes it in both.
+
 ## Why
 
 Tab Style sets a tab's theme, finish, font and page background, but every page then sits on a flat fill or a

@@ -50,6 +50,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ office-files             Word and PowerPoint files read and written, for livedocuments and liveknowledge: the zip and XML readers, the opened package, and the package both writers share
 │  ├─ oxlint-config            the lint rules every workspace runs, with the liveworkspace plugin
 │  ├─ page-background          a colour background (fill, gradient, pattern, motion) and its parser, and an animated background's moving parts, and a page's background edit: pages and form covers, and a page painted with a picture (`page-image`)
+│  ├─ page-designs             the page designs livedocuments' pages and livesites' section backgrounds draw (liveworkspace/docs/specs/011-workbench/page-designs.md): the catalogue, the stored design and its tuning, every family's drawing, the still frame, and a design as an SVG picture of its own (still, or moving by SMIL)
 │  ├─ prettier-config          the formatting settings, for the root and every product
 │  ├─ render-png               SVG to PNG with resvg and the Inter fonts, for every api, mcp and cli
 │  ├─ settings                 the settings scopes, shared keys, and each app's catalogue as plain data
