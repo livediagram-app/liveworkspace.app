@@ -233,3 +233,46 @@ test('Page Health’s pencil changes the Review Period, and a page comes due at 
   await expect(meta(page)).not.toContainText(/Review (was )?due|Verified/);
   expectNoPageErrors(pageErrors);
 });
+
+// A Title saved a moment before a Verify, then the page reloaded at once (docs/specs/006-document/delta-saves.md "Drafts
+// of unsaved changes"). The Title reaches the server with the autosave after Save; a Verify sent first moves the tab's
+// revision on, so the save the page sends as it goes is refused for the newer copy, with nobody left to send it again.
+// The next load puts the Title onto the copy the Verify stored, rather than taking it for landed and dropping it.
+test('a Title saved just before a Verify and a reload is kept, and so is the Verify', async ({
+  page,
+  pageErrors,
+}) => {
+  const { who, id } = await signedInKnowledgebase(page);
+  // Not waiting for the Title's save: that is the moment this is about.
+  await nameOpenPage(page, 'Runbook');
+  const tab = openPageId(page);
+  const headers = await asPerson(page, who, id);
+  // Verified 100 days ago (apps/api/src/knowledge/model-door.ts `verifyMoment`), in a knowledgebase that reviews every
+  // 30 days, so the page is due: a state only the Verify's write can have made.
+  const verify = await page.request.post(`/api/documents/${id}/pages/${tab}/verify`, {
+    headers: { ...headers, 'X-E2E-Verified-At': String(Date.now() - 100 * 24 * 60 * 60 * 1000) },
+  });
+  expect(verify.ok(), `verify: ${verify.status()}`).toBe(true);
+  const period = await page.request.put(`/api/documents/${id}/knowledge-settings`, {
+    headers,
+    data: { reviewEvery: 30 },
+  });
+  expect(period.ok(), `review period: ${period.status()}`).toBe(true);
+  // The save that lands the Title, whichever page sends it.
+  const saved = page.waitForResponse(
+    (r) =>
+      r.ok() &&
+      r.request().method() === 'PUT' &&
+      /\/api\/documents\/[^/]+\/tabs\//.test(r.url()) &&
+      (r.request().postData() ?? '').includes('Runbook'),
+  );
+  await page.reload();
+  await expect(titleOf(page)).toHaveText('Runbook');
+  await expect(pageRow(page, 'Runbook, Review Due')).toBeVisible();
+  // And on the server: a second reload, once the Title's save has landed, reads the same.
+  await saved;
+  await page.reload();
+  await expect(titleOf(page)).toHaveText('Runbook');
+  await expect(pageRow(page, 'Runbook, Review Due')).toBeVisible();
+  expectNoPageErrors(pageErrors);
+});

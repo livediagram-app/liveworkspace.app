@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   TAB_DRAFT_MAX_CHARS,
   createTabDrafts,
+  draftChangesOver,
   judgeTabDraft,
   type TabDraftEvent,
   type TabDraftRecord,
@@ -11,7 +13,14 @@ import {
 // Drafts of unsaved changes (livediagram's docs/specs/006-document/delta-saves.md "Drafts of unsaved changes"): what is
 // kept, when it goes, and the next load's verdict, over an in-memory store.
 
-type T = { id: string; name?: string; elements: { id: string; label?: string }[] };
+type T = {
+  id: string;
+  name?: string;
+  elements: { id: string; label?: string }[];
+  writing?: { title: string; body?: string };
+  cover?: string;
+  knowledge?: { verifiedAt: number };
+};
 
 function memoryStore() {
   const map = new Map<string, unknown>();
@@ -259,5 +268,151 @@ describe('the next load', () => {
     await load(5, []);
     expect(events).toHaveLength(1);
     expect(later).toEqual([]);
+  });
+});
+
+// What a draft changed over the save baseline, so a load over a newer copy can tell a revision moved by somebody else's
+// change to other parts (a Verify, another element) from one that changed what the draft did.
+describe('a draft over a newer copy that left its change alone', () => {
+  const baseline: T = {
+    id: 't1',
+    name: 'Board',
+    elements: [el('a'), el('b'), el('c')],
+    writing: { title: '' },
+    cover: 'sky',
+  };
+  // Renamed, its writing's Title typed, `b` changed, `c` removed, `d` added after `a`, the cover taken off.
+  const mine: T = {
+    id: 't1',
+    name: 'Runbook',
+    elements: [el('a'), el('d'), el('b', 'mine')],
+    writing: { title: 'Runbook' },
+  };
+  const draftOf = (over = draftChangesOver(baseline, mine)) => ({
+    v: 1 as const,
+    baseRev: 4,
+    tab: mine,
+    changed: null,
+    removed: null,
+    over,
+  });
+  const stored = (rev: number, tab: Partial<T> = {}) => {
+    const whole = { ...baseline, ...tab };
+    return { rev, elements: whole.elements, tab: whole };
+  };
+
+  it('names each field and element changed over the baseline, with the baseline value’s fingerprint', () => {
+    const over = draftChangesOver(baseline, mine);
+    expect(Object.keys(over.fields).sort()).toEqual(['cover', 'name', 'writing']);
+    expect(Object.keys(over.elements).sort()).toEqual(['b', 'c', 'd']);
+    // Nothing in the baseline: no fingerprint.
+    expect(over.elements.d).toBeNull();
+    expect(over.fields.name).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('fingerprints the canonical JSON: the same value with its keys in another order is the same', () => {
+    const reordered = { ...baseline, writing: { title: '' } };
+    const a = draftChangesOver(baseline, { ...baseline, writing: { title: 'x', body: 'y' } });
+    const b = draftChangesOver(reordered, { ...baseline, writing: { body: 'y', title: 'x' } });
+    expect(a).toEqual(b);
+    expect(draftChangesOver(baseline, { ...baseline, writing: { title: '' } })).toEqual({
+      fields: {},
+      elements: {},
+    });
+  });
+
+  it('puts the change onto a copy a Verify moved on, keeping what the Verify wrote', () => {
+    const verdict = judgeTabDraft<T>(draftOf(), stored(5, { knowledge: { verifiedAt: 1 } }));
+    expect(verdict).toEqual({
+      kind: 'replay',
+      tab: {
+        id: 't1',
+        name: 'Runbook',
+        elements: [el('a'), el('d'), el('b', 'mine')],
+        writing: { title: 'Runbook' },
+        cover: undefined,
+        knowledge: { verifiedAt: 1 },
+      },
+    });
+  });
+
+  it('keeps an element somebody else changed since, beside the draft’s own', () => {
+    const verdict = judgeTabDraft<T>(
+      draftOf(),
+      stored(5, { elements: [el('a', 'theirs'), el('b'), el('c'), el('e')] }),
+    );
+    expect(verdict.kind).toBe('replay');
+    expect(verdict.kind === 'replay' && verdict.tab.elements).toEqual([
+      el('a', 'theirs'),
+      el('d'),
+      el('b', 'mine'),
+      el('e'),
+    ]);
+  });
+
+  it('is landed when the stored copy holds every part of the change', () => {
+    const { cover: _cover, ...landed } = { ...baseline, ...mine };
+    void _cover;
+    expect(
+      judgeTabDraft<T>(draftOf(), { rev: 6, elements: mine.elements, tab: { ...landed } }),
+    ).toEqual({ kind: 'saved' });
+  });
+
+  it('is not landed when the elements are stored but another field the draft changed is not', () => {
+    const verdict = judgeTabDraft<T>(
+      draftOf(draftChangesOver({ ...baseline, elements: mine.elements }, mine)),
+      stored(5, { elements: mine.elements }),
+    );
+    expect(verdict.kind).toBe('replay');
+  });
+
+  it('drops the draft when somebody changed a field it changed too', () => {
+    expect(judgeTabDraft<T>(draftOf(), stored(5, { name: 'Theirs' }))).toEqual({
+      kind: 'stale',
+      name: 'Runbook',
+    });
+  });
+
+  it('drops the draft when somebody changed or removed an element it changed', () => {
+    expect(
+      judgeTabDraft<T>(draftOf(), stored(5, { elements: [el('a'), el('b', 'theirs'), el('c')] }))
+        .kind,
+    ).toBe('stale');
+    expect(judgeTabDraft<T>(draftOf(), stored(5, { elements: [el('a'), el('c')] })).kind).toBe(
+      'stale',
+    );
+  });
+
+  it('drops a draft whose fingerprints a load cannot read', async () => {
+    const { map, load } = setup();
+    for (const over of [
+      { fields: 'x', elements: {} },
+      { fields: {}, elements: { a: 7 } },
+    ]) {
+      map.set(KEY, { ...draftOf(), tab: JSON.stringify(mine), over });
+      expect(await load(5, baseline.elements)).toEqual({ kind: 'none' });
+    }
+  });
+});
+
+// The flush runs as the page goes: a large tab's draft is fingerprinted at once. Only what the edit replaced is read
+// as JSON; what it left (the same objects) costs nothing.
+describe('the cost of fingerprinting a draft', () => {
+  it('stays small for a 2,000-element tab with one element and its writing changed', () => {
+    const elements = Array.from({ length: 2_000 }, (_, i) => ({
+      id: `e${i}`,
+      label: `Element ${i} `.repeat(8),
+    }));
+    const writing = { title: 'Handbook', body: 'A paragraph of the page. '.repeat(2_000) };
+    const baseline = { id: 't1', name: 'Board', elements, writing };
+    const edited = {
+      ...baseline,
+      elements: elements.map((e, i) => (i === 7 ? { ...e, label: 'mine' } : e)),
+      writing: { ...writing, title: 'Runbook' },
+    };
+    const ms = cpuLeastMsOf(() => {
+      draftChangesOver(baseline, edited);
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(25));
   });
 });

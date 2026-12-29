@@ -10,7 +10,12 @@ import {
 import { dedupeInFlight } from '../dedupe';
 import { elementsWithOwnSaves } from '../own-unanswered-saves';
 import { createTabDeltaSaves, type TabDeltaConfig } from './tab-delta-save';
-import { createTabDrafts, type TabDraftEvent, type TabDraftStore } from './tab-drafts';
+import {
+  createTabDrafts,
+  draftChangesOver,
+  type TabDraftEvent,
+  type TabDraftStore,
+} from './tab-drafts';
 import { TabStaleError } from './tab-stale';
 import { createUnansweredSaves } from './tab-unanswered';
 
@@ -278,7 +283,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         itemId,
         tabId,
         await draftRead,
-        { rev, elements: stored },
+        { rev, elements: stored, tab: clientTab },
         normalizeTab,
       );
     }
@@ -414,6 +419,9 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     tabs: Tab[];
     changesetSeen?: ReadonlyMap<string, number>;
     saveChanges?: ReadonlyMap<string, string>;
+    // The save baseline (the autosave's last saved tabs): a draft keeps what each tab changed over it, so the next
+    // load can put the change onto a newer copy that left it alone. Absent, a draft is judged by its elements alone.
+    lastSavedTabs?: readonly Tab[];
   }): void {
     // Offline Mode: kept in this browser before the page can go, then written (offline/unsaved-edits). The rename and
     // tab order too, like the cloud branch below.
@@ -478,12 +486,21 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           .of(args.itemId, t.id)
           .filter((s) => s.over === baseRev && JSON.stringify(core.tabForWire(s.tab)) !== bodyOf())
           .map((s) => elementsDigestSync(s.elements));
+        const before = args.lastSavedTabs?.find((s) => s.id === t.id);
         drafts.write(args.ownerId, args.itemId, t.id, {
           baseRev,
           tab: bodyOf(),
           changed: planned?.changed ?? null,
           removed: planned?.removed ?? null,
           ...(own.length > 0 ? { own } : {}),
+          ...(before
+            ? {
+                over: draftChangesOver(
+                  core.tabForWire(before) as Record<string, unknown>,
+                  wire as Record<string, unknown>,
+                ),
+              }
+            : {}),
         });
       }
       if (!base) continue;

@@ -50,6 +50,7 @@ const DEPS: UnloadFlushDeps<Tab, Room> = {
       name: o.itemName,
       tabs: o.tabs,
       changesetSeen: o.changesetSeen,
+      lastSavedTabs: o.lastSavedTabsRef.current,
     }),
 };
 
