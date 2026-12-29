@@ -10,6 +10,8 @@ Code: `apps/live/components/site/connected/`.
 | `ConnectContentSheet.tsx` | The sheet: list, search, how it shows, preview, the public sentence, Connect                        |
 | `SourceList.tsx`          | The listbox of items with each app's logo, skeleton rows, empty and error states                    |
 | `ShowOptions.tsx`         | Each kind's choices (shared by the sheet and From)                                                  |
+| `DiagramOptions.tsx`      | A diagram's tabs as checkboxes: one for a one-tab Show, up to 12 for Gallery and Tabs               |
+| `CardsOptions.tsx`        | Which Cards (board, column, type, Hide Done Cards, sort, how many) and Fields (each slot's select)  |
 | `ConnectedPreview.tsx`    | The section drawn in the site's theme in a shadow root at the sheet's width                         |
 | `ConnectedFrom.tsx`       | The Design panel's From: the source, Live, the choices, Edit in, Refresh, Change Source, Disconnect |
 | `connect-draft.ts`        | The sheet's draft (the picked item and its choices) and the link it makes                           |
@@ -19,9 +21,14 @@ Code: `apps/live/components/site/connected/`.
 | `live-badge.ts`           | The canvas's Live badge and the Updated pill, as rules in the frame's own style                     |
 | `disconnect.ts`           | `disconnectedSection`: the ordinary section Disconnect leaves, from the last read                   |
 
-- The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Sites), each a variant tile drawn
+- The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Sites, Diagrams, Cards, Slides,
+  Infographics), each a variant tile drawn
   with sample content; inserting one inserts the section unconnected and opens the sheet aimed at it
   (`setSiteEditor({ panel: 'connect', connectFor: sectionId })`).
+- The sheet asks `connectedApi.diagramTabs` once a diagram is picked (its tabs, the first ticked) and
+  `connectedApi.planCards` once a plan is picked for Cards (its boards, types and fields), kept in the draft as a
+  form's choices are. A slot's select lists Automatic (naming the field it picks), None, then the fields its slot
+  takes; a change writes `slots` at once and reads nothing again (slots, sort and count are drawn).
 - `renderEditorPage(site, pageId, connected)`: connected sections' cache entries also key on their content object, so
   a read redraws only their sections.
 - What a connected section read carries no `data-node`, so a double press there types into nothing; its heading

@@ -12,7 +12,8 @@ Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the 
 **Quotes**, Call to Action is **Action**, the rest their own name) and a one-line **blurb** saying what it is for
 ("What it does, point by point, each with an icon or a picture."), its flyout's line. A site has one header and one footer, shown on every page
 ([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
-kept. Then the **Connected** group, Articles, Docs, Forms and Sites (`CONNECTED_LIBRARY_KINDS`): each tile is drawn
+kept. Then the **Connected** group, Articles, Docs, Forms, Sites, Diagrams, Cards, Slides and Infographics
+(`CONNECTED_LIBRARY_KINDS`): each tile is drawn
 with sample content, and inserting one opens Connect Content for it
 ([Connected content](../050-connected-content/connected-content.md)).
 
@@ -243,7 +244,9 @@ is in the bar, so nothing keeps it reachable.
   its gallery with that kind open.
 - **Saved**, in More with its count: the site's saved components as preview cards, grouped down the side by kind,
   inserted the same way (not draggable).
-- **Connected**, in More: a gallery of Articles, Docs, Forms and Sites, six layouts or more each, every card
+- **Connected**, in More: a gallery of Articles, Docs, Forms, Sites, Diagrams (a livediagram diagram's tabs), Cards
+  (a liveplanner plan's cards, its fields mapped: a menu, a stock list, reminders), Slides (a livedocuments deck) and
+  Infographics (a livedocuments infographic), six layouts or more each, every card
   one **Show** with a glyph of its own; a card's preview draws sample content in that Show, and inserting one opens
   Connect Content with that Show chosen ([Connected content](../050-connected-content/connected-content.md)
   "Layouts"). A connected section's Look chips are its kind's Shows: choosing one changes the link's Show with it.

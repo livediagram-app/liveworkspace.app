@@ -16,6 +16,8 @@ Derived from [Connected content](../connected-content.md) "Reading a source" and
 | `docs.ts`     | A knowledgebase's tree and tabs to `ConnectedDocsPage[]`                                        |
 | `forms.ts`    | liveplanner's `PublicForm` to fields, with the types the site can't draw in `skipped`           |
 | `site.ts`     | A site's pages to pictures (the SVG export, stored by the caller)                               |
+| `pictures.ts` | Diagram tabs, slides and infographic pages to pictures (each app's `render.svg`)                |
+| `cards.ts`    | A plan's outline and items to `ConnectedCards`; the slot rules (`autoSlots`, `resolveSlots`)    |
 | `slug.ts`     | `slugOf(title, taken)`                                                                          |
 | `version.ts`  | `contentVersion(content)`                                                                       |
 | `fixtures.ts` | `fixtureReader()`: the same answers from fixed sources, for tests and local runs only           |
@@ -34,6 +36,13 @@ init) => Promise<Response> /* an app's api */, names: (ownerIds) => Promise<Reco
 | `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                       |
 | `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                      |
 | `read(source)` design       | grant; `GET /api/sites/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                   |
+| `diagramTabs(diagramId)`    | grant; `GET /api/<items>/:id/tabs` (livediagram)                                                                                               |
+| `read(source)` diagram      | grant; `GET /api/<items>/:id/tabs`; `GET /api/<items>/:id/tabs/:tabId/render.svg` per chosen tab still there                                   |
+| `read(source)` deck         | grant; `GET /api/<items>/:id` (its deck: slides' order, notes, hidden), the first tab; `render.svg?page=<n>` per slide page                    |
+| `read(source)` infographic  | grant; the first tab; `GET /api/<items>/:id/tabs/:tabId/render.svg?page=<n>` per infographic page                                              |
+| `cardsOutline(planId)`      | grant; `GET /api/projects/:id/plan`: `{ boards, types, fields }`                                                                               |
+| `read(source)` cards        | grant; `GET /api/projects/:id/plan` and `GET /api/projects/:id/items`, filtered, in board order, 100 at most                                   |
+| `cardPictureIds(planId)`    | grant; `GET /api/projects/:id/items`: every Image field's id and each card's cover attachment                                                  |
 
 A grant is asked once per item a read, kept for its lifetime less a minute. A refusal maps to `ReadFailure`:
 `signed_out` (401), `no_access` (the index's 403 or 404), `gone` (the item in the Trash or deleted), `not_published`
@@ -49,12 +58,15 @@ token, a workbench session, a guest and a link visitor are `401 signed_out` ("Si
 | `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                                                                                  |
 | `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
 | `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
+| `GET  /api/connected/diagram-tabs?diagramId=`     | `{ tabs: { id, name }[] }`                                                                                                                   |
+| `GET  /api/connected/plan-cards?planId=`          | `{ boards: { id, name, columns, types }[], types: { id, label }[], fields: { id, label, kind }[] }`                                          |
 | `GET  /api/connected/wireframe?siteId=&pageId=`   | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
 | `GET  /api/connected/picture?item=&image=[&tab=]` | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
+| `GET  /api/connected/picture?plan=&image=`        | A card's picture for the editor: only one of the plan's cards shows (`cardPictureIds`)                                                       |
 | `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
 
 - The index is reached through the `INDEX` binding, the apps through their bindings when present
-  (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`), else their public origins
+  (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`, `LIVEDIAGRAM_API`), else their public origins
   (`*_API_ORIGIN` vars, production's by default).
 - `CONNECTED_FIXTURES = "true"` (local only, never in a deployed toml) answers every door from `fixtureReader()`
   without a bearer, so the editor's sheet and canvas can be driven with no other app running.
@@ -69,8 +81,8 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 
 - A failure stops the publish: `422 checks_failed` with one `connected_unreadable` problem per section, naming its
   page and source; nothing is uploaded.
-- Covers, the pictures in an article's or docs page's writing (`pictures`) and design pages become the build's
-  pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
+- Covers, the pictures in an article's or docs page's writing (`pictures`), a card's pictures (its `image` and
+  `attachments` values) and design pages become the build's pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
   read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a site page's SVG is stored once by its hash
   (`sites/<siteId>/media/<sha>`) and named `connected:design/<itemId>/<pageId>`.
 - `BuildInput.connected` carries the content by section id; the build never reads.
@@ -85,7 +97,10 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
   section's own page). A generated route that clashes with a page of the site is left out with a warning
   (`route_clash`).
 - `SiteRenderer` becomes `(site, pageId, options?: { connected, item })`.
-- Extra files: `<route>/feed.xml` per Articles section with posts, `<docs base>/search.json` per Docs section, and
+- A diagram tab's, slide's and infographic page's SVG moves out of its `data:` address into
+  `/_assets/<diagram|slide|infographic>.<hash>.svg`, as a design page's does.
+- Extra files: `<route>/feed.xml` per Articles section with posts, `/_assets/diagram-zoom.<hash>.js` on pages with
+  a Zoomable diagram, `/_assets/deck.<hash>.js` on pages with a Slideshow or a Split deck, `<docs base>/search.json` per Docs section, and
   `/_assets/docs-search.<hash>.js` and `/_assets/form.<hash>.js` (from `scripts.ts`), linked with `defer` only on
   the pages that need them. `/_host/forms.json` lists the form codes the build posts to (the host reads it; it is
   never served).
@@ -107,6 +122,8 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 ## Tests
 
 `packages/connected-content`: `reader.test.ts` (every call over a fake fetch: grants, refusals, bounds, timeouts),
+`pictures-read.test.ts` and `cards.test.ts` (tabs, slides and pages read and bounded, notes only for Featured, cards
+filtered, ordered and written, people left out, the slot rules),
 `articles.test.ts`, `docs.test.ts`, `forms.test.ts`, `slug.test.ts`. `apps/api`: `connected-routes.test.ts` (who may,
 fixtures mode), `publish-connected.test.ts` (read failures stop a publish, content reaches the build, the changes
 count). `site-build`: `connected-build.test.ts` (posts, feed, docs pages, search index, scripts only where used,
