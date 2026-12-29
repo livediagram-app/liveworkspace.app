@@ -203,6 +203,9 @@ shows is what publishes. The build wraps what it draws in the page around it and
 - Every picture is served in widths it needs (`srcset` at 480, 768, 1080, 1440 and 1920 pixels, never wider than its
   original) with `sizes` from its column, and modern formats where the visitor's browser takes them
   ([Hosting](hosting.md) "Pictures").
+- A livesites picture (`/api/images/<id>`) publishes only when it is the owner's or the site may serve it (its
+  placement grants, [Images](../009-elements/images.md) "Placement grants"), exactly what the editor shows: an id
+  pasted into a site never copies someone else's picture to the web.
 - A picture or video from the web is read only through the platform's SSRF-safe fetch (api-kit `fetchPublicBytes`,
   liveworkspace architecture.md "Fetching a URL someone gave"): https on port 443 to a public address, no
   credentials in the link, every redirect checked the same way (at most 3), 15 s and 25 MB at most.

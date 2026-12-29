@@ -18,8 +18,8 @@ import {
   type PublishStatus,
 } from '@livesites/api-schema/publish';
 import { getParticipant } from '../accounts/profiles';
-import { getSiteMeta } from '../db';
-import { siteImageIds, mediaClient, mediaOwner } from '../media';
+import { getSiteMeta, publishablePlacedImageIds } from '../db';
+import { mediaClient, mediaOwner } from '../media';
 import { json } from '../responses';
 import type { Env, SiteEnv } from '../types';
 import { grantOn, readOptionalBody, type SiteRouteContext } from '../routes/context';
@@ -220,7 +220,7 @@ export async function handlePublishRoutes(ctx: SiteRouteContext): Promise<Respon
       const body = await readOptionalBody(request);
       const name = typeof body.name === 'string' ? body.name : undefined;
       // A first publish's address may be changed only by the owner later; claiming one is an Editor's first publish.
-      pc.pictures = { ...pc.pictures, placed: new Set(await siteImageIds(env, siteId)) };
+      pc.pictures = { ...pc.pictures, placed: await publishablePlacedImageIds(env, siteId) };
       // Connected sources are read as the person publishing (connected-content.md "Publishing").
       pc.connected = readerFor(env, ctx.bearer);
       const by = ctx.verifiedUserId!;

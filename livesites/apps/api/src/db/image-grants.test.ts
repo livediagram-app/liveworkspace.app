@@ -14,6 +14,7 @@ import {
   grantPlacedImages,
   imageOwners,
   servableImageIds,
+  publishablePlacedImageIds,
 } from './image-grants';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
@@ -87,6 +88,16 @@ describe('siteServesImage', () => {
     mediaImages(media, await mediaOwner('guest-1'), ['g']);
     await upsertTab(db.env, 'D', tabWith('t1', 'g'), 0);
     expect(await siteServesImage(db.env, 'D', 'g')).toBe(true);
+  });
+});
+
+describe('publishablePlacedImageIds', () => {
+  it("publishes the owner's placed pictures, never someone else's id pasted in", async () => {
+    liveSite(db.sql, 'D', 'user_ada');
+    mediaImages(media, 'user_ada', ['mine']);
+    mediaImages(media, 'user_bob', ['bobs']);
+    await upsertTab(db.env, 'D', tabWith('t1', 'mine', 'bobs'), 0);
+    expect([...(await publishablePlacedImageIds(db.env, 'D'))]).toEqual(['mine']);
   });
 });
 

@@ -16,7 +16,7 @@ import {
   type ImageGrantItem,
 } from '@liveworkspace/index-app';
 import { teamPeople } from '../accounts/notify';
-import { mediaClient, mediaOwner } from '../media';
+import { mediaClient, mediaOwner, siteImageIds } from '../media';
 import type { SiteEnv } from '../types';
 
 // One per isolate, so a team's people are remembered across sites and requests. The service's and accounts'
@@ -80,6 +80,16 @@ export async function servableImageIds(
   const siteItem = await siteItemOf(env, siteId);
   if (!siteItem) return new Set();
   return grantsFor(env).servableImageIds(sqlOf(env), siteItem, ids, pendingEditKeys(env, siteId));
+}
+
+// The pictures a publish may copy to the public site by id whoever uploaded them: those the site places (its
+// reference index) AND may serve, exactly what its editor shows. A reference alone would let anyone who learnt an
+// image's id write it into their own site and publish its bytes (docs/specs/040-publishing/publishing.md "Pictures").
+export async function publishablePlacedImageIds(
+  env: SiteEnv,
+  siteId: string,
+): Promise<Set<string>> {
+  return servableImageIds(env, siteId, await siteImageIds(env, siteId));
 }
 
 // The byte endpoint's share check: the site places image `imageId` (a tab-scoped visitor's tab only), answered
