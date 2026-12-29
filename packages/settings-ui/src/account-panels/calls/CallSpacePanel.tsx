@@ -1,8 +1,8 @@
 'use client';
 
 // Settings › Calls › Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): where Call
-// opens in every app. A new Space for each call (the default), a new Meeting for each call (Work Tracker 1937), or one
-// of the person's own or their teams' livehuddle Spaces, each with its preview. A choice that can't be used any more shows as Unavailable until another is made.
+// opens in every app. A new Meeting for each call (Work Tracker 1937; the default and first since Work Tracker 2032), a
+// new Space for each call, or one of the person's own or their teams' livehuddle Spaces, each with its preview. A choice that can't be used any more shows as Unavailable until another is made.
 // Drawn in place wherever a signed-in account opens Settings, its own chunk.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CALL_SPACE_MEETING, type Item } from '@liveworkspace/index-client';
@@ -208,28 +208,6 @@ export function CallSpacePanel({
       <div role="radiogroup" aria-label="Calls Open In" className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <Choice
-            checked={value === null}
-            onSelect={() => pick(null)}
-            label="A New Space for Each Call"
-            testId="default"
-            className="flex-row items-center gap-3 p-3 pr-10"
-          >
-            <span
-              aria-hidden
-              className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white"
-            >
-              <PlusGlyph />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-slate-900 dark:text-white">
-                A New Space for Each Call
-              </span>
-              <span className="block text-xs text-slate-600 dark:text-slate-400">
-                Default. Each item gets a Space of its own, named after it.
-              </span>
-            </span>
-          </Choice>
-          <Choice
             checked={value === CALL_SPACE_MEETING}
             onSelect={() => pick(CALL_SPACE_MEETING)}
             label="A New Meeting for Each Call"
@@ -247,7 +225,29 @@ export function CallSpacePanel({
                 A New Meeting for Each Call
               </span>
               <span className="block text-xs text-slate-600 dark:text-slate-400">
-                Each call is a plain video call, the item pinned large.
+                Default. Each call is a plain video call, the item pinned large.
+              </span>
+            </span>
+          </Choice>
+          <Choice
+            checked={value === null}
+            onSelect={() => pick(null)}
+            label="A New Space for Each Call"
+            testId="new"
+            className="flex-row items-center gap-3 p-3 pr-10"
+          >
+            <span
+              aria-hidden
+              className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white"
+            >
+              <PlusGlyph />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                A New Space for Each Call
+              </span>
+              <span className="block text-xs text-slate-600 dark:text-slate-400">
+                Each item gets a Space of its own, named after it.
               </span>
             </span>
           </Choice>

@@ -47,7 +47,8 @@ sees the call and can join."
   head (Work Tracker 1608), and the item already on the Screen, each
   person seeing it with their own access. The index asks the template door for it with `screen: {app, itemId, name}`
   ([kits.md](kits.md) "The apps' door"). A call in a Calls Space leaves that Space as it is.
-- **A new Meeting** (Work Tracker 1937). A call started in A New Meeting is made the same way, by the same door, but
+- **A new Meeting** (Work Tracker 1937; what Call starts by default since Work Tracker 2032, [Your Calls
+  Space](#your-calls-space)). A call started in A New Meeting is made the same way, by the same door, but
   from livehuddle's blank Space (`ITEM_CALL_MEETING_TEMPLATE`, `blank-session`: its one tab and the Avatar Pad, so
   everyone has a spot) with `opensAs: 'meeting'`, so its tab carries `opensAs: 'meeting'` as `/new?as=meeting` makes
   one. It has no Screen: the item is the Meeting's own pinned tile instead ([Calls from other
@@ -75,25 +76,25 @@ radius); on a phone, from the Apps drawer's Call tile, it is a sheet rising from
 
 - **Header**: the meeting art's band, "Start a Call", and "About <item title>".
 - **Where to Meet**: one choice, as a list of rows, each a native radio so the arrow keys move between them:
-  **A New Space** ("Made for this call, named after the <noun>") first, **A New Meeting** ("A plain video call, the
-  <noun> pinned large") under it, then the person's choosable livehuddle Spaces (the [Calls Space](#your-calls-space) picker's list: owned or the team's, most recently changed first), each
+  **A New Meeting** ("A plain video call, the <noun> pinned large") first, **A New Space** ("Made for this call,
+  named after the <noun>") under it (Work Tracker 2032: the default first), then the person's choosable livehuddle Spaces (the [Calls Space](#your-calls-space) picker's list: owned or the team's, most recently changed first), each
   with its preview, its name and "Your Space" or "Team Space". A search field shows from 7 Spaces; the list scrolls
   inside the popover.
 - **Preselected from the setting.** The person's **Calls Open In** is chosen when it opens, its Space marked "Your
-  Calls Space" (A New Space, marked "Default", when it is unset or Default; A New Meeting, marked "Your Choice", when
-  the setting is A New Meeting for Each Call). A setting that is Unavailable leaves A New Space chosen and says so
+  Calls Space" (A New Meeting, marked "Default", when it is unset; A New Meeting, marked "Your Choice", when the
+  setting is A New Meeting for Each Call; A New Space, marked "Your Choice", when it is A New Space for Each Call). A setting that is Unavailable leaves A New Space chosen and says so
   ("Your Calls Space isn't available, so a new Space is chosen.").
 - **For this call only.** Choosing another row changes only this call: the setting is never written. Under the list:
   "For this call only. Change where calls open in Settings › Calls."
-- **Start Call** (the primary button, last) starts the call as above with the chosen row: A New Space starts it as
-  the default does even when a Calls Space is set; A New Meeting starts a [new-Meeting call](#starting) whatever the
+- **Start Call** (the primary button, last) starts the call as above with the chosen row: A New Space starts it in a
+  new Space even when a Calls Space is set; A New Meeting starts a [new-Meeting call](#starting) whatever the
   setting says; a Space starts it there, checked as any Calls Space is
   ([below](#your-calls-space)). Enter in the popover is Start Call. **Cancel**, Escape, the close, or a press outside
   it closes it with nothing started.
-- **While the Spaces load** the rows they will fill pulse, and A New Space and Start Call already work; a list kept
+- **While the Spaces load** the rows they will fill pulse, and A New Meeting, A New Space and Start Call already work; a list kept
   from an earlier open this page shows at once and is read again behind it. **A list that can't load** says "Your
   Spaces couldn't be loaded." with Try Again, and Start Call still starts in the chosen place (the setting's Space,
-  named "Your Calls Space", or A New Space). **No Spaces** shows A New Space alone and "Make a Space in livehuddle to
+  named "Your Calls Space", A New Meeting or A New Space). **No Spaces** shows A New Meeting and A New Space alone and "Make a Space in livehuddle to
   meet in it."
 - **Starting**: Start Call says "Starting" and is disabled until the index answers; the popover closes once the tab
   is open, and the toasts are those above.
@@ -108,15 +109,20 @@ radius); on a phone, from the Apps drawer's Call tile, it is a sheet rising from
 a person's Call opens (Work Tracker 1409). It is one setting on the account, the `all` scope's `callSpace`
 ([accounts.md](../003-accounts/accounts.md#scopes)), so it follows them to every app and every device.
 
-- **A New Space for Each Call** is the default, and what an unset setting means: Call makes a Space for the item as
-  above, exactly as before the setting existed. Picking it again stores an **empty choice** (`''`), never a deleted
-  key: each editor lays the account's settings over its own saved copy, so only a value overwrites a Space an editor
-  still holds from before. An empty choice reads, and starts a call, exactly as an unset one.
-- **A New Meeting for Each Call** (Work Tracker 1937), beside it: "Each call is a plain video call, the item pinned
-  large." It stores `@meeting` (`CALL_SPACE_MEETING`), a value no Space id can be (an id has no `@`), so it is still
-  one choice on the one key. An editor from before it reads `@meeting` as no Space, so its Call starts A New Space,
-  never a broken call; any other value that is no Space id reads as Default too. The popover preselects A New Meeting
-  for it, and Call starts with `{meeting: true}`.
+The panel lists **A New Meeting for Each Call** first, **A New Space for Each Call** beside it, then the person's
+Spaces (Work Tracker 2032).
+
+- **A New Meeting for Each Call** (Work Tracker 1937) is the default, and what an unset setting means (Work Tracker
+  2032; before it the default was A New Space): "Default. Each call is a plain video call, the item pinned large."
+  Picking it stores `@meeting` (`CALL_SPACE_MEETING`), a value no Space id can be (an id has no `@`), so it is still
+  one choice on the one key. Unset, or any stored value that is neither `''`, `@meeting` nor a Space id, reads as it.
+  The popover preselects A New Meeting for it, and Call starts with `{meeting: true}`.
+- **A New Space for Each Call**, beside it: "Each item gets a Space of its own, named after it." Call makes a Space for
+  the item as above. Picking it stores an **empty choice** (`''`), never a deleted key: each editor lays the account's
+  settings over its own saved copy, so only a value overwrites a Space an editor still holds from before. The empty
+  choice has been what picking it stored since the setting existed (Work Tracker 1409), and nothing else writes it, so
+  it marks a person who chose a new Space: they keep it when the default changes, while an account that never chose
+  (no key) moves to A New Meeting. No stored value is rewritten.
 - **One of my Spaces**: the picker lists the person's livehuddle Spaces they can choose, each with its name, its
   preview and whose space it is in (Yours, or a team's), the most recently changed first, at most
   `CALL_SPACES_LISTED` (200). A Space can be chosen when the person **owns it or it is their team's** (they reach it as
@@ -128,14 +134,14 @@ a person's Call opens (Work Tracker 1409). It is one setting on the account, the
   lands in the same Space. The Space keeps its own name; nothing in it is changed or moved.
 - **One call an item still holds.** A live call about the item is joined, never restarted, whatever the setting says.
 - **A Space holds one item's call at a time.** When the chosen Space is in a live call about another item, the call
-  gets a Space of its own, as the default does, and a toast says "Your Calls Space is in another call, so this call
+  gets a Space of its own, as A New Space does, and a toast says "Your Calls Space is in another call, so this call
   has a Space of its own." The other call is never taken over.
 - **People already in the Space**, working or meeting with no call, are in the call once it starts: they count in the
   item's pill, and the item's readers can join them. Choosing a Space is choosing to meet there.
 - **Unavailable.** A Space that was deleted, archived or trashed, or that the person can no longer choose (they left
-  the team, the Space changed hands), is skipped: Call makes a new Space as the default does, and a toast says "Your
+  the team, the Space changed hands), is skipped: Call makes a new Space as A New Space does, and a toast says "Your
   Calls Space isn't available, so this call has a new Space. Choose another in Settings › Calls." Settings shows the
-  choice as **Unavailable** with the same reason, until another is chosen or Default is picked again.
+  choice as **Unavailable** with the same reason, until another is chosen.
 - **Who gets in.** Joining is the same as for any call: the index hands the way in only to someone it has just found
   can read the item. The way in to a Calls Space is **one link of its own for calls**, a Participant link the index
   makes on the Space the first time and reuses after, which stops working `CALL_SPACE_LINK_DAYS` (7) days after the

@@ -39,11 +39,16 @@ export const ITEM_CALL_SUMMARY_TITLE_MAX = 200;
 export const ITEM_CALL_APP = 'livehuddle' as const satisfies App;
 
 // Your Calls Space (item-calls.md "Your Calls Space"): where a person's Call opens, when they chose one.
-/** The `all` scope's key for it (@liveworkspace/settings ALL_SETTING_KEYS): a livehuddle Space's id, absent for Default. */
+/** The `all` scope's key for it (@liveworkspace/settings ALL_SETTING_KEYS): a livehuddle Space's id, `@meeting`, `''`
+ *  for A New Space, absent when never chosen. */
 export const CALL_SPACE_SETTING = 'callSpace';
-/** The setting's value for A New Meeting for Each Call (Work Tracker 1937). No Space id can be it (an id has no `@`), so
- *  `readCallSpaceSetting`, and every editor from before it, read it as Default: their Call starts A New Space. */
+/** The setting's value for A New Meeting for Each Call (Work Tracker 1937), the default since Work Tracker 2032. No
+ *  Space id can be it (an id has no `@`), so `readCallSpaceSetting` reads it as no Space. */
 export const CALL_SPACE_MEETING = '@meeting';
+/** The setting's value for A New Space for Each Call: an empty choice, never a deleted key, so it overwrites a Space an
+ *  editor's own saved copy still holds. All that picking it has stored since the setting began (Work Tracker 1409), so it
+ *  tells a person who chose a new Space from one who never chose. */
+export const CALL_SPACE_NEW = '';
 /** Where a call opens: A New Space (null), A New Meeting (`CALL_SPACE_MEETING`), or a livehuddle Space's id. */
 export type CallPlace = string | null;
 /** Spaces Settings › Calls lists to choose from. */
@@ -146,7 +151,7 @@ export function readItemCallAsk(raw: unknown): ItemCallAsk | null {
   const attempt = readAttempt(raw.attempt);
   if (attempt === null) return null;
   const named = attempt ? { attempt } : {};
-  // '' is Default as the setting stores it (readCallSpaceSetting), so it asks for no Space.
+  // '' is A New Space as the setting stores it (CALL_SPACE_NEW), so it asks for no Space.
   const none = space === undefined || space === null || space === '';
   if (meeting !== undefined && meeting !== null)
     return meeting === true && none ? { meeting, ...named } : null;
@@ -162,11 +167,17 @@ export function readCallSpaceSetting(
   return isId(value) ? value : null;
 }
 
-/** Where the person's Call opens, from their preferences: A New Meeting, their Calls Space, or null for Default. */
+/** Where the person's Call opens, from their preferences: their Calls Space, null for A New Space (they stored `''`),
+ *  else A New Meeting, the default (Work Tracker 2032): unset, `@meeting`, or any value that is none of these. */
 export function readCallPlace(prefs: Readonly<Record<string, unknown>> | null): CallPlace {
-  return prefs?.[CALL_SPACE_SETTING] === CALL_SPACE_MEETING
-    ? CALL_SPACE_MEETING
-    : readCallSpaceSetting(prefs);
+  if (prefs?.[CALL_SPACE_SETTING] === CALL_SPACE_NEW) return null;
+  return readCallSpaceSetting(prefs) ?? CALL_SPACE_MEETING;
+}
+
+/** Whether the person picked where their calls open (`''`, `@meeting` or a Space id), not left it at the default. */
+export function isCallPlaceChosen(prefs: Readonly<Record<string, unknown>> | null): boolean {
+  const value = prefs?.[CALL_SPACE_SETTING];
+  return value === CALL_SPACE_NEW || value === CALL_SPACE_MEETING || isId(value);
 }
 
 /** A start's body for a place: `{meeting: true}`, `{space}`, or none for A New Space. */

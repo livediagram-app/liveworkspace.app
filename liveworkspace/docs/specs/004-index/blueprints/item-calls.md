@@ -10,7 +10,7 @@ a second for Calls Spaces (`0033_item_calls_spaces.sql`, below) and a third for 
 ## Flow
 
 ```
-item's editor: Call ── the Start a Call popover (where: A New Space or a Space)
+item's editor: Call ── the Start a Call popover (where: A New Meeting, A New Space or a Space)
    └─ Start Call ── window.open('', 'lw-call-<item>') (an empty tab, named) ──┐
    └─ POST /api/index/items/:item/calls {} ─▶ index (person, account)            │
         limiter `item-call:<person>`; loadItem(view) as the person (share code)  │
@@ -59,8 +59,10 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
   new-Meeting start sends `opensAs: 'meeting'` with it and no `screen`).
 - `CALL_SPACE_SETTING` (`callSpace`, the `all` scope's key), `CALL_SPACES_LISTED` (200), `CALL_SPACE_LINK_DAYS` (7),
   `readCallSpaceSetting(prefs)` (a stored id, else null), `CALL_SPACE_MEETING` (`@meeting`, A New Meeting for Each
-  Call: never an id, so `readCallSpaceSetting` and every editor from before read it as null, Default) and
-  `readCallPlace(prefs)` (`CALL_SPACE_MEETING`, a stored id, else null), the `CallPlace` the popover and Settings hold.
+  Call: never an id, so `readCallSpaceSetting` reads it as null), `readCallPlace(prefs)` (a stored id; null for the
+  stored `''`, A New Space for Each Call; else `CALL_SPACE_MEETING`, the default since Work Tracker 2032, for an unset
+  key, `@meeting` or any other value), the `CallPlace` the popover and Settings hold, and `isCallPlaceChosen(prefs)`
+  (true for a stored `''`, `@meeting` or id: the person picked it, which the popover's badge says).
 - `IndexClient.startItemCall(itemId, share, place)`: `place` `CALL_SPACE_MEETING` sends `{meeting: true}`, an id
   `{space}`, null `{}`.
 - `IndexClient.keepCallSpace(spaceId)` (`POST /items/:space/call/keep`, 204): the Space chosen as the Calls Space
@@ -210,13 +212,15 @@ owner_id, team_id`; a row back means it moved, and then one batch writes the `tr
 
 - `callSpace` is in `ALL_SETTING_KEYS` and `ACCOUNT_KEYS` (`@liveworkspace/settings/account` `CALL_SPACE_KEY`), so an
   editor's write sends it to `all` and its own Settings never shows it twice. `AccountSection.set` takes any stored
-  value (`StoredValue`); Default writes `''` (an empty choice, not a deleted key, so it overwrites the copy each editor
-  merges under the account's), which `readCallSpaceSetting` and `readItemCallAsk` read as unset. `ownToggleSetter` passes a non-boolean to its fallback.
+  value (`StoredValue`); A New Space for Each Call writes `''` (an empty choice, not a deleted key, so it overwrites
+  the copy each editor merges under the account's), which `readCallSpaceSetting` and `readItemCallAsk` read as no
+  Space and `readCallPlace` as null, A New Space; an unset key reads as the default, A New Meeting (Work Tracker 2032).
+  `''` is all Default wrote from Work Tracker 1409 on, so accounts that picked a new Space keep it, with no migration. `ownToggleSetter` passes a non-boolean to its fallback.
 - `account-panels/calls/`: `CallSpacePanel` (its own chunk, `accountPanels`' `renderCalls`), drawn in the account's
   **Calls** category (tile `calls`, cyan, a camera) only when the host hands a `callSpaces` door:
   `{list(): Promise<Item[] | null>, token(): Promise<string | null>, keep?(id): Promise<void>}`. Choosing a Space
   calls `keep` (`IndexClient.keepCallSpace`, best effort, a failure ignored), so a Space made by Call that becomes the
-  Calls Space is kept; Default calls nothing. The editors' host (workbench
+  Calls Space is kept; A New Space and A New Meeting call nothing. The editors' host (workbench
   `settings-panel-host.tsx`) lists with its `indexClient`, liveworkspace.app's with the Explorer's client
   (`workspaceToken`); both `listItems({app: livehuddle, view: all, limit: CALL_SPACES_LISTED})`, kept to `access ===
 edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews/items/:id?v=&appearance=` on the
@@ -224,8 +228,9 @@ edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews
   panel, disconnected when it goes), each version once, at most 3 at once, as blob URLs revoked when the panel goes.
 - A stored id not among the listed (with fewer than `CALL_SPACES_LISTED` listed) is **Unavailable**;
   `CALL_SPACE_MEETING` never is (`isUnavailable`).
-- `CallSpaceChoice.value` is `readCallPlace(all)`. The panel's second card, **A New Meeting for Each Call**
-  (`data-call-space="meeting"`, a violet tile with the grid glyph), writes `CALL_SPACE_MEETING` and calls no `keep`.
+- `CallSpaceChoice.value` is `readCallPlace(all)`. The panel's first card, **A New Meeting for Each Call**
+  (`data-call-space="meeting"`, a violet tile with the grid glyph, "Default."), writes `CALL_SPACE_MEETING` and calls
+  no `keep`; the second, **A New Space for Each Call** (`data-call-space="new"`, cyan with the plus), writes `''`.
 
 ## Every editor's Call
 
@@ -239,9 +244,10 @@ edit` and no `sharedVia` (`choosableSpaces`). Each preview is `GET /api/previews
 - The rows are `listCallSpaces()` (the Settings host's read, `listItems({app: livehuddle, view: all, limit:
 CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpacePreviews`, both from
   `@liveworkspace/settings-ui/call-spaces`. The last list is kept for the page and shown at once on the next open,
-  read again behind it. The chosen row starts as `readCallPlace(workbench.readPreferences())` (A New Space when
-  null or `isUnavailable`; A New Meeting, `data-start-call-row="meeting"`, marked "Your Choice", for
-  `CALL_SPACE_MEETING`); a change is the popover's state alone, never a settings write.
+  read again behind it. The rows run A New Meeting (`data-start-call-row="meeting"`), A New Space
+  (`data-start-call-row="new"`), then the Spaces. The chosen row starts as `readCallPlace(workbench.readPreferences())`
+  (A New Space for null or `isUnavailable`; A New Meeting for `CALL_SPACE_MEETING`), its badge "Your Choice" when
+  `isCallPlaceChosen`, else "Default" on A New Meeting); a change is the popover's state alone, never a settings write.
 - Start Call calls `startCall(source, indexClient, chosen)` inside its submit handler, so `window.open` runs in the
   press before any await (popup blockers); `chosen` is `CALL_SPACE_MEETING` for A New Meeting, null for A New Space, which the index starts as the default
   whatever the setting says. `fallback` answers an info toast (`callFallbackWords`), the call opening all the same.
@@ -296,7 +302,7 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   archived, someone else's or link-only Space falls back `unavailable`; a Space in another live call falls back
   `busy`; a guest still refused; the room's push after the grace ignored; the migration keeps every row.
 - Calls Space (settings-ui, workbench): the picker's states (loading, empty, list, chosen, unavailable, error) and
-  writes; Default writes `''`, and a stale local Space under it reads as Default; the button sends the setting and toasts a fallback.
+  writes; A New Space writes `''`, and a stale local Space under it reads as A New Space; unset reads as A New Meeting; the button sends the setting and toasts a fallback.
 - index: start (a new call; the live call joined; a guest refused; a Space refused; the template door failing),
   read (a guest with the link; summary and plan hidden from a reader who can't open them), call-people (names merged
   and capped, the count's moves told once, a second app refused), summary (the host alone; a knowledgebase the host
@@ -306,7 +312,7 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
 - livehuddle: the room's push settles and pushes once, only for a call; the door, its `{callId: null}` clearing; a
   404 push drops the mark.
 - workbench: the button's states (idle, live, guest, failure); Call opens the popover and starts nothing; the popover
-  preselects the setting (unset, a Space, Unavailable), a pick for this call writes no setting, A New Space sends
+  preselects the setting (unset as A New Meeting marked Default, `''` as A New Space marked Your Choice, a Space, Unavailable), a pick for this call writes no setting, A New Space sends
   null over a set Space, Cancel, Escape and a press outside start nothing, Enter starts, the Spaces' loading, empty
   and error states, the phone tile opens it with no anchor; Join and Start open the named tab, Meetings' screen
   (the live call pinned with Join, the day groups, a row opening the meeting and Back and Escape returning, the

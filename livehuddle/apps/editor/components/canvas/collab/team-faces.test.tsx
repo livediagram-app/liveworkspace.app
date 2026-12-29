@@ -377,7 +377,9 @@ describe('the Suggestion Box', () => {
     const note = (id: string) => ({ id, text: `Note ${id}`, day: '2026-11-05' });
     api.apiListSuggestions.mockResolvedValueOnce(['a', 'b', 'c', 'd'].map(note));
     render(<SuggestionBoxPanel element={box()} size="popover" />);
+    // The region opens with the panel, before its read lands: wait for the notes themselves.
     const list = await screen.findByRole('region', { name: 'Notes in the box' });
+    await within(list).findByText('Note a');
     const shown = () =>
       within(list)
         .queryAllByText(/^Note /)
@@ -431,7 +433,8 @@ describe('the Suggestion Box', () => {
     ]);
     render(<SuggestionBoxPanel element={box()} size="popover" />);
     const list = await screen.findByRole('region', { name: 'Notes in the box' });
-    expect(within(list).getByText('Standing desks')).toBeTruthy();
+    // The region opens with the panel, before its read lands: wait for the notes themselves.
+    expect(await within(list).findByText('Standing desks')).toBeTruthy();
     expect(within(list).getByText(shortDay('2026-11-05'))).toBeTruthy();
     expect(api.apiListSuggestions).toHaveBeenCalledWith(
       'owner',
