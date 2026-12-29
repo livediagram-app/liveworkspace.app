@@ -27,7 +27,10 @@ export const PUB_SITE: SiteTemplate = {
     'dog friendly',
   ],
   theme: templateTheme({
-    type: themeType('playfair-display', 'lora', 700, 1.4, { headingTracking: -0.01, baseSize: 18 }),
+    type: themeType('playfair-display', 'lora', 700, 1.36, {
+      headingTracking: -0.01,
+      baseSize: 18,
+    }),
     // Heritage: racing green on ivory by day, a brass accent on a green-black snug at night.
     palette: {
       background: '#f4f0e4',

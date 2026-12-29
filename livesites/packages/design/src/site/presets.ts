@@ -33,7 +33,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Bakeries, cafes, makers',
     theme: {
       preset: 'warm-craft',
-      type: type('fraunces', 'inter', 400, 1.5, { headingTracking: -0.035 }),
+      type: type('fraunces', 'inter', 400, 1.4, { headingTracking: -0.035 }),
       palette: {
         background: '#f6efe4',
         surface: '#fbf7f0',
@@ -61,7 +61,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Studios, architects, loud launches',
     theme: {
       preset: 'brutal',
-      type: type('archivo', 'archivo', 900, 1.62, {
+      type: type('archivo', 'archivo', 900, 1.4, {
         headingUpper: true,
         headingTracking: -0.03,
         baseSize: 17,
@@ -84,7 +84,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Portfolios, photographers, artists',
     theme: {
       preset: 'gallery',
-      type: type('instrument-serif', 'inter', 400, 1.55, { headingTracking: -0.02 }),
+      type: type('instrument-serif', 'inter', 400, 1.4, { headingTracking: -0.02 }),
       palette: {
         background: '#ffffff',
         surface: '#f3f3f1',
@@ -103,7 +103,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Journals, magazines, long reads',
     theme: {
       preset: 'broadsheet',
-      type: type('playfair-display', 'source-serif-4', 700, 1.42, {
+      type: type('playfair-display', 'source-serif-4', 700, 1.38, {
         headingTracking: -0.015,
         baseSize: 18,
       }),
@@ -163,7 +163,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Events, music, after dark',
     theme: {
       preset: 'night',
-      type: type('syne', 'manrope', 700, 1.45, { headingTracking: -0.03 }),
+      type: type('syne', 'manrope', 700, 1.4, { headingTracking: -0.03 }),
       palette: {
         background: '#0b0f14',
         surface: '#151b23',
@@ -210,7 +210,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Florists, gardens, weddings',
     theme: {
       preset: 'botanical',
-      type: type('cormorant-garamond', 'work-sans', 600, 1.5, { headingTracking: -0.01 }),
+      type: type('cormorant-garamond', 'work-sans', 600, 1.41, { headingTracking: -0.01 }),
       palette: {
         background: '#f1f3ec',
         surface: '#e3e8da',
@@ -238,7 +238,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     blurb: 'Travel, hotels, outdoors',
     theme: {
       preset: 'coastal',
-      type: type('dm-serif-display', 'dm-sans', 400, 1.45, { headingTracking: -0.02 }),
+      type: type('dm-serif-display', 'dm-sans', 400, 1.4, { headingTracking: -0.02 }),
       palette: {
         background: '#f3f7f8',
         surface: '#e2edf0',

@@ -22,7 +22,7 @@ export const CATERING_SITE: SiteTemplate = {
     'canapés',
   ],
   theme: templateTheme({
-    type: themeType('eb-garamond', 'manrope', 500, 1.45, { headingTracking: -0.01 }),
+    type: themeType('eb-garamond', 'manrope', 500, 1.36, { headingTracking: -0.01 }),
     // Linen and sage: a pressed tablecloth, sage leaves and dark herb green type.
     palette: {
       background: '#f3f1ea',

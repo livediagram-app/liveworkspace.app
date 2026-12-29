@@ -17,7 +17,7 @@ export const PARTY_SITE: SiteTemplate = {
   category: 'Events',
   keywords: ['party', 'birthday', '40th', 'celebration', 'rsvp', 'invitation', 'anniversary'],
   theme: templateTheme({
-    type: themeType('bricolage-grotesque', 'plus-jakarta-sans', 800, 1.66, {
+    type: themeType('bricolage-grotesque', 'plus-jakarta-sans', 800, 1.36, {
       headingTracking: -0.04,
       baseSize: 18,
     }),

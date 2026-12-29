@@ -23,7 +23,7 @@ export const DENTIST_SITE: SiteTemplate = {
     'clinic',
   ],
   theme: templateTheme({
-    type: themeType('plus-jakarta-sans', 'plus-jakarta-sans', 600, 1.2, {
+    type: themeType('plus-jakarta-sans', 'plus-jakarta-sans', 600, 1.25, {
       headingTracking: -0.02,
       baseSize: 17,
     }),

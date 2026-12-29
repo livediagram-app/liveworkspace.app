@@ -22,7 +22,7 @@ export const PERSONAL_TRAINER_SITE: SiteTemplate = {
     'small group',
   ],
   theme: templateTheme({
-    type: themeType('anton', 'archivo', 400, 1.72, {
+    type: themeType('anton', 'archivo', 400, 1.41, {
       headingUpper: true,
       headingTracking: 0.01,
       baseSize: 17,

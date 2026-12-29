@@ -98,6 +98,9 @@ describe('readable type', () => {
     (_id, theme) => {
       expect(typeProblems(theme)).toEqual([]);
       expect(contrastProblems(theme)).toEqual([]);
+      // theme-studio.md "Presets": no giant headline, no giant section heading.
+      expect(textStyleSpec(theme, 'display').desktop).toBeLessThanOrEqual(96);
+      expect(textStyleSpec(theme, 'h2').desktop).toBeLessThanOrEqual(52);
     },
   );
 

@@ -28,7 +28,7 @@ export const AUTHOR_SITE: SiteTemplate = {
     'poet',
   ],
   theme: templateTheme({
-    type: themeType('eb-garamond', 'newsreader', 500, 1.4, {
+    type: themeType('eb-garamond', 'newsreader', 500, 1.33, {
       headingTracking: -0.015,
       baseSize: 19,
     }),

@@ -14,7 +14,7 @@ export const CONSULTANCY_SITE: SiteTemplate = {
   category: 'Business',
   keywords: ['consultancy', 'consultant', 'strategy', 'advisory', 'management consulting', 'board'],
   theme: templateTheme({
-    type: themeType('playfair-display', 'work-sans', 600, 1.4, {
+    type: themeType('playfair-display', 'work-sans', 600, 1.36, {
       headingTracking: -0.015,
       baseSize: 17,
     }),

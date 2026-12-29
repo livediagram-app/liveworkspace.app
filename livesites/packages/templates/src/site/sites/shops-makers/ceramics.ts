@@ -27,7 +27,7 @@ export const CERAMICS_SITE: SiteTemplate = {
     'studio',
   ],
   theme: templateTheme({
-    type: themeType('fraunces', 'ibm-plex-sans', 500, 1.5, {
+    type: themeType('fraunces', 'ibm-plex-sans', 500, 1.38, {
       headingTracking: -0.03,
       baseSize: 17,
     }),

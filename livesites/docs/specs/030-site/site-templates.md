@@ -90,7 +90,7 @@ names, the questions customers ask. Its look is its own (Themes, below).
 | florist          | Wild Stems                   | A florist, Norwich                          | Flowers, Weddings, Subscriptions, Order          | Petal pink and green                |
 | bookshop         | The Margin                   | An independent bookshop, Hay-on-Wye         | Books, Events, Book Club, Visit                  | Bookish, Caslon and red             |
 | jeweller         | Ana Lis Jewellery            | A goldsmith, Birmingham Jewellery Quarter   | Collections, Bespoke, Care, Contact              | Gallery black and gold              |
-| architect        | Quarry & Lane                | An architecture studio                      | Projects, Studio, Contact                        | Brutal preset                       |
+| architect        | Quarry & Lane                | An architecture studio                      | Projects, Studio, Contact                        | Gallery preset                      |
 | photographer     | Imogen Hale Photography      | A wedding and portrait photographer, Bath   | Portfolio, Weddings, Pricing, Contact            | Gallery white, thin serif           |
 | designer         | Theo Park                    | A brand and product designer, London        | Work, About, Contact                             | Swiss grid, one bold accent         |
 | illustrator      | Pip Marlowe                  | An illustrator, Margate                     | Portfolio, Shop, Clients, Commissions            | Colourful and hand-made             |
@@ -104,7 +104,7 @@ names, the questions customers ask. Its look is its own (Themes, below).
 | accountant       | Ledger & Co                  | Accountants for small businesses, Leicester | Services, Pricing, About, Contact                | Green ledger, tidy                  |
 | app              | Pocket Garden                | A plant-care phone app                      | Features, Pricing, Help                          | Bright leaf, round                  |
 | product-launch   | Halo Lamp                    | A hardware product's launch                 | Design, Specs, Pre-order                         | Dark, glowing                       |
-| event            | Offcut 2027                  | A design conference                         | Programme, Speakers, Venue, Tickets              | Night preset                        |
+| event            | Offcut 2027                  | A design conference                         | Programme, Speakers, Venue, Tickets              | Brutal preset                       |
 | wedding          | Rosa & Daniel                | A wedding, Lake District                    | Our Day, Travel & Stay, RSVP, Gifts              | Romantic serif, sage                |
 | meetup           | Leeds JS                     | A monthly developer meetup                  | Events, Speak, Sponsors                          | Terminal-bright                     |
 | festival         | Fieldsong Festival           | A three-day music festival, Somerset        | Line-up, Tickets, Info, Get Involved             | Festival sunset, display type       |
@@ -118,7 +118,7 @@ names, the questions customers ask. Its look is its own (Themes, below).
 | hotel            | The Linden                   | A boutique hotel and B&B, Harrogate         | Rooms, Breakfast, Offers, Book                   | Linden green, luxe serif            |
 | estate-agent     | Ashby & Wren                 | An independent estate agent, Oxford         | Buy, Sell, Let, Valuation                        | Crisp navy, modern                  |
 | tour-guide       | Old Town Walks               | Walking tours, Edinburgh                    | Tours, Private Tours, Reviews, Book              | Heritage, map                       |
-| personal         | Ines Carvalho                | A personal site and CV                      | Work, CV, Contact                                | Studio preset                       |
+| personal         | Ines Carvalho                | A personal site and CV                      | Work, CV, Contact                                | Night preset                        |
 | journal          | Weather Permitting           | A writer's journal                          | Essays, About, Subscribe                         | Broadsheet preset                   |
 | cv               | Sam Whitfield                | A one-person CV for a job search            | Experience, Projects, Contact                    | Plain, precise                      |
 | links            | Juno Reyes                   | A link-in-bio page for a creator            | Shop, Collabs                                    | Bold gradient-free pop              |
@@ -133,6 +133,11 @@ names, the questions customers ask. Its look is its own (Themes, below).
 - **No two alike:** no two templates share a palette (background and accent) or a pairing of faces with one accent.
 - **Readable:** both palettes pass the contrast check (Theme Studio's), its faces are ones Theme Studio offers, the
   body a text face, and the scale and body size are within the studio's ranges, so the person can keep editing it.
+- **Sized to its words** (Thomas, 2026-12-29: "giant text and poor layouts"): a template's scale is chosen for its
+  headlines and its trade, never the steepest the studio allows. At Desktop its Display is at most 96 px (6rem), its
+  Heading 1 at most 72 and its Heading 2 (a section's heading) at most 52; where Home's headline runs past 50
+  characters, Display is at most 86. In practice a scale of 1.25 to 1.33 for a firm, a clinic or a trade whose
+  headlines are sentences, and up to 1.41 for a short, expressive headline (a band, a gym, a gallery).
 
 ## Sections
 
@@ -165,7 +170,8 @@ Every template is held to it by `sites/sites.test.ts` and `site-build/src/templa
 
 - It builds with the real build and publishes with no problem at all, every page under the 60 KB budget.
 - Its routes pass, Home first, two to five pages after it, every link to a page it has.
-- Its theme passes the contrast check in light and dark; no two templates look alike.
+- Its theme passes the contrast check in light and dark; no two templates look alike; its headings keep to the
+  sizes in Themes ("Sized to its words").
 - A dark-first theme (a background of luminance under 0.2) uses none of the bands painted in the text colour
   (`hero.statement`, `header.bar`, `footer.big`), which on its page turn into a near-white slab.
 - No two templates in one category open Home with the same hero variant and picture, since the picker shows them side

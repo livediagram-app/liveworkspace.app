@@ -22,7 +22,7 @@ export const HOLIDAY_LET_SITE: SiteTemplate = {
     'book direct',
   ],
   theme: templateTheme({
-    type: themeType('dm-serif-display', 'outfit', 400, 1.48, { headingTracking: -0.02 }),
+    type: themeType('dm-serif-display', 'outfit', 400, 1.38, { headingTracking: -0.02 }),
     palette: {
       background: '#f1ede5',
       surface: '#faf8f3',

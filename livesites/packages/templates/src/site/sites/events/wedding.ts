@@ -25,7 +25,7 @@ export const WEDDING_SITE: SiteTemplate = {
     'gift list',
   ],
   theme: templateTheme({
-    type: themeType('cormorant-garamond', 'lora', 500, 1.5, {
+    type: themeType('cormorant-garamond', 'lora', 500, 1.38, {
       headingTracking: -0.01,
       baseSize: 18,
     }),

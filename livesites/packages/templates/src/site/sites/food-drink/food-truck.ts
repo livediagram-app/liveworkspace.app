@@ -22,7 +22,7 @@ export const FOOD_TRUCK_SITE: SiteTemplate = {
     'wedding food',
   ],
   theme: templateTheme({
-    type: themeType('unbounded', 'outfit', 800, 1.45, { headingTracking: -0.03 }),
+    type: themeType('unbounded', 'outfit', 800, 1.36, { headingTracking: -0.03 }),
     // Loud: chilli red on a steamed-bun cream, a plum night for dark mode.
     palette: {
       background: '#fff4d6',

@@ -22,7 +22,7 @@ export const ILLUSTRATOR_SITE: SiteTemplate = {
     'editorial',
   ],
   theme: templateTheme({
-    type: themeType('bricolage-grotesque', 'outfit', 800, 1.45, {
+    type: themeType('bricolage-grotesque', 'outfit', 800, 1.36, {
       headingTracking: -0.03,
       baseSize: 18,
     }),

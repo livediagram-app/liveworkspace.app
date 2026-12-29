@@ -21,7 +21,7 @@ export const DESIGNER_SITE: SiteTemplate = {
     'ux',
   ],
   theme: templateTheme({
-    type: themeType('inter', 'inter', 700, 1.62, { headingTracking: -0.045, baseSize: 17 }),
+    type: themeType('inter', 'inter', 700, 1.36, { headingTracking: -0.045, baseSize: 17 }),
     palette: {
       background: '#ffffff',
       surface: '#f1f1ef',

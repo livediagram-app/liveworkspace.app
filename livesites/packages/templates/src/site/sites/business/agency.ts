@@ -14,7 +14,7 @@ export const AGENCY_SITE: SiteTemplate = {
   category: 'Business',
   keywords: ['agency', 'digital agency', 'web design', 'branding', 'studio', 'case studies', 'ux'],
   theme: templateTheme({
-    type: themeType('bricolage-grotesque', 'dm-sans', 800, 1.6, {
+    type: themeType('bricolage-grotesque', 'dm-sans', 800, 1.3, {
       headingTracking: -0.035,
       baseSize: 18,
     }),

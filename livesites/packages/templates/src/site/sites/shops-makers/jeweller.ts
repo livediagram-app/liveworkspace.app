@@ -26,7 +26,7 @@ export const JEWELLER_SITE: SiteTemplate = {
     'repairs',
   ],
   theme: templateTheme({
-    type: themeType('cormorant-garamond', 'work-sans', 500, 1.5, {
+    type: themeType('cormorant-garamond', 'work-sans', 500, 1.4, {
       headingTracking: 0.06,
       headingUpper: true,
       baseSize: 16,

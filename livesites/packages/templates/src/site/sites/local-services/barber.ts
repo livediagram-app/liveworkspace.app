@@ -27,7 +27,7 @@ export const BARBER_SITE: SiteTemplate = {
     'walk-ins',
   ],
   theme: templateTheme({
-    type: themeType('bebas-neue', 'work-sans', 400, 1.6, { headingTracking: 0.01, baseSize: 17 }),
+    type: themeType('bebas-neue', 'work-sans', 400, 1.41, { headingTracking: 0.01, baseSize: 17 }),
     palette: {
       background: '#16120f',
       surface: '#211b17',

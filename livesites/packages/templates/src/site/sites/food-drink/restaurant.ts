@@ -27,7 +27,7 @@ export const RESTAURANT_SITE: SiteTemplate = {
     'private dining',
   ],
   theme: templateTheme({
-    type: themeType('dm-serif-display', 'inter', 400, 1.5, { headingTracking: -0.015 }),
+    type: themeType('dm-serif-display', 'inter', 400, 1.38, { headingTracking: -0.015 }),
     // Candlelit: a smoked-oak room, warm parchment type and an ember accent.
     palette: {
       background: '#16110e',

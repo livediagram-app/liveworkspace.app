@@ -16,6 +16,7 @@ import {
   isSiteFont,
   luminance,
   renderSitePage,
+  textStyleSpec,
   type SectionKind,
 } from '@livesites/design/site';
 import {
@@ -88,6 +89,10 @@ function objects(value: unknown, out: Record<string, unknown>[] = []): Record<st
   }
   return out;
 }
+
+/** The largest a template's headings are drawn at Desktop, px (site-templates.md "Themes"): Display 96 (6rem),
+ *  Heading 1 72, Heading 2 52, and Display 86 where Home's headline runs past 50 characters. */
+const TYPE_CEILING = { display: 96, h1: 72, h2: 52, longHeadline: 50, longDisplay: 86 } as const;
 
 // American spellings a British template would never use (whole words, any case).
 const AMERICAN =
@@ -193,6 +198,19 @@ describe('site templates', () => {
       expect(theme.type.baseSize).toBeLessThanOrEqual(BASE_SIZE_MAX);
       expect(theme.type.headingWeight).toBeGreaterThanOrEqual(400);
       expect(theme.type.headingWeight).toBeLessThanOrEqual(900);
+    });
+
+    it('sizes its headings to its words: no giant display type, and a long headline smaller still', () => {
+      const theme = siteTemplateTheme(t);
+      const size = (id: 'display' | 'h1' | 'h2') => textStyleSpec(theme, id).desktop;
+      expect(size('display'), 'Display at Desktop').toBeLessThanOrEqual(TYPE_CEILING.display);
+      expect(size('h1'), 'Heading 1 at Desktop').toBeLessThanOrEqual(TYPE_CEILING.h1);
+      expect(size('h2'), 'Heading 2 at Desktop').toBeLessThanOrEqual(TYPE_CEILING.h2);
+      const headline = t.pages[0]!.sections[0]!.content.heading ?? '';
+      if (headline.length > TYPE_CEILING.longHeadline)
+        expect(size('display'), `"${headline}" at Desktop`).toBeLessThanOrEqual(
+          TYPE_CEILING.longDisplay,
+        );
     });
 
     it('names only library variants, a header and a footer', () => {

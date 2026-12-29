@@ -22,7 +22,7 @@ export const PRODUCT_LAUNCH_SITE: SiteTemplate = {
     'lamp',
   ],
   theme: templateTheme({
-    type: themeType('instrument-serif', 'inter', 400, 1.618, {
+    type: themeType('instrument-serif', 'inter', 400, 1.41, {
       headingTracking: -0.025,
       baseSize: 17,
     }),

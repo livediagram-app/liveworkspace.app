@@ -22,7 +22,7 @@ export const HOTEL_SITE: SiteTemplate = {
     'short break',
   ],
   theme: templateTheme({
-    type: themeType('playfair-display', 'newsreader', 400, 1.5, {
+    type: themeType('playfair-display', 'newsreader', 400, 1.36, {
       headingTracking: -0.01,
       baseSize: 18,
     }),

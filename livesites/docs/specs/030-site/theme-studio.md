@@ -15,7 +15,8 @@ name the theme's tokens rather than colours and sizes of their own.
   suits.
   Twelve: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**,
   **Botanical**, **Coastal**, **Playful** and **Terminal**. Every preset passes the contrast check
-  (`presets.test.ts`).
+  (`presets.test.ts`), and none draws a Desktop headline over 96 px (6rem) or a section heading over 52 px: a scale
+  of at most 1.41 at a 17 px body (Thomas, 2026-12-29: "giant text and poor layouts").
 - Pressing a tile applies it: type, palette, shape and motion together, as **one undo step**, and the toast says
   what changed: "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**. Locked palette roles are
   kept.

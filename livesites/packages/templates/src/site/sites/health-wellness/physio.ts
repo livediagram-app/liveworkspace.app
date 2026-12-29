@@ -22,7 +22,7 @@ export const PHYSIO_SITE: SiteTemplate = {
     'clinic',
   ],
   theme: templateTheme({
-    type: themeType('plus-jakarta-sans', 'inter', 800, 1.5, { headingTracking: -0.035 }),
+    type: themeType('plus-jakarta-sans', 'inter', 800, 1.33, { headingTracking: -0.035 }),
     palette: {
       background: '#f4f7fb',
       surface: '#ffffff',

@@ -22,7 +22,7 @@ export const THERAPIST_SITE: SiteTemplate = {
     'private practice',
   ],
   theme: templateTheme({
-    type: themeType('cormorant-garamond', 'work-sans', 600, 1.42, {
+    type: themeType('cormorant-garamond', 'work-sans', 600, 1.36, {
       headingTracking: -0.01,
       baseSize: 18,
     }),

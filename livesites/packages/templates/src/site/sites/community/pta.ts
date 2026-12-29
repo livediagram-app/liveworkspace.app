@@ -23,7 +23,7 @@ export const PTA_SITE: SiteTemplate = {
     'primary school',
   ],
   theme: templateTheme({
-    type: themeType('fraunces', 'manrope', 600, 1.45, {
+    type: themeType('fraunces', 'manrope', 600, 1.33, {
       headingTracking: -0.025,
       baseSize: 18,
     }),

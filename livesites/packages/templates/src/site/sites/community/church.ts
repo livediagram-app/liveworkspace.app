@@ -27,7 +27,7 @@ export const CHURCH_SITE: SiteTemplate = {
     'worship',
   ],
   theme: templateTheme({
-    type: themeType('eb-garamond', 'newsreader', 500, 1.42, {
+    type: themeType('eb-garamond', 'newsreader', 500, 1.36, {
       headingTracking: -0.01,
       baseSize: 18,
     }),

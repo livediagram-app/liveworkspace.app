@@ -26,7 +26,7 @@ export const TOUR_GUIDE_SITE: SiteTemplate = {
     'sightseeing',
   ],
   theme: templateTheme({
-    type: themeType('libre-caslon-text', 'source-serif-4', 700, 1.4, {
+    type: themeType('libre-caslon-text', 'source-serif-4', 700, 1.36, {
       headingTracking: -0.015,
       baseSize: 18,
     }),

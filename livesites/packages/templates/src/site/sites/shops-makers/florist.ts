@@ -27,7 +27,7 @@ export const FLORIST_SITE: SiteTemplate = {
     'seasonal',
   ],
   theme: templateTheme({
-    type: themeType('instrument-serif', 'plus-jakarta-sans', 400, 1.6, {
+    type: themeType('instrument-serif', 'plus-jakarta-sans', 400, 1.36, {
       headingTracking: -0.02,
       baseSize: 17,
     }),

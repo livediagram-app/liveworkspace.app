@@ -29,7 +29,7 @@ export const CHARITY_SITE: SiteTemplate = {
     'appeal',
   ],
   theme: templateTheme({
-    type: themeType('archivo', 'work-sans', 800, 1.5, {
+    type: themeType('archivo', 'work-sans', 800, 1.33, {
       headingTracking: -0.025,
       baseSize: 18,
     }),

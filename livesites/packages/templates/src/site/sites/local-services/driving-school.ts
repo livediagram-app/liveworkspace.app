@@ -23,7 +23,7 @@ export const DRIVING_SCHOOL_SITE: SiteTemplate = {
     'adi',
   ],
   theme: templateTheme({
-    type: themeType('unbounded', 'archivo', 700, 1.4, { headingTracking: -0.02, baseSize: 17 }),
+    type: themeType('unbounded', 'archivo', 700, 1.33, { headingTracking: -0.02, baseSize: 17 }),
     palette: {
       background: '#f7f9f4',
       surface: '#ffffff',

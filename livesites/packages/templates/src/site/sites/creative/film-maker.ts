@@ -22,7 +22,7 @@ export const FILM_MAKER_SITE: SiteTemplate = {
     'brand film',
   ],
   theme: templateTheme({
-    type: themeType('bebas-neue', 'ibm-plex-sans', 400, 1.66, {
+    type: themeType('bebas-neue', 'ibm-plex-sans', 400, 1.41, {
       headingUpper: true,
       headingTracking: 0.01,
       baseSize: 17,

@@ -23,7 +23,7 @@ export const YOGA_SITE: SiteTemplate = {
     'yin yoga',
   ],
   theme: templateTheme({
-    type: themeType('instrument-serif', 'manrope', 400, 1.55, { headingTracking: -0.015 }),
+    type: themeType('instrument-serif', 'manrope', 400, 1.4, { headingTracking: -0.015 }),
     palette: {
       background: '#eeece8',
       surface: '#f8f7f4',

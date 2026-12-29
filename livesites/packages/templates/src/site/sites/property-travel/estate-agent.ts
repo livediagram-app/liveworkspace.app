@@ -23,7 +23,7 @@ export const ESTATE_AGENT_SITE: SiteTemplate = {
     'landlord',
   ],
   theme: templateTheme({
-    type: themeType('space-grotesk', 'ibm-plex-sans', 700, 1.45, { headingTracking: -0.03 }),
+    type: themeType('space-grotesk', 'ibm-plex-sans', 700, 1.33, { headingTracking: -0.03 }),
     palette: {
       background: '#f7f8fa',
       surface: '#ffffff',
