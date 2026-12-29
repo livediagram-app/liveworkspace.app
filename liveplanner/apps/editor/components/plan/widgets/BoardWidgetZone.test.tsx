@@ -150,6 +150,22 @@ describe('BoardWidgetZone widget menu', () => {
     expect(document.activeElement).toBe(widget('Filter'));
   });
 
+  it('reaches Remove by the arrow keys, and Remove from there moves the focus to the next widget', async () => {
+    const onChange = show(false, true, ['count', 'filter', 'progress']);
+    const count = widget('Item Count');
+    count.focus();
+    fireEvent.keyDown(count, { key: 'Enter' });
+    await screen.findByRole('dialog', { name: 'Widget menu' });
+    const remove = screen.getByRole<HTMLButtonElement>('button', { name: 'Remove' });
+    // Item Count has no Customise: Remove is the one row, and the arrows wrap onto it.
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(remove);
+    fireEvent.click(remove);
+    expect(onChange).toHaveBeenCalledWith(['filter', 'progress']);
+    onChange.rerender(['filter', 'progress']);
+    expect(document.activeElement).toBe(widget('Filter'));
+  });
+
   it('opens on a touch long press, and a short tap or a finger that moves opens nothing', async () => {
     vi.useFakeTimers();
     show(false);
