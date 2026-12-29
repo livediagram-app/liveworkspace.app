@@ -26,7 +26,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
     'private hire',
   ],
   theme: templateTheme({
-    type: themeType('syne', 'dm-sans', 800, 1.4, { headingTracking: -0.03 }),
+    type: themeType('syne', 'dm-sans', 600, 1.33, { headingTracking: -0.02 }),
     // Night: neon pink on deep blue-black ink, darker still in dark mode.
     palette: {
       background: '#0d0f1a',
@@ -61,7 +61,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
     variant: 'footer.statement',
     content: {
       brand: 'Low Tide',
-      body: 'Down the stairs under the record shop, Northern Quarter.',
+      body: 'Under the record shop on Tib Street.',
       note: '© 2026 Low Tide Bar Ltd · Over-18s only, ID checked at the door · Please drink responsibly',
       items: [
         { title: 'Find Us', text: 'Basement, 31 Tib Street\nManchester M4 1LX' },
@@ -135,7 +135,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
             items: [
               {
                 icon: 'sparkles',
-                title: 'Everything made here',
+                title: 'Made in-house',
                 text: 'Cordials, bitters, syrups and clear ice, prepared every afternoon before the doors open.',
               },
               {
@@ -181,7 +181,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'testimonials.rows',
+          variant: 'testimonials.cards',
           content: {
             eyebrow: 'Overheard',
             heading: 'What people say on the way out',
@@ -210,7 +210,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
         {
           variant: 'cta.type',
           content: {
-            heading: 'Friday booths go by Wednesday.',
+            heading: 'Fridays book up by Wednesday.',
             body: 'Book a booth for two to ten, or take a chance at the bar: we always keep it free for walk-ins.',
             buttons: [
               { text: 'Book a Booth', link: pageLink('booths') },
@@ -231,7 +231,7 @@ export const COCKTAIL_BAR_SITE: SiteTemplate = {
           variant: 'hero.split',
           content: {
             eyebrow: 'Drinks',
-            heading: 'Twelve signatures and every classic you can name.',
+            heading: 'Twelve of ours, and every classic.',
             body: 'The list changes with the seasons, twice a year. If you do not see what you fancy, tell the bartender what you like and they will make you something.',
             buttons: [
               { text: 'Book a Booth', link: pageLink('booths') },
