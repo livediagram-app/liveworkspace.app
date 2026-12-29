@@ -3,6 +3,7 @@
 // and content; Swap Layout reads its content back and builds the kind's next variant from it.
 import {
   siteNodeId,
+  type ConnectedSectionKind,
   type SectionKind,
   type SectionSource,
   type SiteSection,
@@ -149,9 +150,9 @@ export const LIBRARY_KINDS: readonly {
 /** The library's Connected group (docs/specs/050-connected-content): sections filled from the person's other apps,
  *  each with the app it reads. Inserting one opens Connect Content. */
 export const CONNECTED_LIBRARY_KINDS: readonly {
-  kind: 'articles' | 'docs' | 'form' | 'design';
+  kind: ConnectedSectionKind;
   label: string;
-  app: 'livedocuments' | 'liveknowledge' | 'liveplanner' | 'livedesign';
+  app: 'livedocuments' | 'liveknowledge' | 'liveplanner' | 'livedesign' | 'livediagram';
   blurb: string;
 }[] = [
   { kind: 'articles', label: 'Articles', app: 'livedocuments', blurb: 'A blog from your articles' },
@@ -163,6 +164,20 @@ export const CONNECTED_LIBRARY_KINDS: readonly {
     blurb: 'A form whose answers land in a plan',
   },
   { kind: 'design', label: 'Designs', app: 'livedesign', blurb: 'A gallery of design pages' },
+  {
+    kind: 'diagram',
+    label: 'Diagrams',
+    app: 'livediagram',
+    blurb: 'Diagrams drawn from your tabs',
+  },
+  { kind: 'cards', label: 'Cards', app: 'liveplanner', blurb: 'A menu, stock or list from a plan' },
+  { kind: 'deck', label: 'Slides', app: 'livedocuments', blurb: 'A slideshow from a deck' },
+  {
+    kind: 'infographic',
+    label: 'Infographics',
+    app: 'livedocuments',
+    blurb: 'An infographic from livedocuments',
+  },
 ];
 
 export const SECTION_VARIANTS: readonly SectionVariant[] = [

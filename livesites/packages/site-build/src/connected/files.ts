@@ -1,12 +1,12 @@
 // The files connected content adds to a build (blueprint reads-and-publish.md "The build"): the feeds, the docs search
-// indexes and the forms the host takes, as the plan placed them, and the two scripts, written only when a page uses
+// indexes and the forms the host takes, as the plan placed them, and the scripts, written only when a page uses
 // them and linked only from those pages.
 import type { DrawnPage } from '../draw';
 import { file, TYPES } from '../files';
 import { shortHash } from '../hash';
 import type { BuildFile } from '../types';
-import type { ConnectedPlan } from './plan';
-import { DOCS_SEARCH_JS, FORM_JS } from './scripts';
+import { DECK_KIND, ZOOM_KIND, type ConnectedPlan } from './plan';
+import { DECK_JS, DIAGRAM_ZOOM_JS, DOCS_SEARCH_JS, FORM_JS } from './scripts';
 
 export type ConnectedFiles = {
   files: BuildFile[];
@@ -31,7 +31,14 @@ export async function connectedFiles(
   const formFile = drawn.some(sends)
     ? await file(`_assets/form.${await shortHash(FORM_JS)}.js`, TYPES.js, FORM_JS, 'immutable')
     : null;
-  for (const f of [searchFile, formFile]) if (f) files.push(f);
+  const own = async (name: string, kind: string, body: string) =>
+    drawn.some((d) => d.kinds.has(kind))
+      ? await file(`_assets/${name}.${await shortHash(body)}.js`, TYPES.js, body, 'immutable')
+      : null;
+  // A Zoomable diagram's and a Slideshow's scripts (connected-content.md "Diagrams", "Slides").
+  const zoomFile = await own('diagram-zoom', ZOOM_KIND, DIAGRAM_ZOOM_JS);
+  const deckFile = await own('deck', DECK_KIND, DECK_JS);
+  for (const f of [searchFile, formFile, zoomFile, deckFile]) if (f) files.push(f);
   for (const f of plan.files)
     files.push(
       await file(
@@ -42,8 +49,11 @@ export async function connectedFiles(
       ),
     );
   const scriptsOf = (d: DrawnPage): BuildFile[] =>
-    [d.kinds.has('docs') ? searchFile : null, sends(d) ? formFile : null].filter(
-      (f): f is BuildFile => !!f,
-    );
+    [
+      d.kinds.has('docs') ? searchFile : null,
+      sends(d) ? formFile : null,
+      d.kinds.has(ZOOM_KIND) ? zoomFile : null,
+      d.kinds.has(DECK_KIND) ? deckFile : null,
+    ].filter((f): f is BuildFile => !!f);
   return { files, scriptsOf };
 }

@@ -243,7 +243,16 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
   }
 }
 
-const CONNECTED_CLASS = { articles: 1, docs: 1, form: 1, design: 1 } as const;
+const CONNECTED_CLASS = {
+  articles: 1,
+  docs: 1,
+  form: 1,
+  design: 1,
+  diagram: 1,
+  cards: 1,
+  deck: 1,
+  infographic: 1,
+} as const;
 
 /** A connected section's content after its own nodes: what it read, its skeleton, or why it has nothing. */
 function connectedBlock(section: SiteSection, ctx: Ctx): string {

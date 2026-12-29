@@ -14,7 +14,12 @@ import {
 import { SLOTS, intro, link, section as sectionNode, stack } from './section-kit';
 import { extractContent, type ItemContent, type SectionContent } from './section-content';
 import { sectionVariant } from './section-library';
-import type { ConnectedContent } from '@liveworkspace/connected-content';
+import {
+  resolveSlots,
+  type CardSlot,
+  type ConnectedCard,
+  type ConnectedContent,
+} from '@liveworkspace/connected-content';
 
 /** The most cards or links a disconnected section keeps: past that, a list stops being a section's worth. */
 export const DISCONNECT_MAX_ITEMS = 12;
@@ -162,6 +167,80 @@ function designSection(
   };
 }
 
+/** A diagram's tabs, a deck's slides or an infographic's pages: a gallery of frames by name to put pictures in. */
+function picturesSection(
+  section: ConnectedSection,
+  name: string,
+  pictures: readonly { name: string }[],
+  strip: boolean,
+) {
+  const items: ItemContent[] = pictures
+    .slice(0, DISCONNECT_MAX_ITEMS)
+    .map((p, i) => ({ title: p.name || `${i + 1}`, image: { alt: p.name } }));
+  const variant = strip ? 'gallery.strip' : 'gallery.grid';
+  return {
+    kind: 'gallery' as const,
+    variant,
+    root: built(variant, { ...ownWords(section, name), items }),
+  };
+}
+
+/** A Cards Show's ordinary layout: Menu a Price List, the rows Index Rows, the rest a Grid. */
+const CARDS_LAYOUT: Readonly<Record<string, { kind: 'pricing' | 'work'; variant: string }>> = {
+  menu: { kind: 'pricing', variant: 'pricing.menu' },
+  list: { kind: 'work', variant: 'work.index' },
+  table: { kind: 'work', variant: 'work.index' },
+  checklist: { kind: 'work', variant: 'work.index' },
+  agenda: { kind: 'work', variant: 'work.index' },
+  grid: { kind: 'work', variant: 'work.grid' },
+  board: { kind: 'work', variant: 'work.grid' },
+};
+
+function cardsSection(
+  section: ConnectedSection & { source: { kind: 'cards' } },
+  content: Extract<ConnectedContent, { kind: 'cards' }>,
+) {
+  const { show, count } = section.source;
+  const slots = resolveSlots(content.fields, section.source.slots);
+  const kinds = new Map(content.fields.map((f) => [f.id, f] as const));
+  const value = (c: ConnectedCard, slot: CardSlot): string => {
+    const id = slots[slot];
+    const v = id ? c.values[id] : undefined;
+    if (v === undefined) return '';
+    const f = kinds.get(id);
+    if (f?.kind === 'date' || f?.kind === 'datetime') {
+      const ms = typeof v === 'string' ? Date.parse(`${v.slice(0, 10)}T00:00:00Z`) : Number.NaN;
+      return Number.isFinite(ms) ? siteDate(ms) : '';
+    }
+    if (f?.kind === 'checkbox') return '';
+    const text = Array.isArray(v) ? v.join(', ') : v;
+    return slot === 'subtitle' && f && ['number', 'percent', 'rating'].includes(f.kind)
+      ? `${f.label}: ${text}`
+      : text;
+  };
+  const layout = CARDS_LAYOUT[show] ?? CARDS_LAYOUT.grid!;
+  const menu = layout.variant === 'pricing.menu';
+  const items: ItemContent[] = content.cards
+    .slice(0, Math.min(count || DISCONNECT_MAX_ITEMS, DISCONNECT_MAX_ITEMS))
+    .map((c) => {
+      const meta = menu ? value(c, 'price') : value(c, 'subtitle') || value(c, 'date');
+      const text = value(c, 'body');
+      const title = value(c, 'title') || 'Untitled';
+      return {
+        title,
+        ...(meta ? { meta } : {}),
+        ...(text ? { text } : {}),
+        // A card's picture stays the plan's: a Grid keeps a frame to fill.
+        ...(layout.variant === 'work.grid' ? { image: { alt: title } } : {}),
+      };
+    });
+  return {
+    kind: layout.kind,
+    variant: layout.variant,
+    root: built(layout.variant, { ...ownWords(section, content.name), items }),
+  };
+}
+
 /** The section Disconnect leaves: an ordinary section of the site holding `content`, the last read of its source
  *  (null when there is none to keep: then its words alone). */
 export function disconnectedSection(
@@ -184,11 +263,27 @@ export function disconnectedSection(
           ? docsSection(section, read)
           : read?.kind === 'design'
             ? designSection(section as ConnectedSection & { source: { kind: 'design' } }, read)
-            : {
-                kind: 'text' as const,
-                variant: 'text.prose',
-                root: built('text.prose', ownWords(section, source.name || 'Section')),
-              };
+            : read?.kind === 'diagram'
+              ? picturesSection(section, read.name, read.tabs, false)
+              : read?.kind === 'deck'
+                ? picturesSection(
+                    section,
+                    read.name,
+                    read.slides,
+                    source.kind === 'deck' && source.show === 'filmstrip',
+                  )
+                : read?.kind === 'infographic'
+                  ? picturesSection(section, read.name, read.pages, false)
+                  : read?.kind === 'cards'
+                    ? cardsSection(
+                        section as ConnectedSection & { source: { kind: 'cards' } },
+                        read,
+                      )
+                    : {
+                        kind: 'text' as const,
+                        variant: 'text.prose',
+                        root: built('text.prose', ownWords(section, source.name || 'Section')),
+                      };
   // The section's own look (its background, colours, border and reveal) carries over to its new layout.
   const look = Object.fromEntries(
     LOOK.filter((k) => section.root.props[k] !== undefined).map((k) => [k, section.root.props[k]]),

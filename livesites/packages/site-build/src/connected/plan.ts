@@ -14,7 +14,7 @@ import {
   type Site,
   type SitePage,
 } from '@livesites/design/site';
-import type { ConnectedContent, ConnectedDesign } from '@liveworkspace/connected-content';
+import type { ConnectedContent } from '@liveworkspace/connected-content';
 import { pageWords } from '../checks/pages';
 import { esc } from '../html';
 import type { BuildProblem } from '../types';
@@ -36,6 +36,10 @@ export type HostForm = { multi: string[]; numbers: string[]; ticks: string[] };
 
 const join = (base: string, slug: string) => `${base === '/' ? '' : base}/${slug}`;
 
+/** The script kinds a page may hold beside its connected kinds: a Zoomable diagram, a Slideshow. */
+export const ZOOM_KIND = 'diagram-zoom';
+export const DECK_KIND = 'deck-show';
+
 /** Which connected sections a site page holds, by kind. */
 export function connectedKindsOn(site: Site, target: DrawTarget): Set<string> {
   if (target.item && articlesForPostPage(site, target.pageId)?.id === target.item.sectionId)
@@ -46,33 +50,81 @@ export function connectedKindsOn(site: Site, target: DrawTarget): Set<string> {
       .filter((s) => !target.item || s.id === target.item.sectionId || s.kind !== 'docs')
       .map((s) => s.kind),
   );
+  // A Zoomable diagram and a Slideshow (or a Split deck, which holds one) take their own scripts.
+  for (const s of site.sections)
+    if (s.pageId === target.pageId && isConnected(s) && !target.item) {
+      if (s.source.kind === 'diagram' && s.source.show === 'zoom') kinds.add(ZOOM_KIND);
+      if (s.source.kind === 'deck' && (s.source.show === 'slideshow' || s.source.show === 'split'))
+        kinds.add(DECK_KIND);
+    }
   // A Contact form takes the Form section's script too (contact.ts in @livesites/design).
   if (site.sections.some((s) => s.pageId === target.pageId && isContactForm(site, s)))
     kinds.add('contact');
   return kinds;
 }
 
-/** A design page's SVG out of its `data:` address and into a file on the site's address (never inline). */
-async function designFiles(
-  content: ConnectedDesign,
+/** Pictures' SVGs out of their `data:` addresses and into files on the site's address (never inline): a design's
+ *  pages, a diagram's tabs, a deck's slides, an infographic's pages, each `_assets/<prefix>.<hash>.svg`. */
+async function svgFiles<P extends { src: string }>(
+  list: readonly P[],
+  prefix: string,
   hash: (body: string) => Promise<string>,
-): Promise<{ content: ConnectedDesign; files: ExtraFile[] }> {
+): Promise<{ list: P[]; files: ExtraFile[] }> {
   const files: ExtraFile[] = [];
-  const pages = [];
-  for (const p of content.pages) {
+  const out: P[] = [];
+  for (const p of list) {
     const m = /^data:image\/svg\+xml;base64,([a-z0-9+/=]+)$/i.exec(p.src);
     if (!m) {
-      pages.push(p);
+      out.push(p);
       continue;
     }
     const bytes = Uint8Array.from(atob(m[1]!), (c) => c.charCodeAt(0));
     const svg = new TextDecoder().decode(bytes);
-    const path = `_assets/design.${await hash(svg)}.svg`;
+    const path = `_assets/${prefix}.${await hash(svg)}.svg`;
     files.push({ path, contentType: 'image/svg+xml', body: svg });
-    pages.push({ ...p, src: `/${path}` });
+    out.push({ ...p, src: `/${path}` });
   }
-  return { content: { ...content, pages }, files };
+  return { list: out, files };
 }
+
+/** A read's pictures moved to files, for the kinds drawn from pictures; any other content as it is. */
+async function pictureFiles(
+  content: ConnectedContent,
+  hash: (body: string) => Promise<string>,
+): Promise<{ content: ConnectedContent; files: ExtraFile[] }> {
+  switch (content.kind) {
+    case 'design': {
+      const moved = await svgFiles(content.pages, 'design', hash);
+      return { content: { ...content, pages: moved.list }, files: moved.files };
+    }
+    case 'diagram': {
+      const moved = await svgFiles(content.tabs, 'diagram', hash);
+      return { content: { ...content, tabs: moved.list }, files: moved.files };
+    }
+    case 'deck': {
+      const moved = await svgFiles(content.slides, 'slide', hash);
+      return { content: { ...content, slides: moved.list }, files: moved.files };
+    }
+    case 'infographic': {
+      const moved = await svgFiles(content.pages, 'infographic', hash);
+      return { content: { ...content, pages: moved.list }, files: moved.files };
+    }
+    default:
+      return { content, files: [] };
+  }
+}
+
+/** Each connected kind's name in a problem's words. */
+const KIND_WORDS: Readonly<Record<string, string>> = {
+  articles: 'Articles',
+  docs: 'Docs',
+  form: 'Form',
+  design: 'Designs',
+  diagram: 'Diagrams',
+  cards: 'Cards',
+  deck: 'Slides',
+  infographic: 'Infographics',
+};
 
 /** RSS 2.0: the 20 newest posts, each with its title, address, date and first words. */
 export function feedXml(
@@ -148,17 +200,15 @@ export async function connectedPlan(
       problems.push({
         code: 'connected_unreadable',
         route: page.route,
-        message: `The ${section.kind === 'articles' ? 'Articles' : section.kind === 'docs' ? 'Docs' : section.kind === 'form' ? 'Form' : 'Designs'} section on ${pageWords(page.route)} couldn't read ${label}. Open it, or disconnect the section.`,
+        message: `The ${KIND_WORDS[section.kind] ?? 'Connected'} section on ${pageWords(page.route)} couldn't read ${label}. Open it, or disconnect the section.`,
         blocking: true,
       });
       continue;
     }
     versions[section.id] = content.version;
-    if (content.kind === 'design') {
-      const moved = await designFiles(content, hash);
-      content = moved.content;
-      files.push(...moved.files);
-    }
+    const moved = await pictureFiles(content, hash);
+    content = moved.content;
+    files.push(...moved.files);
     connected[section.id] = content;
 
     if (content.kind === 'articles') {

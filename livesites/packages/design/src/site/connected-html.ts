@@ -7,8 +7,10 @@ import type {
   ConnectedContent,
   ConnectedDesign,
 } from '@liveworkspace/connected-content';
+import { cardsHtml } from './connected-cards';
 import { docsHtml } from './connected-docs';
 import { formHtml } from './connected-form';
+import { deckHtml, diagramHtml, infographicHtml } from './connected-pictures';
 import { escapeHtml, safeSrc } from './render-html';
 import type { SectionSource, SiteSection } from './types';
 
@@ -66,12 +68,15 @@ export function connectedSrc(src: string, editor: boolean): string | null {
 export function skeletonHtml(kind: SectionSource['kind']): string {
   const block = (cls: string) => `<span class="ls-cx-sk ${cls}"></span>`;
   const card = `<div class="ls-cx-sk-card">${block('ls-cx-sk-pic')}${block('ls-cx-sk-line')}${block('ls-cx-sk-line ls-cx-sk-short')}</div>`;
+  const wide = `<div class="ls-cx-sk-card">${block('ls-cx-sk-pic ls-cx-sk-wide')}${block('ls-cx-sk-line ls-cx-sk-short')}</div>`;
   const inner =
-    kind === 'articles' || kind === 'design'
+    kind === 'articles' || kind === 'design' || kind === 'cards'
       ? card.repeat(3)
-      : kind === 'docs'
-        ? `<div class="ls-cx-sk-card">${block('ls-cx-sk-line').repeat(5)}</div><div class="ls-cx-sk-card">${block('ls-cx-sk-title')}${block('ls-cx-sk-line').repeat(4)}</div>`
-        : `<div class="ls-cx-sk-card">${(block('ls-cx-sk-line ls-cx-sk-short') + block('ls-cx-sk-field')).repeat(3)}</div>`;
+      : kind === 'diagram' || kind === 'deck' || kind === 'infographic'
+        ? wide
+        : kind === 'docs'
+          ? `<div class="ls-cx-sk-card">${block('ls-cx-sk-line').repeat(5)}</div><div class="ls-cx-sk-card">${block('ls-cx-sk-title')}${block('ls-cx-sk-line').repeat(4)}</div>`
+          : `<div class="ls-cx-sk-card">${(block('ls-cx-sk-line ls-cx-sk-short') + block('ls-cx-sk-field')).repeat(3)}</div>`;
   return `<div class="ls-cx-skel ls-cx-skel-${kind}" aria-busy="true" aria-label="Loading">${inner}</div>`;
 }
 
@@ -223,5 +228,13 @@ export function connectedHtml(
       return formHtml(source as Extract<SectionSource, { kind: 'form' }>, state, ctx);
     case 'design':
       return designHtml(source as Extract<SectionSource, { kind: 'design' }>, state, ctx);
+    case 'diagram':
+      return diagramHtml(source as Extract<SectionSource, { kind: 'diagram' }>, state, ctx);
+    case 'cards':
+      return cardsHtml(source as Extract<SectionSource, { kind: 'cards' }>, state, ctx);
+    case 'deck':
+      return deckHtml(source as Extract<SectionSource, { kind: 'deck' }>, state, ctx);
+    case 'infographic':
+      return infographicHtml(source as Extract<SectionSource, { kind: 'infographic' }>, state, ctx);
   }
 }

@@ -3,9 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   ARTICLES_SHOWS,
+  CARDS_SHOWS,
+  DECK_SHOWS,
   DESIGN_SHOWS,
+  DIAGRAM_SHOWS,
   DOCS_SHOWS,
   FORM_SHOWS,
+  INFOGRAPHIC_SHOWS,
   type SectionSource,
   type Site,
 } from '@livesites/design/site';
@@ -27,6 +31,10 @@ const SHOWS = {
   docs: DOCS_SHOWS,
   form: FORM_SHOWS,
   design: DESIGN_SHOWS,
+  diagram: DIAGRAM_SHOWS,
+  cards: CARDS_SHOWS,
+  deck: DECK_SHOWS,
+  infographic: INFOGRAPHIC_SHOWS,
 } as const;
 
 const siteItem: SectionSource = {
@@ -144,5 +152,85 @@ describe('the Connected gallery', () => {
       links,
     );
     expect(gallery.variant).toBe('gallery.mosaic');
+  });
+
+  it('offers Diagrams, Cards, Slides and Infographics, every Show of each a card', () => {
+    for (const kind of ['diagram', 'cards', 'deck', 'infographic'] as const) {
+      expect(
+        CONNECTED_LIBRARY_KINDS.some((k) => k.kind === kind),
+        kind,
+      ).toBe(true);
+      expect(variantsOf(kind).length, kind).toBe(SHOWS[kind].length);
+    }
+    expect(connectedShowOf('cards.checklist')).toBe('checklist');
+    expect(connectedVariantOf('deck', 'slideshow')).toBe('deck.connected');
+  });
+
+  it('leaves a Menu of cards as a Price List, and a diagram as a gallery of frames', () => {
+    const links = { formHref: (c: string) => `https://example.com/form/${c}` };
+    const menu = disconnectedSection(
+      {
+        ...buildSection('cards.menu'),
+        pageId: 'p',
+        source: {
+          kind: 'cards',
+          app: 'liveplanner',
+          itemId: 'plan',
+          name: 'Menu',
+          sort: 'board',
+          count: 0,
+          show: 'menu',
+        },
+      },
+      {
+        kind: 'cards',
+        name: 'Menu',
+        version: 'v',
+        fields: [
+          { id: 'title', label: 'Title', kind: 'text' },
+          { id: 'description', label: 'Description', kind: 'longtext' },
+          { id: 'f-price', label: 'Price', kind: 'currency' },
+        ],
+        columns: [{ status: 'mains', name: 'Mains' }],
+        cards: [
+          {
+            id: 'c1',
+            status: 'mains',
+            done: false,
+            values: { title: 'Apple Tart', description: 'Warm, with cream.', 'f-price': '£8.00' },
+          },
+        ],
+      },
+      links,
+    );
+    expect(menu.kind).toBe('pricing');
+    expect(menu.variant).toBe('pricing.menu');
+    const words = JSON.stringify(menu.root);
+    expect(words).toContain('Apple Tart');
+    expect(words).toContain('£8.00');
+    expect(words).toContain('Warm, with cream.');
+    const diagram = disconnectedSection(
+      {
+        ...buildSection('diagram.gallery'),
+        pageId: 'p',
+        source: {
+          kind: 'diagram',
+          app: 'livediagram',
+          itemId: 'd',
+          name: 'Platform',
+          tabs: ['t1'],
+          show: 'gallery',
+        },
+      },
+      {
+        kind: 'diagram',
+        name: 'Platform',
+        version: 'v',
+        tabs: [{ id: 't1', name: 'Checkout Flow', src: 'x', width: 1, height: 1 }],
+      },
+      links,
+    );
+    expect(diagram.variant).toBe('gallery.grid');
+    expect(JSON.stringify(diagram.root)).toContain('Checkout Flow');
   });
 });

@@ -4,7 +4,9 @@
 // the blocks of the kinds it draws.
 import { BASE_LAYER, CONTAINER_NAME, ROOT_CLASS } from './render-css';
 import { BREAKPOINT_MAX_WIDTH } from './types';
-import type { ConnectedSectionKind } from './connected';
+import { CONNECTED_KINDS, type ConnectedSectionKind } from './connected';
+import { CARDS_CSS } from './connected-cards-css';
+import { DECK_CSS, DIAGRAM_CSS, INFOGRAPHIC_CSS } from './connected-pictures-css';
 
 const R = `.${ROOT_CLASS}`;
 const TABLET = `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px)`;
@@ -16,6 +18,7 @@ const SHARED = [
   `${R} .ls-cx-note{padding:24px;border:1px dashed var(--ls-border);border-radius:var(--ls-r);color:var(--ls-muted);text-align:center}`,
   `${R} .ls-cx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
   `${R} .ls-cx-skel{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}`,
+  `${R} .ls-cx-skel:is(.ls-cx-skel-diagram,.ls-cx-skel-deck,.ls-cx-skel-infographic){grid-template-columns:1fr}${R} .ls-cx-sk-wide{aspect-ratio:16/8}`,
   `${R} .ls-cx-skel-docs{grid-template-columns:240px 1fr}${R} .ls-cx-skel-form{grid-template-columns:1fr;max-width:640px}`,
   `${R} .ls-cx-sk-card{display:flex;flex-direction:column;gap:12px}`,
   `${R} .ls-cx-sk{display:block;border-radius:var(--ls-r-sm);background:color-mix(in srgb,var(--ls-text) 9%,transparent);height:14px}`,
@@ -222,6 +225,10 @@ const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
     `${TABLET}{${R} .ls-cx-design{grid-template-columns:repeat(2,minmax(0,1fr))}${R} .ls-cx-showcase{grid-template-columns:repeat(3,minmax(0,1fr))}${R} .ls-cx-filmstrip>.ls-cx-shot{flex-basis:80%}${R} .ls-cx-design.ls-cx-stack{gap:56px}${R} .ls-cx-design.ls-cx-mosaic{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}`,
     `${PHONE}{${R} .ls-cx-design,${R} .ls-cx-design.ls-cx-browser{grid-template-columns:1fr}${R} .ls-cx-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}${R} .ls-cx-filmstrip>.ls-cx-shot{flex-basis:86%}${R} .ls-cx-design.ls-cx-filmstrip{gap:16px}${R} .ls-cx-design.ls-cx-stack{gap:40px}${R} .ls-cx-design.ls-cx-mosaic{grid-template-columns:1fr}${R} .ls-cx-mosaic>:first-child{grid-column:auto}${R} .ls-cx-mosaic>:first-child img{position:static;aspect-ratio:16/10}}`,
   ],
+  diagram: DIAGRAM_CSS,
+  cards: CARDS_CSS,
+  deck: DECK_CSS,
+  infographic: INFOGRAPHIC_CSS,
 };
 
 /** The rules for the connected kinds a page draws; empty when it draws none. */
@@ -229,7 +236,7 @@ export function connectedCss(kinds: Iterable<ConnectedSectionKind>): string {
   const wanted = new Set(kinds);
   if (!wanted.size) return '';
   const rules = new Set<string>(SHARED);
-  for (const k of ['articles', 'docs', 'form', 'design'] as const)
+  for (const k of Object.keys(CONNECTED_KINDS) as ConnectedSectionKind[])
     if (wanted.has(k)) for (const r of BLOCKS[k]) rules.add(r);
   return `@layer ${BASE_LAYER}{${[...rules].join('\n')}}`;
 }

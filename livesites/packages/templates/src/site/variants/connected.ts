@@ -4,17 +4,29 @@
 // (CONNECTED_SHOWS). The first of each kind keeps the id sections were stored with before Shows.
 import type {
   ArticlesShow,
+  CardsShow,
   ConnectedSectionKind,
+  DeckShow,
   DesignShow,
+  DiagramShow,
   DocsShow,
   FormShow,
+  InfographicShow,
   NodeProps,
 } from '@livesites/design/site';
 import { intro, section } from '../section-kit';
 import type { SectionContent } from '../section-content';
 import type { SectionVariant } from '../section-variant';
 
-type Show = ArticlesShow | DocsShow | FormShow | DesignShow;
+type Show =
+  | ArticlesShow
+  | DocsShow
+  | FormShow
+  | DesignShow
+  | DiagramShow
+  | CardsShow
+  | DeckShow
+  | InfographicShow;
 
 type ConnectedVariant = SectionVariant & { kind: ConnectedSectionKind; show: Show };
 
@@ -168,6 +180,113 @@ const CONNECTED: readonly ConnectedVariant[] = [
     'mosaic',
     'Mosaic',
     'One page large, the rest filling in around it.',
+    {
+      width: 'wide',
+    },
+  ),
+  // Diagrams: a livediagram diagram's tabs, drawn crisp.
+  v('diagram.connected', 'diagram', 'full', 'Full Width', 'The tab drawn crisp across the width.', {
+    width: 'wide',
+  }),
+  v('diagram.framed', 'diagram', 'framed', 'Framed', 'The tab on a raised card, named under it.'),
+  v('diagram.split', 'diagram', 'split', 'Split', 'Your words on the left, the diagram right.', {
+    width: 'wide',
+  }),
+  v('diagram.gallery', 'diagram', 'gallery', 'Gallery', 'Several tabs two across, each named.', {
+    width: 'wide',
+  }),
+  v('diagram.zoom', 'diagram', 'zoom', 'Zoomable', 'A frame to pan and zoom the diagram.', {
+    width: 'wide',
+  }),
+  v('diagram.tabs', 'diagram', 'tabs', 'Tabs', 'The tabs’ names as a switcher.', { width: 'wide' }),
+  // Cards: a liveplanner plan's cards, their fields mapped.
+  v('cards.connected', 'cards', 'grid', 'Grid', 'Cards three across, each with its picture.', {
+    width: 'wide',
+  }),
+  v('cards.list', 'cards', 'list', 'List', 'One card to a row, its price at the end.'),
+  v(
+    'cards.menu',
+    'cards',
+    'menu',
+    'Menu',
+    'Dishes by course, a dotted leader to each price.',
+    { width: 'wide' },
+    { align: 'center' },
+  ),
+  v('cards.table', 'cards', 'table', 'Table', 'A row per card, a column per field.', {
+    width: 'wide',
+  }),
+  v('cards.board', 'cards', 'board', 'Board', 'The board’s columns side by side.', {
+    width: 'wide',
+  }),
+  v('cards.checklist', 'cards', 'checklist', 'Reminders', 'Round ticks and due dates, by column.', {
+    width: 'narrow',
+  }),
+  v('cards.agenda', 'cards', 'agenda', 'Agenda', 'Cards by date, each day a heading.'),
+  // Slides: a livedocuments deck.
+  v(
+    'deck.connected',
+    'deck',
+    'slideshow',
+    'Slideshow',
+    'One slide at a time, with arrows and dots.',
+    {
+      width: 'wide',
+    },
+  ),
+  v('deck.filmstrip', 'deck', 'filmstrip', 'Filmstrip', 'Large slides in a row that scrolls.', {
+    width: 'wide',
+  }),
+  v('deck.grid', 'deck', 'grid', 'Grid', 'Every slide as a numbered thumbnail.', { width: 'wide' }),
+  v('deck.featured', 'deck', 'featured', 'Featured', 'One slide large, its notes beside it.', {
+    width: 'wide',
+  }),
+  v('deck.stack', 'deck', 'stack', 'Stack', 'Every slide full width, one under another.'),
+  v('deck.split', 'deck', 'split', 'Split', 'Your words on the left, the slideshow right.', {
+    width: 'wide',
+  }),
+  // Infographics: a livedocuments infographic.
+  v(
+    'infographic.connected',
+    'infographic',
+    'full',
+    'Full Width',
+    'The infographic whole, full width.',
+  ),
+  v('infographic.framed', 'infographic', 'framed', 'Framed', 'On a raised card, named under it.'),
+  v(
+    'infographic.split',
+    'infographic',
+    'split',
+    'Split',
+    'Your words on the left, it on the right.',
+    {
+      width: 'wide',
+    },
+  ),
+  v(
+    'infographic.scroll',
+    'infographic',
+    'scroll',
+    'Scroll Panel',
+    'A tall one in a panel that scrolls.',
+  ),
+  v(
+    'infographic.gallery',
+    'infographic',
+    'gallery',
+    'Gallery',
+    'Every page three across, each named.',
+    {
+      width: 'wide',
+    },
+  ),
+  v(
+    'infographic.lightbox',
+    'infographic',
+    'lightbox',
+    'Lightbox',
+    'Thumbnails that open full size.',
     {
       width: 'wide',
     },
