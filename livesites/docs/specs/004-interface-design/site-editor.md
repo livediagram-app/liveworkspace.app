@@ -102,9 +102,7 @@ spec is the site the owner chose from the Work Tracker 1710 illustrations (2026-
 Every repeating group a layout has is a list a person changes by hand, as in Framer's stacks and Squarespace's list
 sections (Thomas, 2026-12-20: every layout "customisable, unique, top quality"): a section's **Items** (features,
 projects, pictures, quotes, people, plans, questions, contact details, logos, figures, footer columns), a contact
-form's **Fields**, the header's **Links** (its navigation), and every section's own **Paragraphs** and **Buttons**
-(Thomas, 2026-12-29: "let me add new paragraphs like we can with things like FAQ items, same with buttons below in
-the hero"). Each can be added, duplicated, removed and reordered.
+form's **Fields**, and the header's **Links** (its navigation). Each can be added, duplicated, removed and reordered.
 What an item is, each layout's limits and what a new one holds are the Section Library's
 ([Items](../030-site/section-library.md#items)); the editor's side is here.
 
@@ -115,20 +113,14 @@ What an item is, each layout's limits and what a new one holds are the Section L
   ("Plan 2 of 3"; pressing it selects the item itself), then **Move Earlier**, **Move Later**, **Duplicate** and,
   after a hairline, **Remove** (not red). The arrows point the way the items run: left and right in a row or grid,
   up and down in a column.
-- **A paragraph or a button is its own item**: pressing a hero's words selects the paragraph itself, so it takes the
-  item toolbar ("Paragraph 1 of 2", "Button 3 of 3") and the + handles with no dashed outline (the selection's own
-  outline is the item's). Enter or a double press still edits its words; Delete removes it while it is not the last.
 - **+ handles**: two small round **+** buttons on the item's edges in the way the items run (the middles of its left
   and right edges in a row or grid; its top and bottom edges, near its right, in a column) add a new item **before**
-  or **after** it, with its sibling's structure and placeholder words. The new item is selected. On an item
-  shorter than they are (a line of words) they stand a little apart round its middle, and the item toolbar rises
-  clear of the one above it.
+  or **after** it, with its sibling's structure and placeholder words. The new item is selected.
 - **Limits**: at a layout's most, the + handles go and Duplicate and Add are greyed with why ("Cards shows 4 plans
   at most"); at its fewest, Remove is greyed with why. The section toolbar steps aside: it never covers the item
   toolbar or the item.
 - **Right panel**: the Design panel of a section, or of an item or any part of one, has an **Items** group named for
-  what they are (Plans, Questions, Fields, Links; Paragraphs and Buttons only while one of them is selected, as
-  every section has a paragraph) after Look, its count and the layout's most in its label row
+  what they are (Plans, Questions, Fields, Links) after Look, its count and the layout's most in its label row
   ("3 of 4"). One row per item: a grip, the item's name (its title, else its words, else "Plan 2"), and a More
   button with Move Earlier, Move Later, Duplicate and Remove. Pressing a row selects that item on the canvas; the
   selected one is marked. Rows drag to reorder (a mouse drags the row, a finger its grip) with the Pages sidebar's
@@ -161,7 +153,7 @@ pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab st
 | Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                                                                  |
 | Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                                  |
 | Top centre   | The site toolbar, centred over the frame: the **device selector** at its far left, then the **category bar** (five galleries of sections, More), then Preview Dark while the theme's Dark Mode for Visitors is not Always |
-| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                              |
+| Top right    | Who is here (presence avatars), Preview, Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                     |
 | Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                                     |
 | Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
@@ -489,6 +481,35 @@ A sheet that picks what a connected section shows: the app (livedocuments, livek
 then the item from the person's Explorer (as Connect File does), then how it shows (for Articles: the latest few or
 a chosen list, and whether each gets its own page under a route). Connected sections carry the source's mark and an
 Open in &lt;app&gt; link.
+
+## Preview
+
+**Preview** sits directly left of Publish in the corner card (Thomas, 2026-12-29: "I need a preview button to the left
+of publish which shows me the site on /preview so I can interact with it before publishing to test it"). It is drawn
+as Publish is: an eye glyph beside its label, the label trimmed to the cap band, the glyph alone where the card is
+compact and on a phone. Its hover card says what it does ("Try the site as a visitor would, before you publish."). An
+Editor sees it wherever they see Publish, gated or not; on a site with no pages yet it is disabled, and its hover card
+says why ("Add a page to preview the site.").
+
+- **Where it opens:** the site's draft at `/site/<id>/preview` in a tab of its own, as every "see it live" link in the
+  editor opens (the Publish panel's Open, a connected section's source), so the editor stays as it was. One tab per
+  site: pressing Preview again brings the same tab back to the page, not a second one.
+- **What it shows:** the latest saved draft, as a visitor would see it, full width and interactive, drawn by the
+  renderer the published build uses (the site model's `renderSitePage`), with the site's theme, fonts, pictures and
+  connected content as the editor reads them. It follows the draft live: an edit in the editor redraws the preview,
+  keeping the place it was scrolled to.
+- **Links:** a link to another page of the site goes to that page inside the preview
+  (`/site/<id>/preview/<route>`, so Back and Forward step through the pages tried and a reload stays on the page); a
+  link to a section scrolls to it; the phone menu opens; a link out of the site opens in a new tab.
+- **Forms:** nothing is sent. Pressing a form's button shows a short notice ("Forms don't send in preview. Publish the
+  site to take answers."), and while the page has a form the bar says **Forms are off**.
+- **The bar:** a thin pill at the bottom centre, over the page, saying **Preview**, with the device switch (Desktop,
+  Tablet, Phone: the page at that width, centred) and **Back to Editor**, which closes the preview tab and returns to
+  the editor that opened it (or opens the editor, when the preview was opened on its own). Its **Hide** tucks it to a
+  small **Preview** chip in the bottom left corner, which brings it back.
+- **Who:** only someone who can open the site in the editor: the preview loads as the editor does, with its sign in,
+  its grants and its refusals, and is never public. A page route the site does not have shows a short "No page at
+  this address" with a way to the home page.
 
 ## Publish
 

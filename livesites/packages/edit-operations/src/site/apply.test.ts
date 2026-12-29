@@ -262,39 +262,6 @@ describe('items', () => {
     const fields = groupItems(s.root, 'fields');
     expect(fields.at(-1)!.props).toMatchObject({ text: 'Budget', fieldKind: 'select' });
   });
-  it('adds a hero’s paragraph and button, moves a button by place, and stops at three', () => {
-    const { site, lines } = run([
-      { op: 'start', blank: true },
-      { op: 'add_section', page: 1, variant: 'hero.split' },
-      {
-        op: 'add_item',
-        section: '@new',
-        group: 'paragraphs',
-        item: 1,
-        content: { text: 'Open on Saturdays too.' },
-      },
-      {
-        op: 'add_item',
-        section: '@new',
-        group: 'buttons',
-        content: { button: { text: 'Call Us' } },
-      },
-      { op: 'move_item', section: '@new', group: 'buttons', item: 3, to: 1 },
-    ]);
-    const s = site.sections.find((x) => x.kind === 'hero')!;
-    expect(groupItems(s.root, 'paragraphs').map((n) => n.props.text)[1]).toBe(
-      'Open on Saturdays too.',
-    );
-    expect(groupItems(s.root, 'buttons').map((n) => n.props.text)[0]).toBe('Call Us');
-    expect(lines.some((l) => /\(paragraph 2 of 2\)$/.test(l))).toBe(true);
-    expect(lines.some((l) => /\(button 3 of 3\)$/.test(l))).toBe(true);
-    const past = applySiteChanges(
-      withSite(site),
-      [{ op: 'add_item', section: s.id, group: 'buttons' }],
-      { links },
-    );
-    expect(past).toMatchObject({ refusal: { code: 'limit' } });
-  });
 });
 
 describe('nodes and breakpoints', () => {
@@ -575,7 +542,7 @@ describe('items: what each refusal and line says', () => {
     ).toMatchObject({ code: 'limit', message: `Section ${formId} has no room for another field.` });
   });
 
-  it('names the lists of a section with no items: its paragraphs and buttons', () => {
+  it('names the kind of a section with no items and no layout', () => {
     const site = run([
       { op: 'start', blank: true },
       { op: 'add_section', page: 1, variant: 'hero.split' },
@@ -583,10 +550,8 @@ describe('items: what each refusal and line says', () => {
     const id = sectionOfKind(site, 'hero').id;
     for (const op of ['add_item', 'remove_item', 'move_item', 'duplicate_item']) {
       const change = { op, section: id, item: 1, to: 1 };
-      const lists =
-        /has no items\. paragraphs: 1 \S+ "[^"]+"; buttons: 1 \S+ "[^"]+", 2 \S+ "[^"]+"\.$/;
-      expect(refusal(site, [change]).message).toMatch(lists);
-      expect(refusal(noVariant(site, id), [change]).message).toMatch(lists);
+      expect(refusal(site, [change]).message).toMatch(/\(hero\.split\)/);
+      expect(refusal(noVariant(site, id), [change]).message).toMatch(/\(hero\)/);
     }
     // An add that names no item reaches the section's own refusal.
     expect(refusal(site, [{ op: 'add_item', section: id }]).message).toMatch(/\(hero\.split\)/);
@@ -595,7 +560,7 @@ describe('items: what each refusal and line says', () => {
     );
   });
 
-  it('refuses a group that is none of items, fields, paragraphs and buttons', () => {
+  it('refuses a group that is neither items nor fields', () => {
     const site = pricing();
     const id = sectionOfKind(site, 'pricing').id;
     expect(refusal(site, [{ op: 'add_item', section: id, group: 'rows' }])).toMatchObject({
@@ -639,7 +604,7 @@ describe('items: what each refusal and line says', () => {
     }
     const bare = refusal(wordless(site, id), [{ op: 'move_item', section: id, to: 1 }]);
     expect(bare.message).toMatch(
-      /^Name the item: its node id or its place\. items: 1 \S+, 2 \S+, 3 \S+; paragraphs: 1 \S+\.$/,
+      /^Name the item: its node id or its place\. items: 1 \S+, 2 \S+, 3 \S+\.$/,
     );
   });
 

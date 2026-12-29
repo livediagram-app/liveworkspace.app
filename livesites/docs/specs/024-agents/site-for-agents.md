@@ -109,10 +109,8 @@ batch and nothing is written; the answer names the change (1 first) and why.
   `"@new"` of the latest added (`"page": "@new"`), so a page and its sections are made in one call.
 - **Items** (`add_item`, `duplicate_item`, `remove_item`, `move_item`): `item` is the item's node id (the site view's
   `ref` prints each item as a node named `Item`), the id of any node inside it, or its place among the group's (1
-  first). `group` is `items` (the default), `fields` (a contact form's fields, whose `content` is `{title, meta}`,
-  `meta` the field's kind), `paragraphs` (the section's Body paragraphs, `content` `{text}`) or `buttons` (its own
-  buttons, `content` `{button: {text, page | url | email}}`). A section with no such group is refused
-  (`not_allowed`) naming what it has; a change past
+  first). `group` is `items` (the default) or `fields` (a contact form's fields, whose `content` is `{title, meta}`,
+  `meta` the field's kind). A section with no such group is refused (`not_allowed`) naming what it has; a change past
   the layout's fewest or most is refused (`limit`) naming them ([Items](../030-site/section-library.md#items)). The
   answer's line names the item and its place (`+ item n7f… in s2… (plan 4 of 4)`); `"@new"` in a later change's
   `item` names the item this call added last.

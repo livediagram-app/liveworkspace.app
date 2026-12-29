@@ -101,13 +101,13 @@ export function nodeOf(site: Site, section: SiteSection, id: string | undefined)
   return hit;
 }
 
-/** Which of a section's lists a change names: `items` (the default), `fields`, `paragraphs` or `buttons`. */
+/** Which of a section's lists a change names: `items` (the default) or `fields`. */
 export function groupOf(v: SiteItemGroupInput | undefined): ItemGroup | undefined {
   if (v === undefined) return undefined;
   if (!(ITEM_GROUPS as readonly unknown[]).includes(v))
     throw new SiteRefused(
       'invalid_change',
-      'group is items (the default), fields (a form’s fields), paragraphs or buttons (a section’s own).',
+      'group is items (the default) or fields (a form’s fields).',
     );
   return v;
 }

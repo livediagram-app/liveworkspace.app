@@ -91,6 +91,7 @@ it as they follow Contents.
 | `Element / Moved / SitePageInside`, `SitePageOut`                      | A page moved into another or out         |
 | `Element / Added / SitePage`, `SiteChildPage`                          | Add Page, Add Page Inside                |
 | `Theme / Changed / SitePreset`                                         | A preset applied (kept)                  |
+| `UI / Opened / SitePreview`                                            | Preview pressed (site-editor.md)         |
 
 `SiteThemeStudio` (Opened) and `SiteTablet` (Changed) are retired; the livesites telemetry dashboard's charts read the
 new names (liveworkspace/apps/telemetry `dashboards`).

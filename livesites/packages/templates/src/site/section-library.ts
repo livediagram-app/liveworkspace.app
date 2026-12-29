@@ -24,7 +24,6 @@ import { CTA_VARIANTS } from './variants/cta';
 import { LOGOS_VARIANTS } from './variants/logos';
 import { STATS_VARIANTS } from './variants/stats';
 import { CONNECTED_VARIANTS, connectedShowOf } from './variants/connected';
-import { withMore } from './section-more';
 import { SECTION_SAMPLES } from './section-samples';
 import type { SectionVariant } from './section-variant';
 
@@ -183,8 +182,7 @@ export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...HEADER_VARIANTS,
   ...FOOTER_VARIANTS,
   ...CONNECTED_VARIANTS,
-  // Each lays out every paragraph and button where its first goes (section-more.ts).
-].map(withMore);
+];
 
 const BY_ID = new Map(SECTION_VARIANTS.map((v) => [v.id, v]));
 

@@ -29,3 +29,13 @@ export { lookalikeBrand } from './checks/lookalike';
 export { estimateVitals, formatBytes, rate, THRESHOLDS } from './speed';
 export { REPORT_PATH } from './page-shell';
 export { sha256Hex } from './hash';
+// The editor's Preview of the unpublished draft (docs/specs/004-interface-design/site-editor.md "Preview").
+export {
+  previewDocument,
+  previewLinkFor,
+  previewPageOf,
+  withFormsOff,
+  PREVIEW_FORM_ATTR,
+  type PreviewDocument,
+  type PreviewOptions,
+} from './preview';

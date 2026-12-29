@@ -75,12 +75,6 @@ export function leftoverContent(content: SectionContent, shown: SectionContent):
   if (content.image && !sameImage(content.image, shown.image)) out.image = content.image;
   const rest = <T>(list: T[] | undefined, count: number) =>
     list && list.length > count ? list.slice(count) : undefined;
-  // The other paragraphs: all of them when the layout shows no Body, else those past the ones it laid out.
-  const moreBody =
-    shown.body === undefined
-      ? content.moreBody
-      : rest(content.moreBody, shown.moreBody?.length ?? 0);
-  if (moreBody?.length) out.moreBody = moreBody;
   const buttons = rest(content.buttons, shown.buttons?.length ?? 0);
   if (buttons) out.buttons = buttons;
   const items = rest(content.items, shown.items?.length ?? 0);
@@ -157,7 +151,6 @@ export function keepLeftovers(
     textNode(SLOTS.eyebrow, leftover.eyebrow),
     textNode(SLOTS.heading, leftover.heading),
     textNode(SLOTS.body, leftover.body),
-    ...(leftover.moreBody ?? []).map((t) => textNode(SLOTS.body, t)),
     textNode(SLOTS.note, leftover.note),
     textNode(SLOTS.brand, leftover.brand),
     imageNode(SLOTS.image, leftover.image),

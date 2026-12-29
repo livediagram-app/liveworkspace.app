@@ -7337,6 +7337,9 @@ importers:
       '@livesites/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry
+      '@livesites/site-build':
+        specifier: workspace:^
+        version: link:../../packages/site-build
       '@livesites/site-views':
         specifier: workspace:*
         version: link:../../packages/site-views

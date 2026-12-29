@@ -21,6 +21,14 @@ describe('live worker editor route', () => {
     expect(seen).toEqual(['/site/placeholder']);
   });
 
+  // The Preview (docs/specs/004-interface-design/site-editor.md "Preview"): the same page, which draws it from the address.
+  it('serves the editor page for a Preview address, the address kept', async () => {
+    const { env: e, seen } = env();
+    await worker.fetch(new Request('https://livesites.app/site/abc/preview'), e);
+    await worker.fetch(new Request('https://livesites.app/site/abc/preview/menu'), e);
+    expect(seen).toEqual(['/site/placeholder', '/site/placeholder']);
+  });
+
   it('leaves other paths to the static assets', async () => {
     const { env: e, seen } = env();
     await worker.fetch(new Request('https://livesites.app/pricing'), e);

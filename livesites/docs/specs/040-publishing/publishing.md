@@ -248,6 +248,14 @@ The Publish panel shows how fast the published site is, honestly: what is **meas
 The estimate is not a lab test. Real visitors' numbers are not collected: livesites adds nothing to a published site
 to measure them.
 
+### Preview before publishing
+
+**Preview**, left of Publish (Thomas, 2026-12-29: "I need a preview button to the left of publish which shows me the
+site on /preview so I can interact with it before publishing to test it"), opens the unpublished draft at
+`/site/<id>/preview`, drawn by the same renderer as the static build, for the people who can open the site in the
+editor and no one else. Its links stay inside the preview, and its forms send nothing
+([Site editor](../004-interface-design/site-editor.md) "Preview"). It publishes nothing and changes nothing.
+
 ## The Publish panel
 
 The **Publish** button sits at the top right of the editor beside Share

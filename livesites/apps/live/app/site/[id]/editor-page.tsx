@@ -42,10 +42,18 @@ import { siteGrantRefusal } from '@/lib/api/site-grants';
 import { archivedByIndex, archivedChangeFolderHref } from '@liveworkspace/workbench/lib/archived';
 import { useArchivedAddress } from '@liveworkspace/workbench/lib/useArchivedAddress';
 import { UNTITLED_SITE_NAME } from '@livesites/templates';
+import { previewRouteFromPath } from '@/lib/preview-path';
 
 const NotFound = dynamic(() => import('@/components/chrome/NotFound').then((m) => m.NotFound), {
   ssr: false,
 });
+
+// The Preview (docs/specs/004-interface-design/site-editor.md "Preview"), drawn in the editor's place at
+// /site/<id>/preview: loaded only there.
+const SitePreview = dynamic(
+  () => import('@/components/site/preview/SitePreview').then((m) => m.SitePreview),
+  { ssr: false },
+);
 
 const SiteTrashedCard = dynamic(
   () => import('@/components/chrome/SiteTrashedCard').then((m) => m.SiteTrashedCard),
@@ -69,6 +77,10 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // A workspace frame's hooks (Back), or null.
   const workspaceFrame = useWorkbenchSession()?.frame ?? null;
   const inWorkspaceFrame = workspaceFrame !== null;
+  // The app's own address of the Preview (site-editor.md "Preview"): the same load, its page in the editor's place.
+  const [preview] = useState(
+    () => surface === 'app' && previewRouteFromPath(window.location.pathname) !== null,
+  );
   useEffect(() => {
     if (surface === 'embed') track('Session', 'Opened', 'Embed');
     if (surface === 'workbench' && !inWorkspaceFrame) track('Session', 'Opened', 'Workbench');
@@ -110,7 +122,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   useBrowserTabTitle(
     editorTabTitle(
       state.siteName?.trim() || UNTITLED_SITE_NAME,
-      state.activeTab?.name,
+      preview ? 'Preview' : state.activeTab?.name,
       'livesites',
       { loading: state.loadingSite },
     ),
@@ -285,7 +297,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
               setTab={state.isReadOnly ? undefined : state.applyLiveTab}
               setPoster={state.isReadOnly ? undefined : state.refreshLivePoster}
             >
-              <EditorView />
+              {preview ? <SitePreview /> : <EditorView />}
             </LiveEmbedTabProvider>
           </EditorLibraryProvider>
         </CommentReactionsProvider>

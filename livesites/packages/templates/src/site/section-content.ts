@@ -20,10 +20,7 @@ export type ItemContent = {
 export type SectionContent = {
   eyebrow?: string;
   heading?: string;
-  /** The first paragraph. */
   body?: string;
-  /** The paragraphs after the first, in order: each its own Body, laid out after it (section-more.ts). */
-  moreBody?: string[];
   /** Small print under the section (a footnote, an address line). */
   note?: string;
   image?: ImageContent;
@@ -105,8 +102,7 @@ export function extractContent(root: SiteNode): SectionContent {
         out.heading ??= textOf(n);
         break;
       case SLOTS.body:
-        if (out.body === undefined) out.body = textOf(n);
-        else (out.moreBody ??= []).push(textOf(n));
+        out.body ??= textOf(n);
         break;
       case SLOTS.note:
         out.note ??= textOf(n);

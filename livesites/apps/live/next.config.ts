@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
     '@liveworkspace/walkthrough',
     '@liveworkspace/workbench',
     '@livesites/design',
+    '@livesites/site-build',
     '@livesites/api-schema',
   ],
 };

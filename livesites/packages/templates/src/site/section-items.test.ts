@@ -270,7 +270,7 @@ describe('fields', () => {
   it('adds a field to a contact form, a line of text', () => {
     const { site, section } = siteWith('contact.form');
     const groups = sectionItemGroups(site, section);
-    expect(groups.map((g) => g.group)).toEqual(['items', 'fields', 'paragraphs', 'buttons']);
+    expect(groups.map((g) => g.group)).toEqual(['items', 'fields']);
     const out = addSectionItem(site, section.id, { group: 'fields', id: 'f' });
     const field = findNode(sectionRoot(out.site, out.site.sections[0]!), 'f')!;
     expect(field.props).toMatchObject({ text: 'New Field', fieldKind: 'text' });

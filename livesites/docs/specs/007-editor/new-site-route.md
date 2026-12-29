@@ -8,12 +8,13 @@ one editor mode, Pages, so it makes the site as it mounts (`apps/live/app/new/pa
 
 ## Route map
 
-| Route               | Purpose                       | State                                                                                                                   |
-| ------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `/site/<id>`        | Editor for an existing site   | Static placeholder file fronts every id (see "Path scheme" below). Client reads the id from `window.location.pathname`. |
-| `/site/shared?s=<>` | Visitor view of a shared site | Same placeholder file. Client reads the share code from the `s` query param.                                            |
-| `/new`              | Create a site and open it     | Identity, the create, the in-place handoff to the editor.                                                               |
-| `/site`             | The editor's own empty route  | Hands off to `/new`.                                                                                                    |
+| Route                | Purpose                       | State                                                                                                                   |
+| -------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `/site/<id>`         | Editor for an existing site   | Static placeholder file fronts every id (see "Path scheme" below). Client reads the id from `window.location.pathname`. |
+| `/site/<id>/preview` | The site's draft, previewed   | Same placeholder file; the editor page draws the Preview, not the editor (site-editor.md "Preview"). `/<route>` after.  |
+| `/site/shared?s=<>`  | Visitor view of a shared site | Same placeholder file. Client reads the share code from the `s` query param.                                            |
+| `/new`               | Create a site and open it     | Identity, the create, the in-place handoff to the editor.                                                               |
+| `/site`              | The editor's own empty route  | Hands off to `/new`.                                                                                                    |
 
 ## Start first
 
@@ -42,6 +43,11 @@ at build time, so:
    to `/site/<id>`.
 4. In `next dev`, Next.js resolves the dynamic segment natively so the same URL works without going through the
    worker.
+
+The Preview's addresses (`/site/<id>/preview`, `/site/<id>/preview/<route>`, site-editor.md "Preview") need no rule
+of their own in production: they are `/site/<anything>`, so the worker serves them the placeholder, whose editor page
+draws the Preview in the editor's place when the address says so (`lib/preview-path.ts`). The dev server has no
+worker, so `app/site/[id]/preview/[[...route]]/page.tsx` is the same editor page at those addresses.
 
 ### Not-found slot renders the editor
 
