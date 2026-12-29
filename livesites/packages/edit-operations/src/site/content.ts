@@ -235,6 +235,8 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   fieldKind: 'text, email, textarea or select',
   placeholder: 'words',
   reveal: 'theme or none',
+  anim: '{ "effect": fade, fade-up, fade-down, fade-left, fade-right, zoom-in, zoom-out, blur-in, slide-up, flip or rise, "duration"?: ms 100 to 3000, "delay"?: ms 0 to 3000, "easing"?: smooth, bouncy, snappy or linear, "repeat"?: true, "stagger"?: ms 20 to 1000 between a group\'s children }: its entrance as it scrolls into view, the same at every size',
+  hover: 'lift, grow, glow or tilt (a button, a group or a picture)',
   bgMedia: 'picture or video, behind a section or group (null for none)',
   bgSrc:
     "the background picture or a video's poster: an https address, or a gallery picture /api/images/<id>?d=<site>",

@@ -72,6 +72,31 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "AnimEasing": {
+    "enum": [
+      "smooth",
+      "bouncy",
+      "snappy",
+      "linear"
+    ],
+    "type": "string"
+  },
+  "AnimEffect": {
+    "enum": [
+      "fade",
+      "fade-up",
+      "fade-down",
+      "fade-left",
+      "fade-right",
+      "zoom-in",
+      "zoom-out",
+      "blur-in",
+      "slide-up",
+      "flip",
+      "rise"
+    ],
+    "type": "string"
+  },
   "AnimationSpeed": {
     "enum": [
       "slowest",
@@ -3845,6 +3870,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "HoverEffect": {
+    "enum": [
+      "lift",
+      "grow",
+      "glow",
+      "tilt"
+    ],
+    "type": "string"
+  },
   "HuedPenColourName": {
     "description": "The eight hued stock colours, each tuned per board.",
     "enum": [
@@ -4988,6 +5022,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "alt": {
         "type": "string"
       },
+      "anim": {
+        "$ref": "#/components/schemas/SiteAnim",
+        "description": "Its entrance as it scrolls into view (animation.md); Desktop's only, the same at every size. Absent is none."
+      },
       "art": {
         "$ref": "#/components/schemas/ArtKind"
       },
@@ -5047,6 +5085,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "hidden": {
         "description": "Hidden at this breakpoint (and, by the cascade, smaller ones).",
         "type": "boolean"
+      },
+      "hover": {
+        "$ref": "#/components/schemas/HoverEffect",
+        "description": "Its effect under the pointer: a button's, a group's or a picture's. Absent is none."
       },
       "icon": {
         "type": "string"
@@ -8466,6 +8508,38 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "theme",
       "pages",
       "sections"
+    ],
+    "type": "object"
+  },
+  "SiteAnim": {
+    "additionalProperties": false,
+    "properties": {
+      "delay": {
+        "description": "ms before it starts, 0 to 3000; absent is none.",
+        "type": "number"
+      },
+      "duration": {
+        "description": "ms, 100 to 3000; absent is the theme's.",
+        "type": "number"
+      },
+      "easing": {
+        "$ref": "#/components/schemas/AnimEasing"
+      },
+      "effect": {
+        "$ref": "#/components/schemas/AnimEffect"
+      },
+      "repeat": {
+        "const": true,
+        "description": "Plays each time it comes into view; absent plays once.",
+        "type": "boolean"
+      },
+      "stagger": {
+        "description": "A group's or section's children play in turn, this many ms apart (20 to 1000); absent: the box at once.",
+        "type": "number"
+      }
+    },
+    "required": [
+      "effect"
     ],
     "type": "object"
   },

@@ -8,7 +8,6 @@ vi.mock('./image-result', () => ({
 }));
 
 import { registerTools } from './tools';
-import { SITE_TEMPLATES, validSiteTemplateIds } from '@livesites/templates/site';
 
 // A template makes a site (docs/specs/015-api/mcp-server.md §4.3, docs/specs/030-site/section-library.md "The fork's
 // template kinds"): a site template's id its site, a fork kind the site it maps to or the Blank Site, never a
@@ -116,8 +115,16 @@ describe('list_templates', () => {
       templates: { kind: string; title: string; category: string }[];
       categories: { id: string }[];
     };
-    expect(templates.map((t) => t.kind)).toEqual([...SITE_TEMPLATES.map((t) => t.id), 'blank']);
-    expect(templates[0]).toMatchObject({ title: 'Harbour & Hearth', category: 'food-drink' });
+    expect(templates.map((t) => t.kind)).toEqual([
+      'bakery',
+      'saas',
+      'architect',
+      'event',
+      'journal',
+      'personal',
+      'blank',
+    ]);
+    expect(templates[0]).toMatchObject({ title: 'Harbour & Hearth', category: 'business' });
     for (const t of templates) expect(categories.some((c) => c.id === t.category)).toBe(true);
   });
 });
@@ -127,11 +134,11 @@ describe('an unknown template', () => {
     const { call, changesets, created } = harness();
     const near = await call('create_site', {
       name: 'Site',
-      tabs: [{ name: 'Home', template: 'sourdough' }],
+      tabs: [{ name: 'Home', template: 'cafe' }],
     });
     expect(near.isError).toBe(true);
     expect(near.content![0]!.text).toBe(
-      `Tab "Home": Unknown template "sourdough". Closest: bakery. Templates: ${validSiteTemplateIds()}.`,
+      'Tab "Home": Unknown template "cafe". Closest: bakery. Templates: bakery, saas, architect, event, journal, personal, blank.',
     );
     const made = await call('create_site', {
       name: 'Site',
@@ -139,7 +146,7 @@ describe('an unknown template', () => {
     });
     expect(made.isError).toBe(true);
     expect(made.content![0]!.text).toMatch(
-      /^Tab "Home": Unknown template "zzzq"\. Templates: food-drink: bakery/,
+      /^Tab "Home": Unknown template "zzzq"\. Templates: bakery/,
     );
     expect(changesets).toHaveLength(0);
     expect(created).toHaveLength(0);

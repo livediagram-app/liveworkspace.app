@@ -10,6 +10,7 @@ import {
 } from '@livesites/design/site';
 import { extractContent, withSample, type SectionContent } from './section-content';
 import { keepLeftovers } from './section-keep';
+import { carryMotion } from './section-motion';
 import { carryBackdrop, contentWithBackdrop, shownWithBackdrop } from './section-backdrop';
 import { BACKDROP_VARIANTS } from './variants/backdrop';
 import { HERO_VARIANTS } from './variants/hero';
@@ -281,10 +282,10 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
     ...section,
     ...(source ? { source } : {}),
     variant: next.id,
-    root: keepLeftovers(
-      built,
-      content,
-      shownWithBackdrop(built, next, content, extractContent(built)),
+    // Its animations stay where their nodes survive (./section-motion.ts).
+    root: carryMotion(
+      section.root,
+      keepLeftovers(built, content, shownWithBackdrop(built, next, content, extractContent(built))),
     ),
   };
 }

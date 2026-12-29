@@ -565,7 +565,17 @@ function followColumns(site: Site, plan: Plan, anchorId: string, count: number):
 }
 
 // The section's own look a rebuild keeps (as fill_section's: its background, colours, border, reveal and room).
-const LOOK = ['background', 'color', 'border', 'reveal', 'spacing', 'tall', 'width'] as const;
+const LOOK = [
+  'background',
+  'color',
+  'border',
+  'reveal',
+  'anim',
+  'hover',
+  'spacing',
+  'tall',
+  'width',
+] as const;
 
 /** A spotlight layout built again from its content with its shown items as `items` (what Swap Layout keeps stays
  *  kept), its look kept. The item at `mark` takes the id `id`, so a caller can select it. */

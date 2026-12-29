@@ -3,6 +3,7 @@
 export * from './section-kit';
 export * from './section-content';
 export * from './section-keep';
+export * from './section-motion';
 export * from './section-backdrop';
 export * from './section-items';
 export * from './section-library';

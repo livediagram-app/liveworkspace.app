@@ -24,6 +24,7 @@ import { useSite } from './useSite';
 import { useLiveSiteEdit } from './useLiveSiteEdit';
 import { EditingLine } from './design/EditingLine';
 import { NodeControls } from './design/NodeControls';
+import { MotionControls } from './design/MotionControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ContactSendTo } from './design/ContactSendTo';
 import { headerBrand } from './design/LogoControls';
@@ -160,6 +161,8 @@ export function SiteDesignPanel() {
         logo={logo}
         base={bp === 'desktop' ? editor : editorFor(node, 'desktop')}
       />
+      {/* Motion is the same at every size: it is set on the node's Desktop base (animation.md). */}
+      <MotionControls editor={bp === 'desktop' ? editor : editorFor(node, 'desktop')} />
     </SitePanel>
   );
 }
@@ -185,6 +188,7 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   textAlign: 'alignment',
   phoneLayout: 'phone layout',
   hidden: 'visibility',
+  anim: 'animation',
   fit: 'picture size',
   imageWidth: 'width',
   aspect: 'shape',

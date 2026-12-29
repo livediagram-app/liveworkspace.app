@@ -169,9 +169,7 @@ export const siteStart = defineVerb({
     template: z
       .string()
       .optional()
-      .describe(
-        `A site template's id, as list_templates lists them (${SITE_TEMPLATES.length} in all: bakery, plumber, yoga, wedding, charity, ...)`,
-      ),
+      .describe(`A template: ${SITE_TEMPLATES.map((t) => t.id).join(', ')}`),
     blank: z.boolean().optional().describe('An empty site'),
     describe: z
       .string()

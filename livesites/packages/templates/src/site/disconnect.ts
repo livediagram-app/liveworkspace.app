@@ -295,4 +295,4 @@ export function disconnectedSection(
   };
 }
 
-const LOOK = ['background', 'color', 'border', 'reveal', 'spacing'] as const;
+const LOOK = ['background', 'color', 'border', 'reveal', 'anim', 'hover', 'spacing'] as const;

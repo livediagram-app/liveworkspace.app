@@ -28,6 +28,7 @@ import {
   sectionsOf,
   setNodeProps,
   setTheme,
+  splitMotion,
   updatePage,
   updateSectionTree,
   type NodeProps,
@@ -633,9 +634,13 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       if (at !== 'desktop' && at !== 'tablet' && at !== 'phone')
         throw new SiteRefused('invalid_change', 'at is desktop, tablet or phone.');
       const patch = propsOf(site, c.props, added);
+      const keys = Object.keys(patch);
+      // An animation is the same at every size: Desktop's base, whatever `at` says (animation.md "The model").
+      const motion = splitMotion(patch);
       state.site = setNodeProps(site, section.id, node.id, at, patch);
+      if (motion) state.site = setNodeProps(state.site, section.id, node.id, 'desktop', motion);
       lines.push(
-        `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${Object.keys(patch).join(', ')}`,
+        `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${keys.join(', ')}`,
       );
       return;
     }

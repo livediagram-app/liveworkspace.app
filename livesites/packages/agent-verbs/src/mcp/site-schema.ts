@@ -18,11 +18,6 @@ import {
 } from '@livesites/design/site';
 import { SITE_TEMPLATES } from '@livesites/templates/site';
 
-/** A few site template ids, from five categories, to show what an id looks like. */
-const SITE_TEMPLATE_EXAMPLES = ['bakery', 'plumber', 'yoga', 'wedding', 'charity']
-  .filter((id) => SITE_TEMPLATES.some((t) => t.id === id))
-  .join(', ');
-
 const siteId = z.string().describe('The site (from find_sites).');
 const tabId = z.string().optional().describe('The tab. Absent: the first tab.');
 const page = z
@@ -44,8 +39,7 @@ const content = z
 
 // Each op's fields, in one line an agent reads beside the op: cheaper in the tool list than a field each.
 const OPS_GUIDE =
-  // Too many templates to list in every tools/list: a few to show the shape, the rest from list_templates.
-  `start {template (an id from list_templates: ${SITE_TEMPLATE_EXAMPLES}, ...) | blank: true | describe: words; name?, replace?}; ` +
+  `start {template (${SITE_TEMPLATES.map((t) => t.id).join(', ')}) | blank: true | describe: words; name?, replace?}; ` +
   'add_page {title, route?, at?, nav?, sections?: [{variant, content?}]}; ' +
   'set_page {page, title?, route?, home?: true, nav?, description?, noIndex?}; move_page {page, to}; ' +
   'duplicate_page {page}; remove_page {page}; add_section {variant, page?, content?, at?}; ' +

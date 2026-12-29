@@ -1,6 +1,7 @@
 // The files connected content adds to a build (blueprint reads-and-publish.md "The build"): the feeds, the docs search
 // indexes and the forms the host takes, as the plan placed them, and the scripts, written only when a page uses
 // them and linked only from those pages.
+import { ANIM_JS } from '@livesites/design/site';
 import type { DrawnPage } from '../draw';
 import { file, TYPES } from '../files';
 import { shortHash } from '../hash';
@@ -10,7 +11,8 @@ import { DECK_JS, DIAGRAM_ZOOM_JS, DOCS_SEARCH_JS, FORM_JS } from './scripts';
 
 export type ConnectedFiles = {
   files: BuildFile[];
-  /** The scripts a page links: the docs search on a page drawing Docs, the form's on one drawing a Form. */
+  /** The scripts a page links: the docs search on a page drawing Docs, the form's on one drawing a Form, the motion
+   *  script on one with an animated node. */
   scriptsOf: (d: DrawnPage) => BuildFile[];
 };
 
@@ -38,7 +40,12 @@ export async function connectedFiles(
   // A Zoomable diagram's and a Slideshow's scripts (connected-content.md "Diagrams", "Slides").
   const zoomFile = await own('diagram-zoom', ZOOM_KIND, DIAGRAM_ZOOM_JS);
   const deckFile = await own('deck', DECK_KIND, DECK_JS);
-  for (const f of [searchFile, formFile, zoomFile, deckFile]) if (f) files.push(f);
+  // A page with an animated node starts its entrances (docs/specs/030-site/animation.md "The script").
+  const animates = (d: DrawnPage) => d.body.includes(' data-anim="');
+  const motionFile = drawn.some(animates)
+    ? await file(`_assets/motion.${await shortHash(ANIM_JS)}.js`, TYPES.js, ANIM_JS, 'immutable')
+    : null;
+  for (const f of [searchFile, formFile, zoomFile, deckFile, motionFile]) if (f) files.push(f);
   for (const f of plan.files)
     files.push(
       await file(
@@ -54,6 +61,7 @@ export async function connectedFiles(
       sends(d) ? formFile : null,
       d.kinds.has(ZOOM_KIND) ? zoomFile : null,
       d.kinds.has(DECK_KIND) ? deckFile : null,
+      animates(d) ? motionFile : null,
     ].filter((f): f is BuildFile => !!f);
   return { files, scriptsOf };
 }
