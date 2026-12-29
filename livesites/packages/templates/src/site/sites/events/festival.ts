@@ -27,7 +27,7 @@ export const FESTIVAL_SITE: SiteTemplate = {
     'family festival',
   ],
   theme: templateTheme({
-    type: themeType('unbounded', 'outfit', 800, 1.38, {
+    type: themeType('unbounded', 'outfit', 800, 1.33, {
       headingTracking: -0.03,
       baseSize: 17,
     }),
@@ -128,7 +128,7 @@ export const FESTIVAL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.cards',
           content: {
             eyebrow: 'Not just music',
             heading: 'Something on at every hour',
@@ -138,7 +138,7 @@ export const FESTIVAL_SITE: SiteTemplate = {
                 icon: 'music',
                 title: 'Four stages',
                 text: 'Hilltop for the big nights, the Barn for folk, the Orchard for new bands and the Hollow for late dancing.',
-                image: { art: 'sun', alt: 'The Hilltop stage lit orange' },
+                image: { art: 'peaks', alt: 'The Hilltop stage lit orange above the valley' },
               },
               {
                 icon: 'heart',
@@ -150,16 +150,25 @@ export const FESTIVAL_SITE: SiteTemplate = {
                 icon: 'sparkles',
                 title: 'River swimming',
                 text: 'A lifeguarded stretch of the Brue every morning.',
+                image: { art: 'waves', alt: 'Swimmers in the river Brue at nine in the morning' },
               },
               {
                 icon: 'utensils',
                 title: 'Thirty food traders',
                 text: 'All independent, at least one vegan dish each, and nothing over £12.',
+                image: { art: 'plate', alt: 'Wood-fired flatbreads at a food stall' },
               },
               {
                 icon: 'book',
                 title: 'The talks tent',
                 text: 'Songwriters on songwriting, every afternoon.',
+                image: { art: 'stack', alt: 'Hay bales stacked as seats in the talks tent' },
+              },
+              {
+                icon: 'leaf',
+                title: 'Quiet camping',
+                text: 'A field in the orchard with no music after midnight, for families and light sleepers.',
+                image: { art: 'leaf', alt: 'Tents under the apple trees in the quiet field' },
               },
             ],
           },
@@ -171,7 +180,7 @@ export const FESTIVAL_SITE: SiteTemplate = {
             heading: 'What people said after last year',
             items: [
               {
-                text: 'The best small festival in England. Short queues, proper toilets, and we saw our new favourite band at eleven in the morning in an orchard.',
+                text: 'Short queues, proper toilets, and our new favourite band at eleven in the morning in an orchard.',
                 title: 'Naomi Clarke',
                 meta: 'Came with three kids and a tent',
                 image: { art: 'portrait' },
@@ -192,7 +201,7 @@ export const FESTIVAL_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'cta.type',
+          variant: 'cta.band',
           content: {
             heading: 'Tier two weekend tickets are on sale now.',
             body: 'When they are gone, the price goes up £20. We do not sell more than 6,000.',
@@ -352,7 +361,7 @@ export const FESTIVAL_SITE: SiteTemplate = {
           variant: 'hero.split',
           content: {
             eyebrow: 'Tickets',
-            heading: 'One price for everything. Camping included.',
+            heading: 'One price, camping included.',
             body: 'Weekend tickets are sold in tiers: when one sells out, the next is £20 more. Spread the cost over four payments at no extra charge.',
             buttons: [
               { text: 'Ask About Tickets', link: hello },
