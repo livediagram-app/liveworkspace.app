@@ -70,6 +70,13 @@ describe('the rail’s pane', () => {
     expect(document.querySelector('[data-rail-entries] [data-entries]')).toBeTruthy();
   });
 
+  it('draws its search at the shared 32px control height, with its search mark', () => {
+    rail();
+    const input = document.querySelector('[data-rail-search] input')!;
+    expect(input.className).toContain('h-8');
+    expect(input.className).toContain('pl-8');
+  });
+
   it('keeps the catalogues’ fixed height by default', () => {
     rail();
     expect(pane().dataset.railPane).toBe('fixed');

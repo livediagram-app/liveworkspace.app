@@ -216,7 +216,9 @@ export function PaletteCategoryRail<T>({
             Work Tracker 1980). */}
         {searchAccessory}
         <div data-rail-search="">
+          {/* At the shared 32px control height, level with the panels' other fields. */}
           <SearchInput
+            size="row"
             value={query}
             onChange={(next) => {
               setInView(null);

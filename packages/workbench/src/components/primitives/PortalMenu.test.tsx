@@ -242,3 +242,22 @@ describe('PortalMenu rows by kind', () => {
     );
   });
 });
+
+describe('a disabled plain row', () => {
+  it('stays readable in dark: its label and its reason at least slate-400 on the menu', () => {
+    render(
+      <MenuActionRow
+        plain
+        disabled
+        icon={null}
+        label="Move Later"
+        why="Last already."
+        onClick={() => {}}
+      />,
+    );
+    const row = screen.getByText('Move Later').closest('[aria-disabled]')!;
+    expect(row.className).toContain('dark:text-slate-400');
+    expect(row.className).not.toMatch(/dark:text-slate-(5|6|7)00/);
+    expect(screen.getByText('Last already.').className).toContain('dark:text-slate-400');
+  });
+});

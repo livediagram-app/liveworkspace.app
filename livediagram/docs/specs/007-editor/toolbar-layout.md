@@ -168,7 +168,8 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
   Space opens a category with its first tile focused. In a flyout the arrows walk the tiles by position across its
   groups, Home and End jump to the ends, Escape closes it and hands the focus back to its button.
   A category with a search (Shapes, Icons) opens with the focus in it, so typing filters straight away: Down from the
-  search goes to the first entry, the arrows walk the entries, and Up from the top row goes back to the search.
+  search goes to the first entry, the arrows walk the entries, and Up from the top row goes back to the search. The
+  search is the shared 32px field with its search mark (SearchInput `row`), level with the panels' other controls.
 - **One menu at a time:** a flyout is a strip menu ("One menu at a time"); opening Search or the selection mode
   closes it. Using a tile closes it, so the canvas is clear.
 - **Above the canvas chrome:** while a flyout (or More, or Search) is open the strip rises to the popover layer
