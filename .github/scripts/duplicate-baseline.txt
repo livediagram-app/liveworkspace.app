@@ -65,7 +65,6 @@ livedesign/apps/live/lib/flow-view-store.ts	livesites/apps/live/lib/flow-view-st
 livedesign/apps/live/lib/guest-identity.ts	livediagram/apps/editor/lib/guest-identity.ts	livedocuments/apps/editor/lib/guest-identity.ts	livehuddle/apps/editor/lib/guest-identity.ts	liveknowledge/apps/editor/lib/guest-identity.ts	liveplanner/apps/editor/lib/guest-identity.ts	livesites/apps/live/lib/guest-identity.ts
 livedesign/apps/live/lib/link-flag.ts	livesites/apps/live/lib/link-flag.ts
 livedesign/apps/live/lib/live-stroke-test-utils.ts	livediagram/apps/editor/lib/live-stroke-test-utils.ts	livesites/apps/live/lib/live-stroke-test-utils.ts
-livedesign/apps/live/lib/palette-category-request.ts	livesites/apps/live/lib/palette-category-request.ts
 livedesign/apps/live/lib/prototype-link.ts	livesites/apps/live/lib/prototype-link.ts
 livedesign/apps/live/lib/prototype-player-store.ts	livesites/apps/live/lib/prototype-player-store.ts
 livedesign/apps/live/lib/quick-style-bar-slots.ts	livesites/apps/live/lib/quick-style-bar-slots.ts
