@@ -107,7 +107,7 @@ export const PHYSIO_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.bento',
+          variant: 'features.cards',
           content: {
             eyebrow: 'What we treat',
             heading: 'From a stiff neck to an ACL rebuild',
@@ -116,27 +116,53 @@ export const PHYSIO_SITE: SiteTemplate = {
               {
                 icon: 'dumbbell',
                 title: 'Sports injuries',
+                image: {
+                  art: 'peaks',
+                  alt: 'A runner stretching a calf on the hill at Pontcanna Fields',
+                },
                 text: 'Sprains, strains, tendon pain and getting back to your sport with confidence.',
               },
               {
                 icon: 'shield',
                 title: 'Back and neck pain',
+                image: {
+                  art: 'stack',
+                  alt: 'A physio easing a patient’s lower back on the treatment couch',
+                },
                 text: 'The most common thing we see, and usually the quickest to improve with the right plan.',
               },
               {
                 icon: 'stethoscope',
                 title: 'After surgery',
+                image: {
+                  art: 'rings',
+                  alt: 'A knee brace and resistance bands laid out in the gym',
+                },
                 text: 'Rehab after knee, hip, shoulder and spinal operations, working with your consultant.',
               },
               {
                 icon: 'users',
                 title: 'Desk and work pain',
+                image: { art: 'grid', alt: 'A desk set up properly, the screen at eye height' },
                 text: 'Shoulders, wrists and lower backs that sit too long or lift too much.',
               },
               {
                 icon: 'heart',
                 title: 'Pregnancy and postnatal',
+                image: {
+                  art: 'blob',
+                  alt: 'A specialist physio talking a new mum through a pelvic floor exercise',
+                },
                 text: 'Pelvic girdle pain, return to exercise and pelvic health with a specialist physio.',
+              },
+              {
+                icon: 'home',
+                title: 'Hips and knees',
+                image: {
+                  art: 'arches',
+                  alt: 'An older patient climbing the practice stairs with a physio beside her',
+                },
+                text: 'Arthritis, wear and tear, and the knee that complains on the stairs.',
               },
             ],
           },
@@ -197,13 +223,13 @@ export const PHYSIO_SITE: SiteTemplate = {
         {
           variant: 'logos.row',
           content: {
-            eyebrow: 'Registered, chartered and recognised by every major insurer',
+            eyebrow: 'Recognised by every major insurer',
             items: [
               { title: 'HCPC registered' },
-              { title: 'Chartered Society of Physiotherapy' },
+              { title: 'CSP chartered' },
               { title: 'Physio First' },
               { title: 'AACP acupuncture' },
-              { title: 'Pelvic health, POGP' },
+              { title: 'POGP pelvic health' },
               { title: 'Insurance billed direct' },
             ],
           },
