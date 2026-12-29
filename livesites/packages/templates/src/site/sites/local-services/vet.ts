@@ -106,7 +106,7 @@ export const VET_SITE: SiteTemplate = {
           },
         },
         {
-          variant: 'features.cards',
+          variant: 'features.grid',
           content: {
             eyebrow: 'What we do',
             heading: 'Everything from first jabs to old age',
@@ -202,8 +202,11 @@ export const VET_SITE: SiteTemplate = {
                 title: 'Opening hours',
                 text: 'Monday to Friday 8am to 7pm, Saturday 9am to 1pm',
               },
-              { icon: 'phone', title: 'Appointments', text: '01632 960 745' },
-              { icon: 'zap', title: 'Emergencies, any time', text: '01632 960 999' },
+              {
+                icon: 'phone',
+                title: 'Phone',
+                text: 'Appointments 01632 960 745\nEmergencies, any time 01632 960 999',
+              },
             ],
             image: {
               art: 'arches',
