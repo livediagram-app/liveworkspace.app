@@ -9,7 +9,7 @@ import {
   sectionsOf,
   type Site,
 } from '@livesites/design/site';
-import { extractContent } from '@livesites/templates/site';
+import { extractContent, sectionItemGroups } from '@livesites/templates/site';
 import type { SiteChange } from '@livesites/api-schema';
 import { applySiteChanges } from './index';
 
@@ -676,5 +676,27 @@ describe('sitePageLines', () => {
     const { sitePageLines } = await import('./index');
     expect(sitePageLines(bakery())[0]).toMatchObject({ home: true });
     expect(SITE_HEADER).toBeDefined();
+  });
+});
+
+describe('item changes on a section with no lists', () => {
+  it('refuses them, naming the section', () => {
+    const site = bakery();
+    const page = site.pages[0]!;
+    const target = sectionsOf(site, page.id).find(
+      (x) => x.id !== SITE_HEADER && x.id !== SITE_FOOTER,
+    )!;
+    // Its content taken away: no items, fields, paragraphs or buttons left to change.
+    const bare: Site = {
+      ...site,
+      sections: site.sections.map((x) =>
+        x.id === target.id ? { ...x, root: { ...x.root, children: [] } } : x,
+      ),
+    };
+    const section = bare.sections.find((x) => x.id === target.id)!;
+    expect(sectionItemGroups(bare, section)).toEqual([]);
+    const out = refused([{ op: 'duplicate_item', section: target.id, item: 1 }], withSite(bare));
+    expect(out.code).toBe('not_allowed');
+    expect(out.message).toMatch(/has no items to change\.$/);
   });
 });
