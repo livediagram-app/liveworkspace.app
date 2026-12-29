@@ -120,8 +120,16 @@ function TeamRow({
 
       <TeamAiSwitch team={team} onChanged={onChanged} />
 
-      {off ? null : (
+      {/* With AI off in the team's work its admins still reach a saved key, to replace or remove it. */}
+      {off && !team.canManage ? null : (
         <div className="mt-4 space-y-4">
+          {off ? (
+            <p className="text-sm text-slate-600 dark:text-slate-400" data-ai-team-key-unused="">
+              {team.key
+                ? 'The team’s key isn’t used while AI is off in its work. You can still replace or remove it.'
+                : 'A key added now isn’t used until AI is back on in the team’s work.'}
+            </p>
+          ) : null}
           <TeamKeyPart
             team={team}
             answer={answer}
@@ -130,7 +138,7 @@ function TeamRow({
             health={health}
             onChanged={onChanged}
           />
-          {answer.off === true ? null : (
+          {off || answer.off === true ? null : (
             <YourChoice team={team} answer={answer} onChanged={onChanged} />
           )}
         </div>

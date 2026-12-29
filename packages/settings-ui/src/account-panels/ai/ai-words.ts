@@ -19,17 +19,23 @@ const ANSWERS: Readonly<Record<AiProviderId, string>> = {
 
 /** Where each company shows its keys, prices and what it keeps of API requests. */
 export const PROVIDER_PAGES: Readonly<
-  Record<AiProviderId, { console: string; consoleName: string; pricing: string; data: string }>
+  Record<
+    AiProviderId,
+    { console: string; consoleName: string; billing: string; pricing: string; data: string }
+  >
 > = {
   anthropic: {
     console: AI_KEY_HELP.anthropic.console,
     consoleName: AI_KEY_HELP.anthropic.consoleName,
+    // Where credit is added: the console's billing page, not its keys page.
+    billing: 'https://console.anthropic.com/settings/billing',
     pricing: 'https://www.anthropic.com/pricing#api',
     data: 'https://privacy.anthropic.com/',
   },
   openai: {
     console: AI_KEY_HELP.openai.console,
     consoleName: AI_KEY_HELP.openai.consoleName,
+    billing: 'https://platform.openai.com/settings/organization/billing',
     pricing: 'https://openai.com/api/pricing/',
     data: 'https://openai.com/enterprise-privacy/',
   },

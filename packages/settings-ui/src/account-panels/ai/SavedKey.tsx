@@ -71,7 +71,7 @@ export function SavedKey({
             <>
               {words.fix === 'credit' ? (
                 <a
-                  href={PROVIDER_PAGES[state.provider].console}
+                  href={PROVIDER_PAGES[state.provider].billing}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={LINK_AS_BUTTON}

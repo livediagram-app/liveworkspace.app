@@ -375,8 +375,9 @@ describe('Settings › AI, a saved key', () => {
     const callout = container.querySelector('[data-ai-health-callout]')!;
     expect(callout.textContent).toContain('Your key has run out of credit');
     expect(callout.textContent).toContain('never switch to built-in AI by themselves');
+    // Credit is added on the billing page, not the keys page.
     expect(callout.querySelector('a')?.getAttribute('href')).toBe(
-      'https://console.anthropic.com/settings/keys',
+      'https://console.anthropic.com/settings/billing',
     );
     health = 'working';
     await press('Check Again');
@@ -677,6 +678,34 @@ describe('Settings › AI, your teams', () => {
     expect(writes()).toEqual([
       { url: '/api/account/teams/team_1/ai-off', method: 'PUT', body: { off: true } },
     ]);
+  });
+});
+
+describe('Settings › AI, a team with AI off', () => {
+  it('still lets its admins reach a saved key to remove it, saying it is unused, and hides it from members', async () => {
+    state = {
+      ...state,
+      teams: [
+        { id: 'team_1', name: 'Design', canManage: true, key: SET, noAi: true },
+        { id: 'team_2', name: 'Ops', canManage: false, key: SET, noAi: true },
+      ],
+    };
+    await render();
+    const admin = container.querySelector('[data-ai-team="team_1"]')!;
+    expect(admin.querySelector('[data-ai-team-key-unused]')?.textContent).toContain(
+      'The team’s key isn’t used while AI is off in its work.',
+    );
+    expect(admin.querySelector('[data-ai-team-use]')).toBeNull();
+    const member = container.querySelector('[data-ai-team="team_2"]')!;
+    expect(member.querySelector('[data-ai-team-key-unused]')).toBeNull();
+    expect(member.textContent).not.toContain('Manage');
+    await press('Manage');
+    await press('Remove Key');
+    await press('Remove Now');
+    expect(writes().at(-1)).toMatchObject({
+      method: 'DELETE',
+      url: '/api/account/teams/team_1/ai-key',
+    });
   });
 });
 

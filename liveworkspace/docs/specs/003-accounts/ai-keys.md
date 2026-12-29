@@ -132,7 +132,7 @@ From the top:
     Now** ([Checking a saved key](#checking-a-saved-key)). **Working · checked just now** (or "· checked 3 minutes
     ago"), **Checking…**, or what failed in a pill (**Not accepted**, **No credit left**, **Model unavailable**,
     **Couldn't check**, **Can't be read**). A failure also opens a callout at the top of the card that says what
-    happened and how to fix it, with the fix (**Add Credit in the Console**, **Replace Key**) and **Check Again**;
+    happened and how to fix it, with the fix (**Add Credit in the Console**, which opens the company's billing page, **Replace Key**) and **Check Again**;
     AI features that use it say so and don't run, and never switch to built-in AI by themselves.
   - **Replace Key** opens step 3 in place, under "Your current key keeps working until the new one is checked and
     saved. If the new one is refused, nothing changes.", with **Cancel**.
@@ -160,6 +160,9 @@ From the top:
     one."
   - **AI in This Team's Work**, its admins' switch, as before ([No AI for a team or an
     organisation](#no-ai-for-a-team-or-an-organisation)); a member reads whether it is off.
+    With it off, its admins still see the team's key with **Manage** (or **Add a Team Key**), under "The team's key
+    isn't used while AI is off in its work. You can still replace or remove it.", so a saved key can always be
+    removed; Your Choice Here is hidden.
   - **Your Choice Here** ([Your choice in a team's work](#your-choice-in-a-teams-work)): a two-way switch, "In this
     team's work, use" **My Own Key** or **Built-In AI**, saved as it is picked, with a line saying what it does now: with the team's key, "The team's
     key is used here, whatever you pick. Your pick applies if its admins remove it."; with no key of the person's own,
