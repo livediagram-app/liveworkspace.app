@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { elementsDigestSync } from '@liveworkspace/api-schema/tab-delta';
 import {
   TAB_DRAFT_MAX_CHARS,
   createTabDrafts,
@@ -383,15 +384,53 @@ describe('a draft over a newer copy that left its change alone', () => {
     );
   });
 
+  it('reads a baseline with no elements (a stray tab’s placeholder) as one with none', () => {
+    expect(draftChangesOver({ id: 't1' }, { id: 't1', elements: [el('a')] }).elements).toEqual({
+      a: null,
+    });
+    expect(draftChangesOver({ id: 't1', elements: [el('a')] }, { id: 't1' }).elements).toEqual({
+      a: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+  });
+
+  it('puts an added element first when nothing before it is stored, past one somebody removed', () => {
+    const was: T = { id: 't1', elements: [el('x'), el('a')] };
+    const now: T = { id: 't1', elements: [el('n'), el('x'), el('a', 'mine')] };
+    const over = draftChangesOver(was, now);
+    // Their copy, elements alone: `x` gone, which the draft left alone.
+    const verdict = judgeTabDraft<T>(
+      { v: 1, baseRev: 4, tab: now, changed: null, removed: null, over },
+      { rev: 5, elements: [el('a')] },
+    );
+    expect(verdict).toEqual({
+      kind: 'replay',
+      tab: { id: 't1', elements: [el('n'), el('a', 'mine')] },
+    });
+  });
+
+  it('puts back a draft over this editor’s own unanswered save, whatever it changed', () => {
+    const sent = [el('a'), el('b', 'sent')];
+    const verdict = judgeTabDraft<T>(
+      { ...draftOf(), own: [elementsDigestSync(sent)] },
+      { rev: 5, elements: sent },
+    );
+    expect(verdict).toEqual({ kind: 'replay', tab: mine });
+  });
+
   it('drops a draft whose fingerprints a load cannot read', async () => {
     const { map, load } = setup();
     for (const over of [
+      'x',
+      null,
       { fields: 'x', elements: {} },
       { fields: {}, elements: { a: 7 } },
     ]) {
       map.set(KEY, { ...draftOf(), tab: JSON.stringify(mine), over });
       expect(await load(5, baseline.elements)).toEqual({ kind: 'none' });
     }
+    // One with an own save kept reads it too.
+    map.set(KEY, { ...draftOf(), tab: JSON.stringify(mine), own: ['d'] });
+    expect((await load(4, baseline.elements)).kind).toBe('replay');
   });
 });
 
