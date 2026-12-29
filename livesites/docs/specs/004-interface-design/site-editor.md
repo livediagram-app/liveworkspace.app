@@ -327,6 +327,10 @@ shows that selection's Design panel.
   every size." **Tablet** or **Phone** with nothing of its own: "Changes here override Desktop." With overrides: a dot,
   what it has of its own ("Own alignment and spacing") and **Reset to Desktop**. Each setting overridden at the shown
   breakpoint keeps its dot and its own Reset to Desktop. To edit another breakpoint, choose a device in it.
+- **Groups in containers** (Thomas, 2026-12-29: "related settings should be grouped together, IE all the layout items
+  in a container, so its easier to distinguish between categories"): each group of the Design panel (Content, Layout,
+  Colour, Frame, Visibility and the rest) sits in a container of its own, a rounded tinted card with a hairline
+  border and its name at its top, 12 px from its neighbours and the panel's sides.
 - **Style**, while it is open from the bottom-right Style button (an Editor's): see [Style](#style) below. Opening
   Style shows it in the panel's place; closing it (its X, Escape, or the Style button again) brings back Design if
   something is still selected.

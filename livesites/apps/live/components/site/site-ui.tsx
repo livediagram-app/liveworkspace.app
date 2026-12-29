@@ -165,12 +165,17 @@ export function PanelSection({
   children: ReactNode;
 }) {
   return (
-    <div className="border-b border-slate-100 px-4 py-3.5 last:border-b-0 dark:border-slate-800">
+    // Each group of related settings in a container of its own, so the categories read apart at a glance
+    // (site-editor.md "Design panel"; Thomas, 2026-12-29: "related settings should be grouped together").
+    <section
+      data-panel-section={title}
+      className="mx-3 mt-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 last:mb-3 dark:border-slate-700/50 dark:bg-slate-800/35"
+    >
       <div className="mb-2.5 flex items-center gap-2">
         <h3 className="flex-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{title}</h3>
         {aside}
       </div>
       {children}
-    </div>
+    </section>
   );
 }
