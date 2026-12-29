@@ -367,7 +367,8 @@ Pages button.
   evenly spaced; Add Page gives up the room, so the row never wraps (at the sidebar's narrowest its + gives way and
   the words stay whole). Preview is the eye
   alone and opens the Publish panel's own Preview ([Preview](#preview)). **Add Page opens a popover** above it (Thomas, 2026-12-28: "Add Page should use a popover
-  that lets me choose the title and url"), as Page Settings is, never inline: **Title**, and **Address**, which
+  that lets me choose the title and url"), as Page Settings is, never inline, as wide as the foot row it stands over
+  so it never overhangs the sidebar at any width it is dragged to: **Title**, and **Address**, which
   follows the title (`suggestRoute`, or under the parent for Add Page Inside) until it is typed into and is then
   checked as typed with the reason when it cannot be used; Enter or **Add Page** adds it, Escape, Cancel or a press
   outside drops it. Add Page Inside opens the same popover at the row's More. Under Address, for an Editor who can

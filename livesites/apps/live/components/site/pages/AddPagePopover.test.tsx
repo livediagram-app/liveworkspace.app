@@ -81,6 +81,39 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('the popover', () => {
+  it('runs from Add Page to the far edge of the foot row, never past the sidebar', () => {
+    const rect = (left: number, right: number) =>
+      ({
+        left,
+        right,
+        width: right - left,
+        top: 0,
+        bottom: 38,
+        height: 38,
+        x: left,
+        y: 0,
+      }) as DOMRect;
+    const sidebar = document.createElement('aside');
+    sidebar.setAttribute('data-site-pages-sidebar', '');
+    sidebar.innerHTML =
+      '<div data-site-pages-foot style="padding-right: 12px"><button data-site-add-page>Add</button></div>';
+    document.body.append(sidebar);
+    const foot = sidebar.querySelector<HTMLElement>('[data-site-pages-foot]')!;
+    const add = sidebar.querySelector<HTMLElement>('[data-site-add-page]')!;
+    foot.getBoundingClientRect = () => rect(0, 320);
+    add.getBoundingClientRect = () => rect(12, 218);
+    setSiteEditor({ addingPage: { parentId: null } });
+    render(
+      <AddPagePopover
+        site={ctx.site!}
+        actions={actions as unknown as Parameters<typeof AddPagePopover>[0]['actions']}
+      />,
+    );
+    expect(screen.getByRole('dialog', { name: 'Add Page' }).style.width).toBe('296px');
+  });
+});
+
 describe('Build with AI', () => {
   it('is not drawn where AI cannot be reached', () => {
     env.send = null;

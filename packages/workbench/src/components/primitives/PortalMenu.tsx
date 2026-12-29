@@ -49,6 +49,9 @@ type PortalMenuBase = {
   landmark?: string;
   // A wider menu for rows that carry a line under their name (the Sheet's function menus): 20rem, not 14.
   wide?: boolean;
+  // Its width in px, over `wide`: a popover that stands over a sidebar's foot row and must not overhang it at
+  // whatever width the sidebar is dragged to (livesites' Add Page).
+  width?: number | undefined;
   // Colours over the menu's own (a board's Add a Card menu in the tab's theme): background, border, text.
   surfaceStyle?: CSSProperties;
 };
@@ -86,6 +89,7 @@ function CommandPortalMenu({
   label,
   initialFocus,
   wide,
+  width,
   landmark,
   surfaceStyle,
 }: PortalMenuBase & { label?: string; initialFocus?: MenuInitialFocus }) {
@@ -104,6 +108,7 @@ function CommandPortalMenu({
       tree={tree}
       surfaceProps={surfaceProps}
       wide={wide}
+      width={width}
       landmark={menuLandmarkName(landmark ?? label, anchor)}
       surfaceStyle={surfaceStyle}
     >
@@ -121,6 +126,7 @@ function ControlPortalMenu({
   children,
   label,
   wide,
+  width,
   landmark,
   surfaceStyle,
 }: PortalMenuBase & { label: string }) {
@@ -138,6 +144,7 @@ function ControlPortalMenu({
       tree={tree}
       surfaceProps={surfaceProps}
       wide={wide}
+      width={width}
       landmark={landmark}
       surfaceStyle={surfaceStyle}
     >
@@ -153,6 +160,7 @@ function PortalMenuFrame({
   tree,
   surfaceProps,
   wide = false,
+  width,
   landmark,
   surfaceStyle,
   children,
@@ -170,6 +178,7 @@ function PortalMenuFrame({
   tree: MenuTree;
   surfaceProps: object;
   wide?: boolean | undefined;
+  width?: number | undefined;
   landmark?: string | undefined;
   surfaceStyle?: CSSProperties | undefined;
   children: ReactNode;
@@ -184,6 +193,7 @@ function PortalMenuFrame({
         left: at.left,
         top: at.top,
         transform: at.flat ? 'none' : PLACEMENT_TRANSFORM[at.placement ?? placement],
+        ...(width ? { width } : null),
         // Taller than the screen: held to it, scrolling inside (usePortalMenuPlacement).
         ...(at.maxHeight
           ? { maxHeight: at.maxHeight, overflowY: 'auto', overscrollBehavior: 'contain' }

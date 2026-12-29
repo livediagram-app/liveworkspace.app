@@ -23,6 +23,17 @@ import { AddPageForm, type NewPage } from './AddPageForm';
 import { startPageBuild } from './page-build';
 import type { PageActions } from './usePageActions';
 
+/** Add Page's popover runs from the button to the far edge of the foot row it stands in, so it never overhangs the
+ *  sidebar at whatever width it is dragged to (site-editor.md "Pages sidebar"); undefined outside a foot row. */
+export function footRowWidth(add: HTMLElement): number | undefined {
+  const foot = add.closest<HTMLElement>('[data-site-pages-foot]');
+  if (!foot) return undefined;
+  const right =
+    foot.getBoundingClientRect().right - parseFloat(getComputedStyle(foot).paddingRight || '0');
+  const width = right - add.getBoundingClientRect().left;
+  return width > 0 ? width : undefined;
+}
+
 /** What the popover hangs from: the row's More for Add Page Inside, else the sidebar foot's Add Page. */
 function anchorFor(parentId: string | null): HTMLElement | null {
   if (!parentId)
@@ -128,6 +139,7 @@ export function AddPagePopover({
       anchor={anchor}
       placement={parentId ? 'below-start' : 'above-start'}
       wide
+      width={!parentId && anchor ? footRowWidth(anchor) : undefined}
       onClose={close}
     >
       <MenuHeader title={parent ? 'Add Page Inside' : 'Add Page'} />
