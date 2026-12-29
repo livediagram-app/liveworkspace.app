@@ -1,8 +1,8 @@
 'use client';
 // Add Eyebrow (docs/specs/004-interface-design/site-editor.md "Right panel", Add Eyebrow): an eyebrow, the small
 // line over a section's heading, is optional, so a section without one offers it back, in the Design panel of the
-// section or of its heading. One press sets it before the heading, drawn as the layout draws its own, and opens it
-// for typing; one undo step takes it away again.
+// section or of its heading. One press sets it before the heading, drawn as the layout draws its own, and selects
+// it (Enter or a double press edits its words); one undo step takes it away again.
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 import { HoverCard, lucideGlyph } from '@livesites/ui';
 import { siteNodeId, type Site } from '@livesites/design/site';
@@ -19,11 +19,8 @@ export function AddEyebrow({ site, sectionId }: { site: Site; sectionId: string 
   const add = () => {
     const id = siteNodeId();
     commit((s) => addSectionEyebrow(s, sectionId, { id }).site);
-    setSiteEditor({
-      selection: { sectionId, nodeId: id },
-      editing: { sectionId, nodeId: id },
-      menu: null,
-    });
+    // Selected, as a new item is: Enter or a double press edits its words.
+    setSiteEditor({ selection: { sectionId, nodeId: id }, editing: null, menu: null });
     track('Element', 'Added', 'SiteEyebrow');
   };
   return (

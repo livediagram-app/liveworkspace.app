@@ -468,8 +468,8 @@ that is visual is picked by its picture, never by a word list.
 - **Add Eyebrow** (a section, or its heading, with no eyebrow): an eyebrow is optional ([Section
   library](../030-site/section-library.md) "Content"), so one without offers it back as a dashed Add Eyebrow button,
   like an Items group's Add. One press sets an eyebrow just before the heading, drawn as the layout draws its own (in
-  an accent band's ink, centred over a centred heading), selects it and opens its words for typing; one undo step
-  takes it away. A section that has one offers nothing: its eyebrow is removed like any other text, and Add Eyebrow
+  an accent band's ink, centred over a centred heading), selects it, as a new item is (Enter or a double press edits its
+  words); one undo step takes it away. A section that has one offers nothing: its eyebrow is removed like any other text, and Add Eyebrow
   comes back.
 - **Content** (text, a button, a link): the words, live as they are typed (one line for a button or link, so Enter
   ends it; a growing box for text). Text adds **Style**, a list of the site's text styles each drawn in its own face,

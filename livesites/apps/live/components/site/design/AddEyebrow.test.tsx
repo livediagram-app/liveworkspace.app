@@ -29,15 +29,19 @@ function siteWith(content: Parameters<typeof buildSection>[1]): { site: Site; id
 }
 
 describe('AddEyebrow', () => {
-  it('adds an eyebrow before the heading and opens it for typing', () => {
+  it('adds an eyebrow before the heading and selects it', () => {
     const { site, id } = siteWith({ heading: 'What we fix' });
     render(<AddEyebrow site={site} sectionId={id} />);
     fireEvent.click(screen.getByRole('button', { name: 'Add Eyebrow' }));
     const next = commit.mock.calls[0]![0](site);
     const section = next.sections.find((s) => s.id === id)!;
     expect(extractContent(section.root).eyebrow).toBe('Eyebrow');
-    const shown = setSiteEditor.mock.calls[0]![0] as { editing: { nodeId: string } };
-    expect(shown.editing.nodeId).toBeTruthy();
+    const eyebrow = section.root
+      .children!.flatMap((c) => c.children ?? [])
+      .find((n) => n.name === 'Eyebrow');
+    expect(setSiteEditor).toHaveBeenCalledWith(
+      expect.objectContaining({ selection: { sectionId: id, nodeId: eyebrow!.id } }),
+    );
   });
 
   it('offers nothing to a section that has an eyebrow', () => {
