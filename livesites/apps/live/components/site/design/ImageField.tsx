@@ -280,6 +280,7 @@ export function ImageField({
       {cuttable && at ? (
         <RemoveBackgroundRow
           runKey={cutoutKey(at)}
+          src={p.src}
           cutOut={!!p.originalSrc}
           onRemove={removeBackground}
           onRestore={restoreBackground}

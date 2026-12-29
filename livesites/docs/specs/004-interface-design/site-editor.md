@@ -481,7 +481,8 @@ that is visual is picked by its picture, never by a word list.
     the gallery beside the original, and the button reads **Restore Background** (an undo glyph), which puts the
     original back. Undo does the same. Replace, Remove, Use a Link and a built-in choice forget the original.
   - **When it can't** (the picture can't be read, no subject, a full gallery, a device without the memory), the row
-    says why in amber with **Dismiss**, and nothing changes.
+    says why in amber with **Dismiss**, and nothing changes. Another picture on the card (Replace, Remove, Use a
+    Link) forgets those words, so a new picture always offers Remove Background.
   - Each row that follows another slides in, and stays still under reduced motion. A cut-out is published like any
     picture of the site's, from the site's own address ([Images](../009-elements/images.md) "A site's pictures").
 - **Logo Style** (a Logos section selected, under its Logos list): **Colours**, two tiles each drawn as a small row of logos, **Original

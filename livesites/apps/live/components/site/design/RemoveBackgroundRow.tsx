@@ -4,14 +4,16 @@
 // **Remove Background** cuts the subject out (the shared run, @liveworkspace/workbench); while it runs the row says
 // what is happening with a progress bar and **Cancel**, in place of the button. Done, the picture on the canvas is
 // the cut-out at once and the row offers **Restore Background**. A run that ends without one says why, with
-// **Dismiss**. Each state that follows another slides in (motion.md "Rows that come and go"), still under reduced
+// **Dismiss**; a new picture on the card (Replace, Remove, Use a Link) forgets those words. Each state that follows another slides in (motion.md "Rows that come and go"), still under reduced
 // motion.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { lucideEraser, lucideUndo2 } from '@liveworkspace/icons/lucide';
 import { Button, lucideGlyph } from '@livesites/ui';
 import {
   dismissRemoveBackground,
   ONE_AT_A_TIME_SENTENCE,
+  removeBackgroundRun,
+  setRemoveBackgroundRun,
   useRemoveBackgroundRun,
 } from '@liveworkspace/workbench/lib/remove-background/remove-background-store';
 import { stageProgress, stageWords } from '@liveworkspace/workbench/lib/remove-background/progress';
@@ -26,12 +28,15 @@ const ROW_IN = 'animate-slide-row-in motion-reduce:animate-none';
 
 export function RemoveBackgroundRow({
   runKey,
+  src,
   cutOut,
   onRemove,
   onRestore,
 }: {
   /** This picture's run in the shared store. */
   runKey: string;
+  /** The picture on the card: another one forgets why a run on the last ended. */
+  src?: string;
   /** The picture shown is a cut-out: Restore Background in place of Remove Background. */
   cutOut: boolean;
   onRemove: () => void;
@@ -44,6 +49,13 @@ export function RemoveBackgroundRow({
   // The button the card opened with is simply there; one that follows a run or a swap slides in.
   const [openedWith] = useState(() => (run ? null : idle));
   const [now, setNow] = useState(() => Date.now());
+  const shownSrc = useRef(src);
+  useEffect(() => {
+    if (shownSrc.current === src) return;
+    shownSrc.current = src;
+    const last = removeBackgroundRun();
+    if (last?.kind === 'ended' && last.elementId === runKey) setRemoveBackgroundRun(null);
+  }, [src, runKey]);
   useEffect(() => {
     if (finding === undefined) return;
     const timer = setInterval(() => setNow(Date.now()), FINDING_TICK_MS);

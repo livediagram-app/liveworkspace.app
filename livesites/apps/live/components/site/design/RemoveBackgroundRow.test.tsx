@@ -79,4 +79,25 @@ describe('RemoveBackgroundRow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.getByRole('button', { name: 'Remove Background' })).toBeTruthy();
   });
+
+  it('forgets why a run ended once another picture is on the card, never on the same one', () => {
+    const row = (src: string) => (
+      <RemoveBackgroundRow
+        runKey={KEY}
+        src={src}
+        cutOut={false}
+        onRemove={vi.fn()}
+        onRestore={vi.fn()}
+      />
+    );
+    const { rerender } = render(row('site-picture:a'));
+    act(() =>
+      setRemoveBackgroundRun({ kind: 'ended', elementId: KEY, inline: true, message: 'No.' }),
+    );
+    rerender(row('site-picture:a'));
+    expect(screen.getByRole('alert').textContent).toBe('No.');
+    rerender(row('site-picture:b'));
+    expect(removeBackgroundRun()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove Background' })).toBeTruthy();
+  });
 });
