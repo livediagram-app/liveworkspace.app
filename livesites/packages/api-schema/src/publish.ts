@@ -2,9 +2,11 @@
 // api answers the editor about a site's publishing, and the records the api writes for the host Worker to read. Types
 // and small pure readers only, so the host can import this alone (`@livesites/api-schema/publish`).
 
+export * from './free-address';
+
 // --- What the host reads (KV) --------------------------------------------------------------------------------------
 
-/** The KV key for a hostname: `host:<hostname>`. */
+/** The KV key for a hostname: `host:<hostname>`, a free address's by its internal key (free-address.ts). */
 export const hostKey = (hostname: string) => `host:${hostname}`;
 /** The KV key for a site: `site:<siteId>`. */
 export const siteKey = (siteId: string) => `site:${siteId}`;
@@ -20,10 +22,8 @@ export type SiteRecord = {
   state: SiteState;
   /** The live build (kept while unpublished, so publishing again can roll back). */
   buildId: string | null;
-  /** The primary address (`www.example.com` while a custom domain is Live, else the free one). */
+  /** The primary address (`www.example.com` while a custom domain is Live, else the free one's internal key). */
   primary: string;
-  /** Which HSTS a free address gets (`includeSubDomains; preload`), and a custom domain. */
-  hsts: 'free' | 'custom';
   /** Origins a connected section embeds (CSP `frame-src`). */
   frameOrigins?: string[];
 };
@@ -49,7 +49,6 @@ export function readSiteRecord(value: unknown): SiteRecord | null {
     state,
     buildId: typeof value.buildId === 'string' ? value.buildId : null,
     primary: value.primary,
-    hsts: value.hsts === 'custom' ? 'custom' : 'free',
     ...(Array.isArray(value.frameOrigins)
       ? {
           frameOrigins: value.frameOrigins.filter(
@@ -121,9 +120,12 @@ export type DomainStatus = {
 export type PublishAddress = {
   /** The free name (`harbour-and-hearth`). */
   name: string;
-  /** Its hostname (`harbour-and-hearth.livesites.app`). */
+  /** Its internal key (`harbour-and-hearth.livesites.app`, free-address.ts): never shown, never a URL. */
   host: string;
-  /** The site's primary address, `https://…`, which the panel opens and copies. */
+  /** The free address's URL (`https://www.livesites.app/live/harbour-and-hearth/`). */
+  freeUrl: string;
+  /** The site's primary address, `https://…`, which the panel opens and copies: the custom domain while it is Live,
+   *  else `freeUrl`. */
   url: string;
 };
 
@@ -157,8 +159,10 @@ export type PublishStatus = {
   badge: { shown: boolean; canHide: boolean };
   /** A free name suggested from the site's name, for the first publish. */
   suggestion: string;
-  /** The domain addresses use (`livesites.app`). */
+  /** The domain free addresses' internal keys use (`livesites.app`). */
   sitesDomain: string;
+  /** What a free name is typed after, a free address's URL without its name (`https://www.livesites.app/live/`). */
+  freeAddressBase: string;
   /** Pages left out until connected content fills them. */
   skipped: string[];
   /** The live build's connected sections and the version of what each drew (docs/specs/050-connected-content
