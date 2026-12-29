@@ -4,7 +4,7 @@ Derived from [Page Designs](../page-designs.md). Paths are relative to `livedocu
 `packages/document/src/page-designs/`, except the catalogue, the stored design and its tuning, the draw kit, the
 drawers and the drawing (`catalogue.ts`, `tuning.ts`, `draw-kit.ts`, `draw-<family>.ts`, `drawers.ts`, `render.ts`),
 which livesites draws too and which live once in `../packages/page-designs/src/` (`@liveworkspace/page-designs`,
-[the platform's Page Designs](../../../../../liveworkspace/docs/specs/011-workbench/page-designs.md)). `page-designs/index.ts`
+[the platform's Page Designs](../../../../../liveworkspace/docs/specs/011-workbench/page-designs.md)). `packages/document/src/page-designs/index.ts`
 re-exports them, so `@livedocuments/document`'s surface is unchanged.
 
 ## Domain and naming
