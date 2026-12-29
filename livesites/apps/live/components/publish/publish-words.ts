@@ -210,14 +210,22 @@ export function stepDoneWords(step: PublishStep, detail: string): string {
   return detail.trim() || STEP_DONE[step];
 }
 
-/** The free address's form: lower case, letters, digits and single hyphens as typed. */
+/** The free address's form as typed (publishing.md "The address"): lower case, letters, digits and single hyphens.
+ *  Punctuation at either end is dropped (`Bistro!` is `bistro`); a space or hyphen typed last stays as a hyphen, so the
+ *  next word can follow it. */
 export function tidyName(typed: string): string {
-  return typed
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/-{2,}/g, '-')
-    .replace(/^-/, '')
+  const lower = typed.toLowerCase();
+  const tail = /[^a-z0-9]+$/.exec(lower)?.[0] ?? '';
+  const name = lower
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
     .slice(0, 63);
+  return name && /[\s-]/.test(tail) && name.length < 63 ? `${name}-` : name;
+}
+
+/** A typed name once the field is left: no hyphen at either end. */
+export function finishName(typed: string): string {
+  return tidyName(typed).replace(/-+$/, '');
 }
 
 /** A typed domain, cut down to its hostname: "https://www.Example.com/menu" reads "www.example.com". */

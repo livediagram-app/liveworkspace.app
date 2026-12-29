@@ -137,6 +137,17 @@ describe('the Publish sheet', () => {
     expect(screen.getAllByRole('button', { name: 'Copy Link' }).length).toBeGreaterThan(0);
   });
 
+  it('tidies a typed address and publishes it without a trailing hyphen', () => {
+    show(liveStatus({ state: 'never', address: null, changes: null }));
+    const field = screen.getByLabelText<HTMLInputElement>('Address');
+    fireEvent.change(field, { target: { value: 'Bistro!' } });
+    expect(field.value).toBe('bistro');
+    fireEvent.change(field, { target: { value: 'bistro ' } });
+    expect(field.value).toBe('bistro-');
+    fireEvent.blur(field);
+    expect(field.value).toBe('bistro');
+  });
+
   it('asks a guest to sign in', () => {
     show(liveStatus({ can: { publish: false, manage: false, signedIn: false } }));
     expect(screen.getByRole('link', { name: 'Sign In to Publish' })).toBeTruthy();

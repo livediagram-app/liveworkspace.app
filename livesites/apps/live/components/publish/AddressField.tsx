@@ -6,7 +6,7 @@ import { useEffect, useId, useState } from 'react';
 import { freeAddressLabel } from '@livesites/api-schema/publish';
 import { checkAddress, type NameCheck } from './publish-client';
 import { getPublishState } from './publish-store';
-import { tidyName } from './publish-words';
+import { finishName, tidyName } from './publish-words';
 
 /** How long after the last keystroke a name is checked. */
 const CHECK_AFTER_MS = 350;
@@ -94,6 +94,9 @@ export function AddressField({
           aria-invalid={refused ? true : undefined}
           aria-describedby={`${id}-verdict`}
           onChange={(e) => onChange(tidyName(e.target.value))}
+          onBlur={() => {
+            if (finishName(value) !== value) onChange(finishName(value));
+          }}
           className="h-full min-w-0 flex-1 bg-transparent px-0.5 pr-3 font-medium text-slate-900 outline-none dark:text-slate-100"
         />
       </div>

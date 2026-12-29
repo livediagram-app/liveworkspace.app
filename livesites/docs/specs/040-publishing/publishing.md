@@ -69,6 +69,9 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
   never `xn--` or two hyphens in the third and fourth places. Names in the reserved list ([Hosting](hosting.md)
   "Reserved names") and names that look like another company's ([Abuse](abuse.md) "Names that look like someone
   else's") are refused, each with its own sentence.
+- The field tidies a name as it is typed or pasted: lower case, anything but letters and digits becomes one hyphen,
+  and punctuation at either end is dropped (`Bistro!` reads `bistro`). A space or hyphen typed at the end stays, so
+  `my-` can go on to `my-site`; leaving the field drops it.
 - A name is unique across livesites. Claiming one is atomic: two sites asking for the same free name at once, one gets
   it and the other is told it was taken.
 - **Change Address** moves the site to a new name. The old name keeps redirecting to the new one for 30 days and

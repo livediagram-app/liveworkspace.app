@@ -10,6 +10,7 @@ import { freeAddressLabel, type PublishStatus } from '@livesites/api-schema/publ
 import { AddressField, useAddressCheck } from './AddressField';
 import { changeAddress } from './publish-client';
 import { PanelHeading, Reveal, RowButton, StateDot } from './publish-ui';
+import { finishName } from './publish-words';
 import { usePublishAction } from './usePublishAction';
 
 const CopyIcon = lucideGlyph(lucideCopy, 14);
@@ -57,7 +58,9 @@ function FreeAddress({
   const { copied, flash } = useCopiedFlash();
   const [changing, setChanging] = useState(false);
   const [name, setName] = useState(status.address?.name ?? '');
-  const check = useAddressCheck(name, status.address?.name ?? null);
+  // Checked and saved as it will be kept: a hyphen still being typed at the end is not part of it.
+  const chosen = finishName(name);
+  const check = useAddressCheck(chosen, status.address?.name ?? null);
   const action = usePublishAction();
   const copy = () => {
     void navigator.clipboard?.writeText(status.address?.url ?? url).then(
@@ -66,7 +69,7 @@ function FreeAddress({
     );
   };
   const save = async () => {
-    const ok = await action.run('address', (who, id) => changeAddress(who, id, name));
+    const ok = await action.run('address', (who, id) => changeAddress(who, id, chosen));
     if (ok) setChanging(false);
   };
   return (
@@ -132,7 +135,7 @@ function FreeAddress({
                   size="sm"
                   type="submit"
                   busy={action.busy !== null}
-                  disabled={check.verdict !== 'ok' || !name || name === status.address?.name}
+                  disabled={check.verdict !== 'ok' || !chosen || chosen === status.address?.name}
                 >
                   {action.busy ? 'Saving' : 'Save Address'}
                 </Button>

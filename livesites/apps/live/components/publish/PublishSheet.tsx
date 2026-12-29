@@ -25,7 +25,7 @@ import {
 } from './publish-store';
 import { useChangedSourcesToPublish, usePublishStatus } from './usePublishStatus';
 import { ChangedSources } from '@/components/site/connected/ChangedSources';
-import { ERROR_WORDS, primaryAddressWords } from './publish-words';
+import { ERROR_WORDS, finishName, primaryAddressWords } from './publish-words';
 import { BuiltWithSetting } from './BuiltWithSetting';
 import { CustomDomainSection } from './CustomDomainRow';
 import { PublishAddresses } from './PublishAddresses';
@@ -162,7 +162,9 @@ function PublishPanel({
   const [typed, setTyped] = useState<string | null>(null);
   const choosing = status?.state === 'never' && status.can.publish;
   const name = typed ?? status?.suggestion ?? '';
-  const check = useAddressCheck(choosing ? name : '', null);
+  // Checked and published as it will be kept: a hyphen still being typed at the end is not part of it.
+  const chosen = finishName(name);
+  const check = useAddressCheck(choosing ? chosen : '', null);
   // The run's card stays drawn while it folds away after Dismiss.
   const [lastRun, setLastRun] = useState<PublishRun | null>(run);
   if (run && run !== lastRun) setLastRun(run);
@@ -244,7 +246,7 @@ function PublishPanel({
       running={running}
       blocked={blocked}
       firstPublish={
-        choosing ? { formId: FIRST_FORM_ID, ready: !!name && check.verdict !== 'refused' } : null
+        choosing ? { formId: FIRST_FORM_ID, ready: !!chosen && check.verdict !== 'refused' } : null
       }
     />
   );
@@ -348,8 +350,9 @@ function FirstAddress({
           id={FIRST_FORM_ID}
           onSubmit={(e) => {
             e.preventDefault();
-            if (running || blocked || !name || check.verdict === 'refused') return;
-            void startPublish(name);
+            const chosen = finishName(name);
+            if (running || blocked || !chosen || check.verdict === 'refused') return;
+            void startPublish(chosen);
           }}
         >
           <AddressField

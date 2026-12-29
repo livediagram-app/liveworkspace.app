@@ -4,6 +4,7 @@ import { liveStatus } from './publish-testing';
 import {
   changesWords,
   checkedWords,
+  finishName,
   formatBytes,
   formatMs,
   historyWords,
@@ -66,6 +67,17 @@ describe('typed names', () => {
     expect(tidyName('-lead')).toBe('lead');
     expect(tidyName('a--b')).toBe('a-b');
     expect(tidyName('x'.repeat(80))).toHaveLength(63);
+  });
+  it('drops punctuation at the ends but keeps a separator being typed', () => {
+    expect(tidyName('Bistro!')).toBe('bistro');
+    expect(tidyName('!!Hi there?!')).toBe('hi-there');
+    expect(tidyName("Joe's")).toBe('joe-s');
+    expect(tidyName('my-')).toBe('my-');
+    expect(tidyName('my ')).toBe('my-');
+    expect(tidyName('rose & ')).toBe('rose-');
+    expect(tidyName('-')).toBe('');
+    expect(finishName('my-')).toBe('my');
+    expect(finishName('Bistro!')).toBe('bistro');
   });
   it('cuts a domain down to its hostname', () => {
     expect(tidyHostname(' https://www.Example.com/menu?x=1 ')).toBe('www.example.com');
