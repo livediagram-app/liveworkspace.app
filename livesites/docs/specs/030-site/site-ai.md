@@ -121,7 +121,7 @@ site's panels mount, so a way in inside a menu or a sheet steps aside for it (`l
 | Way in                              | Its press, for a guest                                                                                                                                                | Named as           |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | The bar's **Describe** (the wand)   | opens the screen; Describe a New One's flyout stays shut                                                                                                              | Describe a Section |
-| Start a Site's **Describe It** card | opens the screen; the way stays as it was                                                                                                                             | Describe a Site    |
+| Start a Site's **Describe It** card | opens the screen; the start stays as it was                                                                                                                           | Describe a Site    |
 | Add Page's **Build with AI** switch | takes Add Page's place (a phone's Pages sheet steps aside too); Not Now puts them back, the title typed so far kept and the switch off; a guest's page is never built | Build with AI      |
 
 Sign In comes back to this very site (the screen's own return path), and Not Now closes it with nothing changed. Until
@@ -131,7 +131,7 @@ should it ever be reached. A signed-in Editor sees no change.
 
 ## From a livedesign Wireframe
 
-Start a Site's fourth way in, for a signed-in Editor: their livedesign designs, then one design's wireframe pages
+Start a Site's Start Fresh card, opening its dialog over the start, for a signed-in Editor: their livedesign designs, then one design's wireframe pages
 (pages whose kind is `wireframe`; a site whose pages say nothing of their kind offers all of them), and Make the
 Site converts the chosen page into the site's home page (`apps/live/components/site/start/wireframe-to-site.ts`).
 

@@ -200,9 +200,10 @@ for spacing, hierarchy, contrast and variety.
 
 ## In Start a Site
 
-From a Template's list is filtered by category and searched ([Site editor](../004-interface-design/site-editor.md)
-"Start a Site"): a row of category chips (All first) over a grid of template cards, and a search field that finds a
-template by its name, label, category or keywords ("bakery", "wedding").
+Start a Site lists the templates in the shared start panel ([Site editor](../004-interface-design/site-editor.md)
+"Start a Site"): Recommended (the first of each category), Start Fresh, then a group for each category in the rail, each
+template's card its own home page, live; a search finds a template by its name, label, category or keywords
+("bakery", "wedding").
 
 ## For agents
 

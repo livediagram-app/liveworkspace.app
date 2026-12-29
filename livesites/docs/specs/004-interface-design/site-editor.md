@@ -202,30 +202,42 @@ pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab st
 | Right        | The right panel while something is selected (Design) or Connect Content is open                                                                                                                                           |
 | Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
-A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
-`/new?start=blank`) never does: it opens on the Blank Site already made ([New site route](../007-editor/new-site-route.md)
-"Start Blank"). **Cancel** (or Escape) makes the Blank Site, as Blank Site's card does: a tab with no site is the fork's
-wireframe page with livedesign's palette (shapes, arrows, stickers, charts), which a website builder has no use for, so
-Cancel never leaves a tab there. One Undo takes the Blank Site back off, and Start a Site shows again.
+A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work: livedesign's palette is
+not drawn behind it, and on a phone the bottom-right cluster steps away while its sheet shows. A Start Blank
+(`/new?blank=1`, `/new?start=blank`) never does: it opens on the Blank Site already made
+([New site route](../007-editor/new-site-route.md) "Start Blank"). Its **×** (or Escape) makes the Blank Site, as Blank
+Site's card does: a tab with no site is the fork's wireframe page with livedesign's palette (shapes, arrows, stickers,
+charts), which a website builder has no use for, so closing never leaves a tab there. One Undo takes the Blank Site back
+off, and Start a Site shows again.
 
-Its four ways (From a Template, Describe It, From a livedesign Wireframe, Blank Site) are a 2 by 2 grid of cards. On a
-computer each card holds its glyph, its name and its line; on a phone each holds its glyph over its name, and the chosen
-way's line sits once under the grid (the line stays each card's accessible description), so the templates begin on the
-first screen. The phone's header keeps its first sentence whole ("Begin from a whole site or from nothing.").
+### Start a Site
 
-**From a Template** lists the templates ([Site templates](../030-site/site-templates.md)) under a search and a row of
-category chips (All first, then the ten categories, each with its count; the row scrolls sideways rather than wrapping).
-A chip's name gives its count its own words ("All, 55 templates"), never run together with the label ("All55").
-The search's words sit inside the field ("Search <count> templates, like bakery or wedding", on a phone "Search <count>
-templates"), never in a label above it, and find a template by a word of its name, label, category or keywords, a plural
-finding its singular ("weddings" the wedding); the chips' counts follow the words, and a category none of them is in
-leaves the row. Under All with nothing typed the cards are in sections by category, each a small heading with its count;
-a category or words show one grid, words listing first the templates whose label or id they name (the wedding before the
-caterer that mentions weddings). The dialog keeps one height while From a Template is chosen, so it doesn't jump as the
-list narrows. The cards are three across on a computer and two on a phone (the phone's card shows the template's label
-alone under its name, which wraps to two lines rather than being cut). Make the Site makes the chosen card only
-while it is in view: a filter that hides it turns Make the Site off until a card is chosen. Nothing found shows No
-Templates with Clear Search.
+Start a Site is the start panel every product's editor draws (`createStartPanel` in
+`@liveworkspace/workbench/components/start`, bound in `components/start/StartPanel.tsx`), so it has the same structure,
+look and motion as livedocuments', livedesign's and livediagram's starts; only its content is its own (Thomas,
+2026-12-29: "It also feels very inconsistent with our other apps' start screens"). A header band with its title, line,
+search, Help and ×; a rail of groups beside a grid of large cards; the Sync Site to Server strip at its foot. On a phone
+it is a sheet risen from the bottom with a grab handle, the rail a row of chips across, the cards one a row.
+
+- **The rail:** **Recommended** first (the first template of each category, the start opening on it), **Start Fresh**,
+  then the ten categories in the catalogue's order, each with its count. A category's line says what its first
+  templates are for ("Bakery or cafe, restaurant, village pub and 3 more.").
+- **The cards:** a template's card is its own home page, live, at Desktop width scaled to fill the card's 16:10 frame
+  edge to edge (the shared card's `cover`), over its name and what it is for ("Bakery or cafe"); its page count is in
+  its accessible name. On a phone the page stays over the words, a card a row, so the page still reads.
+- **Start Fresh:** **Blank Site** (one empty page, a header and a footer, drawn as an outline page in the panel's accent),
+  **Describe It** (where AI can be asked; a guest's badged Sign In) and **From a livedesign Wireframe**.
+- **Choosing:** a template's card or Blank Site makes the site at once, one undo step, as every start's card does.
+  Describe It and From a livedesign Wireframe open their dialog over the start (the dialog hero header, a phone sheet);
+  their **Make the Site** makes it and their Cancel goes back to the start as it was. Describe It's field is the shared
+  describe field (`DescribePrompt`: Try an Example, the words, voice input, the count).
+- **The search:** its words sit inside the field ("Search <count> templates") and find a template by a word of its
+  name, label, category, keywords or line, a plural finding its singular; Start Fresh's cards by what someone would type
+  for them ("blank", "ai", "wireframe"). Matches are listed under their category, in rail order, never twice; a template
+  whose label or id the words name whole, plural or not ("wedding", "weddings", "cafe") leads under Best Match. Nothing
+  found shows No Site Templates with Clear Search.
+- **Motion:** the shared panel's: it rises in (a sheet slides up on a phone), keeps one height whatever the group shows
+  so it never jumps, and the cards cascade in as a group or the words change; reduced motion turns each off.
 
 ### The category bar
 
