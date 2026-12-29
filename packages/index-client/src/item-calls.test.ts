@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CALL_SPACE_MEETING,
+  CALL_SPACE_NEW,
   CALL_SPACE_SETTING,
   callFallbackWords,
   callInProgressWords,
@@ -12,6 +13,7 @@ import {
   itemCallAskFor,
   itemCallTabName,
   itemTabName,
+  isCallPlaceChosen,
   readCallPlace,
   readCallInviteAsk,
   readCallPeoplePush,
@@ -143,7 +145,7 @@ describe('your Calls Space', () => {
     expect(readCallSpaceSetting({ [CALL_SPACE_SETTING]: null })).toBeNull();
     expect(readCallSpaceSetting({ [CALL_SPACE_SETTING]: true })).toBeNull();
     expect(readCallSpaceSetting({ callSpace: 'lh_room' })).toBe('lh_room');
-    // Default is stored as '', so it wins over a Space an editor still holds locally ({...local, ...server}).
+    // A New Space is stored as '', so it wins over a Space an editor still holds locally ({...local, ...server}).
     const local = { callSpace: 'lh_room' };
     const server = { callSpace: '' };
     expect(readCallSpaceSetting({ ...local, ...server })).toBeNull();
@@ -159,16 +161,43 @@ describe('your Calls Space', () => {
     expect(readItemCallAsk({ meeting: 'yes' })).toBeNull();
   });
 
-  it('reads A New Meeting for Each Call as a place, and as Default where only a Space is read', () => {
+  it('reads A New Meeting for Each Call as a place, and as no Space where only a Space is read', () => {
     expect(CALL_SPACE_MEETING).toBe('@meeting');
     expect(readCallPlace({ [CALL_SPACE_SETTING]: CALL_SPACE_MEETING })).toBe(CALL_SPACE_MEETING);
     expect(readCallPlace({ callSpace: 'lh_room' })).toBe('lh_room');
-    expect(readCallPlace({ callSpace: '' })).toBeNull();
-    expect(readCallPlace({ callSpace: '@other' })).toBeNull();
-    expect(readCallPlace(null)).toBeNull();
     // An editor from before reads only a Space: the meeting value is no id, so its Call makes A New Space.
     expect(readCallSpaceSetting({ callSpace: CALL_SPACE_MEETING })).toBeNull();
     expect(readItemCallAsk({ space: CALL_SPACE_MEETING })).toBeNull();
+  });
+
+  // Work Tracker 2032: A New Meeting is the default, and a stored A New Space ('') is kept as the person's choice.
+  it('opens a new account, and one that never chose, in A New Meeting', () => {
+    expect(readCallPlace(null)).toBe(CALL_SPACE_MEETING);
+    expect(readCallPlace({})).toBe(CALL_SPACE_MEETING);
+    expect(readCallPlace({ uiScale: 1.2 })).toBe(CALL_SPACE_MEETING);
+    expect(isCallPlaceChosen(null)).toBe(false);
+    expect(isCallPlaceChosen({})).toBe(false);
+    // Never a stored value the panel writes: read as the default too.
+    for (const stray of [null, true, 7, '@other', 'has space']) {
+      expect(readCallPlace({ callSpace: stray })).toBe(CALL_SPACE_MEETING);
+      expect(isCallPlaceChosen({ callSpace: stray })).toBe(false);
+    }
+    expect(itemCallAskFor(readCallPlace({}))).toEqual({ meeting: true });
+  });
+
+  it('keeps A New Space for an account that chose it, over a Space an editor still holds', () => {
+    expect(CALL_SPACE_NEW).toBe('');
+    expect(readCallPlace({ callSpace: CALL_SPACE_NEW })).toBeNull();
+    expect(isCallPlaceChosen({ callSpace: CALL_SPACE_NEW })).toBe(true);
+    const local = { callSpace: 'lh_room' };
+    const server = { callSpace: CALL_SPACE_NEW };
+    expect(readCallPlace({ ...local, ...server })).toBeNull();
+    expect(itemCallAskFor(readCallPlace({ callSpace: '' }))).toEqual({});
+  });
+
+  it('counts A New Meeting and a Space as chosen', () => {
+    expect(isCallPlaceChosen({ callSpace: CALL_SPACE_MEETING })).toBe(true);
+    expect(isCallPlaceChosen({ callSpace: 'lh_room' })).toBe(true);
   });
 
   it("makes a start's body for each place", () => {
