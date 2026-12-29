@@ -13,6 +13,7 @@ import { isContactForm } from './contact';
 import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { darkScope } from './dark-scope';
+import { isDark } from './colour';
 import { designCss, designFillsIn, type SiteDesignFill } from './site-designs';
 import { animationCss, treeAnimates } from './animation';
 import { treeHasLogos } from './render-logo';
@@ -71,12 +72,28 @@ export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}
     : rule;
 }
 
+/** A header band in the text colour (the Bar header, `.ls-hd-band`) where the palette drawn is dark (section-library.md
+ *  "Header"): the theme's surface with the text colour, never a light strip over a dark page, and the page's own accent
+ *  again (the band's would be picked for a dark band). Always for a theme whose own palette is dark; under the dark
+ *  palette's scope otherwise. */
+const HEADER_BAND_DARK =
+  'background:var(--ls-surface);color:var(--ls-text);--ls-accent:inherit;--ls-accent-ink:inherit';
+export function headerBandCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
+  if (isDark(theme.palette.background)) return `.${ROOT_CLASS} .ls-hd-band{${HEADER_BAND_DARK}}`;
+  return darkScope(theme, options)?.(HEADER_BAND_DARK, '.ls-hd-band') ?? '';
+}
+
 /** The rules every page of `site` shares (base, text styles and the dark palette). */
 export function siteSharedCss(
   site: Pick<Site, 'theme'>,
   options: { motion: boolean; editor?: boolean; animation?: boolean; logos?: boolean },
 ): string {
-  const dark = darkModeCss(site.theme, { editor: options.editor });
+  const dark = [
+    darkModeCss(site.theme, { editor: options.editor }),
+    headerBandCss(site.theme, options),
+  ]
+    .filter(Boolean)
+    .join('\n');
   // A node's own animations' rules, only where a node animates (animation.md "Rendering"); the editor's always.
   const anim = options.animation
     ? `\n${animationCss(site.theme, { root: `.${ROOT_CLASS}`, layer: BASE_LAYER, editor: options.editor })}`
