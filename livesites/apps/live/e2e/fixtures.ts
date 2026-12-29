@@ -366,3 +366,16 @@ export async function addSection(page: Page): Promise<void> {
   await gallery.locator('[data-flyout-item]').first().click();
   await gallery.waitFor({ state: 'detached' });
 }
+
+// Opens a Design panel group by its heading (site-editor.md "Design panel"). The finer groups (Layout, Background,
+// Colour, Frame and the rest, components/site/panel-folds.ts FOLDED_AT_FIRST) start folded, and a folded group keeps
+// its settings mounted but inert, so a test reaching into one opens it first. A group already open stays open.
+export async function openPanelGroup(scope: Page | Locator, title: string): Promise<void> {
+  const heading = scope
+    .locator(`[data-panel-section="${title}"]`)
+    .first()
+    .getByRole('heading')
+    .getByRole('button');
+  if ((await heading.getAttribute('aria-expanded')) !== 'true') await heading.click();
+  await expect(heading).toHaveAttribute('aria-expanded', 'true');
+}

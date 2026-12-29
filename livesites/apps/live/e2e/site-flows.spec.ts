@@ -3,6 +3,7 @@ import type { Site } from '@livesites/design/site';
 import {
   expect,
   expectNoPageErrors,
+  openPanelGroup,
   pageOwnerHeaders,
   serverNewUrl,
   startSite,
@@ -239,7 +240,9 @@ test.describe('a site', () => {
     await expect(editing).toHaveAttribute('data-site-editing', 'phone');
     await expect(editing).toContainText('Changes here override Desktop.');
     // Spacing at Phone: an override, never the section's own (Desktop) value.
-    // Spacing is a slider over its named steps (None, Tight, Compact, Normal, Roomy).
+    // Spacing is a slider over its named steps (None, Tight, Compact, Normal, Roomy), in the Layout group, which
+    // starts folded.
+    await openPanelGroup(siteItem, 'Layout');
     const spacing = siteItem.getByRole('slider', { name: 'Spacing' });
     const desktopSpacing = hero.root.props.spacing ?? 'normal';
     const pick = desktopSpacing === 'tight' ? 'Roomy' : 'Tight';
