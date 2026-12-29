@@ -60,6 +60,12 @@ const TemplateIcon = lucideGlyph(lucideLayoutTemplate, 20);
 const PlusIcon = lucideGlyph(lucidePlus, 20);
 const SparklesIcon = lucideGlyph(lucideSparkles, 20);
 const CheckIcon = lucideGlyph(lucideCheck, 14);
+// The chosen card's tick centres its ink, not its box (docs/specs/004-interface-design/optical-alignment.md): Glyph
+// sets the blank margin the drawing leaves as --glyph-ink-t / --glyph-ink-b, and the tick leaves more below than above,
+// so the box alone sits its ink half a pixel high in its 20px circle.
+const INK_CENTRED = {
+  translate: '0 calc((var(--glyph-ink-b, 0px) - var(--glyph-ink-t, 0px)) / 2)',
+} as const;
 
 const TITLE_ID = 'start-site-title';
 
@@ -510,7 +516,7 @@ function TemplateCard({
           </span>
           {on ? (
             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white dark:bg-brand-500 dark:text-slate-950">
-              <CheckIcon />
+              <CheckIcon style={INK_CENTRED} />
             </span>
           ) : null}
         </span>
