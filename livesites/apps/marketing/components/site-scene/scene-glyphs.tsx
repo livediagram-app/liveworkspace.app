@@ -3,7 +3,7 @@
 // sidebar and panels carry the editor's own icons rather than look-alikes. Drawn on the 24-unit Lucide grid, scaled
 // to `size` stage units, in the colour of the class given (currentColor).
 
-import type { IconPrim } from '@liveworkspace/icons';
+import { primsBounds, type IconPrim } from '@liveworkspace/icons';
 import {
   lucideArrowDown,
   lucideArrowLeft,
@@ -132,6 +132,19 @@ export const ICON = 13.5;
  * One Lucide glyph, its top left at (x, y), `size` units square. Its colour is its class's text colour; `flip`
  * mirrors it (Redo is Undo turned round, as the editor draws it).
  */
+const SHIFTS = new Map<GlyphName, number>();
+
+/** How far, in the glyph's 24 units, to move it down so its ink sits in the middle of its box (up when negative). */
+export function inkShift(name: GlyphName): number {
+  let shift = SHIFTS.get(name);
+  if (shift === undefined) {
+    const b = primsBounds(GLYPHS[name]);
+    shift = b ? (24 - b.maxY - b.minY) / 2 : 0;
+    SHIFTS.set(name, shift);
+  }
+  return shift;
+}
+
 export function Glyph({
   name,
   x,
@@ -148,9 +161,11 @@ export function Glyph({
   flip?: boolean;
 }) {
   const s = size / 24;
+  // Centred on its ink, not its box (iconography.md): half the difference of its blank margins above and below.
+  const top = y + inkShift(name) * s;
   const transform = flip
-    ? `translate(${x + size} ${y}) scale(${-s} ${s})`
-    : `translate(${x} ${y}) scale(${s})`;
+    ? `translate(${x + size} ${top}) scale(${-s} ${s})`
+    : `translate(${x} ${top}) scale(${s})`;
   return (
     <g
       transform={transform}
