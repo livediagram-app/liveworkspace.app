@@ -133,7 +133,9 @@ What an item is, each layout's limits and what a new one holds are the Section L
   shorter than they are (a line of words) they stand a little apart round its middle, and the item toolbar rises
   clear of the one above it.
 - **Limits**: at a layout's most, the + handles go and Duplicate and Add are greyed with why ("Cards shows 4 plans
-  at most"); at its fewest, Remove is greyed with why. The section toolbar steps aside: it never covers the item
+  at most"); at its fewest, Remove is greyed with why. A list that holds exactly one (Big Quote's quote, an FAQ's
+  button) has nothing to add, move or remove, so it shows no item toolbar, + handles or dashed outline and no Items
+  group: a bar of greyed buttons would be noise. The section toolbar steps aside: it never covers the item
   toolbar or the item.
 - **Right panel**: the Design panel of a section, or of an item or any part of one, has an **Items** group named for
   what they are (Plans, Questions, Fields, Links; Paragraphs and Buttons only while one of them is selected, as

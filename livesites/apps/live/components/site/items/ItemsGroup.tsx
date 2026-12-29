@@ -44,6 +44,7 @@ import {
   type ItemGroup,
   type SectionItems,
 } from '@livesites/templates/site';
+import { onlyOne } from './selected-item';
 import { PanelSection } from '../site-ui';
 import { setSiteEditor } from '../site-editor-store';
 import { usePageActions } from '../pages/usePageActions';
@@ -88,7 +89,9 @@ export function SectionItemsGroups({
   // and a list of one on each would crowd the panel. A plan's features list while the plan, or one of them, is.
   const plan = scope ?? selectedId;
   const groups = sectionItemGroups(site, section, { within: plan }).filter(
-    (g) => !OWN_GROUPS.has(g.group) || (selectedId !== null && g.ids.includes(selectedId)),
+    (g) =>
+      !onlyOne(g.limits) &&
+      (!OWN_GROUPS.has(g.group) || (selectedId !== null && g.ids.includes(selectedId))),
   );
   return (
     <>

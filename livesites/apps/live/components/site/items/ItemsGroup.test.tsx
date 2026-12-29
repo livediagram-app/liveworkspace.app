@@ -106,6 +106,14 @@ describe('a section’s items', () => {
     expect(container.querySelector('[data-items-count]')!.textContent).toMatch(/^\d+$/);
   });
 
+  it('draws no group for a list that holds exactly one (Big Quote’s quote)', () => {
+    const { site, section } = withSection('testimonials.single');
+    const { container } = render(
+      <SectionItemsGroups site={site} section={section} selectedId={null} />,
+    );
+    expect(container.firstChild).toBeNull();
+  });
+
   it('draws nothing for a section with no items', () => {
     const { site, section } = withSection('hero.split');
     const { container } = render(

@@ -48,3 +48,7 @@ export function selectedItem(
     ...(hit.scope ? { scope: hit.scope } : {}),
   };
 }
+
+/** A list that holds exactly one (Big Quote's quote, an FAQ's button): nothing to add, move or remove, so it has no
+ *  item toolbar, handles or Items group. */
+export const onlyOne = (limits: ItemLimits): boolean => limits.max <= 1 && limits.min >= 1;

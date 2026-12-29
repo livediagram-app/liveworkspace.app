@@ -27,7 +27,7 @@ import { kindLabel, sectionVariant } from '@livesites/templates/site';
 import { ToolButton } from '../site-ui';
 import { useSite } from '../useSite';
 import { useSiteEditor } from '../site-editor-store';
-import { selectedItem } from './selected-item';
+import { onlyOne, selectedItem } from './selected-item';
 import { titleNoun, useItemActions } from './useItemActions';
 import {
   caretBox,
@@ -169,6 +169,8 @@ export function ItemControls({
 
   if (!site || !canEdit || !item || editing || !geom) return null;
   const { section, group, index, limits, noun } = item;
+  // A list of exactly one has nothing to add, move or remove: no toolbar of greyed buttons, no handles.
+  if (onlyOne(limits)) return null;
   const count = item.ids.length;
   const one = titleNoun(noun[0]);
   const full = count >= limits.max;

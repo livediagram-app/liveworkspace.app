@@ -28,11 +28,18 @@ let site: Site;
 let sectionId: string;
 let ids: string[];
 
+/** One quote in a layout with room for more: Big Quote's single quote under Spotlight's limits, so its toolbar shows. */
+const LONE = 'lone';
+
 function build(variant: string, more = 0) {
   const base = blankSite('Shop');
+  const section =
+    variant === LONE
+      ? { ...buildSection('testimonials.single'), variant: 'testimonials.spotlight' }
+      : buildSection(variant);
   let s: Site = {
     ...base,
-    sections: [...base.sections, { ...buildSection(variant), pageId: base.pages[0]!.id }],
+    sections: [...base.sections, { ...section, pageId: base.pages[0]!.id }],
   };
   const id = s.sections.at(-1)!.id;
   for (let i = 0; i < more; i++) s = addSectionItem(s, id, {}).site;
@@ -127,6 +134,12 @@ describe('the item controls', () => {
     expect(document.querySelector('[data-item-toolbar]')).toBeNull();
   });
 
+  it('draw nothing for a list that holds exactly one: no bar of greyed buttons', () => {
+    mount('testimonials.single', 0, column);
+    select(0);
+    expect(document.querySelector('[data-item-toolbar]')).toBeNull();
+  });
+
   it('name the item and its place, outline a part, and move left and right along a row', () => {
     mount();
     select(1);
@@ -172,7 +185,7 @@ describe('the item controls', () => {
     expect(screen.getByRole('button', { name: 'Duplicate' }).hasAttribute('disabled')).toBe(true);
     expect(document.querySelector('[data-item-add]')).toBeNull();
     cleanup();
-    const one = mount('testimonials.single');
+    const one = mount(LONE);
     select(0);
     expect(screen.getByRole('button', { name: 'Remove' }).hasAttribute('disabled')).toBe(true);
     one.unmount();
@@ -183,13 +196,13 @@ describe('the item controls', () => {
     select(1);
     expect(screen.getByRole('button', { name: 'Move Earlier' })).toBeTruthy();
     cleanup();
-    const lone = mount('testimonials.single', 0, row);
+    const lone = mount(LONE, 0, row);
     const parent = document
       .querySelector('[data-site-frame]')!
       .shadowRoot!.querySelector('[data-node]')!.parentElement!;
     parent.style.display = 'grid';
     lone.unmount();
-    mount('testimonials.single', 0, row);
+    mount(LONE, 0, row);
     select(0);
     expect(document.querySelector('[data-item-toolbar]')).not.toBeNull();
   });
@@ -282,7 +295,7 @@ describe('dragging the grip', () => {
   });
 
   it('offers no drag for the only item, and drops nothing when the frame is gone mid-drag', () => {
-    mount('testimonials.single');
+    mount(LONE);
     select(0);
     expect(document.querySelector('[data-item-grip]')!.hasAttribute('disabled')).toBe(true);
     cleanup();
