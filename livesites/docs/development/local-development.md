@@ -59,8 +59,8 @@ The editor works in pure-guest mode without any auth setup: `pnpm dev` and open 
 ## Published sites (optional)
 
 The host Worker serves published sites (`apps/host`, [Hosting](../specs/040-publishing/hosting.md)):
-`corepack pnpm --filter @livesites/host dev` runs it on **3820**, sharing its local bucket and KV with the api in
-`livesites/.wrangler-sites`. Its `dev` script makes `apps/host/.dev.vars` from `apps/host/.dev.vars.example` when there
+`corepack pnpm --filter @livesites/host dev` runs it on **3820**, sharing its local bucket and KV with the api (it
+persists to the api's own local state, `apps/api/.wrangler/state`). Its `dev` script makes `apps/host/.dev.vars` from `apps/host/.dev.vars.example` when there
 is none, as the api's does (`LOCAL_HOSTS=true`, and the local api and liveplanner api origins); an existing
 `.dev.vars` is never changed, only given keys the example gained since. Open a site through the router at
 `http://localhost:3700/live/<name>`: the router's local env forwards `/live/<name>` to the host on 3820

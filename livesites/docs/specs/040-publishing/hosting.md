@@ -196,8 +196,8 @@ script a Form section's does.
 ## Local development
 
 `corepack pnpm --filter @livesites/host dev` runs the host on **3820**, with the local R2 bucket and KV namespace
-shared with the api's `wrangler dev` (the same `--persist-to` folder, `livesites/.wrangler-sites`), so a publish from
-a local editor is served at once.
+shared with the api's `wrangler dev` (the host persists to the api's own local state, `apps/api/.wrangler/state`), so
+a publish from a local editor is served at once.
 
 - A site is browsed through the local router as everywhere else: `http://localhost:3700/live/<name>`. The router's
   local env forwards `/live/<name>` to `HOST_ORIGIN` (`http://127.0.0.1:3820`).

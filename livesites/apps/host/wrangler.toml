@@ -16,7 +16,7 @@ workers_dev = false
 preview_urls = false
 
 # Local dev: 3820 (the agents' block, docs/specs/040-publishing/blueprints/DEFAULTS.md P10), sharing the api's local
-# bucket and namespace through `--persist-to ../../.wrangler-sites` (package.json `dev`).
+# bucket and namespace through `--persist-to ../api/.wrangler/state`, the api's own local state (package.json `dev`).
 [dev]
 port = 3820
 

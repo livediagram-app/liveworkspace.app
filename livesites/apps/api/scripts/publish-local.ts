@@ -5,7 +5,7 @@
 // With --connected, the site gains a Journal, Help pages, a Classes form and a Work gallery, read from the fixed
 // sources (docs/specs/050-connected-content), as a publish with connected content runs.
 // The site's content sits in an in-memory SQLite database, as the tests keep it; the bucket and KV are the host's
-// own local ones (wrangler's platform proxy over ../../.wrangler-sites). Fonts are fetched from Google Fonts.
+// own local ones (wrangler's platform proxy over the api's own local state, .wrangler/state). Fonts are fetched from Google Fonts.
 import { getPlatformProxy } from 'wrangler';
 import { buildSiteFromTemplate, SITE_TEMPLATES } from '@livesites/templates/site';
 import { sqliteD1 } from '../src/test-sqlite-d1';
@@ -28,7 +28,7 @@ const siteId = `local-${templateId}`;
 
 const proxy = await getPlatformProxy<{ SITES_BUCKET: R2Bucket; SITES_KV: KVNamespace }>({
   configPath: new URL('../../host/wrangler.toml', import.meta.url).pathname,
-  persist: { path: new URL('../../../.wrangler-sites/v3', import.meta.url).pathname },
+  persist: { path: new URL('../.wrangler/state/v3', import.meta.url).pathname },
 });
 
 try {

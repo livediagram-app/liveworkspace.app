@@ -59,8 +59,8 @@ none. Free addresses arrive from the router's `HOST` binding. `workers_dev = fal
 
 ## Local development
 
-Port **3820**, inspector 9839; `wrangler dev --persist-to ../../.wrangler-sites` in both the api and the host, so they
-share the local bucket and namespace. `.dev.vars.example` sets `LOCAL_HOSTS=true` and `API_ORIGIN=http://localhost:9387`.
+Port **3820**, inspector 9839; the host's `wrangler dev --persist-to ../api/.wrangler/state` reads the api's own local
+state (the api's `wrangler dev` keeps its default `.wrangler/state`), so they share the local bucket and namespace. `.dev.vars.example` sets `LOCAL_HOSTS=true` and `API_ORIGIN=http://localhost:9387`.
 Sites are browsed through the router, `http://localhost:3700/live/<name>`, which forwards to `HOST_ORIGIN`.
 
 ## Tests
