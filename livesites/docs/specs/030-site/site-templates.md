@@ -166,6 +166,10 @@ Every template is held to it by `sites/sites.test.ts` and `site-build/src/templa
 - It builds with the real build and publishes with no problem at all, every page under the 60 KB budget.
 - Its routes pass, Home first, two to five pages after it, every link to a page it has.
 - Its theme passes the contrast check in light and dark; no two templates look alike.
+- A dark-first theme (a background of luminance under 0.2) uses none of the bands painted in the text colour
+  (`hero.statement`, `header.bar`, `footer.big`), which on its page turn into a near-white slab.
+- No two templates in one category open Home with the same hero variant and picture, since the picker shows them side
+  by side.
 - Every section fills what its kind's sample has, so no sample words leak in; every picture of a section or a gallery
   has alt text; no placeholder text, em dashes or American spellings.
 - One h1 a page, only library variants, known icons and art.

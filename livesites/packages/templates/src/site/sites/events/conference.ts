@@ -1,5 +1,5 @@
 // A two-day conference (docs/specs/030-site/section-library.md "Site templates").
-import { pageLink, type SiteTemplate } from '../site-template';
+import { pageLink, type SiteTemplate } from '../../site-template';
 
 const hello = { kind: 'email' as const, email: 'hello@offcutfestival.co.uk' };
 
@@ -9,6 +9,15 @@ export const EVENT_SITE: SiteTemplate = {
   label: 'Conference or festival',
   blurb: 'A conference or festival with its programme, speakers, venue and tickets.',
   category: 'Events',
+  keywords: [
+    'conference',
+    'festival',
+    'summit',
+    'tickets',
+    'speakers',
+    'programme',
+    'design event',
+  ],
   theme: 'brutal',
   description:
     'Offcut is a two-day conference on design, making and craft at The Plate Works, Kelham Island, Sheffield, on 18 and 19 June 2027.',

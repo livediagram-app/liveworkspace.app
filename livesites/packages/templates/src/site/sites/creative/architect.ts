@@ -1,5 +1,5 @@
 // An architecture practice's portfolio (docs/specs/030-site/section-library.md "Site templates").
-import { pageLink, type SiteTemplate } from '../site-template';
+import { pageLink, type SiteTemplate } from '../../site-template';
 
 const studio = { kind: 'email' as const, email: 'studio@quarryandlane.co.uk' };
 
@@ -9,7 +9,16 @@ export const ARCHITECT_SITE: SiteTemplate = {
   label: 'Architecture studio',
   blurb:
     'An architecture or design studio’s portfolio, with selected projects, the studio and its people, and a way to get in touch.',
-  category: 'Portfolios',
+  category: 'Creative',
+  keywords: [
+    'architect',
+    'architecture',
+    'studio',
+    'portfolio',
+    'interiors',
+    'design practice',
+    'projects',
+  ],
   theme: 'gallery',
   description:
     'Quarry & Lane is an architecture practice in Glasgow building homes, housing and cultural buildings in stone, timber and light.',

@@ -19,7 +19,7 @@ describe('siteTemplateCatalogue', () => {
       kind: 'bakery',
       title: SITE_TEMPLATES[0]!.name,
       description: `${SITE_TEMPLATES[0]!.label}. ${SITE_TEMPLATES[0]!.blurb}`,
-      category: 'business',
+      category: 'food-drink',
     });
     expect(templates.at(-1)).toMatchObject({ kind: BLANK_SITE_ID, category: 'blanks' });
   });
@@ -33,11 +33,15 @@ describe('siteTemplateCatalogue', () => {
   it('lists only categories something is in, each one used', () => {
     const { categories, templates } = siteTemplateCatalogue();
     expect(categories.map((c) => c.id)).toEqual([
+      'food-drink',
+      'local-services',
+      'health-wellness',
+      'shops-makers',
+      'creative',
       'business',
-      'products',
-      'portfolios',
       'events',
-      'blogs',
+      'community',
+      'property-travel',
       'personal',
       'blanks',
     ]);
@@ -53,19 +57,21 @@ describe('siteTemplateCatalogue', () => {
 });
 
 describe('an unknown template', () => {
-  it('offers the closest by id, name, label or group', () => {
-    expect(closestSiteTemplates('cafe')).toEqual(['bakery']);
-    expect(closestSiteTemplates('conference')).toEqual(['event']);
+  it('offers the closest by id, name, label, group or keywords', () => {
+    expect(closestSiteTemplates('sourdough')).toEqual(['bakery']);
+    expect(closestSiteTemplates('conference')).toContain('event');
+    expect(closestSiteTemplates('plumb')).toContain('plumber');
     expect(closestSiteTemplates('empty')).toEqual(['blank']);
     expect(closestSiteTemplates('xy')).toEqual([]);
   });
 
   it('names the closest, then every listed id', () => {
-    expect(unknownSiteTemplateText('cafe')).toBe(
-      `Unknown template "cafe". Closest: bakery. Templates: ${validSiteTemplateIds()}.`,
+    expect(unknownSiteTemplateText('sourdough')).toBe(
+      `Unknown template "sourdough". Closest: bakery. Templates: ${validSiteTemplateIds()}.`,
     );
     expect(unknownSiteTemplateText('zzz')).toBe(
-      'Unknown template "zzz". Templates: bakery, saas, architect, event, journal, personal, blank.',
+      `Unknown template "zzz". Templates: ${validSiteTemplateIds()}.`,
     );
+    expect(validSiteTemplateIds()).toMatch(/^food-drink: bakery, .*; personal: .*memorial; blank$/);
   });
 });

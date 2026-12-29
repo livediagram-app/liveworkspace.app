@@ -1,5 +1,5 @@
 // A personal site and CV (docs/specs/030-site/section-library.md "Site templates").
-import { pageLink, type SiteTemplate } from '../site-template';
+import { pageLink, type SiteTemplate } from '../../site-template';
 
 const rowan = { kind: 'email' as const, email: 'hello@rowanhale.design' };
 
@@ -9,6 +9,7 @@ export const PERSONAL_SITE: SiteTemplate = {
   label: 'Personal site or CV',
   blurb: 'A personal site with selected work, a CV and a way to hire you.',
   category: 'Personal',
+  keywords: ['personal website', 'portfolio', 'cv', 'about me', 'freelancer', 'homepage'],
   theme: 'night',
   description:
     'Rowan Hale is a freelance product designer in Bristol, building calm software for complicated jobs in health, energy and public services.',
@@ -151,7 +152,7 @@ export const PERSONAL_SITE: SiteTemplate = {
         'Selected product design work by Rowan Hale: NHS ward handover, field tools for energy engineers, council services and side projects.',
       sections: [
         {
-          variant: 'hero.statement',
+          variant: 'hero.editorial',
           content: {
             eyebrow: 'Work',
             heading: 'Software for people who are busy doing something else.',

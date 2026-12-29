@@ -1,5 +1,5 @@
 // A writer's journal and newsletter (docs/specs/030-site/section-library.md "Site templates").
-import { pageLink, type SiteTemplate } from '../site-template';
+import { pageLink, type SiteTemplate } from '../../site-template';
 
 const morag = { kind: 'email' as const, email: 'morag@weatherpermitting.co.uk' };
 
@@ -9,7 +9,8 @@ export const JOURNAL_SITE: SiteTemplate = {
   label: 'Blog or newsletter',
   blurb:
     'A writer’s journal and newsletter, with essays, an about page and paid and free subscriptions.',
-  category: 'Blogs',
+  category: 'Personal',
+  keywords: ['blog', 'journal', 'newsletter', 'writer', 'essays', 'diary', 'substack'],
   theme: 'broadsheet',
   description:
     'Weather Permitting is a fortnightly letter by Morag Ellery about walking, weather and the people of the Northumberland coast.',

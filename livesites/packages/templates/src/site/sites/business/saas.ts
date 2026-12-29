@@ -1,5 +1,5 @@
 // A software product's site (docs/specs/030-site/section-library.md "Site templates").
-import { pageLink, type SiteTemplate } from '../site-template';
+import { pageLink, type SiteTemplate } from '../../site-template';
 
 const jobs = { kind: 'email' as const, email: 'jobs@shiftwell.app' };
 
@@ -9,7 +9,18 @@ export const SAAS_SITE: SiteTemplate = {
   label: 'Software product',
   blurb:
     'A software product with its features, pricing plans, customer stories, team and a contact page.',
-  category: 'Products',
+  category: 'Business',
+  keywords: [
+    'software',
+    'saas',
+    'app',
+    'product',
+    'start-up',
+    'startup',
+    'scheduling',
+    'rota',
+    'pricing',
+  ],
   theme: 'clean-saas',
   description:
     'Shiftwell is rota and shift planning for small teams: build the week in minutes, let people swap shifts from their phones, and send hours straight to payroll.',

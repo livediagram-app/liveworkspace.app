@@ -8,6 +8,7 @@ import {
   themePreset,
   defaultSiteTheme,
   type Site,
+  type SiteTheme,
   type SiteLink,
   type SitePage,
   type SiteSection,
@@ -28,16 +29,29 @@ export type TemplatePage = {
   sections: TemplateSection[];
 };
 
-/** The Start a Site gallery's groups (one word each). */
+/** The Start a Site gallery's groups, in its category rail's order after All (docs/specs/030-site/site-templates.md
+ *  "Categories"): who the site is for, as they would name their trade. */
 export const SITE_TEMPLATE_CATEGORIES = [
+  'Food & Drink',
+  'Local Services',
+  'Health & Wellness',
+  'Shops & Makers',
+  'Creative',
   'Business',
-  'Products',
-  'Portfolios',
   'Events',
-  'Blogs',
+  'Community',
+  'Property & Travel',
   'Personal',
 ] as const;
 export type SiteTemplateCategory = (typeof SITE_TEMPLATE_CATEGORIES)[number];
+
+/** A category's id, as links, the agents' catalogue and the marketing hub name it: "Food & Drink" is `food-drink`. */
+export const siteTemplateCategoryId = (category: string): string =>
+  category
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 export type SiteTemplate = {
   id: string;
@@ -48,13 +62,23 @@ export type SiteTemplate = {
   /** One sentence on what it holds. */
   blurb: string;
   category: SiteTemplateCategory;
-  /** THEME_PRESETS id. */
-  theme: string;
+  /** Other words people search for it by in Start a Site ("cafe", "sourdough", "coffee shop"), lower case. */
+  keywords: readonly string[];
+  /** A THEME_PRESETS id, or a whole theme of its own (`templateTheme`, ./sites/theme-kit.ts). */
+  theme: string | SiteTheme;
+  /** Its own theme's name, one or two words ("Copper Night"), where the marketing page names a preset's. */
+  look?: string;
   description: string;
   header: TemplateSection;
   footer: TemplateSection;
   pages: TemplatePage[];
 };
+
+/** The theme a template's site starts in: its own, or a copy of the preset it names. */
+export function siteTemplateTheme(t: Pick<SiteTemplate, 'theme'>): SiteTheme {
+  if (typeof t.theme !== 'string') return structuredClone(t.theme);
+  return structuredClone(themePreset(t.theme)?.theme ?? defaultSiteTheme());
+}
 
 /** A template's page key as a link: `pageLink('menu')` in a template's content. */
 export const pageLink = (key: string): SiteLink => ({ kind: 'page', pageId: `@${key}` });
@@ -94,7 +118,7 @@ export function buildSiteFromTemplate(t: SiteTemplate, opts: { sample?: boolean 
   return {
     v: 1,
     settings: { name: t.name, description: t.description, template: t.id },
-    theme: structuredClone(themePreset(t.theme)?.theme ?? defaultSiteTheme()),
+    theme: siteTemplateTheme(t),
     pages,
     sections,
   };

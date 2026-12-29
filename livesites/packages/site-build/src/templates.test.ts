@@ -27,12 +27,13 @@ const BUDGET = 60 * 1000;
 
 describe('the site templates, published', () => {
   for (const template of SITE_TEMPLATES) {
-    it(`builds ${template.id} with the home page under budget`, async () => {
+    it(`builds ${template.id} with no problem at all and the home page under budget`, async () => {
       const site = buildSiteFromTemplate(template);
       const { files, problems } = await buildSite(
         bakeryInput({ render: (s, pageId) => renderSitePage(s, pageId) }, site),
       );
-      expect(problems.filter((p) => p.blocking)).toEqual([]);
+      // docs/specs/030-site/site-templates.md "Quality bar": not a warning either (a missing alt, a broken link).
+      expect(problems).toEqual([]);
       for (const page of files.filter((f) => f.path === 'index.html')) {
         const css = [...page.body.matchAll(/rel="stylesheet" href="\/([^"]+)"/g)].map(
           (m) => files.find((f) => f.path === m[1])?.body ?? '',

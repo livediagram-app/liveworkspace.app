@@ -9,6 +9,7 @@ import { formatResultLines } from './format-results';
 import { checkoutFlow, fixedIds } from './fixtures/checkout-flow';
 import { applied, refused } from './fixtures/outcomes';
 import { buildTemplateTab } from '@livesites/templates';
+import { validSiteTemplateIds } from '@livesites/templates/site';
 import { applyReplace } from './replace';
 import type { EditLog, ReplaceBody, ReplaceOptions } from './types';
 
@@ -225,10 +226,11 @@ describe('applyReplace refusals', () => {
   it('names the templates for an unknown one', () => {
     const rejection = refusal({ template: 'nope' });
     expect(rejection.details).toEqual(['template="nope": not a template']);
-    expect(rejection.hint).toBe(
-      'templates: bakery, saas, architect, event, journal, personal, blank',
+    expect(rejection.hint).toBe(`templates: ${validSiteTemplateIds()}`);
+    expect(rejection.hint).toMatch(/^templates: food-drink: bakery, .*; blank$/);
+    expect(refusal({ template: 'sourdough' }).hint).toMatch(
+      /^Closest: bakery\. templates: food-drink: bakery/,
     );
-    expect(refusal({ template: 'cafe' }).hint).toMatch(/^Closest: bakery\. templates: bakery/);
     expect(refusal({ template: 7 }).code).toBe('invalid_value');
   });
 

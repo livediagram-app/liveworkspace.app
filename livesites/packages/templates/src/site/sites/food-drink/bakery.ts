@@ -1,5 +1,5 @@
 // A neighbourhood bakery and cafe (docs/specs/030-site/section-library.md "Site templates").
-import { pageLink, type SiteTemplate } from '../site-template';
+import { pageLink, type SiteTemplate } from '../../site-template';
 
 const email = { kind: 'email' as const, email: 'hello@harbourandhearth.co.uk' };
 
@@ -9,7 +9,17 @@ export const BAKERY_SITE: SiteTemplate = {
   label: 'Bakery or cafe',
   blurb:
     'A neighbourhood bakery and cafe with its menu, opening hours, a journal and orders for collection.',
-  category: 'Business',
+  category: 'Food & Drink',
+  keywords: [
+    'bakery',
+    'cafe',
+    'coffee shop',
+    'sourdough',
+    'patisserie',
+    'menu',
+    'orders',
+    'collection',
+  ],
   theme: 'warm-craft',
   description:
     'Harbour & Hearth is a bakery and cafe on Harbour Street, Whitstable: sourdough from a wood-fired oven, buns, pastries and coffee, seven days a week.',

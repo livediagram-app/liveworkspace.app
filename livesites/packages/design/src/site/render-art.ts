@@ -33,6 +33,18 @@ import {
   lucideMusic,
   lucideBookOpen,
   lucideWheat,
+  lucideWrench,
+  lucideHouse,
+  lucideScissors,
+  lucidePawPrint,
+  lucideDumbbell,
+  lucideGraduationCap,
+  lucideCar,
+  lucideUtensils,
+  lucideStethoscope,
+  lucideFlower2,
+  lucideShoppingBag,
+  lucideBriefcase,
 } from '@liveworkspace/icons/lucide';
 import type { IconPrim } from '@liveworkspace/icons';
 import type { ArtKind } from './types';
@@ -69,6 +81,19 @@ export const SITE_ICONS: Readonly<Record<string, readonly IconPrim[]>> = {
   book: lucideBookOpen,
   image: lucideImage,
   wheat: lucideWheat,
+  // For the trades and services the site templates are for (docs/specs/030-site/site-templates.md).
+  wrench: lucideWrench,
+  home: lucideHouse,
+  scissors: lucideScissors,
+  paw: lucidePawPrint,
+  dumbbell: lucideDumbbell,
+  graduation: lucideGraduationCap,
+  car: lucideCar,
+  utensils: lucideUtensils,
+  stethoscope: lucideStethoscope,
+  flower: lucideFlower2,
+  bag: lucideShoppingBag,
+  briefcase: lucideBriefcase,
 };
 
 export const SITE_ICON_IDS = Object.keys(SITE_ICONS);
