@@ -1,7 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { localPaths } from '@liveworkspace/vitest-config/local-paths';
 
 export default defineConfig({
+  plugins: [localPaths()],
   // The Workers runtime's own module, which node has not: the Durable Object base class the workbench store extends
   // (@liveworkspace/api-kit's testing/cloudflare-workers.ts), so a test can reach the Worker's own fetch.
   resolve: {
