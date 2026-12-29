@@ -5,7 +5,8 @@
 //
 //   201 { planId, name, typeId, status }; 401 bad key; 400 invalid; the index's refusal; 503 unavailable
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
-import { createItemGrant, dropRefusedCreate } from '@liveworkspace/index-app';
+import { createItemGrant, dropRefusedCreate, itemAgentOf } from '@liveworkspace/index-app';
+import { AGENT_HEADERS } from '../changesets/front-door';
 import { indexIntentOf, type CreationIntent } from '@liveplanner/api-schema';
 import { indexService, type GrantCaller } from '../index-service';
 import { planRoom } from '../plan-client';
@@ -73,7 +74,13 @@ export async function handleSiteContactPlan(request: Request, env: Env): Promise
     request,
     caller,
     planId,
-    { title: plan.name, intent: indexIntentOf(INTENT), source: null },
+    {
+      title: plan.name,
+      intent: indexIntentOf(INTENT),
+      source: null,
+      // The person made it from livesites's editor: no agent, unless one is named on the way.
+      agent: itemAgentOf(request, null, AGENT_HEADERS) ?? undefined,
+    },
     (b, status) => json(b, { status }),
   );
   if (made instanceof Response) {

@@ -159,6 +159,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Document|Created|Cloud': 'A brand-new site was created.',
   'Document|Created|Offline': 'A brand-new site was created.',
   'Document|Deleted|': 'A site was deleted.',
+  'Document|Created|SiteContactPlan':
+    "Someone made a liveplanner plan for a Contact section's answers from Send Answers To.",
   // Automations (docs/specs/013-workspace/automations.md "Telemetry", in the livesites folder).
   'Document|Created|AutomationRule':
     'Someone saved a new automation rule on the Automations screen.',

@@ -8,6 +8,7 @@ const dropRefusedCreate = vi.fn<(...a: unknown[]) => unknown>();
 vi.mock('@liveworkspace/index-app', () => ({
   createItemGrant: (...a: unknown[]) => createItemGrant(...a),
   dropRefusedCreate: (...a: unknown[]) => dropRefusedCreate(...a),
+  itemAgentOf: () => null,
 }));
 vi.mock('../index-service', () => ({ indexService: { app: 'liveplanner' } }));
 const route = vi.fn<(request: Request, identity: unknown) => Promise<Response>>();

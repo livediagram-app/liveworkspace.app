@@ -196,11 +196,21 @@ export const EXPORTS: Metric = {
 // read against the once-per-object Created beside it. It is a different unit
 // from the changes, and counts every new site a second time, so neither
 // head adds it in: each totals the changes made.
+// A plan made for a Contact form's answers from Send Answers To (livesites docs/specs/030-site/section-library.md "A
+// plan made for the answers"): a plan in liveplanner, never counted as a site.
+export const CONTACT_PLANS_MADE = chart(
+  'Document',
+  'Created',
+  'Contact Plans Made',
+  "A liveplanner plan made from a Contact section's Send Answers To, set up for its form.",
+  { types: ['SiteContactPlan'] },
+);
+
 export const SITE_ACTIONS: MetricStack = {
   stack: true,
   title: 'Site Actions',
   blurb:
-    'Sites opened, made, renamed, deleted and duplicated, and how new ones were started: Start Blank, a template link, or Offline (those three are part of Sites Created), and how often the wizard was backed out of with Escape.',
+    'Sites opened, made, renamed, deleted and duplicated, and how new ones were started: Start Blank, a template link, or Offline (those three are part of Sites Created), how often the wizard was backed out of with Escape, and the plans made for Contact forms.',
   members: [
     SITES_LOADED,
     SITES_CREATED,
@@ -209,6 +219,7 @@ export const SITE_ACTIONS: MetricStack = {
     SITES_DUPLICATED,
     TEMPLATE_LINKS,
     CREATED_OFFLINE,
+    CONTACT_PLANS_MADE,
   ],
   headline: [SITES_CREATED, SITES_RENAMED, SITES_DELETED, SITES_DUPLICATED],
 };
