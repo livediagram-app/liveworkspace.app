@@ -83,27 +83,34 @@ export const EVENT_SITE: SiteTemplate = {
                 icon: 'message',
                 title: 'Talks',
                 text: 'Twenty-minute talks in the main hall, no slides allowed after the second minute without a good reason.',
+                image: {
+                  art: 'arches',
+                  alt: 'The main hall under its brick arches, every seat taken',
+                },
               },
               {
                 icon: 'pen',
                 title: 'Workshops',
                 text: 'Letterpress, bookbinding, timber joints, risograph and more, in groups of twelve.',
+                image: { art: 'stack', alt: 'Type cases and paper stacked on a workshop bench' },
               },
               {
                 icon: 'layers',
                 title: 'The Offcut Fair',
                 text: 'Forty makers selling seconds, samples and leftover stock, all weekend in the yard.',
+                image: { art: 'grid', alt: 'Makers’ stalls in rows across the cobbled yard' },
               },
               {
                 icon: 'heart',
                 title: 'The Long Table',
                 text: 'Saturday supper for three hundred at one table down the length of the forge.',
+                image: { art: 'plate', alt: 'Plates laid down the long table in the forge' },
               },
             ],
           },
         },
         {
-          variant: 'team.grid',
+          variant: 'team.circles',
           content: {
             eyebrow: 'Speaking this year',
             heading: 'A few of the thirty-four',
@@ -179,7 +186,7 @@ export const EVENT_SITE: SiteTemplate = {
           variant: 'hero.panel',
           content: {
             eyebrow: 'Programme',
-            heading: 'Two days, one hall, twelve workshop rooms.',
+            heading: 'Two days, one hall, twelve rooms.',
             body: 'Talks run in the main hall from 10am. Workshops run alongside and need booking on the day, first come, first served.',
             buttons: [
               { text: 'Get Tickets', link: pageLink('tickets') },
@@ -398,7 +405,7 @@ export const EVENT_SITE: SiteTemplate = {
         'Offcut 2027 is at The Plate Works, Kelham Island, Sheffield: getting there by train, tram or bike, access, food and where to stay.',
       sections: [
         {
-          variant: 'hero.split',
+          variant: 'hero.editorial',
           content: {
             eyebrow: 'Venue',
             heading: 'An old cutlery works on the river Don.',
