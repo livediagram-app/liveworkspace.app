@@ -96,8 +96,11 @@ describe('records and history', () => {
       speed: [],
     };
     expect(historyWords(build)).toBe('Published by Thomas · 7 pages · 54 KB');
-    expect(historyWords({ ...build, kind: 'rollback', by: null, pages: 1 })).toBe(
-      'Rolled back · 1 page · 54 KB',
-    );
+    // A rollback names the publish it went back to, and carries no weight of its own.
+    const at = new Date(2026, 11, 14, 10, 42).getTime();
+    const target = { ...build, id: 'b1', at };
+    const back = { ...build, id: 'b2', kind: 'rollback' as const, ofBuild: 'b1' };
+    expect(historyWords(back, [back, target])).toBe('Rolled back to 14 December, 10:42 by Thomas');
+    expect(historyWords({ ...back, by: null }, [])).toBe('Rolled back');
   });
 });

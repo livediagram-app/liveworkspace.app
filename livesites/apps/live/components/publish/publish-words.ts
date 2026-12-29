@@ -178,11 +178,25 @@ export function pageSpeedWords(page: PageSpeed): string {
   return `${formatBytes(page.bytes)} · ${pictures} · ${formatSeconds(page.lcpMs)}`;
 }
 
-/** A history row's line: "Published by Thomas · 7 pages · 54 KB", "Rolled back by Thomas". */
-export function historyWords(build: BuildSummary): string {
+/**
+ * A history row's line: "Published by Thomas · 7 pages · 54 KB"; a rollback names the publish it went back to,
+ * "Rolled back to 14 December, 10:42 by Thomas" (publishing.md "History and Roll Back"), found in `history`.
+ */
+export function historyWords(build: BuildSummary, history: readonly BuildSummary[] = []): string {
   const by = build.by ? ` by ${build.by}` : '';
-  const what = build.kind === 'rollback' ? `Rolled back${by}` : `Published${by}`;
-  return `${what} · ${build.pages} ${build.pages === 1 ? 'page' : 'pages'} · ${formatBytes(build.bytes)}`;
+  if (build.kind === 'rollback') {
+    const to = history.find((b) => b.id === build.ofBuild && b.kind === 'publish');
+    return to ? `Rolled back to ${stampWords(to.at)}${by}` : `Rolled back${by}`;
+  }
+  return `Published${by} · ${build.pages} ${build.pages === 1 ? 'page' : 'pages'} · ${formatBytes(build.bytes)}`;
+}
+
+/** A publish's moment in words, "14 December, 10:42", in the reader's time zone. */
+export function stampWords(at: number): string {
+  const d = new Date(at);
+  const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return `${day}, ${time}`;
 }
 
 /** When a build went out, relative to now. */

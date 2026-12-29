@@ -11,8 +11,8 @@ import { PanelHeading, useNow } from './publish-ui';
 import { historyWords, whenWords } from './publish-words';
 import { usePublishAction } from './usePublishAction';
 
-/** Rows shown before Show All. */
-const FIRST_ROWS = 5;
+/** Rows shown before Show All (publishing.md "The Publish panel" 7: the last three). */
+const FIRST_ROWS = 3;
 
 export function PublishHistory({
   history,
@@ -52,7 +52,7 @@ export function PublishHistory({
                   ) : null}
                 </p>
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                  {historyWords(b)}
+                  {historyWords(b, history)}
                 </p>
               </div>
               {canPublish && !live && b.kept && b.kind === 'publish' ? (

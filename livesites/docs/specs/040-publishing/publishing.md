@@ -79,7 +79,8 @@ subdomains, for now (Thomas, 2026-12-29: "can we not use subdomains for now and 
 
 - Every publish is kept in the site's **history**: when, who, how many pages, the page weight and the speed estimate.
 - The last **10** builds are kept whole. **Roll Back** on any of them points the site at it again in one write: no
-  build runs, so it is instant. Roll Back is itself a history entry ("Rolled back to 14 December, 10:42").
+  build runs, so it is instant. Roll Back is itself a history entry naming the publish it went back to ("Rolled back to 14 December, 10:42
+  by Thomas"), with no page count or weight of its own.
 - A build older than the last 10 has its files deleted; its history line stays, without Roll Back.
 
 ### Unpublish
